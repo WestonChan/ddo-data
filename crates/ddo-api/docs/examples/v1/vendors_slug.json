@@ -3,7 +3,6 @@
   "item_count": 181,
   "items": [
     {
-      "cost": "1 Epic Ethereal Ingot",
       "id": 3575227694034373,
       "is_rare": false,
       "minimum_level": 20,
@@ -18,7 +17,6 @@
       "slug": "epic-ethereal-bastard-sword"
     },
     {
-      "cost": "1 Epic Ethereal Ingot",
       "id": 4631576927287034,
       "is_rare": false,
       "minimum_level": 20,
@@ -33,7 +31,6 @@
       "slug": "epic-ethereal-battle-axe"
     },
     {
-      "cost": "1 Epic Ethereal Ingot",
       "id": 3658449778994683,
       "is_rare": false,
       "minimum_level": 20,

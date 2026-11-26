@@ -226,13 +226,20 @@ fn links_an_iconic_starter_item_to_the_level_that_earns_it() {
     assert!(!reward_giver_names.iter().any(|name| name.starts_with("Advance to level")), "{reward_giver_names:?}");
 }
 
-fn vendor_costs(db: &Connection) -> Vec<(String, Option<String>)> {
-    let mut statement = db
-        .prepare(
-            "SELECT i.name, s.cost FROM sources s JOIN items i ON i.id = s.item_id WHERE s.kind = 'vendor' ORDER BY i.name",
-        )
-        .unwrap();
-    statement.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().map(Result::unwrap).collect()
+fn vendor_prices(db: &Connection) -> Vec<(String, Option<String>, Option<i64>)> {
+    let mut query = db.prepare(
+        "SELECT item.name,COALESCE(currency.name,ingredient.name),cost.quantity
+         FROM vendor_offers offer JOIN items item ON item.id=offer.item_id
+         LEFT JOIN vendor_offer_costs cost ON cost.offer_id=offer.id
+         LEFT JOIN vendor_currencies currency ON cost.ingredient_kind='vendor_currency' AND currency.id=cost.ingredient_id
+         LEFT JOIN crafting_ingredients ingredient ON cost.ingredient_kind='crafting_ingredient' AND ingredient.id=cost.ingredient_id
+         ORDER BY item.name,cost.sort_order"
+    ).unwrap();
+    query
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap()
 }
 
 #[test]
@@ -262,8 +269,11 @@ fn writes_the_wiki_vendors_and_events_with_the_items_they_list_and_his_text_name
     );
     assert!(source_rows(&db, "Alabaster of the Twelve").contains(&"vendor Morten Edgewright 0".to_string()));
     assert_eq!(
-        vendor_costs(&db),
-        [("Alabaster of the Twelve".into(), Some("10 Planar Shard".into())), ("Ethereal Great Crossbow".into(), None)]
+        vendor_prices(&db),
+        [
+            ("Alabaster of the Twelve".into(), Some("Planar Shard".into()), Some(10)),
+            ("Ethereal Great Crossbow".into(), None, None)
+        ]
     );
     assert_eq!(source_rows(&db, "Bold Trinket"), ["event Treasure of Crystal Cove 0"]);
     assert!(source_rows(&db, "Acrobat's Ring").contains(&"event Treasure of Crystal Cove 0".to_string()));

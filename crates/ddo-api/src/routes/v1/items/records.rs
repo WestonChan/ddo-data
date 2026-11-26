@@ -210,7 +210,7 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
         db,
         ids,
         "SELECT vi.item_id AS owner_id, v.id, v.slug, v.name, v.location,
-        vi.cost, vi.is_rare, v.wiki_url FROM sources vi JOIN vendors v ON v.id = vi.vendor_id
+        vi.is_rare, v.wiki_url FROM sources vi JOIN vendors v ON v.id = vi.vendor_id
         WHERE vi.item_id IN ({ids}) ORDER BY vi.item_id, v.name",
     )?;
     convert_group_flags(&mut vendors, &["is_rare"]);

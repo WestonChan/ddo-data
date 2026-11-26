@@ -230,7 +230,6 @@
         {
           "character_level": null,
           "chest": "valgrim forge-bound 's chest",
-          "cost": null,
           "id": 5370347279111863,
           "is_rare": false,
           "kind": "quest",
@@ -244,7 +243,6 @@
         {
           "character_level": null,
           "chest": null,
-          "cost": null,
           "id": 7386339488196715,
           "is_rare": false,
           "kind": "quest",
@@ -405,7 +403,6 @@
         {
           "character_level": null,
           "chest": "end chest",
-          "cost": null,
           "id": 6022778267697502,
           "is_rare": false,
           "kind": "quest",

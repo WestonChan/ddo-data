@@ -864,8 +864,6 @@ CREATE TABLE IF NOT EXISTS vendor_offer_costs (
 
 -- The read-only source union exposes the one identifying column of its kind; other identifying columns are null.
 -- Exactly one of item_id and augment_id is set. Only quest and pack drops have loot_type and chest.
--- Every kind preserves rarity; only sagas have tier, only vendors have a generated cost string.
--- Unpriced vendor offers have null cost. Absent drop-text provenance is a paired null on every kind.
 CREATE VIEW IF NOT EXISTS sources AS
 SELECT owned.id * 9 + 0 AS id,
        'quest' AS kind,
@@ -883,7 +881,6 @@ SELECT owned.id * 9 + 0 AS id,
        owned.chest AS chest,
        owned.is_rare AS is_rare,
        NULL AS tier,
-       NULL AS cost,
        owned.drop_text_segment AS drop_text_segment,
        owned.source_match AS source_match
 FROM quest_drops owned
@@ -903,7 +900,6 @@ SELECT owned.id * 9 + 1,
        NULL,
        NULL,
        owned.is_rare,
-       NULL,
        NULL,
        owned.drop_text_segment,
        owned.source_match
@@ -925,7 +921,6 @@ SELECT owned.id * 9 + 2,
        NULL,
        owned.is_rare,
        owned.tier,
-       NULL,
        owned.drop_text_segment,
        owned.source_match
 FROM saga_rewards owned
@@ -945,7 +940,6 @@ SELECT owned.id * 9 + 3,
        owned.loot_type,
        owned.chest,
        owned.is_rare,
-       NULL,
        NULL,
        owned.drop_text_segment,
        owned.source_match
@@ -967,7 +961,6 @@ SELECT owned.id * 9 + 4,
        NULL,
        owned.is_rare,
        NULL,
-       NULL,
        owned.drop_text_segment,
        owned.source_match
 FROM challenge_rewards owned
@@ -987,7 +980,6 @@ SELECT owned.id * 9 + 5,
        NULL,
        NULL,
        owned.is_rare,
-       NULL,
        NULL,
        owned.drop_text_segment,
        owned.source_match
@@ -1009,12 +1001,6 @@ SELECT owned.id * 9 + 6,
        NULL,
        owned.is_rare,
        NULL,
-       (SELECT group_concat(cost.quantity || ' ' || CASE cost.ingredient_kind
-                WHEN 'vendor_currency' THEN currency.name ELSE ingredient.name END, ', ' ORDER BY cost.sort_order)
-            FROM vendor_offer_costs cost
-            LEFT JOIN vendor_currencies currency ON cost.ingredient_kind = 'vendor_currency' AND currency.id = cost.ingredient_id
-            LEFT JOIN crafting_ingredients ingredient ON cost.ingredient_kind = 'crafting_ingredient' AND ingredient.id = cost.ingredient_id
-            WHERE cost.offer_id = owned.id),
        owned.drop_text_segment,
        owned.source_match
 FROM vendor_offers owned
@@ -1035,7 +1021,6 @@ SELECT owned.id * 9 + 7,
        NULL,
        owned.is_rare,
        NULL,
-       NULL,
        owned.drop_text_segment,
        owned.source_match
 FROM event_rewards owned
@@ -1055,7 +1040,6 @@ SELECT owned.id * 9 + 8,
        NULL,
        NULL,
        owned.is_rare,
-       NULL,
        NULL,
        owned.drop_text_segment,
        owned.source_match

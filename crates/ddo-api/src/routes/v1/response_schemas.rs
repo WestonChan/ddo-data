@@ -195,8 +195,6 @@ fn schema_line_damage() -> RefOr<Schema> {
 pub(crate) struct LootSource {
     pub(crate) character_level: Option<i64>,
     pub(crate) chest: Option<String>,
-    #[schema(schema_with = schema_vendor_cost)]
-    pub(crate) cost: Option<String>,
     pub(crate) price: Vec<VendorPriceEntry>,
     #[schema(required = true)]
     pub(crate) id: Option<i64>,
@@ -1945,8 +1943,6 @@ pub(crate) struct ItemsDetailResponseStarterRewardsEntry {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ItemsDetailResponseVendorsEntry {
-    #[schema(schema_with = schema_vendor_cost)]
-    pub(crate) cost: Option<String>,
     pub(crate) price: Vec<VendorPriceEntry>,
     pub(crate) id: i64,
     pub(crate) slug: String,
@@ -2598,17 +2594,6 @@ pub(crate) struct VendorsPageResponse {
     pub(crate) vendors: Vec<VendorsPageResponseVendorsEntry>,
 }
 
-fn schema_vendor_cost() -> RefOr<Schema> {
-    utoipa::openapi::schema::ObjectBuilder::new()
-        .schema_type(utoipa::openapi::schema::SchemaType::from_iter([
-            utoipa::openapi::schema::Type::String,
-            utoipa::openapi::schema::Type::Null,
-        ]))
-        .description(Some("Deprecated display text generated from price; use price for ingredients and quantities."))
-        .deprecated(Some(utoipa::openapi::Deprecated::True))
-        .into()
-}
-
 #[derive(utoipa::ToSchema)]
 pub(crate) struct VendorPriceEntry {
     pub(crate) ingredient: String,
@@ -2617,8 +2602,6 @@ pub(crate) struct VendorPriceEntry {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct VendorsDetailResponseItemsEntry {
-    #[schema(schema_with = schema_vendor_cost)]
-    pub(crate) cost: Option<String>,
     pub(crate) price: Vec<VendorPriceEntry>,
     pub(crate) id: i64,
     pub(crate) slug: String,

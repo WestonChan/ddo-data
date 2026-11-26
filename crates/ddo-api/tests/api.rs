@@ -3473,11 +3473,11 @@ async fn loot_source_schemas_share_required_nullable_references() {
 }
 
 #[tokio::test]
-async fn vendor_price_schemas_share_entries_and_deprecate_cost() {
+async fn vendor_price_schemas_share_entries_without_display_cost() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     for name in ["LootSource", "VendorsDetailResponseItemsEntry", "ItemsDetailResponseVendorsEntry"] {
         let fields = &spec["components"]["schemas"][name]["properties"];
-        assert_eq!(fields["cost"]["deprecated"], true, "{name}");
+        assert!(fields.get("cost").is_none(), "{name}");
         assert_eq!(fields["price"]["items"]["$ref"], "#/components/schemas/VendorPriceEntry", "{name}");
     }
 }
@@ -5826,20 +5826,7 @@ async fn item_and_augment_detail_list_every_source_in_one_array() {
     let sources = band["sources"].as_array().unwrap();
     assert_eq!(
         keys_of(&sources[0]),
-        [
-            "character_level",
-            "chest",
-            "cost",
-            "id",
-            "is_rare",
-            "kind",
-            "loot_type",
-            "name",
-            "price",
-            "slug",
-            "tier",
-            "wiki_url"
-        ]
+        ["character_level", "chest", "id", "is_rare", "kind", "loot_type", "name", "price", "slug", "tier", "wiki_url"]
     );
     let source_summaries: Vec<(&str, &str, Option<&str>, Option<&str>)> = sources
         .iter()
@@ -6010,7 +5997,6 @@ async fn item_detail_lists_the_starter_level_that_earns_an_iconic_item() {
             "tier": null,
             "character_level": 15,
             "price": [],
-            "cost": null,
             "wiki_url": null
         }])
     );
@@ -6037,10 +6023,10 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
     assert_eq!(status, StatusCode::OK);
     assert_no_provenance(&detail);
     let items = detail["items"].as_array().unwrap();
-    assert_eq!(keys_of(&items[0]), ["cost", "id", "is_rare", "minimum_level", "name", "price", "slot", "slug"]);
+    assert_eq!(keys_of(&items[0]), ["id", "is_rare", "minimum_level", "name", "price", "slot", "slug"]);
     assert_eq!(
-        items.iter().map(|item| (item["name"].as_str().unwrap(), item["cost"].as_str())).collect::<Vec<_>>(),
-        [("Alabaster of the Twelve", Some("10 Planar Shard")), ("Ethereal Great Crossbow", None)]
+        items.iter().map(|item| item["name"].as_str().unwrap()).collect::<Vec<_>>(),
+        ["Alabaster of the Twelve", "Ethereal Great Crossbow"]
     );
     let (status, _, _) = get("/v1/vendors/999999").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
@@ -6053,7 +6039,6 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
             "name": "Morten Edgewright",
             "slug": "morten-edgewright",
             "location": "House Jorasco",
-            "cost": null,
             "price": [],
             "is_rare": false,
             "wiki_url": "https://ddowiki.com/page/Morten_Edgewright"
@@ -6067,11 +6052,23 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
     let vendor_source = alabaster["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "vendor");
     let vendor_source = vendor_source.unwrap();
     assert_eq!(vendor_source["price"], serde_json::json!([{ "ingredient": "Planar Shard", "quantity": 10 }]));
-    assert_eq!(vendor_source["cost"], "10 Planar Shard");
     assert_eq!(vendor_source["price"], items[0]["price"]);
     assert_eq!(vendor_source["price"], alabaster["vendors"][0]["price"]);
-    assert_eq!(vendor_source["cost"], alabaster["vendors"][0]["cost"]);
     assert_eq!(items[1]["price"], serde_json::json!([]));
+    for item in [&alabaster, &crossbow] {
+        let offer = items.iter().find(|offer| offer["id"] == item["id"]).unwrap();
+        let source = item["sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|source| source["kind"] == "vendor" && source["id"] == vendor["id"])
+            .unwrap();
+        let item_vendor = item["vendors"].as_array().unwrap().iter().find(|entry| entry["id"] == vendor["id"]).unwrap();
+        for surface in [offer, source, item_vendor] {
+            assert!(surface.get("cost").is_none(), "{surface}");
+            assert_eq!(surface["price"], offer["price"]);
+        }
+    }
 }
 
 #[tokio::test]

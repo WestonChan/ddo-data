@@ -311,7 +311,6 @@
     {
       "character_level": null,
       "chest": "end chest",
-      "cost": null,
       "id": 1037314677748664,
       "is_rare": false,
       "kind": "quest",
@@ -325,7 +324,6 @@
     {
       "character_level": null,
       "chest": null,
-      "cost": null,
       "id": 3230735725381711,
       "is_rare": false,
       "kind": "quest_chain",

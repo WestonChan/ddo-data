@@ -81,7 +81,7 @@ async fn vendor_detail(State(state): State<AppState>, EntityPath(id): EntityPath
             let mut vendor = json_row(db, &format!("{VENDOR_SELECT} WHERE v.id = ?1"), [id])?;
             let mut items = offered_items(
                 db,
-                "SELECT i.id, i.name, vi.cost, vi.is_rare, i.minimum_level, es.name AS slot
+                "SELECT i.id, i.name, vi.is_rare, i.minimum_level, es.name AS slot
                    FROM sources vi JOIN items i ON i.id = vi.item_id LEFT JOIN equipment_slots es ON es.id = i.slot_id
                   WHERE vi.kind = 'vendor' AND vi.vendor_id = ?1 ORDER BY i.name, i.id",
                 id,

@@ -336,7 +336,7 @@ pub(super) fn sources_via_many(
                 COALESCE(q.slug, c.slug, s.slug, p.slug, cs.slug, v.slug, e.slug) AS slug,
                 COALESCE(q.name, c.name, s.name, p.name, cs.name, v.name, e.name,
                          'Advance to level ' || loot.character_level) AS name,
-                loot.loot_type, loot.chest, loot.is_rare, loot.tier, loot.character_level, loot.cost,
+                loot.loot_type, loot.chest, loot.is_rare, loot.tier, loot.character_level,
                 COALESCE(c.wiki_url, s.wiki_url, cs.page, v.wiki_url, e.wiki_url) AS wiki_url
            FROM sources loot LEFT JOIN quests q ON q.id = loot.quest_id
            LEFT JOIN quest_chains c ON c.id = loot.chain_id LEFT JOIN sagas s ON s.id = loot.saga_id

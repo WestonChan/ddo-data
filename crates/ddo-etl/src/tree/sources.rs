@@ -9,7 +9,6 @@ use std::collections::BTreeMap;
 pub(super) struct SourceRecord {
     pub(super) chest: Option<String>,
     pub(super) price: Vec<crate::vendor_prices::VendorPrice>,
-    cost: Option<String>,
     pub(super) drop_text_segment: Option<String>,
     pub(super) is_rare: bool,
     pub(super) kind: String,
@@ -39,7 +38,7 @@ pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
                     WHEN 'event' THEN event.name
                     WHEN 'starter' THEN 'Advance to level ' || source.character_level
                 END,
-                source.loot_type, source.chest, source.is_rare, source.cost, source.drop_text_segment, offer.id, source.tier
+                source.loot_type, source.chest, source.is_rare, source.drop_text_segment, offer.id, source.tier
          FROM sources source
          LEFT JOIN quests quest ON quest.id = source.quest_id
          LEFT JOIN adventure_packs pack ON pack.id = source.pack_id
@@ -56,16 +55,15 @@ pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
             row.get::<_, Option<i64>>(1)?,
             SourceRecord {
                 kind: row.get(2)?,
-                tier: row.get(10)?,
+                tier: row.get(9)?,
                 name: row.get(3)?,
                 loot_type: row.get(4)?,
                 chest: row.get(5)?,
                 is_rare: row.get(6)?,
-                cost: row.get(7)?,
                 price: Vec::new(),
-                drop_text_segment: row.get(8)?,
+                drop_text_segment: row.get(7)?,
             },
-            row.get::<_, Option<i64>>(9)?,
+            row.get::<_, Option<i64>>(8)?,
         ))
     })? {
         let (item_id, augment_id, mut source, offer_id) = row?;
@@ -88,7 +86,6 @@ pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
                 source.loot_type.clone().unwrap_or_default(),
                 source.chest.clone().unwrap_or_default(),
                 source.is_rare,
-                source.cost.clone().unwrap_or_default(),
             )
         });
     }

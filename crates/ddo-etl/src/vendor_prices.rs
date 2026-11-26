@@ -1,4 +1,4 @@
-use anyhow::{ensure, Context, Result};
+use anyhow::{ensure, Result};
 use rusqlite::{params, Connection};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -6,10 +6,10 @@ use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-pub(crate) struct VendorPrice {
+pub struct VendorPrice {
     #[schemars(extend("x-reference-kind" = "vendor_currencies|crafting_ingredients"))]
-    pub(crate) ingredient: String,
-    pub(crate) quantity: i64,
+    pub ingredient: String,
+    pub quantity: i64,
 }
 
 pub(crate) fn prices_by_offer(db: &Connection) -> Result<BTreeMap<i64, Vec<VendorPrice>>> {
@@ -61,47 +61,9 @@ pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPric
     Ok(())
 }
 
-pub(crate) fn legacy_price(db: &Connection, text: &str) -> Result<Vec<VendorPrice>> {
-    let mut select = db.prepare("SELECT name FROM vendor_currencies UNION SELECT name FROM crafting_ingredients")?;
-    let names = select.query_map([], |row| row.get::<_, String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
-    let shared_suffix = text.split_whitespace().last().unwrap_or("");
-    text.split(',')
-        .map(|part| {
-            let part = part.trim().strip_prefix("and ").unwrap_or(part.trim());
-            let (quantity, ingredient) = part
-                .split_once(' ')
-                .and_then(|(quantity, ingredient)| quantity.parse::<i64>().ok().map(|quantity| (quantity, ingredient)))
-                .unwrap_or((1, part));
-            let exact = names.iter().filter(|name| name.as_str() == ingredient).collect::<Vec<_>>();
-            let matching = if exact.is_empty() {
-                let plural_matches = names
-                    .iter()
-                    .filter(|name| ingredient.trim_end_matches('s') == name.trim_end_matches('s'))
-                    .collect::<Vec<_>>();
-                if plural_matches.is_empty() {
-                    names
-                        .iter()
-                        .filter(|name| name.as_str() == format!("{ingredient} {shared_suffix}"))
-                        .collect::<Vec<_>>()
-                } else {
-                    plural_matches
-                }
-            } else {
-                exact
-            };
-            ensure!(
-                matching.len() == 1,
-                "price ingredient {ingredient:?} in {text:?} matches {} names",
-                matching.len()
-            );
-            Ok(VendorPrice { ingredient: (*matching.first().context("price has no ingredient")?).clone(), quantity })
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{insert_prices, legacy_price, prices_by_offer, VendorPrice};
+    use super::{insert_prices, prices_by_offer, VendorPrice};
     use rusqlite::Connection;
     use std::path::Path;
 
@@ -116,8 +78,6 @@ mod tests {
     #[test]
     fn price_rows_preserve_order_and_the_largest_positive_quantity() {
         let (db, offer) = fixture_offers();
-        let cost: Option<String> = db.query_row("SELECT cost FROM sources WHERE kind = 'vendor' AND item_id = (SELECT id FROM items WHERE name = 'Ethereal Great Crossbow')", [], |row| row.get(0)).unwrap();
-        assert_eq!(cost, None);
         assert!(!prices_by_offer(&db).unwrap().contains_key(&offer));
         let price = vec![
             VendorPrice { ingredient: "Silver Ingot".into(), quantity: i64::MAX },
@@ -125,9 +85,6 @@ mod tests {
         ];
         insert_prices(&db, offer, &price).unwrap();
         assert_eq!(prices_by_offer(&db).unwrap()[&offer], price);
-        let cost: String = db.query_row("SELECT cost FROM sources WHERE kind = 'vendor' AND item_id = (SELECT id FROM items WHERE name = 'Ethereal Great Crossbow')", [], |row| row.get(0)).unwrap();
-        assert_eq!(cost, "9223372036854775807 Silver Ingot, 1 Arcane Ingot");
-        assert_eq!(legacy_price(&db, &cost).unwrap(), price);
     }
 
     #[test]
@@ -142,29 +99,5 @@ mod tests {
             assert!(error.contains("Morten Edgewright") && error.contains("Ethereal Great Crossbow"), "{error}");
         }
         assert!(!prices_by_offer(&db).unwrap().contains_key(&offer));
-    }
-
-    #[test]
-    fn legacy_vendor_prices_resolve_powders_plurals_and_shared_ingredient_suffixes() {
-        let (db, _) = fixture_offers();
-        for (text, expected) in [
-            ("Eerie Scarab Powder", vec![("Eerie Scarab Powder", 1)]),
-            ("10 Planar Shards", vec![("Planar Shard", 10)]),
-            (
-                "1 Ethereal, 1 Arcane, and 1 Silver Ingot",
-                vec![("Ethereal Ingot", 1), ("Arcane Ingot", 1), ("Silver Ingot", 1)],
-            ),
-        ] {
-            assert_eq!(
-                legacy_price(&db, text).unwrap(),
-                expected
-                    .into_iter()
-                    .map(|(ingredient, quantity)| VendorPrice { ingredient: ingredient.into(), quantity })
-                    .collect::<Vec<_>>()
-            );
-        }
-        for invalid in ["", "1", "unknown", "1 Unknown Ingot", "9223372036854775808 Planar Shard"] {
-            assert!(legacy_price(&db, invalid).is_err(), "{invalid}");
-        }
     }
 }

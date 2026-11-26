@@ -1,3 +1,5 @@
+use super::VendorPrice;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WikiVendor {
     pub name: String,
@@ -9,29 +11,7 @@ pub struct WikiVendor {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum VendorItem {
-    Named(String),
-    Priced(PricedVendorItem),
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PricedVendorItem {
+pub struct VendorItem {
     pub name: String,
-    pub cost: Option<String>,
-}
-
-impl VendorItem {
-    pub fn name(&self) -> &str {
-        match self {
-            Self::Named(name) => name,
-            Self::Priced(item) => &item.name,
-        }
-    }
-
-    pub fn cost(&self) -> Option<&str> {
-        match self {
-            Self::Named(_) => None,
-            Self::Priced(item) => item.cost.as_deref(),
-        }
-    }
+    pub price: Vec<VendorPrice>,
 }

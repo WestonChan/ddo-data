@@ -111,7 +111,7 @@ pub(super) fn omit_unresolved_previous_facts(
     }
     for vendor in &mut wiki.vendors {
         references.retain_known_name("adventure_packs", &mut vendor.pack);
-        vendor.items.retain(|item| references.contains("items", item.name()));
+        vendor.items.retain(|item| references.contains("items", &item.name));
     }
     for event in &mut wiki.events {
         event.items.retain(|name| references.contains("items", name));

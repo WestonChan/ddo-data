@@ -2242,6 +2242,52 @@ fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
 }
 
 #[test]
+fn vendor_prices_survive_both_xml_builds() {
+    let ours = fixture::database(|root| {
+        fixture::append_to_file(
+            root.join("packs/shared/gear/alabaster-of-the-twelve.toml"),
+            "\n[[source.price]]\ningredient='Thunder-Forged Dwarven Ingot'\nquantity=2\n",
+        );
+    });
+    let scratch = tempfile::tempdir().unwrap();
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let source = scratch.path().join("source");
+    copy_tree(&fixtures.join("DataFiles"), &source);
+    copy_data_icons_into_source(&fixtures.join("data"), &source, scratch.path());
+    let version = ours
+        .query_row("SELECT upstream_sha,built_at FROM dataset_version", [], |row| {
+            Ok(DatasetVersion { upstream_sha: row.get(0)?, built_at: row.get(1)? })
+        })
+        .unwrap();
+    let prices = |db: &Connection| {
+        db.prepare("SELECT vendor.slug,item.slug,cost.ingredient_kind,COALESCE(currency.slug,ingredient.slug),cost.quantity,cost.sort_order
+            FROM vendor_offer_costs cost JOIN vendor_offers offer ON offer.id=cost.offer_id
+            JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON item.id=offer.item_id
+            LEFT JOIN vendor_currencies currency ON cost.ingredient_kind='vendor_currency' AND currency.id=cost.ingredient_id
+            LEFT JOIN crafting_ingredients ingredient ON cost.ingredient_kind='crafting_ingredient' AND ingredient.id=cost.ingredient_id
+            ORDER BY vendor.slug,item.slug,cost.sort_order")
+            .unwrap().query_map([], |row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,String>(2)?,row.get::<_,String>(3)?,row.get::<_,i64>(4)?,row.get::<_,i64>(5)?)))
+            .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    let expected = prices(&ours);
+    assert_eq!(
+        expected.iter().map(|line| (line.2.as_str(), line.3.as_str(), line.4, line.5)).collect::<Vec<_>>(),
+        [("vendor_currency", "planar-shard", 10, 0), ("crafting_ingredient", "thunder-forged-dwarven-ingot", 2, 1)]
+    );
+    for previous in [true, false] {
+        let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
+            &source,
+            &ours,
+            &version,
+            previous,
+            &scratch.path().join(if previous { "previous" } else { "new" }),
+        )
+        .unwrap();
+        assert_eq!(prices(&normalized.db), expected, "previous={previous}");
+    }
+}
+
+#[test]
 fn item_placeholder_marks_survive_both_xml_builds_and_a_no_op_import() {
     for marked in [true, false] {
         let ours = fixture::database(|root| {

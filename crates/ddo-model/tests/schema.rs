@@ -1156,7 +1156,6 @@ fn sources_record_the_chest_and_drop_text_provenance() {
             "chest",
             "is_rare",
             "tier",
-            "cost",
             "drop_text_segment",
             "source_match"
         ]

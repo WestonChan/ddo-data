@@ -9,6 +9,7 @@ mod quest_series;
 mod quests;
 mod vendors;
 
+pub use crate::vendor_prices::VendorPrice;
 pub use augments::WikiAugment;
 pub use bonuses::WikiBonus;
 pub use crafting::{
@@ -24,7 +25,7 @@ pub use quest_series::{
     WikiQuestSeries, WikiSaga,
 };
 pub use quests::WikiQuest;
-pub use vendors::{PricedVendorItem, VendorItem, WikiVendor};
+pub use vendors::{VendorItem, WikiVendor};
 
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct WikiOverrides {
