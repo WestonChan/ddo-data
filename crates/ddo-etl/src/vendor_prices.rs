@@ -116,6 +116,9 @@ mod tests {
     #[test]
     fn price_rows_preserve_order_and_the_largest_positive_quantity() {
         let (db, offer) = fixture_offers();
+        let cost: Option<String> = db.query_row("SELECT cost FROM sources WHERE kind = 'vendor' AND item_id = (SELECT id FROM items WHERE name = 'Ethereal Great Crossbow')", [], |row| row.get(0)).unwrap();
+        assert_eq!(cost, None);
+        assert!(!prices_by_offer(&db).unwrap().contains_key(&offer));
         let price = vec![
             VendorPrice { ingredient: "Silver Ingot".into(), quantity: i64::MAX },
             VendorPrice { ingredient: "Arcane Ingot".into(), quantity: 1 },

@@ -374,6 +374,99 @@ fn authored_db_built_once() -> &'static Path {
 }
 
 #[test]
+fn crafting_system_item_facts_match_the_recorded_table() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    let expected = [
+        ("alchemical-crafting", 1, 1, 1, 0, 67),
+        ("augmentation-altar", 1, 1, 1, 0, 22),
+        ("catalyst-crafting", 1, 1, 1, 0, 84),
+        ("cauldron-of-cadence", 1, 1, 1, 0, 84),
+        ("cauldron-of-sora-katra", 1, 1, 1, 0, 130),
+        ("dampened", 1, 1, 1, 0, 4),
+        ("deck-of-many-curses", 0, 1, 1, 1, 0),
+        ("dinosaur-bone-crafting", 1, 1, 1, 0, 123),
+        ("dragonscale-armor", 1, 1, 1, 0, 30),
+        ("dragontouched-armor", 1, 1, 1, 0, 6),
+        ("dusty-old-treasure-of-crystal-cove", 1, 1, 1, 0, 30),
+        ("epic-crafting", 1, 1, 1, 0, 218),
+        ("esoteric-table", 1, 1, 1, 0, 10),
+        ("essence-crafting", 1, 1, 1, 0, 64),
+        ("eveningstar-challenge-crafting", 1, 1, 1, 0, 9),
+        ("eveningstar-commendations", 1, 1, 1, 0, 1),
+        ("fountain-of-necrotic-might", 1, 1, 1, 0, 46),
+        ("green-steel-items", 1, 1, 1, 0, 47),
+        ("handwraps-to-collar-conversion", 0, 1, 1, 1, 0),
+        ("incredible-potential", 1, 1, 1, 0, 33),
+        ("legendary-crafting", 1, 1, 1, 0, 217),
+        ("legendary-green-steel-items", 1, 1, 1, 0, 48),
+        ("lost-purpose", 1, 1, 1, 0, 44),
+        ("mikrom-sum", 1, 1, 1, 0, 29),
+        ("nearly-complete", 1, 1, 1, 0, 150),
+        ("nearly-finished", 1, 1, 1, 0, 63),
+        ("nebula-fragment-crafting", 1, 1, 1, 0, 15),
+        ("reaper-forge", 0, 1, 1, 1, 0),
+        ("restored-dragoncraft-armor", 1, 0, 1, 0, 5),
+        ("restored-elfcraft-armor", 1, 0, 1, 0, 5),
+        ("restored-giantcraft-armor", 1, 0, 1, 0, 5),
+        ("ritual-table", 1, 1, 1, 0, 91),
+        ("rune-arm-reset", 0, 1, 1, 1, 0),
+        ("schism-shard-crafting", 1, 1, 1, 0, 9),
+        ("sealed-altar", 1, 0, 1, 0, 90),
+        ("shield-of-legend", 1, 0, 1, 0, 7),
+        ("slave-lords-crafting", 1, 1, 1, 0, 27),
+        ("soulforge", 0, 1, 0, 0, 0),
+        ("stone-of-change", 1, 1, 1, 0, 6),
+        ("stormreaver-monument", 1, 1, 1, 0, 24),
+        ("suppressed-power", 1, 1, 1, 0, 20),
+        ("syranian-forged-weaponry", 1, 0, 1, 0, 80),
+        ("thieves-tools-construction", 0, 1, 0, 1, 0),
+        ("thunder-forged", 1, 1, 1, 0, 50),
+        ("tome-of-untold-legends", 1, 0, 1, 0, 8),
+        ("trace-of-madness", 1, 1, 1, 0, 27),
+        ("trapmaking", 0, 0, 0, 0, 0),
+        ("treasure-of-crystal-cove-hat-upgrades", 1, 1, 1, 0, 5),
+        ("unholy-defiler-of-the-hidden-hand", 1, 0, 1, 0, 114),
+        ("vaults-of-the-artificers", 1, 1, 1, 0, 140),
+        ("viktranium-experiment-crafting", 1, 1, 1, 0, 349),
+        ("weaponry-of-the-golden-age", 1, 0, 1, 0, 100),
+        ("zhentarim-attuned", 1, 1, 1, 0, 6),
+    ];
+    let mut query = db
+        .prepare(
+            "SELECT system.slug, facts.has_items, facts.has_item_input, facts.has_item_output,
+                facts.can_apply_to_any_item,
+                (SELECT COUNT(*) FROM crafting_system_items members
+                 JOIN items item ON item.id = members.item_id
+                 WHERE members.crafting_system_id = system.id AND NOT item.is_legacy)
+         FROM crafting_systems system
+         JOIN crafting_system_item_facts facts ON facts.crafting_system_id = system.id
+         ORDER BY system.slug",
+        )
+        .unwrap();
+    let actual = query
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, i64>(1)?,
+                row.get::<_, i64>(2)?,
+                row.get::<_, i64>(3)?,
+                row.get::<_, i64>(4)?,
+                row.get::<_, i64>(5)?,
+            ))
+        })
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    let expected = expected
+        .into_iter()
+        .map(|(slug, has_items, input, output, any_item, count)| {
+            (slug.to_string(), has_items, input, output, any_item, count)
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(actual, expected);
+}
+
+#[test]
 fn authored_crafting_systems_derive_or_state_complete_item_facts() {
     let db = Connection::open(authored_db_built_once()).unwrap();
     let report = integrity_report(&db, &IntegrityOptions { allowed_empty_tables: Vec::new() }).unwrap();
