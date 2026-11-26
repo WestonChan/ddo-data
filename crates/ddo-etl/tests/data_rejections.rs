@@ -15,6 +15,25 @@ fn crafting_row_error(rows: &str) -> String {
 }
 
 #[test]
+fn item_rule_files_reject_invalid_conditions() {
+    let path = "packs/shared/item-rules/fixture-attuned-weapons.toml";
+    for (condition, expected) in [
+        ("category=[]", "needs at least one value"),
+        ("category=['Weapons']", "CHECK constraint"),
+        ("item_type=['']", "CHECK constraint"),
+        ("equipment_slot=['Head','Head']", "UNIQUE constraint"),
+        ("unknown=['Weapon']", "unknown item fact"),
+    ] {
+        let error = fixture::data_build_error(|root| {
+            let file = root.join(path);
+            let original = std::fs::read_to_string(&file).unwrap();
+            std::fs::write(file, original.replace("category = [\"Weapon\"]", condition)).unwrap();
+        });
+        assert!(error.contains(path) && error.contains(expected), "{condition}: {error}");
+    }
+}
+
+#[test]
 fn crafting_system_files_reject_the_removed_npc_field() {
     let path = "packs/shared/crafting/catalyst-crafting/crafting.toml";
     let error = fixture::data_build_error(|root| {

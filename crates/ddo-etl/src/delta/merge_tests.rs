@@ -48,7 +48,7 @@ fn an_incoming_retired_socket_type_keeps_the_authored_socket_array() {
 }
 
 pub(super) fn crafting_reference_database() -> Connection {
-    let db = fixture_database();
+    let db = ordinary_fixture_database("");
     db.execute_batch("INSERT INTO crafting_systems (id,slug,name,page) VALUES (-1,'test-system','Test system','Test'),(-2,'other-system','Other system','Other');
         INSERT INTO crafting_steps (id,system_id,name,sort_order) VALUES (-1,-1,'Test step',0),(-2,-2,'Test step',0);
         INSERT INTO crafting_recipes (id,system_id,step_id,tier,option,sort_order) VALUES (-1,-1,-1,'any','Test recipe',0);
@@ -64,7 +64,7 @@ fn a_recipe_keeps_its_step_when_only_the_recipe_array_changes() {
     let new = crafting_reference_database();
     let mut ours = crafting_reference_database();
     new.execute("UPDATE crafting_recipes SET note='Changed recipe' WHERE id=-1", []).unwrap();
-    ours.execute_batch("PRAGMA foreign_keys=OFF; UPDATE crafting_steps SET id=-20 WHERE id=-1; UPDATE crafting_recipes SET step_id=-20; PRAGMA foreign_keys=ON;").unwrap();
+    ours.execute_batch("PRAGMA foreign_keys=OFF; UPDATE crafting_steps SET id=-20 WHERE id=-1; UPDATE crafting_recipes SET step_id=-20 WHERE step_id=-1; PRAGMA foreign_keys=ON;").unwrap();
     let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
     assert!(outcome.conflicts.is_empty());
     let recipe: (i64, String) = ours
@@ -83,14 +83,16 @@ fn a_set_option_reference_survives_an_unrelated_set_change() {
     let mut ours = crafting_reference_database();
     for db in [&previous, &new, &ours] {
         db.execute("INSERT INTO crafting_recipe_set_options VALUES (-1,-1)", []).unwrap();
-        db.execute("UPDATE crafting_recipes SET step_id=NULL", []).unwrap();
+        db.execute("UPDATE crafting_recipes SET step_id=NULL WHERE id=-1", []).unwrap();
     }
     new.execute("UPDATE socket_options SET description='Changed other choice' WHERE id=-2", []).unwrap();
     new.execute("UPDATE crafting_recipes SET note='Changed recipe' WHERE id=-1", []).unwrap();
     let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
     assert!(outcome.conflicts.is_empty());
     assert_eq!(
-        ours.query_row("SELECT option_id FROM crafting_recipe_set_options", [], |row| row.get::<_, i64>(0)).unwrap(),
+        ours.query_row("SELECT chosen.option_id FROM crafting_recipe_set_options chosen JOIN crafting_recipes recipe ON recipe.id=chosen.recipe_id WHERE recipe.system_id=-1 AND recipe.sort_order=0", [], |row| row
+            .get::<_, i64>(0))
+            .unwrap(),
         -1
     );
     assert_foreign_keys(&ours);
@@ -120,7 +122,7 @@ fn removing_a_step_referenced_by_a_kept_recipe_is_declined() {
     let new = crafting_reference_database();
     let mut ours = crafting_reference_database();
     for db in [&previous, &new] {
-        db.execute("UPDATE crafting_recipes SET step_id=NULL", []).unwrap();
+        db.execute("UPDATE crafting_recipes SET step_id=NULL WHERE id=-1", []).unwrap();
     }
     new.execute("DELETE FROM crafting_steps WHERE id=-1", []).unwrap();
     let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
@@ -139,7 +141,7 @@ fn declining_one_step_removal_preserves_its_whole_array() {
             .unwrap();
     }
     for db in [&previous, &new] {
-        db.execute("UPDATE crafting_recipes SET step_id=NULL", []).unwrap();
+        db.execute("UPDATE crafting_recipes SET step_id=NULL WHERE id=-1", []).unwrap();
     }
     new.execute("DELETE FROM crafting_steps WHERE system_id=-1", []).unwrap();
     let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();

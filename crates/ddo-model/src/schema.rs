@@ -1,10 +1,10 @@
 use crate::enums::{
     AbilityOwner, ArmorType, CorrectionKind, CraftingTier, EnhancementTreeKind, FeatSource, Handedness, ItemCategory,
-    LootType, ModifierSource, Provenance, RequirementGroupKind, RequirementOwner, SagaTier, SaveProgression,
+    ItemFact, LootType, ModifierSource, Provenance, RequirementGroupKind, RequirementOwner, SagaTier, SaveProgression,
 };
 use std::sync::LazyLock;
 
-pub const SCHEMA_VERSION: i64 = 51;
+pub const SCHEMA_VERSION: i64 = 52;
 
 pub const CRAFTING_INGREDIENT_USES: &str = "SELECT cost.ingredient_id,recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE cost.ingredient_id IS NOT NULL
             UNION SELECT cost.ingredient_id,step.system_id FROM crafting_step_costs cost JOIN crafting_steps step ON step.id=cost.step_id WHERE cost.ingredient_id IS NOT NULL
@@ -19,6 +19,12 @@ fn sql_in_clause<'a>(allowed_values: impl Iterator<Item = &'a str>) -> String {
 static DDL: LazyLock<String> = LazyLock::new(|| {
     let entity_kind = sql_in_clause(crate::enums::EntityKind::ALL.iter().map(|kind| kind.as_str()));
     let item_category = sql_in_clause(ItemCategory::ALL.iter().map(|c| c.as_str()));
+    let item_fact = sql_in_clause(ItemFact::ALL.iter().map(|fact| fact.as_str()));
+    let item_fact_matches = ItemFact::ALL
+        .iter()
+        .map(|fact| format!("(condition.fact = '{}' AND ({}))", fact.as_str(), fact.predicate_sql()))
+        .collect::<Vec<_>>()
+        .join(" OR ");
     let provenance = sql_in_clause(Provenance::ALL.iter().map(|s| s.as_str()));
     let handedness = sql_in_clause(Handedness::ALL.iter().map(|h| h.as_str()));
     let armor_type = sql_in_clause(ArmorType::ALL.iter().map(|a| a.as_str()));
@@ -1591,6 +1597,58 @@ CREATE TABLE IF NOT EXISTS crafting_step_costs (
     CHECK ((ingredient_id IS NULL) <> (item_id IS NULL)),
     PRIMARY KEY (step_id, tier, sort_order)
 );
+
+CREATE TABLE IF NOT EXISTS item_lists (
+    id INTEGER PRIMARY KEY,
+    slug TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL UNIQUE CHECK (trim(name) <> '')
+);
+
+CREATE TABLE IF NOT EXISTS item_list_members (
+    list_id INTEGER NOT NULL REFERENCES item_lists(id) ON DELETE CASCADE,
+    item_id INTEGER NOT NULL REFERENCES items(id),
+    sort_order INTEGER NOT NULL CHECK (sort_order >= 0),
+    PRIMARY KEY (list_id, sort_order),
+    UNIQUE (list_id, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS item_rules (
+    id INTEGER PRIMARY KEY,
+    slug TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL UNIQUE CHECK (trim(name) <> ''),
+    requirement TEXT CHECK (requirement IS NULL OR trim(requirement) <> '')
+);
+
+CREATE TABLE IF NOT EXISTS item_rule_alternatives (
+    id INTEGER PRIMARY KEY,
+    item_rule_id INTEGER NOT NULL REFERENCES item_rules(id) ON DELETE CASCADE,
+    sort_order INTEGER NOT NULL CHECK (sort_order >= 0),
+    UNIQUE (item_rule_id, sort_order)
+);
+
+CREATE TABLE IF NOT EXISTS item_rule_conditions (
+    alternative_id INTEGER NOT NULL REFERENCES item_rule_alternatives(id) ON DELETE CASCADE,
+    fact TEXT NOT NULL CHECK (fact {item_fact}),
+    value TEXT NOT NULL CHECK (trim(value) <> ''),
+    sort_order INTEGER NOT NULL CHECK (sort_order >= 0),
+    PRIMARY KEY (alternative_id, fact, value),
+    CHECK (fact <> 'category' OR value {item_category})
+);
+
+CREATE VIEW IF NOT EXISTS item_rule_items (item_rule_id, item_id) AS
+SELECT DISTINCT alternative.item_rule_id, item.id
+FROM item_rule_alternatives alternative CROSS JOIN items item
+WHERE NOT EXISTS (
+    SELECT 1 FROM item_rule_conditions condition
+    WHERE condition.alternative_id = alternative.id
+    GROUP BY condition.fact
+    HAVING NOT MAX(COALESCE({item_fact_matches}, 0))
+);
+
+CREATE VIEW IF NOT EXISTS accepted_items (item_list_id, item_rule_id, item_id) AS
+SELECT list_id, NULL, item_id FROM item_list_members
+UNION ALL
+SELECT NULL, item_rule_id, item_id FROM item_rule_items;
 
 CREATE TABLE IF NOT EXISTS crafting_ingredients (
     id        INTEGER PRIMARY KEY,

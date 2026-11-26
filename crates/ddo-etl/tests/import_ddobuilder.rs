@@ -3313,6 +3313,94 @@ impl ImportWorld {
 }
 
 #[test]
+fn item_lists_and_rules_survive_both_import_builds_and_missing_previous_members() {
+    let world = ImportWorld::with_sources(
+        fixture::groupings(),
+        Corrections::default(),
+        WikiOverrides::default(),
+        |source| {
+            std::fs::create_dir_all(source.join("Items")).unwrap();
+            std::fs::write(source.join("Items/First Member.item"),
+                "<Items><Item><Name>First Member</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>First member.</Description></Item></Items>").unwrap();
+        },
+    );
+    world.edit("INSERT INTO items (slug,name,slot_id,item_category,minimum_level,wiki_url) SELECT 'later-member','Later Member',id,'Jewelry',1,'https://ddowiki.com/page/Item:Later_Member' FROM equipment_slots WHERE name='Trinket';
+        INSERT INTO item_lists (id,slug,name) VALUES (-1,'import-members','Import Members');
+        INSERT INTO item_list_members (list_id,item_id,sort_order) SELECT -1,id,CASE name WHEN 'First Member' THEN 0 ELSE 1 END FROM items WHERE name IN ('First Member','Later Member');
+        INSERT INTO item_rules (id,slug,name,requirement) VALUES (-1,'import-rule','Import Rule','Attuned');
+        INSERT INTO item_rule_alternatives (id,item_rule_id,sort_order) VALUES (-1,-1,0),(-2,-1,1),(-3,-1,2);
+        INSERT INTO item_rule_conditions (alternative_id,fact,value,sort_order) VALUES (-1,'category','Jewelry',0),(-1,'equipment_slot','Trinket',0),(-2,'item_type','Orb',0);");
+    std::fs::write(world.options.source_dir.join("Items/Later Member.item"),
+        "<Items><Item><Name>Later Member</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Later member.</Description></Item></Items>").unwrap();
+    let ours = world.database();
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let corrections = Corrections::from_database(&ours).unwrap();
+    let version = DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-26T00:00:00Z".into() };
+    let mut previous = Connection::open_in_memory().unwrap();
+    build::build_previous_database(
+        fixture::groupings(),
+        &world.options.previous_dir,
+        &wiki,
+        &corrections,
+        &mut previous,
+        &version,
+    )
+    .unwrap();
+    let mut current = Connection::open_in_memory().unwrap();
+    build::build_database(fixture::groupings(), &world.options.source_dir, &wiki, &corrections, &mut current, &version)
+        .unwrap();
+    for (db, expected_members) in [(&previous, vec!["First Member"]), (&current, vec!["First Member", "Later Member"])]
+    {
+        assert_eq!(
+            db.query_row("SELECT COUNT(*) FROM item_rule_alternatives", [], |row| row.get::<_, i64>(0)).unwrap(),
+            3
+        );
+        let members = db.prepare("SELECT item.name FROM item_list_members member JOIN items item ON item.id=member.item_id JOIN item_lists list ON list.id=member.list_id WHERE list.slug='import-members' ORDER BY member.sort_order")
+            .unwrap().query_map([], |row| row.get::<_, String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        assert_eq!(members, expected_members);
+        assert_eq!(
+            db.query_row("SELECT requirement FROM item_rules WHERE slug='import-rule'", [], |row| row
+                .get::<_, String>(0))
+                .unwrap(),
+            "Attuned"
+        );
+        let conditions = db.prepare("SELECT alternative.sort_order,condition.fact,condition.value,condition.sort_order FROM item_rule_conditions condition JOIN item_rule_alternatives alternative ON alternative.id=condition.alternative_id JOIN item_rules rule ON rule.id=alternative.item_rule_id WHERE rule.slug='import-rule' ORDER BY alternative.sort_order,condition.fact,condition.sort_order")
+            .unwrap().query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?, row.get::<_, i64>(3)?)))
+            .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        assert_eq!(
+            conditions,
+            [
+                (0, "category".into(), "Jewelry".into(), 0),
+                (0, "equipment_slot".into(), "Trinket".into(), 0),
+                (1, "item_type".into(), "Orb".into(), 0)
+            ]
+        );
+    }
+    let mut previous_with_all_members = Connection::open_in_memory().unwrap();
+    build::build_previous_database(
+        fixture::groupings(),
+        &world.options.source_dir,
+        &wiki,
+        &corrections,
+        &mut previous_with_all_members,
+        &version,
+    )
+    .unwrap();
+    assert_overlay_tables_match(&previous_with_all_members, &current);
+    let error = build::build_database(
+        fixture::groupings(),
+        &world.options.previous_dir,
+        &wiki,
+        &corrections,
+        &mut Connection::open_in_memory().unwrap(),
+        &version,
+    )
+    .unwrap_err();
+    let message = format!("{error:#}");
+    assert!(message.contains("import-members.toml") && message.contains("Later Member"), "{message}");
+}
+
+#[test]
 fn previous_xml_skips_later_named_wiki_facts_but_new_xml_stays_strict() {
     let mut world = ImportWorld::new(Corrections::default());
     let db = world.database();

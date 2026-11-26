@@ -1,0 +1,13 @@
+name = "Fixture Attuned Weapons"
+requirement = "Attuned"
+
+[[alternative]]
+category = ["Weapon"]
+
+[[alternative]]
+item_type = ["Orb"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Test"
+read = "2026-11-26"
+note = "Fixture rule eligibility."

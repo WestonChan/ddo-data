@@ -190,6 +190,32 @@ path = "data/.schemas/item.schema.json"
 
 [[rule]]
 include = [
+    "data/packs/*/item-lists/*.toml",
+    "data/packs/free-to-play/*/item-lists/*.toml",
+    "data/packs/*/crafting/*/item-lists/*.toml",
+    "data/packs/free-to-play/*/crafting/*/item-lists/*.toml",
+    "data/packs/*/vendors/*/item-lists/*.toml",
+    "data/packs/free-to-play/*/vendors/*/item-lists/*.toml",
+]
+
+[rule.schema]
+path = "data/.schemas/item-list.schema.json"
+
+[[rule]]
+include = [
+    "data/packs/*/item-rules/*.toml",
+    "data/packs/free-to-play/*/item-rules/*.toml",
+    "data/packs/*/crafting/*/item-rules/*.toml",
+    "data/packs/free-to-play/*/crafting/*/item-rules/*.toml",
+    "data/packs/*/vendors/*/item-rules/*.toml",
+    "data/packs/free-to-play/*/vendors/*/item-rules/*.toml",
+]
+
+[rule.schema]
+path = "data/.schemas/item-rule.schema.json"
+
+[[rule]]
+include = [
     "data/effects/item-materials.toml",
 ]
 

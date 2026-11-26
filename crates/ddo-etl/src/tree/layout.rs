@@ -328,6 +328,8 @@ fn pack_folder(path: &Path) -> PathBuf {
                         | "gear"
                         | "augments"
                         | "sockets"
+                        | "item-lists"
+                        | "item-rules"
                 )
             )
         {
@@ -366,6 +368,9 @@ pub(super) fn expected_reference_path(table: &str, name: &str, referring: &Path)
                 },
                 format!("{record}.toml"),
             ))
+        }
+        "item_lists" | "item_rules" => {
+            return Ok(folders["referencing pack"].join(table.replace('_', "-")).join(format!("{identity}.toml")));
         }
         "effects" => Some((FolderPlacement::Effect(""), format!("{identity}.toml"))),
         "effect_tier_groups" => Some((FolderPlacement::Effect("tiers"), format!("{identity}.toml"))),
@@ -483,6 +488,16 @@ impl ExportLayout {
                 .transpose()?;
             if let Some(path) = parent {
                 paths.insert((kind.clone(), id), path);
+            }
+        }
+        for table in ["item_lists", "item_rules"] {
+            let mut query = db.prepare(&format!("SELECT id,slug FROM {table}"))?;
+            for row in query.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))? {
+                let (id, identity) = row?;
+                paths.insert(
+                    (table.into(), id),
+                    PathBuf::from("packs/shared").join(table.replace('_', "-")).join(format!("{identity}.toml")),
+                );
             }
         }
         let mut ingredient_systems = BTreeMap::<i64, BTreeSet<i64>>::new();

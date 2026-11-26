@@ -22,6 +22,8 @@ pub(super) fn apply_wiki_overrides(
     report: &mut BuildReport,
     omitted_recipe_set_options: &[OmittedRecipeSetOption],
 ) -> Result<()> {
+    insert_wiki_item_lists(transaction, &wiki_overrides.item_lists)?;
+    insert_wiki_item_rules(transaction, &wiki_overrides.item_rules)?;
     for quest_loot in &wiki_overrides.quest_loot {
         let citation = format!("wiki quest_loot {:?} ({})", quest_loot.name, quest_loot.file_name);
         let quest_id = references.id(transaction, "quests", &quest_loot.name)?.with_context(|| {
@@ -99,6 +101,31 @@ pub(super) fn apply_wiki_overrides(
             omitted_recipe_set_options,
         )
         .with_context(|| format!("wiki {} crafting {:?}", crafting_system.file_name, crafting_system.name))?;
+    }
+    Ok(())
+}
+
+fn insert_wiki_item_lists(transaction: &Transaction, lists: &[crate::wiki::WikiItemList]) -> Result<()> {
+    for list in lists {
+        let slug = crate::tree::slug(&list.name);
+        let id = crate::tree::xml_overlay_id("item_lists", &slug)?;
+        transaction.execute("INSERT INTO item_lists (id,slug,name) VALUES (?1,?2,?3)", params![id, slug, list.name])?;
+        crate::tree::ItemListMember::insert_members(transaction, id, &list.items)
+            .with_context(|| format!("wiki {} item list {:?}", list.file_name, list.name))?;
+    }
+    Ok(())
+}
+
+fn insert_wiki_item_rules(transaction: &Transaction, rules: &[crate::wiki::WikiItemRule]) -> Result<()> {
+    for rule in rules {
+        let slug = crate::tree::slug(&rule.name);
+        let id = crate::tree::xml_overlay_id("item_rules", &slug)?;
+        transaction.execute(
+            "INSERT INTO item_rules (id,slug,name,requirement) VALUES (?1,?2,?3,?4)",
+            params![id, slug, rule.name, rule.requirement],
+        )?;
+        crate::tree::ItemRuleAlternative::insert_alternatives(transaction, id, &rule.alternatives)
+            .with_context(|| format!("wiki {} item rule {:?}", rule.file_name, rule.name))?;
     }
     Ok(())
 }

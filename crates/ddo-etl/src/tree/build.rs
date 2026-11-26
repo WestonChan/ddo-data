@@ -208,6 +208,8 @@ fn file_build_order(file: &SourceFile) -> u8 {
         | SourceFile::Exceptions(_)
         | SourceFile::VendorCurrencies(_)
         | SourceFile::CraftingIngredient(_)
+        | SourceFile::ItemList(_)
+        | SourceFile::ItemRule(_)
         | SourceFile::UpstreamCommit(_) => 0,
         SourceFile::WeaponTypes(_)
         | SourceFile::Stat(_)
@@ -411,6 +413,14 @@ fn write_data_file(
             validate_entity_file_name(path, &slug(&file.name), folder_owned, None)?;
             return Ok(Some(file.write_crafting_system(db, path, ids)?));
         }
+        SourceFile::ItemList(file) => {
+            validate_entity_file_name(path, &slug(&file.name), false, None)?;
+            return Ok(Some(file.write_list(db, path, ids)?));
+        }
+        SourceFile::ItemRule(file) => {
+            validate_entity_file_name(path, &slug(&file.name), false, None)?;
+            return Ok(Some(file.write_rule(db, path, ids)?));
+        }
         SourceFile::CraftingIngredient(file) => {
             let identity = qualified_slug(&file.name, file.variant.as_deref());
             validate_entity_file_name(path, &identity, false, None)?;
@@ -598,6 +608,15 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
     let mut set_options = BTreeMap::new();
     for (path, file, id) in &inserted_files {
         match file {
+            SourceFile::ItemList(file) => {
+                if let Err(error) = super::ItemListMember::insert_members(
+                    &transaction,
+                    id.context("item list has no identity")?,
+                    &file.item,
+                ) {
+                    validation_errors.push(format!("{}: item list {:?}: {error:#}", path.display(), file.name));
+                }
+            }
             SourceFile::SocketOptionSet(file) => {
                 set_options.insert(
                     super::socket_option_set_slug(&file.label, &file.name, file.variant.as_deref()),

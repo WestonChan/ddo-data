@@ -1,0 +1,10 @@
+name = "Template Item Rule"
+requirement = "Attuned"
+
+[[alternative]]
+category = ["Weapon"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Template"
+read = "2026-10-18"
+note = "Template: the page read and what it confirms."

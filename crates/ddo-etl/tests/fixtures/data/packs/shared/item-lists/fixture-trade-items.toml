@@ -1,0 +1,12 @@
+name = "Fixture Trade Items"
+
+[[item]]
+name = "Ethereal Great Crossbow"
+
+[[item]]
+name = "Acrobat's Ring"
+
+[[citation]]
+url = "https://ddowiki.com/page/Test"
+read = "2026-11-26"
+note = "Fixture list membership."

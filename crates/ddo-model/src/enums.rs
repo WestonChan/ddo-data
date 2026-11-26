@@ -492,6 +492,62 @@ impl ItemCategory {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub enum ItemFact {
+    Category,
+    EquipmentSlot,
+    ItemType,
+}
+
+impl ItemFact {
+    pub const ALL: &[Self] = &[Self::Category, Self::EquipmentSlot, Self::ItemType];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Category => "category",
+            Self::EquipmentSlot => "equipment_slot",
+            Self::ItemType => "item_type",
+        }
+    }
+
+    pub const fn predicate_sql(self) -> &'static str {
+        match self {
+            Self::Category => "item.item_category = condition.value",
+            Self::EquipmentSlot => "item.slot_id IN (SELECT id FROM equipment_slots WHERE name = condition.value)",
+            Self::ItemType => "item.item_type = condition.value",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        Self::ALL.iter().copied().find(|fact| fact.as_str() == text)
+    }
+}
+
+impl From<ItemFact> for String {
+    fn from(fact: ItemFact) -> Self {
+        fact.as_str().to_string()
+    }
+}
+
+impl TryFrom<String> for ItemFact {
+    type Error = String;
+
+    fn try_from(text: String) -> Result<Self, Self::Error> {
+        Self::parse(&text).ok_or_else(|| format!("unknown item fact {text:?}"))
+    }
+}
+
+impl schemars::JsonSchema for ItemFact {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "ItemFact".into()
+    }
+
+    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        schemars::json_schema!({"type": "string", "enum": Self::ALL.iter().map(|fact| fact.as_str()).collect::<Vec<_>>()})
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Provenance {
     Maetrim,
@@ -629,6 +685,8 @@ pub enum EntityKind {
     Filigree,
     GuildBuff,
     Item,
+    ItemList,
+    ItemRule,
     OptionalBuff,
     Patron,
     QuestChain,
@@ -691,6 +749,8 @@ impl EntityKind {
         Self::Filigree,
         Self::GuildBuff,
         Self::Item,
+        Self::ItemList,
+        Self::ItemRule,
         Self::OptionalBuff,
         Self::Patron,
         Self::QuestChain,
@@ -728,6 +788,8 @@ impl EntityKind {
             Self::Filigree => "filigrees",
             Self::GuildBuff => "guild-buffs",
             Self::Item => "items",
+            Self::ItemList => "item-lists",
+            Self::ItemRule => "item-rules",
             Self::OptionalBuff => "optional-buffs",
             Self::Patron => "patrons",
             Self::QuestChain => "quest-chains",
@@ -766,6 +828,8 @@ impl EntityKind {
             Self::Filigree => "filigrees",
             Self::GuildBuff => "guild_buffs",
             Self::Item => "items",
+            Self::ItemList => "item_lists",
+            Self::ItemRule => "item_rules",
             Self::OptionalBuff => "optional_buffs",
             Self::Patron => "patrons",
             Self::QuestChain => "quest_chains",
@@ -1467,7 +1531,7 @@ mod entity_kind_tests {
                 kind.table_name()
             );
         }
-        assert_eq!(words.len(), 34);
+        assert_eq!(words.len(), 36);
         assert_eq!(EntityKind::from_table_name("unknown"), None);
         assert_eq!(EntityKind::from_table_name(""), None);
         assert_eq!(EntityKind::from_table_name("sets"), None);

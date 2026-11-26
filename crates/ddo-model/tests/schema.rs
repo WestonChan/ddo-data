@@ -356,6 +356,115 @@ fn crafting_tables_accept_only_the_four_crafting_tiers() {
         .is_err());
 }
 
+#[test]
+fn item_rule_items_follow_alternatives_and_values() {
+    let db = crafting_schema_db();
+    db.execute_batch(
+        "UPDATE items SET item_type='Orb' WHERE id=1;
+         INSERT INTO equipment_slots (id,name,slug,sort_order,category) VALUES
+             (2,'Main Hand','main-hand',1,'weapon'), (3,'Body','body',2,'armor'),
+             (4,'Neck','neck',3,'accessory'), (5,'Ring','ring',4,'accessory'),
+             (6,'Trinket','trinket',5,'accessory'), (7,'Belt','belt',6,'accessory'),
+             (8,'Wrist','wrist',7,'accessory');
+         INSERT INTO items (id,name,slug,slot_id,item_category,item_type,is_legacy,wiki_url) VALUES
+             (2,'Sword','sword',2,'Weapon','Longsword',0,'https://ddowiki.com/page/Item:Sword'),
+             (3,'Armor','armor',3,'Armor','Heavy Armor',0,'https://ddowiki.com/page/Item:Armor'),
+             (4,'Necklace','necklace',4,'Jewelry',NULL,0,'https://ddowiki.com/page/Item:Necklace'),
+             (5,'Ring','ring',5,'Jewelry',NULL,0,'https://ddowiki.com/page/Item:Ring'),
+             (6,'Trinket','trinket',6,'Jewelry',NULL,0,'https://ddowiki.com/page/Item:Trinket'),
+             (7,'Belt','belt',7,'Jewelry',NULL,0,'https://ddowiki.com/page/Item:Belt'),
+             (8,'Bracelet','bracelet',8,'Jewelry',NULL,0,'https://ddowiki.com/page/Item:Bracelet'),
+             (9,'Old Sword','old-sword',2,'Weapon','Longsword',1,'https://ddowiki.com/page/Item:Old_Sword');
+         INSERT INTO item_rules (id,slug,name,requirement) VALUES
+             (1,'weapons','Weapons',NULL), (2,'jewelry','Jewelry','Attuned'),
+             (3,'all-items','All Items',NULL), (4,'no-items','No Items',NULL),
+             (5,'overlapping','Overlapping',NULL);
+         INSERT INTO item_rule_alternatives (id,item_rule_id,sort_order) VALUES
+             (1,1,0),(2,1,1),(3,2,0),(4,3,0),(5,5,0),(6,5,1);
+         INSERT INTO item_rule_conditions (alternative_id,fact,value,sort_order) VALUES
+             (1,'category','Weapon',0),(1,'equipment_slot','Main Hand',0),
+             (2,'item_type','Orb',0),
+             (3,'equipment_slot','Neck',0),(3,'equipment_slot','Ring',1),
+             (3,'equipment_slot','Trinket',2),(3,'equipment_slot','Belt',3),
+             (3,'equipment_slot','Wrist',4),
+             (5,'category','Weapon',0),(6,'item_type','Longsword',0);
+         INSERT INTO item_lists (id,slug,name) VALUES (1,'named-items','Named Items');
+         INSERT INTO item_list_members (list_id,item_id,sort_order) VALUES (1,3,0),(1,1,1);",
+    )
+    .unwrap();
+    for (rule, expected) in
+        [(1, vec![1, 2, 9]), (2, vec![4, 5, 6, 7, 8]), (3, (1..=9).collect()), (4, vec![]), (5, vec![1, 2, 9])]
+    {
+        let matched = db
+            .prepare("SELECT item_id FROM item_rule_items WHERE item_rule_id=?1 ORDER BY item_id")
+            .unwrap()
+            .query_map([rule], |row| row.get::<_, i64>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(matched, expected, "rule {rule}");
+        let accepted = db
+            .prepare("SELECT item_id FROM accepted_items WHERE item_rule_id=?1 ORDER BY item_id")
+            .unwrap()
+            .query_map([rule], |row| row.get::<_, i64>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(accepted, expected, "accepted rule {rule}");
+    }
+    let listed = db
+        .prepare("SELECT item_id FROM accepted_items WHERE item_list_id=1 ORDER BY item_id")
+        .unwrap()
+        .query_map([], |row| row.get::<_, i64>(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(listed, [1, 3]);
+}
+
+#[test]
+fn item_rule_alternative_positions_are_unique_and_conditions_follow_identity() {
+    let db = fresh_db();
+    db.execute_batch("INSERT INTO item_rules (id,slug,name) VALUES (1,'test-rule','Test Rule');
+        INSERT INTO item_rule_alternatives (id,item_rule_id,sort_order) VALUES (1,1,0),(2,1,1);
+        INSERT INTO item_rule_conditions (alternative_id,fact,value,sort_order) VALUES (1,'category','Weapon',0),(2,'category','Weapon',0);").unwrap();
+    assert!(db.execute("INSERT INTO item_rule_alternatives (item_rule_id,sort_order) VALUES (1,1)", []).is_err());
+    db.execute("DELETE FROM item_rule_alternatives WHERE id=1", []).unwrap();
+    let remaining: (i64, String) = db
+        .query_row("SELECT alternative_id,value FROM item_rule_conditions", [], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap();
+    assert_eq!(remaining, (2, "Weapon".into()));
+    assert!(db
+        .execute(
+            "INSERT INTO item_rule_conditions (alternative_id,fact,value,sort_order) VALUES (1,'category','Armor',0)",
+            []
+        )
+        .is_err());
+}
+
+#[test]
+fn item_rules_reject_unknown_facts_and_categories() {
+    let db = fresh_db();
+    db.execute_batch(
+        "INSERT INTO item_rules (id,slug,name) VALUES (1,'test-rule','Test Rule');
+        INSERT INTO item_rule_alternatives (id,item_rule_id,sort_order) VALUES (1,1,0);",
+    )
+    .unwrap();
+    for (fact, value) in [("unknown", "Weapon"), ("category", "Weapons"), ("category", ""), ("item_type", " ")] {
+        assert!(
+            db.execute(
+                "INSERT INTO item_rule_conditions (alternative_id,fact,value,sort_order) VALUES (1,?1,?2,0)",
+                [fact, value]
+            )
+            .is_err(),
+            "accepted {fact}={value:?}"
+        );
+    }
+    for category in ddo_model::enums::ItemCategory::ALL {
+        db.execute("INSERT INTO item_rule_conditions (alternative_id,fact,value,sort_order) SELECT 1,'category',?1,COUNT(*) FROM item_rule_conditions", [category.as_str()]).unwrap();
+    }
+}
+
 fn crafting_schema_db() -> Connection {
     let db = fresh_db();
     db.execute_batch(

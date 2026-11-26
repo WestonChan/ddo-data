@@ -51,9 +51,44 @@ impl WikiOverrides {
             vendors: vendors(db, &paths)?,
             events: events(db, &paths)?,
             items: items(db, &paths)?,
+            item_lists: item_lists(db, &paths)?,
+            item_rules: item_rules(db, &paths)?,
             augments: augments(db, &paths)?,
         })
     }
+}
+
+fn item_lists(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiItemList>> {
+    let mut members = crate::tree::ItemListMember::by_list(db)?;
+    rows(db, "SELECT id,name FROM item_lists ORDER BY slug", |row| {
+        Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+    })?
+    .into_iter()
+    .map(|(id, name)| {
+        Ok(WikiItemList {
+            name,
+            items: members.remove(&id).unwrap_or_default(),
+            file_name: paths.path("item_lists", id)?.display().to_string(),
+        })
+    })
+    .collect()
+}
+
+fn item_rules(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiItemRule>> {
+    let mut alternatives = crate::tree::ItemRuleAlternative::by_rule(db)?;
+    rows(db, "SELECT id,name,requirement FROM item_rules ORDER BY slug", |row| {
+        Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, Option<String>>(2)?))
+    })?
+    .into_iter()
+    .map(|(id, name, requirement)| {
+        Ok(WikiItemRule {
+            name,
+            requirement,
+            alternatives: alternatives.remove(&id).unwrap_or_default(),
+            file_name: paths.path("item_rules", id)?.display().to_string(),
+        })
+    })
+    .collect()
 }
 
 fn socket_label_assignments(db: &Connection) -> Result<(Vec<PerItemSlotType>, std::collections::BTreeSet<String>)> {

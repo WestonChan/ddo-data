@@ -426,6 +426,12 @@ pub fn export_database(db: &Connection, root: &Path) -> Result<DatasetFileReport
     for (id, file) in kinds::SocketOptionSetFile::all_from_rows(db, &annotations, &notes, &mut modifiers)? {
         write_export_file(root, layout.path("socket_option_sets", id)?, &typed_file_text(&file)?, &mut report)?;
     }
+    for (id, file) in kinds::ItemListFile::all_from_rows(db, &annotations)? {
+        write_export_file(root, layout.path("item_lists", id)?, &typed_file_text(&file)?, &mut report)?;
+    }
+    for (id, file) in kinds::ItemRuleFile::all_from_rows(db, &annotations)? {
+        write_export_file(root, layout.path("item_rules", id)?, &typed_file_text(&file)?, &mut report)?;
+    }
     for (id, file) in kinds::CraftingIngredientFile::all_from_rows(db, &annotations)? {
         write_export_file(root, layout.path("crafting_ingredients", id)?, &typed_file_text(&file)?, &mut report)?;
     }

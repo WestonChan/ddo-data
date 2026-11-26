@@ -44,6 +44,8 @@ pub use export::{
     annotated_entities, data_file_bytes, export_database, export_ddobuilder_tree, replace_data_files, DataFileChanges,
 };
 pub(crate) use kinds::insert_xml_vendor_currencies;
+pub use kinds::item_list::ItemListMember;
+pub use kinds::item_rule::ItemRuleAlternative;
 pub(crate) use kinds::socket_option_set::SocketOption;
 use kinds::UpstreamCommitFile;
 pub(crate) use kinds::{CraftingUnlockOwner, CraftingUnlockRecord};
@@ -766,7 +768,7 @@ mod tests {
             };
             moved_files.push((path.to_path_buf(), misplaced, kind, name.to_string()));
         }
-        assert_eq!(moved_kinds.len(), 17);
+        assert_eq!(moved_kinds.len(), 19);
         for (original, misplaced, _, _) in &moved_files {
             std::fs::create_dir_all(misplaced.parent().unwrap()).unwrap();
             std::fs::rename(original, misplaced).unwrap();

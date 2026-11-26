@@ -131,6 +131,8 @@ pub(super) fn pack_local_kind(root: &Path, path: &Path) -> Result<Option<&'stati
     Ok(if segments.first() == Some(&"packs") {
         match segments.get(segments.len().saturating_sub(2)).copied() {
             Some("gear") => Some("Item"),
+            Some("item-lists") => Some("ItemList"),
+            Some("item-rules") => Some("ItemRule"),
             Some("chains") => Some("QuestChain"),
             Some("sagas") => Some("Saga"),
             Some("sentient-gems") => Some("SentientGem"),
@@ -349,6 +351,8 @@ declare_file_kinds! {
     Class(ClassFile) => Entity("characters/classes/{slug}.toml"),
     Clickies(ClickiesFile) => Rows("effects/clickies.toml"),
     CraftingIngredient(CraftingIngredientFile) => Entity("packs/shared/crafting/ingredients/{slug}.toml"),
+    ItemList(ItemListFile) => Entity("packs/shared/item-lists/{slug}.toml"),
+    ItemRule(ItemRuleFile) => Entity("packs/shared/item-rules/{slug}.toml"),
     CraftingStations(CraftingStationsFile) => Rows("packs/shared/crafting/stations.toml"),
     SocketOptionSet(SocketOptionSetFile) => Entity("packs/shared/sockets/{label}/{slug}.toml"),
     CraftingSystem(CraftingSystemFile) => Entity("packs/shared/crafting/{slug}/crafting.toml"),
@@ -407,6 +411,8 @@ impl SourceFile {
             Self::Saga(file) => Some(("sagas", &file.name)),
             Self::CraftingSystem(file) => Some(("crafting_systems", &file.name)),
             Self::CraftingIngredient(file) => Some(("crafting_ingredients", &file.name)),
+            Self::ItemList(file) => Some(("item_lists", &file.name)),
+            Self::ItemRule(file) => Some(("item_rules", &file.name)),
             Self::SocketOptionSet(file) => Some(("socket_option_sets", &file.name)),
             Self::Vendor(file) => Some(("vendors", &file.name)),
             Self::Event(file) => Some(("events", &file.name)),
@@ -519,6 +525,11 @@ declared_records! {
     super::kinds::clickies::Clickie,
     super::kinds::crafting_system::CraftingStepCost,
     super::kinds::crafting_ingredient::CraftingIngredientFile,
+    super::kinds::item_list::ItemListFile,
+    super::kinds::item_list::ItemListMember,
+    super::kinds::item_rule::ItemRuleFile,
+    super::kinds::item_rule::ItemRuleAlternativePosition,
+    super::kinds::item_rule::ItemRuleCondition,
     super::kinds::socket_option_set::SocketOptionSetFile,
     super::kinds::socket_option_set::SocketOption,
     super::kinds::socket_option_set::SocketOptionEffect,
@@ -897,6 +908,8 @@ mod tests {
             ("chains", "QuestChain"),
             ("sagas", "Saga"),
             ("sentient-gems", "SentientGem"),
+            ("item-lists", "ItemList"),
+            ("item-rules", "ItemRule"),
         ] {
             for name in ["Example", "Pack", "Quest", "Chain", "Exceptions"] {
                 let path = root.join("packs/example").join(folder).join(format!("{}.toml", super::super::slug(name)));
@@ -933,6 +946,12 @@ mod tests {
             ("packs/shared/crafting/stations.toml", "CraftingStations", None),
             ("packs/shared/crafting/ingredients/example.toml", "CraftingIngredient", None),
             ("packs/example/crafting/example/ingredients/example.toml", "CraftingIngredient", None),
+            ("packs/shared/item-lists/example.toml", "ItemList", None),
+            ("packs/example/crafting/example/item-lists/example.toml", "ItemList", None),
+            ("packs/free-to-play/patron/vendors/example/item-lists/example.toml", "ItemList", None),
+            ("packs/shared/item-rules/example.toml", "ItemRule", None),
+            ("packs/example/crafting/example/item-rules/example.toml", "ItemRule", None),
+            ("packs/free-to-play/patron/vendors/example/item-rules/example.toml", "ItemRule", None),
             ("packs/free-to-play/example/crafting/example/ingredients/example.toml", "CraftingIngredient", None),
             ("packs/example/vendors/example/vendor.toml", "Vendor", None),
             ("packs/shared/vendors/example/vendor.toml", "Vendor", None),
@@ -978,6 +997,20 @@ mod tests {
             let schema: serde_json::Value =
                 serde_json::from_str(&std::fs::read_to_string(workspace_root.join(schema_path)).unwrap()).unwrap();
             assert_eq!(&schema, super::file_schema(kind), "{relative}");
+        }
+    }
+
+    #[test]
+    fn item_rule_condition_keys_follow_the_item_fact_vocabulary() {
+        let schema = super::file_schema("ItemRule");
+        let properties = schema["$defs"]["ItemRuleAlternative"]["properties"].as_object().unwrap();
+        assert_eq!(properties.len(), ddo_model::enums::ItemFact::ALL.len());
+        for fact in ddo_model::enums::ItemFact::ALL {
+            assert_eq!(properties[fact.as_str()]["type"], "array");
+            assert_eq!(properties[fact.as_str()]["items"]["type"], "string");
+            let alternative: crate::tree::ItemRuleAlternative =
+                toml::from_str(&format!("{} = ['Example']", fact.as_str())).unwrap();
+            assert_eq!(alternative.conditions.keys().copied().collect::<Vec<_>>(), [*fact]);
         }
     }
 

@@ -53,6 +53,17 @@ exemplar!(
     concat!("name = \"Template Ingredient\"\ntier = \"any\"\n", whole_entity_citation!(""))
 );
 exemplar!(
+    ItemListFile,
+    concat!("name = \"Template Item List\"\n\n[[item]]\nname = \"Template Item\"\n", whole_entity_citation!(""))
+);
+exemplar!(
+    ItemRuleFile,
+    concat!(
+        "name = \"Template Item Rule\"\nrequirement = \"Attuned\"\n\n[[alternative]]\ncategory = [\"Weapon\"]\n",
+        whole_entity_citation!("")
+    )
+);
+exemplar!(
     CraftingStationsFile,
     concat!("[[row]]\nname = \"Template Station\"\nkind = \"interface\"\n", whole_entity_citation!("row."))
 );

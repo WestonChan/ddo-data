@@ -37,11 +37,28 @@ pub struct WikiOverrides {
     pub crafting_ingredients: Vec<CraftingIngredient>,
     pub crafting_stations: Vec<CraftingStation>,
     pub items: Vec<WikiItem>,
+    pub item_lists: Vec<WikiItemList>,
+    pub item_rules: Vec<WikiItemRule>,
     pub augments: Vec<WikiAugment>,
     pub quest_chains: Vec<WikiQuestChain>,
     pub sagas: Vec<WikiSaga>,
     pub vendors: Vec<WikiVendor>,
     pub events: Vec<WikiEvent>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WikiItemList {
+    pub name: String,
+    pub items: Vec<crate::tree::ItemListMember>,
+    pub file_name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WikiItemRule {
+    pub name: String,
+    pub requirement: Option<String>,
+    pub alternatives: Vec<crate::tree::ItemRuleAlternative>,
+    pub file_name: String,
 }
 
 #[derive(Debug, Clone, PartialEq)]

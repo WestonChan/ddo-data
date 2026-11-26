@@ -18,6 +18,38 @@ fn fixture_dataset_version() -> DatasetVersion {
 }
 
 #[test]
+fn item_rule_alternatives_keep_conditions_when_reordered_or_removed() {
+    let db = fixture::database(|_| {});
+    let rule_id: i64 =
+        db.query_row("SELECT id FROM item_rules WHERE slug='fixture-attuned-weapons'", [], |row| row.get(0)).unwrap();
+    let alternatives = db
+        .prepare("SELECT id FROM item_rule_alternatives WHERE item_rule_id=?1 ORDER BY sort_order")
+        .unwrap()
+        .query_map([rule_id], |row| row.get::<_, i64>(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(alternatives.len(), 2);
+    db.execute("UPDATE item_rule_alternatives SET sort_order=sort_order+2 WHERE item_rule_id=?1", [rule_id]).unwrap();
+    db.execute("UPDATE item_rule_alternatives SET sort_order=3-sort_order WHERE item_rule_id=?1", [rule_id]).unwrap();
+    for remove_first in [false, true] {
+        if remove_first {
+            db.execute("DELETE FROM item_rule_alternatives WHERE id=?1", [alternatives[0]]).unwrap();
+        }
+        let rebuilt = fixture::database(|root| ddo_etl::tree::export_database(&db, root).map(|_| ()).unwrap());
+        let actual = rebuilt.prepare("SELECT alternative.sort_order,condition.fact,condition.value FROM item_rule_alternatives alternative JOIN item_rules rule ON rule.id=alternative.item_rule_id JOIN item_rule_conditions condition ON condition.alternative_id=alternative.id WHERE rule.slug='fixture-attuned-weapons' ORDER BY alternative.sort_order,condition.fact,condition.sort_order")
+            .unwrap().query_map([], |row| Ok((row.get::<_, i64>(0)?,row.get::<_, String>(1)?,row.get::<_, String>(2)?)))
+            .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        let mut expected = vec![(0, "item_type".into(), "Orb".into())];
+        if !remove_first {
+            expected.push((1, "category".into(), "Weapon".into()));
+        }
+        assert_eq!(actual, expected);
+        assert!(!rebuilt.prepare("PRAGMA foreign_key_check").unwrap().exists([]).unwrap());
+    }
+}
+
+#[test]
 fn crafting_item_statements_preserve_false_true_and_absence_through_export() {
     for statement in [Some(false), Some(true), None] {
         let db = fixture::database(|root| {

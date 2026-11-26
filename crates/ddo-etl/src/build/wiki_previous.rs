@@ -74,6 +74,9 @@ pub(super) fn omit_unresolved_previous_facts(
         }
         true
     });
+    for list in &mut wiki.item_lists {
+        list.items.retain(|item| references.contains("items", &item.name));
+    }
     for item in &mut wiki.items {
         references.retain_known_name("set_bonuses", &mut item.set);
         item.augment_slots.retain(|name| references.contains("augment_slot_types", name));
