@@ -73,7 +73,7 @@
             "value2": null
           },
           "note": "line shows +21%; the tooltip's bold title drops the % ('Void Lore +21')",
-          "standard_evidence": "same tooltip (numbers aside) on Legendary Docent of Shadow (Level 32)",
+          "standard_evidence": "same tooltip (numbers aside) on Legendary Docent of Shadow (level 32)",
           "page": "https://ddowiki.com/page/Item:Legendary_Combustible_Nullified_Quarterstaff",
           "read": "2026-10-05"
         },
@@ -118,7 +118,7 @@
             "value": 142,
             "value2": null
           },
-          "standard_evidence": "same tooltip (numbers aside) on Legendary Docent of Shadow (Level 32)",
+          "standard_evidence": "same tooltip (numbers aside) on Legendary Docent of Shadow (level 32)",
           "page": "https://ddowiki.com/page/Item:Legendary_Combustible_Nullified_Quarterstaff",
           "read": "2026-10-05",
           "known_differences": {
@@ -215,7 +215,7 @@
             "value": 7,
             "value2": null
           },
-          "standard_evidence": "same tooltip (numbers aside) on Legendary Docent of Shadow (Level 32)",
+          "standard_evidence": "same tooltip (numbers aside) on Legendary Docent of Shadow (level 32)",
           "page": "https://ddowiki.com/page/Item:Legendary_Combustible_Nullified_Quarterstaff",
           "read": "2026-10-05"
         },
@@ -1271,7 +1271,7 @@
       ]
     },
     {
-      "item": "Legendary Docent of Shadow (Level 32)",
+      "item": "Legendary Docent of Shadow (level 32)",
       "page": "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_32)",
       "read": "2026-10-05",
       "lines": [
@@ -1436,8 +1436,7 @@
           "page": "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_32)",
           "read": "2026-10-05"
         }
-      ],
-      "note": "wiki page title uses lower-case 'level': Item:Legendary Docent of Shadow (level 32)"
+      ]
     },
     {
       "item": "Legendary Kundarak Delving Goggles",
@@ -10465,7 +10464,7 @@
   ],
   "not_found": [
     {
-      "item": "Legendary Docent of Shadow (Level 32)",
+      "item": "Legendary Docent of Shadow (level 32)",
       "tried": [
         "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow",
         "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(Level_32)"

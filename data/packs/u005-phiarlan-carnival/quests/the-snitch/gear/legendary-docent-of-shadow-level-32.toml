@@ -1,4 +1,4 @@
-name = "Legendary Docent of Shadow (Level 32)"
+name = "Legendary Docent of Shadow (level 32)"
 description = """
 This docent is as dark as the night sky and almost seems to crawl visibly with
 moving shadows. It boosts the power of its wearer's negative energy magic,
@@ -17,6 +17,12 @@ adamantine_body = 32
 armor_bonus = 6
 armor_type = "Docent"
 mithral_body = 15
+
+[[citation]]
+field = "name"
+url = "https://ddowiki.com/page/Item:Docent_of_Shadow_(level_32)"
+read = "2026-11-26"
+note = "This title redirects to Item:Legendary Docent of Shadow (level 32): one item, renamed in Update 80. Maetrim's files hold it under both names from Build 2.0.0.87; his Docent of Shadow (level 32) row is left out."
 
 [[clickie]]
 name = "Nightshield"
@@ -57,23 +63,6 @@ amounts = [
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Nightshield"]
-
-[[ddobuilder_correction]]
-kind = "item"
-field = "name"
-upstream = "Docent of Shadow (level 32)"
-reason = "The wiki titles this variant with the Legendary prefix."
-url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_%28level_32%29"
-read = "2026-09-29"
-
-[[ddobuilder_correction]]
-kind = "item_effect"
-original_name = "Docent of Shadow (level 32)"
-field = "add"
-reason = "The wiki item carries Nightshield with five charges."
-url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_%28level_32%29"
-read = "2026-09-29"
-qualifier = "Nightshield"
 
 [[source]]
 kind = "event"
