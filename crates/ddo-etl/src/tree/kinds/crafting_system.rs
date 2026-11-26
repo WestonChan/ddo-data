@@ -173,13 +173,17 @@ database_record! {
     #[derive(Debug, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
     pub(crate) struct CraftingSystemRecipeIngredient in "crafting_recipe_ingredients" {
-        context { ingredient_id: Option<i64>, item_id: Option<i64> }
+        context { reference: &crate::tree::CostReference }
         keys { recipe_id: i64, sort_order: i64 }
         fields {
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            ingredient: Option<String> => ingredient_id [resolved_reference "crafting_ingredients" ingredient_id],
+            ingredient: Option<String> => ingredient_id [resolved_reference "crafting_ingredients" reference.id_for(ddo_model::enums::CostLineKind::Ingredient)],
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            item: Option<String> => item_id [resolved_reference "items" item_id],
+            item: Option<String> => item_id [resolved_reference "items" reference.id_for(ddo_model::enums::CostLineKind::Item)],
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            item_list: Option<String> => item_list_id [resolved_reference "item_lists" reference.id_for(ddo_model::enums::CostLineKind::ItemList)],
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            item_rule: Option<String> => item_rule_id [resolved_reference "item_rules" reference.id_for(ddo_model::enums::CostLineKind::ItemRule)],
             quantity: i64 => quantity,
         }
         projected {
@@ -193,14 +197,18 @@ database_record! {
     #[derive(Debug, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
     pub(crate) struct CraftingStepCost in "crafting_step_costs" {
-        context { ingredient_id: Option<i64>, item_id: Option<i64> }
+        context { reference: &crate::tree::CostReference }
         keys { step_id: i64, sort_order: i64 }
         fields {
             tier: String => tier,
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            ingredient: Option<String> => ingredient_id [resolved_reference "crafting_ingredients" ingredient_id],
+            ingredient: Option<String> => ingredient_id [resolved_reference "crafting_ingredients" reference.id_for(ddo_model::enums::CostLineKind::Ingredient)],
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            item: Option<String> => item_id [resolved_reference "items" item_id],
+            item: Option<String> => item_id [resolved_reference "items" reference.id_for(ddo_model::enums::CostLineKind::Item)],
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            item_list: Option<String> => item_list_id [resolved_reference "item_lists" reference.id_for(ddo_model::enums::CostLineKind::ItemList)],
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            item_rule: Option<String> => item_rule_id [resolved_reference "item_rules" reference.id_for(ddo_model::enums::CostLineKind::ItemRule)],
             quantity: i64 => quantity,
         }
         projected {
@@ -522,14 +530,19 @@ impl CraftingSystemFile {
             }
             let mut cost_positions = std::collections::BTreeMap::new();
             for cost in &step.cost {
-                let (ingredient_id, item_id) = crate::tree::crafting::cost_references(
+                let reference = crate::tree::crafting::cost_reference(
                     db,
-                    cost.ingredient.as_deref(),
-                    cost.item.as_deref(),
-                    cost.variant.as_deref(),
+                    crate::tree::CostLineNames {
+                        ingredient: cost.ingredient.as_deref(),
+                        item: cost.item.as_deref(),
+                        item_list: cost.item_list.as_deref(),
+                        item_rule: cost.item_rule.as_deref(),
+                        variant: cost.variant.as_deref(),
+                    },
+                    false,
                 )?;
                 let position = cost_positions.entry(&cost.tier).or_insert(0_i64);
-                cost.insert(db, ingredient_id, item_id, step_id, *position)?;
+                cost.insert(db, &reference, step_id, *position)?;
                 *position += 1;
                 count += 1;
             }
@@ -604,13 +617,18 @@ impl CraftingSystemFile {
                 count += 1;
             }
             for (position, cost) in recipe.ingredient.iter().enumerate() {
-                let (ingredient_id, item_id) = crate::tree::crafting::cost_references(
+                let reference = crate::tree::crafting::cost_reference(
                     db,
-                    cost.ingredient.as_deref(),
-                    cost.item.as_deref(),
-                    cost.variant.as_deref(),
+                    crate::tree::CostLineNames {
+                        ingredient: cost.ingredient.as_deref(),
+                        item: cost.item.as_deref(),
+                        item_list: cost.item_list.as_deref(),
+                        item_rule: cost.item_rule.as_deref(),
+                        variant: cost.variant.as_deref(),
+                    },
+                    false,
                 )?;
-                cost.insert(db, ingredient_id, item_id, recipe_id, position as i64)?;
+                cost.insert(db, &reference, recipe_id, position as i64)?;
                 count += 1;
             }
             crate::tree::reject_repeated_step_costs(db, recipe_id)?;

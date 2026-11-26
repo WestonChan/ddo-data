@@ -105,6 +105,8 @@ pub struct CraftingRecipeSetOption {
 pub struct IngredientCost {
     pub ingredient: Option<String>,
     pub item: Option<String>,
+    pub item_list: Option<String>,
+    pub item_rule: Option<String>,
     pub variant: Option<String>,
     pub quantity: i64,
 }

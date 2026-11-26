@@ -274,8 +274,11 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "recipe_costs_do_not_repeat_their_step_costs",
-        "no recipe line repeats an ingredient or item charged by its step at that grade",
-        OffenderQuery::Sql(ddo_etl::tree::RECIPE_COSTS_REPEATING_STEP_COSTS),
+        "no recipe line repeats a reference charged by its step at that grade",
+        OffenderQuery::Built(|db, _| Ok(Findings {
+            offenders: Some(offenders_from_sql(db, ddo_etl::tree::RECIPE_COSTS_REPEATING_STEP_COSTS.as_str())?),
+            ..Findings::default()
+        })),
     ),
     IntegrityCheck::hard(
         "crafting_text_has_no_reader_commentary",

@@ -592,22 +592,81 @@ fn crafting_cost_views_add_own_lines_to_exact_tiers_and_any_fallbacks() {
 }
 
 #[test]
-fn cost_rows_point_at_exactly_one_ingredient_or_item() {
+fn crafting_cost_views_preserve_lists_and_rules() {
+    for (shared_column, own_column) in [("item_list_id", "item_rule_id"), ("item_rule_id", "item_list_id")] {
+        let db = crafting_schema_db();
+        db.execute_batch("INSERT INTO item_lists (id,slug,name) VALUES (1,'choices','Choices');
+            INSERT INTO item_list_members (list_id,item_id,sort_order) VALUES (1,1,0);
+            INSERT INTO item_rules (id,slug,name) VALUES (1,'equipment','Equipment');
+            INSERT INTO item_rule_alternatives (item_rule_id,sort_order) VALUES (1,0);
+            UPDATE crafting_recipes SET step_id=1 WHERE id=1;
+            INSERT INTO crafting_recipes (id,system_id,step_id,tier,option,sort_order) VALUES (2,1,1,'heroic','Fallback',1);").unwrap();
+        db.execute_batch(&format!("INSERT INTO crafting_step_costs (step_id,tier,sort_order,{shared_column},quantity) VALUES (1,'any',0,1,3),(1,'epic',0,1,7);
+            INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,{own_column},quantity) VALUES (1,0,1,2);")).unwrap();
+        let actual = db.prepare("SELECT recipe_id,item_list_id,item_rule_id,quantity,from_step FROM crafting_recipe_effective_costs ORDER BY recipe_id,from_step,sort_order")
+            .unwrap().query_map([], |row| Ok((row.get::<_,i64>(0)?,row.get::<_,Option<i64>>(1)?,row.get::<_,Option<i64>>(2)?,row.get::<_,i64>(3)?,row.get::<_,bool>(4)?)))
+            .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        let shared_list = (shared_column == "item_list_id").then_some(1);
+        let shared_rule = (shared_column == "item_rule_id").then_some(1);
+        let own_list = (own_column == "item_list_id").then_some(1);
+        let own_rule = (own_column == "item_rule_id").then_some(1);
+        assert_eq!(
+            actual,
+            [
+                (1, own_list, own_rule, 2, false),
+                (1, shared_list, shared_rule, 7, true),
+                (2, shared_list, shared_rule, 3, true)
+            ]
+        );
+    }
+}
+
+#[test]
+fn crafting_costs_take_exactly_one_of_each_declared_kind() {
     let db = crafting_schema_db();
-    for (table, owner_columns, owner_values) in
-        [("crafting_recipe_ingredients", "recipe_id", "1"), ("crafting_step_costs", "step_id, tier", "1, 'epic'")]
+    db.execute_batch(
+        "INSERT INTO item_lists (id,slug,name) VALUES (1,'choices','Choices');
+        INSERT INTO item_list_members (list_id,item_id,sort_order) VALUES (1,1,0);
+        INSERT INTO item_rules (id,slug,name) VALUES (1,'equipment','Equipment');
+        INSERT INTO item_rule_alternatives (item_rule_id,sort_order) VALUES (1,0);",
+    )
+    .unwrap();
+    let columns = ["ingredient_id", "item_id", "item_list_id", "item_rule_id"];
+    for (table, owner, extra_column, extra_value) in
+        [("crafting_recipe_ingredients", "recipe_id", "", ""), ("crafting_step_costs", "step_id", ",tier", ",'epic'")]
     {
-        for (position, (ingredient, item, valid)) in
-            [(None, None, false), (Some(1), Some(1), false), (Some(1), None, true), (None, Some(1), true)]
-                .into_iter()
-                .enumerate()
-        {
-            assert_eq!(db.execute(&format!("INSERT INTO {table} ({owner_columns}, ingredient_id, item_id, quantity, sort_order) VALUES ({owner_values}, ?1, ?2, 1, ?3)"), rusqlite::params![ingredient, item, i64::try_from(position).unwrap()]).is_ok(), valid, "{table}: {ingredient:?}/{item:?}");
+        let insert = |references: &[&str], quantity: i64| {
+            let reference_columns = references.iter().map(|column| format!(",{column}")).collect::<String>();
+            let reference_values = ",1".repeat(references.len());
+            db.execute(&format!("INSERT INTO {table} ({owner},sort_order,quantity{extra_column}{reference_columns}) VALUES (1,0,?1{extra_value}{reference_values})"), [quantity])
+        };
+        assert!(insert(&[], 1).is_err(), "{table} accepted no reference");
+        for (position, column) in columns.iter().enumerate() {
+            for quantity in [1, i64::MAX] {
+                insert(&[column], quantity).unwrap_or_else(|error| panic!("{table}.{column}: {error}"));
+                db.execute(&format!("DELETE FROM {table}"), []).unwrap();
+            }
+            for quantity in [0, -1] {
+                assert!(insert(&[column], quantity).is_err(), "{table} accepted {quantity}");
+            }
+            for other in &columns[position + 1..] {
+                assert!(insert(&[column, other], 1).is_err(), "{table} accepted {column} and {other}");
+            }
+        }
+        assert!(insert(&["currency_id"], 1).is_err(), "{table} accepted vendor currency");
+        for (position, column) in columns.iter().enumerate() {
+            db.execute(&format!("INSERT INTO {table} ({owner},sort_order,quantity{extra_column},{column}) VALUES (1,?1,1{extra_value},1)"), [position as i64]).unwrap();
         }
     }
-    db.execute("DELETE FROM items WHERE id = 1", []).unwrap();
-    for table in ["crafting_recipe_ingredients", "crafting_step_costs"] {
-        assert_eq!(db.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get::<_, i64>(0)).unwrap(), 1);
+    for (position, referenced_table) in ["item_rules", "item_lists", "items", "crafting_ingredients"].iter().enumerate()
+    {
+        db.execute(&format!("DELETE FROM {referenced_table} WHERE id=1"), []).unwrap();
+        for table in ["crafting_recipe_ingredients", "crafting_step_costs"] {
+            assert_eq!(
+                db.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| row.get::<_, i64>(0)).unwrap(),
+                3 - position as i64
+            );
+        }
     }
 }
 

@@ -10,7 +10,7 @@ use crate::wiki::{
     WikiQuest,
 };
 use anyhow::{bail, ensure, Context, Result};
-use ddo_model::enums::{LootType, Provenance};
+use ddo_model::enums::{CostLineKind, LootType, Provenance};
 use rusqlite::{params, Transaction};
 use std::collections::{HashMap, HashSet};
 
@@ -436,15 +436,17 @@ fn insert_crafting_recipe(
         }
     }
     for (sort_order, cost) in recipe.cost.iter().enumerate() {
-        let (ingredient_id, item_id) = crafting_cost_references(transaction, cost)?;
+        let reference = crafting_cost_reference(transaction, cost)?;
         transaction.execute(
-            "INSERT INTO crafting_recipe_ingredients (recipe_id, ingredient_id, sort_order, quantity, item_id) VALUES (?1, ?2, ?3, ?4, ?5)",
+            "INSERT INTO crafting_recipe_ingredients (recipe_id, ingredient_id, sort_order, quantity, item_id, item_list_id, item_rule_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             params![
                 recipe_id,
-                ingredient_id,
+                reference.id_for(CostLineKind::Ingredient),
                 sort_order as i64,
                 cost.quantity,
-                item_id
+                reference.id_for(CostLineKind::Item),
+                reference.id_for(CostLineKind::ItemList),
+                reference.id_for(CostLineKind::ItemRule)
             ],
         )?;
     }
@@ -452,11 +454,21 @@ fn insert_crafting_recipe(
     Ok(())
 }
 
-fn crafting_cost_references(
+fn crafting_cost_reference(
     transaction: &Transaction,
     cost: &crate::wiki::IngredientCost,
-) -> Result<(Option<i64>, Option<i64>)> {
-    crate::tree::cost_references(transaction, cost.ingredient.as_deref(), cost.item.as_deref(), cost.variant.as_deref())
+) -> Result<crate::tree::CostReference> {
+    crate::tree::cost_reference(
+        transaction,
+        crate::tree::CostLineNames {
+            ingredient: cost.ingredient.as_deref(),
+            item: cost.item.as_deref(),
+            item_list: cost.item_list.as_deref(),
+            item_rule: cost.item_rule.as_deref(),
+            variant: cost.variant.as_deref(),
+        },
+        false,
+    )
 }
 
 fn insert_crafting_step(
@@ -512,9 +524,9 @@ fn insert_crafting_step(
     }
     let mut positions = std::collections::BTreeMap::new();
     for cost in &step.costs {
-        let (ingredient_id, item_id) = crafting_cost_references(transaction, &cost.cost)?;
+        let reference = crafting_cost_reference(transaction, &cost.cost)?;
         let position = positions.entry(&cost.tier).or_insert(0_i64);
-        transaction.execute("INSERT INTO crafting_step_costs (step_id,tier,sort_order,ingredient_id,item_id,quantity) VALUES (?1,?2,?3,?4,?5,?6)",params![step_id,cost.tier,*position,ingredient_id,item_id,cost.cost.quantity])?;
+        transaction.execute("INSERT INTO crafting_step_costs (step_id,tier,sort_order,ingredient_id,item_id,quantity,item_list_id,item_rule_id) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",params![step_id,cost.tier,*position,reference.id_for(CostLineKind::Ingredient),reference.id_for(CostLineKind::Item),cost.cost.quantity,reference.id_for(CostLineKind::ItemList),reference.id_for(CostLineKind::ItemRule)])?;
         *position += 1;
     }
     Ok(())

@@ -136,6 +136,20 @@
           ],
           "x-reference-kind": "items"
         },
+        "item_list": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "item_lists"
+        },
+        "item_rule": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "item_rules"
+        },
         "quantity": {
           "format": "int64",
           "type": "integer"
@@ -161,6 +175,8 @@
         "tier",
         "ingredient_id",
         "item_id",
+        "item_list_id",
+        "item_rule_id",
         "quantity"
       ],
       "x-table": "crafting_step_costs"
@@ -384,6 +400,20 @@
           ],
           "x-reference-kind": "items"
         },
+        "item_list": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "item_lists"
+        },
+        "item_rule": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "item_rules"
+        },
         "quantity": {
           "format": "int64",
           "type": "integer"
@@ -404,6 +434,8 @@
         "sort_order",
         "ingredient_id",
         "item_id",
+        "item_list_id",
+        "item_rule_id",
         "quantity"
       ],
       "x-table": "crafting_recipe_ingredients"

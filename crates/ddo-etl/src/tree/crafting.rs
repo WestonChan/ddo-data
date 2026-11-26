@@ -1,19 +1,43 @@
 use anyhow::{ensure, Context, Result};
 use rusqlite::{params, Connection, OptionalExtension};
 
-pub const RECIPE_COSTS_REPEATING_STEP_COSTS: &str = "SELECT recipe.option AS name,recipe.id AS id,
-    step.name || ': ' || recipe.tier || ': ' || COALESCE(ingredient.name,item.name) AS detail
-    FROM crafting_recipe_ingredients own
-    JOIN crafting_recipe_step_costs shared ON shared.recipe_id=own.recipe_id
-        AND (shared.ingredient_id=own.ingredient_id OR shared.item_id=own.item_id)
-    JOIN crafting_recipes recipe ON recipe.id=own.recipe_id
-    JOIN crafting_steps step ON step.id=recipe.step_id
-    LEFT JOIN crafting_ingredients ingredient ON ingredient.id=own.ingredient_id
-    LEFT JOIN items item ON item.id=own.item_id";
+pub static RECIPE_COSTS_REPEATING_STEP_COSTS: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    let kinds = ddo_model::enums::CostLineKind::crafting_kinds().collect::<Vec<_>>();
+    let names = kinds.iter().map(|kind| format!("{}.name", kind.file_key())).collect::<Vec<_>>().join(",");
+    let matching = kinds
+        .iter()
+        .map(|kind| format!("shared.{column}=own.{column}", column = kind.column()))
+        .collect::<Vec<_>>()
+        .join(" OR ");
+    let joins = kinds
+        .iter()
+        .map(|kind| {
+            format!(
+                "LEFT JOIN {} {alias} ON {alias}.id=own.{}",
+                kind.table_name(),
+                kind.column(),
+                alias = kind.file_key()
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    format!(
+        "SELECT recipe.option AS name,recipe.id AS id,
+        step.name || ': ' || recipe.tier || ': ' || COALESCE({names}) AS detail
+        FROM crafting_recipe_ingredients own
+        JOIN crafting_recipe_step_costs shared ON shared.recipe_id=own.recipe_id AND ({matching})
+        JOIN crafting_recipes recipe ON recipe.id=own.recipe_id
+        JOIN crafting_steps step ON step.id=recipe.step_id
+        {joins}"
+    )
+});
 
 pub(crate) fn reject_repeated_step_costs(db: &Connection, recipe_id: i64) -> Result<()> {
     let repeated = db
-        .prepare_cached(&format!("SELECT name,detail FROM ({RECIPE_COSTS_REPEATING_STEP_COSTS}) WHERE id=?1"))?
+        .prepare_cached(&format!(
+            "SELECT name,detail FROM ({}) WHERE id=?1",
+            RECIPE_COSTS_REPEATING_STEP_COSTS.as_str()
+        ))?
         .query_row([recipe_id], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
         .optional()?;
     if let Some((recipe, detail)) = repeated {
@@ -87,12 +111,7 @@ pub(crate) fn qualified_reference_id(
     name: &str,
     variant: Option<&str>,
 ) -> Result<i64> {
-    let mut query =
-        db.prepare_cached(&format!("SELECT id,variant FROM {table} WHERE name=?1 AND (?2 IS NULL OR variant=?2)"))?;
-    let mut matches = query
-        .query_map(params![name, variant], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, Option<String>>(1)?)))?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    prefer_unqualified(&mut matches, variant, |row| row.1.as_deref());
+    let matches = qualified_reference_matches(db, table, name, variant)?;
     ensure!(
         matches.len() == 1,
         "{table} {name:?} matched {} rows: {:?}; specify its variant when ambiguous",
@@ -102,18 +121,94 @@ pub(crate) fn qualified_reference_id(
     Ok(matches[0].0)
 }
 
-pub(crate) fn cost_references(
+fn qualified_reference_matches(
     db: &Connection,
-    ingredient: Option<&str>,
-    item: Option<&str>,
+    table: &'static str,
+    name: &str,
     variant: Option<&str>,
-) -> Result<(Option<i64>, Option<i64>)> {
-    ensure!(ingredient.is_some() != item.is_some(), "a cost row must name exactly one ingredient or item");
-    Ok(match (ingredient, item) {
-        (Some(name), None) => (Some(ingredient_id(db, name, variant)?), None),
-        (None, Some(name)) => (None, Some(qualified_reference_id(db, "items", name, variant)?)),
-        _ => unreachable!("validated cost reference"),
-    })
+) -> Result<Vec<(i64, Option<String>)>> {
+    let mut query =
+        db.prepare_cached(&format!("SELECT id,variant FROM {table} WHERE name=?1 AND (?2 IS NULL OR variant=?2)"))?;
+    let mut matches = query
+        .query_map(params![name, variant], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, Option<String>>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    prefer_unqualified(&mut matches, variant, |row| row.1.as_deref());
+    Ok(matches)
+}
+
+pub(crate) struct CostReference {
+    kind: ddo_model::enums::CostLineKind,
+    id: i64,
+}
+
+impl CostReference {
+    pub(crate) fn id_for(&self, kind: ddo_model::enums::CostLineKind) -> Option<i64> {
+        (self.kind == kind).then_some(self.id)
+    }
+}
+
+pub(crate) struct CostLineNames<'a> {
+    pub(crate) ingredient: Option<&'a str>,
+    pub(crate) item: Option<&'a str>,
+    pub(crate) item_list: Option<&'a str>,
+    pub(crate) item_rule: Option<&'a str>,
+    pub(crate) variant: Option<&'a str>,
+}
+
+impl CostLineNames<'_> {
+    fn name(&self, kind: ddo_model::enums::CostLineKind) -> Option<&str> {
+        use ddo_model::enums::CostLineKind;
+        match kind {
+            CostLineKind::Ingredient | CostLineKind::VendorCurrency => self.ingredient,
+            CostLineKind::Item => self.item,
+            CostLineKind::ItemList => self.item_list,
+            CostLineKind::ItemRule => self.item_rule,
+        }
+    }
+}
+
+pub(crate) fn cost_reference(
+    db: &Connection,
+    names: CostLineNames<'_>,
+    includes_currency: bool,
+) -> Result<CostReference> {
+    use ddo_model::enums::CostLineKind;
+    let declared =
+        CostLineKind::crafting_kinds().filter_map(|kind| names.name(kind).map(|name| (kind, name))).collect::<Vec<_>>();
+    ensure!(declared.len() == 1, "a cost row must name exactly one ingredient, item, item_list or item_rule");
+    let (declared_kind, name) = declared[0];
+    let key = declared_kind.file_key();
+    let variant = names.variant;
+    ensure!(
+        matches!(declared_kind, CostLineKind::Ingredient | CostLineKind::Item) || variant.is_none(),
+        "{key} {name:?} does not take a variant"
+    );
+    let kinds = CostLineKind::ALL
+        .iter()
+        .copied()
+        .filter(|kind| (includes_currency || *kind != CostLineKind::VendorCurrency) && kind.file_key() == key);
+    let mut matches = Vec::new();
+    for kind in kinds {
+        let table = kind.table_name();
+        if matches!(kind, CostLineKind::Ingredient | CostLineKind::Item) {
+            matches.extend(
+                qualified_reference_matches(db, table, name, variant)?
+                    .into_iter()
+                    .map(|(id, variant)| (CostReference { kind, id }, variant)),
+            );
+        } else if variant.is_none() {
+            let mut query = db.prepare_cached(&format!("SELECT id FROM {table} WHERE name=?1"))?;
+            let ids = query.query_map([name], |row| row.get::<_, i64>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
+            matches.extend(ids.into_iter().map(|id| (CostReference { kind, id }, None)));
+        }
+    }
+    ensure!(
+        matches.len() == 1,
+        "cost {key} {name:?} matched {} rows: {:?}; specify its variant when ambiguous",
+        matches.len(),
+        matches.iter().map(|(reference, variant)| (reference.kind.table_name(), variant)).collect::<Vec<_>>()
+    );
+    Ok(matches.remove(0).0)
 }
 
 pub(crate) fn recipe_set_option_id(

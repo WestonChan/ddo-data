@@ -141,7 +141,11 @@ enum FolderPlacement<'a> {
         systems: Option<&'a BTreeSet<i64>>,
         family: &'a str,
     },
-    CraftingIngredient(&'a BTreeSet<i64>),
+    ReferencedRecord {
+        owners: &'a BTreeSet<(String, i64)>,
+        local_folder: &'a str,
+        common_folder: &'a str,
+    },
     SocketOptionSet {
         items: &'a BTreeSet<i64>,
         label: &'a str,
@@ -166,11 +170,10 @@ fn narrowest_folder(
             let pack = common_pack_folder(items.iter().map(|id| &paths[&("items".into(), *id)]));
             Ok(pack.join("sockets").join(slug(label)))
         }
-        FolderPlacement::CraftingIngredient(systems) => Ok(if systems.len() == 1 {
-            paths[&("crafting_systems".into(), *systems.first().unwrap())].parent().unwrap().join("ingredients")
+        FolderPlacement::ReferencedRecord { owners, local_folder, common_folder } => Ok(if owners.len() == 1 {
+            paths[owners.first().unwrap()].parent().unwrap().join(local_folder)
         } else {
-            common_pack_folder(systems.iter().map(|id| &paths[&("crafting_systems".into(), *id)]))
-                .join("crafting/ingredients")
+            common_pack_folder(owners.iter().map(|owner| &paths[owner])).join(common_folder)
         }),
         FolderPlacement::Pack(name) => Ok(folders[name].clone()),
         FolderPlacement::Quest { pack, patron, identity } => {
@@ -490,21 +493,44 @@ impl ExportLayout {
                 paths.insert((kind.clone(), id), path);
             }
         }
-        for table in ["item_lists", "item_rules"] {
+        for kind in [ddo_model::enums::CostLineKind::ItemList, ddo_model::enums::CostLineKind::ItemRule] {
+            let table = kind.table_name();
+            let column = kind.column();
+            let mut owners = BTreeMap::<i64, BTreeSet<(String, i64)>>::new();
+            let mut uses = db.prepare(&format!(
+                "SELECT cost.{column},'crafting_systems',recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE cost.{column} IS NOT NULL
+                 UNION SELECT cost.{column},'crafting_systems',step.system_id FROM crafting_step_costs cost JOIN crafting_steps step ON step.id=cost.step_id WHERE cost.{column} IS NOT NULL"
+            ))?;
+            for row in
+                uses.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?)))?
+            {
+                let (id, owner_table, owner_id) = row?;
+                owners.entry(id).or_default().insert((owner_table, owner_id));
+            }
+            let folder_name = table.replace('_', "-");
+            let unreferenced = BTreeSet::new();
             let mut query = db.prepare(&format!("SELECT id,slug FROM {table}"))?;
             for row in query.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))? {
                 let (id, identity) = row?;
-                paths.insert(
-                    (table.into(), id),
-                    PathBuf::from("packs/shared").join(table.replace('_', "-")).join(format!("{identity}.toml")),
-                );
+                let folder = narrowest_folder(
+                    FolderPlacement::ReferencedRecord {
+                        owners: owners.get(&id).unwrap_or(&unreferenced),
+                        local_folder: &folder_name,
+                        common_folder: &folder_name,
+                    },
+                    &folders,
+                    &paths,
+                    &aliases,
+                    &packs,
+                )?;
+                paths.insert((table.into(), id), folder.join(format!("{identity}.toml")));
             }
         }
-        let mut ingredient_systems = BTreeMap::<i64, BTreeSet<i64>>::new();
+        let mut ingredient_systems = BTreeMap::<i64, BTreeSet<(String, i64)>>::new();
         let mut uses = db.prepare(ddo_model::schema::CRAFTING_INGREDIENT_USES)?;
         for row in uses.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)))? {
             let (ingredient, system) = row?;
-            ingredient_systems.entry(ingredient).or_default().insert(system);
+            ingredient_systems.entry(ingredient).or_default().insert(("crafting_systems".into(), system));
         }
         let mut ingredients = db.prepare("SELECT id,slug,name FROM crafting_ingredients")?;
         for row in ingredients
@@ -514,8 +540,17 @@ impl ExportLayout {
             let systems = ingredient_systems
                 .get(&id)
                 .with_context(|| format!("crafting ingredient {name:?} ({identity}.toml) has no using system"))?;
-            let folder =
-                narrowest_folder(FolderPlacement::CraftingIngredient(systems), &folders, &paths, &aliases, &packs)?;
+            let folder = narrowest_folder(
+                FolderPlacement::ReferencedRecord {
+                    owners: systems,
+                    local_folder: "ingredients",
+                    common_folder: "crafting/ingredients",
+                },
+                &folders,
+                &paths,
+                &aliases,
+                &packs,
+            )?;
             paths.insert(("crafting_ingredients".into(), id), folder.join(format!("{identity}.toml")));
         }
         let mut item_sources = BTreeMap::<i64, Vec<ItemSourceFolder>>::new();
@@ -987,7 +1022,11 @@ mod tests {
                 ),
             ]);
             let folder = narrowest_folder(
-                FolderPlacement::CraftingIngredient(&BTreeSet::from([1, 2])),
+                FolderPlacement::ReferencedRecord {
+                    owners: &BTreeSet::from([("crafting_systems".into(), 1), ("crafting_systems".into(), 2)]),
+                    local_folder: "ingredients",
+                    common_folder: "crafting/ingredients",
+                },
                 &BTreeMap::new(),
                 &paths,
                 &toml::from_str("").unwrap(),

@@ -16,7 +16,7 @@ fn crafting_row_error(rows: &str) -> String {
 
 #[test]
 fn item_rule_files_reject_invalid_conditions() {
-    let path = "packs/shared/item-rules/fixture-attuned-weapons.toml";
+    let path = "packs/shared/crafting/test-upgrade-altar/item-rules/fixture-attuned-weapons.toml";
     for (condition, expected) in [
         ("category=[]", "needs at least one value"),
         ("category=['Weapons']", "CHECK constraint"),
@@ -86,8 +86,13 @@ fn recipe_costs_reject_the_legacy_ingredient_tier() {
 }
 
 #[test]
-fn recipe_costs_cannot_repeat_a_step_ingredient_or_item() {
-    for reference in ["ingredient='Thread of Fate'", "item=\"Acrobat's Ring\""] {
+fn recipe_costs_cannot_repeat_a_step_cost_reference() {
+    for reference in [
+        "ingredient='Thread of Fate'",
+        "item=\"Acrobat's Ring\"",
+        "item_list='Fixture Trade Items'",
+        "item_rule='Fixture Attuned Weapons'",
+    ] {
         for step_tier in ["epic", "any"] {
             for quantity in [1, 2] {
                 let error = crafting_row_error(&format!(
@@ -193,16 +198,30 @@ fn a_recipe_rejects_the_unqualified_variant_field() {
 }
 
 #[test]
-fn a_cost_row_naming_both_an_ingredient_and_an_item_is_rejected() {
-    let error = crafting_row_error("[[recipe]]\noption='Invalid cost'\ntier='any'\n[[recipe.ingredient]]\ningredient='Small Shard of Power'\nitem=\"Acrobat's Ring\"\nquantity=1\n");
-    assert!(error.contains("exactly one ingredient or item"), "{error}");
-}
-
-#[test]
-fn a_cost_row_naming_neither_an_ingredient_nor_an_item_is_rejected() {
-    let error =
-        crafting_row_error("[[recipe]]\noption='Invalid cost'\ntier='any'\n[[recipe.ingredient]]\nquantity=1\n");
-    assert!(error.contains("exactly one ingredient or item"), "{error}");
+fn crafting_cost_files_require_exactly_one_accepted_kind() {
+    let references = [
+        "ingredient='Small Shard of Power'",
+        "item=\"Acrobat's Ring\"",
+        "item_list='Fixture Trade Items'",
+        "item_rule='Fixture Attuned Weapons'",
+    ];
+    let invalid_references =
+        std::iter::once(String::new()).chain(references.iter().enumerate().flat_map(|(position, first)| {
+            references[position + 1..].iter().map(move |second| format!("{first}\n{second}"))
+        }));
+    for invalid in invalid_references {
+        for header in [
+            "[[recipe]]\noption='Invalid cost'\ntier='any'\n[[recipe.ingredient]]",
+            "[[step]]\nname='Invalid cost'\n[[step.cost]]\ntier='any'",
+        ] {
+            let error = crafting_row_error(&format!("{header}\n{invalid}\nquantity=1\n"));
+            assert!(
+                error.contains("packs/shared/crafting/catalyst-crafting/crafting.toml")
+                    && error.contains("must name exactly one"),
+                "{header}\n{invalid}\n{error}"
+            );
+        }
+    }
 }
 
 #[test]

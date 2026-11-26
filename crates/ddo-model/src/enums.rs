@@ -492,6 +492,56 @@ impl ItemCategory {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CostLineKind {
+    Ingredient,
+    Item,
+    ItemList,
+    ItemRule,
+    VendorCurrency,
+}
+
+impl CostLineKind {
+    pub const ALL: &[Self] = &[Self::Ingredient, Self::Item, Self::ItemList, Self::ItemRule, Self::VendorCurrency];
+
+    pub fn crafting_kinds() -> impl Iterator<Item = Self> {
+        Self::ALL.iter().copied().filter(|kind| *kind != Self::VendorCurrency)
+    }
+
+    pub const fn column(self) -> &'static str {
+        match self {
+            Self::Ingredient => "ingredient_id",
+            Self::Item => "item_id",
+            Self::ItemList => "item_list_id",
+            Self::ItemRule => "item_rule_id",
+            Self::VendorCurrency => "currency_id",
+        }
+    }
+
+    pub const fn table_name(self) -> &'static str {
+        match self {
+            Self::Ingredient => "crafting_ingredients",
+            Self::Item => "items",
+            Self::ItemList => "item_lists",
+            Self::ItemRule => "item_rules",
+            Self::VendorCurrency => "vendor_currencies",
+        }
+    }
+
+    pub const fn file_key(self) -> &'static str {
+        match self {
+            Self::Ingredient | Self::VendorCurrency => "ingredient",
+            Self::Item => "item",
+            Self::ItemList => "item_list",
+            Self::ItemRule => "item_rule",
+        }
+    }
+
+    pub const fn is_item_input(self) -> bool {
+        matches!(self, Self::Item | Self::ItemList | Self::ItemRule)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(try_from = "String", into = "String")]
 pub enum ItemFact {

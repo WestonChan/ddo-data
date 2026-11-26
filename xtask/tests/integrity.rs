@@ -1920,6 +1920,21 @@ fn crafting_mirror_offenders_name_the_recipe_or_augment_and_both_labels() {
     }
 }
 
+fn blinding_fear_step_cost_copy_sql() -> String {
+    let reference_columns = ddo_model::enums::CostLineKind::crafting_kinds()
+        .map(ddo_model::enums::CostLineKind::column)
+        .collect::<Vec<_>>();
+    let reference_projection =
+        reference_columns.iter().map(|column| format!("cost.{column}")).collect::<Vec<_>>().join(", ");
+    format!(
+        "INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,{},quantity)
+         SELECT recipe.id,100-cost.sort_order,{reference_projection},cost.quantity
+         FROM crafting_recipes recipe JOIN crafting_step_costs cost ON cost.step_id=recipe.step_id AND cost.tier=recipe.tier
+         WHERE recipe.option='Blinding Fear';",
+        reference_columns.join(", ")
+    )
+}
+
 #[test]
 fn crafting_integrity_checks_reject_each_injected_violation() {
     let violations = [
@@ -1934,8 +1949,8 @@ fn crafting_integrity_checks_reject_each_injected_violation() {
         violation("items_do_not_carry_craftable_bonuses", "INSERT INTO item_effects (item_id,effect_id,bonus_type_id,value,sort_order) SELECT i.id,e.id,b.id,19,999 FROM items i,effects e,bonus_types b WHERE i.name='Gravekeeper''s Docent' AND e.name='Healing Amplification' AND b.name='Competence';", "Gravekeeper's Docent"),
         violation("crafting_recipe_augments_fit_their_socket", "UPDATE augment_slots SET slot_id=(SELECT id FROM augment_slot_types WHERE label='colorless') WHERE augment_id=(SELECT id FROM augments WHERE name='Blinding Fear');", "Blinding Fear"),
         violation("crafting_recipe_set_options_match_step_sockets", "UPDATE crafting_recipes SET step_id=(SELECT s.id FROM crafting_steps s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Test Upgrade Altar' AND s.name='Tier 2') WHERE id IN (SELECT recipe_id FROM crafting_recipe_set_options);", "Test Upgrade Altar"),
-        violation("recipe_costs_do_not_repeat_their_step_costs", "INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,ingredient_id,item_id,quantity) SELECT r.id,c.sort_order,c.ingredient_id,c.item_id,c.quantity FROM crafting_recipes r JOIN crafting_step_costs c ON c.step_id=r.step_id AND c.tier=r.tier WHERE r.option='Blinding Fear';", "Blinding Fear"),
-        violation("recipe_costs_do_not_repeat_their_step_costs", "INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,ingredient_id,item_id,quantity) SELECT r.id,c.sort_order,c.ingredient_id,c.item_id,c.quantity FROM crafting_recipes r JOIN crafting_step_costs c ON c.step_id=r.step_id AND c.tier=r.tier WHERE r.option='Blinding Fear'; UPDATE crafting_step_costs SET tier='any' WHERE step_id=(SELECT step_id FROM crafting_recipes WHERE option='Blinding Fear');", "Blinding Fear"),
+        violation("recipe_costs_do_not_repeat_their_step_costs", &blinding_fear_step_cost_copy_sql(), "Blinding Fear"),
+        violation("recipe_costs_do_not_repeat_their_step_costs", &format!("{} UPDATE crafting_step_costs SET tier='any' WHERE step_id=(SELECT step_id FROM crafting_recipes WHERE option='Blinding Fear');", blinding_fear_step_cost_copy_sql()), "Blinding Fear"),
         violation("step_base_lines_scope_consistently", "INSERT INTO crafting_step_effects (step_id,effect_id,bonus_type_id,value,sort_order) SELECT step_id,effect_id,bonus_type_id,value,999 FROM crafting_step_effects LIMIT 1;", "Thunder-Forged"),
         violation("crafting_systems_have_stations", "DELETE FROM crafting_system_stations WHERE system_id=(SELECT id FROM crafting_systems WHERE name='Catalyst Crafting');", "Catalyst Crafting"),
         violation("crafted_outputs_keep_no_challenge_source", "UPDATE crafting_systems SET pack_id=(SELECT pack_id FROM quests WHERE is_challenge=1 LIMIT 1) WHERE name='Catalyst Crafting'; INSERT INTO challenge_rewards (owner_kind,pack_id,owner_id) SELECT 'item',q.pack_id,i.id FROM quests q,items i WHERE q.is_challenge=1 AND i.name='Visor of Fraz-Urb''luu' LIMIT 1;", "Visor of Fraz-Urb'luu"),
@@ -2084,14 +2099,14 @@ fn crafting_bonus_checks_respect_amounts_equipment_scope_and_colour_sockets() {
 fn step_cost_overlap_uses_grade_and_identity_regardless_of_quantity_or_order() {
     let scratch = tempfile::tempdir().unwrap();
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
-    db.execute_batch("INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,ingredient_id,item_id,quantity) SELECT r.id,100-c.sort_order,c.ingredient_id,c.item_id,c.quantity FROM crafting_recipes r JOIN crafting_step_costs c ON c.step_id=r.step_id AND c.tier=r.tier WHERE r.option='Blinding Fear';").unwrap();
+    db.execute_batch(&blinding_fear_step_cost_copy_sql()).unwrap();
     for (change, repeats) in [
         ("SELECT 1;", true),
         ("UPDATE crafting_recipe_ingredients SET quantity=quantity+1 WHERE recipe_id=(SELECT id FROM crafting_recipes WHERE option='Blinding Fear');", true),
         ("UPDATE crafting_recipe_ingredients SET quantity=quantity-1 WHERE recipe_id=(SELECT id FROM crafting_recipes WHERE option='Blinding Fear');", true),
         ("UPDATE crafting_recipes SET tier='heroic' WHERE option='Blinding Fear';", false),
-        ("UPDATE crafting_recipes SET tier='epic' WHERE option='Blinding Fear'; UPDATE crafting_recipe_ingredients SET ingredient_id=NULL,item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') WHERE recipe_id=(SELECT id FROM crafting_recipes WHERE option='Blinding Fear');", false),
-        ("UPDATE crafting_step_costs SET ingredient_id=NULL,item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') WHERE step_id=(SELECT step_id FROM crafting_recipes WHERE option='Blinding Fear') AND tier='epic';", true),
+        ("UPDATE crafting_recipes SET tier='epic' WHERE option='Blinding Fear'; UPDATE crafting_recipe_ingredients SET ingredient_id=NULL,item_list_id=NULL,item_rule_id=NULL,item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') WHERE recipe_id=(SELECT id FROM crafting_recipes WHERE option='Blinding Fear');", false),
+        ("UPDATE crafting_step_costs SET ingredient_id=NULL,item_list_id=NULL,item_rule_id=NULL,item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') WHERE step_id=(SELECT step_id FROM crafting_recipes WHERE option='Blinding Fear') AND tier='epic';", true),
         ("DELETE FROM crafting_recipe_ingredients WHERE recipe_id=(SELECT id FROM crafting_recipes WHERE option='Blinding Fear');", false),
     ] {
         db.execute_batch(change).unwrap();

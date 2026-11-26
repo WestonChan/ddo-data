@@ -78,6 +78,10 @@ step = "Item exchange"
 ingredient = "Test Upgrade Token"
 quantity = 1
 
+[[recipe.ingredient]]
+item_rule = "Fixture Attuned Weapons"
+quantity = 1
+
 [[recipe]]
 yields_ingredient = "Top of the Test Emblem"
 option = "Create Top of the Test Emblem"

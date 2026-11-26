@@ -3329,7 +3329,12 @@ fn item_lists_and_rules_survive_both_import_builds_and_missing_previous_members(
         INSERT INTO item_list_members (list_id,item_id,sort_order) SELECT -1,id,CASE name WHEN 'First Member' THEN 0 ELSE 1 END FROM items WHERE name IN ('First Member','Later Member');
         INSERT INTO item_rules (id,slug,name,requirement) VALUES (-1,'import-rule','Import Rule','Attuned');
         INSERT INTO item_rule_alternatives (id,item_rule_id,sort_order) VALUES (-1,-1,0),(-2,-1,1),(-3,-1,2);
-        INSERT INTO item_rule_conditions (alternative_id,fact,value,sort_order) VALUES (-1,'category','Jewelry',0),(-1,'equipment_slot','Trinket',0),(-2,'item_type','Orb',0);");
+        INSERT INTO item_rule_conditions (alternative_id,fact,value,sort_order) VALUES (-1,'category','Jewelry',0),(-1,'equipment_slot','Trinket',0),(-2,'item_type','Orb',0);
+        INSERT INTO crafting_systems (id,slug,name,page,has_item_input,has_item_output,can_apply_to_any_item) VALUES (-1,'import-forge','Import Forge','https://ddowiki.com/page/Import_Forge',1,0,1);
+        INSERT INTO crafting_steps (id,system_id,sort_order,name) VALUES (-1,-1,0,'Import step');
+        INSERT INTO crafting_step_costs (step_id,tier,sort_order,item_list_id,quantity) VALUES (-1,'any',0,-1,1);
+        INSERT INTO crafting_recipes (id,system_id,step_id,tier,option,sort_order) VALUES (-1,-1,-1,'epic','Import upgrade',0);
+        INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,item_rule_id,quantity) VALUES (-1,0,-1,1);");
     std::fs::write(world.options.source_dir.join("Items/Later Member.item"),
         "<Items><Item><Name>Later Member</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Later member.</Description></Item></Items>").unwrap();
     let ours = world.database();
@@ -3355,6 +3360,9 @@ fn item_lists_and_rules_survive_both_import_builds_and_missing_previous_members(
             db.query_row("SELECT COUNT(*) FROM item_rule_alternatives", [], |row| row.get::<_, i64>(0)).unwrap(),
             3
         );
+        let costs = db.prepare("SELECT 'step', list.name, cost.quantity FROM crafting_step_costs cost JOIN item_lists list ON list.id=cost.item_list_id UNION ALL SELECT 'recipe', rule.name, cost.quantity FROM crafting_recipe_ingredients cost JOIN item_rules rule ON rule.id=cost.item_rule_id ORDER BY 1")
+            .unwrap().query_map([], |row| Ok((row.get::<_, String>(0)?,row.get::<_, String>(1)?,row.get::<_, i64>(2)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        assert_eq!(costs, [("recipe".into(), "Import Rule".into(), 1), ("step".into(), "Import Members".into(), 1)]);
         let members = db.prepare("SELECT item.name FROM item_list_members member JOIN items item ON item.id=member.item_id JOIN item_lists list ON list.id=member.list_id WHERE list.slug='import-members' ORDER BY member.sort_order")
             .unwrap().query_map([], |row| row.get::<_, String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
         assert_eq!(members, expected_members);

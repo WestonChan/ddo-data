@@ -54,6 +54,11 @@ tier = "epic"
 ingredient = "Commendation of Valor"
 quantity = 45
 
+[[step.cost]]
+tier = "epic"
+item_list = "Fixture Trade Items"
+quantity = 2
+
 [[step]]
 name = "Tier 2"
 slot = "crafting: thunderforged tier 2"

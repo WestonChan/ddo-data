@@ -43,12 +43,20 @@ fn fixture_wiki() -> WikiOverrides {
 #[test]
 fn xml_crafting_rejects_a_recipe_line_already_charged_by_its_step() {
     let ours = fixture::database(|_| {});
+    let reference_columns = ddo_model::enums::CostLineKind::crafting_kinds()
+        .map(ddo_model::enums::CostLineKind::column)
+        .collect::<Vec<_>>();
+    let reference_projection =
+        reference_columns.iter().map(|column| format!("c.{column}")).collect::<Vec<_>>().join(", ");
     let inserted = ours
         .execute(
-            "INSERT INTO crafting_recipe_ingredients (recipe_id, sort_order, ingredient_id, item_id, quantity)
-         SELECT r.id, c.sort_order, c.ingredient_id, c.item_id, c.quantity
+            &format!(
+                "INSERT INTO crafting_recipe_ingredients (recipe_id, sort_order, {}, quantity)
+         SELECT r.id, c.sort_order, {reference_projection}, c.quantity
          FROM crafting_recipes r JOIN crafting_step_costs c ON c.step_id = r.step_id AND c.tier = r.tier
          WHERE r.option = 'Blinding Fear'",
+                reference_columns.join(", ")
+            ),
             [],
         )
         .unwrap();

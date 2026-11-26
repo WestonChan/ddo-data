@@ -35,8 +35,8 @@ pub use build::{build_from_data, rederive_data_build_tables};
 pub(crate) use crafting::reject_repeated_step_costs;
 pub use crafting::RECIPE_COSTS_REPEATING_STEP_COSTS;
 pub(crate) use crafting::{
-    cost_references, ingredient_id, qualified_reference_id, recipe_focus_path, recipe_set_option_id_if_set_exists,
-    socket_option_set_slug,
+    cost_reference, ingredient_id, qualified_reference_id, recipe_focus_path, recipe_set_option_id_if_set_exists,
+    socket_option_set_slug, CostLineNames, CostReference,
 };
 pub use ddo_model::identity::slug;
 use export::*;

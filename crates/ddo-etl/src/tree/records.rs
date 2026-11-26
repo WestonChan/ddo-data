@@ -119,7 +119,7 @@ macro_rules! database_record {
             [$($tail)*] [$($corrections)*] $($($rest)*)?);
     };
     (@fields [$($header:tt)*] [$($prefix:tt)*] [$($fields:tt)*] [$($tail:tt)*] [$($corrections:tt)*]
-        $(#[$attribute:meta])* $field:ident: $field_type:ty => $column:ident [resolved_reference $target:literal $identity:ident] $(, $($rest:tt)*)?
+        $(#[$attribute:meta])* $field:ident: $field_type:ty => $column:ident [resolved_reference $target:literal $identity:expr] $(, $($rest:tt)*)?
     ) => {
         database_record!(@fields [$($header)*] [$($prefix)*]
             [$($fields)* $(#[$attribute])* #[schemars(extend("x-reference-kind" = $target))] $field: $field_type => $column [resolved_reference $target $identity],]
@@ -380,7 +380,7 @@ macro_rules! database_record {
     (@select $table:expr, $column:ident [nullable_reference $target:literal $none:literal]) => {
         format!("COALESCE((SELECT name FROM {} WHERE id = {}.{}), '{}') AS {}", $target, $table, stringify!($column), $none.replace('\'', "''"), stringify!($column))
     };
-    (@select $table:expr, $column:ident [resolved_reference $target:literal $identity:ident]) => { database_record!(@select $table, $column [reference $target]) };
+    (@select $table:expr, $column:ident [resolved_reference $target:literal $identity:expr]) => { database_record!(@select $table, $column [reference $target]) };
     (@select $table:expr, $column:ident $([$($adapter:tt)*])?) => {{ database_record!(@adapter $([$($adapter)*])?); format!("[{}]", stringify!($column)) }};
     (@read $row:ident, $column:ident [wiki_only]) => {
         $row.get::<_, String>(stringify!($column)).map(|provenance| provenance == "wiki")
@@ -413,7 +413,7 @@ macro_rules! database_record {
         $row.get::<_, Option<String>>(stringify!($column)).and_then(|value| value.map(|value| value.parse::<i64>().map_err(|error| rusqlite::Error::FromSqlConversionFailure($row.as_ref().column_index(stringify!($column)).unwrap(), rusqlite::types::Type::Text, Box::new(error)))).transpose())
     };
     (@write $db:ident, $record:ident, $field:ident [integer_text]) => { $record.$field.map(|number| number.to_string()) };
-    (@write $db:ident, $record:ident, $field:ident [resolved_reference $target:literal $identity:ident]) => { $identity };
+    (@write $db:ident, $record:ident, $field:ident [resolved_reference $target:literal $identity:expr]) => { $identity };
     (@write $db:ident, $record:ident, $field:ident [fallback $fallback:ident]) => { $record.$field.as_deref().unwrap_or($fallback) };
     (@write $db:ident, $record:ident, $field:ident [trimmed]) => { $record.$field.as_deref().map(str::trim) };
     (@write $db:ident, $record:ident, $field:ident [bonus]) => { $record.bonus.as_ref().or($record.bonus_type.as_ref()) };
@@ -440,7 +440,7 @@ macro_rules! database_record {
     (@adapter [reference $target:literal $($label:literal)?]) => {};
     (@adapter [optional_reference $target:literal $($label:literal)?]) => {};
     (@adapter [nullable_reference $target:literal $none:literal]) => {};
-    (@adapter [resolved_reference $target:literal $identity:ident]) => {};
+    (@adapter [resolved_reference $target:literal $identity:expr]) => {};
     (@adapter [enum_text ]) => {};
     (@adapter [optional_enum_text ]) => {};
     (@adapter [wiki_only]) => {};

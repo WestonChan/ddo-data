@@ -1,6 +1,7 @@
 use crate::enums::{
-    AbilityOwner, ArmorType, CorrectionKind, CraftingTier, EnhancementTreeKind, FeatSource, Handedness, ItemCategory,
-    ItemFact, LootType, ModifierSource, Provenance, RequirementGroupKind, RequirementOwner, SagaTier, SaveProgression,
+    AbilityOwner, ArmorType, CorrectionKind, CostLineKind, CraftingTier, EnhancementTreeKind, FeatSource, Handedness,
+    ItemCategory, ItemFact, LootType, ModifierSource, Provenance, RequirementGroupKind, RequirementOwner, SagaTier,
+    SaveProgression,
 };
 use std::sync::LazyLock;
 
@@ -14,6 +15,17 @@ pub const CRAFTING_INGREDIENT_USES: &str = "SELECT cost.ingredient_id,recipe.sys
 fn sql_in_clause<'a>(allowed_values: impl Iterator<Item = &'a str>) -> String {
     let quoted_values: Vec<String> = allowed_values.map(|value| format!("'{value}'")).collect();
     format!("IN ({})", quoted_values.join(", "))
+}
+
+fn cost_reference_schema(kinds: impl Iterator<Item = CostLineKind>) -> String {
+    let kinds = kinds.collect::<Vec<_>>();
+    let columns = kinds
+        .iter()
+        .map(|kind| format!("{} INTEGER REFERENCES {}(id) ON DELETE CASCADE", kind.column(), kind.table_name()))
+        .collect::<Vec<_>>()
+        .join(",\n    ");
+    let present = kinds.iter().map(|kind| format!("({} IS NOT NULL)", kind.column())).collect::<Vec<_>>().join(" + ");
+    format!("{columns},\n    CHECK ({present} = 1)")
 }
 
 static DDL: LazyLock<String> = LazyLock::new(|| {
@@ -39,6 +51,10 @@ static DDL: LazyLock<String> = LazyLock::new(|| {
     let crafting_unlock_kind = sql_in_clause(crate::enums::CraftingUnlockKind::ALL.iter().map(|kind| kind.as_str()));
     let station_kind = sql_in_clause(crate::enums::StationKind::ALL.iter().map(|kind| kind.as_str()));
     let crafting_tier = sql_in_clause(CraftingTier::ALL.iter().map(|t| t.as_str()));
+    let crafting_cost_references = cost_reference_schema(CostLineKind::crafting_kinds());
+    let crafting_cost_columns = CostLineKind::crafting_kinds().map(CostLineKind::column).collect::<Vec<_>>().join(", ");
+    let crafting_cost_projection =
+        CostLineKind::crafting_kinds().map(|kind| format!("cost.{}", kind.column())).collect::<Vec<_>>().join(", ");
     let upgraded_items = "SELECT step.system_id, socket.item_id FROM crafting_steps step JOIN item_augment_slots socket ON socket.slot_id = step.slot_id";
     let correction_kind = sql_in_clause(CorrectionKind::ALL.iter().map(|k| k.as_str()));
     let saga_tier = sql_in_clause(SagaTier::ALL.iter().map(|t| t.as_str()));
@@ -1590,11 +1606,9 @@ CREATE INDEX IF NOT EXISTS idx_crafting_step_effects_effect ON crafting_step_eff
 CREATE TABLE IF NOT EXISTS crafting_step_costs (
     step_id INTEGER NOT NULL REFERENCES crafting_steps(id) ON DELETE CASCADE,
     tier TEXT NOT NULL CHECK (tier {crafting_tier}),
-    ingredient_id INTEGER REFERENCES crafting_ingredients(id) ON DELETE CASCADE,
-    item_id INTEGER REFERENCES items(id) ON DELETE CASCADE,
     sort_order INTEGER NOT NULL,
     quantity INTEGER NOT NULL CHECK (quantity > 0),
-    CHECK ((ingredient_id IS NULL) <> (item_id IS NULL)),
+    {crafting_cost_references},
     PRIMARY KEY (step_id, tier, sort_order)
 );
 
@@ -1688,17 +1702,15 @@ CREATE INDEX IF NOT EXISTS idx_crafting_recipe_augments_augment ON crafting_reci
 
 CREATE TABLE IF NOT EXISTS crafting_recipe_ingredients (
     recipe_id     INTEGER NOT NULL REFERENCES crafting_recipes(id) ON DELETE CASCADE,
-    ingredient_id INTEGER REFERENCES crafting_ingredients(id) ON DELETE CASCADE,
-    item_id INTEGER REFERENCES items(id) ON DELETE CASCADE,
     sort_order INTEGER NOT NULL DEFAULT 0,
     quantity      INTEGER NOT NULL CHECK (quantity > 0),
-    CHECK ((ingredient_id IS NULL) <> (item_id IS NULL)),
+    {crafting_cost_references},
     PRIMARY KEY (recipe_id, sort_order)
 );
 
 CREATE VIEW IF NOT EXISTS crafting_recipe_step_costs
-    (recipe_id, sort_order, ingredient_id, item_id, tier, quantity) AS
-SELECT recipe.id, cost.sort_order, cost.ingredient_id, cost.item_id, recipe.tier, cost.quantity
+    (recipe_id, sort_order, {crafting_cost_columns}, tier, quantity) AS
+SELECT recipe.id, cost.sort_order, {crafting_cost_projection}, recipe.tier, cost.quantity
 FROM crafting_recipes recipe
 JOIN crafting_step_costs cost ON cost.step_id = recipe.step_id
     AND (cost.tier = recipe.tier OR (cost.tier = 'any' AND NOT EXISTS (
@@ -1707,11 +1719,11 @@ JOIN crafting_step_costs cost ON cost.step_id = recipe.step_id
     )));
 
 CREATE VIEW IF NOT EXISTS crafting_recipe_effective_costs
-    (recipe_id, sort_order, ingredient_id, item_id, tier, quantity, from_step) AS
-SELECT cost.recipe_id, cost.sort_order, cost.ingredient_id, cost.item_id, recipe.tier, cost.quantity, 0
+    (recipe_id, sort_order, {crafting_cost_columns}, tier, quantity, from_step) AS
+SELECT cost.recipe_id, cost.sort_order, {crafting_cost_projection}, recipe.tier, cost.quantity, 0
 FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id = cost.recipe_id
 UNION ALL
-SELECT cost.recipe_id, cost.sort_order, cost.ingredient_id, cost.item_id, cost.tier, cost.quantity, 1
+SELECT cost.recipe_id, cost.sort_order, {crafting_cost_projection}, cost.tier, cost.quantity, 1
 FROM crafting_recipe_step_costs cost;
 
 CREATE TABLE IF NOT EXISTS crafting_unlocks (
