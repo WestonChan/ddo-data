@@ -1,5 +1,5 @@
 use super::{RemovedEntry, NAMED_ENTITY_TABLES};
-use anyhow::{Context, Result};
+use anyhow::{ensure, Context, Result};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -196,13 +196,13 @@ impl EntityAnnotations {
             toml::to_string(&super::kinds::SourceAliasesFile::from_xml()?)?,
         );
         let tables: super::BTreeSet<_> = catalog.entity.iter().map(|entry| entry.table.as_str()).collect();
-        let mut problems = super::xml_slugs::XmlIdentityProblems::default();
+        let mut problems = Vec::new();
         for table in tables {
             let rows = written.table_rows(db, table)?;
             let pairs = match super::xml_slugs::xml_identity_pairs(catalog, table, &rows) {
                 Ok(pairs) => pairs,
                 Err(table_problems) => {
-                    problems.messages.extend(table_problems.messages);
+                    problems.extend(table_problems);
                     continue;
                 }
             };
@@ -221,11 +221,8 @@ impl EntityAnnotations {
                 );
             }
         }
-        if problems.messages.is_empty() {
-            Ok(metadata)
-        } else {
-            Err(problems.into())
-        }
+        ensure!(problems.is_empty(), "{}", super::xml_slugs::xml_identity_problem_message(&problems));
+        Ok(metadata)
     }
 
     pub(super) fn entity(&self, table: &str, id: i64) -> Option<&EntityAnnotation> {

@@ -145,21 +145,14 @@ impl XmlIdentityRows {
 
 const XML_IDENTITY_CATALOG_PATH: &str = "crates/ddo-etl/data/xml_identity.toml";
 
-#[derive(Debug, Default)]
-pub(super) struct XmlIdentityProblems {
-    pub(super) messages: Vec<String>,
-}
-
-impl std::fmt::Display for XmlIdentityProblems {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        if self.messages.len() > 1 {
-            writeln!(formatter, "{} XML identity problems:", self.messages.len())?;
-        }
-        formatter.write_str(&self.messages.join("\n"))
+pub(super) fn xml_identity_problem_message(problems: &[String]) -> String {
+    let messages = problems.join("\n");
+    if problems.len() > 1 {
+        format!("{} XML identity problems:\n{messages}", problems.len())
+    } else {
+        messages
     }
 }
-
-impl std::error::Error for XmlIdentityProblems {}
 
 fn identity_entry_diagnostics(entries: &[&XmlIdentity]) -> String {
     entries
@@ -196,13 +189,13 @@ pub(super) fn xml_identity_pairs<'a>(
     catalog: &'a XmlIdentityCatalog,
     table: &str,
     rows: &[XmlIdentityInput],
-) -> Result<Vec<(i64, &'a XmlIdentity)>, XmlIdentityProblems> {
+) -> Result<Vec<(i64, &'a XmlIdentity)>, Vec<String>> {
     let mut entries_by_name = BTreeMap::<&str, Vec<&XmlIdentity>>::new();
     for entry in catalog.entity.iter().filter(|entry| entry.table == table) {
         entries_by_name.entry(&entry.name).or_default().push(entry);
     }
     let mut pairs = Vec::new();
-    let mut problems = XmlIdentityProblems::default();
+    let mut problems = Vec::new();
     for (name, entries) in entries_by_name {
         let mut rows_by_claim = BTreeMap::<Option<&str>, Vec<&XmlIdentityInput>>::new();
         let mut unclaimed = Vec::new();
@@ -228,7 +221,7 @@ pub(super) fn xml_identity_pairs<'a>(
                 continue;
             }
             if claimed.len() != claiming.len() {
-                problems.messages.push(identity_count_message(
+                problems.push(identity_count_message(
                     table,
                     name,
                     &claiming,
@@ -240,12 +233,12 @@ pub(super) fn xml_identity_pairs<'a>(
             pairs.extend(claimed.into_iter().zip(claiming).map(|(row, entry)| (row.id, entry)));
         }
         if !unused.is_empty() && !unclaimed.is_empty() {
-            problems.messages.push(format!(
-            "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries without rows [{}]; rows without entries [{}]. Add an entry for each unclaimed row and keep the old entry until this import has landed. If it is the same row with new text, give the new entry the old entry's variant, removed and citation rows. If he replaced the row with a different one, give it a new variant.",
+            problems.push(format!(
+            "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries without rows [{}]; rows without entries [{}]. Add an entry for each unclaimed row and keep the old entry for every run of this import. If it is the same row with new text, give the new entry the old entry's variant, removed and citation rows. If he replaced the row with a different one, give it a new variant. docs/update-from-maetrim.md says when the old entry is deleted.",
             identity_entry_diagnostics(&unused), unclaimed.join(", ")));
         }
     }
-    if problems.messages.is_empty() {
+    if problems.is_empty() {
         Ok(pairs)
     } else {
         Err(problems)
@@ -557,7 +550,8 @@ mod overlay_identity_tests {
             .into_iter()
             .map(|id| XmlIdentityInput { id, name: entry.name.clone(), description: None })
             .collect();
-        assert!(xml_identity_pairs(catalog, &entry.table, &rows).err().unwrap().to_string().contains("2 rows"));
+        assert!(super::xml_identity_problem_message(&xml_identity_pairs(catalog, &entry.table, &rows).err().unwrap())
+            .contains("2 rows"));
     }
 
     #[test]
@@ -577,7 +571,7 @@ mod overlay_identity_tests {
 
     #[test]
     fn overlay_identity_pairs_every_entry_independently_of_position() {
-        for_each_identity_catalogue(|catalog| {
+        for_each_identity_catalog(|catalog| {
             let tables: super::BTreeSet<_> = catalog.entity.iter().map(|entry| entry.table.as_str()).collect();
             for table in tables {
                 assert!(xml_identity_pairs(catalog, table, &[]).unwrap().is_empty());
@@ -607,7 +601,7 @@ mod overlay_identity_tests {
 
     #[test]
     fn overlay_identity_order_keys_are_distinct_within_each_table() {
-        for_each_identity_catalogue(|catalog| {
+        for_each_identity_catalog(|catalog| {
             let mut keys = super::BTreeSet::new();
             for entry in &catalog.entity {
                 assert!(
@@ -624,7 +618,7 @@ mod overlay_identity_tests {
 
     #[test]
     fn overlay_identity_described_entries_have_recording_writers() {
-        for_each_identity_catalogue(|catalog| {
+        for_each_identity_catalog(|catalog| {
             let written = super::XmlIdentityRows::default();
             let unrecorded: Vec<_> = catalog
                 .entity
@@ -638,7 +632,7 @@ mod overlay_identity_tests {
         });
     }
 
-    fn catalogue_row_problems(db: &rusqlite::Connection, catalog: &super::XmlIdentityCatalog) -> Vec<String> {
+    fn catalog_row_problems(db: &rusqlite::Connection, catalog: &super::XmlIdentityCatalog) -> Vec<String> {
         let mut entries_by_table = super::BTreeMap::<_, Vec<_>>::new();
         for entry in &catalog.entity {
             entries_by_table.entry(entry.table.as_str()).or_default().push(entry);
@@ -698,16 +692,16 @@ mod overlay_identity_tests {
     }
 
     #[test]
-    fn overlay_identity_catalogue_matches_data_rows() {
+    fn overlay_identity_catalog_matches_data_rows() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
         let mut db = rusqlite::Connection::open_in_memory().unwrap();
         crate::tree::build_from_data(&root, &mut db).unwrap();
-        for_each_identity_catalogue(|catalog| {
-            let problems = catalogue_row_problems(&db, catalog);
+        for_each_identity_catalog(|catalog| {
+            let problems = catalog_row_problems(&db, catalog);
             assert!(problems.is_empty(), "catalogue entries do not match data/:\n{}", problems.join("\n"));
         });
         let assert_problem = |catalog: &super::XmlIdentityCatalog, entry: &super::XmlIdentity, reason: &str| {
-            let problems = catalogue_row_problems(&db, catalog);
+            let problems = catalog_row_problems(&db, catalog);
             assert_eq!(problems.len(), 1, "{problems:?}");
             for expected in
                 [entry.table.as_str(), entry.name.as_str(), &format!("upstream_id {}", entry.upstream_id), reason]
@@ -742,7 +736,7 @@ mod overlay_identity_tests {
             }
             assert_problem(&catalog, &catalog.entity[index], reason);
         }
-        let mut replacement = settlement_catalogue(include_str!("../../data/xml_identity.toml"));
+        let mut replacement = settlement_catalog(include_str!("../../data/xml_identity.toml"));
         let index = replacement
             .entity
             .iter()
@@ -806,7 +800,9 @@ mod overlay_identity_tests {
         problem_rows: &[usize],
         expected: &str,
     ) -> String {
-        let error = xml_identity_pairs(catalog, table, rows).err().expect("identity must stop").to_string();
+        let error = super::xml_identity_problem_message(
+            &xml_identity_pairs(catalog, table, rows).err().expect("identity must stop"),
+        );
         assert!(error.contains(expected), "{error}");
         assert!(!error.contains("Unclaimed rows of this name: []"), "{error}");
         assert!(!error.contains(" 1 rows") && !error.contains(" 1 entries"), "{error}");
@@ -846,7 +842,7 @@ mod overlay_identity_tests {
         description
     }
 
-    fn settlement_catalogue(source: &str) -> super::XmlIdentityCatalog {
+    fn settlement_catalog(source: &str) -> super::XmlIdentityCatalog {
         let mut document: toml::Value = toml::from_str(source).unwrap();
         let entries = document["entity"].as_array_mut().unwrap();
         let selected_claims: Vec<_> = [
@@ -902,9 +898,9 @@ mod overlay_identity_tests {
         toml::from_str(&toml::to_string(&document).unwrap()).unwrap()
     }
 
-    fn for_each_identity_catalogue(assertions: impl Fn(&super::XmlIdentityCatalog)) {
+    fn for_each_identity_catalog(assertions: impl Fn(&super::XmlIdentityCatalog)) {
         assertions(xml_identities());
-        assertions(&settlement_catalogue(include_str!("../../data/xml_identity.toml")));
+        assertions(&settlement_catalog(include_str!("../../data/xml_identity.toml")));
     }
 
     #[test]
@@ -937,7 +933,7 @@ mod overlay_identity_tests {
             })
             .map(|entry| entry["description"].as_str().unwrap().to_owned())
             .collect();
-        let catalog = settlement_catalogue(&toml::to_string(&document).unwrap());
+        let catalog = settlement_catalog(&toml::to_string(&document).unwrap());
         let descriptions: super::BTreeSet<_> = catalog
             .entity
             .iter()
@@ -945,15 +941,15 @@ mod overlay_identity_tests {
             .map(|entry| entry.description.as_deref().unwrap())
             .collect();
         assert_eq!(descriptions.len(), previous_descriptions.len() + 1);
-        assert_catalogue_name_contracts(&catalog);
+        assert_catalog_name_contracts(&catalog);
     }
 
     #[test]
-    fn overlay_identity_pairing_obeys_each_catalogue_name_contract() {
-        for_each_identity_catalogue(assert_catalogue_name_contracts);
+    fn overlay_identity_pairing_obeys_each_catalog_name_contract() {
+        for_each_identity_catalog(assert_catalog_name_contracts);
     }
 
-    fn assert_catalogue_name_contracts(catalog: &super::XmlIdentityCatalog) {
+    fn assert_catalog_name_contracts(catalog: &super::XmlIdentityCatalog) {
         let mut entries_by_name = super::BTreeMap::<_, Vec<_>>::new();
         for entry in &catalog.entity {
             entries_by_name.entry((entry.table.as_str(), entry.name.as_str())).or_default().push(entry);
@@ -1089,12 +1085,13 @@ mod overlay_identity_tests {
             for row in &mut named_rows {
                 row.id += rows.len() as i64;
             }
-            let message = xml_identity_pairs(catalog, table, &named_rows).err().unwrap().to_string();
+            let message =
+                super::xml_identity_problem_message(&xml_identity_pairs(catalog, table, &named_rows).err().unwrap());
             assert_eq!(message.lines().count(), 1, "{message}");
             messages.push(message);
             rows.extend(named_rows);
         }
-        let error = xml_identity_pairs(catalog, table, &rows).err().unwrap().to_string();
+        let error = super::xml_identity_problem_message(&xml_identity_pairs(catalog, table, &rows).err().unwrap());
         for message in &messages {
             assert!(error.contains(message), "missing {message:?}: {error}");
         }
@@ -1103,7 +1100,7 @@ mod overlay_identity_tests {
 
     #[test]
     fn overlay_identity_reports_short_claim_before_unused_claims_of_the_same_name() {
-        for_each_identity_catalogue(|catalog| {
+        for_each_identity_catalog(|catalog| {
             let mut entries_by_name = super::BTreeMap::<_, Vec<_>>::new();
             for entry in &catalog.entity {
                 entries_by_name.entry((entry.table.as_str(), entry.name.as_str())).or_default().push(entry);
@@ -1140,7 +1137,8 @@ mod overlay_identity_tests {
                         &[claim.len() - 1],
                         "entries without rows",
                     );
-                    let error = xml_identity_pairs(catalog, table, &rows).err().unwrap().to_string();
+                    let error =
+                        super::xml_identity_problem_message(&xml_identity_pairs(catalog, table, &rows).err().unwrap());
                     assert!(error.contains(&unmatched_message), "{error}");
                     assert_eq!(error, format!("2 XML identity problems:\n{count_message}\n{unmatched_message}"));
                 }
@@ -1188,7 +1186,7 @@ variant = "standard"
 
     #[test]
     fn overlay_identity_uses_catalog_slugs_including_variants() {
-        for_each_identity_catalogue(|catalog| {
+        for_each_identity_catalog(|catalog| {
             for identity in &catalog.entity {
                 let slug = super::identity_slug(&identity.table, &identity.name, identity.variant.as_deref());
                 let id = super::xml_overlay_id(&identity.table, &slug).unwrap();
