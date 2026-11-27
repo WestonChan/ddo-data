@@ -160,7 +160,7 @@ fn insert_wiki_quest(transaction: &Transaction, references: &OverlayReferences, 
     };
     transaction.execute(
         "INSERT INTO quests (name, pack_id, patron_id, level, epic_level, favor, is_raid, difficulties, provenance, slug, id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
-        params![wiki_quest.name, pack_id, patron_id, wiki_quest.level, wiki_quest.epic_level, wiki_quest.favor, wiki_quest.is_raid.unwrap_or_default(), serde_json::to_string(wiki_quest.difficulties.as_deref().unwrap_or_default())?, Provenance::Wiki.as_str(), crate::tree::xml_entity_slug("quests", None, &wiki_quest.name, None), crate::tree::xml_overlay_id("quests", &crate::tree::xml_entity_slug("quests", None, &wiki_quest.name, None))?],
+        params![wiki_quest.name, pack_id, patron_id, wiki_quest.level, wiki_quest.epic_level, wiki_quest.favor, wiki_quest.is_raid.unwrap_or_default(), serde_json::to_string(wiki_quest.difficulties.as_deref().unwrap_or_default())?, Provenance::Wiki.as_str(), crate::tree::xml_entity_slug("quests", &wiki_quest.name, None), crate::tree::xml_overlay_id("quests", &crate::tree::xml_entity_slug("quests", &wiki_quest.name, None))?],
     )?;
     Ok(())
 }
@@ -199,10 +199,10 @@ pub(super) fn write_wiki_crafting_systems(transaction: &Transaction, wiki_overri
             params![
                 crafting_system.name,
                 crafting_system.wiki_url,
-                crate::tree::xml_entity_slug("crafting_systems", None, &crafting_system.name, None),
+                crate::tree::xml_entity_slug("crafting_systems", &crafting_system.name, None),
                 crate::tree::xml_overlay_id(
                     "crafting_systems",
-                    &crate::tree::xml_entity_slug("crafting_systems", None, &crafting_system.name, None)
+                    &crate::tree::xml_entity_slug("crafting_systems", &crafting_system.name, None)
                 )?
             ],
         )?;

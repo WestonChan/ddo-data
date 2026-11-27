@@ -25,13 +25,8 @@ impl TableWriter<'_> {
             Some(acquisition) => (Some(&acquisition.requirements), acquisition.ignores_requirements),
             None => (None, false),
         };
-        self.written.feat_count += 1;
-        let identity = crate::tree::xml_entity_slug(
-            "feats",
-            Some(self.written.feat_count),
-            &feat.name,
-            feat.description.as_deref(),
-        );
+        let description = trimmed_non_empty(feat.description.as_deref());
+        let identity = self.written.xml_identity_rows.next_slug("feats", &feat.name, description)?;
         self.transaction
             .execute(
                 "INSERT INTO feats (name, source_kind, source_id, description, icon, acquire, max_times_acquire, sphere,
@@ -41,7 +36,7 @@ impl TableWriter<'_> {
                     feat.name,
                     source.as_str(),
                     source_id,
-                    trimmed_non_empty(feat.description.as_deref()),
+                    description,
                     trimmed_non_empty(feat.icon.as_deref()),
                     trimmed_non_empty(feat.acquire.as_deref()),
                     feat.maximum_times_acquired,
@@ -52,6 +47,7 @@ impl TableWriter<'_> {
             )
             .with_context(|| format!("feat {:?} from {:?} {:?}", feat.name, source, source_id))?;
         let feat_id = self.transaction.last_insert_rowid();
+        self.written.xml_identity_rows.record("feats", feat_id, &feat.name, description);
         self.written.feat_ids_by_key.entry((feat.name.clone(), source, source_id)).or_insert(feat_id);
 
         for group_name in &feat.groups {
@@ -237,7 +233,7 @@ impl TableWriter<'_> {
         let race = races::parse(path)?;
         self.transaction.execute(
             "INSERT INTO races (name, short_name, description, starting_world, build_points, iconic_class, is_construct, no_past_life, skill_points, slug) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-            params![race.name, trimmed_non_empty(race.short_name.as_deref()), trimmed_non_empty(race.description.as_deref()), trimmed_non_empty(race.starting_world.as_deref()), json_number_array(&race.build_points.iter().map(|v| *v as f64).collect::<Vec<_>>()), trimmed_non_empty(race.iconic_class.as_deref()), race.is_construct, race.lacks_past_life, race.skill_points, crate::tree::xml_entity_slug("races", None, &race.name, None)],
+            params![race.name, trimmed_non_empty(race.short_name.as_deref()), trimmed_non_empty(race.description.as_deref()), trimmed_non_empty(race.starting_world.as_deref()), json_number_array(&race.build_points.iter().map(|v| *v as f64).collect::<Vec<_>>()), trimmed_non_empty(race.iconic_class.as_deref()), race.is_construct, race.lacks_past_life, race.skill_points, crate::tree::xml_entity_slug("races", &race.name, None)],
         )?;
         let race_id = self.transaction.last_insert_rowid();
         for (sort_order, (ability, modifier)) in race.ability_modifiers.iter().enumerate() {
@@ -290,7 +286,7 @@ impl TableWriter<'_> {
         self.transaction.execute(
             "INSERT INTO classes (name, base_class, not_heroic, description, small_icon, large_icon, skill_points, hit_points, alignments,
                                   fortitude, reflex, will, bab, spell_points_per_level, casting_stats, class_specific_feat_types, slug) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
-            params![class.name, trimmed_non_empty(class.base_class.as_deref()), class.is_non_heroic, trimmed_non_empty(class.description.as_deref()), trimmed_non_empty(class.small_icon.as_deref()), trimmed_non_empty(class.large_icon.as_deref()), class.skill_points, class.hit_points, json_string_array(&class.alignments), save_progression(&class.fortitude)?, save_progression(&class.reflex)?, save_progression(&class.will)?, json_number_array(&class.bab), json_number_array(&class.spell_points_per_level), json_string_array(&class.casting_stats), json_string_array(&class.class_specific_feat_types), crate::tree::xml_entity_slug("classes", None, &class.name, None)],
+            params![class.name, trimmed_non_empty(class.base_class.as_deref()), class.is_non_heroic, trimmed_non_empty(class.description.as_deref()), trimmed_non_empty(class.small_icon.as_deref()), trimmed_non_empty(class.large_icon.as_deref()), class.skill_points, class.hit_points, json_string_array(&class.alignments), save_progression(&class.fortitude)?, save_progression(&class.reflex)?, save_progression(&class.will)?, json_number_array(&class.bab), json_number_array(&class.spell_points_per_level), json_string_array(&class.casting_stats), json_string_array(&class.class_specific_feat_types), crate::tree::xml_entity_slug("classes", &class.name, None)],
         )?;
         let class_id = self.transaction.last_insert_rowid();
         for skill in &class.class_skills {

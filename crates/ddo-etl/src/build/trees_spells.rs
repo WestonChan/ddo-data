@@ -35,7 +35,7 @@ impl TableWriter<'_> {
         }
         self.transaction.execute(
             "INSERT INTO enhancement_trees (name, version, kind, is_legacy, icon, background, slug) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-            params![tree.name, tree.version, tree_kind.as_str(), tree.is_legacy, trimmed_non_empty(tree.icon.as_deref()), trimmed_non_empty(tree.background.as_deref()), crate::tree::xml_entity_slug("enhancement_trees", None, &tree.name, None)],
+            params![tree.name, tree.version, tree_kind.as_str(), tree.is_legacy, trimmed_non_empty(tree.icon.as_deref()), trimmed_non_empty(tree.background.as_deref()), crate::tree::xml_entity_slug("enhancement_trees", &tree.name, None)],
         )?;
         let tree_id = self.transaction.last_insert_rowid();
         if let Some(requirements) = &tree.requirements {
@@ -153,7 +153,7 @@ impl TableWriter<'_> {
         for spell in spells {
             let inserted_row_count = self.transaction.execute(
                 "INSERT INTO spells (name, description, icon, schools, max_caster_level, cost, metamagics, slug) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(name) DO NOTHING",
-                params![spell.name, trimmed_non_empty(spell.description.as_deref()), trimmed_non_empty(spell.icon.as_deref()), json_string_array(&spell.schools), spell.maximum_caster_level, spell.cost, json_string_array(&spell.metamagics), crate::tree::xml_entity_slug("spells", None, &spell.name, None)],
+                params![spell.name, trimmed_non_empty(spell.description.as_deref()), trimmed_non_empty(spell.icon.as_deref()), json_string_array(&spell.schools), spell.maximum_caster_level, spell.cost, json_string_array(&spell.metamagics), crate::tree::xml_entity_slug("spells", &spell.name, None)],
             )?;
             if inserted_row_count == 0 {
                 report.skipped_duplicate_spell_count += 1;

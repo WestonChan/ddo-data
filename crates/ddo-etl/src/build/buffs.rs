@@ -17,7 +17,7 @@ impl TableWriter<'_> {
                     guild_buff.name,
                     trimmed_non_empty(guild_buff.description.as_deref()),
                     guild_buff.guild_level,
-                    crate::tree::xml_entity_slug("guild_buffs", None, &guild_buff.name, None)
+                    crate::tree::xml_entity_slug("guild_buffs", &guild_buff.name, None)
                 ],
             )?;
             if inserted_row_count == 0 {
@@ -41,7 +41,7 @@ impl TableWriter<'_> {
                     optional_buff.name,
                     trimmed_non_empty(optional_buff.icon.as_deref()),
                     trimmed_non_empty(optional_buff.description.as_deref()),
-                    crate::tree::xml_entity_slug("optional_buffs", None, &optional_buff.name, None)
+                    crate::tree::xml_entity_slug("optional_buffs", &optional_buff.name, None)
                 ],
             )?;
             if inserted_row_count == 0 {

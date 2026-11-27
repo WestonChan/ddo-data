@@ -188,54 +188,31 @@ fn entity_key(table: &str, id: i64) -> String {
 }
 
 impl EntityAnnotations {
-    pub(super) fn from_xml_inputs(db: &Connection) -> Result<Self> {
+    pub(super) fn from_xml_inputs(db: &Connection, written: &super::xml_slugs::XmlIdentityRows) -> Result<Self> {
         let catalog = super::xml_slugs::xml_identities();
         let mut metadata = Self::default();
         metadata.files.insert(
             "upstream/source-aliases.toml".to_string(),
             toml::to_string(&super::kinds::SourceAliasesFile::from_xml()?)?,
         );
-        let mut matching_entities = BTreeMap::new();
-        for identity in &catalog.entity {
-            let table = identity.table.clone();
-            let expected_name = identity.name.clone();
-            let annotation = EntityAnnotation {
-                expected_name: Some(expected_name.clone()),
-                expected_description: identity.description.clone(),
-                citation: identity.citation.clone(),
-                game_bug_correction: Vec::new(),
-                verification_request: Vec::new(),
-                removed: identity.removed.clone(),
-                variant: identity.variant.clone(),
-            };
-            let description_column = if super::table_columns(db, &table)?.iter().any(|column| column == "description") {
-                "description"
-            } else {
-                "NULL"
-            };
-            let mut statement =
-                db.prepare(&format!("SELECT id, name, {description_column} FROM {table} WHERE name = ?1"))?;
-            let matches = statement
-                .query_map([&expected_name], |row| {
-                    Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, Option<String>>(2)?))
-                })?
-                .collect::<rusqlite::Result<Vec<_>>>()?;
-            let id = super::xml_slugs::matching_xml_identity(matches.iter().map(|(id, name, description)| {
-                (
-                    *id,
-                    identity,
-                    super::xml_slugs::XmlEntityName {
-                        upstream_id: Some(*id),
-                        name,
-                        description: description.as_deref(),
+        let tables: super::BTreeSet<_> = catalog.entity.iter().map(|entry| entry.table.as_str()).collect();
+        for table in tables {
+            let rows = written.table_rows(db, table)?;
+            for (id, identity) in super::xml_slugs::xml_identity_pairs(catalog, table, &rows)? {
+                metadata.entities.insert(
+                    entity_key(table, id),
+                    EntityAnnotation {
+                        expected_name: Some(identity.name.clone()),
+                        expected_description: identity.description.clone(),
+                        citation: identity.citation.clone(),
+                        game_bug_correction: Vec::new(),
+                        verification_request: Vec::new(),
+                        removed: identity.removed.clone(),
+                        variant: identity.variant.clone(),
                     },
-                )
-            }));
-            if let Some(id) = id {
-                matching_entities.insert(entity_key(&table, id), annotation);
+                );
             }
         }
-        metadata.entities = matching_entities;
         Ok(metadata)
     }
 

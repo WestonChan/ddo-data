@@ -33,7 +33,7 @@ impl TableWriter<'_> {
                     set_name,
                     trimmed_non_empty(set_bonus.icon.as_deref()),
                     is_filigree_set,
-                    crate::tree::xml_entity_slug("set_bonuses", None, set_name, None)
+                    crate::tree::xml_entity_slug("set_bonuses", set_name, None)
                 ],
             )?;
             let set_id = self.transaction.last_insert_rowid();
@@ -69,7 +69,7 @@ impl TableWriter<'_> {
             };
             self.transaction.execute(
                 "INSERT INTO filigrees (name, description, icon, menu, set_id, slug) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(name) DO NOTHING",
-                params![filigree.name.trim(), trimmed_non_empty(filigree.description.as_deref()), trimmed_non_empty(filigree.icon.as_deref()), trimmed_non_empty(filigree.menu.as_deref()), set_id, crate::tree::xml_entity_slug("filigrees", None, filigree.name.trim(), None)],
+                params![filigree.name.trim(), trimmed_non_empty(filigree.description.as_deref()), trimmed_non_empty(filigree.icon.as_deref()), trimmed_non_empty(filigree.menu.as_deref()), set_id, crate::tree::xml_entity_slug("filigrees", filigree.name.trim(), None)],
             )?;
             let filigree_id: i64 = self.transaction.query_row(
                 "SELECT id FROM filigrees WHERE name = ?1",
@@ -183,7 +183,7 @@ impl TableWriter<'_> {
                     gem.name,
                     trimmed_non_empty(gem.icon.as_deref()),
                     trimmed_non_empty(gem.description.as_deref()),
-                    crate::tree::xml_entity_slug("sentient_gems", None, &gem.name, None)
+                    crate::tree::xml_entity_slug("sentient_gems", &gem.name, None)
                 ],
             )?;
         }

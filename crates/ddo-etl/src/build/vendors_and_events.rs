@@ -19,11 +19,8 @@ pub(super) fn write_wiki_vendors_and_events(
                 vendor.location,
                 Provenance::Wiki.as_str(),
                 vendor.wiki_url,
-                crate::tree::xml_entity_slug("vendors", None, &vendor.name, None),
-                crate::tree::xml_overlay_id(
-                    "vendors",
-                    &crate::tree::xml_entity_slug("vendors", None, &vendor.name, None)
-                )?
+                crate::tree::xml_entity_slug("vendors", &vendor.name, None),
+                crate::tree::xml_overlay_id("vendors", &crate::tree::xml_entity_slug("vendors", &vendor.name, None))?
             ],
         )?;
         report.wiki_vendor_count += 1;
@@ -35,11 +32,8 @@ pub(super) fn write_wiki_vendors_and_events(
                 event.name,
                 Provenance::Wiki.as_str(),
                 event.wiki_url,
-                crate::tree::xml_entity_slug("events", None, &event.name, None),
-                crate::tree::xml_overlay_id(
-                    "events",
-                    &crate::tree::xml_entity_slug("events", None, &event.name, None)
-                )?
+                crate::tree::xml_entity_slug("events", &event.name, None),
+                crate::tree::xml_overlay_id("events", &crate::tree::xml_entity_slug("events", &event.name, None))?
             ],
         )?;
         report.wiki_event_count += 1;

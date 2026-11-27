@@ -88,6 +88,41 @@ fn masque_identity(db: &Connection) -> (i64, String, String) {
 }
 
 #[test]
+fn catalogued_augment_description_change_names_the_unclaimed_row() {
+    let source = fixture::xml_source();
+    let old_description = "Fortitude Save +5: +5 Resistance bonus to your Fortitude save.\nEarth:Opposition:Ethereal";
+    let new_description = "His revised Fortitude description\nEarth:Opposition:Ethereal";
+    replace_file_text(source.path(), "Augments/Greensteel_Heroic.Augments.xml", old_description, new_description);
+    let mut db = Connection::open_in_memory().unwrap();
+    let error = build_database(
+        fixture::groupings(),
+        source.path(),
+        &WikiOverrides::default(),
+        &Corrections::default(),
+        &mut db,
+        &DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-27T00:00:00Z".into() },
+    )
+    .unwrap_err();
+    let error = format!("{error:#}");
+    for expected in [
+        "augments",
+        "+5 Fortitude Save",
+        "upstream_id 742",
+        "Earth:Opposition:Ethereal",
+        "Fortitude Save +5",
+        "His revised Fortitude description",
+        "crates/ddo-etl/data/xml_identity.toml",
+        "Add an entry",
+        "keep the old entry",
+        "variant",
+        "removed",
+        "citation",
+    ] {
+        assert!(error.contains(expected), "missing {expected:?}: {error}");
+    }
+}
+
+#[test]
 fn catalogued_wiki_augment_uses_its_data_build_id() {
     let ours = masque_database();
     let wiki = WikiOverrides::from_database(&ours).unwrap();

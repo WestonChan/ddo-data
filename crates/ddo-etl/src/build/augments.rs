@@ -48,12 +48,8 @@ impl TableWriter<'_> {
     pub(super) fn write_augments_file(&mut self, path: &Path, report: &mut BuildReport) -> Result<()> {
         let (family, augments) = parse_augments_file(path)?;
         for augment in &augments {
-            let slug = self.reserve_augment_slug(
-                &augment.name,
-                augment.description.as_deref(),
-                augment.minimum_level,
-                &family,
-            )?;
+            let description = trimmed_non_empty(augment.description.as_deref());
+            let slug = self.reserve_augment_slug(&augment.name, description, augment.minimum_level, &family)?;
             self.transaction.execute(
                 "INSERT INTO augments (name, family, description, effect_description, min_level, icon, choose_level, levels,
                                        level_values, level_values2, dual_values, enter_value, suppress_set_bonus, set_bonus,
@@ -62,7 +58,7 @@ impl TableWriter<'_> {
                 params![
                     augment.name,
                     family,
-                    trimmed_non_empty(augment.description.as_deref()),
+                    description,
                     joined_non_empty(&augment.effect_descriptions, "\n"),
                     augment.minimum_level,
                     trimmed_non_empty(augment.icon.as_deref()),
@@ -81,6 +77,7 @@ impl TableWriter<'_> {
                 ],
             )?;
             let augment_id = self.transaction.last_insert_rowid();
+            self.written.xml_identity_rows.record("augments", augment_id, &augment.name, description);
             if let Some(exception) = crate::line_exceptions::deferred_augment_split(&slug) {
                 self.deferred_augment_splits.insert(augment_id, exception);
             }
@@ -129,7 +126,7 @@ impl TableWriter<'_> {
         level: Option<i64>,
         family: &str,
     ) -> Result<String> {
-        let preferred = crate::tree::xml_entity_slug("augments", None, name, description);
+        let preferred = self.written.xml_identity_rows.next_slug("augments", name, description)?;
         std::iter::once(preferred)
             .chain(
                 crate::tree::augment_slug_candidates(name, description.unwrap_or_default(), level, family)

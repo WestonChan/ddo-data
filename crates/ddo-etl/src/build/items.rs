@@ -123,6 +123,7 @@ impl<'a> TableWriter<'a> {
             None => None,
         };
         let item_name = item.name.trim();
+        let description = trimmed_non_empty(item.description.as_deref());
         let item_id = self.insert_item_row(&ItemRow {
             name: item_name,
             equipment_slot: placement.equipment_slot,
@@ -133,7 +134,7 @@ impl<'a> TableWriter<'a> {
             material_id,
             race_required: item.race_required(),
             icon: item.icon.as_deref().map(str::trim),
-            description: trimmed_non_empty(item.description.as_deref()),
+            description,
             drop_location: trimmed_non_empty(drop_location),
             set_bonus: item.set_bonus_names.first().map(|s| s.trim()),
             accepts_sentience: item.accepts_sentience,
@@ -141,6 +142,8 @@ impl<'a> TableWriter<'a> {
             wiki_url: item_wiki_url(item_name),
             provenance: Provenance::Maetrim,
         })?;
+
+        self.written.xml_identity_rows.record("items", item_id, item_name, description);
 
         if let Some(weapon_type) = placement.weapon_type() {
             let base_dice = item.base_dice.as_ref();
@@ -400,7 +403,7 @@ impl<'a> TableWriter<'a> {
                     label,
                     options: augment_slot.options.clone(),
                     socket: (item_id, slot_order as i64),
-                    item_slug: crate::tree::xml_entity_slug("items", None, item_name, None),
+                    item_slug: crate::tree::xml_entity_slug("items", item_name, None),
                     item_name: item_name.to_owned(),
                 });
             }
@@ -525,7 +528,7 @@ impl<'a> TableWriter<'a> {
         socket: &crate::xml::items::ItemAugmentSlot,
         option_name: &str,
     ) -> bool {
-        let item_slug = crate::tree::xml_entity_slug("items", None, item.name.trim(), None);
+        let item_slug = crate::tree::xml_entity_slug("items", item.name.trim(), None);
         socket.options.iter().any(|option| {
             option.name.trim() == option_name
                 || self.socket_option_name_corrections.iter().any(|correction| {
@@ -581,7 +584,7 @@ impl<'a> TableWriter<'a> {
         for options in &mut self.pending_socket_options {
             options.label = socket_labels[&options.socket].clone();
             if let Some(name) = references.corrected_name("items", options.socket.0) {
-                options.item_slug = crate::tree::xml_entity_slug("items", None, &name, None);
+                options.item_slug = crate::tree::xml_entity_slug("items", &name, None);
             }
         }
         for group in super::socket_option_sets::matched_socket_option_sets(
@@ -651,7 +654,7 @@ impl<'a> TableWriter<'a> {
         self.transaction.execute(
             "INSERT INTO items (name, slot_id, item_category, item_type, minimum_level, enhancement_bonus, material_id, race_required,
                                 icon, description, drop_location, set_bonus, accepts_sentience, is_minor_artifact, is_legacy, wiki_url, provenance, slug, id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)",
-            params![row.name, row.equipment_slot.id(), row.category.as_str(), row.item_type, row.minimum_level, row.enhancement_bonus, row.material_id, row.race_required, row.icon, row.description, row.drop_location, row.set_bonus, row.accepts_sentience, row.is_minor_artifact, names_legacy_version(row.name), row.wiki_url, row.provenance.as_str(), crate::tree::xml_entity_slug("items", None, row.name, None), (row.provenance == Provenance::Wiki).then(|| crate::tree::xml_overlay_id("items", &crate::tree::xml_entity_slug("items", None, row.name, None))).transpose()?],
+            params![row.name, row.equipment_slot.id(), row.category.as_str(), row.item_type, row.minimum_level, row.enhancement_bonus, row.material_id, row.race_required, row.icon, row.description, row.drop_location, row.set_bonus, row.accepts_sentience, row.is_minor_artifact, names_legacy_version(row.name), row.wiki_url, row.provenance.as_str(), crate::tree::xml_entity_slug("items", row.name, None), (row.provenance == Provenance::Wiki).then(|| crate::tree::xml_overlay_id("items", &crate::tree::xml_entity_slug("items", row.name, None))).transpose()?],
         )?;
         Ok(self.transaction.last_insert_rowid())
     }

@@ -333,8 +333,7 @@ impl<'a> EffectCache<'a> {
         }
         ensure!(!name.contains(" — "), "effect family {name:?} contains an em dash; add a [names] entry");
         validate_templates(name, verbose_name_template, description_template, count)?;
-        let identity =
-            crate::tree::xml_entity_slug("effects", EFFECT_MAP.named_effect_ids.get(name).copied(), name, None);
+        let identity = crate::tree::xml_entity_slug("effects", name, None);
         let indexed = self.groupings.effect_named(name);
         self.transaction
             .execute(

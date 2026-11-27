@@ -296,7 +296,7 @@ pub(crate) fn build_with_wiki_references(
     for patron in &parsed_patrons {
         transaction.execute(
             "INSERT INTO patrons (name, slug) VALUES (?1, ?2) ON CONFLICT(name) DO NOTHING",
-            params![patron.name.trim(), crate::tree::xml_entity_slug("patrons", None, patron.name.trim(), None)],
+            params![patron.name.trim(), crate::tree::xml_entity_slug("patrons", patron.name.trim(), None)],
         )?;
     }
     for alias in source_aliases.challenges.iter().filter(|alias| alias.source.is_some()) {
@@ -594,9 +594,9 @@ pub(crate) fn build_with_wiki_references(
         ))?;
     }
     crate::tree::reject_row_ids_outside_their_provenance_range(&transaction)?;
-    crate::tree::assign_xml_entity_slugs(&transaction)?;
+    crate::tree::assign_xml_entity_slugs(&transaction, &writer.written.xml_identity_rows)?;
     corrections::record_built_item_effect_values(&transaction)?;
-    crate::tree::store_xml_annotations(&transaction)?;
+    crate::tree::store_xml_annotations(&transaction, &writer.written.xml_identity_rows)?;
     crate::loot_sources::reject_missing_source_references(&transaction)?;
     report.derived_effect_lines = std::mem::take(&mut writer.derived_effect_lines);
     report.line_splits = std::mem::take(&mut writer.line_splits);
@@ -816,7 +816,7 @@ fn ensure_adventure_pack(
         params![
             pack_name,
             pack_name == "Free to Play",
-            crate::tree::xml_entity_slug("adventure_packs", None, pack_name, None)
+            crate::tree::xml_entity_slug("adventure_packs", pack_name, None)
         ],
     )?;
     Ok(Some(transaction.query_row("SELECT id FROM adventure_packs WHERE name = ?1", params![pack_name], |r| r.get(0))?))
@@ -835,7 +835,7 @@ fn write_quests(transaction: &Transaction, quests: &[Quest], source_aliases: &So
     for quest in quests {
         transaction.execute(
             "INSERT INTO quests (name, pack_id, patron_id, level, epic_level, favor, is_raid, epic_name, difficulties, slug) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) ON CONFLICT(name) DO NOTHING",
-            params![quest.name, ensure_adventure_pack(transaction, quest.adventure_pack.as_deref(), source_aliases)?, patron_id(transaction, quest.patron.as_deref())?, quest.levels.first(), quest.levels.get(1), quest.favor, quest.is_raid, quest.epic_name, serde_json::to_string(&quest.difficulties.iter().map(|d| d.as_str()).collect::<Vec<_>>())?, crate::tree::xml_entity_slug("quests", None, &quest.name, None)],
+            params![quest.name, ensure_adventure_pack(transaction, quest.adventure_pack.as_deref(), source_aliases)?, patron_id(transaction, quest.patron.as_deref())?, quest.levels.first(), quest.levels.get(1), quest.favor, quest.is_raid, quest.epic_name, serde_json::to_string(&quest.difficulties.iter().map(|d| d.as_str()).collect::<Vec<_>>())?, crate::tree::xml_entity_slug("quests", &quest.name, None)],
         )?;
     }
     Ok(quests.len())
@@ -850,7 +850,7 @@ fn write_challenges(
     for challenge in challenges {
         inserted_count += transaction.execute(
             "INSERT INTO quests (name, pack_id, patron_id, level, max_level, is_challenge, slug) VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6) ON CONFLICT(name) DO NOTHING",
-            params![challenge.name, ensure_adventure_pack(transaction, challenge.adventure_pack.as_deref(), source_aliases)?, patron_id(transaction, challenge.patron.as_deref())?, challenge.level_range.first(), challenge.level_range.get(1), crate::tree::xml_entity_slug("quests", None, &challenge.name, None)],
+            params![challenge.name, ensure_adventure_pack(transaction, challenge.adventure_pack.as_deref(), source_aliases)?, patron_id(transaction, challenge.patron.as_deref())?, challenge.level_range.first(), challenge.level_range.get(1), crate::tree::xml_entity_slug("quests", &challenge.name, None)],
         )?;
     }
     Ok(inserted_count)
@@ -860,7 +860,7 @@ type FeatKey = (String, FeatSource, Option<i64>);
 
 #[derive(Default)]
 pub(crate) struct WrittenRows {
-    feat_count: i64,
+    xml_identity_rows: crate::tree::XmlIdentityRows,
     material_ids_by_name: HashMap<String, i64>,
     augment_slot_type_ids_by_label: HashMap<String, i64>,
     augment_slot_labels_by_slug: HashMap<String, String>,
@@ -1004,7 +1004,7 @@ impl TableWriter<'_> {
                 slot_type.family,
                 slot_type.variant,
                 slot_type.qualifier,
-                crate::tree::xml_entity_slug("augment_slot_types", None, &slot_type.label, None)
+                crate::tree::xml_entity_slug("augment_slot_types", &slot_type.label, None)
             ],
         )?;
         let id = self.transaction.last_insert_rowid();
@@ -1022,7 +1022,7 @@ impl TableWriter<'_> {
                 trimmed_non_empty(clickie.description.as_deref()),
                 trimmed_non_empty(clickie.icon.as_deref()),
                 trimmed_non_empty(clickie.school.as_deref()),
-                crate::tree::xml_entity_slug("clickies", None, name, None)
+                crate::tree::xml_entity_slug("clickies", name, None)
             ],
         )?;
         let id: i64 =

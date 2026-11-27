@@ -36,6 +36,166 @@ fn single_value<T: rusqlite::types::FromSql>(db: &Connection, sql: &str, sql_par
     db.query_row(sql, sql_params, |r| r.get(0)).unwrap_or_else(|e| panic!("{sql}: {e}"))
 }
 
+fn eschew_elements() -> Vec<&'static str> {
+    include_str!("fixtures/same-named-feats/Feats.xml")
+        .split("<Feat>")
+        .skip(1)
+        .map(|element| element.split_once("</Feat>").unwrap().0)
+        .collect()
+}
+
+fn eschew_build(elements: &[&str], first: bool, corrections: &Corrections) -> Result<Connection, String> {
+    let source = fixture::xml_source();
+    let path = source.path().join("Feats.xml");
+    let original = std::fs::read_to_string(&path).unwrap();
+    let inserted: String = elements.iter().map(|element| format!("<Feat>{element}</Feat>\n")).collect();
+    let edited = if first {
+        original.replacen("<Feats>", &format!("<Feats>\n{inserted}"), 1)
+    } else {
+        original.replace("</Feats>", &format!("{inserted}</Feats>"))
+    };
+    std::fs::write(path, edited).unwrap();
+    let mut db = Connection::open_in_memory().unwrap();
+    build_database(
+        fixture::groupings(),
+        source.path(),
+        &WikiOverrides::default(),
+        corrections,
+        &mut db,
+        &DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-27T00:00:00Z".into() },
+    )
+    .map_err(|error| format!("{error:#}"))?;
+    Ok(db)
+}
+
+fn assert_eschew_identities(db: &Connection, description: &str) {
+    let mut query = db
+        .prepare(
+            "SELECT f.slug, f.variant, f.description, s.slug,
+        EXISTS(SELECT 1 FROM feat_groups g WHERE g.feat_id=f.id AND g.group_name='Standard')
+        FROM feats f JOIN stances s ON s.owner_kind='feat' AND s.owner_id=f.id
+        WHERE f.name='Eschew Materials' ORDER BY f.id",
+        )
+        .unwrap();
+    let rows = query
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, bool>(4)?,
+            ))
+        })
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(rows.len(), 2);
+    for (slug, variant, actual_description, stance_slug, standard) in rows {
+        let expected_variant = if standard { "standard" } else { "other" };
+        assert_eq!(variant, expected_variant);
+        assert_eq!(slug, format!("eschew-materials-{expected_variant}"));
+        assert_eq!(actual_description, description);
+        assert!(stance_slug.starts_with(&format!("{slug}-")), "{stance_slug}");
+    }
+}
+
+#[test]
+fn eschew_identity_survives_insertions_before_and_after_the_pair() {
+    let elements = eschew_elements();
+    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    for first in [false, true] {
+        assert_eschew_identities(&eschew_build(&elements, first, &Corrections::default()).unwrap(), description);
+    }
+}
+
+#[test]
+fn eschew_surplus_rows_name_the_claiming_entries() {
+    let elements = eschew_elements();
+    let error = eschew_build(&[elements[0], elements[1], elements[1]], false, &Corrections::default()).unwrap_err();
+    for expected in [
+        "feats",
+        "Eschew Materials",
+        "3 rows",
+        "2 entries",
+        "upstream_id 31",
+        "standard",
+        "upstream_id 32",
+        "other",
+        "normal material components",
+        "crates/ddo-etl/data/xml_identity.toml",
+        "docs/update-from-maetrim.md",
+    ] {
+        assert!(error.contains(expected), "missing {expected:?}: {error}");
+    }
+    assert!(!error.contains("Add an entry"), "{error}");
+}
+
+#[test]
+fn eschew_missing_row_names_the_claiming_entries() {
+    let elements = eschew_elements();
+    let error = eschew_build(&elements[..1], false, &Corrections::default()).unwrap_err();
+    for expected in [
+        "feats",
+        "Eschew Materials",
+        "1 rows",
+        "2 entries",
+        "upstream_id 31",
+        "standard",
+        "upstream_id 32",
+        "other",
+        "normal material components",
+        "crates/ddo-etl/data/xml_identity.toml",
+        "docs/update-from-maetrim.md",
+    ] {
+        assert!(error.contains(expected), "missing {expected:?}: {error}");
+    }
+    assert!(!error.contains("Add an entry"), "{error}");
+}
+
+#[test]
+fn eschew_changed_descriptions_name_both_unclaimed_rows() {
+    let elements = eschew_elements();
+    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let changed: Vec<_> =
+        elements.iter().map(|element| element.replacen(description, "His revised Eschew text", 1)).collect();
+    let error = eschew_build(&changed.iter().map(String::as_str).collect::<Vec<_>>(), false, &Corrections::default())
+        .unwrap_err();
+    for expected in [
+        "feats",
+        "Eschew Materials",
+        "upstream_id 31",
+        "standard",
+        "upstream_id 32",
+        "other",
+        "row 14",
+        "row 15",
+        "His revised Eschew text",
+        "Add an entry",
+        "keep the old entry",
+        "variant",
+        "removed",
+        "citation",
+    ] {
+        assert!(error.contains(expected), "missing {expected:?}: {error}");
+    }
+}
+
+#[test]
+fn eschew_description_corrections_keep_the_original_identity() {
+    let elements = eschew_elements();
+    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let correction = fixture::new_correction(
+        "feat",
+        "Eschew Materials",
+        "description",
+        &toml::Value::String(description.into()).to_string(),
+        "'Our corrected Eschew text'",
+    );
+    let corrections = fixture::corrections_from(&[("feats.toml", &correction)]).unwrap();
+    assert_eschew_identities(&eschew_build(&elements, false, &corrections).unwrap(), "Our corrected Eschew text");
+}
+
 #[test]
 fn parses_feats_with_every_child_shape() {
     let parsed_feats = feats::parse(&data_files_fixture_dir().join("Feats.xml")).unwrap();

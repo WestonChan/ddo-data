@@ -1,0 +1,158 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Feats>
+  <!--A list of all the standard feats that can be selected in game-->
+  <Feat>
+    <Name>Eschew Materials</Name>
+    <Description>While this metamagic feat is active, normal material components are not
+required, but spells consume 2 additional spell points.</Description>
+    <Group>Standard</Group>
+    <Group>Epic Feat</Group>
+    <Stance>
+      <Name>Eschew Materials</Name>
+      <Icon>EschewMaterials</Icon>
+      <Description>While this metamagic feat is active, normal material components are not
+required, but spells consume 2 additional spell points.</Description>
+    </Stance>
+    <Requirements>
+      <RequiresOneOf>
+        <Requirement>
+          <Type>ClassMinLevel</Type>
+          <Item>Alchemist</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>ClassMinLevel</Type>
+          <Item>Arcane Trickster</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>ClassMinLevel</Type>
+          <Item>Artificer</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>BaseClassMinLevel</Type>
+          <Item>Bard</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>BaseClassMinLevel</Type>
+          <Item>Cleric</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>ClassMinLevel</Type>
+          <Item>Dragon Disciple</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>BaseClassMinLevel</Type>
+          <Item>Druid</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>ClassMinLevel</Type>
+          <Item>Favored Soul</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>BaseClassMinLevel</Type>
+          <Item>Paladin</Item>
+          <Value>4</Value>
+        </Requirement>
+        <Requirement>
+          <Type>BaseClassMinLevel</Type>
+          <Item>Sorcerer</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>BaseClassMinLevel</Type>
+          <Item>Ranger</Item>
+          <Value>4</Value>
+        </Requirement>
+        <Requirement>
+          <Type>BaseClassMinLevel</Type>
+          <Item>Warlock</Item>
+          <Value>1</Value>
+        </Requirement>
+        <Requirement>
+          <Type>ClassMinLevel</Type>
+          <Item>Wizard</Item>
+          <Value>1</Value>
+        </Requirement>
+      </RequiresOneOf>
+    </Requirements>
+    <Acquire>Train</Acquire>
+    <Icon>EschewMaterials</Icon>
+    <Effect>
+      <Type>MetamagicCostEschewMaterials</Type>
+      <Bonus>Feat</Bonus>
+      <AType>Simple</AType>
+      <Amount size="1">2</Amount>
+    </Effect>
+    <Effect>
+      <!---Note that 2 stacks for each actual metamagic and 1 for enhancement-->
+      <DisplayName>Magus of the Eclipse: Lunar Studies</DisplayName>
+      <Type>SpellResistance</Type>
+      <Type>MRR</Type>
+      <Type>MRRCap</Type>
+      <Type>SpellResistance</Type>
+      <Type>MRR</Type>
+      <Type>MRRCap</Type>
+      <Bonus>Destiny</Bonus>
+      <AType>Stacks</AType>
+      <Amount size="23">0 0 3 0 6 0 9 0 12 0 15 0 18 0 21 0 24 0 27 0 30 0 33</Amount>
+    </Effect>
+    <!--Two stacks in a metamagic feat, enhancement gives 1 stack-->
+    <Effect>
+      <DisplayName>Arcane Trickster: Sharp Magic</DisplayName>
+      <Type>SneakAttackDice</Type>
+      <Type>SneakAttackDice</Type>
+      <Bonus>Enhancement</Bonus>
+      <AType>Stacks</AType>
+      <Amount size="31">0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0 12 0 13 0 14 0 15</Amount>
+    </Effect>
+    <!--Two stacks in a metamagic feat, enhancement gives 1 stack-->
+   <Effect>
+      <DisplayName>Archmage: Metamagic Mastery</DisplayName>
+      <Type>SpellCriticalDamage</Type>
+      <Type>SpellCriticalDamage</Type>
+      <Bonus>Enhancement</Bonus>
+      <AType>Stacks</AType>
+      <Amount size="25">0 0 2 0 4 0 6 0 8 0 10 0 12 0 14 0 16 0 18 0 20 0 22 0 24</Amount>
+      <Item>All</Item>
+   </Effect>
+  </Feat>
+  <Feat>
+    <Name>Eschew Materials </Name>
+    <Description>While this metamagic feat is active, normal material components are not
+required, but spells consume 2 additional spell points.</Description>
+    <Stance>
+      <Name>Eschew Materials</Name>
+      <Icon>EschewMaterials</Icon>
+      <Description>While this metamagic feat is active, normal material components are not
+required, but spells consume 2 additional spell points.</Description>
+    </Stance>
+    <Acquire>Automatic</Acquire>
+    <Icon>EschewMaterials</Icon>
+    <Effect>
+      <Type>MetamagicCostEschewMaterials</Type>
+      <Bonus>Feat</Bonus>
+      <AType>Simple</AType>
+      <Amount size="1">2</Amount>
+    </Effect>
+  </Feat>
+  <!--Epic Past Lives-->
+  <!--Special feats-->
+  <!--Lore Feats-->
+  <!--Follower of feats-->
+  <!--Child of feats-->
+  <!--Deity feats-->
+  <!--Beloved of feats-->
+  <!--New U41 Patch 3 Favor feats-->
+  <!--shortcut feats to gain access to universal enhancement trees-->
+  <!--Alchemist feats-->
+  <!--U51 Destiny Tree Claimed Feats-->
+  <!--Update 81 new feats-->
+   <!--Cantrips and associated feats-->
+</Feats>
