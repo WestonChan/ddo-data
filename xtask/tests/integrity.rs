@@ -1852,6 +1852,261 @@ fn violation(check_name: &'static str, injected_sql: &str, offender_name: &'stat
     InjectedViolation { check_name, injected_sql: injected_sql.to_string(), offender_name, uses_authored_data: false }
 }
 
+fn item_acceptance_violations() -> Vec<InjectedViolation> {
+    let mut violations = vec![
+        violation(
+            "item_rules_match_enough_current_items",
+            "DELETE FROM item_rule_alternatives;",
+            "Fixture Attuned Weapons",
+        ),
+        violation(
+            "item_rule_condition_values_match_an_item",
+            "INSERT INTO item_rule_conditions(alternative_id,fact,value,sort_order)
+             SELECT (SELECT MIN(id) FROM item_rule_alternatives),'equipment_slot',name,sort_order
+             FROM (SELECT 'Goggles' name,0 sort_order UNION ALL SELECT 'Ring',1 UNION ALL SELECT 'Trinket',2
+                   UNION ALL SELECT 'Head',3 UNION ALL SELECT 'Wrst',4);",
+            "Fixture Attuned Weapons",
+        ),
+        violation(
+            "crafting_text_has_no_reader_commentary",
+            "UPDATE item_rules SET requirement='The reader found this in the page table.';",
+            "Fixture Attuned Weapons",
+        ),
+        violation(
+            "item_lists_and_rules_are_not_duplicated",
+            "INSERT INTO item_lists(slug,name) VALUES ('copied-items','Copied Items');
+             INSERT INTO item_list_members(list_id,item_id,sort_order)
+             SELECT (SELECT id FROM item_lists WHERE slug='copied-items'),item_id,1-sort_order
+             FROM item_list_members WHERE list_id=(SELECT id FROM item_lists WHERE slug='fixture-trade-items');",
+            "Fixture Trade Items",
+        ),
+        violation(
+            "item_lists_and_rules_are_not_duplicated",
+            "INSERT INTO item_rules(slug,name,requirement) SELECT 'copied-rule','Copied Rule',requirement FROM item_rules;
+             INSERT INTO item_rule_alternatives(item_rule_id,sort_order)
+             SELECT (SELECT id FROM item_rules WHERE slug='copied-rule'),1-sort_order FROM item_rule_alternatives;
+             INSERT INTO item_rule_conditions(alternative_id,fact,value,sort_order)
+             SELECT copied.id,condition.fact,condition.value,condition.sort_order
+             FROM item_rule_conditions condition JOIN item_rule_alternatives original ON original.id=condition.alternative_id
+             JOIN item_rule_alternatives copied ON copied.sort_order=1-original.sort_order
+             WHERE copied.item_rule_id=(SELECT id FROM item_rules WHERE slug='copied-rule');",
+            "Fixture Attuned Weapons",
+        ),
+    ];
+    for (kind, check_name, offender_name) in [
+        (ddo_model::enums::CostLineKind::ItemList, "item_lists_hold_the_quantity_asked", "Fixture Trade Items"),
+        (ddo_model::enums::CostLineKind::ItemRule, "item_rules_match_enough_current_items", "Fixture Attuned Weapons"),
+    ] {
+        let column = kind.column();
+        let records = kind.table_name();
+        let mut deletions = String::new();
+        for table in ["crafting_recipe_ingredients", "crafting_step_costs", "vendor_offer_costs"] {
+            let cleared = ddo_model::enums::CostLineKind::ALL
+                .iter()
+                .filter(|other| {
+                    **other != kind
+                        && (table == "vendor_offer_costs" || **other != ddo_model::enums::CostLineKind::VendorCurrency)
+                })
+                .map(|other| format!("{}=NULL", other.column()))
+                .collect::<Vec<_>>()
+                .join(",");
+            violations.push(violation(
+                check_name,
+                &format!(
+                    "UPDATE {table} SET {cleared},{column}=(SELECT MIN(id) FROM {records}),
+                 quantity=(SELECT COUNT(*)+1 FROM accepted_items accepted JOIN items item ON item.id=accepted.item_id
+                           WHERE accepted.{column}=(SELECT MIN(id) FROM {records}) AND ({} OR NOT item.is_legacy))
+                 WHERE rowid=(SELECT rowid FROM {table} ORDER BY {column} IS NULL,rowid LIMIT 1);",
+                    kind == ddo_model::enums::CostLineKind::ItemList
+                ),
+                offender_name,
+            ));
+            deletions.push_str(&format!("DELETE FROM {table} WHERE {column} IS NOT NULL;"));
+        }
+        violations.push(violation("item_lists_and_rules_are_used", &deletions, offender_name));
+    }
+    violations
+}
+
+#[test]
+fn item_acceptance_checks_reject_injected_violations() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    db.pragma_update(None, "foreign_keys", true).unwrap();
+    let baseline = integrity_report(&db, &fixture_options()).unwrap();
+    let mut missed = Vec::new();
+    for violation in item_acceptance_violations() {
+        db.execute_batch("SAVEPOINT acceptance_probe").unwrap();
+        db.execute_batch(&violation.injected_sql).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        match report.outcome(violation.check_name) {
+            Some(outcome) if outcome.status == CheckStatus::Failed => {
+                assert_eq!(baseline.outcome(violation.check_name).unwrap().status, CheckStatus::Passed);
+                assert!(outcome.offenders.iter().any(|row| row.name.contains(violation.offender_name)), "{outcome}");
+                println!("injected {}: {outcome}", violation.check_name);
+            }
+            outcome => missed.push(format!(
+                "{}: {}\n{}",
+                violation.check_name,
+                outcome.map_or("missing check".to_string(), |outcome| format!("{:?}", outcome.status)),
+                violation.injected_sql
+            )),
+        }
+        db.execute_batch("ROLLBACK TO acceptance_probe; RELEASE acceptance_probe").unwrap();
+    }
+    assert!(missed.is_empty(), "{}", missed.join("\n"));
+}
+
+#[test]
+fn item_acceptance_quantities_count_current_rule_matches_and_all_list_members() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    db.pragma_update(None, "foreign_keys", true).unwrap();
+    for violation in item_acceptance_violations().into_iter().filter(|case| case.injected_sql.contains("COUNT(*)+1")) {
+        db.execute_batch("SAVEPOINT quantity_probe").unwrap();
+        let boundary = violation.injected_sql.replace("COUNT(*)+1", "COUNT(*)");
+        db.execute_batch(&boundary).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        assert_eq!(report.outcome(violation.check_name).unwrap().status, CheckStatus::Passed, "{boundary}");
+        db.execute_batch(&violation.injected_sql).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        assert_eq!(report.outcome(violation.check_name).unwrap().status, CheckStatus::Failed, "{boundary}");
+        let cost_table = boundary.split_whitespace().nth(1).unwrap();
+        let reference =
+            if violation.check_name == "item_lists_hold_the_quantity_asked" { "item_list_id" } else { "item_rule_id" };
+        for table in ["crafting_recipe_ingredients", "crafting_step_costs", "vendor_offer_costs"] {
+            if table != cost_table {
+                db.execute(&format!("DELETE FROM {table} WHERE {reference} IS NOT NULL"), []).unwrap();
+            }
+        }
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        assert_eq!(report.outcome("item_lists_and_rules_are_used").unwrap().status, CheckStatus::Passed, "{boundary}");
+        db.execute(&format!("DELETE FROM {cost_table} WHERE {reference} IS NOT NULL"), []).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        assert_eq!(report.outcome("item_lists_and_rules_are_used").unwrap().status, CheckStatus::Failed, "{boundary}");
+        db.execute_batch("ROLLBACK TO quantity_probe; RELEASE quantity_probe").unwrap();
+    }
+    for sql in [
+        "UPDATE items SET is_legacy=1;",
+        "DELETE FROM item_rule_conditions; UPDATE items SET is_legacy=1;",
+        "DELETE FROM item_rule_alternatives;",
+        "DELETE FROM crafting_recipe_ingredients WHERE item_rule_id IS NOT NULL;
+         DELETE FROM crafting_step_costs WHERE item_rule_id IS NOT NULL;
+         DELETE FROM vendor_offer_costs WHERE item_rule_id IS NOT NULL;
+         DELETE FROM item_rule_alternatives;",
+    ] {
+        db.execute_batch("SAVEPOINT legacy_probe").unwrap();
+        db.execute_batch(sql).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        assert_eq!(
+            report.outcome("item_rules_match_enough_current_items").unwrap().status,
+            CheckStatus::Failed,
+            "{sql}"
+        );
+        assert_eq!(report.outcome("item_lists_hold_the_quantity_asked").unwrap().status, CheckStatus::Passed, "{sql}");
+        assert_eq!(
+            report.outcome("item_rule_condition_values_match_an_item").unwrap().status,
+            CheckStatus::Passed,
+            "{sql}"
+        );
+        db.execute_batch("ROLLBACK TO legacy_probe; RELEASE legacy_probe").unwrap();
+    }
+    db.execute_batch("DELETE FROM item_rule_conditions;").unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    assert_eq!(report.outcome("item_rules_match_enough_current_items").unwrap().status, CheckStatus::Passed);
+    db.execute_batch("DELETE FROM item_list_members;").unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    assert_eq!(report.outcome("item_lists_hold_the_quantity_asked").unwrap().status, CheckStatus::Failed);
+}
+
+#[test]
+fn item_acceptance_conditions_check_each_value_of_every_fact() {
+    use ddo_model::enums::ItemFact;
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    db.pragma_update(None, "foreign_keys", true).unwrap();
+    let check_name = "item_rule_condition_values_match_an_item";
+    for fact in ItemFact::ALL {
+        let (condition_value, invalidation) = match fact {
+            ItemFact::Category => ("Weapon", "UPDATE items SET item_category='Clothing' WHERE item_category='Weapon'"),
+            ItemFact::EquipmentSlot => {
+                ("Main Hand", "UPDATE item_rule_conditions SET value='Main Hnad' WHERE fact='equipment_slot'")
+            }
+            ItemFact::ItemType => ("Orb", "UPDATE item_rule_conditions SET value='Orbb' WHERE fact='item_type'"),
+        };
+        db.execute_batch("SAVEPOINT condition_probe; DELETE FROM item_rule_conditions;").unwrap();
+        db.execute("INSERT INTO item_rule_conditions(alternative_id,fact,value,sort_order) SELECT MIN(id),?1,?2,0 FROM item_rule_alternatives", [fact.as_str(), condition_value]).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        assert_eq!(report.outcome(check_name).unwrap().status, CheckStatus::Passed, "{fact:?}");
+        db.execute_batch(invalidation).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome = report.outcome(check_name).unwrap();
+        assert_eq!(outcome.status, CheckStatus::Failed, "{fact:?}");
+        assert_eq!(outcome.offenders.len(), 1);
+        assert!(outcome.offenders[0].detail.contains(fact.as_str()));
+        db.execute_batch("ROLLBACK TO condition_probe; RELEASE condition_probe").unwrap();
+    }
+    let typo = item_acceptance_violations().into_iter().find(|case| case.check_name == check_name).unwrap();
+    db.execute_batch(&typo.injected_sql).unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    let outcome = report.outcome(check_name).unwrap();
+    assert_eq!(outcome.status, CheckStatus::Failed);
+    assert_eq!(outcome.offenders.len(), 1);
+    assert!(outcome.offenders[0].detail.contains("equipment_slot=Wrst"));
+    assert_eq!(report.outcome("item_rules_match_enough_current_items").unwrap().status, CheckStatus::Passed);
+    db.execute("UPDATE item_rule_conditions SET value='Wrists' WHERE value='Wrst'", []).unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    assert_eq!(report.outcome(check_name).unwrap().status, CheckStatus::Passed);
+}
+
+#[test]
+fn item_acceptance_duplicates_compare_members_alternatives_and_requirements() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    db.pragma_update(None, "foreign_keys", true).unwrap();
+    let check_name = "item_lists_and_rules_are_not_duplicated";
+    let copies = item_acceptance_violations()
+        .into_iter()
+        .filter(|case| case.check_name == check_name)
+        .map(|case| case.injected_sql)
+        .collect::<Vec<_>>()
+        .join("\n");
+    db.execute_batch(&copies).unwrap();
+    let original = integrity_report(&db, &fixture_options()).unwrap();
+    assert_eq!(original.outcome(check_name).unwrap().offenders.len(), 2);
+    for (mutation, expected_duplicates) in [
+        ("UPDATE item_rule_conditions SET sort_order=9;", 2),
+        ("UPDATE item_rules SET requirement=NULL WHERE slug='copied-rule';", 1),
+        ("UPDATE item_rules SET requirement='Unbound' WHERE slug='copied-rule';", 1),
+        ("UPDATE item_rules SET requirement=NULL;", 2),
+        ("DELETE FROM item_rule_conditions;", 2),
+        ("DELETE FROM item_rule_conditions; UPDATE item_rules SET requirement=NULL WHERE slug='copied-rule';", 1),
+        ("DELETE FROM item_rule_alternatives WHERE item_rule_id=(SELECT id FROM item_rules WHERE slug='copied-rule');", 1),
+        ("DELETE FROM item_rule_conditions; DELETE FROM item_rule_alternatives WHERE item_rule_id=(SELECT id FROM item_rules WHERE slug='copied-rule');", 1),
+        ("DELETE FROM item_rule_alternatives;", 2),
+        ("UPDATE item_rule_conditions SET value='Armor' WHERE fact='category' AND alternative_id IN (SELECT id FROM item_rule_alternatives WHERE item_rule_id=(SELECT id FROM item_rules WHERE slug='copied-rule'));", 1),
+        ("UPDATE item_rule_conditions SET fact='equipment_slot',value='Main Hand' WHERE fact='item_type' AND alternative_id IN (SELECT id FROM item_rule_alternatives WHERE item_rule_id=(SELECT id FROM item_rules WHERE slug='copied-rule'));", 1),
+        ("UPDATE item_rule_conditions SET alternative_id=(SELECT MIN(id) FROM item_rule_alternatives WHERE item_rule_id=(SELECT id FROM item_rules WHERE slug='copied-rule')) WHERE alternative_id IN (SELECT id FROM item_rule_alternatives WHERE item_rule_id=(SELECT id FROM item_rules WHERE slug='copied-rule')); DELETE FROM item_rule_alternatives WHERE item_rule_id=(SELECT id FROM item_rules WHERE slug='copied-rule') AND id NOT IN (SELECT alternative_id FROM item_rule_conditions);", 1),
+        ("DELETE FROM item_list_members WHERE list_id=(SELECT id FROM item_lists WHERE slug='copied-items') AND sort_order=0;", 1),
+        ("UPDATE item_list_members SET item_id=(SELECT id FROM items WHERE id NOT IN (SELECT item_id FROM item_list_members) ORDER BY id LIMIT 1) WHERE list_id=(SELECT id FROM item_lists WHERE slug='copied-items') AND sort_order=0;", 1),
+        ("DELETE FROM item_list_members;", 2),
+    ] {
+        db.execute_batch("SAVEPOINT duplicate_probe").unwrap();
+        db.execute_batch(mutation).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome = report.outcome(check_name).unwrap();
+        assert_eq!(outcome.offenders.len(), expected_duplicates, "{mutation}: {outcome}");
+        db.execute_batch("ROLLBACK TO duplicate_probe; RELEASE duplicate_probe").unwrap();
+    }
+    db.execute_batch("INSERT INTO item_rule_conditions(alternative_id,fact,value,sort_order)
+        SELECT alternative.id,'category',extra.value,CASE WHEN rule.slug='copied-rule' THEN 3-extra.position ELSE extra.position END
+        FROM item_rule_alternatives alternative JOIN item_rules rule ON rule.id=alternative.item_rule_id
+        CROSS JOIN (SELECT 'Armor' value,1 position UNION ALL SELECT 'Shield',2) extra
+        WHERE EXISTS (SELECT 1 FROM item_rule_conditions existing WHERE existing.alternative_id=alternative.id AND existing.fact='category');").unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    assert_eq!(report.outcome(check_name).unwrap().offenders.len(), 2);
+}
+
 fn rule_cost_statement_violations() -> Vec<InjectedViolation> {
     [
         "INSERT INTO crafting_recipe_ingredients(recipe_id,sort_order,quantity,item_rule_id)
@@ -2735,6 +2990,7 @@ fn injected_violations() -> Vec<InjectedViolation> {
         injected.uses_authored_data = true;
         violations.push(injected);
     }
+    violations.extend(item_acceptance_violations());
     violations.extend(rule_cost_statement_violations());
     for field in ["has_item_input", "has_item_output", "can_apply_to_any_item"] {
         let mut incomplete = violation(

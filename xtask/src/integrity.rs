@@ -1,6 +1,7 @@
 use anyhow::{Context, Result};
 use ddo_etl::map::drop_location::prerequisite_spans;
 use ddo_etl::map::effect_map::EFFECT_MAP;
+use ddo_model::enums::{CostLineKind, ItemFact};
 use rusqlite::{Connection, OptionalExtension};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -103,6 +104,8 @@ const CRAFTING_SERVED_TEXT: &str = "
         UNION ALL
         SELECT name || COALESCE(' (' || variant || ')', ''), id, 'crafting_ingredients.source', source
         FROM crafting_ingredients
+        UNION ALL
+        SELECT name, id, 'item_rules.requirement', requirement FROM item_rules
     )
     SELECT name, id, field || ': ' || value, value FROM served_text
     WHERE value IS NOT NULL
@@ -284,8 +287,33 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         })),
     ),
     IntegrityCheck::hard(
+        "item_rules_match_enough_current_items",
+        "each rule matches enough non-legacy items for every cost line, and at least one item",
+        OffenderQuery::Built(item_rules_match_enough_current_items),
+    ),
+    IntegrityCheck::hard(
+        "item_lists_hold_the_quantity_asked",
+        "each list holds enough members for every recipe, step and vendor cost line",
+        OffenderQuery::Built(item_lists_hold_the_quantity_asked),
+    ),
+    IntegrityCheck::hard(
+        "item_rule_condition_values_match_an_item",
+        "every condition value matches an item, including each value in a multi-value condition",
+        OffenderQuery::Built(item_rule_condition_values_match_an_item),
+    ),
+    IntegrityCheck::hard(
+        "item_lists_and_rules_are_used",
+        "each list and rule is referenced by a recipe, step or vendor cost line",
+        OffenderQuery::Built(item_lists_and_rules_are_used),
+    ),
+    IntegrityCheck::hard(
+        "item_lists_and_rules_are_not_duplicated",
+        "lists have distinct member sets; rules have distinct alternatives or requirements, regardless of order",
+        OffenderQuery::Sql(DUPLICATE_ITEM_ACCEPTANCE),
+    ),
+    IntegrityCheck::hard(
         "crafting_text_has_no_reader_commentary",
-        "unlock text, station-link notes, label reasons, station places, step names and ingredient sources \
+        "unlock text, station-link notes, label reasons, station places, step names, ingredient sources and item rule requirements \
          contain no reader commentary; put source quotations and research notes in citations",
         OffenderQuery::Built(crafting_text_has_no_reader_commentary),
     ).showing_every_offender(),
@@ -1018,6 +1046,116 @@ fn offenders_from_sql(db: &Connection, sql: &str) -> Result<Vec<Offender>> {
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(offenders)
 }
+
+fn item_acceptance_costs() -> String {
+    let columns = [CostLineKind::ItemList, CostLineKind::ItemRule].map(CostLineKind::column).join(",");
+    ["crafting_recipe_ingredients", "crafting_step_costs", "vendor_offer_costs"]
+        .map(|table| format!("SELECT {columns},quantity FROM {table}"))
+        .join(" UNION ALL ")
+}
+
+fn item_rules_match_enough_current_items(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    let sql = format!(
+        "WITH costs AS ({}), demand AS (
+            SELECT item_rule_id,MAX(quantity) quantity FROM costs GROUP BY item_rule_id
+        ), supply AS (
+            SELECT accepted.item_rule_id,COUNT(*) quantity FROM accepted_items accepted
+            JOIN items item ON item.id=accepted.item_id WHERE NOT item.is_legacy
+            GROUP BY accepted.item_rule_id
+        )
+        SELECT rule.name,rule.id,COALESCE(supply.quantity,0) || ' non-legacy matches; requires ' || COALESCE(demand.quantity,1)
+        FROM item_rules rule LEFT JOIN demand ON demand.item_rule_id=rule.id LEFT JOIN supply ON supply.item_rule_id=rule.id
+        WHERE COALESCE(supply.quantity,0)<COALESCE(demand.quantity,1) ORDER BY rule.name",
+        item_acceptance_costs()
+    );
+    Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
+}
+
+fn item_lists_hold_the_quantity_asked(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    let sql = format!(
+        "WITH costs AS ({}), demand AS (
+            SELECT item_list_id,MAX(quantity) quantity FROM costs GROUP BY item_list_id
+        ), supply AS (
+            SELECT item_list_id,COUNT(*) quantity FROM accepted_items WHERE item_list_id IS NOT NULL GROUP BY item_list_id
+        )
+        SELECT list.name,list.id,COALESCE(supply.quantity,0) || ' members; requires ' || demand.quantity
+        FROM item_lists list JOIN demand ON demand.item_list_id=list.id LEFT JOIN supply ON supply.item_list_id=list.id
+        WHERE COALESCE(supply.quantity,0)<demand.quantity ORDER BY list.name",
+        item_acceptance_costs()
+    );
+    Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
+}
+
+fn item_rule_condition_values_match_an_item(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    let predicates = ItemFact::ALL
+        .iter()
+        .map(|fact| format!("(condition.fact='{}' AND ({}))", fact.as_str(), fact.predicate_sql()))
+        .collect::<Vec<_>>()
+        .join(" OR ");
+    let sql = format!(
+        "SELECT rule.name,rule.id,'alternative ' || (alternative.sort_order+1) || ': ' || condition.fact || '=' || condition.value
+        FROM item_rule_conditions condition JOIN item_rule_alternatives alternative ON alternative.id=condition.alternative_id
+        JOIN item_rules rule ON rule.id=alternative.item_rule_id
+        WHERE NOT EXISTS (SELECT 1 FROM items item WHERE {predicates})
+        ORDER BY rule.name,alternative.sort_order,condition.fact,condition.sort_order"
+    );
+    Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
+}
+
+fn item_lists_and_rules_are_used(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    let unused = [CostLineKind::ItemList, CostLineKind::ItemRule]
+        .map(|kind| {
+            format!(
+                "SELECT record.name,record.id,'unused {}' FROM {} record
+         WHERE NOT EXISTS (SELECT 1 FROM costs WHERE costs.{}=record.id)",
+                kind.as_str(),
+                kind.table_name(),
+                kind.column()
+            )
+        })
+        .join(" UNION ALL ");
+    let sql = format!("WITH costs AS ({}) {unused} ORDER BY 1,2,3", item_acceptance_costs());
+    Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
+}
+
+const DUPLICATE_ITEM_ACCEPTANCE: &str = "
+    WITH matching_alternatives AS (
+        SELECT original.id AS original_id, copied.item_rule_id AS copied_rule_id
+        FROM item_rule_alternatives original
+        JOIN item_rule_alternatives copied ON copied.item_rule_id <> original.item_rule_id
+        WHERE NOT EXISTS (
+            SELECT fact,value FROM item_rule_conditions WHERE alternative_id=original.id
+            EXCEPT SELECT fact,value FROM item_rule_conditions WHERE alternative_id=copied.id
+        ) AND NOT EXISTS (
+            SELECT fact,value FROM item_rule_conditions WHERE alternative_id=copied.id
+            EXCEPT SELECT fact,value FROM item_rule_conditions WHERE alternative_id=original.id
+        )
+    ), missing_alternatives AS (
+        SELECT alternative.item_rule_id AS original_rule_id, other.id AS other_rule_id
+        FROM item_rule_alternatives alternative JOIN item_rules other ON other.id<>alternative.item_rule_id
+        WHERE NOT EXISTS (
+            SELECT 1 FROM matching_alternatives matched
+            WHERE matched.original_id=alternative.id AND matched.copied_rule_id=other.id
+        )
+    )
+    SELECT original.name,original.id,'same item list members as ' || copied.name
+    FROM item_lists original JOIN item_lists copied ON original.id<copied.id
+    WHERE NOT EXISTS (
+        SELECT item_id FROM item_list_members WHERE list_id=original.id
+        EXCEPT SELECT item_id FROM item_list_members WHERE list_id=copied.id
+    ) AND NOT EXISTS (
+        SELECT item_id FROM item_list_members WHERE list_id=copied.id
+        EXCEPT SELECT item_id FROM item_list_members WHERE list_id=original.id
+    )
+    UNION ALL
+    SELECT original.name,original.id,'same item rule alternatives and requirement as ' || copied.name
+    FROM item_rules original JOIN item_rules copied ON original.id<copied.id AND original.requirement IS copied.requirement
+    WHERE NOT EXISTS (
+        SELECT 1 FROM missing_alternatives missing
+        WHERE (missing.original_rule_id=original.id AND missing.other_rule_id=copied.id)
+           OR (missing.original_rule_id=copied.id AND missing.other_rule_id=original.id)
+    )
+    ORDER BY 1,2,3";
 
 const ITEM_INNATE_BONUSES: &str = "innate AS MATERIALIZED (
     SELECT owner_id item_id,stat_id,bonus_type_id,amount FROM owner_bonuses WHERE owner_kind='item'
