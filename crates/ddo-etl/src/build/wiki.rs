@@ -435,20 +435,21 @@ fn insert_crafting_recipe(
             augment_order += 1;
         }
     }
+    let columns = ["recipe_id", "sort_order", "quantity"]
+        .into_iter()
+        .chain(CostLineKind::crafting_kinds().map(CostLineKind::column))
+        .collect::<Vec<_>>();
+    let parameters = std::iter::repeat_n("?", columns.len()).collect::<Vec<_>>().join(",");
+    let mut insert_cost = transaction.prepare_cached(&format!(
+        "INSERT INTO crafting_recipe_ingredients ({}) VALUES ({parameters})",
+        columns.join(",")
+    ))?;
     for (sort_order, cost) in recipe.cost.iter().enumerate() {
         let reference = crafting_cost_reference(transaction, cost)?;
-        transaction.execute(
-            "INSERT INTO crafting_recipe_ingredients (recipe_id, ingredient_id, sort_order, quantity, item_id, item_list_id, item_rule_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-            params![
-                recipe_id,
-                reference.id_for(CostLineKind::Ingredient),
-                sort_order as i64,
-                cost.quantity,
-                reference.id_for(CostLineKind::Item),
-                reference.id_for(CostLineKind::ItemList),
-                reference.id_for(CostLineKind::ItemRule)
-            ],
-        )?;
+        let values = [recipe_id.into(), (sort_order as i64).into(), cost.quantity.into()]
+            .into_iter()
+            .chain(CostLineKind::crafting_kinds().map(|kind| rusqlite::types::Value::from(reference.id_for(kind))));
+        insert_cost.execute(rusqlite::params_from_iter(values))?;
     }
     crate::tree::reject_repeated_step_costs(transaction, recipe_id)?;
     Ok(())
@@ -522,11 +523,21 @@ fn insert_crafting_step(
     for (position, modifier) in step.modifiers.iter().enumerate() {
         modifier.write_modifier(transaction, "crafting_step", step_id, position as i64)?;
     }
+    let columns = ["step_id", "tier", "sort_order", "quantity"]
+        .into_iter()
+        .chain(CostLineKind::crafting_kinds().map(CostLineKind::column))
+        .collect::<Vec<_>>();
+    let parameters = std::iter::repeat_n("?", columns.len()).collect::<Vec<_>>().join(",");
+    let mut insert_cost = transaction
+        .prepare_cached(&format!("INSERT INTO crafting_step_costs ({}) VALUES ({parameters})", columns.join(",")))?;
     let mut positions = std::collections::BTreeMap::new();
     for cost in &step.costs {
         let reference = crafting_cost_reference(transaction, &cost.cost)?;
         let position = positions.entry(&cost.tier).or_insert(0_i64);
-        transaction.execute("INSERT INTO crafting_step_costs (step_id,tier,sort_order,ingredient_id,item_id,quantity,item_list_id,item_rule_id) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",params![step_id,cost.tier,*position,reference.id_for(CostLineKind::Ingredient),reference.id_for(CostLineKind::Item),cost.cost.quantity,reference.id_for(CostLineKind::ItemList),reference.id_for(CostLineKind::ItemRule)])?;
+        let values = [step_id.into(), cost.tier.clone().into(), (*position).into(), cost.cost.quantity.into()]
+            .into_iter()
+            .chain(CostLineKind::crafting_kinds().map(|kind| rusqlite::types::Value::from(reference.id_for(kind))));
+        insert_cost.execute(rusqlite::params_from_iter(values))?;
         *position += 1;
     }
     Ok(())

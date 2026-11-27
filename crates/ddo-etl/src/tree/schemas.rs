@@ -786,6 +786,23 @@ mod tests {
     }
 
     #[test]
+    fn crafting_cost_records_cover_every_reference_kind() {
+        use super::crafting_system::{CraftingStepCost, CraftingSystemRecipeIngredient};
+        let mut missing = Vec::new();
+        for (record, columns) in [
+            ("CraftingSystemRecipeIngredient", CraftingSystemRecipeIngredient::column_names()),
+            ("CraftingStepCost", CraftingStepCost::column_names()),
+        ] {
+            for kind in ddo_model::enums::CostLineKind::crafting_kinds() {
+                if !columns.contains(&kind.column()) {
+                    missing.push(format!("{record} does not declare {}", kind.column()));
+                }
+            }
+        }
+        assert!(missing.is_empty(), "{}", missing.join("\n"));
+    }
+
+    #[test]
     fn every_schema_x_columns_list_is_part_of_the_declared_columns() {
         let declared = super::declared_columns_by_table();
         let mut checked = 0;
