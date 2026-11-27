@@ -3581,14 +3581,14 @@ async fn cost_definitions_describe_fixture_lists_and_rules_once() {
         ])
     );
     let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
-    let current_matches: i64 = db
+    let non_legacy_matches: i64 = db
         .query_row(
             "SELECT COUNT(*) FROM items WHERE NOT is_legacy AND (item_category='Weapon' OR item_type='Orb')",
             [],
             |row| row.get(0),
         )
         .unwrap();
-    assert_eq!(rule["item_count"], current_matches);
+    assert_eq!(rule["item_count"], non_legacy_matches);
     let line = system["recipes"]
         .as_array()
         .unwrap()
@@ -3691,9 +3691,9 @@ async fn cost_definition_query_counts(
             assert!(all_items["requirement"].is_null());
             assert_eq!(all_items["alternatives"], serde_json::json!([{"conditions":[]}]));
             let db = rusqlite::Connection::open(path).unwrap();
-            let current_count: i64 =
+            let non_legacy_count: i64 =
                 db.query_row("SELECT COUNT(*) FROM items WHERE NOT is_legacy", [], |row| row.get(0)).unwrap();
-            assert_eq!(all_items["item_count"], current_count);
+            assert_eq!(all_items["item_count"], non_legacy_count);
             let slots_rule = rules.iter().find(|rule| rule["name"] == "Detail Rule 2").unwrap();
             assert_eq!(
                 slots_rule["alternatives"],

@@ -2040,7 +2040,7 @@ fn violation(check_name: &'static str, injected_sql: &str, offender_name: &'stat
 fn item_acceptance_violations() -> Vec<InjectedViolation> {
     let mut violations = vec![
         violation(
-            "item_rules_match_enough_current_items",
+            "item_rules_match_enough_non_legacy_items",
             "DELETE FROM item_rule_alternatives;",
             "Fixture Attuned Weapons",
         ),
@@ -2080,7 +2080,11 @@ fn item_acceptance_violations() -> Vec<InjectedViolation> {
     ];
     for (kind, check_name, offender_name) in [
         (ddo_model::enums::CostLineKind::ItemList, "item_lists_hold_the_quantity_asked", "Fixture Trade Items"),
-        (ddo_model::enums::CostLineKind::ItemRule, "item_rules_match_enough_current_items", "Fixture Attuned Weapons"),
+        (
+            ddo_model::enums::CostLineKind::ItemRule,
+            "item_rules_match_enough_non_legacy_items",
+            "Fixture Attuned Weapons",
+        ),
     ] {
         let column = kind.column();
         let records = kind.table_name();
@@ -2143,7 +2147,7 @@ fn item_acceptance_checks_reject_injected_violations() {
 }
 
 #[test]
-fn item_acceptance_quantities_count_current_rule_matches_and_all_list_members() {
+fn item_acceptance_quantities_count_non_legacy_rule_matches_and_all_list_members() {
     let scratch = tempfile::tempdir().unwrap();
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
     db.pragma_update(None, "foreign_keys", true).unwrap();
@@ -2184,7 +2188,7 @@ fn item_acceptance_quantities_count_current_rule_matches_and_all_list_members() 
         db.execute_batch(sql).unwrap();
         let report = integrity_report(&db, &fixture_options()).unwrap();
         assert_eq!(
-            report.outcome("item_rules_match_enough_current_items").unwrap().status,
+            report.outcome("item_rules_match_enough_non_legacy_items").unwrap().status,
             CheckStatus::Failed,
             "{sql}"
         );
@@ -2198,7 +2202,7 @@ fn item_acceptance_quantities_count_current_rule_matches_and_all_list_members() 
     }
     db.execute_batch("DELETE FROM item_rule_conditions;").unwrap();
     let report = integrity_report(&db, &fixture_options()).unwrap();
-    assert_eq!(report.outcome("item_rules_match_enough_current_items").unwrap().status, CheckStatus::Passed);
+    assert_eq!(report.outcome("item_rules_match_enough_non_legacy_items").unwrap().status, CheckStatus::Passed);
     db.execute_batch("DELETE FROM item_list_members;").unwrap();
     let report = integrity_report(&db, &fixture_options()).unwrap();
     assert_eq!(report.outcome("item_lists_hold_the_quantity_asked").unwrap().status, CheckStatus::Failed);
@@ -2238,7 +2242,7 @@ fn item_acceptance_conditions_check_each_value_of_every_fact() {
     assert_eq!(outcome.status, CheckStatus::Failed);
     assert_eq!(outcome.offenders.len(), 1);
     assert!(outcome.offenders[0].detail.contains("equipment_slot=Wrst"));
-    assert_eq!(report.outcome("item_rules_match_enough_current_items").unwrap().status, CheckStatus::Passed);
+    assert_eq!(report.outcome("item_rules_match_enough_non_legacy_items").unwrap().status, CheckStatus::Passed);
     db.execute("UPDATE item_rule_conditions SET value='Wrists' WHERE value='Wrst'", []).unwrap();
     let report = integrity_report(&db, &fixture_options()).unwrap();
     assert_eq!(report.outcome(check_name).unwrap().status, CheckStatus::Passed);

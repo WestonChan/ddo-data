@@ -287,9 +287,9 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         })),
     ),
     IntegrityCheck::hard(
-        "item_rules_match_enough_current_items",
+        "item_rules_match_enough_non_legacy_items",
         "each rule matches enough non-legacy items for every cost line, and at least one item",
-        OffenderQuery::Built(item_rules_match_enough_current_items),
+        OffenderQuery::Built(item_rules_match_enough_non_legacy_items),
     ),
     IntegrityCheck::hard(
         "item_lists_hold_the_quantity_asked",
@@ -1054,7 +1054,7 @@ fn item_acceptance_costs() -> String {
         .join(" UNION ALL ")
 }
 
-fn item_rules_match_enough_current_items(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+fn item_rules_match_enough_non_legacy_items(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
     let sql = format!(
         "WITH costs AS ({}), demand AS (
             SELECT item_rule_id,MAX(quantity) quantity FROM costs GROUP BY item_rule_id
