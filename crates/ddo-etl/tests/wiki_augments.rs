@@ -71,6 +71,65 @@ fn augment_count(db: &Connection, sql_condition: &str) -> i64 {
     db.query_row(&format!("SELECT COUNT(*) FROM augments WHERE {sql_condition}"), [], |r| r.get(0)).unwrap()
 }
 
+fn masque_database() -> Connection {
+    fixture::database(|root| {
+        let relative = "packs/shared/augments/named/essence-of-the-masque-named.toml";
+        std::fs::copy(fixtures_dir().join("../../../../data").join(relative), root.join(relative)).unwrap();
+    })
+}
+
+fn masque_identity(db: &Connection) -> (i64, String, String) {
+    db.query_row(
+        "SELECT id, slug, variant FROM augments WHERE name = 'Essence of The Masque' AND provenance = 'wiki'",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+    )
+    .unwrap()
+}
+
+#[test]
+fn catalogued_wiki_augment_uses_its_data_build_id() {
+    let ours = masque_database();
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let (built, _) = built_db_with(&WikiOverrides { augments: wiki.augments, ..WikiOverrides::default() }).unwrap();
+    assert_eq!(masque_identity(&built), masque_identity(&ours));
+    assert_eq!(masque_identity(&built).1, "essence-of-the-masque-named");
+    assert_eq!(masque_identity(&built).2, "named");
+}
+
+#[test]
+fn catalogued_wiki_augment_survives_more_than_the_catalogued_row_count() {
+    let ours = masque_database();
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let source = fixture::xml_source();
+    let catalog: toml::Value = toml::from_str(include_str!("../data/xml_identity.toml")).unwrap();
+    let largest_augment_id = catalog["entity"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|entry| entry["table"].as_str() == Some("augments"))
+        .map(|entry| entry["upstream_id"].as_integer().unwrap())
+        .max()
+        .unwrap();
+    let fillers: String = (0..=largest_augment_id)
+        .map(|index| format!("<Augment><Name>Identity filler {index}</Name><Description>Filler</Description><Type>Blue</Type><MinLevel>1</MinLevel></Augment>\n"))
+        .collect();
+    std::fs::write(source.path().join("Augments/Sapphire.Augments.xml"), format!("<Augments>{fillers}</Augments>"))
+        .unwrap();
+    let mut built = Connection::open_in_memory().unwrap();
+    build_database(
+        fixture::groupings(),
+        source.path(),
+        &WikiOverrides { augments: wiki.augments, ..WikiOverrides::default() },
+        &Corrections::default(),
+        &mut built,
+        &DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-26T00:00:00Z".into() },
+    )
+    .unwrap();
+    assert!(augment_count(&built, "provenance = 'maetrim'") > largest_augment_id);
+    assert_eq!(masque_identity(&built), masque_identity(&ours));
+}
+
 #[test]
 fn writes_a_new_wiki_augment_with_its_slots_bonuses_and_set() {
     let (db, report) = built_db_with_fixture_augments();

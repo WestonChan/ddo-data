@@ -2451,6 +2451,14 @@ fn database_overlay_preserves_authored_array_order_and_effect_titles() {
 #[test]
 fn overlay_catalog_identity_survives_insertion_order() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let ours = fixture::database(|root| {
+        let path = root.join("packs/shared/crafting/ritual-table/crafting.toml");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, "name = 'Ritual Table'\npage = 'https://ddowiki.com/page/Ritual_Table'\ncitation = []\n")
+            .unwrap();
+    });
+    let expected_id: i64 =
+        ours.query_row("SELECT id FROM crafting_systems WHERE name='Ritual Table'", [], |row| row.get(0)).unwrap();
     let mut fixture = Connection::open_in_memory().unwrap();
     tree::build_from_data(&fixtures.join("data"), &mut fixture).unwrap();
     let mut wiki = WikiOverrides::from_database(&fixture).unwrap();
@@ -2475,7 +2483,7 @@ fn overlay_catalog_identity_survives_insertion_order() {
         .unwrap();
         let id: i64 =
             built.query_row("SELECT id FROM crafting_systems WHERE name='Ritual Table'", [], |row| row.get(0)).unwrap();
-        assert_eq!(id, 28, "the XML identity catalog owns Ritual Table's identity");
+        assert_eq!(id, expected_id);
         assert_eq!(built.query_row("SELECT COUNT(*) FROM removed_entities WHERE owner_kind='crafting_systems' AND owner_id=?1 AND name='Ritual Table'", [id], |row| row.get::<_, i64>(0)).unwrap(), 1);
     }
 }
@@ -3095,6 +3103,46 @@ fn placeholder_augment_correction() -> Corrections {
         ),
     )])
     .unwrap()
+}
+
+#[test]
+fn importing_an_augment_keeps_a_catalogued_wiki_augments_identity() {
+    let ours = fixture::database(|root| {
+        let relative = "packs/shared/augments/named/essence-of-the-masque-named.toml";
+        std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data").join(relative), root.join(relative))
+            .unwrap();
+    });
+    let mut wiki = WikiOverrides::from_database(&ours).unwrap();
+    wiki.augments.retain(|augment| augment.name == "Essence of The Masque");
+    let world = ImportWorld::with_sources(
+        fixture::groupings(),
+        Corrections::default(),
+        WikiOverrides { augments: wiki.augments, ..WikiOverrides::default() },
+        |source| {
+            std::fs::write(
+                source.join("Augments/Named.Augments.xml"),
+                "<Augments><Augment><Name>Identity fixture gem</Name><Description>Named family fixture</Description><Type>Blue</Type><MinLevel>1</MinLevel></Augment></Augments>",
+            )
+            .unwrap();
+        },
+    );
+    write_placeholder_augment(&world.options.source_dir, 1, "?");
+    std::fs::create_dir_all(world.options.source_dir.join("AugmentImages")).unwrap();
+    std::fs::copy(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data/icons/augments/HistoryBookWhite.png"),
+        world.options.source_dir.join("AugmentImages/HistoryBookWhite.png"),
+    )
+    .unwrap();
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.has_conflicts(), "{report}");
+    assert_eq!(report.tables["augments"].added, 1, "{report}");
+    let identity: (String, String, String) = world
+        .database()
+        .query_row("SELECT slug, variant, provenance FROM augments WHERE name = 'Essence of The Masque'", [], |row| {
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+        })
+        .unwrap();
+    assert_eq!(identity, ("essence-of-the-masque-named".into(), "named".into(), "wiki".into()));
 }
 
 fn placeholder_augment_state(world: &ImportWorld) -> (String, i64, Vec<String>) {

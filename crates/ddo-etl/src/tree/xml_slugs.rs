@@ -78,20 +78,38 @@ pub(crate) fn xml_entity_slug(table: &str, upstream_id: Option<i64>, name: &str,
 }
 
 pub(crate) fn xml_overlay_id(table: &str, identity_slug: &str) -> Result<i64> {
-    let matches = xml_identities()
-        .entity
-        .iter()
-        .filter(|identity| {
-            identity.table == table
-                && xml_entity_slug(table, Some(identity.upstream_id), &identity.name, identity.description.as_deref())
-                    == identity_slug
-        })
-        .collect::<Vec<_>>();
-    match matches.as_slice() {
-        [identity] => Ok(identity.upstream_id),
-        [] => Ok(super::ids::stable_hash(&[table, identity_slug])),
-        _ => bail!("ambiguous XML overlay identity for {table} {identity_slug:?}"),
+    let id = super::ids::stable_hash(&[table, identity_slug]);
+    ensure!(
+        id >= FIRST_WIKI_ONLY_ROW_ID,
+        "{table} {identity_slug:?} hashes to {id}, below {FIRST_WIKI_ONLY_ROW_ID}; give the row a variant"
+    );
+    Ok(id)
+}
+
+const FIRST_WIKI_ONLY_ROW_ID: i64 = 1_000_000;
+
+pub(crate) fn reject_row_ids_outside_their_provenance_range(db: &Connection) -> Result<()> {
+    for table in NAMED_ENTITY_TABLES {
+        if !table_columns(db, table)?.iter().any(|column| column == "provenance") {
+            continue;
+        }
+        let mut statement = db.prepare(&format!(
+            "SELECT id, name, provenance FROM {table}
+             WHERE (provenance = 'wiki' AND id < ?1) OR (provenance = 'maetrim' AND id >= ?1)
+             ORDER BY id"
+        ))?;
+        let mut rows = statement.query([FIRST_WIKI_ONLY_ROW_ID])?;
+        if let Some(row) = rows.next()? {
+            let id: i64 = row.get(0)?;
+            let name: String = row.get(1)?;
+            let provenance: String = row.get(2)?;
+            if provenance == "wiki" {
+                bail!("{table}: wiki-only row {name:?} has id {id}, below {FIRST_WIKI_ONLY_ROW_ID}, where Maetrim's rows are numbered");
+            }
+            bail!("{table}: Maetrim's row {name:?} has id {id}, in the range kept for wiki-only rows (at or above {FIRST_WIKI_ONLY_ROW_ID})");
+        }
     }
+    Ok(())
 }
 
 pub(crate) fn augment_slug_candidates(
@@ -302,6 +320,56 @@ mod overlay_identity_tests {
     use super::{matching_xml_identity, xml_identities, XmlEntityName};
 
     #[test]
+    fn overlay_identity_rejects_ids_outside_their_provenance_range() {
+        let mut db = rusqlite::Connection::open_in_memory().unwrap();
+        crate::build::build_database(
+            crate::groupings::fixture_groupings(),
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles"),
+            &crate::wiki::WikiOverrides::default(),
+            &crate::corrections::Corrections::default(),
+            &mut db,
+            &ddo_model::DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-26T00:00:00Z".into() },
+        )
+        .unwrap();
+        super::reject_row_ids_outside_their_provenance_range(&db).unwrap();
+        let last_maetrim_id: i64 = db.query_row("SELECT MAX(id) FROM augments", [], |row| row.get(0)).unwrap();
+        for (provenance, id, follows_wiki) in [
+            ("wiki", Some(last_maetrim_id + 1), false),
+            ("wiki", None, false),
+            ("wiki", Some(super::FIRST_WIKI_ONLY_ROW_ID - 1), false),
+            ("maetrim", Some(super::FIRST_WIKI_ONLY_ROW_ID), false),
+            ("maetrim", None, true),
+        ] {
+            let savepoint = db.savepoint().unwrap();
+            if follows_wiki {
+                savepoint
+                    .execute(
+                        "INSERT INTO augments (id, name, slug, family, provenance) VALUES (?1, 'Wiki predecessor', 'wiki-predecessor', 'Named', 'wiki')",
+                        [super::xml_overlay_id("augments", "wiki-predecessor").unwrap()],
+                    )
+                    .unwrap();
+            }
+            savepoint
+                .execute(
+                    "INSERT INTO augments (id, name, slug, family, provenance) VALUES (?1, 'Range violation', 'range-violation', 'Named', ?2)",
+                    rusqlite::params![id, provenance],
+                )
+                .unwrap();
+            let issued_id = savepoint.last_insert_rowid();
+            let error = super::reject_row_ids_outside_their_provenance_range(&savepoint).unwrap_err().to_string();
+            assert!(error.contains("augments") && error.contains("Range violation"), "{error}");
+            assert!(error.contains(&issued_id.to_string()), "{error}");
+            assert!(error.contains(if provenance == "wiki" { "below" } else { "range kept for wiki-only" }), "{error}");
+        }
+        db.execute(
+            "INSERT INTO augments (id, name, slug, family, provenance) VALUES (?1, 'Last Maetrim row', 'last-maetrim-row', 'Named', 'maetrim'), (?2, 'First wiki row', 'first-wiki-row', 'Named', 'wiki')",
+            [super::FIRST_WIKI_ONLY_ROW_ID - 1, super::FIRST_WIKI_ONLY_ROW_ID],
+        )
+        .unwrap();
+        super::reject_row_ids_outside_their_provenance_range(&db).unwrap();
+    }
+
+    #[test]
     fn shifted_identity_requires_one_matching_row() {
         let identity = xml_identities().entity.iter().find(|identity| identity.name == "Dhovras' Armlet").unwrap();
         let candidates = [90001, 90002];
@@ -350,12 +418,16 @@ mod overlay_identity_tests {
 
     #[test]
     fn overlay_identity_uses_catalog_slugs_including_variants() {
-        for (table, slug, expected) in [
-            ("crafting_systems", "ritual-table", 28),
-            ("augments", "essence-of-the-masque-sapphire", 1644),
-            ("augments", "essence-of-the-masque-named", 2247),
-        ] {
-            assert_eq!(super::xml_overlay_id(table, slug).unwrap(), expected);
+        for identity in &xml_identities().entity {
+            let slug = super::xml_entity_slug(
+                &identity.table,
+                Some(identity.upstream_id),
+                &identity.name,
+                identity.description.as_deref(),
+            );
+            let id = super::xml_overlay_id(&identity.table, &slug).unwrap();
+            assert_eq!(id, super::super::ids::stable_hash(&[&identity.table, &slug]), "{slug}");
+            assert!(id >= super::FIRST_WIKI_ONLY_ROW_ID, "{slug}: {id}");
         }
     }
 }

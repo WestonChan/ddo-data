@@ -57,7 +57,8 @@ use tables::*;
 pub(crate) use tables::{modifier_rows_by_owner, Modifier};
 use xml_slugs::*;
 pub(crate) use xml_slugs::{
-    assign_xml_entity_slugs, augment_slug_candidates, store_xml_annotations, xml_entity_slug, xml_overlay_id,
+    assign_xml_entity_slugs, augment_slug_candidates, reject_row_ids_outside_their_provenance_range,
+    store_xml_annotations, xml_entity_slug, xml_overlay_id,
 };
 pub mod redirects;
 pub mod schemas;

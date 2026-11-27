@@ -593,6 +593,7 @@ pub(crate) fn build_with_wiki_references(
              UPDATE {table} SET sort_order = (SELECT position FROM positions WHERE positions.id = {table}.id)"
         ))?;
     }
+    crate::tree::reject_row_ids_outside_their_provenance_range(&transaction)?;
     crate::tree::assign_xml_entity_slugs(&transaction)?;
     corrections::record_built_item_effect_values(&transaction)?;
     crate::tree::store_xml_annotations(&transaction)?;
