@@ -31,9 +31,12 @@ data/
     <pack>/pack.toml  exceptions.toml
     <pack>/quests/<quest>/quest.toml + gear/<item>.toml
     <pack>/crafting/<system>/crafting.toml + gear/<item>.toml + augments/<augment>.toml + ingredients/<ingredient>.toml
+    <pack>/crafting/<system>/item-lists/<list>.toml + item-rules/<rule>.toml
     <pack>/crafting/ingredients/<ingredient>.toml
     <pack>/sockets/<label>/<set>.toml
     <pack>/vendors/<vendor>/vendor.toml + gear/<item>.toml
+    <pack>/vendors/<vendor>/item-lists/<list>.toml + item-rules/<rule>.toml
+    <pack>/item-lists/<list>.toml + item-rules/<rule>.toml
     <pack>/events/<event>/event.toml + gear/<item>.toml
     <pack>/chains/<chain>.toml  sagas/<saga>.toml
     <pack>/sets/<set>.toml  patrons/<patron>.toml
@@ -153,10 +156,46 @@ A crafting system is a folder. Its `crafting.toml` states the system (`name`, `p
 - **Steps** are `[[step]]` rows with a `name` unique in the system and an optional `slot`, the socket label the step fills. `[[step.cost]]` lines carry `tier` (`heroic`, `epic`, `legendary` or `any`) beside the cost reference and quantity. A crafting socket label has a step or, in `effects/augment-slot-types.toml`, a `not_crafting_reason`; never both.
 - **Recipes** are `[[recipe]]` rows: `option`, `tier`, the `step` they belong to, an optional `note`, and `[[recipe.ingredient]]` cost lines. A recipe's cost is its step's lines for its tier (the lines of that tier, or the `any` lines when the step has none for it) plus its own lines, so a recipe states only what its step does not. A recipe line that repeats one its step charges fails the build. `yields_ingredient` names an ingredient the recipe makes. A recipe that yields augments names a step.
 - **Ingredients** are one file each: `name`, an optional `variant`, `tier`, `bind`, `drop_location`. The slug comes from the name and variant, and no two ingredients share both. A recipe's cost line takes no `tier`, since the ingredient states its own.
-- **Item lists** are named records with `[[item]]` members, each naming an item. A list stores each member once, in the written order. Lists and rules sit in their only user's `item-lists/` or `item-rules/` folder, or in the users' common pack folder when shared. Names are unique within each kind.
+- **Item lists** are named records with `[[item]]` members, each naming an item. A list stores each member once, in the written order. Lists and rules sit in their only crafting system's or vendor's `item-lists/` or `item-rules/` folder; a vendor price's owner is the vendor even when the priced item lives under a quest. Shared definitions sit directly in the users' common pack folder, or `packs/shared/` when their packs differ. Names are unique within each kind.
 - **Item rules** are named records with an optional `requirement` for an item state, such as `Attuned`, and `[[alternative]]` rows. Each alternative may name `category`, `equipment_slot` and `item_type`, each an array of accepted values. An item must match every condition of any one alternative. An empty alternative accepts every item; a rule with no alternatives accepts none. Category values follow the item category vocabulary, slots use equipment slot names, and types use item type names. Both lists and rules carry `[[citation]]` rows; reader commentary belongs in citation notes.
 - **Socket option sets** are `<pack>/sockets/<label>/<set>.toml`: `label`, `name`, an optional `variant`, and `[[option]]` rows with `name`, `description`, `icon`, `min_level` and `[[option.effect]]`. A gear file's `[[socket]]` names the label as `slot` and the set as `set` (with `set_variant`). A label is filled by augments or by sets, never both, and every set is carried by at least one item.
-- **Served text** (an unlock's `text`, a station link's `note`, a label's reason, a station's `place`, a step's `name`, an ingredient's `drop_location`) holds what the game or the wiki states, or our reason. How it was read and what is still in doubt go in the `note` of a `[[citation]]`. The HARD check `crafting_text_has_no_reader_commentary` refuses the words that mark research notes in those six fields. Recipe notes are outside it until WestonChan/ddo-data#81.
+- **Served text** (an unlock's `text`, a station link's `note`, a label's reason, a station's `place`, a step's `name`, an ingredient's `drop_location`, an item rule's `requirement`) holds what the game or the wiki states, or our reason. How it was read and what is still in doubt go in the `note` of a `[[citation]]`. The HARD check `crafting_text_has_no_reader_commentary` refuses the words that mark research notes in those seven fields. Recipe notes are outside it until WestonChan/ddo-data#81.
+
+For example, a list file can contain:
+
+```toml
+name = "Example weapon choices"
+
+[[item]]
+name = "Dampened Shatterbow"
+
+[[item]]
+name = "Dampened Greatclub of the Scrag"
+```
+
+A rule file can contain:
+
+```toml
+name = "Example attuned weapons"
+requirement = "Attuned"
+
+[[alternative]]
+category = ["Weapon"]
+```
+
+Add citations for the source actually read, then reference the definition by name on a cost line: `item_list = "Example weapon choices"` or `item_rule = "Example attuned weapons"`, with `quantity = 1`. The `requirement` is served item-state text; matching uses the alternative conditions. Multiple values within one condition mean any of those values; multiple conditions in an alternative must all match.
+
+The build rejects a missing reference, a repeated list member, an unknown condition fact, an empty condition value array, a blank value, a repeated value within a condition, or a category outside the item category vocabulary. It also rejects a cost line with no accepted kind, several accepted kinds, or a non-positive quantity.
+
+`check-db` then applies these HARD checks to every recipe, step and vendor cost:
+
+- `item_rules_match_enough_non_legacy_items`: a rule must match at least the largest quantity asked of it, counting non-legacy items only, and at least one item.
+- `item_lists_hold_the_quantity_asked`: a list must have at least the largest quantity asked of it; explicit legacy members count.
+- `item_rule_condition_values_match_an_item`: every individual condition value must match an item, even beside other valid values.
+- `item_lists_and_rules_are_used`: every list and rule must be referenced by a cost line.
+- `item_lists_and_rules_are_not_duplicated`: two names cannot have the same list members or the same rule alternatives and requirement. Member, alternative and value ordering does not make a different definition.
+
+An empty alternative is valid and matches every item. A rule with no alternatives matches none and fails the capacity check. An empty list used by a positive-quantity cost also fails its capacity check.
 
 The build rejects the forms these replaced, naming the file: `[[ingredient]]` on a system, `slot` on a recipe, `npc` on a system, `[[socket.option]]` on an item, a socket-option correction on an item file, `tier` on a recipe's cost line, and `[[retired]]` in `redirects.toml`.
 
