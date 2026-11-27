@@ -129,6 +129,13 @@ fn eschew_surplus_rows_name_the_claiming_entries() {
         assert!(error.contains(expected), "missing {expected:?}: {error}");
     }
     assert!(!error.contains("Add an entry"), "{error}");
+    assert!(!error.contains("Unclaimed rows of this name"), "{error}");
+    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let unclaimed = elements[0].replacen(description, "Earlier unclaimed Eschew text", 1);
+    let error =
+        eschew_build(&[&unclaimed, elements[0], elements[1], elements[1]], false, &Corrections::default()).unwrap_err();
+    assert!(error.contains("Unclaimed rows of this name:"), "{error}");
+    assert!(error.contains("Earlier unclaimed Eschew text"), "{error}");
 }
 
 #[test]
@@ -138,7 +145,7 @@ fn eschew_missing_row_names_the_claiming_entries() {
     for expected in [
         "feats",
         "Eschew Materials",
-        "1 rows",
+        "1 row named",
         "2 entries",
         "upstream_id 31",
         "standard",
@@ -161,6 +168,10 @@ fn eschew_changed_descriptions_name_both_unclaimed_rows() {
         elements.iter().map(|element| element.replacen(description, "His revised Eschew text", 1)).collect();
     let error = eschew_build(&changed.iter().map(String::as_str).collect::<Vec<_>>(), false, &Corrections::default())
         .unwrap_err();
+    let preceding_count = feats::parse(&data_files_fixture_dir().join("Feats.xml")).unwrap().len();
+    for position in 1..=changed.len() {
+        assert!(error.contains(&format!("row {} (", preceding_count + position)), "{error}");
+    }
     for expected in [
         "feats",
         "Eschew Materials",
@@ -168,8 +179,6 @@ fn eschew_changed_descriptions_name_both_unclaimed_rows() {
         "standard",
         "upstream_id 32",
         "other",
-        "row 14",
-        "row 15",
         "His revised Eschew text",
         "Add an entry",
         "keep the old entry",

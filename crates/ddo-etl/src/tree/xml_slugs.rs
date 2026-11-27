@@ -41,15 +41,19 @@ fn claiming_xml_identities<'a>(
     claiming
 }
 
-fn identity_slug(table: &str, name: &str, identity: Option<&XmlIdentity>) -> String {
+fn identity_slug(table: &str, name: &str, variant: Option<&str>) -> String {
     let base = if table == "augments" { augment_name_slug(name) } else { slug(name) };
-    identity
-        .and_then(|identity| identity.variant.as_ref())
-        .map_or(base.clone(), |variant| format!("{base}-{}", slug(variant)))
+    variant.map_or(base.clone(), |variant| format!("{base}-{}", slug(variant)))
 }
 
 pub(crate) fn xml_entity_slug(table: &str, name: &str, description: Option<&str>) -> String {
-    identity_slug(table, name, claiming_xml_identities(xml_identities(), table, name, description).first().copied())
+    identity_slug(
+        table,
+        name,
+        claiming_xml_identities(xml_identities(), table, name, description)
+            .first()
+            .and_then(|entry| entry.variant.as_deref()),
+    )
 }
 
 #[derive(Clone)]
@@ -107,9 +111,14 @@ impl XmlIdentityRows {
             if same_claim.len() >= claiming.len() {
                 let mut rows: Vec<_> = same_claim.iter().map(|row| row.diagnostic()).collect();
                 rows.push(format!("row being inserted (name {name:?}, description {description:?})"));
-                return Err(identity_count_error(table, name, &claiming, &rows, &[]));
+                let unclaimed: Vec<_> = preceding
+                    .iter()
+                    .filter(|row| claiming_xml_identities(catalog, table, name, row.description.as_deref()).is_empty())
+                    .map(|row| row.diagnostic())
+                    .collect();
+                return Err(identity_count_error(table, name, &claiming, &rows, &unclaimed));
             }
-            return Ok(identity_slug(table, name, Some(claiming[same_claim.len()])));
+            return Ok(identity_slug(table, name, claiming[same_claim.len()].variant.as_deref()));
         }
         let base = identity_slug(table, name, None);
         if table == "feats" && catalog.entity.iter().any(|entry| entry.table == table && entry.name == name) {
@@ -163,8 +172,15 @@ fn identity_count_error(
     rows: &[String],
     unclaimed: &[String],
 ) -> anyhow::Error {
-    anyhow::anyhow!("{table}: {} rows named {name:?} share description {:?} ({}) but {XML_IDENTITY_CATALOG_PATH} holds {} entries for them ({}). Unclaimed rows of this name: [{}]. See docs/update-from-maetrim.md for what to do.",
-        rows.len(), entries[0].description, rows.join(", "), entries.len(), identity_entry_diagnostics(entries), unclaimed.join(", "))
+    let (row_noun, sharing_verb) = if rows.len() == 1 { ("row", "shares") } else { ("rows", "share") };
+    let entry_noun = if entries.len() == 1 { "entry" } else { "entries" };
+    let unclaimed_clause = if unclaimed.is_empty() {
+        String::new()
+    } else {
+        format!(" Unclaimed rows of this name: [{}].", unclaimed.join(", "))
+    };
+    anyhow::anyhow!("{table}: {} {row_noun} named {name:?} {sharing_verb} description {:?} ({}) but {XML_IDENTITY_CATALOG_PATH} holds {} {entry_noun} for them ({}).{unclaimed_clause} See docs/update-from-maetrim.md for what to do.",
+        rows.len(), entries[0].description, rows.join(", "), entries.len(), identity_entry_diagnostics(entries))
 }
 
 pub(super) fn xml_identity_pairs<'a>(
@@ -333,8 +349,7 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, written: &XmlIdentityRows
         }
         let id = id.parse::<i64>()?;
         let name: String = db.query_row(&format!("SELECT name FROM {table} WHERE id = ?1"), [id], |row| row.get(0))?;
-        let base = if table == "augments" { augment_name_slug(&name) } else { slug(&name) };
-        let identity = annotation.variant.as_ref().map_or(base.clone(), |variant| format!("{base}-{}", slug(variant)));
+        let identity = identity_slug(table, &name, annotation.variant.as_deref());
         db.execute(&format!("UPDATE {table} SET slug = ?1 WHERE id = ?2"), rusqlite::params![identity, id])?;
     }
     for table in NAMED_ENTITY_TABLES {
@@ -633,6 +648,8 @@ mod overlay_identity_tests {
     ) -> String {
         let error = xml_identity_pairs(catalog, table, rows).err().expect("identity must stop").to_string();
         assert!(error.contains(expected), "{error}");
+        assert!(!error.contains("Unclaimed rows of this name: []"), "{error}");
+        assert!(!error.contains(" 1 rows") && !error.contains(" 1 entries"), "{error}");
         assert!(
             error.contains(table) && error.contains(&rows[0].name) && error.contains(super::XML_IDENTITY_CATALOG_PATH),
             "{error}"
@@ -703,8 +720,14 @@ mod overlay_identity_tests {
                 &[(0, first), (1, second)],
             );
             if original == other {
-                identity_pairing_error(catalog, table, &identity_rows(name, &[original]), &entries, "1 rows");
-                identity_pairing_error(catalog, table, &identity_rows(name, &[original, revised]), &entries, "1 rows");
+                identity_pairing_error(catalog, table, &identity_rows(name, &[original]), &entries, "1 row named");
+                identity_pairing_error(
+                    catalog,
+                    table,
+                    &identity_rows(name, &[original, revised]),
+                    &entries,
+                    "1 row named",
+                );
                 identity_pairing_error(
                     catalog,
                     table,
@@ -740,7 +763,7 @@ mod overlay_identity_tests {
                 let error = xml_identity_pairs(catalog, table, &surplus).err().unwrap().to_string();
                 assert!(
                     error.contains("2 rows")
-                        && error.contains("1 entries")
+                        && error.contains("1 entry for them")
                         && error.contains(&format!("upstream_id {}", first.upstream_id)),
                     "{error}"
                 );
@@ -776,7 +799,7 @@ variant = "standard"
             let rows = identity_rows("Transition", &[Some(description)]);
             assert_identity_pairs(&catalog, "feats", &rows, &[(0, &catalog.entity[index])]);
             assert_eq!(
-                super::identity_slug("feats", "Transition", Some(&catalog.entity[index])),
+                super::identity_slug("feats", "Transition", catalog.entity[index].variant.as_deref()),
                 "transition-standard"
             );
         }
@@ -793,7 +816,7 @@ variant = "standard"
     #[test]
     fn overlay_identity_uses_catalog_slugs_including_variants() {
         for identity in &xml_identities().entity {
-            let slug = super::identity_slug(&identity.table, &identity.name, Some(identity));
+            let slug = super::identity_slug(&identity.table, &identity.name, identity.variant.as_deref());
             let id = super::xml_overlay_id(&identity.table, &slug).unwrap();
             assert_eq!(id, super::super::ids::stable_hash(&[&identity.table, &slug]), "{slug}");
             assert!(id >= super::FIRST_WIKI_ONLY_ROW_ID, "{slug}: {id}");
