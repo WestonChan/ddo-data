@@ -125,12 +125,12 @@ variant = "standard"
 ```
 
 - `table`: the row's table.
-- `name` and `description`: the text of his file, never ours. `description` is optional and is compared as exact text.
+- `name` and `description`: the text of his file, never ours. `description` is optional; it holds his text without the whitespace at either end, as the stop messages print it, and is compared exactly.
 - `variant`: what the row's slug ends in, when it has one.
 - `removed` and `citation`: the removed entries and citations stored for the row.
-- `upstream_id`: the order key among entries that share a table, name and description; the lower one is his earlier row. Nothing else reads it, and it is never a row id.
+- `upstream_id`: the order key among entries that share a table, name and description; the lower one is his earlier row. The stop messages name an entry by it, and it is never compared with a row's id.
 
-**How a row finds its entry.** By table and name, then by description: an entry with a description claims the rows whose description equals it, and an entry without one claims every row of its name that no described entry claims. Rows that share all three are paired with their entries in order, his earlier row with the lower `upstream_id`. Nine feat names are such pairs: `Eschew Materials`, the seven dark gifts (each with its alter form) and `Watchful Eye`. Where a row sits in his files plays no part, so his adding, inserting or removing other rows changes no identity.
+**How a row finds its entry.** By table and name, then by description: an entry with a description claims the rows whose description equals it, and an entry without one claims every row of its name that no described entry claims. Rows that share all three are paired with their entries in order, his earlier row with the lower `upstream_id`. Nine feat names are such pairs: `Eschew Materials`, the seven dark gifts (each with its alter form) and `Watchful Eye`. Outside such a pair, where a row sits in his files plays no part, so his adding, inserting or removing other rows changes no identity.
 
 **When the build stops.** Both messages name the table, the rows and the entries; `docs/update-from-maetrim.md` says what to do with each.
 

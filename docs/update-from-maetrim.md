@@ -128,12 +128,13 @@ His XML is built with the wiki facts and corrections the data files hold. In his
 
 ### A row the identity catalogue cannot place
 
-`crates/ddo-etl/data/xml_identity.toml` gives his same-named rows their variants, and the rows that have them their removed entries and citations; the README beside it says how a row finds its entry. Where a row sits in his files plays no part, so his adding, inserting or removing other rows changes no identity and needs no action. Two messages stop a build of his files, each naming the table, the rows and the catalogue entries.
+`crates/ddo-etl/data/xml_identity.toml` gives his same-named rows their variants, and the rows that have them their removed entries and citations; the README beside it says how a row finds its entry. Where a row sits in his files plays no part, except the order of two rows that share a name and description (the swap below), so his adding, inserting or removing other rows changes no identity and needs no action. Two messages stop a build of his files, each naming the table, the rows and the catalogue entries.
 
 **`entries without rows […]; rows without entries […]`.** He changed the description of a catalogued row, or replaced the row. Add an `[[entity]]` for each row the message lists as without an entry, with his new text as its `description`, and run the import again:
 
 - The same row with new text: give the new entry the old entry's `variant`, `removed` and `citation` rows. His change then arrives as a description change on one slug.
 - A different row in its place: give the new entry a new variant. The import removes the old slug and adds the new one.
+- Give each new entry an `upstream_id` no entry of its table has. It only orders entries that share a name and description. When two new entries share a description (he reworded both rows of an identical pair alike), the lower `upstream_id` goes to the entry taking the variant of the old entry with the lower one: that is his earlier row, the one with the lower row id in the message.
 - Do not edit or delete the old entry in that import. His previous files (A) still hold the old text, and the previous build matches it with the old entry.
 - After the import has landed, delete the entry that no longer has a row.
 - When the row without an entry is a wiki-only row of ours (we changed the description in our own file), both builds read the same text, so edit the entry's `description` in place.
