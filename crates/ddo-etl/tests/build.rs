@@ -87,7 +87,7 @@ fn crafting_item_statements_preserve_false_true_and_absence_through_export() {
 }
 
 #[test]
-fn authored_item_placeholders_account_for_equipment_inputs() {
+fn authored_equipment_costs_have_item_input() {
     let mut db = Connection::open_in_memory().unwrap();
     ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
     for slug in ["dampened", "epic-crafting", "legendary-crafting", "nebula-fragment-crafting", "stone-of-change"] {
@@ -95,9 +95,9 @@ fn authored_item_placeholders_account_for_equipment_inputs() {
             "SELECT facts.has_item_input FROM crafting_system_item_facts facts JOIN crafting_systems system ON system.id=facts.crafting_system_id WHERE system.slug=?1",
             [slug], |row| row.get(0),
         ).unwrap();
-        assert!(has_item_input, "{slug} consumes equipment through a placeholder ingredient");
+        assert!(has_item_input, "{slug} consumes equipment");
     }
-    assert!(!db.query_row(
+    assert!(db.query_row(
         "SELECT facts.can_apply_to_any_item FROM crafting_system_item_facts facts JOIN crafting_systems system ON system.id=facts.crafting_system_id WHERE system.slug='stone-of-change'",
         [], |row| row.get::<_, bool>(0),
     ).unwrap());

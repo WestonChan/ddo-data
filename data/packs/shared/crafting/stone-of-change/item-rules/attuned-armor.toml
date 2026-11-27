@@ -1,0 +1,19 @@
+name = "Attuned Armor"
+requirement = "Attuned"
+
+[[alternative]]
+category = ["Armor"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Stone_of_Change"
+read = "2026-11-26"
+note = """
+Any Attuned Armor
+
+The page says the ritual can be applied to Cosmetic Armor or Cosmetic Helmets (cosmetics are not items in the data).
+
+Does not say anything about real helmets; in the data a helmet is Clothing / Head, not Armor. Does not say whether Docents count as armor: the data holds 218 Docents in category Armor, item type Docent.
+
+The page says this ritual stacks with the Alchemical Shield Eldritch Ritual and that the two replace an Adamantine ritual (one alchemical ritual type at a time).
+
+The item is kept. Only the named item state is a requirement; the order of Adamantine rituals remains in each recipe note."""

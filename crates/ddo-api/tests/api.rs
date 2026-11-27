@@ -4818,7 +4818,7 @@ async fn crafting_item_facts_state_generic_systems_and_derive_named_systems() {
         ("epic-crafting", [true, true, true, false]),
         ("legendary-crafting", [true, true, true, false]),
         ("nebula-fragment-crafting", [true, true, true, false]),
-        ("stone-of-change", [true, true, true, false]),
+        ("stone-of-change", [true, true, true, true]),
         ("catalyst-crafting", [true, true, true, false]),
     ] {
         let row = listing["crafting_systems"].as_array().unwrap().iter().find(|row| row["slug"] == slug).unwrap();

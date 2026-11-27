@@ -1,0 +1,22 @@
+name = "Attuned Shields or Orbs"
+requirement = "Attuned"
+
+[[alternative]]
+category = ["Shield"]
+
+[[alternative]]
+item_type = ["Orb"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Stone_of_Change"
+read = "2026-11-26"
+note = """
+Any Attuned Shield or Orb
+
+Orbs, which are category Weapon / slot Off Hand / item type Orb in the data (115 items). Category Shield covers Buckler, Large Shield, Small Shield and Tower Shield.
+
+Cosmetic shields cannot be attuned. The page does not mention rune arms.
+
+Rule is category Shield OR item type Orb. Do not use slot Off Hand alone: it also holds 1 Sickle (Weapon). The page says this ritual stacks with the Alchemical Armor Eldritch Ritual.
+
+The item is kept. Only the named item state is a requirement; the order of Adamantine rituals remains in each recipe note."""

@@ -382,7 +382,7 @@ fn crafting_system_item_facts_match_the_recorded_table() {
         ("catalyst-crafting", 1, 1, 1, 0, 84),
         ("cauldron-of-cadence", 1, 1, 1, 0, 84),
         ("cauldron-of-sora-katra", 1, 1, 1, 0, 130),
-        ("dampened", 1, 1, 1, 0, 4),
+        ("dampened", 1, 1, 1, 0, 5),
         ("deck-of-many-curses", 0, 1, 1, 1, 0),
         ("dinosaur-bone-crafting", 1, 1, 1, 0, 123),
         ("dragonscale-armor", 1, 1, 1, 0, 30),
@@ -415,7 +415,7 @@ fn crafting_system_item_facts_match_the_recorded_table() {
         ("shield-of-legend", 1, 0, 1, 0, 7),
         ("slave-lords-crafting", 1, 1, 1, 0, 27),
         ("soulforge", 0, 1, 0, 0, 0),
-        ("stone-of-change", 1, 1, 1, 0, 6),
+        ("stone-of-change", 1, 1, 1, 1, 6),
         ("stormreaver-monument", 1, 1, 1, 0, 24),
         ("suppressed-power", 1, 1, 1, 0, 20),
         ("syranian-forged-weaponry", 1, 0, 1, 0, 80),
@@ -464,6 +464,159 @@ fn crafting_system_item_facts_match_the_recorded_table() {
         })
         .collect::<Vec<_>>();
     assert_eq!(actual, expected);
+}
+
+#[test]
+fn authored_cost_lines_replace_equipment_placeholders() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    for (table, expected) in [
+        ("crafting_recipes", 3742),
+        ("crafting_ingredients", 417),
+        ("crafting_recipe_ingredients", 7187),
+        ("vendor_offer_costs", 647),
+        ("item_lists", 4),
+        ("item_list_members", 104),
+        ("item_rules", 6),
+        ("item_rule_alternatives", 7),
+        ("item_rule_conditions", 9),
+    ] {
+        let count: i64 = db.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| row.get(0)).unwrap();
+        assert_eq!(count, expected, "{table}");
+    }
+    let marked = db.prepare("SELECT ingredient.name,COUNT(*) FROM crafting_recipe_ingredients cost JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id WHERE ingredient.is_item_placeholder GROUP BY ingredient.id ORDER BY ingredient.name").unwrap()
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(
+        marked.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(),
+        ["Epic item", "Heroic base item", "Legendary base item"]
+    );
+    assert_eq!(marked.iter().map(|(_, count)| count).sum::<i64>(), 448);
+    assert_eq!(
+        db.query_row("SELECT COUNT(*) FROM crafting_ingredients WHERE is_item_placeholder", [], |row| row
+            .get::<_, i64>(0))
+            .unwrap(),
+        3
+    );
+    for (column, expected) in [("ingredient_id", 6441), ("item_id", 733), ("item_list_id", 2), ("item_rule_id", 11)] {
+        let count: i64 = db
+            .query_row(
+                &format!("SELECT COUNT(*) FROM crafting_recipe_ingredients WHERE {column} IS NOT NULL"),
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(count, expected, "{column}");
+    }
+    let granted: String = db.query_row("SELECT slot.label FROM crafting_recipes recipe JOIN crafting_systems system ON system.id=recipe.system_id JOIN augment_slot_types slot ON slot.id=recipe.grants_slot_id WHERE system.name='Fountain of Necrotic Might' AND recipe.option='Convert to the Update 12 upgradeable version'", [], |row| row.get(0)).unwrap();
+    assert_eq!(granted, "crafting: upgradeable item (black abbot)");
+    let pairs = db.prepare("SELECT recipe.option,item.name FROM crafting_recipes recipe JOIN crafting_systems system ON system.id=recipe.system_id JOIN crafting_recipe_ingredients cost ON cost.recipe_id=recipe.id JOIN items item ON item.id=cost.item_id WHERE system.name='Ritual Table' AND recipe.option LIKE '% of the Undying Age' ORDER BY recipe.sort_order").unwrap()
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(pairs.len(), 50);
+    for (output, input) in pairs {
+        assert_eq!(
+            input,
+            format!("Legendary {} of the Golden Age", output.strip_suffix(" of the Undying Age").unwrap())
+        );
+    }
+}
+
+#[test]
+fn authored_dampened_recipes_name_their_matching_items() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    let inputs = db.prepare("SELECT recipe.option,item.name,cost.quantity FROM crafting_recipes recipe JOIN crafting_systems system ON system.id=recipe.system_id JOIN crafting_recipe_ingredients cost ON cost.recipe_id=recipe.id JOIN items item ON item.id=cost.item_id WHERE system.name='Dampened' ORDER BY recipe.option").unwrap()
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    let expected = [
+        ("Cacophonic Verge (Wand)", "Dampened Cacophonic Verge"),
+        ("Frozen Plate (Full Plate)", "Dampened Frozen Plate"),
+        ("Greatclub of the Scrag (Greatclub)", "Dampened Greatclub of the Scrag"),
+        ("Robe of Dissonance (Robe)", "Dampened Robe of Dissonance"),
+        ("Shatterbow (Longbow)", "Dampened Shatterbow"),
+    ]
+    .map(|(output, input)| (output.to_string(), input.to_string(), 1));
+    assert_eq!(inputs, expected);
+}
+
+#[test]
+fn authored_item_rules_and_lists_accept_the_recorded_items() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    for (name, expected) in [
+        ("Equipable Items", 8045),
+        ("Attuned Items", 8045),
+        ("Attuned Weapons", 3591),
+        ("Attuned Armor", 1029),
+        ("Attuned Shields or Orbs", 424),
+        ("Attuned Jewelry", 1608),
+    ] {
+        let count: i64 = db.query_row("SELECT COUNT(*) FROM accepted_items accepted JOIN item_rules rule ON rule.id=accepted.item_rule_id JOIN items item ON item.id=accepted.item_id WHERE rule.name=?1 AND NOT item.is_legacy", [name], |row| row.get(0)).unwrap();
+        assert_eq!(count, expected, "{name}");
+    }
+    for (name, expected) in [
+        ("Epic or Legendary Demon Scale Armor", ["Epic Demon Scale Armor", "Legendary Demon Scale Armor"]),
+        (
+            "Epic or Legendary Torc of Prince Raiyum-de II",
+            ["Epic Torc of Prince Raiyum-de II", "Legendary Torc of Prince Raiyum-de II"],
+        ),
+    ] {
+        let members = db.prepare("SELECT item.name FROM item_list_members member JOIN item_lists list ON list.id=member.list_id JOIN items item ON item.id=member.item_id WHERE list.name=?1 ORDER BY item.name").unwrap()
+            .query_map([name], |row| row.get::<_, String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        assert_eq!(members, expected, "{name}");
+    }
+    for (name, level) in [("Heroic Shining Reliquary Weapons", 18), ("Legendary Shining Reliquary Weapons", 32)] {
+        let members = db.prepare("SELECT member.item_id FROM item_list_members member JOIN item_lists list ON list.id=member.list_id WHERE list.name=?1 ORDER BY member.item_id").unwrap()
+            .query_map([name], |row| row.get::<_, i64>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        let offered = db.prepare("SELECT offer.item_id FROM vendor_offers offer JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON item.id=offer.item_id WHERE vendor.name='Steps Obliss' AND item.minimum_level=?1 AND item.item_category='Weapon' ORDER BY offer.item_id").unwrap()
+            .query_map([level], |row| row.get::<_, i64>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        assert_eq!(members.len(), 50);
+        assert_eq!(members, offered, "{name}");
+    }
+}
+
+#[test]
+fn authored_steps_obliss_prices_follow_the_weapon_tier() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    let offers = db.prepare("SELECT offer.id,item.name,item.minimum_level,item.item_category FROM vendor_offers offer JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON item.id=offer.item_id WHERE vendor.name='Steps Obliss' ORDER BY item.name").unwrap()
+        .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?, row.get::<_, String>(3)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(offers.len(), 101);
+    for (offer, name, level, category) in offers {
+        let costs = db.prepare("SELECT cost.quantity,list.name,ingredient.name FROM vendor_offer_costs cost LEFT JOIN item_lists list ON list.id=cost.item_list_id LEFT JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id WHERE cost.offer_id=?1 ORDER BY cost.sort_order").unwrap()
+            .query_map([offer], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, Option<String>>(1)?, row.get::<_, Option<String>>(2)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        if name == "Steps' Lenses of Seein' Hidden Hand Secrets" {
+            assert!(costs.is_empty());
+        } else {
+            assert_eq!(category, "Weapon");
+            let (quantity, list, relic_quantity, relic) = match level {
+                18 => (2, "Heroic Shining Reliquary Weapons", 10, "Esoteric Relic"),
+                32 => (3, "Legendary Shining Reliquary Weapons", 30, "Legendary Esoteric Relic"),
+                _ => panic!("unexpected weapon tier: {name}, level {level}"),
+            };
+            assert_eq!(
+                costs,
+                [(quantity, Some(list.into()), None), (relic_quantity, None, Some(relic.into()))],
+                "{name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn authored_wands_keep_their_spell_charges_and_sources() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    for (name, caster_level, source_kind) in
+        [("Dampened Cacophonic Verge", 4, "quest"), ("Cacophonic Verge", 8, "crafting_system")]
+    {
+        let item_id: i64 = db.query_row("SELECT id FROM items WHERE name=?1 AND provenance='wiki' AND item_category='Weapon' AND item_type='Wand' AND minimum_level=5", [name], |row| row.get(0)).unwrap();
+        assert!(item_id >= 1_000_000);
+        let clickie: (Option<i64>, String) = db.query_row("SELECT link.clickie_id,spell.name FROM item_clickies link JOIN spells spell ON spell.id=link.spell_id WHERE link.item_id=?1", [item_id], |row| Ok((row.get(0)?, row.get(1)?))).unwrap();
+        assert_eq!(clickie, (None, "Sonic Blast".into()));
+        let amounts: String = db.query_row("SELECT amounts FROM modifiers WHERE source_kind='item' AND source_id=?1 AND amount_type='SLA' AND effect_type='ItemClickie'", [item_id], |row| row.get(0)).unwrap();
+        assert_eq!(serde_json::from_str::<Vec<i64>>(&amounts).unwrap(), [caster_level, 50, 50]);
+        let source: (String, String, String) = db
+            .query_row("SELECT kind,drop_text_segment,source_match FROM sources WHERE item_id=?1", [item_id], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            })
+            .unwrap();
+        assert_eq!(source.0, source_kind);
+        assert!(!source.1.is_empty() && !source.2.is_empty());
+    }
 }
 
 #[test]

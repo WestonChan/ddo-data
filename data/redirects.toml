@@ -192,18 +192,6 @@ since = "2026-11-15"
 
 [[redirect]]
 kind = "crafting-ingredients"
-from = "augmentation-altar-sealed-in-gloom-item-legendary"
-to = "sealed-in-gloom-item"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "augmentation-altar-sealed-in-mist-item-legendary"
-to = "sealed-in-mist-item"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
 from = "catalyst-crafting-abyssal-catalyst-heroic"
 to = "abyssal-catalyst-heroic"
 since = "2026-11-15"
@@ -230,18 +218,6 @@ since = "2026-11-15"
 kind = "crafting-ingredients"
 from = "catalyst-crafting-deep-catalyst-legendary"
 to = "deep-catalyst-legendary"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "catalyst-crafting-epic-demon-scale-armor-legendary-demon-scale-armor-legendary"
-to = "epic-demon-scale-armor-legendary-demon-scale-armor"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "catalyst-crafting-epic-torc-of-prince-raiyum-de-ii-legendary-torc-of-prince-raiyum-de-ii-legendary"
-to = "epic-torc-of-prince-raiyum-de-ii-legendary-torc-of-prince-raiyum-de-ii"
 since = "2026-11-15"
 
 [[redirect]]
@@ -332,12 +308,6 @@ since = "2026-11-15"
 kind = "crafting-ingredients"
 from = "cauldron-of-sora-katra-mark-of-tzaryan-rrac-heroic"
 to = "mark-of-tzaryan-rrac"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "dampened-dampened-item-heroic"
-to = "dampened-item"
 since = "2026-11-15"
 
 [[redirect]]
@@ -702,12 +672,6 @@ since = "2026-11-15"
 
 [[redirect]]
 kind = "crafting-ingredients"
-from = "fountain-of-necrotic-might-pre-update-12-ascension-chamber-item-heroic"
-to = "pre-update-12-ascension-chamber-item"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
 from = "fountain-of-necrotic-might-seal-of-the-black-abbot-heroic"
 to = "seal-of-the-black-abbot"
 since = "2026-11-15"
@@ -716,12 +680,6 @@ since = "2026-11-15"
 kind = "crafting-ingredients"
 from = "fountain-of-necrotic-might-shred-of-tapestry-heroic"
 to = "shred-of-tapestry"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "fountain-of-necrotic-might-update-23-epic-necropolis-item-epic"
-to = "update-23-epic-necropolis-item"
 since = "2026-11-15"
 
 [[redirect]]
@@ -1848,24 +1806,6 @@ since = "2026-11-15"
 
 [[redirect]]
 kind = "crafting-ingredients"
-from = "ritual-table-legendary-weapon-of-the-golden-age-legendary"
-to = "legendary-weapon-of-the-golden-age"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "ritual-table-sealed-in-fire-weapon-legendary"
-to = "sealed-in-fire-weapon"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "ritual-table-sealed-in-undeath-item-legendary"
-to = "sealed-in-undeath-item"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
 from = "ritual-table-sigil-of-the-artblade-legendary"
 to = "sigil-of-the-artblade"
 since = "2026-11-15"
@@ -2132,42 +2072,6 @@ since = "2026-11-15"
 kind = "crafting-ingredients"
 from = "stone-of-change-adamantine-ore-any"
 to = "adamantine-ore"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "stone-of-change-any-attuned-armor-any"
-to = "any-attuned-armor"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "stone-of-change-any-attuned-item-any"
-to = "any-attuned-item"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "stone-of-change-any-attuned-jewelry-any"
-to = "any-attuned-jewelry"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "stone-of-change-any-attuned-shield-or-orb-any"
-to = "any-attuned-shield-or-orb"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "stone-of-change-any-attuned-weapon-any"
-to = "any-attuned-weapon"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "stone-of-change-any-equipable-item-any"
-to = "any-equipable-item"
 since = "2026-11-15"
 
 [[redirect]]
@@ -2528,12 +2432,6 @@ since = "2026-11-15"
 kind = "crafting-ingredients"
 from = "trace-of-madness-polished-stone-any"
 to = "polished-stone"
-since = "2026-11-15"
-
-[[redirect]]
-kind = "crafting-ingredients"
-from = "trace-of-madness-trace-of-madness-item-any"
-to = "trace-of-madness-item"
 since = "2026-11-15"
 
 [[redirect]]

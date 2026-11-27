@@ -66,20 +66,24 @@ Same section: 120 Masterwork Tapestry Shreds (secondary augment)."""
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
-read = "2026-11-04"
-note = "Most earlier versions of the items convert to the Update 12 upgradeable versions by inserting the item and 5 Shreds of Tapestry (matches Maetrim's x5). The new version is not always an upgrade over the old; exclusive items are destroyed and leave an 'essence' in the ingredient bag that must be re-inserted. Upgrading the Quiver of Alacrity from the old version destroys the ammunition inside; upgrading to the 30% striding version does not. Game bug: for items with clicky charges except Litany of the Dead and Purging the Pantheon, the altar claims more charges than are gained (the missing amount equals the base amount)."
+read = "2026-11-26"
+note = """
+Most earlier versions of the items convert to the Update 12 upgradeable versions by inserting the item and 5 Shreds of Tapestry (matches Maetrim's x5). The new version is not always an upgrade over the old; exclusive items are destroyed and leave an 'essence' in the ingredient bag that must be re-inserted. Upgrading the Quiver of Alacrity from the old version destroys the ammunition inside; upgrading to the 30% striding version does not. Game bug: for items with clicky charges except Litany of the Dead and Purging the Pantheon, the altar claims more charges than are gained (the missing amount equals the base amount).
+
+Convert to the Update 12 upgradeable version: the page says 'changed into the Update 12 upgradeable versions'. Earlier versions are absent from the dataset. The 13 current items are outputs, not inputs; remove the placeholder and record the granted Black Abbot upgrade socket. The item is converted, with the exclusive-item essence and Quiver caveats above.
+
+Upgradeable - Primary Augment: the page says 'Most Update 23 Epic items ... has 'Upgradable - Primary/Secondary Augment' listed on them'. The item is kept and already identified by the step socket crafting: upgradeable - primary augment (33 carriers); the placeholder cost is removed.
+
+Upgradeable - Secondary Augment: the page says 'Most Update 23 Epic items ... has 'Upgradable - Primary/Secondary Augment' listed on them'. The item is kept and already identified by the step socket crafting: upgradeable - secondary augment (33 carriers); the placeholder cost is removed."""
 
 [[recipe]]
+grants_slot = "crafting: upgradeable item (black abbot)"
 note = """
 Changes most earlier versions into the Update 12 upgradeable version; the new version is not necessarily better. An exclusive item is destroyed into an essence of the item in the ingredient bag, which must be placed back in the fountain to get the new version. Converting the old Quiver of Alacrity destroys any arrows or bolts in it. Adds the upgrade socket.
 
 Most earlier versions of the items convert to the Update 12 upgradeable versions by inserting the item and 5 Shreds of Tapestry. The new version is not always an upgrade over the old; exclusive items are destroyed and leave an 'essence' in the ingredient bag that must be re-inserted. Upgrading the Quiver of Alacrity from the old version destroys the ammunition inside; upgrading to the 30% striding version does not. Game bug: for items with clicky charges except Litany of the Dead and Purging the Pantheon, the altar claims more charges than are gained (the missing amount equals the base amount)."""
 option = "Convert to the Update 12 upgradeable version"
 tier = "heroic"
-
-[[recipe.ingredient]]
-ingredient = "Pre-Update 12 Ascension Chamber item"
-quantity = 1
 
 [[recipe.ingredient]]
 ingredient = "Shred of Tapestry"
@@ -221,16 +225,8 @@ option = "Upgradeable - Primary Augment"
 tier = "epic"
 step = "Upgradeable - Primary Augment"
 
-[[recipe.ingredient]]
-ingredient = "Update 23 Epic Necropolis item"
-quantity = 1
-
 [[recipe]]
 note = "Adds a second Augment Slot to the item (Update 23); the color follows the usual item-type limits."
 option = "Upgradeable - Secondary Augment"
 tier = "epic"
 step = "Upgradeable - Secondary Augment"
-
-[[recipe.ingredient]]
-ingredient = "Update 23 Epic Necropolis item"
-quantity = 1

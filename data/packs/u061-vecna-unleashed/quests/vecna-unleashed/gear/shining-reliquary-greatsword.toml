@@ -40,6 +40,14 @@ name = "Vecna Unleashed"
 kind = "vendor"
 name = "Steps Obliss"
 
+[[source.price]]
+item_list = "Heroic Shining Reliquary Weapons"
+quantity = 2
+
+[[source.price]]
+ingredient = "Esoteric Relic"
+quantity = 10
+
 [[weapon]]
 attack_modifier = "Strength"
 base_dice_count = 2

@@ -1,0 +1,21 @@
+name = "Attuned Weapons"
+requirement = "Attuned"
+
+[[alternative]]
+category = ["Weapon"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Stone_of_Change"
+read = "2026-11-26"
+note = """
+Any Attuned Weapon
+
+Handwraps of every kind: the page says Force Damage and Force Critical now work on all handwraps (randomly generated, alchemical and named). For randomly generated handwraps the page says they may need to go through the Stone alone.
+
+Cosmetic weapons cannot be attuned.
+
+The page does not say whether Orbs (Weapon / Off Hand, 115 in data) or Rune Arms (Weapon / Runearm, 134) count as weapons for this ritual; it only says Any Attuned Weapon. Orbs are named with shields on the Shield ritual.
+
+The item is kept. Only the named item state is a requirement; the order of Adamantine rituals remains in each recipe note.
+
+Wands are Weapon items in this dataset; whether wands, orbs or rune arms take a weapon ritual is not established by the page."""

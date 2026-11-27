@@ -74,17 +74,524 @@ The page's section 'Sealed in Undeath clothing / jewelry upgrades' has one row, 
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Ritual_Table"
-read = "2026-11-04"
-note = "Added: select one of: Strength +15, Constitution +15, Dexterity +15, Intelligence +15, Wisdom +15, Charisma +15, Insightful Strength/Constitution/Dexterity/Intelligence/Wisdom/Charisma +7, Quality Strength/Constitution/Dexterity/Intelligence/Wisdom/Charisma +3."
+read = "2026-11-26"
+note = """
+Added: select one of: Strength +15, Constitution +15, Dexterity +15, Intelligence +15, Wisdom +15, Charisma +15, Insightful Strength/Constitution/Dexterity/Intelligence/Wisdom/Charisma +7, Quality Strength/Constitution/Dexterity/Intelligence/Wisdom/Charisma +3.
+
+Any Weapon of the Undying Age (including the caster longswords): the page says 'The corresponding Legendary Weapon of the Golden Age'. Split into 50 recipes, each naming its corresponding Legendary Golden Age input. The pairs are derived by name stem, not printed. The input is used up; the 120 Barrier Fragments remain on the step. The four Golden Age shields have no Undying Age partner.
+
+Legendary Dust (Weaponry of the Undying Age) (Threats Old and New raid weapons): the page says 'Any Sealed in Fire weapons'. The item is kept and already identified by the step socket crafting: sealed in fire (64 carriers); the placeholder cost is removed. The page does not cover Reflection of the Artblade, Reflection of the Crownblade or Reflection of the Warblade among the socket carriers.
+
+Legendary Ash (Weaponry of the Undying Age) (Threats Old and New raid weapons): the page says 'Any Sealed in Fire weapons'. The item is kept and already identified by the step socket crafting: sealed in fire (64 carriers); the placeholder cost is removed. The page does not cover Reflection of the Artblade, Reflection of the Crownblade or Reflection of the Warblade among the socket carriers.
+
+Legendary Vacuum (Weaponry of the Undying Age) (Threats Old and New raid weapons): the page says 'Any Sealed in Fire weapons'. The item is kept and already identified by the step socket crafting: sealed in fire (64 carriers); the placeholder cost is removed. The page does not cover Reflection of the Artblade, Reflection of the Crownblade or Reflection of the Warblade among the socket carriers.
+
+Legendary Ooze (Weaponry of the Undying Age) (Threats Old and New raid weapons): the page says 'Any Sealed in Fire weapons'. The item is kept and already identified by the step socket crafting: sealed in fire (64 carriers); the placeholder cost is removed. The page does not cover Reflection of the Artblade, Reflection of the Crownblade or Reflection of the Warblade among the socket carriers.
+
+Legendary Salt (Weaponry of the Undying Age) (Threats Old and New raid weapons): the page says 'Any Sealed in Fire weapons'. The item is kept and already identified by the step socket crafting: sealed in fire (64 carriers); the placeholder cost is removed. The page does not cover Reflection of the Artblade, Reflection of the Crownblade or Reflection of the Warblade among the socket carriers.
+
+Legendary Affirmation (Weaponry of the Undying Age) (Threats Old and New raid weapons): the page says 'Any Sealed in Fire weapons'. The item is kept and already identified by the step socket crafting: sealed in fire (64 carriers); the placeholder cost is removed. The page does not cover Reflection of the Artblade, Reflection of the Crownblade or Reflection of the Warblade among the socket carriers.
+
+Ability bonus (Raid Threats Old and New Equipment): the page says 'Raid Threats Old and New Equipment'. The item is kept and already identified by the step socket crafting: sealed in undeath (9 carriers); the placeholder cost is removed. The page does not cover Reflection of the Artblade, Reflection of the Crownblade or Reflection of the Warblade among the socket carriers."""
 
 [[recipe]]
 note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
-option = "Any Weapon of the Undying Age (including the caster longswords)"
+option = "Bastard Sword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
 [[recipe.ingredient]]
-ingredient = "Legendary Weapon of the Golden Age"
+item = "Legendary Bastard Sword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Battle Axe of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Battle Axe of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Club of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Club of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Dagger of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Dagger of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Dart of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Dart of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Dwarven Waraxe of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Dwarven Waraxe of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Falchion of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Falchion of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Great Crossbow of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Great Crossbow of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Greataxe of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Greataxe of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Greatclub of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Greatclub of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Greatsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Greatsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Hand Axe of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Hand Axe of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Handwraps of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Handwraps of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Heavy Crossbow of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Heavy Crossbow of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Heavy Mace of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Heavy Mace of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Heavy Pick of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Heavy Pick of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Kama of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Kama of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Khopesh of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Khopesh of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Kukri of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Kukri of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Light Crossbow of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Light Crossbow of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Light Hammer of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Light Hammer of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Light Mace of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Light Mace of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Light Pick of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Light Pick of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Longbow of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Longbow of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Maul of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Maul of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Morningstar of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Morningstar of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Quarterstaff of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Quarterstaff of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Rapier of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Rapier of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Repeating Heavy Crossbow of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Repeating Heavy Crossbow of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Repeating Light Crossbow of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Repeating Light Crossbow of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Scimitar of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Scimitar of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Shortbow of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Shortbow of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Shortsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Shortsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Shuriken of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Shuriken of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Sickle of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Sickle of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Throwing Axe of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Throwing Axe of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Throwing Dagger of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Throwing Dagger of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Throwing Hammer of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Throwing Hammer of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Warhammer of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Warhammer of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Blessed Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Blessed Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Booming Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Booming Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Burning Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Burning Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Caustic Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Caustic Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Deathly Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Deathly Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Freezing Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Freezing Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Gleaming Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Gleaming Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Kinetic Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Kinetic Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Mending Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Mending Longsword of the Golden Age"
+quantity = 1
+
+[[recipe]]
+note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weapon of the Undying Age. A separate item in Maetrim's data; no augment counterpart."
+option = "Shocking Longsword of the Undying Age"
+tier = "legendary"
+step = "Item upgrade"
+
+[[recipe.ingredient]]
+item = "Legendary Shocking Longsword of the Golden Age"
 quantity = 1
 
 [[recipe]]
@@ -392,10 +899,6 @@ name = "Legendary Dust"
 family = "SealedInFire"
 level = 32
 
-[[recipe.ingredient]]
-ingredient = "Sealed in Fire weapon"
-quantity = 1
-
 [[recipe]]
 note = "Removes any effect the Ritual Table added before and adds Legendary Ash. The page gives one cost for all six rows. Maetrim's Sealed in Fire augments also fit the Sealed in Mist socket."
 option = "Legendary Ash (Weaponry of the Undying Age) (Threats Old and New raid weapons)"
@@ -406,10 +909,6 @@ step = "Sealed in Fire"
 name = "Legendary Ash"
 family = "SealedInFire"
 level = 32
-
-[[recipe.ingredient]]
-ingredient = "Sealed in Fire weapon"
-quantity = 1
 
 [[recipe]]
 note = "Removes any effect the Ritual Table added before and adds Legendary Vacuum. The page gives one cost for all six rows. Maetrim's Sealed in Fire augments also fit the Sealed in Mist socket."
@@ -422,10 +921,6 @@ name = "Legendary Vacuum"
 family = "SealedInFire"
 level = 32
 
-[[recipe.ingredient]]
-ingredient = "Sealed in Fire weapon"
-quantity = 1
-
 [[recipe]]
 note = "Removes any effect the Ritual Table added before and adds Legendary Ooze. The page gives one cost for all six rows. Maetrim's Sealed in Fire augments also fit the Sealed in Mist socket."
 option = "Legendary Ooze (Weaponry of the Undying Age) (Threats Old and New raid weapons)"
@@ -436,10 +931,6 @@ step = "Sealed in Fire"
 name = "Legendary Ooze"
 family = "SealedInFire"
 level = 32
-
-[[recipe.ingredient]]
-ingredient = "Sealed in Fire weapon"
-quantity = 1
 
 [[recipe]]
 note = "Removes any effect the Ritual Table added before and adds Legendary Salt. The page gives one cost for all six rows. Maetrim's Sealed in Fire augments also fit the Sealed in Mist socket."
@@ -452,10 +943,6 @@ name = "Legendary Salt"
 family = "SealedInFire"
 level = 32
 
-[[recipe.ingredient]]
-ingredient = "Sealed in Fire weapon"
-quantity = 1
-
 [[recipe]]
 note = "Removes any effect the Ritual Table added before and adds Legendary Affirmation. The page gives one cost for all six rows. Maetrim's Sealed in Fire augments also fit the Sealed in Mist socket."
 option = "Legendary Affirmation (Weaponry of the Undying Age) (Threats Old and New raid weapons)"
@@ -466,10 +953,6 @@ step = "Sealed in Fire"
 name = "Legendary Affirmation"
 family = "SealedInFire"
 level = 32
-
-[[recipe.ingredient]]
-ingredient = "Sealed in Fire weapon"
-quantity = 1
 
 [[recipe]]
 note = """
@@ -569,7 +1052,3 @@ level = 32
 name = "Quality Charisma +3"
 family = "SealedInUndeath"
 level = 32
-
-[[recipe.ingredient]]
-ingredient = "Sealed in Undeath item"
-quantity = 1

@@ -1,0 +1,53 @@
+name = "Dampened Cacophonic Verge"
+is_wiki_only = true
+description = "A thin rod of blackened wood containing charges of the Sonic Blast spell. Eternal wands recharge over time if they are not actively being used."
+drop_location = "The Claw of Vulkoor, Prince Gornard's chest"
+item_category = "Weapon"
+item_type = "Wand"
+material = "Wood"
+minimum_level = 5
+slot = "Main Hand"
+
+[[citation]]
+url = "https://images.ddowiki.com/Dampened_Cacophonic_Verge.png"
+read = "2026-11-26"
+note = "The examine window shows minimum level 5, Wood, Dampened, and Sonic Blast at caster level 4 with 50 charges, recharging 50 per day. It is exclusive, binds to account on acquire, and requires Use Magic Device 19 unless used by a Wizard, Sorcerer or Bard. The item page classifies it as a wand; the held weapon has no damage dice. The spell link is Sonic Blast, not the Artificer rune-arm clicky of the same name. The wiki has no separate item icon."
+
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Dampened_Cacophonic_Verge"
+read = "2026-11-26"
+note = "The typed Location row names The Claw of Vulkoor, Prince Gornard's chest. The Dampened recipe upgrades this wand into Cacophonic Verge at the Altar of Vulkoor."
+
+[[citation]]
+field = "description"
+url = "https://images.ddowiki.com/Dampened_Cacophonic_Verge.png"
+read = "2026-11-27"
+
+[[clickie]]
+name = "Sonic Blast"
+spell = "Sonic Blast"
+
+[[effect]]
+name = "Dampened"
+
+[[modifier]]
+amount_type = "SLA"
+amounts = [
+    4,
+    50,
+    50,
+]
+bonus_type = "Equipment"
+effect_type = "ItemClickie"
+targets = ["Sonic Blast"]
+
+[[source]]
+chest = "prince gornard's chest"
+kind = "quest"
+loot_type = "chest"
+name = "The Claw of Vulkoor"
+
+[[weapon]]
+handedness = "One-handed"
+weapon_type = "Wand"

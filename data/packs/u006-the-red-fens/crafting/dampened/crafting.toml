@@ -46,11 +46,11 @@ Recipe row: Created = cleansed version item; Ingredient 1 = Dampened Item (the i
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Dampened"
-read = "2026-11-04"
+read = "2026-11-26"
 note = """
 Page: "Turn in a single Golden Swamp Pearl to Pearl Collector Dagni d'Kundarak in the Red Fens for a Token of Vulkoor".
 
-Consumes Dampened Cacophonic Verge (item table: base version, dropped in The Claw of Vulkoor) plus 1 Token of Vulkoor; gives the cleansed upgrade version. The data has no item named Dampened Cacophonic Verge or its upgrade Cacophonic Verge.
+Consumes Dampened Cacophonic Verge (item table: base version, dropped in The Claw of Vulkoor) plus 1 Token of Vulkoor; gives the cleansed upgrade version.
 
 Consumes Dampened Shatterbow (item table: base version, dropped in The Claw of Vulkoor) plus 1 Token of Vulkoor; gives the cleansed upgrade version. The base item exists in the data as Dampened Shatterbow.
 
@@ -60,7 +60,15 @@ Consumes Dampened Frozen Plate (item table: base version, dropped in Into the De
 
 Consumes Dampened Greatclub of the Scrag (item table: base version, dropped in Into the Deep) plus 1 Token of Vulkoor; gives the cleansed upgrade version. The base item exists in the data as Dampened Greatclub of the Scrag.
 
-Our data has no item named Dampened Cacophonic Verge or its upgrade Cacophonic Verge."""
+Cacophonic Verge (Wand): the page says 'Dampened Cacophonic Verge, Type: Wand'. The cost names Dampened Cacophonic Verge; it is upgraded into its cleansed named version, with one Token of Vulkoor.
+
+Shatterbow (Longbow): the page says 'Dampened Shatterbow, Type: Longbow'. The cost names Dampened Shatterbow; it is upgraded into its cleansed named version, with one Token of Vulkoor.
+
+Robe of Dissonance (Robe): the page says 'Dampened Robe of Dissonance, Type: Robe'. The cost names Dampened Robe of Dissonance; it is upgraded into its cleansed named version, with one Token of Vulkoor.
+
+Frozen Plate (Full Plate): the page says 'Dampened Frozen Plate, Type: Full Plate'. The cost names Dampened Frozen Plate; it is upgraded into its cleansed named version, with one Token of Vulkoor.
+
+Greatclub of the Scrag (Greatclub): the page says 'Dampened Greatclub of the Scrag, Type: Greatclub'. The cost names Dampened Greatclub of the Scrag; it is upgraded into its cleansed named version, with one Token of Vulkoor."""
 
 [[recipe]]
 note = """
@@ -72,7 +80,7 @@ tier = "heroic"
 step = "Item upgrade"
 
 [[recipe.ingredient]]
-ingredient = "Dampened Item"
+item = "Dampened Cacophonic Verge"
 quantity = 1
 
 [[recipe]]
@@ -85,7 +93,7 @@ tier = "heroic"
 step = "Item upgrade"
 
 [[recipe.ingredient]]
-ingredient = "Dampened Item"
+item = "Dampened Shatterbow"
 quantity = 1
 
 [[recipe]]
@@ -98,7 +106,7 @@ tier = "heroic"
 step = "Item upgrade"
 
 [[recipe.ingredient]]
-ingredient = "Dampened Item"
+item = "Dampened Robe of Dissonance"
 quantity = 1
 
 [[recipe]]
@@ -111,7 +119,7 @@ tier = "heroic"
 step = "Item upgrade"
 
 [[recipe.ingredient]]
-ingredient = "Dampened Item"
+item = "Dampened Frozen Plate"
 quantity = 1
 
 [[recipe]]
@@ -124,7 +132,7 @@ tier = "heroic"
 step = "Item upgrade"
 
 [[recipe.ingredient]]
-ingredient = "Dampened Item"
+item = "Dampened Greatclub of the Scrag"
 quantity = 1
 
 [[recipe]]

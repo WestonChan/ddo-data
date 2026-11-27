@@ -1,0 +1,17 @@
+name = "Equipable Items"
+
+[[alternative]]
+
+[[citation]]
+url = "https://ddowiki.com/page/Stone_of_Change"
+read = "2026-11-26"
+note = """
+Any Equipable Item
+
+Most purchased, looted or granted cosmetics (iconic, expansion pack, hardcore league) can be bound and attuned; cosmetic armor and cosmetic helmets are named as accepted.
+
+Cosmetic weapons, cosmetic shields and any cosmetic made by a Mirror of Glamering cannot be bound and attuned.
+
+No equipment slot or item type is restricted, so the rule is every item in the data (all five categories). Unbound items become Bound to Character, Bound to Account items stay Bound to Account; permanent damage already taken stays, and later damage no longer applies. Slotted augments are not destroyed.
+
+The item is kept. Only the named item state is a requirement; the order of Adamantine rituals remains in each recipe note."""

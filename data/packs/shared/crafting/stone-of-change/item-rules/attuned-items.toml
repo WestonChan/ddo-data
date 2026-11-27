@@ -1,0 +1,20 @@
+name = "Attuned Items"
+requirement = "Attuned"
+
+[[alternative]]
+
+[[citation]]
+url = "https://ddowiki.com/page/Stone_of_Change"
+read = "2026-11-26"
+note = """
+Any Attuned Item
+
+Items that are Broken beyond Repair (the page says the Adamantine rituals can be performed on them to make them usable again); bound and attuned cosmetics other than cosmetic weapons and shields.
+
+Cosmetic weapons, cosmetic shields and anything made by a Mirror of Glamering cannot be attuned, so they cannot take it.
+
+No slot or item type is restricted. Laying an Eldritch ritual on the item later, or another Adamantine tier, replaces the earlier ritual: an item holds one alchemical ritual at a time.
+
+The prior-tier requirement is a state of the item, not a category, slot or item type, so the data cannot express it as a rule over what an item is.
+
+The item is kept. Only the named item state is a requirement; the order of Adamantine rituals remains in each recipe note."""

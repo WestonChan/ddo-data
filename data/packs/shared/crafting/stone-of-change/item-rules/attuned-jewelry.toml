@@ -1,0 +1,25 @@
+name = "Attuned Jewelry"
+requirement = "Attuned"
+
+[[alternative]]
+equipment_slot = [
+    "Goggles",
+    "Neck",
+    "Ring",
+    "Wrists",
+    "Trinket",
+]
+
+[[citation]]
+url = "https://ddowiki.com/page/Stone_of_Change"
+read = "2026-11-26"
+note = """
+Any Attuned Jewelry (goggles, necklace, ring, bracers, or trinket)
+
+Bracers, which the page lists as jewelry: in the data they are category Clothing, slot Wrists, so Jewelry-category alone would miss them.
+
+Gloves (Clothing / Hands), belts, cloaks and every other Clothing slot are not listed.
+
+The page's footnote defines jewelry as goggles, necklace, ring, bracers or trinket. That is exactly slots Goggles, Neck, Ring, Trinket (all category Jewelry) plus Wrists (category Clothing), so the rule is the slot list; no item category alone says it. Jewelry in the data has only the four slots Goggles, Neck, Ring and Trinket.
+
+The item is kept. Only the named item state is a requirement; the order of Adamantine rituals remains in each recipe note."""

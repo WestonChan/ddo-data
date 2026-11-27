@@ -1,0 +1,58 @@
+name = "Cacophonic Verge"
+is_wiki_only = true
+description = "A thin rod of blackened wood containing charges of the Sonic Blast spell. Eternal wands recharge over time if they are not actively being used."
+drop_location = "Altar of Vulkoor, Upgrade of Dampened Cacophonic Verge"
+item_category = "Weapon"
+item_type = "Wand"
+material = "Wood"
+minimum_level = 5
+slot = "Main Hand"
+
+[[citation]]
+url = "https://images.ddowiki.com/Cacophonic_Verge.png"
+read = "2026-11-26"
+note = "The examine window shows minimum level 5, Wood, Sonic Lore +9% and Resonance +59 as Equipment bonuses, and Sonic Blast at caster level 8 with 50 charges, recharging 50 per day. It is exclusive, binds to character on acquire, and requires Use Magic Device 23 unless used by a Wizard, Sorcerer or Bard. The item page says it regains about one charge every two seconds. The item is a held wand with no damage dice; its spell link is Sonic Blast, not the Artificer rune-arm clicky of the same name. The wiki has no separate item icon."
+
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Dampened"
+read = "2026-11-26"
+note = "The Altar of Vulkoor upgrades Dampened Cacophonic Verge with one Token of Vulkoor into the cleansed Cacophonic Verge. The Dampened wand drops in The Claw of Vulkoor. The page gives the wand an Epic upgrade but no Legendary upgrade; those later recipes are separate."
+
+[[citation]]
+field = "description"
+url = "https://images.ddowiki.com/Cacophonic_Verge.png"
+read = "2026-11-27"
+
+[[clickie]]
+name = "Sonic Blast"
+spell = "Sonic Blast"
+
+[[effect]]
+name = "Sonic Lore"
+bonus_type = "Equipment"
+value = 9
+
+[[effect]]
+name = "Resonance"
+bonus_type = "Equipment"
+value = 59
+
+[[modifier]]
+amount_type = "SLA"
+amounts = [
+    8,
+    50,
+    50,
+]
+bonus_type = "Equipment"
+effect_type = "ItemClickie"
+targets = ["Sonic Blast"]
+
+[[source]]
+kind = "crafting_system"
+name = "Dampened"
+
+[[weapon]]
+handedness = "One-handed"
+weapon_type = "Wand"

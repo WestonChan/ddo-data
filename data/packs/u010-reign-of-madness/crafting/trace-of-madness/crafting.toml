@@ -33,6 +33,31 @@ Not uniform: every recipe has its own mix of 10, 20, 50 of Watcher's Eyes, Polis
 
 One socket; every recipe is named Xoriat Madness: <name>. Once applied the recipe is fixed and cannot be overwritten by a different recipe."""
 
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Altar_of_Insanity"
+read = "2026-11-26"
+note = """
+Xoriat Madness: Mania: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor.
+
+Xoriat Madness: Hysteria: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor.
+
+Xoriat Madness: Obsession: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor.
+
+Xoriat Madness: Paranoia: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor.
+
+Xoriat Madness: Delirium: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor.
+
+Xoriat Madness: Solipsism: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor.
+
+Xoriat Madness: Alien Mind: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor.
+
+Xoriat Madness: Uncanny Awareness: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor.
+
+Xoriat Madness: Subtle Ambition: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor.
+
+Xoriat Madness: Chaotic Ambition: the page says 'Any armor item with the 'Trace of Madness' trait.'. The item is kept and already identified by the step socket crafting: trace of madness (27 carriers); the placeholder cost is removed. The 27 item examine screenshots, including six weapons, say Ingredient Type: Touch of Madness and outrank the recipe tooltip saying armor."""
+
 [[recipe]]
 note = "Applies Melodic Guard to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Mania"
@@ -42,10 +67,6 @@ step = "Xoriat Madness"
 [[recipe.augment]]
 name = "Melodic Guard"
 level = 1
-
-[[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
 
 [[recipe.ingredient]]
 ingredient = "Watcher's Eye"
@@ -74,10 +95,6 @@ name = "Hysteria"
 level = 1
 
 [[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
-
-[[recipe.ingredient]]
 ingredient = "Watcher's Eye"
 quantity = 10
 
@@ -102,10 +119,6 @@ step = "Xoriat Madness"
 [[recipe.augment]]
 name = "Obsession"
 level = 1
-
-[[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
 
 [[recipe.ingredient]]
 ingredient = "Watcher's Eye"
@@ -134,10 +147,6 @@ name = "Paranoia"
 level = 1
 
 [[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
-
-[[recipe.ingredient]]
 ingredient = "Watcher's Eye"
 quantity = 20
 
@@ -162,10 +171,6 @@ step = "Xoriat Madness"
 [[recipe.augment]]
 name = "Delirium"
 level = 1
-
-[[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
 
 [[recipe.ingredient]]
 ingredient = "Watcher's Eye"
@@ -194,10 +199,6 @@ name = "Solipsism"
 level = 1
 
 [[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
-
-[[recipe.ingredient]]
 ingredient = "Watcher's Eye"
 quantity = 20
 
@@ -222,10 +223,6 @@ step = "Xoriat Madness"
 [[recipe.augment]]
 name = "Alien Mind"
 level = 1
-
-[[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
 
 [[recipe.ingredient]]
 ingredient = "Watcher's Eye"
@@ -254,10 +251,6 @@ name = "Uncanny Awareness"
 level = 1
 
 [[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
-
-[[recipe.ingredient]]
 ingredient = "Watcher's Eye"
 quantity = 50
 
@@ -284,10 +277,6 @@ name = "Subtle Ambition"
 level = 1
 
 [[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
-
-[[recipe.ingredient]]
 ingredient = "Watcher's Eye"
 quantity = 20
 
@@ -312,10 +301,6 @@ step = "Xoriat Madness"
 [[recipe.augment]]
 name = "Chaotic Ambition"
 level = 1
-
-[[recipe.ingredient]]
-ingredient = "Trace of Madness item"
-quantity = 1
 
 [[recipe.ingredient]]
 ingredient = "Watcher's Eye"
