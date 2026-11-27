@@ -1,4 +1,4 @@
-use super::cost_lines::vendor_prices;
+use super::cost_lines::{attach_cost_definitions, vendor_prices, CostDefinitionOwner};
 use crate::db::paged_rows;
 use crate::db::{convert_to_booleans, json_row, json_rows};
 use crate::entity_slugs::EntityPath;
@@ -68,7 +68,7 @@ async fn vendors(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
     path = "/v1/vendors/{slug}",
     tag = "sources",
     summary = "Get a vendor",
-    description = "Returns a vendor with its page, location and offered items.",
+    description = "Returns a vendor and its offered items with structured prices and the item lists and rules those prices use.",
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")),
     responses(
         (status = 200, description = "The vendor with the items it offers", body = crate::routes::v1::response_schemas::VendorsDetailResponse),
@@ -92,6 +92,7 @@ async fn vendor_detail(State(state): State<AppState>, EntityPath(id): EntityPath
                 item["price"] = Value::Array(prices.remove(&(item["id"].as_i64().unwrap(), id)).unwrap_or_default());
             }
             vendor["items"] = Value::Array(items);
+            attach_cost_definitions(db, &mut vendor, CostDefinitionOwner::Vendor(id))?;
             Ok(Json(vendor))
         })
         .await

@@ -151,6 +151,8 @@ fn response_collection_identity(field: &str) -> Option<ResponseIdentity> {
         "feats" => "feats",
         "filigrees" => "filigrees",
         "ingredients" => "crafting_ingredients",
+        "item_lists" => ddo_model::enums::CostLineKind::ItemList.table_name(),
+        "item_rules" => ddo_model::enums::CostLineKind::ItemRule.table_name(),
         "items" => "items",
         "patrons" => "patrons",
         "quest_chains" => "quest_chains",
@@ -541,6 +543,15 @@ mod tests {
             match before {
                 JsonValue::Object(fields) => {
                     for (field, child) in fields {
+                        if matches!(field.as_str(), "item_lists" | "item_rules") {
+                            for (position, definition) in child.as_array().unwrap().iter().enumerate() {
+                                assert_eq!(
+                                    after[field][position]["id"],
+                                    format!("{field}/{}", definition["slug"].as_str().unwrap()),
+                                    "{path}.{field}[{position}]"
+                                );
+                            }
+                        }
                         if let Some(lines) =
                             child.as_array().filter(|_| matches!(field.as_str(), "cost" | "price" | "sources"))
                         {

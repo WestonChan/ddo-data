@@ -318,6 +318,13 @@ pub fn deny_separate_cost_line_readers(api_root: &Path) -> anyhow::Result<()> {
         "vendor_offer_costs",
         "crafting_recipe_step_costs",
         "crafting_recipe_effective_costs",
+        "item_lists",
+        "item_list_members",
+        "item_rules",
+        "item_rule_alternatives",
+        "item_rule_conditions",
+        "item_rule_items",
+        "accepted_items",
     ];
     let mut findings = Vec::new();
     for entry in WalkDir::new(api_root) {
@@ -651,6 +658,13 @@ mod tests {
             "const SQL: &str = \"SELECT * FROM crafting_\\x72ecipe_ingredients\";",
             "const SQL: &str = \"SELECT * FROM crafting_recipe_step_costs\";",
             "const SQL: &str = \"SELECT * FROM crafting_recipe_effective_costs\";",
+            "const SQL: &str = \"SELECT * FROM item_lists\";",
+            "const SQL: &str = \"SELECT * FROM item_list_members\";",
+            "const SQL: &str = \"SELECT * FROM item_rules\";",
+            "const SQL: &str = \"SELECT * FROM item_rule_alternatives\";",
+            "const SQL: &str = \"SELECT * FROM item_rule_conditions\";",
+            "const SQL: &str = \"SELECT * FROM item_rule_items\";",
+            "const SQL: &str = \"SELECT * FROM accepted_items\";",
             "use ddo_model::schema::COST_LINE_REFERENCE_COLUMNS as OTHER;",
             "pub use ddo_model::schema::COST_LINE_REFERENCE_JOINS;",
         ];

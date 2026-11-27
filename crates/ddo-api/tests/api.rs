@@ -3566,6 +3566,229 @@ async fn every_cost_line_uses_the_shared_reference_shape() {
 }
 
 #[tokio::test]
+async fn cost_definitions_describe_fixture_lists_and_rules_once() {
+    let (_, _, system) = get("/v1/crafting-systems/test-upgrade-altar").await;
+    let rules = system["item_rules"].as_array().expect("rule definitions");
+    assert_eq!(rules.len(), 1);
+    let rule = &rules[0];
+    assert_eq!(rule["name"], "Fixture Attuned Weapons");
+    assert_eq!(rule["requirement"], "Attuned");
+    assert_eq!(
+        rule["alternatives"],
+        serde_json::json!([
+            {"conditions":[{"fact":"category","values":["Weapon"]}]},
+            {"conditions":[{"fact":"item_type","values":["Orb"]}]}
+        ])
+    );
+    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let current_matches: i64 = db
+        .query_row(
+            "SELECT COUNT(*) FROM items WHERE NOT is_legacy AND (item_category='Weapon' OR item_type='Orb')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(rule["item_count"], current_matches);
+    let line = system["recipes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|recipe| recipe["cost"].as_array().unwrap())
+        .find(|line| line["kind"] == "item_rule")
+        .unwrap();
+    for field in ["id", "slug", "name"] {
+        assert_eq!(line[field], rule[field]);
+    }
+    assert_eq!(system["item_lists"], serde_json::json!([]));
+    let (_, _, thunder) = get("/v1/crafting-systems/thunder-forged").await;
+    let (_, _, vendor) = get("/v1/vendors/morten-edgewright").await;
+    assert_eq!(thunder["item_lists"], vendor["item_lists"]);
+    let lists = vendor["item_lists"].as_array().expect("list definitions");
+    assert_eq!(lists.len(), 1);
+    assert_eq!(lists[0]["name"], "Fixture Trade Items");
+    let members = lists[0]["items"].as_array().unwrap();
+    assert_eq!(
+        members.iter().map(|item| item["name"].as_str().unwrap()).collect::<Vec<_>>(),
+        ["Ethereal Great Crossbow", "Acrobat's Ring"]
+    );
+    for member in members {
+        let (status, _, item) = get(&format!("/v1/items/{}", member["slug"].as_str().unwrap())).await;
+        assert_eq!(status, StatusCode::OK);
+        for field in ["id", "slug", "name"] {
+            assert_eq!(member[field], item[field]);
+        }
+    }
+    assert_eq!(vendor["item_rules"], serde_json::json!([]));
+}
+
+fn cost_definition_fixture_path(test_name: &str, additional: usize) -> PathBuf {
+    fixture_db_path_with_data_edits(test_name, |root| {
+        let system_path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let item_path = root.join("packs/shared/gear/alabaster-of-the-twelve.toml");
+        let mut system = std::fs::read_to_string(&system_path).unwrap();
+        let mut item = std::fs::read_to_string(&item_path).unwrap();
+        let members = ["Acrobat's Ring", "Ethereal Great Crossbow", "Allegiance (historic)"];
+        let rules = [
+            "requirement = \"Unbound\"\n[[alternative]]\ncategory = [\"Weapon\"]\n[[alternative]]\nitem_type = [\"Orb\"]\n",
+            "[[alternative]]\n",
+            "requirement = \"Attuned\"\n[[alternative]]\nequipment_slot = [\"Goggles\", \"Ring\", \"Trinket\", \"Head\", \"Wrists\"]\n",
+        ];
+        for index in 0..additional {
+            let list_path = root.join(format!("packs/shared/item-lists/detail-choices-{index}.toml"));
+            let rule_path = root.join(format!("packs/shared/item-rules/detail-rule-{index}.toml"));
+            std::fs::create_dir_all(rule_path.parent().unwrap()).unwrap();
+            std::fs::write(
+                list_path,
+                format!("name = \"Detail Choices {index}\"\n[[item]]\nname = \"{}\"\n", members[index]),
+            )
+            .unwrap();
+            std::fs::write(rule_path, format!("name = \"Detail Rule {index}\"\n{}", rules[index])).unwrap();
+            system.push_str(&format!("\n[[recipe]]\noption = \"Definition choice {index}\"\ntier = \"any\"\n[[recipe.ingredient]]\nitem_list = \"Detail Choices {index}\"\nquantity = 1\n[[recipe.ingredient]]\nitem_rule = \"Detail Rule {index}\"\nquantity = 1\n"));
+            item.push_str(&format!("\n[[source.price]]\nitem_list = \"Detail Choices {index}\"\nquantity = 1\n[[source.price]]\nitem_rule = \"Detail Rule {index}\"\nquantity = 1\n"));
+        }
+        system.push_str("\n[[step]]\nname = \"Unassigned step\"\n[[step.cost]]\ntier = \"any\"\nitem_list = \"Detail Choices 0\"\nquantity = 1\n[[step.cost]]\ntier = \"any\"\nitem_rule = \"Detail Rule 0\"\nquantity = 1\n");
+        std::fs::write(system_path, system).unwrap();
+        std::fs::write(item_path, item).unwrap();
+    })
+}
+
+async fn cost_definition_query_counts(
+    route: &str,
+    counter: &'static AtomicUsize,
+    trace: fn(TraceEvent<'_>),
+) -> Vec<usize> {
+    let mut counts = Vec::new();
+    for additional in [1, 3] {
+        let path =
+            cost_definition_fixture_path(&format!("definitions-{}-{additional}", route.replace('/', "-")), additional);
+        let state = AppState::open(&path).unwrap();
+        state
+            .read_db(move |db| {
+                db.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
+                Ok(())
+            })
+            .await
+            .unwrap();
+        counter.store(0, Ordering::SeqCst);
+        let (status, _, detail) = get_from(state, route).await;
+        assert_eq!(status, StatusCode::OK, "{detail}");
+        counts.push(counter.load(Ordering::SeqCst));
+        for collection in ["item_lists", "item_rules"] {
+            let definitions = detail[collection].as_array().expect("definitions array");
+            assert_eq!(
+                definitions.iter().filter(|record| record["name"].as_str().unwrap().starts_with("Detail ")).count(),
+                additional
+            );
+            let ids = definitions
+                .iter()
+                .map(|record| record["id"].as_i64().unwrap())
+                .collect::<std::collections::BTreeSet<_>>();
+            assert_eq!(ids.len(), definitions.len());
+        }
+        if additional == 3 {
+            let rules = detail["item_rules"].as_array().unwrap();
+            let all_items = rules.iter().find(|rule| rule["name"] == "Detail Rule 1").unwrap();
+            assert!(all_items["requirement"].is_null());
+            assert_eq!(all_items["alternatives"], serde_json::json!([{"conditions":[]}]));
+            let db = rusqlite::Connection::open(path).unwrap();
+            let current_count: i64 =
+                db.query_row("SELECT COUNT(*) FROM items WHERE NOT is_legacy", [], |row| row.get(0)).unwrap();
+            assert_eq!(all_items["item_count"], current_count);
+            let slots_rule = rules.iter().find(|rule| rule["name"] == "Detail Rule 2").unwrap();
+            assert_eq!(
+                slots_rule["alternatives"],
+                serde_json::json!([{"conditions":[{"fact":"equipment_slot","values":["Goggles","Ring","Trinket","Head","Wrists"]}]}])
+            );
+            let legacy_list = detail["item_lists"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|list| list["name"] == "Detail Choices 2")
+                .unwrap();
+            assert_eq!(legacy_list["items"][0]["name"], "Allegiance (historic)");
+        }
+    }
+    println!("{route}: {counts:?}");
+    counts
+}
+
+#[tokio::test]
+async fn cost_definitions_on_crafting_details_use_fixed_query_counts() {
+    static COUNT: AtomicUsize = AtomicUsize::new(0);
+    let counts = cost_definition_query_counts("/v1/crafting-systems/test-upgrade-altar", &COUNT, |event| {
+        if let TraceEvent::Stmt(_, _) = event {
+            COUNT.fetch_add(1, Ordering::SeqCst);
+        }
+    })
+    .await;
+    assert_eq!(counts[0], counts[1]);
+}
+
+#[tokio::test]
+async fn cost_definitions_on_vendor_details_use_fixed_query_counts() {
+    static COUNT: AtomicUsize = AtomicUsize::new(0);
+    let counts = cost_definition_query_counts("/v1/vendors/morten-edgewright", &COUNT, |event| {
+        if let TraceEvent::Stmt(_, _) = event {
+            COUNT.fetch_add(1, Ordering::SeqCst);
+        }
+    })
+    .await;
+    assert_eq!(counts[0], counts[1]);
+}
+
+#[tokio::test]
+async fn cost_definitions_share_schemas_on_both_details() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let schemas = &spec["components"]["schemas"];
+    for field in ["item_lists", "item_rules"] {
+        let crafting = &schemas["CraftingSystemsDetailResponse"]["properties"][field];
+        assert!(crafting.is_object(), "{field}");
+        assert_eq!(crafting, &schemas["VendorsDetailResponse"]["properties"][field]);
+        for owner in ["CraftingSystemsDetailResponse", "VendorsDetailResponse"] {
+            assert!(schemas[owner]["required"].as_array().unwrap().iter().any(|required| required == field));
+        }
+    }
+    assert_eq!(
+        schemas["ItemRuleCondition"]["properties"]["fact"]["enum"],
+        serde_json::json!(ddo_model::enums::ItemFact::ALL.iter().map(|fact| fact.as_str()).collect::<Vec<_>>())
+    );
+    for owner in ["CraftingSystemsPageResponseCraftingSystemsEntry", "CraftingSystemsDetailResponse"] {
+        assert!(schemas[owner]["properties"]["can_apply_to_any_item"]["description"]
+            .as_str()
+            .unwrap()
+            .contains("rule"));
+    }
+    for (route, schema) in [
+        ("/v1/crafting-systems/test-upgrade-altar", "CraftingSystemsDetailResponse"),
+        ("/v1/vendors/morten-edgewright", "VendorsDetailResponse"),
+    ] {
+        let state = AppState::open(&cost_definition_fixture_path(&format!("definition-schema-{schema}"), 3)).unwrap();
+        let (status, _, detail) = get_from(state, route).await;
+        assert_eq!(status, StatusCode::OK);
+        response_matches_schema(&detail, &schemas[schema], schemas.as_object().unwrap(), route).unwrap();
+    }
+}
+
+#[tokio::test]
+async fn cost_definitions_include_steps_without_recipes() {
+    let state = fixture_state_with_data_edits("step-only-definitions", |root| {
+        let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let system = std::fs::read_to_string(&path).unwrap();
+        let rule_cost = "\n[[recipe.ingredient]]\nitem_rule = \"Fixture Attuned Weapons\"\nquantity = 1\n";
+        assert_eq!(system.matches(rule_cost).count(), 1);
+        let mut contents = system.replace(rule_cost, "");
+        contents.push_str("\n[[step]]\nname = \"Unassigned step\"\n[[step.cost]]\ntier = \"any\"\nitem_list = \"Fixture Trade Items\"\nquantity = 2\n[[step.cost]]\ntier = \"any\"\nitem_rule = \"Fixture Attuned Weapons\"\nquantity = 1\n");
+        std::fs::write(path, contents).unwrap();
+    });
+    let (status, _, detail) = get_from(state, "/v1/crafting-systems/test-upgrade-altar").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(detail["item_lists"].as_array().unwrap().len(), 1);
+    assert_eq!(detail["item_rules"].as_array().unwrap().len(), 1);
+    assert_eq!(detail["item_lists"][0]["name"], "Fixture Trade Items");
+    assert_eq!(detail["item_rules"][0]["name"], "Fixture Attuned Weapons");
+}
+
+#[tokio::test]
 async fn crafting_and_vendor_lines_share_the_cost_line_schema() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     let schemas = spec["components"]["schemas"].as_object().unwrap();

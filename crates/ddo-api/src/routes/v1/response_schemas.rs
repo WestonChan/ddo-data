@@ -501,6 +501,90 @@ pub(crate) struct CostLine {
     pub(crate) quantity: i64,
 }
 
+fn schema_cost_item_lists() -> RefOr<Schema> {
+    described_schema::<Vec<ItemListDefinition>>(
+        "Definitions of the item lists used by this detail's cost lines, each included once.",
+    )
+}
+
+fn schema_cost_item_rules() -> RefOr<Schema> {
+    described_schema::<Vec<ItemRuleDefinition>>(
+        "Definitions of the item rules used by this detail's cost lines, each included once.",
+    )
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct ItemListMember {
+    pub(crate) id: i64,
+    pub(crate) slug: String,
+    pub(crate) name: String,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct ItemListDefinition {
+    pub(crate) id: i64,
+    pub(crate) slug: String,
+    pub(crate) name: String,
+    pub(crate) items: Vec<ItemListMember>,
+}
+
+fn schema_item_rule_fact() -> RefOr<Schema> {
+    utoipa::openapi::schema::ObjectBuilder::new()
+        .schema_type(utoipa::openapi::schema::Type::String)
+        .enum_values(Some(ddo_model::enums::ItemFact::ALL.iter().map(|fact| fact.as_str())))
+        .description(Some("Item fact tested by this condition; any listed value satisfies it."))
+        .into()
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct ItemRuleCondition {
+    #[schema(schema_with = schema_item_rule_fact)]
+    pub(crate) fact: String,
+    #[schema(min_items = 1)]
+    pub(crate) values: Vec<String>,
+}
+
+fn schema_item_rule_conditions() -> RefOr<Schema> {
+    described_schema::<Vec<ItemRuleCondition>>("Every condition must match; an empty alternative accepts every item.")
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct ItemRuleAlternative {
+    #[schema(schema_with = schema_item_rule_conditions)]
+    pub(crate) conditions: Vec<ItemRuleCondition>,
+}
+
+fn schema_item_rule_alternatives() -> RefOr<Schema> {
+    described_schema::<Vec<ItemRuleAlternative>>(
+        "An item must satisfy at least one alternative; no alternatives accept no items.",
+    )
+}
+
+fn schema_item_rule_requirement() -> RefOr<Schema> {
+    described_schema::<Option<String>>(
+        "Required item state, such as Attuned, in addition to the modeled conditions; null when none is stated.",
+    )
+}
+
+fn schema_item_rule_count() -> RefOr<Schema> {
+    described_schema::<i64>(
+        "Number of distinct non-legacy items matching the modeled conditions; item state is not evaluated.",
+    )
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct ItemRuleDefinition {
+    pub(crate) id: i64,
+    pub(crate) slug: String,
+    pub(crate) name: String,
+    #[schema(required = true, schema_with = schema_item_rule_requirement)]
+    pub(crate) requirement: Option<String>,
+    #[schema(schema_with = schema_item_rule_alternatives)]
+    pub(crate) alternatives: Vec<ItemRuleAlternative>,
+    #[schema(schema_with = schema_item_rule_count)]
+    pub(crate) item_count: i64,
+}
+
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingCost {
     #[serde(flatten)]
@@ -781,7 +865,7 @@ fn schema_has_item_output() -> RefOr<Schema> {
 }
 
 fn schema_can_apply_to_any_item() -> RefOr<Schema> {
-    described_schema::<bool>("Whether this system acts on any item of a kind rather than named items.")
+    described_schema::<bool>("For a system with items, whether a recipe or step cost accepts items by rule; otherwise the system's stated fact.")
 }
 
 #[derive(utoipa::ToSchema)]
@@ -862,6 +946,10 @@ pub(crate) struct CraftingSystemsDetailResponse {
     pub(crate) families: Vec<String>,
     pub(crate) ingredient_count: i64,
     pub(crate) ingredients: Vec<CraftingSystemsDetailResponseIngredientsEntry>,
+    #[schema(schema_with = schema_cost_item_lists)]
+    pub(crate) item_lists: Vec<ItemListDefinition>,
+    #[schema(schema_with = schema_cost_item_rules)]
+    pub(crate) item_rules: Vec<ItemRuleDefinition>,
     #[schema(schema_with = schema_crafting_item_count)]
     pub(crate) item_count: i64,
     #[schema(schema_with = schema_has_items)]
@@ -2635,6 +2723,10 @@ pub(crate) struct VendorsDetailResponse {
     pub(crate) slug: String,
     pub(crate) item_count: i64,
     pub(crate) items: Vec<VendorsDetailResponseItemsEntry>,
+    #[schema(schema_with = schema_cost_item_lists)]
+    pub(crate) item_lists: Vec<ItemListDefinition>,
+    #[schema(schema_with = schema_cost_item_rules)]
+    pub(crate) item_rules: Vec<ItemRuleDefinition>,
     pub(crate) location: String,
     pub(crate) name: String,
     pub(crate) pack: Option<String>,

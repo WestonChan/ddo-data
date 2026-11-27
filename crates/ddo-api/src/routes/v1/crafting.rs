@@ -1,4 +1,4 @@
-use super::cost_lines::{crafting_costs, CraftingCostOwner};
+use super::cost_lines::{attach_cost_definitions, crafting_costs, CostDefinitionOwner, CraftingCostOwner};
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 use crate::db::{
@@ -267,7 +267,7 @@ async fn crafting_systems(
     path = "/v1/crafting-systems/{slug}",
     tag = "crafting",
     summary = "Get a crafting system",
-    description = "Returns crafting stations, unlocks, steps, choices and effective recipe costs, with a non-legacy item count.",
+    description = "Returns crafting stations, unlocks, steps and recipe costs, with definitions of the item lists and rules they accept.",
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")),
     responses(
         (status = 200, description = "The system with its ingredients and recipes", body = crate::routes::v1::response_schemas::CraftingSystemsDetailResponse),
@@ -304,6 +304,7 @@ async fn crafting_system_detail(
                 station["unlocks"] = Value::Array(station_unlocks.remove(&station["id"].as_i64().unwrap()).unwrap_or_default());
             }
             crafting_system["stations"] = Value::Array(stations);
+            attach_cost_definitions(db, &mut crafting_system, CostDefinitionOwner::CraftingSystem(id))?;
             Ok(Json(crafting_system))
         })
         .await
