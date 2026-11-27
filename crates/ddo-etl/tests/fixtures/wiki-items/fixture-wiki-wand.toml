@@ -1,0 +1,78 @@
+name = "Fixture Wiki Wand"
+is_wiki_only = true
+description = "A wand used to check the wiki item overlay."
+drop_location = "The Grotto, end chest"
+item_category = "Weapon"
+item_type = "Wand"
+material = "Steel"
+minimum_level = 1
+slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Fixture_Wiki_Wand"
+read = "2026-11-26"
+
+[[clickie]]
+name = "Aid"
+spell = "Aid"
+
+[[clickie]]
+name = "Cure Serious Wounds, Mass"
+clickie = "Cure Serious Wounds, Mass"
+
+[[clickie]]
+name = "Bless"
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[effect]]
+name = "Strength"
+bonus_type = "Enhancement"
+value = 2
+
+[[modifier]]
+amount_type = "SLA"
+amounts = [4, 50, 50]
+bonus_type = "Equipment"
+effect_type = "ItemClickie"
+targets = ["Aid"]
+
+[[modifier.requirement]]
+req_type = "Level"
+value = 1
+
+[[modifier]]
+amount_type = "SLA"
+amounts = [14, 3, 0]
+bonus_type = "Equipment"
+effect_type = "ItemClickie"
+targets = ["Cure Serious Wounds, Mass"]
+
+[[modifier.requirement_group]]
+kind = "one_of"
+
+[[modifier.requirement_group.requirement]]
+req_type = "Level"
+value = 2
+
+[[socket]]
+slot = "red"
+
+[[source]]
+chest = "end chest"
+kind = "quest"
+loot_type = "chest"
+name = "The Grotto"
+
+[[source]]
+kind = "vendor"
+name = "Morten Edgewright"
+
+[[source.price]]
+ingredient = "Planar Shard"
+quantity = 2
+
+[[weapon]]
+weapon_type = "Wand"
+handedness = "One-handed"

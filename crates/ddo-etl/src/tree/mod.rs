@@ -44,6 +44,7 @@ pub use export::{
     annotated_entities, data_file_bytes, export_database, export_ddobuilder_tree, replace_data_files, DataFileChanges,
 };
 pub(crate) use kinds::insert_xml_vendor_currencies;
+pub(crate) use kinds::item::ItemClickie;
 pub use kinds::item_list::ItemListMember;
 pub use kinds::item_rule::ItemRuleAlternative;
 pub(crate) use kinds::socket_option_set::SocketOption;

@@ -21,6 +21,8 @@ pub struct WikiItem {
     pub augment_slots: Vec<String>,
     pub bonuses: Vec<WikiBonus>,
     pub effects: Vec<WikiItemEffect>,
+    pub(crate) clickies: Vec<crate::tree::ItemClickie>,
+    pub(crate) modifiers: Vec<crate::tree::Modifier>,
     pub weapon: Option<WikiWeaponStats>,
     pub armor: Option<WikiArmorStats>,
     pub file_name: String,

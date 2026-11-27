@@ -184,5 +184,8 @@ is_shield = true
 name = "Tower Shield"
 
 [[row]]
+name = "Wand"
+
+[[row]]
 name = "Warhammer"
 proficiency = "Martial"

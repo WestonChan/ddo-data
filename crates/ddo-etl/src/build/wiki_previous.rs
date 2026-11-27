@@ -80,6 +80,11 @@ pub(super) fn omit_unresolved_previous_facts(
     for item in &mut wiki.items {
         references.retain_known_name("set_bonuses", &mut item.set);
         item.augment_slots.retain(|name| references.contains("augment_slot_types", name));
+        item.clickies.retain(|clickie| {
+            [("clickies", &clickie.clickie), ("spells", &clickie.spell)]
+                .into_iter()
+                .all(|(table, name)| name.as_deref().is_none_or(|name| references.contains(table, name)))
+        });
     }
     for augment in &mut wiki.augments {
         references.retain_known_name("set_bonuses", &mut augment.set);

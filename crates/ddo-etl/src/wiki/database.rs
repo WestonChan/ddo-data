@@ -333,6 +333,8 @@ fn effects(db: &Connection, table: &str, owner: &str) -> Result<BTreeMap<i64, Wi
 
 fn items(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiItem>> {
     let mut effects = effects(db, "items", "item")?;
+    let mut clickies = crate::tree::ItemClickie::rows_by_item(db)?;
+    let mut modifiers = crate::tree::modifier_rows_by_owner(db)?;
     let mut sockets=groups(db,"SELECT l.item_id,s.label FROM item_augment_slots l JOIN augment_slot_types s ON s.id=l.slot_id ORDER BY l.item_id,l.sort_order",|r|Ok((r.get(0)?,r.get::<_,String>(1)?)))?;
     let mut bypass = groups(db, "SELECT item_id,bypass FROM item_dr_bypass ORDER BY item_id,rowid", |r| {
         Ok((r.get(0)?, r.get::<_, String>(1)?))
@@ -371,11 +373,13 @@ fn items(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiItem>> {
     .collect::<BTreeMap<_, _>>();
     rows(db,"SELECT i.*,s.name AS slot,m.name AS material FROM items i JOIN equipment_slots s ON s.id=i.slot_id LEFT JOIN item_materials m ON m.id=i.material_id WHERE i.provenance='wiki' ORDER BY i.id",|r|Ok((r.get::<_,i64>("id")?,WikiItem{
         name:r.get("name")?,wiki_url:r.get("wiki_url")?,slot:r.get("slot")?,category:r.get("item_category")?,item_type:r.get("item_type")?,minimum_level:r.get("minimum_level")?,enhancement_bonus:r.get("enhancement_bonus")?,material:r.get("material")?,race_required:r.get("race_required")?,description:r.get("description")?,drop_location:r.get("drop_location")?,set:r.get("set_bonus")?,accepts_sentience:r.get("accepts_sentience")?,is_minor_artifact:r.get("is_minor_artifact")?,
-        augment_slots:Vec::new(),bonuses:Vec::new(),effects:Vec::new(),weapon:None,armor:None,file_name:String::new()
+        augment_slots:Vec::new(),bonuses:Vec::new(),effects:Vec::new(),clickies:Vec::new(),modifiers:Vec::new(),weapon:None,armor:None,file_name:String::new()
     })))?.into_iter().map(|(id,mut item)|{
         item.file_name=paths.path("items",id)?.display().to_string();
         let grants=effects.remove(&id).unwrap_or_default();
         item.bonuses=grants.bonuses;item.effects=grants.effects;
+        item.clickies=clickies.remove(&id).unwrap_or_default();
+        item.modifiers=modifiers.remove(&("item".into(),id)).unwrap_or_default();
         item.augment_slots=sockets.remove(&id).unwrap_or_default();
         item.weapon=weapons.remove(&id).map(|mut weapon|{weapon.dr_bypass=bypass.remove(&id).unwrap_or_default();weapon});
         item.armor=armor.remove(&id);

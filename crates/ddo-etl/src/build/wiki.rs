@@ -624,6 +624,8 @@ impl OverlayReferences {
             "feats",
             "races",
             "enhancements",
+            "spells",
+            "clickies",
         ] {
             let column = if table == "augment_slot_types" { "label" } else { "name" };
             let mut statement = transaction.prepare(&format!("SELECT id,{column} FROM {table}"))?;
@@ -845,7 +847,10 @@ impl TableWriter<'_> {
             wiki_url: wiki_item.wiki_url.clone(),
             provenance: Provenance::Wiki,
         })?;
-        if let (Some(weapon), Some(weapon_type)) = (&wiki_item.weapon, wiki_item.weapon_type()) {
+        if let Some(weapon) = &wiki_item.weapon {
+            let weapon_type = wiki_item.weapon_type().with_context(|| {
+                format!("weapon type {:?} is not in the weapon type seed list", wiki_item.item_type)
+            })?;
             self.insert_weapon_stats(
                 item_id,
                 &WeaponStatsRow {
@@ -913,6 +918,16 @@ impl TableWriter<'_> {
         }
         for (sort_order, slot_type_id) in slot_type_ids.into_iter().enumerate() {
             self.insert_item_augment_slot(item_id, sort_order, slot_type_id)?;
+        }
+        for (position, clickie) in wiki_item.clickies.iter().enumerate() {
+            let mut clickie = clickie.clone();
+            clickie.clickie =
+                clickie.clickie.as_deref().map(|name| self.overlay_references.upstream_name("clickies", name));
+            clickie.spell = clickie.spell.as_deref().map(|name| self.overlay_references.upstream_name("spells", name));
+            clickie.write_clickie(self.transaction, item_id, position as i64)?;
+        }
+        for (position, modifier) in wiki_item.modifiers.iter().enumerate() {
+            modifier.write_modifier(self.transaction, "item", item_id, position as i64)?;
         }
         if let Some(set_name) = &wiki_item.set {
             self.pending_set_item_links.push((item_id, self.overlay_references.upstream_name("set_bonuses", set_name)));

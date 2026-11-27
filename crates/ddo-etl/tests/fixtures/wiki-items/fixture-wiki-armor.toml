@@ -1,0 +1,26 @@
+name = "Fixture Wiki Armor"
+is_wiki_only = true
+description = "Armor used to check the wiki item overlay."
+drop_location = "The Grotto, end chest"
+item_category = "Armor"
+item_type = "Heavy"
+material = "Steel"
+minimum_level = 1
+slot = "Body"
+
+[[armor]]
+armor_type = "Heavy"
+armor_bonus = 6
+armor_check_penalty = -5
+arcane_spell_failure = 35
+max_dex_bonus = 1
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Fixture_Wiki_Armor"
+read = "2026-11-26"
+
+[[source]]
+chest = "end chest"
+kind = "quest"
+loot_type = "chest"
+name = "The Grotto"

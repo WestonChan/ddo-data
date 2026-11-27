@@ -2444,6 +2444,280 @@ fn item_placeholder_marks_survive_both_xml_builds_and_a_no_op_import() {
     }
 }
 
+fn write_wiki_item_fixtures(root: &Path) {
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wiki-items");
+    for file in std::fs::read_dir(directory).unwrap() {
+        let file = file.unwrap();
+        let destination = root.join("packs/free-to-play/quests/the-grotto/gear").join(file.file_name());
+        std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
+        std::fs::copy(file.path(), destination).unwrap();
+    }
+}
+
+#[test]
+fn wiki_item_fixtures_cover_every_nested_record_array() {
+    use serde_json::Value;
+    use std::collections::BTreeSet;
+    fn record_arrays(root: &Value, schema: &Value, path: &str, arrays: &mut BTreeSet<String>) {
+        if let Some(reference) = schema["$ref"].as_str() {
+            record_arrays(root, root.pointer(reference.strip_prefix('#').unwrap()).unwrap(), path, arrays);
+            return;
+        }
+        if schema["type"] == "array" {
+            let mut entry = &schema["items"];
+            if let Some(reference) = entry["$ref"].as_str() {
+                entry = root.pointer(reference.strip_prefix('#').unwrap()).unwrap();
+            }
+            if entry["type"] == "object" || entry["properties"].is_object() {
+                arrays.insert(path.into());
+                record_arrays(root, entry, path, arrays);
+            }
+        }
+        if let Some(properties) = schema["properties"].as_object() {
+            for (name, child) in properties {
+                let child_path = if path.is_empty() { name.clone() } else { format!("{path}.{name}") };
+                record_arrays(root, child, &child_path, arrays);
+            }
+        }
+        for branch in ["anyOf", "oneOf", "allOf"] {
+            for child in schema[branch].as_array().into_iter().flatten() {
+                record_arrays(root, child, path, arrays);
+            }
+        }
+    }
+    fn has_record(value: &Value, path: &[&str]) -> bool {
+        if let Some(rows) = value.as_array() {
+            return rows.iter().any(|row| has_record(row, path));
+        }
+        if path.is_empty() {
+            return value.is_object();
+        }
+        has_record(&value[path[0]], &path[1..])
+    }
+    let schemas = tree::schemas::schema_files().unwrap();
+    let schema: Value = serde_json::from_str(&schemas["item.schema.json"]).unwrap();
+    let mut arrays = BTreeSet::new();
+    record_arrays(&schema, &schema, "", &mut arrays);
+    let annotations = [
+        ("citation", "Citations are copied by the annotation overlay, not the wiki item writer."),
+        ("ddobuilder_correction", "Corrections are applied by the correction writer."),
+        ("game_bug_correction", "Game bug corrections have their own annotation writer."),
+        ("removed", "Removed rows are intentionally absent from an item."),
+        ("verification_request", "Verification requests use the annotation overlay."),
+    ];
+    for (annotation, reason) in annotations {
+        assert!(!reason.is_empty());
+        assert!(arrays.remove(annotation), "annotation disappeared: {annotation}");
+        arrays.retain(|path| !path.starts_with(&format!("{annotation}.")));
+    }
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/wiki-items");
+    let items = std::fs::read_dir(directory)
+        .unwrap()
+        .map(|file| {
+            let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
+            let item: toml::Value = toml::from_str(&text).unwrap();
+            assert_eq!(item["is_wiki_only"].as_bool(), Some(true));
+            serde_json::to_value(item).unwrap()
+        })
+        .collect::<Vec<_>>();
+    let missing = arrays
+        .into_iter()
+        .filter(|path| !items.iter().any(|item| has_record(item, &path.split('.').collect::<Vec<_>>())))
+        .collect::<Vec<_>>();
+    assert!(missing.is_empty(), "wiki item fixtures lack nested record arrays: {missing:?}");
+}
+
+#[test]
+fn wiki_item_arrays_survive_both_xml_builds() {
+    let ours = fixture::database(write_wiki_item_fixtures);
+    let scratch = tempfile::tempdir().unwrap();
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let source = scratch.path().join("source");
+    copy_tree(&fixtures.join("DataFiles"), &source);
+    copy_data_icons_into_source(&fixtures.join("data"), &source, scratch.path());
+    let version = ours
+        .query_row("SELECT upstream_sha,built_at FROM dataset_version", [], |row| {
+            Ok(DatasetVersion { upstream_sha: row.get(0)?, built_at: row.get(1)? })
+        })
+        .unwrap();
+    let expected_ids = ours
+        .prepare("SELECT id FROM items WHERE provenance='wiki' ORDER BY name")
+        .unwrap()
+        .query_map([], |row| row.get::<_, i64>(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert!(expected_ids.iter().all(|id| *id >= 1_000_000));
+    for previous in [true, false] {
+        let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
+            &source,
+            &ours,
+            &version,
+            previous,
+            &scratch.path().join(if previous { "previous" } else { "new" }),
+        )
+        .unwrap();
+        assert_overlay_tables_match(&normalized.db, &ours);
+        let ids = normalized
+            .db
+            .prepare("SELECT id FROM items WHERE provenance='wiki' ORDER BY name")
+            .unwrap()
+            .query_map([], |row| row.get::<_, i64>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(ids, expected_ids);
+    }
+}
+
+#[test]
+fn wiki_clickies_omit_missing_previous_references_and_reject_missing_current_references() {
+    let ours = fixture::database(write_wiki_item_fixtures);
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let corrections = Corrections::from_database(&ours).unwrap();
+    let version = DatasetVersion { upstream_sha: PREVIOUS_SHA.into(), built_at: "2026-11-26T00:00:00Z".into() };
+    for (file, name) in [("Spells.xml", "Aid"), ("ItemClickies.xml", "Cure Serious Wounds, Mass")] {
+        let source = fixture::xml_source();
+        let path = source.path().join(file);
+        let contents = std::fs::read_to_string(&path).unwrap();
+        let record = contents
+            .split("<Spell>")
+            .skip(1)
+            .find(|record| record.split_once("</Spell>").unwrap().0.contains(&format!("<Name>{name}</Name>")))
+            .unwrap()
+            .split_once("</Spell>")
+            .unwrap()
+            .0;
+        let removed = format!("<Spell>{record}</Spell>");
+        assert_eq!(contents.matches(&removed).count(), 1);
+        std::fs::write(path, contents.replace(&removed, "")).unwrap();
+        let mut previous = Connection::open_in_memory().unwrap();
+        build::build_previous_database(
+            fixture::groupings(),
+            source.path(),
+            &wiki,
+            &corrections,
+            &mut previous,
+            &version,
+        )
+        .unwrap();
+        let names = previous.prepare("SELECT clickie.name FROM item_clickies clickie JOIN items item ON item.id=clickie.item_id WHERE item.name='Fixture Wiki Wand' ORDER BY clickie.sort_order").unwrap()
+            .query_map([], |row| row.get::<_, String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        let expected = ["Aid", "Cure Serious Wounds, Mass", "Bless"]
+            .into_iter()
+            .filter(|known| *known != name)
+            .collect::<Vec<_>>();
+        assert_eq!(names, expected);
+        let error = build::build_database(
+            fixture::groupings(),
+            source.path(),
+            &wiki,
+            &corrections,
+            &mut Connection::open_in_memory().unwrap(),
+            &version,
+        )
+        .unwrap_err();
+        let message = format!("{error:#}");
+        assert!(message.contains("fixture-wiki-wand.toml") && message.contains(name), "{message}");
+    }
+}
+
+#[test]
+fn wiki_clickies_do_not_infer_a_spell_from_their_name() {
+    let ours = fixture::database(write_wiki_item_fixtures);
+    let tree_id: i64 =
+        ours.query_row("SELECT id FROM items WHERE name='Fixture Wiki Wand'", [], |row| row.get(0)).unwrap();
+    assert!(tree_id >= 1_000_000);
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let corrections = Corrections::from_database(&ours).unwrap();
+    let version = DatasetVersion { upstream_sha: PREVIOUS_SHA.into(), built_at: "2026-11-26T00:00:00Z".into() };
+    let source = fixture::xml_source();
+    let path = source.path().join("ItemClickies.xml");
+    let contents = std::fs::read_to_string(&path).unwrap();
+    let first = contents.split_once("<Spell>").unwrap().1.split_once("</Spell>").unwrap().0;
+    let same_named_clickie = format!("<Spell>{}</Spell>", first.replace("<Name>Acid Shot</Name>", "<Name>Aid</Name>"));
+    std::fs::write(path, contents.replace("</Spells>", &format!("{same_named_clickie}</Spells>"))).unwrap();
+    for previous in [true, false] {
+        let mut db = Connection::open_in_memory().unwrap();
+        let build = if previous { build::build_previous_database } else { build::build_database };
+        build(fixture::groupings(), source.path(), &wiki, &corrections, &mut db, &version).unwrap();
+        assert_eq!(
+            db.query_row("SELECT id FROM items WHERE name='Fixture Wiki Wand'", [], |row| row.get::<_, i64>(0))
+                .unwrap(),
+            tree_id
+        );
+        let references = db.query_row("SELECT clickie.clickie_id,clickie.spell_id FROM item_clickies clickie JOIN items item ON item.id=clickie.item_id WHERE item.name='Fixture Wiki Wand' AND clickie.name='Bless'", [], |row| Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, Option<i64>>(1)?))).unwrap();
+        assert_eq!(references, (None, None));
+        let explicit = db.query_row("SELECT link.clickie_id,spell.name FROM item_clickies link JOIN items item ON item.id=link.item_id JOIN spells spell ON spell.id=link.spell_id WHERE item.name='Fixture Wiki Wand' AND link.name='Aid'", [], |row| Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, String>(1)?))).unwrap();
+        assert_eq!(explicit, (None, "Aid".into()));
+        assert_eq!(
+            db.query_row("SELECT COUNT(*) FROM clickies WHERE name='Aid'", [], |row| row.get::<_, i64>(0)).unwrap(),
+            1
+        );
+        assert_eq!(
+            db.query_row("SELECT COUNT(*) FROM spells WHERE name='Bless'", [], |row| row.get::<_, i64>(0)).unwrap(),
+            1
+        );
+    }
+}
+
+#[test]
+fn upstream_clickies_still_infer_a_spell_from_their_name() {
+    let source = fixture::xml_source();
+    let path = source.path().join("Items/Alabaster of the Twelve.item");
+    let contents = std::fs::read_to_string(&path).unwrap();
+    assert!(contents.contains("<Item>Cure Serious Wounds, Mass</Item>"));
+    std::fs::write(path, contents.replace("<Item>Cure Serious Wounds, Mass</Item>", "<Item>Aid</Item>")).unwrap();
+    let version = DatasetVersion { upstream_sha: PREVIOUS_SHA.into(), built_at: "2026-11-26T00:00:00Z".into() };
+    for previous in [true, false] {
+        let mut db = Connection::open_in_memory().unwrap();
+        let build = if previous { build::build_previous_database } else { build::build_database };
+        build(
+            fixture::groupings(),
+            source.path(),
+            &WikiOverrides::default(),
+            &Corrections::default(),
+            &mut db,
+            &version,
+        )
+        .unwrap();
+        let reference = db.query_row("SELECT clickie.clickie_id,spell.name FROM item_clickies clickie JOIN items item ON item.id=clickie.item_id JOIN spells spell ON spell.id=clickie.spell_id WHERE item.name='Alabaster of the Twelve' AND clickie.name='Aid'", [], |row| Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, String>(1)?))).unwrap();
+        assert_eq!(reference, (None, "Aid".into()));
+        assert_eq!(
+            db.query_row("SELECT COUNT(*) FROM clickies WHERE name='Aid'", [], |row| row.get::<_, i64>(0)).unwrap(),
+            0
+        );
+    }
+}
+
+#[test]
+fn wiki_weapons_reject_a_type_absent_from_the_seed_list() {
+    let ours = fixture::database(|root| {
+        write_wiki_item_fixtures(root);
+        let path = root.join("packs/free-to-play/quests/the-grotto/gear/fixture-wiki-wand.toml");
+        let contents = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, contents.replace("\"Wand\"", "\"Fixture Unknown Wand\"")).unwrap();
+        fixture::append_to_file(root.join("effects/weapon-types.toml"), "\n[[row]]\nname='Fixture Unknown Wand'\n");
+    });
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let version = DatasetVersion { upstream_sha: PREVIOUS_SHA.into(), built_at: "2026-11-26T00:00:00Z".into() };
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles");
+    for previous in [true, false] {
+        let build = if previous { build::build_previous_database } else { build::build_database };
+        let error = build(
+            fixture::groupings(),
+            &source,
+            &wiki,
+            &Corrections::from_database(&ours).unwrap(),
+            &mut Connection::open_in_memory().unwrap(),
+            &version,
+        )
+        .unwrap_err();
+        let message = format!("{error:#}");
+        assert!(message.contains("fixture-wiki-wand.toml") && message.contains("Fixture Unknown Wand"), "{message}");
+    }
+}
+
 #[test]
 fn crafting_file_and_xml_builds_preserve_the_same_authored_rows() {
     let ours = fixture::database(|root| {

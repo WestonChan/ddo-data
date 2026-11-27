@@ -220,7 +220,8 @@ impl TableWriter<'_> {
         )?;
         self.transaction.execute(
             "UPDATE item_clickies SET spell_id = (SELECT s.id FROM spells s WHERE s.name = item_clickies.name)
-              WHERE clickie_id IS NULL AND spell_id IS NULL",
+              WHERE clickie_id IS NULL AND spell_id IS NULL
+                AND item_id IN (SELECT id FROM items WHERE provenance <> 'wiki')",
             [],
         )?;
         Ok(())

@@ -582,6 +582,10 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
             &["--test", "import_ddobuilder"][..],
             "database_overlay_preserves_authored_array_order_and_effect_titles",
         ),
+        ("ddo-etl", &["--test", "import_ddobuilder"][..], "wiki_item_fixtures_cover_every_nested_record_array"),
+        ("ddo-etl", &["--test", "import_ddobuilder"][..], "wiki_item_arrays_survive_both_xml_builds"),
+        ("ddo-etl", &["--test", "import_ddobuilder"][..], "wiki_clickies_do_not_infer_a_spell_from_their_name"),
+        ("ddo-etl", &["--test", "import_ddobuilder"][..], "upstream_clickies_still_infer_a_spell_from_their_name"),
         ("ddo-etl", &["--test", "import_ddobuilder"][..], "overlay_catalog_identity_survives_insertion_order"),
         (
             "ddo-etl",

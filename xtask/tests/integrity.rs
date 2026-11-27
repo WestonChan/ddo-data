@@ -1513,6 +1513,38 @@ fn database_checks_need_no_xml_or_data_files() {
 }
 
 #[test]
+fn wiki_wand_has_weapon_stats_and_round_trips() {
+    let scratch = tempfile::tempdir().unwrap();
+    let tree = scratch.path().join("data");
+    copy_fixture_tree(&tree);
+    let source = fixtures_dir().join("wiki-items/fixture-wiki-wand.toml");
+    let destination = tree.join("packs/free-to-play/quests/the-grotto/gear/fixture-wiki-wand.toml");
+    std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
+    std::fs::copy(source, destination).unwrap();
+    let mut db = Connection::open_in_memory().unwrap();
+    ddo_etl::tree::build_from_data(&tree, &mut db).unwrap();
+    let weapon = db.query_row("SELECT type.name,stats.handedness,stats.base_dice_count,stats.base_dice_sides FROM item_weapon_stats stats JOIN weapon_types type ON type.id=stats.weapon_type_id JOIN items item ON item.id=stats.item_id WHERE item.name='Fixture Wiki Wand'", [], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, Option<i64>>(2)?, row.get::<_, Option<i64>>(3)?))).unwrap();
+    assert_eq!(weapon, ("Wand".into(), "One-handed".into(), None, None));
+    assert_eq!(
+        integrity_report(&db, &fixture_options())
+            .unwrap()
+            .outcome("weapon_and_armor_stats_match_category")
+            .unwrap()
+            .status,
+        CheckStatus::Passed
+    );
+    ddo_etl::tree::export_database(&db, &tree).unwrap();
+    xtask::round_trip::verify_round_trip(&tree).unwrap();
+    db.execute("DELETE FROM item_weapon_stats WHERE item_id=(SELECT id FROM items WHERE name='Fixture Wiki Wand')", [])
+        .unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    let check = report.outcome("weapon_and_armor_stats_match_category").unwrap();
+    assert_eq!(check.status, CheckStatus::Failed);
+    assert_eq!(check.offenders.len(), 1);
+    assert_eq!(check.offenders[0].name, "Fixture Wiki Wand");
+}
+
+#[test]
 fn clean_fixture_database_passes_every_hard_check() {
     let db = Connection::open(fixture_db_built_once()).unwrap();
     let report = integrity_report(&db, &fixture_options()).unwrap();

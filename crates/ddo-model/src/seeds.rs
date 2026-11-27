@@ -73,6 +73,7 @@ pub const WEAPON_TYPES: &[WeaponType] = &[
     weapon(46, "Warhammer", Martial),
     implement(47, "Rune Arm"),
     shield(48, "Cosmetic Shield"),
+    implement(49, "Wand"),
 ];
 
 impl WeaponType {

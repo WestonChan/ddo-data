@@ -37,7 +37,7 @@ database_record! {
 pub(crate) type ItemCitation = super::super::Citation;
 
 database_record! {
-    #[derive(Debug, Serialize, Deserialize, JsonSchema)]
+    #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
     pub(crate) struct ItemClickie in "item_clickies" {
         keys { item_id: i64, sort_order: i64 }
@@ -48,6 +48,24 @@ database_record! {
             #[serde(default, skip_serializing_if = "Option::is_none")]
             spell: Option<String> => spell_id [optional_reference "spells"],
         }
+    }
+}
+
+impl ItemClickie {
+    pub(crate) fn rows_by_item(db: &Connection) -> Result<BTreeMap<i64, Vec<Self>>> {
+        let mut select =
+            db.prepare(&format!("SELECT {} FROM item_clickies ORDER BY item_id,sort_order", Self::select_columns()))?;
+        let mut rows = BTreeMap::<i64, Vec<Self>>::new();
+        for row in select.query_map([], |row| Ok((row.get("item_id")?, Self::from_row(row)?)))? {
+            let (item_id, clickie) = row?;
+            rows.entry(item_id).or_default().push(clickie);
+        }
+        Ok(rows)
+    }
+
+    pub(crate) fn write_clickie(&self, db: &Connection, item_id: i64, position: i64) -> Result<()> {
+        self.insert(db, item_id, position)?;
+        Ok(())
     }
 }
 
@@ -275,13 +293,8 @@ impl ItemFile {
             let (id, effect) = row?;
             files.get_mut(&id).with_context(|| format!("effect link has no item {id}"))?.effect.push(effect);
         }
-        let mut select = db.prepare(&format!(
-            "SELECT {} FROM item_clickies ORDER BY item_id, sort_order",
-            ItemClickie::select_columns()
-        ))?;
-        for row in select.query_map([], |row| Ok((row.get::<_, i64>("item_id")?, ItemClickie::from_row(row)?)))? {
-            let (id, clickie) = row?;
-            files.get_mut(&id).with_context(|| format!("clickie has no item {id}"))?.clickie.push(clickie);
+        for (id, clickies) in ItemClickie::rows_by_item(db)? {
+            files.get_mut(&id).with_context(|| format!("clickie has no item {id}"))?.clickie = clickies;
         }
         let mut sockets = db.prepare(&format!(
             "SELECT {} FROM item_augment_slots ORDER BY item_id, sort_order",
