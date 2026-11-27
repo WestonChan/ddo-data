@@ -4,6 +4,10 @@ use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
+pub(super) fn kind_names() -> impl Iterator<Item = &'static str> {
+    ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.as_str())
+}
+
 pub(super) enum CraftingCostOwner {
     Recipe,
     Step,
@@ -72,7 +76,7 @@ pub(super) fn attach_cost_definitions(
 ) -> Result<(), ApiError> {
     use ddo_model::enums::CostLineKind;
     let columns =
-        [CostLineKind::ItemList, CostLineKind::ItemRule].map(|kind| format!("cost.{}", kind.column())).join(",");
+        CostLineKind::definition_kinds().map(|kind| format!("cost.{}", kind.column())).collect::<Vec<_>>().join(",");
     let (references, owner_id) = match owner {
         CostDefinitionOwner::CraftingSystem(id) => (
             format!(

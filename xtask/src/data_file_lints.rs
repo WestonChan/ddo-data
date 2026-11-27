@@ -310,22 +310,51 @@ pub fn deny_copied_ingredient_uses(roots: &[&Path]) -> anyhow::Result<()> {
     Ok(())
 }
 
+fn cost_only_relations(db: &rusqlite::Connection) -> anyhow::Result<BTreeSet<String>> {
+    use ddo_model::enums::CostLineKind;
+    let mut protected =
+        CostLineKind::definition_kinds().map(|kind| kind.table_name().to_string()).collect::<BTreeSet<_>>();
+    let columns = CostLineKind::definition_kinds().map(CostLineKind::column).collect::<BTreeSet<_>>();
+    let relations = db
+        .prepare("SELECT name,type FROM sqlite_schema WHERE type IN ('table','view')")?
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut foreign_keys = Vec::new();
+    for (name, kind) in &relations {
+        if kind == "table" {
+            let targets = db
+                .prepare("SELECT [table] FROM pragma_foreign_key_list(?1)")?
+                .query_map([name], |row| row.get::<_, String>(0))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            foreign_keys.push((name, targets));
+        } else {
+            let exposed = db
+                .prepare("SELECT name FROM pragma_table_info(?1)")?
+                .query_map([name], |row| row.get::<_, String>(0))?
+                .collect::<rusqlite::Result<Vec<_>>>()?;
+            if exposed.iter().any(|column| columns.contains(column.as_str())) {
+                protected.insert(name.clone());
+            }
+        }
+    }
+    loop {
+        let previous_count = protected.len();
+        for (name, targets) in &foreign_keys {
+            if targets.iter().any(|target| protected.contains(target)) {
+                protected.insert((*name).clone());
+            }
+        }
+        if protected.len() == previous_count {
+            return Ok(protected);
+        }
+    }
+}
+
 pub fn deny_separate_cost_line_readers(api_root: &Path) -> anyhow::Result<()> {
     let owner = api_root.join("routes/v1/cost_lines.rs");
-    let cost_tables = [
-        "crafting_recipe_ingredients",
-        "crafting_step_costs",
-        "vendor_offer_costs",
-        "crafting_recipe_step_costs",
-        "crafting_recipe_effective_costs",
-        "item_lists",
-        "item_list_members",
-        "item_rules",
-        "item_rule_alternatives",
-        "item_rule_conditions",
-        "item_rule_items",
-        "accepted_items",
-    ];
+    let db = rusqlite::Connection::open_in_memory()?;
+    db.execute_batch(ddo_model::schema::ddl())?;
+    let cost_tables = cost_only_relations(&db)?;
     let mut findings = Vec::new();
     for entry in WalkDir::new(api_root) {
         let entry = entry?;
@@ -335,8 +364,10 @@ pub fn deny_separate_cost_line_readers(api_root: &Path) -> anyhow::Result<()> {
         }
         let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
         for (offset, token) in code_tokens(&source) {
-            let uses_projection =
-                matches!(token.trim_start_matches("r#"), "COST_LINE_REFERENCE_COLUMNS" | "COST_LINE_REFERENCE_JOINS");
+            let uses_projection = matches!(
+                token.trim_start_matches("r#"),
+                "CostLineKind" | "COST_LINE_REFERENCE_COLUMNS" | "COST_LINE_REFERENCE_JOINS"
+            );
             let reads_costs = decoded_string_literal(token).is_some_and(|literal| {
                 literal
                     .split(|letter: char| !letter.is_ascii_alphanumeric() && letter != '_')
@@ -647,31 +678,58 @@ mod tests {
     use super::*;
 
     #[test]
+    fn cost_only_relations_follow_schema_references() {
+        let db = rusqlite::Connection::open_in_memory().unwrap();
+        db.execute_batch(ddo_model::schema::ddl()).unwrap();
+        let original = cost_only_relations(&db).unwrap();
+        for kind in ddo_model::enums::CostLineKind::definition_kinds() {
+            assert!(original.contains(kind.table_name()), "missing definition table: {}", kind.table_name());
+        }
+        for table in ["items", "crafting_ingredients", "vendor_currencies", "crafting_system_item_facts"] {
+            assert!(!original.contains(table), "shared entity or facts view: {table}");
+        }
+        db.execute_batch(
+            "CREATE TABLE probe_cost_child (id INTEGER PRIMARY KEY, parent_id INTEGER REFERENCES item_lists(id));
+            CREATE TABLE probe_cost_grandchild (parent_id INTEGER REFERENCES probe_cost_child(id));
+            CREATE VIEW probe_cost_view AS SELECT NULL AS item_rule_id;",
+        )
+        .unwrap();
+        let extended = cost_only_relations(&db).unwrap();
+        for table in ["probe_cost_child", "probe_cost_grandchild", "probe_cost_view"] {
+            assert!(extended.contains(table), "unguarded new cost relation: {table}");
+        }
+        assert!(original.is_subset(&extended));
+        assert_eq!(extended.len(), original.len() + 3);
+    }
+
+    #[test]
     fn cost_line_queries_have_one_api_owner() {
         let root = tempfile::tempdir().unwrap();
         let owner = root.path().join("routes/v1/cost_lines.rs");
         std::fs::create_dir_all(owner.parent().unwrap()).unwrap();
         let copied = root.path().join("copied.rs");
         let declarations = [
-            "const SQL: &str = \"SELECT * FROM vendor_offer_costs\";",
             "const SQL: &str = r#\"SELECT * FROM CRAFTING_STEP_COSTS\"#;",
             "const SQL: &str = \"SELECT * FROM crafting_\\x72ecipe_ingredients\";",
-            "const SQL: &str = \"SELECT * FROM crafting_recipe_step_costs\";",
-            "const SQL: &str = \"SELECT * FROM crafting_recipe_effective_costs\";",
-            "const SQL: &str = \"SELECT * FROM item_lists\";",
-            "const SQL: &str = \"SELECT * FROM item_list_members\";",
-            "const SQL: &str = \"SELECT * FROM item_rules\";",
-            "const SQL: &str = \"SELECT * FROM item_rule_alternatives\";",
-            "const SQL: &str = \"SELECT * FROM item_rule_conditions\";",
-            "const SQL: &str = \"SELECT * FROM item_rule_items\";",
-            "const SQL: &str = \"SELECT * FROM accepted_items\";",
             "use ddo_model::schema::COST_LINE_REFERENCE_COLUMNS as OTHER;",
             "pub use ddo_model::schema::COST_LINE_REFERENCE_JOINS;",
-        ];
+            "fn review_probe() -> String { format!(\"SELECT id FROM {}\", ddo_model::enums::CostLineKind::ItemList.table_name()) }",
+            "use ddo_model::enums::CostLineKind as OtherKind;",
+            "pub use ddo_model::enums::CostLineKind;",
+            "fn review_probe() { ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.table_name()); }",
+        ].into_iter().map(str::to_string);
+        let db = rusqlite::Connection::open_in_memory().unwrap();
+        db.execute_batch(ddo_model::schema::ddl()).unwrap();
+        let declarations = declarations.chain(
+            cost_only_relations(&db)
+                .unwrap()
+                .into_iter()
+                .map(|table| format!("const SQL: &str = \"SELECT * FROM {table}\";")),
+        );
         for declaration in declarations {
-            std::fs::write(&owner, declaration).unwrap();
+            std::fs::write(&owner, &declaration).unwrap();
             deny_separate_cost_line_readers(root.path()).unwrap();
-            std::fs::write(&copied, declaration).unwrap();
+            std::fs::write(&copied, &declaration).unwrap();
             let error = deny_separate_cost_line_readers(root.path()).unwrap_err().to_string();
             assert!(error.contains("copied.rs:1") && error.contains("cost_lines.rs"), "{declaration}: {error}");
             std::fs::remove_file(&copied).unwrap();

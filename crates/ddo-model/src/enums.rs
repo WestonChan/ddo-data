@@ -552,7 +552,21 @@ impl CostLineKind {
     }
 
     pub const fn is_item_input(self) -> bool {
-        matches!(self, Self::Item | Self::ItemList | Self::ItemRule)
+        match self {
+            Self::Ingredient | Self::VendorCurrency => false,
+            Self::Item | Self::ItemList | Self::ItemRule => true,
+        }
+    }
+
+    pub const fn is_cost_definition(self) -> bool {
+        match self {
+            Self::Ingredient | Self::Item | Self::VendorCurrency => false,
+            Self::ItemList | Self::ItemRule => true,
+        }
+    }
+
+    pub fn definition_kinds() -> impl Iterator<Item = Self> {
+        Self::ALL.iter().copied().filter(|kind| kind.is_cost_definition())
     }
 }
 

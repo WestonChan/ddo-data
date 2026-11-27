@@ -1048,7 +1048,7 @@ fn offenders_from_sql(db: &Connection, sql: &str) -> Result<Vec<Offender>> {
 }
 
 fn item_acceptance_costs() -> String {
-    let columns = [CostLineKind::ItemList, CostLineKind::ItemRule].map(CostLineKind::column).join(",");
+    let columns = CostLineKind::definition_kinds().map(CostLineKind::column).collect::<Vec<_>>().join(",");
     ["crafting_recipe_ingredients", "crafting_step_costs", "vendor_offer_costs"]
         .map(|table| format!("SELECT {columns},quantity FROM {table}"))
         .join(" UNION ALL ")
@@ -1103,7 +1103,7 @@ fn item_rule_condition_values_match_an_item(db: &Connection, _options: &Integrit
 }
 
 fn item_lists_and_rules_are_used(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
-    let unused = [CostLineKind::ItemList, CostLineKind::ItemRule]
+    let unused = CostLineKind::definition_kinds()
         .map(|kind| {
             format!(
                 "SELECT record.name,record.id,'unused {}' FROM {} record
@@ -1113,6 +1113,7 @@ fn item_lists_and_rules_are_used(db: &Connection, _options: &IntegrityOptions) -
                 kind.column()
             )
         })
+        .collect::<Vec<_>>()
         .join(" UNION ALL ");
     let sql = format!("WITH costs AS ({}) {unused} ORDER BY 1,2,3", item_acceptance_costs());
     Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })

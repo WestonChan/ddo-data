@@ -475,7 +475,7 @@ fn schema_cost_entirely_from_step() -> RefOr<Schema> {
 fn schema_cost_line_kind() -> RefOr<Schema> {
     utoipa::openapi::schema::ObjectBuilder::new()
         .schema_type(utoipa::openapi::schema::Type::String)
-        .enum_values(Some(ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.as_str())))
+        .enum_values(Some(super::cost_lines::kind_names()))
         .description(Some("Kind of ingredient, currency or item reference accepted by the line."))
         .into()
 }

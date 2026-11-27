@@ -507,7 +507,7 @@ impl ExportLayout {
                 paths.insert((kind.clone(), id), path);
             }
         }
-        for kind in [ddo_model::enums::CostLineKind::ItemList, ddo_model::enums::CostLineKind::ItemRule] {
+        for kind in ddo_model::enums::CostLineKind::definition_kinds() {
             let table = kind.table_name();
             let column = kind.column();
             let mut owners = BTreeMap::<i64, BTreeSet<(String, i64)>>::new();
