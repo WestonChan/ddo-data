@@ -552,6 +552,11 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
         ),
         (
             "ddo-etl",
+            &["--lib"][..],
+            "tree::xml_slugs::overlay_identity_tests::overlay_identity_catalog_matches_data_rows",
+        ),
+        (
+            "ddo-etl",
             &["--test", "import_ddobuilder"][..],
             "previous_xml_skips_later_named_wiki_facts_but_new_xml_stays_strict",
         ),
