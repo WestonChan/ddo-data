@@ -5,6 +5,7 @@ The vocabularies the ETL maps Maetrim's DDOBuilderV2 files through. Each is embe
 - `effect_map.toml`: his item buff families and effect types, as stats, bonus types and effects.
 - `legacy_drop_sources.toml`: the names in his drop text of quests that no longer exist, so the items only they dropped are flagged legacy (below).
 - `source_aliases.toml`: the station or place names his drop text uses for a source recorded under another name: a crafting system's station, the place a challenge pack's rewards are turned in, or the place a vendor takes a turn-in (below).
+- `xml_identity.toml`: the rows a build of his files cannot slug or annotate from the row alone: rows that share a name and take a variant, and rows that carry removed entries or citations (below).
 
 ## `effect_map.toml`
 
@@ -109,3 +110,33 @@ A `[[vendor]]` entry (`text`, an optional `contains`, `vendor`, `reason`) links 
 No alias is needed for an iconic hero's starter gear: a segment whose head is `Advance to level N` links the item as a `starter` source with `character_level` N (his text gives only `Advance to level 15, End reward`), counted as `drop_text_starter_source_count`. The level is the only fact his text gives, so the kind needs no table of its own.
 
 A `[[crafting_system]]` entry may also carry `min_minimum_level` and `max_minimum_level` (either or both, inclusive): it then links only loot whose minimum level falls in that range, so one station can stand for two systems. `Altar of Fecundity, Manufactured Ingredient Recipes` (93 items) is the case: the Altar makes the blanks of both Green Steel items (minimum level 11 or 12, so `max_minimum_level = 20`, 45 items) and Legendary Green Steel items (minimum level 26, so `min_minimum_level = 21`, 48 items). Two entries may share a `text` only when their level ranges do not overlap, and the build fails on a `min_minimum_level` above the `max_minimum_level`.
+
+## `xml_identity.toml`
+
+A build of his files has to give each row the slug, removed entries and citations the data files hold for it, with only his text to go on. For most rows the slug is the name and there is nothing else. This file holds the rest, one `[[entity]]` per row: a row that shares its name with another and takes a `variant` (`Eschew Materials` is two feats, `eschew-materials-standard` and `eschew-materials-other`), a row with `[[entity.removed]]` or `[[entity.citation]]` entries, and the wiki-only rows that need either in a build of his files (the two `named` augments, `Ritual Table`).
+
+```toml
+[[entity]]
+table = "feats"
+upstream_id = 31
+name = "Eschew Materials"
+description = "While this metamagic feat is active, normal material components are not\nrequired, but spells consume 2 additional spell points."
+variant = "standard"
+```
+
+- `table`: the row's table.
+- `name` and `description`: the text of his file, never ours. `description` is optional and is compared as exact text.
+- `variant`: what the row's slug ends in, when it has one.
+- `removed` and `citation`: the removed entries and citations stored for the row.
+- `upstream_id`: the order key among entries that share a table, name and description; the lower one is his earlier row. Nothing else reads it, and it is never a row id.
+
+**How a row finds its entry.** By table and name, then by description: an entry with a description claims the rows whose description equals it, and an entry without one claims every row of its name that no described entry claims. Rows that share all three are paired with their entries in order, his earlier row with the lower `upstream_id`. Nine feat names are such pairs: `Eschew Materials`, the seven dark gifts (each with its alter form) and `Watchful Eye`. Where a row sits in his files plays no part, so his adding, inserting or removing other rows changes no identity.
+
+**When the build stops.** Both messages name the table, the rows and the entries; `docs/update-from-maetrim.md` says what to do with each.
+
+- Rows and entries that share a name and description must be equal in number. No rows at all is fine (he removed them, or a trimmed fixture lacks them): the entries go unused.
+- An entry is left with no row while a row of its name is claimed by no entry: he changed the row's description or replaced the row. An entry is added or changed only then, when his text changes.
+
+**Corrections of ours.** A `[[ddobuilder_correction]]` on the name or description of a catalogued feat, augment or item needs no edit here: the build matches the entry against the text his file has, recorded as the row is written, before corrections apply. Entries in `quests`, `effects` and `crafting_systems` carry no description and match the row's name as the build leaves it; an entry with a description in one of those tables fails a test until that table's writer records its rows. Two entries may share a name and variant while an import moves from his old text to his new.
+
+**Row ids in a build of his files.** His rows are numbered from 1 in the order his files are read. A wiki-only row takes the stable hash of its table and slug, which is the id the data build gives it and is at or above 1,000,000. The build stops when a wiki-only row has an id below 1,000,000 or a row of his has one at or above it, in every table that records provenance, so the two cannot meet however many rows he adds. A wiki-only row's writer takes the id from `xml_overlay_id`, which refuses a slug that hashes below 1,000,000.
