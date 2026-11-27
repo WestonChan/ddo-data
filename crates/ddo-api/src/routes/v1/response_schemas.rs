@@ -195,7 +195,7 @@ fn schema_line_damage() -> RefOr<Schema> {
 pub(crate) struct LootSource {
     pub(crate) character_level: Option<i64>,
     pub(crate) chest: Option<String>,
-    pub(crate) price: Vec<VendorPriceEntry>,
+    pub(crate) price: Vec<CostLine>,
     #[schema(required = true)]
     pub(crate) id: Option<i64>,
     #[schema(required = true)]
@@ -472,17 +472,41 @@ fn schema_cost_entirely_from_step() -> RefOr<Schema> {
     described_schema::<bool>("True when the cost is nonempty and every line is charged by the crafting step.")
 }
 
+fn schema_cost_line_kind() -> RefOr<Schema> {
+    utoipa::openapi::schema::ObjectBuilder::new()
+        .schema_type(utoipa::openapi::schema::Type::String)
+        .enum_values(Some(ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.as_str())))
+        .description(Some("Kind of ingredient, currency or item reference accepted by the line."))
+        .into()
+}
+
+fn schema_cost_line_quantity() -> RefOr<Schema> {
+    use utoipa::openapi::schema::{KnownFormat, ObjectBuilder, SchemaFormat, Type};
+    ObjectBuilder::new()
+        .schema_type(Type::Integer)
+        .format(Some(SchemaFormat::KnownFormat(KnownFormat::Int64)))
+        .minimum(Some(1))
+        .description(Some("Number required. For a list or rule, choose this many accepted items."))
+        .into()
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct CostLine {
+    #[schema(schema_with = schema_cost_line_kind)]
+    pub(crate) kind: String,
+    pub(crate) name: String,
+    pub(crate) id: i64,
+    pub(crate) slug: String,
+    #[schema(schema_with = schema_cost_line_quantity)]
+    pub(crate) quantity: i64,
+}
+
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingCost {
+    #[serde(flatten)]
+    pub(crate) accepts: CostLine,
     #[schema(schema_with = schema_cost_line_from_step)]
     pub(crate) from_step: bool,
-    pub(crate) ingredient: Option<String>,
-    pub(crate) ingredient_id: Option<i64>,
-    pub(crate) ingredient_slug: Option<String>,
-    pub(crate) item: Option<String>,
-    pub(crate) item_id: Option<i64>,
-    pub(crate) item_slug: Option<String>,
-    pub(crate) quantity: i64,
     pub(crate) tier: String,
 }
 
@@ -1943,7 +1967,7 @@ pub(crate) struct ItemsDetailResponseStarterRewardsEntry {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ItemsDetailResponseVendorsEntry {
-    pub(crate) price: Vec<VendorPriceEntry>,
+    pub(crate) price: Vec<CostLine>,
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) is_rare: bool,
@@ -2595,14 +2619,8 @@ pub(crate) struct VendorsPageResponse {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct VendorPriceEntry {
-    pub(crate) ingredient: String,
-    pub(crate) quantity: i64,
-}
-
-#[derive(utoipa::ToSchema)]
 pub(crate) struct VendorsDetailResponseItemsEntry {
-    pub(crate) price: Vec<VendorPriceEntry>,
+    pub(crate) price: Vec<CostLine>,
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) is_rare: bool,

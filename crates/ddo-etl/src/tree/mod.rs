@@ -1000,7 +1000,18 @@ mod tests {
         let offer = priced_item.source.iter_mut().find(|source| source.kind == "vendor").unwrap();
         assert_eq!(
             offer.price,
-            vec![crate::vendor_prices::VendorPrice { ingredient: "Planar Shard".to_string(), quantity: 10 }]
+            vec![
+                crate::vendor_prices::VendorPrice {
+                    ingredient: Some("Planar Shard".to_string()),
+                    quantity: 10,
+                    ..Default::default()
+                },
+                crate::vendor_prices::VendorPrice {
+                    item_list: Some("Fixture Trade Items".to_string()),
+                    quantity: 2,
+                    ..Default::default()
+                },
+            ]
         );
         offer.price.clear();
         std::fs::write(&priced_item_path, priced_item.file_text().unwrap()).unwrap();

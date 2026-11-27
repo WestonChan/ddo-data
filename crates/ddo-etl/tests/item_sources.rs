@@ -227,16 +227,18 @@ fn links_an_iconic_starter_item_to_the_level_that_earns_it() {
 }
 
 fn vendor_prices(db: &Connection) -> Vec<(String, Option<String>, Option<i64>)> {
-    let mut query = db.prepare(
-        "SELECT item.name,COALESCE(currency.name,ingredient.name),cost.quantity
+    let mut query = db
+        .prepare(&format!(
+            "SELECT item.name AS offered_item_name,{},cost.quantity
          FROM vendor_offers offer JOIN items item ON item.id=offer.item_id
-         LEFT JOIN vendor_offer_costs cost ON cost.offer_id=offer.id
-         LEFT JOIN vendor_currencies currency ON cost.ingredient_kind='vendor_currency' AND currency.id=cost.ingredient_id
-         LEFT JOIN crafting_ingredients ingredient ON cost.ingredient_kind='crafting_ingredient' AND ingredient.id=cost.ingredient_id
-         ORDER BY item.name,cost.sort_order"
-    ).unwrap();
+         LEFT JOIN vendor_offer_costs cost ON cost.offer_id=offer.id {}
+         ORDER BY item.name,cost.sort_order",
+            ddo_model::schema::COST_LINE_REFERENCE_COLUMNS.as_str(),
+            ddo_model::schema::COST_LINE_REFERENCE_JOINS.as_str()
+        ))
+        .unwrap();
     query
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .query_map([], |row| Ok((row.get("offered_item_name")?, row.get("name")?, row.get("quantity")?)))
         .unwrap()
         .collect::<rusqlite::Result<_>>()
         .unwrap()
@@ -272,6 +274,7 @@ fn writes_the_wiki_vendors_and_events_with_the_items_they_list_and_his_text_name
         vendor_prices(&db),
         [
             ("Alabaster of the Twelve".into(), Some("Planar Shard".into()), Some(10)),
+            ("Alabaster of the Twelve".into(), Some("Fixture Trade Items".into()), Some(2)),
             ("Ethereal Great Crossbow".into(), None, None)
         ]
     );

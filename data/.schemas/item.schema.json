@@ -807,16 +807,45 @@
       "additionalProperties": false,
       "properties": {
         "ingredient": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "x-reference-kind": "vendor_currencies|crafting_ingredients"
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "items"
+        },
+        "item_list": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "item_lists"
+        },
+        "item_rule": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "item_rules"
         },
         "quantity": {
           "format": "int64",
           "type": "integer"
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
-        "ingredient",
         "quantity"
       ],
       "type": "object"

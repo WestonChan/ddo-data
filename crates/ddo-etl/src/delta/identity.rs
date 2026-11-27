@@ -237,11 +237,6 @@ impl IdentityIndex {
             if table == "class_spells" && column == "spell_id" {
                 return Some("spells".to_string());
             }
-            if column == "ingredient_id" && table == "vendor_offer_costs" {
-                return fields.get("ingredient_kind").and_then(sql_text).map(|kind| {
-                    if kind == "vendor_currency" { "vendor_currencies" } else { "crafting_ingredients" }.to_string()
-                });
-            }
             if column == "source_id" {
                 return fields.get("source_kind").and_then(sql_text).and_then(polymorphic_table).map(str::to_string);
             }

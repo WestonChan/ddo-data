@@ -499,7 +499,8 @@ impl ExportLayout {
             let mut owners = BTreeMap::<i64, BTreeSet<(String, i64)>>::new();
             let mut uses = db.prepare(&format!(
                 "SELECT cost.{column},'crafting_systems',recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE cost.{column} IS NOT NULL
-                 UNION SELECT cost.{column},'crafting_systems',step.system_id FROM crafting_step_costs cost JOIN crafting_steps step ON step.id=cost.step_id WHERE cost.{column} IS NOT NULL"
+                 UNION SELECT cost.{column},'crafting_systems',step.system_id FROM crafting_step_costs cost JOIN crafting_steps step ON step.id=cost.step_id WHERE cost.{column} IS NOT NULL
+                 UNION SELECT cost.{column},'vendors',offer.vendor_id FROM vendor_offer_costs cost JOIN vendor_offers offer ON offer.id=cost.offer_id WHERE cost.{column} IS NOT NULL"
             ))?;
             for row in
                 uses.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?)))?

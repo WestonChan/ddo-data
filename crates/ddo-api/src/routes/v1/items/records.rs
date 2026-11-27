@@ -220,7 +220,7 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
                 .get(item_id)
                 .into_iter()
                 .flatten()
-                .find(|source| source["kind"] == "vendor" && source["name"] == offer["name"])
+                .find(|source| source["kind"] == "vendor" && source["id"] == offer["id"])
                 .map(|source| source["price"].clone())
                 .unwrap_or_else(|| Value::Array(Vec::new()));
         }

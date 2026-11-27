@@ -1,3 +1,6 @@
+#[path = "../../crates/ddo-api/tests/common/mod.rs"]
+mod common;
+
 use rusqlite::Connection;
 use std::path::Path;
 use xtask::diff_db::{compare_tables, diff_databases, diff_databases_by_slug, DiffReport};
@@ -194,6 +197,64 @@ fn by_slug_still_reports_a_changed_served_field() {
     assert!(!report.is_equal());
     assert!(report.table_differences.iter().any(|difference| difference.contains("table items:")), "{report}");
     assert!(report.response_differences.iter().any(|difference| difference.contains("/v1/items")), "{report}");
+}
+
+#[test]
+fn by_slug_distinguishes_costs_with_the_same_name_and_different_variants() {
+    let scratch = tempfile::tempdir().unwrap();
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/ddo-etl/tests/fixtures");
+    let root = scratch.path().join("data");
+    common::copy_files(&fixtures.join("data"), &root);
+    let ingredients = root.join("packs/shared/crafting/test-upgrade-altar/ingredients");
+    std::fs::create_dir_all(&ingredients).unwrap();
+    for (variant, tier) in [("Heroic", "heroic"), ("Legendary", "legendary")] {
+        std::fs::write(
+            ingredients.join(format!("abyssal-catalyst-{}.toml", variant.to_ascii_lowercase())),
+            format!("name='Abyssal Catalyst'\nvariant='{variant}'\ntier='{tier}'\ncitation=[]\n"),
+        )
+        .unwrap();
+    }
+    let crafting_path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+    let mut original = std::fs::read_to_string(&crafting_path).unwrap();
+    original.push_str("\n[[recipe]]\noption='Both catalysts'\ntier='any'\n");
+    for variant in ["Heroic", "Legendary"] {
+        original.push_str(&format!(
+            "\n[[recipe.ingredient]]\ningredient='Abyssal Catalyst'\nvariant='{variant}'\nquantity=1\n"
+        ));
+    }
+    let mut builds = Vec::new();
+    for variant in ["Heroic", "Legendary"] {
+        let text = original.replacen(
+            "ingredient = \"Test Upgrade Token\"",
+            &format!("ingredient = \"Abyssal Catalyst\"\nvariant = \"{variant}\""),
+            1,
+        );
+        assert_ne!(text, original);
+        std::fs::write(&crafting_path, text).unwrap();
+        let path = scratch.path().join(format!("{variant}.db"));
+        let mut db = Connection::open(&path).unwrap();
+        ddo_etl::tree::build_from_data(&root, &mut db).unwrap();
+        builds.push(path);
+    }
+    for build in &builds {
+        let report = diff_databases_by_slug(build, build).unwrap();
+        assert!(report.is_equal(), "{report}");
+    }
+    let report = diff_databases_by_slug(&builds[0], &builds[1]).unwrap();
+    assert!(
+        report.table_differences.iter().any(|line| line.contains("table crafting_recipe_ingredients:")),
+        "{report}"
+    );
+    assert!(
+        report.response_differences.iter().any(|line| {
+            line.contains("/v1/crafting-systems/")
+                && line.contains("test-upgrade-altar")
+                && line.contains("slug")
+                && line.contains("abyssal-catalyst-heroic")
+                && line.contains("abyssal-catalyst-legendary")
+        }),
+        "{report}"
+    );
 }
 
 #[test]

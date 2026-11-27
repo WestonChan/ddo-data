@@ -12,6 +12,42 @@ pub const CRAFTING_INGREDIENT_USES: &str = "SELECT cost.ingredient_id,recipe.sys
             UNION SELECT yields_ingredient_id,system_id FROM crafting_recipes WHERE yields_ingredient_id IS NOT NULL
             UNION SELECT gate.crafting_ingredient_id,COALESCE(gate.system_id,recipe.system_id,station.system_id) FROM crafting_unlocks gate LEFT JOIN crafting_recipes recipe ON recipe.id=gate.recipe_id LEFT JOIN crafting_system_stations station ON station.station_id=gate.station_id WHERE gate.crafting_ingredient_id IS NOT NULL AND COALESCE(gate.system_id,recipe.system_id,station.system_id) IS NOT NULL";
 
+pub static COST_LINE_REFERENCE_COLUMNS: LazyLock<String> = LazyLock::new(|| {
+    let kinds = CostLineKind::ALL
+        .iter()
+        .map(|kind| format!("WHEN cost.{} IS NOT NULL THEN '{}'", kind.column(), kind.as_str()))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let references = ["name", "id", "slug"]
+        .into_iter()
+        .map(|field| {
+            let values = CostLineKind::ALL
+                .iter()
+                .map(|kind| format!("accepted_{}.{field}", kind.as_str()))
+                .collect::<Vec<_>>()
+                .join(",");
+            format!("COALESCE({values}) AS {field}")
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    format!("CASE {kinds} END AS kind,{references}")
+});
+
+pub static COST_LINE_REFERENCE_JOINS: LazyLock<String> = LazyLock::new(|| {
+    CostLineKind::ALL
+        .iter()
+        .map(|kind| {
+            format!(
+                "LEFT JOIN {} accepted_{label} ON accepted_{label}.id=cost.{}",
+                kind.table_name(),
+                kind.column(),
+                label = kind.as_str()
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+});
+
 fn sql_in_clause<'a>(allowed_values: impl Iterator<Item = &'a str>) -> String {
     let quoted_values: Vec<String> = allowed_values.map(|value| format!("'{value}'")).collect();
     format!("IN ({})", quoted_values.join(", "))
@@ -52,6 +88,12 @@ static DDL: LazyLock<String> = LazyLock::new(|| {
     let station_kind = sql_in_clause(crate::enums::StationKind::ALL.iter().map(|kind| kind.as_str()));
     let crafting_tier = sql_in_clause(CraftingTier::ALL.iter().map(|t| t.as_str()));
     let crafting_cost_references = cost_reference_schema(CostLineKind::crafting_kinds());
+    let vendor_cost_references = cost_reference_schema(CostLineKind::ALL.iter().copied());
+    let vendor_cost_uniqueness = CostLineKind::ALL
+        .iter()
+        .map(|kind| format!("UNIQUE (offer_id, {})", kind.column()))
+        .collect::<Vec<_>>()
+        .join(",\n    ");
     let crafting_cost_columns = CostLineKind::crafting_kinds().map(CostLineKind::column).collect::<Vec<_>>().join(", ");
     let crafting_cost_projection =
         CostLineKind::crafting_kinds().map(|kind| format!("cost.{}", kind.column())).collect::<Vec<_>>().join(", ");
@@ -854,12 +896,11 @@ CREATE TABLE IF NOT EXISTS vendor_currencies (
 
 CREATE TABLE IF NOT EXISTS vendor_offer_costs (
     offer_id INTEGER NOT NULL REFERENCES vendor_offers(id) ON DELETE CASCADE,
-    ingredient_kind TEXT NOT NULL CHECK (ingredient_kind IN ('vendor_currency', 'crafting_ingredient')),
-    ingredient_id INTEGER NOT NULL,
     quantity INTEGER NOT NULL CHECK (quantity > 0),
     sort_order INTEGER NOT NULL CHECK (sort_order >= 0),
+    {vendor_cost_references},
     PRIMARY KEY (offer_id, sort_order),
-    UNIQUE (offer_id, ingredient_kind, ingredient_id)
+    {vendor_cost_uniqueness}
 );
 
 -- The read-only source union exposes the one identifying column of its kind; other identifying columns are null.

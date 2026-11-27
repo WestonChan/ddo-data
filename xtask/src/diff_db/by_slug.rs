@@ -113,8 +113,32 @@ fn response_reference_table(column: &str, owner_table: Option<&str>) -> Option<&
     })
 }
 
-fn response_collection_table(field: &str) -> Option<&'static str> {
-    Some(match field {
+#[derive(Clone, Copy)]
+enum ResponseIdentity {
+    Table(&'static str),
+    ByKind(fn(&str) -> Result<Option<&'static str>>),
+}
+
+fn cost_line_table(kind: &str) -> Result<Option<&'static str>> {
+    Ok(Some(
+        ddo_model::enums::CostLineKind::parse(kind)
+            .with_context(|| format!("unknown cost kind {kind:?}"))?
+            .table_name(),
+    ))
+}
+
+fn loot_source_table(kind: &str) -> Result<Option<&'static str>> {
+    Ok(ddo_model::enums::SourceKind::ALL
+        .iter()
+        .find(|source| source.as_str() == kind)
+        .with_context(|| format!("unknown loot source kind {kind:?}"))?
+        .entity_table())
+}
+
+fn response_collection_identity(field: &str) -> Option<ResponseIdentity> {
+    Some(ResponseIdentity::Table(match field {
+        "cost" | "price" => return Some(ResponseIdentity::ByKind(cost_line_table)),
+        "sources" => return Some(ResponseIdentity::ByKind(loot_source_table)),
         "socket_option_sets" | "option_sets" => "socket_option_sets",
         "set_options" => "socket_options",
         "stations" => "crafting_stations",
@@ -138,17 +162,41 @@ fn response_collection_table(field: &str) -> Option<&'static str> {
         "vendors" => "vendors",
         "group" => "effects",
         _ => return None,
-    })
+    }))
 }
 
-fn normalize_response(value: &mut JsonValue, index: &mut IdentityIndex, root_table: Option<&str>) -> Result<()> {
+fn normalize_response(
+    value: &mut JsonValue,
+    index: &mut IdentityIndex,
+    root_table: Option<&'static str>,
+) -> Result<()> {
+    normalize_response_at(value, index, root_table.map(ResponseIdentity::Table), "$")
+}
+
+fn normalize_response_at(
+    value: &mut JsonValue,
+    index: &mut IdentityIndex,
+    identity: Option<ResponseIdentity>,
+    path: &str,
+) -> Result<()> {
     match value {
         JsonValue::Array(rows) => {
-            for row in rows {
-                normalize_response(row, index, root_table)?;
+            for (position, row) in rows.iter_mut().enumerate() {
+                normalize_response_at(row, index, identity, &format!("{path}[{position}]"))?;
             }
         }
         JsonValue::Object(fields) => {
+            let root_table = match identity {
+                Some(ResponseIdentity::Table(table)) => Some(table),
+                Some(ResponseIdentity::ByKind(resolve)) => {
+                    let kind = fields
+                        .get("kind")
+                        .and_then(JsonValue::as_str)
+                        .with_context(|| format!("{path}.kind: reference has no kind"))?;
+                    resolve(kind).with_context(|| format!("{path}.kind"))?
+                }
+                None => None,
+            };
             let named_identity = match (fields.get("id").and_then(JsonValue::as_i64), root_table) {
                 (Some(id), Some(table)) => Some(index.identity(table, id)?),
                 _ => None,
@@ -156,7 +204,12 @@ fn normalize_response(value: &mut JsonValue, index: &mut IdentityIndex, root_tab
             let child_table = if fields.contains_key("id") { None } else { root_table };
             for (field, child) in fields.iter_mut() {
                 if field != "id" && !field.ends_with("_id") {
-                    normalize_response(child, index, response_collection_table(field).or(child_table))?;
+                    normalize_response_at(
+                        child,
+                        index,
+                        response_collection_identity(field).or(child_table.map(ResponseIdentity::Table)),
+                        &format!("{path}.{field}"),
+                    )?;
                 }
             }
             let source_kind = fields
@@ -224,7 +277,7 @@ impl ResponseComparison<'_> {
         path: &str,
         first: Result<JsonValue>,
         second: Result<JsonValue>,
-        root_table: Option<&str>,
+        root_table: Option<&'static str>,
     ) -> Result<(JsonValue, JsonValue)> {
         let has_error = first.is_err() || second.is_err();
         let mut first = first.unwrap_or_else(|error| JsonValue::String(format!("response error: {error}")));
@@ -434,6 +487,227 @@ mod tests {
         let mut db = Connection::open_in_memory().unwrap();
         ddo_etl::tree::build_from_data(&fixtures.join("data"), &mut db).unwrap();
         db
+    }
+
+    fn fixture_responses() -> &'static Vec<(String, JsonValue)> {
+        static RESPONSES: std::sync::OnceLock<Vec<(String, JsonValue)>> = std::sync::OnceLock::new();
+        RESPONSES.get_or_init(|| {
+            let scratch = tempfile::tempdir().unwrap();
+            let path = scratch.path().join("fixture.db");
+            fixture_database().execute("VACUUM INTO ?1", [path.to_str().unwrap()]).unwrap();
+            let router = app(AppState::open(&path).unwrap());
+            let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+            let specification = runtime.block_on(json_response(&router, "/v1/openapi.json")).unwrap();
+            let paths = specification["paths"].as_object().unwrap();
+            let mut responses = Vec::new();
+            for (route, operation) in paths {
+                if route.contains('{')
+                    || operation["get"]["responses"]["200"]["content"]["application/json"].get("schema").is_none()
+                {
+                    continue;
+                }
+                let mut offset = 0;
+                loop {
+                    let request = if route == "/v1/version" {
+                        route.to_string()
+                    } else {
+                        format!("{route}?limit={PAGE_SIZE}&offset={offset}")
+                    };
+                    let response = runtime.block_on(json_response(&router, &request)).unwrap();
+                    let rows = response.as_object().and_then(|fields| fields.values().find_map(JsonValue::as_array));
+                    if paths.contains_key(&format!("{route}/{{slug}}")) {
+                        for row in rows.unwrap() {
+                            let detail = format!("{route}/{}", row["slug"].as_str().unwrap());
+                            responses
+                                .push((detail.clone(), runtime.block_on(json_response(&router, &detail)).unwrap()));
+                        }
+                    }
+                    let total = response["total"].as_u64().unwrap_or(0) as usize;
+                    let length = rows.map_or(0, Vec::len);
+                    responses.push((route.clone(), response));
+                    offset += length;
+                    if length == 0 || offset >= total {
+                        break;
+                    }
+                }
+            }
+            responses
+        })
+    }
+
+    #[test]
+    fn every_fixture_reference_collection_uses_its_kind_for_identity() {
+        fn inspect(before: &JsonValue, after: &JsonValue, path: &str, counts: &mut BTreeMap<String, usize>) {
+            match before {
+                JsonValue::Object(fields) => {
+                    for (field, child) in fields {
+                        if let Some(lines) =
+                            child.as_array().filter(|_| matches!(field.as_str(), "cost" | "price" | "sources"))
+                        {
+                            for (position, line) in lines.iter().enumerate() {
+                                let kind = line["kind"].as_str().unwrap();
+                                let table = if field == "sources" {
+                                    ddo_model::enums::SourceKind::ALL
+                                        .iter()
+                                        .find(|source| source.as_str() == kind)
+                                        .unwrap()
+                                        .entity_table()
+                                } else {
+                                    Some(ddo_model::enums::CostLineKind::parse(kind).unwrap().table_name())
+                                };
+                                if let Some(table) = table {
+                                    let slug = line["slug"].as_str().unwrap();
+                                    assert_eq!(
+                                        after[field][position]["id"],
+                                        format!("{table}/{slug}"),
+                                        "{path}.{field}[{position}]"
+                                    );
+                                } else {
+                                    assert!(
+                                        line["id"].is_null() && after[field][position]["id"].is_null(),
+                                        "{path}.{field}[{position}]"
+                                    );
+                                }
+                                *counts.entry(field.clone()).or_default() += 1;
+                            }
+                        }
+                        inspect(child, &after[field], &format!("{path}.{field}"), counts);
+                    }
+                }
+                JsonValue::Array(rows) => {
+                    for (position, row) in rows.iter().enumerate() {
+                        inspect(row, &after[position], &format!("{path}[{position}]"), counts);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let db = fixture_database();
+        let mut index = IdentityIndex::from_db(&db).unwrap();
+        let mut counts = BTreeMap::new();
+        for (route, response) in fixture_responses() {
+            let table =
+                route_table(route).or_else(|| route.rsplit_once('/').and_then(|(parent, _)| route_table(parent)));
+            let mut normalized = response.clone();
+            normalize_response(&mut normalized, &mut index, table).unwrap_or_else(|error| panic!("{route}: {error:#}"));
+            inspect(response, &normalized, route, &mut counts);
+        }
+        assert_eq!(counts.keys().map(String::as_str).collect::<Vec<_>>(), ["cost", "price", "sources"]);
+        assert!(counts.values().all(|count| *count > 0));
+    }
+
+    #[test]
+    fn classification_kinds_do_not_change_collection_identity() {
+        fn classification(value: &JsonValue, kind: &str) -> Option<JsonValue> {
+            match value {
+                JsonValue::Object(fields) => {
+                    if fields.get("kind").and_then(JsonValue::as_str) == Some(kind)
+                        && fields.get("id").is_some_and(JsonValue::is_i64)
+                    {
+                        Some(value.clone())
+                    } else {
+                        fields.values().find_map(|child| classification(child, kind))
+                    }
+                }
+                JsonValue::Array(rows) => rows.iter().find_map(|row| classification(row, kind)),
+                _ => None,
+            }
+        }
+        let db = fixture_database();
+        let mut index = IdentityIndex::from_db(&db).unwrap();
+        for (kind, table) in [("stat", "effects"), ("class", "enhancement_trees"), ("npc", "crafting_stations")] {
+            let mut classified =
+                fixture_responses().iter().find_map(|(_, response)| classification(response, kind)).unwrap();
+            let mut without_kind = classified.clone();
+            without_kind.as_object_mut().unwrap().remove("kind");
+            normalize_response(&mut without_kind, &mut index, Some(table)).unwrap();
+            without_kind["kind"] = kind.into();
+            normalize_response(&mut classified, &mut index, Some(table)).unwrap();
+            assert_eq!(classified, without_kind, "{kind}");
+        }
+    }
+
+    #[test]
+    fn loot_source_identity_survives_renumbering_its_vendor() {
+        let db = fixture_database();
+        let mut before_index = IdentityIndex::from_db(&db).unwrap();
+        let route = "/v1/items/ethereal-great-crossbow";
+        let before = &fixture_responses().iter().find(|(path, _)| path == route).unwrap().1;
+        let scratch = tempfile::tempdir().unwrap();
+        let path = scratch.path().join("renumbered.db");
+        db.execute("PRAGMA foreign_keys=OFF", []).unwrap();
+        let old_id: i64 =
+            db.query_row("SELECT id FROM vendors WHERE slug='morten-edgewright'", [], |row| row.get(0)).unwrap();
+        let new_id = old_id + 1;
+        db.execute("UPDATE vendor_offers SET vendor_id=?1 WHERE vendor_id=?2", [new_id, old_id]).unwrap();
+        db.execute("UPDATE vendors SET id=?1 WHERE id=?2", [new_id, old_id]).unwrap();
+        db.execute("UPDATE entity_identity SET entity_id=?1 WHERE kind='vendors' AND entity_id=?2", [new_id, old_id])
+            .unwrap();
+        db.execute("UPDATE citations SET owner_id=?1 WHERE owner_kind='vendors' AND owner_id=?2", [new_id, old_id])
+            .unwrap();
+        assert_eq!(
+            db.query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |row| row.get::<_, i64>(0)).unwrap(),
+            0
+        );
+        db.execute("VACUUM INTO ?1", [path.to_str().unwrap()]).unwrap();
+        let router = app(AppState::open(&path).unwrap());
+        let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+        let after = runtime.block_on(json_response(&router, route)).unwrap();
+        assert_ne!(before["sources"][0]["id"], after["sources"][0]["id"]);
+        let mut before_sources = serde_json::json!({"sources":before["sources"]});
+        let mut after_sources = serde_json::json!({"sources":after["sources"]});
+        normalize_response(&mut before_sources, &mut before_index, None).unwrap();
+        normalize_response(&mut after_sources, &mut IdentityIndex::from_db(&db).unwrap(), None).unwrap();
+        assert_eq!(before_sources, after_sources);
+    }
+
+    #[test]
+    fn unknown_reference_kinds_name_the_route_and_json_field() {
+        fn reference(value: &JsonValue, collection: &str) -> Option<JsonValue> {
+            match value {
+                JsonValue::Object(fields) => fields
+                    .get(collection)
+                    .and_then(JsonValue::as_array)
+                    .and_then(|rows| rows.first())
+                    .cloned()
+                    .or_else(|| fields.values().find_map(|child| reference(child, collection))),
+                JsonValue::Array(rows) => rows.iter().find_map(|row| reference(row, collection)),
+                _ => None,
+            }
+        }
+        let db = fixture_database();
+        for collection in ["cost", "price", "sources"] {
+            let (route, line) = fixture_responses()
+                .iter()
+                .find_map(|(route, response)| reference(response, collection).map(|line| (route, line)))
+                .unwrap();
+            let mut invalid = line.clone();
+            invalid["kind"] = "unknown-reference-kind".into();
+            for has_id in [true, false] {
+                if !has_id {
+                    invalid["id"] = JsonValue::Null;
+                }
+                let mut report = DiffReport::default();
+                ResponseComparison {
+                    first_index: &mut IdentityIndex::from_db(&db).unwrap(),
+                    second_index: &mut IdentityIndex::from_db(&db).unwrap(),
+                    report: &mut report,
+                }
+                .record_pair(
+                    route,
+                    Ok(serde_json::json!({collection:[invalid]})),
+                    Ok(serde_json::json!({collection:[line]})),
+                    None,
+                )
+                .unwrap();
+                assert!(
+                    report.pairing_failures.iter().any(|error| error.contains(route)
+                        && error.contains(&format!("$.{collection}[0].kind"))
+                        && error.contains("unknown-reference-kind")),
+                    "{report}"
+                );
+            }
+        }
     }
 
     #[test]

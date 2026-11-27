@@ -131,17 +131,7 @@ fn basename_predicate(tokens: &[(usize, &str)]) -> bool {
         match call[1].1.trim_start_matches("r#") {
             "file_name" | "file_stem" => call[3].1 == ")",
             "ends_with" => {
-                let literal = call[3].1;
-                let Some(opening) = literal.find('"') else {
-                    return false;
-                };
-                let Some(closing) = literal.rfind('"').filter(|&closing| closing > opening) else {
-                    return false;
-                };
-                let content = &literal[opening + 1..closing];
-                let decoded =
-                    if literal.starts_with('r') { Some(content.to_owned()) } else { decoded_string_content(content) };
-                decoded.is_some_and(|name| !name.is_empty() && !name.contains(['/', '\\']))
+                decoded_string_literal(call[3].1).is_some_and(|name| !name.is_empty() && !name.contains(['/', '\\']))
             }
             _ => false,
         }
@@ -211,13 +201,7 @@ pub fn deny_missing_target_literals(roots: &[&Path]) -> anyhow::Result<()> {
                     continue;
                 }
                 let literal = &source[start..start + suffix_start as usize];
-                let opening = literal.find('"').expect("a string literal has an opening quote");
-                let closing = literal.rfind('"').expect("a terminated string literal has a closing quote");
-                let content = &literal[opening + 1..closing];
-                let decoded = match kind {
-                    LiteralKind::RawStr { .. } | LiteralKind::RawByteStr { .. } => Some(content.to_owned()),
-                    _ => decoded_string_content(content),
-                };
+                let decoded = decoded_string_literal(literal);
                 if decoded.as_deref() == Some(marker) {
                     let line = source[..start].matches('\n').count() + 1;
                     findings.push(format!(
@@ -233,6 +217,17 @@ pub fn deny_missing_target_literals(roots: &[&Path]) -> anyhow::Result<()> {
         bail!("{}", findings.join("\n"));
     }
     Ok(())
+}
+
+fn decoded_string_literal(literal: &str) -> Option<String> {
+    let opening = literal.find('"')?;
+    let closing = literal.rfind('"').filter(|&closing| closing > opening)?;
+    let content = &literal[opening + 1..closing];
+    if literal.starts_with('r') || literal.starts_with("br") {
+        Some(content.to_owned())
+    } else {
+        decoded_string_content(content)
+    }
 }
 
 fn decoded_string_content(content: &str) -> Option<String> {
@@ -296,18 +291,7 @@ pub fn deny_copied_ingredient_uses(roots: &[&Path]) -> anyhow::Result<()> {
             }
             let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
             for (offset, token) in code_tokens(&source) {
-                let Some(opening) = token.find('"') else { continue };
-                let closing = token.rfind('"').unwrap();
-                if opening == closing {
-                    continue;
-                }
-                let content = &token[opening + 1..closing];
-                let decoded = if token.starts_with('r') || token.starts_with("br") {
-                    Some(content.to_owned())
-                } else {
-                    decoded_string_content(content)
-                };
-                let Some(decoded) = decoded else { continue };
+                let Some(decoded) = decoded_string_literal(token) else { continue };
                 let compact = decoded.chars().filter(|letter| !letter.is_whitespace()).collect::<String>();
                 if compact.to_ascii_lowercase().contains(&fragment) {
                     let line = source[..offset].matches('\n').count() + 1;
@@ -316,6 +300,44 @@ pub fn deny_copied_ingredient_uses(roots: &[&Path]) -> anyhow::Result<()> {
                         path.display()
                     ));
                 }
+            }
+        }
+    }
+    findings.sort();
+    if !findings.is_empty() {
+        bail!("{}", findings.join("\n"));
+    }
+    Ok(())
+}
+
+pub fn deny_separate_cost_line_readers(api_root: &Path) -> anyhow::Result<()> {
+    let owner = api_root.join("routes/v1/cost_lines.rs");
+    let cost_tables = [
+        "crafting_recipe_ingredients",
+        "crafting_step_costs",
+        "vendor_offer_costs",
+        "crafting_recipe_step_costs",
+        "crafting_recipe_effective_costs",
+    ];
+    let mut findings = Vec::new();
+    for entry in WalkDir::new(api_root) {
+        let entry = entry?;
+        let path = entry.path();
+        if path == owner || path.extension().is_none_or(|extension| extension != "rs") {
+            continue;
+        }
+        let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+        for (offset, token) in code_tokens(&source) {
+            let uses_projection =
+                matches!(token.trim_start_matches("r#"), "COST_LINE_REFERENCE_COLUMNS" | "COST_LINE_REFERENCE_JOINS");
+            let reads_costs = decoded_string_literal(token).is_some_and(|literal| {
+                literal
+                    .split(|letter: char| !letter.is_ascii_alphanumeric() && letter != '_')
+                    .any(|word| cost_tables.iter().any(|table| word.eq_ignore_ascii_case(table)))
+            });
+            if uses_projection || reads_costs {
+                let line = source[..offset].matches('\n').count() + 1;
+                findings.push(format!("{}:{line}: read cost lines through routes/v1/cost_lines.rs", path.display()));
             }
         }
     }
@@ -616,6 +638,36 @@ pub fn deny_generic_file_mappers(root: &Path) -> anyhow::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cost_line_queries_have_one_api_owner() {
+        let root = tempfile::tempdir().unwrap();
+        let owner = root.path().join("routes/v1/cost_lines.rs");
+        std::fs::create_dir_all(owner.parent().unwrap()).unwrap();
+        let copied = root.path().join("copied.rs");
+        let declarations = [
+            "const SQL: &str = \"SELECT * FROM vendor_offer_costs\";",
+            "const SQL: &str = r#\"SELECT * FROM CRAFTING_STEP_COSTS\"#;",
+            "const SQL: &str = \"SELECT * FROM crafting_\\x72ecipe_ingredients\";",
+            "const SQL: &str = \"SELECT * FROM crafting_recipe_step_costs\";",
+            "const SQL: &str = \"SELECT * FROM crafting_recipe_effective_costs\";",
+            "use ddo_model::schema::COST_LINE_REFERENCE_COLUMNS as OTHER;",
+            "pub use ddo_model::schema::COST_LINE_REFERENCE_JOINS;",
+        ];
+        for declaration in declarations {
+            std::fs::write(&owner, declaration).unwrap();
+            deny_separate_cost_line_readers(root.path()).unwrap();
+            std::fs::write(&copied, declaration).unwrap();
+            let error = deny_separate_cost_line_readers(root.path()).unwrap_err().to_string();
+            assert!(error.contains("copied.rs:1") && error.contains("cost_lines.rs"), "{declaration}: {error}");
+            std::fs::remove_file(&copied).unwrap();
+        }
+        let second_copy = root.path().join("copy/routes/v1/cost_lines.rs");
+        std::fs::create_dir_all(second_copy.parent().unwrap()).unwrap();
+        std::fs::copy(&owner, &second_copy).unwrap();
+        let error = deny_separate_cost_line_readers(root.path()).unwrap_err().to_string();
+        assert!(error.contains("copy/routes/v1/cost_lines.rs"), "{error}");
+    }
 
     #[test]
     fn ingredient_use_queries_belong_to_the_model() {

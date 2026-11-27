@@ -198,6 +198,125 @@ fn a_recipe_rejects_the_unqualified_variant_field() {
 }
 
 #[test]
+fn vendor_price_files_require_exactly_one_accepted_kind() {
+    let references = [
+        "ingredient='Planar Shard'",
+        "item=\"Acrobat's Ring\"",
+        "item_list='Fixture Trade Items'",
+        "item_rule='Fixture Attuned Weapons'",
+    ];
+    let invalid_references =
+        std::iter::once(String::new()).chain(references.iter().enumerate().flat_map(|(position, first)| {
+            references[position + 1..].iter().map(move |second| format!("{first}\n{second}"))
+        }));
+    for invalid in invalid_references {
+        let error = fixture::data_build_error(|root| {
+            fixture::append_to_file(root.join(VENDOR_ITEM), format!("\n[[source.price]]\n{invalid}\nquantity=1\n"));
+        });
+        for expected in [VENDOR_ITEM, "Morten Edgewright", "Ethereal Great Crossbow", "must name exactly one"] {
+            assert!(error.contains(expected), "{invalid}: {error}");
+        }
+    }
+}
+
+#[test]
+fn vendor_price_variants_select_an_ingredient_and_reject_unqualified_names() {
+    let add_ingredients = |root: &std::path::Path| {
+        for (variant, tier) in [("Heroic", "heroic"), ("Legendary", "legendary")] {
+            let folder = root.join("packs/shared/crafting/test-upgrade-altar/ingredients");
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(
+                folder.join(format!("abyssal-catalyst-{}.toml", variant.to_ascii_lowercase())),
+                format!("name='Abyssal Catalyst'\nvariant='{variant}'\ntier='{tier}'\ncitation=[]\n"),
+            )
+            .unwrap();
+        }
+        let system = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        fixture::append_to_file(&system, "\n[[recipe]]\noption='Both catalysts'\ntier='any'\n");
+        for variant in ["Heroic", "Legendary"] {
+            fixture::append_to_file(
+                &system,
+                format!("\n[[recipe.ingredient]]\ningredient='Abyssal Catalyst'\nvariant='{variant}'\nquantity=1\n"),
+            );
+        }
+    };
+    for variant in ["Heroic", "Legendary"] {
+        let db = fixture::database(|root| {
+            add_ingredients(root);
+            fixture::append_to_file(
+                root.join(VENDOR_ITEM),
+                format!("\n[[source.price]]\ningredient='Abyssal Catalyst'\nvariant='{variant}'\nquantity=2\n"),
+            );
+        });
+        let price = |connection: &rusqlite::Connection| {
+            connection.query_row("SELECT ingredient.variant,cost.quantity FROM vendor_offer_costs cost JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id JOIN vendor_offers offer ON offer.id=cost.offer_id JOIN items item ON item.id=offer.item_id WHERE item.name='Ethereal Great Crossbow'",[],|row|Ok((row.get::<_,String>(0)?,row.get::<_,i64>(1)?))).unwrap()
+        };
+        let expected = (variant.to_string(), 2);
+        assert_eq!(price(&db), expected);
+        let exported = tempfile::tempdir().unwrap();
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data");
+        for icon in walkdir::WalkDir::new(&fixtures).into_iter().map(Result::unwrap).filter(|entry| {
+            entry.file_type().is_file() && entry.path().extension().is_some_and(|extension| extension == "png")
+        }) {
+            let destination = exported.path().join(icon.path().strip_prefix(&fixtures).unwrap());
+            std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
+            std::fs::copy(icon.path(), destination).unwrap();
+        }
+        ddo_etl::tree::export_database(&db, exported.path()).unwrap();
+        let mut rebuilt = rusqlite::Connection::open_in_memory().unwrap();
+        ddo_etl::tree::build_from_data(exported.path(), &mut rebuilt).unwrap();
+        assert_eq!(price(&rebuilt), expected);
+    }
+    let error = fixture::data_build_error(|root| {
+        add_ingredients(root);
+        fixture::append_to_file(
+            root.join(VENDOR_ITEM),
+            "\n[[source.price]]\ningredient='Abyssal Catalyst'\nquantity=2\n",
+        );
+    });
+    for expected in [VENDOR_ITEM, "matched 2 rows", "Heroic", "Legendary", "specify its variant"] {
+        assert!(error.contains(expected), "{error}");
+    }
+}
+
+#[test]
+fn vendor_item_prices_resolve_names_and_report_unmatched_variants() {
+    let item_price = "\n[[source.price]]\nitem=\"Acrobat's Ring\"\nquantity=2\n";
+    let db = fixture::database(|root| fixture::append_to_file(root.join(VENDOR_ITEM), item_price));
+    let accepted = db
+        .query_row(
+            "SELECT item.name,cost.quantity FROM vendor_offer_costs cost JOIN items item ON item.id=cost.item_id",
+            [],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
+        )
+        .unwrap();
+    assert_eq!(accepted, ("Acrobat's Ring".to_string(), 2));
+    for variant in ["Legendary", ""] {
+        let error = fixture::data_build_error(|root| {
+            fixture::append_to_file(root.join(VENDOR_ITEM), format!("{item_price}variant=\"{variant}\"\n"));
+        });
+        for expected in [VENDOR_ITEM, "Acrobat's Ring", "matched 0 rows"] {
+            assert!(error.contains(expected), "{error}");
+        }
+    }
+}
+
+#[test]
+fn vendor_currencies_lists_and_rules_reject_variants() {
+    for reference in
+        ["ingredient='Planar Shard'", "item_list='Fixture Trade Items'", "item_rule='Fixture Attuned Weapons'"]
+    {
+        let error = fixture::data_build_error(|root| {
+            fixture::append_to_file(
+                root.join(VENDOR_ITEM),
+                format!("\n[[source.price]]\n{reference}\nvariant='Legendary'\nquantity=1\n"),
+            );
+        });
+        assert!(error.contains(VENDOR_ITEM) && error.contains("variant"), "{reference}: {error}");
+    }
+}
+
+#[test]
 fn crafting_cost_files_require_exactly_one_accepted_kind() {
     let references = [
         "ingredient='Small Shard of Power'",

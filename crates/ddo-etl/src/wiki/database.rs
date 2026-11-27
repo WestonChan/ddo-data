@@ -214,13 +214,17 @@ fn sagas(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiSaga>> {
 
 fn vendors(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiVendor>> {
     let mut prices = crate::vendor_prices::prices_by_offer(db)?;
-    let mut items = groups(db,
-        "SELECT offer.id,offer.vendor_id,item.name FROM vendor_offers offer JOIN items item ON item.id=offer.item_id ORDER BY offer.vendor_id,offer.id",
-        |row| {
-            let offer_id: i64 = row.get(0)?;
-            Ok((row.get(1)?, VendorItem { name: row.get(2)?, price: prices.remove(&offer_id).unwrap_or_default() }))
-        },
-    )?;
+    let mut items = BTreeMap::<i64, Vec<VendorItem>>::new();
+    for (offer_id, vendor_id, item_id, name) in rows(db,
+        "SELECT offer.id,offer.vendor_id,item.id,item.name FROM vendor_offers offer JOIN items item ON item.id=offer.item_id ORDER BY offer.vendor_id,offer.id",
+        |row| Ok((row.get::<_,i64>(0)?,row.get::<_,i64>(1)?,row.get::<_,i64>(2)?,row.get::<_,String>(3)?)),
+    )? {
+        items.entry(vendor_id).or_default().push(VendorItem {
+            name,
+            price: prices.remove(&offer_id).unwrap_or_default(),
+            file_name: paths.path("items", item_id)?.display().to_string(),
+        });
+    }
     rows(db,"SELECT v.id,v.name,v.wiki_url,v.location,p.name FROM vendors v LEFT JOIN adventure_packs p ON p.id=v.pack_id ORDER BY v.id",|r|Ok((r.get::<_,i64>(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)))?.into_iter().map(|(id,name,wiki_url,location,pack)| Ok(WikiVendor {name,wiki_url,location,pack,items:items.remove(&id).unwrap_or_default(),file_name:paths.path("vendors",id)?.display().to_string()})).collect()
 }
 

@@ -1,3 +1,4 @@
+use super::cost_lines::{crafting_costs, CraftingCostOwner};
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 use crate::db::{
@@ -79,9 +80,6 @@ fn attach_augment_families(db: &Connection, systems: &mut [Value]) -> Result<(),
     Ok(())
 }
 
-const COST_COLUMNS: &str = "ingredient.name AS ingredient,ingredient.id AS ingredient_id,ingredient.slug AS ingredient_slug,
-    item.name AS item,item.id AS item_id,item.slug AS item_slug,COALESCE(ingredient.tier,cost.tier) AS tier,cost.quantity";
-
 fn unlocks_for(db: &Connection, parent: &str, ids: &[i64]) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
     grouped_rows(db, ids, &format!("SELECT u.{parent} AS owner_id,u.kind,u.value,u.text,
         q.name AS quest,q.id AS quest_id,q.slug AS quest_slug,p.name AS patron,p.id AS patron_id,p.slug AS patron_slug,
@@ -105,7 +103,7 @@ pub(super) fn steps_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, 
     let scopes = json_rows(db, &format!("SELECT e.step_id,e.sort_order,s.name AS equipment_slot FROM crafting_step_effects e LEFT JOIN equipment_slots s ON s.id=e.equipment_slot_id WHERE e.step_id IN ({})", sql_integer_list(ids)), [])?
         .into_iter().map(|row| ((row["step_id"].as_i64().unwrap(),row["sort_order"].as_i64().unwrap()),row["equipment_slot"].clone())).collect::<BTreeMap<_,_>>();
     let mut modifiers = modifiers_for_owners(db, "crafting_step", ids)?;
-    let mut costs = grouped_rows(db, ids, &format!("SELECT cost.step_id AS owner_id,1 AS from_step,cost.tier AS grade,{COST_COLUMNS} FROM crafting_step_costs cost LEFT JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id LEFT JOIN items item ON item.id=cost.item_id WHERE cost.step_id IN ({{ids}}) ORDER BY cost.step_id,cost.sort_order"))?;
+    let mut costs = crafting_costs(db, ids, CraftingCostOwner::Step)?;
     let mut steps = BTreeMap::new();
     for mut step in json_rows(
         db,
@@ -154,7 +152,7 @@ pub(super) fn steps_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, 
 
 pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Value>, ApiError> {
     let sockets = sockets_by_id(db)?;
-    let mut costs = grouped_rows(db, ids, &format!("SELECT cost.recipe_id AS owner_id,cost.from_step,{COST_COLUMNS} FROM crafting_recipe_effective_costs cost LEFT JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id LEFT JOIN items item ON item.id=cost.item_id WHERE cost.recipe_id IN ({{ids}}) ORDER BY cost.recipe_id,cost.from_step,cost.sort_order"))?;
+    let mut costs = crafting_costs(db, ids, CraftingCostOwner::Recipe)?;
     let mut augments = grouped_rows(db, ids, "SELECT link.recipe_id AS owner_id,a.id,a.slug,a.name,a.min_level FROM crafting_recipe_augments link JOIN augments a ON a.id=link.augment_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,link.sort_order")?;
     let mut options = grouped_rows(db, ids, "SELECT link.recipe_id AS owner_id,s.name AS 'set',s.id AS set_id,s.slug AS set_slug,o.name FROM crafting_recipe_set_options link JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets s ON s.id=o.set_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,s.slug,o.option_order")?;
     let mut unlocks = unlocks_for(db, "recipe_id", ids)?;

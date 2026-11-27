@@ -2248,6 +2248,10 @@ fn vendor_prices_survive_both_xml_builds() {
             root.join("packs/shared/gear/alabaster-of-the-twelve.toml"),
             "\n[[source.price]]\ningredient='Thunder-Forged Dwarven Ingot'\nquantity=2\n",
         );
+        fixture::append_to_file(
+            root.join("packs/shared/gear/alabaster-of-the-twelve.toml"),
+            "\n[[source.price]]\nitem=\"Acrobat's Ring\"\nquantity=1\n\n[[source.price]]\nitem_rule='Fixture Attuned Weapons'\nquantity=1\n",
+        );
     });
     let scratch = tempfile::tempdir().unwrap();
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
@@ -2260,19 +2264,39 @@ fn vendor_prices_survive_both_xml_builds() {
         })
         .unwrap();
     let prices = |db: &Connection| {
-        db.prepare("SELECT vendor.slug,item.slug,cost.ingredient_kind,COALESCE(currency.slug,ingredient.slug),cost.quantity,cost.sort_order
+        db.prepare(&format!(
+            "SELECT vendor.slug AS vendor_slug,item.slug AS offered_item_slug,{},cost.quantity,cost.sort_order
             FROM vendor_offer_costs cost JOIN vendor_offers offer ON offer.id=cost.offer_id
-            JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON item.id=offer.item_id
-            LEFT JOIN vendor_currencies currency ON cost.ingredient_kind='vendor_currency' AND currency.id=cost.ingredient_id
-            LEFT JOIN crafting_ingredients ingredient ON cost.ingredient_kind='crafting_ingredient' AND ingredient.id=cost.ingredient_id
-            ORDER BY vendor.slug,item.slug,cost.sort_order")
-            .unwrap().query_map([], |row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,String>(2)?,row.get::<_,String>(3)?,row.get::<_,i64>(4)?,row.get::<_,i64>(5)?)))
-            .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+            JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON item.id=offer.item_id {}
+            ORDER BY vendor.slug,item.slug,cost.sort_order",
+            ddo_model::schema::COST_LINE_REFERENCE_COLUMNS.as_str(),
+            ddo_model::schema::COST_LINE_REFERENCE_JOINS.as_str()
+        ))
+        .unwrap()
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>("vendor_slug")?,
+                row.get::<_, String>("offered_item_slug")?,
+                row.get::<_, String>("kind")?,
+                row.get::<_, String>("slug")?,
+                row.get::<_, i64>("quantity")?,
+                row.get::<_, i64>("sort_order")?,
+            ))
+        })
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap()
     };
     let expected = prices(&ours);
     assert_eq!(
         expected.iter().map(|line| (line.2.as_str(), line.3.as_str(), line.4, line.5)).collect::<Vec<_>>(),
-        [("vendor_currency", "planar-shard", 10, 0), ("crafting_ingredient", "thunder-forged-dwarven-ingot", 2, 1)]
+        [
+            ("vendor_currency", "planar-shard", 10, 0),
+            ("item_list", "fixture-trade-items", 2, 1),
+            ("ingredient", "thunder-forged-dwarven-ingot", 2, 2),
+            ("item", "acrobats-ring", 1, 3),
+            ("item_rule", "fixture-attuned-weapons", 1, 4),
+        ]
     );
     for previous in [true, false] {
         let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
@@ -2285,6 +2309,72 @@ fn vendor_prices_survive_both_xml_builds() {
         .unwrap();
         assert_eq!(prices(&normalized.db), expected, "previous={previous}");
     }
+}
+
+#[test]
+fn previous_prices_omit_later_items_and_new_prices_name_the_owning_file() {
+    let world = ImportWorld::with_sources(
+        fixture::groupings(),
+        Corrections::default(),
+        WikiOverrides::default(),
+        |source| {
+            std::fs::create_dir_all(source.join("Items")).unwrap();
+            std::fs::write(source.join("Items/First Member.item"),
+                "<Items><Item><Name>First Member</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>First member.</Description></Item></Items>").unwrap();
+        },
+    );
+    world.edit("INSERT INTO items (slug,name,slot_id,item_category,minimum_level,wiki_url) SELECT 'later-member','Later Member',id,'Jewelry',1,'https://ddowiki.com/page/Item:Later_Member' FROM equipment_slots WHERE name='Trinket';
+        INSERT INTO vendors (id,slug,name,location,provenance,wiki_url) VALUES (-1,'import-trader','Import Trader','Fixture hall','wiki','https://ddowiki.com/page/Import_Trader');
+        INSERT INTO vendor_offers (id,vendor_id,item_id) SELECT -1,-1,id FROM items WHERE name='First Member';
+        INSERT INTO vendor_offer_costs (offer_id,item_id,quantity,sort_order) SELECT -1,id,2,0 FROM items WHERE name='Later Member';");
+    let ours = world.database();
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let vendor = wiki.vendors.iter().find(|vendor| vendor.name == "Import Trader").unwrap();
+    let file = &vendor.items[0].file_name;
+    assert!(file.ends_with("first-member.toml"), "{file}");
+    let corrections = Corrections::from_database(&ours).unwrap();
+    let version = DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-26T00:00:00Z".into() };
+    let mut previous = Connection::open_in_memory().unwrap();
+    build::build_previous_database(
+        fixture::groupings(),
+        &world.options.previous_dir,
+        &wiki,
+        &corrections,
+        &mut previous,
+        &version,
+    )
+    .unwrap();
+    assert_eq!(previous.query_row("SELECT COUNT(*) FROM vendor_offers", [], |row| row.get::<_, i64>(0)).unwrap(), 1);
+    assert_eq!(
+        previous.query_row("SELECT COUNT(*) FROM vendor_offer_costs", [], |row| row.get::<_, i64>(0)).unwrap(),
+        0
+    );
+    let error = build::build_database(
+        fixture::groupings(),
+        &world.options.previous_dir,
+        &wiki,
+        &corrections,
+        &mut Connection::open_in_memory().unwrap(),
+        &version,
+    )
+    .unwrap_err();
+    let message = format!("{error:#}");
+    for expected in [file.as_str(), "Import Trader", "First Member", "Later Member"] {
+        assert!(message.contains(expected), "{message}");
+    }
+    std::fs::write(world.options.source_dir.join("Items/Later Member.item"),
+        "<Items><Item><Name>Later Member</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Later member.</Description></Item></Items>").unwrap();
+    let mut current = Connection::open_in_memory().unwrap();
+    build::build_database(fixture::groupings(), &world.options.source_dir, &wiki, &corrections, &mut current, &version)
+        .unwrap();
+    let price = current
+        .query_row(
+            "SELECT item.name,cost.quantity FROM vendor_offer_costs cost JOIN items item ON item.id=cost.item_id",
+            [],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
+        )
+        .unwrap();
+    assert_eq!(price, ("Later Member".to_string(), 2));
 }
 
 #[test]

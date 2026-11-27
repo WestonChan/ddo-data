@@ -34,3 +34,7 @@ name = "Morten Edgewright"
 [[source.price]]
 ingredient = "Planar Shard"
 quantity = 10
+
+[[source.price]]
+item_list = "Fixture Trade Items"
+quantity = 2

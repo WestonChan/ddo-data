@@ -504,6 +504,20 @@ pub enum CostLineKind {
 impl CostLineKind {
     pub const ALL: &[Self] = &[Self::Ingredient, Self::Item, Self::ItemList, Self::ItemRule, Self::VendorCurrency];
 
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Ingredient => "ingredient",
+            Self::Item => "item",
+            Self::ItemList => "item_list",
+            Self::ItemRule => "item_rule",
+            Self::VendorCurrency => "vendor_currency",
+        }
+    }
+
+    pub fn parse(name: &str) -> Option<Self> {
+        Self::ALL.iter().copied().find(|kind| kind.as_str() == name)
+    }
+
     pub fn crafting_kinds() -> impl Iterator<Item = Self> {
         Self::ALL.iter().copied().filter(|kind| *kind != Self::VendorCurrency)
     }

@@ -2243,7 +2243,7 @@ fn injected_violations() -> Vec<InjectedViolation> {
         ),
         violation(
             "source_references_exist",
-            "UPDATE vendor_offer_costs SET ingredient_id = -1 WHERE offer_id = (SELECT MIN(offer_id) FROM vendor_offer_costs);",
+            "UPDATE vendor_offer_costs SET currency_id = -1 WHERE (offer_id,sort_order) = (SELECT offer_id,sort_order FROM vendor_offer_costs WHERE currency_id IS NOT NULL ORDER BY offer_id,sort_order LIMIT 1);",
             "Morten Edgewright: Alabaster of the Twelve",
         ),
         violation(

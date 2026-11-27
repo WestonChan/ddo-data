@@ -230,7 +230,10 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     IntegrityCheck::hard(
         "source_references_exist",
         "every source owner and vendor payment names an existing entity of its declared kind",
-        OffenderQuery::Sql(ddo_model::sources::REFERENCE_VIOLATIONS),
+        OffenderQuery::Built(|db, _| Ok(Findings {
+            offenders: Some(offenders_from_sql(db, ddo_model::sources::REFERENCE_VIOLATIONS.as_str())?),
+            ..Findings::default()
+        })),
     ),
     IntegrityCheck::hard(
         "augment_recipes_not_duplicated",

@@ -307,7 +307,11 @@ mod tests {
         crate::vendor_prices::insert_prices(
             &db,
             offer,
-            &[crate::vendor_prices::VendorPrice { ingredient: "Silver Ingot".into(), quantity: 1 }],
+            &[crate::vendor_prices::VendorPrice {
+                ingredient: Some("Silver Ingot".into()),
+                quantity: 1,
+                ..Default::default()
+            }],
         )
         .unwrap();
         let root = std::env::temp_dir().join(format!("ddo-catalog-test-{}", std::process::id()));

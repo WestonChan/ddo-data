@@ -67,13 +67,11 @@
       "cost": [
         {
           "from_step": true,
-          "ingredient": "Broken Shackle",
-          "ingredient_id": 6633144142108437,
-          "ingredient_slug": "broken-shackle",
-          "item": null,
-          "item_id": null,
-          "item_slug": null,
+          "id": 6633144142108437,
+          "kind": "ingredient",
+          "name": "Broken Shackle",
           "quantity": 50,
+          "slug": "broken-shackle",
           "tier": "heroic"
         }
       ],
@@ -116,13 +114,11 @@
       "cost": [
         {
           "from_step": true,
-          "ingredient": "Legendary Broken Shackle",
-          "ingredient_id": 8411953115316319,
-          "ingredient_slug": "legendary-broken-shackle",
-          "item": null,
-          "item_id": null,
-          "item_slug": null,
+          "id": 8411953115316319,
+          "kind": "ingredient",
+          "name": "Legendary Broken Shackle",
           "quantity": 100,
+          "slug": "legendary-broken-shackle",
           "tier": "legendary"
         }
       ],
@@ -153,13 +149,11 @@
       "cost": [
         {
           "from_step": true,
-          "ingredient": "Broken Shackle",
-          "ingredient_id": 6633144142108437,
-          "ingredient_slug": "broken-shackle",
-          "item": null,
-          "item_id": null,
-          "item_slug": null,
+          "id": 6633144142108437,
+          "kind": "ingredient",
+          "name": "Broken Shackle",
           "quantity": 50,
+          "slug": "broken-shackle",
           "tier": "heroic"
         }
       ],
@@ -202,13 +196,11 @@
           "cost": [
             {
               "from_step": true,
-              "ingredient": "Broken Shackle",
-              "ingredient_id": 6633144142108437,
-              "ingredient_slug": "broken-shackle",
-              "item": null,
-              "item_id": null,
-              "item_slug": null,
+              "id": 6633144142108437,
+              "kind": "ingredient",
+              "name": "Broken Shackle",
               "quantity": 50,
+              "slug": "broken-shackle",
               "tier": "heroic"
             }
           ],
@@ -235,13 +227,11 @@
           "cost": [
             {
               "from_step": true,
-              "ingredient": "Chain Links",
-              "ingredient_id": 5660664548441160,
-              "ingredient_slug": "chain-links",
-              "item": null,
-              "item_id": null,
-              "item_slug": null,
+              "id": 5660664548441160,
+              "kind": "ingredient",
+              "name": "Chain Links",
               "quantity": 50,
+              "slug": "chain-links",
               "tier": "heroic"
             }
           ],
@@ -268,13 +258,11 @@
           "cost": [
             {
               "from_step": true,
-              "ingredient": "Broken Collar",
-              "ingredient_id": 4270561921186966,
-              "ingredient_slug": "broken-collar",
-              "item": null,
-              "item_id": null,
-              "item_slug": null,
+              "id": 4270561921186966,
+              "kind": "ingredient",
+              "name": "Broken Collar",
               "quantity": 50,
+              "slug": "broken-collar",
               "tier": "heroic"
             }
           ],

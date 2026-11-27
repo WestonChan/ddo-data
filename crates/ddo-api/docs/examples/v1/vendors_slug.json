@@ -9,8 +9,11 @@
       "name": "Epic Ethereal Bastard Sword",
       "price": [
         {
-          "ingredient": "Epic Ethereal Ingot",
-          "quantity": 1
+          "id": 7879217732237633,
+          "kind": "vendor_currency",
+          "name": "Epic Ethereal Ingot",
+          "quantity": 1,
+          "slug": "epic-ethereal-ingot"
         }
       ],
       "slot": "Main Hand",
@@ -23,8 +26,11 @@
       "name": "Epic Ethereal Battle Axe",
       "price": [
         {
-          "ingredient": "Epic Ethereal Ingot",
-          "quantity": 1
+          "id": 7879217732237633,
+          "kind": "vendor_currency",
+          "name": "Epic Ethereal Ingot",
+          "quantity": 1,
+          "slug": "epic-ethereal-ingot"
         }
       ],
       "slot": "Main Hand",
@@ -37,8 +43,11 @@
       "name": "Epic Ethereal Club",
       "price": [
         {
-          "ingredient": "Epic Ethereal Ingot",
-          "quantity": 1
+          "id": 7879217732237633,
+          "kind": "vendor_currency",
+          "name": "Epic Ethereal Ingot",
+          "quantity": 1,
+          "slug": "epic-ethereal-ingot"
         }
       ],
       "slot": "Main Hand",

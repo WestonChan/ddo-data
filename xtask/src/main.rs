@@ -151,6 +151,7 @@ fn main() -> Result<()> {
         }
         Task::Dev { data_dir, port } => development::develop_api(data_dir, port),
         Task::Lint => {
+            xtask::data_file_lints::deny_separate_cost_line_readers(&workspace_root().join("crates/ddo-api/src"))?;
             xtask::data_file_lints::deny_test_file_basename_lookups(&[
                 &workspace_root().join("crates/ddo-model"),
                 &workspace_root().join("crates/ddo-etl"),
@@ -483,6 +484,9 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
         ("ddo-api", &["--test", "api"][..], "loot_source_references_match_entity_routes"),
         ("ddo-api", &["--test", "api"][..], "loot_source_schemas_share_required_nullable_references"),
         ("ddo-api", &["--test", "api"][..], "vendor_price_schemas_share_entries_without_display_cost"),
+        ("ddo-api", &["--test", "api"][..], "every_cost_line_uses_the_shared_reference_shape"),
+        ("ddo-api", &["--test", "api"][..], "crafting_and_vendor_lines_share_the_cost_line_schema"),
+        ("ddo-model", &["--test", "schema"][..], "every_cost_table_takes_the_same_kinds"),
         ("ddo-api", &["--test", "api"][..], "feat_bonus_references_match_the_granting_effect"),
         ("ddo-api", &["--test", "api"][..], "typed_response_schemas_resolve_every_reference_and_describe_fields"),
         ("ddo-api", &["--test", "api"][..], "every_json_route_response_matches_its_openapi_schema"),

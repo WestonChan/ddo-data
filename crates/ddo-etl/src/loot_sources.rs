@@ -118,7 +118,7 @@ pub(crate) fn declared_columns() -> Vec<(&'static str, Vec<&'static str>)> {
 }
 
 pub(crate) fn reject_missing_source_references(db: &Connection) -> Result<()> {
-    let mut select = db.prepare(ddo_model::sources::REFERENCE_VIOLATIONS)?;
+    let mut select = db.prepare(ddo_model::sources::REFERENCE_VIOLATIONS.as_str())?;
     let mut rows = select.query([])?;
     if let Some(row) = rows.next()? {
         anyhow::bail!("source reference: {}: {}", row.get::<_, String>(0)?, row.get::<_, String>(2)?);

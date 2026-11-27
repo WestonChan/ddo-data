@@ -3473,12 +3473,131 @@ async fn loot_source_schemas_share_required_nullable_references() {
 }
 
 #[tokio::test]
+async fn every_cost_line_uses_the_shared_reference_shape() {
+    type AcceptedReferences = std::collections::BTreeMap<(String, i64), (String, String)>;
+    fn inspect(
+        value: &Value,
+        path: &str,
+        kinds: &mut std::collections::BTreeSet<String>,
+        references: &AcceptedReferences,
+    ) {
+        match value {
+            Value::Object(fields) => {
+                for (field, child) in fields {
+                    if matches!(field.as_str(), "cost" | "price") {
+                        if let Some(lines) = child.as_array() {
+                            for line in lines {
+                                let kind = line["kind"].as_str().unwrap_or_else(|| panic!("{path}.{field}: {line}"));
+                                assert!(
+                                    ddo_model::enums::CostLineKind::ALL.iter().any(|known| known.as_str() == kind),
+                                    "{path}.{field}: {line}"
+                                );
+                                assert!(
+                                    line["name"].as_str().is_some_and(|name| !name.is_empty()),
+                                    "{path}.{field}: {line}"
+                                );
+                                assert!(
+                                    line["slug"].as_str().is_some_and(|slug| !slug.is_empty()),
+                                    "{path}.{field}: {line}"
+                                );
+                                assert!(line["id"].is_i64(), "{path}.{field}: {line}");
+                                let identity = references
+                                    .get(&(kind.to_string(), line["id"].as_i64().unwrap()))
+                                    .unwrap_or_else(|| panic!("{path}.{field}: missing reference {line}"));
+                                assert_eq!(
+                                    (line["name"].as_str().unwrap(), line["slug"].as_str().unwrap()),
+                                    (identity.0.as_str(), identity.1.as_str()),
+                                    "{path}.{field}: {line}"
+                                );
+                                assert!(
+                                    line["quantity"].as_i64().is_some_and(|quantity| quantity > 0),
+                                    "{path}.{field}: {line}"
+                                );
+                                let mut expected = vec!["id", "kind", "name", "quantity", "slug"];
+                                if field == "cost" {
+                                    expected.extend(["tier", "from_step"]);
+                                }
+                                expected.sort_unstable();
+                                assert_eq!(keys_of(line), expected, "{path}.{field}");
+                                kinds.insert(kind.to_string());
+                            }
+                        }
+                    }
+                    inspect(child, &format!("{path}.{field}"), kinds, references);
+                }
+            }
+            Value::Array(rows) => {
+                for (position, row) in rows.iter().enumerate() {
+                    inspect(row, &format!("{path}[{position}]"), kinds, references);
+                }
+            }
+            _ => {}
+        }
+    }
+    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let mut references = AcceptedReferences::new();
+    for kind in ddo_model::enums::CostLineKind::ALL {
+        let mut query = db.prepare(&format!("SELECT id,name,slug FROM {}", kind.table_name())).unwrap();
+        for row in query
+            .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?)))
+            .unwrap()
+        {
+            let (id, name, slug) = row.unwrap();
+            references.insert((kind.as_str().to_string(), id), (name, slug));
+        }
+    }
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let mut kinds = std::collections::BTreeSet::new();
+    for (path, route) in spec["paths"].as_object().unwrap() {
+        if route["get"]["responses"]["200"]["content"]["application/json"].get("schema").is_none() {
+            continue;
+        }
+        if let Some(list_path) = path.strip_suffix("/{slug}") {
+            let (_, _, rows) = get_list_rows(list_path).await;
+            for row in rows.as_array().unwrap() {
+                let response = get(&format!("{list_path}/{}", row["slug"].as_str().unwrap())).await.2;
+                inspect(&response, path, &mut kinds, &references);
+            }
+        } else {
+            inspect(&get(&format!("{path}?limit=10000")).await.2, path, &mut kinds, &references);
+        }
+    }
+    assert_eq!(kinds, ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.as_str().to_string()).collect());
+}
+
+#[tokio::test]
+async fn crafting_and_vendor_lines_share_the_cost_line_schema() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let schemas = spec["components"]["schemas"].as_object().unwrap();
+    let cost = &schemas["CostLine"];
+    let expected = ["id", "kind", "name", "quantity", "slug"];
+    assert_eq!(cost["properties"].as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(), expected);
+    let required = cost["required"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|value| value.as_str().unwrap())
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(required, expected.into_iter().collect());
+    assert_eq!(cost["properties"]["quantity"]["minimum"], 1);
+    assert_eq!(
+        cost["properties"]["kind"]["enum"],
+        serde_json::json!(ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.as_str()).collect::<Vec<_>>())
+    );
+    assert!(schemas["CraftingCost"]["allOf"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|schema| schema["$ref"] == "#/components/schemas/CostLine"));
+}
+
+#[tokio::test]
 async fn vendor_price_schemas_share_entries_without_display_cost() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     for name in ["LootSource", "VendorsDetailResponseItemsEntry", "ItemsDetailResponseVendorsEntry"] {
         let fields = &spec["components"]["schemas"][name]["properties"];
         assert!(fields.get("cost").is_none(), "{name}");
-        assert_eq!(fields["price"]["items"]["$ref"], "#/components/schemas/VendorPriceEntry", "{name}");
+        assert_eq!(fields["price"]["items"]["$ref"], "#/components/schemas/CostLine", "{name}");
     }
 }
 
@@ -4945,11 +5064,7 @@ async fn recipe_costs_add_own_lines_before_the_steps_applicable_grade() {
                 .unwrap()
                 .iter()
                 .map(|cost| {
-                    (
-                        cost["ingredient"].as_str().or_else(|| cost["item"].as_str()).unwrap(),
-                        cost["quantity"].as_i64().unwrap(),
-                        cost["from_step"].as_bool(),
-                    )
+                    (cost["name"].as_str().unwrap(), cost["quantity"].as_i64().unwrap(), cost["from_step"].as_bool())
                 })
                 .collect::<Vec<_>>();
             let mut expected = Vec::new();
@@ -5256,7 +5371,7 @@ async fn crafting_system_detail_serves_stations_and_typed_unlocks_with_linked_ro
 }
 
 #[tokio::test]
-async fn cost_entries_name_an_ingredient_or_an_item_with_its_slug() {
+async fn cost_entries_reference_their_ingredient_or_item_identity() {
     let (_, _, system) = get("/v1/crafting-systems/catalyst-crafting").await;
     let costs = system["recipes"]
         .as_array()
@@ -5264,20 +5379,23 @@ async fn cost_entries_name_an_ingredient_or_an_item_with_its_slug() {
         .iter()
         .flat_map(|recipe| recipe["cost"].as_array().unwrap())
         .collect::<Vec<_>>();
-    assert!(costs.iter().any(|cost| cost["item_id"].is_number()), "{system}");
-    assert!(costs.iter().any(|cost| cost["ingredient_id"].is_number()));
+    assert!(costs.iter().any(|cost| cost["kind"] == "item"), "{system}");
+    assert!(costs.iter().any(|cost| cost["kind"] == "ingredient"));
     for cost in costs {
-        assert_ne!(cost["item_id"].is_null(), cost["ingredient_id"].is_null());
-        if let Some(slug) = cost["item_slug"].as_str() {
+        if cost["kind"] == "item" {
+            let slug = cost["slug"].as_str().unwrap();
             let (status, _, item) = get(&format!("/v1/items/{slug}")).await;
             assert_eq!(status, StatusCode::OK);
-            assert_eq!(cost["item"], item["name"]);
+            assert_eq!(cost["name"], item["name"]);
+            assert_eq!(cost["id"], item["id"]);
         } else {
             assert!(system["ingredients"]
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|ingredient| ingredient["slug"] == cost["ingredient_slug"]));
+                .any(|ingredient| ingredient["slug"] == cost["slug"]
+                    && ingredient["id"] == cost["id"]
+                    && ingredient["name"] == cost["name"]));
         }
     }
 }
@@ -5366,8 +5484,8 @@ async fn augments_filter_by_the_crafting_system_that_yields_them() {
 
 fn own_ingredient_cost_reference(ingredients: &[Value], name: &str, tier: &str, quantity: i64) -> Value {
     let ingredient = ingredients.iter().find(|ingredient| ingredient["name"] == name).unwrap();
-    serde_json::json!({"ingredient":name,"ingredient_id":ingredient["id"],"ingredient_slug":ingredient["slug"],
-        "item":null,"item_id":null,"item_slug":null,"tier":tier,"quantity":quantity,"from_step":false})
+    serde_json::json!({"kind":"ingredient","name":name,"id":ingredient["id"],"slug":ingredient["slug"],
+        "tier":tier,"quantity":quantity,"from_step":false})
 }
 
 #[tokio::test]
@@ -6051,7 +6169,18 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
     let (_, _, alabaster) = get(&format!("/v1/items/{}", id_of_item_named("Alabaster of the Twelve").await)).await;
     let vendor_source = alabaster["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "vendor");
     let vendor_source = vendor_source.unwrap();
-    assert_eq!(vendor_source["price"], serde_json::json!([{ "ingredient": "Planar Shard", "quantity": 10 }]));
+    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let currency_id: i64 =
+        db.query_row("SELECT id FROM vendor_currencies WHERE slug='planar-shard'", [], |row| row.get(0)).unwrap();
+    let list_id: i64 =
+        db.query_row("SELECT id FROM item_lists WHERE slug='fixture-trade-items'", [], |row| row.get(0)).unwrap();
+    assert_eq!(
+        vendor_source["price"],
+        serde_json::json!([
+            {"kind":"vendor_currency","name":"Planar Shard","id":currency_id,"slug":"planar-shard","quantity":10},
+            {"kind":"item_list","name":"Fixture Trade Items","id":list_id,"slug":"fixture-trade-items","quantity":2},
+        ])
+    );
     assert_eq!(vendor_source["price"], items[0]["price"]);
     assert_eq!(vendor_source["price"], alabaster["vendors"][0]["price"]);
     assert_eq!(items[1]["price"], serde_json::json!([]));

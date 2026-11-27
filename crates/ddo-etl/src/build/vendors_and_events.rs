@@ -60,6 +60,7 @@ pub(super) fn write_wiki_vendor_and_event_items(
             transaction.execute("UPDATE vendors SET pack_id = ?2 WHERE id = ?1", params![vendor_id, pack_id])?;
         }
         for vendor_item in &vendor.items {
+            let item_citation = format!("{}, vendor {:?}", vendor_item.file_name, vendor.name);
             let item_id = listed_item_id(transaction, references, &citation, &vendor_item.name)?;
             insert_listed_item(transaction, LootSource::Vendor(vendor_id), item_id)?;
             if !vendor_item.price.is_empty() {
@@ -69,7 +70,7 @@ pub(super) fn write_wiki_vendor_and_event_items(
                     |row| row.get(0),
                 )?;
                 crate::vendor_prices::insert_prices(transaction, offer_id, &vendor_item.price)
-                    .with_context(|| format!("{citation}, item {:?}", vendor_item.name))?;
+                    .with_context(|| format!("{item_citation}, item {:?}", vendor_item.name))?;
             }
             report.vendor_item_count += 1;
         }

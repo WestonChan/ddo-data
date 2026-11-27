@@ -629,7 +629,7 @@ pub(crate) fn declared_columns_by_table() -> BTreeMap<String, std::collections::
     declared
         .entry("vendor_offer_costs".to_string())
         .or_default()
-        .extend(crate::vendor_prices::OFFER_COST_COLUMNS.into_iter().map(str::to_string));
+        .extend(crate::vendor_prices::OFFER_COST_COLUMNS.iter().map(|column| column.to_string()));
     declared
 }
 

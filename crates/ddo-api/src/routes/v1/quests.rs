@@ -353,15 +353,12 @@ pub(super) fn sources_via_many(
                    CASE loot.tier WHEN 'heroic' THEN 1 WHEN 'epic' THEN 2 WHEN 'legendary' THEN 3 ELSE 4 END"
         ),
     )?;
-    let mut prices = if loot_id_column == "item_id" {
-        super::vendors_and_events::vendor_prices(db, loot_ids)?
-    } else {
-        BTreeMap::new()
-    };
+    let mut prices =
+        if loot_id_column == "item_id" { super::cost_lines::vendor_prices(db, loot_ids)? } else { BTreeMap::new() };
     for (owner_id, rows) in &mut sources {
         for source in rows {
             source["price"] = Value::Array(if source["kind"] == "vendor" {
-                prices.remove(&(*owner_id, source["name"].as_str().unwrap().to_owned())).unwrap_or_default()
+                prices.remove(&(*owner_id, source["id"].as_i64().unwrap())).unwrap_or_default()
             } else {
                 Vec::new()
             });

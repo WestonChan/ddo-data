@@ -1,62 +1,96 @@
-use anyhow::{ensure, Result};
-use rusqlite::{params, Connection};
+use anyhow::{ensure, Context, Result};
+use ddo_model::enums::CostLineKind;
+use rusqlite::Connection;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::sync::LazyLock;
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct VendorPrice {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(extend("x-reference-kind" = "vendor_currencies|crafting_ingredients"))]
-    pub ingredient: String,
+    pub ingredient: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(extend("x-reference-kind" = "items"))]
+    pub item: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(extend("x-reference-kind" = "item_lists"))]
+    pub item_list: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schemars(extend("x-reference-kind" = "item_rules"))]
+    pub item_rule: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub variant: Option<String>,
     pub quantity: i64,
 }
 
 pub(crate) fn prices_by_offer(db: &Connection) -> Result<BTreeMap<i64, Vec<VendorPrice>>> {
-    let mut select = db.prepare("SELECT cost.offer_id, COALESCE(currency.name, ingredient.name), cost.quantity
-        FROM vendor_offer_costs cost
-        LEFT JOIN vendor_currencies currency ON cost.ingredient_kind = 'vendor_currency' AND currency.id = cost.ingredient_id
-        LEFT JOIN crafting_ingredients ingredient ON cost.ingredient_kind = 'crafting_ingredient' AND ingredient.id = cost.ingredient_id
-        ORDER BY cost.offer_id, cost.sort_order")?;
+    let mut query = db.prepare(&format!(
+        "SELECT cost.offer_id, {},cost.quantity,COALESCE(accepted_ingredient.variant,accepted_item.variant) AS variant
+         FROM vendor_offer_costs cost {} ORDER BY cost.offer_id,cost.sort_order",
+        ddo_model::schema::COST_LINE_REFERENCE_COLUMNS.as_str(),
+        ddo_model::schema::COST_LINE_REFERENCE_JOINS.as_str()
+    ))?;
     let mut prices = BTreeMap::<i64, Vec<VendorPrice>>::new();
-    for row in select.query_map([], |row| {
-        Ok((row.get::<_, i64>(0)?, VendorPrice { ingredient: row.get(1)?, quantity: row.get(2)? }))
+    for row in query.query_map([], |row| {
+        Ok((
+            row.get::<_, i64>("offer_id")?,
+            row.get::<_, String>("kind")?,
+            row.get::<_, String>("name")?,
+            row.get::<_, Option<String>>("variant")?,
+            row.get::<_, i64>("quantity")?,
+        ))
     })? {
-        let (offer, price) = row?;
-        prices.entry(offer).or_default().push(price);
+        let (offer_id, kind, name, variant, quantity) = row?;
+        let mut price = VendorPrice { variant, quantity, ..VendorPrice::default() };
+        match CostLineKind::parse(&kind).context("price has an unknown reference kind")? {
+            CostLineKind::Ingredient | CostLineKind::VendorCurrency => price.ingredient = Some(name),
+            CostLineKind::Item => price.item = Some(name),
+            CostLineKind::ItemList => price.item_list = Some(name),
+            CostLineKind::ItemRule => price.item_rule = Some(name),
+        }
+        prices.entry(offer_id).or_default().push(price);
     }
     Ok(prices)
 }
 
-fn ingredient_matches(db: &Connection, name: &str) -> Result<Vec<(String, i64)>> {
-    let mut select = db.prepare(
-        "SELECT 'vendor_currency', id FROM vendor_currencies WHERE name = ?1
-        UNION ALL SELECT 'crafting_ingredient', id FROM crafting_ingredients WHERE name = ?1",
-    )?;
-    let matches = select.query_map([name], |row| Ok((row.get(0)?, row.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
-    Ok(matches)
-}
-
-pub(crate) const OFFER_COST_COLUMNS: [&str; 5] =
-    ["offer_id", "ingredient_kind", "ingredient_id", "quantity", "sort_order"];
+pub(crate) static OFFER_COST_COLUMNS: LazyLock<Vec<&str>> = LazyLock::new(|| {
+    std::iter::once("offer_id")
+        .chain(CostLineKind::ALL.iter().map(|kind| kind.column()))
+        .chain(["quantity", "sort_order"])
+        .collect()
+});
 
 pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPrice]) -> Result<()> {
     let (vendor, item): (String, String) = db.query_row("SELECT vendor.name, item.name FROM vendor_offers offer
         JOIN vendors vendor ON vendor.id = offer.vendor_id JOIN items item ON item.id = offer.item_id WHERE offer.id = ?1", [offer_id], |row| Ok((row.get(0)?, row.get(1)?)))?;
+    let placeholders = std::iter::repeat_n("?", OFFER_COST_COLUMNS.len()).collect::<Vec<_>>().join(",");
+    let mut insert = db.prepare_cached(&format!(
+        "INSERT INTO vendor_offer_costs ({}) VALUES ({placeholders})",
+        OFFER_COST_COLUMNS.join(",")
+    ))?;
     for (position, price) in prices.iter().enumerate() {
-        let matches = ingredient_matches(db, &price.ingredient)?;
-        ensure!(
-            matches.len() == 1,
-            "vendor {vendor:?}, item {item:?}: price ingredient {:?} matches {} currencies or crafting ingredients",
-            price.ingredient,
-            matches.len()
-        );
+        let reference = crate::tree::cost_reference(
+            db,
+            crate::tree::CostLineNames {
+                ingredient: price.ingredient.as_deref(),
+                item: price.item.as_deref(),
+                item_list: price.item_list.as_deref(),
+                item_rule: price.item_rule.as_deref(),
+                variant: price.variant.as_deref(),
+            },
+            true,
+        )
+        .with_context(|| format!("vendor {vendor:?}, item {item:?}"))?;
         ensure!(price.quantity > 0, "vendor {vendor:?}, item {item:?}: price quantity must be positive");
-        db.prepare_cached(&format!(
-            "INSERT INTO vendor_offer_costs ({}) VALUES (?1, ?2, ?3, ?4, ?5)",
-            OFFER_COST_COLUMNS.join(", ")
-        ))?
-        .execute(params![offer_id, matches[0].0, matches[0].1, price.quantity, position as i64])?;
+        let values = std::iter::once(rusqlite::types::Value::Integer(offer_id))
+            .chain(CostLineKind::ALL.iter().map(|kind| reference.id_for(*kind).into()))
+            .chain([price.quantity.into(), (position as i64).into()]);
+        insert
+            .execute(rusqlite::params_from_iter(values))
+            .with_context(|| format!("vendor {vendor:?}, item {item:?}"))?;
     }
     Ok(())
 }
@@ -80,8 +114,12 @@ mod tests {
         let (db, offer) = fixture_offers();
         assert!(!prices_by_offer(&db).unwrap().contains_key(&offer));
         let price = vec![
-            VendorPrice { ingredient: "Silver Ingot".into(), quantity: i64::MAX },
-            VendorPrice { ingredient: "Arcane Ingot".into(), quantity: 1 },
+            VendorPrice { ingredient: Some("Silver Ingot".into()), quantity: i64::MAX, ..VendorPrice::default() },
+            VendorPrice { ingredient: Some("Arcane Ingot".into()), quantity: 1, ..VendorPrice::default() },
+            VendorPrice { ingredient: Some("Test Upgrade Token".into()), quantity: 3, ..VendorPrice::default() },
+            VendorPrice { item: Some("Acrobat's Ring".into()), quantity: 1, ..VendorPrice::default() },
+            VendorPrice { item_list: Some("Fixture Trade Items".into()), quantity: 2, ..VendorPrice::default() },
+            VendorPrice { item_rule: Some("Fixture Attuned Weapons".into()), quantity: 1, ..VendorPrice::default() },
         ];
         insert_prices(&db, offer, &price).unwrap();
         assert_eq!(prices_by_offer(&db).unwrap()[&offer], price);
@@ -91,9 +129,9 @@ mod tests {
     fn invalid_prices_name_the_vendor_and_item() {
         let (db, offer) = fixture_offers();
         for price in [
-            VendorPrice { ingredient: "Planar Shard".into(), quantity: 0 },
-            VendorPrice { ingredient: "Planar Shard".into(), quantity: -1 },
-            VendorPrice { ingredient: "Unknown Ingredient".into(), quantity: 1 },
+            VendorPrice { ingredient: Some("Planar Shard".into()), quantity: 0, ..VendorPrice::default() },
+            VendorPrice { ingredient: Some("Planar Shard".into()), quantity: -1, ..VendorPrice::default() },
+            VendorPrice { ingredient: Some("Unknown Ingredient".into()), quantity: 1, ..VendorPrice::default() },
         ] {
             let error = insert_prices(&db, offer, &[price]).unwrap_err().to_string();
             assert!(error.contains("Morten Edgewright") && error.contains("Ethereal Great Crossbow"), "{error}");

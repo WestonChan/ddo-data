@@ -622,49 +622,149 @@ fn crafting_cost_views_preserve_lists_and_rules() {
 }
 
 #[test]
-fn crafting_costs_take_exactly_one_of_each_declared_kind() {
+fn every_cost_table_takes_the_same_kinds() {
+    use ddo_model::enums::CostLineKind;
     let db = crafting_schema_db();
     db.execute_batch(
-        "INSERT INTO item_lists (id,slug,name) VALUES (1,'choices','Choices');
+        "INSERT INTO vendors (id,slug,name,provenance,wiki_url) VALUES (1,'trader','Trader','wiki','https://ddowiki.com/page/Trader');
+        INSERT INTO vendor_offers (id,vendor_id,item_id) VALUES (1,1,1);
+        INSERT INTO vendor_currencies (id,slug,name,sort_order) VALUES (1,'coin','Coin',0);
+        INSERT INTO item_lists (id,slug,name) VALUES (1,'choices','Choices');
         INSERT INTO item_list_members (list_id,item_id,sort_order) VALUES (1,1,0);
         INSERT INTO item_rules (id,slug,name) VALUES (1,'equipment','Equipment');
         INSERT INTO item_rule_alternatives (item_rule_id,sort_order) VALUES (1,0);",
     )
     .unwrap();
-    let columns = ["ingredient_id", "item_id", "item_list_id", "item_rule_id"];
-    for (table, owner, extra_column, extra_value) in
-        [("crafting_recipe_ingredients", "recipe_id", "", ""), ("crafting_step_costs", "step_id", ",tier", ",'epic'")]
-    {
-        let insert = |references: &[&str], quantity: i64| {
-            let reference_columns = references.iter().map(|column| format!(",{column}")).collect::<String>();
-            let reference_values = ",1".repeat(references.len());
-            db.execute(&format!("INSERT INTO {table} ({owner},sort_order,quantity{extra_column}{reference_columns}) VALUES (1,0,?1{extra_value}{reference_values})"), [quantity])
+    let source = include_str!("../src/schema.rs");
+    let tables = db.prepare("SELECT schema.name,schema.sql FROM sqlite_schema schema WHERE schema.type='table' AND EXISTS (SELECT 1 FROM pragma_table_info(schema.name) WHERE name='quantity')")
+        .unwrap().query_map([], |row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?)))
+        .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(tables.len(), 3);
+    for (table, definition) in tables {
+        let vendor_cost = table == "vendor_offer_costs";
+        let kinds = CostLineKind::ALL
+            .iter()
+            .copied()
+            .filter(|kind| vendor_cost || *kind != CostLineKind::VendorCurrency)
+            .collect::<Vec<_>>();
+        let template = source
+            .split_once(&format!("CREATE TABLE IF NOT EXISTS {table} ("))
+            .unwrap()
+            .1
+            .split_once("\n);")
+            .unwrap()
+            .0;
+        let fragment = if vendor_cost { "{vendor_cost_references}" } else { "{crafting_cost_references}" };
+        assert_eq!(template.matches(fragment).count(), 1, "{table} must use the shared cost reference declaration");
+        for kind in CostLineKind::ALL {
+            assert!(
+                !template.contains(kind.column()),
+                "{table} repeats {} outside the shared declaration",
+                kind.column()
+            );
+        }
+        let expected_check =
+            kinds.iter().map(|kind| format!("({} IS NOT NULL)", kind.column())).collect::<Vec<_>>().join(" + ");
+        assert!(definition.contains(&format!("CHECK ({expected_check} = 1)")), "{table}: {definition}");
+        let (owner, owner_table, extra_column, extra_value) = match table.as_str() {
+            "crafting_recipe_ingredients" => ("recipe_id", "crafting_recipes", "", ""),
+            "crafting_step_costs" => ("step_id", "crafting_steps", ",tier", ",'epic'"),
+            "vendor_offer_costs" => ("offer_id", "vendor_offers", "", ""),
+            _ => panic!("unverified cost owner in {table}"),
         };
-        assert!(insert(&[], 1).is_err(), "{table} accepted no reference");
-        for (position, column) in columns.iter().enumerate() {
+        let actual_columns = db
+            .prepare(&format!("SELECT name FROM pragma_table_info('{table}') ORDER BY name"))
+            .unwrap()
+            .query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<std::collections::BTreeSet<_>>>()
+            .unwrap();
+        let expected_columns = kinds
+            .iter()
+            .map(|kind| kind.column())
+            .chain([owner, "sort_order", "quantity"])
+            .chain(extra_column.strip_prefix(','))
+            .map(str::to_string)
+            .collect();
+        assert_eq!(actual_columns, expected_columns, "{table}");
+        assert_eq!(
+            definition.to_ascii_uppercase().matches("CHECK").count(),
+            if table == "crafting_recipe_ingredients" { 2 } else { 3 },
+            "{table} has an undeclared constraint"
+        );
+        let actual_foreign_keys = db
+            .prepare(&format!("SELECT \"from\",\"table\",\"to\",on_delete FROM pragma_foreign_key_list('{table}')"))
+            .unwrap()
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, String>(3)?,
+                ))
+            })
+            .unwrap()
+            .collect::<rusqlite::Result<std::collections::BTreeSet<_>>>()
+            .unwrap();
+        let expected_foreign_keys = kinds
+            .iter()
+            .map(|kind| (kind.column(), kind.table_name()))
+            .chain([(owner, owner_table)])
+            .map(|(column, target)| (column.to_string(), target.to_string(), "id".to_string(), "CASCADE".to_string()))
+            .collect();
+        assert_eq!(actual_foreign_keys, expected_foreign_keys, "{table}");
+        let insert = |references: &[CostLineKind], quantity: i64, position: i64| {
+            let columns = references.iter().map(|kind| format!(",{}", kind.column())).collect::<String>();
+            let values = ",1".repeat(references.len());
+            db.execute(&format!("INSERT INTO {table} ({owner},sort_order,quantity{extra_column}{columns}) VALUES (1,?1,?2{extra_value}{values})"), rusqlite::params![position,quantity])
+        };
+        assert!(insert(&[], 1, 0).is_err(), "{table} accepted no reference");
+        for (position, kind) in kinds.iter().enumerate() {
             for quantity in [1, i64::MAX] {
-                insert(&[column], quantity).unwrap_or_else(|error| panic!("{table}.{column}: {error}"));
+                insert(&[*kind], quantity, 0).unwrap_or_else(|error| panic!("{table}.{kind:?}: {error}"));
+                if vendor_cost {
+                    assert!(insert(&[*kind], quantity, 1).is_err(), "{table} repeated {kind:?} on one offer");
+                }
                 db.execute(&format!("DELETE FROM {table}"), []).unwrap();
+                if vendor_cost {
+                    assert!(insert(&[*kind], quantity, -1).is_err(), "{table} accepted a negative position");
+                }
             }
             for quantity in [0, -1] {
-                assert!(insert(&[column], quantity).is_err(), "{table} accepted {quantity}");
+                assert!(insert(&[*kind], quantity, 0).is_err(), "{table} accepted quantity {quantity}");
             }
-            for other in &columns[position + 1..] {
-                assert!(insert(&[column, other], 1).is_err(), "{table} accepted {column} and {other}");
+            for other in &kinds[position + 1..] {
+                assert!(insert(&[*kind, *other], 1, 0).is_err(), "{table} accepted {kind:?} and {other:?}");
             }
         }
-        assert!(insert(&["currency_id"], 1).is_err(), "{table} accepted vendor currency");
-        for (position, column) in columns.iter().enumerate() {
-            db.execute(&format!("INSERT INTO {table} ({owner},sort_order,quantity{extra_column},{column}) VALUES (1,?1,1{extra_value},1)"), [position as i64]).unwrap();
+        if !vendor_cost {
+            assert!(insert(&[CostLineKind::VendorCurrency], 1, 0).is_err(), "{table} accepted vendor currency");
+        }
+        for (position, kind) in kinds.iter().enumerate() {
+            insert(&[*kind], 1, position as i64).unwrap();
         }
     }
-    for (position, referenced_table) in ["item_rules", "item_lists", "items", "crafting_ingredients"].iter().enumerate()
-    {
-        db.execute(&format!("DELETE FROM {referenced_table} WHERE id=1"), []).unwrap();
-        for table in ["crafting_recipe_ingredients", "crafting_step_costs"] {
+    let mut removed = std::collections::BTreeSet::new();
+    for kind in [
+        CostLineKind::VendorCurrency,
+        CostLineKind::ItemRule,
+        CostLineKind::ItemList,
+        CostLineKind::Ingredient,
+        CostLineKind::Item,
+    ] {
+        db.execute(&format!("DELETE FROM {} WHERE id=1", kind.table_name()), []).unwrap();
+        removed.insert(kind);
+        for table in ["crafting_recipe_ingredients", "crafting_step_costs", "vendor_offer_costs"] {
+            let expected = CostLineKind::ALL
+                .iter()
+                .filter(|kind| {
+                    !removed.contains(kind) && (table == "vendor_offer_costs" || **kind != CostLineKind::VendorCurrency)
+                })
+                .count();
             assert_eq!(
                 db.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| row.get::<_, i64>(0)).unwrap(),
-                3 - position as i64
+                expected as i64,
+                "{table} after removing {kind:?}"
             );
         }
     }
@@ -947,10 +1047,10 @@ fn source_kinds_have_strict_tables_and_a_read_only_union() {
             .unwrap()
         {
             let (name, required, primary) = column.unwrap();
-            assert!(
-                required || primary || ["chest", "drop_text_segment", "source_match"].contains(&name.as_str()),
-                "{table}.{name} must be required"
-            );
+            let nullable = ["chest", "drop_text_segment", "source_match"].contains(&name.as_str())
+                || (table == "vendor_offer_costs"
+                    && ddo_model::enums::CostLineKind::ALL.iter().any(|kind| kind.column() == name));
+            assert_eq!(required || primary, !nullable, "{table}.{name}");
         }
     }
     assert_eq!(
@@ -1037,27 +1137,6 @@ fn deleting_loot_removes_only_its_own_source_rows() {
     );
     db.execute("DELETE FROM augments WHERE id = 1", []).unwrap();
     assert_eq!(db.query_row("SELECT COUNT(*) FROM sources", [], |row| row.get::<_, i64>(0)).unwrap(), 0);
-}
-
-#[test]
-fn vendor_offer_cost_constraints_reject_invalid_prices() {
-    let db = db_with_one_source_of_each_kind();
-    db.execute("INSERT INTO vendor_offers (id, vendor_id, item_id) VALUES (1, 1, 1)", []).unwrap();
-    for (kind, quantity, position) in
-        [("vendor_currency", 0, 0), ("vendor_currency", -1, 0), ("gold", 1, 0), ("vendor_currency", 1, -1)]
-    {
-        let error = db.execute(
-            "INSERT INTO vendor_offer_costs (offer_id, ingredient_kind, ingredient_id, quantity, sort_order) VALUES (1, ?1, 1, ?2, ?3)",
-            rusqlite::params![kind, quantity, position],
-        ).unwrap_err();
-        assert!(error.to_string().contains("CHECK constraint failed"), "{error}");
-    }
-    for (position, kind) in ["vendor_currency", "crafting_ingredient"].into_iter().enumerate() {
-        db.execute(
-            "INSERT INTO vendor_offer_costs (offer_id, ingredient_kind, ingredient_id, quantity, sort_order) VALUES (1, ?1, 1, ?2, ?3)",
-            rusqlite::params![kind, i64::MAX, position as i64],
-        ).unwrap();
-    }
 }
 
 #[test]
