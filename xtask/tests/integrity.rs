@@ -1852,6 +1852,56 @@ fn violation(check_name: &'static str, injected_sql: &str, offender_name: &'stat
     InjectedViolation { check_name, injected_sql: injected_sql.to_string(), offender_name, uses_authored_data: false }
 }
 
+fn rule_cost_statement_violations() -> Vec<InjectedViolation> {
+    [
+        "INSERT INTO crafting_recipe_ingredients(recipe_id,sort_order,quantity,item_rule_id)
+         SELECT recipe.id,COALESCE((SELECT MAX(sort_order) FROM crafting_recipe_ingredients WHERE recipe_id=recipe.id),-1)+1,1,(SELECT MIN(id) FROM item_rules)
+         FROM crafting_recipes recipe JOIN crafting_systems system ON system.id=recipe.system_id
+         WHERE system.slug='heroic-green-steel' ORDER BY recipe.id LIMIT 1;",
+        "INSERT INTO crafting_step_costs(step_id,tier,sort_order,quantity,item_rule_id)
+         SELECT step.id,'any',COALESCE((SELECT MAX(sort_order) FROM crafting_step_costs WHERE step_id=step.id AND tier='any'),-1)+1,1,(SELECT MIN(id) FROM item_rules)
+         FROM crafting_steps step JOIN crafting_systems system ON system.id=step.system_id
+         WHERE system.slug='heroic-green-steel' ORDER BY step.id LIMIT 1;",
+    ]
+    .into_iter()
+    .map(|sql| violation("crafting_systems_derive_or_state_item_facts", sql, "Heroic Green Steel"))
+    .collect()
+}
+
+#[test]
+fn stated_item_facts_reject_rule_costs_but_allow_lists() {
+    for violation in rule_cost_statement_violations() {
+        for is_rule in [true, false] {
+            let scratch = tempfile::tempdir().unwrap();
+            let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+            db.pragma_update(None, "foreign_keys", true).unwrap();
+            let before = integrity_report(&db, &fixture_options()).unwrap();
+            assert_eq!(before.outcome(violation.check_name).unwrap().status, CheckStatus::Passed);
+            let sql = if is_rule {
+                violation.injected_sql.clone()
+            } else {
+                violation.injected_sql.replace("item_rule_id", "item_list_id").replace("item_rules", "item_lists")
+            };
+            db.execute_batch(&sql).unwrap();
+            let report = integrity_report(&db, &fixture_options()).unwrap();
+            let outcome = report.outcome(violation.check_name).unwrap();
+            let expected = if is_rule { CheckStatus::Failed } else { CheckStatus::Passed };
+            assert_eq!(outcome.status, expected, "{sql}: {outcome}");
+            if is_rule {
+                assert!(
+                    outcome.offenders.iter().any(|row| row.name == violation.offender_name
+                        && row.detail == "stated no rule-based item application contradicts a rule cost"),
+                    "{outcome}"
+                );
+                db.execute("UPDATE crafting_systems SET can_apply_to_any_item=1 WHERE slug='heroic-green-steel'", [])
+                    .unwrap();
+                let repaired = integrity_report(&db, &fixture_options()).unwrap();
+                assert_eq!(repaired.outcome(violation.check_name).unwrap().status, CheckStatus::Passed);
+            }
+        }
+    }
+}
+
 #[test]
 fn augment_yields_require_a_step_and_allow_pure_steps() {
     let mut mismatches = Vec::new();
@@ -2651,29 +2701,15 @@ fn injected_violations() -> Vec<InjectedViolation> {
         "UPDATE effects SET verbose_name_template = '%b1 Echo echo +{1}' WHERE name = 'Command'",
         "Command",
     ));
-    let item_facts_without_placeholders = r#"
-        DROP VIEW crafting_system_item_facts;
-        CREATE VIEW crafting_system_item_facts AS
-        WITH evidence AS (
-            SELECT id AS crafting_system_id,
-                id IN (SELECT reach.crafting_system_id FROM crafting_system_items reach
-                       JOIN items item ON item.id = reach.item_id WHERE NOT item.is_legacy) AS has_items,
-                id IN (SELECT crafting_system_id FROM crafting_system_items) AS modeled_has_item_output,
-                id IN (SELECT system_id FROM (SELECT step.system_id, socket.item_id FROM crafting_steps step JOIN item_augment_slots socket ON socket.slot_id = step.slot_id)
-                       UNION SELECT recipe.system_id FROM crafting_recipe_effective_costs cost
-                       JOIN crafting_recipes recipe ON recipe.id = cost.recipe_id
-                       WHERE cost.item_id IS NOT NULL) AS modeled_has_item_input
-            FROM crafting_systems
-        )
-        SELECT evidence.*,
-            CASE WHEN evidence.has_items THEN evidence.modeled_has_item_input
-                 ELSE COALESCE(system.has_item_input, evidence.modeled_has_item_input) END AS has_item_input,
-            CASE WHEN evidence.has_items THEN 1
-                 ELSE COALESCE(system.has_item_output, evidence.modeled_has_item_output) END AS has_item_output,
-            CASE WHEN evidence.has_items THEN 0
-                 ELSE COALESCE(system.can_apply_to_any_item, 0) END AS can_apply_to_any_item
-        FROM evidence JOIN crafting_systems system ON system.id = evidence.crafting_system_id;
-    "#;
+    let fixture = Connection::open(fixture_db_built_once()).unwrap();
+    let facts_view: String = fixture
+        .query_row("SELECT sql FROM sqlite_schema WHERE type='view' AND name='crafting_system_item_facts'", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(facts_view.matches("ingredient.is_item_placeholder").count(), 2);
+    let item_facts_without_placeholders =
+        format!("DROP VIEW crafting_system_item_facts; {};", facts_view.replace("ingredient.is_item_placeholder", "0"));
     for (uses_authored_data, injected_sql, offender_name) in [
         (true, "UPDATE crafting_ingredients SET is_item_placeholder=1 WHERE slug='heroic-base-item';", "Epic Crafting"),
         (false, "DELETE FROM crafting_recipe_ingredients WHERE recipe_id IN (SELECT recipe.id FROM crafting_recipes recipe JOIN crafting_systems system ON system.id=recipe.system_id WHERE system.slug='catalyst-crafting');
@@ -2699,6 +2735,7 @@ fn injected_violations() -> Vec<InjectedViolation> {
         injected.uses_authored_data = true;
         violations.push(injected);
     }
+    violations.extend(rule_cost_statement_violations());
     for field in ["has_item_input", "has_item_output", "can_apply_to_any_item"] {
         let mut incomplete = violation(
             "crafting_systems_derive_or_state_item_facts",

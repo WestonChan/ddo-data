@@ -97,6 +97,12 @@ static DDL: LazyLock<String> = LazyLock::new(|| {
     let crafting_cost_columns = CostLineKind::crafting_kinds().map(CostLineKind::column).collect::<Vec<_>>().join(", ");
     let crafting_cost_projection =
         CostLineKind::crafting_kinds().map(|kind| format!("cost.{}", kind.column())).collect::<Vec<_>>().join(", ");
+    let item_input_cost = CostLineKind::crafting_kinds()
+        .filter(|kind| kind.is_item_input())
+        .map(|kind| format!("cost.{} IS NOT NULL", kind.column()))
+        .collect::<Vec<_>>()
+        .join(" OR ");
+    let item_rule_column = CostLineKind::ItemRule.column();
     let upgraded_items = "SELECT step.system_id, socket.item_id FROM crafting_steps step JOIN item_augment_slots socket ON socket.slot_id = step.slot_id";
     let correction_kind = sql_in_clause(CorrectionKind::ALL.iter().map(|k| k.as_str()));
     let saga_tier = sql_in_clause(SagaTier::ALL.iter().map(|t| t.as_str()));
@@ -1589,20 +1595,28 @@ UNION
 {upgraded_items};
 
 CREATE VIEW IF NOT EXISTS crafting_system_item_facts AS
-WITH evidence AS (
+WITH cost_evidence AS (
+    SELECT recipe.system_id,
+        ({item_input_cost} OR ingredient.is_item_placeholder) AS has_item_input,
+        cost.{item_rule_column} IS NOT NULL AS can_apply_to_any_item
+    FROM crafting_recipe_ingredients cost
+    JOIN crafting_recipes recipe ON recipe.id = cost.recipe_id
+    LEFT JOIN crafting_ingredients ingredient ON ingredient.id = cost.ingredient_id
+    UNION ALL
+    SELECT step.system_id,
+        ({item_input_cost} OR ingredient.is_item_placeholder),
+        cost.{item_rule_column} IS NOT NULL
+    FROM crafting_step_costs cost
+    JOIN crafting_steps step ON step.id = cost.step_id
+    LEFT JOIN crafting_ingredients ingredient ON ingredient.id = cost.ingredient_id
+), evidence AS (
     SELECT id AS crafting_system_id,
         id IN (SELECT reach.crafting_system_id FROM crafting_system_items reach
                JOIN items item ON item.id = reach.item_id WHERE NOT item.is_legacy) AS has_items,
         id IN (SELECT crafting_system_id FROM crafting_system_items) AS modeled_has_item_output,
         id IN (SELECT system_id FROM ({upgraded_items})
-               UNION SELECT recipe.system_id FROM crafting_recipe_ingredients cost
-               JOIN crafting_recipes recipe ON recipe.id = cost.recipe_id
-               LEFT JOIN crafting_ingredients ingredient ON ingredient.id = cost.ingredient_id
-               WHERE cost.item_id IS NOT NULL OR ingredient.is_item_placeholder
-               UNION SELECT step.system_id FROM crafting_step_costs cost
-               JOIN crafting_steps step ON step.id = cost.step_id
-               LEFT JOIN crafting_ingredients ingredient ON ingredient.id = cost.ingredient_id
-               WHERE cost.item_id IS NOT NULL OR ingredient.is_item_placeholder) AS modeled_has_item_input
+               UNION SELECT system_id FROM cost_evidence WHERE has_item_input) AS modeled_has_item_input,
+        id IN (SELECT system_id FROM cost_evidence WHERE can_apply_to_any_item) AS modeled_can_apply_to_any_item
     FROM crafting_systems
 )
 SELECT evidence.*,
@@ -1610,7 +1624,7 @@ SELECT evidence.*,
          ELSE COALESCE(system.has_item_input, evidence.modeled_has_item_input) END AS has_item_input,
     CASE WHEN evidence.has_items THEN 1
          ELSE COALESCE(system.has_item_output, evidence.modeled_has_item_output) END AS has_item_output,
-    CASE WHEN evidence.has_items THEN 0
+    CASE WHEN evidence.has_items THEN evidence.modeled_can_apply_to_any_item
          ELSE COALESCE(system.can_apply_to_any_item, 0) END AS can_apply_to_any_item
 FROM evidence JOIN crafting_systems system ON system.id = evidence.crafting_system_id;
 

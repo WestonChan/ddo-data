@@ -485,6 +485,68 @@ fn crafting_schema_db() -> Connection {
 }
 
 #[test]
+fn can_apply_to_any_item_follows_rule_cost_lines() {
+    let mut mismatches = Vec::new();
+    for (cost_table, has_recipe) in
+        [("crafting_recipe_ingredients", true), ("crafting_step_costs", true), ("crafting_step_costs", false)]
+    {
+        for (reference_column, takes_items, accepts_rule) in [
+            ("ingredient_id", false, false),
+            ("item_id", true, false),
+            ("item_list_id", true, false),
+            ("item_rule_id", true, true),
+        ] {
+            let db = crafting_schema_db();
+            db.execute_batch(
+                "INSERT INTO crafting_outputs (crafting_system_id,owner_kind,owner_id) VALUES (1,'item',1);
+                INSERT INTO item_lists (id,slug,name) VALUES (1,'choices','Choices');
+                INSERT INTO item_list_members (list_id,item_id,sort_order) VALUES (1,1,0);
+                INSERT INTO item_rules (id,slug,name) VALUES (1,'equipment','Equipment');
+                INSERT INTO item_rule_alternatives (item_rule_id,sort_order) VALUES (1,0);",
+            )
+            .unwrap();
+            if !has_recipe {
+                db.execute("DELETE FROM crafting_recipes", []).unwrap();
+            }
+            let (owner_column, tier_column, tier_value) = if cost_table == "crafting_step_costs" {
+                ("step_id", ",tier", ",'any'")
+            } else {
+                ("recipe_id", "", "")
+            };
+            let facts = || {
+                db.query_row("SELECT has_items,has_item_input,has_item_output,can_apply_to_any_item FROM crafting_system_item_facts WHERE crafting_system_id=1", [], |row| Ok((row.get::<_,bool>(0)?,row.get::<_,bool>(1)?,row.get::<_,bool>(2)?,row.get::<_,bool>(3)?))).unwrap()
+            };
+            assert_eq!(facts(), (true, false, true, false));
+            db.execute(&format!("INSERT INTO {cost_table} ({owner_column},sort_order,quantity{tier_column},{reference_column}) VALUES (1,0,1{tier_value},1)"), []).unwrap();
+            let expected = (true, takes_items, true, accepts_rule);
+            let actual = facts();
+            if actual != expected {
+                mismatches.push(format!(
+                    "{cost_table}.{reference_column}, has_recipe={has_recipe}: expected {expected:?}, got {actual:?}"
+                ));
+            }
+            db.execute(&format!("DELETE FROM {cost_table}"), []).unwrap();
+            assert_eq!(facts(), (true, false, true, false), "deleted {cost_table}.{reference_column}");
+        }
+    }
+    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
+    for has_item_input in [false, true] {
+        for has_item_output in [false, true] {
+            for can_apply_to_any_item in [false, true] {
+                let db = crafting_schema_db();
+                db.execute_batch("INSERT INTO item_rules (id,slug,name) VALUES (1,'equipment','Equipment');
+                    INSERT INTO item_rule_alternatives (item_rule_id,sort_order) VALUES (1,0);
+                    INSERT INTO crafting_recipes (id,system_id,tier,option,sort_order) VALUES (2,2,'any','Attune',0);
+                    INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,quantity,item_rule_id) VALUES (2,0,1,1);").unwrap();
+                db.execute("UPDATE crafting_systems SET has_item_input=?1,has_item_output=?2,can_apply_to_any_item=?3 WHERE id=2", rusqlite::params![has_item_input,has_item_output,can_apply_to_any_item]).unwrap();
+                let actual = db.query_row("SELECT has_items,has_item_input,has_item_output,can_apply_to_any_item FROM crafting_system_item_facts WHERE crafting_system_id=2", [], |row| Ok((row.get::<_,bool>(0)?,row.get::<_,bool>(1)?,row.get::<_,bool>(2)?,row.get::<_,bool>(3)?))).unwrap();
+                assert_eq!(actual, (false, has_item_input, has_item_output, can_apply_to_any_item));
+            }
+        }
+    }
+}
+
+#[test]
 fn crafting_steps_consumed_outputs_is_a_positive_count() {
     let db = crafting_schema_db();
     for quantity in [None, Some(1), Some(2), Some(i64::MAX)] {

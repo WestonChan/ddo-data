@@ -327,12 +327,14 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
                  WHEN system.has_item_input IS NULL OR system.has_item_output IS NULL OR system.can_apply_to_any_item IS NULL
                     THEN 'no item and incomplete item facts'
                  WHEN system.has_item_input=0 AND facts.modeled_has_item_input THEN 'stated no item input contradicts modeled item input'
-                 ELSE 'stated no item output contradicts modeled item output' END
+                 WHEN system.has_item_output=0 AND facts.modeled_has_item_output THEN 'stated no item output contradicts modeled item output'
+                 ELSE 'stated no rule-based item application contradicts a rule cost' END
             FROM crafting_systems system JOIN crafting_system_item_facts facts ON facts.crafting_system_id=system.id
             WHERE (facts.has_items AND (system.has_item_input IS NOT NULL OR system.has_item_output IS NOT NULL OR system.can_apply_to_any_item IS NOT NULL))
                OR (NOT facts.has_items AND (system.has_item_input IS NULL OR system.has_item_output IS NULL OR system.can_apply_to_any_item IS NULL))
                OR (system.has_item_input=0 AND facts.modeled_has_item_input)
                OR (system.has_item_output=0 AND facts.modeled_has_item_output)
+               OR (system.can_apply_to_any_item=0 AND facts.modeled_can_apply_to_any_item)
             ORDER BY system.name"),
     ).showing_every_offender(),
     IntegrityCheck::hard(
