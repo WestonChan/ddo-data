@@ -45,6 +45,15 @@ fn eschew_elements() -> Vec<&'static str> {
 }
 
 fn eschew_build(elements: &[&str], first: bool, corrections: &Corrections) -> Result<Connection, String> {
+    eschew_build_with(elements, first, corrections, |_| {})
+}
+
+fn eschew_build_with(
+    elements: &[&str],
+    first: bool,
+    corrections: &Corrections,
+    edit_source: impl FnOnce(&std::path::Path),
+) -> Result<Connection, String> {
     let source = fixture::xml_source();
     let path = source.path().join("Feats.xml");
     let original = std::fs::read_to_string(&path).unwrap();
@@ -55,6 +64,7 @@ fn eschew_build(elements: &[&str], first: bool, corrections: &Corrections) -> Re
         original.replace("</Feats>", &format!("{inserted}</Feats>"))
     };
     std::fs::write(path, edited).unwrap();
+    edit_source(source.path());
     let mut db = Connection::open_in_memory().unwrap();
     build_database(
         fixture::groupings(),
@@ -188,6 +198,55 @@ fn eschew_changed_descriptions_name_both_unclaimed_rows() {
     ] {
         assert!(error.contains(expected), "missing {expected:?}: {error}");
     }
+}
+
+#[test]
+fn identity_problems_include_missing_feats_and_reworded_augments() {
+    let elements = eschew_elements();
+    let error = eschew_build_with(&elements[..1], false, &Corrections::default(), reword_earth_fortitude).unwrap_err();
+    assert_cross_table_identity_problems(&error, 1);
+}
+
+#[test]
+fn identity_problems_include_surplus_feats_and_reworded_augments() {
+    let elements = eschew_elements();
+    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let unclaimed = elements[0].replacen(description, "Unclaimed Eschew text", 1);
+    for surplus_count in [1, 2] {
+        for unclaimed_count in [0, 3] {
+            let mut inserted = elements.clone();
+            inserted.extend(vec![elements[1]; surplus_count]);
+            inserted.extend(vec![unclaimed.as_str(); unclaimed_count]);
+            let error =
+                eschew_build_with(&inserted, false, &Corrections::default(), reword_earth_fortitude).unwrap_err();
+            assert_cross_table_identity_problems(&error, inserted.len());
+        }
+    }
+}
+
+fn reword_earth_fortitude(source: &std::path::Path) {
+    let path = source.join("Augments/Greensteel_Heroic.Augments.xml");
+    let original = std::fs::read_to_string(&path).unwrap();
+    let description = "Fortitude Save +5: +5 Resistance bonus to your Fortitude save.\nEarth:Opposition:Ethereal";
+    assert_eq!(original.matches(description).count(), 1);
+    std::fs::write(path, original.replace(description, "Reworded Earth Fortitude text")).unwrap();
+}
+
+fn assert_cross_table_identity_problems(error: &str, inserted_feats: usize) {
+    for expected in ["upstream_id 742", "upstream_id 31", "upstream_id 32", "Reworded Earth Fortitude text"] {
+        assert!(error.contains(expected), "missing {expected:?}: {error}");
+    }
+    let lines: Vec<_> = error.lines().collect();
+    assert_eq!(lines.len(), 3, "{error}");
+    assert_eq!(lines[0], "2 XML identity problems:");
+    assert!(lines[1].starts_with("augments:") && lines[1].contains("Add an entry"), "{error}");
+    assert!(lines[2].starts_with("feats:") && !lines[2].contains("Add an entry"), "{error}");
+    assert!(lines[2].ends_with("See docs/update-from-maetrim.md for what to do."), "{error}");
+    let preceding = feats::parse(&data_files_fixture_dir().join("Feats.xml")).unwrap().len();
+    for position in 1..=inserted_feats {
+        assert!(lines[2].contains(&format!("row {} (name \"Eschew Materials\"", preceding + position)), "{error}");
+    }
+    assert!(!error.contains("row being inserted"), "{error}");
 }
 
 #[test]

@@ -594,9 +594,10 @@ pub(crate) fn build_with_wiki_references(
         ))?;
     }
     crate::tree::reject_row_ids_outside_their_provenance_range(&transaction)?;
-    crate::tree::assign_xml_entity_slugs(&transaction, &writer.written.xml_identity_rows)?;
+    let annotations = crate::tree::EntityAnnotations::from_xml_inputs(&transaction, &writer.written.xml_identity_rows)?;
+    crate::tree::assign_xml_entity_slugs(&transaction, &annotations)?;
     corrections::record_built_item_effect_values(&transaction)?;
-    crate::tree::store_xml_annotations(&transaction, &writer.written.xml_identity_rows)?;
+    crate::tree::store_xml_annotations(&transaction, &annotations)?;
     crate::loot_sources::reject_missing_source_references(&transaction)?;
     report.derived_effect_lines = std::mem::take(&mut writer.derived_effect_lines);
     report.line_splits = std::mem::take(&mut writer.line_splits);

@@ -126,7 +126,7 @@ impl TableWriter<'_> {
         level: Option<i64>,
         family: &str,
     ) -> Result<String> {
-        let preferred = self.written.xml_identity_rows.next_slug("augments", name, description)?;
+        let preferred = self.written.xml_identity_rows.next_slug("augments", name, description);
         std::iter::once(preferred)
             .chain(
                 crate::tree::augment_slug_candidates(name, description.unwrap_or_default(), level, family)

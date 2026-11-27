@@ -26,7 +26,7 @@ impl TableWriter<'_> {
             None => (None, false),
         };
         let description = trimmed_non_empty(feat.description.as_deref());
-        let identity = self.written.xml_identity_rows.next_slug("feats", &feat.name, description)?;
+        let identity = self.written.xml_identity_rows.next_slug("feats", &feat.name, description);
         self.transaction
             .execute(
                 "INSERT INTO feats (name, source_kind, source_id, description, icon, acquire, max_times_acquire, sphere,

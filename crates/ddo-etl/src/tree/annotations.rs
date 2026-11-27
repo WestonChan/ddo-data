@@ -153,7 +153,7 @@ pub(super) fn wiki_url_for_name(table: &str, name: &str) -> Option<String> {
 }
 
 #[derive(Default, Serialize, Deserialize)]
-pub(super) struct EntityAnnotations {
+pub(crate) struct EntityAnnotations {
     pub(super) files: BTreeMap<String, String>,
     pub(super) entities: BTreeMap<String, EntityAnnotation>,
 }
@@ -188,7 +188,7 @@ fn entity_key(table: &str, id: i64) -> String {
 }
 
 impl EntityAnnotations {
-    pub(super) fn from_xml_inputs(db: &Connection, written: &super::xml_slugs::XmlIdentityRows) -> Result<Self> {
+    pub(crate) fn from_xml_inputs(db: &Connection, written: &super::xml_slugs::XmlIdentityRows) -> Result<Self> {
         let catalog = super::xml_slugs::xml_identities();
         let mut metadata = Self::default();
         metadata.files.insert(
@@ -196,9 +196,17 @@ impl EntityAnnotations {
             toml::to_string(&super::kinds::SourceAliasesFile::from_xml()?)?,
         );
         let tables: super::BTreeSet<_> = catalog.entity.iter().map(|entry| entry.table.as_str()).collect();
+        let mut problems = super::xml_slugs::XmlIdentityProblems::default();
         for table in tables {
             let rows = written.table_rows(db, table)?;
-            for (id, identity) in super::xml_slugs::xml_identity_pairs(catalog, table, &rows)? {
+            let pairs = match super::xml_slugs::xml_identity_pairs(catalog, table, &rows) {
+                Ok(pairs) => pairs,
+                Err(table_problems) => {
+                    problems.messages.extend(table_problems.messages);
+                    continue;
+                }
+            };
+            for (id, identity) in pairs {
                 metadata.entities.insert(
                     entity_key(table, id),
                     EntityAnnotation {
@@ -213,7 +221,11 @@ impl EntityAnnotations {
                 );
             }
         }
-        Ok(metadata)
+        if problems.messages.is_empty() {
+            Ok(metadata)
+        } else {
+            Err(problems.into())
+        }
     }
 
     pub(super) fn entity(&self, table: &str, id: i64) -> Option<&EntityAnnotation> {

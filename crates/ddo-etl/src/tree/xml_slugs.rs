@@ -89,7 +89,7 @@ impl XmlIdentityRows {
             .insert(id, XmlIdentityInput { id, name: name.into(), description: description.map(str::to_owned) });
     }
 
-    pub(crate) fn next_slug(&self, table: &str, name: &str, description: Option<&str>) -> Result<String> {
+    pub(crate) fn next_slug(&self, table: &str, name: &str, description: Option<&str>) -> String {
         let catalog = xml_identities();
         let claiming = claiming_xml_identities(catalog, table, name, description);
         let preceding: Vec<_> = self
@@ -100,25 +100,18 @@ impl XmlIdentityRows {
             .filter(|row| row.name == name)
             .collect();
         if let Some(first) = claiming.first() {
-            let same_claim: Vec<_> = preceding
+            let same_claim_count = preceding
                 .iter()
                 .filter(|row| {
                     claiming_xml_identities(catalog, table, name, row.description.as_deref())
                         .first()
                         .is_some_and(|entry| std::ptr::eq(*entry, *first))
                 })
-                .collect();
-            if same_claim.len() >= claiming.len() {
-                let mut rows: Vec<_> = same_claim.iter().map(|row| row.diagnostic()).collect();
-                rows.push(format!("row being inserted (name {name:?}, description {description:?})"));
-                let unclaimed: Vec<_> = preceding
-                    .iter()
-                    .filter(|row| claiming_xml_identities(catalog, table, name, row.description.as_deref()).is_empty())
-                    .map(|row| row.diagnostic())
-                    .collect();
-                return Err(identity_count_error(table, name, &claiming, &rows, &unclaimed));
-            }
-            return Ok(identity_slug(table, name, claiming[same_claim.len()].variant.as_deref()));
+                .count();
+            return claiming.get(same_claim_count).map_or_else(
+                || format!("{}:surplus:{}", identity_slug(table, name, None), preceding.len() + 1),
+                |entry| identity_slug(table, name, entry.variant.as_deref()),
+            );
         }
         let base = identity_slug(table, name, None);
         if table == "feats" && catalog.entity.iter().any(|entry| entry.table == table && entry.name == name) {
@@ -127,10 +120,10 @@ impl XmlIdentityRows {
                 .filter(|row| claiming_xml_identities(catalog, table, name, row.description.as_deref()).is_empty())
                 .count();
             if unclaimed_count > 0 {
-                return Ok(format!("{base}-{}", unclaimed_count + 1));
+                return format!("{base}-{}", unclaimed_count + 1);
             }
         }
-        Ok(base)
+        base
     }
 
     pub(super) fn table_rows(&self, db: &Connection, table: &str) -> Result<Vec<XmlIdentityInput>> {
@@ -152,6 +145,22 @@ impl XmlIdentityRows {
 
 const XML_IDENTITY_CATALOG_PATH: &str = "crates/ddo-etl/data/xml_identity.toml";
 
+#[derive(Debug, Default)]
+pub(super) struct XmlIdentityProblems {
+    pub(super) messages: Vec<String>,
+}
+
+impl std::fmt::Display for XmlIdentityProblems {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if self.messages.len() > 1 {
+            writeln!(formatter, "{} XML identity problems:", self.messages.len())?;
+        }
+        formatter.write_str(&self.messages.join("\n"))
+    }
+}
+
+impl std::error::Error for XmlIdentityProblems {}
+
 fn identity_entry_diagnostics(entries: &[&XmlIdentity]) -> String {
     entries
         .iter()
@@ -165,13 +174,13 @@ fn identity_entry_diagnostics(entries: &[&XmlIdentity]) -> String {
         .join(", ")
 }
 
-fn identity_count_error(
+fn identity_count_message(
     table: &str,
     name: &str,
     entries: &[&XmlIdentity],
     rows: &[String],
     unclaimed: &[String],
-) -> anyhow::Error {
+) -> String {
     let (row_noun, sharing_verb) = if rows.len() == 1 { ("row", "shares") } else { ("rows", "share") };
     let entry_noun = if entries.len() == 1 { "entry" } else { "entries" };
     let unclaimed_clause = if unclaimed.is_empty() {
@@ -179,7 +188,7 @@ fn identity_count_error(
     } else {
         format!(" Unclaimed rows of this name: [{}].", unclaimed.join(", "))
     };
-    anyhow::anyhow!("{table}: {} {row_noun} named {name:?} {sharing_verb} description {:?} ({}) but {XML_IDENTITY_CATALOG_PATH} holds {} {entry_noun} for them ({}).{unclaimed_clause} See docs/update-from-maetrim.md for what to do.",
+    format!("{table}: {} {row_noun} named {name:?} {sharing_verb} description {:?} ({}) but {XML_IDENTITY_CATALOG_PATH} holds {} {entry_noun} for them ({}).{unclaimed_clause} See docs/update-from-maetrim.md for what to do.",
         rows.len(), entries[0].description, rows.join(", "), entries.len(), identity_entry_diagnostics(entries))
 }
 
@@ -187,16 +196,19 @@ pub(super) fn xml_identity_pairs<'a>(
     catalog: &'a XmlIdentityCatalog,
     table: &str,
     rows: &[XmlIdentityInput],
-) -> Result<Vec<(i64, &'a XmlIdentity)>> {
+) -> Result<Vec<(i64, &'a XmlIdentity)>, XmlIdentityProblems> {
     let mut entries_by_name = BTreeMap::<&str, Vec<&XmlIdentity>>::new();
     for entry in catalog.entity.iter().filter(|entry| entry.table == table) {
         entries_by_name.entry(&entry.name).or_default().push(entry);
     }
     let mut pairs = Vec::new();
+    let mut problems = XmlIdentityProblems::default();
     for (name, entries) in entries_by_name {
         let mut rows_by_claim = BTreeMap::<Option<&str>, Vec<&XmlIdentityInput>>::new();
         let mut unclaimed = Vec::new();
-        for row in rows.iter().filter(|row| row.name == name) {
+        let mut named_rows: Vec<_> = rows.iter().filter(|row| row.name == name).collect();
+        named_rows.sort_by_key(|row| row.id);
+        for row in named_rows {
             if let Some(entry) = claiming_xml_identities(catalog, table, name, row.description.as_deref()).first() {
                 rows_by_claim.entry(entry.description.as_deref()).or_default().push(row);
             } else {
@@ -210,28 +222,34 @@ pub(super) fn xml_identity_pairs<'a>(
         let mut unused = Vec::new();
         for (description, mut claiming) in entries_by_claim {
             claiming.sort_by_key(|entry| entry.upstream_id);
-            let mut claimed = rows_by_claim.remove(&description).unwrap_or_default();
+            let claimed = rows_by_claim.remove(&description).unwrap_or_default();
             if claimed.is_empty() {
                 unused.extend(claiming);
                 continue;
             }
             if claimed.len() != claiming.len() {
-                return Err(identity_count_error(
+                problems.messages.push(identity_count_message(
                     table,
                     name,
                     &claiming,
                     &claimed.iter().map(|row| row.diagnostic()).collect::<Vec<_>>(),
                     &unclaimed,
                 ));
+                continue;
             }
-            claimed.sort_by_key(|row| row.id);
             pairs.extend(claimed.into_iter().zip(claiming).map(|(row, entry)| (row.id, entry)));
         }
-        ensure!(unused.is_empty() || unclaimed.is_empty(),
+        if !unused.is_empty() && !unclaimed.is_empty() {
+            problems.messages.push(format!(
             "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries without rows [{}]; rows without entries [{}]. Add an entry for each unclaimed row and keep the old entry until this import has landed. If it is the same row with new text, give the new entry the old entry's variant, removed and citation rows. If he replaced the row with a different one, give it a new variant.",
-            identity_entry_diagnostics(&unused), unclaimed.join(", "));
+            identity_entry_diagnostics(&unused), unclaimed.join(", ")));
+        }
     }
-    Ok(pairs)
+    if problems.messages.is_empty() {
+        Ok(pairs)
+    } else {
+        Err(problems)
+    }
 }
 
 pub(crate) fn xml_overlay_id(table: &str, identity_slug: &str) -> Result<i64> {
@@ -325,21 +343,19 @@ pub(crate) fn insert_entity_identities(db: &Connection) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn store_xml_annotations(db: &Connection, written: &XmlIdentityRows) -> Result<()> {
-    let metadata = annotations::EntityAnnotations::from_xml_inputs(db, written)?;
+pub(crate) fn store_xml_annotations(db: &Connection, metadata: &annotations::EntityAnnotations) -> Result<()> {
     metadata.store(db)?;
     annotations::store_xml_pack_exceptions(db)
 }
 
-pub(crate) fn assign_xml_entity_slugs(db: &Connection, written: &XmlIdentityRows) -> Result<()> {
-    let metadata = annotations::EntityAnnotations::from_xml_inputs(db, written)?;
+pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::EntityAnnotations) -> Result<()> {
     let qualified_rows: BTreeSet<_> = metadata
         .entities
         .iter()
         .filter(|(_, annotation)| annotation.variant.is_some())
         .map(|(key, _)| key.clone())
         .collect();
-    for (key, annotation) in metadata.entities {
+    for (key, annotation) in &metadata.entities {
         if annotation.variant.is_none() {
             continue;
         }
@@ -924,6 +940,92 @@ mod overlay_identity_tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn overlay_identity_reports_every_augment_problem() {
+        assert_table_identity_problems("augments", ["+1 Exceptional Fortitude Save", "+5 Fortitude Save"]);
+    }
+
+    #[test]
+    fn overlay_identity_reports_every_feat_problem() {
+        assert_table_identity_problems("feats", ["Eschew Materials", "Lay on Hands"]);
+    }
+
+    fn assert_table_identity_problems(table: &str, names: [&str; 2]) {
+        let catalog = xml_identities();
+        let mut rows = Vec::new();
+        let mut messages = Vec::new();
+        for name in names {
+            let entries: Vec<_> =
+                catalog.entity.iter().filter(|entry| entry.table == table && entry.name == name).collect();
+            let mut descriptions: Vec<_> = entries.iter().map(|entry| entry.description.as_deref()).collect();
+            if name == "Eschew Materials" {
+                descriptions.pop();
+            } else {
+                descriptions[0] = Some("Reworded upstream text");
+            }
+            let mut named_rows = identity_rows(name, &descriptions);
+            for row in &mut named_rows {
+                row.id += rows.len() as i64;
+            }
+            let message = xml_identity_pairs(catalog, table, &named_rows).err().unwrap().to_string();
+            assert_eq!(message.lines().count(), 1, "{message}");
+            messages.push(message);
+            rows.extend(named_rows);
+        }
+        let error = xml_identity_pairs(catalog, table, &rows).err().unwrap().to_string();
+        for message in &messages {
+            assert!(error.contains(message), "missing {message:?}: {error}");
+        }
+        assert_eq!(error, format!("2 XML identity problems:\n{}", messages.join("\n")));
+    }
+
+    #[test]
+    fn overlay_identity_reports_short_claim_before_unused_claims_of_the_same_name() {
+        for_each_identity_catalogue(|catalog| {
+            let mut entries_by_name = super::BTreeMap::<_, Vec<_>>::new();
+            for entry in &catalog.entity {
+                entries_by_name.entry((entry.table.as_str(), entry.name.as_str())).or_default().push(entry);
+            }
+            for ((table, name), entries) in entries_by_name {
+                let claims = identity_claims(&entries);
+                if claims.len() < 2 || claims.iter().any(|claim| claim[0].description.is_none()) {
+                    continue;
+                }
+                for claim in claims.iter().filter(|claim| claim.len() >= 2) {
+                    let description = claim[0].description.as_deref();
+                    let unused: Vec<_> =
+                        entries.iter().copied().filter(|entry| entry.description.as_deref() != description).collect();
+                    let mut descriptions = vec![description; claim.len() - 1];
+                    descriptions.push(Some("Uncatalogued revised description"));
+                    let rows = identity_rows(name, &descriptions);
+                    let mut count_only = descriptions.clone();
+                    count_only.extend(unused.iter().map(|entry| entry.description.as_deref()));
+                    let count_message = identity_pairing_error(
+                        catalog,
+                        table,
+                        &identity_rows(name, &count_only),
+                        claim,
+                        &(0..rows.len()).collect::<Vec<_>>(),
+                        &format!("{} row", claim.len() - 1),
+                    );
+                    let mut unmatched_only = descriptions.clone();
+                    unmatched_only.push(description);
+                    let unmatched_message = identity_pairing_error(
+                        catalog,
+                        table,
+                        &identity_rows(name, &unmatched_only),
+                        &unused,
+                        &[claim.len() - 1],
+                        "entries without rows",
+                    );
+                    let error = xml_identity_pairs(catalog, table, &rows).err().unwrap().to_string();
+                    assert!(error.contains(&unmatched_message), "{error}");
+                    assert_eq!(error, format!("2 XML identity problems:\n{count_message}\n{unmatched_message}"));
+                }
+            }
+        });
     }
 
     #[test]
