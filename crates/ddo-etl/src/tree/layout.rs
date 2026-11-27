@@ -170,11 +170,11 @@ fn narrowest_folder(
             let pack = common_pack_folder(items.iter().map(|id| &paths[&("items".into(), *id)]));
             Ok(pack.join("sockets").join(slug(label)))
         }
-        FolderPlacement::ReferencedRecord { owners, local_folder, common_folder } => Ok(if owners.len() == 1 {
-            paths[owners.first().unwrap()].parent().unwrap().join(local_folder)
-        } else {
-            common_pack_folder(owners.iter().map(|owner| &paths[owner])).join(common_folder)
-        }),
+        FolderPlacement::ReferencedRecord { owners, local_folder, common_folder } => Ok(referenced_record_folder(
+            &owners.iter().map(|owner| paths[owner].clone()).collect(),
+            local_folder,
+            common_folder,
+        )),
         FolderPlacement::Pack(name) => Ok(folders[name].clone()),
         FolderPlacement::Quest { pack, patron, identity } => {
             let mut parent = pack.map_or_else(|| PathBuf::from("packs/shared"), |pack| folders[pack].clone());
@@ -299,6 +299,14 @@ fn narrowest_folder(
     }
 }
 
+fn referenced_record_folder(owner_paths: &BTreeSet<PathBuf>, local_folder: &str, common_folder: &str) -> PathBuf {
+    if owner_paths.len() == 1 {
+        owner_paths.first().unwrap().parent().unwrap().join(local_folder)
+    } else {
+        common_pack_folder(owner_paths.iter()).join(common_folder)
+    }
+}
+
 fn common_pack_folder<'a>(paths: impl Iterator<Item = &'a PathBuf>) -> PathBuf {
     let packs = paths.map(|path| pack_folder(path)).collect::<BTreeSet<_>>();
     if packs.len() == 1 && packs.first().unwrap() != Path::new("packs/unsourced") {
@@ -342,7 +350,12 @@ fn pack_folder(path: &Path) -> PathBuf {
     pack
 }
 
-pub(super) fn expected_reference_path(table: &str, name: &str, referring: &Path) -> Result<PathBuf> {
+pub(super) fn expected_reference_path(
+    table: &str,
+    name: &str,
+    referring: &Path,
+    owner_paths: &BTreeSet<PathBuf>,
+) -> Result<PathBuf> {
     if let Ok(path) = fixed_data_file(table) {
         return Ok(path.to_path_buf());
     }
@@ -373,7 +386,8 @@ pub(super) fn expected_reference_path(table: &str, name: &str, referring: &Path)
             ))
         }
         "item_lists" | "item_rules" => {
-            return Ok(folders["referencing pack"].join(table.replace('_', "-")).join(format!("{identity}.toml")));
+            let folder = table.replace('_', "-");
+            return Ok(referenced_record_folder(owner_paths, &folder, &folder).join(format!("{identity}.toml")));
         }
         "effects" => Some((FolderPlacement::Effect(""), format!("{identity}.toml"))),
         "effect_tier_groups" => Some((FolderPlacement::Effect("tiers"), format!("{identity}.toml"))),

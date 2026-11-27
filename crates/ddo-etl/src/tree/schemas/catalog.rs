@@ -23,12 +23,14 @@ struct Reference {
     name: String,
     path: PathBuf,
     location: String,
+    cost_owner: Option<(String, String)>,
 }
 
 struct DocumentContext<'a> {
     path: &'a Path,
     schema: &'a serde_json::Value,
     fallback: Option<&'a str>,
+    cost_owner: Option<(&'a str, &'a str)>,
 }
 
 #[derive(Default)]
@@ -88,7 +90,7 @@ impl Catalog {
         let schema = schemas::file_schema(kind);
         let fallback =
             PARAMETERIZED_ENTITY_KINDS.iter().find_map(|(file_kind, table)| (*file_kind == kind).then_some(*table));
-        self.visit(&DocumentContext { path, schema, fallback }, schema, &document, "", "");
+        self.visit(&DocumentContext { path, schema, fallback, cost_owner: None }, schema, &document, "", "");
         Ok(())
     }
 
@@ -100,7 +102,7 @@ impl Catalog {
         location: &str,
         owner_slug: &str,
     ) {
-        let DocumentContext { path, schema, fallback } = *context;
+        let DocumentContext { path, schema, fallback, cost_owner } = *context;
         let node = definition(schema, node);
         if let Some(table) = node["x-reference-kind"].as_str() {
             if let Some(name) = value.as_str().filter(|name| Some(*name) != node["x-null-reference"].as_str()) {
@@ -109,6 +111,7 @@ impl Catalog {
                     name: name.into(),
                     path: path.into(),
                     location: location.into(),
+                    cost_owner: cost_owner.map(|(table, name)| (table.into(), name.into())),
                 });
             } else if let Some(names) = value.as_array() {
                 for (index, name) in names.iter().enumerate() {
@@ -118,6 +121,7 @@ impl Catalog {
                             name: name.into(),
                             path: path.into(),
                             location: format!("{location} {}", index + 1),
+                            cost_owner: cost_owner.map(|(table, name)| (table.into(), name.into())),
                         });
                     }
                 }
@@ -137,6 +141,7 @@ impl Catalog {
                                 name: name.into(),
                                 path: path.into(),
                                 location: location.into(),
+                                cost_owner: cost_owner.map(|(table, name)| (table.into(), name.into())),
                             });
                         }
                     } else {
@@ -145,6 +150,16 @@ impl Catalog {
                 }
             }
             let table = node["x-table"].as_str().or(fallback);
+            let cost_owner = if node["x-source-reference"].as_bool() == Some(true)
+                && fields.get("kind").and_then(toml::Value::as_str) == Some("vendor")
+            {
+                fields.get("name").and_then(toml::Value::as_str).map(|name| ("vendors", name))
+            } else if let Some(table) = table.filter(|table| matches!(*table, "crafting_systems" | "vendors")) {
+                fields.get("name").and_then(toml::Value::as_str).map(|name| (table, name))
+            } else {
+                cost_owner
+            };
+            let child_context = DocumentContext { cost_owner, ..*context };
             let mut child_owner = owner_slug.to_string();
             if let Some(table) = table.filter(|table| {
                 crate::tree::NAMED_ENTITY_TABLES.contains(table)
@@ -193,7 +208,7 @@ impl Catalog {
                     } else {
                         location.to_string()
                     };
-                    self.visit(context, property, child, &child_location, &child_owner);
+                    self.visit(&child_context, property, child, &child_location, &child_owner);
                 }
             }
         } else if let Some(rows) = value.as_array() {
@@ -241,11 +256,21 @@ impl Catalog {
                 .take(3)
                 .map(|entity| format!("{} ({})", entity.name, entity.path.display()))
                 .collect::<Vec<_>>();
+            let owner_paths = self
+                .references
+                .iter()
+                .filter(|usage| usage.table == reference.table && usage.name == reference.name)
+                .filter_map(|usage| usage.cost_owner.as_ref())
+                .filter_map(|(table, name)| {
+                    self.entities.iter().find(|entity| entity.table == *table && entity.name == *name)
+                })
+                .map(|entity| entity.path.clone())
+                .collect();
             let expected = reference
                 .table
                 .split('|')
                 .map(|table| {
-                    crate::tree::layout::expected_reference_path(table, &reference.name, &reference.path)
+                    crate::tree::layout::expected_reference_path(table, &reference.name, &reference.path, &owner_paths)
                         .map(|path| path.display().to_string())
                 })
                 .collect::<Result<Vec<_>>>()?

@@ -1016,6 +1016,85 @@ fn a_file_named_off_its_slug_fails_the_build_naming_the_expected_slug() {
 }
 
 #[test]
+fn missing_cost_definitions_follow_the_export_placement() {
+    for kind in ["item_list", "item_rule"] {
+        for owner in ["recipe", "step", "vendor", "shared"] {
+            fixture::database(|root| {
+                let system_path = "packs/shared/crafting/test-upgrade-altar/crafting.toml";
+                let definition_name = format!("Fixture Missing {}", if kind == "item_list" { "List" } else { "Rule" });
+                let definition_slug = definition_name.to_ascii_lowercase().replace(' ', "-");
+                let mut referring_path = system_path.to_string();
+                if owner == "recipe" || owner == "shared" {
+                    std::fs::remove_file(
+                        root.join("packs/shared/crafting/test-upgrade-altar/item-rules/fixture-attuned-weapons.toml"),
+                    )
+                    .unwrap();
+                    let path = root.join(system_path);
+                    let original = std::fs::read_to_string(&path).unwrap();
+                    std::fs::write(
+                        path,
+                        original.replace(
+                            "item_rule = \"Fixture Attuned Weapons\"",
+                            &format!("{kind} = {definition_name:?}"),
+                        ),
+                    )
+                    .unwrap();
+                } else if owner == "step" {
+                    fixture::append_to_file(root.join(system_path), format!(
+                        "\n[[step]]\nname='Missing definition step'\n[[step.cost]]\ntier='any'\n{kind}={definition_name:?}\nquantity=1\n"
+                    ));
+                }
+                if owner == "vendor" || owner == "shared" {
+                    let path = root.join(VENDOR_ITEM);
+                    let mut document: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+                    let prices =
+                        toml::from_str::<toml::Value>(&format!("rows=[{{{kind}={definition_name:?},quantity=1}}]"))
+                            .unwrap()["rows"]
+                            .clone();
+                    document["source"][0].as_table_mut().unwrap().insert("price".into(), prices);
+                    document["source"]
+                        .as_array_mut()
+                        .unwrap()
+                        .push(toml::from_str("kind='quest'\nname='The Grotto'\nloot_type='reward'").unwrap());
+                    referring_path = "packs/free-to-play/quests/the-grotto/gear/ethereal-great-crossbow.toml".into();
+                    let destination = root.join(&referring_path);
+                    std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
+                    std::fs::write(destination, toml::to_string(&document).unwrap()).unwrap();
+                    std::fs::remove_file(path).unwrap();
+                }
+                let expected_folder = match owner {
+                    "vendor" => "packs/free-to-play/vendors/morten-edgewright",
+                    "shared" => "packs/shared",
+                    _ => "packs/shared/crafting/test-upgrade-altar",
+                };
+                let expected_path = format!("{expected_folder}/{}s/{definition_slug}.toml", kind.replace('_', "-"));
+                let error = format!(
+                    "{:#}",
+                    ddo_etl::tree::build_from_data(root, &mut rusqlite::Connection::open_in_memory().unwrap())
+                        .unwrap_err()
+                );
+                assert!(error.contains(&referring_path) && error.contains(&definition_name), "{error}");
+                assert!(error.contains(&format!("expected {expected_path};")), "{owner} {kind}: {error}");
+                let definition_path = root.join(&expected_path);
+                std::fs::create_dir_all(definition_path.parent().unwrap()).unwrap();
+                let members = if kind == "item_list" {
+                    "[[item]]\nname=\"Acrobat's Ring\"\n"
+                } else {
+                    "[[alternative]]\ncategory=['Weapon']\n"
+                };
+                std::fs::write(&definition_path, format!("name={definition_name:?}\n{members}")).unwrap();
+                let mut built = rusqlite::Connection::open_in_memory().unwrap();
+                let report = ddo_etl::tree::build_from_data(root, &mut built).unwrap();
+                assert!(report.layout_warnings.is_empty(), "{owner} {kind}: {report}");
+                let exported = tempfile::tempdir().unwrap();
+                ddo_etl::tree::export_database(&built, exported.path()).unwrap();
+                assert!(exported.path().join(expected_path).is_file(), "{owner} {kind}");
+            });
+        }
+    }
+}
+
+#[test]
 fn an_unresolved_reference_fails_the_build_naming_its_file() {
     let message = fixture::data_build_error(edited(CHAIN, "\"Redemption\"", "\"A Quest Nobody Wrote\""));
     assert!(message.contains("the-lost-seekers.toml"), "{message}");
