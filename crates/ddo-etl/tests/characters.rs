@@ -44,6 +44,10 @@ fn eschew_elements() -> Vec<&'static str> {
         .collect()
 }
 
+fn eschew_description(element: &str) -> &str {
+    element.split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0
+}
+
 fn eschew_build(elements: &[&str], first: bool, corrections: &Corrections) -> Result<Connection, String> {
     eschew_build_with(elements, first, corrections, |_| {})
 }
@@ -113,7 +117,7 @@ fn assert_eschew_identities(db: &Connection, description: &str) {
 #[test]
 fn eschew_identity_survives_insertions_before_and_after_the_pair() {
     let elements = eschew_elements();
-    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let description = eschew_description(elements[0]);
     for first in [false, true] {
         assert_eschew_identities(&eschew_build(&elements, first, &Corrections::default()).unwrap(), description);
     }
@@ -140,7 +144,7 @@ fn eschew_surplus_rows_name_the_claiming_entries() {
     }
     assert!(!error.contains("Add an entry"), "{error}");
     assert!(!error.contains("Unclaimed rows of this name"), "{error}");
-    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let description = eschew_description(elements[0]);
     let unclaimed = elements[0].replacen(description, "Earlier unclaimed Eschew text", 1);
     let error =
         eschew_build(&[&unclaimed, elements[0], elements[1], elements[1]], false, &Corrections::default()).unwrap_err();
@@ -173,7 +177,7 @@ fn eschew_missing_row_names_the_claiming_entries() {
 #[test]
 fn eschew_changed_descriptions_name_both_unclaimed_rows() {
     let elements = eschew_elements();
-    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let description = eschew_description(elements[0]);
     let changed: Vec<_> =
         elements.iter().map(|element| element.replacen(description, "His revised Eschew text", 1)).collect();
     let error = eschew_build(&changed.iter().map(String::as_str).collect::<Vec<_>>(), false, &Corrections::default())
@@ -204,13 +208,13 @@ fn eschew_changed_descriptions_name_both_unclaimed_rows() {
 fn identity_problems_include_missing_feats_and_reworded_augments() {
     let elements = eschew_elements();
     let error = eschew_build_with(&elements[..1], false, &Corrections::default(), reword_earth_fortitude).unwrap_err();
-    assert_cross_table_identity_problems(&error, 1);
+    assert_cross_table_identity_problems(&error, &elements[..1]);
 }
 
 #[test]
 fn identity_problems_include_surplus_feats_and_reworded_augments() {
     let elements = eschew_elements();
-    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let description = eschew_description(elements[0]);
     let unclaimed = elements[0].replacen(description, "Unclaimed Eschew text", 1);
     for surplus_count in [1, 2] {
         for unclaimed_count in [0, 3] {
@@ -219,7 +223,7 @@ fn identity_problems_include_surplus_feats_and_reworded_augments() {
             inserted.extend(vec![unclaimed.as_str(); unclaimed_count]);
             let error =
                 eschew_build_with(&inserted, false, &Corrections::default(), reword_earth_fortitude).unwrap_err();
-            assert_cross_table_identity_problems(&error, inserted.len());
+            assert_cross_table_identity_problems(&error, &inserted);
         }
     }
 }
@@ -232,19 +236,63 @@ fn reword_earth_fortitude(source: &std::path::Path) {
     std::fs::write(path, original.replace(description, "Reworded Earth Fortitude text")).unwrap();
 }
 
-fn assert_cross_table_identity_problems(error: &str, inserted_feats: usize) {
+fn assert_cross_table_identity_problems(error: &str, inserted_feats: &[&str]) {
     for expected in ["upstream_id 742", "upstream_id 31", "upstream_id 32", "Reworded Earth Fortitude text"] {
         assert!(error.contains(expected), "missing {expected:?}: {error}");
     }
+    let catalog: toml::Value = toml::from_str(include_str!("../data/xml_identity.toml")).unwrap();
+    let entries: Vec<_> = catalog["entity"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|entry| entry["table"].as_str() == Some("feats") && entry["name"].as_str() == Some("Eschew Materials"))
+        .collect();
+    let descriptions: Vec<_> = inserted_feats.iter().map(|element| eschew_description(element)).collect();
+    let unclaimed_positions: Vec<_> = descriptions
+        .iter()
+        .enumerate()
+        .filter(|(_, description)| {
+            !entries.iter().any(|entry| entry.get("description").is_none_or(|text| text.as_str() == Some(description)))
+        })
+        .map(|(position, _)| position)
+        .collect();
+    let unused_entries: Vec<_> = entries
+        .iter()
+        .filter(|entry| {
+            entry.get("description").and_then(toml::Value::as_str).is_some_and(|text| !descriptions.contains(&text))
+        })
+        .collect();
+    let has_unmatched_problem = !unclaimed_positions.is_empty() && !unused_entries.is_empty();
+    let problem_count = 2 + usize::from(has_unmatched_problem);
     let lines: Vec<_> = error.lines().collect();
-    assert_eq!(lines.len(), 3, "{error}");
-    assert_eq!(lines[0], "2 XML identity problems:");
+    assert_eq!(lines.len(), problem_count + 1, "{error}");
+    assert_eq!(lines[0], format!("{problem_count} XML identity problems:"));
     assert!(lines[1].starts_with("augments:") && lines[1].contains("Add an entry"), "{error}");
     assert!(lines[2].starts_with("feats:") && !lines[2].contains("Add an entry"), "{error}");
     assert!(lines[2].ends_with("See docs/update-from-maetrim.md for what to do."), "{error}");
     let preceding = feats::parse(&data_files_fixture_dir().join("Feats.xml")).unwrap().len();
-    for position in 1..=inserted_feats {
+    for position in 1..=inserted_feats.len() {
         assert!(lines[2].contains(&format!("row {} (name \"Eschew Materials\"", preceding + position)), "{error}");
+    }
+    if has_unmatched_problem {
+        assert!(
+            lines[3].starts_with("feats:")
+                && lines[3].contains("entries without rows")
+                && lines[3].contains("rows without entries"),
+            "{error}"
+        );
+        assert!(lines[3].contains("Add an entry") && lines[3].contains("keep the old entry"), "{error}");
+        for entry in unused_entries {
+            let key = entry["upstream_id"].as_integer().unwrap();
+            assert!(lines[3].contains(&format!("upstream_id {key}")), "{error}");
+        }
+        for position in unclaimed_positions {
+            assert!(
+                lines[3].contains(&format!("row {} (name \"Eschew Materials\"", preceding + position + 1)),
+                "{error}"
+            );
+            assert!(lines[3].contains(&format!("description {:?}", Some(descriptions[position]))), "{error}");
+        }
     }
     assert!(!error.contains("row being inserted"), "{error}");
 }
@@ -252,7 +300,7 @@ fn assert_cross_table_identity_problems(error: &str, inserted_feats: usize) {
 #[test]
 fn eschew_description_corrections_keep_the_original_identity() {
     let elements = eschew_elements();
-    let description = elements[0].split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let description = eschew_description(elements[0]);
     let correction = fixture::new_correction(
         "feat",
         "Eschew Materials",

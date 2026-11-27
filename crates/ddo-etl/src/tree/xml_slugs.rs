@@ -580,18 +580,17 @@ mod overlay_identity_tests {
                 for shift in [0, 1, 7, 1000] {
                     let rows: Vec<_> = entries
                         .iter()
-                        .enumerate()
                         .rev()
-                        .map(|(index, entry)| XmlIdentityInput {
-                            id: index as i64 + 1 + shift,
+                        .map(|entry| XmlIdentityInput {
+                            id: entry.upstream_id + shift,
                             name: entry.name.clone(),
                             description: entry.description.clone(),
                         })
                         .collect();
                     let pairs = xml_identity_pairs(catalog, table, &rows).unwrap();
                     assert_eq!(pairs.len(), entries.len());
-                    for (index, entry) in entries.iter().enumerate() {
-                        let matched = pairs.iter().find(|(id, _)| *id == index as i64 + 1 + shift).unwrap().1;
+                    for entry in &entries {
+                        let matched = pairs.iter().find(|(id, _)| *id == entry.upstream_id + shift).unwrap().1;
                         assert!(std::ptr::eq(matched, *entry), "{table} {} shift {shift}", entry.name);
                     }
                 }
@@ -959,6 +958,21 @@ mod overlay_identity_tests {
             let revised = Some("Uncatalogued revised description");
             assert!(!entries.iter().any(|entry| entry.description.as_deref() == revised));
             assert_identity_pairs(catalog, table, &[], &[]);
+            if entries.len() >= 2 {
+                let mut key_order = entries.clone();
+                key_order.sort_by_key(|entry| entry.upstream_id);
+                let rows: Vec<_> = key_order
+                    .iter()
+                    .enumerate()
+                    .map(|(index, entry)| XmlIdentityInput {
+                        id: key_order.get(index + 1).map_or(entry.upstream_id + 1, |next| next.upstream_id),
+                        name: name.into(),
+                        description: entry.description.clone(),
+                    })
+                    .collect();
+                let expected_pairs: Vec<_> = key_order.iter().copied().enumerate().collect();
+                assert_identity_pairs(catalog, table, &rows, &expected_pairs);
+            }
             for are_claims_reversed in [false, true] {
                 let mut ordered_claims = claims.clone();
                 if are_claims_reversed {
@@ -1015,6 +1029,16 @@ mod overlay_identity_tests {
                     &format!("{} rows", claim_count + 1),
                 );
                 if description.is_none() {
+                    let mut mixed_descriptions = vec![description; claim_count + 1];
+                    mixed_descriptions[claim_count] = revised;
+                    identity_pairing_error(
+                        catalog,
+                        table,
+                        &identity_rows(name, &mixed_descriptions),
+                        claim,
+                        &(0..claim_count + 1).collect::<Vec<_>>(),
+                        &format!("{} rows", claim_count + 1),
+                    );
                     assert_identity_pairs(
                         catalog,
                         table,
