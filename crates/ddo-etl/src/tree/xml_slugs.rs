@@ -638,6 +638,126 @@ mod overlay_identity_tests {
         });
     }
 
+    fn catalogue_row_problems(db: &rusqlite::Connection, catalog: &super::XmlIdentityCatalog) -> Vec<String> {
+        let mut entries_by_table = super::BTreeMap::<_, Vec<_>>::new();
+        for entry in &catalog.entity {
+            entries_by_table.entry(entry.table.as_str()).or_default().push(entry);
+        }
+        let mut problems = Vec::new();
+        for (table, entries) in entries_by_table {
+            let columns = super::table_columns(db, table).unwrap();
+            let description = if columns.iter().any(|column| column == "description") { "description" } else { "NULL" };
+            let provenance = if columns.iter().any(|column| column == "provenance") { "provenance" } else { "NULL" };
+            let mut statement =
+                db.prepare(&format!("SELECT slug, name, variant, {description}, {provenance} FROM {table}")).unwrap();
+            let mut rows_by_slug = super::BTreeMap::<String, Vec<_>>::new();
+            for row in statement
+                .query_map([], |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                        row.get::<_, Option<String>>(3)?,
+                        row.get::<_, Option<String>>(4)?,
+                    ))
+                })
+                .unwrap()
+            {
+                let (slug, name, variant, description, provenance) = row.unwrap();
+                rows_by_slug.entry(slug).or_default().push((name, variant, description, provenance));
+            }
+            for entry in entries {
+                let entry_slug = super::identity_slug(table, &entry.name, entry.variant.as_deref());
+                let rows = rows_by_slug.get(&entry_slug).map_or(&[][..], Vec::as_slice);
+                let entry_label = format!("{table} {:?} upstream_id {}", entry.name, entry.upstream_id);
+                let [(name, variant, description, provenance)] = rows else {
+                    problems.push(format!(
+                        "{entry_label}: slug {entry_slug:?} resolves to {} rows; expected exactly one",
+                        rows.len()
+                    ));
+                    continue;
+                };
+                if name != &entry.name {
+                    problems.push(format!("{entry_label}: row name {name:?} differs from the entry's name"));
+                }
+                if variant != &entry.variant {
+                    problems.push(format!(
+                        "{entry_label}: row variant {variant:?} differs from the entry's variant {:?}",
+                        entry.variant
+                    ));
+                }
+                if provenance.as_deref() == Some("wiki") && description != &entry.description {
+                    problems.push(format!(
+                        "{entry_label}: entry description {:?} differs from our file's description {description:?}",
+                        entry.description
+                    ));
+                }
+            }
+        }
+        problems
+    }
+
+    #[test]
+    fn overlay_identity_catalogue_matches_data_rows() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        let mut db = rusqlite::Connection::open_in_memory().unwrap();
+        crate::tree::build_from_data(&root, &mut db).unwrap();
+        for_each_identity_catalogue(|catalog| {
+            let problems = catalogue_row_problems(&db, catalog);
+            assert!(problems.is_empty(), "catalogue entries do not match data/:\n{}", problems.join("\n"));
+        });
+        let assert_problem = |catalog: &super::XmlIdentityCatalog, entry: &super::XmlIdentity, reason: &str| {
+            let problems = catalogue_row_problems(&db, catalog);
+            assert_eq!(problems.len(), 1, "{problems:?}");
+            for expected in
+                [entry.table.as_str(), entry.name.as_str(), &format!("upstream_id {}", entry.upstream_id), reason]
+            {
+                assert!(problems[0].contains(expected), "missing {expected:?}: {problems:?}");
+            }
+        };
+        for (field, replacement, reason) in [
+            ("description", Some("Revised wiki description"), "differs from our file's description"),
+            ("description", None, "differs from our file's description"),
+            ("variant", Some("unresolved-test-variant"), "resolves to 0 rows"),
+            ("variant", Some("NAMED"), "differs from the entry's variant"),
+            ("name", Some("ESSENCE OF THE CHAMPION OF THE TWINS"), "differs from the entry's name"),
+        ] {
+            let mut catalog: super::XmlIdentityCatalog =
+                toml::from_str(include_str!("../../data/xml_identity.toml")).unwrap();
+            let index = catalog
+                .entity
+                .iter()
+                .position(|entry| {
+                    entry.table == "augments"
+                        && entry.name == "Essence of the Champion of the Twins"
+                        && entry.variant.as_deref() == Some("named")
+                })
+                .unwrap();
+            let entry = &mut catalog.entity[index];
+            match field {
+                "description" => entry.description = replacement.map(str::to_owned),
+                "variant" => entry.variant = replacement.map(str::to_owned),
+                "name" => entry.name = replacement.unwrap().into(),
+                _ => unreachable!(),
+            }
+            assert_problem(&catalog, &catalog.entity[index], reason);
+        }
+        let mut replacement = settlement_catalogue(include_str!("../../data/xml_identity.toml"));
+        let index = replacement
+            .entity
+            .iter()
+            .position(|entry| {
+                entry.table == "items"
+                    && !xml_identities()
+                        .entity
+                        .iter()
+                        .any(|existing| existing.table == entry.table && existing.upstream_id == entry.upstream_id)
+            })
+            .unwrap();
+        replacement.entity[index].variant = Some("replacement-test-variant".into());
+        assert_problem(&replacement, &replacement.entity[index], "resolves to 0 rows");
+    }
+
     fn identity_claims<'a>(entries: &[&'a super::XmlIdentity]) -> Vec<Vec<&'a super::XmlIdentity>> {
         let mut claims = super::BTreeMap::<_, Vec<_>>::new();
         for entry in entries {
