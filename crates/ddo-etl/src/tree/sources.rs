@@ -295,20 +295,6 @@ fn source_provenance(
     provenance
 }
 
-pub(super) fn source_table(kind: ddo_model::enums::SourceKind) -> &'static str {
-    use ddo_model::enums::SourceKind;
-    match kind {
-        SourceKind::Quest => "quests",
-        SourceKind::AdventurePack | SourceKind::Challenge => "adventure_packs",
-        SourceKind::QuestChain => "quest_chains",
-        SourceKind::Saga => "sagas",
-        SourceKind::CraftingSystem => "crafting_systems",
-        SourceKind::Vendor => "vendors",
-        SourceKind::Event => "events",
-        SourceKind::Starter => "",
-    }
-}
-
 pub(super) fn insert_source(
     db: &Connection,
     owner_table: &str,
@@ -330,11 +316,10 @@ pub(super) fn insert_source(
         "saga source {:?} must state its tier, including any",
         source.name
     );
-    let table = source_table(kind);
-    let target_id = if kind == SourceKind::Starter {
-        provenance.character_level.context("starter source has no level")?
-    } else {
+    let target_id = if let Some(table) = kind.entity_table() {
         super::id_for_name(db, table, source.name)?
+    } else {
+        provenance.character_level.context("starter source has no level")?
     };
     let owner_kind = match owner_table {
         "items" => "item",

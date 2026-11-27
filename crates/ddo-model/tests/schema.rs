@@ -962,6 +962,45 @@ fn source_kinds_have_strict_tables_and_a_read_only_union() {
 }
 
 #[test]
+fn source_kinds_identify_the_entities_read_by_the_sources_view() {
+    use ddo_model::enums::SourceKind;
+    use rusqlite::OptionalExtension;
+    let db = db_with_one_source_of_each_kind();
+    db.execute("PRAGMA foreign_keys = ON", []).unwrap();
+    for kind in SourceKind::ALL {
+        let table = kind.table_name();
+        let target = kind.identifying_column();
+        let foreign_table = db
+            .query_row(
+                &format!("SELECT \"table\" FROM pragma_foreign_key_list('{table}') WHERE \"from\"=?1"),
+                [target],
+                |row| row.get::<_, String>(0),
+            )
+            .optional()
+            .unwrap();
+        assert_eq!(kind.entity_table(), foreign_table.as_deref(), "{kind:?}");
+        let ownership = if *kind == SourceKind::Vendor { "item_id = 1" } else { "owner_kind,owner_id = 'item',1" };
+        let (columns, values) = ownership.split_once(" = ").unwrap();
+        let (extra_column, extra_value) = if kind.has_loot_type() { (",loot_type", ",'chest'") } else { ("", "") };
+        db.execute(
+            &format!("INSERT INTO {table} ({target},{columns}{extra_column}) VALUES (1,{values}{extra_value})"),
+            [],
+        )
+        .unwrap();
+        let source_columns =
+            SourceKind::ALL.iter().map(|source| source.identifying_column()).collect::<std::collections::BTreeSet<_>>();
+        for column in source_columns {
+            let actual = db
+                .query_row(&format!("SELECT {column} FROM sources WHERE kind=?1"), [kind.as_str()], |row| {
+                    row.get::<_, Option<i64>>(0)
+                })
+                .unwrap();
+            assert_eq!(actual, (column == target).then_some(1), "{kind:?}.{column}");
+        }
+    }
+}
+
+#[test]
 fn source_owner_reads_use_indexes_in_every_union_branch() {
     let db = fresh_db();
     let mut query = db.prepare("EXPLAIN QUERY PLAN SELECT * FROM sources WHERE item_id = 1").unwrap();

@@ -131,8 +131,7 @@ impl Catalog {
                     if let Some(kind) =
                         ddo_model::enums::SourceKind::ALL.iter().copied().find(|candidate| candidate.as_str() == kind)
                     {
-                        let table = crate::tree::sources::source_table(kind);
-                        if !table.is_empty() {
+                        if let Some(table) = kind.entity_table() {
                             self.references.push(Reference {
                                 table: table.into(),
                                 name: name.into(),

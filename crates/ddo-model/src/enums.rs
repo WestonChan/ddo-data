@@ -959,6 +959,19 @@ impl SourceKind {
         }
     }
 
+    pub const fn entity_table(self) -> Option<&'static str> {
+        Some(match self {
+            Self::Quest => "quests",
+            Self::AdventurePack | Self::Challenge => "adventure_packs",
+            Self::QuestChain => "quest_chains",
+            Self::Saga => "sagas",
+            Self::CraftingSystem => "crafting_systems",
+            Self::Vendor => "vendors",
+            Self::Event => "events",
+            Self::Starter => return None,
+        })
+    }
+
     pub const fn identifying_column(self) -> &'static str {
         match self {
             Self::Quest => "quest_id",
