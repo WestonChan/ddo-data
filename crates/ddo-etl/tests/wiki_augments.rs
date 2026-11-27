@@ -133,20 +133,12 @@ fn catalogued_wiki_augment_uses_its_data_build_id() {
 }
 
 #[test]
-fn catalogued_wiki_augment_survives_more_than_the_catalogued_row_count() {
+fn catalogued_wiki_augment_survives_more_than_the_former_reserved_ids() {
     let ours = masque_database();
     let wiki = WikiOverrides::from_database(&ours).unwrap();
     let source = fixture::xml_source();
-    let catalog: toml::Value = toml::from_str(include_str!("../data/xml_identity.toml")).unwrap();
-    let largest_augment_id = catalog["entity"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|entry| entry["table"].as_str() == Some("augments"))
-        .map(|entry| entry["upstream_id"].as_integer().unwrap())
-        .max()
-        .unwrap();
-    let fillers: String = (0..=largest_augment_id)
+    const FILLER_AUGMENT_COUNT: usize = 2_249;
+    let fillers: String = (0..FILLER_AUGMENT_COUNT)
         .map(|index| format!("<Augment><Name>Identity filler {index}</Name><Description>Filler</Description><Type>Blue</Type><MinLevel>1</MinLevel></Augment>\n"))
         .collect();
     std::fs::write(source.path().join("Augments/Sapphire.Augments.xml"), format!("<Augments>{fillers}</Augments>"))
@@ -161,7 +153,7 @@ fn catalogued_wiki_augment_survives_more_than_the_catalogued_row_count() {
         &DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-26T00:00:00Z".into() },
     )
     .unwrap();
-    assert!(augment_count(&built, "provenance = 'maetrim'") > largest_augment_id);
+    assert!(augment_count(&built, "provenance = 'maetrim'") > 2_248);
     assert_eq!(masque_identity(&built), masque_identity(&ours));
 }
 
