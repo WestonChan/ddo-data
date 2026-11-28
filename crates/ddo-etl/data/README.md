@@ -126,7 +126,7 @@ variant = "standard"
 
 - `table`: the row's table.
 - `name` and `description`: the text of his file, never ours. `description` is optional; it holds his text without the whitespace at either end, as the stop messages print it, and is compared exactly.
-- `variant`: what the row's slug ends in, when it has one.
+- `variant`: what the row's slug ends in, when it has one. A feat entry with a `description` needs one: without it the entry's row and a row of the name that no entry claims both take the bare name's slug, and the build stops on `UNIQUE constraint failed: feats.slug`. Every such entry has one today, and no test holds it.
 - `removed` and `citation`: the removed entries and citations stored for the row.
 - `upstream_id`: the order key among entries that share a table, name and description; the lower one is his earlier row. It is distinct within a table, which a test holds, and a new entry takes the next number above its table's largest. The stop messages name an entry by it, and it is never compared with a row's id.
 
@@ -144,4 +144,4 @@ variant = "standard"
 
 **Row ids in a build of his files.** His rows are numbered from 1 in the order his files are read. A wiki-only row takes the stable hash of its table and slug, which is the id the data build gives it and is at or above 1,000,000. The build stops when a wiki-only row has an id below 1,000,000 or a row of his has one at or above it, in every table that records provenance, so the two cannot meet however many rows he adds. A wiki-only row's writer takes the id from `xml_overlay_id`, which refuses a slug that hashes below 1,000,000.
 
-**Provisional slugs.** While a build of his files writes a feat or an augment, a row the entries cannot place (one more row than its claim has entries, a row whose entry's slug another row has taken, or a second row of a catalogued feat name that no entry claims) gets a slug holding `:provisional:`, so that the build reaches the messages above and names the row. The build ends with a check that no table's slug holds that marker.
+**Provisional slugs.** While a build of his files writes a feat or an augment, a row the entries cannot place (one more row than its claim has entries, a row whose entry's slug another row has taken, or a second row of a catalogued feat name that no entry claims) gets a slug holding `:provisional:`, so that the build reaches the messages above and names the row. Slug assignment ends with a check that no table's slug holds that marker. It rewrites every feat's and augment's own slug first, so the check finds only a slug derived from a provisional one while the row was written, such as a feat's stance slugs: an augment, or a feat without stances, that the messages above let through leaves it nothing to find.
