@@ -73,6 +73,8 @@ pub(crate) struct XmlIdentityRows {
     rows_by_table: BTreeMap<&'static str, BTreeMap<i64, XmlIdentityInput>>,
 }
 
+const PROVISIONAL_XML_SLUG_MARKER: &str = ":provisional:";
+
 impl Default for XmlIdentityRows {
     fn default() -> Self {
         Self {
@@ -90,7 +92,16 @@ impl XmlIdentityRows {
     }
 
     pub(crate) fn next_slug(&self, table: &str, name: &str, description: Option<&str>) -> String {
-        let catalog = xml_identities();
+        self.next_slug_from_catalog(xml_identities(), table, name, description)
+    }
+
+    fn next_slug_from_catalog(
+        &self,
+        catalog: &XmlIdentityCatalog,
+        table: &str,
+        name: &str,
+        description: Option<&str>,
+    ) -> String {
         let claiming = claiming_xml_identities(catalog, table, name, description);
         let preceding: Vec<_> = self
             .rows_by_table
@@ -99,29 +110,36 @@ impl XmlIdentityRows {
             .flat_map(|rows| rows.values())
             .filter(|row| row.name == name)
             .collect();
-        if let Some(first) = claiming.first() {
-            let same_claim_count = preceding
-                .iter()
-                .filter(|row| {
-                    claiming_xml_identities(catalog, table, name, row.description.as_deref())
-                        .first()
-                        .is_some_and(|entry| std::ptr::eq(*entry, *first))
-                })
-                .count();
-            return claiming.get(same_claim_count).map_or_else(
-                || format!("{}:surplus:{}", identity_slug(table, name, None), preceding.len() + 1),
-                |entry| identity_slug(table, name, entry.variant.as_deref()),
-            );
-        }
         let base = identity_slug(table, name, None);
-        if table == "feats" && catalog.entity.iter().any(|entry| entry.table == table && entry.name == name) {
-            let unclaimed_count = preceding
-                .iter()
-                .filter(|row| claiming_xml_identities(catalog, table, name, row.description.as_deref()).is_empty())
-                .count();
-            if unclaimed_count > 0 {
-                return format!("{base}-{}", unclaimed_count + 1);
+        let provisional = || format!("{base}{PROVISIONAL_XML_SLUG_MARKER}{}", preceding.len() + 1);
+        let mut claim_counts = BTreeMap::new();
+        let mut claimed_slugs = BTreeSet::new();
+        let mut unclaimed_count = 0_usize;
+        for row in &preceding {
+            let entries = claiming_xml_identities(catalog, table, name, row.description.as_deref());
+            if let Some(first) = entries.first() {
+                let count = claim_counts.entry(first.description.as_deref()).or_insert(0);
+                if let Some(entry) = entries.get(*count) {
+                    claimed_slugs.insert(identity_slug(table, name, entry.variant.as_deref()));
+                }
+                *count += 1;
+            } else {
+                unclaimed_count += 1;
             }
+        }
+        if let Some(first) = claiming.first() {
+            let claim_count = claim_counts.get(&first.description.as_deref()).copied().unwrap_or(0);
+            return claiming
+                .get(claim_count)
+                .map(|entry| identity_slug(table, name, entry.variant.as_deref()))
+                .filter(|identity| !claimed_slugs.contains(identity))
+                .unwrap_or_else(provisional);
+        }
+        if table == "feats"
+            && unclaimed_count > 0
+            && catalog.entity.iter().any(|entry| entry.table == table && entry.name == name)
+        {
+            return provisional();
         }
         base
     }
@@ -190,6 +208,24 @@ pub(super) fn xml_identity_pairs<'a>(
     table: &str,
     rows: &[XmlIdentityInput],
 ) -> Result<Vec<(i64, &'a XmlIdentity)>, Vec<String>> {
+    let pairing = xml_identity_pairing(catalog, table, rows);
+    if pairing.problems.is_empty() {
+        Ok(pairing.pairs)
+    } else {
+        Err(pairing.problems)
+    }
+}
+
+struct XmlIdentityPairing<'a> {
+    pairs: Vec<(i64, &'a XmlIdentity)>,
+    problems: Vec<String>,
+}
+
+fn xml_identity_pairing<'a>(
+    catalog: &'a XmlIdentityCatalog,
+    table: &str,
+    rows: &[XmlIdentityInput],
+) -> XmlIdentityPairing<'a> {
     let mut entries_by_name = BTreeMap::<&str, Vec<&XmlIdentity>>::new();
     for entry in catalog.entity.iter().filter(|entry| entry.table == table) {
         entries_by_name.entry(&entry.name).or_default().push(entry);
@@ -197,6 +233,7 @@ pub(super) fn xml_identity_pairs<'a>(
     let mut pairs = Vec::new();
     let mut problems = Vec::new();
     for (name, entries) in entries_by_name {
+        let mut named_pairs = Vec::new();
         let mut rows_by_claim = BTreeMap::<Option<&str>, Vec<&XmlIdentityInput>>::new();
         let mut unclaimed = Vec::new();
         let mut named_rows: Vec<_> = rows.iter().filter(|row| row.name == name).collect();
@@ -230,19 +267,34 @@ pub(super) fn xml_identity_pairs<'a>(
                 ));
                 continue;
             }
-            pairs.extend(claimed.into_iter().zip(claiming).map(|(row, entry)| (row.id, entry)));
+            named_pairs.extend(claimed.into_iter().zip(claiming));
         }
         if !unused.is_empty() && !unclaimed.is_empty() {
             problems.push(format!(
             "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries without rows [{}]; rows without entries [{}]. Add an entry for each unclaimed row and keep the old entry for every run of this import. If it is the same row with new text, give the new entry the old entry's variant, removed and citation rows. If he replaced the row with a different one, give it a new variant. docs/update-from-maetrim.md says when the old entry is deleted.",
             identity_entry_diagnostics(&unused), unclaimed.join(", ")));
         }
+        let mut pairs_by_slug = BTreeMap::<_, Vec<_>>::new();
+        for &(row, entry) in &named_pairs {
+            pairs_by_slug.entry(identity_slug(table, name, entry.variant.as_deref())).or_default().push((row, entry));
+        }
+        for (identity, mut sharing) in pairs_by_slug {
+            if sharing.len() < 2 {
+                continue;
+            }
+            sharing.sort_by_key(|(row, _)| row.id);
+            let descriptions = sharing
+                .iter()
+                .map(|&(row, entry)| format!("{} with {}", identity_entry_diagnostics(&[entry]), row.diagnostic()))
+                .collect::<Vec<_>>()
+                .join(", ");
+            problems.push(format!(
+                "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries with rows [{descriptions}] share slug {identity:?}. Keep that variant on the entry whose description his previous files hold, and give each other entry listed a variant no entry of this name has; its row then arrives as an addition. See docs/update-from-maetrim.md for what to do."
+            ));
+        }
+        pairs.extend(named_pairs.into_iter().map(|(row, entry)| (row.id, entry)));
     }
-    if problems.is_empty() {
-        Ok(pairs)
-    } else {
-        Err(problems)
-    }
+    XmlIdentityPairing { pairs, problems }
 }
 
 pub(crate) fn xml_overlay_id(table: &str, identity_slug: &str) -> Result<i64> {
@@ -477,15 +529,34 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
             db.query_row(&format!("SELECT COUNT(*) FROM {table} WHERE slug IS NULL"), [], |row| row.get(0))?;
         ensure!(missing == 0, "{table} has {missing} named rows without slugs");
     }
+    reject_provisional_xml_slugs(db)?;
     insert_entity_identities(db)
+}
+
+fn reject_provisional_xml_slugs(db: &Connection) -> Result<()> {
+    for table in table_names(db)? {
+        if !table_columns(db, &table)?.iter().any(|column| column == "slug") {
+            continue;
+        }
+        let provisional: Option<(i64, String)> = db
+            .query_row(
+                &format!("SELECT rowid, slug FROM \"{table}\" WHERE instr(slug, ?1) > 0 ORDER BY rowid LIMIT 1"),
+                [PROVISIONAL_XML_SLUG_MARKER],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        if let Some((id, identity)) = provisional {
+            bail!("{table}: row {id} retains provisional XML slug {identity:?}; fix the code that writes the row");
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
 mod overlay_identity_tests {
     use super::{claiming_xml_identities, xml_identities, xml_identity_pairs, XmlIdentityInput};
 
-    #[test]
-    fn overlay_identity_rejects_ids_outside_their_provenance_range() {
+    fn xml_fixture_database() -> rusqlite::Connection {
         let mut db = rusqlite::Connection::open_in_memory().unwrap();
         crate::build::build_database(
             crate::groupings::fixture_groupings(),
@@ -496,6 +567,29 @@ mod overlay_identity_tests {
             &ddo_model::DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-26T00:00:00Z".into() },
         )
         .unwrap();
+        db
+    }
+
+    #[test]
+    fn overlay_identity_rejects_provisional_stance_slugs() {
+        let db = xml_fixture_database();
+        super::reject_provisional_xml_slugs(&db).unwrap();
+        let (id, slug): (i64, String) = db
+            .query_row("SELECT id, slug FROM stances WHERE owner_kind = 'feat' ORDER BY id LIMIT 1", [], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .unwrap();
+        let provisional = format!("{slug}{}1", super::PROVISIONAL_XML_SLUG_MARKER);
+        db.execute("UPDATE stances SET slug = ?1 WHERE id = ?2", rusqlite::params![provisional, id]).unwrap();
+        let error = super::reject_provisional_xml_slugs(&db).unwrap_err().to_string();
+        for expected in ["stances", &format!("row {id}"), provisional.as_str(), "provisional XML slug"] {
+            assert!(error.contains(expected), "missing {expected:?}: {error}");
+        }
+    }
+
+    #[test]
+    fn overlay_identity_rejects_ids_outside_their_provenance_range() {
+        let mut db = xml_fixture_database();
         super::reject_row_ids_outside_their_provenance_range(&db).unwrap();
         let last_maetrim_id: i64 = db.query_row("SELECT MAX(id) FROM augments", [], |row| row.get(0)).unwrap();
         for (provenance, id, follows_wiki) in [
@@ -587,12 +681,8 @@ mod overlay_identity_tests {
                             description: entry.description.clone(),
                         })
                         .collect();
-                    let pairs = xml_identity_pairs(catalog, table, &rows).unwrap();
-                    assert_eq!(pairs.len(), entries.len());
-                    for entry in &entries {
-                        let matched = pairs.iter().find(|(id, _)| *id == entry.upstream_id + shift).unwrap().1;
-                        assert!(std::ptr::eq(matched, *entry), "{table} {} shift {shift}", entry.name);
-                    }
+                    let expected: Vec<_> = entries.iter().rev().copied().enumerate().collect();
+                    assert_identity_pairs(catalog, table, &rows, &expected);
                 }
             }
         });
@@ -783,7 +873,17 @@ mod overlay_identity_tests {
         rows: &[XmlIdentityInput],
         expected: &[(usize, &super::XmlIdentity)],
     ) {
-        let pairs = xml_identity_pairs(catalog, table, rows).unwrap();
+        let pairing = super::xml_identity_pairing(catalog, table, rows);
+        assert_paired_identities(table, rows, &pairing.pairs, expected);
+        assert_shared_slug_problems(table, rows, expected, &pairing.problems);
+    }
+
+    fn assert_paired_identities(
+        table: &str,
+        rows: &[XmlIdentityInput],
+        pairs: &[(i64, &super::XmlIdentity)],
+        expected: &[(usize, &super::XmlIdentity)],
+    ) {
         assert_eq!(pairs.len(), expected.len(), "{table} {}", rows.first().map_or("", |row| row.name.as_str()));
         for (index, entry) in expected {
             let paired = pairs.iter().find(|(id, _)| *id == rows[*index].id).unwrap().1;
@@ -791,17 +891,50 @@ mod overlay_identity_tests {
         }
     }
 
-    fn identity_pairing_error(
+    fn assert_shared_slug_problems(
+        table: &str,
+        rows: &[XmlIdentityInput],
+        pairs: &[(usize, &super::XmlIdentity)],
+        problems: &[String],
+    ) {
+        let mut groups = super::BTreeMap::<_, Vec<_>>::new();
+        for &(index, entry) in pairs {
+            let identity = super::identity_slug(table, &entry.name, entry.variant.as_deref());
+            groups.entry((entry.name.as_str(), identity)).or_default().push((index, entry));
+        }
+        let shared: Vec<_> = groups.into_iter().filter(|(_, pairs)| pairs.len() > 1).collect();
+        assert_eq!(problems.len(), shared.len(), "{problems:?}");
+        for (problem, ((name, identity), pairs)) in problems.iter().zip(shared) {
+            assert!(problem.starts_with(&format!("{table}: {name:?}")), "{problem}");
+            assert!(problem.contains(super::XML_IDENTITY_CATALOG_PATH), "{problem}");
+            assert!(problem.contains(&format!("share slug {identity:?}")), "{problem}");
+            assert_eq!(problem.lines().count(), 1, "{problem}");
+            for (index, entry) in pairs {
+                let paired = format!(
+                    "upstream_id {} variant {:?} (description {:?}) with {}",
+                    entry.upstream_id,
+                    entry.variant,
+                    entry.description,
+                    rows[index].diagnostic()
+                );
+                assert!(problem.contains(&paired), "missing {paired:?}: {problem}");
+            }
+        }
+    }
+
+    fn identity_claim_problem(
         catalog: &super::XmlIdentityCatalog,
         table: &str,
         rows: &[XmlIdentityInput],
         entries: &[&super::XmlIdentity],
         problem_rows: &[usize],
         expected: &str,
+        paired: &[(usize, &super::XmlIdentity)],
     ) -> String {
-        let error = super::xml_identity_problem_message(
-            &xml_identity_pairs(catalog, table, rows).err().expect("identity must stop"),
-        );
+        let pairing = super::xml_identity_pairing(catalog, table, rows);
+        assert_paired_identities(table, rows, &pairing.pairs, paired);
+        let (error, shared) = pairing.problems.split_first().expect("identity must stop");
+        assert_shared_slug_problems(table, rows, paired, shared);
         assert!(error.contains(expected), "{error}");
         assert!(!error.contains("Unclaimed rows of this name: []"), "{error}");
         assert!(!error.contains(" 1 rows") && !error.contains(" 1 entries"), "{error}");
@@ -826,7 +959,7 @@ mod overlay_identity_tests {
         } else {
             assert!(error.contains("Add an entry") && error.contains("keep the old entry"), "{error}");
         }
-        error
+        error.clone()
     }
 
     fn revised_identity_description(entries: &[toml::Value], table: &str, name: &str) -> String {
@@ -987,13 +1120,14 @@ mod overlay_identity_tests {
             let all_descriptions: Vec<_> = all_entries.iter().map(|entry| entry.description.as_deref()).collect();
             let has_name_only_claim = claims.iter().any(|claim| claim[0].description.is_none());
             if !has_name_only_claim {
-                identity_pairing_error(
+                identity_claim_problem(
                     catalog,
                     table,
                     &identity_rows(name, &[revised]),
                     &entries,
                     &[0],
                     "entries without rows",
+                    &[],
                 );
                 let mut descriptions = all_descriptions.clone();
                 descriptions.push(revised);
@@ -1011,33 +1145,36 @@ mod overlay_identity_tests {
                     &expected_pairs,
                 );
                 if claim_count >= 2 {
-                    identity_pairing_error(
+                    identity_claim_problem(
                         catalog,
                         table,
                         &identity_rows(name, &vec![description; claim_count - 1]),
                         claim,
                         &(0..claim_count - 1).collect::<Vec<_>>(),
                         &format!("{} row", claim_count - 1),
+                        &[],
                     );
                 }
-                identity_pairing_error(
+                identity_claim_problem(
                     catalog,
                     table,
                     &identity_rows(name, &vec![description; claim_count + 1]),
                     claim,
                     &(0..claim_count + 1).collect::<Vec<_>>(),
                     &format!("{} rows", claim_count + 1),
+                    &[],
                 );
                 if description.is_none() {
                     let mut mixed_descriptions = vec![description; claim_count + 1];
                     mixed_descriptions[claim_count] = revised;
-                    identity_pairing_error(
+                    identity_claim_problem(
                         catalog,
                         table,
                         &identity_rows(name, &mixed_descriptions),
                         claim,
                         &(0..claim_count + 1).collect::<Vec<_>>(),
                         &format!("{} rows", claim_count + 1),
+                        &[],
                     );
                     assert_identity_pairs(
                         catalog,
@@ -1049,32 +1186,34 @@ mod overlay_identity_tests {
                 if has_name_only_claim {
                     continue;
                 }
-                let other_descriptions: Vec<_> = all_entries
-                    .iter()
-                    .filter(|entry| entry.description.as_deref() != description)
-                    .map(|entry| entry.description.as_deref())
-                    .collect();
+                let other_entries: Vec<_> =
+                    all_entries.iter().filter(|entry| entry.description.as_deref() != description).copied().collect();
+                let other_pairs: Vec<_> = other_entries.iter().copied().enumerate().collect();
+                let other_descriptions: Vec<_> =
+                    other_entries.iter().map(|entry| entry.description.as_deref()).collect();
                 let mut revised_descriptions = other_descriptions.clone();
                 revised_descriptions.extend(vec![revised; claim_count]);
-                identity_pairing_error(
+                identity_claim_problem(
                     catalog,
                     table,
                     &identity_rows(name, &revised_descriptions),
                     claim,
                     &(other_descriptions.len()..revised_descriptions.len()).collect::<Vec<_>>(),
                     "entries without rows",
+                    &other_pairs,
                 );
                 if claim_count >= 2 {
                     let mut short_claim_descriptions = other_descriptions.clone();
                     short_claim_descriptions.extend(vec![description; claim_count - 1]);
                     short_claim_descriptions.push(revised);
-                    let error = identity_pairing_error(
+                    let error = identity_claim_problem(
                         catalog,
                         table,
                         &identity_rows(name, &short_claim_descriptions),
                         claim,
                         &(other_descriptions.len()..short_claim_descriptions.len()).collect::<Vec<_>>(),
                         &format!("{} row", claim_count - 1),
+                        &other_pairs,
                     );
                     assert!(error.contains("Unclaimed rows of this name:"), "{error}");
                 }
@@ -1143,23 +1282,35 @@ mod overlay_identity_tests {
                     let rows = identity_rows(name, &descriptions);
                     let mut count_only = descriptions.clone();
                     count_only.extend(unused.iter().map(|entry| entry.description.as_deref()));
-                    let count_message = identity_pairing_error(
+                    let count_message = identity_claim_problem(
                         catalog,
                         table,
                         &identity_rows(name, &count_only),
                         claim,
                         &(0..rows.len()).collect::<Vec<_>>(),
                         &format!("{} row", claim.len() - 1),
+                        &unused
+                            .iter()
+                            .copied()
+                            .enumerate()
+                            .map(|(index, entry)| (rows.len() + index, entry))
+                            .collect::<Vec<_>>(),
                     );
                     let mut unmatched_only = descriptions.clone();
                     unmatched_only.push(description);
-                    let unmatched_message = identity_pairing_error(
+                    let unmatched_message = identity_claim_problem(
                         catalog,
                         table,
                         &identity_rows(name, &unmatched_only),
                         &unused,
                         &[claim.len() - 1],
                         "entries without rows",
+                        &claim
+                            .iter()
+                            .copied()
+                            .enumerate()
+                            .map(|(index, entry)| (if index == claim.len() - 1 { rows.len() } else { index }, entry))
+                            .collect::<Vec<_>>(),
                     );
                     let error =
                         super::xml_identity_problem_message(&xml_identity_pairs(catalog, table, &rows).err().unwrap());
@@ -1168,6 +1319,143 @@ mod overlay_identity_tests {
                 }
             }
         });
+    }
+
+    #[test]
+    fn overlay_identity_transition_slugs_reach_the_short_claim_problem() {
+        let catalog = settlement_catalog(include_str!("../../data/xml_identity.toml"));
+        let mut entries: Vec<_> =
+            catalog.entity.iter().filter(|entry| entry.table == "feats" && entry.name == "Eschew Materials").collect();
+        entries.sort_by_key(|entry| entry.upstream_id);
+        let claims = identity_claims(&entries);
+        let original = claims.iter().find(|claim| claim[0].description == entries[0].description).unwrap();
+        let revised = claims.iter().find(|claim| claim[0].description == entries.last().unwrap().description).unwrap();
+        for (full, short) in [(original, revised), (revised, original)] {
+            let mut written = super::XmlIdentityRows::default();
+            let mut slugs = super::BTreeSet::new();
+            for (index, entry) in full.iter().chain(&short[..short.len() - 1]).enumerate() {
+                let next = written.next_slug_from_catalog(&catalog, "feats", &entry.name, entry.description.as_deref());
+                assert!(slugs.insert(next.clone()), "row {} repeats slug {next:?}", index + 1);
+                written.record("feats", index as i64 + 1, &entry.name, entry.description.as_deref());
+            }
+            let rows: Vec<_> = written.rows_by_table["feats"].values().cloned().collect();
+            identity_claim_problem(
+                &catalog,
+                "feats",
+                &rows,
+                short,
+                &(full.len()..rows.len()).collect::<Vec<_>>(),
+                &format!("{} row", short.len() - 1),
+                &full.iter().copied().enumerate().collect::<Vec<_>>(),
+            );
+        }
+    }
+
+    #[test]
+    fn overlay_identity_transition_rows_cannot_share_a_slug() {
+        let catalog = settlement_catalog(include_str!("../../data/xml_identity.toml"));
+        let mut entries: Vec<_> = catalog
+            .entity
+            .iter()
+            .filter(|entry| {
+                entry.table == "augments"
+                    && entry.name == "Essence of The Masque"
+                    && entry.variant.as_deref() == Some("sapphire")
+            })
+            .collect();
+        entries.sort_by_key(|entry| entry.upstream_id);
+        let endpoints = [entries[0], *entries.last().unwrap()];
+        let rows = identity_rows(&endpoints[0].name, &endpoints.map(|entry| entry.description.as_deref()));
+        let problems = xml_identity_pairs(&catalog, "augments", &rows).err().expect("shared slug must stop");
+        assert_eq!(problems.len(), 1);
+        let error = super::xml_identity_problem_message(&problems);
+        for expected in [
+            "augments",
+            "Essence of The Masque",
+            "essence-of-the-masque-sapphire",
+            "share slug",
+            "a variant no entry of this name has",
+        ] {
+            assert!(error.contains(expected), "missing {expected:?}: {error}");
+        }
+        for (entry, row) in endpoints.into_iter().zip(&rows) {
+            let paired = format!(
+                "upstream_id {} variant {:?} (description {:?}) with {}",
+                entry.upstream_id,
+                entry.variant,
+                entry.description,
+                row.diagnostic()
+            );
+            assert!(error.contains(&paired), "missing {paired:?}: {error}");
+        }
+        assert_eq!(error.lines().count(), 1);
+    }
+
+    #[test]
+    fn overlay_identity_readdressing_returning_rows_serves_both_builds() {
+        for (table, name, variant, returning_count) in [
+            ("augments", "Essence of The Masque", Some("sapphire"), 1),
+            ("feats", "Eschew Materials", None, 2),
+            ("feats", "Eschew Materials", None, 1),
+        ] {
+            let mut catalog = settlement_catalog(include_str!("../../data/xml_identity.toml"));
+            catalog.entity.retain(|entry| {
+                entry.table == table
+                    && entry.name == name
+                    && variant.is_none_or(|variant| entry.variant.as_deref() == Some(variant))
+            });
+            catalog.entity.sort_by_key(|entry| entry.upstream_id);
+            let old_description = catalog.entity.first().unwrap().description.clone();
+            let new_description = catalog.entity.last().unwrap().description.clone();
+            let returning_keys: super::BTreeSet<_> = catalog
+                .entity
+                .iter()
+                .filter(|entry| entry.description == old_description)
+                .take(returning_count)
+                .map(|entry| entry.upstream_id)
+                .collect();
+            catalog
+                .entity
+                .retain(|entry| entry.description == new_description || returning_keys.contains(&entry.upstream_id));
+            let previous_descriptions: Vec<_> = catalog
+                .entity
+                .iter()
+                .filter(|entry| entry.description == new_description)
+                .map(|entry| entry.description.clone())
+                .collect();
+            let mut both_descriptions = previous_descriptions.clone();
+            both_descriptions.extend(vec![old_description.clone(); returning_count]);
+            let mut variants: super::BTreeSet<_> = catalog.entity.iter().map(|entry| entry.variant.clone()).collect();
+            for entry in catalog.entity.iter_mut().filter(|entry| entry.description == old_description) {
+                let mut variant = format!("returning-{}", entry.upstream_id);
+                while !variants.insert(Some(variant.clone())) {
+                    variant.push_str("-returning");
+                }
+                entry.variant = Some(variant);
+            }
+            for descriptions in [previous_descriptions, both_descriptions] {
+                for reversed in [false, true] {
+                    let mut ordered = descriptions.clone();
+                    if reversed {
+                        ordered.reverse();
+                    }
+                    let rows = identity_rows(name, &ordered.iter().map(Option::as_deref).collect::<Vec<_>>());
+                    let pairing = super::xml_identity_pairing(&catalog, table, &rows);
+                    assert!(pairing.problems.is_empty(), "{:?}", pairing.problems);
+                    assert_eq!(pairing.pairs.len(), rows.len(), "every row is paired: {table} {name:?}");
+                    let mut written = super::XmlIdentityRows::default();
+                    let mut slugs = super::BTreeSet::new();
+                    for row in &rows {
+                        let next = written.next_slug_from_catalog(&catalog, table, name, row.description.as_deref());
+                        assert!(!next.contains(super::PROVISIONAL_XML_SLUG_MARKER), "{next}");
+                        assert!(slugs.insert(next.clone()), "repeated slug {next:?}");
+                        let entry = pairing.pairs.iter().find(|(id, _)| *id == row.id).unwrap().1;
+                        assert_eq!(next, super::identity_slug(table, name, entry.variant.as_deref()));
+                        written.record(table, row.id, name, row.description.as_deref());
+                    }
+                }
+            }
+        }
     }
 
     #[test]
@@ -1198,13 +1486,14 @@ variant = "standard"
             );
         }
         catalog.entity.remove(0);
-        identity_pairing_error(
+        identity_claim_problem(
             &catalog,
             "feats",
             &identity_rows("Transition", &[Some("Old description")]),
             &[&catalog.entity[0]],
             &[0],
             "entries without rows",
+            &[],
         );
     }
 
