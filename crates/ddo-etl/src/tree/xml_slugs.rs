@@ -25,6 +25,48 @@ pub(super) fn xml_identities() -> &'static XmlIdentityCatalog {
     &CATALOG
 }
 
+pub(crate) fn reject_invalid_xml_identity_catalog() -> Result<()> {
+    let problems = xml_identity_catalog_problems(xml_identities());
+    ensure!(problems.is_empty(), "{}", xml_identity_problem_message(&problems));
+    Ok(())
+}
+
+fn xml_identity_catalog_problems(catalog: &XmlIdentityCatalog) -> Vec<String> {
+    let mut entries_by_claim = BTreeMap::<_, Vec<_>>::new();
+    for entry in &catalog.entity {
+        entries_by_claim
+            .entry((entry.table.as_str(), entry.name.as_str(), entry.description.as_deref()))
+            .or_default()
+            .push(entry);
+    }
+    let mut problems = Vec::new();
+    for ((table, name, description), mut entries) in entries_by_claim {
+        entries.sort_by_key(|entry| entry.upstream_id);
+        if matches!(table, "feats" | "augments") && description.is_some() {
+            for entry in entries.iter().filter(|entry| entry.variant.is_none()) {
+                problems.push(format!(
+                    "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: described entry {} has no variant. Give it a variant.",
+                    identity_entry_diagnostics(&[entry])
+                ));
+            }
+        }
+        let mut entries_by_variant = BTreeMap::<_, Vec<_>>::new();
+        for entry in entries {
+            entries_by_variant.entry(entry.variant.as_deref()).or_default().push(entry);
+        }
+        for (variant, sharing) in entries_by_variant {
+            if sharing.len() < 2 {
+                continue;
+            }
+            problems.push(format!(
+                "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries [{}] share description {description:?} and variant {variant:?}. Give each entry its own variant.",
+                identity_entry_diagnostics(&sharing)
+            ));
+        }
+    }
+    problems
+}
+
 fn claiming_xml_identities<'a>(
     catalog: &'a XmlIdentityCatalog,
     table: &str,
@@ -686,6 +728,108 @@ mod overlay_identity_tests {
                 }
             }
         });
+    }
+
+    #[test]
+    fn overlay_identity_catalog_shape_accepts_embedded_and_settlement_entries() {
+        for_each_identity_catalog(|catalog| {
+            let problems = super::xml_identity_catalog_problems(catalog);
+            assert!(problems.is_empty(), "{}", problems.join("\n"));
+        });
+        for table in ["feats", "augments"] {
+            let mut catalog: super::XmlIdentityCatalog =
+                toml::from_str(include_str!("../../data/xml_identity.toml")).unwrap();
+            let entry = catalog.entity.iter_mut().find(|entry| entry.table == table).unwrap();
+            entry.description = None;
+            entry.variant = None;
+            let problems = super::xml_identity_catalog_problems(&catalog);
+            assert!(problems.is_empty(), "{}", problems.join("\n"));
+        }
+    }
+
+    fn assert_catalog_shape_problem(
+        catalog: &super::XmlIdentityCatalog,
+        entries: &[&super::XmlIdentity],
+        reason: &str,
+    ) {
+        let problems = super::xml_identity_catalog_problems(catalog);
+        assert_eq!(
+            problems.len(),
+            1,
+            "{} {:?}: expected {reason}; got {problems:?}",
+            entries[0].table,
+            entries[0].name
+        );
+        let problem = &problems[0];
+        for expected in [entries[0].table.as_str(), entries[0].name.as_str(), super::XML_IDENTITY_CATALOG_PATH, reason]
+        {
+            assert!(problem.contains(expected), "missing {expected:?}: {problem}");
+        }
+        for entry in entries {
+            for expected in [
+                format!("upstream_id {}", entry.upstream_id),
+                format!("description {:?}", entry.description),
+                format!("variant {:?}", entry.variant),
+            ] {
+                assert!(problem.contains(&expected), "missing {expected:?}: {problem}");
+            }
+        }
+    }
+
+    fn assert_described_catalog_entry_requires_variant(table: &str) {
+        let mut catalog: super::XmlIdentityCatalog =
+            toml::from_str(include_str!("../../data/xml_identity.toml")).unwrap();
+        let index =
+            catalog.entity.iter().position(|entry| entry.table == table && entry.description.is_some()).unwrap();
+        catalog.entity[index].variant = None;
+        assert_catalog_shape_problem(&catalog, &[&catalog.entity[index]], "Give it a variant.");
+    }
+
+    #[test]
+    fn overlay_identity_catalog_shape_requires_feat_variants() {
+        assert_described_catalog_entry_requires_variant("feats");
+    }
+
+    #[test]
+    fn overlay_identity_catalog_shape_requires_augment_variants() {
+        assert_described_catalog_entry_requires_variant("augments");
+    }
+
+    fn assert_repeated_catalog_variant_is_rejected(table: &str, has_description: bool) {
+        let mut document: toml::Value = toml::from_str(include_str!("../../data/xml_identity.toml")).unwrap();
+        let entries = document["entity"].as_array_mut().unwrap();
+        let index = entries
+            .iter()
+            .position(|entry| {
+                entry["table"].as_str() == Some(table) && entry.get("description").is_some() == has_description
+            })
+            .unwrap();
+        let next_key = entries
+            .iter()
+            .filter(|entry| entry["table"].as_str() == Some(table))
+            .map(|entry| entry["upstream_id"].as_integer().unwrap())
+            .max()
+            .unwrap()
+            + 1;
+        let mut copy = entries[index].clone();
+        copy["upstream_id"] = toml::Value::Integer(next_key);
+        entries.push(copy);
+        let catalog: super::XmlIdentityCatalog = toml::from_str(&toml::to_string(&document).unwrap()).unwrap();
+        assert_catalog_shape_problem(
+            &catalog,
+            &[&catalog.entity[index], catalog.entity.last().unwrap()],
+            "Give each entry its own variant.",
+        );
+    }
+
+    #[test]
+    fn overlay_identity_catalog_shape_rejects_duplicate_claim_variants() {
+        assert_repeated_catalog_variant_is_rejected("feats", true);
+    }
+
+    #[test]
+    fn overlay_identity_catalog_shape_rejects_duplicate_name_only_variants() {
+        assert_repeated_catalog_variant_is_rejected("items", false);
     }
 
     #[test]

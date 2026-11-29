@@ -249,6 +249,7 @@ pub(crate) fn build_with_wiki_references(
     dataset_version: &DatasetVersion,
     options: WikiBuildOptions<'_>,
 ) -> Result<BuildReport> {
+    crate::tree::reject_invalid_xml_identity_catalog()?;
     let is_previous = options.is_previous;
     let existing_socket_option_sets = &wiki_overrides.socket_option_sets;
     let mut previous_wiki = wiki_overrides.clone();
