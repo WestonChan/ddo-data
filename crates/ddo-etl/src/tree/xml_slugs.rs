@@ -33,11 +33,13 @@ pub(crate) fn reject_invalid_xml_identity_catalog() -> Result<()> {
 
 fn xml_identity_catalog_problems(catalog: &XmlIdentityCatalog) -> Vec<String> {
     let mut entries_by_claim = BTreeMap::<_, Vec<_>>::new();
+    let mut entries_by_key = BTreeMap::<_, Vec<_>>::new();
     for entry in &catalog.entity {
         entries_by_claim
             .entry((entry.table.as_str(), entry.name.as_str(), entry.description.as_deref()))
             .or_default()
             .push(entry);
+        entries_by_key.entry((entry.table.as_str(), entry.upstream_id)).or_default().push(entry);
     }
     let mut problems = Vec::new();
     for ((table, name, description), mut entries) in entries_by_claim {
@@ -65,6 +67,19 @@ fn xml_identity_catalog_problems(catalog: &XmlIdentityCatalog) -> Vec<String> {
                 identity_entry_diagnostics(&sharing)
             ));
         }
+    }
+    for ((table, upstream_id), entries) in entries_by_key {
+        if entries.len() < 2 {
+            continue;
+        }
+        let entries_with_key = entries
+            .iter()
+            .map(|entry| format!("name {:?} {}", entry.name, identity_entry_diagnostics(&[entry])))
+            .collect::<Vec<_>>()
+            .join(", ");
+        problems.push(format!(
+            "{table}: in {XML_IDENTITY_CATALOG_PATH}: entries [{entries_with_key}] share upstream_id {upstream_id}. Give each entry its own upstream_id, using the next number above this table's largest."
+        ));
     }
     problems
 }
@@ -900,6 +915,7 @@ mod overlay_identity_tests {
         }
         for entry in entries {
             for expected in [
+                entry.name.clone(),
                 format!("upstream_id {}", entry.upstream_id),
                 format!("description {:?}", entry.description),
                 format!("variant {:?}", entry.variant),
@@ -983,21 +999,42 @@ mod overlay_identity_tests {
         assert_repeated_catalog_variant_is_rejected("items", false);
     }
 
+    fn assert_repeated_catalog_key_is_rejected(table: &str, name: Option<&str>) {
+        let mut catalog: super::XmlIdentityCatalog =
+            toml::from_str(include_str!("../../data/xml_identity.toml")).unwrap();
+        let first = catalog
+            .entity
+            .iter()
+            .position(|entry| entry.table == table && name.is_none_or(|name| entry.name == name))
+            .unwrap();
+        let second = catalog
+            .entity
+            .iter()
+            .enumerate()
+            .position(|(index, entry)| {
+                index != first
+                    && entry.table == table
+                    && name.map_or(entry.name != catalog.entity[first].name, |name| entry.name == name)
+            })
+            .unwrap();
+        catalog.entity[second].upstream_id = catalog.entity[first].upstream_id;
+        assert_catalog_shape_problem(
+            &catalog,
+            &[&catalog.entity[first], &catalog.entity[second]],
+            "Give each entry its own upstream_id, using the next number above this table's largest.",
+        );
+        let shared_key = catalog.entity[first].upstream_id;
+        assert!(super::xml_identity_catalog_problems(&catalog)[0].contains(&format!("share upstream_id {shared_key}.")));
+    }
+
     #[test]
-    fn overlay_identity_order_keys_are_distinct_within_each_table() {
-        for_each_identity_catalog(|catalog| {
-            let mut keys = super::BTreeSet::new();
-            for entry in &catalog.entity {
-                assert!(
-                    keys.insert((&entry.table, entry.upstream_id)),
-                    "{} {:?} {:?}: duplicate upstream_id {}",
-                    entry.table,
-                    entry.name,
-                    entry.description,
-                    entry.upstream_id
-                );
-            }
-        });
+    fn overlay_identity_catalog_shape_rejects_repeated_keys_across_names() {
+        assert_repeated_catalog_key_is_rejected("augments", None);
+    }
+
+    #[test]
+    fn overlay_identity_catalog_shape_rejects_repeated_keys_within_a_claim() {
+        assert_repeated_catalog_key_is_rejected("feats", Some("Eschew Materials"));
     }
 
     #[test]
