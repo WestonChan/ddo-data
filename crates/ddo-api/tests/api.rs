@@ -2124,6 +2124,113 @@ async fn items_match_a_stat_effect_on_their_sets_tiers_only_when_set_bonuses_are
     assert_eq!(explicitly_excluded["total"], 0);
 }
 
+async fn item_names_from(state: AppState, path: &str) -> Vec<String> {
+    let (status, _, page) = get_from(state, path).await;
+    assert_eq!(status, StatusCode::OK, "{path}: {page}");
+    item_names(&page).into_iter().map(str::to_string).collect()
+}
+
+async fn item_names_for(path: &str) -> Vec<String> {
+    item_names_from(fixture_state(), path).await
+}
+
+#[tokio::test]
+async fn items_match_an_effect_their_crafted_sockets_can_take_only_when_crafting_is_included() {
+    for (bonus, item, route) in [
+        ("Healing%20Amplification", "Gravekeeper's Docent", "a Melancholic Converter in its Lamordia socket"),
+        ("Accuracy", "Prismatic Cloak, Grey (Level 27)", "an option of its upgrade socket's own option set"),
+        ("Constitution", "Baz'Morath, the Curator of Decay", "an option a recipe yields for its crafting step"),
+    ] {
+        let own_only = item_names_for(&format!("/v1/items?bonus={bonus}&limit=1000")).await;
+        assert!(!own_only.iter().any(|name| name == item), "{item} has no {bonus} of its own: {own_only:?}");
+        let explicitly_excluded =
+            item_names_for(&format!("/v1/items?bonus={bonus}&include_crafting=false&limit=1000")).await;
+        assert_eq!(explicitly_excluded, own_only);
+        let with_crafting = item_names_for(&format!("/v1/items?bonus={bonus}&include_crafting=true&limit=1000")).await;
+        assert!(
+            with_crafting.iter().any(|name| name == item),
+            "{item} reaches {bonus} through {route}: {with_crafting:?}"
+        );
+        assert!(own_only.iter().all(|name| with_crafting.contains(name)), "crafting only adds matches");
+    }
+}
+
+#[tokio::test]
+async fn a_crafted_socket_reaches_an_augment_that_fits_it_and_one_a_recipe_yields_for_it() {
+    let docent = "Gravekeeper's Docent".to_string();
+    let path = "/v1/items?bonus=Healing%20Amplification&include_crafting=true&limit=1000";
+    let fitting_only = fixture_state_with_sql(
+        "DELETE FROM crafting_recipe_augments WHERE augment_id IN (SELECT id FROM augments WHERE name LIKE 'Melancholic Converter%');",
+        "crafting-reach-fitting-only",
+    );
+    assert!(item_names_from(fitting_only, path).await.contains(&docent), "the converter fits the Lamordia socket");
+    let recipe_only = fixture_state_with_sql(
+        "DELETE FROM augment_slots WHERE augment_id IN (SELECT id FROM augments WHERE name LIKE 'Melancholic Converter%');",
+        "crafting-reach-recipe-only",
+    );
+    assert!(
+        item_names_from(recipe_only, path).await.contains(&docent),
+        "a recipe yields the converter for that socket's step"
+    );
+}
+
+#[tokio::test]
+async fn color_socket_augments_match_only_when_color_augments_are_included() {
+    let visor = "Visor of Fraz-Urb'luu".to_string();
+    let with_crafting = item_names_for("/v1/items?bonus=Acid%20Absorption&include_crafting=true&limit=1000").await;
+    assert!(!with_crafting.contains(&visor), "a color socket is no crafting option: {with_crafting:?}");
+    let with_color = item_names_for("/v1/items?bonus=Acid%20Absorption&include_color_augments=true&limit=1000").await;
+    assert!(with_color.contains(&visor), "an augment for its color socket gives Acid Absorption: {with_color:?}");
+    assert!(with_color.contains(&"Gravekeeper's Docent".to_string()));
+}
+
+#[tokio::test]
+async fn items_match_a_set_an_augment_they_can_take_grants() {
+    assert!(item_names_for("/v1/items?set=Perfect%20Silence").await.is_empty(), "the set has no member items");
+    assert!(item_names_for("/v1/items?set=Perfect%20Silence&include_crafting=true").await.is_empty());
+    let with_color = item_names_for("/v1/items?set=Perfect%20Silence&include_color_augments=true&limit=1000").await;
+    assert!(
+        with_color.contains(&"Gravekeeper's Docent".to_string()),
+        "its blue socket takes the Perfect Silence augment: {with_color:?}"
+    );
+
+    let crafted_grant = fixture_state_with_sql(
+        "INSERT INTO set_bonus_augments (set_id, augment_id)
+         SELECT (SELECT id FROM set_bonuses WHERE name = 'Perfect Silence'), id FROM augments WHERE name = 'Blinding Fear';",
+        "crafting-reach-set-grant",
+    );
+    let with_crafting =
+        item_names_from(crafted_grant.clone(), "/v1/items?set=Perfect%20Silence&include_crafting=true&limit=1000")
+            .await;
+    assert!(
+        with_crafting.contains(&"Thunder-Forged Orb".to_string()),
+        "a recipe yields Blinding Fear for the orb: {with_crafting:?}"
+    );
+    let all_of_them = item_names_from(
+        crafted_grant,
+        "/v1/items?set=Perfect%20Silence&set=Eminence%20of%20Winter&set_match=all&include_crafting=true&include_color_augments=true&limit=1000",
+    )
+    .await;
+    assert!(!all_of_them.contains(&"Thunder-Forged Orb".to_string()), "the orb reaches no Eminence of Winter augment");
+}
+
+#[tokio::test]
+async fn set_bonuses_count_for_a_set_an_item_reaches_through_an_augment() {
+    let kardins_eye = "Kardin's Eye (Level 24)".to_string();
+    let path = "/v1/items?bonus=Melee%20Threat%20Generation&include_set_bonuses=true&limit=1000";
+    let members_only = item_names_for(path).await;
+    assert!(members_only.contains(&"Legendary Cloak of Winter".to_string()), "{members_only:?}");
+    assert!(!members_only.contains(&kardins_eye));
+    let with_color = item_names_for(&format!("{path}&include_color_augments=true")).await;
+    assert!(
+        with_color.contains(&kardins_eye),
+        "its colorless socket takes the augment that grants Eminence of Winter: {with_color:?}"
+    );
+    let without_set_bonuses =
+        item_names_for("/v1/items?bonus=Melee%20Threat%20Generation&include_color_augments=true&limit=1000").await;
+    assert!(!without_set_bonuses.contains(&kardins_eye), "the set's tiers count only with set bonuses included");
+}
+
 fn effect_named<'a>(effects: &'a Value, name: &str, kind: &str) -> Option<&'a Value> {
     effects.as_array().unwrap().iter().find(|row| row["name"] == name && row["kind"] == kind)
 }
@@ -3550,7 +3657,8 @@ async fn reference_slug_validation_rejects_missing_partners_and_mismatched_nulls
 #[tokio::test]
 async fn every_scalar_list_column_and_filter_has_a_sort_key() {
     let (_, _, spec) = get("/v1/openapi.json").await;
-    let filter_only_toggles = ["include_set_bonuses", "include_legacy", "view"];
+    let filter_only_toggles =
+        ["include_set_bonuses", "include_crafting", "include_color_augments", "include_legacy", "view"];
     for &(path, rows_key) in ALL_LIST_PATHS {
         let parameters = spec["paths"][path]["get"]["parameters"].as_array().unwrap();
         let sort_description =
@@ -3904,6 +4012,8 @@ async fn openapi_documents_item_filters_and_shared_query_conventions() {
         "bonus",
         "bonus_match",
         "include_set_bonuses",
+        "include_crafting",
+        "include_color_augments",
         "include_legacy",
         "view",
     ] {

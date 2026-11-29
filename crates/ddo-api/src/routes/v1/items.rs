@@ -1,11 +1,12 @@
 mod records;
+mod socket_candidates;
 
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 
 use crate::db::{
-    convert_to_booleans, like_escaped_text, paged_query, paged_rows_with_filter, paged_table_json, TableListSource,
-    WhereClause,
+    convert_to_booleans, like_escaped_text, paged_query, paged_rows_with_filter, paged_table_json, sql_integer_list,
+    TableListSource, WhereClause,
 };
 use crate::effect_names::{effect_name_search_sql, resolve_effect_name};
 use crate::entity_slugs::EntityPath;
@@ -20,6 +21,7 @@ use axum::Json;
 use ddo_model::enums::ItemCategory;
 use rusqlite::Connection;
 use serde_json::Value;
+use socket_candidates::{any_of, SocketCandidateScope};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
@@ -79,6 +81,8 @@ declare_query_parameters! {
         pub bonus: Vec<EffectName>,
         pub bonus_match: Option<String>,
         pub include_set_bonuses: Option<bool>,
+        pub include_crafting: Option<bool>,
+        pub include_color_augments: Option<bool>,
         pub include_legacy: Option<bool>,
         pub view: Option<String>,
     }
@@ -180,6 +184,8 @@ declare_list_parameters!(
         ("raid" = Option<bool>, Query, description = "Use true to keep items from raid quests."),
         ("rare" = Option<bool>, Query, description = "Use true to keep rare loot from quests or packs."),
         ("include_set_bonuses" = Option<bool>, Query, description = "Use true to match effects through the item's set tiers too."),
+        ("include_crafting" = Option<bool>, Query, description = "Use true to also match bonuses and sets the item's crafting and upgrade sockets can take."),
+        ("include_color_augments" = Option<bool>, Query, description = "Use true to also match bonuses and sets from augments for the item's colored, Sun and Moon sockets."),
         ("include_legacy" = Option<bool>, Query, description = "Use true to include legacy item versions in the list."),
     ),
     responses(
@@ -250,9 +256,13 @@ async fn items(
                 "i.id IN (SELECT reach.item_id FROM crafting_system_items reach WHERE reach.crafting_system_id = ?)",
                 filters.crafting_system.ids(), filters.crafting_system_match.as_deref(),
             );
+            let socket_candidates = SocketCandidateScope {
+                includes_crafted_sockets: filters.include_crafting == Some(true),
+                includes_color_sockets: filters.include_color_augments == Some(true),
+            };
             where_clause.add_repeated_filter(
-                "EXISTS (SELECT 1 FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id WHERE member.item_id = i.id AND s.name IN (?))",
-                "EXISTS (SELECT 1 FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id WHERE member.item_id = i.id AND s.name = ?)",
+                &socket_candidates.items_in_a_set_in("SELECT chosen_set.id FROM set_bonuses chosen_set WHERE chosen_set.name IN (?)"),
+                &socket_candidates.items_in_a_set_in("SELECT chosen_set.id FROM set_bonuses chosen_set WHERE chosen_set.name = ?"),
                 &filters.set, filters.set_match.as_deref(),
             );
             if filters.raid == Some(true) {
@@ -277,7 +287,7 @@ async fn items(
                 filters.saga.ids(), filters.saga_match.as_deref(),
             );
             let bonus_conditions = filters.bonus.iter().map(|name| {
-                bonus_match_sql(db, &name.0, filters.include_set_bonuses == Some(true))
+                bonus_match_sql(db, &name.0, filters.include_set_bonuses == Some(true), socket_candidates)
             }).collect::<Result<Vec<_>, _>>()?;
             if !bonus_conditions.is_empty() {
                 let separator = if filters.bonus_match.as_deref() == Some("all") { " AND " } else { " OR " };
@@ -324,7 +334,12 @@ fn items_matching_search_text_sql() -> String {
     )
 }
 
-fn bonus_match_sql(db: &Connection, name: &str, include_set_bonuses: bool) -> Result<String, ApiError> {
+fn bonus_match_sql(
+    db: &Connection,
+    name: &str,
+    include_set_bonuses: bool,
+    socket_candidates: SocketCandidateScope,
+) -> Result<String, ApiError> {
     use rusqlite::OptionalExtension;
 
     let (stat_name, type_name) = name.split_once(':').map_or((name, None), |(stat, kind)| (stat, Some(kind)));
@@ -384,16 +399,33 @@ fn bonus_match_sql(db: &Connection, name: &str, include_set_bonuses: bool) -> Re
         }
         format!("({})", alternatives.join(" OR "))
     };
-    let own = format!(
+    let mut alternatives = vec![format!(
         "EXISTS (SELECT 1 FROM item_effects ie WHERE ie.item_id = i.id AND {})",
         matches_link("ie", "item", "item_id")
-    );
+    )];
+    let matching_ids = |sql: String| -> Result<String, ApiError> {
+        let ids = db.prepare(&sql)?.query_map([], |row| row.get::<_, i64>(0))?.collect::<Result<Vec<_>, _>>()?;
+        Ok(sql_integer_list(&ids))
+    };
     if include_set_bonuses {
-        let set = format!("EXISTS (SELECT 1 FROM set_bonus_items sbi JOIN set_bonus_tiers t ON t.set_id = sbi.set_id JOIN set_bonus_tier_effects te ON te.tier_id = t.id WHERE sbi.item_id = i.id AND {})", matches_link("te", "set_bonus_tier", "tier_id"));
-        Ok(format!("({own} OR {set})"))
-    } else {
-        Ok(own)
+        alternatives.push(socket_candidates.items_in_a_set_in(&matching_ids(format!(
+            "SELECT DISTINCT t.set_id FROM set_bonus_tiers t JOIN set_bonus_tier_effects te ON te.tier_id = t.id WHERE {}",
+            matches_link("te", "set_bonus_tier", "tier_id")
+        ))?));
     }
+    if socket_candidates.includes_crafted_sockets || socket_candidates.includes_color_sockets {
+        alternatives.extend(socket_candidates.items_taking_an_augment_in(&matching_ids(format!(
+            "SELECT DISTINCT ae.augment_id FROM augment_effects ae WHERE {}",
+            matches_link("ae", "augment", "augment_id")
+        ))?));
+    }
+    if socket_candidates.includes_crafted_sockets {
+        alternatives.extend(socket_candidates.items_taking_an_option_in(&matching_ids(format!(
+            "SELECT DISTINCT se.option_id FROM socket_option_effects se WHERE {}",
+            matches_link("se", "socket_option", "option_id")
+        ))?));
+    }
+    Ok(any_of(&alternatives))
 }
 
 #[utoipa::path(
