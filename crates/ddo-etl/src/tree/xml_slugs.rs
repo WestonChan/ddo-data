@@ -283,13 +283,13 @@ fn xml_identity_pairing<'a>(
                 continue;
             }
             sharing.sort_by_key(|(row, _)| row.id);
-            let descriptions = sharing
+            let entries_with_rows = sharing
                 .iter()
                 .map(|&(row, entry)| format!("{} with {}", identity_entry_diagnostics(&[entry]), row.diagnostic()))
                 .collect::<Vec<_>>()
                 .join(", ");
             problems.push(format!(
-                "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries with rows [{descriptions}] share slug {identity:?}. Keep that variant on the entry whose description his previous files hold, and give each other entry listed a variant no entry of this name has; its row then arrives as an addition. See docs/update-from-maetrim.md for what to do."
+                "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries with rows [{entries_with_rows}] share slug {identity:?}. Keep that variant on the entry whose description his previous files hold, and give each other entry listed a variant no entry of this name has; its row then arrives as an addition. See docs/update-from-maetrim.md for what to do."
             ));
         }
         pairs.extend(named_pairs.into_iter().map(|(row, entry)| (row.id, entry)));
