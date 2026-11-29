@@ -43,23 +43,25 @@ fn xml_identity_catalog_problems(catalog: &XmlIdentityCatalog) -> Vec<String> {
     for ((table, name, description), mut entries) in entries_by_claim {
         entries.sort_by_key(|entry| entry.upstream_id);
         if matches!(table, "feats" | "augments") && description.is_some() {
-            for entry in entries.iter().filter(|entry| entry.variant.is_none()) {
+            for entry in
+                entries.iter().filter(|entry| entry.variant.as_deref().is_none_or(|variant| slug(variant).is_empty()))
+            {
                 problems.push(format!(
                     "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: described entry {} has no variant. Give it a variant.",
                     identity_entry_diagnostics(&[entry])
                 ));
             }
         }
-        let mut entries_by_variant = BTreeMap::<_, Vec<_>>::new();
+        let mut entries_by_slug = BTreeMap::<_, Vec<_>>::new();
         for entry in entries {
-            entries_by_variant.entry(entry.variant.as_deref()).or_default().push(entry);
+            entries_by_slug.entry(identity_slug(table, name, entry.variant.as_deref())).or_default().push(entry);
         }
-        for (variant, sharing) in entries_by_variant {
+        for (slug, sharing) in entries_by_slug {
             if sharing.len() < 2 {
                 continue;
             }
             problems.push(format!(
-                "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries [{}] share description {description:?} and variant {variant:?}. Give each entry its own variant.",
+                "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries [{}] share description {description:?} and slug {slug:?}. Give each entry its own variant.",
                 identity_entry_diagnostics(&sharing)
             ));
         }
@@ -912,8 +914,10 @@ mod overlay_identity_tests {
             toml::from_str(include_str!("../../data/xml_identity.toml")).unwrap();
         let index =
             catalog.entity.iter().position(|entry| entry.table == table && entry.description.is_some()).unwrap();
-        catalog.entity[index].variant = None;
-        assert_catalog_shape_problem(&catalog, &[&catalog.entity[index]], "Give it a variant.");
+        for variant in [None, Some(""), Some("--"), Some("'")] {
+            catalog.entity[index].variant = variant.map(str::to_owned);
+            assert_catalog_shape_problem(&catalog, &[&catalog.entity[index]], "Give it a variant.");
+        }
     }
 
     #[test]
@@ -951,6 +955,22 @@ mod overlay_identity_tests {
             &[&catalog.entity[index], catalog.entity.last().unwrap()],
             "Give each entry its own variant.",
         );
+        if let Some(variant) = catalog.entity[index].variant.as_deref() {
+            let differently_cased =
+                if variant.to_uppercase() == variant { variant.to_lowercase() } else { variant.to_uppercase() };
+            assert_ne!(differently_cased, variant);
+            document["entity"].as_array_mut().unwrap().last_mut().unwrap()["variant"] =
+                toml::Value::String(differently_cased);
+            let catalog: super::XmlIdentityCatalog = toml::from_str(&toml::to_string(&document).unwrap()).unwrap();
+            assert_catalog_shape_problem(
+                &catalog,
+                &[&catalog.entity[index], catalog.entity.last().unwrap()],
+                "Give each entry its own variant.",
+            );
+            let entry = &catalog.entity[index];
+            let slug = super::identity_slug(&entry.table, &entry.name, entry.variant.as_deref());
+            assert!(super::xml_identity_catalog_problems(&catalog)[0].contains(&format!("and slug {slug:?}")));
+        }
     }
 
     #[test]
