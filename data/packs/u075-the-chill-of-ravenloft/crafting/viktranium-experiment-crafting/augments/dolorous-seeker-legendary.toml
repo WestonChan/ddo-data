@@ -4,10 +4,16 @@ family = "Lamordia_Legendary"
 icon = "Lamordia"
 min_level = 34
 
+[[effect]]
+name = "Seeker"
+bonus_type = "Enhancement"
+value = 15
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [15]
 bonus_type = "Enhancement"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 

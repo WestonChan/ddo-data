@@ -10734,6 +10734,11 @@ Provides a +2 bonus to confirm critical hits and a +2 bonus to critical
 hit damage (before multipliers are applied)."""
 icon = "PowerCritical"
 
+[[row.effect]]
+bonus_type = "Feat"
+effect = "Seeker"
+value = 2
+
 [[row.group]]
 group_name = "Standard"
 
@@ -10744,6 +10749,7 @@ group_name = "Epic Feat"
 amount_type = "Simple"
 amounts = [2]
 bonus_type = "Feat"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 

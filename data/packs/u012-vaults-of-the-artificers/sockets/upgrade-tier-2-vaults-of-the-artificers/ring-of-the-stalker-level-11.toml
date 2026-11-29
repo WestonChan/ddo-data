@@ -6,10 +6,16 @@ name = "Seeker +7"
 description = "Seeker +7: Provides a +7 Enhancement bonus to confirm critical hits, and a +7 Enhancement bonus to critical hit damage (before multipliers are applied)."
 min_level = 11
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Seeker"
+value = 7
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [7]
 bonus_type = "Enhancement"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 

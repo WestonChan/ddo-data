@@ -4,10 +4,16 @@ family = "DinosaurBone"
 icon = "Fang"
 min_level = 31
 
+[[effect]]
+name = "Seeker"
+bonus_type = "Enhancement"
+value = 14
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [14]
 bonus_type = "Enhancement"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 

@@ -4,10 +4,16 @@ family = "DeckOfManyCurses"
 icon = "DeckOfCurses"
 min_level = 1
 
+[[effect]]
+name = "Seeker"
+bonus_type = "Fortune"
+value = 2
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [2]
 bonus_type = "Fortune"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 

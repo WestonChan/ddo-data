@@ -744,6 +744,9 @@ family_names = { "Assassinate DC" = "Assassinate" }
 [effect.targeted.EnergyResistance]
 targets = { All = ["Fire Resistance", "Cold Resistance", "Electric Resistance", "Acid Resistance", "Sonic Resistance"], Acid = ["Acid Resistance"], Cold = ["Cold Resistance"], Electric = ["Electric Resistance"], Electricity = ["Electric Resistance"], Fire = ["Fire Resistance"], Sonic = ["Sonic Resistance"], Light = ["Light Resistance"], Force = ["Force Resistance"], Negative = ["Negative Resistance"], Poison = ["Poison Resistance"] }
 
+[effect.targeted.Weapon_AttackAndDamageCritical]
+targets = { All = ["Seeker"] }
+
 [[effect.owner_extra_stats]]
 owner_kind = "augment"
 owner_name = "+1 Reaper Bonus to Spell, Tactical, and Assassinate DCs"
@@ -848,7 +851,6 @@ WeaponProficiencyClass = "grants proficiency for a weapon class"
 Weapon_AttackAndDamage = "per weapon class"
 Weapon_BaseDamage = "per weapon class"
 Weapon_Enchantment = "per weapon class"
-Weapon_AttackAndDamageCritical = "per weapon class, on critical hits"
 Weapon_DamageCritical = "per weapon class, on critical hits"
 Weapon_VorpalRange = "per weapon class"
 WeaponAttackBonusClass = "per weapon class"

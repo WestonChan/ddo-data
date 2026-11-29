@@ -11,9 +11,24 @@ is critically hit their movement is slowed by half.
 Note: Real slowdown is only 25%"""
 min_level = 26
 
+[[option.effect]]
+bonus_type = "Insight"
+effect = "Seeker"
+value = 5
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [5]
 bonus_type = "Enhancement"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "bonus_type"
+upstream = "Enhancement"
+reason = "The wiki's Seeker page says Exceptional Seeker grants an Insight bonus, the type his own option description names; his effect's bonus is Enhancement."
+url = "https://ddowiki.com/page/Seeker"
+read = "2026-11-29"
+qualifier = 'option "Exceptional Seeker +5 and Crippling", Seeker / Enhancement'

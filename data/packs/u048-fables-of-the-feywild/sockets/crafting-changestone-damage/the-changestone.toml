@@ -7,10 +7,16 @@ description = "Enhancement bonus to critical damage"
 icon = "Diamond"
 min_level = 1
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Seeker"
+value = 13
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [13]
 bonus_type = "Enhancement"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 

@@ -39,6 +39,20 @@ fn general_tactical_target_names_the_three_explicit_dc_stats_once() {
 }
 
 #[test]
+fn critical_attack_and_damage_on_every_weapon_is_seeker_and_on_one_weapon_class_is_not() {
+    let every_weapon = parsed_effect(
+        "<Effect><Type>Weapon_AttackAndDamageCritical</Type><Bonus>Enhancement</Bonus><Item>All</Item><AType>Simple</AType><Amount size=\"1\">15</Amount></Effect>",
+    );
+    let names: Vec<&str> =
+        EffectResolver::new().derive_bonuses(&every_weapon).unwrap().iter().map(|bonus| bonus.stat.name).collect();
+    assert_eq!(names, ["Seeker"]);
+    let one_weapon_class = parsed_effect(
+        "<Effect><Type>Weapon_AttackAndDamageCritical</Type><Bonus>Enhancement</Bonus><Item>Longsword</Item><AType>Simple</AType><Amount size=\"1\">15</Amount></Effect>",
+    );
+    assert!(EffectResolver::new().derive_bonuses(&one_weapon_class).unwrap().is_empty());
+}
+
+#[test]
 fn fixed_stat_effects_with_class_targets_do_not_become_generic_bonuses() {
     let qualifiers = EffectTargetQualifiers::from_vocabularies(["Sorcerer".to_string()], &[]);
     let resolver = EffectResolver::new().with_qualifiers(qualifiers);

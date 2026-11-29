@@ -46,11 +46,17 @@ level_values = [
     7,
 ]
 
+[[effect]]
+name = "Seeker"
+bonus_type = "Insight"
+value = 7
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [7]
 bonus = "Insightful"
 bonus_type = "Insight"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 

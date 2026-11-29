@@ -268,10 +268,16 @@ Seeker +8: Provides a +8 Enhancement bonus to confirm critical hits, and a
 icon = "Variant"
 min_level = 17
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Seeker"
+value = 8
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [8]
 bonus = "Not Set"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 
@@ -335,3 +341,11 @@ amounts = [0.5]
 bonus_type = "Enhancement"
 effect_type = "Weapon_BaseDamage"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "bonus_type"
+reason = "The wiki's Seeker page says regular Seeker grants an Enhancement bonus, the type his own option description names; his effect's bonus is Not Set."
+url = "https://ddowiki.com/page/Seeker"
+read = "2026-11-29"
+qualifier = 'option "Seeker +8", Seeker / null'

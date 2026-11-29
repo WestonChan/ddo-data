@@ -20,6 +20,11 @@ bonus_type = "Insight"
 effect = "Sneak Attack Damage"
 value = 5
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Seeker"
+value = 8
+
 [[option.grant]]
 slot = "green"
 
@@ -43,5 +48,6 @@ effect_type = "SneakAttackDamage"
 amount_type = "Simple"
 amounts = [8]
 bonus_type = "Enhancement"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]

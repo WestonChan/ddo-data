@@ -15,10 +15,16 @@ field = "description"
 url = "https://ddowiki.com/page/Item:Solar_Gem_of_Critical_Confirmation_(Legendary)"
 read = "2026-09-29"
 
+[[effect]]
+name = "Seeker"
+bonus_type = "Artifact"
+value = 4
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [4]
 bonus_type = "Artifact"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 

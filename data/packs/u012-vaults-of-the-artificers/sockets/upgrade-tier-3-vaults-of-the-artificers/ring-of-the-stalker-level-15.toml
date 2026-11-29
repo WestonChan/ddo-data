@@ -6,6 +6,11 @@ name = "Seeker +9 and a Green Augment Slot"
 description = "Seeker +9: Provides a +9 Enhancement bonus to confirm critical hits, and a +9 Enhancement bonus to critical hit damage (before multipliers are applied)."
 min_level = 15
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Seeker"
+value = 9
+
 [[option.grant]]
 slot = "green"
 
@@ -13,5 +18,6 @@ slot = "green"
 amount_type = "Simple"
 amounts = [9]
 bonus_type = "Enhancement"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]

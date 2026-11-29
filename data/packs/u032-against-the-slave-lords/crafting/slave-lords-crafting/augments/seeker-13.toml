@@ -4,10 +4,16 @@ family = "Slavelords_Legendary"
 icon = "SlavelordsSuffix"
 min_level = 28
 
+[[effect]]
+name = "Seeker"
+bonus_type = "Enhancement"
+value = 13
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [13]
 bonus_type = "Enhancement"
+effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
 
