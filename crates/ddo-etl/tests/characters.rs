@@ -115,6 +115,54 @@ fn assert_eschew_identities(db: &Connection, description: &str) {
 }
 
 #[test]
+fn catalogued_augment_survives_removing_an_earlier_sibling() {
+    let removal =
+        fixture::new_qualified_correction("augment", "+5 Fortitude Save", "family = \"Alpha\"", "remove", "0", "1");
+    let corrections = fixture::corrections_from(&[("remove-alpha.toml", &removal)]).unwrap();
+    let db = eschew_build_with(&[], false, &corrections, |source| {
+        let original = std::fs::read_to_string(source.join("Augments/Greensteel_Heroic.Augments.xml")).unwrap();
+        let earth = original
+            .split("<Augment>")
+            .skip(1)
+            .map(|element| element.split_once("</Augment>").unwrap().0)
+            .find(|element| element.contains("Earth:Opposition:Ethereal"))
+            .unwrap();
+        std::fs::write(
+            source.join("Augments/Alpha.Augments.xml"),
+            format!("<Augments><Augment>{earth}</Augment></Augments>"),
+        )
+        .unwrap();
+    })
+    .unwrap();
+    let catalog: toml::Value = toml::from_str(include_str!("../data/xml_identity.toml")).unwrap();
+    let expected: std::collections::BTreeSet<_> = catalog["entity"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|entry| {
+            entry["table"].as_str() == Some("augments") && entry["name"].as_str() == Some("+5 Fortitude Save")
+        })
+        .map(|entry| {
+            let variant = entry["variant"].as_str().unwrap();
+            (
+                format!("5-fortitude-save-{}", ddo_etl::tree::slug(variant)),
+                variant.to_owned(),
+                "Greensteel_Heroic".to_owned(),
+            )
+        })
+        .collect();
+    let actual: std::collections::BTreeSet<_> = db
+        .prepare("SELECT slug, variant, family FROM augments WHERE name = '+5 Fortitude Save'")
+        .unwrap()
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?)))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(actual, expected);
+    assert_eq!(count(&db, "SELECT COUNT(*) FROM augments WHERE family = 'Alpha'"), 0);
+}
+
+#[test]
 fn eschew_identity_survives_insertions_before_and_after_the_pair() {
     let elements = eschew_elements();
     let description = eschew_description(elements[0]);

@@ -88,6 +88,89 @@ fn masque_identity(db: &Connection) -> (i64, String, String) {
 }
 
 #[test]
+fn catalogued_wiki_augment_takes_a_removed_upstream_claim() {
+    let source = fixture::xml_source();
+    let path = source.path().join("Augments/Greensteel_Heroic.Augments.xml");
+    let original = std::fs::read_to_string(&path).unwrap();
+    let earth = original
+        .split("<Augment>")
+        .skip(1)
+        .map(|element| element.split_once("</Augment>").unwrap().0)
+        .find(|element| element.contains("Earth:Opposition:Ethereal"))
+        .unwrap();
+    let element = format!("<Augment>{earth}</Augment>");
+    std::fs::write(&path, original.replacen(&element, "", 1)).unwrap();
+    std::fs::write(source.path().join("Augments/Alpha.Augments.xml"), format!("<Augments>{element}</Augments>"))
+        .unwrap();
+    let description = earth.split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+    let ours = fixture::database(|root| {
+        let crafting = root.join("packs/shared/crafting/heroic-green-steel");
+        std::fs::remove_file(crafting.join("augments/5-fortitude-save-earth-opposition-ethereal.toml")).unwrap();
+        let path = crafting.join("crafting.toml");
+        let mut system: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        for recipe in system["recipe"].as_array_mut().unwrap() {
+            if let Some(augments) = recipe.get_mut("augment").and_then(toml::Value::as_array_mut) {
+                augments
+                    .retain(|augment| augment.get("description").and_then(toml::Value::as_str) != Some(description));
+            }
+        }
+        std::fs::write(path, toml::to_string(&system).unwrap()).unwrap();
+        let directory = root.join("packs/shared/augments/ruby");
+        std::fs::create_dir_all(&directory).unwrap();
+        let augment = toml::toml! {
+            name = "+5 Fortitude Save"
+            description = description
+            variant = "Earth:Opposition:Ethereal"
+            is_wiki_only = true
+            family = "Ruby"
+            min_level = 11
+            [[slot]]
+            slot = "red"
+        };
+        std::fs::write(
+            directory.join("5-fortitude-save-earth-opposition-ethereal.toml"),
+            toml::to_string(&augment).unwrap(),
+        )
+        .unwrap();
+    });
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let wiki = WikiOverrides {
+        augments: wiki.augments.into_iter().filter(|augment| augment.name == "+5 Fortitude Save").collect(),
+        ..WikiOverrides::default()
+    };
+    let removal =
+        fixture::new_qualified_correction("augment", "+5 Fortitude Save", "family = \"Alpha\"", "remove", "0", "1");
+    let corrections = fixture::corrections_from(&[("remove-alpha.toml", &removal)]).unwrap();
+    let mut db = Connection::open_in_memory().unwrap();
+    build_database(
+        fixture::groupings(),
+        source.path(),
+        &wiki,
+        &corrections,
+        &mut db,
+        &DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-29T00:00:00Z".into() },
+    )
+    .unwrap();
+    let (id, slug, variant): (i64, String, String) = db
+        .query_row(
+            "SELECT id, slug, variant FROM augments WHERE name = '+5 Fortitude Save' AND provenance = 'wiki'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(slug, "5-fortitude-save-earth-opposition-ethereal");
+    assert_eq!(variant, "Earth:Opposition:Ethereal");
+    assert!(id >= 1_000_000);
+    assert_eq!(
+        db.query_row("SELECT COUNT(*) FROM augments WHERE provenance = 'maetrim' AND id = ?1", [id], |row| row
+            .get::<_, i64>(0))
+            .unwrap(),
+        0
+    );
+    assert_eq!(augment_count(&db, "family = 'Alpha'"), 0);
+}
+
+#[test]
 fn catalogued_augment_description_change_names_the_unclaimed_row() {
     let source = fixture::xml_source();
     let old_description = "Fortitude Save +5: +5 Resistance bonus to your Fortitude save.\nEarth:Opposition:Ethereal";

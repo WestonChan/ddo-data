@@ -436,6 +436,7 @@ pub(crate) fn store_xml_annotations(db: &Connection, metadata: &annotations::Ent
 }
 
 pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::EntityAnnotations) -> Result<()> {
+    let is_placed = |table: &str, id| metadata.entity(table, id).is_some();
     let qualified_rows: BTreeSet<_> = metadata
         .entities
         .iter()
@@ -451,12 +452,8 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
             continue;
         }
         let id = id.parse::<i64>()?;
-        let (name, previous_slug): (String, String) =
-            db.query_row(&format!("SELECT name, slug FROM {table} WHERE id = ?1"), [id], |row| {
-                Ok((row.get(0)?, row.get(1)?))
-            })?;
+        let name: String = db.query_row(&format!("SELECT name FROM {table} WHERE id = ?1"), [id], |row| row.get(0))?;
         let identity = identity_slug(table, &name, annotation.variant.as_deref());
-        reject_provisional_xml_slug(table, id, &previous_slug)?;
         db.execute(&format!("UPDATE {table} SET slug = ?1 WHERE id = ?2"), rusqlite::params![identity, id])?;
     }
     for table in NAMED_ENTITY_TABLES {
@@ -500,7 +497,9 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
                     .filter(|(_, variant)| variant.is_some() || counts_by_base[&base] == 1)
                     .find(|(identity, _)| !occupied_slugs.contains(identity))
                     .with_context(|| format!("augment {name:?} has no unique name variant"))?;
-                reject_provisional_xml_slug("augments", id, &previous_slug)?;
+                if !is_placed("augments", id) {
+                    reject_provisional_xml_slug("augments", id, &previous_slug)?;
+                }
                 db.execute(
                     "UPDATE augments SET slug = ?1, variant = ?2 WHERE id = ?3",
                     rusqlite::params![identity, variant, id],
@@ -538,7 +537,9 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
                 "{table} slug collision {identity:?}: {:?} and {name:?}",
                 colliding_name.unwrap_or_default()
             );
-            reject_provisional_xml_slug(table, id, &previous_slug)?;
+            if !is_placed(table, id) {
+                reject_provisional_xml_slug(table, id, &previous_slug)?;
+            }
             db.execute(&format!("UPDATE {table} SET slug = ?1 WHERE id = ?2"), rusqlite::params![identity, id])?;
         }
     }
@@ -627,7 +628,7 @@ mod overlay_identity_tests {
     }
 
     #[test]
-    fn overlay_identity_rejects_provisional_slugs_before_replacement() {
+    fn overlay_identity_rejects_only_unplaced_provisional_slugs() {
         let mut db = xml_fixture_database();
         let metadata =
             super::annotations::EntityAnnotations::from_xml_inputs(&db, &super::XmlIdentityRows::default()).unwrap();
@@ -641,7 +642,7 @@ mod overlay_identity_tests {
             [],
             |row| Ok((row.get(0)?, row.get(1)?)),
         ).unwrap();
-        let unqualified = |table: &str| {
+        let unplaced = |table: &str| {
             let without_stances = if table == "feats" {
                 "WHERE NOT EXISTS (SELECT 1 FROM stances WHERE owner_kind = 'feat' AND owner_id = entity.id)"
             } else {
@@ -654,30 +655,92 @@ mod overlay_identity_tests {
                 .collect::<rusqlite::Result<Vec<_>>>()
                 .unwrap()
                 .into_iter()
-                .find(|(id, _)| {
-                    !metadata.entities.get(&format!("{table}/{id}")).is_some_and(|entry| entry.variant.is_some())
-                })
+                .find(|(id, _)| !metadata.entities.contains_key(&format!("{table}/{id}")))
                 .unwrap()
         };
-        let cases = [("augments", earth), ("augments", unqualified("augments")), ("feats", unqualified("feats"))];
-        for (table, (id, slug)) in cases {
+        let augment = unplaced("augments");
+        let feat = unplaced("feats");
+        let cases = [
+            ("qualified", "augments", earth, false, true),
+            ("unplaced augment", "augments", augment.clone(), false, false),
+            ("unplaced feat", "feats", feat.clone(), false, false),
+            ("variantless augment", "augments", augment, true, true),
+            ("variantless feat", "feats", feat, true, true),
+        ];
+        let mut failures = Vec::new();
+        for (case, table, (id, slug), add_variantless_entry, is_placed) in cases {
+            let mut metadata =
+                super::annotations::EntityAnnotations::from_xml_inputs(&db, &super::XmlIdentityRows::default())
+                    .unwrap();
+            if add_variantless_entry {
+                let row = db
+                    .query_row(&format!("SELECT name, description FROM {table} WHERE id = ?1"), [id], |row| {
+                        Ok(XmlIdentityInput { id, name: row.get(0)?, description: row.get(1)? })
+                    })
+                    .unwrap();
+                let name = row.name.clone();
+                let document = toml::toml! {
+                    [[entity]]
+                    table = table
+                    upstream_id = 1
+                    name = name
+                };
+                let catalog: super::XmlIdentityCatalog = toml::from_str(&toml::to_string(&document).unwrap()).unwrap();
+                let rows = [row];
+                let pairs = xml_identity_pairs(&catalog, table, &rows).unwrap();
+                assert_eq!(pairs.len(), 1);
+                for (id, entry) in pairs {
+                    metadata.entities.insert(
+                        format!("{table}/{id}"),
+                        super::annotations::EntityAnnotation {
+                            expected_name: Some(entry.name.clone()),
+                            expected_description: entry.description.clone(),
+                            citation: entry.citation.clone(),
+                            removed: entry.removed.clone(),
+                            variant: entry.variant.clone(),
+                            ..Default::default()
+                        },
+                    );
+                }
+            }
+            let expected_slug = {
+                let savepoint = db.savepoint().unwrap();
+                savepoint.execute("DELETE FROM entity_identity", []).unwrap();
+                super::assign_xml_entity_slugs(&savepoint, &metadata).expect("an unmarked rerun must pass");
+                savepoint
+                    .query_row(&format!("SELECT slug FROM {table} WHERE id = ?1"), [id], |row| row.get::<_, String>(0))
+                    .unwrap()
+            };
+            if case == "qualified" {
+                assert_eq!(expected_slug, "5-fortitude-save-earth-opposition-ethereal");
+            }
             let savepoint = db.savepoint().unwrap();
             savepoint.execute("DELETE FROM entity_identity", []).unwrap();
             let provisional = format!("{slug}{}1", super::PROVISIONAL_XML_SLUG_MARKER);
             savepoint
                 .execute(&format!("UPDATE {table} SET slug = ?1 WHERE id = ?2"), rusqlite::params![provisional, id])
                 .unwrap();
-            let error = super::assign_xml_entity_slugs(&savepoint, &metadata)
-                .err()
-                .unwrap_or_else(|| panic!("{table} row {id} lost provisional slug {provisional:?}"))
-                .to_string();
-            assert_eq!(
-                error,
-                format!(
+            let outcome = super::assign_xml_entity_slugs(&savepoint, &metadata);
+            if is_placed {
+                match outcome {
+                    Ok(()) => {
+                        let actual: String = savepoint
+                            .query_row(&format!("SELECT slug FROM {table} WHERE id = ?1"), [id], |row| row.get(0))
+                            .unwrap();
+                        assert_eq!(actual, expected_slug, "{case}");
+                    }
+                    Err(error) => failures.push(format!("{case}: expected replacement; {error}")),
+                }
+            } else {
+                let expected = format!(
                     "{table}: row {id} retains provisional XML slug {provisional:?}; fix the code that writes the row"
-                )
-            );
+                );
+                if outcome.as_ref().err().map(ToString::to_string).as_deref() != Some(&expected) {
+                    failures.push(format!("{case}: expected {expected}; got {outcome:?}"));
+                }
+            }
         }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
 
     #[test]
