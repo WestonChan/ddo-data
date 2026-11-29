@@ -124,6 +124,54 @@ fn eschew_identity_survives_insertions_before_and_after_the_pair() {
 }
 
 #[test]
+fn eschew_unclaimed_pair_keeps_the_identity_collision_message() {
+    let catalog: toml::Value = toml::from_str(include_str!("../data/xml_identity.toml")).unwrap();
+    let entries: Vec<_> = catalog["entity"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|entry| entry["table"].as_str() == Some("feats") && entry["name"].as_str() == Some("Eschew Materials"))
+        .collect();
+    let elements = eschew_elements();
+    let original_description = eschew_description(elements[0]);
+    let mut description = "Unclaimed Eschew collision text".to_string();
+    while entries.iter().any(|entry| entry.get("description").and_then(toml::Value::as_str) == Some(&description)) {
+        description.push('!');
+    }
+    let unclaimed: Vec<_> =
+        elements.iter().map(|element| element.replacen(original_description, &description, 1)).collect();
+    let unused_entries: Vec<_> = entries
+        .iter()
+        .filter(|entry| {
+            entry.get("description").and_then(toml::Value::as_str).is_some_and(|text| text != original_description)
+        })
+        .collect();
+    for first in [false, true] {
+        let mut inserted = elements.clone();
+        inserted.extend(unclaimed.iter().map(String::as_str));
+        if first {
+            inserted.rotate_left(elements.len());
+        }
+        let error = eschew_build(&inserted, false, &Corrections::default()).unwrap_err();
+        if unused_entries.is_empty() {
+            assert_eq!(
+                error,
+                "feats slug collision \"eschew-materials\": \"Eschew Materials\" and \"Eschew Materials\""
+            );
+        } else {
+            for expected in ["entries without rows", "rows without entries", "Eschew Materials", description.as_str()] {
+                assert!(error.contains(expected), "missing {expected:?}: {error}");
+            }
+            for entry in &unused_entries {
+                let key = entry["upstream_id"].as_integer().unwrap();
+                assert!(error.contains(&format!("upstream_id {key}")), "{error}");
+            }
+        }
+        assert!(!error.contains("provisional XML slug"), "{error}");
+    }
+}
+
+#[test]
 fn eschew_surplus_rows_name_the_claiming_entries() {
     let elements = eschew_elements();
     let error = eschew_build(&[elements[0], elements[1], elements[1]], false, &Corrections::default()).unwrap_err();
