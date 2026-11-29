@@ -135,6 +135,11 @@ value = 10
 
 [[row.effect]]
 bonus_type = "Feat"
+effect = "Light and Positive Spell Critical Damage"
+value = 15
+
+[[row.effect]]
+bonus_type = "Feat"
 effect = "Universal Spell Critical Damage"
 value = 10
 
@@ -194,6 +199,7 @@ targets = [
 amount_type = "Simple"
 amounts = [15]
 bonus_type = "Feat"
+effect = "Light and Positive Spell Critical Damage"
 effect_type = "SpellCriticalDamage"
 targets = [
     "Positive",
@@ -961,6 +967,11 @@ value = 10
 
 [[row.effect]]
 bonus_type = "Feat"
+effect = "Acid Spell Critical Damage"
+value = 15
+
+[[row.effect]]
+bonus_type = "Feat"
 effect = "Universal Spell Critical Damage"
 value = 10
 
@@ -1018,6 +1029,7 @@ targets = [
 amount_type = "Simple"
 amounts = [15]
 bonus_type = "Feat"
+effect = "Acid Spell Critical Damage"
 effect_type = "SpellCriticalDamage"
 targets = [
     "Acid",

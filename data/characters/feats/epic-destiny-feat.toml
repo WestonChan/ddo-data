@@ -878,6 +878,11 @@ value = 20
 
 [[row.effect]]
 bonus_type = "Feat"
+effect = "Light Spell Critical Damage"
+value = 10
+
+[[row.effect]]
+bonus_type = "Feat"
 effect = "Universal Spell Critical Damage"
 value = 5
 
@@ -902,6 +907,7 @@ targets = [
 amount_type = "Simple"
 amounts = [10]
 bonus_type = "Feat"
+effect = "Light Spell Critical Damage"
 effect_type = "SpellCriticalDamage"
 targets = [
     "Light/Alignment",

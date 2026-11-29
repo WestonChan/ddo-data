@@ -4,11 +4,17 @@ family = "Lamordia_Heroic"
 icon = "Lamordia"
 min_level = 8
 
+[[effect]]
+name = "Light Spell Critical Damage"
+bonus_type = "Insight"
+value = 5
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [5]
 bonus = "Insightful"
 bonus_type = "Insight"
+effect = "Light Spell Critical Damage"
 effect_type = "SpellCriticalDamage"
 targets = [
     "Light/Alignment",

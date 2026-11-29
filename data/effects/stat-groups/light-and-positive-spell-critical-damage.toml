@@ -1,0 +1,15 @@
+name = "Light and Positive Spell Critical Damage"
+description_template = "+{1} %b1 bonus to Light and Positive Spell Critical Damage."
+verbose_name_template = "%b1 Light and Positive Spell Critical Damage +{1}"
+
+[[bonus]]
+amount_from = 1
+rounding = "down"
+scale = 1.0
+target = "Light Spell Critical Damage"
+
+[[bonus]]
+amount_from = 1
+rounding = "down"
+scale = 1.0
+target = "Positive Spell Critical Damage"

@@ -783,7 +783,7 @@ Weapon_Attack = "Accuracy"
 Weapon_Damage = "Damage Bonus"
 
 [effect.companion_targets]
-words = ["Physical", "Untyped", "Rust"]
+words = ["Physical", "Untyped", "Rust", "Chaos", "Evil", "Good", "Lawful", "Poison"]
 
 [effect.energy_target_artifacts]
 stats = ["Dodge", "Universal Spell Power", "Ki"]

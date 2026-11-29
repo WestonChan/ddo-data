@@ -4,10 +4,16 @@ family = "DinosaurBone"
 icon = "Claw"
 min_level = 31
 
+[[effect]]
+name = "Light Spell Critical Damage"
+bonus_type = "Quality"
+value = 5
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [5]
 bonus_type = "Quality"
+effect = "Light Spell Critical Damage"
 effect_type = "SpellCriticalDamage"
 targets = [
     "Light/Alignment",

@@ -4,10 +4,16 @@ family = "Lamordia_Legendary"
 icon = "Lamordia"
 min_level = 34
 
+[[effect]]
+name = "Negative Spell Critical Damage"
+bonus_type = "Quality"
+value = 6
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [6]
 bonus_type = "Quality"
+effect = "Negative Spell Critical Damage"
 effect_type = "SpellCriticalDamage"
 targets = [
     "Negative",

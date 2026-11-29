@@ -53,6 +53,24 @@ fn critical_attack_and_damage_on_every_weapon_is_seeker_and_on_one_weapon_class_
 }
 
 #[test]
+fn merged_school_spell_critical_damage_drops_the_schools_with_no_critical_damage_stat() {
+    for (targets, expected) in [
+        (
+            "<Item>Light/Alignment</Item><Item>Chaos</Item><Item>Evil</Item><Item>Good</Item><Item>Lawful</Item>",
+            "Light Spell Critical Damage",
+        ),
+        ("<Item>Negative</Item><Item>Poison</Item>", "Negative Spell Critical Damage"),
+    ] {
+        let effect = parsed_effect(&format!(
+            "<Effect><Type>SpellCriticalDamage</Type><Bonus>Quality</Bonus>{targets}<AType>Simple</AType><Amount size=\"1\">5</Amount></Effect>"
+        ));
+        let names: Vec<&str> =
+            EffectResolver::new().derive_bonuses(&effect).unwrap().iter().map(|bonus| bonus.stat.name).collect();
+        assert_eq!(names, [expected]);
+    }
+}
+
+#[test]
 fn fixed_stat_effects_with_class_targets_do_not_become_generic_bonuses() {
     let qualifiers = EffectTargetQualifiers::from_vocabularies(["Sorcerer".to_string()], &[]);
     let resolver = EffectResolver::new().with_qualifiers(qualifiers);

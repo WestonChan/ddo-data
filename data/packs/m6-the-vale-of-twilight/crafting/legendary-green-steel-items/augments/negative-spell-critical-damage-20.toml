@@ -6,10 +6,16 @@ set_bonus = """
 Ethereal
 Dominion"""
 
+[[effect]]
+name = "Negative Spell Critical Damage"
+bonus_type = "Enhancement"
+value = 20
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [20]
 bonus_type = "Enhancement"
+effect = "Negative Spell Critical Damage"
 effect_type = "SpellCriticalDamage"
 targets = [
     "Negative",
