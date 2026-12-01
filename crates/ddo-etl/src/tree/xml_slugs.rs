@@ -453,7 +453,6 @@ pub(crate) fn store_xml_annotations(db: &Connection, metadata: &annotations::Ent
 }
 
 pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::EntityAnnotations) -> Result<()> {
-    let is_placed = |table: &str, id| metadata.entity(table, id).is_some();
     let qualified_rows: BTreeSet<_> = metadata
         .entities
         .iter()
@@ -514,7 +513,7 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
                     .filter(|(_, variant)| variant.is_some() || counts_by_base[&base] == 1)
                     .find(|(identity, _)| !occupied_slugs.contains(identity))
                     .with_context(|| format!("augment {name:?} has no unique name variant"))?;
-                if !is_placed("augments", id) {
+                if metadata.entity("augments", id).is_none() {
                     reject_provisional_xml_slug("augments", id, &previous_slug)?;
                 }
                 db.execute(
@@ -554,9 +553,7 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
                 "{table} slug collision {identity:?}: {:?} and {name:?}",
                 colliding_name.unwrap_or_default()
             );
-            if !is_placed(table, id) {
-                reject_provisional_xml_slug(table, id, &previous_slug)?;
-            }
+            reject_provisional_xml_slug(table, id, &previous_slug)?;
             db.execute(&format!("UPDATE {table} SET slug = ?1 WHERE id = ?2"), rusqlite::params![identity, id])?;
         }
     }
@@ -645,7 +642,7 @@ mod overlay_identity_tests {
     }
 
     #[test]
-    fn overlay_identity_rejects_only_unplaced_provisional_slugs() {
+    fn overlay_identity_provisional_slug_checks_exempt_placed_augments() {
         let mut db = xml_fixture_database();
         let metadata =
             super::annotations::EntityAnnotations::from_xml_inputs(&db, &super::XmlIdentityRows::default()).unwrap();
@@ -682,10 +679,10 @@ mod overlay_identity_tests {
             ("unplaced augment", "augments", augment.clone(), false, false),
             ("unplaced feat", "feats", feat.clone(), false, false),
             ("variantless augment", "augments", augment, true, true),
-            ("variantless feat", "feats", feat, true, true),
+            ("variantless feat", "feats", feat, true, false),
         ];
         let mut failures = Vec::new();
-        for (case, table, (id, slug), add_variantless_entry, is_placed) in cases {
+        for (case, table, (id, slug), add_variantless_entry, allows_provisional_slug) in cases {
             let mut metadata =
                 super::annotations::EntityAnnotations::from_xml_inputs(&db, &super::XmlIdentityRows::default())
                     .unwrap();
@@ -738,7 +735,7 @@ mod overlay_identity_tests {
                 .execute(&format!("UPDATE {table} SET slug = ?1 WHERE id = ?2"), rusqlite::params![provisional, id])
                 .unwrap();
             let outcome = super::assign_xml_entity_slugs(&savepoint, &metadata);
-            if is_placed {
+            if allows_provisional_slug {
                 match outcome {
                     Ok(()) => {
                         let actual: String = savepoint
