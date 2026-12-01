@@ -468,7 +468,13 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
             continue;
         }
         let id = id.parse::<i64>()?;
-        let name: String = db.query_row(&format!("SELECT name FROM {table} WHERE id = ?1"), [id], |row| row.get(0))?;
+        let (name, previous_slug): (String, String) =
+            db.query_row(&format!("SELECT name, slug FROM {table} WHERE id = ?1"), [id], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })?;
+        if table != "augments" {
+            reject_provisional_xml_slug(table, id, &previous_slug)?;
+        }
         let identity = identity_slug(table, &name, annotation.variant.as_deref());
         db.execute(&format!("UPDATE {table} SET slug = ?1 WHERE id = ?2"), rusqlite::params![identity, id])?;
     }
@@ -674,8 +680,18 @@ mod overlay_identity_tests {
         };
         let augment = unplaced("augments");
         let feat = unplaced("feats");
+        let qualified_feat: (i64, String) = db
+            .query_row(
+                "SELECT id, slug FROM feats WHERE variant IS NOT NULL AND NOT EXISTS \
+                 (SELECT 1 FROM stances WHERE owner_kind = 'feat' AND owner_id = feats.id) ORDER BY id LIMIT 1",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert!(metadata.entity("feats", qualified_feat.0).unwrap().variant.is_some());
         let cases = [
             ("qualified", "augments", earth, false, true),
+            ("qualified feat", "feats", qualified_feat, false, false),
             ("unplaced augment", "augments", augment.clone(), false, false),
             ("unplaced feat", "feats", feat.clone(), false, false),
             ("variantless augment", "augments", augment, true, true),
