@@ -22,6 +22,78 @@ name = "Level upgrade"
 name = "Trinket upgrade"
 
 [[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Brigand's_Cutlass"
+read = "2026-11-29"
+note = "The Legacy Version table's Acquired cell for Brigand's Cutlass (legacy) (level 4) states 500 Copper Doubloon, 250 Silver Doubloon and 15 Stolen Pyrite at Dusty Old Treasure of Crystal Cove; names read from the icon titles. This is its Tier 1 purchase."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Swashbuckler_(legacy)_(level_4)"
+read = "2026-11-29"
+note = "The Location line states a turn-in of 500, 250 and 15 at Dusty Old Treasure of Crystal Cove; Upgradeable - Tier 1 identifies the initial item."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Swashbuckler_(Buckler)"
+read = "2026-11-29"
+note = "The legacy Level 4 (Tier 1) row states 250 Silver Doubloon, 500 Copper Doubloon and 15 Stolen Alabaster, with no dragonshards or item. Tier 2 and Tier 3 require the previous tier."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Ratkiller_(legacy)_(level_4)"
+read = "2026-11-29"
+note = "The Location line's first purchase at Dusty Old Treasure states 500 Copper Doubloon, 250 Silver Doubloon and 15 Stolen Pyrite; the icons were identified by their image file names."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Cutthroat's_Smallblade_(legacy)_(level_4)"
+read = "2026-11-29"
+note = "The Location line's first purchase at Dusty Old Treasure states 500 Copper Doubloon, 250 Silver Doubloon and 15 Stolen Pyrite; the icons were identified by their image file names."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Duelist's_Leathers_(legacy)_(level_4)"
+read = "2026-11-29"
+note = "The Location line's first purchase at Dusty Old Treasure states 500 Copper Doubloon, 250 Silver Doubloon and 15 Stolen Alabaster; the icons were identified by their image file names."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Ring_of_the_Buccaneer_(legacy)_(level_4)"
+read = "2026-11-29"
+note = "The Location line's first purchase at Dusty Old Treasure states 500 Copper Doubloon, 250 Silver Doubloon and 15 Stolen Pyrite; the icons were identified by their image file names."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Cavalry_Plate_(legacy)_(level_4)"
+read = "2026-11-29"
+note = "The Location line confirms the existing Tier 1 recipe and link: 500 Copper Doubloon, 250 Silver Doubloon and 15 Stolen Alabaster, identified by the icon file names. No additional recipe was needed."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Ornamented_Dagger_(legacy)_(level_4)"
+read = "2026-11-29"
+note = "The Location line names a turn-in at Dusty Old Treasure but has no quantities or icons; the cost comes from the Ornamented Dagger legacy table."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Ornamented_Dagger"
+read = "2026-11-29"
+note = "The legacy Level 4 (Tier 1) row prints 250 under Silver, 500 under Copper and 15 Stolen Alabasters under Gems; Gold, Dragonshards and Item are blank. Column headers were read in order."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Brawling_Gloves_(legacy)_(level_4)"
+read = "2026-11-29"
+note = "The Location line says Turn in at Dusty Old Treasure of Crystal Cove, with no numbers or icons. The purchase recipe is recorded without cost lines, as directed by the maintainer; no other item's price was substituted."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Brawling_Gloves"
+read = "2026-11-29"
+note = "The tier table starts at Level 8, whose recipe needs the Level 4 gloves. It has no Level 4 row and supplies no initial purchase price."
+
+[[citation]]
 url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
 read = "2026-11-04"
 note = """
@@ -119,7 +191,7 @@ Tier 3 of the Stalwart Trinket, from Stalwart Trinket. Also an ingredient of the
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 Upgrades Brigand's Cutlass (legacy) (level 12) from Tier 1 in place (the page lists the Tier 1 item as the consumed item). Costs from the Dusty page's Brigand's Cutlass upgrade matrix (shown in the page as a table of images; the level 24 row is text), read from a screenshot of the matrix; the Item:Brigand's_Cutlass page has no tiered table.
 
@@ -253,7 +325,9 @@ Upgrades Epic Treasure Hunter's Spyglass (legacy) (level 24) from Tier 1 in plac
 
 Upgrades Epic Treasure Hunter's Spyglass (legacy) (level 24) from Tier 2 in place (the page lists the Tier 2 item as the consumed item) and a Greater Cunning Trinket. Costs from Tips on each legacy item page (levels 4 to 16, with the tier 2 and tier 3 costs and the Greater Cunning Trinket); levels 20 and 24 by the Dusty matrix structure with the line's gem pair.
 
-Brawling Gloves: the line page has no tiered table and Item:Brawling_Gloves_(legacy)_(level_4) shows empty Tier 2 and Tier 3 cost lines, so the Greater trinket of Tier 3 is not stated and no trinket cost is written. The Dusty page says each line uses another Greater trinket at Tier 3. Brigand's Cutlass: costs from the Dusty page's Brigand's Cutlass upgrade matrix (shown in the page as a table of images; the level 24 row is text), read from a screenshot of the matrix; the Item:Brigand's_Cutlass page has no tiered table. Cutthroat's Smallblade: the line page has no tiered table. Costs follow the structure of the Dusty page's upgrade matrix with the gem pair of the line's own level upgrade table; only level 4 and the Greater Nimble Trinket are stated, on Item:Cutthroat's_Smallblade_(legacy)_(level_4) (Tips: 15 Stolen Pyrite, 30 Stolen Alabaster, 100 Green Dragonshard for Tier 2). Treasure Hunter's Spyglass: costs from the Tips on each legacy item page (levels 4 to 16, with the tier 2 and tier 3 costs and the Greater Cunning Trinket); levels 20 and 24 follow the Dusty matrix structure with the line's gem pair."""
+Brawling Gloves: the line page has no tiered table and Item:Brawling_Gloves_(legacy)_(level_4) shows empty Tier 2 and Tier 3 cost lines, so the Greater trinket of Tier 3 is not stated and no trinket cost is written. The Dusty page says each line uses another Greater trinket at Tier 3. Brigand's Cutlass: costs from the Dusty page's Brigand's Cutlass upgrade matrix (shown in the page as a table of images; the level 24 row is text), read from a screenshot of the matrix; the Item:Brigand's_Cutlass page has no tiered table. Cutthroat's Smallblade: the line page has no tiered table. Costs follow the structure of the Dusty page's upgrade matrix with the gem pair of the line's own level upgrade table; only level 4 and the Greater Nimble Trinket are stated, on Item:Cutthroat's_Smallblade_(legacy)_(level_4) (Tips: 15 Stolen Pyrite, 30 Stolen Alabaster, 100 Green Dragonshard for Tier 2). Treasure Hunter's Spyglass: costs from the Tips on each legacy item page (levels 4 to 16, with the tier 2 and tier 3 costs and the Greater Cunning Trinket); levels 20 and 24 follow the Dusty matrix structure with the line's gem pair.
+
+On 2026-11-29 the Upgrade of items section confirmed that a level upgrade yields only the base version at the new level. The 45 unlinked 'X from Y' recipes therefore make X. The page gives a Brigand's Cutlass matrix and says the other items are structured alike; it does not list each item's recipes. It also allows buying an initial version directly."""
 
 [[citation]]
 field = "recipe"
@@ -528,11 +602,13 @@ Upgrades Treasure Hunter's Spyglass (legacy) (level 16) from Tier 2 in place (th
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Item:Treasure_Hunter's_Spyglass_(legacy)_(level_4)"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 Upgrades Treasure Hunter's Spyglass (legacy) (level 4) from Tier 1 in place (the page lists the Tier 1 item as the consumed item). Costs from Tips on each legacy item page (levels 4 to 16, with the tier 2 and tier 3 costs and the Greater Cunning Trinket); levels 20 and 24 by the Dusty matrix structure with the line's gem pair.
 
-Upgrades Treasure Hunter's Spyglass (legacy) (level 4) from Tier 2 in place (the page lists the Tier 2 item as the consumed item) and a Greater Cunning Trinket. Costs from Tips on each legacy item page (levels 4 to 16, with the tier 2 and tier 3 costs and the Greater Cunning Trinket); levels 20 and 24 by the Dusty matrix structure with the line's gem pair."""
+Upgrades Treasure Hunter's Spyglass (legacy) (level 4) from Tier 2 in place (the page lists the Tier 2 item as the consumed item) and a Greater Cunning Trinket. Costs from Tips on each legacy item page (levels 4 to 16, with the tier 2 and tier 3 costs and the Greater Cunning Trinket); levels 20 and 24 by the Dusty matrix structure with the line's gem pair.
+
+On 2026-11-29 the Location line's first purchase at Dusty Old Treasure stated 500 Copper Doubloon, 250 Silver Doubloon and 15 Stolen Alabaster; the icons were identified by their image file names."""
 
 [[citation]]
 field = "recipe"
@@ -561,13 +637,15 @@ Inter-level upgrade recipe of the line page's table: consumes Epic Treasure Hunt
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Glass_Cannon"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 Upgrades Glass Cannon (legacy) (tier 1) to Tier 2. The tiers are separate items. Costs from the Glass Cannon table: columns are headed Gold, Silver, Dragonshards, Gems, Item and the row cells follow that order (Tier 2 and 3: 750 in the Gold column, 800 or 1,000 in the Dragonshards column); the Tier 3 row lists only the Tier 2 item, no trinket.
 
 Upgrades Glass Cannon (legacy) (tier 2) to Tier 3. The tiers are separate items. Costs from the Glass Cannon table: columns are headed Gold, Silver, Dragonshards, Gems, Item and the row cells follow that order (Tier 2 and 3: 750 in the Gold column, 800 or 1,000 in the Dragonshards column); the Tier 3 row lists only the Tier 2 item, no trinket.
 
-Glass Cannon: the tiered table is headed Gold, Silver, Dragonshards, Gems, Item and has no Copper column; the row cells follow that order and carry no icons (Tier 2 and 3: 750 in the Gold column, 800 or 1,000 in the Dragonshards column). The Tier 3 row lists only the Tier 2 item, no trinket."""
+Glass Cannon: the tiered table is headed Gold, Silver, Dragonshards, Gems, Item and has no Copper column; the row cells follow that order and carry no icons (Tier 2 and 3: 750 in the Gold column, 800 or 1,000 in the Dragonshards column). The Tier 3 row lists only the Tier 2 item, no trinket.
+
+On 2026-11-29 the Legacy Version table's Glass Cannon (tier 1) row printed 750 in the Gold column, 1500 in Silver and 80 Stolen Star Rubies, with no item. Recorded as 750 Golden Doubloon and 1500 Silver Doubloon exactly as those columns state, although the reader suspected their labels may be wrong compared with Swashbuckler; no in-game price was available."""
 
 [[citation]]
 field = "step"
@@ -2175,6 +2253,9 @@ option = "Brigand's Cutlass (legacy) (level 8) from Brigand's Cutlass (legacy) (
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Brigand's Cutlass (legacy) (level 8)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 150
@@ -2196,6 +2277,9 @@ note = "Level upgrade: consumes Brigand's Cutlass (legacy) (level 8) and yields 
 option = "Brigand's Cutlass (legacy) (level 12) from Brigand's Cutlass (legacy) (level 8)"
 tier = "heroic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Brigand's Cutlass (legacy) (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -2219,6 +2303,9 @@ option = "Brigand's Cutlass (legacy) (level 16) from Brigand's Cutlass (legacy) 
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Brigand's Cutlass (legacy) (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 300
@@ -2241,6 +2328,9 @@ option = "Epic Brigand's Cutlass (legacy) (level 20) from Brigand's Cutlass (leg
 tier = "epic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Epic Brigand's Cutlass (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -2262,6 +2352,9 @@ note = "Level upgrade: consumes Epic Brigand's Cutlass (legacy) (level 20) and y
 option = "Epic Brigand's Cutlass (legacy) (level 24) from Epic Brigand's Cutlass (legacy) (level 20)"
 tier = "epic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Epic Brigand's Cutlass (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -2781,6 +2874,9 @@ option = "Cutthroat's Smallblade (legacy) (level 8) from Cutthroat's Smallblade 
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Cutthroat's Smallblade (legacy) (level 8)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 150
@@ -2802,6 +2898,9 @@ note = "Level upgrade: consumes Cutthroat's Smallblade (legacy) (level 8) and yi
 option = "Cutthroat's Smallblade (legacy) (level 12) from Cutthroat's Smallblade (legacy) (level 8)"
 tier = "heroic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Cutthroat's Smallblade (legacy) (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -2825,6 +2924,9 @@ option = "Cutthroat's Smallblade (legacy) (level 16) from Cutthroat's Smallblade
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Cutthroat's Smallblade (legacy) (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 300
@@ -2847,6 +2949,9 @@ option = "Epic Cutthroat's Smallblade (legacy) (level 20) from Cutthroat's Small
 tier = "epic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Epic Cutthroat's Smallblade (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -2868,6 +2973,9 @@ note = "Level upgrade: consumes Epic Cutthroat's Smallblade (legacy) (level 20) 
 option = "Epic Cutthroat's Smallblade (legacy) (level 24) from Epic Cutthroat's Smallblade (legacy) (level 20)"
 tier = "epic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Epic Cutthroat's Smallblade (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -3275,6 +3383,9 @@ option = "Ornamented Dagger (legacy) (level 8) from Ornamented Dagger (legacy) (
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Ornamented Dagger (legacy) (level 8)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 150
@@ -3296,6 +3407,9 @@ note = "Level upgrade: consumes Ornamented Dagger (legacy) (level 8) and yields 
 option = "Ornamented Dagger (legacy) (level 12) from Ornamented Dagger (legacy) (level 8)"
 tier = "heroic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Ornamented Dagger (legacy) (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -3319,6 +3433,9 @@ option = "Ornamented Dagger (legacy) (level 16) from Ornamented Dagger (legacy) 
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Ornamented Dagger (legacy) (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 300
@@ -3341,6 +3458,9 @@ option = "Epic Ornamented Dagger (legacy) (level 20) from Ornamented Dagger (leg
 tier = "epic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Epic Ornamented Dagger (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -3362,6 +3482,9 @@ note = "Level upgrade: consumes Epic Ornamented Dagger (legacy) (level 20) and y
 option = "Epic Ornamented Dagger (legacy) (level 24) from Epic Ornamented Dagger (legacy) (level 20)"
 tier = "epic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Epic Ornamented Dagger (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -3673,6 +3796,9 @@ option = "Ratkiller (legacy) (level 8) from Ratkiller (legacy) (level 4)"
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Ratkiller (legacy) (level 8)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 150
@@ -3694,6 +3820,9 @@ note = "Level upgrade: consumes Ratkiller (legacy) (level 8) and yields Ratkille
 option = "Ratkiller (legacy) (level 12) from Ratkiller (legacy) (level 8)"
 tier = "heroic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Ratkiller (legacy) (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -3717,6 +3846,9 @@ option = "Ratkiller (legacy) (level 16) from Ratkiller (legacy) (level 12)"
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Ratkiller (legacy) (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 300
@@ -3739,6 +3871,9 @@ option = "Epic Ratkiller (legacy) (level 20) from Ratkiller (legacy) (level 16)"
 tier = "epic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Epic Ratkiller (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -3760,6 +3895,9 @@ note = "Level upgrade: consumes Epic Ratkiller (legacy) (level 20) and yields Ep
 option = "Epic Ratkiller (legacy) (level 24) from Epic Ratkiller (legacy) (level 20)"
 tier = "epic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Epic Ratkiller (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -4023,6 +4161,9 @@ option = "Swashbuckler (legacy) (level 8) from Swashbuckler (legacy) (level 4)"
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Swashbuckler (legacy) (level 8)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 150
@@ -4044,6 +4185,9 @@ note = "Level upgrade: consumes Swashbuckler (legacy) (level 8) and yields Swash
 option = "Swashbuckler (legacy) (level 12) from Swashbuckler (legacy) (level 8)"
 tier = "heroic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Swashbuckler (legacy) (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -4067,6 +4211,9 @@ option = "Swashbuckler (legacy) (level 16) from Swashbuckler (legacy) (level 12)
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Swashbuckler (legacy) (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 300
@@ -4089,6 +4236,9 @@ option = "Epic Swashbuckler (legacy) (level 20) from Swashbuckler (legacy) (leve
 tier = "epic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Epic Swashbuckler (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -4110,6 +4260,9 @@ note = "Level upgrade: consumes Epic Swashbuckler (legacy) (level 20) and yields
 option = "Epic Swashbuckler (legacy) (level 24) from Epic Swashbuckler (legacy) (level 20)"
 tier = "epic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Epic Swashbuckler (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -4469,6 +4622,9 @@ option = "Duelist's Leathers (legacy) (level 8) from Duelist's Leathers (legacy)
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Duelist's Leathers (legacy) (level 8)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 150
@@ -4490,6 +4646,9 @@ note = "Level upgrade: consumes Duelist's Leathers (legacy) (level 8) and yields
 option = "Duelist's Leathers (legacy) (level 12) from Duelist's Leathers (legacy) (level 8)"
 tier = "heroic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Duelist's Leathers (legacy) (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -4513,6 +4672,9 @@ option = "Duelist's Leathers (legacy) (level 16) from Duelist's Leathers (legacy
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Duelist's Leathers (legacy) (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 300
@@ -4535,6 +4697,9 @@ option = "Epic Duelist's Leathers (legacy) (level 20) from Duelist's Leathers (l
 tier = "epic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Epic Duelist's Leathers (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -4556,6 +4721,9 @@ note = "Level upgrade: consumes Epic Duelist's Leathers (legacy) (level 20) and 
 option = "Epic Duelist's Leathers (legacy) (level 24) from Epic Duelist's Leathers (legacy) (level 20)"
 tier = "epic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Epic Duelist's Leathers (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -4931,6 +5099,9 @@ option = "Brawling Gloves (legacy) (level 8) from Brawling Gloves (legacy) (leve
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Brawling Gloves (legacy) (level 8)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 150
@@ -4952,6 +5123,9 @@ note = "Level upgrade: consumes Brawling Gloves (legacy) (level 8) and yields Br
 option = "Brawling Gloves (legacy) (level 12) from Brawling Gloves (legacy) (level 8)"
 tier = "heroic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Brawling Gloves (legacy) (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -4975,6 +5149,9 @@ option = "Brawling Gloves (legacy) (level 16) from Brawling Gloves (legacy) (lev
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Brawling Gloves (legacy) (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 300
@@ -4997,6 +5174,9 @@ option = "Epic Brawling Gloves (legacy) (level 20) from Brawling Gloves (legacy)
 tier = "epic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Epic Brawling Gloves (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -5018,6 +5198,9 @@ note = "Level upgrade: consumes Epic Brawling Gloves (legacy) (level 20) and yie
 option = "Epic Brawling Gloves (legacy) (level 24) from Epic Brawling Gloves (legacy) (level 20)"
 tier = "epic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Epic Brawling Gloves (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -5329,6 +5512,9 @@ option = "Ring of the Buccaneer (legacy) (level 8) from Ring of the Buccaneer (l
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Ring of the Buccaneer (legacy) (level 8)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 150
@@ -5350,6 +5536,9 @@ note = "Level upgrade: consumes Ring of the Buccaneer (legacy) (level 8) and yie
 option = "Ring of the Buccaneer (legacy) (level 12) from Ring of the Buccaneer (legacy) (level 8)"
 tier = "heroic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Ring of the Buccaneer (legacy) (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -5373,6 +5562,9 @@ option = "Ring of the Buccaneer (legacy) (level 16) from Ring of the Buccaneer (
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Ring of the Buccaneer (legacy) (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 300
@@ -5395,6 +5587,9 @@ option = "Epic Ring of the Buccaneer (legacy) (level 20) from Ring of the Buccan
 tier = "epic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Epic Ring of the Buccaneer (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -5416,6 +5611,9 @@ note = "Level upgrade: consumes Epic Ring of the Buccaneer (legacy) (level 20) a
 option = "Epic Ring of the Buccaneer (legacy) (level 24) from Epic Ring of the Buccaneer (legacy) (level 20)"
 tier = "epic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Epic Ring of the Buccaneer (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -5727,6 +5925,9 @@ option = "Treasure Hunter's Spyglass (legacy) (level 8) from Treasure Hunter's S
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Treasure Hunter's Spyglass (legacy) (level 8)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 150
@@ -5748,6 +5949,9 @@ note = "Level upgrade: consumes Treasure Hunter's Spyglass (legacy) (level 8) an
 option = "Treasure Hunter's Spyglass (legacy) (level 12) from Treasure Hunter's Spyglass (legacy) (level 8)"
 tier = "heroic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Treasure Hunter's Spyglass (legacy) (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -5771,6 +5975,9 @@ option = "Treasure Hunter's Spyglass (legacy) (level 16) from Treasure Hunter's 
 tier = "heroic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Treasure Hunter's Spyglass (legacy) (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 300
@@ -5793,6 +6000,9 @@ option = "Epic Treasure Hunter's Spyglass (legacy) (level 20) from Treasure Hunt
 tier = "epic"
 step = "Level upgrade"
 
+[[recipe.item]]
+name = "Epic Treasure Hunter's Spyglass (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -5814,6 +6024,9 @@ note = "Level upgrade: consumes Epic Treasure Hunter's Spyglass (legacy) (level 
 option = "Epic Treasure Hunter's Spyglass (legacy) (level 24) from Epic Treasure Hunter's Spyglass (legacy) (level 20)"
 tier = "epic"
 step = "Level upgrade"
+
+[[recipe.item]]
+name = "Epic Treasure Hunter's Spyglass (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -6088,3 +6301,192 @@ quantity = 500
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
+
+[[recipe]]
+option = "Brigand's Cutlass (legacy) (level 4)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Brigand's Cutlass (legacy) (level 4)"
+
+[[recipe.ingredient]]
+ingredient = "Copper Doubloon"
+quantity = 500
+
+[[recipe.ingredient]]
+ingredient = "Silver Doubloon"
+quantity = 250
+
+[[recipe.ingredient]]
+ingredient = "Stolen Pyrite"
+quantity = 15
+
+[[recipe]]
+option = "Swashbuckler (legacy) (level 4)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Swashbuckler (legacy) (level 4)"
+
+[[recipe.ingredient]]
+ingredient = "Copper Doubloon"
+quantity = 500
+
+[[recipe.ingredient]]
+ingredient = "Silver Doubloon"
+quantity = 250
+
+[[recipe.ingredient]]
+ingredient = "Stolen Alabaster"
+quantity = 15
+
+[[recipe]]
+option = "Glass Cannon (legacy) (tier 1)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Glass Cannon (legacy) (tier 1)"
+
+[[recipe.ingredient]]
+ingredient = "Golden Doubloon"
+quantity = 750
+
+[[recipe.ingredient]]
+ingredient = "Silver Doubloon"
+quantity = 1500
+
+[[recipe.ingredient]]
+ingredient = "Stolen Star Ruby"
+quantity = 80
+
+[[recipe]]
+option = "Ratkiller (legacy) (level 4)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Ratkiller (legacy) (level 4)"
+
+[[recipe.ingredient]]
+ingredient = "Copper Doubloon"
+quantity = 500
+
+[[recipe.ingredient]]
+ingredient = "Silver Doubloon"
+quantity = 250
+
+[[recipe.ingredient]]
+ingredient = "Stolen Pyrite"
+quantity = 15
+
+[[recipe]]
+option = "Cutthroat's Smallblade (legacy) (level 4)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Cutthroat's Smallblade (legacy) (level 4)"
+
+[[recipe.ingredient]]
+ingredient = "Copper Doubloon"
+quantity = 500
+
+[[recipe.ingredient]]
+ingredient = "Silver Doubloon"
+quantity = 250
+
+[[recipe.ingredient]]
+ingredient = "Stolen Pyrite"
+quantity = 15
+
+[[recipe]]
+option = "Duelist's Leathers (legacy) (level 4)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Duelist's Leathers (legacy) (level 4)"
+
+[[recipe.ingredient]]
+ingredient = "Copper Doubloon"
+quantity = 500
+
+[[recipe.ingredient]]
+ingredient = "Silver Doubloon"
+quantity = 250
+
+[[recipe.ingredient]]
+ingredient = "Stolen Alabaster"
+quantity = 15
+
+[[recipe]]
+option = "Ring of the Buccaneer (legacy) (level 4)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Ring of the Buccaneer (legacy) (level 4)"
+
+[[recipe.ingredient]]
+ingredient = "Copper Doubloon"
+quantity = 500
+
+[[recipe.ingredient]]
+ingredient = "Silver Doubloon"
+quantity = 250
+
+[[recipe.ingredient]]
+ingredient = "Stolen Pyrite"
+quantity = 15
+
+[[recipe]]
+option = "Treasure Hunter's Spyglass (legacy) (level 4)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Treasure Hunter's Spyglass (legacy) (level 4)"
+
+[[recipe.ingredient]]
+ingredient = "Copper Doubloon"
+quantity = 500
+
+[[recipe.ingredient]]
+ingredient = "Silver Doubloon"
+quantity = 250
+
+[[recipe.ingredient]]
+ingredient = "Stolen Alabaster"
+quantity = 15
+
+[[recipe]]
+option = "Ornamented Dagger (legacy) (level 4)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Ornamented Dagger (legacy) (level 4)"
+
+[[recipe.ingredient]]
+ingredient = "Copper Doubloon"
+quantity = 500
+
+[[recipe.ingredient]]
+ingredient = "Silver Doubloon"
+quantity = 250
+
+[[recipe.ingredient]]
+ingredient = "Stolen Alabaster"
+quantity = 15
+
+[[recipe]]
+note = "The purchase price is not stated on the wiki."
+option = "Brawling Gloves (legacy) (level 4)"
+tier = "heroic"
+step = "Tier 1"
+
+[[recipe.item]]
+name = "Brawling Gloves (legacy) (level 4)"

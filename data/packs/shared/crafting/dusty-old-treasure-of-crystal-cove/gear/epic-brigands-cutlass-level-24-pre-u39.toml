@@ -18,6 +18,12 @@ url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
 read = "2026-11-04"
 note = "The page lists the box as holding the old (tiered) versions of this line (or the trinkets) bought at Dusty Old Treasure of Crystal Cove; the data Location text agrees. Its price rows are event_reward rows only for the Cavalry Plate line and the Lesser trinkets."
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Brigand's_Cutlass"
+read = "2026-11-29"
+note = "The pre-U39 wording offers free conversion to the U39 version through Conversions of Crystal Cove, with no acquisition line. The existing crafting source is retained; this read supplies its reason for having no making recipe."
+
 [[dr_bypass]]
 bypass = "Chaotic"
 
@@ -70,6 +76,7 @@ slot = "upgrade: tier 3 (crystal cove)"
 set = "Epic Brigand's Cutlass (level 24)(pre-U39)"
 
 [[source]]
+no_recipe_reason = "An older (pre-U39) version, not purchased: the wiki only offers converting an existing one to the U39 version for free through the Conversions of Crystal Cove barter box; it states no purchase for the pre-U39 item."
 kind = "crafting_system"
 name = "Dusty Old Treasure of Crystal Cove"
 

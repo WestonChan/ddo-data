@@ -21,6 +21,12 @@ url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
 read = "2026-11-04"
 note = "The page lists the box as holding the old (tiered) versions of this line (or the trinkets) bought at Dusty Old Treasure of Crystal Cove; the data Location text agrees. Its price rows are event_reward rows only for the Cavalry Plate line and the Lesser trinkets."
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Swashbuckler_(Buckler)"
+read = "2026-11-29"
+note = "The legacy table has one Level N (Tier 1) row per level, under the legacy name, and no separately named tier 1 item. This may duplicate the legacy item, but the reader did not settle that; both records and the existing source are retained."
+
 [[dr_bypass]]
 bypass = "Bludgeon"
 
@@ -28,6 +34,7 @@ bypass = "Bludgeon"
 bypass = "Magic"
 
 [[source]]
+no_recipe_reason = "No wiki page names a separate '(tier 1)' item: the wiki's Tier 1 item for each level is 'Epic Swashbuckler (legacy) (level 24)', which is bought directly; this name was not found as its own item, so no recipe or availability statement exists for it."
 kind = "crafting_system"
 name = "Dusty Old Treasure of Crystal Cove"
 
