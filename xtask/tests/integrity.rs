@@ -470,9 +470,9 @@ fn crafting_system_item_facts_match_the_recorded_table() {
 fn authored_cost_lines_replace_equipment_placeholders() {
     let db = Connection::open(authored_db_built_once()).unwrap();
     for (table, expected) in [
-        ("crafting_recipes", 3752),
+        ("crafting_recipes", 3758),
         ("crafting_ingredients", 417),
-        ("crafting_recipe_ingredients", 7214),
+        ("crafting_recipe_ingredients", 7226),
         ("vendor_offer_costs", 647),
         ("item_lists", 4),
         ("item_list_members", 104),
@@ -496,7 +496,7 @@ fn authored_cost_lines_replace_equipment_placeholders() {
             .unwrap(),
         3
     );
-    for (column, expected) in [("ingredient_id", 6468), ("item_id", 733), ("item_list_id", 2), ("item_rule_id", 11)] {
+    for (column, expected) in [("ingredient_id", 6468), ("item_id", 745), ("item_list_id", 2), ("item_rule_id", 11)] {
         let count: i64 = db
             .query_row(
                 &format!("SELECT COUNT(*) FROM crafting_recipe_ingredients WHERE {column} IS NOT NULL"),
@@ -539,11 +539,11 @@ fn authored_dampened_recipes_name_their_matching_items() {
 fn authored_item_rules_and_lists_accept_the_recorded_items() {
     let db = Connection::open(authored_db_built_once()).unwrap();
     for (name, expected) in [
-        ("Equipable Items", 8045),
-        ("Attuned Items", 8045),
+        ("Equipable Items", 8048),
+        ("Attuned Items", 8048),
         ("Attuned Weapons", 3591),
         ("Attuned Armor", 1029),
-        ("Attuned Shields or Orbs", 424),
+        ("Attuned Shields or Orbs", 427),
         ("Attuned Jewelry", 1608),
     ] {
         let count: i64 = db.query_row("SELECT COUNT(*) FROM accepted_items accepted JOIN item_rules rule ON rule.id=accepted.item_rule_id JOIN items item ON item.id=accepted.item_id WHERE rule.name=?1 AND NOT item.is_legacy", [name], |row| row.get(0)).unwrap();

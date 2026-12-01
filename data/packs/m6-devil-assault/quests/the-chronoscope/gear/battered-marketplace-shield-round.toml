@@ -1,0 +1,65 @@
+name = "Battered Marketplace Shield (round)"
+is_wiki_only = true
+description = """
+A depiction of a large tent is just barely visible on the surface of this rusted,
+battle-worn shield. Perhaps there is some way to make the image clear again
+by combining this shield with another Marketplace shield that is in better
+shape."""
+drop_location = "The Chronoscope, End reward"
+enhancement_bonus = 3
+icon = "Shield_28"
+item_category = "Shield"
+item_type = "Large Shield"
+material = "Steel"
+minimum_level = 1
+slot = "Off Hand"
+
+[[armor]]
+arcane_spell_failure = 15
+armor_check_penalty = -1
+armor_type = "Shield"
+damage_reduction = 6
+max_dex_bonus = 0
+shield_bonus = 6
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Battered_Marketplace_Shield_(round)"
+read = "2026-11-29"
+note = "The round page names The Chronoscope's end reward and an upgrade to Enhanced Stormreach Marketplace Shield (round). The angular page has the same drop and upgrades to the angular shield. Typed text and image file names were read, not an examine-window screenshot; both infobox headings omit the shape. The maintainer chose separate round and angular items. Both retain every stat, effect and drop from Maetrim's Battered Marketplace Shield; future upstream stat changes no longer flow to these wiki-only replacements."
+
+[[dr_bypass]]
+bypass = "Bludgeon"
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[effect]]
+name = "Haggle"
+bonus_type = "Enhancement"
+value = 3
+
+[[effect]]
+name = "Regeneration"
+
+[[removed]]
+kind = "item"
+name = "Battered Marketplace Shield"
+reason = "Replace the upstream item with Battered Marketplace Shield (round) and Battered Marketplace Shield (angular), matching the wiki's separate shape pages and upgrade targets as chosen by the maintainer. Both are wiki-only copies; future upstream stat changes no longer flow to either replacement."
+url = "https://ddowiki.com/page/Item:Battered_Marketplace_Shield_(round)"
+read = "2026-11-29"
+
+[[source]]
+kind = "quest"
+loot_type = "raid"
+name = "The Chronoscope"
+
+[[weapon]]
+attack_modifier = "Strength"
+base_dice_count = 1
+base_dice_sides = 6
+critical_multiplier = 2
+critical_threat_range = 1
+damage_modifier = "Strength"
+damage_multiplier = 1.0
+handedness = "Off-hand"
+weapon_type = "Large Shield"

@@ -1,4 +1,5 @@
-name = "Battered Guardian Shield"
+name = "Battered Guardian Shield (angular)"
+is_wiki_only = true
 description = """
 A sun and water design is just barely visible on the surface of this rusted,
 battle-worn shield. Perhaps there is some way to make the image clear again
@@ -19,6 +20,11 @@ armor_type = "Shield"
 damage_reduction = 6
 max_dex_bonus = 0
 shield_bonus = 6
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Battered_Guardian_Shield_(angular)"
+read = "2026-11-29"
+note = "The angular page has the round page's stats and Diplomatic Impunity drop, and upgrades to Enhanced Guardian of Stormreach Shield (angular). Typed text and image file names were read, not an examine-window screenshot; both infobox headings omit the shape. The maintainer chose separate Battered Guardian Shield (round) and Battered Guardian Shield (angular). Both retain every stat, effect and drop from Maetrim's Battered Guardian Shield; future upstream stat changes no longer flow to these wiki-only replacements."
 
 [[dr_bypass]]
 bypass = "Bludgeon"

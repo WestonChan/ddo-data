@@ -153,6 +153,42 @@ url = "https://ddowiki.com/page/Item:Enhanced_Phiarlan_Veil_Shield_(round)"
 read = "2026-11-04"
 note = "Item page read: Binding Bound to Character on Acquire, Location 'Stone of Change, Battered Phiarlan Shield (round) + Phiarlan Veil Shield (round)', Tips 'Created by placing Battered Phiarlan Shield (round) and Phiarlan Veil Shield (round) into the Stone of Change', category Stone of Change loot. No drop is shown."
 
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Enhanced_Guardian_of_Stormreach_Shield_(round)"
+read = "2026-11-29"
+note = "Enhanced Guardian of Stormreach Shield (round): the Location and Tips name one Battered Guardian Shield (round) and one Guardian of Stormreach Shield (round), placed together in the Stone of Change. Typed text, no screenshot. The Battered input is the separate round wiki item, as chosen by the maintainer."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Enhanced_Guardian_of_Stormreach_Shield_(angular)"
+read = "2026-11-29"
+note = "Enhanced Guardian of Stormreach Shield (angular): the Location and Tips name one Battered Guardian Shield (angular) and one Guardian of Stormreach Shield (angular), placed together in the Stone of Change. The Battered input is the separate angular wiki item, as chosen by the maintainer."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Enhanced_Phiarlan_Veil_Shield_(angular)"
+read = "2026-11-29"
+note = "Enhanced Phiarlan Veil Shield (angular): the Location and Tips name one Battered Phiarlan Shield (angular) and one Phiarlan Veil Shield (angular), placed together in the Stone of Change. Typed text, no screenshot. The plain input keeps the data's capitalized (Angular); the Battered input is the separate angular wiki item, as chosen by the maintainer."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Enhanced_Phiarlan_Veil_Shield_(round)"
+read = "2026-11-29"
+note = "Enhanced Phiarlan Veil Shield (round): the Location and Tips name one Battered Phiarlan Shield (round) and one Phiarlan Veil Shield (round), placed together in the Stone of Change. The plain input keeps the data's capitalized (Round); the Battered input is the separate round wiki item, as chosen by the maintainer."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Enhanced_Stormreach_Marketplace_Shield_(angular)"
+read = "2026-11-29"
+note = "Enhanced Stormreach Marketplace Shield (angular): the Location and Tips name one Battered Marketplace Shield (angular) and one Stormreach Marketplace Shield (angular), placed together in the Stone of Change. Typed text, no screenshot. The description's misspellings and the Tips' stray 'and' do not affect the clean Location line. The plain input keeps the data's capitalized (Angular); the Battered input is the separate angular wiki item, as chosen by the maintainer."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Enhanced_Stormreach_Marketplace_Shield_(round)"
+read = "2026-11-29"
+note = "Enhanced Stormreach Marketplace Shield (round): the Location and Tips name one Battered Marketplace Shield (round) and one Stormreach Marketplace Shield (round), placed together in the Stone of Change. The plain input keeps the data's capitalized (Round); the Battered input is the separate round wiki item, as chosen by the maintainer."
+
 [[recipe]]
 note = """
 Dragonshard combination, no augment counterpart. Stacks of up to 10,000 shards can be placed but are transmuted one batch at a time; some combinations work in 10x bulk (1000 fragments give 10 Flawed shards). Since Update 61 Fred in the House Jorasco Enclave converts Siberys shards and fragments by barter. Since Updates 50 and 56 the Stone will not combine Khyber Dragonshard Fragments.
@@ -418,4 +454,94 @@ tier = "any"
 
 [[recipe.ingredient]]
 ingredient = "Greater Token of the Twelve"
+quantity = 1
+
+[[recipe]]
+option = "Enhanced Guardian of Stormreach Shield (round)"
+tier = "heroic"
+
+[[recipe.item]]
+name = "Enhanced Guardian of Stormreach Shield (round)"
+
+[[recipe.ingredient]]
+item = "Battered Guardian Shield (round)"
+quantity = 1
+
+[[recipe.ingredient]]
+item = "Guardian of Stormreach Shield (round)"
+quantity = 1
+
+[[recipe]]
+option = "Enhanced Guardian of Stormreach Shield (angular)"
+tier = "heroic"
+
+[[recipe.item]]
+name = "Enhanced Guardian of Stormreach Shield (angular)"
+
+[[recipe.ingredient]]
+item = "Battered Guardian Shield (angular)"
+quantity = 1
+
+[[recipe.ingredient]]
+item = "Guardian of Stormreach Shield (angular)"
+quantity = 1
+
+[[recipe]]
+option = "Enhanced Phiarlan Veil Shield (angular)"
+tier = "heroic"
+
+[[recipe.item]]
+name = "Enhanced Phiarlan Veil Shield (angular)"
+
+[[recipe.ingredient]]
+item = "Battered Phiarlan Shield (angular)"
+quantity = 1
+
+[[recipe.ingredient]]
+item = "Phiarlan Veil Shield (Angular)"
+quantity = 1
+
+[[recipe]]
+option = "Enhanced Phiarlan Veil Shield (round)"
+tier = "heroic"
+
+[[recipe.item]]
+name = "Enhanced Phiarlan Veil Shield (round)"
+
+[[recipe.ingredient]]
+item = "Battered Phiarlan Shield (round)"
+quantity = 1
+
+[[recipe.ingredient]]
+item = "Phiarlan Veil Shield (Round)"
+quantity = 1
+
+[[recipe]]
+option = "Enhanced Stormreach Marketplace Shield (angular)"
+tier = "heroic"
+
+[[recipe.item]]
+name = "Enhanced Stormreach Marketplace Shield (angular)"
+
+[[recipe.ingredient]]
+item = "Battered Marketplace Shield (angular)"
+quantity = 1
+
+[[recipe.ingredient]]
+item = "Stormreach Marketplace Shield (Angular)"
+quantity = 1
+
+[[recipe]]
+option = "Enhanced Stormreach Marketplace Shield (round)"
+tier = "heroic"
+
+[[recipe.item]]
+name = "Enhanced Stormreach Marketplace Shield (round)"
+
+[[recipe.ingredient]]
+item = "Battered Marketplace Shield (round)"
+quantity = 1
+
+[[recipe.ingredient]]
+item = "Stormreach Marketplace Shield (Round)"
 quantity = 1

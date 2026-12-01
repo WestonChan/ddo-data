@@ -1,4 +1,5 @@
-name = "Battered Marketplace Shield"
+name = "Battered Marketplace Shield (angular)"
+is_wiki_only = true
 description = """
 A depiction of a large tent is just barely visible on the surface of this rusted,
 battle-worn shield. Perhaps there is some way to make the image clear again
@@ -20,6 +21,11 @@ armor_type = "Shield"
 damage_reduction = 6
 max_dex_bonus = 0
 shield_bonus = 6
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Battered_Marketplace_Shield_(angular)"
+read = "2026-11-29"
+note = "The angular page names The Chronoscope's end reward and an upgrade to Enhanced Stormreach Marketplace Shield (angular), matching the round page's drop. Typed text and image file names were read, not an examine-window screenshot; both infobox headings omit the shape. The maintainer chose separate Battered Marketplace Shield (round) and Battered Marketplace Shield (angular). Both retain every stat, effect and drop from Maetrim's Battered Marketplace Shield; future upstream stat changes no longer flow to these wiki-only replacements."
 
 [[dr_bypass]]
 bypass = "Bludgeon"

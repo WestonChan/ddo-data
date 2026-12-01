@@ -2571,6 +2571,99 @@ fn wiki_item_arrays_survive_both_xml_builds() {
 }
 
 #[test]
+fn a_removed_upstream_item_stays_split_into_wiki_items_in_both_xml_builds() {
+    let ours = fixture::database(|root| {
+        let original = root.join("packs/the-necropolis-part-3/quests/the-cursed-crypt/gear/docent-of-defiance.toml");
+        let mut record: toml::Value = toml::from_str(&std::fs::read_to_string(&original).unwrap()).unwrap();
+        record.as_table_mut().unwrap().remove("ddobuilder_correction");
+        record.as_table_mut().unwrap().insert("is_wiki_only".into(), true.into());
+        for shape in ["round", "angular"] {
+            let name = format!("Fixture Split Docent ({shape})");
+            record["name"] = name.into();
+            let destination = original.parent().unwrap().join(format!("fixture-split-docent-{shape}.toml"));
+            std::fs::write(&destination, toml::to_string(&record).unwrap()).unwrap();
+            if shape == "round" {
+                fixture::append_to_file(
+                    &destination,
+                    "\n[[removed]]\nkind='item'\nname='Docent of Defiance'\nreason='Replace the upstream item with the round and angular wiki items.'\nurl='https://ddowiki.com/page/Item:Fixture_Split_Docent_(round)'\nread='2026-11-29'\n",
+                );
+            }
+        }
+        std::fs::remove_file(original).unwrap();
+    });
+    let scratch = tempfile::tempdir().unwrap();
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let source = scratch.path().join("source");
+    copy_tree(&fixtures.join("DataFiles"), &source);
+    copy_data_icons_into_source(&fixtures.join("data"), &source, scratch.path());
+    let version = ours
+        .query_row("SELECT upstream_sha,built_at FROM dataset_version", [], |row| {
+            Ok(DatasetVersion { upstream_sha: row.get(0)?, built_at: row.get(1)? })
+        })
+        .unwrap();
+    let expected = ours
+        .prepare("SELECT id,name FROM items WHERE name LIKE 'Fixture Split Docent (%)' ORDER BY name")
+        .unwrap()
+        .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(expected.len(), 2);
+    assert!(expected.iter().all(|(id, _)| *id >= 1_000_000));
+    let mut previous_build = None;
+    for previous in [true, false] {
+        let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
+            &source,
+            &ours,
+            &version,
+            previous,
+            &scratch.path().join(if previous { "previous" } else { "new" }),
+        )
+        .unwrap();
+        assert_eq!(
+            normalized
+                .db
+                .query_row("SELECT COUNT(*) FROM items WHERE name='Docent of Defiance'", [], |row| row.get::<_, i64>(0))
+                .unwrap(),
+            0,
+            "the removed upstream item must not return alongside its two replacements"
+        );
+        let actual = normalized
+            .db
+            .prepare("SELECT id,name FROM items WHERE name LIKE 'Fixture Split Docent (%)' ORDER BY name")
+            .unwrap()
+            .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(actual, expected);
+        if let Some(previous) = &previous_build {
+            let delta = ddo_etl::delta::database_delta(previous, &normalized.db).unwrap();
+            assert!(delta.is_empty(), "{delta:#?}");
+        }
+        previous_build = Some(normalized.db);
+    }
+    assert_eq!(
+        tree::data_file_bytes(&scratch.path().join("previous")).unwrap(),
+        tree::data_file_bytes(&scratch.path().join("new")).unwrap()
+    );
+    let root = scratch.path().join("data");
+    copy_tree(&fixtures.join("data"), &root);
+    tree::export_database(&ours, &root).unwrap();
+    let expected_files = tree::data_file_bytes(&root).unwrap();
+    let report = import_ddobuilder(&DdobuilderImportOptions {
+        previous_dir: source.clone(),
+        source_dir: source,
+        data_dir: root.clone(),
+        previous_sha: Some(version.upstream_sha.clone()),
+        sha: Some(version.upstream_sha),
+    })
+    .unwrap();
+    assert!(!report.has_conflicts() && !report.needs_settlement(), "{report}");
+    assert_eq!(tree::data_file_bytes(&root).unwrap(), expected_files);
+}
+
+#[test]
 fn wiki_item_combat_stats_survive_both_xml_builds() {
     use rusqlite::types::Value;
     let ours = fixture::database(|root| {
