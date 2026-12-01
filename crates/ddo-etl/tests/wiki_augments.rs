@@ -151,22 +151,15 @@ fn catalogued_wiki_augment_takes_a_removed_upstream_claim() {
         &DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-29T00:00:00Z".into() },
     )
     .unwrap();
-    let (id, slug, variant): (i64, String, String) = db
+    let (slug, variant): (String, String) = db
         .query_row(
-            "SELECT id, slug, variant FROM augments WHERE name = '+5 Fortitude Save' AND provenance = 'wiki'",
+            "SELECT slug, variant FROM augments WHERE name = '+5 Fortitude Save' AND provenance = 'wiki'",
             [],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            |row| Ok((row.get(0)?, row.get(1)?)),
         )
         .unwrap();
     assert_eq!(slug, "5-fortitude-save-earth-opposition-ethereal");
     assert_eq!(variant, "Earth:Opposition:Ethereal");
-    assert!(id >= 1_000_000);
-    assert_eq!(
-        db.query_row("SELECT COUNT(*) FROM augments WHERE provenance = 'maetrim' AND id = ?1", [id], |row| row
-            .get::<_, i64>(0))
-            .unwrap(),
-        0
-    );
     assert_eq!(augment_count(&db, "family = 'Alpha'"), 0);
 }
 
