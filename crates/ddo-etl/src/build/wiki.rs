@@ -908,8 +908,8 @@ impl TableWriter<'_> {
                     damage_multiplier: weapon.damage_multiplier,
                     critical_threat_range: weapon.critical_threat_range,
                     critical_multiplier: weapon.critical_multiplier,
-                    attack_modifier: None,
-                    damage_modifier: None,
+                    attack_modifier: weapon.attack_modifier.clone(),
+                    damage_modifier: weapon.damage_modifier.clone(),
                     handedness: Some(weapon.handedness()),
                     enhancement_bonus: wiki_item.enhancement_bonus,
                     dr_bypasses: &weapon.dr_bypass,
@@ -926,9 +926,9 @@ impl TableWriter<'_> {
                     arcane_spell_failure: armor.arcane_spell_failure,
                     armor_check_penalty: armor.armor_check_penalty,
                     shield_bonus: armor.shield_bonus,
-                    damage_reduction: None,
-                    mithral_body: None,
-                    adamantine_body: None,
+                    damage_reduction: armor.damage_reduction,
+                    mithral_body: armor.mithral_body,
+                    adamantine_body: armor.adamantine_body,
                 },
             )?;
         }

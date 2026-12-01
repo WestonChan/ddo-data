@@ -394,6 +394,8 @@ fn items(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiItem>> {
                 damage_multiplier: r.get("damage_multiplier")?,
                 critical_threat_range: r.get("critical_threat_range")?,
                 critical_multiplier: r.get("critical_multiplier")?,
+                attack_modifier: r.get("attack_modifier")?,
+                damage_modifier: r.get("damage_modifier")?,
                 handedness: r.get("handedness")?,
                 dr_bypass: Vec::new(),
             },
@@ -411,6 +413,9 @@ fn items(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiItem>> {
                 arcane_spell_failure: r.get("arcane_spell_failure")?,
                 armor_check_penalty: r.get("armor_check_penalty")?,
                 shield_bonus: r.get("shield_bonus")?,
+                damage_reduction: r.get("damage_reduction")?,
+                mithral_body: r.get("mithral_body")?,
+                adamantine_body: r.get("adamantine_body")?,
             },
         ))
     })?

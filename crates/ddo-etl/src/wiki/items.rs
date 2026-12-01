@@ -44,6 +44,8 @@ pub struct WikiWeaponStats {
     pub damage_multiplier: Option<f64>,
     pub critical_threat_range: Option<i64>,
     pub critical_multiplier: Option<i64>,
+    pub attack_modifier: Option<String>,
+    pub damage_modifier: Option<String>,
     pub handedness: String,
     pub dr_bypass: Vec<String>,
 }
@@ -56,6 +58,9 @@ pub struct WikiArmorStats {
     pub arcane_spell_failure: Option<i64>,
     pub armor_check_penalty: Option<i64>,
     pub shield_bonus: Option<i64>,
+    pub damage_reduction: Option<i64>,
+    pub mithral_body: Option<i64>,
+    pub adamantine_body: Option<i64>,
 }
 
 impl WikiWeaponStats {

@@ -2571,6 +2571,75 @@ fn wiki_item_arrays_survive_both_xml_builds() {
 }
 
 #[test]
+fn wiki_item_combat_stats_survive_both_xml_builds() {
+    use rusqlite::types::Value;
+    let ours = fixture::database(|root| {
+        write_wiki_item_fixtures(root);
+        for (path, name, slug) in [
+            (
+                "packs/the-necropolis-part-3/quests/the-cursed-crypt/gear/docent-of-defiance.toml",
+                "Fixture Wiki Docent",
+                "fixture-wiki-docent",
+            ),
+            ("packs/unsourced/gear/1-starter-heavy-steel-shield.toml", "Fixture Wiki Shield", "fixture-wiki-shield"),
+            ("packs/unsourced/gear/nightmothers-great-crossbow.toml", "Fixture Wiki Crossbow", "fixture-wiki-crossbow"),
+        ] {
+            let original = root.join(path);
+            let mut record: toml::Value = toml::from_str(&std::fs::read_to_string(&original).unwrap()).unwrap();
+            record.as_table_mut().unwrap().remove("ddobuilder_correction");
+            record.as_table_mut().unwrap().insert("is_wiki_only".into(), true.into());
+            record["name"] = name.into();
+            std::fs::write(original.parent().unwrap().join(format!("{slug}.toml")), toml::to_string(&record).unwrap())
+                .unwrap();
+        }
+    });
+    let stat_rows = |db: &Connection, table: &str, column_count: usize| {
+        db.prepare(&format!("SELECT stats.* FROM {table} stats JOIN items item ON item.id=stats.item_id WHERE item.provenance='wiki' ORDER BY item.id"))
+            .unwrap()
+            .query_map([], |row| (0..column_count).map(|index| row.get::<_, Value>(index)).collect::<rusqlite::Result<Vec<_>>>())
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap()
+    };
+    let expected = ["item_armor_stats", "item_weapon_stats"].map(|table| {
+        let columns = ddo_etl::database_tables::table_columns(&ours, table).unwrap();
+        let rows = stat_rows(&ours, table, columns.len());
+        for (index, column) in columns.iter().enumerate() {
+            assert!(rows.iter().any(|row| row[index] != Value::Null), "no wiki item fixture supplies {table}.{column}");
+        }
+        (table, columns.len(), rows)
+    });
+    let scratch = tempfile::tempdir().unwrap();
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let source = scratch.path().join("source");
+    copy_tree(&fixtures.join("DataFiles"), &source);
+    copy_data_icons_into_source(&fixtures.join("data"), &source, scratch.path());
+    let version = ours
+        .query_row("SELECT upstream_sha,built_at FROM dataset_version", [], |row| {
+            Ok(DatasetVersion { upstream_sha: row.get(0)?, built_at: row.get(1)? })
+        })
+        .unwrap();
+    for previous in [true, false] {
+        let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
+            &source,
+            &ours,
+            &version,
+            previous,
+            &scratch.path().join(if previous { "previous" } else { "new" }),
+        )
+        .unwrap();
+        for (table, column_count, rows) in &expected {
+            assert_eq!(
+                stat_rows(&normalized.db, table, *column_count),
+                *rows,
+                "every {table} column must survive; previous={previous}"
+            );
+        }
+        assert_overlay_tables_match(&normalized.db, &ours);
+    }
+}
+
+#[test]
 fn wiki_clickies_omit_missing_previous_references_and_reject_missing_current_references() {
     let ours = fixture::database(write_wiki_item_fixtures);
     let wiki = WikiOverrides::from_database(&ours).unwrap();
