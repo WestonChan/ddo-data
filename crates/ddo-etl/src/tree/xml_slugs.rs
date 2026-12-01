@@ -33,13 +33,13 @@ pub(crate) fn reject_invalid_xml_identity_catalog() -> Result<()> {
 
 fn xml_identity_catalog_problems(catalog: &XmlIdentityCatalog) -> Vec<String> {
     let mut entries_by_claim = BTreeMap::<_, Vec<_>>::new();
-    let mut entries_by_key = BTreeMap::<_, Vec<_>>::new();
+    let mut entries_by_table_and_upstream_id = BTreeMap::<_, Vec<_>>::new();
     for entry in &catalog.entity {
         entries_by_claim
             .entry((entry.table.as_str(), entry.name.as_str(), entry.description.as_deref()))
             .or_default()
             .push(entry);
-        entries_by_key.entry((entry.table.as_str(), entry.upstream_id)).or_default().push(entry);
+        entries_by_table_and_upstream_id.entry((entry.table.as_str(), entry.upstream_id)).or_default().push(entry);
     }
     let mut problems = Vec::new();
     for ((table, name, description), mut entries) in entries_by_claim {
@@ -58,27 +58,27 @@ fn xml_identity_catalog_problems(catalog: &XmlIdentityCatalog) -> Vec<String> {
         for entry in entries {
             entries_by_slug.entry(identity_slug(table, name, entry.variant.as_deref())).or_default().push(entry);
         }
-        for (slug, sharing) in entries_by_slug {
+        for (shared_slug, sharing) in entries_by_slug {
             if sharing.len() < 2 {
                 continue;
             }
             problems.push(format!(
-                "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries [{}] share description {description:?} and slug {slug:?}. Give each entry its own variant.",
+                "{table}: {name:?} in {XML_IDENTITY_CATALOG_PATH}: entries [{}] share description {description:?} and slug {shared_slug:?}. Give each entry its own variant.",
                 identity_entry_diagnostics(&sharing)
             ));
         }
     }
-    for ((table, upstream_id), entries) in entries_by_key {
+    for ((table, upstream_id), entries) in entries_by_table_and_upstream_id {
         if entries.len() < 2 {
             continue;
         }
-        let entries_with_key = entries
+        let entries_sharing_table_and_upstream_id = entries
             .iter()
             .map(|entry| format!("name {:?} {}", entry.name, identity_entry_diagnostics(&[entry])))
             .collect::<Vec<_>>()
             .join(", ");
         problems.push(format!(
-            "{table}: in {XML_IDENTITY_CATALOG_PATH}: entries [{entries_with_key}] share upstream_id {upstream_id}. Give each entry its own upstream_id, using the next number above this table's largest."
+            "{table}: in {XML_IDENTITY_CATALOG_PATH}: entries [{entries_sharing_table_and_upstream_id}] share upstream_id {upstream_id}. Give each entry its own upstream_id, using the next number above this table's largest."
         ));
     }
     problems
