@@ -1,0 +1,561 @@
+{
+  "choices": [
+    {
+      "crafting": [
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": false,
+              "id": 5479763684304692,
+              "kind": "ingredient",
+              "name": "Energizing Alloy",
+              "quantity": 1,
+              "slug": "energizing-alloy",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 2333143923252002,
+              "kind": "ingredient",
+              "name": "Reforged Pliable Ingot",
+              "quantity": 1,
+              "slug": "reforged-pliable-ingot",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 874655354077529,
+              "kind": "ingredient",
+              "name": "Reforged Metallic Ingot",
+              "quantity": 1,
+              "slug": "reforged-metallic-ingot",
+              "tier": "any"
+            }
+          ],
+          "cost_from_step": false,
+          "option": "Resplendant Fury: Insightful Charisma +3",
+          "step": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "heroic"
+        },
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": false,
+              "id": 5479763684304692,
+              "kind": "ingredient",
+              "name": "Energizing Alloy",
+              "quantity": 1,
+              "slug": "energizing-alloy",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 2333143923252002,
+              "kind": "ingredient",
+              "name": "Reforged Pliable Ingot",
+              "quantity": 1,
+              "slug": "reforged-pliable-ingot",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 874655354077529,
+              "kind": "ingredient",
+              "name": "Reforged Metallic Ingot",
+              "quantity": 1,
+              "slug": "reforged-metallic-ingot",
+              "tier": "any"
+            }
+          ],
+          "cost_from_step": false,
+          "option": "Legendary Resplendant Fury: Insightful Charisma +6",
+          "step": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "legendary"
+        },
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": false,
+              "id": 5479763684304692,
+              "kind": "ingredient",
+              "name": "Energizing Alloy",
+              "quantity": 1,
+              "slug": "energizing-alloy",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 2333143923252002,
+              "kind": "ingredient",
+              "name": "Reforged Pliable Ingot",
+              "quantity": 1,
+              "slug": "reforged-pliable-ingot",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 874655354077529,
+              "kind": "ingredient",
+              "name": "Reforged Metallic Ingot",
+              "quantity": 1,
+              "slug": "reforged-metallic-ingot",
+              "tier": "any"
+            }
+          ],
+          "cost_from_step": false,
+          "option": "Resplendant Fury: Insightful Wisdom +3",
+          "step": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "heroic"
+        }
+      ],
+      "description": "+13 Enhancement bonus to Charisma",
+      "effects": [
+        {
+          "bonus_type": "Enhancement",
+          "bonuses": [
+            {
+              "amount_source": "owner",
+              "bonus_type": "Enhancement",
+              "group": null,
+              "scale": 1.0,
+              "stat": "Charisma",
+              "stat_category": "ability",
+              "value": 13
+            }
+          ],
+          "damage": [],
+          "description": "Passive: +13 Enhancement bonus to Charisma.",
+          "effect_id": 8802881441344402,
+          "effect_slug": "charisma",
+          "name": "Charisma",
+          "notes": [],
+          "tier": null,
+          "value": 13,
+          "value2": null,
+          "verbose_name": "Charisma +13"
+        }
+      ],
+      "grants_slot": null,
+      "grants_sockets": [],
+      "icon": "Charisma",
+      "kind": "option",
+      "matched_effects": [],
+      "matched_set": null,
+      "min_level": 29,
+      "modifiers": [
+        {
+          "amount_type": "Simple",
+          "amounts": [
+            13
+          ],
+          "apply_as_item_effect": false,
+          "bonus": "Enhancement",
+          "bonus_type": "Enhancement",
+          "cap": null,
+          "damage": null,
+          "dice_bonus": null,
+          "dice_damage": null,
+          "dice_number": null,
+          "dice_sides": null,
+          "display_name": null,
+          "effect_type": "AbilityBonus",
+          "extra_types": null,
+          "is_item_specific": false,
+          "is_rare": false,
+          "percent": false,
+          "rank": null,
+          "requirements": [],
+          "sort_order": 0,
+          "stack_source": null,
+          "targets": [
+            "Charisma"
+          ],
+          "value": null
+        }
+      ],
+      "name": "+13 Charisma",
+      "option_set_slug": "crafting-nearly-finished-legendary-collective-sight",
+      "position": 5,
+      "sets": []
+    },
+    {
+      "crafting": [
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": false,
+              "id": 5479763684304692,
+              "kind": "ingredient",
+              "name": "Energizing Alloy",
+              "quantity": 1,
+              "slug": "energizing-alloy",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 2333143923252002,
+              "kind": "ingredient",
+              "name": "Reforged Pliable Ingot",
+              "quantity": 1,
+              "slug": "reforged-pliable-ingot",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 874655354077529,
+              "kind": "ingredient",
+              "name": "Reforged Metallic Ingot",
+              "quantity": 1,
+              "slug": "reforged-metallic-ingot",
+              "tier": "any"
+            }
+          ],
+          "cost_from_step": false,
+          "option": "Resplendant Fury: Insightful Charisma +3",
+          "step": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "heroic"
+        },
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": false,
+              "id": 5479763684304692,
+              "kind": "ingredient",
+              "name": "Energizing Alloy",
+              "quantity": 1,
+              "slug": "energizing-alloy",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 2333143923252002,
+              "kind": "ingredient",
+              "name": "Reforged Pliable Ingot",
+              "quantity": 1,
+              "slug": "reforged-pliable-ingot",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 874655354077529,
+              "kind": "ingredient",
+              "name": "Reforged Metallic Ingot",
+              "quantity": 1,
+              "slug": "reforged-metallic-ingot",
+              "tier": "any"
+            }
+          ],
+          "cost_from_step": false,
+          "option": "Legendary Resplendant Fury: Insightful Charisma +6",
+          "step": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "legendary"
+        },
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": false,
+              "id": 5479763684304692,
+              "kind": "ingredient",
+              "name": "Energizing Alloy",
+              "quantity": 1,
+              "slug": "energizing-alloy",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 2333143923252002,
+              "kind": "ingredient",
+              "name": "Reforged Pliable Ingot",
+              "quantity": 1,
+              "slug": "reforged-pliable-ingot",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 874655354077529,
+              "kind": "ingredient",
+              "name": "Reforged Metallic Ingot",
+              "quantity": 1,
+              "slug": "reforged-metallic-ingot",
+              "tier": "any"
+            }
+          ],
+          "cost_from_step": false,
+          "option": "Resplendant Fury: Insightful Wisdom +3",
+          "step": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "heroic"
+        }
+      ],
+      "description": "+13 Enhancement bonus to Constitution",
+      "effects": [
+        {
+          "bonus_type": "Enhancement",
+          "bonuses": [
+            {
+              "amount_source": "owner",
+              "bonus_type": "Enhancement",
+              "group": null,
+              "scale": 1.0,
+              "stat": "Constitution",
+              "stat_category": "ability",
+              "value": 13
+            }
+          ],
+          "damage": [],
+          "description": "Passive: +13 Enhancement bonus to Constitution.",
+          "effect_id": 2244905796782339,
+          "effect_slug": "constitution",
+          "name": "Constitution",
+          "notes": [],
+          "tier": null,
+          "value": 13,
+          "value2": null,
+          "verbose_name": "Constitution +13"
+        }
+      ],
+      "grants_slot": null,
+      "grants_sockets": [],
+      "icon": "Constitution",
+      "kind": "option",
+      "matched_effects": [
+        0
+      ],
+      "matched_set": null,
+      "min_level": 29,
+      "modifiers": [
+        {
+          "amount_type": "Simple",
+          "amounts": [
+            13
+          ],
+          "apply_as_item_effect": false,
+          "bonus": "Enhancement",
+          "bonus_type": "Enhancement",
+          "cap": null,
+          "damage": null,
+          "dice_bonus": null,
+          "dice_damage": null,
+          "dice_number": null,
+          "dice_sides": null,
+          "display_name": null,
+          "effect_type": "AbilityBonus",
+          "extra_types": null,
+          "is_item_specific": false,
+          "is_rare": false,
+          "percent": false,
+          "rank": null,
+          "requirements": [],
+          "sort_order": 0,
+          "stack_source": null,
+          "targets": [
+            "Constitution"
+          ],
+          "value": null
+        }
+      ],
+      "name": "+13 Constitution",
+      "option_set_slug": "crafting-nearly-finished-legendary-collective-sight",
+      "position": 2,
+      "sets": []
+    },
+    {
+      "crafting": [
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": false,
+              "id": 5479763684304692,
+              "kind": "ingredient",
+              "name": "Energizing Alloy",
+              "quantity": 1,
+              "slug": "energizing-alloy",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 2333143923252002,
+              "kind": "ingredient",
+              "name": "Reforged Pliable Ingot",
+              "quantity": 1,
+              "slug": "reforged-pliable-ingot",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 874655354077529,
+              "kind": "ingredient",
+              "name": "Reforged Metallic Ingot",
+              "quantity": 1,
+              "slug": "reforged-metallic-ingot",
+              "tier": "any"
+            }
+          ],
+          "cost_from_step": false,
+          "option": "Resplendant Fury: Insightful Charisma +3",
+          "step": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "heroic"
+        },
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": false,
+              "id": 5479763684304692,
+              "kind": "ingredient",
+              "name": "Energizing Alloy",
+              "quantity": 1,
+              "slug": "energizing-alloy",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 2333143923252002,
+              "kind": "ingredient",
+              "name": "Reforged Pliable Ingot",
+              "quantity": 1,
+              "slug": "reforged-pliable-ingot",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 874655354077529,
+              "kind": "ingredient",
+              "name": "Reforged Metallic Ingot",
+              "quantity": 1,
+              "slug": "reforged-metallic-ingot",
+              "tier": "any"
+            }
+          ],
+          "cost_from_step": false,
+          "option": "Legendary Resplendant Fury: Insightful Charisma +6",
+          "step": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "legendary"
+        },
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": false,
+              "id": 5479763684304692,
+              "kind": "ingredient",
+              "name": "Energizing Alloy",
+              "quantity": 1,
+              "slug": "energizing-alloy",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 2333143923252002,
+              "kind": "ingredient",
+              "name": "Reforged Pliable Ingot",
+              "quantity": 1,
+              "slug": "reforged-pliable-ingot",
+              "tier": "any"
+            },
+            {
+              "from_step": false,
+              "id": 874655354077529,
+              "kind": "ingredient",
+              "name": "Reforged Metallic Ingot",
+              "quantity": 1,
+              "slug": "reforged-metallic-ingot",
+              "tier": "any"
+            }
+          ],
+          "cost_from_step": false,
+          "option": "Resplendant Fury: Insightful Wisdom +3",
+          "step": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "heroic"
+        }
+      ],
+      "description": "+13 Enhancement bonus to Dexterity",
+      "effects": [
+        {
+          "bonus_type": "Enhancement",
+          "bonuses": [
+            {
+              "amount_source": "owner",
+              "bonus_type": "Enhancement",
+              "group": null,
+              "scale": 1.0,
+              "stat": "Dexterity",
+              "stat_category": "ability",
+              "value": 13
+            }
+          ],
+          "damage": [],
+          "description": "Passive: +13 Enhancement bonus to Dexterity.",
+          "effect_id": 677531331256551,
+          "effect_slug": "dexterity",
+          "name": "Dexterity",
+          "notes": [],
+          "tier": null,
+          "value": 13,
+          "value2": null,
+          "verbose_name": "Dexterity +13"
+        }
+      ],
+      "grants_slot": null,
+      "grants_sockets": [],
+      "icon": "Dexterity",
+      "kind": "option",
+      "matched_effects": [],
+      "matched_set": null,
+      "min_level": 29,
+      "modifiers": [
+        {
+          "amount_type": "Simple",
+          "amounts": [
+            13
+          ],
+          "apply_as_item_effect": false,
+          "bonus": "Enhancement",
+          "bonus_type": "Enhancement",
+          "cap": null,
+          "damage": null,
+          "dice_bonus": null,
+          "dice_damage": null,
+          "dice_number": null,
+          "dice_sides": null,
+          "display_name": null,
+          "effect_type": "AbilityBonus",
+          "extra_types": null,
+          "is_item_specific": false,
+          "is_rare": false,
+          "percent": false,
+          "rank": null,
+          "requirements": [],
+          "sort_order": 0,
+          "stack_source": null,
+          "targets": [
+            "Dexterity"
+          ],
+          "value": null
+        }
+      ],
+      "name": "+13 Dexterity",
+      "option_set_slug": "crafting-nearly-finished-legendary-collective-sight",
+      "position": 1,
+      "sets": []
+    }
+  ],
+  "limit": 3,
+  "offset": 0,
+  "total": 6
+}

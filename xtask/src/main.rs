@@ -409,6 +409,11 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
         ),
         ("ddo-etl", &["--lib"][..], "tree::layout::tests::source_records_and_rewards_share_their_resolved_folders"),
         ("ddo-api", &["--test", "api"][..], "list_parameter_docs_share_descriptions_and_match_runtime_sort_fields"),
+        ("ddo-api", &["--test", "api"][..], "fixed_order_collections_follow_their_declared_order_and_reject_sort"),
+        ("ddo-api", &["--lib"][..], "request_paths::tests::nested_routes_require_enumeration_from_real_parent_rows"),
+        ("ddo-api", &["--test", "api"][..], "item_match_query_count_is_fixed_for_summary_and_full_pages"),
+        ("ddo-api", &["--test", "api"][..], "each_socket_choice_path_matches_without_the_other_paths"),
+        ("ddo-api", &["--test", "api"][..], "item_match_pages_fallbacks_and_picker_flags_agree_for_every_fixture_item"),
         (
             "ddo-api",
             &["--test", "vocabulary_filters"][..],

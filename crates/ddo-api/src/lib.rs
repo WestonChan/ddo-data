@@ -8,6 +8,7 @@ pub mod error;
 mod etag;
 mod query;
 pub mod reference_slugs;
+pub mod request_paths;
 mod routes;
 pub mod schema_validation;
 pub mod state;

@@ -8,6 +8,7 @@ const ROUTE_EXTRACTORS: &[(&str, &str)] = &[
     ("ApiQuery", "crate::query::ApiQuery"),
     ("ApiFilterQuery", "crate::query::ApiFilterQuery"),
     ("EntityPath", "crate::entity_slugs::EntityPath"),
+    ("ItemSocketPath", "crate::entity_slugs::ItemSocketPath"),
 ];
 
 const ROUTER_ASSEMBLY_METHODS: &[&str] = &["merge", "nest", "nest_service"];
@@ -200,7 +201,7 @@ fn route_extractor_findings(source: &str, path: &Path) -> Vec<(usize, String)> {
         });
         if !is_allowed {
             parsed.findings.push((argument.offset, format!(
-                "handler {} argument {} must use State, ApiQuery, ApiFilterQuery or EntityPath from its canonical module",
+                "handler {} argument {} must use State, ApiQuery, ApiFilterQuery, EntityPath or ItemSocketPath from its canonical module",
                 argument.handler, argument.argument
             )));
         }

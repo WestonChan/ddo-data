@@ -45,27 +45,7 @@ fn string_filter_repeatability(document: &Value, schema: &Value) -> Option<bool>
 }
 
 async fn served_request_path(router: &Router, documented_path: &str) -> String {
-    let mut request_path = String::new();
-    for segment in documented_path.split('/').filter(|segment| !segment.is_empty()) {
-        if let Some(key) = segment.strip_prefix('{').and_then(|name| name.strip_suffix('}')) {
-            let (status, page) = response(router, &request_path, &[("limit", "1")]).await;
-            assert_eq!(status, StatusCode::OK, "{documented_path}: {request_path}: {page}");
-            let value = page
-                .as_object()
-                .unwrap()
-                .values()
-                .filter_map(Value::as_array)
-                .flat_map(|rows| rows.iter())
-                .find_map(|row| row[key].as_str())
-                .unwrap_or_else(|| panic!("{documented_path}: {request_path} serves no fixture row with {key}"));
-            request_path.push('/');
-            request_path.push_str(value);
-        } else {
-            request_path.push('/');
-            request_path.push_str(segment);
-        }
-    }
-    request_path
+    ddo_api::request_paths::example_request_path(router, documented_path).await.unwrap()
 }
 
 async fn served_values(router: &Router, vocabulary: &Value) -> BTreeSet<String> {

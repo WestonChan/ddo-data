@@ -9,6 +9,15 @@
       "is_raid": false,
       "is_rare": false,
       "item_type": null,
+      "matched": {
+        "effects": [
+          0,
+          5
+        ],
+        "set_tiers": [],
+        "sets": [],
+        "sockets": []
+      },
       "minimum_level": 11,
       "name": "Ring of Baphomet",
       "pack": "Demon Sands",
@@ -28,6 +37,14 @@
       "is_raid": false,
       "is_rare": false,
       "item_type": null,
+      "matched": {
+        "effects": [
+          0
+        ],
+        "set_tiers": [],
+        "sets": [],
+        "sockets": []
+      },
       "minimum_level": 21,
       "name": "Ring of Brutal Force",
       "pack": "Keep on the Borderlands",
@@ -45,6 +62,14 @@
       "is_raid": false,
       "is_rare": false,
       "item_type": null,
+      "matched": {
+        "effects": [
+          0
+        ],
+        "set_tiers": [],
+        "sets": [],
+        "sockets": []
+      },
       "minimum_level": 21,
       "name": "Ring of Crystalline Vanity",
       "pack": "Keep on the Borderlands",

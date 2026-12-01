@@ -83,6 +83,12 @@ pub(crate) use vocabularies::ValueVocabulary;
                        Effect lines and item, augment, set, feat and effect details add `notes` for game bugs and \
                        open verification questions. Notes appear on every affected line, or at the top level when \
                        no line is affected; game-bug notes come first.\n\n\
+                       **Filter evidence.** Item list rows carry `matched` with own effect positions, member sets, matching set tiers \
+                       and socket choice counts and first choices when `bonus` or `set` is present; otherwise it is null. \
+                       Repeat `item` slugs or ids to retrieve the same evidence independently of other filters or paging. \
+                       Socket choices use a fixed minimum-level then name order with nulls last and identity ties, and reject `sort`. \
+                       The choices route returns all direct choices, with matching effect positions and a matching set slug; \
+                       granted sockets are not traversed.\n\n\
                        **Bulk.** Download `/v1/dump.sqlite` once instead of paging. Icons are at \
                        `/icons/{kind}/{icon}.png`, where `kind` is `items`, `augments`, `feats`, `enhancements`, \
                        `spells`, `classes`, `filigrees`, `sets`, `sentient-gems` or `ui` and `icon` is the row's \
@@ -212,6 +218,8 @@ pub(crate) use vocabularies::ValueVocabulary;
         response_schemas::ItemsDetailResponseVendorsEntry,
         response_schemas::ItemsDetailResponseWeapon,
         response_schemas::ItemsDetailResponse,
+        response_schemas::ItemsFullPageEntry,
+        response_schemas::ItemMatch,
         response_schemas::OptionalBuffsPageResponseOptionalBuffsEntryModifiersEntryRequirementsEntry,
         response_schemas::OptionalBuffsPageResponseOptionalBuffsEntryModifiersEntry,
         response_schemas::OptionalBuffsPageResponseOptionalBuffsEntry,
@@ -317,6 +325,7 @@ declare_response_examples! { "v1":
     ("/v1/vendors/{slug}", "vendors_slug"),
     ("/v1/events", "events"),
     ("/v1/events/{slug}", "events_slug"),
+    ("/v1/items/{slug}/sockets/{sort_order}/choices", "item-socket-choices"),
     ("/v1/items", "items", "summary"),
     ("/v1/items", "items_full", "full"),
     ("/v1/items/{slug}", "items_slug", "jewelry"),

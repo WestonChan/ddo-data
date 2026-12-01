@@ -86,3 +86,30 @@ impl FromRequestParts<AppState> for EntityPath {
         Ok(Self(resolved.id))
     }
 }
+
+pub(crate) struct ItemSocketPath {
+    pub(crate) item_id: i64,
+    pub(crate) sort_order: i64,
+}
+
+impl FromRequestParts<AppState> for ItemSocketPath {
+    type Rejection = Response;
+    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {
+        let Path((text, sort_order)) = Path::<(String, i64)>::from_request_parts(parts, state)
+            .await
+            .map_err(|error| ApiError::BadRequest(error.body_text()).into_response())?;
+        let resolved = state
+            .read_db(move |db| resolve_entity_slug(db, EntityKind::Item, &text)?.ok_or(ApiError::NotFound))
+            .await
+            .map_err(IntoResponse::into_response)?;
+        if resolved.is_redirect {
+            let mut location = crate::request_paths::NestedCollection::socket_path(&resolved.slug, sort_order);
+            if let Some(query) = parts.uri.query() {
+                location.push('?');
+                location.push_str(query);
+            }
+            return Err(Redirect::permanent(&location).into_response());
+        }
+        Ok(Self { item_id: resolved.id, sort_order })
+    }
+}

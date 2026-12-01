@@ -138,6 +138,31 @@ fn validate_response_with_properties(
     Ok(())
 }
 
+pub fn response_follows_fixed_order(response: &Value, operation: &Value, path: &str) -> Result<(), String> {
+    let Some(order) = operation.get("x-fixed-order") else {
+        return Ok(());
+    };
+    let fields = order
+        .as_array()
+        .ok_or_else(|| format!("{path}: fixed order is not an array"))?
+        .iter()
+        .map(|field| field.as_str().ok_or_else(|| format!("{path}: fixed order field is not a string")))
+        .collect::<Result<Vec<_>, _>>()?;
+    if fields.is_empty() {
+        return Err(format!("{path}: fixed order has no fields"));
+    }
+    let rows = response
+        .as_object()
+        .and_then(|fields| fields.values().find_map(Value::as_array))
+        .ok_or_else(|| format!("{path}: fixed-order collection has no rows"))?;
+    for pair in rows.windows(2) {
+        if crate::query::compare_fixed_order(&pair[0], &pair[1], &fields).is_gt() {
+            return Err(format!("{path}: rows violate declared fixed order {fields:?}"));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

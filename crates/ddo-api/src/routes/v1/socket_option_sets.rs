@@ -18,10 +18,32 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
 }
 
 pub(super) fn options_for_sets(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
-    let mut options = grouped_rows(db,ids,"SELECT o.set_id AS owner_id,o.id AS option_id,o.name,o.description,o.min_level,o.icon,
+    let mut result = BTreeMap::<i64, Vec<Value>>::new();
+    for mut row in options_where(db, "o.set_id", ids)? {
+        let fields = row.as_object_mut().unwrap();
+        let owner = fields.remove("set_id").unwrap().as_i64().unwrap();
+        fields.remove("option_id");
+        result.entry(owner).or_default().push(row);
+    }
+    Ok(result)
+}
+
+pub(super) fn options_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Value>, ApiError> {
+    let mut result = BTreeMap::new();
+    for mut row in options_where(db, "o.id", ids)? {
+        let fields = row.as_object_mut().unwrap();
+        let id = fields.remove("option_id").unwrap().as_i64().unwrap();
+        fields.remove("set_id");
+        result.insert(id, row);
+    }
+    Ok(result)
+}
+
+fn options_where(db: &Connection, selector: &str, ids: &[i64]) -> Result<Vec<Value>, ApiError> {
+    let mut options=json_rows(db,&format!("SELECT o.set_id,o.id AS option_id,o.name,o.description,o.min_level,o.icon,
         (SELECT t.label FROM socket_option_grants g JOIN augment_slot_types t ON t.id=g.slot_id WHERE g.option_id=o.id ORDER BY g.sort_order LIMIT 1) AS grants_slot
-        FROM socket_options o WHERE o.set_id IN ({ids}) ORDER BY o.set_id,o.option_order")?;
-    let option_ids = options.values().flatten().filter_map(|option| option["option_id"].as_i64()).collect::<Vec<_>>();
+        FROM socket_options o WHERE {selector} IN ({}) ORDER BY o.set_id,o.option_order",sql_integer_list(ids)),[])?;
+    let option_ids = options.iter().filter_map(|option| option["option_id"].as_i64()).collect::<Vec<_>>();
     let effects = effects_via(
         db,
         "socket_option_effects",
@@ -41,7 +63,7 @@ pub(super) fn options_for_sets(db: &Connection, ids: &[i64]) -> Result<BTreeMap<
           OR (NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id)
               AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=r.id)))
         ORDER BY o.id,system.name,r.sort_order")?;
-    for option in options.values_mut().flatten() {
+    for option in &mut options {
         let id = option["option_id"].as_i64().unwrap();
         option["effects"] = Value::Array(effects.get(&id).cloned().unwrap_or_default());
         option["modifiers"] = Value::Array(modifiers.get(&id).cloned().unwrap_or_default());
@@ -56,7 +78,6 @@ pub(super) fn options_for_sets(db: &Connection, ids: &[i64]) -> Result<BTreeMap<
                 .filter_map(|grant| sockets.get(&grant["slot_id"].as_i64().unwrap()).cloned())
                 .collect(),
         );
-        option.as_object_mut().unwrap().remove("option_id");
     }
     Ok(options)
 }

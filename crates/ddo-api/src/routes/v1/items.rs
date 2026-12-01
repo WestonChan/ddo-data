@@ -1,3 +1,4 @@
+mod matching;
 mod records;
 mod socket_choices;
 
@@ -8,20 +9,19 @@ use crate::db::{
     convert_to_booleans, like_escaped_text, paged_query, paged_rows_with_filter, paged_table_json, TableListSource,
     WhereClause,
 };
-use crate::effect_names::{effect_name_search_sql, resolve_effect_name};
-use crate::entity_slugs::EntityPath;
+use crate::effect_names::effect_name_search_sql;
+use crate::entity_slugs::{EntityPath, ItemSocketPath};
 use crate::error::ApiError;
 use crate::query::{
-    declare_list_parameters, declare_query_parameters, repeated_key_values, ApiQuery, EffectName, EntityFilter,
-    EFFECT_NAME_SEARCH,
+    declare_list_parameters, declare_query_parameters, repeated_key_values, ApiQuery, EntityFilter,
+    FixedOrderParameters, EFFECT_NAME_SEARCH,
 };
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
 use ddo_model::enums::ItemCategory;
-use rusqlite::Connection;
+use matching::{declare_match_filters, MatchSourceParameters};
 use serde_json::Value;
-use socket_choices::{any_of, SocketChoiceScope};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
@@ -29,6 +29,7 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(items))
         .routes(routes!(item_detail))
+        .routes(routes!(item_socket_choices))
         .routes(routes!(equipment_slots))
         .routes(routes!(weapon_types))
         .routes(routes!(weapon_abilities))
@@ -38,7 +39,7 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(augment_slot_type_detail))
 }
 
-declare_query_parameters! {
+declare_match_filters! {
     pub(super) struct ItemFilters {
         #[serde(default)]
         pub slug: EntityFilter<true>,
@@ -65,9 +66,6 @@ declare_query_parameters! {
         #[serde(default)]
         pub crafting_system: EntityFilter,
         pub crafting_system_match: Option<String>,
-        #[serde(default, deserialize_with = "repeated_key_values")]
-        pub set: Vec<String>,
-        pub set_match: Option<String>,
         pub raid: Option<bool>,
         pub rare: Option<bool>,
         #[serde(default)]
@@ -79,12 +77,6 @@ declare_query_parameters! {
         #[serde(default)]
         pub saga: EntityFilter,
         pub saga_match: Option<String>,
-        #[serde(default, deserialize_with = "repeated_key_values")]
-        pub bonus: Vec<EffectName>,
-        pub bonus_match: Option<String>,
-        pub include_set_bonuses: Option<bool>,
-        pub include_crafting: Option<bool>,
-        pub include_color_augments: Option<bool>,
         pub include_legacy: Option<bool>,
         pub view: Option<String>,
     }
@@ -98,13 +90,12 @@ declare_query_parameters! {
         socket => AugmentSlotTypes, "Repeat case-insensitive labels from /v1/augment-slot-types to match item sockets; omitted applies no filter.",
         crafting_system => ItemCraftingSystems, "Repeat current or redirected slugs or numeric ids from /v1/crafting-systems?has_items=true to match items made or upgraded; omitted applies no filter.",
         pack => AdventurePacks, "Repeat names from /v1/adventure-packs reached through item sources; omitted applies no filter.",
-        set => Sets, "Repeat set names from /v1/sets to match member items; omitted applies no filter.",
         quest => Quests, "Repeat current or redirected slugs or numeric ids from /v1/quests to match their item drops; omitted applies no filter.",
         quest_chain => QuestChains, "Repeat current or redirected slugs or numeric ids from /v1/quest-chains to match end rewards; omitted applies no filter.",
         saga => Sagas, "Repeat current or redirected slugs or numeric ids from /v1/sagas to match end rewards; omitted applies no filter.",
         view => RecordViews, "Use `summary` (default) for compact rows or `full` for detail records; full pages cap at 50 rows."; example = "full",
     }
-    matchable: ["attack_ability", "damage_ability", "socket", "pack", "crafting_system", "set", "quest", "quest_chain", "saga", "bonus"]
+    matchable: ["attack_ability", "damage_ability", "socket", "pack", "crafting_system", "quest", "quest_chain", "saga"]
     single_value_match: ["slot", "category", "material"]
 }
 
@@ -186,13 +177,11 @@ declare_list_parameters!(
     params(
         ItemsParameters,
         ItemFilters,
+        MatchSourceParameters,
         ("min_level" = Option<i64>, Query, description = "Minimum item level to include."),
         ("max_level" = Option<i64>, Query, description = "Maximum item level to include."),
         ("raid" = Option<bool>, Query, description = "Use true to keep items from raid quests."),
         ("rare" = Option<bool>, Query, description = "Use true to keep rare loot from quests or packs."),
-        ("include_set_bonuses" = Option<bool>, Query, description = "Use true to match effects through the item's set tiers too."),
-        ("include_crafting" = Option<bool>, Query, description = "Use true to also match bonuses and sets the item's crafting and upgrade sockets can take."),
-        ("include_color_augments" = Option<bool>, Query, description = "Use true to also match bonuses and sets from augments for the item's colored, Sun and Moon sockets."),
         ("include_legacy" = Option<bool>, Query, description = "Use true to include legacy item versions in the list."),
     ),
     responses(
@@ -266,18 +255,8 @@ async fn items(
                 "i.id IN (SELECT reach.item_id FROM crafting_system_items reach WHERE reach.crafting_system_id = ?)",
                 filters.crafting_system.ids(), filters.crafting_system_match.as_deref(),
             );
-            let socket_choices = SocketChoiceScope {
-                includes_crafted_sockets: filters.include_crafting == Some(true),
-                includes_color_sockets: filters.include_color_augments == Some(true),
-            };
-            let set_conditions = filters.set.iter().map(|name| {
-                let id = db.query_row("SELECT id FROM set_bonuses WHERE name = ?1", [name], |row| row.get::<_, i64>(0))?;
-                socket_choices.items_in_sets(db, &[id])
-            }).collect::<Result<Vec<_>, ApiError>>()?;
-            if !set_conditions.is_empty() {
-                let separator = if filters.set_match.as_deref() == Some("all") { " AND " } else { " OR " };
-                where_clause.add_condition(&format!("({})", set_conditions.join(separator)));
-            }
+            let matches = filters.resolved_matches(db)?;
+            for condition in matches.conditions() { where_clause.add_condition(&condition); }
             if filters.raid == Some(true) {
                 where_clause.add_condition("EXISTS (SELECT 1 FROM sources ql WHERE ql.item_id = i.id AND ql.kind = 'quest' AND ql.loot_type = 'raid')");
             }
@@ -299,13 +278,6 @@ async fn items(
                 "i.id IN (SELECT d.item_id FROM sources d WHERE d.kind = 'saga' AND d.saga_id = ?)",
                 filters.saga.ids(), filters.saga_match.as_deref(),
             );
-            let bonus_conditions = filters.bonus.iter().map(|name| {
-                bonus_match_sql(db, &name.0, filters.include_set_bonuses == Some(true), socket_choices)
-            }).collect::<Result<Vec<_>, _>>()?;
-            if !bonus_conditions.is_empty() {
-                let separator = if filters.bonus_match.as_deref() == Some("all") { " AND " } else { " OR " };
-                where_clause.add_condition(&format!("({})", bonus_conditions.join(separator)));
-            }
             let mut page = paged_query(
                 db,
                 ITEM_LIST_COLUMNS,
@@ -330,6 +302,7 @@ async fn items(
                     .map(|id| records.remove(&id).ok_or(ApiError::NotFound))
                     .collect::<Result<Vec<_>, _>>()?;
             }
+            matches.attach(db, &mut page.rows)?;
             Ok(Json(page.into_json("items")))
         })
         .await
@@ -347,103 +320,35 @@ fn items_matching_search_text_sql() -> String {
     )
 }
 
-fn bonus_match_sql(
-    db: &Connection,
-    name: &str,
-    include_set_bonuses: bool,
-    socket_choices: SocketChoiceScope,
-) -> Result<String, ApiError> {
-    use rusqlite::OptionalExtension;
+declare_match_filters! {
+    struct SocketChoiceFilters {}
+    vocabularies: {}
+    matchable: []
+    single_value_match: []
+    fixed_order: socket_choices::CHOICE_ORDER
+}
 
-    let (stat_name, type_name) = name.split_once(':').map_or((name, None), |(stat, kind)| (stat, Some(kind)));
-    let resolved = resolve_effect_name(db, stat_name)?;
-    let (stat_id, group_id) = match &resolved {
-        Some(effect) => db.query_row(
-            "SELECT CASE WHEN is_stat THEN id END, CASE WHEN is_group THEN id END FROM effects WHERE id = ?1",
-            [effect.effect_id],
-            |row| Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, Option<i64>>(1)?)),
-        )?,
-        None => (None, None),
-    };
-    let type_id = match type_name {
-        Some(type_name) => {
-            if stat_id.is_none() {
-                return Err(ApiError::BadRequest(format!("unknown bonus {name:?}")));
-            }
-            Some(
-                db.query_row("SELECT id FROM bonus_types WHERE name = ?1 UNION SELECT bonus_type_id FROM bonus_type_aliases WHERE name = ?1", [type_name], |row| row.get::<_, i64>(0))
-                    .optional()?
-                    .ok_or_else(|| ApiError::BadRequest(format!("unknown bonus type {type_name:?}")))?,
-            )
-        }
-        None => None,
-    };
-    let family_ids = if type_name.is_none() {
-        let mut statement = db.prepare_cached(
-            "SELECT e.id FROM effects e JOIN effect_tier_groups tg ON tg.id = e.tier_group_id WHERE tg.name = ?1",
-        )?;
-        let mut ids = statement.query_map([name], |row| row.get::<_, i64>(0))?.collect::<Result<Vec<_>, _>>()?;
-        if let Some(effect) = resolved {
-            ids.push(effect.effect_id);
-        }
-        ids.sort_unstable();
-        ids.dedup();
-        ids
-    } else {
-        Vec::new()
-    };
-    if stat_id.is_none() && family_ids.is_empty() {
-        return Err(ApiError::BadRequest(format!("unknown bonus {name:?}")));
-    }
-    let matches_link = |link: &str, owner_kind: &str, owner_column: &str| {
-        let mut alternatives = Vec::new();
-        if !family_ids.is_empty() {
-            alternatives.push(format!(
-                "{link}.effect_id IN ({})",
-                family_ids.iter().map(ToString::to_string).collect::<Vec<_>>().join(",")
-            ));
-        }
-        if let Some(stat_id) = stat_id {
-            let type_condition = type_id.map_or(String::new(), |type_id| format!(" AND ob.bonus_type_id = {type_id}"));
-            alternatives.push(format!("EXISTS (SELECT 1 FROM owner_bonuses ob WHERE ob.owner_kind = '{owner_kind}' AND ob.owner_id = {link}.{owner_column} AND ob.effect_link_order = {link}.sort_order AND ob.stat_id = {stat_id}{type_condition})"));
-        }
-        if let Some(group_id) = group_id {
-            alternatives.push(format!("EXISTS (SELECT 1 FROM owner_bonuses ob WHERE ob.owner_kind = '{owner_kind}' AND ob.owner_id = {link}.{owner_column} AND ob.effect_link_order = {link}.sort_order AND ob.group_effect_id = {group_id})"));
-        }
-        format!("({})", alternatives.join(" OR "))
-    };
-    let mut alternatives = vec![format!(
-        "EXISTS (SELECT 1 FROM item_effects ie WHERE ie.item_id = i.id AND {})",
-        matches_link("ie", "item", "item_id")
-    )];
-    let matching_ids = |sql: String| -> Result<Vec<i64>, ApiError> {
-        let ids = db.prepare(&sql)?.query_map([], |row| row.get::<_, i64>(0))?.collect::<Result<Vec<_>, _>>()?;
-        Ok(ids)
-    };
-    if include_set_bonuses {
-        alternatives.push(socket_choices.items_in_sets(db, &matching_ids(format!(
-            "SELECT DISTINCT t.set_id FROM set_bonus_tiers t JOIN set_bonus_tier_effects te ON te.tier_id = t.id WHERE {}",
-            matches_link("te", "set_bonus_tier", "tier_id")
-        ))?)?);
-    }
-    let augment_ids = if socket_choices.includes_crafted_sockets || socket_choices.includes_color_sockets {
-        matching_ids(format!(
-            "SELECT DISTINCT ae.augment_id FROM augment_effects ae WHERE {}",
-            matches_link("ae", "augment", "augment_id")
-        ))?
-    } else {
-        Vec::new()
-    };
-    let option_ids = if socket_choices.includes_crafted_sockets {
-        matching_ids(format!(
-            "SELECT DISTINCT se.option_id FROM socket_option_effects se WHERE {}",
-            matches_link("se", "socket_option", "option_id")
-        ))?
-    } else {
-        Vec::new()
-    };
-    alternatives.extend(socket_choices.items_whose_sockets_take(&augment_ids, &option_ids));
-    Ok(any_of(&alternatives))
+#[utoipa::path(get,path="/v1/items/{slug}/sockets/{sort_order}/choices",tag="items",
+    summary="List a socket's choices",
+    description="Lists fitting augments, recipe yields and the socket's own options in minimum-level then name order. Match settings affect flags, not available choices.",
+    params(("slug"=String,Path,description="Current item slug or numeric id."),("sort_order"=i64,Path,description="The item's socket sort_order."),FixedOrderParameters,SocketChoiceFilters,MatchSourceParameters),
+    extensions(("x-fixed-order"=json!(socket_choices::CHOICE_ORDER))),
+    responses((status=200,description="Paged choices with matching effect positions and a matching set slug",body=super::response_schemas::SocketChoicesPage),
+        (status=400,description="Invalid path or query parameter",body=crate::error::ErrorBody),
+        (status=404,description="Unknown item or socket",body=crate::error::ErrorBody),
+        (status=308,description="Renamed item; follow Location")))]
+async fn item_socket_choices(
+    State(state): State<AppState>,
+    path: ItemSocketPath,
+    ApiQuery(query, filters): ApiQuery<SocketChoiceFilters>,
+) -> Result<Json<Value>, ApiError> {
+    state
+        .read_db(move |db| {
+            let filters = filters.validated(db)?;
+            let matches = filters.resolved_matches(db)?;
+            Ok(Json(socket_choices::choices_of(db, path.item_id, path.sort_order, &query, &matches)?))
+        })
+        .await
 }
 
 #[utoipa::path(

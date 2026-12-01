@@ -212,7 +212,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
         let Some(schema) = route["get"]["responses"]["200"]["content"]["application/json"].get("schema") else {
             continue;
         };
-        if path.ends_with("/{slug}") {
+        if path.ends_with("/{slug}") || ddo_api::request_paths::NestedCollection::for_route(path)?.is_some() {
             continue;
         }
         checked_routes += 1;
@@ -254,8 +254,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
         }
     }
     let item_page_schema = &paths["/v1/items"]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
-    let item_detail_schema =
-        &paths["/v1/items/{slug}"]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
+    let full_item_schema = serde_json::json!({"$ref":"#/components/schemas/ItemsFullPageEntry"});
     let mut full_offset = 0;
     let mut full_item_ids = BTreeSet::new();
     let mut full_item_rows = BTreeMap::new();
@@ -279,7 +278,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
                 full_item_rows.insert(id, row.clone());
             }
             for result in [
-                response_matches_schema(row, item_detail_schema, schemas, &row_path),
+                response_matches_schema(row, &full_item_schema, schemas, &row_path),
                 detail_has_unique_drop_locations(row, &row_path, &source_packs),
                 response_effect_lines_follow_type_rules(row, &row_path, &effect_title_type_rules)
                     .map_err(|error| error.to_string()),
@@ -304,6 +303,82 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
         "full item pages do not contain the same item ids as summary pages"
     );
     let full_item_rows = Arc::new(full_item_rows);
+    for (path, route) in paths {
+        let Some(collection) = ddo_api::request_paths::NestedCollection::for_route(path)? else {
+            continue;
+        };
+        let schema = &route["get"]["responses"]["200"]["content"]["application/json"]["schema"];
+        let requests = runtime.block_on(collection.enumerate(|path| json_response_owned(router.clone(), path)))?;
+        checked_routes += 1;
+        let selected =
+            if all_details { requests.clone() } else { requests.iter().take(DETAIL_SAMPLE_COUNT).cloned().collect() };
+        let operation = Arc::new(route["get"].clone());
+        let nested_schema = Arc::new(schema.clone());
+        for group in selected.chunks(PARALLEL_DETAIL_REQUESTS) {
+            let results = runtime.block_on(async {
+                let mut pending = tokio::task::JoinSet::new();
+                for request in group {
+                    let request = request.clone();
+                    let router = router.clone();
+                    let operation = operation.clone();
+                    let schema = nested_schema.clone();
+                    let schemas = shared_schemas.clone();
+                    pending.spawn(async move {
+                        let mut offset = 0;
+                        let mut count = 0;
+                        let mut failures = Vec::new();
+                        loop {
+                            let request_path = format!("{request}?limit={PAGE_SIZE}&offset={offset}");
+                            let response = json_response(&router, &request_path).await?;
+                            let length = response
+                                .as_object()
+                                .and_then(|fields| fields.values().find_map(Value::as_array))
+                                .context("nested page has no rows")?
+                                .len();
+                            let total = response["total"].as_u64().context("nested page has no total")?;
+                            let schema = schema.clone();
+                            let schemas = schemas.clone();
+                            let operation = operation.clone();
+                            failures.extend(
+                                tokio::task::spawn_blocking(move || {
+                                    [
+                                        response_matches_schema(&response, &schema, &schemas, &request_path),
+                                        response_has_reference_slugs(&response, &request_path),
+                                        ddo_api::schema_validation::response_follows_fixed_order(
+                                            &response,
+                                            &operation,
+                                            &request_path,
+                                        ),
+                                    ]
+                                    .into_iter()
+                                    .filter_map(Result::err)
+                                    .collect::<Vec<_>>()
+                                })
+                                .await?,
+                            );
+                            count += 1;
+                            offset += length;
+                            if offset as u64 >= total {
+                                break;
+                            }
+                            ensure!(length > 0, "{request}: empty page before total");
+                        }
+                        Ok::<_, anyhow::Error>((count, failures))
+                    });
+                }
+                let mut results = Vec::new();
+                while let Some(result) = pending.join_next().await {
+                    results.push(result??);
+                }
+                Ok::<_, anyhow::Error>(results)
+            })?;
+            for (count, failures) in results {
+                checked_responses += count;
+                violations.extend(failures.into_iter().take(100_usize.saturating_sub(violations.len())));
+            }
+        }
+        println!("checked {path}: {} socket addresses", requests.len());
+    }
     for (path, route) in paths {
         let Some(list_path) = path.strip_suffix("/{slug}") else {
             continue;
@@ -376,7 +451,9 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
                                         let full_row = full_item_rows
                                             .get(&id)
                                             .ok_or_else(|| format!("{request_path}: missing full-page row"))?;
-                                        if full_row != &response {
+                                        let mut expected = response.clone();
+                                        expected["matched"] = Value::Null;
+                                        if full_row != &expected {
                                             return Err(format!(
                                                 "{request_path}: full-page row differs from detail body"
                                             ));
@@ -413,6 +490,10 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
         violations.join("\n")
     );
     Ok((checked_routes, checked_responses))
+}
+
+async fn json_response_owned(router: axum::Router, path: String) -> Result<Value> {
+    json_response(&router, &path).await
 }
 
 #[cfg(test)]

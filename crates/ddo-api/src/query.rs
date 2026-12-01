@@ -20,6 +20,7 @@ macro_rules! declare_query_parameters {
         $(parameters: { $($documented_field:ident => $parameter_description:literal),* $(,)? })?
         $(matchable: [$($matchable_key:literal),* $(,)?])?
         $(single_value_match: [$($single_value_match_key:literal),* $(,)?])?
+        $(fixed_order: $fixed_order:expr)?
     ) => {
         #[derive(Default, serde::Deserialize)]
         $visibility struct $name {
@@ -28,6 +29,7 @@ macro_rules! declare_query_parameters {
 
         impl crate::query::QueryParameters for $name {
             const KEYS: &'static [&'static str] = &[$(stringify!($field)),*];
+            $(const FIXED_ORDER: Option<&'static [&'static str]> = Some($fixed_order);)?
             const REPEATABLE_FIELDS: &'static [(&'static str, bool)] = &[$((stringify!($field), <$field_type as crate::query::QueryParameterType>::IS_REPEATABLE)),*];
             const MATCHABLE_KEYS: &'static [&'static str] = &[$($($matchable_key),*)?];
             const SINGLE_VALUE_MATCH_KEYS: &'static [&'static str] = &[$($($single_value_match_key),*)?];
@@ -340,6 +342,7 @@ pub(crate) struct ApiFilterQuery<T>(pub Unvalidated<T>);
 
 pub(crate) trait QueryParameters: DeserializeOwned {
     const KEYS: &'static [&'static str];
+    const FIXED_ORDER: Option<&'static [&'static str]> = None;
     const REPEATABLE_FIELDS: &'static [(&'static str, bool)] = &[];
     const MATCHABLE_KEYS: &'static [&'static str] = &[];
     const SINGLE_VALUE_MATCH_KEYS: &'static [&'static str] = &[];
@@ -359,7 +362,7 @@ impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
         let mut list_pairs = Vec::new();
         let mut filter_pairs = Vec::new();
         for (key, value) in pairs {
-            if ListQuery::KEYS.contains(&key.as_str()) {
+            if ListQuery::KEYS.contains(&key.as_str()) && (key != "sort" || T::FIXED_ORDER.is_none()) {
                 list_pairs.push((key, value));
             } else if T::KEYS.contains(&key.as_str())
                 || key.strip_suffix("_match").is_some_and(|filter| T::SINGLE_VALUE_MATCH_KEYS.contains(&filter))
@@ -376,6 +379,7 @@ impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
             } else {
                 let allowed_parameters = ListQuery::KEYS
                     .iter()
+                    .filter(|key| **key != "sort" || T::FIXED_ORDER.is_none())
                     .chain(T::KEYS)
                     .copied()
                     .map(str::to_string)
@@ -439,7 +443,7 @@ pub(crate) fn optional_query_parameter<T: PartialSchema>(name: &str, description
     query_parameter::<T>(name, description)
 }
 
-fn query_parameter<T: PartialSchema>(name: &str, description: &str) -> Parameter {
+pub(crate) fn query_parameter<T: PartialSchema>(name: &str, description: &str) -> Parameter {
     ParameterBuilder::new()
         .name(name)
         .parameter_in(ParameterIn::Query)
@@ -447,6 +451,14 @@ fn query_parameter<T: PartialSchema>(name: &str, description: &str) -> Parameter
         .description(Some(description))
         .schema(Some(T::schema()))
         .build()
+}
+
+pub(crate) struct FixedOrderParameters;
+
+impl IntoParams for FixedOrderParameters {
+    fn into_params(_: impl Fn() -> Option<ParameterIn>) -> Vec<Parameter> {
+        common_list_parameters().into_iter().filter(|parameter| parameter.name != "sort").collect()
+    }
 }
 
 const SORT_DESCRIPTION: &str =
@@ -577,6 +589,24 @@ pub(crate) fn sort_order(
 
 fn allowed_sort_fields(sortable_fields: &[(&str, &str)]) -> String {
     sortable_fields.iter().map(|(name, _)| *name).collect::<Vec<_>>().join(", ")
+}
+
+pub(crate) fn compare_fixed_order(a: &serde_json::Value, b: &serde_json::Value, fields: &[&str]) -> std::cmp::Ordering {
+    for field in fields {
+        let (a, b) = (&a[*field], &b[*field]);
+        let order = match (a, b) {
+            (serde_json::Value::Null, serde_json::Value::Null) => std::cmp::Ordering::Equal,
+            (serde_json::Value::Null, _) => std::cmp::Ordering::Greater,
+            (_, serde_json::Value::Null) => std::cmp::Ordering::Less,
+            (serde_json::Value::Number(a), serde_json::Value::Number(b)) => a.as_i64().cmp(&b.as_i64()),
+            (serde_json::Value::String(a), serde_json::Value::String(b)) => a.cmp(b),
+            _ => unreachable!("fixed order fields must be scalar strings or integers"),
+        };
+        if !order.is_eq() {
+            return order;
+        }
+    }
+    std::cmp::Ordering::Equal
 }
 
 #[cfg(test)]

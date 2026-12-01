@@ -296,6 +296,13 @@ pub(crate) struct AugmentSlotTypesPageResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct AugmentsPageResponseAugmentsEntry {
+    pub(crate) id: i64,
+    #[serde(flatten)]
+    pub(crate) augment: AugmentFields,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct AugmentFields {
     pub(crate) grants_sockets: Vec<SocketResponse>,
     pub(crate) adds_augment: Option<String>,
     pub(crate) choose_level: bool,
@@ -308,7 +315,6 @@ pub(crate) struct AugmentsPageResponseAugmentsEntry {
     pub(crate) family: String,
     pub(crate) grants_augment: Option<String>,
     pub(crate) icon: Option<String>,
-    pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) level_values: Option<Vec<f64>>,
     pub(crate) level_values2: Option<Vec<i64>>,
@@ -1821,7 +1827,81 @@ pub(crate) struct ItemMaterialsPageResponse {
 }
 
 #[derive(utoipa::ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(crate) enum MatchedSocketChoice {
+    Augment { slug: String, name: String, set_slug: Option<String> },
+    Option { option_set_slug: String, position: i64, name: String, set_slug: Option<String> },
+}
+
+#[derive(utoipa::ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(crate) enum SocketChoice {
+    Augment {
+        #[serde(flatten)]
+        augment: AugmentFields,
+        #[schema(schema_with = matched_effect_positions)]
+        matched_effects: Vec<usize>,
+        #[schema(schema_with = matched_choice_set)]
+        matched_set: Option<String>,
+    },
+    Option {
+        option_set_slug: String,
+        position: i64,
+        #[serde(flatten)]
+        option: ItemsDetailResponseAugmentSlotsEntryOptionsEntry,
+        #[schema(schema_with = matched_effect_positions)]
+        matched_effects: Vec<usize>,
+        #[schema(schema_with = matched_choice_set)]
+        matched_set: Option<String>,
+    },
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct SocketChoicesPage {
+    pub(crate) choices: Vec<SocketChoice>,
+    pub(crate) total: usize,
+    pub(crate) limit: i64,
+    pub(crate) offset: i64,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct MatchedSocket {
+    pub(crate) sort_order: i64,
+    pub(crate) count: usize,
+    pub(crate) first: MatchedSocketChoice,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct MatchedSetTier {
+    pub(crate) set_slug: String,
+    #[schema(schema_with = matched_tier_count)]
+    pub(crate) tier: i64,
+    pub(crate) effects: Vec<usize>,
+}
+
+#[derive(utoipa::ToSchema)]
+#[schema(
+    description = "Evidence for the active bonus and set filters, independent of other filters and paging. Effects are zero-based positions in the owner's effects array; socket choices are distinct and ordered as in the picker."
+)]
+pub(crate) struct ItemMatch {
+    pub(crate) effects: Vec<usize>,
+    pub(crate) sets: Vec<String>,
+    pub(crate) set_tiers: Vec<MatchedSetTier>,
+    pub(crate) sockets: Vec<MatchedSocket>,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct ItemsFullPageEntry {
+    #[serde(flatten)]
+    pub(crate) item: ItemsDetailResponse,
+    #[schema(schema_with = item_match_evidence)]
+    pub(crate) matched: Option<ItemMatch>,
+}
+
+#[derive(utoipa::ToSchema)]
 pub(crate) struct ItemsPageResponseItemsEntry {
+    #[schema(schema_with = item_match_evidence)]
+    pub(crate) matched: Option<ItemMatch>,
     pub(crate) category: String,
     pub(crate) enhancement_bonus: Option<i64>,
     pub(crate) icon: Option<String>,
@@ -1838,6 +1918,21 @@ pub(crate) struct ItemsPageResponseItemsEntry {
     pub(crate) set: Option<String>,
     pub(crate) sets: Vec<String>,
     pub(crate) slot: String,
+}
+
+fn matched_effect_positions() -> RefOr<Schema> {
+    described_schema::<Vec<usize>>("Zero-based positions in this choice's effects matching the active bonus filter; empty without a direct effect match.")
+}
+
+fn matched_choice_set() -> RefOr<Schema> {
+    described_schema::<Option<String>>("A granted set matching the Set filter or its enabled tier bonuses; null without a match. If several match, the first set slug alphabetically is served.")
+}
+
+fn matched_tier_count() -> RefOr<Schema> {
+    described_schema::<i64>("The tier's equipped_count, which identifies it within the set.")
+}
+fn item_match_evidence() -> RefOr<Schema> {
+    described_schema::<Option<ItemMatch>>("Filter evidence when bonus or set is present; null otherwise.")
 }
 
 fn schema_item_first_set() -> RefOr<Schema> {
@@ -1864,7 +1959,7 @@ pub(crate) struct ItemsPageResponse {
 fn schema_item_page_rows() -> RefOr<Schema> {
     AnyOfBuilder::new()
         .item(<Vec<ItemsPageResponseItemsEntry> as PartialSchema>::schema())
-        .item(<Vec<ItemsDetailResponse> as PartialSchema>::schema())
+        .item(<Vec<ItemsFullPageEntry> as PartialSchema>::schema())
         .into()
 }
 

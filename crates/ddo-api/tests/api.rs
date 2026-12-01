@@ -188,7 +188,16 @@ async fn get(path: &str) -> (StatusCode, axum::http::HeaderMap, Value) {
 }
 
 async fn get_from(state: AppState, path: &str) -> (StatusCode, axum::http::HeaderMap, Value) {
-    let response = app(state).oneshot(Request::get(path).body(Body::empty()).unwrap()).await.unwrap();
+    get_from_router(&app(state), path).await
+}
+
+async fn get_from_router(router: &axum::Router, path: &str) -> (StatusCode, axum::http::HeaderMap, Value) {
+    let path = if path.contains('{') {
+        ddo_api::request_paths::example_request_path(router, path).await.unwrap()
+    } else {
+        path.to_string()
+    };
+    let response = router.clone().oneshot(Request::get(path).body(Body::empty()).unwrap()).await.unwrap();
     let status = response.status();
     let headers = response.headers().clone();
     let body_bytes = response.into_body().collect().await.unwrap().to_bytes();
@@ -1864,8 +1873,9 @@ async fn item_full_pages_match_detail_under_filters_sort_and_paging() {
         assert_eq!(full_items.len(), summary_items.len(), "{query}");
         for (summary_item, full_item) in summary_items.iter().zip(full_items) {
             assert_eq!(full_item["id"], summary_item["id"], "{query}");
-            let (status, _, detail) = get(&format!("/v1/items/{}", full_item["id"])).await;
+            let (status, _, mut detail) = get(&format!("/v1/items/{}", full_item["id"])).await;
             assert_eq!(status, StatusCode::OK);
+            detail["matched"] = summary_item["matched"].clone();
             assert_eq!(*full_item, detail, "{query}: {}", full_item["id"]);
         }
     }
@@ -1873,7 +1883,8 @@ async fn item_full_pages_match_detail_under_filters_sort_and_paging() {
         let (status, _, page) = get(&format!("/v1/items?view=full&limit=50&offset={offset}")).await;
         assert_eq!(status, StatusCode::OK);
         for item in page["items"].as_array().unwrap() {
-            let (_, _, detail) = get(&format!("/v1/items/{}", item["id"])).await;
+            let (_, _, mut detail) = get(&format!("/v1/items/{}", item["id"])).await;
+            detail["matched"] = Value::Null;
             assert_eq!(*item, detail, "fixture item {}", item["id"]);
         }
     }
@@ -2103,7 +2114,8 @@ async fn crafting_source_recipes_use_one_query_for_a_detail_or_full_page() {
     }
     assert_eq!(full_counts[0], full_counts[1]);
     let (_, _, page) = get_from(state.clone(), "/v1/items?view=full&q=Test%20Cannith%20Crafted%20Ring").await;
-    let (_, _, detail) = get_from(state, "/v1/items/test-cannith-crafted-ring").await;
+    let (_, _, mut detail) = get_from(state, "/v1/items/test-cannith-crafted-ring").await;
+    detail["matched"] = Value::Null;
     assert_eq!(page["items"][0], detail);
 }
 
@@ -2133,12 +2145,11 @@ async fn crystal_cove_socket_recipes_share_item_outputs() {
 }
 
 #[tokio::test]
-async fn full_item_rows_match_the_detail_schema() {
+async fn full_item_rows_match_their_detail_and_match_schema() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     let schemas = spec["components"]["schemas"].as_object().unwrap();
     let page_schema = &spec["paths"]["/v1/items"]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
-    let detail_schema =
-        &spec["paths"]["/v1/items/{slug}"]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
+    let detail_schema = &serde_json::json!({"$ref":"#/components/schemas/ItemsFullPageEntry"});
     let (_, _, page) = get("/v1/items?view=full&limit=50").await;
     response_matches_schema(&page, page_schema, schemas, "/v1/items?view=full").unwrap();
     for item in page["items"].as_array().unwrap() {
@@ -2176,6 +2187,37 @@ async fn item_full_page_query_count_does_not_grow_with_rows() {
         counts.push(QUERY_COUNT.load(Ordering::SeqCst));
     }
     assert_eq!(counts, [40, 40], "39 listing and detail queries plus one view vocabulary check at each page size");
+}
+
+#[tokio::test]
+async fn item_match_query_count_is_fixed_for_summary_and_full_pages() {
+    static QUERIES: AtomicUsize = AtomicUsize::new(0);
+    let state = fixture_state();
+    state
+        .read_db(|db| {
+            db.trace_v2(
+                TraceEventCodes::SQLITE_TRACE_STMT,
+                Some(|event| {
+                    if let TraceEvent::Stmt(_, _) = event {
+                        QUERIES.fetch_add(1, Ordering::SeqCst);
+                    }
+                }),
+            );
+            Ok(())
+        })
+        .await
+        .unwrap();
+    for view in ["summary", "full"] {
+        let mut counts = Vec::new();
+        for limit in [1, 4] {
+            QUERIES.store(0, Ordering::SeqCst);
+            let (status, _, page) = get_from(state.clone(), &format!("/v1/items?bonus=Constitution&include_crafting=true&include_color_augments=true&view={view}&limit={limit}")).await;
+            assert_eq!(status, StatusCode::OK, "{page}");
+            assert_eq!(page["items"].as_array().unwrap().len(), limit);
+            counts.push(QUERIES.load(Ordering::SeqCst));
+        }
+        assert_eq!(counts[0], counts[1], "{view}: {counts:?}");
+    }
 }
 
 #[tokio::test]
@@ -2417,8 +2459,207 @@ async fn each_socket_choice_path_matches_without_the_other_paths() {
         let state = fixture_state_with_sql(sql, &format!("isolated-choice-{path}"));
         let parameter = if bonus.is_empty() { ("set", "Fabricator's Ingenuity") } else { ("bonus", bonus) };
         let query = serde_urlencoded::to_string([parameter]).unwrap();
-        let found = item_names_from(state, &format!("/v1/items?{query}&include_crafting=true&limit=1000")).await;
-        assert!(found.iter().any(|name| name == item), "{path} alone must reach {item}: {found:?}");
+        let parameters = format!("{query}&include_crafting=true");
+        let (status, _, page) = get_from(state.clone(), &format!("/v1/items?{parameters}&limit=1000")).await;
+        assert_eq!(status, StatusCode::OK, "{page}");
+        let found = page["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["name"] == item)
+            .unwrap_or_else(|| panic!("{path} alone must reach {item}: {page}"));
+        let sockets = found["matched"]["sockets"].as_array().unwrap();
+        assert!(!sockets.is_empty(), "{path} must supply socket evidence for {item}");
+        for socket in sockets {
+            let (status, _, choices) = get_from(
+                state.clone(),
+                &format!(
+                    "/v1/items/{}/sockets/{}/choices?{parameters}&limit=10000",
+                    found["slug"].as_str().unwrap(),
+                    socket["sort_order"]
+                ),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{choices}");
+            let matching = choices["choices"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|row| !row["matched_effects"].as_array().unwrap().is_empty() || !row["matched_set"].is_null())
+                .collect::<Vec<_>>();
+            assert_eq!(socket["count"], matching.len(), "{path}: {item}");
+            assert_eq!(socket["first"], first_matching_choice(matching[0]), "{path}: {item}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn item_matches_name_the_socket_evidence_and_are_null_without_match_filters() {
+    let (_, _, page) = get_from(
+        AppState::open(authored_db_path()).unwrap(),
+        "/v1/items?bonus=Constitution&include_crafting=true&limit=10000",
+    )
+    .await;
+    let goggles =
+        page["items"].as_array().unwrap().iter().find(|row| row["slug"] == "legendary-collective-sight").unwrap();
+    assert!(goggles["matched"].is_object(), "the socket-only match must carry evidence: {goggles}");
+    assert_eq!(goggles["matched"]["effects"], serde_json::json!([]));
+    assert!(!goggles["matched"]["sockets"].as_array().unwrap().is_empty());
+    for view in ["summary", "full"] {
+        let (_, _, page) = get(&format!("/v1/items?view={view}&limit=1000")).await;
+        for row in page["items"].as_array().unwrap() {
+            assert_eq!(row.get("matched"), Some(&Value::Null), "{view}: {}", row["slug"]);
+        }
+    }
+}
+
+#[tokio::test]
+async fn item_match_fallback_agrees_with_the_page_and_accepts_repeated_ids_or_slugs() {
+    let (_, _, page) =
+        get("/v1/items?bonus=Strength&include_crafting=true&include_color_augments=true&limit=1000").await;
+    for row in page["items"].as_array().unwrap() {
+        for identity in [row["slug"].as_str().unwrap().to_string(), row["id"].to_string()] {
+            let (status, _, fallback) = get(&format!(
+                "/v1/items?slug={identity}&bonus=Strength&include_crafting=true&include_color_augments=true&limit=1"
+            ))
+            .await;
+            assert_eq!(status, StatusCode::OK, "{fallback}");
+            assert_eq!(fallback["total"], 1);
+            assert_eq!(fallback["items"][0], *row);
+        }
+    }
+    let rows = page["items"].as_array().unwrap();
+    let (status, _, selected) =
+        get(&format!("/v1/items?slug={}&slug={}&limit=1000", rows[0]["slug"].as_str().unwrap(), rows[1]["id"])).await;
+    assert_eq!(status, StatusCode::OK, "{selected}");
+    assert_eq!(selected["total"], 2);
+}
+
+fn has_item_match(value: &Value) -> bool {
+    ["effects", "sets", "set_tiers", "sockets"]
+        .iter()
+        .any(|field| value[*field].as_array().is_some_and(|rows| !rows.is_empty()))
+}
+
+fn first_matching_choice(row: &Value) -> Value {
+    let mut value = serde_json::json!({"kind":row["kind"],"name":row["name"],"set_slug":row["matched_set"]});
+    if row["kind"] == "augment" {
+        value["slug"] = row["slug"].clone();
+    } else {
+        value["option_set_slug"] = row["option_set_slug"].clone();
+        value["position"] = row["position"].clone();
+    }
+    value
+}
+
+#[tokio::test]
+async fn item_match_pages_fallbacks_and_picker_flags_agree_for_every_fixture_item() {
+    let router = app(fixture_state());
+    let (_, _, spec) = get_from_router(&router, "/v1/openapi.json").await;
+    let schemas = spec["components"]["schemas"].as_object().unwrap();
+    let page_schema = &spec["paths"]["/v1/items"]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
+    let (_, _, all) = get_from_router(&router, "/v1/items?include_legacy=true&limit=10000").await;
+    let mut details = Vec::new();
+    for row in all["items"].as_array().unwrap() {
+        let (_, _, detail) = get_from_router(&router, &format!("/v1/items/{}", row["slug"].as_str().unwrap())).await;
+        details.push(detail);
+    }
+    for crafting in [false, true] {
+        for color in [false, true] {
+            for (key, value, tiers) in [
+                ("bonus", "Constitution", false),
+                ("bonus", "Healing Amplification", false),
+                ("set", "Fabricator's Ingenuity", false),
+                ("set", "Perfect Silence", false),
+                ("bonus", "Sneak Attack Dice", true),
+            ] {
+                let parameters = serde_urlencoded::to_string([
+                    (key, value.to_string()),
+                    ("include_crafting", crafting.to_string()),
+                    ("include_color_augments", color.to_string()),
+                    ("include_set_bonuses", tiers.to_string()),
+                ])
+                .unwrap();
+                let (status, _, page) =
+                    get_from_router(&router, &format!("/v1/items?{parameters}&include_legacy=true&limit=10000")).await;
+                assert_eq!(status, StatusCode::OK, "{page}");
+                response_matches_schema(&page, page_schema, schemas, "/v1/items").unwrap();
+                let rows = page["items"].as_array().unwrap();
+                assert_eq!(page["total"].as_u64().unwrap() as usize, rows.len());
+                for detail in &details {
+                    let slug = detail["slug"].as_str().unwrap();
+                    let listed = rows.iter().find(|row| row["slug"] == slug);
+                    let (status, _, fallback) = get_from_router(
+                        &router,
+                        &format!("/v1/items?slug={slug}&{parameters}&include_legacy=true&limit=1"),
+                    )
+                    .await;
+                    assert_eq!(status, StatusCode::OK, "{fallback}");
+                    assert_eq!(fallback["total"], usize::from(listed.is_some()), "{slug}: {parameters}");
+                    let matched = listed.map_or(&Value::Null, |row| &row["matched"]);
+                    assert_eq!(listed.is_some(), has_item_match(matched), "{slug}: {parameters}: {matched}");
+                    if let Some(row) = listed {
+                        assert_eq!(fallback["items"][0]["matched"], row["matched"], "{slug}: {parameters}");
+                    }
+                    for socket in detail["augment_slots"].as_array().unwrap() {
+                        let order = socket["sort_order"].as_i64().unwrap();
+                        let (status, _, choices) = get_from_router(
+                            &router,
+                            &format!("/v1/items/{slug}/sockets/{order}/choices?{parameters}&limit=10000"),
+                        )
+                        .await;
+                        assert_eq!(status, StatusCode::OK, "{choices}");
+                        let choice_rows = choices["choices"].as_array().unwrap();
+                        assert_eq!(choices["total"].as_u64().unwrap() as usize, choice_rows.len());
+                        let matching = choice_rows
+                            .iter()
+                            .filter(|row| {
+                                !row["matched_effects"].as_array().unwrap().is_empty() || !row["matched_set"].is_null()
+                            })
+                            .collect::<Vec<_>>();
+                        let evidence =
+                            matched["sockets"].as_array().into_iter().flatten().find(|row| row["sort_order"] == order);
+                        assert_eq!(evidence.is_some(), !matching.is_empty(), "{slug} socket {order}: {parameters}");
+                        if let Some(evidence) = evidence {
+                            assert_eq!(evidence["count"], matching.len(), "{slug} socket {order}: {parameters}");
+                            assert_eq!(
+                                evidence["first"],
+                                first_matching_choice(matching[0]),
+                                "{slug} socket {order}: {parameters}"
+                            );
+                        }
+                        for choice in matching {
+                            for position in choice["matched_effects"].as_array().unwrap() {
+                                assert!(
+                                    position.as_u64().unwrap() < choice["effects"].as_array().unwrap().len() as u64
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn socket_choices_deduplicate_paths_and_include_recipe_yields_that_do_not_fit() {
+    let path = "/v1/items/gravekeepers-docent/sockets/0/choices?limit=10000";
+    for state in [fixture_state(), fixture_state_with_sql("DELETE FROM augment_slots WHERE augment_id IN (SELECT id FROM augments WHERE name LIKE 'Melancholic Converter%')", "choice-recipe-only")] {
+        let (status, _, page) = get_from(state, path).await;
+        assert_eq!(status, StatusCode::OK, "{page}");
+        let rows = page["choices"].as_array().unwrap();
+        let order = rows.iter().map(|row| (row["min_level"].as_i64().unwrap_or(i64::MAX), row["name"].as_str().unwrap())).collect::<Vec<_>>();
+        let mut expected = order.clone();
+        expected.sort();
+        assert_eq!(order, expected, "picker order must be minimum level then name, with unknown levels last");
+        for slug in ["melancholic-converter-heroic", "melancholic-converter-legendary"] {
+            let found = rows.iter().filter(|row| row["kind"] == "augment" && row["slug"] == slug).collect::<Vec<_>>();
+            assert_eq!(found.len(), 1, "{slug}: {page}");
+            assert!(found[0].get("id").is_none());
+            assert_eq!(found[0]["matched_effects"], serde_json::json!([]));
+            assert_eq!(found[0]["matched_set"], Value::Null);
+        }
     }
 }
 
@@ -3457,19 +3698,81 @@ fn shape_of(value: &Value) -> Value {
     }
 }
 
-fn assert_same_shape(location: &str, example: &Value, real: &Value) {
+fn schema_property<'a>(
+    schema: &'a Value,
+    field: &str,
+    schemas: &'a serde_json::Map<String, Value>,
+) -> Option<&'a Value> {
+    let schema = resolved_schema(schema, schemas);
+    schema["properties"].get(field).or_else(|| {
+        ["allOf", "oneOf", "anyOf"]
+            .iter()
+            .find_map(|key| schema[*key].as_array()?.iter().find_map(|part| schema_property(part, field, schemas)))
+    })
+}
+
+fn resolved_schema<'a>(schema: &'a Value, schemas: &'a serde_json::Map<String, Value>) -> &'a Value {
+    schema["$ref"].as_str().map_or(schema, |reference| {
+        resolved_schema(&schemas[reference.strip_prefix("#/components/schemas/").unwrap()], schemas)
+    })
+}
+
+fn array_item_schema<'a>(schema: &'a Value, schemas: &'a serde_json::Map<String, Value>) -> Option<&'a Value> {
+    let schema = resolved_schema(schema, schemas);
+    schema.get("items").or_else(|| {
+        ["allOf", "oneOf", "anyOf"]
+            .iter()
+            .find_map(|key| schema[*key].as_array()?.iter().find_map(|part| array_item_schema(part, schemas)))
+    })
+}
+
+fn is_kind_union(schema: &Value, schemas: &serde_json::Map<String, Value>) -> bool {
+    let schema = resolved_schema(schema, schemas);
+    ["oneOf", "anyOf"].iter().any(|key| {
+        schema[*key].as_array().is_some_and(|parts| {
+            !parts.is_empty() && parts.iter().all(|part| schema_property(part, "kind", schemas).is_some())
+        })
+    })
+}
+
+fn assert_example_shape(
+    location: &str,
+    example: &Value,
+    real: &Value,
+    schema: &Value,
+    schemas: &serde_json::Map<String, Value>,
+) {
     match (example, real) {
-        (Value::Object(example_object), Value::Object(real_object)) => {
-            let example_keys: Vec<_> = example_object.keys().collect();
-            let real_keys: Vec<_> = real_object.keys().collect();
-            assert_eq!(example_keys, real_keys, "{location}: example keys differ from a real response");
-            for (key, example_value) in example_object {
-                assert_same_shape(&format!("{location}.{key}"), example_value, &real_object[key]);
+        (Value::Object(expected), Value::Object(actual)) => {
+            assert_eq!(
+                expected.keys().collect::<Vec<_>>(),
+                actual.keys().collect::<Vec<_>>(),
+                "{location}: example keys differ from a real response"
+            );
+            for (key, value) in expected {
+                assert_example_shape(
+                    &format!("{location}.{key}"),
+                    value,
+                    &actual[key],
+                    schema_property(schema, key, schemas).unwrap_or(&Value::Null),
+                    schemas,
+                );
             }
         }
-        (Value::Array(example_items), Value::Array(real_items)) => {
-            if let (Some(example_value), Some(real_value)) = (example_items.first(), real_items.first()) {
-                assert_same_shape(&format!("{location}[0]"), example_value, real_value);
+        (Value::Array(expected), Value::Array(actual)) => {
+            let item_schema = array_item_schema(schema, schemas).unwrap_or(&Value::Null);
+            let tagged = is_kind_union(item_schema, schemas);
+            for (position, value) in expected.iter().enumerate() {
+                let counterpart = if tagged {
+                    Some(actual.iter().find(|row| row["kind"] == value["kind"]).unwrap_or_else(|| {
+                        panic!("{location}[{position}]: example kind {} has no real counterpart", value["kind"])
+                    }))
+                } else {
+                    actual.first()
+                };
+                if let Some(counterpart) = counterpart {
+                    assert_example_shape(&format!("{location}[{position}]"), value, counterpart, item_schema, schemas);
+                }
             }
         }
         (Value::Null, _) | (_, Value::Null) => {}
@@ -3479,7 +3782,105 @@ fn assert_same_shape(location: &str, example: &Value, real: &Value) {
     }
 }
 
-async fn sample_response_for(path: &str, example: &Value) -> Value {
+async fn tagged_example_rows_reject_a_later_wrong_shape(kind: &str) {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let path = ddo_api::request_paths::ITEM_SOCKET_CHOICES_ROUTE;
+    let schemas = spec["components"]["schemas"].as_object().unwrap();
+    let schema = &spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
+    let router = app(fixture_state());
+    let collection = ddo_api::request_paths::NestedCollection::for_route(path).unwrap().unwrap();
+    let requests = collection
+        .enumerate(|request| {
+            let router = router.clone();
+            async move { Ok(get_from_router(&router, &request).await.2) }
+        })
+        .await
+        .unwrap();
+    let mut kinds = std::collections::BTreeMap::new();
+    for request in requests {
+        let (_, _, body) = get_from_router(&router, &format!("{request}?limit=10000")).await;
+        for row in body["choices"].as_array().unwrap() {
+            kinds.entry(row["kind"].as_str().unwrap().to_string()).or_insert_with(|| row.clone());
+        }
+        if kinds.len() == 2 {
+            break;
+        }
+    }
+    assert_eq!(kinds.len(), 2);
+    let other = if kind == "augment" { "option" } else { "augment" };
+    let real = serde_json::json!({"choices":[kinds[other], kinds[kind]],"total":2,"limit":100,"offset":0});
+    let mut bad = real.clone();
+    bad["choices"][1].as_object_mut().unwrap().remove("effects");
+    assert!(
+        std::panic::catch_unwind(|| assert_example_shape("probe", &bad, &real, schema, schemas)).is_err(),
+        "{kind}: a later example row with the wrong shape was accepted"
+    );
+    let mut absent = real.clone();
+    absent["choices"].as_array_mut().unwrap().pop();
+    assert!(
+        std::panic::catch_unwind(|| assert_example_shape("missing", &real, &absent, schema, schemas)).is_err(),
+        "{kind}: an example kind without a real counterpart was accepted"
+    );
+}
+
+#[tokio::test]
+async fn tagged_examples_reject_a_later_wrong_augment_shape() {
+    tagged_example_rows_reject_a_later_wrong_shape("augment").await;
+}
+
+#[tokio::test]
+async fn tagged_examples_reject_a_later_wrong_option_shape() {
+    tagged_example_rows_reject_a_later_wrong_shape("option").await;
+}
+
+async fn sample_response_for(
+    path: &str,
+    example: &Value,
+    schema: &Value,
+    schemas: &serde_json::Map<String, Value>,
+) -> Value {
+    if let Some(collection) = ddo_api::request_paths::NestedCollection::for_route(path).unwrap() {
+        let router = app(fixture_state());
+        let requests = collection
+            .enumerate(|request| {
+                let router = router.clone();
+                async move { Ok(get_from_router(&router, &request).await.2) }
+            })
+            .await
+            .unwrap();
+        let (rows_key, example_rows) = example
+            .as_object()
+            .unwrap()
+            .iter()
+            .find_map(|(key, value)| value.as_array().map(|rows| (key, rows)))
+            .unwrap();
+        let row_schema = array_item_schema(schema_property(schema, rows_key, schemas).unwrap(), schemas).unwrap();
+        let required = if is_kind_union(row_schema, schemas) {
+            example_rows
+                .iter()
+                .map(|row| row["kind"].as_str().unwrap().to_string())
+                .collect::<std::collections::BTreeSet<_>>()
+        } else {
+            std::collections::BTreeSet::new()
+        };
+        let mut counterparts = std::collections::BTreeMap::new();
+        for request in requests {
+            let (status, _, mut response) = get_from_router(&router, &format!("{request}?limit=10000")).await;
+            assert_eq!(status, StatusCode::OK, "{response}");
+            for row in response[rows_key].as_array().unwrap() {
+                if let Some(kind) = row["kind"].as_str() {
+                    counterparts.entry(kind.to_string()).or_insert_with(|| row.clone());
+                }
+            }
+            if required.iter().all(|kind| counterparts.contains_key(kind)) {
+                if !required.is_empty() {
+                    response[rows_key] = Value::Array(counterparts.into_values().collect());
+                }
+                return response;
+            }
+        }
+        panic!("{path}: no real counterparts for example kinds {required:?}");
+    }
     if let Some(list_path) = path.strip_suffix("/{slug}") {
         let (_, _, list_response) = get_list_rows(list_path).await;
         let list_rows = list_response
@@ -3519,15 +3920,39 @@ async fn openapi_carries_a_real_example_for_every_json_response() {
                     if matches!(path.as_str(), "/v1/items" | "/v1/effects" | "/v1/sets") && name == "full" {
                         get(&format!("{path}?view=full&limit=2")).await.2
                     } else {
-                        sample_response_for(path, example).await
+                        sample_response_for(
+                            path,
+                            example,
+                            &content["schema"],
+                            spec["components"]["schemas"].as_object().unwrap(),
+                        )
+                        .await
                     };
-                assert_same_shape(&format!("GET {path} ({name})"), example, &real_response);
+                assert_example_shape(
+                    &format!("GET {path} ({name})"),
+                    example,
+                    &real_response,
+                    &content["schema"],
+                    spec["components"]["schemas"].as_object().unwrap(),
+                );
             }
         } else {
             let example = content.get("example").unwrap_or(&Value::Null);
             assert!(!example.is_null(), "GET {path}: 200 response has no example");
-            let real_response = sample_response_for(path, example).await;
-            assert_same_shape(&format!("GET {path}"), example, &real_response);
+            let real_response = sample_response_for(
+                path,
+                example,
+                &content["schema"],
+                spec["components"]["schemas"].as_object().unwrap(),
+            )
+            .await;
+            assert_example_shape(
+                &format!("GET {path}"),
+                example,
+                &real_response,
+                &content["schema"],
+                spec["components"]["schemas"].as_object().unwrap(),
+            );
         }
         checked_response_count += 1;
     }
@@ -3561,9 +3986,21 @@ async fn item_detail_examples_show_weapon_abilities() {
     }
     assert!(examples["jewelry"]["value"].is_object(), "keep the jewelry detail example");
     assert!(examples["jewelry"]["value"]["weapon"].is_null());
-    let real = sample_response_for("/v1/items/{slug}", &examples["weapon"]["value"]).await;
+    let real = sample_response_for(
+        "/v1/items/{slug}",
+        &examples["weapon"]["value"],
+        &spec["paths"]["/v1/items/{slug}"]["get"]["responses"]["200"]["content"]["application/json"]["schema"],
+        spec["components"]["schemas"].as_object().unwrap(),
+    )
+    .await;
     assert!(real["weapon"].is_object(), "compare the weapon example with a fixture weapon");
-    assert_same_shape("weapon example", weapon, &real["weapon"]);
+    assert_example_shape(
+        "weapon example",
+        weapon,
+        &real["weapon"],
+        &Value::Null,
+        spec["components"]["schemas"].as_object().unwrap(),
+    );
 }
 
 #[tokio::test]
@@ -4148,6 +4585,7 @@ async fn docs_page_carries_the_api_title_and_the_site_mark_as_its_icon() {
 }
 
 const ALL_LIST_PATHS: &[(&str, &str)] = &[
+    ("/v1/items/{slug}/sockets/{sort_order}/choices", "choices"),
     ("/v1/items", "items"),
     ("/v1/augments", "augments"),
     ("/v1/feats", "feats"),
@@ -4217,12 +4655,53 @@ async fn reference_slug_validation_rejects_missing_partners_and_mismatched_nulls
 }
 
 #[tokio::test]
+async fn fixed_order_collections_follow_their_declared_order_and_reject_sort() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    for (path, entry) in spec["paths"].as_object().unwrap() {
+        let operation = &entry["get"];
+        if operation.get("x-fixed-order").is_none() {
+            continue;
+        }
+        let (status, _, page) = get(&format!("{path}?limit=10000")).await;
+        assert_eq!(status, StatusCode::OK, "{page}");
+        ddo_api::schema_validation::response_follows_fixed_order(&page, operation, path).unwrap();
+        let mut reversed = page.clone();
+        let rows = reversed.as_object_mut().unwrap().values_mut().find_map(Value::as_array_mut).unwrap();
+        assert!(rows.len() > 1);
+        rows.reverse();
+        assert!(ddo_api::schema_validation::response_follows_fixed_order(&reversed, operation, path)
+            .unwrap_err()
+            .contains("violate declared fixed order"));
+        let (status, _, error) = get(&format!("{path}?sort=name")).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{error}");
+    }
+    assert_eq!(
+        spec["paths"][ddo_api::request_paths::ITEM_SOCKET_CHOICES_ROUTE]["get"]["x-fixed-order"].as_array().unwrap()
+            [..2],
+        serde_json::json!(["min_level", "name"]).as_array().unwrap()[..]
+    );
+}
+
+fn schema_has_structure(schema: &Value, schemas: &serde_json::Map<String, Value>) -> bool {
+    let schema = resolved_schema(schema, schemas);
+    schema["type"] == "object"
+        || schema["type"] == "array"
+        || schema["type"].as_array().is_some_and(|types| types.iter().any(|kind| kind == "object" || kind == "array"))
+        || ["allOf", "anyOf", "oneOf"].iter().any(|key| {
+            schema[*key].as_array().is_some_and(|parts| parts.iter().any(|part| schema_has_structure(part, schemas)))
+        })
+}
+
+#[tokio::test]
 async fn every_scalar_list_column_and_filter_has_a_sort_key() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     let filter_only_toggles =
         ["include_set_bonuses", "include_crafting", "include_color_augments", "include_legacy", "view"];
     for &(path, rows_key) in ALL_LIST_PATHS {
         let parameters = spec["paths"][path]["get"]["parameters"].as_array().unwrap();
+        if spec["paths"][path]["get"].get("x-fixed-order").is_some() {
+            continue;
+        }
         let sort_description =
             parameters.iter().find(|parameter| parameter["name"] == "sort").unwrap()["description"].as_str().unwrap();
         let allowed: std::collections::BTreeSet<&str> =
@@ -4233,7 +4712,14 @@ async fn every_scalar_list_column_and_filter_has_a_sort_key() {
             rows.iter().flat_map(|row| row.as_object().unwrap().keys()).map(String::as_str).collect();
         let scalar_columns: std::collections::BTreeSet<&str> = column_names
             .into_iter()
-            .filter(|name| rows.iter().all(|row| !row[*name].is_array() && !row[*name].is_object()))
+            .filter(|name| {
+                let schema = &spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
+                let schemas = spec["components"]["schemas"].as_object().unwrap();
+                let row_schema =
+                    array_item_schema(schema_property(schema, rows_key, schemas).unwrap(), schemas).unwrap();
+                !schema_has_structure(schema_property(row_schema, name, schemas).unwrap(), schemas)
+                    && rows.iter().all(|row| !row[*name].is_array() && !row[*name].is_object())
+            })
             .collect();
         for column in scalar_columns {
             assert!(allowed.contains(column), "{path}: row column {column} cannot be sorted");
@@ -4309,6 +4795,9 @@ async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() 
             }
         };
         assert_eq!(search_description, expected_search_description, "{path}");
+        if spec["paths"][path]["get"].get("x-fixed-order").is_some() {
+            continue;
+        }
         let sort = params.iter().find(|param| param["name"] == "sort").unwrap();
         assert_eq!(sort["style"], "form", "{path}");
         assert_eq!(sort["explode"], true, "{path}");
@@ -4327,14 +4816,16 @@ async fn every_list_route_has_paging_sorting_and_an_envelope() {
     for &(path, rows_key) in ALL_LIST_PATHS {
         let operation = &spec["paths"][path]["get"];
         let parameters = operation["parameters"].as_array().unwrap_or_else(|| panic!("{path} has no parameters"));
-        for name in ["q", "limit", "offset", "sort"] {
+        let fixed = operation.get("x-fixed-order").is_some();
+        for name in ["q", "limit", "offset", "sort"].into_iter().filter(|name| *name != "sort" || !fixed) {
             let parameter = parameters
                 .iter()
                 .find(|parameter| parameter["name"] == name && parameter["in"] == "query")
                 .unwrap_or_else(|| panic!("{path} has no {name} query parameter"));
             assert!(parameter["description"].as_str().is_some_and(|description| !description.is_empty()));
         }
-        let (status, _, page) = get(&format!("{path}?limit=1&offset=0&sort=-name")).await;
+        let sorting = if fixed { "" } else { "&sort=-name" };
+        let (status, _, page) = get(&format!("{path}?limit=1&offset=0{sorting}")).await;
         assert_eq!(status, StatusCode::OK, "{path}: {page}");
         assert_eq!(page["limit"], 1, "{path}");
         assert_eq!(page["offset"], 0, "{path}");
@@ -4375,10 +4866,22 @@ async fn every_documented_sort_key_runs_and_paging_is_clamped() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     for &(path, rows_key) in ALL_LIST_PATHS {
         let params = spec["paths"][path]["get"]["parameters"].as_array().unwrap();
-        let sort_description =
-            params.iter().find(|param| param["name"] == "sort").unwrap()["description"].as_str().unwrap();
-        let fields = sort_description.split("Allowed fields: ").nth(1).unwrap().split('.').next().unwrap();
-        for field in fields.split(", ") {
+        let fields = params
+            .iter()
+            .find(|param| param["name"] == "sort")
+            .map(|parameter| {
+                parameter["description"]
+                    .as_str()
+                    .unwrap()
+                    .split("Allowed fields: ")
+                    .nth(1)
+                    .unwrap()
+                    .split('.')
+                    .next()
+                    .unwrap()
+            })
+            .unwrap_or("");
+        for field in fields.split(", ").filter(|field| !field.is_empty()) {
             for prefix in ["", "-"] {
                 let (status, _, response) = get(&format!("{path}?sort={prefix}{field}&limit=1")).await;
                 assert_eq!(status, StatusCode::OK, "{path} sort={prefix}{field}: {response}");
@@ -4396,7 +4899,8 @@ async fn every_documented_sort_key_runs_and_paging_is_clamped() {
         assert!(capped_page[rows_key].as_array().unwrap().is_empty());
         let (status, _, invalid) = get(&format!("{path}?sort=not_a_field")).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{path}: {invalid}");
-        assert!(invalid["error"].as_str().unwrap().contains("not_a_field"));
+        let rejected = if spec["paths"][path]["get"].get("x-fixed-order").is_some() { "sort" } else { "not_a_field" };
+        assert!(invalid["error"].as_str().unwrap().contains(rejected));
     }
 }
 
@@ -4524,7 +5028,7 @@ async fn list_endpoints_accept_every_documented_query_parameter() {
         assert!(query_params.len() >= 4, "{path} documents only {} query parameters", query_params.len());
         for param in query_params {
             let name = param["name"].as_str().unwrap();
-            if matches!(name, "slot_match" | "category_match" | "material_match") {
+            if param["x-single-value"] == true {
                 continue;
             }
             let vocabulary = &param["x-vocabulary"];
@@ -7165,9 +7669,13 @@ async fn batch_full_pages_match_modern_details_and_cap_at_fifty() {
             for row in rows {
                 let slug = row["slug"].as_str().unwrap();
                 assert!(slugs.contains(&slug), "{kind}: {slug}");
-                let (status, _, detail) =
+                let (status, _, mut detail) =
                     get_from(state.clone(), &format!("{path}/{slug}?{}", carrier_query.trim_start_matches('&'))).await;
                 assert_eq!(status, StatusCode::OK);
+                if kind == "items" {
+                    assert_eq!(row.get("matched"), Some(&Value::Null));
+                    detail["matched"] = Value::Null;
+                }
                 assert_eq!(*row, detail, "{kind}/{slug}{carrier_query}");
             }
             let (_, _, repeated) = get_from(state.clone(), &format!("{path}?{query}&view=full{carrier_query}")).await;

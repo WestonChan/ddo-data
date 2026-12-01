@@ -232,6 +232,20 @@ fn json_differences(first: &JsonValue, second: &JsonValue, location: &str) -> Ve
     }
 }
 
+fn nested_requests(
+    router: &axum::Router,
+    collection: &ddo_api::request_paths::NestedCollection,
+    runtime: &tokio::runtime::Runtime,
+    against_api: Option<&str>,
+) -> Result<Vec<String>> {
+    runtime.block_on(collection.enumerate(|path| async move {
+        match against_api {
+            Some(base) => api_response(base, &path),
+            None => json_response(router, &path).await,
+        }
+    }))
+}
+
 pub fn compare_responses(
     first_path: &Path,
     second_path: &Path,
@@ -249,7 +263,8 @@ pub fn compare_responses(
         .collect();
     let mut keys_by_list_path: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for (path, route) in paths {
-        if path.ends_with("/{id}")
+        if ddo_api::request_paths::NestedCollection::for_route(path)?.is_some()
+            || path.ends_with("/{id}")
             || path.ends_with("/{slug}")
             || route["get"]["responses"]["200"]["content"]["application/json"].get("schema").is_none()
         {
@@ -287,6 +302,35 @@ pub fn compare_responses(
             offset += page_length;
             if page_length == 0 || offset as u64 >= total {
                 break;
+            }
+        }
+    }
+    for path in paths.keys() {
+        let Some(collection) = ddo_api::request_paths::NestedCollection::for_route(path)? else {
+            continue;
+        };
+        let requests = nested_requests(&first_router, &collection, &runtime, against_api)?
+            .into_iter()
+            .chain(nested_requests(&second_router, &collection, &runtime, None)?)
+            .collect::<BTreeSet<_>>();
+        for request in requests {
+            let mut offset = 0;
+            loop {
+                let request = format!("{request}?limit={PAGE_SIZE}&offset={offset}");
+                let first = baseline_response(&first_router, &request, &runtime, against_api);
+                let second = runtime.block_on(json_response(&second_router, &request));
+                let (first, second) = record_response_values(&request, first, second, report);
+                let total = first["total"].as_u64().max(second["total"].as_u64()).unwrap_or(0);
+                let length = [&first, &second]
+                    .into_iter()
+                    .filter_map(|value| value.as_object()?.values().find_map(JsonValue::as_array))
+                    .map(Vec::len)
+                    .max()
+                    .unwrap_or(0);
+                offset += length;
+                if length == 0 || offset as u64 >= total {
+                    break;
+                }
             }
         }
     }

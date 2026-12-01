@@ -53,6 +53,10 @@ pub const EXAMPLE_REQUESTS: &[ExampleRequest<'static>] = &[
     sample("events_slug", "/v1/events/treasure-of-crystal-cove"),
     sample("items", "/v1/items?q=ring&bonus=Strength&bonus=Charisma&bonus=Manslayer&limit=3"),
     sample("items_full", "/v1/items?view=full&q=ring&bonus=Strength&bonus=Charisma&bonus=Manslayer&limit=2"),
+    sample(
+        "item-socket-choices",
+        "/v1/items/legendary-collective-sight/sockets/0/choices?bonus=Constitution&include_crafting=true&limit=3",
+    ),
     sample("items_slug", "/v1/items/stolen-necklace-level-25"),
     sample("items_weapon_slug", "/v1/items/legendary-rapier-of-the-oozing-hunger"),
     sample("augments", "/v1/augments?slot=sun&limit=2"),
