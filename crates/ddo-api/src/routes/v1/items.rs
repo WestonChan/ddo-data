@@ -1,12 +1,12 @@
 mod records;
-mod socket_candidates;
+mod socket_choices;
 
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 
 use crate::db::{
-    convert_to_booleans, like_escaped_text, paged_query, paged_rows_with_filter, paged_table_json, sql_integer_list,
-    TableListSource, WhereClause,
+    convert_to_booleans, like_escaped_text, paged_query, paged_rows_with_filter, paged_table_json, TableListSource,
+    WhereClause,
 };
 use crate::effect_names::{effect_name_search_sql, resolve_effect_name};
 use crate::entity_slugs::EntityPath;
@@ -21,7 +21,7 @@ use axum::Json;
 use ddo_model::enums::ItemCategory;
 use rusqlite::Connection;
 use serde_json::Value;
-use socket_candidates::{any_of, SocketCandidateScope};
+use socket_choices::{any_of, SocketChoiceScope};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
@@ -266,15 +266,18 @@ async fn items(
                 "i.id IN (SELECT reach.item_id FROM crafting_system_items reach WHERE reach.crafting_system_id = ?)",
                 filters.crafting_system.ids(), filters.crafting_system_match.as_deref(),
             );
-            let socket_candidates = SocketCandidateScope {
+            let socket_choices = SocketChoiceScope {
                 includes_crafted_sockets: filters.include_crafting == Some(true),
                 includes_color_sockets: filters.include_color_augments == Some(true),
             };
-            where_clause.add_repeated_filter(
-                &socket_candidates.items_in_a_set_in("SELECT chosen_set.id FROM set_bonuses chosen_set WHERE chosen_set.name IN (?)"),
-                &socket_candidates.items_in_a_set_in("SELECT chosen_set.id FROM set_bonuses chosen_set WHERE chosen_set.name = ?"),
-                &filters.set, filters.set_match.as_deref(),
-            );
+            let set_conditions = filters.set.iter().map(|name| {
+                let id = db.query_row("SELECT id FROM set_bonuses WHERE name = ?1", [name], |row| row.get::<_, i64>(0))?;
+                socket_choices.items_in_sets(db, &[id])
+            }).collect::<Result<Vec<_>, ApiError>>()?;
+            if !set_conditions.is_empty() {
+                let separator = if filters.set_match.as_deref() == Some("all") { " AND " } else { " OR " };
+                where_clause.add_condition(&format!("({})", set_conditions.join(separator)));
+            }
             if filters.raid == Some(true) {
                 where_clause.add_condition("EXISTS (SELECT 1 FROM sources ql WHERE ql.item_id = i.id AND ql.kind = 'quest' AND ql.loot_type = 'raid')");
             }
@@ -297,7 +300,7 @@ async fn items(
                 filters.saga.ids(), filters.saga_match.as_deref(),
             );
             let bonus_conditions = filters.bonus.iter().map(|name| {
-                bonus_match_sql(db, &name.0, filters.include_set_bonuses == Some(true), socket_candidates)
+                bonus_match_sql(db, &name.0, filters.include_set_bonuses == Some(true), socket_choices)
             }).collect::<Result<Vec<_>, _>>()?;
             if !bonus_conditions.is_empty() {
                 let separator = if filters.bonus_match.as_deref() == Some("all") { " AND " } else { " OR " };
@@ -348,7 +351,7 @@ fn bonus_match_sql(
     db: &Connection,
     name: &str,
     include_set_bonuses: bool,
-    socket_candidates: SocketCandidateScope,
+    socket_choices: SocketChoiceScope,
 ) -> Result<String, ApiError> {
     use rusqlite::OptionalExtension;
 
@@ -413,28 +416,33 @@ fn bonus_match_sql(
         "EXISTS (SELECT 1 FROM item_effects ie WHERE ie.item_id = i.id AND {})",
         matches_link("ie", "item", "item_id")
     )];
-    let matching_ids = |sql: String| -> Result<String, ApiError> {
+    let matching_ids = |sql: String| -> Result<Vec<i64>, ApiError> {
         let ids = db.prepare(&sql)?.query_map([], |row| row.get::<_, i64>(0))?.collect::<Result<Vec<_>, _>>()?;
-        Ok(sql_integer_list(&ids))
+        Ok(ids)
     };
     if include_set_bonuses {
-        alternatives.push(socket_candidates.items_in_a_set_in(&matching_ids(format!(
+        alternatives.push(socket_choices.items_in_sets(db, &matching_ids(format!(
             "SELECT DISTINCT t.set_id FROM set_bonus_tiers t JOIN set_bonus_tier_effects te ON te.tier_id = t.id WHERE {}",
             matches_link("te", "set_bonus_tier", "tier_id")
-        ))?));
+        ))?)?);
     }
-    if socket_candidates.includes_crafted_sockets || socket_candidates.includes_color_sockets {
-        alternatives.extend(socket_candidates.items_taking_an_augment_in(&matching_ids(format!(
+    let augment_ids = if socket_choices.includes_crafted_sockets || socket_choices.includes_color_sockets {
+        matching_ids(format!(
             "SELECT DISTINCT ae.augment_id FROM augment_effects ae WHERE {}",
             matches_link("ae", "augment", "augment_id")
-        ))?));
-    }
-    if socket_candidates.includes_crafted_sockets {
-        alternatives.extend(socket_candidates.items_taking_an_option_in(&matching_ids(format!(
+        ))?
+    } else {
+        Vec::new()
+    };
+    let option_ids = if socket_choices.includes_crafted_sockets {
+        matching_ids(format!(
             "SELECT DISTINCT se.option_id FROM socket_option_effects se WHERE {}",
             matches_link("se", "socket_option", "option_id")
-        ))?));
-    }
+        ))?
+    } else {
+        Vec::new()
+    };
+    alternatives.extend(socket_choices.items_whose_sockets_take(&augment_ids, &option_ids));
     Ok(any_of(&alternatives))
 }
 

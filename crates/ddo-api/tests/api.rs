@@ -2399,6 +2399,40 @@ async fn items_match_a_set_an_augment_they_can_take_grants() {
 }
 
 #[tokio::test]
+async fn each_socket_choice_path_matches_without_the_other_paths() {
+    let cases = [
+        ("fitting", "Gravekeeper's Docent", "Healing Amplification"),
+        ("recipe-augment", "Gravekeeper's Docent", "Healing Amplification"),
+        ("own-option", "Fabricator's Gauntlets", ""),
+        ("recipe-option", "Baz'Morath, the Curator of Decay", "Constitution"),
+    ];
+    for (path, item, bonus) in cases {
+        let sql = match path {
+            "fitting" => "DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_set_options; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;",
+            "recipe-augment" => "DELETE FROM augment_slots; DELETE FROM crafting_recipe_set_options; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;",
+            "own-option" => "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_set_options;",
+            "recipe-option" => "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; UPDATE item_augment_slots SET option_set_id = NULL;",
+            _ => unreachable!(),
+        };
+        let state = fixture_state_with_sql(sql, &format!("isolated-choice-{path}"));
+        let parameter = if bonus.is_empty() { ("set", "Fabricator's Ingenuity") } else { ("bonus", bonus) };
+        let query = serde_urlencoded::to_string([parameter]).unwrap();
+        let found = item_names_from(state, &format!("/v1/items?{query}&include_crafting=true&limit=1000")).await;
+        assert!(found.iter().any(|name| name == item), "{path} alone must reach {item}: {found:?}");
+    }
+}
+
+#[tokio::test]
+async fn items_match_a_set_their_socket_options_grant() {
+    let gauntlets = "Fabricator's Gauntlets".to_string();
+    let path = "/v1/items?set=Fabricator%27s%20Ingenuity&limit=1000";
+    assert!(!item_names_for(path).await.contains(&gauntlets));
+    assert!(!item_names_for(&format!("{path}&include_color_augments=true")).await.contains(&gauntlets));
+    let with_crafting = item_names_for(&format!("{path}&include_crafting=true")).await;
+    assert!(with_crafting.contains(&gauntlets), "its Nearly Finished option grants the set: {with_crafting:?}");
+}
+
+#[tokio::test]
 async fn set_bonuses_count_for_a_set_an_item_reaches_through_an_augment() {
     let kardins_eye = "Kardin's Eye (Level 24)".to_string();
     let path = "/v1/items?bonus=Melee%20Threat%20Generation&include_set_bonuses=true&limit=1000";

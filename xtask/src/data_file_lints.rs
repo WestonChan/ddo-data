@@ -386,6 +386,54 @@ pub fn deny_separate_cost_line_readers(api_root: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
+pub fn deny_separate_socket_choice_joins(api_root: &Path) -> anyhow::Result<()> {
+    let owner = api_root.join("routes/v1/items/socket_choices.rs");
+    let mut findings = Vec::new();
+    for entry in WalkDir::new(api_root) {
+        let entry = entry?;
+        let path = entry.path();
+        if path == owner || path.extension().is_none_or(|extension| extension != "rs") {
+            continue;
+        }
+        let source = std::fs::read_to_string(path)?;
+        for (offset, token) in code_tokens(&source) {
+            let Some(literal) = decoded_string_literal(token) else { continue };
+            let words = literal
+                .split(|letter: char| !letter.is_ascii_alphanumeric() && letter != '_')
+                .filter(|word| !word.is_empty())
+                .map(str::to_ascii_lowercase)
+                .collect::<Vec<_>>();
+            let relations = words
+                .windows(2)
+                .filter(|pair| matches!(pair[0].as_str(), "from" | "join"))
+                .map(|pair| pair[1].as_str())
+                .collect::<BTreeSet<_>>();
+            if relations.contains("item_augment_slots")
+                && relations.iter().any(|table| {
+                    matches!(
+                        *table,
+                        "augment_slots"
+                            | "crafting_steps"
+                            | "crafting_recipes"
+                            | "crafting_recipe_augments"
+                            | "crafting_recipe_set_options"
+                            | "socket_options"
+                    )
+                })
+            {
+                let line = source[..offset].matches('\n').count() + 1;
+                findings
+                    .push(format!("{}:{line}: read socket choices through items/socket_choices.rs", path.display()));
+            }
+        }
+    }
+    if !findings.is_empty() {
+        findings.sort();
+        bail!("{}", findings.join("\n"));
+    }
+    Ok(())
+}
+
 pub fn deny_copied_step_cost_fallbacks(roots: &[&Path]) -> anyhow::Result<()> {
     let mut findings = Vec::new();
     for root in roots {
@@ -739,6 +787,40 @@ mod tests {
         std::fs::copy(&owner, &second_copy).unwrap();
         let error = deny_separate_cost_line_readers(root.path()).unwrap_err().to_string();
         assert!(error.contains("copy/routes/v1/cost_lines.rs"), "{error}");
+    }
+
+    #[test]
+    fn socket_choice_joins_have_one_api_owner() {
+        let root = tempfile::tempdir().unwrap();
+        let owner = root.path().join("routes/v1/items/socket_choices.rs");
+        std::fs::create_dir_all(owner.parent().unwrap()).unwrap();
+        let copied = root.path().join("copied.rs");
+        for sql in [
+            "SELECT socket.sort_order FROM item_augment_slots socket JOIN augment_slot_types slot ON slot.id=socket.slot_id",
+            "SELECT socket.item_id FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id",
+            "SELECT socket.option_set_id FROM item_augment_slots socket LEFT JOIN socket_option_sets options ON options.id=socket.option_set_id",
+        ] {
+            std::fs::write(&copied, format!("const SQL: &str = {sql:?};")).unwrap();
+            deny_separate_socket_choice_joins(root.path()).unwrap();
+        }
+        std::fs::remove_file(&copied).unwrap();
+        for table in [
+            "augment_slots",
+            "crafting_steps",
+            "crafting_recipes",
+            "crafting_recipe_augments",
+            "crafting_recipe_set_options",
+            "socket_options",
+        ] {
+            let sql = format!("SELECT socket.item_id FROM item_augment_slots socket JOIN {table} choice ON 1");
+            let declaration = format!("const SQL: &str = {sql:?};");
+            std::fs::write(&owner, &declaration).unwrap();
+            deny_separate_socket_choice_joins(root.path()).unwrap();
+            std::fs::write(&copied, &declaration).unwrap();
+            let error = deny_separate_socket_choice_joins(root.path()).unwrap_err().to_string();
+            assert!(error.contains("copied.rs:1") && error.contains("socket_choices.rs"), "{table}: {error}");
+            std::fs::remove_file(&copied).unwrap();
+        }
     }
 
     #[test]
