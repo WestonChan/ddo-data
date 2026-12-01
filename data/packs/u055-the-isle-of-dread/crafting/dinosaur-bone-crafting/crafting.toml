@@ -395,8 +395,11 @@ Page recipe table 'Set Bonus Augment (Armor, Cloak, and Helm)'; slot reads 'Set 
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Dinosaur_Bone_crafting"
-read = "2026-11-04"
-note = "Barter at Sharpened Bone for 25 each of Fossilized Raptor Claws, Triceratops Horns, Pteranodon Vertebrae and Ankylosaur Ribs. The weapons also drop in the wilderness; the blue-border blanks are available from Isle of Dread quests, wilderness encounters, The Mountain Keeper's chest in the raid and the Sharpened Bone trader. Attuned Bone weapons (raid dice +3/+6, Bound to Character, Legendary Dread Isle's Curse set) cannot be crafted and drop only in the raid Skeletons in the Closet."
+read = "2026-11-29"
+note = """
+Barter at Sharpened Bone for 25 each of Fossilized Raptor Claws, Triceratops Horns, Pteranodon Vertebrae and Ankylosaur Ribs. The weapons also drop in the wilderness; the blue-border blanks are available from Isle of Dread quests, wilderness encounters, The Mountain Keeper's chest in the raid and the Sharpened Bone trader. Attuned Bone weapons (raid dice +3/+6, Bound to Character, Legendary Dread Isle's Curse set) cannot be crafted and drop only in the raid Skeletons in the Closet.
+
+2026-11-29: the linked outputs are the 40 craftable Dinosaur Bone weapon types. Their wilderness drops do not replace the stated crafting source. The rule expands the page's generic weapon row; individual item pages were not read. Typed text, no screenshot."""
 
 [[citation]]
 field = "unlock"
@@ -421,6 +424,126 @@ Barter at Sharpened Bone for 25 each of Fossilized Raptor Claws, Triceratops Hor
 option = "Dinosaur Bone weapon"
 tier = "legendary"
 step = "Weapon creation"
+
+[[recipe.item]]
+name = "Dinosaur Bone Bastard Sword"
+
+[[recipe.item]]
+name = "Dinosaur Bone Battle Axe"
+
+[[recipe.item]]
+name = "Dinosaur Bone Club"
+
+[[recipe.item]]
+name = "Dinosaur Bone Dagger"
+
+[[recipe.item]]
+name = "Dinosaur Bone Dart"
+
+[[recipe.item]]
+name = "Dinosaur Bone Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Dinosaur Bone Falchion"
+
+[[recipe.item]]
+name = "Dinosaur Bone Great Crossbow"
+
+[[recipe.item]]
+name = "Dinosaur Bone Greataxe"
+
+[[recipe.item]]
+name = "Dinosaur Bone Greatclub"
+
+[[recipe.item]]
+name = "Dinosaur Bone Greatsword"
+
+[[recipe.item]]
+name = "Dinosaur Bone Hand Axe"
+
+[[recipe.item]]
+name = "Dinosaur Bone Handwraps"
+
+[[recipe.item]]
+name = "Dinosaur Bone Heavy Crossbow"
+
+[[recipe.item]]
+name = "Dinosaur Bone Heavy Mace"
+
+[[recipe.item]]
+name = "Dinosaur Bone Heavy Pick"
+
+[[recipe.item]]
+name = "Dinosaur Bone Kama"
+
+[[recipe.item]]
+name = "Dinosaur Bone Khopesh"
+
+[[recipe.item]]
+name = "Dinosaur Bone Kukri"
+
+[[recipe.item]]
+name = "Dinosaur Bone Light Crossbow"
+
+[[recipe.item]]
+name = "Dinosaur Bone Light Hammer"
+
+[[recipe.item]]
+name = "Dinosaur Bone Light Mace"
+
+[[recipe.item]]
+name = "Dinosaur Bone Light Pick"
+
+[[recipe.item]]
+name = "Dinosaur Bone Longbow"
+
+[[recipe.item]]
+name = "Dinosaur Bone Longsword"
+
+[[recipe.item]]
+name = "Dinosaur Bone Maul"
+
+[[recipe.item]]
+name = "Dinosaur Bone Morningstar"
+
+[[recipe.item]]
+name = "Dinosaur Bone Quarterstaff"
+
+[[recipe.item]]
+name = "Dinosaur Bone Rapier"
+
+[[recipe.item]]
+name = "Dinosaur Bone Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Dinosaur Bone Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Dinosaur Bone Scimitar"
+
+[[recipe.item]]
+name = "Dinosaur Bone Shortbow"
+
+[[recipe.item]]
+name = "Dinosaur Bone Shortsword"
+
+[[recipe.item]]
+name = "Dinosaur Bone Shuriken"
+
+[[recipe.item]]
+name = "Dinosaur Bone Sickle"
+
+[[recipe.item]]
+name = "Dinosaur Bone Throwing Axe"
+
+[[recipe.item]]
+name = "Dinosaur Bone Throwing Dagger"
+
+[[recipe.item]]
+name = "Dinosaur Bone Throwing Hammer"
+
+[[recipe.item]]
+name = "Dinosaur Bone Warhammer"
 
 [[recipe]]
 option = "Flamescale"

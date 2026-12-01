@@ -58,8 +58,17 @@ Nothing is shared by name: every recipe takes its heroic base item (the placehol
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Epic_Crafting"
-read = "2026-11-04"
-note = "Page: Star Fragments can be bought at the Altar of Legendary Rituals at 100 pack ingredients (except Saltmeadow Hay) to one Star Fragment. The survey files these 7 recipes under Epic Crafting; the station is a Legendary Crafting one."
+read = "2026-11-29"
+note = """
+Page: Star Fragments can be bought at the Altar of Legendary Rituals at 100 pack ingredients (except Saltmeadow Hay) to one Star Fragment. The survey files these 7 recipes under Epic Crafting; the station is a Legendary Crafting one.
+
+2026-11-29: the page names only Epic Red Dragonscale Armor, with no Heroic base item and extra Shard of the Red Dragon and 20 Flawless Red Dragon Scales. The armor types come from the separate Dragonscale Armor page. Spot checks confirmed Epic Sirocco, Epic Storm and Epic Timeblade against the typed item table."""
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Dragonscale_Armor"
+read = "2026-11-29"
+note = "The Epic Red Dragonscale Armors ML20 section lists Dragonhide Armor, Dragonplate Armor, Dragonscale Armor, Dragonscale Docent and Dragonscale Robe. All five are outputs of Epic Red Dragonscale Armor at the Altar of Epic Rituals; the four newly linked types join the existing exact-name output. Cost: 20 Flawless Red Dragon Scale, 50 Vault Key, 5 Greater Token of the Twelve and a Shard of the Red Dragon. Typed text, no screenshot read."
 
 [[citation]]
 field = "recipe"
@@ -3968,6 +3977,18 @@ step = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Red Dragonscale Armor"
+
+[[recipe.item]]
+name = "Epic Red Dragonhide Armor"
+
+[[recipe.item]]
+name = "Epic Red Dragonplate Armor"
+
+[[recipe.item]]
+name = "Epic Red Dragonscale Docent"
+
+[[recipe.item]]
+name = "Epic Red Dragonscale Robe"
 
 [[recipe.ingredient]]
 ingredient = "Flawless Red Dragon Scale"

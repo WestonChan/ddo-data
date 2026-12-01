@@ -46,7 +46,7 @@ Recipe row: Created = cleansed version item; Ingredient 1 = Dampened Item (the i
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Dampened"
-read = "2026-11-26"
+read = "2026-11-29"
 note = """
 Page: "Turn in a single Golden Swamp Pearl to Pearl Collector Dagni d'Kundarak in the Red Fens for a Token of Vulkoor".
 
@@ -68,7 +68,9 @@ Robe of Dissonance (Robe): the page says 'Dampened Robe of Dissonance, Type: Rob
 
 Frozen Plate (Full Plate): the page says 'Dampened Frozen Plate, Type: Full Plate'. The cost names Dampened Frozen Plate; it is upgraded into its cleansed named version, with one Token of Vulkoor.
 
-Greatclub of the Scrag (Greatclub): the page says 'Dampened Greatclub of the Scrag, Type: Greatclub'. The cost names Dampened Greatclub of the Scrag; it is upgraded into its cleansed named version, with one Token of Vulkoor."""
+Greatclub of the Scrag (Greatclub): the page says 'Dampened Greatclub of the Scrag, Type: Greatclub'. The cost names Dampened Greatclub of the Scrag; it is upgraded into its cleansed named version, with one Token of Vulkoor.
+
+2026-11-29: the Base and Altar of Vulkoor Upgrade columns explicitly pair each Dampened item above with its cleansed output. Each recipe now names that output: Cacophonic Verge, Shatterbow, Robe of Dissonance, Frozen Plate or Greatclub of the Scrag. The parenthesized type in the recipe label is not part of the item's name. Typed table, no screenshot."""
 
 [[recipe]]
 note = """
@@ -78,6 +80,9 @@ Consumes Dampened Cacophonic Verge (dropped in The Claw of Vulkoor) plus 1 Token
 option = "Cacophonic Verge (Wand)"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Cacophonic Verge"
 
 [[recipe.ingredient]]
 item = "Dampened Cacophonic Verge"
@@ -92,6 +97,9 @@ option = "Shatterbow (Longbow)"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Shatterbow"
+
 [[recipe.ingredient]]
 item = "Dampened Shatterbow"
 quantity = 1
@@ -104,6 +112,9 @@ Consumes Dampened Robe of Dissonance (dropped in Fathom the Depths) plus 1 Token
 option = "Robe of Dissonance (Robe)"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Robe of Dissonance"
 
 [[recipe.ingredient]]
 item = "Dampened Robe of Dissonance"
@@ -118,6 +129,9 @@ option = "Frozen Plate (Full Plate)"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Frozen Plate"
+
 [[recipe.ingredient]]
 item = "Dampened Frozen Plate"
 quantity = 1
@@ -130,6 +144,9 @@ Consumes Dampened Greatclub of the Scrag (dropped in Into the Deep) plus 1 Token
 option = "Greatclub of the Scrag (Greatclub)"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Greatclub of the Scrag"
 
 [[recipe.ingredient]]
 item = "Dampened Greatclub of the Scrag"

@@ -72,13 +72,15 @@ Page: 50 Legendary Abyssal Gems plus the corresponding Legendary Duergarcraft it
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Sealed_Altar"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 Globe sources the page gives: Black, Saga reward list of Terror of Demogorgon (Heroic) / (Legendary); Green, The Temple of Elemental Evil: Lower Temple Complex, Living Pool's chest; Gold, The Underdark (Menace of the Underdark), northern shrine after slaying Digestive Slimes. These stay drop text; no quest link is written.
 
 Globe sources the page gives: Blue, Durk's Got A Secret, Muck's second chest; Gray, White Plume Mountain, Huge Black Pudding's chest; Pink, The Pit, Avatar of Juiblex's second chest.
 
-Page: combine the top and bottom to get the Slime Emblem. The Emblem is the kept key."""
+Page: combine the top and bottom to get the Slime Emblem. The Emblem is the kept key.
+
+2026-11-29: the heroic ML11 and legendary ML35 tables each have Shields, Sceptre and Other weapons columns for '<Type> of the Oozing Hunger'. The reader classified each tier's four shields (buckler, small, large, tower), one Sceptre and 40 other weapons into those columns; the page lists no per-column item types. Those 90 named items are linked as outputs. Typed text, no screenshot."""
 
 [[citation]]
 field = "unlock"
@@ -92,11 +94,26 @@ option = "<Type> of the Oozing Hunger (Shields)"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Buckler of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Large Shield of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Small Shield of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Tower Shield of the Oozing Hunger"
+
 [[recipe]]
 note = "Upgrades the corresponding heroic Duergarcraft item into a new item: 1.50[1d6], Bound to Account on Acquire, +5 Enhancement Bonus, Potency +49, Blighted Lore +12%, Insightful Acid Intensity +7%, Acid Intensity +12%, Red Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
 option = "<Type> of the Oozing Hunger (Sceptre)"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Sceptre of the Oozing Hunger"
 
 [[recipe]]
 note = "Upgrades the corresponding heroic Duergarcraft item into a new item: 1.50[W], Bound to Account on Acquire, +5 Enhancement Bonus, Acid Blast 3, Slime, Acidic 3, Destructive Acid +2, Red Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
@@ -104,11 +121,143 @@ option = "<Type> of the Oozing Hunger (Other weapons)"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Bastard Sword of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Battle Axe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Club of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Dagger of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Dart of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Dwarven Waraxe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Falchion of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Great Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Greataxe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Greatclub of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Greatsword of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Hand Axe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Handwraps of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Heavy Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Heavy Mace of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Heavy Pick of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Kama of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Khopesh of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Kukri of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Light Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Light Hammer of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Light Mace of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Light Pick of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Longbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Longsword of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Maul of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Morningstar of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Quarterstaff of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Rapier of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Repeating Heavy Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Repeating Light Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Scimitar of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Shortbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Shortsword of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Shuriken of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Sickle of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Throwing Axe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Throwing Dagger of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Throwing Hammer of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Warhammer of the Oozing Hunger"
+
 [[recipe]]
 note = "Upgrades the corresponding Legendary Duergarcraft item into a new item: 6[W], Bound to Account on Acquire, +16 Enhancement Bonus, Lingering Acidic Burn, Insightful Shield Bashing +11, Acidic 7, Destructive Acid +7, Orange Augment Slot, Purple Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
 option = "Legendary <Type> of the Oozing Hunger (Shields)"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Buckler of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Large Shield of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Small Shield of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Tower Shield of the Oozing Hunger"
 
 [[recipe]]
 note = "Upgrades the corresponding Legendary Duergarcraft item into a new item: 6[1d6+3], Bound to Character on Acquire, +16 Enhancement Bonus, Lingering Acidic Burn, Blighted Lore +25%, Insightful Acid Intensity +14%, Acid Intensity +25%, Orange Augment Slot, Purple Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
@@ -116,11 +265,134 @@ option = "Legendary <Type> of the Oozing Hunger (Sceptre)"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Sceptre of the Oozing Hunger"
+
 [[recipe]]
 note = "Upgrades the corresponding Legendary Duergarcraft item into a new item: 6[W], Bound to Character on Acquire, +16 Enhancement Bonus, Lingering Acidic Burn, Legendary Slime, Acidic 7, Destructive Acid +7, Orange Augment Slot, Purple Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
 option = "Legendary <Type> of the Oozing Hunger (Other weapons)"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Bastard Sword of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Battle Axe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Club of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Dagger of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Dart of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Dwarven Waraxe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Falchion of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Great Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Greataxe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Greatclub of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Greatsword of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Hand Axe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Handwraps of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Heavy Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Heavy Mace of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Heavy Pick of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Kama of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Khopesh of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Kukri of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Light Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Light Hammer of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Light Mace of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Light Pick of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Longbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Longsword of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Maul of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Morningstar of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Quarterstaff of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Rapier of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Repeating Heavy Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Repeating Light Crossbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Scimitar of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Shortbow of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Shortsword of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Shuriken of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Sickle of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Throwing Axe of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Throwing Dagger of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Throwing Hammer of the Oozing Hunger"
+
+[[recipe.item]]
+name = "Legendary Warhammer of the Oozing Hunger"
 
 [[recipe]]
 note = """

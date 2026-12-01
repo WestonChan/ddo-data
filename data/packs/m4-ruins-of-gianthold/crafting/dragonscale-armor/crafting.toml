@@ -80,13 +80,15 @@ Proposed: no recipe in the data prices it. Flawless armors, by colour: Black Arm
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Dragonscale_Armor"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 Set bonus Draconic Ferocity with the Helm of the Black Dragon (levels 23-25): +3% artifact bonus to Doublestrike and +2 artifact bonus to Hit and Damage with ranged and thrown weapons. Flawless armors have +7 enhancement where the others have +6 (Robe: Armor Bonus).
 
 Set bonus Draconic Mind with the Helm of the Blue Dragon (levels 23-25): +15 artifact bonus to Universal Spell Power.
 
-Set bonus Draconic Resilience with the Helm of the White Dragon (levels 23-25): +50 artifact bonus to Hit Points."""
+Set bonus Draconic Resilience with the Helm of the White Dragon (levels 23-25): +50 artifact bonus to Hit Points.
+
+2026-11-29: the Item description table links five armor types under each of Black, Blue, White, Flawless Black, Flawless Blue and Flawless White Dragon Scale Armors: Robe, Dragonhide, Dragonscale, Dragonplate and Docent. The six recipe output lists contain those 30 items, paired by colour and quality. Typed table, no screenshot."""
 
 [[citation]]
 field = "step"
@@ -131,6 +133,21 @@ option = "Black Dragon Scale Armors"
 tier = "heroic"
 step = "Dragonscale armor"
 
+[[recipe.item]]
+name = "Black Dragonscale Robe"
+
+[[recipe.item]]
+name = "Black Dragonhide Armor"
+
+[[recipe.item]]
+name = "Black Dragonscale Armor"
+
+[[recipe.item]]
+name = "Black Dragonplate Armor"
+
+[[recipe.item]]
+name = "Black Dragonscale Docent"
+
 [[recipe.ingredient]]
 ingredient = "Black Dragon Scale"
 quantity = 20
@@ -141,6 +158,21 @@ option = "Blue Dragon Scale Armors"
 tier = "heroic"
 step = "Dragonscale armor"
 
+[[recipe.item]]
+name = "Blue Dragonscale Robe"
+
+[[recipe.item]]
+name = "Blue Dragonhide Armor"
+
+[[recipe.item]]
+name = "Blue Dragonscale Armor"
+
+[[recipe.item]]
+name = "Blue Dragonplate Armor"
+
+[[recipe.item]]
+name = "Blue Dragonscale Docent"
+
 [[recipe.ingredient]]
 ingredient = "Blue Dragon Scale"
 quantity = 20
@@ -150,6 +182,21 @@ note = "At the Master Scalesmiths; yields one of White Dragonscale Robe, White D
 option = "White Dragon Scale Armors"
 tier = "heroic"
 step = "Dragonscale armor"
+
+[[recipe.item]]
+name = "White Dragonscale Robe"
+
+[[recipe.item]]
+name = "White Dragonhide Armor"
+
+[[recipe.item]]
+name = "White Dragonscale Armor"
+
+[[recipe.item]]
+name = "White Dragonplate Armor"
+
+[[recipe.item]]
+name = "White Dragonscale Docent"
 
 [[recipe.ingredient]]
 ingredient = "White Dragon Scale"
@@ -164,6 +211,21 @@ option = "Flawless Black Dragon Scale Armors"
 tier = "epic"
 step = "Flawless Dragonscale armor"
 
+[[recipe.item]]
+name = "Flawless Black Dragonscale Robe"
+
+[[recipe.item]]
+name = "Flawless Black Dragonhide Armor"
+
+[[recipe.item]]
+name = "Flawless Black Dragonscale Armor"
+
+[[recipe.item]]
+name = "Flawless Black Dragonplate Armor"
+
+[[recipe.item]]
+name = "Flawless Black Dragonscale Docent"
+
 [[recipe.ingredient]]
 ingredient = "Flawless Black Dragon Scale"
 quantity = 20
@@ -177,6 +239,21 @@ option = "Flawless Blue Dragon Scale Armors"
 tier = "epic"
 step = "Flawless Dragonscale armor"
 
+[[recipe.item]]
+name = "Flawless Blue Dragonscale Robe"
+
+[[recipe.item]]
+name = "Flawless Blue Dragonhide Armor"
+
+[[recipe.item]]
+name = "Flawless Blue Dragonscale Armor"
+
+[[recipe.item]]
+name = "Flawless Blue Dragonplate Armor"
+
+[[recipe.item]]
+name = "Flawless Blue Dragonscale Docent"
+
 [[recipe.ingredient]]
 ingredient = "Flawless Blue Dragon Scale"
 quantity = 20
@@ -189,6 +266,21 @@ Set bonus Draconic Resilience with the Helm of the White Dragon (levels 23-25): 
 option = "Flawless White Dragon Scale Armors"
 tier = "epic"
 step = "Flawless Dragonscale armor"
+
+[[recipe.item]]
+name = "Flawless White Dragonscale Robe"
+
+[[recipe.item]]
+name = "Flawless White Dragonhide Armor"
+
+[[recipe.item]]
+name = "Flawless White Dragonscale Armor"
+
+[[recipe.item]]
+name = "Flawless White Dragonplate Armor"
+
+[[recipe.item]]
+name = "Flawless White Dragonscale Docent"
 
 [[recipe.ingredient]]
 ingredient = "Flawless White Dragon Scale"

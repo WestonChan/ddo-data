@@ -154,11 +154,13 @@ The page's Sovereign Rune column: one rune of that type per armor ('the armor ca
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Dragontouched_Armor"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 Six armors, all ML 16: Plate (armor +22, max Dex +1), Breastplate (+17, +5), Leather (+11, +11), Docent (Adamantine +16, Mithral +7, Composite +2, Construct Fortification 10%), Shroud (Robe, +6), Vestments (Outfit, +6).
 
-Glacial Assault, Levik's Defender, Lorikk's Champion and Tharne's Wrath are each part of a three-piece set with two Module 7 raid items, 2 and 3 piece bonuses (Glacial Assault: Glaciation +72 / +78; Lorikk's Champion: Devotion +72 / +78; Levik's Defender: +3 / +5 insight AC with Melee threat)."""
+Glacial Assault, Levik's Defender, Lorikk's Champion and Tharne's Wrath are each part of a three-piece set with two Module 7 raid items, 2 and 3 piece bonuses (Glacial Assault: Glaciation +72 / +78; Lorikk's Champion: Devotion +72 / +78; Levik's Defender: +3 / +5 insight AC with Melee threat).
+
+2026-11-29: Crafting Steps says Vorace gives a choice of the six Dragontouched armors under Armor Types for 50 Draconic Runes. Those six ML16 blanks are the recipe's linked outputs. Typed text, no screenshot."""
 
 [[citation]]
 field = "unlock"
@@ -173,6 +175,24 @@ Six armors, all ML 16: Plate (armor +22, max Dex +1), Breastplate (+17, +5), Lea
 option = "Dragontouched Armor (blank)"
 tier = "heroic"
 step = "Armor purchase"
+
+[[recipe.item]]
+name = "Dragontouched Breastplate"
+
+[[recipe.item]]
+name = "Dragontouched Docent"
+
+[[recipe.item]]
+name = "Dragontouched Leather Armor"
+
+[[recipe.item]]
+name = "Dragontouched Plate Armor"
+
+[[recipe.item]]
+name = "Dragontouched Shroud"
+
+[[recipe.item]]
+name = "Dragontouched Vestments"
 
 [[recipe]]
 note = "Vorace shows ten of the 25 possible Eldritch Runes and you pick one; Tempest and Sovereign Runes can no longer be bought (since Module 9). No augment counterpart."

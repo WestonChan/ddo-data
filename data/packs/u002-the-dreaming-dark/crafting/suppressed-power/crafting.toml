@@ -63,7 +63,7 @@ The Mindsunder and The Reaver's Fate upgrade tables list the items with a 'Suppr
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Dreamforge"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 Combinations row: the other three Essences, one of each; the created Essence's own column reads 'Unused'.
 
@@ -113,7 +113,9 @@ Robe. Effects lost: Evocation Focus I, Fire Lore III. Effects gained: Evocation 
 
 Greatsword. Effects lost: none listed. Effects gained: Intimidate +15, Deception.
 
-Quarterstaff. Effects lost: none listed. Effects gained: Holy."""
+Quarterstaff. Effects lost: none listed. Effects gained: Holy.
+
+2026-11-29: the Ioun Stone upgrades table lists each of the ten stones with effects lost and gained; each merges with a Crystal Disc of Dreams. Each '<Stone> Ioun Stone upgrade' recipe is linked to that stone's '(unsuppressed)' form. The page does not use the word unsuppressed. Typed table, no screenshot."""
 
 [[citation]]
 url = "https://images.ddowiki.com/Crafting_Dreamforge.jpg"
@@ -281,6 +283,9 @@ option = "Dark Blue Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
 
+[[recipe.item]]
+name = "Dark Blue Ioun Stone (unsuppressed)"
+
 [[recipe.ingredient]]
 item = "Dark Blue Ioun Stone"
 quantity = 1
@@ -293,6 +298,9 @@ Effects lost: Dexterity +2. Effects gained: Dexterity +6, Dexterity Skills - Exc
 option = "Deep Red Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
+
+[[recipe.item]]
+name = "Deep Red Ioun Stone (unsuppressed)"
 
 [[recipe.ingredient]]
 item = "Deep Red Ioun Stone"
@@ -307,6 +315,9 @@ option = "Dusty Rose Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
 
+[[recipe.item]]
+name = "Dusty Rose Ioun Stone (unsuppressed)"
+
 [[recipe.ingredient]]
 item = "Dusty Rose Ioun Stone"
 quantity = 1
@@ -319,6 +330,9 @@ Effects lost: Wisdom +2. Effects gained: Wisdom +6, Wisdom Skills - Exceptional 
 option = "Incandescent Blue Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
+
+[[recipe.item]]
+name = "Incandescent Blue Ioun Stone (unsuppressed)"
 
 [[recipe.ingredient]]
 item = "Incandescent Blue Ioun Stone"
@@ -333,6 +347,9 @@ option = "Pale Blue Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
 
+[[recipe.item]]
+name = "Pale Blue Ioun Stone (unsuppressed)"
+
 [[recipe.ingredient]]
 item = "Pale Blue Ioun Stone"
 quantity = 1
@@ -345,6 +362,9 @@ Effects lost: Spell Absorption - 20 Charges, No Recharges. Effects gained: Spell
 option = "Pale Lavender Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
+
+[[recipe.item]]
+name = "Pale Lavender Ioun Stone (unsuppressed)"
 
 [[recipe.ingredient]]
 item = "Pale Lavender Ioun Stone"
@@ -359,6 +379,9 @@ option = "Pink and Green Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
 
+[[recipe.item]]
+name = "Pink and Green Ioun Stone (unsuppressed)"
+
 [[recipe.ingredient]]
 item = "Pink and Green Ioun Stone"
 quantity = 1
@@ -371,6 +394,9 @@ Effects lost: Constitution +2. Effects gained: Constitution +6, Constitution Ski
 option = "Pink Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
+
+[[recipe.item]]
+name = "Pink Ioun Stone (unsuppressed)"
 
 [[recipe.ingredient]]
 item = "Pink Ioun Stone"
@@ -385,6 +411,9 @@ option = "Scarlet and Blue Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
 
+[[recipe.item]]
+name = "Scarlet and Blue Ioun Stone (unsuppressed)"
+
 [[recipe.ingredient]]
 item = "Scarlet and Blue Ioun Stone"
 quantity = 1
@@ -397,6 +426,9 @@ Effects lost: Power III. Effects gained: Archmagi, Spell Penetration III."""
 option = "Vibrant Purple Ioun Stone upgrade"
 tier = "heroic"
 step = "Ioun Stone upgrade"
+
+[[recipe.item]]
+name = "Vibrant Purple Ioun Stone (unsuppressed)"
 
 [[recipe.ingredient]]
 item = "Vibrant Purple Ioun Stone"

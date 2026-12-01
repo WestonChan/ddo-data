@@ -140,6 +140,21 @@ Page section 'Tier 2 upgrade ML 26'; the Green and Purple Augment Slot recipes a
 Page section 'Tier 3 upgrade ML 28'"""
 
 [[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-11-29"
+note = """
+Creating base items lists all weapon types at Tier 0; the linked outputs are the 42 Thunder-Forged weapons, including Handwraps and Orb. Tiers 1-3 upgrade the same weapon. The Shadowscale base list covers Robe, Outfit, Light, Medium, Heavy and Docent, the six linked base armors. Typed text, no screenshot.
+
+The compatibility table recorded in the step citation on 2026-11-04 identifies Dragonhide as Light and Dragonplate as Heavy. Flawless Shadow Dragonhide Armor is made by Shadow Caster, Shadow Disciple or Shadow Killer; Flawless Shadow Dragonplate Armor by those three, Shadow Striker or Shadow Guardian. Shadow Construct is Docent only. These eight links follow that armor-type evidence; the 2026-11-29 read left Dragonhide's armor type unsettled. Each upgrade applies to a base armor; the page does not name separate Flawless items."""
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Shadow_Dragonplate_Armor"
+read = "2026-11-29"
+note = "The Flawless Shadow Dragonplate Armor URL redirects here: one page covers the flawed base and upgraded forms. The base has Flawed Shadowscale Armor and is crafted at the Magma Forge."
+
+[[citation]]
 field = "unlock"
 url = "https://ddowiki.com/page/The_Ruins_of_Thunderholme"
 read = "2026-11-04"
@@ -169,6 +184,132 @@ note = "All recipe tables are on this page; the linked Thunder-Forged_weapons pa
 option = "Thunder-Forged (Tier 0) base weapon"
 tier = "epic"
 step = "Tier 0"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Bastard Sword"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Battle Axe"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Club"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Dagger"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Dart"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Falchion"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Great Crossbow"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Greataxe"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Greatclub"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Greatsword"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Hand Axe"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Heavy Crossbow"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Heavy Mace"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Heavy Pick"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Kama"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Khopesh"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Kukri"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Light Crossbow"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Light Hammer"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Light Mace"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Light Pick"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Longbow"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Longsword"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Maul"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Morningstar"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Quarterstaff"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Rapier"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Scepter"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Scimitar"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Shortbow"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Shortsword"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Shuriken"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Sickle"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Throwing Axe"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Throwing Dagger"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Throwing Hammer"
+
+[[recipe.item]]
+name = "Thunder-Forged Alloy Warhammer"
+
+[[recipe.item]]
+name = "Thunder-Forged Handwraps"
+
+[[recipe.item]]
+name = "Thunder-Forged Orb"
 
 [[recipe]]
 option = "Blinding Fear"
@@ -1162,6 +1303,24 @@ option = "Flawed Shadowscale Armor (base item)"
 tier = "epic"
 step = "Shadowscale Armor base"
 
+[[recipe.item]]
+name = "Shadow Dragonhide Armor"
+
+[[recipe.item]]
+name = "Shadow Dragonplate Armor"
+
+[[recipe.item]]
+name = "Shadow Dragonscale Armor"
+
+[[recipe.item]]
+name = "Shadowscale Docent"
+
+[[recipe.item]]
+name = "Shadowscale Outfit"
+
+[[recipe.item]]
+name = "Shadowscale Robe"
+
 [[recipe]]
 grants_slot = "green"
 note = "Flawless (ML28) upgrade, one choice per armor; compatible with cloth, light, medium, heavy and docent. Every choice also adds a Green augment slot."
@@ -1172,6 +1331,12 @@ step = "Shadowscale Armor flawless upgrade"
 [[recipe.augment]]
 name = "Shadow Caster - +3 Profane Concentration, +1 Profane Spell DCs"
 level = 26
+
+[[recipe.item]]
+name = "Flawless Shadow Dragonhide Armor"
+
+[[recipe.item]]
+name = "Flawless Shadow Dragonplate Armor"
 
 [[recipe]]
 grants_slot = "green"
@@ -1184,6 +1349,12 @@ step = "Shadowscale Armor flawless upgrade"
 name = "Shadow Disciple - +3 Profane Concentration, +1 Profane tactics DCs"
 level = 26
 
+[[recipe.item]]
+name = "Flawless Shadow Dragonhide Armor"
+
+[[recipe.item]]
+name = "Flawless Shadow Dragonplate Armor"
+
 [[recipe]]
 grants_slot = "green"
 note = "Flawless (ML28) upgrade, one choice per armor; compatible with light, medium, heavy and docent. Every choice also adds a Green augment slot."
@@ -1194,6 +1365,12 @@ step = "Shadowscale Armor flawless upgrade"
 [[recipe.augment]]
 name = "Shadow Killer - +2d6 Profane Sneak Attack, +1 Profane Reflex save"
 level = 26
+
+[[recipe.item]]
+name = "Flawless Shadow Dragonhide Armor"
+
+[[recipe.item]]
+name = "Flawless Shadow Dragonplate Armor"
 
 [[recipe]]
 grants_slot = "green"
@@ -1206,6 +1383,9 @@ step = "Shadowscale Armor flawless upgrade"
 name = "Shadow Striker - +3% Profane bonus to Doublestrike, Melee Alacrity 15%, Ranged Alacrity 20%"
 level = 26
 
+[[recipe.item]]
+name = "Flawless Shadow Dragonplate Armor"
+
 [[recipe]]
 grants_slot = "green"
 note = "Flawless (ML28) upgrade, one choice per armor; compatible with heavy and docent (docent requires Adamantine Body). Every choice also adds a Green augment slot."
@@ -1216,6 +1396,9 @@ step = "Shadowscale Armor flawless upgrade"
 [[recipe.augment]]
 name = "Shadow Guardian - DR 30/Epic, DR 60/Epic while below 75% health"
 level = 26
+
+[[recipe.item]]
+name = "Flawless Shadow Dragonplate Armor"
 
 [[recipe]]
 grants_slot = "green"

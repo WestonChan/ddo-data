@@ -205,11 +205,13 @@ note = "Raw Ingredient matrix row (4 ticked Legendary Large raws, no counts show
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Legendary_Green_Steel_items"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 Main page: purchased at the Legendary Altar of Devastation for 2,500 Codex Runes; fills the Fangs of Shavarath slot to cleanse the Legendary Taint of Shavarath.
 
-Altar of Fecundity: 100 Codex Runes and 100 Commendations of Valor per blank; 48 base items (weapons all 4.2[W], plus Belt, Bracers, Goggles, Helm, Necklace, Weave Boots, Weave Cloak and Weave Gloves; no armor, shield, orb or rune arm); Bound to Character on Acquire."""
+Altar of Fecundity: 100 Codex Runes and 100 Commendations of Valor per blank; 48 base items (weapons all 4.2[W], plus Belt, Bracers, Goggles, Helm, Necklace, Weave Boots, Weave Cloak and Weave Gloves; no armor, shield, orb or rune arm); Bound to Character on Acquire.
+
+2026-11-29: the table headed 'Known Legendary Green Steel blank items' lists the 48 outputs linked to Legendary Green Steel blank. The page does not use that recipe label; the link follows the table heading and the matching rune and commendation costs. Typed text, no screenshot."""
 
 [[citation]]
 field = "unlock"
@@ -260,6 +262,150 @@ Altar of Fecundity: crafts any Legendary Green Steel base item (weapons, and bel
 Altar of Fecundity: 100 Codex Runes and 100 Commendations of Valor per blank; 48 base items (weapons all 4.2[W], plus Belt, Bracers, Goggles, Helm, Necklace, Weave Boots, Weave Cloak and Weave Gloves; no armor, shield, orb or rune arm); Bound to Character on Acquire."""
 option = "Legendary Green Steel blank"
 tier = "legendary"
+
+[[recipe.item]]
+name = "Legendary Green Steel Bastard Sword"
+
+[[recipe.item]]
+name = "Legendary Green Steel Battle Axe"
+
+[[recipe.item]]
+name = "Legendary Green Steel Belt"
+
+[[recipe.item]]
+name = "Legendary Green Steel Bracers"
+
+[[recipe.item]]
+name = "Legendary Green Steel Dagger"
+
+[[recipe.item]]
+name = "Legendary Green Steel Dart"
+
+[[recipe.item]]
+name = "Legendary Green Steel Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Legendary Green Steel Falchion"
+
+[[recipe.item]]
+name = "Legendary Green Steel Goggles"
+
+[[recipe.item]]
+name = "Legendary Green Steel Great Crossbow"
+
+[[recipe.item]]
+name = "Legendary Green Steel Greataxe"
+
+[[recipe.item]]
+name = "Legendary Green Steel Greatclub"
+
+[[recipe.item]]
+name = "Legendary Green Steel Greatsword"
+
+[[recipe.item]]
+name = "Legendary Green Steel Hand Axe"
+
+[[recipe.item]]
+name = "Legendary Green Steel Handwraps"
+
+[[recipe.item]]
+name = "Legendary Green Steel Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Green Steel Heavy Mace"
+
+[[recipe.item]]
+name = "Legendary Green Steel Heavy Pick"
+
+[[recipe.item]]
+name = "Legendary Green Steel Helm"
+
+[[recipe.item]]
+name = "Legendary Green Steel Kama"
+
+[[recipe.item]]
+name = "Legendary Green Steel Khopesh"
+
+[[recipe.item]]
+name = "Legendary Green Steel Kukri"
+
+[[recipe.item]]
+name = "Legendary Green Steel Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Green Steel Light Hammer"
+
+[[recipe.item]]
+name = "Legendary Green Steel Light Mace"
+
+[[recipe.item]]
+name = "Legendary Green Steel Light Pick"
+
+[[recipe.item]]
+name = "Legendary Green Steel Longbow"
+
+[[recipe.item]]
+name = "Legendary Green Steel Longsword"
+
+[[recipe.item]]
+name = "Legendary Green Steel Maul"
+
+[[recipe.item]]
+name = "Legendary Green Steel Morningstar"
+
+[[recipe.item]]
+name = "Legendary Green Steel Necklace"
+
+[[recipe.item]]
+name = "Legendary Green Steel Quarterstaff"
+
+[[recipe.item]]
+name = "Legendary Green Steel Rapier"
+
+[[recipe.item]]
+name = "Legendary Green Steel Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Green Steel Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Green Steel Sceptre"
+
+[[recipe.item]]
+name = "Legendary Green Steel Scimitar"
+
+[[recipe.item]]
+name = "Legendary Green Steel Shortbow"
+
+[[recipe.item]]
+name = "Legendary Green Steel Shortsword"
+
+[[recipe.item]]
+name = "Legendary Green Steel Shuriken"
+
+[[recipe.item]]
+name = "Legendary Green Steel Sickle"
+
+[[recipe.item]]
+name = "Legendary Green Steel Throwing Axe"
+
+[[recipe.item]]
+name = "Legendary Green Steel Throwing Dagger"
+
+[[recipe.item]]
+name = "Legendary Green Steel Throwing Hammer"
+
+[[recipe.item]]
+name = "Legendary Green Steel Warhammer"
+
+[[recipe.item]]
+name = "Legendary Green Steel Weave Boots"
+
+[[recipe.item]]
+name = "Legendary Green Steel Weave Cloak"
+
+[[recipe.item]]
+name = "Legendary Green Steel Weave Gloves"
 
 [[recipe.ingredient]]
 ingredient = "Codex Rune"

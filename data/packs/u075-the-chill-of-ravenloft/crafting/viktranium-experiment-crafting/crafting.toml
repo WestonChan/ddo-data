@@ -596,8 +596,11 @@ Page section 'Woeful (weapon)' (Woeful): a Lamordia augment of this type fits on
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Viktranium_Experiment_crafting"
-read = "2026-11-04"
-note = "Creates an ML8 Calamitous weapon: +4 Enhancement Bonus and 1[W], Vampirism 1 (the Calamitous Sceptre has Quality Mystic Diversion +1% instead), Melancholic, Dolorous and Miserable weapon slots and a Red Augment Slot (thrown weapons also gain Returning). Bound to Account on Acquire, cannot have Mythic bonuses. Cost 5 each of Bleak Alternator, Conductor, Insulator and Resistor."
+read = "2026-11-29"
+note = """
+Creates an ML8 Calamitous weapon: +4 Enhancement Bonus and 1[W], Vampirism 1 (the Calamitous Sceptre has Quality Mystic Diversion +1% instead), Melancholic, Dolorous and Miserable weapon slots and a Red Augment Slot (thrown weapons also gain Returning). Bound to Account on Acquire, cannot have Mythic bonuses. Cost 5 each of Bleak Alternator, Conductor, Insulator and Resistor.
+
+2026-11-29: the crafting sections make Heroic Calamitous weapons for 5 each of four Bleak materials, Legendary Calamitous weapons for 25 each of four Legendary Bleak materials, and Legendary Cataclysmic weapons and shields with 25 Legendary Bleak Mementos extra. The output lists expand those tier and family names to 41 heroic Calamitous, 41 legendary Calamitous and 45 legendary Cataclysmic items. The Cataclysmic station is inside Relentless; these items are made, not only upgraded. Typed text, no screenshot."""
 
 [[citation]]
 field = "recipe"
@@ -648,6 +651,129 @@ option = "Heroic Calamitous weapon"
 tier = "heroic"
 step = "Weapon creation"
 
+[[recipe.item]]
+name = "Calamitous Bastard Sword"
+
+[[recipe.item]]
+name = "Calamitous Battle Axe"
+
+[[recipe.item]]
+name = "Calamitous Club"
+
+[[recipe.item]]
+name = "Calamitous Dagger"
+
+[[recipe.item]]
+name = "Calamitous Dart"
+
+[[recipe.item]]
+name = "Calamitous Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Calamitous Falchion"
+
+[[recipe.item]]
+name = "Calamitous Great Crossbow"
+
+[[recipe.item]]
+name = "Calamitous Greataxe"
+
+[[recipe.item]]
+name = "Calamitous Greatclub"
+
+[[recipe.item]]
+name = "Calamitous Greatsword"
+
+[[recipe.item]]
+name = "Calamitous Hand Axe"
+
+[[recipe.item]]
+name = "Calamitous Handwraps"
+
+[[recipe.item]]
+name = "Calamitous Heavy Crossbow"
+
+[[recipe.item]]
+name = "Calamitous Heavy Mace"
+
+[[recipe.item]]
+name = "Calamitous Heavy Pick"
+
+[[recipe.item]]
+name = "Calamitous Kama"
+
+[[recipe.item]]
+name = "Calamitous Khopesh"
+
+[[recipe.item]]
+name = "Calamitous Kukri"
+
+[[recipe.item]]
+name = "Calamitous Light Crossbow"
+
+[[recipe.item]]
+name = "Calamitous Light Hammer"
+
+[[recipe.item]]
+name = "Calamitous Light Mace"
+
+[[recipe.item]]
+name = "Calamitous Light Pick"
+
+[[recipe.item]]
+name = "Calamitous Longbow"
+
+[[recipe.item]]
+name = "Calamitous Longsword"
+
+[[recipe.item]]
+name = "Calamitous Maul"
+
+[[recipe.item]]
+name = "Calamitous Morningstar"
+
+[[recipe.item]]
+name = "Calamitous Quarterstaff"
+
+[[recipe.item]]
+name = "Calamitous Rapier"
+
+[[recipe.item]]
+name = "Calamitous Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Calamitous Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Calamitous Sceptre"
+
+[[recipe.item]]
+name = "Calamitous Scimitar"
+
+[[recipe.item]]
+name = "Calamitous Shortbow"
+
+[[recipe.item]]
+name = "Calamitous Shortsword"
+
+[[recipe.item]]
+name = "Calamitous Shuriken"
+
+[[recipe.item]]
+name = "Calamitous Sickle"
+
+[[recipe.item]]
+name = "Calamitous Throwing Axe"
+
+[[recipe.item]]
+name = "Calamitous Throwing Dagger"
+
+[[recipe.item]]
+name = "Calamitous Throwing Hammer"
+
+[[recipe.item]]
+name = "Calamitous Warhammer"
+
 [[recipe]]
 note = """
 Creates an ML34 Calamitous weapon (+15 Enhancement, 5.8[W], Melancholic, Dolorous, Miserable and Woeful weapon slots plus Orange and Purple slots, Bound to Account on Acquire, no Mythic bonuses); no augment counterpart.
@@ -656,6 +782,129 @@ Creates an ML34 Calamitous weapon: +15 Enhancement Bonus, 5.8[W] with +2 (one-ha
 option = "Legendary Calamitous weapon"
 tier = "legendary"
 step = "Weapon creation"
+
+[[recipe.item]]
+name = "Legendary Calamitous Bastard Sword"
+
+[[recipe.item]]
+name = "Legendary Calamitous Battle Axe"
+
+[[recipe.item]]
+name = "Legendary Calamitous Club"
+
+[[recipe.item]]
+name = "Legendary Calamitous Dagger"
+
+[[recipe.item]]
+name = "Legendary Calamitous Dart"
+
+[[recipe.item]]
+name = "Legendary Calamitous Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Legendary Calamitous Falchion"
+
+[[recipe.item]]
+name = "Legendary Calamitous Great Crossbow"
+
+[[recipe.item]]
+name = "Legendary Calamitous Greataxe"
+
+[[recipe.item]]
+name = "Legendary Calamitous Greatclub"
+
+[[recipe.item]]
+name = "Legendary Calamitous Greatsword"
+
+[[recipe.item]]
+name = "Legendary Calamitous Hand Axe"
+
+[[recipe.item]]
+name = "Legendary Calamitous Handwraps"
+
+[[recipe.item]]
+name = "Legendary Calamitous Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Calamitous Heavy Mace"
+
+[[recipe.item]]
+name = "Legendary Calamitous Heavy Pick"
+
+[[recipe.item]]
+name = "Legendary Calamitous Kama"
+
+[[recipe.item]]
+name = "Legendary Calamitous Khopesh"
+
+[[recipe.item]]
+name = "Legendary Calamitous Kukri"
+
+[[recipe.item]]
+name = "Legendary Calamitous Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Calamitous Light Hammer"
+
+[[recipe.item]]
+name = "Legendary Calamitous Light Mace"
+
+[[recipe.item]]
+name = "Legendary Calamitous Light Pick"
+
+[[recipe.item]]
+name = "Legendary Calamitous Longbow"
+
+[[recipe.item]]
+name = "Legendary Calamitous Longsword"
+
+[[recipe.item]]
+name = "Legendary Calamitous Maul"
+
+[[recipe.item]]
+name = "Legendary Calamitous Morningstar"
+
+[[recipe.item]]
+name = "Legendary Calamitous Quarterstaff"
+
+[[recipe.item]]
+name = "Legendary Calamitous Rapier"
+
+[[recipe.item]]
+name = "Legendary Calamitous Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Calamitous Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Calamitous Sceptre"
+
+[[recipe.item]]
+name = "Legendary Calamitous Scimitar"
+
+[[recipe.item]]
+name = "Legendary Calamitous Shortbow"
+
+[[recipe.item]]
+name = "Legendary Calamitous Shortsword"
+
+[[recipe.item]]
+name = "Legendary Calamitous Shuriken"
+
+[[recipe.item]]
+name = "Legendary Calamitous Sickle"
+
+[[recipe.item]]
+name = "Legendary Calamitous Throwing Axe"
+
+[[recipe.item]]
+name = "Legendary Calamitous Throwing Dagger"
+
+[[recipe.item]]
+name = "Legendary Calamitous Throwing Hammer"
+
+[[recipe.item]]
+name = "Legendary Calamitous Warhammer"
 
 [[recipe]]
 option = "Melancholic Flames"
@@ -3976,6 +4225,141 @@ Crafted at the Wicked workbench (raid Relentless or Ludendorf Wax Museum). Same 
 option = "Legendary Cataclysmic weapon or shield"
 tier = "legendary"
 step = "Weapon creation"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Bastard Sword"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Battle Axe"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Buckler"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Burning Sceptre"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Club"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Dagger"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Dart"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Falchion"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Great Crossbow"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Greataxe"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Greatclub"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Greatsword"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Hand Axe"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Handwraps"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Heavy Mace"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Heavy Pick"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Kama"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Khopesh"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Kukri"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Large Shield"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Light Hammer"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Light Mace"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Light Pick"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Longbow"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Longsword"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Maul"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Morningstar"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Quarterstaff"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Rapier"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Scimitar"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Shortbow"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Shortsword"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Shuriken"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Sickle"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Small Shield"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Throwing Axe"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Throwing Dagger"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Throwing Hammer"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Tower Shield"
+
+[[recipe.item]]
+name = "Legendary Cataclysmic Warhammer"
 
 [[recipe.ingredient]]
 ingredient = "Legendary Bleak Memento"

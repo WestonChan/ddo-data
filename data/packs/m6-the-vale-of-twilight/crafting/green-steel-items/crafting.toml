@@ -430,6 +430,24 @@ Altar of Devastation page, first "Additional Effects" table headed "Weapon Attri
 
 [[citation]]
 field = "recipe"
+url = "https://ddowiki.com/page/Altar_of_Fecundity_-_Manufactured_Ingredient_Recipes"
+read = "2026-11-29"
+note = "The Green Steel Scepter row (Ore of Travail, Blue Taper, Wondrous Jewel, Signet Stone, Eberron Energy Cell) makes the weapon named Green Steel Sceptre in the data. The spelling differs, not the item. Spot checks also confirmed Green Steel Hand Axe, Green Steel Kukri and Green Steel Warhammer."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Green_Steel_Sceptre"
+read = "2026-11-29"
+note = "The Green Steel Sceptre item page identifies a Club, ML12, at the Altar of Fecundity and shows the Green Steel Scepter recipe tree with Ore of Travail, Blue Taper, Wondrous Jewel, Shavarath Signet Stone and Eberron Energy Cell. Typed text, no screenshot."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Green_Steel_weapons"
+read = "2026-11-29"
+note = "The blank weapon list names Green Steel Sceptre (1.5[1d6], 20/x2)."
+
+[[citation]]
+field = "recipe"
 url = "https://ddowiki.com/page/Altar_of_Fecundity_-_Raw_Ingredient_Recipes"
 read = "2026-11-04"
 note = """
@@ -1829,6 +1847,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Scepter blank, an item rather than an augment."
 option = "Green Steel Scepter"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Sceptre"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"

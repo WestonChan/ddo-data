@@ -58,7 +58,7 @@ Items to Consume column: 'Thread of Fate x 50' and 'Empty Soul Vessel' (no count
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Cauldron_of_Cadence"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact Bonus to Charisma. The consumed item drops in Too Hot to Handle. The augment's set bonus overrides the item's own set bonus when slotted in a set item.
 
@@ -100,7 +100,21 @@ Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipp
 
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Wisdom. The consumed item drops in Too Hot to Handle. The augment's set bonus overrides the item's own set bonus when slotted in a set item.
 
-Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Constitution. The consumed item drops in Legendary Lord of Blades. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
+Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Constitution. The consumed item drops in Legendary Lord of Blades. The augment's set bonus overrides the item's own set bonus when slotted in a set item.
+
+2026-11-29: Ferrocrystal Weaponry is made for 20 Chunks of Ferrocrystal at ML5, and Legendary Ferrocrystal Weaponry for 20 Legendary Chunks at ML29. The page says every standard weapon type, without individual rows. Each output list has 40 Ferrocrystal weapons and the Prince's and Queen's Sceptres of its tier. Typed text."""
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:The_Prince%27s_Sceptre"
+read = "2026-11-29"
+note = "Location: turn in 20 Chunks of Ferrocrystal at the Cauldron of Cadence. The Queen's Sceptre follows the same pattern; its page was not loaded."
+
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:The_Legendary_Queen%27s_Sceptre"
+read = "2026-11-29"
+note = "Location: turn in 20 Legendary Chunks of Ferrocrystal at the Cauldron of Cadence, minimum level 29. The Legendary Prince's Sceptre follows the same pattern; its page was not loaded."
 
 [[citation]]
 url = "https://ddowiki.com/page/Ferrocrystal_Weaponry"
@@ -113,11 +127,263 @@ option = "Ferrocrystal Weaponry"
 tier = "heroic"
 step = "Ferrocrystal weaponry"
 
+[[recipe.item]]
+name = "Ferrocrystal Bastard Sword"
+
+[[recipe.item]]
+name = "Ferrocrystal Battle Axe"
+
+[[recipe.item]]
+name = "Ferrocrystal Club"
+
+[[recipe.item]]
+name = "Ferrocrystal Dagger"
+
+[[recipe.item]]
+name = "Ferrocrystal Dart"
+
+[[recipe.item]]
+name = "Ferrocrystal Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Ferrocrystal Falchion"
+
+[[recipe.item]]
+name = "Ferrocrystal Great Crossbow"
+
+[[recipe.item]]
+name = "Ferrocrystal Greataxe"
+
+[[recipe.item]]
+name = "Ferrocrystal Greatclub"
+
+[[recipe.item]]
+name = "Ferrocrystal Greatsword"
+
+[[recipe.item]]
+name = "Ferrocrystal Hand Axe"
+
+[[recipe.item]]
+name = "Ferrocrystal Handwraps"
+
+[[recipe.item]]
+name = "Ferrocrystal Heavy Crossbow"
+
+[[recipe.item]]
+name = "Ferrocrystal Heavy Mace"
+
+[[recipe.item]]
+name = "Ferrocrystal Heavy Pick"
+
+[[recipe.item]]
+name = "Ferrocrystal Kama"
+
+[[recipe.item]]
+name = "Ferrocrystal Khopesh"
+
+[[recipe.item]]
+name = "Ferrocrystal Kukri"
+
+[[recipe.item]]
+name = "Ferrocrystal Light Crossbow"
+
+[[recipe.item]]
+name = "Ferrocrystal Light Hammer"
+
+[[recipe.item]]
+name = "Ferrocrystal Light Mace"
+
+[[recipe.item]]
+name = "Ferrocrystal Light Pick"
+
+[[recipe.item]]
+name = "Ferrocrystal Longbow"
+
+[[recipe.item]]
+name = "Ferrocrystal Longsword"
+
+[[recipe.item]]
+name = "Ferrocrystal Maul"
+
+[[recipe.item]]
+name = "Ferrocrystal Morningstar"
+
+[[recipe.item]]
+name = "Ferrocrystal Quarterstaff"
+
+[[recipe.item]]
+name = "Ferrocrystal Rapier"
+
+[[recipe.item]]
+name = "Ferrocrystal Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Ferrocrystal Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Ferrocrystal Scimitar"
+
+[[recipe.item]]
+name = "Ferrocrystal Shortbow"
+
+[[recipe.item]]
+name = "Ferrocrystal Shortsword"
+
+[[recipe.item]]
+name = "Ferrocrystal Shuriken"
+
+[[recipe.item]]
+name = "Ferrocrystal Sickle"
+
+[[recipe.item]]
+name = "Ferrocrystal Throwing Axe"
+
+[[recipe.item]]
+name = "Ferrocrystal Throwing Dagger"
+
+[[recipe.item]]
+name = "Ferrocrystal Throwing Hammer"
+
+[[recipe.item]]
+name = "Ferrocrystal Warhammer"
+
+[[recipe.item]]
+name = "The Prince's Sceptre"
+
+[[recipe.item]]
+name = "The Queen's Sceptre"
+
 [[recipe]]
 note = "Yields a Ferrocrystal weapon crafted at ML 29. A named weapon, not an augment; no augment counterpart."
 option = "Legendary Ferrocrystal Weaponry"
 tier = "legendary"
 step = "Ferrocrystal weaponry"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Bastard Sword"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Battle Axe"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Club"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Dagger"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Dart"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Falchion"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Great Crossbow"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Greataxe"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Greatclub"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Greatsword"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Hand Axe"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Handwraps"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Heavy Mace"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Heavy Pick"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Kama"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Khopesh"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Kukri"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Light Hammer"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Light Mace"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Light Pick"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Longbow"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Longsword"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Maul"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Morningstar"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Quarterstaff"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Rapier"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Scimitar"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Shortbow"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Shortsword"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Shuriken"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Sickle"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Throwing Axe"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Throwing Dagger"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Throwing Hammer"
+
+[[recipe.item]]
+name = "Legendary Ferrocrystal Warhammer"
+
+[[recipe.item]]
+name = "The Legendary Prince's Sceptre"
+
+[[recipe.item]]
+name = "The Legendary Queen's Sceptre"
 
 [[recipe]]
 note = """

@@ -68,13 +68,15 @@ All eleven legendary rows. Plus the base item per recipe, kept on the recipe (se
 [[citation]]
 field = "recipe"
 url = "https://ddowiki.com/page/Unholy_Defiler_of_the_Hidden_Hand"
-read = "2026-11-04"
+read = "2026-11-29"
 note = """
 The page names Defiled Azure Tower (the heroic item, link Item:Defiled_Azure_Tower) as this recipe's base item, where every other legendary row names the Legendary version.
 
 Legendary weapons can be further upgraded at the Esoteric Table in Fire Over Morgrave to a 'Truly Vile Weapon': this removes Taint of Evil (and adds Warp Souls).
 
-The page names Defiled Azure Tower (the heroic item, link Item:Defiled_Azure_Tower) as this recipe's base item, where every other legendary row names the Legendary version; the pattern suggests Legendary Azure Tower."""
+The page names Defiled Azure Tower (the heroic item, link Item:Defiled_Azure_Tower) as this recipe's base item, where every other legendary row names the Legendary version; the pattern suggests Legendary Azure Tower.
+
+2026-11-29: the typed 'Defiled Reliquary <Weapon>' and 'Legendary Defiled Reliquary <Weapon>' rows each expand to the 50 weapons of their tier. They consume the corresponding Shining Reliquary weapon and 6 or 12 each of the four Dusts of Vile Darkness. Individual weapon rows are not printed. The Azure Tower discrepancy above is recorded without changing an item. Spot checks confirmed Defiled Azure Buckler, Desolation Spectacles and Beltstrap of Forbidden Tomes."""
 
 [[citation]]
 url = "https://ddowiki.com/page/Defiled_Reliquary_Weaponry"
@@ -86,6 +88,156 @@ note = "All recipe facts are on this page. Introduced in Update 61 to upgrade Ve
 option = "Defiled Reliquary <Weapon>"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Defiled Reliquary Bastard Sword"
+
+[[recipe.item]]
+name = "Defiled Reliquary Battle Axe"
+
+[[recipe.item]]
+name = "Defiled Reliquary Blessed Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Booming Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Burning Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Caustic Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Club"
+
+[[recipe.item]]
+name = "Defiled Reliquary Dagger"
+
+[[recipe.item]]
+name = "Defiled Reliquary Dart"
+
+[[recipe.item]]
+name = "Defiled Reliquary Deathly Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Defiled Reliquary Falchion"
+
+[[recipe.item]]
+name = "Defiled Reliquary Freezing Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Gleaming Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Great Crossbow"
+
+[[recipe.item]]
+name = "Defiled Reliquary Greataxe"
+
+[[recipe.item]]
+name = "Defiled Reliquary Greatclub"
+
+[[recipe.item]]
+name = "Defiled Reliquary Greatsword"
+
+[[recipe.item]]
+name = "Defiled Reliquary Hand Axe"
+
+[[recipe.item]]
+name = "Defiled Reliquary Handwraps"
+
+[[recipe.item]]
+name = "Defiled Reliquary Heavy Crossbow"
+
+[[recipe.item]]
+name = "Defiled Reliquary Heavy Mace"
+
+[[recipe.item]]
+name = "Defiled Reliquary Heavy Pick"
+
+[[recipe.item]]
+name = "Defiled Reliquary Kama"
+
+[[recipe.item]]
+name = "Defiled Reliquary Khopesh"
+
+[[recipe.item]]
+name = "Defiled Reliquary Kinetic Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Kukri"
+
+[[recipe.item]]
+name = "Defiled Reliquary Light Crossbow"
+
+[[recipe.item]]
+name = "Defiled Reliquary Light Hammer"
+
+[[recipe.item]]
+name = "Defiled Reliquary Light Mace"
+
+[[recipe.item]]
+name = "Defiled Reliquary Light Pick"
+
+[[recipe.item]]
+name = "Defiled Reliquary Longbow"
+
+[[recipe.item]]
+name = "Defiled Reliquary Longsword"
+
+[[recipe.item]]
+name = "Defiled Reliquary Maul"
+
+[[recipe.item]]
+name = "Defiled Reliquary Mending Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Morningstar"
+
+[[recipe.item]]
+name = "Defiled Reliquary Quarterstaff"
+
+[[recipe.item]]
+name = "Defiled Reliquary Rapier"
+
+[[recipe.item]]
+name = "Defiled Reliquary Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Defiled Reliquary Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Defiled Reliquary Scimitar"
+
+[[recipe.item]]
+name = "Defiled Reliquary Shocking Sceptre"
+
+[[recipe.item]]
+name = "Defiled Reliquary Shortbow"
+
+[[recipe.item]]
+name = "Defiled Reliquary Shortsword"
+
+[[recipe.item]]
+name = "Defiled Reliquary Shuriken"
+
+[[recipe.item]]
+name = "Defiled Reliquary Sickle"
+
+[[recipe.item]]
+name = "Defiled Reliquary Throwing Axe"
+
+[[recipe.item]]
+name = "Defiled Reliquary Throwing Dagger"
+
+[[recipe.item]]
+name = "Defiled Reliquary Throwing Hammer"
+
+[[recipe.item]]
+name = "Defiled Reliquary Warhammer"
 
 [[recipe]]
 note = "Upgrades Azure Buckler into Defiled Azure Buckler, a new item; no augment counterpart, and Maetrim has no augment family for this system."
@@ -131,6 +283,156 @@ Legendary weapons can be further upgraded at the Esoteric Table in Fire Over Mor
 option = "Legendary Defiled Reliquary <Weapon>"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Bastard Sword"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Battle Axe"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Blessed Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Booming Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Burning Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Caustic Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Club"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Dagger"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Dart"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Deathly Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Dwarven Waraxe"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Falchion"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Freezing Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Gleaming Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Great Crossbow"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Greataxe"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Greatclub"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Greatsword"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Hand Axe"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Handwraps"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Heavy Mace"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Heavy Pick"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Kama"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Khopesh"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Kinetic Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Kukri"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Light Hammer"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Light Mace"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Light Pick"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Longbow"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Longsword"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Maul"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Mending Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Morningstar"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Quarterstaff"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Rapier"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Repeating Heavy Crossbow"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Repeating Light Crossbow"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Scimitar"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Shocking Sceptre"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Shortbow"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Shortsword"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Shuriken"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Sickle"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Throwing Axe"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Throwing Dagger"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Throwing Hammer"
+
+[[recipe.item]]
+name = "Legendary Defiled Reliquary Warhammer"
 
 [[recipe]]
 note = "Upgrades Legendary Azure Buckler into Legendary Defiled Azure Buckler, a new item; no augment counterpart, and Maetrim has no augment family for this system."
