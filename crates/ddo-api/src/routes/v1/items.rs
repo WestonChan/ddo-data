@@ -40,6 +40,8 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
 
 declare_query_parameters! {
     pub(super) struct ItemFilters {
+        #[serde(default)]
+        pub slug: EntityFilter<true>,
         #[serde(default, deserialize_with = "repeated_key_values")]
         pub slot: Vec<String>,
         #[serde(default, deserialize_with = "repeated_key_values")]
@@ -87,6 +89,7 @@ declare_query_parameters! {
         pub view: Option<String>,
     }
     vocabularies: {
+        slug => ItemSlugs, "Repeat current or redirected slugs or numeric ids from /v1/items to match any; unknown values are ignored and omitted applies no filter.",
         slot => EquipmentSlots, "Repeat equipment slot names from /v1/equipment-slots to match any; omitted applies no filter.",
         category => ItemCategories, "Repeat Armor, Shield, Weapon, Jewelry or Clothing to match any; omitted applies no filter.",
         attack_ability => WeaponAbilities, "Repeat exact names from /v1/weapon-abilities to match a weapon's attack abilities; omitted applies no filter.",
@@ -99,7 +102,7 @@ declare_query_parameters! {
         quest => Quests, "Repeat current or redirected slugs or numeric ids from /v1/quests to match their item drops; omitted applies no filter.",
         quest_chain => QuestChains, "Repeat current or redirected slugs or numeric ids from /v1/quest-chains to match end rewards; omitted applies no filter.",
         saga => Sagas, "Repeat current or redirected slugs or numeric ids from /v1/sagas to match end rewards; omitted applies no filter.",
-        view => ItemViews, "Use `summary` (default) for compact rows or `full` for detail records; full pages cap at 50 rows."; example = "full",
+        view => RecordViews, "Use `summary` (default) for compact rows or `full` for detail records; full pages cap at 50 rows."; example = "full",
     }
     matchable: ["attack_ability", "damage_ability", "socket", "pack", "crafting_system", "set", "quest", "quest_chain", "saga", "bonus"]
     single_value_match: ["slot", "category", "material"]
@@ -109,7 +112,11 @@ pub(super) fn item_categories_vocabulary() -> VocabularySource {
     VocabularySource::of_names(ItemCategory::ALL.iter().map(|category| category.as_str()))
 }
 
-pub(super) fn item_views_vocabulary() -> VocabularySource {
+pub(super) fn item_slugs_vocabulary() -> VocabularySource {
+    VocabularySource::new("slug", &["slug"], "SELECT slug FROM items").for_entities(ddo_model::enums::EntityKind::Item)
+}
+
+pub(super) fn record_views_vocabulary() -> VocabularySource {
     VocabularySource::of_names(["summary", "full"])
 }
 
@@ -206,6 +213,9 @@ async fn items(
                 query.limit = Some(query.limit.unwrap_or(50).min(50));
             }
             let mut where_clause = WhereClause::default();
+            if filters.slug.is_present() {
+                where_clause.add_bound_list_condition("i.id IN (?)", filters.slug.ids().iter().copied());
+            }
             if filters.include_legacy != Some(true) {
                 where_clause.add_condition("NOT i.is_legacy");
             }

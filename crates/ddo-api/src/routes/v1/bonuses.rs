@@ -1,13 +1,13 @@
 use super::vocabularies::VocabularySource;
 use crate::db::{
-    clamped_page, effects_via_with_link_order, json_row, json_rows, like_escaped_text, notes_for_owners, paged_query,
+    effects_via_with_link_order, json_row, json_rows, like_escaped_text, notes_for_owners, paged_query,
     paged_table_json, ListPage, TableListSource, WhereClause,
 };
 use crate::effect_names::{effect_name_search_sql, matched_alias_sql};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
 use crate::query::{
-    declare_list_parameters, declare_query_parameters, ApiFilterQuery, ApiQuery, EffectSlugParameters,
+    declare_list_parameters, declare_query_parameters, ApiFilterQuery, ApiQuery, EffectSlugParameters, EntityFilter,
     EFFECT_NAME_SEARCH,
 };
 use crate::state::AppState;
@@ -61,10 +61,42 @@ async fn bonus_types(State(state): State<AppState>, ApiQuery(query, _): ApiQuery
 declare_query_parameters! {
     pub(super) struct EffectFilters {
         pub kind: Option<String>,
+        #[serde(default)]
+        pub slug: EntityFilter<true>,
+        pub view: Option<String>,
+        pub items_limit: Option<i64>,
+        pub items_offset: Option<i64>,
+        pub augments_limit: Option<i64>,
+        pub augments_offset: Option<i64>,
+        pub set_tiers_limit: Option<i64>,
+        pub set_tiers_offset: Option<i64>,
+        pub include_legacy: Option<bool>,
     }
     vocabularies: {
+        slug => EffectSlugs, "Repeat current or redirected slugs or numeric ids from /v1/effects to match any; unknown values are ignored and omitted applies no filter.",
+        view => RecordViews, "Use `summary` (default) for compact rows or `full` for detail records; full pages cap at 50 rows."; example = "full",
         kind => EffectKinds, "Keep effect, group or stat rows only; omitted includes every kind.",
     }
+}
+
+impl EffectFilters {
+    fn carrier_pages(&self) -> BacklinkPages {
+        BacklinkPages {
+            items_limit: self.items_limit,
+            items_offset: self.items_offset,
+            augments_limit: self.augments_limit,
+            augments_offset: self.augments_offset,
+            set_tiers_limit: self.set_tiers_limit,
+            set_tiers_offset: self.set_tiers_offset,
+            include_legacy: self.include_legacy,
+        }
+    }
+}
+
+pub(super) fn effect_slugs_vocabulary() -> VocabularySource {
+    VocabularySource::new("slug", &["slug"], "SELECT slug FROM effects")
+        .served_by("/v1/effects", "effects")
+        .for_entities(ddo_model::enums::EntityKind::Effect)
 }
 
 const EFFECT_KINDS: [&str; 3] = ["stat", "effect", "group"];
@@ -109,19 +141,26 @@ declare_list_parameters!(
     path = "/v1/effects",
     tag = "bonuses",
     summary = "List effects, groups and stats",
-    description = "Lists every effect, group and stat with carrier counts, types and a detail path.",
-    params(EffectsParameters, EffectFilters),
-    responses((status = 200, description = "Paged effect vocabulary", body = crate::routes::v1::response_schemas::EffectsPageResponse),
+    description = "Lists effects, groups and stats as summaries with carrier counts or full detail records with paged carriers.",
+    params(EffectsParameters, EffectFilters, BacklinkPages),
+    responses((status = 200, description = "`total`, `limit`, `offset` and the `effects` page", body = crate::routes::v1::response_schemas::EffectsPageResponse),
         (status = 400, description = "Invalid kind or query", body = crate::error::ErrorBody))
 )]
 async fn effects(
     State(state): State<AppState>,
-    ApiQuery(query, filters): ApiQuery<EffectFilters>,
+    ApiQuery(mut query, filters): ApiQuery<EffectFilters>,
 ) -> Result<Json<Value>, ApiError> {
     state
         .read_db(move |db| {
             let filters = filters.validated(db)?;
+            let full_view = filters.view.as_deref() == Some("full");
+            if full_view {
+                query.limit = Some(query.limit.unwrap_or(50).min(50));
+            }
             let mut where_clause = WhereClause::default();
+            if filters.slug.is_present() {
+                where_clause.add_bound_list_condition("listed.id IN (?)", filters.slug.ids().iter().copied());
+            }
             if let Some(kind) = &filters.kind {
                 where_clause.add_bound_condition("kind = ?", kind.clone());
             }
@@ -157,6 +196,14 @@ async fn effects(
                 EFFECTS_SORT_FIELDS,
                 &where_clause,
             )?;
+            if full_view {
+                let pages = filters.carrier_pages();
+                for effect in &mut page.rows {
+                    let id = effect["id"].as_i64().ok_or_else(|| anyhow::anyhow!("listed effect has no numeric id"))?;
+                    *effect = effect_record(db, id, &pages)?;
+                }
+                return Ok(Json(page.into_json("effects")));
+            }
             let types = json_rows(db, EFFECT_TYPES_SQL, [])?;
             let mut types_by_row: HashMap<(String, i64), Vec<Value>> = HashMap::new();
             let mut aliases_by_effect: HashMap<i64, Vec<Value>> = HashMap::new();
@@ -189,6 +236,15 @@ declare_query_parameters! {
         pub set_tiers_limit: Option<i64>,
         pub set_tiers_offset: Option<i64>,
         pub include_legacy: Option<bool>,
+    }
+    parameters: {
+        items_limit => "Maximum items per effect; defaults to 100, clamps to 0–10000, and 0 returns no rows.",
+        items_offset => "Items to skip per effect; defaults to 0 and negative values clamp to 0.",
+        augments_limit => "Maximum augments per effect; defaults to 100, clamps to 0–10000, and 0 returns no rows.",
+        augments_offset => "Augments to skip per effect; defaults to 0 and negative values clamp to 0.",
+        set_tiers_limit => "Maximum set tiers per effect; defaults to 100, clamps to 0–10000, and 0 returns no rows.",
+        set_tiers_offset => "Set tiers to skip per effect; defaults to 0 and negative values clamp to 0.",
+        include_legacy => "Use true to include legacy items in each effect's carrier links; defaults to false.",
     }
 }
 
@@ -227,7 +283,7 @@ fn carrier_pages(
     db: &Connection,
     kind: &str,
     id: i64,
-    pages: BacklinkPages,
+    pages: &BacklinkPages,
 ) -> Result<(Value, Value, Value), ApiError> {
     let mut bonuses_by_link: HashMap<(String, i64, i64), Vec<Value>> = HashMap::new();
     if kind != "stat" {
@@ -332,7 +388,8 @@ fn carrier_pages(
                 limit: Option<i64>,
                 offset: Option<i64>|
      -> Result<ListPage, ApiError> {
-        let (limit, offset) = clamped_page(limit, offset);
+        let limit = limit.unwrap_or(100).clamp(0, 10_000);
+        let offset = offset.unwrap_or(0).max(0);
         let link_rows = json_rows(
             db,
             &format!(
@@ -414,14 +471,7 @@ fn carrier_pages(
 #[utoipa::path(
     get, path = "/v1/effects/{slug}", tag = "bonuses", summary = "Get an effect",
     description = "Returns an effect, group or stat with its aliases, bonus and damage rules, tier group and paged carriers, one row per owner with its lines.",
-    params(EffectSlugParameters,
-        ("items_limit" = Option<i64>, Query, description = "Maximum items in this page."),
-        ("items_offset" = Option<i64>, Query, description = "Items to skip before this page."),
-        ("augments_limit" = Option<i64>, Query, description = "Maximum augments in this page."),
-        ("augments_offset" = Option<i64>, Query, description = "Augments to skip before this page."),
-        ("set_tiers_limit" = Option<i64>, Query, description = "Maximum set tiers in this page."),
-        ("set_tiers_offset" = Option<i64>, Query, description = "Set tiers to skip before this page."),
-        ("include_legacy" = Option<bool>, Query, description = "Use true to include legacy items in carrier links.")),
+    params(EffectSlugParameters, BacklinkPages),
     responses((status = 200, description = "Effect and paged carriers", body = crate::routes::v1::response_schemas::EffectsDetailResponse),
         (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No effect has this slug or numeric id", body = crate::error::ErrorBody))
 )]
@@ -433,69 +483,72 @@ async fn effect_detail(
     state
         .read_db(move |db| {
             let pages = pages.validated(db)?;
-            let mut family = json_row(
-                db,
-                "SELECT id, name, is_stat, is_group, category, verbose_name_template, description_template, wiki_url,
-                    default_value, default_value2, tier_group_id, tier FROM effects WHERE id = ?1",
-                [id],
-            )?;
-            family["notes"] = Value::Array(notes_for_owners(db, "effects", &[id])?.remove(&id).unwrap_or_default());
-            family["aliases"] = Value::Array(json_rows(
-                db,
-                "SELECT name, slug, verbose_name_template FROM effect_aliases WHERE effect_id = ?1 ORDER BY sort_order",
-                [id],
-            )?);
-            family["kind"] = Value::String(
-                if family["is_stat"] == 1 {
-                    "stat"
-                } else if family["is_group"] == 1 {
-                    "group"
-                } else {
-                    "effect"
-                }
-                .to_string(),
-            );
-            family.as_object_mut().expect("effect object").remove("is_stat");
-            family.as_object_mut().expect("effect object").remove("is_group");
-            family["bonuses"] = Value::Array(json_rows(
-                db,
-                "SELECT s.name AS target, CASE WHEN s.is_group = 1 THEN 'group' ELSE 'stat' END AS target_kind,
-                        bt.name AS bonus_type, es.amount_from, es.constant, es.scale, es.rounding
-               FROM effect_bonuses es JOIN effects s ON s.id = es.target_effect_id
-               LEFT JOIN bonus_types bt ON bt.id = es.bonus_type_id
-              WHERE es.effect_id = ?1 ORDER BY es.sort_order",
-                [id],
-            )?);
-            family["damage"] = Value::Array(json_rows(
-                db,
-                "SELECT t.name AS trigger, dt.name AS damage_type, ed.dice_number, ed.dice_sides,
-                        ed.dice_bonus, ed.amount_from, ed.scale FROM effect_damage ed
-                  JOIN triggers t ON t.id = ed.trigger_id JOIN damage_types dt ON dt.id = ed.damage_type_id
-                 WHERE ed.effect_id = ?1 ORDER BY ed.sort_order",
-                [id],
-            )?);
-            let tier_group_id = family["tier_group_id"].as_i64();
-            let tier_rank = family["tier"].clone();
-            family.as_object_mut().expect("effect object").remove("tier_group_id");
-            family["tier"] = if let Some(tier_group_id) = tier_group_id {
-                let mut tier =
-                    json_row(db, "SELECT name AS `group` FROM effect_tier_groups WHERE id = ?1", [tier_group_id])?;
-                tier["steps"] = Value::Array(json_rows(
-                    db,
-                    "SELECT id, name, tier AS rank FROM effects WHERE tier_group_id = ?1 ORDER BY tier",
-                    [tier_group_id],
-                )?);
-                tier["rank"] = tier_rank;
-                tier
-            } else {
-                Value::Null
-            };
-            let kind = family["kind"].as_str().unwrap_or("effect");
-            let (items, augments, set_tiers) = carrier_pages(db, kind, id, pages)?;
-            family["items"] = items;
-            family["augments"] = augments;
-            family["set_tiers"] = set_tiers;
-            Ok(Json(family))
+            Ok(Json(effect_record(db, id, &pages)?))
         })
         .await
+}
+
+fn effect_record(db: &Connection, id: i64, pages: &BacklinkPages) -> Result<Value, ApiError> {
+    let mut effect = json_row(
+        db,
+        "SELECT id, name, is_stat, is_group, category, verbose_name_template, description_template, wiki_url,
+            default_value, default_value2, tier_group_id, tier FROM effects WHERE id = ?1",
+        [id],
+    )?;
+    effect["notes"] = Value::Array(notes_for_owners(db, "effects", &[id])?.remove(&id).unwrap_or_default());
+    effect["aliases"] = Value::Array(json_rows(
+        db,
+        "SELECT name, slug, verbose_name_template FROM effect_aliases WHERE effect_id = ?1 ORDER BY sort_order",
+        [id],
+    )?);
+    effect["kind"] = Value::String(
+        if effect["is_stat"] == 1 {
+            "stat"
+        } else if effect["is_group"] == 1 {
+            "group"
+        } else {
+            "effect"
+        }
+        .to_string(),
+    );
+    effect.as_object_mut().expect("effect object").remove("is_stat");
+    effect.as_object_mut().expect("effect object").remove("is_group");
+    effect["bonuses"] = Value::Array(json_rows(
+        db,
+        "SELECT s.name AS target, CASE WHEN s.is_group = 1 THEN 'group' ELSE 'stat' END AS target_kind,
+            bt.name AS bonus_type, es.amount_from, es.constant, es.scale, es.rounding
+           FROM effect_bonuses es JOIN effects s ON s.id = es.target_effect_id
+           LEFT JOIN bonus_types bt ON bt.id = es.bonus_type_id
+          WHERE es.effect_id = ?1 ORDER BY es.sort_order",
+        [id],
+    )?);
+    effect["damage"] = Value::Array(json_rows(
+        db,
+        "SELECT t.name AS trigger, dt.name AS damage_type, ed.dice_number, ed.dice_sides,
+            ed.dice_bonus, ed.amount_from, ed.scale FROM effect_damage ed
+          JOIN triggers t ON t.id = ed.trigger_id JOIN damage_types dt ON dt.id = ed.damage_type_id
+         WHERE ed.effect_id = ?1 ORDER BY ed.sort_order",
+        [id],
+    )?);
+    let tier_group_id = effect["tier_group_id"].as_i64();
+    let tier_rank = effect["tier"].clone();
+    effect.as_object_mut().expect("effect object").remove("tier_group_id");
+    effect["tier"] = if let Some(tier_group_id) = tier_group_id {
+        let mut tier = json_row(db, "SELECT name AS `group` FROM effect_tier_groups WHERE id = ?1", [tier_group_id])?;
+        tier["steps"] = Value::Array(json_rows(
+            db,
+            "SELECT id, name, tier AS rank FROM effects WHERE tier_group_id = ?1 ORDER BY tier",
+            [tier_group_id],
+        )?);
+        tier["rank"] = tier_rank;
+        tier
+    } else {
+        Value::Null
+    };
+    let kind = effect["kind"].as_str().unwrap_or("effect");
+    let (items, augments, set_tiers) = carrier_pages(db, kind, id, pages)?;
+    effect["items"] = items;
+    effect["augments"] = augments;
+    effect["set_tiers"] = set_tiers;
+    Ok(effect)
 }

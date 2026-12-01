@@ -1,4 +1,5 @@
 mod common;
+
 use axum::body::Body;
 use axum::http::{header, Request, StatusCode};
 use ddo_api::drop_validation::{detail_has_unique_drop_locations, source_pack_names};
@@ -3296,11 +3297,12 @@ async fn openapi_carries_a_real_example_for_every_json_response() {
             for (name, named_example) in examples {
                 let example = &named_example["value"];
                 assert!(!example.is_null(), "GET {path}: {name} has no value");
-                let real_response = if path == "/v1/items" && name == "full" {
-                    get("/v1/items?view=full&limit=2").await.2
-                } else {
-                    sample_response_for(path, example).await
-                };
+                let real_response =
+                    if matches!(path.as_str(), "/v1/items" | "/v1/effects" | "/v1/sets") && name == "full" {
+                        get(&format!("{path}?view=full&limit=2")).await.2
+                    } else {
+                        sample_response_for(path, example).await
+                    };
                 assert_same_shape(&format!("GET {path} ({name})"), example, &real_response);
             }
         } else {
@@ -3684,6 +3686,16 @@ async fn every_scalar_list_column_and_filter_has_a_sort_key() {
             if ["q", "limit", "offset", "sort"].contains(&name)
                 || name.ends_with("_match")
                 || filter_only_toggles.contains(&name)
+                || (path == "/v1/effects"
+                    && matches!(
+                        name,
+                        "items_limit"
+                            | "items_offset"
+                            | "augments_limit"
+                            | "augments_offset"
+                            | "set_tiers_limit"
+                            | "set_tiers_offset"
+                    ))
             {
                 continue;
             }
@@ -6486,4 +6498,149 @@ async fn a_new_api_build_changes_every_etag_even_on_the_same_dataset() {
         .unwrap();
     let version: Value = serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap();
     assert_eq!(version["api_commit"], "bbbbbbb");
+}
+
+#[tokio::test]
+async fn batch_slug_filters_resolve_addresses_and_ignore_unknowns() {
+    let addresses = [("items", "legendary-cloak-of-winter"), ("effects", "striding"), ("sets", "the-inevitable-grave")];
+    let state = fixture_state_with_data_edits("batch-slug-filters", |root| {
+        let redirects = addresses
+            .iter()
+            .map(|(kind, slug)| {
+                format!(
+                    "[[redirect]]\nkind = {kind:?}\nfrom = \"former-{kind}\"\nto = {slug:?}\n\
+                     since = \"2026-11-30\"\n"
+                )
+            })
+            .collect::<String>();
+        std::fs::write(root.join("redirects.toml"), redirects).unwrap();
+    });
+    for (kind, slug) in addresses {
+        let (_, _, detail) = get_from(state.clone(), &format!("/v1/{kind}/{slug}")).await;
+        let (status, _, summary) = get_from(state.clone(), &format!("/v1/{kind}?slug={slug}")).await;
+        assert_eq!(status, StatusCode::OK, "{kind}: {summary}");
+        assert_eq!(summary["total"], 1, "{kind}: {summary}");
+        assert_eq!(summary[kind][0]["id"], detail["id"]);
+        for query in [
+            format!("slug=former-{kind}"),
+            format!("slug={}", detail["id"]),
+            format!("slug=%20{slug}%20&slug=&slug={slug}&slug=unknown-batch-slug"),
+        ] {
+            let (status, _, page) = get_from(state.clone(), &format!("/v1/{kind}?{query}")).await;
+            assert_eq!(status, StatusCode::OK, "{kind}?{query}: {page}");
+            assert_eq!(page, summary, "{kind}?{query}");
+        }
+        let (status, _, empty) = get_from(state.clone(), &format!("/v1/{kind}?slug=unknown-batch-slug")).await;
+        assert_eq!(status, StatusCode::OK, "{kind}: {empty}");
+        assert_eq!(empty["total"], 0);
+        assert_eq!(empty[kind], serde_json::json!([]));
+        let (_, _, unfiltered) = get_from(state.clone(), &format!("/v1/{kind}")).await;
+        let (_, _, blank) = get_from(state.clone(), &format!("/v1/{kind}?slug=%20&slug=")).await;
+        assert_eq!(blank, unfiltered);
+    }
+}
+
+#[tokio::test]
+async fn batch_full_pages_match_modern_details_and_cap_at_fifty() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    let (_, _, document) = get_from(state.clone(), "/v1/openapi.json").await;
+    for (kind, slugs) in [
+        (
+            "items",
+            [
+                "legendary-docent-of-the-artblade",
+                "legendary-bracelets-of-flourishing-fauna",
+                "legendary-cloak-of-the-forests-blade",
+            ],
+        ),
+        ("effects", ["legendary-dust", "legendary-magma-surge-guard", "legendary-radiance"]),
+        ("sets", ["legendary-dreadkeeper", "legendary-feywild-dreamer", "legendary-profane-experiment"]),
+    ] {
+        let parameters =
+            slugs.iter().rev().map(|slug| ("slug", *slug)).chain([("slug", "unknown-batch-slug")]).collect::<Vec<_>>();
+        let query = serde_urlencoded::to_string(&parameters).unwrap();
+        let path = format!("/v1/{kind}");
+        let schema = &document["paths"][&path]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
+        let schemas = document["components"]["schemas"].as_object().unwrap();
+        for carrier_query in if kind == "effects" {
+            vec![
+                "",
+                "&items_limit=0&augments_limit=0&set_tiers_limit=0",
+                "&items_limit=2&items_offset=1&augments_limit=1&augments_offset=2\
+                 &set_tiers_limit=1&set_tiers_offset=1&include_legacy=true",
+            ]
+        } else {
+            vec![""]
+        } {
+            let (status, _, page) = get_from(state.clone(), &format!("{path}?{query}&view=full{carrier_query}")).await;
+            assert_eq!(status, StatusCode::OK, "{kind}: {page}");
+            assert_eq!(page["total"], 3, "{kind}: {page}");
+            let rows = page[kind].as_array().unwrap();
+            assert_eq!(rows.len(), 3);
+            assert!(rows.windows(2).all(|pair| pair[0]["name"].as_str() <= pair[1]["name"].as_str()));
+            response_matches_schema(&page, schema, schemas, &path).unwrap();
+            for row in rows {
+                let slug = row["slug"].as_str().unwrap();
+                assert!(slugs.contains(&slug), "{kind}: {slug}");
+                let (status, _, detail) =
+                    get_from(state.clone(), &format!("{path}/{slug}?{}", carrier_query.trim_start_matches('&'))).await;
+                assert_eq!(status, StatusCode::OK);
+                assert_eq!(*row, detail, "{kind}/{slug}{carrier_query}");
+            }
+            let (_, _, repeated) = get_from(state.clone(), &format!("{path}?{query}&view=full{carrier_query}")).await;
+            assert_eq!(page, repeated);
+        }
+        let (status, _, summary) = get_from(state.clone(), &format!("{path}?{query}")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(summary["total"], 3);
+        assert_eq!(summary[kind].as_array().unwrap().len(), 3);
+        for requested_limit in ["", "&limit=51", "&limit=10000"] {
+            let (status, _, page) = get_from(state.clone(), &format!("{path}?view=full{requested_limit}")).await;
+            assert_eq!(status, StatusCode::OK, "{kind}: {page}");
+            assert_eq!(page["limit"], 50);
+            assert_eq!(page[kind].as_array().unwrap().len(), 50);
+        }
+        let (_, _, page) =
+            get_from(state.clone(), &format!("{path}?{query}&view=full&sort=-name&limit=1&offset=1")).await;
+        assert_eq!(page["total"], 3);
+        assert_eq!(page["offset"], 1);
+        assert_eq!(page[kind][0]["slug"], summary[kind][1]["slug"]);
+    }
+}
+
+#[tokio::test]
+async fn effect_zero_carrier_limits_keep_totals_without_rows() {
+    let (_, _, default_detail) = get("/v1/effects/striding").await;
+    assert!(default_detail["items"]["total"].as_i64().unwrap() > 0);
+    let (status, _, detail) = get("/v1/effects/striding?items_limit=0&augments_limit=0&set_tiers_limit=0").await;
+    assert_eq!(status, StatusCode::OK);
+    for key in ["items", "augments", "set_tiers"] {
+        assert_eq!(detail[key]["limit"], 0, "{key}: {}", detail[key]);
+        assert_eq!(detail[key][key], serde_json::json!([]));
+        assert_eq!(detail[key]["total"], default_detail[key]["total"]);
+    }
+}
+
+#[tokio::test]
+async fn batch_view_documentation_shares_carrier_parameters_and_examples() {
+    let (_, _, document) = get("/v1/openapi.json").await;
+    let detail_parameters = document["paths"]["/v1/effects/{slug}"]["get"]["parameters"].as_array().unwrap();
+    let list_parameters = document["paths"]["/v1/effects"]["get"]["parameters"].as_array().unwrap();
+    for parameter in detail_parameters.iter().filter(|parameter| parameter["in"] == "query") {
+        assert_eq!(Some(parameter), list_parameters.iter().find(|listed| listed["name"] == parameter["name"]));
+    }
+    for kind in ["items", "effects", "sets"] {
+        let operation = &document["paths"][format!("/v1/{kind}")]["get"];
+        let parameters = operation["parameters"].as_array().unwrap();
+        let slug = parameters.iter().find(|parameter| parameter["name"] == "slug").unwrap();
+        assert_eq!(slug["x-unknown-values"], "ignore");
+        assert_eq!(slug["explode"], true);
+        let examples = &operation["responses"]["200"]["content"]["application/json"]["examples"];
+        for view in ["summary", "full"] {
+            assert!(
+                examples[view]["value"][kind].as_array().is_some_and(|rows| !rows.is_empty()),
+                "{kind}: missing {view} example"
+            );
+        }
+    }
 }

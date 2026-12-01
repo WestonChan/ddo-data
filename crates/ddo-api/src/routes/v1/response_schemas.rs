@@ -908,6 +908,7 @@ fn schema_matched_alias() -> RefOr<Schema> {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct EffectsPageResponse {
+    #[schema(schema_with = schema_effects_page_rows)]
     pub(crate) effects: Vec<EffectsPageResponseEffectsEntry>,
     pub(crate) limit: i64,
     pub(crate) offset: i64,
@@ -2363,6 +2364,7 @@ pub(crate) struct SetsPageResponseSetsEntry {
 pub(crate) struct SetsPageResponse {
     pub(crate) limit: i64,
     pub(crate) offset: i64,
+    #[schema(schema_with = schema_sets_page_rows)]
     pub(crate) sets: Vec<SetsPageResponseSetsEntry>,
     pub(crate) total: i64,
 }
@@ -2705,4 +2707,18 @@ pub(crate) struct QuestsDetailResponseAugmentsEntry {
     pub(crate) loot_type: String,
     pub(crate) min_level: i64,
     pub(crate) name: String,
+}
+
+fn schema_effects_page_rows() -> RefOr<Schema> {
+    AnyOfBuilder::new()
+        .item(<Vec<EffectsPageResponseEffectsEntry> as PartialSchema>::schema())
+        .item(<Vec<EffectsDetailResponse> as PartialSchema>::schema())
+        .into()
+}
+
+fn schema_sets_page_rows() -> RefOr<Schema> {
+    AnyOfBuilder::new()
+        .item(<Vec<SetsPageResponseSetsEntry> as PartialSchema>::schema())
+        .item(<Vec<SetsDetailResponse> as PartialSchema>::schema())
+        .into()
 }

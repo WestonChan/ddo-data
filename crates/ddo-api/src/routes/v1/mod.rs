@@ -54,11 +54,16 @@ pub(crate) use vocabularies::ValueVocabulary;
                        `any` (default) or `all`; `slot_match`, `category_match` and `material_match` return 400 \
                        because an item has one slot, category and material. Filter vocabulary counts exclude legacy items \
                        and are independent of active item filters. `q` matches a case-insensitive name substring unless \
-                       a route says otherwise. `limit` defaults to 100 and clamps to 1–10000, or 50 for the full item view; `offset` defaults to zero \
+                       a route says otherwise. `limit` defaults to 100 and clamps to 1–10000, or 50 for full item, effect and set views; `offset` defaults to zero \
                        and clamps to nonnegative values; `total` counts before paging. Repeat `sort` keys in priority \
                        order and prefix `-` for descending; nulls sort last in either direction. Each route lists its \
                        sort fields, and invalid or unknown query keys return 400 naming the bad key and accepted keys. \
-                       Unknown vocabulary filter values return 400 listing every accepted value; `bonus` resolves names instead.\n\n\
+                       Unknown vocabulary filter values return 400 listing every accepted value; `bonus` resolves names instead. \
+                       On `/v1/items`, `/v1/effects` and `/v1/sets`, repeat `slug` to match any current or redirected slug or numeric id; \
+                       unknown slugs contribute no row, blank values apply no filter, and results follow list sort order. \
+                       These lists accept `view=full` for detail records; `summary` is the default. Effect full rows accept the same \
+                       carrier limits, offsets and `include_legacy` as effect detail, applied to every row; summary rows ignore them. \
+                       Carrier limits default to 100 and clamp to 0–10000; zero keeps totals and returns no carrier rows.\n\n\
                        **Effects and bonuses.** An effect is one line of equipment text; its owner link carries values and \
                        sometimes a bonus type, while its bonus rows derive zero or more typed bonuses from those \
                        amounts. Stats are effects identified by `is_stat`; direct stat links carry a value and type. \
@@ -281,7 +286,8 @@ struct ApiDoc;
 declare_response_examples! { "v1":
     ("/v1/version", "version"),
     ("/v1/bonus-types", "bonus-types"),
-    ("/v1/effects", "effects"),
+    ("/v1/effects", "effects", "summary"),
+    ("/v1/effects", "effects_full", "full"),
     ("/v1/effects/{slug}", "effects_slug"),
     ("/v1/equipment-slots", "equipment-slots"),
     ("/v1/weapon-types", "weapon-types"),
@@ -313,7 +319,8 @@ declare_response_examples! { "v1":
     ("/v1/augments/{slug}", "augments_slug"),
     ("/v1/crafting-systems", "crafting-systems"),
     ("/v1/crafting-systems/{slug}", "crafting-systems_slug"),
-    ("/v1/sets", "sets"),
+    ("/v1/sets", "sets", "summary"),
+    ("/v1/sets", "sets_full", "full"),
     ("/v1/sets/{slug}", "sets_slug"),
     ("/v1/filigrees", "filigrees"),
     ("/v1/sentient-gems", "sentient-gems"),

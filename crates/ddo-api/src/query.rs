@@ -17,6 +17,7 @@ macro_rules! declare_query_parameters {
             $($(#[$attribute:meta])* $field_visibility:vis $field:ident: $field_type:ty),* $(,)?
         }
         $(vocabularies: { $($vocabulary_field:ident => $vocabulary:ident, $description:literal $(; example = $example:literal)?),* $(,)? })?
+        $(parameters: { $($documented_field:ident => $parameter_description:literal),* $(,)? })?
         $(matchable: [$($matchable_key:literal),* $(,)?])?
         $(single_value_match: [$($single_value_match_key:literal),* $(,)?])?
     ) => {
@@ -51,7 +52,12 @@ macro_rules! declare_query_parameters {
                 $(let parameter = utoipa::openapi::path::ParameterBuilder::from(parameter).example(Some(serde_json::json!($example))).build();)?
                 parameter
                 }),*)?];
-                crate::query::declared_name_parameters::<Self>().into_iter().chain(vocabulary_parameters).collect()
+                let mut parameters = crate::query::declared_name_parameters::<Self>();
+                parameters.extend(vocabulary_parameters);
+                $($(parameters.push(crate::query::optional_query_parameter(
+                    stringify!($documented_field), $parameter_description, &Self::default().$documented_field,
+                ));)*)?
+                parameters
             }
         }
     };
@@ -89,6 +95,7 @@ impl<T: QueryParameterType> QueryParameterType for Vec<T> {
 
 pub(crate) trait VocabularyFilter: QueryParameterType {
     const IS_ENTITY_FILTER: bool = false;
+    const IGNORES_UNKNOWN_VALUES: bool = false;
 
     fn validate_values(
         &mut self,
@@ -151,29 +158,34 @@ impl VocabularyFilter for Option<String> {
 }
 
 #[derive(Default)]
-pub(crate) struct EntityFilter {
+pub(crate) struct EntityFilter<const IGNORE_UNKNOWN: bool = false> {
     texts: Vec<String>,
     ids: Vec<i64>,
 }
 
-impl EntityFilter {
+impl<const IGNORE_UNKNOWN: bool> EntityFilter<IGNORE_UNKNOWN> {
+    pub(crate) fn is_present(&self) -> bool {
+        !self.texts.is_empty()
+    }
+
     pub(crate) fn ids(&self) -> &[i64] {
         &self.ids
     }
 }
 
-impl<'de> Deserialize<'de> for EntityFilter {
+impl<'de, const IGNORE_UNKNOWN: bool> Deserialize<'de> for EntityFilter<IGNORE_UNKNOWN> {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         Ok(Self { texts: repeated_key_values(deserializer)?, ids: Vec::new() })
     }
 }
 
-impl QueryParameterType for EntityFilter {
+impl<const IGNORE_UNKNOWN: bool> QueryParameterType for EntityFilter<IGNORE_UNKNOWN> {
     const IS_REPEATABLE: bool = true;
 }
 
-impl VocabularyFilter for EntityFilter {
+impl<const IGNORE_UNKNOWN: bool> VocabularyFilter for EntityFilter<IGNORE_UNKNOWN> {
     const IS_ENTITY_FILTER: bool = true;
+    const IGNORES_UNKNOWN_VALUES: bool = IGNORE_UNKNOWN;
 
     fn validate_values(
         &mut self,
@@ -193,6 +205,9 @@ impl VocabularyFilter for EntityFilter {
                 resolved.clone()
             } else {
                 let Some(entity) = resolve_entity_slug(db, kind, text)? else {
+                    if IGNORE_UNKNOWN {
+                        continue;
+                    }
                     unresolved = Some(text);
                     break;
                 };
@@ -232,9 +247,12 @@ pub(crate) fn vocabulary_parameter<T: VocabularyFilter>(
     } else {
         query_parameter::<String>(name, description)
     };
-    ParameterBuilder::from(parameter)
-        .extensions(Some([("x-vocabulary", vocabulary.extension())].into_iter().collect()))
-        .build()
+    let mut extensions = utoipa::openapi::extensions::Extensions::default();
+    extensions.insert("x-vocabulary".to_string(), vocabulary.extension());
+    if T::IGNORES_UNKNOWN_VALUES {
+        extensions.insert("x-unknown-values".to_string(), serde_json::json!("ignore"));
+    }
+    ParameterBuilder::from(parameter).extensions(Some(extensions)).build()
 }
 
 pub(crate) fn declared_name_parameters<T: QueryParameters>() -> Vec<Parameter> {
@@ -415,6 +433,10 @@ fn common_list_parameters() -> Vec<Parameter> {
             .explode(Some(true))
             .build(),
     ]
+}
+
+pub(crate) fn optional_query_parameter<T: PartialSchema>(name: &str, description: &str, _: &Option<T>) -> Parameter {
+    query_parameter::<T>(name, description)
 }
 
 fn query_parameter<T: PartialSchema>(name: &str, description: &str) -> Parameter {

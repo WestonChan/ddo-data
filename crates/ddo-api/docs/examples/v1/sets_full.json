@@ -1,0 +1,529 @@
+{
+  "limit": 50,
+  "offset": 0,
+  "sets": [
+    {
+      "augments": [],
+      "filigrees": [],
+      "icon": "Dreadkeeper",
+      "id": 5257380100926467,
+      "is_filigree_set": false,
+      "items": [
+        {
+          "id": 3500150008456163,
+          "minimum_level": 29,
+          "name": "Legendary Necromancer's Bracers",
+          "slot": "Wrists",
+          "slug": "legendary-necromancers-bracers"
+        },
+        {
+          "id": 583633904371636,
+          "minimum_level": 29,
+          "name": "Legendary Robes of the Dreadkeeper",
+          "slot": "Body",
+          "slug": "legendary-robes-of-the-dreadkeeper"
+        },
+        {
+          "id": 885048728814214,
+          "minimum_level": 29,
+          "name": "Legendary Sinsoul",
+          "slot": "Body",
+          "slug": "legendary-sinsoul"
+        }
+      ],
+      "name": "Legendary Dreadkeeper",
+      "notes": [],
+      "slug": "legendary-dreadkeeper",
+      "tiers": [
+        {
+          "effects": [
+            {
+              "bonus_type": "Artifact",
+              "bonuses": [
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 4057064338378792,
+                    "name": "Nullification",
+                    "slug": "nullification"
+                  },
+                  "scale": 1.0,
+                  "stat": "Negative Spell Power",
+                  "stat_category": "magical",
+                  "value": 30
+                },
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 4057064338378792,
+                    "name": "Nullification",
+                    "slug": "nullification"
+                  },
+                  "scale": 1.0,
+                  "stat": "Poison Spell Power",
+                  "stat_category": "magical",
+                  "value": 30
+                },
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": null,
+                  "scale": 1.0,
+                  "stat": "Force Spell Power",
+                  "stat_category": "magical",
+                  "value": 30
+                }
+              ],
+              "damage": [],
+              "description": "Passive: +30 Artifact bonus to Negative, Force and Poison Spell Power.",
+              "effect_id": 8770582982041943,
+              "effect_slug": "power-of-the-moonlit-haunt",
+              "name": "Power of the Moonlit Haunt",
+              "notes": [],
+              "tier": null,
+              "value": 30,
+              "value2": null,
+              "verbose_name": "+30 Artifact Bonus to Negative, Poison and Force Spell Power"
+            },
+            {
+              "bonus_type": "Artifact",
+              "bonuses": [
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 8577147853343898,
+                    "name": "Void Lore",
+                    "slug": "void-lore"
+                  },
+                  "scale": 1.0,
+                  "stat": "Negative Spell Lore",
+                  "stat_category": "magical",
+                  "value": 6
+                },
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 8577147853343898,
+                    "name": "Void Lore",
+                    "slug": "void-lore"
+                  },
+                  "scale": 1.0,
+                  "stat": "Poison Spell Lore",
+                  "stat_category": "magical",
+                  "value": 6
+                },
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": null,
+                  "scale": 1.0,
+                  "stat": "Force Spell Lore",
+                  "stat_category": "magical",
+                  "value": 6
+                }
+              ],
+              "damage": [],
+              "description": "Passive: Your Negative, Force, and Poison spells gain a 6% Artifact bonus to their chance to critical hit.",
+              "effect_id": 1497133609359984,
+              "effect_slug": "moonlit-haunt-lore",
+              "name": "Moonlit Haunt Lore",
+              "notes": [],
+              "tier": null,
+              "value": 6,
+              "value2": null,
+              "verbose_name": "+6% Artifact Bonus to Negative, Poison and Force Spell Lore"
+            },
+            {
+              "bonus_type": "Artifact",
+              "bonuses": [
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": null,
+                  "scale": 1.0,
+                  "stat": "Intelligence",
+                  "stat_category": "ability",
+                  "value": 3
+                }
+              ],
+              "damage": [],
+              "description": "Passive: +3 Artifact bonus to Intelligence.",
+              "effect_id": 1967431698857335,
+              "effect_slug": "intelligence",
+              "name": "Intelligence",
+              "notes": [],
+              "tier": null,
+              "value": 3,
+              "value2": null,
+              "verbose_name": "+3 Artifact Bonus to Intelligence"
+            }
+          ],
+          "equipped_count": 3,
+          "modifiers": [
+            {
+              "amount_type": "Simple",
+              "amounts": [
+                30
+              ],
+              "apply_as_item_effect": false,
+              "bonus": "Artifact",
+              "bonus_type": "Artifact",
+              "cap": null,
+              "damage": null,
+              "dice_bonus": null,
+              "dice_damage": null,
+              "dice_number": null,
+              "dice_sides": null,
+              "display_name": null,
+              "effect_type": "SpellPower",
+              "extra_types": null,
+              "is_item_specific": false,
+              "is_rare": false,
+              "percent": false,
+              "rank": null,
+              "requirements": [],
+              "sort_order": 0,
+              "stack_source": null,
+              "targets": [
+                "Negative",
+                "Poison",
+                "Force"
+              ],
+              "value": null
+            },
+            {
+              "amount_type": "Simple",
+              "amounts": [
+                6
+              ],
+              "apply_as_item_effect": false,
+              "bonus": "Artifact",
+              "bonus_type": "Artifact",
+              "cap": null,
+              "damage": null,
+              "dice_bonus": null,
+              "dice_damage": null,
+              "dice_number": null,
+              "dice_sides": null,
+              "display_name": null,
+              "effect_type": "SpellLore",
+              "extra_types": null,
+              "is_item_specific": false,
+              "is_rare": false,
+              "percent": false,
+              "rank": null,
+              "requirements": [],
+              "sort_order": 1,
+              "stack_source": null,
+              "targets": [
+                "Negative",
+                "Poison",
+                "Force"
+              ],
+              "value": null
+            },
+            {
+              "amount_type": "Simple",
+              "amounts": [
+                3
+              ],
+              "apply_as_item_effect": false,
+              "bonus": "Artifact",
+              "bonus_type": "Artifact",
+              "cap": null,
+              "damage": null,
+              "dice_bonus": null,
+              "dice_damage": null,
+              "dice_number": null,
+              "dice_sides": null,
+              "display_name": null,
+              "effect_type": "AbilityBonus",
+              "extra_types": null,
+              "is_item_specific": false,
+              "is_rare": false,
+              "percent": false,
+              "rank": null,
+              "requirements": [],
+              "sort_order": 2,
+              "stack_source": null,
+              "targets": [
+                "Intelligence"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "augments": [],
+      "filigrees": [],
+      "icon": "FeywildDreamer",
+      "id": 6545163727406944,
+      "is_filigree_set": false,
+      "items": [
+        {
+          "id": 503501701154893,
+          "minimum_level": 29,
+          "name": "Legendary Delicate Thimbletips",
+          "slot": "Hands",
+          "slug": "legendary-delicate-thimbletips"
+        },
+        {
+          "id": 7203302628012055,
+          "minimum_level": 29,
+          "name": "Legendary Feycraft Mail",
+          "slot": "Body",
+          "slug": "legendary-feycraft-mail"
+        },
+        {
+          "id": 2995687342961846,
+          "minimum_level": 29,
+          "name": "Legendary Feyweave Robe",
+          "slot": "Body",
+          "slug": "legendary-feyweave-robe"
+        }
+      ],
+      "name": "Legendary Feywild Dreamer",
+      "notes": [],
+      "slug": "legendary-feywild-dreamer",
+      "tiers": [
+        {
+          "effects": [
+            {
+              "bonus_type": "Artifact",
+              "bonuses": [
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 4231650586323729,
+                    "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Power",
+                    "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-power"
+                  },
+                  "scale": 1.0,
+                  "stat": "Acid Spell Power",
+                  "stat_category": "magical",
+                  "value": 30
+                },
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 4231650586323729,
+                    "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Power",
+                    "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-power"
+                  },
+                  "scale": 1.0,
+                  "stat": "Sonic Spell Power",
+                  "stat_category": "magical",
+                  "value": 30
+                },
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 4231650586323729,
+                    "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Power",
+                    "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-power"
+                  },
+                  "scale": 1.0,
+                  "stat": "Light Spell Power",
+                  "stat_category": "magical",
+                  "value": 30
+                }
+              ],
+              "damage": [],
+              "description": "+30 Artifact bonus to Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Power.",
+              "effect_id": 4231650586323729,
+              "effect_slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-power",
+              "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Power",
+              "notes": [],
+              "tier": null,
+              "value": 30,
+              "value2": null,
+              "verbose_name": "+30 Artifact Bonus to Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Power"
+            },
+            {
+              "bonus_type": "Artifact",
+              "bonuses": [
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 3337683526270233,
+                    "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Lore",
+                    "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-lore"
+                  },
+                  "scale": 1.0,
+                  "stat": "Acid Spell Lore",
+                  "stat_category": "magical",
+                  "value": 6
+                },
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 3337683526270233,
+                    "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Lore",
+                    "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-lore"
+                  },
+                  "scale": 1.0,
+                  "stat": "Sonic Spell Lore",
+                  "stat_category": "magical",
+                  "value": 6
+                },
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": {
+                    "id": 3337683526270233,
+                    "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Lore",
+                    "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-lore"
+                  },
+                  "scale": 1.0,
+                  "stat": "Light Spell Lore",
+                  "stat_category": "magical",
+                  "value": 6
+                }
+              ],
+              "damage": [],
+              "description": "+6% Artifact bonus to Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Lore.",
+              "effect_id": 3337683526270233,
+              "effect_slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-lore",
+              "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Lore",
+              "notes": [],
+              "tier": null,
+              "value": 6,
+              "value2": null,
+              "verbose_name": "+6% Artifact Bonus to Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Lore"
+            },
+            {
+              "bonus_type": "Artifact",
+              "bonuses": [
+                {
+                  "amount_source": "owner",
+                  "bonus_type": "Artifact",
+                  "group": null,
+                  "scale": 1.0,
+                  "stat": "Charisma",
+                  "stat_category": "ability",
+                  "value": 3
+                }
+              ],
+              "damage": [],
+              "description": "Passive: +3 Artifact bonus to Charisma.",
+              "effect_id": 8802881441344402,
+              "effect_slug": "charisma",
+              "name": "Charisma",
+              "notes": [],
+              "tier": null,
+              "value": 3,
+              "value2": null,
+              "verbose_name": "+3 Artifact Bonus to Charisma"
+            }
+          ],
+          "equipped_count": 3,
+          "modifiers": [
+            {
+              "amount_type": "Simple",
+              "amounts": [
+                30
+              ],
+              "apply_as_item_effect": false,
+              "bonus": "Artifact",
+              "bonus_type": "Artifact",
+              "cap": null,
+              "damage": null,
+              "dice_bonus": null,
+              "dice_damage": null,
+              "dice_number": null,
+              "dice_sides": null,
+              "display_name": null,
+              "effect_type": "SpellPower",
+              "extra_types": null,
+              "is_item_specific": false,
+              "is_rare": false,
+              "percent": false,
+              "rank": null,
+              "requirements": [],
+              "sort_order": 0,
+              "stack_source": null,
+              "targets": [
+                "Sonic",
+                "Force",
+                "Physical"
+              ],
+              "value": null
+            },
+            {
+              "amount_type": "Simple",
+              "amounts": [
+                6
+              ],
+              "apply_as_item_effect": false,
+              "bonus": "Artifact",
+              "bonus_type": "Artifact",
+              "cap": null,
+              "damage": null,
+              "dice_bonus": null,
+              "dice_damage": null,
+              "dice_number": null,
+              "dice_sides": null,
+              "display_name": null,
+              "effect_type": "SpellLore",
+              "extra_types": null,
+              "is_item_specific": false,
+              "is_rare": false,
+              "percent": false,
+              "rank": null,
+              "requirements": [],
+              "sort_order": 1,
+              "stack_source": null,
+              "targets": [
+                "Sonic",
+                "Force",
+                "Physical"
+              ],
+              "value": null
+            },
+            {
+              "amount_type": "Simple",
+              "amounts": [
+                3
+              ],
+              "apply_as_item_effect": false,
+              "bonus": "Artifact",
+              "bonus_type": "Artifact",
+              "cap": null,
+              "damage": null,
+              "dice_bonus": null,
+              "dice_damage": null,
+              "dice_number": null,
+              "dice_sides": null,
+              "display_name": null,
+              "effect_type": "AbilityBonus",
+              "extra_types": null,
+              "is_item_specific": false,
+              "is_rare": false,
+              "percent": false,
+              "rank": null,
+              "requirements": [],
+              "sort_order": 2,
+              "stack_source": null,
+              "targets": [
+                "Charisma"
+              ],
+              "value": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "total": 2
+}

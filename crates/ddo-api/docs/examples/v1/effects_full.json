@@ -1,0 +1,77 @@
+{
+  "effects": [
+    {
+      "aliases": [],
+      "augments": {
+        "augments": [],
+        "limit": 0,
+        "offset": 0,
+        "total": 0
+      },
+      "bonuses": [],
+      "category": null,
+      "damage": [],
+      "default_value": null,
+      "default_value2": null,
+      "description_template": "Your attacks and offensive spells have a chance to reduce enemy Physical Resistance Rating and Positive Healing Amplification.",
+      "id": 8974352421064318,
+      "items": {
+        "items": [],
+        "limit": 0,
+        "offset": 0,
+        "total": 1
+      },
+      "kind": "effect",
+      "name": "Legendary Dust",
+      "notes": [],
+      "set_tiers": {
+        "limit": 0,
+        "offset": 0,
+        "set_tiers": [],
+        "total": 0
+      },
+      "slug": "legendary-dust",
+      "tier": null,
+      "verbose_name_template": "Legendary Dust",
+      "wiki_url": null
+    },
+    {
+      "aliases": [],
+      "augments": {
+        "augments": [],
+        "limit": 0,
+        "offset": 0,
+        "total": 0
+      },
+      "bonuses": [],
+      "category": null,
+      "damage": [],
+      "default_value": null,
+      "default_value2": null,
+      "description_template": "Attacks and offensive spells have a chance to blind enemies with Light damage.",
+      "id": 8834216939633271,
+      "items": {
+        "items": [],
+        "limit": 0,
+        "offset": 0,
+        "total": 1
+      },
+      "kind": "effect",
+      "name": "Legendary Radiance",
+      "notes": [],
+      "set_tiers": {
+        "limit": 0,
+        "offset": 0,
+        "set_tiers": [],
+        "total": 0
+      },
+      "slug": "legendary-radiance",
+      "tier": null,
+      "verbose_name_template": "Legendary Radiance",
+      "wiki_url": null
+    }
+  ],
+  "limit": 50,
+  "offset": 0,
+  "total": 2
+}

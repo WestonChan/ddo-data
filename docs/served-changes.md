@@ -1,5 +1,14 @@
 # V9 data files served changes
 
+## Batch detail lists (2026-11-30)
+
+`/v1/items`, `/v1/effects` and `/v1/sets` accept repeated `slug` parameters matching any current slug, redirected slug or numeric id. Unknown values contribute no row; an all-unknown selection returns an empty page. Blank values apply no filter, other filters still intersect the selection, and rows retain the list's sort order.
+
+All three lists accept `view=full`, returning the same records as their detail endpoints, with a default and maximum page size of 50. The default `view=summary` retains the existing compact response. Effects also accept `items_limit`, `items_offset`, `augments_limit`, `augments_offset`, `set_tiers_limit`, `set_tiers_offset` and `include_legacy`, with the same meaning on every full row as on detail; summary rows ignore them. Carrier limits default to 100 and clamp to 0–10000; offsets default to 0 and clamp to nonnegative values; `include_legacy` defaults to false.
+
+Effect detail previously clamped a carrier limit of zero to one. Both detail and full lists now return no carrier rows for zero, preserving carrier totals for hover cards.
+
+
 ## The crafting system filter finds items a system makes or upgrades (schema 51, 2026-11-26)
 
 This closes WestonChan/ddo-data#96. Item sources and packs do not change: an item a system upgrades gains no crafting source and no pack from it.

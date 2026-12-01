@@ -218,6 +218,26 @@ async fn every_vocabulary_filter_rejects_an_unknown_value_naming_its_accepted_va
                 continue;
             };
             assert!(vocabulary["name"].as_str().is_some_and(|name| !name.is_empty()), "{path}?{name}: {vocabulary}");
+            if parameter["x-unknown-values"] == "ignore" {
+                assert!(matches!(path, "/v1/items" | "/v1/effects" | "/v1/sets") && name == "slug");
+                assert!(is_repeatable);
+                let rows_key = path.rsplit('/').next().unwrap();
+                assert_eq!(status, StatusCode::OK, "{path}: {rejected}");
+                assert_eq!(rejected["total"], 0, "{path}: {rejected}");
+                assert_eq!(rejected[rows_key], serde_json::json!([]));
+                let unfiltered = response(&router, path, &[]).await;
+                let known = unfiltered.1[rows_key][0]["slug"].as_str().unwrap();
+                let canonical = response(&router, path, &[(name, known)]).await;
+                assert_eq!(canonical.0, StatusCode::OK);
+                assert_eq!(canonical.1["total"], 1);
+                for blank in ["", " \t "] {
+                    assert_eq!(response(&router, path, &[(name, blank)]).await, unfiltered);
+                }
+                assert_eq!(response(&router, path, &[(name, &format!(" {known} "))]).await, canonical);
+                assert_eq!(response(&router, path, &[(name, known), (name, unknown)]).await, canonical);
+                assert_eq!(response(&router, path, &[(name, &format!(" {unknown} "))]).await.1, rejected);
+                continue;
+            }
             let full_prefix = format!("{prefix}; accepted values: ");
             let Some(listed) = message.strip_prefix(&full_prefix).filter(|_| status == StatusCode::BAD_REQUEST) else {
                 findings.push(format!("{path}?{name}: expected 400 {full_prefix:?}, received {status}: {message:?}"));
