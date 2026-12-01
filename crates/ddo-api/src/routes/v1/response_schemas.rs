@@ -193,6 +193,10 @@ fn schema_line_damage() -> RefOr<Schema> {
     description = "A source row has no identity of its own: id and slug identify the referenced source entity. Both are null for starter gear, which has no source entity. Challenge sources reference an adventure pack."
 )]
 pub(crate) struct LootSource {
+    #[schema(schema_with = schema_source_recipes)]
+    pub(crate) recipes: Vec<CraftingRecipe>,
+    #[schema(schema_with = schema_no_recipe_reason)]
+    pub(crate) no_recipe_reason: Option<String>,
     pub(crate) character_level: Option<i64>,
     pub(crate) chest: Option<String>,
     pub(crate) price: Vec<CostLine>,
@@ -206,6 +210,14 @@ pub(crate) struct LootSource {
     pub(crate) name: String,
     pub(crate) tier: Option<String>,
     pub(crate) wiki_url: Option<String>,
+}
+
+fn schema_source_recipes() -> RefOr<Schema> {
+    described_schema::<Vec<CraftingRecipe>>("Recipes in this crafting system that make the item or augment; empty on other source kinds or when no recipe is linked.")
+}
+
+fn schema_no_recipe_reason() -> RefOr<Schema> {
+    described_schema::<Option<String>>("Why an item has no making recipe: its own crafting source reason takes precedence over the system's upgrade reason; null for other sources and augments.")
 }
 
 fn schema_pack_update() -> RefOr<Schema> {
@@ -287,7 +299,7 @@ pub(crate) struct AugmentsPageResponseAugmentsEntry {
     pub(crate) grants_sockets: Vec<SocketResponse>,
     pub(crate) adds_augment: Option<String>,
     pub(crate) choose_level: bool,
-    pub(crate) crafting: Vec<AugmentsDetailResponseCraftingEntry>,
+    pub(crate) crafting: Vec<CraftingRecipe>,
     pub(crate) description: String,
     pub(crate) dual_values: bool,
     pub(crate) effect_description: Option<String>,
@@ -595,7 +607,7 @@ pub(crate) struct CraftingCost {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct AugmentsDetailResponseCraftingEntry {
+pub(crate) struct CraftingRecipe {
     pub(crate) consumed_outputs: Option<i64>,
     pub(crate) step: Option<String>,
     #[schema(schema_with = schema_cost_entirely_from_step)]
@@ -667,7 +679,7 @@ pub(crate) struct AugmentsDetailResponse {
     pub(crate) adds_augment: Option<String>,
     pub(crate) adventure_packs: Vec<AugmentsDetailResponseAdventurePacksEntry>,
     pub(crate) choose_level: bool,
-    pub(crate) crafting: Vec<AugmentsDetailResponseCraftingEntry>,
+    pub(crate) crafting: Vec<CraftingRecipe>,
     pub(crate) description: String,
     pub(crate) dual_values: bool,
     pub(crate) effect_description: Option<String>,
@@ -919,7 +931,14 @@ pub(crate) struct CraftingSystemsDetailResponseRecipesEntryAugmentsEntry {
 }
 
 #[derive(utoipa::ToSchema)]
+pub(crate) struct CraftingRecipeItem {
+    pub(crate) slug: String,
+    pub(crate) name: String,
+}
+
+#[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingSystemsDetailResponseRecipesEntry {
+    pub(crate) items: Vec<CraftingRecipeItem>,
     pub(crate) consumed_outputs: Option<i64>,
     pub(crate) step: Option<String>,
     #[schema(schema_with = schema_cost_entirely_from_step)]
@@ -1911,7 +1930,7 @@ pub(crate) struct ItemsDetailResponseAugmentSlotsEntryOptionsEntrySetsEntry {
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ItemsDetailResponseAugmentSlotsEntryOptionsEntry {
     pub(crate) grants_sockets: Vec<SocketResponse>,
-    pub(crate) crafting: Vec<AugmentsDetailResponseCraftingEntry>,
+    pub(crate) crafting: Vec<CraftingRecipe>,
     pub(crate) description: Option<String>,
     pub(crate) effects: Vec<EffectLine>,
     pub(crate) grants_slot: Option<String>,

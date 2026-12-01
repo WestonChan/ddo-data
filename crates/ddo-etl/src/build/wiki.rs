@@ -14,6 +14,30 @@ use ddo_model::enums::{CostLineKind, LootType, Provenance};
 use rusqlite::{params, Transaction};
 use std::collections::{HashMap, HashSet};
 
+fn apply_crafting_source_reasons(
+    db: &Transaction,
+    references: &OverlayReferences,
+    reasons: &[crate::wiki::CraftingSourceReason],
+    is_previous: bool,
+) -> Result<()> {
+    for reason in reasons {
+        let item_id = references.id(db, "items", &reason.item)?;
+        let system_id = references.id(db, "crafting_systems", &reason.system)?;
+        let written = db.execute(
+            "UPDATE crafting_outputs SET no_recipe_reason=?1 WHERE owner_kind='item' AND owner_id=?2 AND crafting_system_id=?3",
+            params![reason.no_recipe_reason,item_id,system_id],
+        )?;
+        ensure!(
+            is_previous || written == 1,
+            "{}: item {:?} has no crafting source {:?} for no_recipe_reason",
+            reason.file_name,
+            reason.item,
+            reason.system
+        );
+    }
+    Ok(())
+}
+
 pub(super) fn apply_wiki_overrides(
     transaction: &Transaction,
     references: &OverlayReferences,
@@ -21,7 +45,9 @@ pub(super) fn apply_wiki_overrides(
     effects: &mut super::effects::EffectCache<'_>,
     report: &mut BuildReport,
     omitted_recipe_set_options: &[OmittedRecipeSetOption],
+    is_previous: bool,
 ) -> Result<()> {
+    apply_crafting_source_reasons(transaction, references, &wiki_overrides.crafting_source_reasons, is_previous)?;
     insert_wiki_item_lists(transaction, &wiki_overrides.item_lists)?;
     insert_wiki_item_rules(transaction, &wiki_overrides.item_rules)?;
     for quest_loot in &wiki_overrides.quest_loot {
@@ -222,7 +248,7 @@ pub(super) fn write_wiki_crafting_systems(transaction: &Transaction, wiki_overri
     }
     for crafting_system in &wiki_overrides.crafting_systems {
         transaction.execute(
-            "INSERT INTO crafting_systems (name, page, slug, id) VALUES (?1, ?2, ?3, ?4)",
+            "INSERT INTO crafting_systems (name, page, slug, id, upgrade_reason) VALUES (?1, ?2, ?3, ?4, ?5)",
             params![
                 crafting_system.name,
                 crafting_system.wiki_url,
@@ -230,7 +256,8 @@ pub(super) fn write_wiki_crafting_systems(transaction: &Transaction, wiki_overri
                 crate::tree::xml_overlay_id(
                     "crafting_systems",
                     &crate::tree::xml_entity_slug("crafting_systems", &crafting_system.name, None)
-                )?
+                )?,
+                crafting_system.upgrade_reason
             ],
         )?;
     }
@@ -416,6 +443,15 @@ fn insert_crafting_recipe(
             transaction,
             crate::tree::CraftingUnlockOwner::Recipe(recipe_id),
             position as i64,
+        )?;
+    }
+    for (position, name) in recipe.items.iter().enumerate() {
+        let item_id = references.id(transaction, "items", name)?.with_context(|| {
+            format!("{}: recipe {:?} item {name:?} is missing", crafting_system.file_name, recipe.option)
+        })?;
+        transaction.execute(
+            "INSERT INTO crafting_recipe_items (recipe_id,item_id,sort_order) VALUES (?1,?2,?3)",
+            params![recipe_id, item_id, position as i64],
         )?;
     }
     let mut augment_order = 0_i64;

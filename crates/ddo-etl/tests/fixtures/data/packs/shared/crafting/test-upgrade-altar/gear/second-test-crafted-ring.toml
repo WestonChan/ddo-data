@@ -1,0 +1,15 @@
+name = "Second Test Crafted Ring"
+is_wiki_only = true
+description = "A ring made at the test altar."
+drop_location = "Test Upgrade Altar"
+item_category = "Jewelry"
+minimum_level = 1
+slot = "Ring"
+
+[[citation]]
+url = "https://ddowiki.com/page/Test_Upgrade_Altar"
+read = "2026-11-29"
+
+[[source]]
+kind = "crafting_system"
+name = "Test Upgrade Altar"

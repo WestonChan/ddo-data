@@ -850,6 +850,7 @@ CREATE TABLE IF NOT EXISTS crafting_outputs (
     is_rare INTEGER NOT NULL DEFAULT 0 CHECK (is_rare IN (0, 1)),
     drop_text_segment TEXT,
     source_match TEXT,
+    no_recipe_reason TEXT CHECK (no_recipe_reason IS NULL OR (owner_kind = 'item' AND length(trim(no_recipe_reason)) > 0)),
     CHECK ((drop_text_segment IS NULL) = (source_match IS NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_crafting_outputs_source_owner ON crafting_outputs(crafting_system_id, owner_kind, owner_id);
@@ -929,7 +930,8 @@ SELECT owned.id * 9 + 0 AS id,
        owned.is_rare AS is_rare,
        NULL AS tier,
        owned.drop_text_segment AS drop_text_segment,
-       owned.source_match AS source_match
+       owned.source_match AS source_match,
+       NULL AS no_recipe_reason
 FROM quest_drops owned
 UNION ALL
 SELECT owned.id * 9 + 1,
@@ -949,7 +951,8 @@ SELECT owned.id * 9 + 1,
        owned.is_rare,
        NULL,
        owned.drop_text_segment,
-       owned.source_match
+       owned.source_match,
+       NULL
 FROM quest_chain_rewards owned
 UNION ALL
 SELECT owned.id * 9 + 2,
@@ -969,7 +972,8 @@ SELECT owned.id * 9 + 2,
        owned.is_rare,
        owned.tier,
        owned.drop_text_segment,
-       owned.source_match
+       owned.source_match,
+       NULL
 FROM saga_rewards owned
 UNION ALL
 SELECT owned.id * 9 + 3,
@@ -989,7 +993,8 @@ SELECT owned.id * 9 + 3,
        owned.is_rare,
        NULL,
        owned.drop_text_segment,
-       owned.source_match
+       owned.source_match,
+       NULL
 FROM pack_drops owned
 UNION ALL
 SELECT owned.id * 9 + 4,
@@ -1009,7 +1014,8 @@ SELECT owned.id * 9 + 4,
        owned.is_rare,
        NULL,
        owned.drop_text_segment,
-       owned.source_match
+       owned.source_match,
+       NULL
 FROM challenge_rewards owned
 UNION ALL
 SELECT owned.id * 9 + 5,
@@ -1029,7 +1035,8 @@ SELECT owned.id * 9 + 5,
        owned.is_rare,
        NULL,
        owned.drop_text_segment,
-       owned.source_match
+       owned.source_match,
+       owned.no_recipe_reason
 FROM crafting_outputs owned
 UNION ALL
 SELECT owned.id * 9 + 6,
@@ -1049,7 +1056,8 @@ SELECT owned.id * 9 + 6,
        owned.is_rare,
        NULL,
        owned.drop_text_segment,
-       owned.source_match
+       owned.source_match,
+       NULL
 FROM vendor_offers owned
 UNION ALL
 SELECT owned.id * 9 + 7,
@@ -1069,7 +1077,8 @@ SELECT owned.id * 9 + 7,
        owned.is_rare,
        NULL,
        owned.drop_text_segment,
-       owned.source_match
+       owned.source_match,
+       NULL
 FROM event_rewards owned
 UNION ALL
 SELECT owned.id * 9 + 8,
@@ -1089,7 +1098,8 @@ SELECT owned.id * 9 + 8,
        owned.is_rare,
        NULL,
        owned.drop_text_segment,
-       owned.source_match
+       owned.source_match,
+       NULL
 FROM starter_gear owned;
 
 -- Modifiers and requirements: the two grammars every family shares ---------------
@@ -1543,6 +1553,7 @@ CREATE TABLE IF NOT EXISTS crafting_systems (
     variant TEXT,
     name    TEXT    NOT NULL UNIQUE,
     page    TEXT    NOT NULL,
+    upgrade_reason TEXT CHECK (upgrade_reason IS NULL OR length(trim(upgrade_reason)) > 0),
     has_item_input INTEGER CHECK (has_item_input IN (0, 1)),
     has_item_output INTEGER CHECK (has_item_output IN (0, 1)),
     can_apply_to_any_item INTEGER CHECK (can_apply_to_any_item IN (0, 1)),
@@ -1730,6 +1741,14 @@ CREATE TABLE IF NOT EXISTS crafting_recipes (
     sort_order     INTEGER NOT NULL                             -- position in the system's file entry
 );
 CREATE INDEX IF NOT EXISTS idx_crafting_recipes_system ON crafting_recipes(system_id, sort_order);
+
+CREATE TABLE IF NOT EXISTS crafting_recipe_items (
+    recipe_id INTEGER NOT NULL REFERENCES crafting_recipes(id) ON DELETE CASCADE,
+    item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (recipe_id, item_id)
+);
+CREATE INDEX IF NOT EXISTS idx_crafting_recipe_items_item ON crafting_recipe_items(item_id);
 
 CREATE TABLE IF NOT EXISTS crafting_recipe_augments (
     recipe_id  INTEGER NOT NULL REFERENCES crafting_recipes(id) ON DELETE CASCADE,

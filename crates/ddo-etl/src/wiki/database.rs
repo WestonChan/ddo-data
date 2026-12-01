@@ -31,6 +31,7 @@ impl WikiOverrides {
             quests: quests(db, &paths)?,
             quest_loot: quest_loot(db, &paths)?,
             crafting_systems: crafting_systems(db, &paths)?,
+            crafting_source_reasons: crafting_source_reasons(db, &paths)?,
             crafting_stations: crafting_stations(db)?,
             crafting_ingredients: rows(
                 db,
@@ -277,6 +278,12 @@ fn ingredient_cost(row: &Row<'_>) -> rusqlite::Result<IngredientCost> {
     Ok(cost)
 }
 
+fn crafting_source_reasons(db: &Connection, paths: &DataFilePaths) -> Result<Vec<CraftingSourceReason>> {
+    rows(db, "SELECT item.id,item.name,system.name,output.no_recipe_reason FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id JOIN crafting_systems system ON system.id=output.crafting_system_id WHERE output.no_recipe_reason IS NOT NULL ORDER BY item.id,system.id",
+         |row| Ok((row.get::<_, i64>(0)?, row.get(1)?, row.get(2)?, row.get(3)?)))?
+        .into_iter().map(|(id,item,system,no_recipe_reason)| Ok(CraftingSourceReason { item,system,no_recipe_reason,file_name:paths.path("items",id)?.display().to_string() })).collect()
+}
+
 fn crafting_systems(db: &Connection, paths: &DataFilePaths) -> Result<Vec<CraftingSystem>> {
     let mut steps = crafting_steps(db)?;
     let mut set_options = groups(db,"SELECT l.recipe_id,s.name,s.variant,o.name FROM crafting_recipe_set_options l JOIN socket_options o ON o.id=l.option_id JOIN socket_option_sets s ON s.id=o.set_id ORDER BY l.recipe_id,s.slug,o.option_order",|row|Ok((row.get(0)?,CraftingRecipeSetOption {set:row.get(1)?,variant:row.get(2)?,name:row.get(3)?})))?;
@@ -299,11 +306,12 @@ fn crafting_systems(db: &Connection, paths: &DataFilePaths) -> Result<Vec<Crafti
     ),
         |row| Ok((row.get("recipe_id")?, ingredient_cost(row)?)),
     )?;
+    let mut items = groups(db,"SELECT link.recipe_id,item.name FROM crafting_recipe_items link JOIN items item ON item.id=link.item_id ORDER BY link.recipe_id,link.sort_order",|row| Ok((row.get(0)?,row.get::<_,String>(1)?)))?;
     let mut recipes = BTreeMap::<i64, Vec<CraftingRecipe>>::new();
     for (id,system,tier,grants_slot,option,note,step,yields_ingredient,yields_variant) in rows(db,"SELECT r.id,r.system_id,r.tier,g.label,r.option,r.note,step.name,i.name,i.variant FROM crafting_recipes r LEFT JOIN augment_slot_types g ON g.id=r.grants_slot_id LEFT JOIN crafting_steps step ON step.id=r.step_id LEFT JOIN crafting_ingredients i ON i.id=r.yields_ingredient_id ORDER BY r.system_id,r.sort_order",|r|Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?,r.get(6)?,r.get(7)?,r.get(8)?)))? {
-        recipes.entry(system).or_default().push(CraftingRecipe{tier,grants_slot,option,note,step,yields_ingredient,yields_variant,augments:augments.remove(&id).unwrap_or_default(),cost:costs.remove(&id).unwrap_or_default(),unlocks:recipe_unlocks.remove(&id).unwrap_or_default(),set_options:set_options.remove(&id).unwrap_or_default()});
+        recipes.entry(system).or_default().push(CraftingRecipe{tier,grants_slot,option,note,step,yields_ingredient,yields_variant,items:items.remove(&id).unwrap_or_default(),augments:augments.remove(&id).unwrap_or_default(),cost:costs.remove(&id).unwrap_or_default(),unlocks:recipe_unlocks.remove(&id).unwrap_or_default(),set_options:set_options.remove(&id).unwrap_or_default()});
     }
-    rows(db,"SELECT s.id,s.name,s.page,p.name FROM crafting_systems s LEFT JOIN adventure_packs p ON p.id=s.pack_id ORDER BY s.id",|r|Ok((r.get::<_,i64>(0)?,r.get(1)?,r.get(2)?,r.get(3)?)))?.into_iter().map(|(id,name,wiki_url,pack)|Ok(CraftingSystem{name,wiki_url,pack,families:families.remove(&id).unwrap_or_default(),recipes:recipes.remove(&id).unwrap_or_default(),stations:stations.remove(&id).unwrap_or_default(),unlocks:unlocks.remove(&id).unwrap_or_default(),steps:steps.remove(&id).unwrap_or_default(),file_name:paths.path("crafting_systems",id)?.display().to_string()})).collect()
+    rows(db,"SELECT s.id,s.name,s.page,p.name,s.upgrade_reason FROM crafting_systems s LEFT JOIN adventure_packs p ON p.id=s.pack_id ORDER BY s.id",|r|Ok((r.get::<_,i64>(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)))?.into_iter().map(|(id,name,wiki_url,pack,upgrade_reason)|Ok(CraftingSystem{name,wiki_url,pack,upgrade_reason,families:families.remove(&id).unwrap_or_default(),recipes:recipes.remove(&id).unwrap_or_default(),stations:stations.remove(&id).unwrap_or_default(),unlocks:unlocks.remove(&id).unwrap_or_default(),steps:steps.remove(&id).unwrap_or_default(),file_name:paths.path("crafting_systems",id)?.display().to_string()})).collect()
 }
 
 fn crafting_steps(db: &Connection) -> Result<BTreeMap<i64, Vec<CraftingStep>>> {

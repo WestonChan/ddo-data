@@ -229,6 +229,7 @@ impl AugmentFile {
         };
         for source in &self.source {
             let source = super::super::sources::SourceInput {
+                no_recipe_reason: None,
                 kind: &source.kind,
                 tier: source.tier.as_deref(),
                 name: &source.name,

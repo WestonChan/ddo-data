@@ -146,7 +146,9 @@
       "kind": "quest",
       "loot_type": "chest",
       "name": "Secrets of the Red Wizards",
+      "no_recipe_reason": null,
       "price": [],
+      "recipes": [],
       "slug": "secrets-of-the-red-wizards",
       "tier": null,
       "wiki_url": "https://ddowiki.com/page/Secrets_of_the_Red_Wizards"
@@ -159,7 +161,9 @@
       "kind": "quest",
       "loot_type": "chest",
       "name": "The Covered Culvert",
+      "no_recipe_reason": null,
       "price": [],
+      "recipes": [],
       "slug": "the-covered-culvert",
       "tier": null,
       "wiki_url": "https://ddowiki.com/page/The_Covered_Culvert"
@@ -172,7 +176,9 @@
       "kind": "quest",
       "loot_type": "chest",
       "name": "The Darkness and the Light",
+      "no_recipe_reason": null,
       "price": [],
+      "recipes": [],
       "slug": "the-darkness-and-the-light",
       "tier": null,
       "wiki_url": "https://ddowiki.com/page/The_Darkness_and_the_Light"

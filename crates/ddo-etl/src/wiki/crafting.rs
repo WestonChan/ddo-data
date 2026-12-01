@@ -2,6 +2,7 @@
 pub struct CraftingSystem {
     pub name: String,
     pub wiki_url: String,
+    pub upgrade_reason: Option<String>,
     pub pack: Option<String>,
     pub families: Vec<String>,
     pub recipes: Vec<CraftingRecipe>,
@@ -87,6 +88,7 @@ pub struct CraftingRecipe {
     pub yields_variant: Option<String>,
     pub option: String,
     pub augments: Vec<String>,
+    pub items: Vec<String>,
     pub note: Option<String>,
     pub grants_slot: Option<String>,
     pub cost: Vec<IngredientCost>,
@@ -109,4 +111,12 @@ pub struct IngredientCost {
     pub item_rule: Option<String>,
     pub variant: Option<String>,
     pub quantity: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CraftingSourceReason {
+    pub item: String,
+    pub system: String,
+    pub no_recipe_reason: String,
+    pub file_name: String,
 }

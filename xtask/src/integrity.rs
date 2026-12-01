@@ -106,6 +106,11 @@ const CRAFTING_SERVED_TEXT: &str = "
         FROM crafting_ingredients
         UNION ALL
         SELECT name, id, 'item_rules.requirement', requirement FROM item_rules
+        UNION ALL
+        SELECT name, id, 'crafting_systems.upgrade_reason', upgrade_reason FROM crafting_systems
+        UNION ALL
+        SELECT item.name, item.id, 'crafting_outputs.no_recipe_reason', output.no_recipe_reason
+        FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id
     )
     SELECT name, id, field || ': ' || value, value FROM served_text
     WHERE value IS NOT NULL
@@ -313,7 +318,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "crafting_text_has_no_reader_commentary",
-        "unlock text, station-link notes, label reasons, station places, step names, ingredient sources and item rule requirements \
+        "unlock text, station-link notes, label reasons, station places, step names, ingredient sources, item rule requirements and crafting system or source reasons \
          contain no reader commentary; put source quotations and research notes in citations",
         OffenderQuery::Built(crafting_text_has_no_reader_commentary),
     ).showing_every_offender(),
@@ -331,6 +336,26 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         "crafting_systems_have_stations",
         "every crafting system links a shared station or interface",
         OffenderQuery::Sql("SELECT c.name,c.id,'no station' FROM crafting_systems c WHERE NOT EXISTS (SELECT 1 FROM crafting_system_stations s WHERE s.system_id=c.id) ORDER BY c.name"),
+    ),
+    IntegrityCheck::warn(
+        "crafted_items_have_a_making_recipe_or_a_reason",
+        "criterion 19: every crafted item has a making recipe, a system upgrade reason and another source, or its own reason",
+        OffenderQuery::Sql("SELECT item.name,item.id,system.name || CASE WHEN (SELECT COUNT(*) FROM crafting_recipes recipe WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY)=1 THEN '; candidate recipe: ' || (SELECT recipe.option || ' (' || recipe.tier || COALESCE(', ' || step.name,'') || ')' FROM crafting_recipes recipe LEFT JOIN crafting_steps step ON step.id=recipe.step_id WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY) ELSE '; no making recipe or applicable reason' END
+            FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id JOIN crafting_systems system ON system.id=output.crafting_system_id
+            WHERE output.no_recipe_reason IS NULL
+              AND NOT EXISTS (SELECT 1 FROM crafting_recipe_items link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id WHERE link.item_id=item.id AND recipe.system_id=system.id)
+              AND NOT (system.upgrade_reason IS NOT NULL AND EXISTS (SELECT 1 FROM sources source WHERE source.item_id=item.id AND source.kind<>'crafting_system'))
+            ORDER BY system.name,item.name,item.id"),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
+        "recipe_items_are_sourced_to_their_system",
+        "every item a recipe makes is sourced to the recipe's crafting system",
+        OffenderQuery::Sql("SELECT item.name,item.id,system.name || ': ' || recipe.option FROM crafting_recipe_items link JOIN items item ON item.id=link.item_id JOIN crafting_recipes recipe ON recipe.id=link.recipe_id JOIN crafting_systems system ON system.id=recipe.system_id WHERE NOT EXISTS (SELECT 1 FROM crafting_outputs output WHERE output.owner_kind='item' AND output.owner_id=item.id AND output.crafting_system_id=system.id) ORDER BY system.name,recipe.sort_order,item.name,item.id"),
+    ),
+    IntegrityCheck::hard(
+        "crafted_items_come_from_one_system",
+        "a crafted item is sourced to one crafting system",
+        OffenderQuery::Sql("SELECT item.name,item.id,COUNT(DISTINCT output.crafting_system_id) || ' crafting systems' FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id GROUP BY item.id HAVING COUNT(DISTINCT output.crafting_system_id)>1 ORDER BY item.name,item.id"),
     ),
     IntegrityCheck::hard(
         "crafted_outputs_keep_no_challenge_source",

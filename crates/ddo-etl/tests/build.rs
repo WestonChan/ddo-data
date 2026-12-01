@@ -5154,7 +5154,7 @@ fn diff_reports_coverage_against_a_legacy_database() {
     );
     assert_eq!(
         coverage.names_only_in_built.len(),
-        58,
+        59,
         "the wiki fixture item, Lindal's Mighty Belt, Ship Kickers and the legacy fixture items are only in the build"
     );
     assert!((coverage.coverage_ratio() - 0.75).abs() < 1e-9);

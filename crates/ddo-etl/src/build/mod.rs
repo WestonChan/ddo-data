@@ -552,6 +552,7 @@ pub(crate) fn build_with_wiki_references(
         &mut writer.effects,
         &mut report,
         options.omitted_recipe_set_options,
+        is_previous,
     )?;
     socket_option_sets::remove_unreferenced_carrierless_sets(&transaction, &mut writer.effects)?;
     quest_series::write_wiki_quest_series_rewards(&transaction, &overlay_references, wiki_overrides, &mut report)?;

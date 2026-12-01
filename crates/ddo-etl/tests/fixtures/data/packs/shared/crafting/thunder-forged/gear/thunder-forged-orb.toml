@@ -36,6 +36,7 @@ value = 9
 slot = "crafting: thunderforged tier 1"
 
 [[source]]
+no_recipe_reason = "This orb receives upgrades at the forge."
 kind = "crafting_system"
 name = "Thunder-Forged"
 

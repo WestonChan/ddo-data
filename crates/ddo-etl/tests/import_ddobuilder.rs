@@ -2719,6 +2719,118 @@ fn wiki_weapons_reject_a_type_absent_from_the_seed_list() {
 }
 
 #[test]
+fn recipe_items_omit_missing_previous_items_and_name_the_file_in_new_builds() {
+    let ours = fixture::database(|root| {
+        std::fs::write(
+            root.join("packs/unsourced/gear/later-crafted-ring.toml"),
+            "name='Later Crafted Ring'\nitem_category='Jewelry'\nminimum_level=1\nslot='Ring'\ncitation=[]\n",
+        )
+        .unwrap();
+        fixture::append_to_file(
+            root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml"),
+            "\n[[recipe]]\noption='Make later ring'\ntier='heroic'\n[[recipe.item]]\nname='Later Crafted Ring'\n",
+        );
+    });
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let corrections = Corrections::from_database(&ours).unwrap();
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles");
+    let version = DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-29T00:00:00Z".into() };
+    let mut previous = Connection::open_in_memory().unwrap();
+    build::build_previous_database(fixture::groupings(), &source, &wiki, &corrections, &mut previous, &version)
+        .unwrap();
+    assert_eq!(previous.query_row("SELECT COUNT(*) FROM crafting_recipe_items link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id WHERE recipe.option='Make later ring'",[],|row|row.get::<_,i64>(0)).unwrap(),0);
+    let error = build::build_database(
+        fixture::groupings(),
+        &source,
+        &wiki,
+        &corrections,
+        &mut Connection::open_in_memory().unwrap(),
+        &version,
+    )
+    .unwrap_err();
+    let message = format!("{error:#}");
+    for expected in ["crafting/test-upgrade-altar/crafting.toml", "Make later ring", "Later Crafted Ring"] {
+        assert!(message.contains(expected), "{message}");
+    }
+}
+
+#[test]
+fn recipe_items_and_source_reasons_survive_both_xml_builds() {
+    let ours = fixture::database(|root| {
+        let system = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let original = std::fs::read_to_string(&system).unwrap();
+        std::fs::write(&system, format!("upgrades_items='Upgrades existing equipment.'\n{original}")).unwrap();
+        fixture::append_to_file(system,"\n[[recipe]]\noption='Make imported rings'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n[[recipe.item]]\nname='Celestial Emerald Ring'\n");
+        let item = root.join("packs/shared/crafting/test-upgrade-altar/gear/test-cannith-crafted-ring.toml");
+        let original = std::fs::read_to_string(&item).unwrap();
+        std::fs::write(
+            item,
+            original.replace(
+                "kind = \"crafting_system\"",
+                "kind = \"crafting_system\"\nno_recipe_reason = \"Receives upgrades here.\"",
+            ),
+        )
+        .unwrap();
+    });
+    let scratch = tempfile::tempdir().unwrap();
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let source = scratch.path().join("source");
+    copy_tree(&fixtures.join("DataFiles"), &source);
+    copy_data_icons_into_source(&fixtures.join("data"), &source, scratch.path());
+    let version = DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-11-29T00:00:00Z".into() };
+    for previous in [true, false] {
+        let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
+            &source,
+            &ours,
+            &version,
+            previous,
+            &scratch.path().join(if previous { "previous" } else { "new" }),
+        )
+        .unwrap();
+        assert_overlay_tables_match(&normalized.db, &ours);
+    }
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let corrections = Corrections::from_database(&ours).unwrap();
+    let path = source.join("Items/Test Cannith Crafted Ring.item");
+    let original = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(
+        &path,
+        original.replace(
+            "<DropLocation>Test Upgrade Altar</DropLocation>",
+            "<DropLocation>Test Upgrade Altar; Redemption, End Chest</DropLocation>",
+        ),
+    )
+    .unwrap();
+    for previous in [true, false] {
+        let build = if previous { build::build_previous_database } else { build::build_database };
+        let mut db = Connection::open_in_memory().unwrap();
+        build(fixture::groupings(), &source, &wiki, &corrections, &mut db, &version).unwrap();
+        assert_eq!(db.query_row("SELECT no_recipe_reason FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id WHERE item.name='Test Cannith Crafted Ring'",[],|row|row.get::<_,String>(0)).unwrap(),"Receives upgrades here.");
+        assert_eq!(db.query_row("SELECT COUNT(*) FROM sources source JOIN items item ON item.id=source.item_id WHERE item.name='Test Cannith Crafted Ring'",[],|row|row.get::<_,i64>(0)).unwrap(),2);
+    }
+    std::fs::write(&path, original.replace("<DropLocation>Test Upgrade Altar</DropLocation>", "")).unwrap();
+    let mut previous = Connection::open_in_memory().unwrap();
+    build::build_previous_database(fixture::groupings(), &source, &wiki, &corrections, &mut previous, &version)
+        .unwrap();
+    assert_eq!(previous.query_row("SELECT COUNT(*) FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id WHERE item.name='Test Cannith Crafted Ring'",[],|row|row.get::<_,i64>(0)).unwrap(),0);
+    let error = build::build_database(
+        fixture::groupings(),
+        &source,
+        &wiki,
+        &corrections,
+        &mut Connection::open_in_memory().unwrap(),
+        &version,
+    )
+    .unwrap_err();
+    let message = format!("{error:#}");
+    for expected in
+        ["test-cannith-crafted-ring.toml", "Test Cannith Crafted Ring", "Test Upgrade Altar", "no crafting source"]
+    {
+        assert!(message.contains(expected), "{message}");
+    }
+}
+
+#[test]
 fn crafting_file_and_xml_builds_preserve_the_same_authored_rows() {
     let ours = fixture::database(|root| {
         let directory = root.join("packs/shared/crafting/ingredients");
@@ -2964,6 +3076,7 @@ fn import_with_merged_socket_labels(adoption: HisAdoption) -> MergedSocketLabelI
         yields_variant: None,
         option: "Reviewed socket grant".into(),
         augments: vec![],
+        items: vec![],
         note: None,
         grants_slot: Some("crafting: reviewed tier 2".into()),
         cost: vec![],

@@ -3,6 +3,7 @@ use ddo_model::enums::SourceKind;
 use rusqlite::{params_from_iter, types::Value, Connection, OptionalExtension};
 
 pub(crate) struct LootSource<'a> {
+    pub no_recipe_reason: Option<&'a str>,
     pub kind: SourceKind,
     pub target_id: i64,
     pub owner_kind: &'a str,
@@ -60,6 +61,7 @@ impl LootSource<'_> {
             "item_id" | "owner_id" => Value::Integer(self.owner_id),
             "drop_text_segment" => text(self.drop_text_segment),
             "source_match" => text(self.source_match),
+            "no_recipe_reason" => text(self.no_recipe_reason),
             "loot_type" => text(self.loot_type),
             "chest" => text(self.chest),
             "tier" => Value::Text(self.tier.unwrap_or("any").to_string()),
@@ -76,6 +78,10 @@ impl LootSource<'_> {
             self.kind
         );
         ensure!(self.kind == SourceKind::Saga || self.tier.is_none(), "only a saga source can carry a tier");
+        ensure!(
+            self.no_recipe_reason.is_none() || (self.kind == SourceKind::CraftingSystem && self.owner_kind == "item"),
+            "only an item crafting source can carry no_recipe_reason"
+        );
         if self.kind == SourceKind::Vendor {
             ensure!(self.owner_kind == "item", "a vendor offer must output an item");
         }
@@ -95,6 +101,15 @@ impl LootSource<'_> {
 fn insert_columns(kind: SourceKind) -> Vec<&'static str> {
     let identifying = kind.identifying_column();
     match kind {
+        SourceKind::CraftingSystem => vec![
+            identifying,
+            "owner_kind",
+            "owner_id",
+            "drop_text_segment",
+            "source_match",
+            "is_rare",
+            "no_recipe_reason",
+        ],
         SourceKind::Vendor => vec![identifying, "item_id", "drop_text_segment", "source_match", "is_rare"],
         SourceKind::Saga => {
             vec![identifying, "owner_kind", "owner_id", "drop_text_segment", "source_match", "tier", "is_rare"]

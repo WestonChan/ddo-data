@@ -667,7 +667,7 @@ fn merges_crafting_systems_ingredients_and_recipes() {
     let (db, report) = built_db_with(&WikiOverrides::from_database(&fixture::database(|_| {})).unwrap());
     assert_eq!(
         (report.wiki_crafting_system_count, report.wiki_crafting_recipe_count, report.wiki_crafting_ingredient_count),
-        (13, 23, 13)
+        (13, 24, 13)
     );
     let (name, page, pack): (String, String, Option<i64>) = db
         .query_row("SELECT name, page, pack_id FROM crafting_systems WHERE name = 'Heroic Green Steel'", [], |r| {
@@ -811,8 +811,8 @@ const WIKI_AXE: &str = "Battle Axe of the Oozing Hunger";
 #[test]
 fn reads_wiki_items_from_items_files() {
     let wiki = WikiOverrides::from_database(&fixture::database(|_| {})).unwrap();
-    assert_eq!(wiki.items.len(), 1);
-    let axe = &wiki.items[0];
+    assert_eq!(wiki.items.len(), 2);
+    let axe = wiki.items.iter().find(|item| item.file_name.ends_with("/battle-axe-of-the-oozing-hunger.toml")).unwrap();
     assert_eq!(axe.name, WIKI_AXE);
     assert!(axe.file_name.ends_with("/battle-axe-of-the-oozing-hunger.toml"));
     assert_eq!(
@@ -1080,7 +1080,7 @@ fn writes_a_new_wiki_item_with_its_stats_bonuses_effects_sockets_set_and_quests(
     );
     assert_eq!(quest_loot_row(&db, "The Grotto", WIKI_AXE), Some(("chest".into(), false)));
     assert_eq!(quest_loot_row(&db, WIKI_QUEST, WIKI_AXE), Some(("reward".into(), false)), "links the wiki quest");
-    assert_eq!(report.wiki_item_written_count, 1);
+    assert_eq!(report.wiki_item_written_count, 2);
     assert_eq!(item_count(&db, "provenance = 'wiki'"), report.wiki_item_written_count as i64);
 }
 
@@ -1119,7 +1119,7 @@ fn writes_a_probable_duplicate_of_a_maetrim_item_and_reports_both_names() {
     let wiki = edited_axe_wiki(&rename_item_sql(WIKI_AXE, "Argentis Armor (Level 12)"));
     let (db, report) = built_db_with(&wiki);
     assert_eq!(item_count(&db, "name = 'Argentis Armor (Level 12)' AND provenance = 'wiki'"), 1);
-    assert_eq!((report.wiki_item_written_count, report.wiki_item_probable_duplicate_count), (1, 1));
+    assert_eq!((report.wiki_item_written_count, report.wiki_item_probable_duplicate_count), (2, 1));
     assert_eq!(
         report.probable_duplicate_wiki_items,
         [ProbableDuplicateWikiEntry {
@@ -1231,7 +1231,7 @@ fn writes_a_rune_arm_without_dice_as_maetrims_rune_arms_are_written() {
     }))
     .unwrap();
     let (db, report) = built_db_with(&wiki);
-    assert_eq!(report.wiki_item_written_count, 2);
+    assert_eq!(report.wiki_item_written_count, 3);
     let wiki_rune_arm = weapon_stats_columns(&db, "Test Rune Arm of the Oozing Hunger");
     assert_eq!(wiki_rune_arm, weapon_stats_columns(&db, "Acid Rune Arm"));
     assert_eq!(

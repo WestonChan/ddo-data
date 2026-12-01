@@ -225,8 +225,8 @@ fn by_slug_distinguishes_costs_with_the_same_name_and_different_variants() {
     let mut builds = Vec::new();
     for variant in ["Heroic", "Legendary"] {
         let text = original.replacen(
-            "ingredient = \"Test Upgrade Token\"",
-            &format!("ingredient = \"Abyssal Catalyst\"\nvariant = \"{variant}\""),
+            "[[recipe.ingredient]]\ningredient = \"Test Upgrade Token\"",
+            &format!("[[recipe.ingredient]]\ningredient = \"Abyssal Catalyst\"\nvariant = \"{variant}\""),
             1,
         );
         assert_ne!(text, original);

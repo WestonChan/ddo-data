@@ -31,6 +31,14 @@ fn built_with_fixture_wiki() -> (Connection, BuildReport) {
     built_with(&WikiOverrides::from_database(&fixture::database(|_| {})).unwrap())
 }
 
+fn set_orb_crafting_source(root: &std::path::Path, system: &str) {
+    let path = root.join("packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml");
+    let original = std::fs::read_to_string(&path).unwrap();
+    let changed = original.replace("name = \"Thunder-Forged\"", &format!("name = {system:?}"));
+    assert_ne!(changed, original);
+    std::fs::write(path, changed).unwrap();
+}
+
 fn source_rows(db: &Connection, loot_name: &str) -> Vec<String> {
     let mut statement = db
         .prepare(
@@ -133,7 +141,7 @@ fn links_an_item_to_the_crafting_system_its_drop_text_or_station_names() {
         "'Magma Forge, Crafted from various ingredients', Magma Forge being Thunder-Forged's station"
     );
     assert_eq!(source_rows(&db, "Test Cannith Crafted Ring"), ["crafting_system Test Upgrade Altar 0"]);
-    assert_eq!(report.drop_text_crafting_system_source_count, 3);
+    assert_eq!(report.drop_text_crafting_system_source_count, 4);
     let heads = unlinked_heads(&db);
     assert!(!heads.iter().any(|head| head == "Catalyst Crafting" || head == "Magma Forge"), "{heads:?}");
 }
@@ -156,7 +164,7 @@ drop_location = "Catalyst Crafting, Turn in a test ring at the Strange Catalyst 
     });
     let (db, report) = built_with(&WikiOverrides::from_database(&ours).unwrap());
     assert_eq!(source_rows(&db, "Test Catalysed Ring"), ["crafting_system Catalyst Crafting 0"]);
-    assert_eq!(report.drop_text_crafting_system_source_count, 4);
+    assert_eq!(report.drop_text_crafting_system_source_count, 5);
 }
 
 #[test]
@@ -400,6 +408,7 @@ fn rejects_a_vendor_alias_repeating_a_head_and_turn_in_but_keeps_one_whose_turn_
 #[test]
 fn a_segment_naming_a_crafting_system_links_no_event() {
     let ours = fixture::database(|root| {
+        set_orb_crafting_source(root, "Dusty System");
         for (directory, file, name, page_field) in [
             ("events/shared-event", "event.toml", "Shared Event", "wiki_url"),
             ("crafting/dusty-system", "crafting.toml", "Dusty System", "page"),
@@ -444,6 +453,7 @@ fn a_segment_naming_a_crafting_system_links_no_event() {
 #[test]
 fn a_segment_naming_a_pack_chest_and_a_crafting_system_keeps_both_sources() {
     let ours = fixture::database(|root| {
+        set_orb_crafting_source(root, "Cauldron of Cadence");
         let path = root.join("packs/shared/crafting/cauldron-of-cadence/crafting.toml");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(
@@ -569,7 +579,7 @@ fn links_an_item_made_at_a_station_two_systems_share_to_the_one_its_minimum_leve
         ["crafting_system Legendary Green Steel items 0"],
         "the same text at minimum level 26"
     );
-    assert_eq!(report.drop_text_crafting_system_source_count, 5);
+    assert_eq!(report.drop_text_crafting_system_source_count, 6);
     assert!(!unlinked_heads(&db).iter().any(|head| head == "Altar of Fecundity"));
 }
 

@@ -117,7 +117,7 @@ pub(crate) use vocabularies::ValueVocabulary;
         response_schemas::ItemRuleCondition,
         response_schemas::ItemRuleAlternative,
         response_schemas::ItemRuleDefinition,
-        response_schemas::AugmentsDetailResponseCraftingEntry,
+        response_schemas::CraftingRecipe,
         response_schemas::AugmentsDetailResponseModifiersEntryRequirementsEntry,
         response_schemas::AugmentsDetailResponseModifiersEntry,
         response_schemas::AugmentsDetailResponseQuestsEntry,

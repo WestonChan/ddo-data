@@ -1954,15 +1954,21 @@ fn items_with_a_source_but_no_pack_counts_items_by_kind_and_excludes_unrelated_i
     assert_eq!(outcome.status, CheckStatus::Warned);
     assert_eq!(
         outcome.offenders.iter().map(|offender| offender.name.as_str()).collect::<Vec<_>>(),
-        ["Ethereal Great Crossbow", "Test Cannith Crafted Ring", "Thunder-Forged Orb", "Visor of Fraz-Urb'luu"]
+        [
+            "Ethereal Great Crossbow",
+            "Second Test Crafted Ring",
+            "Test Cannith Crafted Ring",
+            "Thunder-Forged Orb",
+            "Visor of Fraz-Urb'luu"
+        ]
     );
     assert!(
-        outcome.notes.iter().any(|note| note.contains("crafting_system: 3") && note.contains("vendor: 2")),
+        outcome.notes.iter().any(|note| note.contains("crafting_system: 4") && note.contains("vendor: 2")),
         "{report}"
     );
     let output = check_db_output(&db_path);
     assert!(output.status.success(), "{}", stdout_of(&output));
-    assert!(stdout_of(&output).contains("check items_with_a_source_but_no_pack: WARN (4 offenders)"));
+    assert!(stdout_of(&output).contains("check items_with_a_source_but_no_pack: WARN (5 offenders)"));
 }
 
 fn integrity_pair_effects_sql() -> &'static str {
@@ -2115,6 +2121,124 @@ fn item_acceptance_violations() -> Vec<InjectedViolation> {
         violations.push(violation("item_lists_and_rules_are_used", &deletions, offender_name));
     }
     violations
+}
+
+#[test]
+fn recipe_output_checks_reject_each_injected_violation() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    db.execute("UPDATE crafting_outputs SET no_recipe_reason='Receives upgrades here.' WHERE owner_kind='item'", [])
+        .unwrap();
+    let item = "(SELECT id FROM items WHERE name='Test Cannith Crafted Ring')";
+    let system = "(SELECT id FROM crafting_systems WHERE name='Test Upgrade Altar')";
+    let other_system = "(SELECT id FROM crafting_systems WHERE name='Thunder-Forged')";
+    let cases = [
+        ("crafted_items_have_a_making_recipe_or_a_reason",format!("DELETE FROM crafting_recipe_items WHERE item_id={item}; UPDATE crafting_outputs SET no_recipe_reason=NULL WHERE owner_kind='item' AND owner_id={item}"),"Test Cannith Crafted Ring"),
+        ("recipe_items_are_sourced_to_their_system",format!("INSERT INTO crafting_recipe_items (recipe_id,item_id,sort_order) SELECT MIN(id),{item},999 FROM crafting_recipes WHERE system_id={other_system}"),"Test Cannith Crafted Ring"),
+        ("crafted_items_come_from_one_system",format!("INSERT INTO crafting_outputs (crafting_system_id,owner_kind,owner_id) VALUES ({other_system},'item',{item})"),"Test Cannith Crafted Ring"),
+        ("crafting_text_has_no_reader_commentary",format!("UPDATE crafting_systems SET upgrade_reason='The wiki does not say which.' WHERE id={system}"),"Test Upgrade Altar"),
+        ("crafting_text_has_no_reader_commentary",format!("UPDATE crafting_outputs SET no_recipe_reason='The reader saw no screenshot.' WHERE owner_kind='item' AND owner_id={item}"),"Test Cannith Crafted Ring"),
+    ];
+    let mut missed = Vec::new();
+    for (name, sql, expected_name) in cases {
+        db.execute_batch("SAVEPOINT recipe_probe").unwrap();
+        db.execute_batch(&sql).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        match report.outcome(name) {
+            Some(outcome)
+                if outcome.status
+                    == if name == "crafted_items_have_a_making_recipe_or_a_reason" {
+                        CheckStatus::Warned
+                    } else {
+                        CheckStatus::Failed
+                    } =>
+            {
+                assert!(outcome.offenders.iter().any(|offender| offender.name.contains(expected_name)), "{outcome}");
+                println!("injected {name}: {outcome}");
+            }
+            outcome => missed.push(format!(
+                "{name}: {}",
+                outcome.map_or("missing check".into(), |outcome| format!("{:?}", outcome.status))
+            )),
+        }
+        db.execute_batch("ROLLBACK TO recipe_probe; RELEASE recipe_probe").unwrap();
+    }
+    assert!(missed.is_empty(), "{}", missed.join("\n"));
+}
+
+#[test]
+fn system_upgrade_reasons_require_a_noncrafting_source_and_suggestions_are_unambiguous() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    let item: i64 =
+        db.query_row("SELECT id FROM items WHERE name='Test Cannith Crafted Ring'", [], |row| row.get(0)).unwrap();
+    let system: i64 =
+        db.query_row("SELECT id FROM crafting_systems WHERE name='Test Upgrade Altar'", [], |row| row.get(0)).unwrap();
+    db.execute("DELETE FROM crafting_recipe_items WHERE item_id=?1", [item]).unwrap();
+    db.execute("UPDATE crafting_outputs SET no_recipe_reason=NULL WHERE owner_kind='item' AND owner_id=?1", [item])
+        .unwrap();
+    db.execute("UPDATE crafting_systems SET upgrade_reason='Upgrades existing equipment.' WHERE id=?1", [system])
+        .unwrap();
+    let has_offender = || {
+        integrity_report(&db, &fixture_options())
+            .unwrap()
+            .outcome("crafted_items_have_a_making_recipe_or_a_reason")
+            .unwrap()
+            .offenders
+            .iter()
+            .any(|offender| offender.id == Some(item))
+    };
+    assert!(has_offender());
+    db.execute(
+        "INSERT INTO quest_drops(quest_id,owner_kind,owner_id,loot_type) SELECT MIN(id),'item',?1,'chest' FROM quests",
+        [item],
+    )
+    .unwrap();
+    assert!(!has_offender());
+    db.execute("DELETE FROM quest_drops WHERE owner_kind='item' AND owner_id=?1", [item]).unwrap();
+    db.execute("INSERT INTO crafting_recipes(system_id,tier,option,sort_order) VALUES (?1,'heroic','Test Cannith Crafted Ring',999)",[system]).unwrap();
+    let details = || {
+        integrity_report(&db, &fixture_options())
+            .unwrap()
+            .outcome("crafted_items_have_a_making_recipe_or_a_reason")
+            .unwrap()
+            .offenders
+            .iter()
+            .find(|offender| offender.id == Some(item))
+            .unwrap()
+            .detail
+            .clone()
+    };
+    assert!(details().contains("candidate recipe"), "{}", details());
+    db.execute("INSERT INTO crafting_recipes(system_id,tier,option,sort_order) VALUES (?1,'epic','Test Cannith Crafted Ring',1000)",[system]).unwrap();
+    assert!(!details().contains("candidate recipe"), "{}", details());
+    db.execute("UPDATE crafting_outputs SET no_recipe_reason='Receives upgrades here.' WHERE owner_kind='item' AND owner_id=?1",[item]).unwrap();
+    assert!(!has_offender());
+}
+
+#[test]
+fn recipe_output_checks_are_registered_at_the_planned_severity() {
+    let required = [
+        ("crafted_items_have_a_making_recipe_or_a_reason", Severity::Warn),
+        ("recipe_items_are_sourced_to_their_system", Severity::Hard),
+        ("crafted_items_come_from_one_system", Severity::Hard),
+    ];
+    let report = integrity_report(
+        &Connection::open(fixture_db_copy_in(tempfile::tempdir().unwrap().path())).unwrap(),
+        &fixture_options(),
+    )
+    .unwrap();
+    let missing = required
+        .into_iter()
+        .filter_map(|(name, severity)| match report.outcome(name) {
+            Some(outcome) => {
+                assert_eq!(outcome.severity, severity);
+                None
+            }
+            None => Some(name),
+        })
+        .collect::<Vec<_>>();
+    assert!(missing.is_empty(), "missing checks: {missing:?}");
 }
 
 #[test]
@@ -3213,7 +3337,9 @@ fn each_injected_violation_fails_or_warns_its_own_check() {
             (
                 path,
                 IntegrityOptions {
-                    allowed_empty_tables: ["vendors", "events", "crafting_step_effects"].map(str::to_string).into(),
+                    allowed_empty_tables: ["vendors", "events", "crafting_step_effects", "crafting_recipe_items"]
+                        .map(str::to_string)
+                        .into(),
                 },
             )
         } else {

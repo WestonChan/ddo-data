@@ -1110,6 +1110,7 @@ fn source_kinds_have_strict_tables_and_a_read_only_union() {
         {
             let (name, required, primary) = column.unwrap();
             let nullable = ["chest", "drop_text_segment", "source_match"].contains(&name.as_str())
+                || (table == "crafting_outputs" && name == "no_recipe_reason")
                 || (table == "vendor_offer_costs"
                     && ddo_model::enums::CostLineKind::ALL.iter().any(|kind| kind.column() == name));
             assert_eq!(required || primary, !nullable, "{table}.{name}");
@@ -1337,7 +1338,8 @@ fn sources_record_the_chest_and_drop_text_provenance() {
             "is_rare",
             "tier",
             "drop_text_segment",
-            "source_match"
+            "source_match",
+            "no_recipe_reason"
         ]
     );
     assert!(columns.contains(&("chest".to_string(), "TEXT".to_string())));

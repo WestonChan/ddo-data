@@ -284,6 +284,12 @@
           },
           "type": "array"
         },
+        "item": {
+          "items": {
+            "$ref": "#/$defs/CraftingSystemRecipeItem"
+          },
+          "type": "array"
+        },
         "note": {
           "type": [
             "string",
@@ -439,6 +445,25 @@
         "quantity"
       ],
       "x-table": "crafting_recipe_ingredients"
+    },
+    "CraftingSystemRecipeItem": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-reference-kind": "items"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object",
+      "x-columns": [
+        "recipe_id",
+        "sort_order",
+        "item_id"
+      ],
+      "x-table": "crafting_recipe_items"
     },
     "CraftingSystemRecipeSetOption": {
       "additionalProperties": false,
@@ -969,6 +994,12 @@
         "$ref": "#/$defs/CraftingUnlock"
       },
       "type": "array"
+    },
+    "upgrades_items": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
@@ -984,6 +1015,7 @@
     "name",
     "pack_id",
     "page",
+    "upgrade_reason",
     "has_item_input",
     "has_item_output",
     "can_apply_to_any_item"

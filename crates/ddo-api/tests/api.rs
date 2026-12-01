@@ -1787,7 +1787,7 @@ async fn version_reports_dataset_and_schema() {
     }
     assert!(json["counts"].get("bonuses").is_none());
     assert!(json.get("api_commit").is_some(), "version must report the API build commit, null when unknown");
-    assert_eq!(json["counts"]["items"], 61, "60 XML items and the wiki fixture's axe");
+    assert_eq!(json["counts"]["items"], 62, "60 XML items and the wiki fixture's axe and second crafted ring");
     assert_eq!(
         json["counts"]["legacy_items"], 3,
         "a legacy and a historic version, and an axe that drops only in a retired Temple of Elemental Evil part"
@@ -1799,7 +1799,7 @@ async fn version_reports_dataset_and_schema() {
             &json["counts"]["crafting_recipes"],
             &json["counts"]["crafting_ingredients"]
         ),
-        (&serde_json::json!(13), &serde_json::json!(23), &serde_json::json!(13))
+        (&serde_json::json!(13), &serde_json::json!(24), &serde_json::json!(13))
     );
     assert_eq!(headers.get("x-dataset-version").unwrap(), "fixture");
     assert!(headers.get(header::ETAG).is_some());
@@ -1820,7 +1820,7 @@ async fn items_list_filters_and_pages() {
 
     let (_, _, first_page) = get("/v1/items?limit=5&offset=0").await;
     assert_eq!(first_page["items"].as_array().unwrap().len(), 5);
-    assert_eq!(first_page["total"], 58, "the three legacy items are left out by default");
+    assert_eq!(first_page["total"], 59, "the three legacy items are left out by default");
     let (_, _, armor) = get("/v1/items?category=Armor").await;
     assert!(armor["items"].as_array().unwrap().iter().all(|i| i["category"] == "Armor"));
     let (_, _, level_range) = get("/v1/items?min_level=20&max_level=25").await;
@@ -1840,7 +1840,7 @@ async fn items_list_filters_and_pages() {
     );
     assert!(rare.iter().all(|item| item["is_rare"] == true));
     let (_, _, unfiltered) = get("/v1/items?rare=false").await;
-    assert_eq!(unfiltered["total"], 58);
+    assert_eq!(unfiltered["total"], 59);
     let (status, _, _) = get("/v1/items?category=Hat").await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "unknown category is a client error");
 }
@@ -1950,6 +1950,178 @@ async fn item_detail_weapon_abilities_are_the_split_of_the_stored_modifier_text(
 }
 
 #[tokio::test]
+async fn crafting_sources_serve_making_recipes_and_ordered_outputs() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let (_, _, item) = get("/v1/items/test-cannith-crafted-ring").await;
+    let source = item["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "crafting_system").unwrap();
+    let recipes = source["recipes"].as_array().expect("crafting source recipes");
+    assert_eq!(recipes.len(), 1);
+    let recipe = &recipes[0];
+    assert_eq!(recipe["option"], "Make test rings");
+    assert_eq!(recipe["system"], "Test Upgrade Altar");
+    assert_eq!(recipe["tier"], "heroic");
+    assert_eq!(recipe["step"], "Make rings");
+    assert_eq!(recipe["cost_from_step"], false);
+    assert!(source["no_recipe_reason"].is_null());
+    let costs = recipe["cost"].as_array().unwrap();
+    assert_eq!(costs.len(), 2);
+    assert_eq!(
+        (costs[0]["name"].as_str(), costs[0]["quantity"].as_i64(), costs[0]["from_step"].as_bool()),
+        (Some("Thread of Fate"), Some(1), Some(false))
+    );
+    assert_eq!(
+        (costs[1]["name"].as_str(), costs[1]["quantity"].as_i64(), costs[1]["from_step"].as_bool()),
+        (Some("Test Upgrade Token"), Some(2), Some(true))
+    );
+    for cost in costs {
+        assert_eq!(keys_of(cost), ["from_step", "id", "kind", "name", "quantity", "slug", "tier"]);
+    }
+    response_matches_schema(
+        &item,
+        &spec["paths"]["/v1/items/{slug}"]["get"]["responses"]["200"]["content"]["application/json"]["schema"],
+        spec["components"]["schemas"].as_object().unwrap(),
+        "/v1/items/{slug}",
+    )
+    .unwrap();
+    let (_, _, system) = get("/v1/crafting-systems/test-upgrade-altar").await;
+    let output =
+        system["recipes"].as_array().unwrap().iter().find(|recipe| recipe["option"] == "Make test rings").unwrap();
+    assert_eq!(
+        output["items"],
+        serde_json::json!([
+            {"slug":"test-cannith-crafted-ring","name":"Test Cannith Crafted Ring"},
+            {"slug":"second-test-crafted-ring","name":"Second Test Crafted Ring"}
+        ])
+    );
+    assert_eq!(output["cost"], recipe["cost"]);
+    response_matches_schema(
+        &system,
+        &spec["paths"]["/v1/crafting-systems/{slug}"]["get"]["responses"]["200"]["content"]["application/json"]
+            ["schema"],
+        spec["components"]["schemas"].as_object().unwrap(),
+        "/v1/crafting-systems/{slug}",
+    )
+    .unwrap();
+}
+
+#[tokio::test]
+async fn crafting_source_reasons_prefer_the_item_and_other_sources_stay_empty() {
+    let (_, _, item) = get("/v1/items/thunder-forged-orb").await;
+    let source = item["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "crafting_system").unwrap();
+    assert_eq!(source["recipes"], serde_json::json!([]));
+    assert_eq!(source["no_recipe_reason"], "This orb receives upgrades at the forge.");
+    let state = fixture_state_with_data_edits("system-upgrade-reason", |root| {
+        let path = root.join("packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml");
+        let contents = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, contents.replace("no_recipe_reason = \"This orb receives upgrades at the forge.\"\n", ""))
+            .unwrap();
+    });
+    let (_, _, fallback) = get_from(state, "/v1/items/thunder-forged-orb").await;
+    let fallback =
+        fallback["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "crafting_system").unwrap();
+    assert_eq!(fallback["no_recipe_reason"], "Upgrades existing equipment.");
+    let (_, _, other) = get("/v1/items/sireth-spear-of-the-sky").await;
+    assert!(!other["sources"].as_array().unwrap().is_empty());
+    for source in other["sources"].as_array().unwrap() {
+        assert_eq!(source["recipes"], serde_json::json!([]));
+        assert!(source.get("no_recipe_reason").unwrap().is_null());
+    }
+}
+
+#[tokio::test]
+async fn augment_crafting_sources_share_the_existing_recipe_contract() {
+    let state = fixture_state_with_data_edits("augment-making-recipes", |root| {
+        let path = root.join("packs/shared/crafting/thunder-forged/augments/dwarvencraft-focus.toml");
+        let contents = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, format!("{contents}\n[[source]]\nkind='crafting_system'\nname='Thunder-Forged'\n"))
+            .unwrap();
+    });
+    let (_, _, augment) = get_from(state, "/v1/augments/dwarvencraft-focus").await;
+    let source =
+        augment["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "crafting_system").unwrap();
+    assert!(!augment["crafting"].as_array().unwrap().is_empty());
+    assert_eq!(source["recipes"], augment["crafting"]);
+    assert!(source["no_recipe_reason"].is_null());
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    response_matches_schema(
+        &augment,
+        &spec["paths"]["/v1/augments/{slug}"]["get"]["responses"]["200"]["content"]["application/json"]["schema"],
+        spec["components"]["schemas"].as_object().unwrap(),
+        "/v1/augments/{slug}",
+    )
+    .unwrap();
+}
+
+#[tokio::test]
+async fn crafting_source_recipes_use_one_query_for_a_detail_or_full_page() {
+    static RECIPE_QUERIES: AtomicUsize = AtomicUsize::new(0);
+    static ALL_QUERIES: AtomicUsize = AtomicUsize::new(0);
+    let state = fixture_state_with_data_edits("source-recipe-query-count", |root| {
+        let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let mut contents = std::fs::read_to_string(&path).unwrap();
+        for index in 0..3 {
+            contents.push_str(&format!("\n[[recipe]]\noption='Alternative ring {index}'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n"));
+        }
+        std::fs::write(path, contents).unwrap();
+    });
+    state
+        .read_db(|db| {
+            db.trace_v2(
+                TraceEventCodes::SQLITE_TRACE_STMT,
+                Some(|event| {
+                    if let TraceEvent::Stmt(statement, _) = event {
+                        ALL_QUERIES.fetch_add(1, Ordering::SeqCst);
+                        if statement.sql().contains("FROM crafting_recipe_items WHERE item_id IN") {
+                            RECIPE_QUERIES.fetch_add(1, Ordering::SeqCst);
+                        }
+                    }
+                }),
+            );
+            Ok(())
+        })
+        .await
+        .unwrap();
+    let mut full_counts = Vec::new();
+    for route in [
+        "/v1/items/test-cannith-crafted-ring",
+        "/v1/items?view=full&limit=5",
+        "/v1/items?view=full&limit=50",
+        "/v1/items?limit=50",
+    ] {
+        RECIPE_QUERIES.store(0, Ordering::SeqCst);
+        ALL_QUERIES.store(0, Ordering::SeqCst);
+        let (status, _, body) = get_from(state.clone(), route).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(RECIPE_QUERIES.load(Ordering::SeqCst), usize::from(route != "/v1/items?limit=50"), "{route}");
+        if route.contains("view=full") {
+            full_counts.push(ALL_QUERIES.load(Ordering::SeqCst));
+        } else if route.contains("test-cannith") {
+            assert_eq!(body["sources"][0]["recipes"].as_array().unwrap().len(), 4);
+            assert_eq!(body["sources"][0]["recipes"][1]["cost"], serde_json::json!([]));
+            assert_eq!(body["sources"][0]["recipes"][1]["cost_from_step"], false);
+        }
+    }
+    assert_eq!(full_counts[0], full_counts[1]);
+    let (_, _, page) = get_from(state.clone(), "/v1/items?view=full&q=Test%20Cannith%20Crafted%20Ring").await;
+    let (_, _, detail) = get_from(state, "/v1/items/test-cannith-crafted-ring").await;
+    assert_eq!(page["items"][0], detail);
+}
+
+#[tokio::test]
+async fn crystal_cove_socket_recipes_share_item_outputs() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    for tier in [2, 3] {
+        let (_, _, socket) =
+            get_from(state.clone(), &format!("/v1/augment-slot-types/upgrade-tier-{tier}-crystal-cove")).await;
+        let recipes = socket["recipes"].as_array().unwrap();
+        assert!(!recipes.is_empty());
+        for recipe in recipes {
+            assert!(recipe["items"].is_array(), "{recipe}");
+        }
+    }
+}
+
+#[tokio::test]
 async fn full_item_rows_match_the_detail_schema() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     let schemas = spec["components"]["schemas"].as_object().unwrap();
@@ -1992,7 +2164,7 @@ async fn item_full_page_query_count_does_not_grow_with_rows() {
         assert_eq!(page["items"].as_array().unwrap().len(), limit);
         counts.push(QUERY_COUNT.load(Ordering::SeqCst));
     }
-    assert_eq!(counts, [45, 45], "44 listing and detail queries plus one view vocabulary check at each page size");
+    assert_eq!(counts, [40, 40], "39 listing and detail queries plus one view vocabulary check at each page size");
 }
 
 #[tokio::test]
@@ -2001,13 +2173,13 @@ async fn items_list_leaves_out_legacy_items_unless_asked_to_include_them() {
     for path in ["/v1/items?limit=10000", "/v1/items?limit=10000&include_legacy=false"] {
         let (status, _, current) = get(path).await;
         assert_eq!(status, StatusCode::OK);
-        assert_eq!(current["total"], 58, "{path}");
+        assert_eq!(current["total"], 59, "{path}");
         let rows = current["items"].as_array().unwrap();
         assert!(rows.iter().all(|row| row["is_legacy"] == false), "{path}");
         assert!(legacy_names.iter().all(|name| rows.iter().all(|row| row["name"] != *name)), "{path}");
     }
     let (_, _, with_legacy) = get("/v1/items?limit=10000&include_legacy=true").await;
-    assert_eq!(with_legacy["total"], 61);
+    assert_eq!(with_legacy["total"], 62);
     let legacy_rows: Vec<&Value> =
         with_legacy["items"].as_array().unwrap().iter().filter(|row| row["is_legacy"] == true).collect();
     assert_eq!(legacy_rows.iter().map(|row| row["name"].as_str().unwrap()).collect::<Vec<_>>(), legacy_names);
@@ -2584,12 +2756,13 @@ async fn item_search_text_also_matches_a_slot_category_or_pack_name_and_ranks_ex
             "Five Rings",
             "Lantern of the Abyss",
             "Legendary Ring of Unbridled Might",
+            "Second Test Crafted Ring",
             "Sightless",
             "Test Cannith Crafted Ring"
         ],
         "a name starting with the text comes before names merely containing it"
     );
-    assert_eq!(ring["total"], 11, "Sightless carries Sheltering, whose canonical effect name contains ring");
+    assert_eq!(ring["total"], 12, "Sightless carries Sheltering, whose canonical effect name contains ring");
     let (_, _, boots) = get("/v1/items?q=Kundarak%20Delving%20Boots").await;
     assert_eq!(item_names(&boots), ["Kundarak Delving Boots", "Epic Kundarak Delving Boots"], "the exact name first");
 
@@ -2601,7 +2774,7 @@ async fn item_search_text_also_matches_a_slot_category_or_pack_name_and_ranks_ex
     );
     let (_, _, jewelry) = get("/v1/items?q=jewelry").await;
     assert!(jewelry["items"].as_array().unwrap().iter().all(|item| item["category"] == "Jewelry"), "{jewelry}");
-    assert_eq!(jewelry["total"], 17);
+    assert_eq!(jewelry["total"], 18);
     let (_, _, free_to_play) = get("/v1/items?q=free%20to%20play").await;
     assert_eq!(
         item_names(&free_to_play),
@@ -2635,7 +2808,7 @@ async fn items_hide_whether_maetrim_or_the_wiki_supplied_them() {
     assert_no_provenance(&sireth);
 
     let (_, _, version) = get("/v1/version").await;
-    assert_eq!(version["counts"]["wiki_items"], 1);
+    assert_eq!(version["counts"]["wiki_items"], 2);
 }
 
 #[tokio::test]
@@ -6167,7 +6340,21 @@ async fn item_and_augment_detail_list_every_source_in_one_array() {
     let sources = band["sources"].as_array().unwrap();
     assert_eq!(
         keys_of(&sources[0]),
-        ["character_level", "chest", "id", "is_rare", "kind", "loot_type", "name", "price", "slug", "tier", "wiki_url"]
+        [
+            "character_level",
+            "chest",
+            "id",
+            "is_rare",
+            "kind",
+            "loot_type",
+            "name",
+            "no_recipe_reason",
+            "price",
+            "recipes",
+            "slug",
+            "tier",
+            "wiki_url"
+        ]
     );
     let source_summaries: Vec<(&str, &str, Option<&str>, Option<&str>)> = sources
         .iter()
@@ -6291,8 +6478,8 @@ async fn item_detail_lists_the_crafting_systems_that_make_it() {
     );
     let (_, _, version) = get("/v1/version").await;
     assert_eq!(
-        version["counts"]["crafting_system_sources"], 3,
-        "the Orb, Visor of Fraz-Urb'luu and Test Cannith Crafted Ring"
+        version["counts"]["crafting_system_sources"], 4,
+        "the Orb, Visor of Fraz-Urb'luu and both test crafted rings"
     );
 }
 
@@ -6337,6 +6524,8 @@ async fn item_detail_lists_the_starter_level_that_earns_an_iconic_item() {
             "is_rare": false,
             "tier": null,
             "character_level": 15,
+            "no_recipe_reason": null,
+            "recipes": [],
             "price": [],
             "wiki_url": null
         }])

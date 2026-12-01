@@ -33,20 +33,21 @@ pub(super) fn options_for_sets(db: &Connection, ids: &[i64]) -> Result<BTreeMap<
     let sets = grouped_rows(db,&option_ids,"SELECT link.option_id AS owner_id,s.id,s.slug,s.name FROM socket_option_set_bonuses link JOIN set_bonuses s ON s.id=link.set_bonus_id WHERE link.option_id IN ({ids}) ORDER BY link.option_id,s.name")?;
     let grants = grouped_rows(db,&option_ids,"SELECT option_id AS owner_id,slot_id FROM socket_option_grants WHERE option_id IN ({ids}) ORDER BY option_id,sort_order")?;
     let sockets = sockets_by_id(db)?;
-    let crafting = crafting_entries(db,grouped_rows(db,&option_ids,"SELECT o.id AS owner_id,r.id AS recipe_id,system.name AS system
+    let crafting = crafting_entries(db,&option_ids,"SELECT o.id AS owner_id,r.id AS recipe_id,system.name AS system
         FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id JOIN crafting_steps step ON step.slot_id=s.slot_id
         JOIN crafting_recipes r ON r.step_id=step.id JOIN crafting_systems system ON system.id=r.system_id
         WHERE o.id IN ({ids}) AND (
           EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id AND price.recipe_id=r.id)
           OR (NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id)
               AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=r.id)))
-        ORDER BY o.id,system.name,r.sort_order")?)?;
+        ORDER BY o.id,system.name,r.sort_order")?;
     for option in options.values_mut().flatten() {
         let id = option["option_id"].as_i64().unwrap();
         option["effects"] = Value::Array(effects.get(&id).cloned().unwrap_or_default());
         option["modifiers"] = Value::Array(modifiers.get(&id).cloned().unwrap_or_default());
         option["sets"] = Value::Array(sets.get(&id).cloned().unwrap_or_default());
-        option["crafting"] = Value::Array(crafting.get(&id).cloned().unwrap_or_default());
+        option["crafting"] =
+            Value::Array(crafting.get(&id).into_iter().flatten().map(|entry| entry.recipe.clone()).collect());
         option["grants_sockets"] = Value::Array(
             grants
                 .get(&id)

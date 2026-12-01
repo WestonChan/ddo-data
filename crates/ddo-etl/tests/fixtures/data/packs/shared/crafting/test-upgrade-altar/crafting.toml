@@ -33,6 +33,14 @@ slot = "crafting: add augment 2"
 name = "Item exchange"
 consumed_outputs = 2
 
+[[step]]
+name = "Make rings"
+
+[[step.cost]]
+tier = "heroic"
+ingredient = "Test Upgrade Token"
+quantity = 2
+
 [[citation]]
 url = "https://ddowiki.com/page/Test_Upgrade_Altar"
 read = "2026-09-29"
@@ -129,3 +137,18 @@ name = "Adds a Colorless augment slot"
 kind = "reaper_experience"
 value = 100
 text = "Requires Reaper experience."
+
+[[recipe]]
+option = "Make test rings"
+tier = "heroic"
+step = "Make rings"
+
+[[recipe.item]]
+name = "Test Cannith Crafted Ring"
+
+[[recipe.item]]
+name = "Second Test Crafted Ring"
+
+[[recipe.ingredient]]
+ingredient = "Thread of Fate"
+quantity = 1

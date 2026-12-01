@@ -235,7 +235,9 @@
           "kind": "quest",
           "loot_type": "chest",
           "name": "Chains of Flame",
+          "no_recipe_reason": null,
           "price": [],
+          "recipes": [],
           "slug": "chains-of-flame",
           "tier": null,
           "wiki_url": "https://ddowiki.com/page/Chains_of_Flame"
@@ -248,7 +250,9 @@
           "kind": "quest",
           "loot_type": "chest",
           "name": "Zawabi's Revenge",
+          "no_recipe_reason": null,
           "price": [],
+          "recipes": [],
           "slug": "zawabis-revenge",
           "tier": null,
           "wiki_url": "https://ddowiki.com/page/Zawabi's_Revenge"
@@ -408,7 +412,9 @@
           "kind": "quest",
           "loot_type": "chest",
           "name": "The Hobgoblin Horde",
+          "no_recipe_reason": null,
           "price": [],
+          "recipes": [],
           "slug": "the-hobgoblin-horde",
           "tier": null,
           "wiki_url": "https://ddowiki.com/page/The_Hobgoblin_Horde"

@@ -472,6 +472,12 @@
         "name": {
           "type": "string"
         },
+        "no_recipe_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "price": {
           "items": {
             "$ref": "#/$defs/VendorPrice"

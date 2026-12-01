@@ -316,7 +316,9 @@
       "kind": "quest",
       "loot_type": "chest",
       "name": "Friends in Low Places",
+      "no_recipe_reason": null,
       "price": [],
+      "recipes": [],
       "slug": "friends-in-low-places",
       "tier": null,
       "wiki_url": "https://ddowiki.com/page/Friends_in_Low_Places"
@@ -329,7 +331,9 @@
       "kind": "quest_chain",
       "loot_type": null,
       "name": "Shadow Over Wheloon",
+      "no_recipe_reason": null,
       "price": [],
+      "recipes": [],
       "slug": "shadow-over-wheloon",
       "tier": null,
       "wiki_url": "https://ddowiki.com/page/Shadow_Over_Wheloon"

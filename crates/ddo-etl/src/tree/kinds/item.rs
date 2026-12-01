@@ -122,6 +122,8 @@ database_record! {
 #[schemars(extend("x-source-reference" = true))]
 pub(crate) struct ItemSource {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) no_recipe_reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) chest: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(crate) price: Vec<crate::vendor_prices::VendorPrice>,
@@ -323,6 +325,7 @@ impl ItemFile {
             file.source = entries
                 .into_iter()
                 .map(|source| ItemSource {
+                    no_recipe_reason: source.no_recipe_reason,
                     chest: source.chest,
                     price: source.price,
                     is_rare: source.is_rare,
@@ -432,6 +435,7 @@ impl ItemFile {
         };
         for source in &self.source {
             let source = super::super::sources::SourceInput {
+                no_recipe_reason: source.no_recipe_reason.as_deref(),
                 kind: &source.kind,
                 tier: source.tier.as_deref(),
                 name: &source.name,

@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub(super) struct SourceRecord {
+    pub(super) no_recipe_reason: Option<String>,
     pub(super) chest: Option<String>,
     pub(super) price: Vec<crate::vendor_prices::VendorPrice>,
     pub(super) drop_text_segment: Option<String>,
@@ -38,7 +39,7 @@ pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
                     WHEN 'event' THEN event.name
                     WHEN 'starter' THEN 'Advance to level ' || source.character_level
                 END,
-                source.loot_type, source.chest, source.is_rare, source.drop_text_segment, offer.id, source.tier
+                source.loot_type, source.chest, source.is_rare, source.drop_text_segment, offer.id, source.tier, source.no_recipe_reason
          FROM sources source
          LEFT JOIN quests quest ON quest.id = source.quest_id
          LEFT JOIN adventure_packs pack ON pack.id = source.pack_id
@@ -54,6 +55,7 @@ pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
             row.get::<_, Option<i64>>(0)?,
             row.get::<_, Option<i64>>(1)?,
             SourceRecord {
+                no_recipe_reason: row.get(10)?,
                 kind: row.get(2)?,
                 tier: row.get(9)?,
                 name: row.get(3)?,
@@ -105,6 +107,7 @@ pub(super) struct SourceOwner<'a> {
 }
 
 pub(super) struct SourceInput<'a> {
+    pub(super) no_recipe_reason: Option<&'a str>,
     pub(super) kind: &'a str,
     pub(super) tier: Option<&'a str>,
     pub(super) name: &'a str,
@@ -334,6 +337,7 @@ pub(super) fn insert_source(
         loot_type: source.loot_type,
         chest: source.chest,
         is_rare: source.is_rare,
+        no_recipe_reason: source.no_recipe_reason,
         tier: source.tier,
         drop_text_segment: provenance.drop_text_segment.as_deref(),
         source_match: provenance.source_match.as_deref(),
@@ -380,6 +384,7 @@ mod tests {
         for (drop_text, name, chest, expected_segment, expected_match) in cases {
             let owner = SourceOwner { drop_text: Some(drop_text), minimum_level: None };
             let source = SourceInput {
+                no_recipe_reason: None,
                 tier: None,
                 kind: "quest",
                 name,

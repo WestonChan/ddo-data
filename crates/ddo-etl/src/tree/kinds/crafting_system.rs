@@ -153,6 +153,17 @@ database_record! {
 database_record! {
     #[derive(Debug, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
+    pub(crate) struct CraftingSystemRecipeItem in "crafting_recipe_items" {
+        keys { recipe_id: i64, sort_order: i64 }
+        fields {
+            name: String => item_id [reference "items"],
+        }
+    }
+}
+
+database_record! {
+    #[derive(Debug, Serialize, Deserialize, JsonSchema)]
+    #[serde(deny_unknown_fields)]
     pub(crate) struct CraftingSystemRecipeAugment in "crafting_recipe_augments" {
         context { augment_id: i64 }
         keys { recipe_id: i64, sort_order: i64 }
@@ -277,6 +288,8 @@ database_record! {
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             augment: Vec<CraftingSystemRecipeAugment>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
+            item: Vec<CraftingSystemRecipeItem>,
+            #[serde(default, skip_serializing_if = "Vec::is_empty")]
             ingredient: Vec<CraftingSystemRecipeIngredient>,
         }
     }
@@ -292,6 +305,8 @@ database_record! {
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pack: Option<String> => pack_id [optional_reference "adventure_packs"],
             page: String => page,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            upgrades_items: Option<String> => upgrade_reason,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             has_item_input: Option<bool> => has_item_input,
             #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -435,6 +450,17 @@ impl CraftingSystemFile {
                 let (system, position) = recipe_locations[&recipe];
                 files.get_mut(&system).unwrap().recipe[position].unlock.push(unlock);
             }
+        }
+        let mut items = db.prepare(&format!(
+            "SELECT {} FROM crafting_recipe_items ORDER BY recipe_id,sort_order",
+            CraftingSystemRecipeItem::select_columns()
+        ))?;
+        for row in items
+            .query_map([], |row| Ok((row.get::<_, i64>("recipe_id")?, CraftingSystemRecipeItem::from_row(row)?)))?
+        {
+            let (recipe, item) = row?;
+            let (system, position) = recipe_locations[&recipe];
+            files.get_mut(&system).unwrap().recipe[position].item.push(item);
         }
         let mut outputs = db.prepare(&format!(
             "SELECT {} FROM crafting_recipe_augments ORDER BY sort_order, rowid",
@@ -592,6 +618,11 @@ impl CraftingSystemFile {
                 count += 1;
             }
             count += 1;
+            for (position, item) in recipe.item.iter().enumerate() {
+                item.insert(db, recipe_id, position as i64)
+                    .with_context(|| format!("{}: recipe {:?} item {:?}", path.display(), recipe.option, item.name))?;
+                count += 1;
+            }
             for (position, output) in recipe.augment.iter().enumerate() {
                 let family = output
                     .family

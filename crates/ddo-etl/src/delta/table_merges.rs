@@ -44,6 +44,7 @@ pub const TABLE_MERGES: &[(&str, TableMerge)] = &[
     ("crafting_ingredients", TableMerge::Entity { owner_column: None, position_column: None }),
     ("crafting_outputs", TableMerge::Array { owner_column: "owner_id", array: "source" }),
     ("crafting_recipe_augments", TableMerge::Array { owner_column: "recipe_id", array: "recipe" }),
+    ("crafting_recipe_items", TableMerge::Array { owner_column: "recipe_id", array: "recipe" }),
     ("crafting_recipe_ingredients", TableMerge::Array { owner_column: "recipe_id", array: "recipe" }),
     ("crafting_recipe_set_options", TableMerge::Array { owner_column: "recipe_id", array: "recipe" }),
     ("crafting_recipes", TableMerge::Array { owner_column: "system_id", array: "recipe" }),

@@ -118,7 +118,9 @@
       "kind": "crafting_system",
       "loot_type": null,
       "name": "Sealed Altar",
+      "no_recipe_reason": null,
       "price": [],
+      "recipes": [],
       "slug": "sealed-altar",
       "tier": null,
       "wiki_url": "https://ddowiki.com/page/Sealed_Altar"

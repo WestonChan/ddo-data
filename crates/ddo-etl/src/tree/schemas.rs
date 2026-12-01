@@ -541,6 +541,7 @@ declared_records! {
     super::kinds::crafting_system::CraftingStep,
     super::kinds::crafting_system::CraftingStepEffect,
     super::kinds::crafting_system::CraftingSystemRecipeAugment,
+    super::kinds::crafting_system::CraftingSystemRecipeItem,
     super::kinds::crafting_system::CraftingSystemRecipeSetOption,
     super::kinds::crafting_system::CraftingSystemRecipeIngredient,
     super::kinds::crafting_system::CraftingSystemFamily,
