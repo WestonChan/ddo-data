@@ -9,7 +9,7 @@
           "name": "Artifact"
         },
         {
-          "item_count": 46,
+          "item_count": 47,
           "name": "Enhancement"
         },
         {
@@ -19,7 +19,7 @@
       ],
       "detail_path": "/v1/effects/7052017135819808",
       "id": 7052017135819808,
-      "item_count": 50,
+      "item_count": 51,
       "kind": "stat",
       "matched_alias": null,
       "name": "Acid Absorption",

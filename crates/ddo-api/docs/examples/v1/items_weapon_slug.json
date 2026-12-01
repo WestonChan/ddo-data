@@ -120,7 +120,27 @@
       "name": "Sealed Altar",
       "no_recipe_reason": null,
       "price": [],
-      "recipes": [],
+      "recipes": [
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "from_step": true,
+              "id": 3515932373879948,
+              "kind": "ingredient",
+              "name": "Legendary Abyssal Gem",
+              "quantity": 50,
+              "slug": "legendary-abyssal-gem",
+              "tier": "legendary"
+            }
+          ],
+          "cost_from_step": true,
+          "option": "Legendary <Type> of the Oozing Hunger (Other weapons)",
+          "step": "Item upgrade",
+          "system": "Sealed Altar",
+          "tier": "legendary"
+        }
+      ],
       "slug": "sealed-altar",
       "tier": null,
       "wiki_url": "https://ddowiki.com/page/Sealed_Altar"

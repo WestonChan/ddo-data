@@ -2127,8 +2127,7 @@ fn item_acceptance_violations() -> Vec<InjectedViolation> {
 fn recipe_output_checks_reject_each_injected_violation() {
     let scratch = tempfile::tempdir().unwrap();
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
-    db.execute("UPDATE crafting_outputs SET no_recipe_reason='Receives upgrades here.' WHERE owner_kind='item'", [])
-        .unwrap();
+    let baseline = integrity_report(&db, &fixture_options()).unwrap();
     let item = "(SELECT id FROM items WHERE name='Test Cannith Crafted Ring')";
     let system = "(SELECT id FROM crafting_systems WHERE name='Test Upgrade Altar')";
     let other_system = "(SELECT id FROM crafting_systems WHERE name='Thunder-Forged')";
@@ -2141,18 +2140,12 @@ fn recipe_output_checks_reject_each_injected_violation() {
     ];
     let mut missed = Vec::new();
     for (name, sql, expected_name) in cases {
+        assert_eq!(baseline.outcome(name).unwrap().status, CheckStatus::Passed, "{name}");
         db.execute_batch("SAVEPOINT recipe_probe").unwrap();
         db.execute_batch(&sql).unwrap();
         let report = integrity_report(&db, &fixture_options()).unwrap();
         match report.outcome(name) {
-            Some(outcome)
-                if outcome.status
-                    == if name == "crafted_items_have_a_making_recipe_or_a_reason" {
-                        CheckStatus::Warned
-                    } else {
-                        CheckStatus::Failed
-                    } =>
-            {
+            Some(outcome) if outcome.status == CheckStatus::Failed => {
                 assert!(outcome.offenders.iter().any(|offender| offender.name.contains(expected_name)), "{outcome}");
                 println!("injected {name}: {outcome}");
             }
@@ -2217,9 +2210,9 @@ fn system_upgrade_reasons_require_a_noncrafting_source_and_suggestions_are_unamb
 }
 
 #[test]
-fn recipe_output_checks_are_registered_at_the_planned_severity() {
+fn recipe_output_checks_are_hard() {
     let required = [
-        ("crafted_items_have_a_making_recipe_or_a_reason", Severity::Warn),
+        ("crafted_items_have_a_making_recipe_or_a_reason", Severity::Hard),
         ("recipe_items_are_sourced_to_their_system", Severity::Hard),
         ("crafted_items_come_from_one_system", Severity::Hard),
     ];

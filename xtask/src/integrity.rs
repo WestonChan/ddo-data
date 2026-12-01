@@ -337,9 +337,9 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         "every crafting system links a shared station or interface",
         OffenderQuery::Sql("SELECT c.name,c.id,'no station' FROM crafting_systems c WHERE NOT EXISTS (SELECT 1 FROM crafting_system_stations s WHERE s.system_id=c.id) ORDER BY c.name"),
     ),
-    IntegrityCheck::warn(
+    IntegrityCheck::hard(
         "crafted_items_have_a_making_recipe_or_a_reason",
-        "criterion 19: every crafted item has a making recipe, a system upgrade reason and another source, or its own reason",
+        "every crafted item has a making recipe, a system upgrade reason and another source, or its own reason",
         OffenderQuery::Sql("SELECT item.name,item.id,system.name || CASE WHEN (SELECT COUNT(*) FROM crafting_recipes recipe WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY)=1 THEN '; candidate recipe: ' || (SELECT recipe.option || ' (' || recipe.tier || COALESCE(', ' || step.name,'') || ')' FROM crafting_recipes recipe LEFT JOIN crafting_steps step ON step.id=recipe.step_id WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY) ELSE '; no making recipe or applicable reason' END
             FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id JOIN crafting_systems system ON system.id=output.crafting_system_id
             WHERE output.no_recipe_reason IS NULL

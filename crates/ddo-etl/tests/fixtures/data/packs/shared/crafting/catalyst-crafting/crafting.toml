@@ -16,6 +16,9 @@ option = "Visor of Fraz-Urb'luu"
 tier = "heroic"
 step = "Catalyst upgrade"
 
+[[recipe.item]]
+name = "Visor of Fraz-Urb'luu"
+
 [[recipe.ingredient]]
 ingredient = "Abyssal Gem"
 quantity = 1
