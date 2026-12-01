@@ -54,11 +54,17 @@ option = "Restored Elfcraft Breastplate"
 tier = "epic"
 step = "Armor exchange"
 
+[[recipe.item]]
+name = "Restored Elfcraft Breastplate"
+
 [[recipe]]
 note = "Leather Armor: AC 13, MDB 14, SF 15%. The AC includes the +6 enhancement bonus."
 option = "Restored Elfcraft Leather Armor"
 tier = "epic"
 step = "Armor exchange"
+
+[[recipe.item]]
+name = "Restored Elfcraft Leather Armor"
 
 [[recipe]]
 note = "Plate Armor: AC 26, MDB 1, ACP 4, SF 35%. The AC includes the +6 enhancement bonus."
@@ -66,14 +72,23 @@ option = "Restored Elfcraft Plate Armor"
 tier = "epic"
 step = "Armor exchange"
 
+[[recipe.item]]
+name = "Restored Elfcraft Plate Armor"
+
 [[recipe]]
 note = "Robe: AC 9. The AC includes the +6 enhancement bonus."
 option = "Restored Elfcraft Robe"
 tier = "epic"
 step = "Armor exchange"
 
+[[recipe.item]]
+name = "Restored Elfcraft Robe"
+
 [[recipe]]
 note = "Docent: Adamantine Body +20, Mithral Body +9. The AC includes the +6 enhancement bonus."
 option = "Restored Elfcraft Docent"
 tier = "epic"
 step = "Armor exchange"
+
+[[recipe.item]]
+name = "Restored Elfcraft Docent"

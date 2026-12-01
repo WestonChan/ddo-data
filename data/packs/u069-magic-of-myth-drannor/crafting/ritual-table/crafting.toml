@@ -100,6 +100,9 @@ option = "Bastard Sword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Bastard Sword of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Bastard Sword of the Golden Age"
 quantity = 1
@@ -109,6 +112,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Battle Axe of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Battle Axe of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Battle Axe of the Golden Age"
@@ -120,6 +126,9 @@ option = "Club of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Club of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Club of the Golden Age"
 quantity = 1
@@ -129,6 +138,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Dagger of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Dagger of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Dagger of the Golden Age"
@@ -140,6 +152,9 @@ option = "Dart of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Dart of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Dart of the Golden Age"
 quantity = 1
@@ -149,6 +164,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Dwarven Waraxe of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Dwarven Waraxe of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Dwarven Waraxe of the Golden Age"
@@ -160,6 +178,9 @@ option = "Falchion of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Falchion of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Falchion of the Golden Age"
 quantity = 1
@@ -169,6 +190,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Great Crossbow of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Great Crossbow of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Great Crossbow of the Golden Age"
@@ -180,6 +204,9 @@ option = "Greataxe of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Greataxe of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Greataxe of the Golden Age"
 quantity = 1
@@ -189,6 +216,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Greatclub of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Greatclub of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Greatclub of the Golden Age"
@@ -200,6 +230,9 @@ option = "Greatsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Greatsword of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Greatsword of the Golden Age"
 quantity = 1
@@ -209,6 +242,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Hand Axe of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Hand Axe of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Hand Axe of the Golden Age"
@@ -220,6 +256,9 @@ option = "Handwraps of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Handwraps of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Handwraps of the Golden Age"
 quantity = 1
@@ -229,6 +268,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Heavy Crossbow of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Heavy Crossbow of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Heavy Crossbow of the Golden Age"
@@ -240,6 +282,9 @@ option = "Heavy Mace of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Heavy Mace of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Heavy Mace of the Golden Age"
 quantity = 1
@@ -249,6 +294,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Heavy Pick of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Heavy Pick of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Heavy Pick of the Golden Age"
@@ -260,6 +308,9 @@ option = "Kama of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Kama of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Kama of the Golden Age"
 quantity = 1
@@ -269,6 +320,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Khopesh of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Khopesh of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Khopesh of the Golden Age"
@@ -280,6 +334,9 @@ option = "Kukri of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Kukri of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Kukri of the Golden Age"
 quantity = 1
@@ -289,6 +346,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Light Crossbow of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Light Crossbow of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Light Crossbow of the Golden Age"
@@ -300,6 +360,9 @@ option = "Light Hammer of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Light Hammer of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Light Hammer of the Golden Age"
 quantity = 1
@@ -309,6 +372,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Light Mace of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Light Mace of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Light Mace of the Golden Age"
@@ -320,6 +386,9 @@ option = "Light Pick of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Light Pick of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Light Pick of the Golden Age"
 quantity = 1
@@ -329,6 +398,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Longbow of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Longbow of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Longbow of the Golden Age"
@@ -340,6 +412,9 @@ option = "Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Longsword of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Longsword of the Golden Age"
 quantity = 1
@@ -349,6 +424,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Maul of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Maul of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Maul of the Golden Age"
@@ -360,6 +438,9 @@ option = "Morningstar of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Morningstar of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Morningstar of the Golden Age"
 quantity = 1
@@ -369,6 +450,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Quarterstaff of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Quarterstaff of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Quarterstaff of the Golden Age"
@@ -380,6 +464,9 @@ option = "Rapier of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Rapier of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Rapier of the Golden Age"
 quantity = 1
@@ -389,6 +476,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Repeating Heavy Crossbow of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Repeating Heavy Crossbow of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Repeating Heavy Crossbow of the Golden Age"
@@ -400,6 +490,9 @@ option = "Repeating Light Crossbow of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Repeating Light Crossbow of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Repeating Light Crossbow of the Golden Age"
 quantity = 1
@@ -409,6 +502,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Scimitar of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Scimitar of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Scimitar of the Golden Age"
@@ -420,6 +516,9 @@ option = "Shortbow of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Shortbow of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Shortbow of the Golden Age"
 quantity = 1
@@ -429,6 +528,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Shortsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Shortsword of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Shortsword of the Golden Age"
@@ -440,6 +542,9 @@ option = "Shuriken of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Shuriken of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Shuriken of the Golden Age"
 quantity = 1
@@ -449,6 +554,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Sickle of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Sickle of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Sickle of the Golden Age"
@@ -460,6 +568,9 @@ option = "Throwing Axe of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Throwing Axe of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Throwing Axe of the Golden Age"
 quantity = 1
@@ -469,6 +580,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Throwing Dagger of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Throwing Dagger of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Throwing Dagger of the Golden Age"
@@ -480,6 +594,9 @@ option = "Throwing Hammer of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Throwing Hammer of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Throwing Hammer of the Golden Age"
 quantity = 1
@@ -489,6 +606,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Warhammer of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Warhammer of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Warhammer of the Golden Age"
@@ -500,6 +620,9 @@ option = "Blessed Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Blessed Longsword of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Blessed Longsword of the Golden Age"
 quantity = 1
@@ -509,6 +632,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Booming Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Booming Longsword of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Booming Longsword of the Golden Age"
@@ -520,6 +646,9 @@ option = "Burning Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Burning Longsword of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Burning Longsword of the Golden Age"
 quantity = 1
@@ -529,6 +658,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Caustic Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Caustic Longsword of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Caustic Longsword of the Golden Age"
@@ -540,6 +672,9 @@ option = "Deathly Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Deathly Longsword of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Deathly Longsword of the Golden Age"
 quantity = 1
@@ -549,6 +684,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Freezing Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Freezing Longsword of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Freezing Longsword of the Golden Age"
@@ -560,6 +698,9 @@ option = "Gleaming Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Gleaming Longsword of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Gleaming Longsword of the Golden Age"
 quantity = 1
@@ -569,6 +710,9 @@ note = "Turns the corresponding Legendary Weapon of the Golden Age into its Weap
 option = "Kinetic Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Kinetic Longsword of the Undying Age"
 
 [[recipe.ingredient]]
 item = "Legendary Kinetic Longsword of the Golden Age"
@@ -580,6 +724,9 @@ option = "Mending Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Mending Longsword of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Mending Longsword of the Golden Age"
 quantity = 1
@@ -590,6 +737,9 @@ option = "Shocking Longsword of the Undying Age"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Shocking Longsword of the Undying Age"
+
 [[recipe.ingredient]]
 item = "Legendary Shocking Longsword of the Golden Age"
 quantity = 1
@@ -599,6 +749,9 @@ note = "Upgrades Legendary Echo of the Warblade into Reflection of the Warblade.
 option = "Reflection of the Warblade"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Reflection of the Warblade"
 
 [[recipe.ingredient]]
 item = "Legendary Echo of the Warblade"
@@ -614,6 +767,9 @@ option = "Reflection of the Artblade"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Reflection of the Artblade"
+
 [[recipe.ingredient]]
 item = "Legendary Echo of the Artblade"
 quantity = 1
@@ -627,6 +783,9 @@ note = "Upgrades Legendary Echo of the Crownblade into Reflection of the Crownbl
 option = "Reflection of the Crownblade"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Reflection of the Crownblade"
 
 [[recipe.ingredient]]
 item = "Legendary Echo of the Crownblade"
@@ -642,6 +801,9 @@ option = "Docent of the Artblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Docent of the Artblade's Reflection"
+
 [[recipe.ingredient]]
 item = "Legendary Docent of the Artblade"
 quantity = 1
@@ -655,6 +817,9 @@ note = "Upgrades Legendary Heavy Armor of the Artblade into Heavy Armor of the A
 option = "Heavy Armor of the Artblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Heavy Armor of the Artblade's Reflection"
 
 [[recipe.ingredient]]
 item = "Legendary Heavy Armor of the Artblade"
@@ -670,6 +835,9 @@ option = "Medium Armor of the Artblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Medium Armor of the Artblade's Reflection"
+
 [[recipe.ingredient]]
 item = "Legendary Medium Armor of the Artblade"
 quantity = 1
@@ -683,6 +851,9 @@ note = "Upgrades Legendary Light Armor of the Artblade into Light Armor of the A
 option = "Light Armor of the Artblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Light Armor of the Artblade's Reflection"
 
 [[recipe.ingredient]]
 item = "Legendary Light Armor of the Artblade"
@@ -698,6 +869,9 @@ option = "Outfit of the Artblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Outfit of the Artblade's Reflection"
+
 [[recipe.ingredient]]
 item = "Legendary Outfit of the Artblade"
 quantity = 1
@@ -711,6 +885,9 @@ note = "Upgrades Legendary Robe of the Artblade into Robe of the Artblade's Refl
 option = "Robe of the Artblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Robe of the Artblade's Reflection"
 
 [[recipe.ingredient]]
 item = "Legendary Robe of the Artblade"
@@ -726,6 +903,9 @@ option = "Docent of the Warblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Docent of the Warblade's Reflection"
+
 [[recipe.ingredient]]
 item = "Legendary Docent of the Warblade"
 quantity = 1
@@ -739,6 +919,9 @@ note = "Upgrades Legendary Heavy Armor of the Warblade into Heavy Armor of the W
 option = "Heavy Armor of the Warblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Heavy Armor of the Warblade's Reflection"
 
 [[recipe.ingredient]]
 item = "Legendary Heavy Armor of the Warblade"
@@ -754,6 +937,9 @@ option = "Medium Armor of the Warblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Medium Armor of the Warblade's Reflection"
+
 [[recipe.ingredient]]
 item = "Legendary Medium Armor of the Warblade"
 quantity = 1
@@ -767,6 +953,9 @@ note = "Upgrades Legendary Light Armor of the Warblade into Light Armor of the W
 option = "Light Armor of the Warblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Light Armor of the Warblade's Reflection"
 
 [[recipe.ingredient]]
 item = "Legendary Light Armor of the Warblade"
@@ -782,6 +971,9 @@ option = "Outfit of the Warblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Outfit of the Warblade's Reflection"
+
 [[recipe.ingredient]]
 item = "Legendary Outfit of the Warblade"
 quantity = 1
@@ -795,6 +987,9 @@ note = "Upgrades Legendary Robe of the Warblade into Robe of the Warblade's Refl
 option = "Robe of the Warblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Robe of the Warblade's Reflection"
 
 [[recipe.ingredient]]
 item = "Legendary Robe of the Warblade"
@@ -810,6 +1005,9 @@ option = "Docent of the Crownblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Docent of the Crownblade's Reflection"
+
 [[recipe.ingredient]]
 item = "Legendary Docent of the Crownblade"
 quantity = 1
@@ -823,6 +1021,9 @@ note = "Upgrades Legendary Heavy Armor of the Crownblade into Heavy Armor of the
 option = "Heavy Armor of the Crownblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Heavy Armor of the Crownblade's Reflection"
 
 [[recipe.ingredient]]
 item = "Legendary Heavy Armor of the Crownblade"
@@ -838,6 +1039,9 @@ option = "Medium Armor of the Crownblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Medium Armor of the Crownblade's Reflection"
+
 [[recipe.ingredient]]
 item = "Legendary Medium Armor of the Crownblade"
 quantity = 1
@@ -851,6 +1055,9 @@ note = "Upgrades Legendary Light Armor of the Crownblade into Light Armor of the
 option = "Light Armor of the Crownblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Light Armor of the Crownblade's Reflection"
 
 [[recipe.ingredient]]
 item = "Legendary Light Armor of the Crownblade"
@@ -866,6 +1073,9 @@ option = "Outfit of the Crownblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Outfit of the Crownblade's Reflection"
+
 [[recipe.ingredient]]
 item = "Legendary Outfit of the Crownblade"
 quantity = 1
@@ -879,6 +1089,9 @@ note = "Upgrades Legendary Robe of the Crownblade into Robe of the Crownblade's 
 option = "Robe of the Crownblade's Reflection"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Robe of the Crownblade's Reflection"
 
 [[recipe.ingredient]]
 item = "Legendary Robe of the Crownblade"

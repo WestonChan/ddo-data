@@ -1367,6 +1367,9 @@ option = "Bold Trinket"
 tier = "heroic"
 step = "Trinket upgrade"
 
+[[recipe.item]]
+name = "Bold Trinket"
+
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
 quantity = 200
@@ -1392,6 +1395,9 @@ note = "Tier 3 of the Bold Trinket, from Bold Trinket. Also an ingredient of the
 option = "Greater Bold Trinket"
 tier = "heroic"
 step = "Trinket upgrade"
+
+[[recipe.item]]
+name = "Greater Bold Trinket"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -1419,6 +1425,9 @@ option = "Cunning Trinket"
 tier = "heroic"
 step = "Trinket upgrade"
 
+[[recipe.item]]
+name = "Cunning Trinket"
+
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
 quantity = 200
@@ -1444,6 +1453,9 @@ note = "Tier 3 of the Cunning Trinket, from Cunning Trinket. Also an ingredient 
 option = "Greater Cunning Trinket"
 tier = "heroic"
 step = "Trinket upgrade"
+
+[[recipe.item]]
+name = "Greater Cunning Trinket"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -1471,6 +1483,9 @@ option = "Nimble Trinket"
 tier = "heroic"
 step = "Trinket upgrade"
 
+[[recipe.item]]
+name = "Nimble Trinket"
+
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
 quantity = 200
@@ -1496,6 +1511,9 @@ note = "Tier 3 of the Nimble Trinket, from Nimble Trinket. Also an ingredient of
 option = "Greater Nimble Trinket"
 tier = "heroic"
 step = "Trinket upgrade"
+
+[[recipe.item]]
+name = "Greater Nimble Trinket"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -1523,6 +1541,9 @@ option = "Stalwart Trinket"
 tier = "heroic"
 step = "Trinket upgrade"
 
+[[recipe.item]]
+name = "Stalwart Trinket"
+
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
 quantity = 200
@@ -1548,6 +1569,9 @@ note = "Tier 3 of the Stalwart Trinket, from Stalwart Trinket. Also an ingredien
 option = "Greater Stalwart Trinket"
 tier = "heroic"
 step = "Trinket upgrade"
+
+[[recipe.item]]
+name = "Greater Stalwart Trinket"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -5813,6 +5837,9 @@ option = "Glass Cannon (legacy) (tier 2)"
 tier = "epic"
 step = "Tier 2"
 
+[[recipe.item]]
+name = "Glass Cannon (legacy) (tier 2)"
+
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
 quantity = 750
@@ -5839,6 +5866,9 @@ option = "Glass Cannon (legacy) (tier 3)"
 tier = "epic"
 step = "Tier 3"
 
+[[recipe.item]]
+name = "Glass Cannon (legacy) (tier 3)"
+
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
 quantity = 750
@@ -5864,6 +5894,9 @@ option = "Cavalry Plate (legacy) (level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Cavalry Plate (legacy) (level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 250
@@ -5880,6 +5913,9 @@ quantity = 15
 option = "Cavalry Plate (legacy) (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Cavalry Plate (legacy) (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -5898,6 +5934,9 @@ option = "Cavalry Plate (legacy) (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Cavalry Plate (legacy) (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 400
@@ -5914,6 +5953,9 @@ quantity = 25
 option = "Cavalry Plate (legacy) (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Cavalry Plate (legacy) (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -5932,6 +5974,9 @@ option = "Epic Cavalry Plate (legacy) (level 20)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Cavalry Plate (legacy) (level 20)"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 600
@@ -5948,6 +5993,9 @@ quantity = 35
 option = "Epic Cavalry Plate (legacy) (level 24)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Cavalry Plate (legacy) (level 24)"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -5966,6 +6014,9 @@ option = "Lesser Bold Trinket"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Lesser Bold Trinket"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 250
@@ -5982,6 +6033,9 @@ quantity = 100
 option = "Lesser Cunning Trinket"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Lesser Cunning Trinket"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -6000,6 +6054,9 @@ option = "Lesser Nimble Trinket"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Lesser Nimble Trinket"
+
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
 quantity = 250
@@ -6016,6 +6073,9 @@ quantity = 100
 option = "Lesser Stalwart Trinket"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Lesser Stalwart Trinket"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"

@@ -2118,6 +2118,17 @@ async fn crystal_cove_socket_recipes_share_item_outputs() {
         for recipe in recipes {
             assert!(recipe["items"].is_array(), "{recipe}");
         }
+        let name = format!("Glass Cannon (legacy) (tier {tier})");
+        let slug = format!("glass-cannon-legacy-tier-{tier}");
+        let recipe = recipes.iter().find(|recipe| recipe["option"] == name).unwrap();
+        assert_eq!(recipe["items"], serde_json::json!([{"slug":slug,"name":name}]));
+        let (_, _, item) = get_from(state.clone(), &format!("/v1/items/{slug}")).await;
+        let source =
+            item["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "crafting_system").unwrap();
+        let making_recipe =
+            source["recipes"].as_array().unwrap().iter().find(|recipe| recipe["option"] == name).unwrap();
+        assert_eq!(making_recipe["tier"], "epic");
+        assert_eq!(making_recipe["cost"], recipe["cost"]);
     }
 }
 

@@ -44,6 +44,9 @@ option = "Reflection of Wave"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Reflection of Wave"
+
 [[recipe.ingredient]]
 item = "Legendary Echo of Wave"
 quantity = 1
@@ -61,6 +64,9 @@ note = "Upgrades Legendary Echo of Wave into Sphere of Waves (Orb), Bound to Cha
 option = "Sphere of Waves"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Sphere of Waves"
 
 [[recipe.ingredient]]
 item = "Legendary Echo of Wave"
@@ -80,6 +86,9 @@ option = "Reflection of Blackrazor"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Reflection of Blackrazor"
+
 [[recipe.ingredient]]
 item = "Legendary Echo of Blackrazor"
 quantity = 1
@@ -97,6 +106,9 @@ note = "Upgrades Legendary Echo of Blackrazor into Soulrazor (Long Sword), Bound
 option = "Soulrazor"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Soulrazor"
 
 [[recipe.ingredient]]
 item = "Legendary Echo of Blackrazor"
@@ -116,6 +128,9 @@ option = "Reflection of Whelm"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Reflection of Whelm"
+
 [[recipe.ingredient]]
 item = "Legendary Echo of Whelm"
 quantity = 1
@@ -133,6 +148,9 @@ note = "Upgrades Legendary Echo of Whelm into Overwhelming Impact (Throwing Hamm
 option = "Overwhelming Impact"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Overwhelming Impact"
 
 [[recipe.ingredient]]
 item = "Legendary Echo of Whelm"
@@ -152,6 +170,9 @@ option = "Reflection of Angdrelve"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Reflection of Angdrelve"
+
 [[recipe.ingredient]]
 item = "Legendary Wave of Sorrow"
 quantity = 1
@@ -166,6 +187,9 @@ option = "Soul's Sorrow"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Soul's Sorrow"
+
 [[recipe.ingredient]]
 item = "Legendary Wave of Despair"
 quantity = 1
@@ -179,6 +203,9 @@ note = "Upgrades Epic Leopard's Chill into Reflection of The Frostblade (Scimita
 option = "Reflection of The Frostblade"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Reflection of The Frostblade"
 
 [[recipe.ingredient]]
 item = "Epic Leopard's Chill"

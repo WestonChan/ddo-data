@@ -109,6 +109,9 @@ option = "Perfected Jidz-Tet'ka"
 tier = "legendary"
 step = "Perfected crafting"
 
+[[recipe.item]]
+name = "Perfected Jidz-Tet'ka"
+
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
 quantity = 1
@@ -122,6 +125,9 @@ note = "Upgrades the Legendary Bracers of the Demon's Consort into Perfected Bra
 option = "Perfected Bracers of the Demon's Consort"
 tier = "legendary"
 step = "Perfected crafting"
+
+[[recipe.item]]
+name = "Perfected Bracers of the Demon's Consort"
 
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
@@ -137,6 +143,9 @@ option = "Perfected Cinderfingers"
 tier = "legendary"
 step = "Perfected crafting"
 
+[[recipe.item]]
+name = "Perfected Cinderfingers"
+
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
 quantity = 1
@@ -150,6 +159,9 @@ note = "Upgrades the Legendary Charged Gauntlets into Perfected Charged Gauntlet
 option = "Perfected Charged Gauntlets"
 tier = "legendary"
 step = "Perfected crafting"
+
+[[recipe.item]]
+name = "Perfected Charged Gauntlets"
 
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
@@ -165,6 +177,9 @@ option = "Perfected Goggles of Time-Sensing"
 tier = "legendary"
 step = "Perfected crafting"
 
+[[recipe.item]]
+name = "Perfected Goggles of Time-Sensing"
+
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
 quantity = 1
@@ -178,6 +193,9 @@ note = "Upgrades the Legendary Darkstorm Helm into Perfected Darkstorm Helm (Hel
 option = "Perfected Darkstorm Helm"
 tier = "legendary"
 step = "Perfected crafting"
+
+[[recipe.item]]
+name = "Perfected Darkstorm Helm"
 
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
@@ -193,6 +211,9 @@ option = "Perfected Helm of the Red Dragon"
 tier = "legendary"
 step = "Perfected crafting"
 
+[[recipe.item]]
+name = "Perfected Helm of the Red Dragon"
+
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
 quantity = 1
@@ -206,6 +227,9 @@ note = "Upgrades the Legendary Golden Guile into Perfected Golden Guile (Necklac
 option = "Perfected Golden Guile"
 tier = "legendary"
 step = "Perfected crafting"
+
+[[recipe.item]]
+name = "Perfected Golden Guile"
 
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
@@ -221,6 +245,9 @@ option = "Perfected Twisted Talisman"
 tier = "legendary"
 step = "Perfected crafting"
 
+[[recipe.item]]
+name = "Perfected Twisted Talisman"
+
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
 quantity = 1
@@ -234,6 +261,9 @@ note = "Upgrades the Legendary Torc of Prince Raiyum-de II into Perfected Torc o
 option = "Perfected Torc of Prince Raiyum-de II"
 tier = "legendary"
 step = "Perfected crafting"
+
+[[recipe.item]]
+name = "Perfected Torc of Prince Raiyum-de II"
 
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
@@ -249,6 +279,9 @@ option = "Perfected Vulkoorim Pendant"
 tier = "legendary"
 step = "Perfected crafting"
 
+[[recipe.item]]
+name = "Perfected Vulkoorim Pendant"
+
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
 quantity = 1
@@ -262,6 +295,9 @@ note = "Upgrades the Legendary Ring of Elemental Essence into Perfected Ring of 
 option = "Perfected Ring of Elemental Essence"
 tier = "legendary"
 step = "Perfected crafting"
+
+[[recipe.item]]
+name = "Perfected Ring of Elemental Essence"
 
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
@@ -277,6 +313,9 @@ option = "Perfected Salt-Pearl Ring"
 tier = "legendary"
 step = "Perfected crafting"
 
+[[recipe.item]]
+name = "Perfected Salt-Pearl Ring"
+
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
 quantity = 1
@@ -291,6 +330,9 @@ option = "Perfected Dragon's Eye"
 tier = "legendary"
 step = "Perfected crafting"
 
+[[recipe.item]]
+name = "Perfected Dragon's Eye"
+
 [[recipe.ingredient]]
 ingredient = "Legendary base item"
 quantity = 1
@@ -304,6 +346,9 @@ note = "Upgrades the Legendary Bloodstone into Perfected Bloodstone (Trinket), a
 option = "Perfected Bloodstone"
 tier = "legendary"
 step = "Perfected crafting"
+
+[[recipe.item]]
+name = "Perfected Bloodstone"
 
 [[recipe.ingredient]]
 ingredient = "Legendary base item"

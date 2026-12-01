@@ -74,6 +74,9 @@ option = "Crippling Fury Blade"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Crippling Fury Blade"
+
 [[recipe.ingredient]]
 item = "Blade of Fury"
 quantity = 1
@@ -91,6 +94,9 @@ note = "Fusible upgrade: Blade of Fury gains the effect of the Malleable Hooked 
 option = "Maiming Fury Blade"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Maiming Fury Blade"
 
 [[recipe.ingredient]]
 item = "Blade of Fury"
@@ -110,6 +116,9 @@ option = "Vengeful Fury Blade"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Vengeful Fury Blade"
+
 [[recipe.ingredient]]
 item = "Blade of Fury"
 quantity = 1
@@ -128,6 +137,9 @@ option = "Vampiric Fury Blade"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Vampiric Fury Blade"
+
 [[recipe.ingredient]]
 item = "Blade of Fury"
 quantity = 1
@@ -145,6 +157,9 @@ note = "Fusible upgrade: Blade of Fury gains the effect of the Malleable Gnollis
 option = "Crippling Fury Shortsword"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Crippling Fury Shortsword"
 
 [[recipe.ingredient]]
 item = "Blade of Fury"
@@ -168,6 +183,9 @@ option = "Maiming Fury Shortsword"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Maiming Fury Shortsword"
+
 [[recipe.ingredient]]
 item = "Blade of Fury"
 quantity = 1
@@ -189,6 +207,9 @@ note = "Fusible upgrade: Blade of Fury gains the effect of the Malleable Ogrish 
 option = "Vengeful Fury Shortsword"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Vengeful Fury Shortsword"
 
 [[recipe.ingredient]]
 item = "Blade of Fury"
@@ -212,6 +233,9 @@ option = "Vampiric Fury Shortsword"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Vampiric Fury Shortsword"
+
 [[recipe.ingredient]]
 item = "Blade of Fury"
 quantity = 1
@@ -234,6 +258,9 @@ option = "Crippling Cleaver"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Crippling Cleaver"
+
 [[recipe.ingredient]]
 item = "Bloody Cleaver"
 quantity = 1
@@ -251,6 +278,9 @@ note = "Fusible upgrade: Bloody Cleaver gains the effect of the Malleable Hooked
 option = "Maiming Cleaver"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Maiming Cleaver"
 
 [[recipe.ingredient]]
 item = "Bloody Cleaver"
@@ -270,6 +300,9 @@ option = "Vengeful Cleaver"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Vengeful Cleaver"
+
 [[recipe.ingredient]]
 item = "Bloody Cleaver"
 quantity = 1
@@ -287,6 +320,9 @@ note = "Fusible upgrade: Bloody Cleaver gains the effect of the Malleable Staff 
 option = "Vampiric Cleaver"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Vampiric Cleaver"
 
 [[recipe.ingredient]]
 item = "Bloody Cleaver"
@@ -306,6 +342,9 @@ option = "Infectious War Bow"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Infectious War Bow"
+
 [[recipe.ingredient]]
 item = "Gnollish War Bow"
 quantity = 1
@@ -323,6 +362,9 @@ note = "Malleable upgrade: Gnollish War Bow gains the effect of the Fusible Bloo
 option = "Bloody War Bow"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Bloody War Bow"
 
 [[recipe.ingredient]]
 item = "Gnollish War Bow"
@@ -342,6 +384,9 @@ option = "Destructive War Bow"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Destructive War Bow"
+
 [[recipe.ingredient]]
 item = "Gnollish War Bow"
 quantity = 1
@@ -359,6 +404,9 @@ note = "Malleable upgrade: Gnollish War Bow gains the effect of the Fusible Ston
 option = "Petrifying War Bow"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Petrifying War Bow"
 
 [[recipe.ingredient]]
 item = "Gnollish War Bow"
@@ -378,6 +426,9 @@ option = "Infectious Hooked Blade"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Infectious Hooked Blade"
+
 [[recipe.ingredient]]
 item = "Hooked Blade"
 quantity = 1
@@ -395,6 +446,9 @@ note = "Malleable upgrade: Hooked Blade gains the effect of the Fusible Bloody C
 option = "Bloody Hooked Blade"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Bloody Hooked Blade"
 
 [[recipe.ingredient]]
 item = "Hooked Blade"
@@ -414,6 +468,9 @@ option = "Destructive Hooked Blade"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Destructive Hooked Blade"
+
 [[recipe.ingredient]]
 item = "Hooked Blade"
 quantity = 1
@@ -431,6 +488,9 @@ note = "Malleable upgrade: Hooked Blade gains the effect of the Fusible Stonedus
 option = "Petrifying Hooked Blade"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Petrifying Hooked Blade"
 
 [[recipe.ingredient]]
 item = "Hooked Blade"
@@ -450,6 +510,9 @@ option = "Infectious War Axe"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Infectious War Axe"
+
 [[recipe.ingredient]]
 item = "Ogrish War Axe"
 quantity = 1
@@ -467,6 +530,9 @@ note = "Malleable upgrade: Ogrish War Axe gains the effect of the Fusible Bloody
 option = "Bloody War Axe"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Bloody War Axe"
 
 [[recipe.ingredient]]
 item = "Ogrish War Axe"
@@ -486,6 +552,9 @@ option = "Destructive War Axe"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Destructive War Axe"
+
 [[recipe.ingredient]]
 item = "Ogrish War Axe"
 quantity = 1
@@ -503,6 +572,9 @@ note = "Malleable upgrade: Ogrish War Axe gains the effect of the Fusible Stoned
 option = "Petrifying War Axe"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Petrifying War Axe"
 
 [[recipe.ingredient]]
 item = "Ogrish War Axe"
@@ -522,6 +594,9 @@ option = "Crippling Rocksplitter"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Crippling Rocksplitter"
+
 [[recipe.ingredient]]
 item = "Rocksplitter"
 quantity = 1
@@ -539,6 +614,9 @@ note = "Fusible upgrade: Rocksplitter gains the effect of the Malleable Hooked B
 option = "Maiming Rocksplitter"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Maiming Rocksplitter"
 
 [[recipe.ingredient]]
 item = "Rocksplitter"
@@ -558,6 +636,9 @@ option = "Vengeful Rocksplitter"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Vengeful Rocksplitter"
+
 [[recipe.ingredient]]
 item = "Rocksplitter"
 quantity = 1
@@ -575,6 +656,9 @@ note = "Fusible upgrade: Rocksplitter gains the effect of the Malleable Staff of
 option = "Vampiric Rocksplitter"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Vampiric Rocksplitter"
 
 [[recipe.ingredient]]
 item = "Rocksplitter"
@@ -594,6 +678,9 @@ option = "Infectious Shadow Staff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Infectious Shadow Staff"
+
 [[recipe.ingredient]]
 item = "Staff of the Shadow"
 quantity = 1
@@ -611,6 +698,9 @@ note = "Malleable upgrade: Staff of the Shadow gains the effect of the Fusible B
 option = "Bloody Shadow Staff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Bloody Shadow Staff"
 
 [[recipe.ingredient]]
 item = "Staff of the Shadow"
@@ -630,6 +720,9 @@ option = "Destructive Shadow Staff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Destructive Shadow Staff"
+
 [[recipe.ingredient]]
 item = "Staff of the Shadow"
 quantity = 1
@@ -647,6 +740,9 @@ note = "Malleable upgrade: Staff of the Shadow gains the effect of the Fusible S
 option = "Petrifying Shadow Staff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Petrifying Shadow Staff"
 
 [[recipe.ingredient]]
 item = "Staff of the Shadow"
@@ -666,6 +762,9 @@ option = "Crippling Stonedust Wraps"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Crippling Stonedust Wraps"
+
 [[recipe.ingredient]]
 item = "Stonedust Handwraps"
 quantity = 1
@@ -683,6 +782,9 @@ note = "Fusible upgrade: Stonedust Handwraps gains the effect of the Malleable H
 option = "Maiming Stonedust Wraps"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Maiming Stonedust Wraps"
 
 [[recipe.ingredient]]
 item = "Stonedust Handwraps"
@@ -702,6 +804,9 @@ option = "Vengeful Stonedust Wraps"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Vengeful Stonedust Wraps"
+
 [[recipe.ingredient]]
 item = "Stonedust Handwraps"
 quantity = 1
@@ -719,6 +824,9 @@ note = "Fusible upgrade: Stonedust Handwraps gains the effect of the Malleable S
 option = "Vampiric Stonedust Wraps"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Vampiric Stonedust Wraps"
 
 [[recipe.ingredient]]
 item = "Stonedust Handwraps"
@@ -738,6 +846,9 @@ option = "Master Transmuter's Staff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Master Transmuter's Staff"
+
 [[recipe.ingredient]]
 item = "Scepter of the Ogre Magi"
 quantity = 1
@@ -755,6 +866,9 @@ note = "Battle-Scarred upgrade: recreates Teraza's Sight as its more powerful ve
 option = "Teraza's Perfect Sight"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Teraza's Perfect Sight"
 
 [[recipe.ingredient]]
 item = "Teraza's Sight"
@@ -774,6 +888,9 @@ option = "Katra's Razor Wit"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Katra's Razor Wit"
+
 [[recipe.ingredient]]
 item = "Katra's Wit"
 quantity = 1
@@ -791,6 +908,9 @@ note = "Battle-Scarred upgrade: recreates Maenya's Fists as its more powerful ve
 option = "Maenya's Iron Fists"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Maenya's Iron Fists"
 
 [[recipe.ingredient]]
 item = "Maenya's Fists"
@@ -858,6 +978,9 @@ option = "Legendary Crippling Fury Blade"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Crippling Fury Blade"
+
 [[recipe.ingredient]]
 item = "Legendary Blade of Fury"
 quantity = 1
@@ -875,6 +998,9 @@ note = "Fusible upgrade: Legendary Blade of Fury gains the effect of the Malleab
 option = "Legendary Maiming Fury Blade"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Maiming Fury Blade"
 
 [[recipe.ingredient]]
 item = "Legendary Blade of Fury"
@@ -894,6 +1020,9 @@ option = "Legendary Vengeful Fury Blade"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Vengeful Fury Blade"
+
 [[recipe.ingredient]]
 item = "Legendary Blade of Fury"
 quantity = 1
@@ -912,6 +1041,9 @@ option = "Legendary Vampiric Fury Blade"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Vampiric Fury Blade"
+
 [[recipe.ingredient]]
 item = "Legendary Blade of Fury"
 quantity = 1
@@ -929,6 +1061,9 @@ note = "Fusible upgrade: Legendary Blade of Fury gains the effect of the Malleab
 option = "Legendary Crippling Fury Shortsword"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Crippling Fury Shortsword"
 
 [[recipe.ingredient]]
 item = "Legendary Blade of Fury"
@@ -952,6 +1087,9 @@ option = "Legendary Maiming Fury Shortsword"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Maiming Fury Shortsword"
+
 [[recipe.ingredient]]
 item = "Legendary Blade of Fury"
 quantity = 1
@@ -973,6 +1111,9 @@ note = "Fusible upgrade: Legendary Blade of Fury gains the effect of the Malleab
 option = "Legendary Vengeful Fury Shortsword"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Vengeful Fury Shortsword"
 
 [[recipe.ingredient]]
 item = "Legendary Blade of Fury"
@@ -996,6 +1137,9 @@ option = "Legendary Vampiric Fury Shortsword"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Vampiric Fury Shortsword"
+
 [[recipe.ingredient]]
 item = "Legendary Blade of Fury"
 quantity = 1
@@ -1018,6 +1162,9 @@ option = "Legendary Crippling Cleaver"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Crippling Cleaver"
+
 [[recipe.ingredient]]
 item = "Legendary Bloody Cleaver"
 quantity = 1
@@ -1035,6 +1182,9 @@ note = "Fusible upgrade: Legendary Bloody Cleaver gains the effect of the Mallea
 option = "Legendary Maiming Cleaver"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Maiming Cleaver"
 
 [[recipe.ingredient]]
 item = "Legendary Bloody Cleaver"
@@ -1054,6 +1204,9 @@ option = "Legendary Vengeful Cleaver"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Vengeful Cleaver"
+
 [[recipe.ingredient]]
 item = "Legendary Bloody Cleaver"
 quantity = 1
@@ -1071,6 +1224,9 @@ note = "Fusible upgrade: Legendary Bloody Cleaver gains the effect of the Mallea
 option = "Legendary Vampiric Cleaver"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Vampiric Cleaver"
 
 [[recipe.ingredient]]
 item = "Legendary Bloody Cleaver"
@@ -1090,6 +1246,9 @@ option = "Legendary Infectious War Bow"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Infectious War Bow"
+
 [[recipe.ingredient]]
 item = "Legendary Gnollish War Bow"
 quantity = 1
@@ -1107,6 +1266,9 @@ note = "Malleable upgrade: Legendary Gnollish War Bow gains the effect of the Fu
 option = "Legendary Bloody War Bow"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Bloody War Bow"
 
 [[recipe.ingredient]]
 item = "Legendary Gnollish War Bow"
@@ -1126,6 +1288,9 @@ option = "Legendary Destructive War Bow"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Destructive War Bow"
+
 [[recipe.ingredient]]
 item = "Legendary Gnollish War Bow"
 quantity = 1
@@ -1143,6 +1308,9 @@ note = "Malleable upgrade: Legendary Gnollish War Bow gains the effect of the Fu
 option = "Legendary Petrifying War Bow"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Petrifying War Bow"
 
 [[recipe.ingredient]]
 item = "Legendary Gnollish War Bow"
@@ -1162,6 +1330,9 @@ option = "Legendary Infectious Hooked Blade"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Infectious Hooked Blade"
+
 [[recipe.ingredient]]
 item = "Legendary Hooked Blade"
 quantity = 1
@@ -1179,6 +1350,9 @@ note = "Malleable upgrade: Legendary Hooked Blade gains the effect of the Fusibl
 option = "Legendary Bloody Hooked Blade"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Bloody Hooked Blade"
 
 [[recipe.ingredient]]
 item = "Legendary Hooked Blade"
@@ -1198,6 +1372,9 @@ option = "Legendary Destructive Hooked Blade"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Destructive Hooked Blade"
+
 [[recipe.ingredient]]
 item = "Legendary Hooked Blade"
 quantity = 1
@@ -1215,6 +1392,9 @@ note = "Malleable upgrade: Legendary Hooked Blade gains the effect of the Fusibl
 option = "Legendary Petrifying Hooked Blade"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Petrifying Hooked Blade"
 
 [[recipe.ingredient]]
 item = "Legendary Hooked Blade"
@@ -1234,6 +1414,9 @@ option = "Legendary Infectious War Axe"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Infectious War Axe"
+
 [[recipe.ingredient]]
 item = "Legendary Ogrish War Axe"
 quantity = 1
@@ -1251,6 +1434,9 @@ note = "Malleable upgrade: Legendary Ogrish War Axe gains the effect of the Fusi
 option = "Legendary Bloody War Axe"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Bloody War Axe"
 
 [[recipe.ingredient]]
 item = "Legendary Ogrish War Axe"
@@ -1270,6 +1456,9 @@ option = "Legendary Destructive War Axe"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Destructive War Axe"
+
 [[recipe.ingredient]]
 item = "Legendary Ogrish War Axe"
 quantity = 1
@@ -1287,6 +1476,9 @@ note = "Malleable upgrade: Legendary Ogrish War Axe gains the effect of the Fusi
 option = "Legendary Petrifying War Axe"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Petrifying War Axe"
 
 [[recipe.ingredient]]
 item = "Legendary Ogrish War Axe"
@@ -1306,6 +1498,9 @@ option = "Legendary Crippling Rocksplitter"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Crippling Rocksplitter"
+
 [[recipe.ingredient]]
 item = "Legendary Rocksplitter"
 quantity = 1
@@ -1323,6 +1518,9 @@ note = "Fusible upgrade: Legendary Rocksplitter gains the effect of the Malleabl
 option = "Legendary Maiming Rocksplitter"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Maiming Rocksplitter"
 
 [[recipe.ingredient]]
 item = "Legendary Rocksplitter"
@@ -1342,6 +1540,9 @@ option = "Legendary Vengeful Rocksplitter"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Vengeful Rocksplitter"
+
 [[recipe.ingredient]]
 item = "Legendary Rocksplitter"
 quantity = 1
@@ -1359,6 +1560,9 @@ note = "Fusible upgrade: Legendary Rocksplitter gains the effect of the Malleabl
 option = "Legendary Vampiric Rocksplitter"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Vampiric Rocksplitter"
 
 [[recipe.ingredient]]
 item = "Legendary Rocksplitter"
@@ -1378,6 +1582,9 @@ option = "Legendary Infectious Shadow Staff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Infectious Shadow Staff"
+
 [[recipe.ingredient]]
 item = "Legendary Staff of the Shadow"
 quantity = 1
@@ -1395,6 +1602,9 @@ note = "Malleable upgrade: Legendary Staff of the Shadow gains the effect of the
 option = "Legendary Bloody Shadow Staff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Bloody Shadow Staff"
 
 [[recipe.ingredient]]
 item = "Legendary Staff of the Shadow"
@@ -1414,6 +1624,9 @@ option = "Legendary Destructive Shadow Staff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Destructive Shadow Staff"
+
 [[recipe.ingredient]]
 item = "Legendary Staff of the Shadow"
 quantity = 1
@@ -1431,6 +1644,9 @@ note = "Malleable upgrade: Legendary Staff of the Shadow gains the effect of the
 option = "Legendary Petrifying Shadow Staff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Petrifying Shadow Staff"
 
 [[recipe.ingredient]]
 item = "Legendary Staff of the Shadow"
@@ -1450,6 +1666,9 @@ option = "Legendary Crippling Stonedust Wraps"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Crippling Stonedust Wraps"
+
 [[recipe.ingredient]]
 item = "Legendary Stonedust Handwraps"
 quantity = 1
@@ -1467,6 +1686,9 @@ note = "Fusible upgrade: Legendary Stonedust Handwraps gains the effect of the M
 option = "Legendary Maiming Stonedust Wraps"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Maiming Stonedust Wraps"
 
 [[recipe.ingredient]]
 item = "Legendary Stonedust Handwraps"
@@ -1486,6 +1708,9 @@ option = "Legendary Vengeful Stonedust Wraps"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Vengeful Stonedust Wraps"
+
 [[recipe.ingredient]]
 item = "Legendary Stonedust Handwraps"
 quantity = 1
@@ -1503,6 +1728,9 @@ note = "Fusible upgrade: Legendary Stonedust Handwraps gains the effect of the M
 option = "Legendary Vampiric Stonedust Wraps"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Vampiric Stonedust Wraps"
 
 [[recipe.ingredient]]
 item = "Legendary Stonedust Handwraps"
@@ -1522,6 +1750,9 @@ option = "Legendary Master Transmuter's Staff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Master Transmuter's Staff"
+
 [[recipe.ingredient]]
 item = "Legendary Scepter of the Ogre Magi"
 quantity = 1
@@ -1539,6 +1770,9 @@ note = "Battle-Scarred upgrade: recreates Legendary Teraza's Sight as its more p
 option = "Legendary Teraza's Perfect Sight"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Teraza's Perfect Sight"
 
 [[recipe.ingredient]]
 item = "Legendary Teraza's Sight"
@@ -1558,6 +1792,9 @@ option = "Legendary Katra's Razor Wit"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Katra's Razor Wit"
+
 [[recipe.ingredient]]
 item = "Legendary Katra's Wit"
 quantity = 1
@@ -1575,6 +1812,9 @@ note = "Battle-Scarred upgrade: recreates Legendary Maenya's Fists as its more p
 option = "Legendary Maenya's Iron Fists"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Maenya's Iron Fists"
 
 [[recipe.ingredient]]
 item = "Legendary Maenya's Fists"
@@ -1642,6 +1882,9 @@ option = "Combustible Devoted Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Combustible Devoted Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Combustion"
 quantity = 1
@@ -1655,6 +1898,9 @@ note = "Combines Fusible Sceptre of Combustion and Malleable Sceptre of Nullific
 option = "Combustible Nullified Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Combustible Nullified Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Combustion"
@@ -1670,6 +1916,9 @@ option = "Combustible Radiant Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Combustible Radiant Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Combustion"
 quantity = 1
@@ -1683,6 +1932,9 @@ note = "Combines Fusible Sceptre of Combustion and Malleable Sceptre of Reconstr
 option = "Combustible Reconstructed Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Combustible Reconstructed Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Combustion"
@@ -1698,6 +1950,9 @@ option = "Combustible Resonating Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Combustible Resonating Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Combustion"
 quantity = 1
@@ -1711,6 +1966,9 @@ note = "Combines Fusible Sceptre of Corrosion and Malleable Sceptre of Devotion 
 option = "Corrosive Devoted Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Corrosive Devoted Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Corrosion"
@@ -1726,6 +1984,9 @@ option = "Corrosive Nullified Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Corrosive Nullified Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Corrosion"
 quantity = 1
@@ -1739,6 +2000,9 @@ note = "Combines Fusible Sceptre of Corrosion and Malleable Sceptre of Radiance 
 option = "Corrosive Radiant Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Corrosive Radiant Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Corrosion"
@@ -1754,6 +2018,9 @@ option = "Corrosive Reconstructed Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Corrosive Reconstructed Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Corrosion"
 quantity = 1
@@ -1767,6 +2034,9 @@ note = "Combines Fusible Sceptre of Corrosion and Malleable Sceptre of Resonatio
 option = "Corrosive Resonating Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Corrosive Resonating Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Corrosion"
@@ -1782,6 +2052,9 @@ option = "Glaciated Devoted Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Glaciated Devoted Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Glaciation"
 quantity = 1
@@ -1795,6 +2068,9 @@ note = "Combines Fusible Sceptre of Glaciation and Malleable Sceptre of Nullific
 option = "Glaciated Nullified Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Glaciated Nullified Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Glaciation"
@@ -1810,6 +2086,9 @@ option = "Glaciated Radiant Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Glaciated Radiant Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Glaciation"
 quantity = 1
@@ -1823,6 +2102,9 @@ note = "Combines Fusible Sceptre of Glaciation and Malleable Sceptre of Reconstr
 option = "Glaciated Reconstructed Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Glaciated Reconstructed Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Glaciation"
@@ -1838,6 +2120,9 @@ option = "Glaciated Resonating Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Glaciated Resonating Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Glaciation"
 quantity = 1
@@ -1851,6 +2136,9 @@ note = "Combines Fusible Sceptre of Impulse and Malleable Sceptre of Devotion (n
 option = "Impulsive Devoted Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Impulsive Devoted Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Impulse"
@@ -1866,6 +2154,9 @@ option = "Impulsive Nullified Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Impulsive Nullified Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Impulse"
 quantity = 1
@@ -1879,6 +2170,9 @@ note = "Combines Fusible Sceptre of Impulse and Malleable Sceptre of Radiance (n
 option = "Impulsive Radiant Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Impulsive Radiant Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Impulse"
@@ -1894,6 +2188,9 @@ option = "Impulsive Reconstructed Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Impulsive Reconstructed Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Impulse"
 quantity = 1
@@ -1907,6 +2204,9 @@ note = "Combines Fusible Sceptre of Impulse and Malleable Sceptre of Resonation 
 option = "Impulsive Resonating Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Impulsive Resonating Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Impulse"
@@ -1922,6 +2222,9 @@ option = "Magnetic Devoted Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Magnetic Devoted Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Magnetism"
 quantity = 1
@@ -1935,6 +2238,9 @@ note = "Combines Fusible Sceptre of Magnetism and Malleable Sceptre of Nullifica
 option = "Magnetic Nullified Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Magnetic Nullified Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Magnetism"
@@ -1950,6 +2256,9 @@ option = "Magnetic Radiant Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Magnetic Radiant Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Magnetism"
 quantity = 1
@@ -1963,6 +2272,9 @@ note = "Combines Fusible Sceptre of Magnetism and Malleable Sceptre of Reconstru
 option = "Magnetic Reconstructed Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Magnetic Reconstructed Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Magnetism"
@@ -1978,6 +2290,9 @@ option = "Magnetic Resonating Quarterstaff"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Magnetic Resonating Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Fusible Sceptre of Magnetism"
 quantity = 1
@@ -1991,6 +2306,9 @@ note = "Combines Legendary Fusible Sceptre of Combustion and Legendary Malleable
 option = "Legendary Combustible Devoted Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Combustible Devoted Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Combustion"
@@ -2006,6 +2324,9 @@ option = "Legendary Combustible Nullified Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Combustible Nullified Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Combustion"
 quantity = 1
@@ -2019,6 +2340,9 @@ note = "Combines Legendary Fusible Sceptre of Combustion and Legendary Malleable
 option = "Legendary Combustible Radiant Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Combustible Radiant Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Combustion"
@@ -2034,6 +2358,9 @@ option = "Legendary Combustible Reconstructed Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Combustible Reconstructed Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Combustion"
 quantity = 1
@@ -2047,6 +2374,9 @@ note = "Combines Legendary Fusible Sceptre of Combustion and Legendary Malleable
 option = "Legendary Combustible Resonating Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Combustible Resonating Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Combustion"
@@ -2062,6 +2392,9 @@ option = "Legendary Corrosive Devoted Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Corrosive Devoted Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Corrosion"
 quantity = 1
@@ -2075,6 +2408,9 @@ note = "Combines Legendary Fusible Sceptre of Corrosion and Legendary Malleable 
 option = "Legendary Corrosive Nullified Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Corrosive Nullified Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Corrosion"
@@ -2090,6 +2426,9 @@ option = "Legendary Corrosive Radiant Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Corrosive Radiant Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Corrosion"
 quantity = 1
@@ -2103,6 +2442,9 @@ note = "Combines Legendary Fusible Sceptre of Corrosion and Legendary Malleable 
 option = "Legendary Corrosive Reconstructed Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Corrosive Reconstructed Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Corrosion"
@@ -2118,6 +2460,9 @@ option = "Legendary Corrosive Resonating Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Corrosive Resonating Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Corrosion"
 quantity = 1
@@ -2131,6 +2476,9 @@ note = "Combines Legendary Fusible Sceptre of Glaciation and Legendary Malleable
 option = "Legendary Glaciated Devoted Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Glaciated Devoted Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Glaciation"
@@ -2146,6 +2494,9 @@ option = "Legendary Glaciated Nullified Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Glaciated Nullified Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Glaciation"
 quantity = 1
@@ -2159,6 +2510,9 @@ note = "Combines Legendary Fusible Sceptre of Glaciation and Legendary Malleable
 option = "Legendary Glaciated Radiant Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Glaciated Radiant Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Glaciation"
@@ -2174,6 +2528,9 @@ option = "Legendary Glaciated Reconstructed Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Glaciated Reconstructed Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Glaciation"
 quantity = 1
@@ -2187,6 +2544,9 @@ note = "Combines Legendary Fusible Sceptre of Glaciation and Legendary Malleable
 option = "Legendary Glaciated Resonating Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Glaciated Resonating Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Glaciation"
@@ -2202,6 +2562,9 @@ option = "Legendary Impulsive Devoted Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Impulsive Devoted Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Impulse"
 quantity = 1
@@ -2215,6 +2578,9 @@ note = "Combines Legendary Fusible Sceptre of Impulse and Legendary Malleable Sc
 option = "Legendary Impulsive Nullified Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Impulsive Nullified Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Impulse"
@@ -2230,6 +2596,9 @@ option = "Legendary Impulsive Radiant Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Impulsive Radiant Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Impulse"
 quantity = 1
@@ -2243,6 +2612,9 @@ note = "Combines Legendary Fusible Sceptre of Impulse and Legendary Malleable Sc
 option = "Legendary Impulsive Reconstructed Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Impulsive Reconstructed Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Impulse"
@@ -2258,6 +2630,9 @@ option = "Legendary Impulsive Resonating Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Impulsive Resonating Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Impulse"
 quantity = 1
@@ -2271,6 +2646,9 @@ note = "Combines Legendary Fusible Sceptre of Magnetism and Legendary Malleable 
 option = "Legendary Magnetic Devoted Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Magnetic Devoted Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Magnetism"
@@ -2286,6 +2664,9 @@ option = "Legendary Magnetic Nullified Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Magnetic Nullified Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Magnetism"
 quantity = 1
@@ -2299,6 +2680,9 @@ note = "Combines Legendary Fusible Sceptre of Magnetism and Legendary Malleable 
 option = "Legendary Magnetic Radiant Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Magnetic Radiant Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Magnetism"
@@ -2314,6 +2698,9 @@ option = "Legendary Magnetic Reconstructed Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Magnetic Reconstructed Quarterstaff"
+
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Magnetism"
 quantity = 1
@@ -2327,6 +2714,9 @@ note = "Combines Legendary Fusible Sceptre of Magnetism and Legendary Malleable 
 option = "Legendary Magnetic Resonating Quarterstaff"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Magnetic Resonating Quarterstaff"
 
 [[recipe.ingredient]]
 item = "Legendary Fusible Sceptre of Magnetism"

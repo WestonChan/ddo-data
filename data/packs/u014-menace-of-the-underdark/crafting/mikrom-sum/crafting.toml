@@ -638,6 +638,9 @@ Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Drago
 option = "Cormyrian Red Dragonplate Armor"
 tier = "epic"
 
+[[recipe.item]]
+name = "Cormyrian Red Dragonplate Armor"
+
 [[recipe.ingredient]]
 ingredient = "Flawless Red Dragon Scale"
 quantity = 20
@@ -661,6 +664,9 @@ Purchase of Cormyrian Red Dragonscale Armor (Medium); unlike the Vault of Night 
 Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Dragon Knights (Red) or War Wizards (Green), a second 15 Commendation by armor type (Heavy and Docent: War Wizards for Red / Purple Dragon Knights for Green; Medium: Clerics of Amaunator; Light: Druids of the King's Forest; Robe: Villagers of Eveningstar), and 3 Commendation of Heroism."""
 option = "Cormyrian Red Dragonscale Armor"
 tier = "epic"
+
+[[recipe.item]]
+name = "Cormyrian Red Dragonscale Armor"
 
 [[recipe.ingredient]]
 ingredient = "Flawless Red Dragon Scale"
@@ -686,6 +692,9 @@ Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Drago
 option = "Cormyrian Red Dragonhide Armor"
 tier = "epic"
 
+[[recipe.item]]
+name = "Cormyrian Red Dragonhide Armor"
+
 [[recipe.ingredient]]
 ingredient = "Flawless Red Dragon Scale"
 quantity = 20
@@ -709,6 +718,9 @@ Purchase of Cormyrian Red Dragonscale Robe (Robe); unlike the Vault of Night red
 Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Dragon Knights (Red) or War Wizards (Green), a second 15 Commendation by armor type (Heavy and Docent: War Wizards for Red / Purple Dragon Knights for Green; Medium: Clerics of Amaunator; Light: Druids of the King's Forest; Robe: Villagers of Eveningstar), and 3 Commendation of Heroism."""
 option = "Cormyrian Red Dragonscale Robe"
 tier = "epic"
+
+[[recipe.item]]
+name = "Cormyrian Red Dragonscale Robe"
 
 [[recipe.ingredient]]
 ingredient = "Flawless Red Dragon Scale"
@@ -734,6 +746,9 @@ Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Drago
 option = "Cormyrian Red Dragonscale Docent"
 tier = "epic"
 
+[[recipe.item]]
+name = "Cormyrian Red Dragonscale Docent"
+
 [[recipe.ingredient]]
 ingredient = "Flawless Red Dragon Scale"
 quantity = 20
@@ -757,6 +772,9 @@ Purchase of Cormyrian Green Dragonplate Armor (Heavy); unlike the Vault of Night
 Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Dragon Knights (Red) or War Wizards (Green), a second 15 Commendation by armor type (Heavy and Docent: War Wizards for Red / Purple Dragon Knights for Green; Medium: Clerics of Amaunator; Light: Druids of the King's Forest; Robe: Villagers of Eveningstar), and 3 Commendation of Heroism."""
 option = "Cormyrian Green Dragonplate Armor"
 tier = "epic"
+
+[[recipe.item]]
+name = "Cormyrian Green Dragonplate Armor"
 
 [[recipe.ingredient]]
 ingredient = "Flawless Green Dragon Scale"
@@ -782,6 +800,9 @@ Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Drago
 option = "Cormyrian Green Dragonscale Armor"
 tier = "epic"
 
+[[recipe.item]]
+name = "Cormyrian Green Dragonscale Armor"
+
 [[recipe.ingredient]]
 ingredient = "Flawless Green Dragon Scale"
 quantity = 20
@@ -805,6 +826,9 @@ Purchase of Cormyrian Green Dragonhide Armor (Light); unlike the Vault of Night 
 Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Dragon Knights (Red) or War Wizards (Green), a second 15 Commendation by armor type (Heavy and Docent: War Wizards for Red / Purple Dragon Knights for Green; Medium: Clerics of Amaunator; Light: Druids of the King's Forest; Robe: Villagers of Eveningstar), and 3 Commendation of Heroism."""
 option = "Cormyrian Green Dragonhide Armor"
 tier = "epic"
+
+[[recipe.item]]
+name = "Cormyrian Green Dragonhide Armor"
 
 [[recipe.ingredient]]
 ingredient = "Flawless Green Dragon Scale"
@@ -830,6 +854,9 @@ Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Drago
 option = "Cormyrian Green Dragonscale Robe"
 tier = "epic"
 
+[[recipe.item]]
+name = "Cormyrian Green Dragonscale Robe"
+
 [[recipe.ingredient]]
 ingredient = "Flawless Green Dragon Scale"
 quantity = 20
@@ -853,6 +880,9 @@ Purchase of Cormyrian Green Dragonscale Docent (Docent); unlike the Vault of Nig
 Purchase: 20 Flawless Red (or Green) Dragon Scale, 15 Commendation: Purple Dragon Knights (Red) or War Wizards (Green), a second 15 Commendation by armor type (Heavy and Docent: War Wizards for Red / Purple Dragon Knights for Green; Medium: Clerics of Amaunator; Light: Druids of the King's Forest; Robe: Villagers of Eveningstar), and 3 Commendation of Heroism."""
 option = "Cormyrian Green Dragonscale Docent"
 tier = "epic"
+
+[[recipe.item]]
+name = "Cormyrian Green Dragonscale Docent"
 
 [[recipe.ingredient]]
 ingredient = "Flawless Green Dragon Scale"

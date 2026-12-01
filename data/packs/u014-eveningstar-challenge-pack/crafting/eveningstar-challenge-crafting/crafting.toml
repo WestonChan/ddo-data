@@ -406,6 +406,9 @@ option = "Iron Cloak of the Bear"
 tier = "heroic"
 step = "Cloak exchange"
 
+[[recipe.item]]
+name = "Iron Cloak of the Bear"
+
 [[recipe.ingredient]]
 ingredient = "Golden Lion"
 quantity = 400
@@ -427,6 +430,9 @@ note = "ML 20 cloak (Bear type). Consumes the previous cloak: Iron Cloak of the 
 option = "Mithral Cloak of the Bear"
 tier = "heroic"
 step = "Cloak exchange"
+
+[[recipe.item]]
+name = "Mithral Cloak of the Bear"
 
 [[recipe.ingredient]]
 ingredient = "Golden Lion"
@@ -454,6 +460,9 @@ option = "Adamantine Cloak of the Bear"
 tier = "epic"
 step = "Cloak exchange"
 
+[[recipe.item]]
+name = "Adamantine Cloak of the Bear"
+
 [[recipe.ingredient]]
 ingredient = "Golden Lion"
 quantity = 400
@@ -480,6 +489,9 @@ option = "Iron Cloak of the Wolf"
 tier = "heroic"
 step = "Cloak exchange"
 
+[[recipe.item]]
+name = "Iron Cloak of the Wolf"
+
 [[recipe.ingredient]]
 ingredient = "Platinum Tricrowns"
 quantity = 200
@@ -501,6 +513,9 @@ note = "ML 20 cloak (Wolf type). Consumes the previous cloak: Iron Cloak of the 
 option = "Mithral Cloak of the Wolf"
 tier = "heroic"
 step = "Cloak exchange"
+
+[[recipe.item]]
+name = "Mithral Cloak of the Wolf"
 
 [[recipe.ingredient]]
 ingredient = "Platinum Tricrowns"
@@ -528,6 +543,9 @@ option = "Adamantine Cloak of the Wolf"
 tier = "epic"
 step = "Cloak exchange"
 
+[[recipe.item]]
+name = "Adamantine Cloak of the Wolf"
+
 [[recipe.ingredient]]
 ingredient = "Platinum Tricrowns"
 quantity = 200
@@ -554,6 +572,9 @@ option = "Iron Cloak of the Dragon"
 tier = "heroic"
 step = "Cloak exchange"
 
+[[recipe.item]]
+name = "Iron Cloak of the Dragon"
+
 [[recipe.ingredient]]
 ingredient = "Golden Lion"
 quantity = 400
@@ -575,6 +596,9 @@ note = "ML 20 cloak (Dragon type). Consumes the previous cloak: Iron Cloak of th
 option = "Mithral Cloak of the Dragon"
 tier = "heroic"
 step = "Cloak exchange"
+
+[[recipe.item]]
+name = "Mithral Cloak of the Dragon"
 
 [[recipe.ingredient]]
 ingredient = "Golden Lion"
@@ -601,6 +625,9 @@ note = "ML 24 cloak (Dragon type). Consumes the previous cloak: Mithral Cloak of
 option = "Adamantine Cloak of the Dragon"
 tier = "epic"
 step = "Cloak exchange"
+
+[[recipe.item]]
+name = "Adamantine Cloak of the Dragon"
 
 [[recipe.ingredient]]
 ingredient = "Golden Lion"

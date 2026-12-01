@@ -54,11 +54,17 @@ option = "Restored Giantcraft Breastplate"
 tier = "epic"
 step = "Armor exchange"
 
+[[recipe.item]]
+name = "Restored Giantcraft Breastplate"
+
 [[recipe]]
 note = "Leather Armor: AC 13, MDB 14, SF 15%. The AC includes the +6 enhancement bonus."
 option = "Restored Giantcraft Leather Armor"
 tier = "epic"
 step = "Armor exchange"
+
+[[recipe.item]]
+name = "Restored Giantcraft Leather Armor"
 
 [[recipe]]
 note = "Plate Armor: AC 26, MDB 1, ACP 4, SF 35%. The AC includes the +6 enhancement bonus."
@@ -66,14 +72,23 @@ option = "Restored Giantcraft Plate Armor"
 tier = "epic"
 step = "Armor exchange"
 
+[[recipe.item]]
+name = "Restored Giantcraft Plate Armor"
+
 [[recipe]]
 note = "Robe: AC 9. The AC includes the +6 enhancement bonus."
 option = "Restored Giantcraft Robe"
 tier = "epic"
 step = "Armor exchange"
 
+[[recipe.item]]
+name = "Restored Giantcraft Robe"
+
 [[recipe]]
 note = "Docent: Adamantine Body +20, Mithral Body +9. The AC includes the +6 enhancement bonus."
 option = "Restored Giantcraft Docent"
 tier = "epic"
 step = "Armor exchange"
+
+[[recipe.item]]
+name = "Restored Giantcraft Docent"

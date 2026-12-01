@@ -3337,9 +3337,7 @@ fn each_injected_violation_fails_or_warns_its_own_check() {
             (
                 path,
                 IntegrityOptions {
-                    allowed_empty_tables: ["vendors", "events", "crafting_step_effects", "crafting_recipe_items"]
-                        .map(str::to_string)
-                        .into(),
+                    allowed_empty_tables: ["vendors", "events", "crafting_step_effects"].map(str::to_string).into(),
                 },
             )
         } else {

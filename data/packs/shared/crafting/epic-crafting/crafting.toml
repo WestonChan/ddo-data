@@ -76,6 +76,9 @@ option = "Epic Adherent's Pendant"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Adherent's Pendant"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -89,6 +92,9 @@ note = "Upgrades the heroic version into Epic Amethyst Loupe (ML 20) at the Alta
 option = "Epic Amethyst Loupe"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Amethyst Loupe"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -104,6 +110,9 @@ option = "Epic Anchorchain"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Anchorchain"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -117,6 +126,9 @@ note = "Upgrades the heroic version into Epic Ancient Vulkoorim Dagger (ML 20) a
 option = "Epic Ancient Vulkoorim Dagger"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Ancient Vulkoorim Dagger"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -132,6 +144,9 @@ option = "Epic Antique Greataxe"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Antique Greataxe"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -145,6 +160,9 @@ note = "Upgrades the heroic version into Epic Azure Necklace of Prophecy (ML 20)
 option = "Epic Azure Necklace of Prophecy"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Azure Necklace of Prophecy"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -164,6 +182,9 @@ option = "Epic Bejeweled Letter Opener"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Bejeweled Letter Opener"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -178,6 +199,9 @@ option = "Epic Belt of Myriad Pockets"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Belt of Myriad Pockets"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -191,6 +215,9 @@ note = "Upgrades the heroic version into Epic Belt of the Black Abishai (ML 20) 
 option = "Epic Belt of the Black Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Belt of the Black Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -210,6 +237,9 @@ option = "Epic Belt of the Blue Abishai"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Belt of the Blue Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -227,6 +257,9 @@ note = "Upgrades the heroic version into Epic Belt of the Green Abishai (ML 20) 
 option = "Epic Belt of the Green Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Belt of the Green Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -246,6 +279,9 @@ option = "Epic Belt of the Mroranon"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Belt of the Mroranon"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -263,6 +299,9 @@ note = "Upgrades the heroic version into Epic Belt of the Red Abishai (ML 20) at
 option = "Epic Belt of the Red Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Belt of the Red Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -282,6 +321,9 @@ option = "Epic Belt of the White Abishai"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Belt of the White Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -300,6 +342,9 @@ option = "Epic Big Top"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Big Top"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -313,6 +358,9 @@ note = "Upgrades the heroic version into Epic Blademark's Docent (ML 20) at the 
 option = "Epic Blademark's Docent"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Blademark's Docent"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -328,6 +376,9 @@ option = "Epic Bloodstone"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Bloodstone"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -341,6 +392,9 @@ note = "Upgrades the heroic version into Epic Boots of Corrosion (ML 20) at the 
 option = "Epic Boots of Corrosion"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Boots of Corrosion"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -360,6 +414,9 @@ option = "Epic Boots of the Mire"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Boots of the Mire"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -373,6 +430,9 @@ note = "Upgrades the heroic version into Epic Bow of the Elements (Air) (ML 20) 
 option = "Epic Bow of the Elements (Air)"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Bow of the Elements (Air)"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -388,6 +448,9 @@ option = "Epic Bow of the Silver Flame"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Bow of the Silver Flame"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -401,6 +464,9 @@ note = "Upgrades the heroic version into Epic Bracers of Deftness (ML 20) at the
 option = "Epic Bracers of Deftness"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Bracers of Deftness"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -416,6 +482,9 @@ option = "Epic Bracers of the Claw"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Bracers of the Claw"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -429,6 +498,9 @@ note = "Upgrades the heroic version into Epic Bracers of the Demon's Consort (ML
 option = "Epic Bracers of the Demon's Consort"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Bracers of the Demon's Consort"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -448,6 +520,9 @@ option = "Epic Bracers of the Hunter"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Bracers of the Hunter"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -461,6 +536,9 @@ note = "Upgrades the heroic version into Epic Bramble-Casters (ML 20) at the Alt
 option = "Epic Bramble-Casters"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Bramble-Casters"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -480,6 +558,9 @@ option = "Epic Brawn's Spirits"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Brawn's Spirits"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -493,6 +574,9 @@ note = "Upgrades the heroic version into Epic Bullywug Priestess' Staff (ML 20) 
 option = "Epic Bullywug Priestess' Staff"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Bullywug Priestess' Staff"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -522,6 +606,9 @@ option = "Epic Cape of the Roc"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Cape of the Roc"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -536,6 +623,9 @@ option = "Epic Chainmail Coif"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Chainmail Coif"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -549,6 +639,9 @@ note = "Upgrades the heroic version into Epic Chaosblade (ML 20) at the Altar of
 option = "Epic Chaosblade"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Chaosblade"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -568,6 +661,9 @@ option = "Epic Charged Gauntlets"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Charged Gauntlets"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -586,6 +682,9 @@ option = "Epic Chimera's Crown"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Chimera's Crown"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -599,6 +698,9 @@ note = "Upgrades the heroic version into Epic Chimera's Fang (ML 20) at the Alta
 option = "Epic Chimera's Fang"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Chimera's Fang"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -614,6 +716,9 @@ option = "Epic Cinderfingers"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Cinderfingers"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -627,6 +732,9 @@ note = "Upgrades the heroic version into Epic Cloak of the Silver Concord (ML 20
 option = "Epic Cloak of the Silver Concord"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Cloak of the Silver Concord"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -646,6 +754,9 @@ option = "Epic Cloak of the Zephyr"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Cloak of the Zephyr"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -664,6 +775,9 @@ option = "Epic Collapsible Shortbow"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Collapsible Shortbow"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -677,6 +791,9 @@ note = "Upgrades the heroic version into Epic Coronation Shield (ML 20) at the A
 option = "Epic Coronation Shield"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Coronation Shield"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -692,6 +809,9 @@ option = "Epic Corroded Iron Lenses"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Corroded Iron Lenses"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -705,6 +825,9 @@ note = "Upgrades the heroic version into Epic Crimson Necklace of Prophecy (ML 2
 option = "Epic Crimson Necklace of Prophecy"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Crimson Necklace of Prophecy"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -724,6 +847,9 @@ option = "Epic Crocodile Maw"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Crocodile Maw"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -737,6 +863,9 @@ note = "Upgrades the heroic version into Epic Crocodile Skin Boots (ML 20) at th
 option = "Epic Crocodile Skin Boots"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Crocodile Skin Boots"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -752,6 +881,9 @@ option = "Epic Crocodile Tooth"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Crocodile Tooth"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -765,6 +897,9 @@ note = "Upgrades the heroic version into Epic Cruel Nobility (ML 20) at the Alta
 option = "Epic Cruel Nobility"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Cruel Nobility"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -780,6 +915,9 @@ option = "Epic Darkstorm Helm"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Darkstorm Helm"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -793,6 +931,9 @@ note = "Upgrades the heroic version into Epic Demon Scale Armor (ML 20) at the A
 option = "Epic Demon Scale Armor"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Demon Scale Armor"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -812,6 +953,9 @@ option = "Epic Deneith Heavy Chain"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Deneith Heavy Chain"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -825,6 +969,9 @@ note = "Upgrades the heroic version into Epic Diabolist's Docent (ML 20) at the 
 option = "Epic Diabolist's Docent"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Diabolist's Docent"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -844,6 +991,9 @@ option = "Epic Diabolist's Ring"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Diabolist's Ring"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -861,6 +1011,9 @@ note = "Upgrades the heroic version into Epic Diabolist's Robe (ML 20) at the Al
 option = "Epic Diabolist's Robe"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Diabolist's Robe"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -880,6 +1033,9 @@ option = "Epic Docent of Grace"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Docent of Grace"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -898,6 +1054,9 @@ option = "Epic Dockworker's Outfit"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Dockworker's Outfit"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -912,6 +1071,9 @@ option = "Epic Doublecross Bow"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Doublecross Bow"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -925,6 +1087,9 @@ note = "Upgrades the heroic version into Epic Dragon's Eye (ML 20) at the Altar 
 option = "Epic Dragon's Eye"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Dragon's Eye"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -944,6 +1109,9 @@ option = "Epic Driftwood Bracers"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Driftwood Bracers"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -957,6 +1125,9 @@ note = "Upgrades the heroic version into Epic Duelist's Epee (ML 20) at the Alta
 option = "Epic Duelist's Epee"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Duelist's Epee"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -972,6 +1143,9 @@ option = "Epic Dusk Heart"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Dusk Heart"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -985,6 +1159,9 @@ note = "Upgrades the heroic version into Epic Dustless Boots (ML 20) at the Alta
 option = "Epic Dustless Boots"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Dustless Boots"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1000,6 +1177,9 @@ option = "Epic Dynastic Falcata"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Dynastic Falcata"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1013,6 +1193,9 @@ note = "Upgrades the heroic version into Epic Elder's Cap (ML 20) at the Altar o
 option = "Epic Elder's Cap"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Elder's Cap"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1028,6 +1211,9 @@ option = "Epic Elder's Focus"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Elder's Focus"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1041,6 +1227,9 @@ note = "Upgrades the heroic version into Epic Elyd Edge (ML 20) at the Altar of 
 option = "Epic Elyd Edge"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Elyd Edge"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1056,6 +1245,9 @@ option = "Epic Envenomed Blade"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Envenomed Blade"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1069,6 +1261,9 @@ note = "Upgrades the heroic version into Epic Envenomed Cloak (ML 20) at the Alt
 option = "Epic Envenomed Cloak"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Envenomed Cloak"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1088,6 +1283,9 @@ option = "Epic Ethereal Ring"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Ethereal Ring"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1101,6 +1299,9 @@ note = "Upgrades the heroic version into Epic Firestorm Greaves (ML 20) at the A
 option = "Epic Firestorm Greaves"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Firestorm Greaves"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1116,6 +1317,9 @@ option = "Epic Flameward"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Flameward"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1129,6 +1333,9 @@ note = "Upgrades the heroic version into Epic Flint (ML 20) at the Altar of Epic
 option = "Epic Flint"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Flint"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1144,6 +1351,9 @@ option = "Epic Frozen Plate"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Frozen Plate"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1157,6 +1367,9 @@ note = "Upgrades the heroic version into Epic Full Plate of the Ringleader (ML 2
 option = "Epic Full Plate of the Ringleader"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Full Plate of the Ringleader"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1172,6 +1385,9 @@ option = "Epic Fury of the Flame"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Fury of the Flame"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1186,6 +1402,9 @@ option = "Epic Garos' Malice"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Garos' Malice"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1199,6 +1418,9 @@ note = "Upgrades the heroic version into Epic Gem of Many Facets (ML 20) at the 
 option = "Epic Gem of Many Facets"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Gem of Many Facets"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1218,6 +1440,9 @@ option = "Epic Gloves of the Claw"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Gloves of the Claw"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1231,6 +1456,9 @@ note = "Upgrades the heroic version into Epic Gloves of the Falcon (ML 20) at th
 option = "Epic Gloves of the Falcon"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Gloves of the Falcon"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1246,6 +1474,9 @@ option = "Epic Gloves of the Tinkerer"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Gloves of the Tinkerer"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1259,6 +1490,9 @@ note = "Upgrades the heroic version into Epic Goggles of Time-Sensing (ML 20) at
 option = "Epic Goggles of Time-Sensing"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Goggles of Time-Sensing"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1278,6 +1512,9 @@ option = "Epic Goldcursed Dagger"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Goldcursed Dagger"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1291,6 +1528,9 @@ note = "Upgrades the heroic version into Epic Golden Greaves (ML 20) at the Alta
 option = "Epic Golden Greaves"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Golden Greaves"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1306,6 +1546,9 @@ option = "Epic Golden Guile"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Golden Guile"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1320,6 +1563,9 @@ option = "Epic Greatclub of the Scrag"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Greatclub of the Scrag"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1333,6 +1579,9 @@ note = "Upgrades the heroic version into Epic Green Blade (ML 20) at the Altar o
 option = "Epic Green Blade"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Green Blade"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1352,6 +1601,9 @@ option = "Epic Grim's Bracelet"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Grim's Bracelet"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1365,6 +1617,9 @@ note = "Upgrades the heroic version into Epic Hammer of Life (ML 20) at the Alta
 option = "Epic Hammer of Life"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Hammer of Life"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1384,6 +1639,9 @@ option = "Epic Hellfire Crossbow"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Hellfire Crossbow"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1401,6 +1659,9 @@ note = "Upgrades the heroic version into Epic Hellstroke Great Axe (ML 20) at th
 option = "Epic Hellstroke Great Axe"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Hellstroke Great Axe"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1420,6 +1681,9 @@ option = "Epic Helm of Frost"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Helm of Frost"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1437,6 +1701,9 @@ note = "Upgrades the heroic version into Epic Helm of the Mroranon (ML 20) at th
 option = "Epic Helm of the Mroranon"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Helm of the Mroranon"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1456,6 +1723,9 @@ option = "Epic Hruvayah's Medallion"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Hruvayah's Medallion"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1469,6 +1739,9 @@ note = "Upgrades the heroic version into Epic Hyena Claw Necklace (ML 20) at the
 option = "Epic Hyena Claw Necklace"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Hyena Claw Necklace"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1484,6 +1757,9 @@ option = "Epic Illusionist's Garb"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Illusionist's Garb"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1498,6 +1774,9 @@ option = "Epic Immaculate Globe"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Immaculate Globe"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1511,6 +1790,9 @@ note = "Upgrades the heroic version into Epic Infested Armor (ML 20) at the Alta
 option = "Epic Infested Armor"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Infested Armor"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1530,6 +1812,9 @@ option = "Epic Infested Scalemail"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Infested Scalemail"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1547,6 +1832,9 @@ note = "Upgrades the heroic version into Epic Ironweave Robe (ML 20) at the Alta
 option = "Epic Ironweave Robe"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Ironweave Robe"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1566,6 +1854,9 @@ option = "Epic Jidz-Tet'ka"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Jidz-Tet'ka"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1580,6 +1871,9 @@ option = "Epic Kron'zek's Cruelty"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Kron'zek's Cruelty"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1593,6 +1887,9 @@ note = "Upgrades the heroic version into Epic Kundarak Delving Boots (ML 20) at 
 option = "Epic Kundarak Delving Boots"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Kundarak Delving Boots"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1612,6 +1909,9 @@ option = "Epic Kundarak Delving Goggles"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Kundarak Delving Goggles"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1629,6 +1929,9 @@ note = "Upgrades the heroic version into Epic Kundarak Delving Suit (ML 20) at t
 option = "Epic Kundarak Delving Suit"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Kundarak Delving Suit"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1648,6 +1951,9 @@ option = "Epic Kundarak Warding Bracers"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Kundarak Warding Bracers"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1665,6 +1971,9 @@ note = "Upgrades the heroic version into Epic Kundarak Warding Shield (ML 20) at
 option = "Epic Kundarak Warding Shield"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Kundarak Warding Shield"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1684,6 +1993,9 @@ option = "Epic Lion-headed Belt Buckle"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Lion-headed Belt Buckle"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1702,6 +2014,9 @@ option = "Epic Lizardfolk Tooth Necklace"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Lizardfolk Tooth Necklace"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1716,6 +2031,9 @@ option = "Epic Luminous Truth"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Luminous Truth"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1729,6 +2047,9 @@ note = "Upgrades the heroic version into Epic Marilith Chain (ML 20) at the Alta
 option = "Epic Marilith Chain"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Marilith Chain"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1748,6 +2069,9 @@ option = "Epic Marshreed Cloak"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Marshreed Cloak"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1761,6 +2085,9 @@ note = "Upgrades the heroic version into Epic Mask of Comedy (ML 20) at the Alta
 option = "Epic Mask of Comedy"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Mask of Comedy"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1776,6 +2103,9 @@ option = "Epic Mask of Tragedy"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Mask of Tragedy"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1789,6 +2119,9 @@ note = "Upgrades the heroic version into Epic Midnight Greetings (ML 20) at the 
 option = "Epic Midnight Greetings"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Midnight Greetings"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1804,6 +2137,9 @@ option = "Epic Mirage"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Mirage"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1817,6 +2153,9 @@ note = "Upgrades the heroic version into Epic Mummy Wrappings (ML 20) at the Alt
 option = "Epic Mummy Wrappings"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Mummy Wrappings"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1832,6 +2171,9 @@ option = "Epic Necklace of Venom"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Necklace of Venom"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1846,6 +2188,9 @@ option = "Epic Noxious Fang"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Noxious Fang"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1859,6 +2204,9 @@ note = "Upgrades the heroic version into Epic Pendant of the Black Abishai (ML 2
 option = "Epic Pendant of the Black Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Pendant of the Black Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1878,6 +2226,9 @@ option = "Epic Pendant of the Blue Abishai"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Pendant of the Blue Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1895,6 +2246,9 @@ note = "Upgrades the heroic version into Epic Pendant of the Green Abishai (ML 2
 option = "Epic Pendant of the Green Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Pendant of the Green Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1914,6 +2268,9 @@ option = "Epic Pendant of the Red Abishai"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Pendant of the Red Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1931,6 +2288,9 @@ note = "Upgrades the heroic version into Epic Pendant of the White Abishai (ML 2
 option = "Epic Pendant of the White Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Pendant of the White Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1950,6 +2310,9 @@ option = "Epic Phiarlan Mirror Cloak"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Phiarlan Mirror Cloak"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1964,6 +2327,9 @@ option = "Epic Phiarlan Spy Dagger"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Phiarlan Spy Dagger"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -1977,6 +2343,9 @@ note = "Upgrades the heroic version into Epic Pouch of Jerky (ML 20) at the Alta
 option = "Epic Pouch of Jerky"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Pouch of Jerky"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -1996,6 +2365,9 @@ option = "Epic Privateer's Leathers"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Privateer's Leathers"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2009,6 +2381,9 @@ note = "Upgrades the heroic version into Epic Rakshasa Hide (ML 20) at the Altar
 option = "Epic Rakshasa Hide"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Rakshasa Hide"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2024,6 +2399,9 @@ option = "Epic Raven's Sight"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Raven's Sight"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2037,6 +2415,9 @@ note = "Upgrades the heroic version into Epic Raven's Talons (ML 20) at the Alta
 option = "Epic Raven's Talons"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Raven's Talons"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2052,6 +2433,9 @@ option = "Epic Ring of Baphomet"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Ring of Baphomet"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2065,6 +2449,9 @@ note = "Upgrades the heroic version into Epic Ring of Elemental Essence (ML 20) 
 option = "Epic Ring of Elemental Essence"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Ring of Elemental Essence"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2080,6 +2467,9 @@ option = "Epic Ring of Spell Storing"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Ring of Spell Storing"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2093,6 +2483,9 @@ note = "Upgrades the heroic version into Epic Ring of the Black Abishai (ML 20) 
 option = "Epic Ring of the Black Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Ring of the Black Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2112,6 +2505,9 @@ option = "Epic Ring of the Blue Abishai"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Ring of the Blue Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2129,6 +2525,9 @@ note = "Upgrades the heroic version into Epic Ring of the Green Abishai (ML 20) 
 option = "Epic Ring of the Green Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Ring of the Green Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2148,6 +2547,9 @@ option = "Epic Ring of the Mire"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Ring of the Mire"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2161,6 +2563,9 @@ note = "Upgrades the heroic version into Epic Ring of the Red Abishai (ML 20) at
 option = "Epic Ring of the Red Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Ring of the Red Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2180,6 +2585,9 @@ option = "Epic Ring of the Silver Concord"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Ring of the Silver Concord"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2197,6 +2605,9 @@ note = "Upgrades the heroic version into Epic Ring of the White Abishai (ML 20) 
 option = "Epic Ring of the White Abishai"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Ring of the White Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2216,6 +2627,9 @@ option = "Epic Ring of Venom"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Ring of Venom"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2229,6 +2643,9 @@ note = "Upgrades the heroic version into Epic Robe of Dissonance (ML 20) at the 
 option = "Epic Robe of Dissonance"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Robe of Dissonance"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2244,6 +2661,9 @@ option = "Epic Robe of Fire"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Robe of Fire"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2257,6 +2677,9 @@ note = "Upgrades the heroic version into Epic Ruby Encrusted Gauntlets (ML 20) a
 option = "Epic Ruby Encrusted Gauntlets"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Ruby Encrusted Gauntlets"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2276,6 +2699,9 @@ option = "Epic Sacred Band"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Sacred Band"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2289,6 +2715,9 @@ note = "Upgrades the heroic version into Epic Sacred Helm (ML 20) at the Altar o
 option = "Epic Sacred Helm"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Sacred Helm"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2304,6 +2733,9 @@ option = "Epic Sailcloth Cloak"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Sailcloth Cloak"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2317,6 +2749,9 @@ note = "Upgrades the heroic version into Epic Salt-Pearl Ring (ML 20) at the Alt
 option = "Epic Salt-Pearl Ring"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Salt-Pearl Ring"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2332,6 +2767,9 @@ option = "Epic Saltiron Bracer"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Saltiron Bracer"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2345,6 +2783,9 @@ note = "Upgrades the heroic version into Epic Saltiron Docent (ML 20) at the Alt
 option = "Epic Saltiron Docent"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Saltiron Docent"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2360,6 +2801,9 @@ option = "Epic Saltiron Plate"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Saltiron Plate"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2373,6 +2817,9 @@ note = "Upgrades the heroic version into Epic Saltiron Targe (ML 20) at the Alta
 option = "Epic Saltiron Targe"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Saltiron Targe"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2388,6 +2835,9 @@ option = "Epic Sandstorm Glasses"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Sandstorm Glasses"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2402,6 +2852,9 @@ option = "Epic Scalegouger"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Scalegouger"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2415,6 +2868,9 @@ note = "Upgrades the heroic version into Epic Scorched Bracers (ML 20) at the Al
 option = "Epic Scorched Bracers"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Scorched Bracers"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2434,6 +2890,9 @@ option = "Epic Seal of the Earth"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Seal of the Earth"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2447,6 +2906,9 @@ note = "Upgrades the heroic version into Epic Shaman's Band (ML 20) at the Altar
 option = "Epic Shaman's Band"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Shaman's Band"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2462,6 +2924,9 @@ option = "Epic Shaman's Beads"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Shaman's Beads"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2475,6 +2940,9 @@ note = "Upgrades the heroic version into Epic Shard of Vollun (ML 20) at the Alt
 option = "Epic Shard of Vollun"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Shard of Vollun"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2490,6 +2958,9 @@ option = "Epic Shatterbow"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Shatterbow"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2503,6 +2974,9 @@ note = "Upgrades the heroic version into Epic Shield of the Scorpion (ML 20) at 
 option = "Epic Shield of the Scorpion"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Shield of the Scorpion"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2518,6 +2992,9 @@ option = "Epic Shimmering Pendant"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Shimmering Pendant"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2531,6 +3008,9 @@ note = "Upgrades the heroic version into Epic Shining Crest of St. Markus (ML 20
 option = "Epic Shining Crest of St. Markus"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Shining Crest of St. Markus"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2550,6 +3030,9 @@ option = "Epic Ship-Mage's Attire"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Ship-Mage's Attire"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2564,6 +3047,9 @@ option = "Epic Silken Mail"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Silken Mail"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2577,6 +3063,9 @@ note = "Upgrades the heroic version into Epic Silver Necklace of Prophecy (ML 20
 option = "Epic Silver Necklace of Prophecy"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Silver Necklace of Prophecy"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2596,6 +3085,9 @@ option = "Epic Silver Pocketwatch"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Silver Pocketwatch"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2609,6 +3101,9 @@ note = "Upgrades the heroic version into Epic Silver Slinger (ML 20) at the Alta
 option = "Epic Silver Slinger"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Silver Slinger"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2624,6 +3119,9 @@ option = "Sir Squilliam IV, Esq."
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Sir Squilliam IV, Esq."
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2637,6 +3135,9 @@ note = "Upgrades the heroic version into Epic Siren's Belt (ML 20) at the Altar 
 option = "Epic Siren's Belt"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Siren's Belt"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2652,6 +3153,9 @@ option = "Epic Siren's Charm"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Siren's Charm"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2665,6 +3169,9 @@ note = "Upgrades the heroic version into Epic Sirocco (ML 20) at the Altar of Ep
 option = "Epic Sirocco"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Sirocco"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2680,6 +3187,9 @@ option = "Epic Skull of the Sea"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Skull of the Sea"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2693,6 +3203,9 @@ note = "Upgrades the heroic version into Epic Skullduggery Cap (ML 20) at the Al
 option = "Epic Skullduggery Cap"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Skullduggery Cap"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2708,6 +3221,9 @@ option = "Epic Smash 'n Grabber"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Smash 'n Grabber"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2721,6 +3237,9 @@ note = "Upgrades the heroic version into Epic Smuggler's Cap (ML 20) at the Alta
 option = "Epic Smuggler's Cap"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Smuggler's Cap"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2736,6 +3255,9 @@ option = "Epic Smuggler's Gear"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Smuggler's Gear"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2749,6 +3271,9 @@ note = "Upgrades the heroic version into Epic Snakeskin Belt (ML 20) at the Alta
 option = "Epic Snakeskin Belt"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Snakeskin Belt"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2764,6 +3289,9 @@ option = "Epic Souleater"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Souleater"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2777,6 +3305,9 @@ note = "Upgrades the heroic version into Epic Sparksoles (ML 20) at the Altar of
 option = "Epic Sparksoles"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Sparksoles"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2792,6 +3323,9 @@ option = "Epic Spectacles of Spirit Sight"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Spectacles of Spirit Sight"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2805,6 +3339,9 @@ note = "Upgrades the heroic version into Epic Spectral Gloves (ML 20) at the Alt
 option = "Epic Spectral Gloves"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Spectral Gloves"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2820,6 +3357,9 @@ option = "Epic Spiked Turban"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Spiked Turban"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2834,6 +3374,9 @@ option = "Epic Splintermast"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Splintermast"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2847,6 +3390,9 @@ note = "Upgrades the heroic version into Epic Staff of Arcane Power (ML 20) at t
 option = "Epic Staff of Arcane Power"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Staff of Arcane Power"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2866,6 +3412,9 @@ option = "Epic Staff of Inner Sight"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Staff of Inner Sight"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2879,6 +3428,9 @@ note = "Upgrades the heroic version into Epic Staff of Nat Gann (ML 20) at the A
 option = "Epic Staff of Nat Gann"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Staff of Nat Gann"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2898,6 +3450,9 @@ option = "Epic Sting"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Sting"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2912,6 +3467,9 @@ option = "Epic Stinkpelt's Hide"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Stinkpelt's Hide"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2925,6 +3483,9 @@ note = "Upgrades the heroic version into Epic Stonemeld Plate Armor (ML 20) at t
 option = "Epic Stonemeld Plate Armor"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Stonemeld Plate Armor"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2944,6 +3505,9 @@ option = "Epic Storm"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Storm"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2961,6 +3525,9 @@ note = "Upgrades the heroic version into Epic Sword of Shadow (ML 20) at the Alt
 option = "Epic Sword of Shadow"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Sword of Shadow"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -2980,6 +3547,9 @@ option = "Epic Templar's Bastion"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Templar's Bastion"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -2993,6 +3563,9 @@ note = "Upgrades the heroic version into Epic Templar's Bulwark (ML 20) at the A
 option = "Epic Templar's Bulwark"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Templar's Bulwark"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3008,6 +3581,9 @@ option = "Epic Templar's Docent"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Templar's Docent"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3021,6 +3597,9 @@ note = "Upgrades the heroic version into Epic Templar's Justice (ML 20) at the A
 option = "Epic Templar's Justice"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Templar's Justice"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3036,6 +3615,9 @@ option = "Epic Templar's Retribution"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Templar's Retribution"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3050,6 +3632,9 @@ option = "Epic Thornlord"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Thornlord"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3063,6 +3648,9 @@ note = "Upgrades the heroic version into Epic Timeblade (ML 20) at the Altar of 
 option = "Epic Timeblade"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Timeblade"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3082,6 +3670,9 @@ option = "Epic Tinder"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Tinder"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3095,6 +3686,9 @@ note = "Upgrades the heroic version into Epic Torc of Prince Raiyum-de II (ML 20
 option = "Epic Torc of Prince Raiyum-de II"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Torc of Prince Raiyum-de II"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3114,6 +3708,9 @@ option = "Epic Tourney Armor"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Tourney Armor"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3127,6 +3724,9 @@ note = "Upgrades the heroic version into Epic Twisted Talisman (ML 20) at the Al
 option = "Epic Twisted Talisman"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Twisted Talisman"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3142,6 +3742,9 @@ option = "Epic Unkor's Cleaver"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Unkor's Cleaver"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3155,6 +3758,9 @@ note = "Upgrades the heroic version into Epic Utility Vest (ML 20) at the Altar 
 option = "Epic Utility Vest"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Utility Vest"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3170,6 +3776,9 @@ option = "Epic Vambraces of Inner Light"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Vambraces of Inner Light"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3183,6 +3792,9 @@ note = "Upgrades the heroic version into Epic Vulkoorim Dervish Robe (ML 20) at 
 option = "Epic Vulkoorim Dervish Robe"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Vulkoorim Dervish Robe"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3198,6 +3810,9 @@ option = "Epic Vulkoorim Fighting Leathers"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Vulkoorim Fighting Leathers"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3211,6 +3826,9 @@ note = "Upgrades the heroic version into Epic Vulkoorim Pendant (ML 20) at the A
 option = "Epic Vulkoorim Pendant"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Vulkoorim Pendant"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3226,6 +3844,9 @@ option = "Epic Ward of Undeath"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Ward of Undeath"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3239,6 +3860,9 @@ note = "Upgrades the heroic version into Epic Weathered Targe (ML 20) at the Alt
 option = "Epic Weathered Targe"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Weathered Targe"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3254,6 +3878,9 @@ option = "Epic Whirlwind"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Whirlwind"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3267,6 +3894,9 @@ note = "Upgrades the heroic version into Epic Wind-Swept Buckler (ML 20) at the 
 option = "Epic Wind-Swept Buckler"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Wind-Swept Buckler"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3282,6 +3912,9 @@ option = "Epic Wolf Whistle"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Wolf Whistle"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3296,6 +3929,9 @@ option = "Epic Xuum"
 tier = "epic"
 step = "Epic upgrade"
 
+[[recipe.item]]
+name = "Epic Xuum"
+
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
 quantity = 1
@@ -3309,6 +3945,9 @@ note = "Upgrades the heroic version into Epic Zephyr (ML 20) at the Altar of Epi
 option = "Epic Zephyr"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Zephyr"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -3326,6 +3965,9 @@ Yields one Epic Red Dragonscale armor of the player's choice: Epic Red Dragonhid
 option = "Epic Red Dragonscale Armor"
 tier = "epic"
 step = "Epic upgrade"
+
+[[recipe.item]]
+name = "Epic Red Dragonscale Armor"
 
 [[recipe.ingredient]]
 ingredient = "Flawless Red Dragon Scale"

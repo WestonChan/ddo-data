@@ -699,6 +699,9 @@ option = "Blasting Chime (Level 11)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Blasting Chime (Level 11)"
+
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
 quantity = 400
@@ -760,6 +763,9 @@ note = "Created at the challenge barter; level 15. A lower-level item of any tie
 option = "Blasting Chime (Level 15)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Blasting Chime (Level 15)"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -823,6 +829,9 @@ option = "Blasting Chime (Level 3)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Blasting Chime (Level 3)"
+
 [[recipe.ingredient]]
 ingredient = "Antique Coin"
 quantity = 400
@@ -836,6 +845,9 @@ note = "Created at the challenge barter; level 7. A lower-level item of any tier
 option = "Blasting Chime (Level 7)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Blasting Chime (Level 7)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -899,6 +911,9 @@ option = "Bracers of Wind (level 11)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Bracers of Wind (level 11)"
+
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
 quantity = 400
@@ -960,6 +975,9 @@ note = "Created at the challenge barter; level 15. A lower-level item of any tie
 option = "Bracers of Wind (level 15)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Bracers of Wind (level 15)"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -1023,6 +1041,9 @@ option = "Bracers of Wind (level 3)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Bracers of Wind (level 3)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -1036,6 +1057,9 @@ note = "Created at the challenge barter; level 7. A lower-level item of any tier
 option = "Bracers of Wind (level 7)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Bracers of Wind (level 7)"
 
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
@@ -1099,6 +1123,9 @@ option = "Calomel Banded Heavy Repeater (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Banded Heavy Repeater (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -1116,6 +1143,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Calomel Banded Heavy Repeater (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Banded Heavy Repeater (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -1135,6 +1165,9 @@ option = "Calomel Banded Light Repeater (level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Banded Light Repeater (level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -1148,6 +1181,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Calomel Banded Light Repeater (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Banded Light Repeater (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -1167,6 +1203,9 @@ option = "Calomel Falchion (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Falchion (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -1184,6 +1223,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Calomel Falchion (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Falchion (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -1203,6 +1245,9 @@ option = "Calomel Falchion (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Falchion (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -1216,6 +1261,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Calomel Falchion (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Falchion (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -1235,6 +1283,9 @@ option = "Calomel Rapier (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Rapier (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -1252,6 +1303,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Calomel Rapier (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Rapier (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -1271,6 +1325,9 @@ option = "Calomel Rapier (level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Rapier (level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -1284,6 +1341,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Calomel Rapier (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Rapier (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -1303,6 +1363,9 @@ option = "Calomel Scimitar (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Scimitar (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -1320,6 +1383,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Calomel Scimitar (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Scimitar (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -1339,6 +1405,9 @@ option = "Calomel Scimitar (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Scimitar (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -1352,6 +1421,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Calomel Scimitar (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Scimitar (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -1371,6 +1443,9 @@ option = "Calomel Strung Long Bow (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Strung Long Bow (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -1388,6 +1463,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Calomel Strung Long Bow (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Strung Long Bow (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -1407,6 +1485,9 @@ option = "Calomel Strung Long Bow (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Strung Long Bow (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -1420,6 +1501,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Calomel Strung Long Bow (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Strung Long Bow (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -1439,6 +1523,9 @@ option = "Calomel Studded Handwraps (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Studded Handwraps (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -1456,6 +1543,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Calomel Studded Handwraps (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Studded Handwraps (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -1475,6 +1565,9 @@ option = "Calomel Studded Handwraps (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Calomel Studded Handwraps (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -1488,6 +1581,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Calomel Studded Handwraps (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Calomel Studded Handwraps (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -1506,6 +1602,9 @@ note = "Created at the challenge barter; level 11. A lower-level item of any tie
 option = "Cloak of Flames (level 11)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Cloak of Flames (level 11)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -1569,6 +1668,9 @@ option = "Cloak of Flames (level 15)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Cloak of Flames (level 15)"
+
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 600
@@ -1631,6 +1733,9 @@ option = "Cloak of Flames (level 3)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Cloak of Flames (level 3)"
+
 [[recipe.ingredient]]
 ingredient = "Crude Talisman"
 quantity = 400
@@ -1644,6 +1749,9 @@ note = "Created at the challenge barter; level 7. A lower-level item of any tier
 option = "Cloak of Flames (level 7)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Cloak of Flames (level 7)"
 
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
@@ -1707,6 +1815,9 @@ option = "Elemental Greataxe of Fire (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Elemental Greataxe of Fire (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
 quantity = 400
@@ -1768,6 +1879,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Elemental Greataxe of Fire (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Elemental Greataxe of Fire (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -1831,6 +1945,9 @@ option = "Elemental Greataxe of Fire (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Elemental Greataxe of Fire (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -1844,6 +1961,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Elemental Greataxe of Fire (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Elemental Greataxe of Fire (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -1907,6 +2027,9 @@ option = "Elemental Khopesh of Water (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Elemental Khopesh of Water (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -1968,6 +2091,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Elemental Khopesh of Water (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Elemental Khopesh of Water (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -2031,6 +2157,9 @@ option = "Elemental Khopesh of Water (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Elemental Khopesh of Water (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -2044,6 +2173,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Elemental Khopesh of Water (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Elemental Khopesh of Water (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -2107,6 +2239,9 @@ option = "Elemental Longbow of Earth (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Elemental Longbow of Earth (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
 quantity = 400
@@ -2168,6 +2303,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Elemental Longbow of Earth (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Elemental Longbow of Earth (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -2231,6 +2369,9 @@ option = "Elemental Longbow of Earth (level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Elemental Longbow of Earth (level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -2244,6 +2385,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Elemental Longbow of Earth (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Elemental Longbow of Earth (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -2307,6 +2451,9 @@ option = "Elemental Rapier of Air (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Elemental Rapier of Air (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -2368,6 +2515,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Elemental Rapier of Air (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Elemental Rapier of Air (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -2431,6 +2581,9 @@ option = "Elemental Rapier of Air (level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Elemental Rapier of Air (level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -2444,6 +2597,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Elemental Rapier of Air (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Elemental Rapier of Air (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -2506,6 +2662,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Blasting Chime"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Blasting Chime"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -2573,6 +2732,9 @@ option = "Epic Bracers of Wind"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Bracers of Wind"
+
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 600
@@ -2639,6 +2801,9 @@ option = "Epic Calomel Banded Heavy Repeater"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Calomel Banded Heavy Repeater"
+
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 600
@@ -2656,6 +2821,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Calomel Falchion"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Calomel Falchion"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -2675,6 +2843,9 @@ option = "Epic Calomel Long Bow"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Calomel Long Bow"
+
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 600
@@ -2692,6 +2863,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Calomel Rapier"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Calomel Rapier"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -2711,6 +2885,9 @@ option = "Epic Calomel Scimitar"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Calomel Scimitar"
+
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 600
@@ -2729,6 +2906,9 @@ option = "Epic Calomel Studded Handwraps"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Calomel Studded Handwraps"
+
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 600
@@ -2746,6 +2926,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Cloak of Flames"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Cloak of Flames"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -2813,6 +2996,9 @@ option = "Epic Elemental Greataxe of Fire"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Elemental Greataxe of Fire"
+
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -2878,6 +3064,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Elemental Khopesh of Water"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Elemental Khopesh of Water"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -2945,6 +3134,9 @@ option = "Epic Elemental Longbow of Earth"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Elemental Longbow of Earth"
+
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -3010,6 +3202,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Elemental Rapier of Air"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Elemental Rapier of Air"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -3077,6 +3272,9 @@ option = "Epic Frozen Tunic"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Frozen Tunic"
+
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 600
@@ -3142,6 +3340,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Mournlode Breastplate"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Mournlode Breastplate"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -3209,6 +3410,9 @@ option = "Epic Mournlode Chain"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Mournlode Chain"
+
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -3274,6 +3478,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Mournlode Docent"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Mournlode Docent"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -3341,6 +3548,9 @@ option = "Epic Mournlode Fullplate"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Mournlode Fullplate"
+
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -3407,6 +3617,9 @@ option = "Epic Mournlode Greataxe"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Mournlode Greataxe"
+
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -3424,6 +3637,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Mournlode Light Mace"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Mournlode Light Mace"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -3443,6 +3659,9 @@ option = "Epic Mournlode Longsword"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Mournlode Longsword"
+
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -3461,6 +3680,9 @@ option = "Epic Mournlode Maul"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Mournlode Maul"
+
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -3478,6 +3700,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Mournlode Shortsword"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Mournlode Shortsword"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -3545,6 +3770,9 @@ option = "Epic Mournlode Warhammer"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Mournlode Warhammer"
+
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -3562,6 +3790,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Ring of Master Artifice"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Ring of Master Artifice"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -3629,6 +3860,9 @@ option = "Epic Ring of the Stalker"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Ring of the Stalker"
+
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 600
@@ -3694,6 +3928,9 @@ note = "Created at the challenge barter; level 20. A lower-level item of any tie
 option = "Epic Rock Boots"
 tier = "epic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Epic Rock Boots"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -3761,6 +3998,9 @@ option = "Epic Spare Hand"
 tier = "epic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Epic Spare Hand"
+
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 600
@@ -3827,6 +4067,9 @@ option = "Frozen Tunic (Level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Frozen Tunic (Level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
 quantity = 400
@@ -3888,6 +4131,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Frozen Tunic (Level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Frozen Tunic (Level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -3951,6 +4197,9 @@ option = "Frozen Tunic (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Frozen Tunic (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Antique Coin"
 quantity = 400
@@ -3964,6 +4213,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Frozen Tunic (Level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Frozen Tunic (Level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
@@ -4027,6 +4279,9 @@ option = "Mournlode Breastplate (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Breastplate (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Enchanted Armor Fragment"
 quantity = 400
@@ -4088,6 +4343,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Mournlode Breastplate (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Breastplate (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -4151,6 +4409,9 @@ option = "Mournlode Breastplate (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Breastplate (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Antique Coin"
 quantity = 400
@@ -4164,6 +4425,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Breastplate (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Breastplate (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
@@ -4227,6 +4491,9 @@ option = "Mournlode Chain (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Chain (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Enchanted Armor Fragment"
 quantity = 400
@@ -4288,6 +4555,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Mournlode Chain (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Chain (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -4351,6 +4621,9 @@ option = "Mournlode Chain (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Chain (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Antique Coin"
 quantity = 400
@@ -4364,6 +4637,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Chain (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Chain (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
@@ -4427,6 +4703,9 @@ option = "Mournlode Docent (Level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Docent (Level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Enchanted Armor Fragment"
 quantity = 400
@@ -4488,6 +4767,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Mournlode Docent (Level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Docent (Level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -4551,6 +4833,9 @@ option = "Mournlode Docent (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Docent (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Antique Coin"
 quantity = 400
@@ -4564,6 +4849,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Docent (Level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Docent (Level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
@@ -4627,6 +4915,9 @@ option = "Mournlode Fullplate (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Fullplate (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Enchanted Armor Fragment"
 quantity = 400
@@ -4688,6 +4979,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Mournlode Fullplate (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Fullplate (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -4751,6 +5045,9 @@ option = "Mournlode Fullplate (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Fullplate (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Antique Coin"
 quantity = 400
@@ -4764,6 +5061,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Fullplate (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Fullplate (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
@@ -4827,6 +5127,9 @@ option = "Mournlode Greataxe (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Greataxe (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
 quantity = 400
@@ -4844,6 +5147,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Mournlode Greataxe (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Greataxe (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4863,6 +5169,9 @@ option = "Mournlode Greataxe (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Greataxe (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -4876,6 +5185,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Greataxe (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Greataxe (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -4895,6 +5207,9 @@ option = "Mournlode Light Mace (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Light Mace (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
 quantity = 400
@@ -4912,6 +5227,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Mournlode Light Mace (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Light Mace (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4931,6 +5249,9 @@ option = "Mournlode Light Mace (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Light Mace (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -4944,6 +5265,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Light Mace (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Light Mace (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -4963,6 +5287,9 @@ option = "Mournlode Longsword (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Longsword (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
 quantity = 400
@@ -4980,6 +5307,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Mournlode Longsword (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Longsword (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4999,6 +5329,9 @@ option = "Mournlode Longsword (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Longsword (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -5012,6 +5345,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Longsword (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Longsword (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -5031,6 +5367,9 @@ option = "Mournlode Maul (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Maul (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
 quantity = 400
@@ -5048,6 +5387,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Mournlode Maul (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Maul (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5067,6 +5409,9 @@ option = "Mournlode Maul (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Maul (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -5080,6 +5425,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Maul (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Maul (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -5098,6 +5446,9 @@ note = "Created at the challenge barter; level 12. A lower-level item of any tie
 option = "Mournlode Shortsword (level 12)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Shortsword (level 12)"
 
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
@@ -5161,6 +5512,9 @@ option = "Mournlode Shortsword (level 16)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Shortsword (level 16)"
+
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 600
@@ -5223,6 +5577,9 @@ option = "Mournlode Shortsword (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Shortsword (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -5236,6 +5593,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Shortsword (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Shortsword (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -5299,6 +5659,9 @@ option = "Mournlode Warhammer (level 12)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Warhammer (level 12)"
+
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
 quantity = 400
@@ -5316,6 +5679,9 @@ note = "Created at the challenge barter; level 16. A lower-level item of any tie
 option = "Mournlode Warhammer (level 16)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Warhammer (level 16)"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5335,6 +5701,9 @@ option = "Mournlode Warhammer (Level 4)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Mournlode Warhammer (Level 4)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -5348,6 +5717,9 @@ note = "Created at the challenge barter; level 8. A lower-level item of any tier
 option = "Mournlode Warhammer (level 8)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Mournlode Warhammer (level 8)"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -5366,6 +5738,9 @@ note = "Created at the challenge barter; level 11. A lower-level item of any tie
 option = "Ring of Master Artifice (Level 11)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Ring of Master Artifice (Level 11)"
 
 [[recipe.ingredient]]
 ingredient = "Enchanted Armor Fragment"
@@ -5429,6 +5804,9 @@ option = "Ring of Master Artifice (Level 15)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Ring of Master Artifice (Level 15)"
+
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -5491,6 +5869,9 @@ option = "Ring of Master Artifice (Level 3)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Ring of Master Artifice (Level 3)"
+
 [[recipe.ingredient]]
 ingredient = "Antique Coin"
 quantity = 400
@@ -5504,6 +5885,9 @@ note = "Created at the challenge barter; level 7. A lower-level item of any tier
 option = "Ring of Master Artifice (Level 7)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Ring of Master Artifice (Level 7)"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -5567,6 +5951,9 @@ option = "Ring of the Stalker (Level 11)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Ring of the Stalker (Level 11)"
+
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -5628,6 +6015,9 @@ note = "Created at the challenge barter; level 15. A lower-level item of any tie
 option = "Ring of the Stalker (Level 15)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Ring of the Stalker (Level 15)"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -5691,6 +6081,9 @@ option = "Ring of the Stalker (Level 3)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Ring of the Stalker (Level 3)"
+
 [[recipe.ingredient]]
 ingredient = "Crude Talisman"
 quantity = 400
@@ -5704,6 +6097,9 @@ note = "Created at the challenge barter; level 7. A lower-level item of any tier
 option = "Ring of the Stalker (Level 7)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Ring of the Stalker (Level 7)"
 
 [[recipe.ingredient]]
 ingredient = "Necromantic Charm"
@@ -5767,6 +6163,9 @@ option = "Rock Boots (Level 11)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Rock Boots (Level 11)"
+
 [[recipe.ingredient]]
 ingredient = "Enchanted Armor Fragment"
 quantity = 400
@@ -5828,6 +6227,9 @@ note = "Created at the challenge barter; level 15. A lower-level item of any tie
 option = "Rock Boots (Level 15)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Rock Boots (Level 15)"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -5891,6 +6293,9 @@ option = "Rock Boots (level 3)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Rock Boots (level 3)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -5904,6 +6309,9 @@ note = "Created at the challenge barter; level 7. A lower-level item of any tier
 option = "Rock Boots (level 7)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Rock Boots (level 7)"
 
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
@@ -5967,6 +6375,9 @@ option = "Spare Hand (Level 11)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Spare Hand (Level 11)"
+
 [[recipe.ingredient]]
 ingredient = "Enchanted Armor Fragment"
 quantity = 400
@@ -6028,6 +6439,9 @@ note = "Created at the challenge barter; level 15. A lower-level item of any tie
 option = "Spare Hand (Level 15)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Spare Hand (Level 15)"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -6091,6 +6505,9 @@ option = "Spare Hand (Level 3)"
 tier = "heroic"
 step = "Tier 1"
 
+[[recipe.item]]
+name = "Spare Hand (Level 3)"
+
 [[recipe.ingredient]]
 ingredient = "Obsidian Arrowhead"
 quantity = 400
@@ -6104,6 +6521,9 @@ note = "Created at the challenge barter; level 7. A lower-level item of any tier
 option = "Spare Hand (Level 7)"
 tier = "heroic"
 step = "Tier 1"
+
+[[recipe.item]]
+name = "Spare Hand (Level 7)"
 
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"

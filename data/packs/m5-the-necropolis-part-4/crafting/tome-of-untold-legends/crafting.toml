@@ -54,11 +54,17 @@ option = "Skiver"
 tier = "any"
 step = "Weapon turn-in"
 
+[[recipe.item]]
+name = "Skiver"
+
 [[recipe]]
 note = "produces Sever (Dwarven War Axe, ML 14, Bound to Character on Acquire)"
 option = "Sever"
 tier = "any"
 step = "Weapon turn-in"
+
+[[recipe.item]]
+name = "Sever"
 
 [[recipe]]
 note = "produces Phosphor (Heavy Mace, ML 14, Bound to Character on Acquire)"
@@ -66,11 +72,17 @@ option = "Phosphor"
 tier = "any"
 step = "Weapon turn-in"
 
+[[recipe.item]]
+name = "Phosphor"
+
 [[recipe]]
 note = "produces Deathnip (Heavy Pick, ML 14, Bound to Character on Acquire)"
 option = "Deathnip"
 tier = "any"
 step = "Weapon turn-in"
+
+[[recipe.item]]
+name = "Deathnip"
 
 [[recipe]]
 note = "produces Twinblade (Bastard Sword, ML 14, Bound to Character on Acquire)"
@@ -78,11 +90,17 @@ option = "Twinblade"
 tier = "any"
 step = "Weapon turn-in"
 
+[[recipe.item]]
+name = "Twinblade"
+
 [[recipe]]
 note = "produces Coronation (Morningstar, ML 14, Bound to Character on Acquire)"
 option = "Coronation"
 tier = "any"
 step = "Weapon turn-in"
+
+[[recipe.item]]
+name = "Coronation"
 
 [[recipe]]
 note = "produces Razorend (Short Sword, ML 14, Bound to Character on Acquire)"
@@ -90,11 +108,17 @@ option = "Razorend"
 tier = "any"
 step = "Weapon turn-in"
 
+[[recipe.item]]
+name = "Razorend"
+
 [[recipe]]
 note = "produces Serrulae (Battle Axe, ML 14, Bound to Character on Acquire)"
 option = "Serrulae"
 tier = "any"
 step = "Weapon turn-in"
+
+[[recipe.item]]
+name = "Serrulae"
 
 [[recipe]]
 yields_ingredient = "Tome: Binding"

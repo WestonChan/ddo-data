@@ -93,11 +93,17 @@ option = "Defiled Azure Buckler"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Defiled Azure Buckler"
+
 [[recipe]]
 note = "Upgrades Azure Targe into Defiled Azure Targe, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Defiled Azure Targe"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Defiled Azure Targe"
 
 [[recipe]]
 note = "Upgrades Azure Rotella into Defiled Azure Rotella, a new item; no augment counterpart, and Maetrim has no augment family for this system."
@@ -105,11 +111,17 @@ option = "Defiled Azure Rotella"
 tier = "heroic"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Defiled Azure Rotella"
+
 [[recipe]]
 note = "Upgrades Azure Tower into Defiled Azure Tower, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Defiled Azure Tower"
 tier = "heroic"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Defiled Azure Tower"
 
 [[recipe]]
 note = """
@@ -126,11 +138,17 @@ option = "Legendary Defiled Azure Buckler"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Defiled Azure Buckler"
+
 [[recipe]]
 note = "Upgrades Legendary Azure Targe into Legendary Defiled Azure Targe, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Legendary Defiled Azure Targe"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Defiled Azure Targe"
 
 [[recipe]]
 note = "Upgrades Legendary Azure Rotella into Legendary Defiled Azure Rotella, a new item; no augment counterpart, and Maetrim has no augment family for this system."
@@ -138,11 +156,17 @@ option = "Legendary Defiled Azure Rotella"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Legendary Defiled Azure Rotella"
+
 [[recipe]]
 note = "Upgrades Defiled Azure Tower into Legendary Defiled Azure Tower, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Legendary Defiled Azure Tower"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Legendary Defiled Azure Tower"
 
 [[recipe]]
 note = "Upgrades Legendary Study Spectacles into Desolation Spectacles, a new item; no augment counterpart, and Maetrim has no augment family for this system."
@@ -150,11 +174,17 @@ option = "Desolation Spectacles"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Desolation Spectacles"
+
 [[recipe]]
 note = "Upgrades Legendary Eyes of Enlightenment into Eyes of Defilement, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Eyes of Defilement"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Eyes of Defilement"
 
 [[recipe]]
 note = "Upgrades Legendary Mystic Monocle into Misery Monocle, a new item; no augment counterpart, and Maetrim has no augment family for this system."
@@ -162,11 +192,17 @@ option = "Misery Monocle"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Misery Monocle"
+
 [[recipe]]
 note = "Upgrades Legendary Buckle of Transformation into Buckle of Assimilation, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Buckle of Assimilation"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Buckle of Assimilation"
 
 [[recipe]]
 note = "Upgrades Legendary Bladesworn Bandolier into Blade-Barbed Bandolier, a new item; no augment counterpart, and Maetrim has no augment family for this system."
@@ -174,8 +210,14 @@ option = "Blade-Barbed Bandolier"
 tier = "legendary"
 step = "Item upgrade"
 
+[[recipe.item]]
+name = "Blade-Barbed Bandolier"
+
 [[recipe]]
 note = "Upgrades Legendary Book-Cover Beltstrap into Beltstrap of Forbidden Tomes, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Beltstrap of Forbidden Tomes"
 tier = "legendary"
 step = "Item upgrade"
+
+[[recipe.item]]
+name = "Beltstrap of Forbidden Tomes"

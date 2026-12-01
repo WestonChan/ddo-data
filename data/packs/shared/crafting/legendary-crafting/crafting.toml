@@ -63,6 +63,9 @@ option = "Sir Squilliam V, Esq."
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Sir Squilliam V, Esq."
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -87,6 +90,9 @@ option = "Legendary Ironweave Robe"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Ironweave Robe"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -105,6 +111,9 @@ option = "Legendary Illusionist's Garb"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Illusionist's Garb"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -118,6 +127,9 @@ note = "Upgrades Epic Red Dragonscale Robe into Legendary Red Dragonscale Robe (
 option = "Legendary Red Dragonscale Robe"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Red Dragonscale Robe"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -137,6 +149,9 @@ option = "Legendary Robe of Dissonance"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Robe of Dissonance"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -150,6 +165,9 @@ note = "Upgrades Epic Ship-Mage's Attire into Legendary Ship-Mage's Attire (Clot
 option = "Legendary Ship-Mage's Attire"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Ship-Mage's Attire"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -165,6 +183,9 @@ option = "Legendary Dockworker's Outfit"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Dockworker's Outfit"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -178,6 +199,9 @@ note = "Upgrades Epic Robe of Fire into Legendary Robe of Fire (Clothing, ML 30)
 option = "Legendary Robe of Fire"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Robe of Fire"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -193,6 +217,9 @@ option = "Legendary Vulkoorim Dervish Robe"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Vulkoorim Dervish Robe"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -206,6 +233,9 @@ note = "Upgrades Epic Kundarak Delving Suit into Legendary Kundarak Delving Suit
 option = "Legendary Kundarak Delving Suit"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Kundarak Delving Suit"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -225,6 +255,9 @@ option = "Legendary Rakshasa Hide"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Rakshasa Hide"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -238,6 +271,9 @@ note = "Upgrades Epic Red Dragonhide Armor into Legendary Red Dragonhide Armor (
 option = "Legendary Red Dragonhide Armor"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Red Dragonhide Armor"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -257,6 +293,9 @@ option = "Legendary Utility Vest"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Utility Vest"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -271,6 +310,9 @@ option = "Legendary Smuggler's Gear"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Smuggler's Gear"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -284,6 +326,9 @@ note = "Upgrades Epic Demon Scale Armor into Legendary Demon Scale Armor (Light 
 option = "Legendary Demon Scale Armor"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Demon Scale Armor"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -303,6 +348,9 @@ option = "Legendary Marilith Chain"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Marilith Chain"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -321,6 +369,9 @@ option = "Legendary Mummy Wrappings"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Mummy Wrappings"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -334,6 +385,9 @@ note = "Upgrades Epic Silken Mail into Legendary Silken Mail (Light Armor, ML 30
 option = "Legendary Silken Mail"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Silken Mail"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -349,6 +403,9 @@ option = "Legendary Tourney Armor"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Tourney Armor"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -363,6 +420,9 @@ option = "Legendary Vulkoorim Fighting Leathers"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Vulkoorim Fighting Leathers"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -376,6 +436,9 @@ note = "Upgrades Epic Infested Armor into Legendary Infested Chainmail (Light Ar
 option = "Legendary Infested Chainmail"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Infested Chainmail"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -395,6 +458,9 @@ option = "Legendary Red Dragonscale Armor"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Red Dragonscale Armor"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -413,6 +479,9 @@ option = "Legendary Templar's Bastion"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Templar's Bastion"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -426,6 +495,9 @@ note = "Upgrades Epic Deneith Heavy Chain into Legendary Deneith Heavy Chain (Me
 option = "Legendary Deneith Heavy Chain"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Deneith Heavy Chain"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -441,6 +513,9 @@ option = "Legendary Stinkpelt's Hide"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Stinkpelt's Hide"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -455,6 +530,9 @@ option = "Legendary Privateer's Leathers"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Privateer's Leathers"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -468,6 +546,9 @@ note = "Upgrades Epic Infested Armor into Legendary Infested Scalemail (Medium A
 option = "Legendary Infested Scalemail"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Infested Scalemail"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -487,6 +568,9 @@ option = "Legendary Frozen Plate"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Frozen Plate"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -501,6 +585,9 @@ option = "Legendary Full Plate of the Ringleader"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Full Plate of the Ringleader"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -514,6 +601,9 @@ note = "Upgrades Epic Infested Armor into Legendary Infested Armor (Heavy Armor,
 option = "Legendary Infested Armor"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Infested Armor"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -533,6 +623,9 @@ option = "Legendary Red Dragonplate Armor"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Red Dragonplate Armor"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -550,6 +643,9 @@ note = "Upgrades Epic Stonemeld Plate Armor into Legendary Stonemeld Plate Armor
 option = "Legendary Stonemeld Plate Armor"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Stonemeld Plate Armor"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -569,6 +665,9 @@ option = "Legendary Saltiron Plate"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Saltiron Plate"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -583,6 +682,9 @@ option = "Legendary Vambraces of Inner Light"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Vambraces of Inner Light"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -596,6 +698,9 @@ note = "Upgrades Epic Red Dragonscale Docent into Legendary Red Dragonscale Doce
 option = "Legendary Red Dragonscale Docent"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Red Dragonscale Docent"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -615,6 +720,9 @@ option = "Legendary Templar's Docent"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Templar's Docent"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -629,6 +737,9 @@ option = "Legendary Blademark's Docent"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Blademark's Docent"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -642,6 +753,9 @@ note = "Upgrades Epic Docent of Grace into Legendary Docent of Grace (Docent, ML
 option = "Legendary Docent of Grace"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Docent of Grace"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -661,6 +775,9 @@ option = "Legendary Saltiron Docent"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Saltiron Docent"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -674,6 +791,9 @@ note = "Upgrades Epic Chimera's Fang into Legendary Chimera's Fang (Bastard Swor
 option = "Legendary Chimera's Fang"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Chimera's Fang"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -689,6 +809,9 @@ option = "Legendary Templar's Retribution"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Templar's Retribution"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -702,6 +825,9 @@ note = "Upgrades Epic Unkor's Cleaver into Legendary Unkor's Cleaver (Battle Axe
 option = "Legendary Unkor's Cleaver"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Unkor's Cleaver"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -717,6 +843,9 @@ option = "Legendary Belt of Myriad Pockets"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Belt of Myriad Pockets"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -731,6 +860,9 @@ option = "Legendary Snakeskin Belt"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Snakeskin Belt"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -744,6 +876,9 @@ note = "Upgrades Epic Belt of the Black Abishai into Legendary Belt of the Black
 option = "Legendary Belt of the Black Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Belt of the Black Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -763,6 +898,9 @@ option = "Legendary Belt of the Blue Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Belt of the Blue Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -780,6 +918,9 @@ note = "Upgrades Epic Belt of the Green Abishai into Legendary Belt of the Green
 option = "Legendary Belt of the Green Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Belt of the Green Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -799,6 +940,9 @@ option = "Legendary Belt of the Red Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Belt of the Red Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -816,6 +960,9 @@ note = "Upgrades Epic Belt of the White Abishai into Legendary Belt of the White
 option = "Legendary Belt of the White Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Belt of the White Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -835,6 +982,9 @@ option = "Legendary Lion-headed Belt Buckle"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Lion-headed Belt Buckle"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -853,6 +1003,9 @@ option = "Legendary Siren's Belt"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Siren's Belt"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -866,6 +1019,9 @@ note = "Upgrades Epic Belt of the Mroranon into Legendary Belt of the Mroranon (
 option = "Legendary Belt of the Mroranon"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Belt of the Mroranon"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -885,6 +1041,9 @@ option = "Legendary Crocodile Skin Boots"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Crocodile Skin Boots"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -899,6 +1058,9 @@ option = "Legendary Sparksoles"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Sparksoles"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -912,6 +1074,9 @@ note = "Upgrades Epic Boots of Corrosion into Legendary Boots of Corrosion (Boot
 option = "Legendary Boots of Corrosion"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Boots of Corrosion"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -931,6 +1096,9 @@ option = "Legendary Firestorm Greaves"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Firestorm Greaves"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -945,6 +1113,9 @@ option = "Legendary Boots of the Mire"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Boots of the Mire"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -958,6 +1129,9 @@ note = "Upgrades Epic Kundarak Delving Boots into Legendary Kundarak Delving Boo
 option = "Legendary Kundarak Delving Boots"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Kundarak Delving Boots"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -977,6 +1151,9 @@ option = "Legendary Golden Greaves"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Golden Greaves"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -990,6 +1167,9 @@ note = "Upgrades Epic Dustless Boots into Legendary Dustless Boots (Boots, ML 30
 option = "Legendary Dustless Boots"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Dustless Boots"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1005,6 +1185,9 @@ option = "Legendary Saltiron Bracer"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Saltiron Bracer"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1019,6 +1202,9 @@ option = "Legendary Driftwood Bracers"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Driftwood Bracers"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1032,6 +1218,9 @@ note = "Upgrades Epic Scorched Bracers into Legendary Scorched Bracers (Bracers,
 option = "Legendary Scorched Bracers"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Scorched Bracers"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1051,6 +1240,9 @@ option = "Legendary Bracers of the Claw"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Bracers of the Claw"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1065,6 +1257,9 @@ option = "Legendary Jidz-Tet'ka"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Jidz-Tet'ka"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1078,6 +1273,9 @@ note = "Upgrades Epic Kundarak Warding Bracers into Legendary Kundarak Warding B
 option = "Legendary Kundarak Warding Bracers"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Kundarak Warding Bracers"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1097,6 +1295,9 @@ option = "Legendary Bracers of the Hunter"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Bracers of the Hunter"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1111,6 +1312,9 @@ option = "Legendary Bracers of Deftness"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Bracers of Deftness"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1124,6 +1328,9 @@ note = "Upgrades Epic Bracers of the Demon's Consort into Legendary Bracers of t
 option = "Legendary Bracers of the Demon's Consort"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Bracers of the Demon's Consort"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1143,6 +1350,9 @@ option = "Legendary Wind-Swept Buckler"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Wind-Swept Buckler"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1156,6 +1366,9 @@ note = "Upgrades Epic Marshreed Cloak into Legendary Marshreed Cloak (Cloak, ML 
 option = "Legendary Marshreed Cloak"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Marshreed Cloak"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1171,6 +1384,9 @@ option = "Legendary Sailcloth Cloak"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Sailcloth Cloak"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1184,6 +1400,9 @@ note = "Upgrades Epic Envenomed Cloak into Legendary Envenomed Cloak (Cloak, ML 
 option = "Legendary Envenomed Cloak"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Envenomed Cloak"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1203,6 +1422,9 @@ option = "Legendary Phiarlan Mirror Cloak"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Phiarlan Mirror Cloak"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1216,6 +1438,9 @@ note = "Upgrades Epic Cloak of the Silver Concord into Legendary Cloak of the Si
 option = "Legendary Cloak of the Silver Concord"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Cloak of the Silver Concord"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1235,6 +1460,9 @@ option = "Legendary Cape of the Roc"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Cape of the Roc"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1248,6 +1476,9 @@ note = "Upgrades Epic Cloak of the Zephyr into Legendary Cloak of the Zephyr (Cl
 option = "Legendary Cloak of the Zephyr"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Cloak of the Zephyr"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1267,6 +1498,9 @@ option = "Legendary Flameward"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Flameward"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1280,6 +1514,9 @@ note = "Upgrades Epic Goldcursed Dagger into Legendary Goldcursed Dagger (Dagger
 option = "Legendary Goldcursed Dagger"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Goldcursed Dagger"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1295,6 +1532,9 @@ option = "Legendary Phiarlan Spy Dagger"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Phiarlan Spy Dagger"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1308,6 +1548,9 @@ note = "Upgrades Epic Ancient Vulkoorim Dagger into Legendary Ancient Vulkoorim 
 option = "Legendary Ancient Vulkoorim Dagger"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Ancient Vulkoorim Dagger"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1323,6 +1566,9 @@ option = "Legendary Bejeweled Letter Opener"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Bejeweled Letter Opener"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1336,6 +1582,9 @@ note = "Upgrades Epic Flint into Legendary Flint (Dagger, ML 30); Sands of Menec
 option = "Legendary Flint"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Flint"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1351,6 +1600,9 @@ option = "Legendary Splintermast"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Splintermast"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1364,6 +1616,9 @@ note = "Upgrades Epic Templar's Justice into Legendary Templar's Justice (Dwarve
 option = "Legendary Templar's Justice"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Templar's Justice"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1379,6 +1634,9 @@ option = "Legendary Xuum"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Xuum"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1392,6 +1650,9 @@ note = "Upgrades Epic Gloves of the Tinkerer into Legendary Gloves of the Tinker
 option = "Legendary Gloves of the Tinkerer"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Gloves of the Tinkerer"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1407,6 +1668,9 @@ option = "Legendary Cinderfingers"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Cinderfingers"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1420,6 +1684,9 @@ note = "Upgrades Epic Charged Gauntlets into Legendary Charged Gauntlets (Gloves
 option = "Legendary Charged Gauntlets"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Charged Gauntlets"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1439,6 +1706,9 @@ option = "Legendary Gloves of the Claw"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Gloves of the Claw"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1453,6 +1723,9 @@ option = "Legendary Raven's Talons"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Raven's Talons"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1466,6 +1739,9 @@ note = "Upgrades Epic Bramble-Casters into Legendary Bramble-Casters (Gloves, ML
 option = "Legendary Bramble-Casters"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Bramble-Casters"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1485,6 +1761,9 @@ option = "Legendary Spectral Gloves"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Spectral Gloves"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1499,6 +1778,9 @@ option = "Legendary Gloves of the Falcon"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Gloves of the Falcon"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1512,6 +1794,9 @@ note = "Upgrades Epic Ruby Encrusted Gauntlets into Legendary Ruby Encrusted Gau
 option = "Legendary Ruby Encrusted Gauntlets"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Ruby Encrusted Gauntlets"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1531,6 +1816,9 @@ option = "Legendary Corroded Iron Lenses"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Corroded Iron Lenses"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1545,6 +1833,9 @@ option = "Legendary Amethyst Loupe"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Amethyst Loupe"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1558,6 +1849,9 @@ note = "Upgrades Epic Goggles of Time-Sensing into Legendary Goggles of Time-Sen
 option = "Legendary Goggles of Time-Sensing"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Goggles of Time-Sensing"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1577,6 +1871,9 @@ option = "Legendary Kundarak Delving Goggles"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Kundarak Delving Goggles"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1595,6 +1892,9 @@ option = "Legendary Raven's Sight"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Raven's Sight"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1608,6 +1908,9 @@ note = "Upgrades Epic Sandstorm Glasses into Legendary Sandstorm Glasses (Goggle
 option = "Legendary Sandstorm Glasses"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Sandstorm Glasses"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1623,6 +1926,9 @@ option = "Legendary Spectacles of Spirit Sight"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Spectacles of Spirit Sight"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1636,6 +1942,9 @@ note = "Upgrades Epic Hellstroke Great Axe into Legendary Hellstroke Great Axe (
 option = "Legendary Hellstroke Great Axe"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Hellstroke Great Axe"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1655,6 +1964,9 @@ option = "Legendary Antique Greataxe"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Antique Greataxe"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1668,6 +1980,9 @@ note = "Upgrades Epic Greatclub of the Scrag into Legendary Greatclub of the Scr
 option = "Legendary Greatclub of the Scrag"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Greatclub of the Scrag"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1683,6 +1998,9 @@ option = "Legendary Whirlwind"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Whirlwind"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1697,6 +2015,9 @@ option = "Legendary Crocodile Maw"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Crocodile Maw"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1710,6 +2031,9 @@ note = "Upgrades Epic Storm into Legendary Storm (Heavy Crossbow, ML 30); Sands 
 option = "Legendary Storm"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Storm"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1729,6 +2053,9 @@ option = "Legendary Scalegouger"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Scalegouger"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1742,6 +2069,9 @@ note = "Upgrades Epic Helm of the Red Dragon into Legendary Helm of the Red Drag
 option = "Legendary Helm of the Red Dragon"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Helm of the Red Dragon"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1761,6 +2091,9 @@ option = "Legendary Skullduggery Cap"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Skullduggery Cap"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1775,6 +2108,9 @@ option = "Legendary Smuggler's Cap"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Smuggler's Cap"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1788,6 +2124,9 @@ note = "Upgrades Epic Helm of Frost into Legendary Helm of Frost (Helmet, ML 30)
 option = "Legendary Helm of Frost"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Helm of Frost"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1807,6 +2146,9 @@ option = "Legendary Darkstorm Helm"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Darkstorm Helm"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1820,6 +2162,9 @@ note = "Upgrades Epic Sacred Helm into Legendary Sacred Helm (Helmet, ML 30); Th
 option = "Legendary Sacred Helm"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Sacred Helm"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1835,6 +2180,9 @@ option = "Legendary Mask of Tragedy"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Mask of Tragedy"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1849,6 +2197,9 @@ option = "Legendary Spiked Turban"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Spiked Turban"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1862,6 +2213,9 @@ note = "Upgrades Epic Shining Crest of St. Markus into Legendary Shining Crest o
 option = "Legendary Shining Crest of St. Markus"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Shining Crest of St. Markus"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1881,6 +2235,9 @@ option = "Legendary Chainmail Coif"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Chainmail Coif"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1894,6 +2251,9 @@ note = "Upgrades Epic Big Top into Legendary Big Top (Helmet, ML 30); Phiarlan C
 option = "Legendary Big Top"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Big Top"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1909,6 +2269,9 @@ option = "Legendary Mask of Comedy"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Mask of Comedy"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1922,6 +2285,9 @@ note = "Upgrades Epic Elder's Cap into Legendary Elder's Cap (Helmet, ML 30); Th
 option = "Legendary Elder's Cap"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Elder's Cap"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1937,6 +2303,9 @@ option = "Legendary Chimera's Crown"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Chimera's Crown"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1950,6 +2319,9 @@ note = "Upgrades Epic Helm of the Mroranon into Legendary Helm of the Mroranon (
 option = "Legendary Helm of the Mroranon"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Helm of the Mroranon"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -1969,6 +2341,9 @@ option = "Legendary Chaosblade"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Chaosblade"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -1987,6 +2362,9 @@ option = "Legendary Dynastic Falcata"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Dynastic Falcata"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2001,6 +2379,9 @@ option = "Legendary Midnight Greetings"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Midnight Greetings"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2014,6 +2395,9 @@ note = "Upgrades Epic Green Blade into Legendary Green Blade (Kukri, ML 30); San
 option = "Legendary Green Blade"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Green Blade"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2033,6 +2417,9 @@ option = "Legendary Shield of the Scorpion"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Shield of the Scorpion"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2046,6 +2433,9 @@ note = "Upgrades Epic Ward of Undeath into Legendary Ward of Undeath (Large shie
 option = "Legendary Ward of Undeath"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Ward of Undeath"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2061,6 +2451,9 @@ option = "Legendary Coronation Shield"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Coronation Shield"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2075,6 +2468,9 @@ option = "Legendary Saltiron Targe"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Saltiron Targe"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2088,6 +2484,9 @@ note = "Upgrades Epic Kundarak Warding Shield into Legendary Kundarak Warding Sh
 option = "Legendary Kundarak Warding Shield"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Kundarak Warding Shield"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2107,6 +2506,9 @@ option = "Legendary Shatterbow"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Shatterbow"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2120,6 +2522,9 @@ note = "Upgrades Epic Bow of the Silver Flame into Legendary Bow of the Silver F
 option = "Legendary Bow of the Silver Flame"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Bow of the Silver Flame"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2135,6 +2540,9 @@ option = "Legendary Bow of the Elements (Air)"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Bow of the Elements (Air)"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2149,6 +2557,9 @@ option = "Legendary Thornlord"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Thornlord"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2162,6 +2573,9 @@ note = "Upgrades Epic Timeblade into Legendary Timeblade (Long Sword, ML 30); Th
 option = "Legendary Timeblade"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Timeblade"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2181,6 +2595,9 @@ option = "Legendary Sirocco"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Sirocco"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2195,6 +2612,9 @@ option = "Legendary Fury of the Flame"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Fury of the Flame"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2208,6 +2628,9 @@ note = "Upgrades Epic Hammer of Life into Legendary Hammer of Life (Maul, ML 30)
 option = "Legendary Hammer of Life"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Hammer of Life"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2227,6 +2650,9 @@ option = "Legendary Lizardfolk Tooth Necklace"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Lizardfolk Tooth Necklace"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2241,6 +2667,9 @@ option = "Legendary Anchorchain"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Anchorchain"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2254,6 +2683,9 @@ note = "Upgrades Epic Azure Necklace of Prophecy into Legendary Azure Necklace o
 option = "Legendary Azure Necklace of Prophecy"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Azure Necklace of Prophecy"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2273,6 +2705,9 @@ option = "Legendary Elder's Focus"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Elder's Focus"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2286,6 +2721,9 @@ note = "Upgrades Epic Crimson Necklace of Prophecy into Legendary Crimson Neckla
 option = "Legendary Crimson Necklace of Prophecy"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Crimson Necklace of Prophecy"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2305,6 +2743,9 @@ option = "Legendary Golden Guile"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Golden Guile"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2318,6 +2759,9 @@ note = "Upgrades Epic Grim's Bracelet into Legendary Grim's Bracelet (Necklace, 
 option = "Legendary Grim's Bracelet"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Grim's Bracelet"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2333,6 +2777,9 @@ option = "Legendary Necklace of Venom"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Necklace of Venom"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2346,6 +2793,9 @@ note = "Upgrades Epic Shaman's Beads into Legendary Shaman's Beads (Necklace, ML
 option = "Legendary Shaman's Beads"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Shaman's Beads"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2361,6 +2811,9 @@ option = "Legendary Shimmering Pendant"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Shimmering Pendant"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2374,6 +2827,9 @@ note = "Upgrades Epic Silver Necklace of Prophecy into Legendary Silver Necklace
 option = "Legendary Silver Necklace of Prophecy"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Silver Necklace of Prophecy"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2393,6 +2849,9 @@ option = "Legendary Twisted Talisman"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Twisted Talisman"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2406,6 +2865,9 @@ note = "Upgrades Epic Adherent's Pendant into Legendary Adherent's Pendant (Neck
 option = "Legendary Adherent's Pendant"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Adherent's Pendant"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2421,6 +2883,9 @@ option = "Legendary Hyena Claw Necklace"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Hyena Claw Necklace"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2434,6 +2899,9 @@ note = "Upgrades Epic Siren's Charm into Legendary Siren's Charm (Necklace, ML 3
 option = "Legendary Siren's Charm"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Siren's Charm"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2449,6 +2917,9 @@ option = "Legendary Hruvayah's Medallion"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Hruvayah's Medallion"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2462,6 +2933,9 @@ note = "Upgrades Epic Torc of Prince Raiyum-de II into Legendary Torc of Prince 
 option = "Legendary Torc of Prince Raiyum-de II"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Torc of Prince Raiyum-de II"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2481,6 +2955,9 @@ option = "Legendary Vulkoorim Pendant"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Vulkoorim Pendant"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2495,6 +2972,9 @@ option = "Legendary Wolf Whistle"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Wolf Whistle"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2508,6 +2988,9 @@ note = "Upgrades Epic Pendant of the Blue Abishai into Legendary Pendant of the 
 option = "Legendary Pendant of the Blue Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Pendant of the Blue Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2527,6 +3010,9 @@ option = "Legendary Pendant of the Black Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Pendant of the Black Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2544,6 +3030,9 @@ note = "Upgrades Epic Pendant of the Green Abishai into Legendary Pendant of the
 option = "Legendary Pendant of the Green Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Pendant of the Green Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2563,6 +3052,9 @@ option = "Legendary Pendant of the Red Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Pendant of the Red Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2580,6 +3072,9 @@ note = "Upgrades Epic Pendant of the White Abishai into Legendary Pendant of the
 option = "Legendary Pendant of the White Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Pendant of the White Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2599,6 +3094,9 @@ option = "Legendary Immaculate Globe"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Immaculate Globe"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2612,6 +3110,9 @@ note = "Upgrades Epic Luminous Truth into Legendary Luminous Truth (Quarterstaff
 option = "Legendary Luminous Truth"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Luminous Truth"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2627,6 +3128,9 @@ option = "Legendary Souleater"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Souleater"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2640,6 +3144,9 @@ note = "Upgrades Epic Staff of Nat Gann into Legendary Staff of Nat Gann (Quarte
 option = "Legendary Staff of Nat Gann"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Staff of Nat Gann"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2659,6 +3166,9 @@ option = "Legendary Bullywug Priestess' Staff"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Bullywug Priestess' Staff"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2672,6 +3182,9 @@ note = "Upgrades Epic Staff of Arcane Power into Legendary Staff of Arcane Power
 option = "Legendary Staff of Arcane Power"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Staff of Arcane Power"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2691,6 +3204,9 @@ option = "Legendary Staff of Inner Sight"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Staff of Inner Sight"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2704,6 +3220,9 @@ note = "Upgrades Epic Tinder into Legendary Tinder (Quarterstaff, ML 30); Sands 
 option = "Legendary Tinder"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Tinder"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2719,6 +3238,9 @@ option = "Legendary Elyd Edge"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Elyd Edge"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2733,6 +3255,9 @@ option = "Legendary Duelist's Epee"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Duelist's Epee"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2746,6 +3271,9 @@ note = "Upgrades Epic Hellfire Crossbow into Legendary Hellfire Crossbow (Repeat
 option = "Legendary Hellfire Crossbow"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Hellfire Crossbow"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2765,6 +3293,9 @@ option = "Legendary Silver Slinger"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Silver Slinger"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2778,6 +3309,9 @@ note = "Upgrades Epic Doublecross Bow into Legendary Doublecross Bow (Repeating 
 option = "Legendary Doublecross Bow"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Doublecross Bow"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2793,6 +3327,9 @@ option = "Legendary Salt-Pearl Ring"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Salt-Pearl Ring"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2806,6 +3343,9 @@ note = "Upgrades Epic Ethereal Ring into Legendary Ethereal Ring (Ring, ML 30); 
 option = "Legendary Ethereal Ring"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Ethereal Ring"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2821,6 +3361,9 @@ option = "Legendary Ring of the Mire"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Ring of the Mire"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2835,6 +3378,9 @@ option = "Legendary Seal of the Earth"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Seal of the Earth"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2848,6 +3394,9 @@ note = "Upgrades Epic Ring of the Silver Concord into Legendary Ring of the Silv
 option = "Legendary Ring of the Silver Concord"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Ring of the Silver Concord"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2867,6 +3416,9 @@ option = "Legendary Ring of Venom"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Ring of Venom"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2880,6 +3432,9 @@ note = "Upgrades Epic Sacred Band into Legendary Sacred Band (Ring, ML 30); The 
 option = "Legendary Sacred Band"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Sacred Band"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2895,6 +3450,9 @@ option = "Legendary Shaman's Band"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Shaman's Band"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2908,6 +3466,9 @@ note = "Upgrades Epic Ring of Baphomet into Legendary Ring of Baphomet (Ring, ML
 option = "Legendary Ring of Baphomet"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Ring of Baphomet"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2923,6 +3484,9 @@ option = "Legendary Ring of Spell Storing"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Ring of Spell Storing"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2936,6 +3500,9 @@ note = "Upgrades Epic Diabolist's Ring into Legendary Diabolist's Ring (Ring, ML
 option = "Legendary Diabolist's Ring"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Diabolist's Ring"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2955,6 +3522,9 @@ option = "Legendary Ring of the Black Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Ring of the Black Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -2972,6 +3542,9 @@ note = "Upgrades Epic Ring of the Blue Abishai into Legendary Ring of the Blue A
 option = "Legendary Ring of the Blue Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Ring of the Blue Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -2991,6 +3564,9 @@ option = "Legendary Ring of the Green Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Ring of the Green Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3008,6 +3584,9 @@ note = "Upgrades Epic Ring of the Red Abishai into Legendary Ring of the Red Abi
 option = "Legendary Ring of the Red Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Ring of the Red Abishai"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3027,6 +3606,9 @@ option = "Legendary Ring of the White Abishai"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Ring of the White Abishai"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3045,6 +3627,9 @@ option = "Legendary Ring of Elemental Essence"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Ring of Elemental Essence"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3058,6 +3643,9 @@ note = "Upgrades Epic Kron'zek's Cruelty into Legendary Kron'zek's Cruelty (Scim
 option = "Legendary Kron'zek's Cruelty"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Kron'zek's Cruelty"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3073,6 +3661,9 @@ option = "Legendary Cruel Nobility"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Cruel Nobility"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3086,6 +3677,9 @@ note = "Upgrades Epic Mirage into Legendary Mirage (Scimitar, ML 30); Sands of M
 option = "Legendary Mirage"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Mirage"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3101,6 +3695,9 @@ option = "Legendary Collapsible Shortbow"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Collapsible Shortbow"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3114,6 +3711,9 @@ note = "Upgrades Epic Envenomed Blade into Legendary Envenomed Blade (Short Swor
 option = "Legendary Envenomed Blade"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Envenomed Blade"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3129,6 +3729,9 @@ option = "Legendary Garos' Malice"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Garos' Malice"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3142,6 +3745,9 @@ note = "Upgrades Epic Sting into Legendary Sting (Short Sword, ML 30); Sands of 
 option = "Legendary Sting"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Sting"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3157,6 +3763,9 @@ option = "Legendary Zephyr"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Zephyr"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3170,6 +3779,9 @@ note = "Upgrades Epic Smash 'n Grabber into Legendary Smash 'n Grabber (Small sh
 option = "Legendary Smash 'n Grabber"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Smash 'n Grabber"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3185,6 +3797,9 @@ option = "Legendary Weathered Targe"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Weathered Targe"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3198,6 +3813,9 @@ note = "Upgrades Epic Noxious Fang into Legendary Noxious Fang (Throwing Dagger,
 option = "Legendary Noxious Fang"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Noxious Fang"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3213,6 +3831,9 @@ option = "Legendary Skull of the Sea"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Skull of the Sea"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3226,6 +3847,9 @@ note = "Upgrades Epic Templar's Bulwark into Legendary Templar's Bulwark (Tower 
 option = "Legendary Templar's Bulwark"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Templar's Bulwark"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3241,6 +3865,9 @@ option = "Legendary Crocodile Tooth"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Crocodile Tooth"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3254,6 +3881,9 @@ note = "Upgrades Epic Silver Pocketwatch into Legendary Silver Pocketwatch (Trin
 option = "Legendary Silver Pocketwatch"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Silver Pocketwatch"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3269,6 +3899,9 @@ option = "Legendary Dusk Heart"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Dusk Heart"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3283,6 +3916,9 @@ option = "Legendary Shard of Vollun"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Shard of Vollun"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3296,6 +3932,9 @@ note = "Upgrades Epic Pouch of Jerky into Legendary Pouch of Jerky (Trinket, ML 
 option = "Legendary Pouch of Jerky"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Pouch of Jerky"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3315,6 +3954,9 @@ option = "Legendary Bloodstone"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Bloodstone"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3329,6 +3971,9 @@ option = "Legendary Brawn's Spirits"
 tier = "legendary"
 step = "Legendary upgrade"
 
+[[recipe.item]]
+name = "Legendary Brawn's Spirits"
+
 [[recipe.ingredient]]
 ingredient = "Epic item"
 quantity = 1
@@ -3342,6 +3987,9 @@ note = "Upgrades Epic Dragon's Eye into Legendary Dragon's Eye (Trinket, ML 30);
 option = "Legendary Dragon's Eye"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Dragon's Eye"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"
@@ -3360,6 +4008,9 @@ note = "Upgrades Epic Gem of Many Facets into Legendary Gem of Many Facets (Trin
 option = "Legendary Gem of Many Facets"
 tier = "legendary"
 step = "Legendary upgrade"
+
+[[recipe.item]]
+name = "Legendary Gem of Many Facets"
 
 [[recipe.ingredient]]
 ingredient = "Epic item"

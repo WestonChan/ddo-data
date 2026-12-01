@@ -62,11 +62,17 @@ option = "Adherence"
 tier = "any"
 step = "Shield turn-in"
 
+[[recipe.item]]
+name = "Adherence"
+
 [[recipe]]
 note = "produces Bijio (Large shield, ML 14, Bound to Character on Acquire)"
 option = "Bijio"
 tier = "any"
 step = "Shield turn-in"
+
+[[recipe.item]]
+name = "Bijio"
 
 [[recipe]]
 note = "produces Death's Door (Large shield, ML 14, Bound to Character on Acquire)"
@@ -74,11 +80,17 @@ option = "Death's Door"
 tier = "any"
 step = "Shield turn-in"
 
+[[recipe.item]]
+name = "Death's Door"
+
 [[recipe]]
 note = "produces Fanion (Large shield, ML 14, Bound to Character on Acquire)"
 option = "Fanion"
 tier = "any"
 step = "Shield turn-in"
+
+[[recipe.item]]
+name = "Fanion"
 
 [[recipe]]
 note = "produces Sorrel (Large shield, ML 14, Bound to Character on Acquire)"
@@ -86,17 +98,26 @@ option = "Sorrel"
 tier = "any"
 step = "Shield turn-in"
 
+[[recipe.item]]
+name = "Sorrel"
+
 [[recipe]]
 note = "produces Talon (Large shield, ML 14, Bound to Character on Acquire)"
 option = "Talon"
 tier = "any"
 step = "Shield turn-in"
 
+[[recipe.item]]
+name = "Talon"
+
 [[recipe]]
 note = "produces Arrondi (Large shield, ML 14, Bound to Character on Acquire)"
 option = "Arrondi"
 tier = "any"
 step = "Shield turn-in"
+
+[[recipe.item]]
+name = "Arrondi"
 
 [[recipe]]
 yields_ingredient = "Shield: Frame"

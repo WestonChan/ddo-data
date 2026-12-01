@@ -1046,6 +1046,9 @@ note = "Altar of Fecundity: crafts the Green Steel Bastard Sword blank, an item 
 option = "Green Steel Bastard Sword"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Bastard Sword"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1070,6 +1073,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Battle Axe blank, an item rather than an augment."
 option = "Green Steel Battle Axe"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Battle Axe"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1096,6 +1102,9 @@ note = "Altar of Fecundity: crafts the Green Steel Dagger blank, an item rather 
 option = "Green Steel Dagger"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Dagger"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1120,6 +1129,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Dwarven Waraxe blank, an item rather than an augment."
 option = "Green Steel Dwarven Waraxe"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Dwarven Waraxe"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1146,6 +1158,9 @@ note = "Altar of Fecundity: crafts the Green Steel Falchion blank, an item rathe
 option = "Green Steel Falchion"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Falchion"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1170,6 +1185,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Greataxe blank, an item rather than an augment."
 option = "Green Steel Greataxe"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Greataxe"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1196,6 +1214,9 @@ note = "Altar of Fecundity: crafts the Green Steel Great Crossbow blank, an item
 option = "Green Steel Great Crossbow"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Great Crossbow"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1220,6 +1241,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Greatsword blank, an item rather than an augment."
 option = "Green Steel Greatsword"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Greatsword"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1246,6 +1270,9 @@ note = "Altar of Fecundity: crafts the Green Steel Hand Axe blank, an item rathe
 option = "Green Steel Hand Axe"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Hand Axe"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1270,6 +1297,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Handwraps blank, an item rather than an augment."
 option = "Green Steel Handwraps"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Handwraps"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1296,6 +1326,9 @@ note = "Altar of Fecundity: crafts the Green Steel Heavy Crossbow blank, an item
 option = "Green Steel Heavy Crossbow"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Heavy Crossbow"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1320,6 +1353,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Heavy Mace blank, an item rather than an augment."
 option = "Green Steel Heavy Mace"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Heavy Mace"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1346,6 +1382,9 @@ note = "Altar of Fecundity: crafts the Green Steel Heavy Pick blank, an item rat
 option = "Green Steel Heavy Pick"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Heavy Pick"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1370,6 +1409,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Repeating Heavy Crossbow blank, an item rather than an augment."
 option = "Green Steel Repeating Heavy Crossbow"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Repeating Heavy Crossbow"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1396,6 +1438,9 @@ note = "Altar of Fecundity: crafts the Green Steel Kama blank, an item rather th
 option = "Green Steel Kama"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Kama"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1420,6 +1465,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Khopesh blank, an item rather than an augment."
 option = "Green Steel Khopesh"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Khopesh"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1446,6 +1494,9 @@ note = "Altar of Fecundity: crafts the Green Steel Kukri blank, an item rather t
 option = "Green Steel Kukri"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Kukri"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1470,6 +1521,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Light Crossbow blank, an item rather than an augment."
 option = "Green Steel Light Crossbow"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Light Crossbow"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1496,6 +1550,9 @@ note = "Altar of Fecundity: crafts the Green Steel Light Mace blank, an item rat
 option = "Green Steel Light Mace"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Light Mace"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1520,6 +1577,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Light Pick blank, an item rather than an augment."
 option = "Green Steel Light Pick"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Light Pick"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1546,6 +1606,9 @@ note = "Altar of Fecundity: crafts the Green Steel Repeating Light Crossbow blan
 option = "Green Steel Repeating Light Crossbow"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Repeating Light Crossbow"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1570,6 +1633,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Longbow blank, an item rather than an augment."
 option = "Green Steel Longbow"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Longbow"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1596,6 +1662,9 @@ note = "Altar of Fecundity: crafts the Green Steel Longsword blank, an item rath
 option = "Green Steel Longsword"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Longsword"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1620,6 +1689,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Maul blank, an item rather than an augment."
 option = "Green Steel Maul"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Maul"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1646,6 +1718,9 @@ note = "Altar of Fecundity: crafts the Green Steel Morningstar blank, an item ra
 option = "Green Steel Morningstar"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Morningstar"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1670,6 +1745,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Quarterstaff blank, an item rather than an augment."
 option = "Green Steel Quarterstaff"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Quarterstaff"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1696,6 +1774,9 @@ note = "Altar of Fecundity: crafts the Green Steel Rapier blank, an item rather 
 option = "Green Steel Rapier"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Rapier"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1720,6 +1801,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Throwing Hammer blank, an item rather than an augment."
 option = "Green Steel Throwing Hammer"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Throwing Hammer"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1771,6 +1855,9 @@ note = "Altar of Fecundity: crafts the Green Steel Scimitar blank, an item rathe
 option = "Green Steel Scimitar"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Scimitar"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1795,6 +1882,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Shortbow blank, an item rather than an augment."
 option = "Green Steel Shortbow"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Shortbow"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1821,6 +1911,9 @@ note = "Altar of Fecundity: crafts the Green Steel Shortsword blank, an item rat
 option = "Green Steel Shortsword"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Shortsword"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1845,6 +1938,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Shuriken blank, an item rather than an augment."
 option = "Green Steel Shuriken"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Shuriken"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1871,6 +1967,9 @@ note = "Altar of Fecundity: crafts the Green Steel Sickle blank, an item rather 
 option = "Green Steel Sickle"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Sickle"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1895,6 +1994,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Throwing Axe blank, an item rather than an augment."
 option = "Green Steel Throwing Axe"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Throwing Axe"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1921,6 +2023,9 @@ note = "Altar of Fecundity: crafts the Green Steel Throwing Dagger blank, an ite
 option = "Green Steel Throwing Dagger"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Throwing Dagger"
+
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
 quantity = 1
@@ -1945,6 +2050,9 @@ quantity = 1
 note = "Altar of Fecundity: crafts the Green Steel Warhammer blank, an item rather than an augment."
 option = "Green Steel Warhammer"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Warhammer"
 
 [[recipe.ingredient]]
 ingredient = "Ore of Travail"
@@ -1971,6 +2079,9 @@ note = """Altar of Fecundity: crafts the Green Steel Belt blank, an item rather 
 option = "Green Steel Belt"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Belt"
+
 [[recipe.ingredient]]
 ingredient = "Filament of Toil"
 quantity = 1
@@ -1995,6 +2106,9 @@ quantity = 1
 note = """Altar of Fecundity: crafts the Green Steel Bracers blank, an item rather than an augment. The page writes the fifth ingredient as "Energy Cell"; recorded as the Eberron Energy Cell the altar's other recipes use."""
 option = "Green Steel Bracers"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Bracers"
 
 [[recipe.ingredient]]
 ingredient = "Filament of Toil"
@@ -2021,6 +2135,9 @@ note = """Altar of Fecundity: crafts the Green Steel Goggles blank, an item rath
 option = "Green Steel Goggles"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Goggles"
+
 [[recipe.ingredient]]
 ingredient = "Filament of Toil"
 quantity = 1
@@ -2045,6 +2162,9 @@ quantity = 1
 note = """Altar of Fecundity: crafts the Green Steel Helm blank, an item rather than an augment. The page writes the fifth ingredient as "Energy Cell"; recorded as the Eberron Energy Cell the altar's other recipes use."""
 option = "Green Steel Helm"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Helm"
 
 [[recipe.ingredient]]
 ingredient = "Filament of Toil"
@@ -2071,6 +2191,9 @@ note = """Altar of Fecundity: crafts the Green Steel Necklace blank, an item rat
 option = "Green Steel Necklace"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Necklace"
+
 [[recipe.ingredient]]
 ingredient = "Filament of Toil"
 quantity = 1
@@ -2095,6 +2218,9 @@ quantity = 1
 note = """Altar of Fecundity: crafts the Green Steel Weave Boots blank, an item rather than an augment. The page writes the fifth ingredient as "Energy Cell"; recorded as the Eberron Energy Cell the altar's other recipes use."""
 option = "Green Steel Weave Boots"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Weave Boots"
 
 [[recipe.ingredient]]
 ingredient = "Filament of Toil"
@@ -2121,6 +2247,9 @@ note = """Altar of Fecundity: crafts the Green Steel Weave Cloak blank, an item 
 option = "Green Steel Weave Cloak"
 tier = "heroic"
 
+[[recipe.item]]
+name = "Green Steel Weave Cloak"
+
 [[recipe.ingredient]]
 ingredient = "Filament of Toil"
 quantity = 1
@@ -2145,6 +2274,9 @@ quantity = 1
 note = """Altar of Fecundity: crafts the Green Steel Weave Gloves blank, an item rather than an augment. The page writes the fifth ingredient as "Energy Cell"; recorded as the Eberron Energy Cell the altar's other recipes use."""
 option = "Green Steel Weave Gloves"
 tier = "heroic"
+
+[[recipe.item]]
+name = "Green Steel Weave Gloves"
 
 [[recipe.ingredient]]
 ingredient = "Filament of Toil"
