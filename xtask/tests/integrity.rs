@@ -2755,6 +2755,11 @@ fn probe_quest_source_insert(loot_type: &str, chest: &str) -> String {
 fn injected_violations() -> Vec<InjectedViolation> {
     let mut violations = vec![
         violation(
+            "recipe_group_costs_reach_a_recipe",
+            "UPDATE crafting_recipe_group_costs SET tier='heroic' WHERE recipe_group_id=(SELECT id FROM crafting_recipe_groups WHERE name='Tier 1' AND system_id=(SELECT id FROM crafting_systems WHERE name='Thunder-Forged'));",
+            "Thunder-Forged",
+        ),
+        violation(
             "crafting_text_has_no_reader_commentary",
             "UPDATE crafting_unlocks SET text='The Page says this requirement is typed.' WHERE id=(SELECT MIN(id) FROM crafting_unlocks WHERE system_id=(SELECT id FROM crafting_systems WHERE name='Viktranium Experiment Crafting'));",
             "Viktranium Experiment Crafting",
@@ -3316,6 +3321,47 @@ fn injected_violations() -> Vec<InjectedViolation> {
     }
     violations.push(violation("crafting_systems_derive_or_state_item_facts", "UPDATE items SET is_legacy=1 WHERE id IN (SELECT owner_id FROM crafting_outputs WHERE owner_kind='item' AND crafting_system_id=(SELECT id FROM crafting_systems WHERE slug='catalyst-crafting')); UPDATE crafting_systems SET has_item_input=1,has_item_output=0,can_apply_to_any_item=0 WHERE slug='catalyst-crafting'", "Catalyst Crafting"));
     violations
+}
+
+#[test]
+fn recipe_group_costs_reach_only_recipes_that_inherit_their_tier() {
+    let scratch = tempfile::tempdir().unwrap();
+    let tree = scratch.path().join("data");
+    copy_fixture_tree(&tree);
+    let path = tree.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+    let mut file = std::fs::read_to_string(&path).unwrap();
+    for (name, costs, tiers) in [
+        ("Unused", vec!["any"], vec![]),
+        ("Wrong tier", vec!["heroic"], vec!["epic"]),
+        ("Shadowed", vec!["any", "epic", "legendary"], vec!["epic", "legendary"]),
+        ("Fallback", vec!["any", "epic"], vec!["heroic", "epic"]),
+        ("Any recipe", vec!["any"], vec!["any"]),
+        ("Empty", vec![], vec![]),
+    ] {
+        file.push_str(&format!("\n[[recipe_group]]\nname={name:?}\n"));
+        for tier in costs {
+            file.push_str(&format!("[[recipe_group.cost]]\ntier={tier:?}\ningredient='Thread of Fate'\nquantity=1\n"));
+        }
+        for tier in tiers {
+            file.push_str(&format!(
+                "[[recipe]]\noption={:?}\nrecipe_group={name:?}\ntier={tier:?}\n",
+                format!("{name} {tier}")
+            ));
+        }
+    }
+    std::fs::write(path, file).unwrap();
+    let mut db = Connection::open_in_memory().unwrap();
+    ddo_etl::tree::build_from_data(&tree, &mut db).unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    let outcome =
+        report.outcome("recipe_group_costs_reach_a_recipe").expect("recipe_group_costs_reach_a_recipe is registered");
+    assert_eq!(outcome.status, CheckStatus::Failed);
+    let names = outcome.offenders.iter().map(|row| row.name.as_str()).collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(
+        names,
+        ["Catalyst Crafting: Shadowed", "Catalyst Crafting: Unused", "Catalyst Crafting: Wrong tier"].into()
+    );
+    assert_eq!(outcome.offenders.len(), 3, "{report}");
 }
 
 #[test]

@@ -8,42 +8,29 @@ pub(super) fn kind_names() -> impl Iterator<Item = &'static str> {
     ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.as_str())
 }
 
-pub(super) enum CraftingCostOwner {
-    Recipe,
-    Step,
-}
-
-pub(super) fn crafting_cost_rows(owner: CraftingCostOwner) -> String {
-    let (table, owner_column, context_columns) = match owner {
-        CraftingCostOwner::Recipe => ("crafting_recipe_effective_costs", "recipe_id", "cost.is_inherited AS from_step"),
-        CraftingCostOwner::Step => {
-            ("crafting_recipe_group_costs", "recipe_group_id", "1 AS from_step,cost.tier AS grade")
-        }
-    };
+pub(super) fn crafting_cost_rows() -> String {
     format!(
-        "SELECT cost.{owner_column} AS owner_id,{context_columns},cost.sort_order,{},
+        "SELECT cost.recipe_id AS owner_id,cost.is_inherited,cost.sort_order,{},
             COALESCE(accepted_ingredient.tier,cost.tier) AS tier,cost.quantity
-         FROM (SELECT *,NULL AS currency_id FROM {table}) cost {}",
+         FROM (SELECT *,NULL AS currency_id FROM crafting_recipe_effective_costs) cost {}",
         ddo_model::schema::COST_LINE_REFERENCE_COLUMNS.as_str(),
         ddo_model::schema::COST_LINE_REFERENCE_JOINS.as_str()
     )
 }
 
-pub(super) fn crafting_costs(
-    db: &Connection,
-    ids: &[i64],
-    owner: CraftingCostOwner,
-) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
+pub(super) fn crafting_costs(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
     let mut costs = grouped_rows(
         db,
         ids,
         &format!(
-            "SELECT * FROM ({}) WHERE owner_id IN ({{ids}}) ORDER BY owner_id,from_step,sort_order",
-            crafting_cost_rows(owner)
+            "SELECT * FROM ({}) WHERE owner_id IN ({{ids}}) ORDER BY owner_id,is_inherited,sort_order",
+            crafting_cost_rows()
         ),
     )?;
     for cost in costs.values_mut().flatten() {
-        cost.as_object_mut().unwrap().remove("sort_order");
+        for key in ["sort_order", "is_inherited"] {
+            cost.as_object_mut().unwrap().remove(key);
+        }
     }
     Ok(costs)
 }
@@ -90,7 +77,7 @@ pub(super) fn attach_cost_definitions(
                 "SELECT {columns} FROM crafting_recipe_ingredients cost
              JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE recipe.system_id=?1
              UNION SELECT {columns} FROM crafting_recipe_group_costs cost
-             JOIN crafting_recipe_groups step ON step.id=cost.recipe_group_id WHERE step.system_id=?1"
+             JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id WHERE recipe_group.system_id=?1"
             ),
             id,
         ),

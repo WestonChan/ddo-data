@@ -125,7 +125,6 @@
           "consumed_outputs": null,
           "cost": [
             {
-              "from_step": true,
               "id": 3515932373879948,
               "kind": "ingredient",
               "name": "Legendary Abyssal Gem",
@@ -134,9 +133,8 @@
               "tier": "legendary"
             }
           ],
-          "cost_from_step": true,
           "option": "Legendary <Type> of the Oozing Hunger (Other weapons)",
-          "step": "Item upgrade",
+          "recipe_group": "Item upgrade",
           "system": "Sealed Altar",
           "tier": "legendary"
         }

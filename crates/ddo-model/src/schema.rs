@@ -1767,8 +1767,8 @@ CREATE TABLE IF NOT EXISTS crafting_recipe_ingredients (
 );
 
 CREATE VIEW IF NOT EXISTS crafting_recipe_inherited_costs
-    (recipe_id, sort_order, {crafting_cost_columns}, tier, quantity) AS
-SELECT recipe.id, cost.sort_order, {crafting_cost_projection}, recipe.tier, cost.quantity
+    (recipe_id, sort_order, {crafting_cost_columns}, tier, quantity, cost_tier) AS
+SELECT recipe.id, cost.sort_order, {crafting_cost_projection}, recipe.tier, cost.quantity, cost.tier
 FROM crafting_recipes recipe
 JOIN crafting_recipe_group_costs cost ON cost.recipe_group_id = recipe.recipe_group_id
     AND (cost.tier = recipe.tier OR (cost.tier = 'any' AND NOT EXISTS (

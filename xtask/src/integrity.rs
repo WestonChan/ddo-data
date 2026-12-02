@@ -284,6 +284,23 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         OffenderQuery::Sql("SELECT c.name || ': ' || r.option,r.id,o.name FROM crafting_recipe_set_options link JOIN crafting_recipes r ON r.id=link.recipe_id JOIN crafting_systems c ON c.id=r.system_id JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets pool ON pool.id=o.set_id LEFT JOIN crafting_recipe_groups s ON s.id=r.recipe_group_id WHERE s.slot_id IS NULL OR s.slot_id<>pool.slot_id ORDER BY c.name,r.option"),
     ),
     IntegrityCheck::hard(
+        "recipe_group_costs_reach_a_recipe",
+        "every recipe group cost line reaches a recipe that inherits its tier",
+        OffenderQuery::Sql(
+            "SELECT system.name || ': ' || recipe_group.name, recipe_group.id,
+                    cost.tier || ' cost line ' || cost.sort_order
+             FROM crafting_recipe_group_costs cost
+             JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id
+             JOIN crafting_systems system ON system.id=recipe_group.system_id
+             WHERE NOT EXISTS (
+                 SELECT 1 FROM crafting_recipe_inherited_costs inherited
+                 JOIN crafting_recipes recipe ON recipe.id=inherited.recipe_id
+                 WHERE recipe.recipe_group_id=cost.recipe_group_id
+                   AND inherited.cost_tier=cost.tier AND inherited.sort_order=cost.sort_order
+             ) ORDER BY system.name,recipe_group.sort_order,cost.tier,cost.sort_order",
+        ),
+    ),
+    IntegrityCheck::hard(
         "recipe_costs_do_not_repeat_their_group_costs",
         "no recipe line repeats a reference charged by its recipe group at that grade",
         OffenderQuery::Built(|db, _| Ok(Findings {

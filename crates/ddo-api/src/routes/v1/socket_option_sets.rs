@@ -56,13 +56,13 @@ fn options_where(db: &Connection, selector: &str, ids: &[i64]) -> Result<Vec<Val
     let grants = grouped_rows(db,&option_ids,"SELECT option_id AS owner_id,slot_id FROM socket_option_grants WHERE option_id IN ({ids}) ORDER BY option_id,sort_order")?;
     let sockets = sockets_by_id(db)?;
     let crafting = crafting_entries(db,&option_ids,"SELECT o.id AS owner_id,r.id AS recipe_id,system.name AS system
-        FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id JOIN crafting_recipe_groups step ON step.slot_id=s.slot_id
-        JOIN crafting_recipes r ON r.recipe_group_id=step.id JOIN crafting_systems system ON system.id=r.system_id
+        FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id=s.slot_id
+        JOIN crafting_recipes r ON r.recipe_group_id=recipe_group.id JOIN crafting_systems system ON system.id=r.system_id
         WHERE o.id IN ({ids}) AND (
           EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id AND price.recipe_id=r.id)
           OR (NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id)
               AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=r.id)
-              AND NOT EXISTS (SELECT 1 FROM crafting_recipes other WHERE other.recipe_group_id=step.id AND other.id<>r.id
+              AND NOT EXISTS (SELECT 1 FROM crafting_recipes other WHERE other.recipe_group_id=recipe_group.id AND other.id<>r.id
                   AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=other.id))))
         ORDER BY o.id,system.name,r.sort_order")?;
     for option in &mut options {

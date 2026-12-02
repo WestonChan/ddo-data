@@ -43,6 +43,53 @@
   "pack": "Against the Slave Lords",
   "page": "https://ddowiki.com/page/Slave_Lords_Crafting",
   "recipe_count": 74,
+  "recipe_groups": [
+    {
+      "consumed_outputs": null,
+      "effects": [],
+      "is_random": false,
+      "modifiers": [],
+      "name": "Prefix",
+      "socket": {
+        "family": "crafting",
+        "label": "crafting: slavelords prefix",
+        "qualifier": null,
+        "slot_type_id": 7007181783026516,
+        "slot_type_slug": "crafting-slavelords-prefix",
+        "variant": "slavelords prefix"
+      }
+    },
+    {
+      "consumed_outputs": null,
+      "effects": [],
+      "is_random": false,
+      "modifiers": [],
+      "name": "Suffix",
+      "socket": {
+        "family": "crafting",
+        "label": "crafting: slavelords suffix",
+        "qualifier": null,
+        "slot_type_id": 1299806156584721,
+        "slot_type_slug": "crafting-slavelords-suffix",
+        "variant": "slavelords suffix"
+      }
+    },
+    {
+      "consumed_outputs": null,
+      "effects": [],
+      "is_random": false,
+      "modifiers": [],
+      "name": "Extra",
+      "socket": {
+        "family": "crafting",
+        "label": "crafting: slavelords extra",
+        "qualifier": null,
+        "slot_type_id": 7061206037721211,
+        "slot_type_slug": "crafting-slavelords-extra",
+        "variant": "slavelords extra"
+      }
+    }
+  ],
   "recipes": [
     {
       "augments": [
@@ -68,7 +115,6 @@
       "consumed_outputs": null,
       "cost": [
         {
-          "from_step": true,
           "id": 6633144142108437,
           "kind": "ingredient",
           "name": "Broken Shackle",
@@ -77,15 +123,14 @@
           "tier": "heroic"
         }
       ],
-      "cost_from_step": true,
       "grants_slot": null,
       "grants_sockets": [],
       "items": [],
       "note": null,
       "option": "Attributes +5",
+      "recipe_group": "Prefix",
       "set_options": [],
       "slot": "crafting: slavelords prefix",
-      "step": "Prefix",
       "tier": "heroic",
       "unlocks": [],
       "yields_ingredient": null,
@@ -116,7 +161,6 @@
       "consumed_outputs": null,
       "cost": [
         {
-          "from_step": true,
           "id": 8411953115316319,
           "kind": "ingredient",
           "name": "Legendary Broken Shackle",
@@ -125,15 +169,14 @@
           "tier": "legendary"
         }
       ],
-      "cost_from_step": true,
       "grants_slot": null,
       "grants_sockets": [],
       "items": [],
       "note": null,
       "option": "Attributes +13",
+      "recipe_group": "Legendary prefix",
       "set_options": [],
       "slot": "crafting: legendary slavelords prefix",
-      "step": "Legendary prefix",
       "tier": "legendary",
       "unlocks": [],
       "yields_ingredient": null,
@@ -152,7 +195,6 @@
       "consumed_outputs": null,
       "cost": [
         {
-          "from_step": true,
           "id": 6633144142108437,
           "kind": "ingredient",
           "name": "Broken Shackle",
@@ -161,15 +203,14 @@
           "tier": "heroic"
         }
       ],
-      "cost_from_step": true,
       "grants_slot": null,
       "grants_sockets": [],
       "items": [],
       "note": null,
       "option": "False Life +18",
+      "recipe_group": "Prefix",
       "set_options": [],
       "slot": "crafting: slavelords prefix",
-      "step": "Prefix",
       "tier": "heroic",
       "unlocks": [],
       "yields_ingredient": null,
@@ -191,101 +232,6 @@
       "slug": "garvon",
       "unlocks": [],
       "variant": null
-    }
-  ],
-  "steps": [
-    {
-      "consumed_outputs": null,
-      "costs": [
-        {
-          "cost": [
-            {
-              "from_step": true,
-              "id": 6633144142108437,
-              "kind": "ingredient",
-              "name": "Broken Shackle",
-              "quantity": 50,
-              "slug": "broken-shackle",
-              "tier": "heroic"
-            }
-          ],
-          "tier": "heroic"
-        }
-      ],
-      "effects": [],
-      "is_random": false,
-      "modifiers": [],
-      "name": "Prefix",
-      "socket": {
-        "family": "crafting",
-        "label": "crafting: slavelords prefix",
-        "qualifier": null,
-        "slot_type_id": 7007181783026516,
-        "slot_type_slug": "crafting-slavelords-prefix",
-        "variant": "slavelords prefix"
-      }
-    },
-    {
-      "consumed_outputs": null,
-      "costs": [
-        {
-          "cost": [
-            {
-              "from_step": true,
-              "id": 5660664548441160,
-              "kind": "ingredient",
-              "name": "Chain Links",
-              "quantity": 50,
-              "slug": "chain-links",
-              "tier": "heroic"
-            }
-          ],
-          "tier": "heroic"
-        }
-      ],
-      "effects": [],
-      "is_random": false,
-      "modifiers": [],
-      "name": "Suffix",
-      "socket": {
-        "family": "crafting",
-        "label": "crafting: slavelords suffix",
-        "qualifier": null,
-        "slot_type_id": 1299806156584721,
-        "slot_type_slug": "crafting-slavelords-suffix",
-        "variant": "slavelords suffix"
-      }
-    },
-    {
-      "consumed_outputs": null,
-      "costs": [
-        {
-          "cost": [
-            {
-              "from_step": true,
-              "id": 4270561921186966,
-              "kind": "ingredient",
-              "name": "Broken Collar",
-              "quantity": 50,
-              "slug": "broken-collar",
-              "tier": "heroic"
-            }
-          ],
-          "tier": "heroic"
-        }
-      ],
-      "effects": [],
-      "is_random": false,
-      "modifiers": [],
-      "name": "Extra",
-      "socket": {
-        "family": "crafting",
-        "label": "crafting: slavelords extra",
-        "qualifier": null,
-        "slot_type_id": 7061206037721211,
-        "slot_type_slug": "crafting-slavelords-extra",
-        "variant": "slavelords extra"
-      }
     }
   ],
   "unlocks": [

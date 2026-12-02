@@ -398,27 +398,20 @@ pub(crate) struct CraftingStationResponse {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct CraftingStepEffect {
+pub(crate) struct CraftingRecipeGroupEffect {
     #[serde(flatten)]
     pub(crate) effect: EffectLine,
     pub(crate) equipment_slot: Option<String>,
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct CraftingStepCost {
-    pub(crate) tier: String,
-    pub(crate) cost: Vec<CraftingCost>,
-}
-
-#[derive(utoipa::ToSchema)]
-pub(crate) struct CraftingStepResponse {
+pub(crate) struct CraftingRecipeGroupResponse {
     pub(crate) consumed_outputs: Option<i64>,
     pub(crate) name: String,
     pub(crate) socket: Option<SocketResponse>,
     pub(crate) is_random: bool,
-    pub(crate) effects: Vec<CraftingStepEffect>,
+    pub(crate) effects: Vec<CraftingRecipeGroupEffect>,
     pub(crate) modifiers: Vec<ItemsDetailResponseAugmentSlotsEntryOptionsEntryModifiersEntry>,
-    pub(crate) costs: Vec<CraftingStepCost>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -463,9 +456,9 @@ pub(crate) struct SocketOptionSetResponse {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct SocketCraftingStep {
+pub(crate) struct SocketCraftingRecipeGroup {
     #[serde(flatten)]
-    pub(crate) step: CraftingStepResponse,
+    pub(crate) recipe_group: CraftingRecipeGroupResponse,
     pub(crate) system: String,
     pub(crate) system_id: i64,
     pub(crate) system_slug: String,
@@ -476,18 +469,10 @@ pub(crate) struct SocketCandidatesResponse {
     #[serde(flatten)]
     pub(crate) socket: SocketResponse,
     pub(crate) not_crafting_reason: Option<String>,
-    pub(crate) crafting_steps: Vec<SocketCraftingStep>,
+    pub(crate) recipe_groups: Vec<SocketCraftingRecipeGroup>,
     pub(crate) augments: Vec<AugmentsPageResponseAugmentsEntry>,
     pub(crate) recipes: Vec<CraftingSystemsDetailResponseRecipesEntry>,
     pub(crate) option_sets: Vec<SocketOptionSetRow>,
-}
-
-fn schema_cost_line_from_step() -> RefOr<Schema> {
-    described_schema::<bool>("Whether this cost line is charged by the crafting step.")
-}
-
-fn schema_cost_entirely_from_step() -> RefOr<Schema> {
-    described_schema::<bool>("True when the cost is nonempty and every line is charged by the crafting step.")
 }
 
 fn schema_cost_line_kind() -> RefOr<Schema> {
@@ -607,17 +592,13 @@ pub(crate) struct ItemRuleDefinition {
 pub(crate) struct CraftingCost {
     #[serde(flatten)]
     pub(crate) accepts: CostLine,
-    #[schema(schema_with = schema_cost_line_from_step)]
-    pub(crate) from_step: bool,
     pub(crate) tier: String,
 }
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingRecipe {
     pub(crate) consumed_outputs: Option<i64>,
-    pub(crate) step: Option<String>,
-    #[schema(schema_with = schema_cost_entirely_from_step)]
-    pub(crate) cost_from_step: bool,
+    pub(crate) recipe_group: Option<String>,
     pub(crate) cost: Vec<CraftingCost>,
     pub(crate) option: String,
     pub(crate) system: String,
@@ -883,7 +864,7 @@ fn schema_has_item_output() -> RefOr<Schema> {
 }
 
 fn schema_can_apply_to_any_item() -> RefOr<Schema> {
-    described_schema::<bool>("For a system with items, whether a recipe or step cost accepts items by rule; otherwise the system's stated fact.")
+    described_schema::<bool>("For a system with items, whether a recipe or recipe group cost accepts items by rule; otherwise the system's stated fact.")
 }
 
 #[derive(utoipa::ToSchema)]
@@ -946,9 +927,7 @@ pub(crate) struct CraftingRecipeItem {
 pub(crate) struct CraftingSystemsDetailResponseRecipesEntry {
     pub(crate) items: Vec<CraftingRecipeItem>,
     pub(crate) consumed_outputs: Option<i64>,
-    pub(crate) step: Option<String>,
-    #[schema(schema_with = schema_cost_entirely_from_step)]
-    pub(crate) cost_from_step: bool,
+    pub(crate) recipe_group: Option<String>,
     pub(crate) yields_ingredient: Option<String>,
     pub(crate) yields_ingredient_id: Option<i64>,
     pub(crate) yields_ingredient_slug: Option<String>,
@@ -993,7 +972,7 @@ pub(crate) struct CraftingSystemsDetailResponse {
     pub(crate) recipe_count: i64,
     pub(crate) recipes: Vec<CraftingSystemsDetailResponseRecipesEntry>,
     pub(crate) stations: Vec<CraftingStationResponse>,
-    pub(crate) steps: Vec<CraftingStepResponse>,
+    pub(crate) recipe_groups: Vec<CraftingRecipeGroupResponse>,
     pub(crate) unlocks: Vec<CraftingUnlockResponse>,
 }
 

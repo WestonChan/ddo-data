@@ -7,9 +7,9 @@
     "classes": 28,
     "clickies": 219,
     "crafting_ingredients": 417,
+    "crafting_recipe_groups": 240,
     "crafting_recipes": 3758,
     "crafting_stations": 97,
-    "crafting_steps": 240,
     "crafting_system_sources": 1855,
     "crafting_systems": 53,
     "effect_bonuses": 715,
@@ -53,7 +53,7 @@
     "wiki_quests": 4
   },
   "dataset": {
-    "built_at": "2026-12-02T14:19:37Z",
+    "built_at": "2026-12-02T15:22:58Z",
     "upstream_sha": "d1350a0c6ec396a65dc02680fa9801a14a79ebf3"
   },
   "schema_version": 52

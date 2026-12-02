@@ -494,7 +494,7 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
         ("ddo-api", &["--test", "api"][..], "crafting_and_vendor_lines_share_the_cost_line_schema"),
         ("ddo-api", &["--test", "api"][..], "cost_definitions_describe_fixture_lists_and_rules_once"),
         ("ddo-api", &["--test", "api"][..], "cost_definitions_share_schemas_on_both_details"),
-        ("ddo-api", &["--test", "api"][..], "cost_definitions_include_recipe_groups_without_recipes"),
+        ("ddo-api", &["--test", "api"][..], "cost_definitions_include_inherited_costs"),
         ("ddo-api", &["--test", "api"][..], "cost_definitions_on_crafting_details_use_fixed_query_counts"),
         ("ddo-api", &["--test", "api"][..], "cost_definitions_on_vendor_details_use_fixed_query_counts"),
         ("ddo-model", &["--test", "schema"][..], "every_cost_table_takes_the_same_kinds"),

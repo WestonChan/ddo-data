@@ -1971,21 +1971,14 @@ async fn crafting_sources_serve_making_recipes_and_ordered_outputs() {
     assert_eq!(recipe["option"], "Make test rings");
     assert_eq!(recipe["system"], "Test Upgrade Altar");
     assert_eq!(recipe["tier"], "heroic");
-    assert_eq!(recipe["step"], "Make rings");
-    assert_eq!(recipe["cost_from_step"], false);
+    assert_eq!(recipe["recipe_group"], "Make rings");
     assert!(source["no_recipe_reason"].is_null());
     let costs = recipe["cost"].as_array().unwrap();
     assert_eq!(costs.len(), 2);
-    assert_eq!(
-        (costs[0]["name"].as_str(), costs[0]["quantity"].as_i64(), costs[0]["from_step"].as_bool()),
-        (Some("Thread of Fate"), Some(1), Some(false))
-    );
-    assert_eq!(
-        (costs[1]["name"].as_str(), costs[1]["quantity"].as_i64(), costs[1]["from_step"].as_bool()),
-        (Some("Test Upgrade Token"), Some(2), Some(true))
-    );
+    assert_eq!((costs[0]["name"].as_str(), costs[0]["quantity"].as_i64()), (Some("Thread of Fate"), Some(1)));
+    assert_eq!((costs[1]["name"].as_str(), costs[1]["quantity"].as_i64()), (Some("Test Upgrade Token"), Some(2)));
     for cost in costs {
-        assert_eq!(keys_of(cost), ["from_step", "id", "kind", "name", "quantity", "slug", "tier"]);
+        assert_eq!(keys_of(cost), ["id", "kind", "name", "quantity", "slug", "tier"]);
     }
     response_matches_schema(
         &item,
@@ -2109,7 +2102,6 @@ async fn crafting_source_recipes_use_one_query_for_a_detail_or_full_page() {
         } else if route.contains("test-cannith") {
             assert_eq!(body["sources"][0]["recipes"].as_array().unwrap().len(), 4);
             assert_eq!(body["sources"][0]["recipes"][1]["cost"], serde_json::json!([]));
-            assert_eq!(body["sources"][0]["recipes"][1]["cost_from_step"], false);
         }
     }
     assert_eq!(full_counts[0], full_counts[1]);
@@ -4199,6 +4191,22 @@ async fn every_cost_line_uses_the_shared_reference_shape() {
     ) {
         match value {
             Value::Object(fields) => {
+                for removed in ["from_step", "cost_from_step", "crafting_steps"] {
+                    assert!(!fields.contains_key(removed), "{path} still serves {removed}");
+                }
+                if fields.contains_key("option") && fields.contains_key("cost") {
+                    assert!(fields.contains_key("recipe_group"), "{path} lacks recipe_group");
+                    assert!(!fields.contains_key("step"), "{path} still serves step");
+                }
+                if fields.contains_key("stations") || fields.contains_key("option_sets") {
+                    assert!(fields.contains_key("recipe_groups"), "{path} lacks recipe_groups");
+                    assert!(!fields.contains_key("steps"), "{path} still serves steps");
+                }
+                if let Some(groups) = fields.get("recipe_groups").and_then(Value::as_array) {
+                    for group in groups {
+                        assert!(group.get("costs").is_none(), "{path}.recipe_groups still serves costs");
+                    }
+                }
                 for (field, child) in fields {
                     if matches!(field.as_str(), "cost" | "price") {
                         if let Some(lines) = child.as_array() {
@@ -4231,7 +4239,7 @@ async fn every_cost_line_uses_the_shared_reference_shape() {
                                 );
                                 let mut expected = vec!["id", "kind", "name", "quantity", "slug"];
                                 if field == "cost" {
-                                    expected.extend(["tier", "from_step"]);
+                                    expected.push("tier");
                                 }
                                 expected.sort_unstable();
                                 assert_eq!(keys_of(line), expected, "{path}.{field}");
@@ -4276,6 +4284,20 @@ async fn every_cost_line_uses_the_shared_reference_shape() {
             }
         } else {
             inspect(&get(&format!("{path}?limit=10000")).await.2, path, &mut kinds, &references);
+        }
+    }
+    let (_, _, page) = get("/v1/items?view=full&limit=10000").await;
+    inspect(&page, "items full view", &mut kinds, &references);
+    for item in page["items"].as_array().unwrap() {
+        for socket in item["augment_slots"].as_array().unwrap() {
+            let path = format!(
+                "/v1/items/{}/sockets/{}/choices?limit=10000",
+                item["slug"].as_str().unwrap(),
+                socket["sort_order"]
+            );
+            let (status, _, choices) = get(&path).await;
+            assert_eq!(status, StatusCode::OK, "{path}: {choices}");
+            inspect(&choices, &path, &mut kinds, &references);
         }
     }
     assert_eq!(kinds, ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.as_str().to_string()).collect());
@@ -4362,7 +4384,10 @@ fn cost_definition_fixture_path(test_name: &str, additional: usize) -> PathBuf {
             system.push_str(&format!("\n[[recipe]]\noption = \"Definition choice {index}\"\ntier = \"any\"\n[[recipe.ingredient]]\nitem_list = \"Detail Choices {index}\"\nquantity = 1\n[[recipe.ingredient]]\nitem_rule = \"Detail Rule {index}\"\nquantity = 1\n"));
             item.push_str(&format!("\n[[source.price]]\nitem_list = \"Detail Choices {index}\"\nquantity = 1\n[[source.price]]\nitem_rule = \"Detail Rule {index}\"\nquantity = 1\n"));
         }
-        system.push_str("\n[[recipe_group]]\nname = \"Unassigned step\"\n[[recipe_group.cost]]\ntier = \"any\"\nitem_list = \"Detail Choices 0\"\nquantity = 1\n[[recipe_group.cost]]\ntier = \"any\"\nitem_rule = \"Detail Rule 0\"\nquantity = 1\n");
+        system.push_str("\n[[recipe_group]]\nname = \"Definition costs\"\n[[recipe_group.cost]]\ntier = \"any\"\nitem_list = \"Detail Choices 0\"\nquantity = 1\n[[recipe_group.cost]]\ntier = \"any\"\nitem_rule = \"Detail Rule 0\"\nquantity = 1\n");
+        system.push_str(
+            "\n[[recipe]]\noption=\"Use definition costs\"\nrecipe_group=\"Definition costs\"\ntier=\"any\"\n",
+        );
         std::fs::write(system_path, system).unwrap();
         std::fs::write(item_path, item).unwrap();
     })
@@ -4486,14 +4511,17 @@ async fn cost_definitions_share_schemas_on_both_details() {
 }
 
 #[tokio::test]
-async fn cost_definitions_include_recipe_groups_without_recipes() {
+async fn cost_definitions_include_inherited_costs() {
     let state = fixture_state_with_data_edits("step-only-definitions", |root| {
         let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
         let system = std::fs::read_to_string(&path).unwrap();
         let rule_cost = "\n[[recipe.ingredient]]\nitem_rule = \"Fixture Attuned Weapons\"\nquantity = 1\n";
         assert_eq!(system.matches(rule_cost).count(), 1);
         let mut contents = system.replace(rule_cost, "");
-        contents.push_str("\n[[recipe_group]]\nname = \"Unassigned step\"\n[[recipe_group.cost]]\ntier = \"any\"\nitem_list = \"Fixture Trade Items\"\nquantity = 2\n[[recipe_group.cost]]\ntier = \"any\"\nitem_rule = \"Fixture Attuned Weapons\"\nquantity = 1\n");
+        contents.push_str("\n[[recipe_group]]\nname = \"Definition costs\"\n[[recipe_group.cost]]\ntier = \"any\"\nitem_list = \"Fixture Trade Items\"\nquantity = 2\n[[recipe_group.cost]]\ntier = \"any\"\nitem_rule = \"Fixture Attuned Weapons\"\nquantity = 1\n");
+        contents.push_str(
+            "\n[[recipe]]\noption=\"Accept defined items\"\nrecipe_group=\"Definition costs\"\ntier=\"any\"\n",
+        );
         std::fs::write(path, contents).unwrap();
     });
     let (status, _, detail) = get_from(state, "/v1/crafting-systems/test-upgrade-altar").await;
@@ -5638,7 +5666,7 @@ async fn crafting_item_input_reads_every_step_cost() {
 }
 
 #[tokio::test]
-async fn crafting_item_input_counts_marked_recipe_and_step_ingredients() {
+async fn crafting_item_input_counts_marked_recipe_and_group_ingredients() {
     for cost_owner in ["recipe", "step", "step without recipes"] {
         for is_item_placeholder in [true, false] {
             let state = fixture_state_with_data_edits(
@@ -5892,7 +5920,7 @@ async fn item_filter_vocabularies_serve_each_value_with_its_non_legacy_item_coun
     for system in systems_page["crafting_systems"].as_array().unwrap() {
         let (status, _, detail) = get(&format!("/v1/crafting-systems/{}", system["slug"].as_str().unwrap())).await;
         assert_eq!(status, StatusCode::OK, "{detail}");
-        let filled_slots = detail["steps"]
+        let filled_slots = detail["recipe_groups"]
             .as_array()
             .unwrap()
             .iter()
@@ -5998,7 +6026,7 @@ async fn socket_options_use_linked_recipes_or_one_unlinked_step_recipe() {
                 .iter()
                 .map(|recipe| recipe["option"].as_str().unwrap())
                 .collect::<Vec<_>>();
-            assert_eq!(recipes, expected, "{} with {unlinked_count} unlinked step recipes", option["name"]);
+            assert_eq!(recipes, expected, "{} with {unlinked_count} unlinked group recipes", option["name"]);
         }
         let set_path = format!("/v1/socket-option-sets/{}", socket["option_set_slug"].as_str().unwrap());
         let (status, _, set) = get_from(state.clone(), &set_path).await;
@@ -6025,7 +6053,7 @@ async fn socket_options_use_linked_recipes_or_one_unlinked_step_recipe() {
 }
 
 #[tokio::test]
-async fn exchange_steps_serve_consumed_outputs_on_the_step_and_its_recipes() {
+async fn exchange_recipe_groups_serve_consumed_outputs_on_the_group_and_its_recipes() {
     let state = fixture_state_with_data_edits("consumed-outputs", |root| {
         for (system, step_name, quantity) in
             [("nearly-finished", "Nearly Finished", 3_i64), ("thunder-forged", "Tier 1", 4_i64)]
@@ -6039,13 +6067,13 @@ async fn exchange_steps_serve_consumed_outputs_on_the_step_and_its_recipes() {
         }
     });
     let (_, _, system) = get_from(state.clone(), "/v1/crafting-systems/test-upgrade-altar").await;
-    let step = system["steps"].as_array().unwrap().iter().find(|step| step["name"] == "Item exchange").unwrap();
+    let step = system["recipe_groups"].as_array().unwrap().iter().find(|step| step["name"] == "Item exchange").unwrap();
     assert_eq!(step["consumed_outputs"], 2);
     assert!(step["socket"].is_null());
-    let recipe = system["recipes"].as_array().unwrap().iter().find(|recipe| recipe["step"] == "Item exchange").unwrap();
+    let recipe =
+        system["recipes"].as_array().unwrap().iter().find(|recipe| recipe["recipe_group"] == "Item exchange").unwrap();
     assert_eq!(recipe["consumed_outputs"], 2);
     assert_eq!(recipe["cost"][0]["quantity"], 1);
-    assert_eq!(recipe["cost_from_step"], false);
     let (_, _, augments) = get_from(state.clone(), "/v1/augments?q=Blinding%20Fear").await;
     assert_eq!(augments["augments"][0]["crafting"][0]["consumed_outputs"], 4);
     let (_, _, item) = get_from(state, "/v1/items/celestial-emerald-ring").await;
@@ -6058,25 +6086,6 @@ async fn exchange_steps_serve_consumed_outputs_on_the_step_and_its_recipes() {
     let option =
         socket["options"].as_array().unwrap().iter().find(|option| option["name"] == "+8 Constitution").unwrap();
     assert_eq!(option["crafting"][0]["consumed_outputs"], 3);
-}
-
-#[tokio::test]
-async fn step_costs_are_served_in_grade_order() {
-    let state = fixture_state_with_data_edits("step-grade-order", |root| {
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
-        let mut contents = std::fs::read_to_string(&path).unwrap();
-        contents.push_str("\n[[recipe_group]]\nname='Cost order'\n");
-        for tier in ["any", "legendary", "epic", "heroic"] {
-            contents
-                .push_str(&format!("[[recipe_group.cost]]\ntier='{tier}'\ningredient='Thread of Fate'\nquantity=1\n"));
-        }
-        std::fs::write(path, contents).unwrap();
-    });
-    let (status, _, system) = get_from(state, "/v1/crafting-systems/catalyst-crafting").await;
-    assert_eq!(status, StatusCode::OK);
-    let step = system["steps"].as_array().unwrap().iter().find(|step| step["name"] == "Cost order").unwrap();
-    let tiers = step["costs"].as_array().unwrap().iter().map(|cost| cost["tier"].as_str().unwrap()).collect::<Vec<_>>();
-    assert_eq!(tiers, ["heroic", "epic", "legendary", "any"]);
 }
 
 #[tokio::test]
@@ -6103,21 +6112,18 @@ async fn recipe_costs_list_own_lines_before_inherited_ones() {
                 .as_array()
                 .unwrap()
                 .iter()
-                .map(|cost| {
-                    (cost["name"].as_str().unwrap(), cost["quantity"].as_i64().unwrap(), cost["from_step"].as_bool())
-                })
+                .map(|cost| (cost["name"].as_str().unwrap(), cost["quantity"].as_i64().unwrap()))
                 .collect::<Vec<_>>();
             let mut expected = Vec::new();
             if has_own_cost {
-                expected.push(("Acrobat's Ring", 4, Some(false)));
+                expected.push(("Acrobat's Ring", 4));
             }
             if tier == "epic" {
-                expected.push(("Thread of Fate", 3, Some(true)));
+                expected.push(("Thread of Fate", 3));
             } else {
-                expected.extend([("Thread of Fate", 1, Some(true)), ("Small Shard of Power", 2, Some(true))]);
+                expected.extend([("Thread of Fate", 1), ("Small Shard of Power", 2)]);
             }
             assert_eq!(actual, expected, "{option}");
-            assert_eq!(recipe["cost_from_step"], !has_own_cost);
         }
     }
 }
@@ -6127,16 +6133,15 @@ async fn recipes_without_a_cost_for_their_grade_serve_an_empty_cost() {
     let state = fixture_state_with_data_edits("missing-step-grade", |root| {
         let path = root.join("packs/shared/crafting/thunder-forged/crafting.toml");
         let mut contents = std::fs::read_to_string(&path).unwrap();
-        contents.push_str("\n[[recipe]]\noption = \"No grade cost\"\ntier = \"heroic\"\nrecipe_group = \"Tier 1\"\n\n[[recipe]]\noption = \"No step cost\"\ntier = \"epic\"\n");
+        contents.push_str("\n[[recipe]]\noption = \"No grade cost\"\ntier = \"heroic\"\nrecipe_group = \"Tier 1\"\n\n[[recipe]]\noption = \"No group cost\"\ntier = \"epic\"\n");
         std::fs::write(path, contents).unwrap();
     });
     let (_, _, system) = get_from(state, "/v1/crafting-systems/thunder-forged").await;
-    for option in ["No grade cost", "No step cost"] {
+    for option in ["No grade cost", "No group cost"] {
         let recipe = system["recipes"].as_array().unwrap().iter().find(|recipe| recipe["option"] == option).unwrap();
         assert_eq!(recipe["cost"], serde_json::json!([]));
-        assert_eq!(recipe["cost_from_step"], false);
-        if option == "No step cost" {
-            assert!(recipe["step"].is_null());
+        if option == "No group cost" {
+            assert!(recipe["recipe_group"].is_null());
             assert!(recipe["slot"].is_null());
         }
     }
@@ -6197,7 +6202,7 @@ async fn every_served_socket_object_has_one_shape() {
         }
     }
     for root in canonical.values() {
-        for step in root["crafting_steps"].as_array().unwrap() {
+        for step in root["recipe_groups"].as_array().unwrap() {
             let socket = &step["socket"];
             assert_eq!(socket.as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(), keys);
             for key in keys {
@@ -6273,7 +6278,7 @@ async fn crafting_npc_is_derived_and_deprecated_in_both_schemas() {
 }
 
 #[tokio::test]
-async fn crafting_detail_ingredients_are_the_ingredients_its_recipes_steps_yields_and_unlocks_use() {
+async fn crafting_detail_ingredients_are_the_ingredients_its_recipes_groups_yields_and_unlocks_use() {
     let (_, _, system) = get("/v1/crafting-systems/test-upgrade-altar").await;
     for name in ["Thread of Fate", "Top of the Test Emblem", "Bottom of the Test Emblem"] {
         assert_eq!(
@@ -6367,10 +6372,10 @@ async fn augment_slot_type_detail_query_count_does_not_grow_with_candidates() {
 }
 
 #[tokio::test]
-async fn crafting_system_detail_serves_steps_with_scoped_base_lines_modifiers_costs_and_recipe_steps() {
+async fn crafting_system_detail_serves_recipe_groups_with_scoped_properties() {
     let (status, _, system) = get("/v1/crafting-systems/thunder-forged").await;
     assert_eq!(status, StatusCode::OK);
-    let steps = system["steps"].as_array().expect("crafting steps");
+    let steps = system["recipe_groups"].as_array().expect("crafting recipe groups");
     assert_eq!(steps.len(), 3);
     for (index, step) in steps.iter().enumerate() {
         assert_eq!(step["name"], format!("Tier {}", index + 1));
@@ -6381,14 +6386,19 @@ async fn crafting_system_detail_serves_steps_with_scoped_base_lines_modifiers_co
     }
     let recipes = system["recipes"].as_array().unwrap();
     let inherited = recipes.iter().find(|recipe| recipe["option"] == "Blinding Fear").unwrap();
-    assert_eq!(inherited["step"], "Tier 1");
-    assert_eq!(inherited["cost_from_step"], true);
-    assert_eq!(inherited["cost"], steps[0]["costs"][0]["cost"]);
-    assert!(recipes.iter().any(|recipe| recipe["step"] == "Tier 1"
-        && recipe["cost_from_step"] == false
-        && recipe["cost"] != inherited["cost"]));
+    assert_eq!(inherited["recipe_group"], "Tier 1");
+    assert_eq!(
+        inherited["cost"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|line| (line["name"].as_str().unwrap(), line["quantity"].as_i64().unwrap()))
+            .collect::<Vec<_>>(),
+        [("Thunder-Forged Dwarven Ingot", 60), ("Commendation of Valor", 45), ("Fixture Trade Items", 2)]
+    );
+    assert!(recipes.iter().any(|recipe| recipe["recipe_group"] == "Tier 1" && recipe["cost"] != inherited["cost"]));
     let (_, _, deck) = get("/v1/crafting-systems/deck-of-many-curses").await;
-    assert_eq!(deck["steps"][0]["is_random"], true);
+    assert_eq!(deck["recipe_groups"][0]["is_random"], true);
 }
 
 #[tokio::test]
@@ -6450,11 +6460,11 @@ async fn augment_slot_type_detail_answers_candidates_from_one_slug() {
         let (status, _, socket) = get(&format!("/v1/augment-slot-types/{slug}")).await;
         assert_eq!(status, StatusCode::OK, "{slug}: {socket}");
         assert!(!socket[collection].as_array().unwrap().is_empty());
-        assert!(!socket["crafting_steps"].as_array().unwrap().is_empty());
+        assert!(!socket["recipe_groups"].as_array().unwrap().is_empty());
         assert_eq!(socket["slot_type_slug"], slug);
     }
     let (_, _, socket) = get("/v1/augment-slot-types/crafting-nearly-finished").await;
-    assert_eq!(socket["crafting_steps"].as_array().unwrap().len(), 1);
+    assert_eq!(socket["recipe_groups"].as_array().unwrap().len(), 1);
     assert!(socket["option_sets"].as_array().unwrap().len() >= 2);
     let (_, _, sets) = get("/v1/socket-option-sets?slot=crafting%3A%20nearly%20finished").await;
     for set in sets["socket_option_sets"].as_array().expect("sets") {
@@ -6525,7 +6535,7 @@ async fn augments_filter_by_the_crafting_system_that_yields_them() {
 fn own_ingredient_cost_reference(ingredients: &[Value], name: &str, tier: &str, quantity: i64) -> Value {
     let ingredient = ingredients.iter().find(|ingredient| ingredient["name"] == name).unwrap();
     serde_json::json!({"kind":"ingredient","name":name,"id":ingredient["id"],"slug":ingredient["slug"],
-        "tier":tier,"quantity":quantity,"from_step":false})
+        "tier":tier,"quantity":quantity})
 }
 
 #[tokio::test]
@@ -6606,8 +6616,7 @@ async fn augment_detail_lists_the_crafting_recipes_that_yield_it() {
         augment["crafting"],
         serde_json::json!([{
             "system": "Heroic Green Steel",
-            "step": "Invasion",
-            "cost_from_step": false,
+            "recipe_group": "Invasion",
             "consumed_outputs": null,
             "tier": "heroic",
             "option": "Minor Fire Guard",
@@ -6636,8 +6645,7 @@ async fn augment_list_rows_carry_the_crafting_recipes_that_yield_them() {
             augment["crafting"],
             serde_json::json!([{
                 "system": "Heroic Green Steel",
-            "step": "Invasion",
-            "cost_from_step": false,
+            "recipe_group": "Invasion",
             "consumed_outputs": null,
                 "tier": "heroic",
                 "option": "+5 Fortitude Save",
