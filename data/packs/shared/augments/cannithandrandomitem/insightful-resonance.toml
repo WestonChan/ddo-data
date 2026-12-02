@@ -46,6 +46,12 @@ level_values = [
     83,
 ]
 
+[[citation]]
+field = "slot"
+url = "https://ddowiki.com/page/Essence_Crafting/table_1b"
+read = "2026-12-02"
+note = "Rings, Extra column lists Insightful Spell Power (Resonance). Other slots were not checked."
+
 [[effect]]
 name = "Sonic Spell Power"
 bonus_type = "Insight"

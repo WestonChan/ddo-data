@@ -1,14 +1,19 @@
 name = "Legendary Cloak of Night (level 36)"
 description = """
-This Cloak is as smooth and dark as the most pitch-black of nights. Wearing
+This cloak is as smooth and dark as the most pitch-black of nights. Wearing
 it makes you difficult to spot and attack, and by awakening its powers you
 will enable it to aid you against creatures native to the darkness."""
-drop_location = "The Night Revels, Turn in Cloak of Night (level 28) \n and 350 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 160 Black Apple, obtained in 140 Shadowy Caramel, obtained in at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Cloak of Night (level 32) and 350 Piece of Darkest Chocolate, 160 Black Apple, 140 Shadowy Caramel at Joe Candymaker"
 icon = "Cloak_14"
 item_category = "Clothing"
 material = "Leather"
 minimum_level = 36
 slot = "Back"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Cloak_of_Night_(level_36)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Legendary_Cloak_of_Night_%28level_36%29.png and the typed list agree: Invisibility Guard, Enhanced Ghostly, Deathblock, Nightmare Guard, Dodge +15% (Enhancement) and DR 15/Good. Minimum level 36; Back; Leather. The screenshot's icon shows the Cloak_14 cloak art."
 
 [[effect]]
 name = "Invisibility Guard"
@@ -29,6 +34,25 @@ value = 15
 
 [[effect]]
 name = "DR 15/Good"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "description"
+upstream = """
+This Cloak is as smooth and dark as the most pitch-black of nights. Wearing
+it makes you difficult to spot and attack, and by awakening its powers you
+will enable it to aid you against creatures native to the darkness."""
+reason = """The in-game screenshot begins "This cloak is as smooth", lower case; Maetrim's text, like the page's typed Description row, has "This Cloak"."""
+url = "https://ddowiki.com/page/Item:Legendary_Cloak_of_Night_(level_36)"
+read = "2026-12-02"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Cloak of Night (level 28) \n and 350 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 160 Black Apple, obtained in 140 Shadowy Caramel, obtained in at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Cloak of Night (level 32), not level 28, with 350 Piece of Darkest Chocolate, 160 Black Apple and 140 Shadowy Caramel; Maetrim's text has the same counts, but the quest names after "obtained in" are stripped."""
+url = "https://ddowiki.com/page/Item:Legendary_Cloak_of_Night_(level_36)"
+read = "2026-12-02"
 
 [[source]]
 kind = "event"

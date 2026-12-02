@@ -2993,6 +2993,24 @@ to = "intercession-ward"
 since = "2026-10-26"
 
 [[redirect]]
+kind = "items"
+from = "cloak-of-night-level-32"
+to = "legendary-cloak-of-night-level-32"
+since = "2026-12-02"
+
+[[redirect]]
+kind = "items"
+from = "robe-of-shadow-level-32"
+to = "legendary-robe-of-shadow-level-32"
+since = "2026-12-02"
+
+[[redirect]]
+kind = "items"
+from = "wraps-of-endless-light-level-32"
+to = "epic-wraps-of-endless-light-level-32"
+since = "2026-12-02"
+
+[[redirect]]
 kind = "socket-option-sets"
 from = "crafting-attuned-by-heroism-tier-1-agony-the-knife-in-the-dark"
 to = "crafting-attuned-by-heroism-tier-1-mikrom-sum-agony-the-knife-in-the-dark"

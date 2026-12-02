@@ -986,7 +986,8 @@ y = 1
 
 [[enhancement.citation]]
 url = "https://ddowiki.com/page/Kensei_enhancements"
-read = "2026-10-17"
+read = "2026-12-02"
+note = "Page shows AP Cost 1, 1 rank, matching the file's cost 1."
 
 [[enhancement.attack]]
 name = "Kensei: Reed In The Wind"
@@ -1678,6 +1679,11 @@ min_spent = 5
 ranks = 1
 x = 3
 y = 2
+
+[[enhancement.citation]]
+url = "https://ddowiki.com/page/Kensei_enhancements"
+read = "2026-12-02"
+note = "Cost, ranks, tier-2 minimum spent, Fighter level 2, the three selections and their descriptions confirmed; the page does not give grid x/y or per-selection cost."
 
 [[enhancement.requirement]]
 items = ["Fighter"]

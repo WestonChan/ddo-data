@@ -879,6 +879,11 @@ max_caster_level = 20
 metamagics = ["Quicken"]
 schools = ["Transmutation"]
 
+[[row.citation]]
+url = "https://ddowiki.com/page/Morphic_Weapons"
+read = "2026-12-02"
+note = "Page: Art 2, SP 15, cooldown 3 seconds, Transmutation; Max Caster Level None and metamagics unknown (page flagged for Update 81.4 verification), so max_caster_level = 20 and Quicken are Maetrim's and unchecked. Multi-selector with Piercing, Bludgeoning and Slashing options; bypasses physical damage reduction."
+
 [[row]]
 name = "Owl's Wisdom"
 description = "An ally gains a +4 Enhancement bonus to Wisdom for 1 minute per caster level."
@@ -1485,3 +1490,8 @@ icon = "TransmutedWeapons"
 max_caster_level = 20
 metamagics = ["Quicken"]
 schools = ["Transmutation"]
+
+[[row.citation]]
+url = "https://ddowiki.com/page/Transmuted_Weapons"
+read = "2026-12-02"
+note = "Page: Art 3, SP 35, cooldown 3 seconds, Transmutation; Max Caster Level None and metamagics unknown (page flagged for Update 81.4 verification), so max_caster_level = 20 and Quicken are Maetrim's and unchecked. Multi-selector with Adamantine, Silver, Byeshk and Cold Iron options; bypasses material damage reduction."

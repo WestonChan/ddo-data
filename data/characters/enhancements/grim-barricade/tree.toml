@@ -399,14 +399,6 @@ y = 1
 url = "https://ddowiki.com/page/Reaper_enhancements"
 read = "2026-10-17"
 
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "cost_per_rank"
-upstream = [2]
-reason = "DDOBuilder lists cost 2; the wiki and game show cost 1."
-url = "https://ddowiki.com/page/Reaper_enhancements"
-read = "2026-10-08"
-
 [[enhancement.modifier]]
 amount_type = "Simple"
 amounts = [1]

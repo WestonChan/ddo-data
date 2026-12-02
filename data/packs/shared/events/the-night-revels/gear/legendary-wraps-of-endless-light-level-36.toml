@@ -1,0 +1,64 @@
+name = "Legendary Wraps of Endless Light (level 36)"
+accepts_sentience = true
+description = "These silken wraps blaze with an aura of light."
+drop_location = "The Night Revels, Turn in Epic Wraps of Endless Light (level 32) and 350 Piece of Darkest Chocolate, 160 Black Apple, 140 Shadowy Caramel at Joe Candymaker"
+enhancement_bonus = 15
+icon = "HandWraps_1f"
+item_category = "Weapon"
+item_type = "Handwraps"
+material = "Cloth"
+minimum_level = 36
+slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Wraps_of_Endless_Light_(level_36)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Legendary_Wraps_of_Endless_Light_%28level_36%29.png and the typed list agree: Legendary Wraps of Endless Light; Handwraps; Accepts Sentience; Equips to Main Hand; Exotic Weapon Proficiency; Minimum Level 36; damage 6.20[1d6+2] + 15 Bludgeon, Magic; critical 20 / x2; Attack Mod and Damage Mod STR (STR, DEX); +15 Enhancement Bonus, Undead Bane 7 (no bonus type shown), Coruscating, Light Bringer and Greater Sunburst; Cloth; description as held. Handedness is not shown: the typed Handedness row is blank and the screenshot's header names no hand, so Two-handed is unconfirmed. The icon's file name is not shown."
+
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Legendary_Wraps_of_Endless_Light_(level_36)"
+read = "2026-12-02"
+note = "The Location row is a Joe Candymaker turn-in (category Joe Candymaker reward items) and names no quest drop; its Darkest Chocolate tooltip lists The Graveyard, Any Challenge and Draught of Midnight, the Night Revels sources. The page does not name the event itself. Maetrim's row had no source."
+
+[[dr_bypass]]
+bypass = "Bludgeon"
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[effect]]
+name = "Undead Bane 7"
+
+[[effect]]
+name = "Coruscating"
+
+[[effect]]
+name = "Light Bringer"
+
+[[effect]]
+name = "Greater Sunburst"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "Joe Candymaker, Turn in 350 Pieces of Darkest Chocolate, obtained in: The Graveyard <wbr /> â¢ Any Challenge <wbr /> â¢ Draught of Midnight 160 Black Apples, obtained in: Haverdashed <wbr /> â¢ The Kobolds' Newest Ringleader 140 Shadowy Caramels, obtained in: Grave Work <wbr /> â¢ Resurrection Chamber <wbr /> and Epic Wraps of Endless Light (level 32)"
+reason = "The page's Location row is a Joe Candymaker turn-in of Epic Wraps of Endless Light (level 32) with 350 Piece of Darkest Chocolate, 160 Black Apple and 140 Shadowy Caramel; Maetrim's text has the same counts, but carries the ingredients' drop places with HTML remnants (<wbr />) and garbled bullet characters, and puts the item turned in last."
+url = "https://ddowiki.com/page/Item:Legendary_Wraps_of_Endless_Light_(level_36)"
+read = "2026-12-02"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"
+
+[[weapon]]
+attack_modifier = "Strength, Dexterity"
+base_dice_bonus = 2
+base_dice_count = 1
+base_dice_sides = 6
+critical_multiplier = 2
+critical_threat_range = 1
+damage_modifier = "Strength, Dexterity"
+damage_multiplier = 6.2
+handedness = "Two-handed"
+weapon_type = "Handwraps"

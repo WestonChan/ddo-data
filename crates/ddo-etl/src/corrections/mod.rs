@@ -1233,23 +1233,25 @@ mod tests {
     fn committed_data_restores_all_current_corrections() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
         let corrections = Corrections::from_data(&root).unwrap();
-        let constitution = corrections
-            .entries
-            .iter()
-            .find(|correction| {
+        assert!(
+            !corrections.entries.iter().any(|correction| {
                 correction.kind == ddo_model::enums::CorrectionKind::Enhancement
                     && correction.name == "Reaper's Constitution I"
                     && correction.field == "cost_per_rank"
-            })
-            .expect("missing confirmed Reaper cost correction");
-        assert_eq!(constitution.from, CorrectionValue::Integers(vec![2]));
-        assert_eq!(constitution.to, CorrectionValue::Integers(vec![1]));
-        assert_eq!(constitution.source.page_url(), Some("https://ddowiki.com/page/Reaper_enhancements"));
-        assert_eq!(constitution.read, "2026-10-08");
+            }),
+            "Maetrim's dfd96c44 gives Reaper's Constitution I cost 1, so its cost correction is resolved and gone"
+        );
         let tree: toml::Value = toml::from_str(
             &std::fs::read_to_string(root.join("characters/enhancements/grim-barricade/tree.toml")).unwrap(),
         )
         .unwrap();
+        let constitution = tree["enhancement"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|entry| entry["name"].as_str() == Some("Reaper's Constitution I"))
+            .unwrap();
+        assert_eq!(constitution["cost_per_rank"].as_array().unwrap(), &[toml::Value::Integer(1)]);
         let luck = tree["enhancement"]
             .as_array()
             .unwrap()

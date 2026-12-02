@@ -7,6 +7,11 @@ material = "Cloth"
 minimum_level = 15
 slot = "Waist"
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Black_Satin_Waist"
+read = "2026-12-02"
+note = """Screenshot https://images.ddowiki.com/Black_Satin_Waist.png read first: Nearly Finished, Spell Penetration +5 (Equipment), Quality Spell Focus Mastery +1 (Quality, DC of all spells), Spell Resistance +22 (Enhancement), Green Augment Slot; waist, minimum level 15, Cloth, "It's definitely cursed." It shows no fixed Wisdom or Charisma line. The typed list agrees and puts Quality Intelligence, Wisdom and Charisma +1 under Nearly Finished as "One of the following", which the crafting: nearly finished socket set already holds as options. Not modelled: the rare "Mythic Belt Boost +1 or +3" of the typed list (+1 or +3 Mythic bonus to Melee, Ranged and Universal Spell Power), which the screenshot does not show."""
+
 [[effect]]
 name = "Spell Penetration"
 bonus_type = "Equipment"

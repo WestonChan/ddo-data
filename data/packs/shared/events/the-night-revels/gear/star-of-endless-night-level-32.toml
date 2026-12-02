@@ -1,7 +1,7 @@
 name = "Star of Endless Night (level 32)"
 accepts_sentience = true
 description = "This Morningstar holds an aspect of the Endless Night deep within it."
-drop_location = "The Night Revels, Turn in various ingredients at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Star of Endless Night (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 140 Pinch of Sinister Cinnamon at Joe Candymaker"
 enhancement_bonus = 15
 icon = "Morningstar_4a"
 item_category = "Weapon"
@@ -9,6 +9,11 @@ item_type = "Morningstar"
 material = "Steel"
 minimum_level = 32
 slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Star_of_Endless_Night_(level_32)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Star_of_Endless_Night_%28level_32%29.png and the typed list agree: Morningstar (one-handed); Accepts Sentience; Equips to Main Hand, Off Hand; Simple Weapon Proficiency; Minimum Level 32; damage 5.40[1d8+2] + 15 Bludgeon, Evil, Magic, confirming the +2 dice bonus Maetrim's Build 2.0.0.87 added; critical 20 / x2; Attack Mod and Damage Mod STR; +15 Enhancement Bonus, Unholy 6, Smashing 15, Piercing 6 and Combat Mastery +11 (Enhancement); Steel; description as held. The title does not redirect. The icon's file name is not shown."
 
 [[dr_bypass]]
 bypass = "Bludgeon"
@@ -32,6 +37,14 @@ name = "Piercing 6"
 name = "Combat Mastery"
 bonus_type = "Enhancement"
 value = 11
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in various ingredients at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Star of Endless Night (level 28) with 300 Piece of Darkest Chocolate, 120 Spooky Almond and 140 Pinch of Sinister Cinnamon; Maetrim's text says only "various ingredients"."""
+url = "https://ddowiki.com/page/Item:Star_of_Endless_Night_(level_32)"
+read = "2026-12-02"
 
 [[source]]
 kind = "event"

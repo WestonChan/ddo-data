@@ -742,7 +742,6 @@ value = 1
 
 [[enhancement]]
 name = "Season's Herald: Produce Flame"
-arrows = ["ArrowUp"]
 cost_per_rank = [1]
 description = """
 Flames as bright as a torch appear in your open hand and launch towards your foes.
@@ -756,6 +755,11 @@ min_spent = 1
 ranks = 1
 x = 2
 y = 1
+
+[[enhancement.citation]]
+url = "https://ddowiki.com/page/Season%27s_Herald_enhancements"
+read = "2026-12-02"
+note = "Page lists AP cost and rank with no prerequisite line, so the previous-SLA requirement chain is gone."
 
 [[enhancement.modifier]]
 amount_type = "SpellInfo"
@@ -1193,7 +1197,6 @@ req_type = "Feat"
 
 [[enhancement]]
 name = "Season's Herald: Creeping Cold"
-arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = """
 Deals on-going cold damage to the target every 2 seconds for 12 seconds.
@@ -1211,6 +1214,11 @@ min_spent = 5
 ranks = 1
 x = 2
 y = 2
+
+[[enhancement.citation]]
+url = "https://ddowiki.com/page/Season%27s_Herald_enhancements"
+read = "2026-12-02"
+note = "Page lists AP cost and rank with no prerequisite line, so the previous-SLA requirement chain is gone."
 
 [[enhancement.modifier]]
 amount_type = "SpellInfo"
@@ -1401,7 +1409,6 @@ req_type = "FeatAnySource"
 
 [[enhancement]]
 name = "Season's Herald: Call Lightning"
-arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = """
 Calls forth a bolt of Lightning, which strikes your target for 1d5+5 Electric damage
@@ -1415,6 +1422,11 @@ min_spent = 10
 ranks = 1
 x = 2
 y = 3
+
+[[enhancement.citation]]
+url = "https://ddowiki.com/page/Season%27s_Herald_enhancements"
+read = "2026-12-02"
+note = "Page lists AP cost and rank with no prerequisite line, so the previous-SLA requirement chain is gone."
 
 [[enhancement.modifier]]
 amount_type = "SpellInfo"
@@ -1586,7 +1598,6 @@ value = 4
 
 [[enhancement]]
 name = "Season's Herald: Salt Ray"
-arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = """
 A thin shaft of whirling salt crystals lances out from your crooked finger to
@@ -1602,6 +1613,11 @@ min_spent = 20
 ranks = 1
 x = 2
 y = 4
+
+[[enhancement.citation]]
+url = "https://ddowiki.com/page/Season%27s_Herald_enhancements"
+read = "2026-12-02"
+note = "Page lists AP cost and rank with no prerequisite line, so the previous-SLA requirement chain is gone."
 
 [[enhancement.modifier]]
 amount_type = "SpellInfo"
@@ -1835,6 +1851,11 @@ min_spent = 30
 ranks = 1
 x = 2
 y = 5
+
+[[enhancement.citation]]
+url = "https://ddowiki.com/page/Season%27s_Herald_enhancements"
+read = "2026-12-02"
+note = "Page lists AP cost and rank with no prerequisite line, so the previous-SLA requirement chain is gone."
 
 [[enhancement.modifier]]
 amount_type = "SpellInfo"

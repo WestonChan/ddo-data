@@ -28,10 +28,33 @@ levels = [
     36,
 ]
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Ruby_of_Impulse_139"
+read = "2026-12-02"
+note = 'Screenshot https://images.ddowiki.com/Ruby_of_Impulse_139.png: "Ruby of Impulse 139", Minimum Level 28, Augment Type Red, "Drag this augment into a slot to upgrade a weapon with a +139 Equipment bonus to Force Spell Power. This augment can go in a Red, Orange, or Purple Augment Slot." Typed enchantment: "Impulse +139: Passive: +139 Equipment bonus to Force, Untyped, Slashing, Piercing, and Bludgeoning Spell Power.", which the Force, Physical and Untyped targets of the modifier cover. Not settled: the in-game line is "Impulse +139" where the file links the Force Spell Power stat, and the in-game description is the per-level sentence above where the file keeps the generic "Your force based spells have better effect". The modifier amount stays 138, as on Ruby of Light/Alignment Spell Power.'
+
+[[citation]]
+field = "levels"
+url = "https://ddowiki.com/page/Item:Ruby_of_Impulse_38"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Ruby_of_Impulse_38.png: Ruby of Impulse 38, Minimum Level 1, +38 Equipment bonus to Force Spell Power, Red, Orange or Purple slot. Typed: Impulse +38."
+
+[[citation]]
+field = "levels"
+url = "https://ddowiki.com/page/Item:Ruby_of_Impulse_166"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Ruby_of_Impulse_166.png: Ruby of Impulse 166, Minimum Level 36, +166 Equipment bonus to Force Spell Power, Red, Orange or Purple slot. Typed: Impulse +166."
+
+[[citation]]
+field = "level_values"
+url = "https://ddowiki.com/page/Special:PrefixIndex/Item:Ruby_of_Impulse"
+read = "2026-12-02"
+note = "The wiki has exactly ten Ruby of Impulse pages: 38, 55, 70, 84, 97, 111, 125, 139, 153 and 166, the file's level_values. Minimum levels were read for 38 (1), 139 (28) and 166 (36) only; the pages for 55, 70, 84, 97, 111, 125 and 153 were not opened."
+
 [[effect]]
 name = "Force Spell Power"
 bonus_type = "Equipment"
-value = 138
+value = 139
 
 [[modifier]]
 amount_type = "Simple"
@@ -44,6 +67,15 @@ targets = [
     "Physical",
     "Untyped",
 ]
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = 138
+reason = "The level 28 page's screenshot and typed list give +139, the level_values step for level 28."
+url = "https://ddowiki.com/page/Item:Ruby_of_Impulse_139"
+read = "2026-12-02"
+qualifier = "Force Spell Power / Equipment"
 
 [[slot]]
 slot = "red"

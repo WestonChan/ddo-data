@@ -1,7 +1,7 @@
 name = "Pick of Endless Light (level 32)"
 accepts_sentience = true
 description = "This pick is light upon light; both brilliant and lacking in weight."
-drop_location = "The Night Revels, Turn in Pick of Endless Light (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 120 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Pick of Endless Light (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 120 Pinch of Sinister Cinnamon at Joe Candymaker"
 enhancement_bonus = 15
 icon = "LightPick_1h"
 item_category = "Weapon"
@@ -9,6 +9,11 @@ item_type = "Light Pick"
 material = "Steel"
 minimum_level = 32
 slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Pick_of_Endless_Light_(level_32)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Pick_of_Endless_Light_%28level_32%29.png and the typed list agree: Light Pick (light); Equips to Main Hand, Off Hand; Martial Weapon Proficiency; Minimum Level 32; damage 5.40[1d4+2] + 15 Pierce, Magic; critical 20 / x4; Attack Mod and Damage Mod STR (STR, DEX), confirming Maetrim's Build 2.0.0.87 change; +15 Enhancement Bonus, Undead Bane 6, Coruscating 6, Light Bringer and Greater Sunburst; Steel; description as held. The typed Accepts Sentience row says No, but the screenshot shows Accepts Sentience, which is held. The title does not redirect. The icon's file name is not shown."
 
 [[dr_bypass]]
 bypass = "Magic"
@@ -27,6 +32,14 @@ name = "Light Bringer"
 
 [[effect]]
 name = "Greater Sunburst"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Pick of Endless Light (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 120 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Pick of Endless Light (level 28) with 300 Piece of Darkest Chocolate, 120 Spooky Almond and 120 Pinch of Sinister Cinnamon; Maetrim's text has the same counts, but the quest names after "obtained in" are stripped."""
+url = "https://ddowiki.com/page/Item:Pick_of_Endless_Light_(level_32)"
+read = "2026-12-02"
 
 [[source]]
 kind = "event"

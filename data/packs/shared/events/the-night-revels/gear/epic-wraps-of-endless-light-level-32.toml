@@ -1,0 +1,70 @@
+name = "Epic Wraps of Endless Light (level 32)"
+accepts_sentience = true
+description = "These silken wraps blaze with an aura of light."
+drop_location = "The Night Revels, Turn in Wraps of Endless Light (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 140 Pinch of Sinister Cinnamon at Joe Candymaker"
+enhancement_bonus = 15
+icon = "HandWraps_1f"
+item_category = "Weapon"
+item_type = "Handwraps"
+material = "Cloth"
+minimum_level = 32
+slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Wraps_of_Endless_Light_(level_32)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Epic_Wraps_of_Endless_Light_%28level_32%29.png and the typed list agree: the screenshot's title is Epic Wraps of Endless Light; Handwraps; Accepts Sentience; Equips to Main Hand; Exotic Weapon Proficiency; Minimum Level 32; damage 5.40[1d6+2] + 15 Bludgeon, Magic; critical 20 / x2; Attack Mod and Damage Mod STR (STR, DEX); +15 Enhancement Bonus, Undead Bane 6 (no bonus type shown), Coruscating, Light Bringer and Greater Sunburst; Cloth; description as held. Handedness is not shown: the typed Handedness row is blank and the screenshot's header names no hand, so Two-handed is unconfirmed. Item:Legendary_Wraps_of_Endless_Light_(level_32) does not exist (404), so the Epic name stands. The icon's file name is not shown."
+
+[[citation]]
+field = "name"
+url = "https://ddowiki.com/page/Item:Wraps_of_Endless_Light_(level_32)"
+read = "2026-12-02"
+note = "This title redirects to Item:Epic Wraps of Endless Light (level 32): one item. Maetrim's files hold it under both names from Build 2.0.0.87; his Wraps of Endless Light (level 32) row is left out."
+
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Epic_Wraps_of_Endless_Light_(level_32)"
+read = "2026-12-02"
+note = "The Location row is a Joe Candymaker turn-in (category Joe Candymaker reward items) and names no quest drop; its Darkest Chocolate tooltip links The Graveyard to The Night Revels - Delera's Graveyard. The Snitch and the Lich appears only in the Spooky Almond tooltip, as a place that ingredient drops, so the parsed chest drop in The Snitch is replaced by the event source his plain Wraps of Endless Light (level 32) row carries."
+
+[[dr_bypass]]
+bypass = "Bludgeon"
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[effect]]
+name = "Undead Bane 6"
+
+[[effect]]
+name = "Coruscating"
+
+[[effect]]
+name = "Light Bringer"
+
+[[effect]]
+name = "Greater Sunburst"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "Joe Candymaker, Turn in 300 Pieces of Darkest Chocolate, obtained in: The Graveyard <wbr /> â¢ Any Challenge <wbr /> â¢ Draught of Midnight 120 Spooky Almonds, obtained in: Hayweird Foundry <wbr /> â¢ The Snitch and the Lich 140 Pinches of Sinister Cinnamon, obtained in: Getting Ahead in Lordsmarch Palace <wbr /> â¢ Under New Ravagement <wbr /> and Wraps of Endless Light (level 28)"
+reason = "The page's Location row is a Joe Candymaker turn-in of Wraps of Endless Light (level 28) with 300 Piece of Darkest Chocolate, 120 Spooky Almond and 140 Pinch of Sinister Cinnamon; Maetrim's text has the same counts, but carries the ingredients' drop places with HTML remnants (<wbr />) and garbled bullet characters, and puts the item turned in last."
+url = "https://ddowiki.com/page/Item:Epic_Wraps_of_Endless_Light_(level_32)"
+read = "2026-12-02"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"
+
+[[weapon]]
+attack_modifier = "Strength, Dexterity"
+base_dice_bonus = 2
+base_dice_count = 1
+base_dice_sides = 6
+critical_multiplier = 2
+critical_threat_range = 1
+damage_modifier = "Strength, Dexterity"
+damage_multiplier = 5.4
+handedness = "Two-handed"
+weapon_type = "Handwraps"

@@ -12,11 +12,16 @@ starting_world = "Forgotten Realms"
 
 [[ability_modifier]]
 modifier = 1
-stat = "Constitution"
+stat = "Strength"
 
 [[ability_modifier]]
 modifier = 1
 stat = "Intelligence"
+
+[[citation]]
+url = "https://ddowiki.com/page/Duergar_Mindcleaver"
+read = "2026-12-02"
+note = "Racial Traits list +1 Strength and +1 Intelligence. The Duergar Ability enhancement (Constitution or Intelligence, choose one) is not a racial modifier."
 
 [[granted_feat]]
 feat = "Spell Save Bonus"

@@ -1,0 +1,26 @@
+name = "Protection from Evil +7"
+description_template = "You have a +7 Deflection bonus to AC, and a +7 Resistance bonus to Saves vs Evil Monsters."
+stat_set_verdict = "distinct"
+stat_set_reason = "The saves bonus applies only against evil creatures, unlike Parrying's unconditional bonuses."
+verbose_name_template = "Protection from Evil +7"
+
+[[bonus]]
+amount_from = 0
+bonus_type = "Deflection"
+constant = 7
+rounding = "down"
+scale = 1.0
+target = "Armor Class"
+
+[[bonus]]
+amount_from = 0
+bonus_type = "Resistance"
+constant = 7
+rounding = "down"
+scale = 1.0
+target = "Saving Throws"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Spectre_Deflector_(level_36)"
+read = "2026-12-02"
+note = "The screenshot https://images.ddowiki.com/Legendary_Spectre_Deflector_%28level_36%29.png and the typed list name Protection from Evil +7: a +7 Deflection bonus to Armor Class and a +7 Resistance bonus to saves against evil monsters, the +6 rank's shape one step up."

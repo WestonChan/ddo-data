@@ -3,7 +3,7 @@ accepts_sentience = true
 description = """
 The residual power left behind as thousands of Spectral Dragon Scales crumbled
 to dust formed these ethereal blades."""
-drop_location = "The Night Revels, Turn in Spectral Dagger (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 120 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Spectral Dagger (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 120 Pinch of Sinister Cinnamon at Joe Candymaker"
 enhancement_bonus = 15
 icon = "Dagger_8a"
 item_category = "Weapon"
@@ -11,6 +11,11 @@ item_type = "Dagger"
 material = "Force"
 minimum_level = 32
 slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Spectral_Dagger_(level_32)"
+read = "2026-12-02"
+note = """Screenshot https://images.ddowiki.com/Spectral_Dagger_%28level_32%29.png and the typed list agree: Dagger (light); Accepts Sentience; Equips to Main Hand, Off Hand; Simple Weapon Proficiency; Minimum Level 32; damage 5.90[1d4+2] + 15 Pierce, Magic; critical 19-20 / x2; Attack Mod and Damage Mod STR (STR, DEX), confirming Maetrim's Build 2.0.0.87 change; +15 Enhancement Bonus, Ghostbane 6, Evil Outsider Bane 6, Superior Vorpal and Crushing 15; Force; description as held. Ghost Touch is not an enchantment line: the screenshot shows it as the line "This weapon has Ghost Touch." above the list and in Ghostbane 6's passive. The title does not redirect. The icon's file name is not shown."""
 
 [[dr_bypass]]
 bypass = "Magic"
@@ -32,6 +37,14 @@ name = "Superior Vorpal"
 
 [[effect]]
 name = "Crushing 15"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Spectral Dagger (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 120 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Spectral Dagger (level 28) with 300 Piece of Darkest Chocolate, 120 Spooky Almond and 120 Pinch of Sinister Cinnamon; Maetrim's text has the same counts, but the quest names after "obtained in" are stripped."""
+url = "https://ddowiki.com/page/Item:Spectral_Dagger_(level_32)"
+read = "2026-12-02"
 
 [[source]]
 kind = "event"

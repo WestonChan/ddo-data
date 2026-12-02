@@ -1,7 +1,7 @@
 name = "Crystallized Eternity (level 32)"
 accepts_sentience = true
 description = "This Greatclub is a manifestation of Eternity's will, otherwise lost to time."
-drop_location = "The Night Revels, Turn in Crystallized Eternity (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 120 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Crystallized Eternity (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 140 Pinch of Sinister Cinnamon at Joe Candymaker"
 enhancement_bonus = 15
 icon = "GreatClub_3"
 item_category = "Weapon"
@@ -9,6 +9,11 @@ item_type = "Great Club"
 material = "Crystal"
 minimum_level = 32
 slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Crystallized_Eternity_(level_32)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Crystallized_Eternity_%28level_32%29.png and the typed list agree: Great Club (two-handed); Accepts Sentience; Equips to Main Hand; Martial Weapon Proficiency; Minimum Level 32; damage 5.40[1d12+4] + 15 Bludgeon, Magic, Crystal, confirming the +4 dice bonus Maetrim's Build 2.0.0.87 added; critical 19-20 / x2; Attack Mod and Damage Mod STR; +15 Enhancement Bonus, Tendon Slice 11 (the typed list writes Tendon Slice +11), Electrifying 6, Freezing 15 and Armor-Piercing +22% (Enhancement); Crystal; description as held. The screenshot's Freezing 15 deals Ice damage where the typed tooltip says cold. The title does not redirect. The icon's file name is not shown."
 
 [[dr_bypass]]
 bypass = "Bludgeon"
@@ -33,6 +38,14 @@ name = "Freezing 15"
 name = "Armor-Piercing"
 bonus_type = "Enhancement"
 value = 22
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Crystallized Eternity (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 120 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Crystallized Eternity (level 28) with 300 Piece of Darkest Chocolate, 120 Spooky Almond and 140 Pinch of Sinister Cinnamon; Maetrim's text has 120 Pinch of Sinister Cinnamon, and the quest names after "obtained in" are stripped."""
+url = "https://ddowiki.com/page/Item:Crystallized_Eternity_(level_32)"
+read = "2026-12-02"
 
 [[source]]
 kind = "event"

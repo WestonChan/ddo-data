@@ -1,9 +1,9 @@
 name = "Legendary Cloak of Night (level 32)"
 description = """
-This Cloak is as smooth and dark as the most pitch-black of nights. Wearing
+This cloak is as smooth and dark as the most pitch-black of nights. Wearing
 it makes you difficult to spot and attack, and by awakening its powers you
 will enable it to aid you against creatures native to the darkness."""
-drop_location = "The Night Revels, Turn in Cloak of Night (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 140 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Cloak of Night (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 140 Pinch of Sinister Cinnamon at Joe Candymaker"
 icon = "Cloak_14"
 item_category = "Clothing"
 material = "Leather"
@@ -13,6 +13,17 @@ slot = "Back"
 [[citation]]
 url = "https://ddowiki.com/page/Item:Legendary_Cloak_of_Night_%28level_32%29"
 read = "2026-09-29"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Cloak_of_Night_(level_32)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Legendary_Cloak_of_Night_%28level_32%29.png and the typed list agree: Invisibility Guard, Enhanced Ghostly, Deathblock, Nightmare Guard, Dodge +14% (Enhancement) and DR 15/Good. Minimum level 32; Back; Leather. The screenshot's icon shows the Cloak_14 cloak art."
+
+[[citation]]
+field = "name"
+url = "https://ddowiki.com/page/Item:Cloak_of_Night_(level_32)"
+read = "2026-12-02"
+note = "This title redirects to Item:Legendary Cloak of Night (level 32): one item. Maetrim's files hold it under both names from Build 2.0.0.87; his Cloak of Night (level 32) row is left out."
 
 [[effect]]
 name = "Invisibility Guard"
@@ -33,6 +44,25 @@ value = 14
 
 [[effect]]
 name = "DR 15/Good"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "description"
+upstream = """
+This Cloak is as smooth and dark as the most pitch-black of nights. Wearing
+it makes you difficult to spot and attack, and by awakening its powers you
+will enable it to aid you against creatures native to the darkness."""
+reason = """The in-game screenshot begins "This cloak is as smooth", lower case; Maetrim's text, like the page's typed Description row, has "This Cloak"."""
+url = "https://ddowiki.com/page/Item:Legendary_Cloak_of_Night_(level_32)"
+read = "2026-12-02"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Cloak of Night (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 140 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Cloak of Night (level 28) with 300 Piece of Darkest Chocolate, 120 Spooky Almond and 140 Pinch of Sinister Cinnamon; Maetrim's text has the same counts, but the quest names after "obtained in" are stripped."""
+url = "https://ddowiki.com/page/Item:Legendary_Cloak_of_Night_(level_32)"
+read = "2026-12-02"
 
 [[source]]
 kind = "event"

@@ -12,7 +12,8 @@ slot = "Main Hand"
 
 [[citation]]
 url = "https://ddowiki.com/page/Item:Legendary_Great_Crossbow_of_the_Oozing_Hunger"
-read = "2026-09-29"
+read = "2026-12-02"
+note = 'Screenshot https://images.ddowiki.com/Legendary_Great_Crossbow_of_the_Oozing_Hunger.png read first, then the typed list; they agree apart from the Destructive Acid amount. Great Crossbow, Accepts Sentience, Main Hand, Exotic Weapon Proficiency, minimum level 35, 6[2d8+3] + 16 Pierce, Magic (Base Damage Rating 101.20 fits), 18-20 / x2, DEX attack and damage, Steel. Lines: +16 Enhancement Bonus, Lingering Acidic Burn, Legendary Slime, Acidic 7, Destructive Acid +7, Orange and Purple Augment Slots. Not settled: the screenshot gives Destructive Acid +7 as 7d20+75 (as the effect file does) where the typed tooltip gives 7d20+72 (79 to 212), and the screenshot reads Lingering Acidic Burn as "This item splashes burning acid on your opponents. Your attacks and offensive spells have a high chance to deal very strong Acid damage over time.", which the effect file words differently. The typed Handedness row is blank and the page sits in "One-handed weapons"; the file keeps Two-handed. The icon file name is not shown.'
 
 [[citation]]
 field = "source"

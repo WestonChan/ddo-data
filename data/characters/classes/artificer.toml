@@ -69,6 +69,12 @@ spell_points_per_level = [
 ]
 will = "good"
 
+[[citation]]
+field = "spell"
+url = "https://ddowiki.com/page/Artificer_spells"
+read = "2026-12-02"
+note = "Spell list table is not updated for Update 81.4: it still lists Adamantine, Byeshk, Cold Iron and Silver Weapons beside Morphic Weapons and Transmuted Weapons. The Morphic Weapons (Art 2) and Transmuted Weapons (Art 3) pages confirm the additions; the four old spell pages say they may no longer exist due to U81.4, unconfirmed."
+
 [[auto_buy_skill]]
 skill = "Disable Device"
 

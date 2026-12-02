@@ -314,6 +314,17 @@ ranks = 1
 x = 4
 y = 0
 
+[[enhancement.citation]]
+url = "https://ddowiki.com/page/Renegade_Mastermaker_enhancements"
+read = "2026-12-02"
+note = "Page: SLA 30 SP, 180 s cooldown; passive grants Curative Admixture: Heal as a 6th level Artificer spell. No caster level given; modifier amounts not covered."
+
+[[enhancement.citation]]
+field = "modifier"
+url = "https://ddowiki.com/page/Curative_Admixture:_Heal"
+read = "2026-12-02"
+note = "Spell page: Alc 6, Art 6 from Renegade Mastermaker Core 5, SP cost 50, Max Caster Level 15; the 20 in amounts [6, 50, 20] is not shown there."
+
 [[enhancement.modifier]]
 amount_type = "Simple"
 amounts = [10]

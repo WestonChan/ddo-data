@@ -332,6 +332,11 @@ ranks = 1
 x = 2
 y = 1
 
+[[enhancement.citation]]
+url = "https://ddowiki.com/page/Radiant_Servant_enhancements"
+read = "2026-12-02"
+note = "Page shows AP Cost 1, 1 rank, matching the file's cost 1."
+
 [[enhancement.requirement]]
 items = ["Cleric"]
 req_type = "ClassMinLevel"

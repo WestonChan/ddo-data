@@ -1,0 +1,102 @@
+name = "Legendary Docent of Shadow (level 32)"
+description = """
+This docent is as dark as the night sky and almost seems to crawl visibly with
+moving shadows. It boosts the power of its wearer's negative energy magic,
+and grants a measure of necromantic protection against enemy attacks."""
+drop_location = "The Night Revels, Turn in Docent of Shadow (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 140 Pinch of Sinister Cinnamon at Joe Candymaker"
+icon = "Docent_1a"
+item_category = "Armor"
+item_type = "Docent"
+material = "Gem"
+minimum_level = 32
+race_required = "Construct"
+slot = "Body"
+
+[[armor]]
+adamantine_body = 32
+armor_bonus = 6
+armor_type = "Docent"
+mithral_body = 15
+
+[[citation]]
+field = "name"
+url = "https://ddowiki.com/page/Item:Docent_of_Shadow_(level_32)"
+read = "2026-11-26"
+note = "This title redirects to Item:Legendary Docent of Shadow (level 32): one item, renamed in Update 80. Maetrim's files hold it under both names from Build 2.0.0.87; his Docent of Shadow (level 32) row is left out."
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_32)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Legendary_Docent_of_Shadow_%28level_32%29.png and the typed list agree: the Nightshield clickie at caster level 14 with 5 / 5 charges (Recharged/Day: 5), Nullification +153, Void Lore +22% and Necromancy Focus +10, all Equipment, Superior False Life (+40 maximum health) and Boon of Undeath. Minimum level 32; Adamantine Body +32, Mithral Body +15, Composite Plating +6; Gem; description as held. The page's Race Absolutely Required: Warforged is held as Construct; the screenshot's Pet Race Absolutely Required: Iron Defender is not modelled. The icon's file name is not shown."
+
+[[citation]]
+field = "modifier"
+url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_32)"
+read = "2026-12-02"
+note = "Nightshield's three SLA amounts are caster level, charges and recharges per day: the screenshot reads Caster Level: 14 and 5 / 5 Charges (Recharged/Day: 5), and the typed tooltip Caster level: 14, Charges: 5 (5/day). Maetrim's Build 2.0.0.87 row gives [14, 5, 1]."
+
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_32)"
+read = "2026-12-02"
+note = "The Location row is a Joe Candymaker turn-in during The Night Revels and names no quest drop. The Snitch and the Lich appears only in the Spooky Almond tooltip, as a place that ingredient drops."
+
+[[clickie]]
+name = "Nightshield"
+clickie = "Nightshield"
+
+[[effect]]
+name = "Nullification"
+bonus_type = "Equipment"
+value = 153
+
+[[effect]]
+name = "Void Lore"
+bonus_type = "Equipment"
+value = 22
+
+[[effect]]
+name = "Superior False Life"
+bonus_type = "Enhancement"
+
+[[effect]]
+name = "Necromancy Focus"
+bonus_type = "Equipment"
+value = 10
+
+[[effect]]
+name = "Boon of Undeath"
+
+[[effect]]
+name = "Nightshield"
+
+[[modifier]]
+amount_type = "SLA"
+amounts = [
+    14,
+    5,
+    5,
+]
+bonus_type = "Equipment"
+effect_type = "ItemClickie"
+targets = ["Nightshield"]
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Docent of Shadow (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 140 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Docent of Shadow (level 28) with 300 Piece of Darkest Chocolate, 120 Spooky Almond and 140 Pinch of Sinister Cinnamon; Maetrim's text has the same counts, but the quest names after "obtained in" are stripped."""
+url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_32)"
+read = "2026-12-02"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The typed enchantment list's first line is Nightshield — 5 Charges (tooltip: Caster level 14, Charges 5 (5/day)), and the screenshot shows the Nightshield clickie with 5 / 5 charges."
+url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_32)"
+read = "2026-12-02"
+qualifier = "Nightshield"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"

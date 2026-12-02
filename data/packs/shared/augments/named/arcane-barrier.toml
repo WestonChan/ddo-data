@@ -10,6 +10,12 @@ min_level = 30
 set_bonus = "Arcane Barrier"
 suppress_set_bonus = true
 
+[[citation]]
+field = "description"
+url = "https://ddowiki.com/page/Item:Set_Augment:_Arcane_Barrier"
+read = "2026-12-02"
+note = 'Screenshot https://images.ddowiki.com/Set_Augment_Arcane_Barrier.png: "Set Augment: Arcane Barrier", Minimum Level 30, Bound to Account, Augment Type Colorless, "Slotting this Augment in any Augment Slot will override its Set Bonus to the Arcane Barrier set." then "Arcane Barrier: 3 pieces equipped: +30 Magical Resistance Rating Cap". The typed Description row says "+30 Artifact Bonus to Magical Resistance Rating Cap"; the typed enchantment tooltip and the screenshot name no bonus type. Locations: Cauldron of Cadence, The Hut from Beyond, for 50 Thread of Fate, 1 Empty Soul Vessel and 1 Mantle of Escher. Not settled: only the typed Description gives the Artifact type; the in-game name is "Set Augment: Arcane Barrier", and the in-game slotted text differs from the effect_description.'
+
 [[slot]]
 slot = "colorless"
 

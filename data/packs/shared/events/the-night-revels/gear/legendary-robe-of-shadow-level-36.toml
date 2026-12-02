@@ -1,9 +1,9 @@
 name = "Legendary Robe of Shadow (level 36)"
 description = """
 This robe is as dark as the night sky and almost seems to crawl visibly with
-moving shadows. It boosts the power of the wearer's negative energy magic,
+moving shadows. It boosts the power of its wearer's negative energy magic,
 and grants a measure of necromantic protection against enemy attacks."""
-drop_location = "The Night Revels, Turn in Upgrade of Robe of Shadow (level 32)"
+drop_location = "The Night Revels, Turn in Legendary Robe of Shadow (level 32) and 350 Piece of Darkest Chocolate, 160 Black Apple, 140 Shadowy Caramel at Joe Candymaker"
 icon = "Cloth_1f"
 item_category = "Armor"
 item_type = "Cloth"
@@ -13,6 +13,17 @@ slot = "Body"
 
 [[armor]]
 armor_type = "Cloth"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Robe_of_Shadow_(level_36)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Legendary_Robe_of_Shadow_%28level_36%29.png and the typed list agree: the Nightshield clickie at caster level 14 with 5 / 5 charges (Recharged/Day: 5), Nullification +166, Void Lore +24% and Necromancy Focus +14, all Equipment, Superior False Life (+40 maximum health) and Boon of Undeath. Minimum level 36; Clothing with Armor Bonus +0, where the file, like his other cloth rows, holds no armor_bonus; Cloth. Race Absolutely Excluded: Warforged and the Exclusive flag are not modelled. The screenshot's icon shows the robe art Cloth_1c and Cloth_1f share inside the client's red frame, so it does not settle which variant; Cloth_1f is left."
+
+[[citation]]
+field = "modifier"
+url = "https://ddowiki.com/page/Item:Legendary_Robe_of_Shadow_(level_36)"
+read = "2026-12-02"
+note = "Nightshield's three SLA amounts are caster level, charges and recharges per day: the screenshot reads Caster Level: 14 and 5 / 5 Charges (Recharged/Day: 5), and the typed tooltip Caster level: 14, Charges: 5 (5/day). Maetrim's Build 2.0.0.87 row gives [14, 5, 1]."
 
 [[clickie]]
 name = "Nightshield"
@@ -40,16 +51,46 @@ value = 14
 [[effect]]
 name = "Boon of Undeath"
 
+[[effect]]
+name = "Nightshield"
+
 [[modifier]]
 amount_type = "SLA"
 amounts = [
     14,
     5,
-    1,
+    5,
 ]
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Nightshield"]
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "description"
+upstream = """
+This robe is as dark as the night sky and almost seems to crawl visibly with
+moving shadows. It boosts the power of the wearer's negative energy magic,
+and grants a measure of necromantic protection against enemy attacks."""
+reason = """The in-game screenshot reads "It boosts the power of its wearer's negative energy magic"; Maetrim's text, like the page's typed Description row, has "the wearer's"."""
+url = "https://ddowiki.com/page/Item:Legendary_Robe_of_Shadow_(level_36)"
+read = "2026-12-02"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Upgrade of Robe of Shadow (level 32)"
+reason = "The page's Location row is a Joe Candymaker turn-in of Legendary Robe of Shadow (level 32) with 350 Piece of Darkest Chocolate, 160 Black Apple and 140 Shadowy Caramel; Maetrim's text names no ingredients and calls the item turned in Upgrade of Robe of Shadow (level 32)."
+url = "https://ddowiki.com/page/Item:Legendary_Robe_of_Shadow_(level_36)"
+read = "2026-12-02"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The typed enchantment list's first line is Nightshield — 5 Charges (tooltip: Caster level 14, Charges 5 (5/day)), and the screenshot shows the Nightshield clickie with 5 / 5 charges."
+url = "https://ddowiki.com/page/Item:Legendary_Robe_of_Shadow_(level_36)"
+read = "2026-12-02"
+qualifier = "Nightshield"
 
 [[source]]
 kind = "event"

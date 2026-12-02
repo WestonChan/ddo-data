@@ -1,5 +1,80 @@
 # V9 data files served changes
 
+## Maetrim's Build 2.0.0.87 and its wiki review (2026-12-02)
+
+This imports DDOBuilderV2 `dfd96c44` (Build 2.0.0.87) and settles it against the wiki (WestonChan/ddo-data#88). The schema does not change. Against the previous dataset there are 504 table differences and 168 response differences. Detail responses: 16,296 paired, 4 removed, 15 added, none failed.
+
+**What a consumer has to handle:**
+- **Three item slugs redirect.** `robe-of-shadow-level-32`, `cloak-of-night-level-32` and `wraps-of-endless-light-level-32` were Maetrim's older rows for three items. ddowiki now titles them Legendary Robe of Shadow (level 32), Legendary Cloak of Night (level 32) and Epic Wraps of Endless Light (level 32), and each plain title redirects to the prefixed page. His files now hold both rows, so the plain rows are dropped, as the Docent's was. Their slugs redirect for a year to `legendary-robe-of-shadow-level-32`, `legendary-cloak-of-night-level-32` and `epic-wraps-of-endless-light-level-32`.
+- **One effect answers 404:** `insightful-shield-bashing-11`. Its only carrier, Legendary Buckler of the Oozing Hunger, now serves the Shield Bashing stat with an Insight bonus of 11, the line its screenshot shows.
+- **Four wiki-only items now come from Maetrim's rows:** Legendary Cloak of Night (level 32), Legendary Robe of Shadow (level 32), and the Legendary Buckler and Legendary Great Crossbow of the Oozing Hunger. `/v1/version` `wiki_items` goes from 150 to 146.
+  - Their icons, wiki URLs, provenance, weapon and armor stats and effect order follow his rows.
+  - The wiki's screenshots correct his rows in four places:
+    - the Robe's and the Cloaks' descriptions ("its wearer's", "This cloak");
+    - the Robe's Nightshield line, at 5/5 charges recharging 5 a day;
+    - the Buckler's shield bonus, 36;
+    - the Buckler's damage, 6[1d6+6].
+- **Item values:**
+  - **Level-32 Night Revels weapons:**
+    - base dice bonus +4 on Crystallized Eternity and +2 on Star of Endless Night;
+    - Strength and Dexterity for attack and damage on Pick of Endless Light, Spectral Dagger and Spectral Throwing Dagger. Pick and Spectral Dagger add Dexterity to both `attack_abilities` and `damage_abilities`; Spectral Throwing Dagger adds Strength to its attack and Dexterity to its damage.
+  - **Night Revels drop texts** read `The Night Revels, Turn in <item> and <ingredients> at Joe Candymaker`, from each page's Location row. That covers Crystallized Eternity, Pick of Endless Light, Spectral Dagger, Spectral Throwing Dagger and Star of Endless Night (level 32), and Legendary Cloak of Night, Docent of Shadow and Robe of Shadow (level 32).
+  - **Legendary Docent of Shadow (level 32)** is a Night Revels event reward only. Its chest drop in The Snitch is gone: it came from reading "The Snitch and the Lich" in an ingredient's text.
+  - **Black Satin Waist** loses its fixed +1 Quality Wisdom and Charisma. They remain options of its Nearly Finished socket.
+  - **Blood-Stained Doctor's Gloves:** the description's spelling.
+- **Characters:**
+  - **Artificer:** Adamantine, Byeshk, Cold Iron and Silver Weapons leave its spell list, and Morphic Weapons (level 2) and Transmuted Weapons (level 3) join it (Update 81.4). The four old spells are still served, under no class.
+  - **Blightcaster and Druid** gain Morphic Fangs (3) and Transmuted Fangs (4).
+  - **Costs 2 → 1:** Kensei: Reed In The Wind, and Radiant Servant: Divine Cleansing on both the Cleric and the Paladin tree.
+  - **Season's Herald:** Creeping Cold, Call Lightning, Salt Ray and Word of Balance no longer require the enhancement before them. Produce Flame, Creeping Cold, Call Lightning and Salt Ray lose their `arrows`.
+  - **Renegade Mastermaker Core 5** adds Curative Admixture: Heal to the Artificer spell list (`SpellListAddition`, amounts 6/50/20) instead of granting it (`GrantSpell`, 6/30/-1).
+  - **Requirements:** the Human and Purple Dragon Knight sniper fighting-style selections require the stance "Ranged Combat" (was "Ranged"). Two Handed Specialty's Hand and a Half requirement is `GroupMember` (was `WeaponGroup`).
+  - **Enhanced Living Shadow's** description: 15% uncapped Dodge.
+  - **Tsunami's** bludgeoning damage row reads `spell_power` Force (was Bludgeon).
+- **Sets and augments:**
+  - **Arcane Barrier's** three-piece +30 Magical Resistance Rating Cap is an Artifact bonus, not Stacking. The augment's description says so too.
+  - **26 sets' raw `tiers[].modifiers`** change `effect_type`, with `targets` going from null to `["All"]`:
+    - `UniversalSpellPower` → `SpellPower`
+    - `UniversalSpellLore` → `SpellLore`
+    - `UniversalSpellCriticalDamage` → `SpellCriticalDamage`
+
+    Their tier effects, lines and bonuses do not change. The sets:
+    - Adherent of the Mists Set (Heroic and Legendary)
+    - Beacon of Magic Set (Heroic and Legendary)
+    - Cooking By the Book and Legendary Cooking By the Book
+    - Deacon of the Auricular Sacrarium
+    - Defender of Tanaroa
+    - Delight of the Devourer and its Legendary
+    - Elder's Knowledge, with its Epic and Legendary
+    - Eminence of Autumn
+    - Esoteric Initiate and its Legendary
+    - Feeds Off Madness
+    - Profane Experiment and its Legendary
+    - The Shadow's Emptiness and its Legendary
+    - Touch of Power
+    - Vol's Influence and its Legendary
+    - Wrath of Sora Kell and its Legendary
+  - **Ten Insightful spell-power augments** gain the `crafting: cannith ring extra` slot: Combustion, Corrosion, Devotion, Glaciation, Impulse, Magnetism, Nullification, Radiance, Reconstruction and Resonance.
+
+**What is added:**
+- **Seven Night Revels items:**
+  - Legendary Cloak of Night, Legendary Docent of Shadow and Legendary Robe of Shadow (level 36);
+  - Legendary Spectre Deflector (level 32 and 36);
+  - Epic Wraps of Endless Light (level 32);
+  - Legendary Wraps of Endless Light (level 36).
+
+  All seven are event rewards, with the drop text above. The Robe and Docent carry the Nightshield line at caster level 14 with 5/5 charges. The Spectre Deflectors carry Protection from Evil +6 and +7, and Ghostbane 6 and 7.
+- **Ruby of Impulse:** a red, orange or purple augment, Force Spell Power from 38 to 166. It serves 139, the level-28 value.
+- **Three effects:** Ghostbane 7 and Undead Bane 7 (no home bonus type, like tier 6), and Protection from Evil +7.
+- **Four spells:** Morphic Weapons, Morphic Fangs, Transmuted Weapons and Transmuted Fangs. They have descriptions and no modifiers.
+- **Kensei: Weapon Variations**, with Blunted Edges, Precision Thrusts and Serrated Blades: Bludgeon, Pierce and Slash DR bypass.
+- **Six icons** and **three redirect rows**.
+
+**Held for later:**
+- Twelve more Night Revels rows filed under The Snitch: WestonChan/ddo-data#115.
+- The valueless Shield Bashing on the other seven Oozing Hunger shields, and the review's other follow-ups: WestonChan/ddo-data#114.
+- The plain and Epic Wraps rows at levels 20 to 28, noted on WestonChan/ddo-data#80 (families).
+
 ## Batch detail lists (2026-11-30)
 
 `/v1/items`, `/v1/effects` and `/v1/sets` accept repeated `slug` parameters matching any current slug, redirected slug or numeric id. Unknown values contribute no row; an all-unknown selection returns an empty page. Blank values apply no filter, other filters still intersect the selection, and rows retain the list's sort order.

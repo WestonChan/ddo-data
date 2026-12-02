@@ -1,6 +1,6 @@
 name = "Legendary Spectre Deflector (level 32)"
 description = "Deflects all spectres."
-drop_location = "The Night Revels, Turn in Epic Spectre Deflector (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 140 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Epic Spectre Deflector (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 140 Pinch of Sinister Cinnamon at Joe Candymaker"
 enhancement_bonus = 13
 icon = "Shield_18d"
 item_category = "Shield"
@@ -17,6 +17,11 @@ damage_reduction = 17
 max_dex_bonus = 0
 shield_bonus = 15
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Spectre_Deflector_(level_32)"
+read = "2026-12-02"
+note = """Screenshot https://images.ddowiki.com/Legendary_Spectre_Deflector_%28level_32%29.png and the typed list agree: +13 Enhancement Bonus, Protection from Evil +6 (+6 Deflection Armor Class, +6 Resistance saves vs Evil), Ghostbane 6 (6d10 bane vs Undead, no bonus type shown), Ghostly (10% incorporeality), Lifesealed +36% (Enhancement) and a Blue Augment Slot. Buckler, minimum level 32, Shield Bonus +15, Damage Reduction 17, 5.40[1d6] + 13 Bludgeon, Magic, 20 / x2, STR attack and damage, Densewood, Armor Check Penalty 0, Arcane Spell Failure 0%. Ghost Touch is the screenshot's plain sentence "This weapon has Ghost Touch." above the list and is not a line of the typed list; it stays. The page's Max Dex Bonus is None where the file holds 0. The icon's file name is not shown."""
+
 [[dr_bypass]]
 bypass = "Bludgeon"
 
@@ -24,8 +29,7 @@ bypass = "Bludgeon"
 bypass = "Magic"
 
 [[effect]]
-name = "Protection"
-bonus_type = "Deflection"
+name = "Protection from Evil +6"
 
 [[effect]]
 name = "Ghostbane 6"
@@ -40,6 +44,23 @@ name = "Ghostly"
 name = "Lifesealed"
 bonus_type = "Enhancement"
 value = 36
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Epic Spectre Deflector (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 140 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Epic Spectre Deflector (level 28) with 300 Piece of Darkest Chocolate, 120 Spooky Almond and 140 Pinch of Sinister Cinnamon; Maetrim's text has the same counts, but the quest names after "obtained in" are stripped."""
+url = "https://ddowiki.com/page/Item:Legendary_Spectre_Deflector_(level_32)"
+read = "2026-12-02"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Protection"
+reason = "The screenshot and the typed list name Protection from Evil +6, a +6 Deflection bonus to Armor Class and a +6 Resistance bonus to saves against evil monsters; Maetrim's row has a valueless Protection."
+url = "https://ddowiki.com/page/Item:Legendary_Spectre_Deflector_(level_32)"
+read = "2026-12-02"
+qualifier = "Protection from Evil +6"
 
 [[socket]]
 slot = "blue"

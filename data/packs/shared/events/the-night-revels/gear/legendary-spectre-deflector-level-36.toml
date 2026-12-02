@@ -1,6 +1,6 @@
 name = "Legendary Spectre Deflector (level 36)"
 description = "Deflects all spectres."
-drop_location = "The Night Revels, Turn in Legendary Spectre Deflector (level 32) \n and 350 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 160 Black Apple, obtained in 140 Shadowy Caramel, obtained in at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Legendary Spectre Deflector (level 32) and 350 Piece of Darkest Chocolate, 160 Black Apple, 140 Shadowy Caramel at Joe Candymaker"
 enhancement_bonus = 15
 icon = "Shield_18d"
 item_category = "Shield"
@@ -17,6 +17,11 @@ damage_reduction = 19
 max_dex_bonus = 0
 shield_bonus = 17
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Spectre_Deflector_(level_36)"
+read = "2026-12-02"
+note = """Screenshot https://images.ddowiki.com/Legendary_Spectre_Deflector_%28level_36%29.png and the typed list agree: +15 Enhancement Bonus, Protection from Evil +7 (+7 Deflection Armor Class, +7 Resistance saves vs Evil), Ghostbane 7 (7d10 bane vs Undead, no bonus type shown), Ghostly (10% incorporeality), Lifesealed +39% (Enhancement) and a Blue Augment Slot. Buckler, minimum level 36, Shield Bonus +17, Damage Reduction 19, 6.20[1d6] + 15 Bludgeon, Magic, 20 / x2, STR attack and damage, Densewood, Armor Check Penalty 0, Arcane Spell Failure 0%. Ghost Touch is the screenshot's plain sentence "This weapon has Ghost Touch." above the list and is not a line of the typed list; it stays. The page's Max Dex Bonus is None where the file holds 0. The icon's file name is not shown."""
+
 [[dr_bypass]]
 bypass = "Bludgeon"
 
@@ -24,8 +29,7 @@ bypass = "Bludgeon"
 bypass = "Magic"
 
 [[effect]]
-name = "Protection"
-bonus_type = "Deflection"
+name = "Protection from Evil +7"
 
 [[effect]]
 name = "Ghostbane 7"
@@ -40,6 +44,23 @@ name = "Ghostly"
 name = "Lifesealed"
 bonus_type = "Enhancement"
 value = 39
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Legendary Spectre Deflector (level 32) \n and 350 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 160 Black Apple, obtained in 140 Shadowy Caramel, obtained in at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Legendary Spectre Deflector (level 32) with 350 Piece of Darkest Chocolate, 160 Black Apple and 140 Shadowy Caramel; Maetrim's text has the same counts, but the quest names after "obtained in" are stripped."""
+url = "https://ddowiki.com/page/Item:Legendary_Spectre_Deflector_(level_36)"
+read = "2026-12-02"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Protection"
+reason = "The screenshot and the typed list name Protection from Evil +7, a +7 Deflection bonus to Armor Class and a +7 Resistance bonus to saves against evil monsters; Maetrim's row has a valueless Protection."
+url = "https://ddowiki.com/page/Item:Legendary_Spectre_Deflector_(level_36)"
+read = "2026-12-02"
+qualifier = "Protection from Evil +7"
 
 [[socket]]
 slot = "blue"

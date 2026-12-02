@@ -1,6 +1,11 @@
 name = "Arcane Barrier"
 icon = "ColorlessRaidItemEssence"
 
+[[citation]]
+url = "https://ddowiki.com/page/Named_item_sets"
+read = "2026-12-02"
+note = "3 Pieces Equipped: +30 Artifact Bonus to Magical Resistance Rating Cap."
+
 [[augment]]
 name = "Arcane Barrier"
 family = "Named"

@@ -15,11 +15,24 @@ armor_check_penalty = 0
 armor_type = "Shield"
 damage_reduction = 20
 max_dex_bonus = 0
-shield_bonus = 35
+shield_bonus = 36
 
 [[citation]]
 url = "https://ddowiki.com/page/Item:Legendary_Buckler_of_the_Oozing_Hunger"
-read = "2026-09-29"
+read = "2026-12-02"
+note = 'Screenshot https://images.ddowiki.com/Legendary_Buckler_of_the_Oozing_Hunger.png read first, then the typed list. Both list +16 Enhancement Bonus, Lingering Acidic Burn, Insightful Shield Bashing +11 ("+11 Insight bonus to Increased chance of Secondary Shield Bash."), Acidic 7, Destructive Acid +7, Orange and Purple Augment Slots. Buckler, Off Hand, minimum level 35, STR attack and damage, 19-20 / x3, Bludgeon and Magic, Damage Reduction 20, Wood. Armor and weapon differences are on their own citations. Not settled: the screenshot shows Destructive Acid +7 dealing 7d20+72 (the effect file says 7d20+75), and its Lingering Acidic Burn reads "This item splashes burning acid on your opponents. Your attacks and offensive spells have a high chance to deal very strong Acid damage over time." The typed Max Dex Bonus and Armor Check Penalty are None where the file holds 0. The screenshot binds to character, the typed row to account. The icon file name is not shown.'
+
+[[citation]]
+field = "armor"
+url = "https://ddowiki.com/page/Item:Legendary_Buckler_of_the_Oozing_Hunger"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Legendary_Buckler_of_the_Oozing_Hunger.png shows Shield Bonus: +36 and Damage Reduction (DR): 20; the typed infobox says Shield Bonus +35, Max Dex Bonus None, Armor Check Penalty None, Arcane Spell Failure 0%. The screenshot wins, so the shield bonus is 36 (Maetrim and the typed row have 35). No arithmetic cross-check exists for the shield bonus; both 36 and 20 are drawn in the same green."
+
+[[citation]]
+field = "weapon"
+url = "https://ddowiki.com/page/Item:Legendary_Buckler_of_the_Oozing_Hunger"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Legendary_Buckler_of_the_Oozing_Hunger.png shows Damage: 6[1d6+6] + 16 Bludgeon, Magic, Critical Roll: (10%) 19-20 / x3 and Base Damage Rating 87.60, which is (6 x 9.5 + 16) x 1.2 and so fits +6, not +4 (73.20). The typed infobox says 6[1d6+4] + 16, as Maetrim does. The screenshot wins, so the dice bonus is 6."
 
 [[citation]]
 field = "source"
@@ -39,12 +52,21 @@ name = "Lingering Acidic Burn"
 [[effect]]
 name = "Shield Bashing"
 bonus_type = "Insight"
+value = 11
 
 [[effect]]
 name = "Acidic 7"
 
 [[effect]]
 name = "Destructive Acid +7"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+reason = 'The screenshot and typed list show "Insightful Shield Bashing +11: +11 Insight bonus to Increased chance of Secondary Shield Bash."; his line has no amount.'
+url = "https://ddowiki.com/page/Item:Legendary_Buckler_of_the_Oozing_Hunger"
+read = "2026-12-02"
+qualifier = 'effect "Shield Bashing"'
 
 [[socket]]
 slot = "orange"
@@ -58,7 +80,7 @@ name = "Sealed Altar"
 
 [[weapon]]
 attack_modifier = "Strength"
-base_dice_bonus = 4
+base_dice_bonus = 6
 base_dice_count = 1
 base_dice_sides = 6
 critical_multiplier = 3

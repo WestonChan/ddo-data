@@ -3,7 +3,7 @@ description = """
 This docent is as dark as the night sky and almost seems to crawl visibly with
 moving shadows. It boosts the power of its wearer's negative energy magic,
 and grants a measure of necromantic protection against enemy attacks."""
-drop_location = "The Night Revels, Turn in Docent of Shadow (level 32) \n and 350 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 160 Black Apple, obtained in 140 Shadowy Caramel, obtained in at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Docent of Shadow (level 32) and 350 Piece of Darkest Chocolate, 160 Black Apple, 140 Shadowy Caramel at Joe Candymaker"
 icon = "Docent_1a"
 item_category = "Armor"
 item_type = "Docent"
@@ -17,6 +17,17 @@ adamantine_body = 32
 armor_bonus = 6
 armor_type = "Docent"
 mithral_body = 15
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_36)"
+read = "2026-12-02"
+note = "Screenshot https://images.ddowiki.com/Legendary_Docent_of_Shadow_%28level_36%29.png and the typed list agree: the Nightshield clickie at caster level 14 with 5 / 5 charges (Recharged/Day: 5), Nullification +166, Void Lore +24% and Necromancy Focus +14, all Equipment, Superior False Life (+40 maximum health) and Boon of Undeath. Minimum level 36; Adamantine Body +32, Mithral Body +15, Composite Plating +6; Gem; description as held. The page's Race Absolutely Required: Warforged is held as Construct; the screenshot's Pet Race Absolutely Required: Iron Defender is not modelled. The screenshot's Armor Bonus w/ Dex reads +12 where level 32's reads +11; the typed Composite Plating is +6 on both, so the armor bonus is left at 6. The icon's file name is not shown."
+
+[[citation]]
+field = "modifier"
+url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_36)"
+read = "2026-12-02"
+note = "Nightshield's three SLA amounts are caster level, charges and recharges per day: the screenshot reads Caster Level: 14 and 5 / 5 Charges (Recharged/Day: 5), and the typed tooltip Caster level: 14, Charges: 5 (5/day). Maetrim's Build 2.0.0.87 row gives [14, 5, 1]."
 
 [[clickie]]
 name = "Nightshield"
@@ -44,16 +55,35 @@ value = 14
 [[effect]]
 name = "Boon of Undeath"
 
+[[effect]]
+name = "Nightshield"
+
 [[modifier]]
 amount_type = "SLA"
 amounts = [
     14,
     5,
-    1,
+    5,
 ]
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Nightshield"]
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Docent of Shadow (level 32) \n and 350 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 160 Black Apple, obtained in 140 Shadowy Caramel, obtained in at Joe Candymaker"
+reason = """The page's Location row is a Joe Candymaker turn-in of Docent of Shadow (level 32) with 350 Piece of Darkest Chocolate, 160 Black Apple and 140 Shadowy Caramel; Maetrim's text has the same counts, but the quest names after "obtained in" are stripped."""
+url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_36)"
+read = "2026-12-02"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The typed enchantment list's first line is Nightshield — 5 Charges (tooltip: Caster level 14, Charges 5 (5/day)), and the screenshot shows the Nightshield clickie with 5 / 5 charges."
+url = "https://ddowiki.com/page/Item:Legendary_Docent_of_Shadow_(level_36)"
+read = "2026-12-02"
+qualifier = "Nightshield"
 
 [[source]]
 kind = "event"
