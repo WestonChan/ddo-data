@@ -2,12 +2,92 @@
   "accepts_sentience": false,
   "adventure_packs": [],
   "armor": null,
-  "augment_slots": [
+  "augment_sockets": [
     {
-      "family": "crafting",
+      "label": "yellow",
+      "slot_type_slug": "yellow",
+      "sort_order": 1
+    }
+  ],
+  "category": "Jewelry",
+  "challenge_packs": [],
+  "clickies": [],
+  "crafting_slots": [],
+  "crafting_systems": [],
+  "description": "Lost to a pocket, away from it's locket, the gem was precious indeed.\nOnce fit for a king, of whom bards did sing, the necklace is now in need.",
+  "drop_location": "Friends in Low Places, end chest (Epic Normal); Shadow Over Wheloon, quest chain end reward (Epic)",
+  "effects": [
+    {
+      "bonus_type": "Enhancement",
+      "bonuses": [
+        {
+          "amount_source": "owner",
+          "bonus_type": "Enhancement",
+          "group": null,
+          "scale": 1.0,
+          "stat": "Charisma",
+          "stat_category": "ability",
+          "value": 8
+        }
+      ],
+      "damage": [],
+      "description": "Passive: +8 Enhancement bonus to Charisma.",
+      "effect_id": 8802881441344402,
+      "effect_slug": "charisma",
+      "name": "Charisma",
+      "notes": [],
+      "tier": null,
+      "value": 8,
+      "value2": null,
+      "verbose_name": "Charisma +8"
+    }
+  ],
+  "enhancement_bonus": null,
+  "events": [],
+  "icon": "Necklace_17b",
+  "id": 1507143752666985,
+  "is_legacy": false,
+  "is_minor_artifact": false,
+  "item_type": null,
+  "material": "Gold",
+  "minimum_level": 25,
+  "modifiers": [],
+  "name": "Stolen Necklace (Level 25)",
+  "notes": [],
+  "quest_chains": [
+    {
+      "id": 3230735725381711,
+      "is_rare": false,
+      "name": "Shadow Over Wheloon",
+      "slug": "shadow-over-wheloon",
+      "wiki_url": "https://ddowiki.com/page/Shadow_Over_Wheloon"
+    }
+  ],
+  "quests": [
+    {
+      "chest": "end chest",
+      "difficulties": [
+        "normal",
+        "hard",
+        "elite"
+      ],
+      "epic_level": 26,
+      "id": 1037314677748664,
+      "is_free_to_play": false,
+      "is_raid": false,
+      "is_rare": false,
+      "level": 16,
+      "loot_type": "chest",
+      "name": "Friends in Low Places",
+      "pack": "Shadowfell Conspiracy",
+      "patron": "Purple Dragon Knights",
+      "slug": "friends-in-low-places"
+    }
+  ],
+  "race_required": null,
+  "random_effects": [
+    {
       "label": "crafting: variant",
-      "option_set_id": 6454407721599473,
-      "option_set_name": "Stolen Necklace (Level 25)",
       "option_set_slug": "crafting-variant-stolen-necklace-level-25",
       "options": [
         {
@@ -206,101 +286,11 @@
           "sets": []
         }
       ],
-      "qualifier": null,
-      "slot_type_id": 3873108879693307,
+      "reason": "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76.",
       "slot_type_slug": "crafting-variant",
-      "sort_order": 0,
-      "variant": "variant"
-    },
-    {
-      "family": "standard",
-      "label": "yellow",
-      "option_set_id": null,
-      "option_set_name": null,
-      "option_set_slug": null,
-      "options": [],
-      "qualifier": null,
-      "slot_type_id": 1357484692219291,
-      "slot_type_slug": "yellow",
-      "sort_order": 1,
-      "variant": "yellow"
+      "sort_order": 0
     }
   ],
-  "category": "Jewelry",
-  "challenge_packs": [],
-  "clickies": [],
-  "crafting_systems": [],
-  "description": "Lost to a pocket, away from it's locket, the gem was precious indeed.\nOnce fit for a king, of whom bards did sing, the necklace is now in need.",
-  "drop_location": "Friends in Low Places, end chest (Epic Normal); Shadow Over Wheloon, quest chain end reward (Epic)",
-  "effects": [
-    {
-      "bonus_type": "Enhancement",
-      "bonuses": [
-        {
-          "amount_source": "owner",
-          "bonus_type": "Enhancement",
-          "group": null,
-          "scale": 1.0,
-          "stat": "Charisma",
-          "stat_category": "ability",
-          "value": 8
-        }
-      ],
-      "damage": [],
-      "description": "Passive: +8 Enhancement bonus to Charisma.",
-      "effect_id": 8802881441344402,
-      "effect_slug": "charisma",
-      "name": "Charisma",
-      "notes": [],
-      "tier": null,
-      "value": 8,
-      "value2": null,
-      "verbose_name": "Charisma +8"
-    }
-  ],
-  "enhancement_bonus": null,
-  "events": [],
-  "icon": "Necklace_17b",
-  "id": 1507143752666985,
-  "is_legacy": false,
-  "is_minor_artifact": false,
-  "item_type": null,
-  "material": "Gold",
-  "minimum_level": 25,
-  "modifiers": [],
-  "name": "Stolen Necklace (Level 25)",
-  "notes": [],
-  "quest_chains": [
-    {
-      "id": 3230735725381711,
-      "is_rare": false,
-      "name": "Shadow Over Wheloon",
-      "slug": "shadow-over-wheloon",
-      "wiki_url": "https://ddowiki.com/page/Shadow_Over_Wheloon"
-    }
-  ],
-  "quests": [
-    {
-      "chest": "end chest",
-      "difficulties": [
-        "normal",
-        "hard",
-        "elite"
-      ],
-      "epic_level": 26,
-      "id": 1037314677748664,
-      "is_free_to_play": false,
-      "is_raid": false,
-      "is_rare": false,
-      "level": 16,
-      "loot_type": "chest",
-      "name": "Friends in Low Places",
-      "pack": "Shadowfell Conspiracy",
-      "patron": "Purple Dragon Knights",
-      "slug": "friends-in-low-places"
-    }
-  ],
-  "race_required": null,
   "sagas": [],
   "set": null,
   "set_name": null,

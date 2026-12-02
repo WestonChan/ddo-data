@@ -30,7 +30,9 @@
       "grants_slot": "colorless",
       "grants_sockets": [
         {
+          "crafting_system": null,
           "family": "standard",
+          "kind": "augment_socket",
           "label": "colorless",
           "qualifier": null,
           "slot_type_id": 2766181780834634,
@@ -51,7 +53,9 @@
       "grants_slot": "red",
       "grants_sockets": [
         {
+          "crafting_system": null,
           "family": "standard",
+          "kind": "augment_socket",
           "label": "red",
           "qualifier": null,
           "slot_type_id": 2298265021857881,
@@ -72,7 +76,9 @@
       "grants_slot": "blue",
       "grants_sockets": [
         {
+          "crafting_system": null,
           "family": "standard",
+          "kind": "augment_socket",
           "label": "blue",
           "qualifier": null,
           "slot_type_id": 1347619477428085,

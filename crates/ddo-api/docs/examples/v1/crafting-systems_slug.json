@@ -51,7 +51,12 @@
       "modifiers": [],
       "name": "Prefix",
       "socket": {
+        "crafting_system": {
+          "name": "Slave Lords Crafting",
+          "slug": "slave-lords-crafting"
+        },
         "family": "crafting",
+        "kind": "crafting_slot",
         "label": "crafting: slavelords prefix",
         "qualifier": null,
         "slot_type_id": 7007181783026516,
@@ -66,7 +71,12 @@
       "modifiers": [],
       "name": "Suffix",
       "socket": {
+        "crafting_system": {
+          "name": "Slave Lords Crafting",
+          "slug": "slave-lords-crafting"
+        },
         "family": "crafting",
+        "kind": "crafting_slot",
         "label": "crafting: slavelords suffix",
         "qualifier": null,
         "slot_type_id": 1299806156584721,
@@ -81,7 +91,12 @@
       "modifiers": [],
       "name": "Extra",
       "socket": {
+        "crafting_system": {
+          "name": "Slave Lords Crafting",
+          "slug": "slave-lords-crafting"
+        },
         "family": "crafting",
+        "kind": "crafting_slot",
         "label": "crafting: slavelords extra",
         "qualifier": null,
         "slot_type_id": 7061206037721211,

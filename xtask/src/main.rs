@@ -152,7 +152,7 @@ fn main() -> Result<()> {
         Task::Dev { data_dir, port } => development::develop_api(data_dir, port),
         Task::Lint => {
             xtask::data_file_lints::deny_separate_cost_line_readers(&workspace_root().join("crates/ddo-api/src"))?;
-            xtask::data_file_lints::deny_separate_socket_choice_joins(&workspace_root().join("crates/ddo-api/src"))?;
+            xtask::data_file_lints::deny_separate_slot_choice_readers(&workspace_root().join("crates/ddo-api/src"))?;
             xtask::data_file_lints::deny_test_file_basename_lookups(&[
                 &workspace_root().join("crates/ddo-model"),
                 &workspace_root().join("crates/ddo-etl"),
@@ -409,11 +409,11 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
         ),
         ("ddo-etl", &["--lib"][..], "tree::layout::tests::source_records_and_rewards_share_their_resolved_folders"),
         ("ddo-api", &["--test", "api"][..], "list_parameter_docs_share_descriptions_and_match_runtime_sort_fields"),
-        ("ddo-api", &["--test", "api"][..], "fixed_order_collections_follow_their_declared_order_and_reject_sort"),
-        ("ddo-api", &["--lib"][..], "request_paths::tests::nested_routes_require_enumeration_from_real_parent_rows"),
+        ("ddo-api", &["--lib"][..], "request_paths::tests::nested_routes_require_an_explicit_enumerator"),
         ("ddo-api", &["--test", "api"][..], "item_match_query_count_is_fixed_for_summary_and_full_pages"),
         ("ddo-api", &["--test", "api"][..], "each_socket_choice_path_matches_without_the_other_paths"),
-        ("ddo-api", &["--test", "api"][..], "item_match_pages_fallbacks_and_picker_flags_agree_for_every_fixture_item"),
+        ("ddo-api", &["--test", "api"][..], "item_match_pages_and_fallbacks_agree_for_every_fixture_item_and_slot_kind"),
+        ("ddo-api", &["--lib"][..], "routes::v1::items::slot_choices::tests::each_kind_matches_the_list_and_counts_distinct_choices_for_every_fixture_item"),
         (
             "ddo-api",
             &["--test", "vocabulary_filters"][..],

@@ -1,6 +1,6 @@
 mod matching;
 mod records;
-mod socket_choices;
+mod slot_choices;
 
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
@@ -10,11 +10,10 @@ use crate::db::{
     WhereClause,
 };
 use crate::effect_names::effect_name_search_sql;
-use crate::entity_slugs::{EntityPath, ItemSocketPath};
+use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
 use crate::query::{
-    declare_list_parameters, declare_query_parameters, repeated_key_values, ApiQuery, EntityFilter,
-    FixedOrderParameters, EFFECT_NAME_SEARCH,
+    declare_list_parameters, declare_query_parameters, repeated_key_values, ApiQuery, EntityFilter, EFFECT_NAME_SEARCH,
 };
 use crate::state::AppState;
 use axum::extract::State;
@@ -25,11 +24,18 @@ use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
+fn slot_collection_key(kind: ddo_model::enums::SlotTypeKind) -> &'static str {
+    match kind {
+        ddo_model::enums::SlotTypeKind::AugmentSocket => "augment_sockets",
+        ddo_model::enums::SlotTypeKind::CraftingSlot => "crafting_slots",
+        ddo_model::enums::SlotTypeKind::RandomEffect => "random_effects",
+    }
+}
+
 pub(super) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(items))
         .routes(routes!(item_detail))
-        .routes(routes!(item_socket_choices))
         .routes(routes!(equipment_slots))
         .routes(routes!(weapon_types))
         .routes(routes!(weapon_abilities))
@@ -136,7 +142,10 @@ const ITEMS_SORT_FIELDS: &[(&str, &str)] = &[
     ("attack_ability", "(SELECT w.attack_modifier FROM item_weapon_stats w WHERE w.item_id = i.id)"),
     ("damage_ability", "(SELECT w.damage_modifier FROM item_weapon_stats w WHERE w.item_id = i.id)"),
     ("material", "(SELECT m.name FROM item_materials m WHERE m.id = i.material_id)"),
-    ("socket", "(SELECT MIN(t.label) FROM item_augment_slots s JOIN augment_slot_types t ON t.id = s.slot_id WHERE s.item_id = i.id)"),
+    (
+        "socket",
+        "(SELECT MIN(t.label) FROM item_augment_slots s JOIN augment_slot_types t ON t.id = s.slot_id WHERE s.item_id = i.id)",
+    ),
     ("pack", "pack"),
     ("crafting_system", "(SELECT MIN(crafting_system_id) FROM crafting_system_items WHERE item_id = i.id)"),
     ("set", "\"set\""),
@@ -318,37 +327,6 @@ fn items_matching_search_text_sql() -> String {
      OR i.id IN (SELECT packs.item_id FROM loot_adventure_packs packs \
                  JOIN adventure_packs ap ON ap.id = packs.pack_id WHERE ap.name LIKE ? ESCAPE '\\'))"
     )
-}
-
-declare_match_filters! {
-    struct SocketChoiceFilters {}
-    vocabularies: {}
-    matchable: []
-    single_value_match: []
-    fixed_order: socket_choices::CHOICE_ORDER
-}
-
-#[utoipa::path(get,path="/v1/items/{slug}/sockets/{sort_order}/choices",tag="items",
-    summary="List a socket's choices",
-    description="Lists fitting augments, recipe yields and the socket's own options in minimum-level then name order. Match settings affect flags, not available choices.",
-    params(("slug"=String,Path,description="Current item slug or numeric id."),("sort_order"=i64,Path,description="The item's socket sort_order."),FixedOrderParameters,SocketChoiceFilters,MatchSourceParameters),
-    extensions(("x-fixed-order"=json!(socket_choices::CHOICE_ORDER))),
-    responses((status=200,description="Paged choices with matching effect positions and a matching set slug",body=super::response_schemas::SocketChoicesPage),
-        (status=400,description="Invalid path or query parameter",body=crate::error::ErrorBody),
-        (status=404,description="Unknown item or socket",body=crate::error::ErrorBody),
-        (status=308,description="Renamed item; follow Location")))]
-async fn item_socket_choices(
-    State(state): State<AppState>,
-    path: ItemSocketPath,
-    ApiQuery(query, filters): ApiQuery<SocketChoiceFilters>,
-) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let filters = filters.validated(db)?;
-            let matches = filters.resolved_matches(db)?;
-            Ok(Json(socket_choices::choices_of(db, path.item_id, path.sort_order, &query, &matches)?))
-        })
-        .await
 }
 
 #[utoipa::path(
@@ -603,7 +581,7 @@ pub(super) fn augment_slot_types_vocabulary() -> VocabularySource {
     VocabularySource::new(
         "label",
         &["family", "label"],
-        "SELECT id, slug, label, family, variant, qualifier, not_crafting_reason FROM augment_slot_types",
+        "SELECT slot.id, slot.slug, slot.label, slot.family, slot.variant, slot.qualifier, slot.not_crafting_reason, kind.kind FROM augment_slot_types slot JOIN slot_type_kinds kind ON kind.slot_id = slot.id",
     )
     .with_counted_listing(
         |vocabulary| format!("{vocabulary}.*, COALESCE(counted.item_count, 0) AS item_count"),
@@ -641,6 +619,7 @@ const AUGMENT_SLOT_TYPES_SORT_FIELDS: &[(&str, &str)] = &[
     ("slug", "listed.label"),
     ("id", "listed.id"),
     ("family", "listed.family"),
+    ("kind", "listed.kind"),
     ("variant", "listed.variant"),
     ("qualifier", "listed.qualifier"),
     ("label", "label"),
@@ -690,7 +669,13 @@ async fn augment_slot_types(
                 AUGMENT_SLOT_TYPES_SORT_FIELDS,
                 where_clause,
             )?;
-            Ok(Json(page.into_json("augment_slot_types")))
+            let types = crate::db::socket_types_by_id(db)?;
+            let mut page = page.into_json("augment_slot_types");
+            for row in page["augment_slot_types"].as_array_mut().unwrap() {
+                let id = row["id"].as_i64().unwrap();
+                row.as_object_mut().unwrap().extend(crate::db::socket_kind_fields(&types[&id]));
+            }
+            Ok(Json(page))
         })
         .await
 }
@@ -706,7 +691,7 @@ async fn augment_slot_type_detail(
     EntityPath(id): EntityPath,
 ) -> Result<Json<Value>, ApiError> {
     state.read_db(move |db| {
-        let row = crate::db::json_row(db,"SELECT id,slug,label,family,variant,qualifier,not_crafting_reason FROM augment_slot_types WHERE id=?1",[id])?;
+        let row = crate::db::socket_types_by_id(db)?.remove(&id).ok_or(ApiError::NotFound)?;
         let mut socket = crate::db::socket_json(&row);
         socket["not_crafting_reason"] = row["not_crafting_reason"].clone();
         socket["augments"] = Value::Array(super::augments::augments_fitting_socket(db,id)?);

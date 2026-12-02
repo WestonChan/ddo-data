@@ -1050,6 +1050,30 @@ impl SagaTier {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SlotTypeKind {
+    AugmentSocket,
+    CraftingSlot,
+    RandomEffect,
+}
+
+impl SlotTypeKind {
+    pub const ALL: [Self; 3] = [Self::AugmentSocket, Self::CraftingSlot, Self::RandomEffect];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::AugmentSocket => "augment_socket",
+            Self::CraftingSlot => "crafting_slot",
+            Self::RandomEffect => "random_effect",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.as_str() == text)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum CraftingSlotOrder {

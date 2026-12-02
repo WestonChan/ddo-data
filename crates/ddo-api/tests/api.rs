@@ -393,9 +393,18 @@ async fn effect_aliases_choose_line_wording_and_expand_search() {
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, format!("{original}\n{suffix}")).unwrap();
         };
-        append("effects/stat-groups/doublestrike-and-doubleshot.toml", "[[alias]]\nname = 'Combat Grace'\nverbose_name_template = '%b1 Combat Grace +{1}%'\n[[alias]]\nname = 'Doublestrike'\nverbose_name_template = '%b1 Doublestrike +{1}%'\n");
-        append("packs/shared/gear/alabaster-of-the-twelve.toml", "[[effect]]\nname = 'Doublestrike and Doubleshot'\nalias = 'Combat Grace'\nbonus_type = 'Insight'\nvalue = 3\n");
-        append("packs/free-to-play/gear/acrobats-ring.toml", "[[effect]]\nname = 'Doublestrike and Doubleshot'\nalias = 'Doublestrike'\nbonus_type = 'Quality'\nvalue = 2\n");
+        append(
+            "effects/stat-groups/doublestrike-and-doubleshot.toml",
+            "[[alias]]\nname = 'Combat Grace'\nverbose_name_template = '%b1 Combat Grace +{1}%'\n[[alias]]\nname = 'Doublestrike'\nverbose_name_template = '%b1 Doublestrike +{1}%'\n",
+        );
+        append(
+            "packs/shared/gear/alabaster-of-the-twelve.toml",
+            "[[effect]]\nname = 'Doublestrike and Doubleshot'\nalias = 'Combat Grace'\nbonus_type = 'Insight'\nvalue = 3\n",
+        );
+        append(
+            "packs/free-to-play/gear/acrobats-ring.toml",
+            "[[effect]]\nname = 'Doublestrike and Doubleshot'\nalias = 'Doublestrike'\nbonus_type = 'Quality'\nvalue = 2\n",
+        );
     });
     let (status, headers, _) = get_from(state.clone(), "/v1/effects/combat-grace").await;
     assert_eq!(status, StatusCode::PERMANENT_REDIRECT);
@@ -1380,11 +1389,11 @@ async fn named_effect_carriers_page_links_and_nest_each_resolved_bonus() {
         .any(|row| row["name"] == "Solar Gem of Strength (Heroic)" && row["line"]["name"] == "Strength"));
     let all_abilities_id = effect_named(&vocabulary, "All Ability Scores", "group").unwrap()["id"].as_i64().unwrap();
     let (_, _, all_abilities) = get(&format!("/v1/effects/{all_abilities_id}")).await;
-    assert!(all_abilities["set_tiers"]["set_tiers"].as_array().unwrap().iter().any(|row| row["bonuses"]
-        .as_array()
-        .is_some_and(|rows| rows.len() == 6)
-        && row["line"]["name"] == "All Ability Scores"
-        && row["line"]["verbose_name"].as_str().is_some_and(|line| line.contains("All Ability Scores"))));
+    assert!(all_abilities["set_tiers"]["set_tiers"].as_array().unwrap().iter().any(|row| {
+        row["bonuses"].as_array().is_some_and(|rows| rows.len() == 6)
+            && row["line"]["name"] == "All Ability Scores"
+            && row["line"]["verbose_name"].as_str().is_some_and(|line| line.contains("All Ability Scores"))
+    }));
 }
 
 fn fixture_state_with_sql(injected_sql: &str, test_name: &str) -> AppState {
@@ -1594,7 +1603,7 @@ async fn items_filter_by_material_socket_and_crafting_system() {
     assert_eq!(both, orb);
     assert_eq!(item_ids_matching(&state, "socket=red&socket=red&socket_match=all").await, red);
     let (_, _, detail) = get_from(state.clone(), "/v1/items/thunder-forged-orb").await;
-    assert_eq!(detail["augment_slots"].as_array().unwrap().iter().filter(|slot| slot["label"] == "red").count(), 2);
+    assert_eq!(item_slots(&detail).into_iter().filter(|slot| slot["label"] == "red").count(), 2);
     assert_eq!(detail["crafting_systems"].as_array().unwrap().len(), 2);
     assert_eq!(item_ids_matching(&state, "crafting_system=thunder-forged").await, orb);
     assert_eq!(
@@ -1642,23 +1651,46 @@ async fn repeated_source_and_socket_filters_use_union_or_intersection() {
     let state = AppState::open(&path).unwrap();
     let db = rusqlite::Connection::open(&path).unwrap();
     for (filter, sql) in [
-        ("pack", "SELECT DISTINCT ap.name FROM loot_adventure_packs lp JOIN adventure_packs ap ON ap.id = lp.pack_id ORDER BY ap.name LIMIT 2"),
-        ("quest", "SELECT DISTINCT quest_id FROM sources WHERE kind = 'quest' AND quest_id IS NOT NULL ORDER BY quest_id LIMIT 2"),
-        ("quest_chain", "SELECT DISTINCT chain_id FROM sources WHERE kind = 'quest_chain' AND chain_id IS NOT NULL ORDER BY chain_id LIMIT 2"),
-        ("saga", "SELECT DISTINCT saga_id FROM sources WHERE kind = 'saga' AND saga_id IS NOT NULL ORDER BY saga_id LIMIT 2"),
-        ("socket", "SELECT DISTINCT t.label FROM item_augment_slots s JOIN augment_slot_types t ON t.id = s.slot_id ORDER BY t.label LIMIT 2"),
-        ("crafting_system", "SELECT DISTINCT cs.slug FROM sources s JOIN crafting_systems cs ON cs.id = s.crafting_system_id WHERE s.kind = 'crafting_system' ORDER BY cs.slug LIMIT 2"),
+        (
+            "pack",
+            "SELECT DISTINCT ap.name FROM loot_adventure_packs lp JOIN adventure_packs ap ON ap.id = lp.pack_id ORDER BY ap.name LIMIT 2",
+        ),
+        (
+            "quest",
+            "SELECT DISTINCT quest_id FROM sources WHERE kind = 'quest' AND quest_id IS NOT NULL ORDER BY quest_id LIMIT 2",
+        ),
+        (
+            "quest_chain",
+            "SELECT DISTINCT chain_id FROM sources WHERE kind = 'quest_chain' AND chain_id IS NOT NULL ORDER BY chain_id LIMIT 2",
+        ),
+        (
+            "saga",
+            "SELECT DISTINCT saga_id FROM sources WHERE kind = 'saga' AND saga_id IS NOT NULL ORDER BY saga_id LIMIT 2",
+        ),
+        (
+            "socket",
+            "SELECT DISTINCT t.label FROM item_augment_slots s JOIN augment_slot_types t ON t.id = s.slot_id ORDER BY t.label LIMIT 2",
+        ),
+        (
+            "crafting_system",
+            "SELECT DISTINCT cs.slug FROM sources s JOIN crafting_systems cs ON cs.id = s.crafting_system_id WHERE s.kind = 'crafting_system' ORDER BY cs.slug LIMIT 2",
+        ),
     ] {
         let mut statement = db.prepare(sql).unwrap();
-        let values: Vec<String> = statement.query_map([], |row| row.get::<_, rusqlite::types::Value>(0)).unwrap()
+        let values: Vec<String> = statement
+            .query_map([], |row| row.get::<_, rusqlite::types::Value>(0))
+            .unwrap()
             .map(|result| match result.unwrap() {
                 rusqlite::types::Value::Text(text) => text,
                 rusqlite::types::Value::Integer(number) => number.to_string(),
                 other => panic!("unexpected filter value {other:?}"),
-            }).collect();
+            })
+            .collect();
         assert_eq!(values.len(), 2, "{filter} fixture needs two values");
-        let single_paths: Vec<String> = values.iter().map(|value| format!("/v1/items?{}&limit=10000",
-            serde_urlencoded::to_string([(filter, value)]).unwrap())).collect();
+        let single_paths: Vec<String> = values
+            .iter()
+            .map(|value| format!("/v1/items?{}&limit=10000", serde_urlencoded::to_string([(filter, value)]).unwrap()))
+            .collect();
         let (first_status, _, first) = get_from(state.clone(), &single_paths[0]).await;
         let (second_status, _, second) = get_from(state.clone(), &single_paths[1]).await;
         assert_eq!(first_status, StatusCode::OK, "{}: {first}", single_paths[0]);
@@ -2353,18 +2385,23 @@ async fn item_names_for(path: &str) -> Vec<String> {
 }
 
 #[tokio::test]
-async fn items_match_an_effect_their_crafted_sockets_can_take_only_when_crafting_is_included() {
+async fn items_match_effects_from_enabled_slot_choices() {
     for (bonus, item, route) in [
         ("Healing%20Amplification", "Gravekeeper's Docent", "a Melancholic Converter in its Lamordia socket"),
-        ("Accuracy", "Prismatic Cloak, Grey (Level 27)", "an option of its upgrade socket's own option set"),
+        ("Accuracy", "Prismatic Cloak, Grey (Level 27)", "an option rolled on drop"),
         ("Constitution", "Baz'Morath, the Curator of Decay", "an option a recipe yields for its crafting step"),
     ] {
         let own_only = item_names_for(&format!("/v1/items?bonus={bonus}&limit=1000")).await;
         assert!(!own_only.iter().any(|name| name == item), "{item} has no {bonus} of its own: {own_only:?}");
-        let explicitly_excluded =
-            item_names_for(&format!("/v1/items?bonus={bonus}&include_crafting=false&limit=1000")).await;
+        let explicitly_excluded = item_names_for(&format!(
+            "/v1/items?bonus={bonus}&include_crafting=false&include_random_effects=false&limit=1000"
+        ))
+        .await;
         assert_eq!(explicitly_excluded, own_only);
-        let with_crafting = item_names_for(&format!("/v1/items?bonus={bonus}&include_crafting=true&limit=1000")).await;
+        let with_crafting = item_names_for(&format!(
+            "/v1/items?bonus={bonus}&include_crafting=true&include_random_effects=true&limit=1000"
+        ))
+        .await;
         assert!(
             with_crafting.iter().any(|name| name == item),
             "{item} reaches {bonus} through {route}: {with_crafting:?}"
@@ -2442,10 +2479,18 @@ async fn each_socket_choice_path_matches_without_the_other_paths() {
     ];
     for (path, item, bonus) in cases {
         let sql = match path {
-            "fitting" => "DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_set_options; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;",
-            "recipe-augment" => "DELETE FROM augment_slots; DELETE FROM crafting_recipe_set_options; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;",
-            "own-option" => "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_set_options;",
-            "recipe-option" => "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; UPDATE item_augment_slots SET option_set_id = NULL;",
+            "fitting" => {
+                "DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_set_options; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;"
+            }
+            "recipe-augment" => {
+                "DELETE FROM augment_slots; DELETE FROM crafting_recipe_set_options; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;"
+            }
+            "own-option" => {
+                "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_set_options;"
+            }
+            "recipe-option" => {
+                "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; UPDATE item_augment_slots SET option_set_id = NULL;"
+            }
             _ => unreachable!(),
         };
         let state = fixture_state_with_sql(sql, &format!("isolated-choice-{path}"));
@@ -2460,27 +2505,11 @@ async fn each_socket_choice_path_matches_without_the_other_paths() {
             .iter()
             .find(|row| row["name"] == item)
             .unwrap_or_else(|| panic!("{path} alone must reach {item}: {page}"));
-        let sockets = found["matched"]["sockets"].as_array().unwrap();
+        let sockets = item_slots(&found["matched"]);
         assert!(!sockets.is_empty(), "{path} must supply socket evidence for {item}");
         for socket in sockets {
-            let (status, _, choices) = get_from(
-                state.clone(),
-                &format!(
-                    "/v1/items/{}/sockets/{}/choices?{parameters}&limit=10000",
-                    found["slug"].as_str().unwrap(),
-                    socket["sort_order"]
-                ),
-            )
-            .await;
-            assert_eq!(status, StatusCode::OK, "{choices}");
-            let matching = choices["choices"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .filter(|row| !row["matched_effects"].as_array().unwrap().is_empty() || !row["matched_set"].is_null())
-                .collect::<Vec<_>>();
-            assert_eq!(socket["count"], matching.len(), "{path}: {item}");
-            assert_eq!(socket["first"], first_matching_choice(matching[0]), "{path}: {item}");
+            assert!(socket["count"].as_u64().unwrap() > 0);
+            assert!(socket["first"]["name"].is_string());
         }
     }
 }
@@ -2496,7 +2525,7 @@ async fn item_matches_name_the_socket_evidence_and_are_null_without_match_filter
         page["items"].as_array().unwrap().iter().find(|row| row["slug"] == "legendary-collective-sight").unwrap();
     assert!(goggles["matched"].is_object(), "the socket-only match must carry evidence: {goggles}");
     assert_eq!(goggles["matched"]["effects"], serde_json::json!([]));
-    assert!(!goggles["matched"]["sockets"].as_array().unwrap().is_empty());
+    assert!(!goggles["matched"]["crafting_slots"].as_array().unwrap().is_empty());
     for view in ["summary", "full"] {
         let (_, _, page) = get(&format!("/v1/items?view={view}&limit=1000")).await;
         for row in page["items"].as_array().unwrap() {
@@ -2527,25 +2556,23 @@ async fn item_match_fallback_agrees_with_the_page_and_accepts_repeated_ids_or_sl
     assert_eq!(selected["total"], 2);
 }
 
+fn item_slots(item: &Value) -> Vec<&Value> {
+    let mut rows = ["augment_sockets", "crafting_slots", "random_effects"]
+        .into_iter()
+        .flat_map(|key| item[key].as_array().into_iter().flatten())
+        .collect::<Vec<_>>();
+    rows.sort_by_key(|slot| slot["sort_order"].as_i64());
+    rows
+}
+
 fn has_item_match(value: &Value) -> bool {
-    ["effects", "sets", "set_tiers", "sockets"]
+    ["effects", "sets", "set_tiers", "augment_sockets", "crafting_slots", "random_effects"]
         .iter()
         .any(|field| value[*field].as_array().is_some_and(|rows| !rows.is_empty()))
 }
 
-fn first_matching_choice(row: &Value) -> Value {
-    let mut value = serde_json::json!({"kind":row["kind"],"name":row["name"],"set_slug":row["matched_set"]["slug"],"set_name":row["matched_set"]["name"]});
-    if row["kind"] == "augment" {
-        value["slug"] = row["slug"].clone();
-    } else {
-        value["option_set_slug"] = row["option_set_slug"].clone();
-        value["position"] = row["position"].clone();
-    }
-    value
-}
-
 #[tokio::test]
-async fn socket_choice_matched_sets_use_served_names() {
+async fn matched_slot_choices_use_served_set_names() {
     let router = app(fixture_state());
     let mut matched_kinds = std::collections::BTreeSet::new();
     let mut saw_no_set = false;
@@ -2554,7 +2581,7 @@ async fn socket_choice_matched_sets_use_served_names() {
         let (status, _, page) = get_from_router(&router, &format!("/v1/items?{parameters}&limit=10000")).await;
         assert_eq!(status, StatusCode::OK, "{page}");
         for item in page["items"].as_array().unwrap() {
-            for socket in item["matched"]["sockets"].as_array().unwrap() {
+            for socket in item_slots(&item["matched"]) {
                 let first = &socket["first"];
                 if let Some(slug) = first["set_slug"].as_str() {
                     let (status, _, set) = get_from_router(&router, &format!("/v1/sets/{slug}")).await;
@@ -2569,35 +2596,6 @@ async fn socket_choice_matched_sets_use_served_names() {
                     assert_eq!(first.get("set_name"), Some(&Value::Null), "no matching set: {first}");
                     saw_no_set = true;
                 }
-                let (status, _, choices) = get_from_router(
-                    &router,
-                    &format!(
-                        "/v1/items/{}/sockets/{}/choices?{parameters}&limit=10000",
-                        item["slug"].as_str().unwrap(),
-                        socket["sort_order"]
-                    ),
-                )
-                .await;
-                assert_eq!(status, StatusCode::OK, "{choices}");
-                let matching = choices["choices"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .filter(|choice| {
-                        !choice["matched_effects"].as_array().unwrap().is_empty() || !choice["matched_set"].is_null()
-                    })
-                    .collect::<Vec<_>>();
-                assert_eq!(socket["count"], matching.len());
-                assert_eq!(*first, first_matching_choice(matching[0]));
-                for choice in matching {
-                    if let Some(slug) = choice["matched_set"]["slug"].as_str() {
-                        let (status, _, set) = get_from_router(&router, &format!("/v1/sets/{slug}")).await;
-                        assert_eq!(status, StatusCode::OK, "{set}");
-                        assert_eq!(choice["matched_set"], serde_json::json!({"slug":slug,"name":set["name"]}));
-                    } else {
-                        assert_eq!(choice["matched_set"], Value::Null);
-                    }
-                }
             }
         }
     }
@@ -2606,7 +2604,7 @@ async fn socket_choice_matched_sets_use_served_names() {
 }
 
 #[tokio::test]
-async fn item_match_pages_fallbacks_and_picker_flags_agree_for_every_fixture_item() {
+async fn item_match_pages_and_fallbacks_agree_for_every_fixture_item_and_slot_kind() {
     let router = app(fixture_state());
     let (_, _, spec) = get_from_router(&router, "/v1/openapi.json").await;
     let schemas = spec["components"]["schemas"].as_object().unwrap();
@@ -2615,77 +2613,68 @@ async fn item_match_pages_fallbacks_and_picker_flags_agree_for_every_fixture_ite
     let mut details = Vec::new();
     for row in all["items"].as_array().unwrap() {
         let (_, _, detail) = get_from_router(&router, &format!("/v1/items/{}", row["slug"].as_str().unwrap())).await;
+        assert!(detail.get("augment_slots").is_none());
         details.push(detail);
     }
+    let mut seen = std::collections::BTreeSet::new();
     for crafting in [false, true] {
         for color in [false, true] {
-            for (key, value, tiers) in [
-                ("bonus", "Constitution", false),
-                ("bonus", "Healing Amplification", false),
-                ("set", "Fabricator's Ingenuity", false),
-                ("set", "Perfect Silence", false),
-                ("bonus", "Sneak Attack Dice", true),
-            ] {
-                let parameters = serde_urlencoded::to_string([
-                    (key, value.to_string()),
-                    ("include_crafting", crafting.to_string()),
-                    ("include_color_augments", color.to_string()),
-                    ("include_set_bonuses", tiers.to_string()),
-                ])
-                .unwrap();
-                let (status, _, page) =
-                    get_from_router(&router, &format!("/v1/items?{parameters}&include_legacy=true&limit=10000")).await;
-                assert_eq!(status, StatusCode::OK, "{page}");
-                response_matches_schema(&page, page_schema, schemas, "/v1/items").unwrap();
-                let rows = page["items"].as_array().unwrap();
-                assert_eq!(page["total"].as_u64().unwrap() as usize, rows.len());
-                for detail in &details {
-                    let slug = detail["slug"].as_str().unwrap();
-                    let listed = rows.iter().find(|row| row["slug"] == slug);
-                    let (status, _, fallback) = get_from_router(
-                        &router,
-                        &format!("/v1/items?slug={slug}&{parameters}&include_legacy=true&limit=1"),
-                    )
-                    .await;
-                    assert_eq!(status, StatusCode::OK, "{fallback}");
-                    assert_eq!(fallback["total"], usize::from(listed.is_some()), "{slug}: {parameters}");
-                    let matched = listed.map_or(&Value::Null, |row| &row["matched"]);
-                    assert_eq!(listed.is_some(), has_item_match(matched), "{slug}: {parameters}: {matched}");
-                    if let Some(row) = listed {
-                        assert_eq!(fallback["items"][0]["matched"], row["matched"], "{slug}: {parameters}");
-                    }
-                    for socket in detail["augment_slots"].as_array().unwrap() {
-                        let order = socket["sort_order"].as_i64().unwrap();
-                        let (status, _, choices) = get_from_router(
+            for random in [false, true] {
+                for (key, value, tiers) in [
+                    ("bonus", "Constitution", false),
+                    ("bonus", "Accuracy", false),
+                    ("bonus", "Healing Amplification", false),
+                    ("set", "Fabricator's Ingenuity", false),
+                    ("set", "Perfect Silence", false),
+                    ("bonus", "Sneak Attack Dice", true),
+                ] {
+                    let parameters = serde_urlencoded::to_string([
+                        (key, value.to_string()),
+                        ("include_crafting", crafting.to_string()),
+                        ("include_color_augments", color.to_string()),
+                        ("include_random_effects", random.to_string()),
+                        ("include_set_bonuses", tiers.to_string()),
+                    ])
+                    .unwrap();
+                    let (status, _, page) =
+                        get_from_router(&router, &format!("/v1/items?{parameters}&include_legacy=true&limit=10000"))
+                            .await;
+                    assert_eq!(status, StatusCode::OK, "{page}");
+                    response_matches_schema(&page, page_schema, schemas, "items").unwrap();
+                    let rows = page["items"].as_array().unwrap();
+                    assert_eq!(page["total"], rows.len());
+                    for detail in &details {
+                        let slug = detail["slug"].as_str().unwrap();
+                        let listed = rows.iter().find(|row| row["slug"] == slug);
+                        let (status, _, fallback) = get_from_router(
                             &router,
-                            &format!("/v1/items/{slug}/sockets/{order}/choices?{parameters}&limit=10000"),
+                            &format!("/v1/items?slug={slug}&{parameters}&include_legacy=true&limit=1"),
                         )
                         .await;
-                        assert_eq!(status, StatusCode::OK, "{choices}");
-                        let choice_rows = choices["choices"].as_array().unwrap();
-                        assert_eq!(choices["total"].as_u64().unwrap() as usize, choice_rows.len());
-                        let matching = choice_rows
-                            .iter()
-                            .filter(|row| {
-                                !row["matched_effects"].as_array().unwrap().is_empty() || !row["matched_set"].is_null()
-                            })
-                            .collect::<Vec<_>>();
-                        let evidence =
-                            matched["sockets"].as_array().into_iter().flatten().find(|row| row["sort_order"] == order);
-                        assert_eq!(evidence.is_some(), !matching.is_empty(), "{slug} socket {order}: {parameters}");
-                        if let Some(evidence) = evidence {
-                            assert_eq!(evidence["count"], matching.len(), "{slug} socket {order}: {parameters}");
-                            assert_eq!(
-                                evidence["first"],
-                                first_matching_choice(matching[0]),
-                                "{slug} socket {order}: {parameters}"
-                            );
-                        }
-                        for choice in matching {
-                            for position in choice["matched_effects"].as_array().unwrap() {
-                                assert!(
-                                    position.as_u64().unwrap() < choice["effects"].as_array().unwrap().len() as u64
-                                );
+                        assert_eq!(status, StatusCode::OK, "{fallback}");
+                        assert_eq!(fallback["total"], usize::from(listed.is_some()), "{slug}: {parameters}");
+                        let matched = listed.map_or(&Value::Null, |row| &row["matched"]);
+                        assert_eq!(listed.is_some(), has_item_match(matched), "{slug}: {parameters}: {matched}");
+                        if let Some(row) = listed {
+                            assert_eq!(fallback["items"][0]["matched"], row["matched"], "{slug}: {parameters}");
+                            for (kind, enabled) in
+                                [("augment_sockets", color), ("crafting_slots", crafting), ("random_effects", random)]
+                            {
+                                let evidence_rows = matched[kind].as_array().unwrap();
+                                assert!(enabled || evidence_rows.is_empty(), "{slug}: disabled {kind}: {parameters}");
+                                for slot in evidence_rows {
+                                    seen.insert(kind);
+                                    assert!(
+                                        detail[kind]
+                                            .as_array()
+                                            .unwrap()
+                                            .iter()
+                                            .any(|actual| actual["sort_order"] == slot["sort_order"]),
+                                        "{slug}: {kind} {slot}"
+                                    );
+                                    assert!(slot["count"].as_u64().unwrap() > 0);
+                                    assert!(slot["first"]["name"].is_string());
+                                }
                             }
                         }
                     }
@@ -2693,26 +2682,25 @@ async fn item_match_pages_fallbacks_and_picker_flags_agree_for_every_fixture_ite
             }
         }
     }
+    assert_eq!(seen, std::collections::BTreeSet::from(["augment_sockets", "crafting_slots", "random_effects"]));
 }
 
 #[tokio::test]
-async fn socket_choices_deduplicate_paths_and_include_recipe_yields_that_do_not_fit() {
-    let path = "/v1/items/gravekeepers-docent/sockets/0/choices?limit=10000";
-    for state in [fixture_state(), fixture_state_with_sql("DELETE FROM augment_slots WHERE augment_id IN (SELECT id FROM augments WHERE name LIKE 'Melancholic Converter%')", "choice-recipe-only")] {
+async fn slot_matches_deduplicate_paths_and_include_recipe_yields_that_do_not_fit() {
+    let path = "/v1/items?slug=gravekeepers-docent&bonus=Healing%20Amplification&include_crafting=true";
+    for state in [
+        fixture_state(),
+        fixture_state_with_sql(
+            "DELETE FROM augment_slots WHERE augment_id IN (SELECT id FROM augments WHERE name LIKE 'Melancholic Converter%')",
+            "choice-recipe-only",
+        ),
+    ] {
         let (status, _, page) = get_from(state, path).await;
         assert_eq!(status, StatusCode::OK, "{page}");
-        let rows = page["choices"].as_array().unwrap();
-        let order = rows.iter().map(|row| (row["min_level"].as_i64().unwrap_or(i64::MAX), row["name"].as_str().unwrap())).collect::<Vec<_>>();
-        let mut expected = order.clone();
-        expected.sort();
-        assert_eq!(order, expected, "picker order must be minimum level then name, with unknown levels last");
-        for slug in ["melancholic-converter-heroic", "melancholic-converter-legendary"] {
-            let found = rows.iter().filter(|row| row["kind"] == "augment" && row["slug"] == slug).collect::<Vec<_>>();
-            assert_eq!(found.len(), 1, "{slug}: {page}");
-            assert!(found[0].get("id").is_none());
-            assert_eq!(found[0]["matched_effects"], serde_json::json!([]));
-            assert_eq!(found[0]["matched_set"], Value::Null);
-        }
+        let slots = page["items"][0]["matched"]["crafting_slots"].as_array().unwrap();
+        assert_eq!(slots.len(), 1, "{page}");
+        assert_eq!(slots[0]["count"], 2, "heroic and legendary converters, each once: {page}");
+        assert_eq!(slots[0]["first"]["slug"], "melancholic-converter-heroic");
     }
 }
 
@@ -3199,9 +3187,9 @@ async fn item_detail_named(search_text: &str) -> Value {
 }
 
 #[tokio::test]
-async fn item_detail_keeps_what_each_augment_slot_option_gives_on_the_option() {
+async fn item_detail_keeps_what_each_slot_option_gives_on_the_option() {
     let axe = item_detail_named("Combustion%20Scorched").await;
-    let first_tier = &axe["augment_slots"][0]["options"][0];
+    let first_tier = &item_slots(&axe)[0]["options"][0];
     let bonus_lines: Vec<String> = first_tier["effects"]
         .as_array()
         .unwrap()
@@ -3213,7 +3201,7 @@ async fn item_detail_keeps_what_each_augment_slot_option_gives_on_the_option() {
     assert_eq!(first_tier["modifiers"][1]["effect_type"], "ACBonus");
     assert!(first_tier["grants_slot"].is_null());
     assert_eq!(first_tier["sets"], serde_json::json!([]));
-    assert_eq!(axe["augment_slots"][1]["options"][0]["grants_slot"], "purple");
+    assert_eq!(item_slots(&axe)[1]["options"][0]["grants_slot"], "purple");
     assert!(
         !axe["effects"]
             .as_array()
@@ -3225,11 +3213,11 @@ async fn item_detail_keeps_what_each_augment_slot_option_gives_on_the_option() {
     );
 
     let sireth = item_detail_named("sireth").await;
-    assert_eq!(sireth["augment_slots"][0]["options"][0]["icon"], "Heroism");
-    assert_eq!(sireth["augment_slots"][3]["options"][0]["grants_slot"], "red");
+    assert_eq!(item_slots(&sireth)[0]["options"][0]["icon"], "Heroism");
+    assert_eq!(item_slots(&sireth)[3]["options"][0]["grants_slot"], "red");
 
     let gauntlets = item_detail_named("Fabricator").await;
-    let option_sets = &gauntlets["augment_slots"][0]["options"][0]["sets"];
+    let option_sets = &item_slots(&gauntlets)[0]["options"][0]["sets"];
     assert_eq!(option_sets[0]["name"], "Fabricator's Ingenuity");
     assert!(option_sets[0]["id"].is_i64());
     assert!(gauntlets["set"].is_null(), "the set is the option's until the player applies it");
@@ -3249,9 +3237,9 @@ async fn item_detail_joins_every_satellite() {
     assert_eq!(json["weapon"]["dr_bypass"].as_array().unwrap().len(), 4);
     assert!(json["armor"].is_null());
     assert!(json["effects"].as_array().unwrap().iter().any(|e| e["name"] == "Supreme Good"));
-    let augment_slots = json["augment_slots"].as_array().unwrap();
-    assert_eq!(augment_slots.len(), 4);
-    assert_eq!(augment_slots[0]["options"][0]["name"], "Planar Conflux");
+    let slots = item_slots(&json);
+    assert_eq!(slots.len(), 4);
+    assert_eq!(slots[0]["options"][0]["name"], "Planar Conflux");
     assert_eq!(json["quests"][0]["name"], "Caught in the Web");
     assert_eq!(json["quests"][0]["loot_type"], "raid");
     assert_eq!(json["quests"][0]["difficulties"], serde_json::json!(["normal", "hard", "elite", "reaper"]));
@@ -3835,105 +3823,13 @@ fn assert_example_shape(
     }
 }
 
-async fn tagged_example_rows_reject_a_later_wrong_shape(kind: &str) {
-    let (_, _, spec) = get("/v1/openapi.json").await;
-    let path = ddo_api::request_paths::ITEM_SOCKET_CHOICES_ROUTE;
-    let schemas = spec["components"]["schemas"].as_object().unwrap();
-    let schema = &spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
-    let router = app(fixture_state());
-    let collection = ddo_api::request_paths::NestedCollection::for_route(path).unwrap().unwrap();
-    let requests = collection
-        .enumerate(|request| {
-            let router = router.clone();
-            async move { Ok(get_from_router(&router, &request).await.2) }
-        })
-        .await
-        .unwrap();
-    let mut kinds = std::collections::BTreeMap::new();
-    for request in requests {
-        let (_, _, body) = get_from_router(&router, &format!("{request}?limit=10000")).await;
-        for row in body["choices"].as_array().unwrap() {
-            kinds.entry(row["kind"].as_str().unwrap().to_string()).or_insert_with(|| row.clone());
-        }
-        if kinds.len() == 2 {
-            break;
-        }
-    }
-    assert_eq!(kinds.len(), 2);
-    let other = if kind == "augment" { "option" } else { "augment" };
-    let real = serde_json::json!({"choices":[kinds[other], kinds[kind]],"total":2,"limit":100,"offset":0});
-    let mut bad = real.clone();
-    bad["choices"][1].as_object_mut().unwrap().remove("effects");
-    assert!(
-        std::panic::catch_unwind(|| assert_example_shape("probe", &bad, &real, schema, schemas)).is_err(),
-        "{kind}: a later example row with the wrong shape was accepted"
-    );
-    let mut absent = real.clone();
-    absent["choices"].as_array_mut().unwrap().pop();
-    assert!(
-        std::panic::catch_unwind(|| assert_example_shape("missing", &real, &absent, schema, schemas)).is_err(),
-        "{kind}: an example kind without a real counterpart was accepted"
-    );
-}
-
-#[tokio::test]
-async fn tagged_examples_reject_a_later_wrong_augment_shape() {
-    tagged_example_rows_reject_a_later_wrong_shape("augment").await;
-}
-
-#[tokio::test]
-async fn tagged_examples_reject_a_later_wrong_option_shape() {
-    tagged_example_rows_reject_a_later_wrong_shape("option").await;
-}
-
 async fn sample_response_for(
     path: &str,
     example: &Value,
-    schema: &Value,
-    schemas: &serde_json::Map<String, Value>,
+    _schema: &Value,
+    _schemas: &serde_json::Map<String, Value>,
 ) -> Value {
-    if let Some(collection) = ddo_api::request_paths::NestedCollection::for_route(path).unwrap() {
-        let router = app(fixture_state());
-        let requests = collection
-            .enumerate(|request| {
-                let router = router.clone();
-                async move { Ok(get_from_router(&router, &request).await.2) }
-            })
-            .await
-            .unwrap();
-        let (rows_key, example_rows) = example
-            .as_object()
-            .unwrap()
-            .iter()
-            .find_map(|(key, value)| value.as_array().map(|rows| (key, rows)))
-            .unwrap();
-        let row_schema = array_item_schema(schema_property(schema, rows_key, schemas).unwrap(), schemas).unwrap();
-        let required = if is_kind_union(row_schema, schemas) {
-            example_rows
-                .iter()
-                .map(|row| row["kind"].as_str().unwrap().to_string())
-                .collect::<std::collections::BTreeSet<_>>()
-        } else {
-            std::collections::BTreeSet::new()
-        };
-        let mut counterparts = std::collections::BTreeMap::new();
-        for request in requests {
-            let (status, _, mut response) = get_from_router(&router, &format!("{request}?limit=10000")).await;
-            assert_eq!(status, StatusCode::OK, "{response}");
-            for row in response[rows_key].as_array().unwrap() {
-                if let Some(kind) = row["kind"].as_str() {
-                    counterparts.entry(kind.to_string()).or_insert_with(|| row.clone());
-                }
-            }
-            if required.iter().all(|kind| counterparts.contains_key(kind)) {
-                if !required.is_empty() {
-                    response[rows_key] = Value::Array(counterparts.into_values().collect());
-                }
-                return response;
-            }
-        }
-        panic!("{path}: no real counterparts for example kinds {required:?}");
-    }
+    ddo_api::request_paths::ensure_simple_route(path).unwrap();
     if let Some(list_path) = path.strip_suffix("/{slug}") {
         let (_, _, list_response) = get_list_rows(list_path).await;
         let list_rows = list_response
@@ -4288,18 +4184,6 @@ async fn every_cost_line_uses_the_shared_reference_shape() {
     }
     let (_, _, page) = get("/v1/items?view=full&limit=10000").await;
     inspect(&page, "items full view", &mut kinds, &references);
-    for item in page["items"].as_array().unwrap() {
-        for socket in item["augment_slots"].as_array().unwrap() {
-            let path = format!(
-                "/v1/items/{}/sockets/{}/choices?limit=10000",
-                item["slug"].as_str().unwrap(),
-                socket["sort_order"]
-            );
-            let (status, _, choices) = get(&path).await;
-            assert_eq!(status, StatusCode::OK, "{path}: {choices}");
-            inspect(&choices, &path, &mut kinds, &references);
-        }
-    }
     assert_eq!(kinds, ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.as_str().to_string()).collect());
 }
 
@@ -4674,7 +4558,6 @@ async fn docs_page_carries_the_api_title_and_the_site_mark_as_its_icon() {
 }
 
 const ALL_LIST_PATHS: &[(&str, &str)] = &[
-    ("/v1/items/{slug}/sockets/{sort_order}/choices", "choices"),
     ("/v1/items", "items"),
     ("/v1/augments", "augments"),
     ("/v1/feats", "feats"),
@@ -4743,34 +4626,6 @@ async fn reference_slug_validation_rejects_missing_partners_and_mismatched_nulls
     }
 }
 
-#[tokio::test]
-async fn fixed_order_collections_follow_their_declared_order_and_reject_sort() {
-    let (_, _, spec) = get("/v1/openapi.json").await;
-    for (path, entry) in spec["paths"].as_object().unwrap() {
-        let operation = &entry["get"];
-        if operation.get("x-fixed-order").is_none() {
-            continue;
-        }
-        let (status, _, page) = get(&format!("{path}?limit=10000")).await;
-        assert_eq!(status, StatusCode::OK, "{page}");
-        ddo_api::schema_validation::response_follows_fixed_order(&page, operation, path).unwrap();
-        let mut reversed = page.clone();
-        let rows = reversed.as_object_mut().unwrap().values_mut().find_map(Value::as_array_mut).unwrap();
-        assert!(rows.len() > 1);
-        rows.reverse();
-        assert!(ddo_api::schema_validation::response_follows_fixed_order(&reversed, operation, path)
-            .unwrap_err()
-            .contains("violate declared fixed order"));
-        let (status, _, error) = get(&format!("{path}?sort=name")).await;
-        assert_eq!(status, StatusCode::BAD_REQUEST, "{error}");
-    }
-    assert_eq!(
-        spec["paths"][ddo_api::request_paths::ITEM_SOCKET_CHOICES_ROUTE]["get"]["x-fixed-order"].as_array().unwrap()
-            [..2],
-        serde_json::json!(["min_level", "name"]).as_array().unwrap()[..]
-    );
-}
-
 fn schema_has_structure(schema: &Value, schemas: &serde_json::Map<String, Value>) -> bool {
     let schema = resolved_schema(schema, schemas);
     schema["type"] == "object"
@@ -4784,8 +4639,14 @@ fn schema_has_structure(schema: &Value, schemas: &serde_json::Map<String, Value>
 #[tokio::test]
 async fn every_scalar_list_column_and_filter_has_a_sort_key() {
     let (_, _, spec) = get("/v1/openapi.json").await;
-    let filter_only_toggles =
-        ["include_set_bonuses", "include_crafting", "include_color_augments", "include_legacy", "view"];
+    let filter_only_toggles = [
+        "include_set_bonuses",
+        "include_crafting",
+        "include_color_augments",
+        "include_random_effects",
+        "include_legacy",
+        "view",
+    ];
     for &(path, rows_key) in ALL_LIST_PATHS {
         let parameters = spec["paths"][path]["get"]["parameters"].as_array().unwrap();
         if spec["paths"][path]["get"].get("x-fixed-order").is_some() {
@@ -4879,9 +4740,7 @@ async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() 
                 "Case-insensitive substring of the socket's display `label`; \
                 surrounding whitespace is trimmed and blank applies no search."
             }
-            _ => {
-                "Case-insensitive name substring after trimming; blank applies no search."
-            }
+            _ => "Case-insensitive name substring after trimming; blank applies no search.",
         };
         assert_eq!(search_description, expected_search_description, "{path}");
         if spec["paths"][path]["get"].get("x-fixed-order").is_some() {
@@ -5770,7 +5629,13 @@ async fn item_crafting_filter_requires_non_legacy_items_for_every_address() {
     let state = fixture_state_with_data_edits("legacy-only-crafting-system", |root| {
         let path = root.join("packs/unsourced/gear/fried-sword-fish.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(path, format!("is_legacy = true\n{contents}\n[[source]]\nkind = \"crafting_system\"\nname = \"Deck of Many Curses\"\n")).unwrap();
+        std::fs::write(
+            path,
+            format!(
+                "is_legacy = true\n{contents}\n[[source]]\nkind = \"crafting_system\"\nname = \"Deck of Many Curses\"\n"
+            ),
+        )
+        .unwrap();
         std::fs::write(root.join("redirects.toml"), "[[redirect]]\nkind = \"crafting-systems\"\nfrom = \"former-deck\"\nto = \"deck-of-many-curses\"\nsince = \"2026-11-15\"\n").unwrap();
     });
     let (status, _, deck) = get_from(state.clone(), "/v1/crafting-systems/deck-of-many-curses").await;
@@ -5887,9 +5752,7 @@ async fn item_filter_vocabularies_serve_each_value_with_its_non_legacy_item_coun
     for socket in sockets {
         let count = details
             .iter()
-            .filter(|item| {
-                item["augment_slots"].as_array().unwrap().iter().any(|slot| slot["label"] == socket["label"])
-            })
+            .filter(|item| item_slots(item).into_iter().any(|slot| slot["label"] == socket["label"]))
             .count();
         assert_eq!(socket["item_count"], count, "{socket}");
     }
@@ -5930,10 +5793,8 @@ async fn item_filter_vocabularies_serve_each_value_with_its_non_legacy_item_coun
             .iter()
             .filter(|item| {
                 item["crafting_systems"].as_array().unwrap().iter().any(|source| source["slug"] == system["slug"])
-                    || item["augment_slots"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
+                    || item_slots(item)
+                        .into_iter()
                         .any(|socket| filled_slots.contains(&socket["label"].as_str().unwrap()))
             })
             .count();
@@ -6093,7 +5954,7 @@ async fn socket_options_use_linked_recipes_or_one_unlinked_step_recipe() {
         });
         let (status, _, item) = get_from(state.clone(), "/v1/items/celestial-emerald-ring").await;
         assert_eq!(status, StatusCode::OK);
-        let socket = item["augment_slots"]
+        let socket = item["crafting_slots"]
             .as_array()
             .unwrap()
             .iter()
@@ -6121,23 +5982,6 @@ async fn socket_options_use_linked_recipes_or_one_unlinked_step_recipe() {
         let (status, _, set) = get_from(state.clone(), &set_path).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(set["options"], socket["options"]);
-        let choices_path =
-            format!("/v1/items/celestial-emerald-ring/sockets/{}/choices?limit=10000", socket["sort_order"]);
-        let (status, _, choices) = get_from(state, &choices_path).await;
-        assert_eq!(status, StatusCode::OK);
-        for (position, option) in options.iter().enumerate() {
-            let choice = choices["choices"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|choice| {
-                    choice["kind"] == "option"
-                        && choice["option_set_slug"] == socket["option_set_slug"]
-                        && choice["position"] == position
-                })
-                .unwrap();
-            assert_eq!(choice["crafting"], option["crafting"]);
-        }
     }
 }
 
@@ -6166,7 +6010,7 @@ async fn exchange_recipe_groups_serve_consumed_outputs_on_the_group_and_its_reci
     let (_, _, augments) = get_from(state.clone(), "/v1/augments?q=Blinding%20Fear").await;
     assert_eq!(augments["augments"][0]["crafting"][0]["consumed_outputs"], 4);
     let (_, _, item) = get_from(state, "/v1/items/celestial-emerald-ring").await;
-    let socket = item["augment_slots"]
+    let socket = item["crafting_slots"]
         .as_array()
         .unwrap()
         .iter()
@@ -6272,21 +6116,32 @@ async fn retired_shared_socket_types_are_not_served_or_accepted() {
 
 #[tokio::test]
 async fn every_served_socket_object_has_one_shape() {
-    let keys = ["family", "label", "qualifier", "slot_type_id", "slot_type_slug", "variant"];
+    let keys = ["crafting_system", "family", "kind", "label", "qualifier", "slot_type_id", "slot_type_slug", "variant"];
     let (_, _, vocabulary) = get("/v1/augment-slot-types?limit=10000").await;
     let mut canonical = std::collections::BTreeMap::new();
     for row in vocabulary["augment_slot_types"].as_array().unwrap() {
         let (status, _, detail) = get(&format!("/v1/augment-slot-types/{}", row["slug"].as_str().unwrap())).await;
         assert_eq!(status, StatusCode::OK, "{detail}");
         assert_eq!(detail["not_crafting_reason"], row["not_crafting_reason"]);
-        canonical.insert(row["id"].as_i64().unwrap(), detail);
+        assert_eq!(detail["kind"], row["kind"]);
+        assert_eq!(detail["crafting_system"], row["crafting_system"]);
+        canonical.insert(row["slug"].as_str().unwrap().to_string(), detail);
     }
     let (_, _, items) = get("/v1/items?view=full&limit=10000").await;
     for item in items["items"].as_array().unwrap() {
-        for socket in item["augment_slots"].as_array().unwrap() {
-            let root = &canonical[&socket["slot_type_id"].as_i64().unwrap()];
-            for key in keys {
-                assert_eq!(socket[key], root[key]);
+        assert!(item.get("augment_slots").is_none());
+        for (collection, kind) in [
+            ("augment_sockets", "augment_socket"),
+            ("crafting_slots", "crafting_slot"),
+            ("random_effects", "random_effect"),
+        ] {
+            for socket in item[collection].as_array().unwrap() {
+                let root = &canonical[socket["slot_type_slug"].as_str().unwrap()];
+                assert_eq!(socket["label"], root["label"]);
+                assert_eq!(root["kind"], kind);
+                if kind == "crafting_slot" {
+                    assert_eq!(socket["crafting_system"], root["crafting_system"]);
+                }
             }
         }
     }
@@ -6307,10 +6162,11 @@ async fn socket_option_augment_and_recipe_grants_serve_every_socket_through_one_
     assert_eq!(augment["grants_sockets"].as_array().unwrap().len(), 2);
     let (_, _, item) = get("/v1/items/test-cannith-crafted-ring").await;
     let (_, _, system) = get("/v1/crafting-systems/test-upgrade-altar").await;
-    let expected_keys = ["family", "label", "qualifier", "slot_type_id", "slot_type_slug", "variant"];
+    let expected_keys =
+        ["crafting_system", "family", "kind", "label", "qualifier", "slot_type_id", "slot_type_slug", "variant"];
     let mut grants = augment["grants_sockets"].as_array().unwrap().clone();
-    for socket in item["augment_slots"].as_array().unwrap() {
-        assert!(socket["option_set_id"].is_number());
+    for socket in item["crafting_slots"].as_array().unwrap() {
+        assert!(socket["option_set_slug"].is_string());
         let (status, _, set) =
             get(&format!("/v1/socket-option-sets/{}", socket["option_set_slug"].as_str().unwrap())).await;
         assert_eq!(status, StatusCode::OK);
@@ -6569,11 +6425,9 @@ async fn augments_filter_by_the_crafting_system_that_yields_them() {
     let (status, _, page) = get("/v1/augments?crafting_system=thunder-forged").await;
     assert_eq!(status, StatusCode::OK, "{page}");
     assert!(!page["augments"].as_array().unwrap().is_empty());
-    assert!(page["augments"].as_array().unwrap().iter().all(|augment| augment["crafting"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|recipe| recipe["system"] == "Thunder-Forged")));
+    assert!(page["augments"].as_array().unwrap().iter().all(|augment| {
+        augment["crafting"].as_array().unwrap().iter().any(|recipe| recipe["system"] == "Thunder-Forged")
+    }));
     let (_, _, both) =
         get("/v1/augments?crafting_system=thunder-forged&crafting_system=deck-of-many-curses&limit=10000").await;
     let (_, _, deck) = get("/v1/augments?crafting_system=deck-of-many-curses").await;
@@ -7925,5 +7779,98 @@ async fn batch_view_documentation_shares_carrier_parameters_and_examples() {
                 "{kind}: missing {view} example"
             );
         }
+    }
+}
+
+#[tokio::test]
+async fn slots_by_kind_name_the_vaults_recipe_groups() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    let (status, _, item) = get_from(state, "/v1/items/epic-blasting-chime").await;
+    assert_eq!(status, StatusCode::OK, "{item}");
+    let slots = item["crafting_slots"].as_array().expect("Epic Blasting Chime must serve crafting_slots");
+    assert_eq!(slots.len(), 2);
+    for (slot, name) in slots.iter().zip(["Tier 2", "Tier 3"]) {
+        assert_eq!(slot["name"], name);
+        assert_eq!(
+            slot["crafting_system"],
+            serde_json::json!({"slug":"vaults-of-the-artificers","name":"Vaults of the Artificers"})
+        );
+    }
+    assert!(item.get("augment_slots").is_none());
+}
+
+#[tokio::test]
+async fn slots_by_kind_keep_artifact_mirrors_with_their_system() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    let (status, _, item) = get_from(state, "/v1/items/dinosaur-bone-belt").await;
+    assert_eq!(status, StatusCode::OK, "{item}");
+    let slots = item["crafting_slots"].as_array().expect("artifact accessory slots must be crafting_slots");
+    assert_eq!(slots.len(), 4);
+    for (position, slot) in slots.iter().enumerate() {
+        assert_eq!(slot["sort_order"], position);
+        assert_eq!(slot["crafting_system"]["slug"], "dinosaur-bone-crafting");
+        assert_eq!(slot["name"], Value::Null, "a mirror has no directly filling recipe group");
+        assert!(slot["label"].as_str().unwrap().starts_with("isle of dread: artifact "));
+    }
+}
+
+#[tokio::test]
+async fn slots_by_kind_explain_random_effects() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    let (status, _, item) = get_from(state, "/v1/items/prismatic-cloak-blue-level-28").await;
+    assert_eq!(status, StatusCode::OK, "{item}");
+    let slots = item["random_effects"].as_array().expect("Prismatic Cloak must serve random_effects");
+    assert_eq!(slots.len(), 1);
+    assert_eq!(slots[0]["sort_order"], 0);
+    assert_eq!(slots[0]["option_set_slug"], "crafting-variant-prismatic-cloak-blue-level-26");
+    assert!(!slots[0]["options"].as_array().unwrap().is_empty());
+    assert_eq!(
+        slots[0]["reason"],
+        "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+    );
+}
+
+#[tokio::test]
+async fn slots_by_kind_classify_granted_crafting_slots_on_lists_and_details() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    let (status, _, page) =
+        get_from(state.clone(), "/v1/augments?slot=crafting%3A%20thunderforged%20tier%201&limit=1000").await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    let augment =
+        page["augments"].as_array().unwrap().iter().find(|row| row["slug"] == "dwarvencraft-combustion").unwrap();
+    let (status, _, detail) = get_from(state, "/v1/augments/dwarvencraft-combustion").await;
+    assert_eq!(status, StatusCode::OK, "{detail}");
+    assert_eq!(augment["grants_sockets"], detail["grants_sockets"]);
+    let granted = &augment["grants_sockets"][0];
+    assert_eq!(granted["label"], "crafting: thunderforged tier 2");
+    assert_eq!(granted.get("kind"), Some(&serde_json::json!("crafting_slot")));
+    assert_eq!(granted["crafting_system"]["slug"], "thunder-forged");
+}
+
+#[tokio::test]
+async fn slots_by_kind_classify_granted_color_sockets() {
+    let (status, _, set) = get("/v1/socket-option-sets/crafting-nearly-finished-bazmorath-the-curator-of-decay").await;
+    assert_eq!(status, StatusCode::OK, "{set}");
+    let granted = &set["options"][0]["grants_sockets"][0];
+    assert_eq!(granted["label"], "purple");
+    assert_eq!(granted.get("kind"), Some(&serde_json::json!("augment_socket")));
+    assert_eq!(granted.get("crafting_system"), Some(&Value::Null));
+}
+
+#[tokio::test]
+async fn slots_by_kind_keep_legacy_crafting_slots_without_a_system() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    let (status, _, item) = get_from(state, "/v1/items/3-combustion-scorched-bastard-sword").await;
+    assert_eq!(status, StatusCode::OK, "{item}");
+    assert_eq!(item["is_legacy"], true);
+    let slots = item["crafting_slots"].as_array().expect("legacy slots keep their crafting classification");
+    assert_eq!(slots.len(), 2);
+    for slot in slots {
+        assert_eq!(slot["crafting_system"], Value::Null);
+        assert_eq!(slot["name"], Value::Null);
+        assert_eq!(
+            slot["not_crafting_reason"],
+            "ToEE crafting was largely discontinued in Update 56; base items and ingredients no longer drop."
+        );
     }
 }

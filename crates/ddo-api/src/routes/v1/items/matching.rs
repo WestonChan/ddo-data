@@ -1,4 +1,4 @@
-use super::socket_choices::{any_of, ChoiceMatches, SocketChoiceScope};
+use super::slot_choices::{any_of, ChoiceMatches, SlotChoiceScope};
 use crate::db::sql_integer_list;
 use crate::effect_names::resolve_effect_name;
 use crate::error::ApiError;
@@ -24,6 +24,7 @@ macro_rules! declare_match_filters {
                 pub include_set_bonuses: Option<bool>,
                 pub include_crafting: Option<bool>,
                 pub include_color_augments: Option<bool>,
+                pub include_random_effects: Option<bool>,
                 $($fields)*
             }
             vocabularies: {
@@ -38,9 +39,10 @@ macro_rules! declare_match_filters {
             fn resolved_matches(&self, db: &rusqlite::Connection) -> Result<crate::routes::v1::items::matching::ItemMatches, crate::error::ApiError> {
                 crate::routes::v1::items::matching::ItemMatches::resolve(
                     db, &self.bonus, &self.set, self.include_set_bonuses == Some(true),
-                    crate::routes::v1::items::socket_choices::SocketChoiceScope {
-                        includes_crafted_sockets: self.include_crafting == Some(true),
-                        includes_color_sockets: self.include_color_augments == Some(true),
+                    crate::routes::v1::items::slot_choices::SlotChoiceScope {
+                        includes_crafting_slots: self.include_crafting == Some(true),
+                        includes_augment_sockets: self.include_color_augments == Some(true),
+                        includes_random_effects: self.include_random_effects == Some(true),
                     },
                     self.bonus_match.as_deref() == Some("all"),
                     self.set_match.as_deref() == Some("all"),
@@ -62,10 +64,14 @@ impl utoipa::IntoParams for MatchSourceParameters {
                 "include_set_bonuses",
                 "Use true to match bonuses through the tiers of item sets and sets granted by enabled socket choices.",
             ),
-            ("include_crafting", "Use true to match bonuses and sets through crafting and upgrade socket choices."),
+            ("include_crafting", "Use true to match bonuses and sets through crafting slot choices; omitted is false."),
+            (
+                "include_random_effects",
+                "Use true to match bonuses and sets through effects rolled when an item drops; omitted is false.",
+            ),
             (
                 "include_color_augments",
-                "Use true to match bonuses and sets through colored, Sun and Moon socket choices.",
+                "Use true to match bonuses and sets through colored, Sun and Moon augment sockets; omitted is false.",
             ),
         ]
         .into_iter()
@@ -173,8 +179,8 @@ struct MatchEvidence {
 }
 
 impl MatchEvidence {
-    fn condition(&self, scope: SocketChoiceScope) -> String {
-        let mut conditions = scope.items_whose_sockets_take(&self.choices);
+    fn condition(&self, scope: SlotChoiceScope) -> String {
+        let mut conditions = scope.items_whose_slots_take(&self.choices);
         if let Some(effect) = &self.effect {
             conditions.push(format!(
                 "EXISTS (SELECT 1 FROM item_effects ie WHERE ie.item_id=i.id AND {})",
@@ -200,7 +206,7 @@ pub(super) struct ItemMatches {
     bonus_all: bool,
     set_all: bool,
     sets: Vec<MatchEvidence>,
-    pub(super) scope: SocketChoiceScope,
+    pub(super) scope: SlotChoiceScope,
     pub(super) choices: ChoiceMatches,
 }
 
@@ -210,7 +216,7 @@ impl ItemMatches {
         bonuses: &[crate::query::EffectName],
         sets: &[String],
         include_set_bonuses: bool,
-        scope: SocketChoiceScope,
+        scope: SlotChoiceScope,
         bonus_all: bool,
         set_all: bool,
     ) -> Result<Self, ApiError> {
@@ -244,7 +250,7 @@ impl ItemMatches {
                 }
             }
             let mut choices = ChoiceMatches::in_sets(db, &sets, scope)?;
-            if scope.includes_crafted_sockets || scope.includes_color_sockets {
+            if scope.is_enabled() {
                 choices.add_effects(db, &effect, scope)?;
             }
             result.choices.extend(&choices);
@@ -316,7 +322,12 @@ impl ItemMatches {
         let mut sockets = self.scope.matched_choices(db, &ids, &self.choices)?;
         for row in rows {
             let id = row["id"].as_i64().unwrap();
-            row["matched"] = json!({"effects":effects.remove(&id).unwrap_or_default(),"sets":member_sets.remove(&id).unwrap_or_default(),"set_tiers":member_tiers.remove(&id).unwrap_or_default(),"sockets":sockets.remove(&id).unwrap_or_default()});
+            let mut slots = sockets.remove(&id).unwrap_or_default();
+            let mut matched = json!({"effects":effects.remove(&id).unwrap_or_default(),"sets":member_sets.remove(&id).unwrap_or_default(),"set_tiers":member_tiers.remove(&id).unwrap_or_default()});
+            for kind in ddo_model::enums::SlotTypeKind::ALL {
+                matched[super::slot_collection_key(kind)] = Value::Array(slots.remove(&kind).unwrap_or_default());
+            }
+            row["matched"] = matched;
         }
         Ok(())
     }

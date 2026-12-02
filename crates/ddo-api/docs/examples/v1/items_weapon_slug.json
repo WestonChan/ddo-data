@@ -2,37 +2,22 @@
   "accepts_sentience": true,
   "adventure_packs": [],
   "armor": null,
-  "augment_slots": [
+  "augment_sockets": [
     {
-      "family": "standard",
       "label": "orange",
-      "option_set_id": null,
-      "option_set_name": null,
-      "option_set_slug": null,
-      "options": [],
-      "qualifier": null,
-      "slot_type_id": 534860821669573,
       "slot_type_slug": "orange",
-      "sort_order": 0,
-      "variant": "orange"
+      "sort_order": 0
     },
     {
-      "family": "standard",
       "label": "purple",
-      "option_set_id": null,
-      "option_set_name": null,
-      "option_set_slug": null,
-      "options": [],
-      "qualifier": null,
-      "slot_type_id": 6108986109151029,
       "slot_type_slug": "purple",
-      "sort_order": 1,
-      "variant": "purple"
+      "sort_order": 1
     }
   ],
   "category": "Weapon",
   "challenge_packs": [],
   "clickies": [],
+  "crafting_slots": [],
   "crafting_systems": [
     {
       "id": 1381755449138499,
@@ -103,6 +88,7 @@
   "quest_chains": [],
   "quests": [],
   "race_required": null,
+  "random_effects": [],
   "sagas": [],
   "set": null,
   "set_name": null,

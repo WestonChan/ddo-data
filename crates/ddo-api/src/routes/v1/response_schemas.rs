@@ -213,15 +213,21 @@ pub(crate) struct LootSource {
 }
 
 fn schema_source_recipes() -> RefOr<Schema> {
-    described_schema::<Vec<CraftingRecipe>>("Recipes in this crafting system that make the item or augment; empty on other source kinds or when no recipe is linked.")
+    described_schema::<Vec<CraftingRecipe>>(
+        "Recipes in this crafting system that make the item or augment; empty on other source kinds or when no recipe is linked.",
+    )
 }
 
 fn schema_no_recipe_reason() -> RefOr<Schema> {
-    described_schema::<Option<String>>("Why an item has no making recipe: its own crafting source reason takes precedence over the system's upgrade reason; null for other sources and augments.")
+    described_schema::<Option<String>>(
+        "Why an item has no making recipe: its own crafting source reason takes precedence over the system's upgrade reason; null for other sources and augments.",
+    )
 }
 
 fn schema_pack_update() -> RefOr<Schema> {
-    described_schema::<Option<String>>("The game update in which the pack shipped, such as Update 39, Module 1.4 or Public Beta Test; null when unknown.")
+    described_schema::<Option<String>>(
+        "The game update in which the pack shipped, such as Update 39, Module 1.4 or Public Beta Test; null when unknown.",
+    )
 }
 
 fn schema_pack_release_date() -> RefOr<Schema> {
@@ -276,6 +282,9 @@ pub(crate) struct AdventurePacksDetailResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct AugmentSlotTypesPageResponseAugmentSlotTypesEntry {
+    #[schema(schema_with = slot_type_kind)]
+    pub(crate) kind: String,
+    pub(crate) crafting_system: Option<SlotCraftingSystem>,
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) family: String,
@@ -347,8 +356,25 @@ pub(crate) struct AugmentsDetailResponseAdventurePacksEntry {
     pub(crate) wiki_url: String,
 }
 
+fn slot_type_kind() -> RefOr<Schema> {
+    utoipa::openapi::schema::ObjectBuilder::new()
+        .schema_type(utoipa::openapi::schema::Type::String)
+        .enum_values(Some(ddo_model::enums::SlotTypeKind::ALL.map(|kind| kind.as_str())))
+        .description(Some("The slot type classification: augment socket, crafting slot or effect rolled on drop."))
+        .into()
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct SlotCraftingSystem {
+    pub(crate) slug: String,
+    pub(crate) name: String,
+}
+
 #[derive(utoipa::ToSchema)]
 pub(crate) struct SocketResponse {
+    #[schema(schema_with = slot_type_kind)]
+    pub(crate) kind: String,
+    pub(crate) crafting_system: Option<SlotCraftingSystem>,
     pub(crate) slot_type_id: i64,
     pub(crate) slot_type_slug: String,
     pub(crate) label: String,
@@ -411,7 +437,7 @@ pub(crate) struct CraftingRecipeGroupResponse {
     pub(crate) socket: Option<SocketResponse>,
     pub(crate) is_random: bool,
     pub(crate) effects: Vec<CraftingRecipeGroupEffect>,
-    pub(crate) modifiers: Vec<ItemsDetailResponseAugmentSlotsEntryOptionsEntryModifiersEntry>,
+    pub(crate) modifiers: Vec<SocketOptionModifier>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -451,7 +477,7 @@ pub(crate) struct SocketOptionSetItem {
 pub(crate) struct SocketOptionSetResponse {
     #[serde(flatten)]
     pub(crate) set: SocketOptionSetRow,
-    pub(crate) options: Vec<ItemsDetailResponseAugmentSlotsEntryOptionsEntry>,
+    pub(crate) options: Vec<SocketOption>,
     pub(crate) items: Vec<SocketOptionSetItem>,
 }
 
@@ -873,7 +899,9 @@ fn schema_crafting_slot_order() -> RefOr<Schema> {
 }
 
 fn schema_can_apply_to_any_item() -> RefOr<Schema> {
-    described_schema::<bool>("For a system with items, whether a recipe or recipe group cost accepts items by rule; otherwise the system's stated fact.")
+    described_schema::<bool>(
+        "For a system with items, whether a recipe or recipe group cost accepts items by rule; otherwise the system's stated fact.",
+    )
 }
 
 #[derive(utoipa::ToSchema)]
@@ -1827,7 +1855,7 @@ pub(crate) struct MatchedChoiceSet {
 
 #[derive(utoipa::ToSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
-pub(crate) enum MatchedSocketChoice {
+pub(crate) enum MatchedSlotChoice {
     Augment {
         slug: String,
         name: String,
@@ -1846,41 +1874,10 @@ pub(crate) enum MatchedSocketChoice {
 }
 
 #[derive(utoipa::ToSchema)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub(crate) enum SocketChoice {
-    Augment {
-        #[serde(flatten)]
-        augment: AugmentFields,
-        #[schema(schema_with = matched_effect_positions)]
-        matched_effects: Vec<usize>,
-        #[schema(schema_with = matched_choice_set)]
-        matched_set: Option<MatchedChoiceSet>,
-    },
-    Option {
-        option_set_slug: String,
-        position: i64,
-        #[serde(flatten)]
-        option: ItemsDetailResponseAugmentSlotsEntryOptionsEntry,
-        #[schema(schema_with = matched_effect_positions)]
-        matched_effects: Vec<usize>,
-        #[schema(schema_with = matched_choice_set)]
-        matched_set: Option<MatchedChoiceSet>,
-    },
-}
-
-#[derive(utoipa::ToSchema)]
-pub(crate) struct SocketChoicesPage {
-    pub(crate) choices: Vec<SocketChoice>,
-    pub(crate) total: usize,
-    pub(crate) limit: i64,
-    pub(crate) offset: i64,
-}
-
-#[derive(utoipa::ToSchema)]
-pub(crate) struct MatchedSocket {
+pub(crate) struct MatchedSlot {
     pub(crate) sort_order: i64,
     pub(crate) count: usize,
-    pub(crate) first: MatchedSocketChoice,
+    pub(crate) first: MatchedSlotChoice,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -1893,13 +1890,15 @@ pub(crate) struct MatchedSetTier {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Evidence for the active bonus and set filters, independent of other filters and paging. Effects are zero-based positions in the owner's effects array; socket choices are distinct and ordered as in the picker."
+    description = "Evidence for the active bonus and set filters, independent of other filters and paging. Effects are zero-based positions in the owner's effects array; slot choices are distinct and ordered by minimum level, then name."
 )]
 pub(crate) struct ItemMatch {
     pub(crate) effects: Vec<usize>,
     pub(crate) sets: Vec<String>,
     pub(crate) set_tiers: Vec<MatchedSetTier>,
-    pub(crate) sockets: Vec<MatchedSocket>,
+    pub(crate) augment_sockets: Vec<MatchedSlot>,
+    pub(crate) crafting_slots: Vec<MatchedSlot>,
+    pub(crate) random_effects: Vec<MatchedSlot>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -1932,20 +1931,12 @@ pub(crate) struct ItemsPageResponseItemsEntry {
     pub(crate) slot: String,
 }
 
-fn matched_effect_positions() -> RefOr<Schema> {
-    described_schema::<Vec<usize>>("Zero-based positions in this choice's effects matching the active bonus filter; empty without a direct effect match.")
-}
-
 fn matched_set_name() -> RefOr<Schema> {
     described_schema::<String>("The set's served name, as returned by /v1/sets/{slug}.")
 }
 
 fn nullable_matched_set_name() -> RefOr<Schema> {
     described_schema::<Option<String>>("The matched set's served name; null exactly when set_slug is null.")
-}
-
-fn matched_choice_set() -> RefOr<Schema> {
-    described_schema::<Option<MatchedChoiceSet>>("The slug and served name of a granted set matching the Set filter or its enabled tier bonuses; null without a match. If several match, the first set slug alphabetically is served.")
 }
 
 fn matched_tier_count() -> RefOr<Schema> {
@@ -2009,7 +2000,7 @@ pub(crate) struct ItemsDetailResponseArmor {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct ItemsDetailResponseAugmentSlotsEntryOptionsEntryModifiersEntry {
+pub(crate) struct SocketOptionModifier {
     pub(crate) amount_type: Option<String>,
     pub(crate) amounts: Option<Vec<f64>>,
     pub(crate) apply_as_item_effect: bool,
@@ -2036,14 +2027,14 @@ pub(crate) struct ItemsDetailResponseAugmentSlotsEntryOptionsEntryModifiersEntry
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct ItemsDetailResponseAugmentSlotsEntryOptionsEntrySetsEntry {
+pub(crate) struct SocketOptionSetBonus {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct ItemsDetailResponseAugmentSlotsEntryOptionsEntry {
+pub(crate) struct SocketOption {
     pub(crate) grants_sockets: Vec<SocketResponse>,
     pub(crate) crafting: Vec<CraftingRecipe>,
     pub(crate) description: Option<String>,
@@ -2051,24 +2042,57 @@ pub(crate) struct ItemsDetailResponseAugmentSlotsEntryOptionsEntry {
     pub(crate) grants_slot: Option<String>,
     pub(crate) icon: Option<String>,
     pub(crate) min_level: Option<i64>,
-    pub(crate) modifiers: Vec<ItemsDetailResponseAugmentSlotsEntryOptionsEntryModifiersEntry>,
+    pub(crate) modifiers: Vec<SocketOptionModifier>,
     pub(crate) name: String,
-    pub(crate) sets: Vec<ItemsDetailResponseAugmentSlotsEntryOptionsEntrySetsEntry>,
+    pub(crate) sets: Vec<SocketOptionSetBonus>,
+}
+
+fn item_crafting_slot_name() -> RefOr<Schema> {
+    described_schema::<Option<String>>(
+        "The directly associated recipe group's name; null for mirror slots and legacy slots without a system.",
+    )
+}
+
+fn item_crafting_slot_reason() -> RefOr<Schema> {
+    described_schema::<Option<String>>(
+        "The recorded reason for a legacy slot without a crafting system; null otherwise.",
+    )
+}
+
+fn item_random_effect_reason() -> RefOr<Schema> {
+    described_schema::<Option<String>>("The slot type's recorded explanation of the effect rolled on drop.")
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct ItemsDetailResponseAugmentSlotsEntry {
-    pub(crate) option_set_id: Option<i64>,
-    pub(crate) option_set_slug: Option<String>,
-    pub(crate) option_set_name: Option<String>,
-    pub(crate) family: String,
-    pub(crate) label: String,
-    pub(crate) options: Vec<ItemsDetailResponseAugmentSlotsEntryOptionsEntry>,
-    pub(crate) qualifier: Option<String>,
-    pub(crate) slot_type_id: i64,
-    pub(crate) slot_type_slug: String,
+pub(crate) struct ItemAugmentSocket {
     pub(crate) sort_order: i64,
-    pub(crate) variant: String,
+    pub(crate) label: String,
+    pub(crate) slot_type_slug: String,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct ItemCraftingSlot {
+    pub(crate) sort_order: i64,
+    pub(crate) label: String,
+    pub(crate) slot_type_slug: String,
+    #[schema(schema_with = item_crafting_slot_name)]
+    pub(crate) name: Option<String>,
+    pub(crate) crafting_system: Option<SlotCraftingSystem>,
+    pub(crate) option_set_slug: Option<String>,
+    pub(crate) options: Vec<SocketOption>,
+    #[schema(schema_with = item_crafting_slot_reason)]
+    pub(crate) not_crafting_reason: Option<String>,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct ItemRandomEffect {
+    pub(crate) sort_order: i64,
+    pub(crate) label: String,
+    pub(crate) slot_type_slug: String,
+    pub(crate) option_set_slug: Option<String>,
+    pub(crate) options: Vec<SocketOption>,
+    #[schema(schema_with = item_random_effect_reason)]
+    pub(crate) reason: Option<String>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -2223,7 +2247,9 @@ pub(crate) struct ItemsDetailResponse {
     pub(crate) accepts_sentience: bool,
     pub(crate) adventure_packs: Vec<ItemsDetailResponseAdventurePacksEntry>,
     pub(crate) armor: Option<ItemsDetailResponseArmor>,
-    pub(crate) augment_slots: Vec<ItemsDetailResponseAugmentSlotsEntry>,
+    pub(crate) augment_sockets: Vec<ItemAugmentSocket>,
+    pub(crate) crafting_slots: Vec<ItemCraftingSlot>,
+    pub(crate) random_effects: Vec<ItemRandomEffect>,
     pub(crate) category: String,
     pub(crate) challenge_packs: Vec<ItemsDetailResponseChallengePacksEntry>,
     pub(crate) clickies: Vec<ItemsDetailResponseClickiesEntry>,

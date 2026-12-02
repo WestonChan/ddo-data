@@ -15,23 +15,10 @@ fn fixture_db_in(work_dir: &Path) -> PathBuf {
 
 fn fixture_sample_paths(db_path: &Path) -> Vec<(&'static str, String)> {
     let db = rusqlite::Connection::open(db_path).unwrap();
-    let router = ddo_api::app(ddo_api::AppState::open(db_path).unwrap());
-    let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
     EXAMPLE_REQUESTS
         .iter()
         .map(|request| {
-            let route = ddo_api::v1_response_examples()
-                .iter()
-                .find(|example| example.file_name.strip_suffix(".json") == Some(request.example_name))
-                .unwrap()
-                .route;
-            let path = if ddo_api::request_paths::NestedCollection::for_route(route).unwrap().is_some() {
-                let route = request
-                    .path
-                    .split_once('?')
-                    .map_or_else(|| route.to_string(), |(_, query)| format!("{route}?{query}"));
-                runtime.block_on(ddo_api::request_paths::example_request_path(&router, &route)).unwrap()
-            } else if request.example_name.ends_with("_slug") {
+            let path = if request.example_name.ends_with("_slug") {
                 let (collection, _) = request.path.rsplit_once('/').unwrap();
                 let kind = ddo_model::enums::EntityKind::parse(collection.trim_start_matches("/v1/")).unwrap();
                 let slug = db

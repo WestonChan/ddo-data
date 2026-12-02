@@ -1,0 +1,405 @@
+use super::matching::EffectMatch;
+use crate::db::sql_integer_list;
+use crate::error::ApiError;
+use crate::routes::v1::response_schemas::MatchedChoiceSet;
+use ddo_model::enums::{EffectOwner, SlotTypeKind};
+use rusqlite::Connection;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum ChoiceKind {
+    Augment,
+    Option,
+}
+
+struct SlotChoicePath {
+    kind: ChoiceKind,
+    joins: &'static str,
+    id_column: &'static str,
+}
+
+const FITTING_AUGMENT: SlotChoicePath = SlotChoicePath {
+    kind: ChoiceKind::Augment,
+    joins: "JOIN augment_slots fits ON fits.slot_id = socket.slot_id",
+    id_column: "fits.augment_id",
+};
+
+const OWN_OPTION: SlotChoicePath = SlotChoicePath {
+    kind: ChoiceKind::Option,
+    joins: "JOIN socket_options choice ON choice.set_id = socket.option_set_id",
+    id_column: "choice.id",
+};
+
+const AUGMENT_SOCKET_PATHS: &[SlotChoicePath] = &[FITTING_AUGMENT];
+const CRAFTING_SLOT_PATHS: &[SlotChoicePath] = &[
+    FITTING_AUGMENT,
+    SlotChoicePath {
+        kind: ChoiceKind::Augment,
+        joins: "JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id = socket.slot_id \
+                JOIN crafting_recipes recipe ON recipe.recipe_group_id = recipe_group.id \
+                JOIN crafting_recipe_augments yielded ON yielded.recipe_id = recipe.id",
+        id_column: "yielded.augment_id",
+    },
+    OWN_OPTION,
+    SlotChoicePath {
+        kind: ChoiceKind::Option,
+        joins: "JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id = socket.slot_id \
+                JOIN crafting_recipes recipe ON recipe.recipe_group_id = recipe_group.id \
+                JOIN crafting_recipe_set_options yielded ON yielded.recipe_id = recipe.id",
+        id_column: "yielded.option_id",
+    },
+];
+const RANDOM_EFFECT_PATHS: &[SlotChoicePath] = &[OWN_OPTION];
+
+impl SlotChoicePath {
+    fn source_sql(&self) -> String {
+        format!("FROM item_augment_slots socket {}", self.joins)
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct SlotChoiceScope {
+    pub(super) includes_crafting_slots: bool,
+    pub(super) includes_augment_sockets: bool,
+    pub(super) includes_random_effects: bool,
+}
+
+impl SlotChoiceScope {
+    fn paths(self) -> impl Iterator<Item = (SlotTypeKind, &'static SlotChoicePath)> {
+        SlotTypeKind::ALL.into_iter().flat_map(move |kind| {
+            let (enabled, paths) = match kind {
+                SlotTypeKind::AugmentSocket => (self.includes_augment_sockets, AUGMENT_SOCKET_PATHS),
+                SlotTypeKind::CraftingSlot => (self.includes_crafting_slots, CRAFTING_SLOT_PATHS),
+                SlotTypeKind::RandomEffect => (self.includes_random_effects, RANDOM_EFFECT_PATHS),
+            };
+            paths.iter().filter(move |_| enabled).map(move |path| (kind, path))
+        })
+    }
+
+    fn takes(self, kind: ChoiceKind) -> bool {
+        self.paths().any(|(_, path)| path.kind == kind)
+    }
+
+    pub(super) fn is_enabled(self) -> bool {
+        self.paths().next().is_some()
+    }
+
+    pub(super) fn items_whose_slots_take(self, matches: &ChoiceMatches) -> Vec<String> {
+        self.paths()
+            .filter_map(|(kind, path)| {
+                let ids = matches.for_kind(path.kind).keys().copied().collect::<Vec<_>>();
+                if ids.is_empty() {
+                    return None;
+                }
+                Some(format!(
+                    "i.id IN (SELECT slot_kind.item_id FROM item_slot_kinds slot_kind WHERE slot_kind.kind='{}' \
+                     AND (slot_kind.item_id,slot_kind.sort_order) IN \
+                     (SELECT socket.item_id,socket.sort_order {} WHERE {} IN ({})))",
+                    kind.as_str(),
+                    path.source_sql(),
+                    path.id_column,
+                    sql_integer_list(&ids)
+                ))
+            })
+            .collect()
+    }
+
+    pub(super) fn matched_choices(
+        self,
+        db: &Connection,
+        ids: &[i64],
+        matches: &ChoiceMatches,
+    ) -> Result<BTreeMap<i64, BTreeMap<SlotTypeKind, Vec<Value>>>, ApiError> {
+        let choices = matching_choices(db, ids, self, matches)?;
+        let mut groups = BTreeMap::<(i64, SlotTypeKind, i64), Vec<Value>>::new();
+        for choice in choices {
+            groups.entry((choice.item, choice.slot_kind, choice.slot_order)).or_default().push(choice.first());
+        }
+        let mut result = BTreeMap::<i64, BTreeMap<SlotTypeKind, Vec<Value>>>::new();
+        for ((item, kind, sort_order), choices) in groups {
+            result
+                .entry(item)
+                .or_default()
+                .entry(kind)
+                .or_default()
+                .push(json!({"sort_order":sort_order,"count":choices.len(),"first":choices[0]}));
+        }
+        Ok(result)
+    }
+}
+
+#[derive(Clone, Default)]
+struct ChoiceMatch {
+    effects: BTreeSet<i64>,
+    set: Option<MatchedChoiceSet>,
+}
+
+impl ChoiceMatch {
+    fn extend(&mut self, other: &Self) {
+        self.effects.extend(&other.effects);
+        if let Some(set) = &other.set {
+            if self.set.as_ref().is_none_or(|existing| set.slug < existing.slug) {
+                self.set = Some(set.clone());
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct ChoiceMatches {
+    augments: BTreeMap<i64, ChoiceMatch>,
+    options: BTreeMap<i64, ChoiceMatch>,
+}
+
+impl ChoiceMatches {
+    fn for_kind(&self, kind: ChoiceKind) -> &BTreeMap<i64, ChoiceMatch> {
+        match kind {
+            ChoiceKind::Augment => &self.augments,
+            ChoiceKind::Option => &self.options,
+        }
+    }
+    fn for_kind_mut(&mut self, kind: ChoiceKind) -> &mut BTreeMap<i64, ChoiceMatch> {
+        match kind {
+            ChoiceKind::Augment => &mut self.augments,
+            ChoiceKind::Option => &mut self.options,
+        }
+    }
+    pub(super) fn in_sets(
+        db: &Connection,
+        sets: &BTreeMap<i64, String>,
+        scope: SlotChoiceScope,
+    ) -> Result<Self, ApiError> {
+        let mut result = Self::default();
+        if sets.is_empty() {
+            return Ok(result);
+        }
+        for kind in [ChoiceKind::Augment, ChoiceKind::Option] {
+            if !scope.takes(kind) {
+                continue;
+            }
+            let (table, column, set_column) = match kind {
+                ChoiceKind::Augment => ("set_bonus_augments", "augment_id", "set_id"),
+                ChoiceKind::Option => ("socket_option_set_bonuses", "option_id", "set_bonus_id"),
+            };
+            let sql = format!(
+                "SELECT choice.{column},matched_set.slug,matched_set.name FROM {table} choice JOIN set_bonuses matched_set ON matched_set.id=choice.{set_column} WHERE choice.{set_column} IN ({})",
+                sql_integer_list(&sets.keys().copied().collect::<Vec<_>>())
+            );
+            for row in db.prepare(&sql)?.query_map([], |row| {
+                Ok((row.get::<_, i64>(0)?, MatchedChoiceSet { slug: row.get(1)?, name: row.get(2)? }))
+            })? {
+                let (id, set) = row?;
+                result
+                    .for_kind_mut(kind)
+                    .entry(id)
+                    .or_default()
+                    .extend(&ChoiceMatch { effects: BTreeSet::new(), set: Some(set) });
+            }
+        }
+        Ok(result)
+    }
+    pub(super) fn add_effects(
+        &mut self,
+        db: &Connection,
+        effect: &EffectMatch,
+        scope: SlotChoiceScope,
+    ) -> Result<(), ApiError> {
+        for (kind, owner) in
+            [(ChoiceKind::Augment, EffectOwner::Augment), (ChoiceKind::Option, EffectOwner::SocketOption)]
+        {
+            if !scope.takes(kind) {
+                continue;
+            }
+            for (id, effects) in effect.positions(db, owner, None)? {
+                self.for_kind_mut(kind).entry(id).or_default().effects.extend(effects);
+            }
+        }
+        Ok(())
+    }
+    pub(super) fn extend(&mut self, other: &Self) {
+        for kind in [ChoiceKind::Augment, ChoiceKind::Option] {
+            for (&id, flags) in other.for_kind(kind) {
+                self.for_kind_mut(kind).entry(id).or_default().extend(flags);
+            }
+        }
+    }
+}
+
+const CHOICE_ORDER: &[&str] = &["min_level", "name", "kind", "slug", "option_set_slug", "position"];
+
+struct ChoiceRow {
+    item: i64,
+    slot_order: i64,
+    slot_kind: SlotTypeKind,
+    identity: Value,
+    matched: ChoiceMatch,
+}
+
+impl ChoiceRow {
+    fn first(&self) -> Value {
+        let mut first = self.identity.clone();
+        first.as_object_mut().unwrap().remove("min_level");
+        first["set_slug"] = json!(self.matched.set.as_ref().map(|set| &set.slug));
+        first["set_name"] = json!(self.matched.set.as_ref().map(|set| &set.name));
+        first
+    }
+}
+
+fn matching_choices(
+    db: &Connection,
+    ids: &[i64],
+    scope: SlotChoiceScope,
+    matches: &ChoiceMatches,
+) -> Result<Vec<ChoiceRow>, ApiError> {
+    let mut choices = BTreeMap::<(i64, i64, ChoiceKind, i64), ChoiceRow>::new();
+    for (slot_kind, path) in scope.paths() {
+        let candidates = matches.for_kind(path.kind);
+        if candidates.is_empty() {
+            continue;
+        }
+        let (metadata, columns) = match path.kind {
+            ChoiceKind::Augment => (
+                format!("JOIN augments target ON target.id={}", path.id_column),
+                "target.min_level,target.name,target.slug,NULL,NULL",
+            ),
+            ChoiceKind::Option => (
+                format!(
+                    "JOIN socket_options target ON target.id={} JOIN socket_option_sets owner ON owner.id=target.set_id",
+                    path.id_column
+                ),
+                "target.min_level,target.name,NULL,owner.slug,target.option_order",
+            ),
+        };
+        let sql = format!(
+            "SELECT socket.item_id,socket.sort_order,{}, {columns} {} {metadata} \
+             WHERE (socket.item_id,socket.sort_order) IN \
+                 (SELECT slot_kind.item_id,slot_kind.sort_order FROM item_slot_kinds slot_kind WHERE slot_kind.kind='{}') \
+             AND socket.item_id IN ({}) AND {} IN ({})",
+            path.id_column,
+            path.source_sql(),
+            slot_kind.as_str(),
+            sql_integer_list(ids),
+            path.id_column,
+            sql_integer_list(&candidates.keys().copied().collect::<Vec<_>>())
+        );
+        for row in db.prepare(&sql)?.query_map([], |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, i64>(1)?,
+                row.get::<_, i64>(2)?,
+                row.get::<_, Option<i64>>(3)?,
+                row.get::<_, String>(4)?,
+                row.get::<_, Option<String>>(5)?,
+                row.get::<_, Option<String>>(6)?,
+                row.get::<_, Option<i64>>(7)?,
+            ))
+        })? {
+            let (item, slot_order, id, level, name, slug, owner, position) = row?;
+            choices.entry((item, slot_order, path.kind, id)).or_insert_with(|| ChoiceRow {
+                item,
+                slot_order,
+                slot_kind,
+                matched: candidates[&id].clone(),
+                identity: match path.kind {
+                    ChoiceKind::Augment => json!({"kind":"augment","slug":slug,"name":name,"min_level":level}),
+                    ChoiceKind::Option => json!({"kind":"option","option_set_slug":owner,"position":position,"name":name,"min_level":level}),
+                },
+            });
+        }
+    }
+    let mut choices = choices.into_values().collect::<Vec<_>>();
+    choices.sort_by(|a, b| {
+        (a.item, a.slot_order)
+            .cmp(&(b.item, b.slot_order))
+            .then_with(|| crate::query::compare_fixed_order(&a.identity, &b.identity, CHOICE_ORDER))
+    });
+    Ok(choices)
+}
+
+pub(super) fn any_of(conditions: &[String]) -> String {
+    format!("({})", conditions.join(" OR "))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::query::EffectName;
+    use crate::routes::v1::items::{matching::ItemMatches, slot_collection_key};
+
+    #[test]
+    fn each_kind_matches_the_list_and_counts_distinct_choices_for_every_fixture_item() {
+        let mut db = Connection::open_in_memory().unwrap();
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
+        ddo_etl::tree::build_from_data(&data, &mut db).unwrap();
+        let all = crate::db::json_rows(&db, "SELECT id,slug FROM items ORDER BY id", []).unwrap();
+        let ids = all.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
+        for crafting in [false, true] {
+            for color in [false, true] {
+                for random in [false, true] {
+                    let scope = SlotChoiceScope {
+                        includes_crafting_slots: crafting,
+                        includes_augment_sockets: color,
+                        includes_random_effects: random,
+                    };
+                    for (bonus, set, tiers) in [
+                        (Some("Constitution"), None, false),
+                        (Some("Healing Amplification"), None, false),
+                        (Some("Accuracy"), None, false),
+                        (None, Some("Fabricator's Ingenuity"), false),
+                        (None, Some("Perfect Silence"), false),
+                        (Some("Sneak Attack Dice"), None, true),
+                    ] {
+                        let bonuses = bonus.into_iter().map(|name| EffectName(name.to_string())).collect::<Vec<_>>();
+                        let sets = set.into_iter().map(str::to_string).collect::<Vec<_>>();
+                        let matches = ItemMatches::resolve(&db, &bonuses, &sets, tiers, scope, false, false).unwrap();
+                        let sql = format!("SELECT i.id FROM items i WHERE {}", matches.conditions().join(" AND "));
+                        let listed = db
+                            .prepare(&sql)
+                            .unwrap()
+                            .query_map([], |row| row.get::<_, i64>(0))
+                            .unwrap()
+                            .collect::<Result<BTreeSet<_>, _>>()
+                            .unwrap();
+                        let choices = matching_choices(&db, &ids, scope, &matches.choices).unwrap();
+                        let mut rows = all.clone();
+                        matches.attach(&db, &mut rows).unwrap();
+                        for row in rows {
+                            let id = row["id"].as_i64().unwrap();
+                            let evidence = &row["matched"];
+                            let any = evidence
+                                .as_object()
+                                .unwrap()
+                                .values()
+                                .any(|value| !value.as_array().unwrap().is_empty());
+                            assert_eq!(listed.contains(&id),any,"{}: bonus={bonus:?},set={set:?},crafting={crafting},color={color},random={random}: {evidence}",row["slug"]);
+                            for (kind, enabled) in [
+                                (SlotTypeKind::AugmentSocket, color),
+                                (SlotTypeKind::CraftingSlot, crafting),
+                                (SlotTypeKind::RandomEffect, random),
+                            ] {
+                                let slots = evidence[slot_collection_key(kind)].as_array().unwrap();
+                                assert!(enabled || slots.is_empty(), "disabled {}", kind.as_str());
+                                let mut expected = BTreeMap::<i64, Vec<&ChoiceRow>>::new();
+                                for choice in
+                                    choices.iter().filter(|choice| choice.item == id && choice.slot_kind == kind)
+                                {
+                                    expected.entry(choice.slot_order).or_default().push(choice);
+                                }
+                                assert_eq!(slots.len(), expected.len());
+                                for slot in slots {
+                                    let choices = &expected[&slot["sort_order"].as_i64().unwrap()];
+                                    let distinct = choices
+                                        .iter()
+                                        .map(|choice| choice.first().to_string())
+                                        .collect::<BTreeSet<_>>();
+                                    assert_eq!(slot["count"], distinct.len());
+                                    assert_eq!(slot["first"], choices[0].first());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -453,14 +453,6 @@ pub(crate) fn query_parameter<T: PartialSchema>(name: &str, description: &str) -
         .build()
 }
 
-pub(crate) struct FixedOrderParameters;
-
-impl IntoParams for FixedOrderParameters {
-    fn into_params(_: impl Fn() -> Option<ParameterIn>) -> Vec<Parameter> {
-        common_list_parameters().into_iter().filter(|parameter| parameter.name != "sort").collect()
-    }
-}
-
 const SORT_DESCRIPTION: &str =
     "Repeat `sort` in priority order; prefix `-` for descending; nulls sort last; an invalid field returns 400";
 

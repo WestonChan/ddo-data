@@ -187,7 +187,9 @@
       "weapon_class": null
     }
   ],
+  "crafting_system": null,
   "family": "standard",
+  "kind": "augment_socket",
   "label": "sun",
   "not_crafting_reason": null,
   "option_sets": [],

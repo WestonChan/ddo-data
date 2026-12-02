@@ -103,18 +103,39 @@ pub(crate) fn sql_integer_list(ids: &[i64]) -> String {
     }
 }
 
+pub(crate) fn socket_kind_fields(row: &Value) -> serde_json::Map<String, Value> {
+    row["classification"].as_object().expect("socket classification is an object").clone()
+}
+
 pub(crate) fn socket_json(row: &Value) -> Value {
-    serde_json::json!({
+    let mut socket = serde_json::json!({
         "slot_type_id": row["id"], "slot_type_slug": row["slug"], "label": row["label"],
         "family": row["family"], "variant": row["variant"], "qualifier": row["qualifier"]
-    })
+    });
+    socket.as_object_mut().unwrap().extend(socket_kind_fields(row));
+    socket
+}
+
+pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, ApiError> {
+    Ok(json_rows(db,
+        "SELECT slot.id,slot.slug,slot.label,slot.family,slot.variant,slot.qualifier,
+                slot.not_crafting_reason,recipe_group.name AS recipe_group_name,
+                kind.kind,system.slug AS system_slug,system.name AS system_name
+         FROM augment_slot_types slot
+         JOIN slot_type_kinds kind ON kind.slot_id=slot.id
+         LEFT JOIN crafting_systems system ON system.id=kind.crafting_system_id
+         LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id=slot.id", [])?
+        .into_iter()
+        .map(|mut row| {
+            row["classification"] = serde_json::json!({"kind":row["kind"],"crafting_system":
+                if row["system_slug"].is_null() { Value::Null } else { serde_json::json!({"slug":row["system_slug"],"name":row["system_name"]}) }});
+            (row["id"].as_i64().expect("socket id"), row)
+        })
+        .collect())
 }
 
 pub(crate) fn sockets_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, ApiError> {
-    Ok(json_rows(db, "SELECT id,slug,label,family,variant,qualifier FROM augment_slot_types", [])?
-        .into_iter()
-        .map(|row| (row["id"].as_i64().expect("socket id"), socket_json(&row)))
-        .collect())
+    Ok(socket_types_by_id(db)?.into_iter().map(|(id, row)| (id, socket_json(&row))).collect())
 }
 
 pub(crate) fn grouped_rows(db: &Connection, ids: &[i64], sql: &str) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {

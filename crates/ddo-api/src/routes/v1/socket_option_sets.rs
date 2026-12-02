@@ -28,17 +28,6 @@ pub(super) fn options_for_sets(db: &Connection, ids: &[i64]) -> Result<BTreeMap<
     Ok(result)
 }
 
-pub(super) fn options_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Value>, ApiError> {
-    let mut result = BTreeMap::new();
-    for mut row in options_where(db, "o.id", ids)? {
-        let fields = row.as_object_mut().unwrap();
-        let id = fields.remove("option_id").unwrap().as_i64().unwrap();
-        fields.remove("set_id");
-        result.insert(id, row);
-    }
-    Ok(result)
-}
-
 fn options_where(db: &Connection, selector: &str, ids: &[i64]) -> Result<Vec<Value>, ApiError> {
     let mut options=json_rows(db,&format!("SELECT o.set_id,o.id AS option_id,o.name,o.description,o.min_level,o.icon,
         (SELECT t.label FROM socket_option_grants g JOIN augment_slot_types t ON t.id=g.slot_id WHERE g.option_id=o.id ORDER BY g.sort_order LIMIT 1) AS grants_slot

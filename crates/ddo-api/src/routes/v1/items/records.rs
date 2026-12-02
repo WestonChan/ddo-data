@@ -99,28 +99,51 @@ pub(super) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
     }
     attach_rows(&mut items, "notes", notes_for_owners(db, "items", ids)?);
 
-    let sockets = crate::db::sockets_by_id(db)?;
+    let socket_types = crate::db::socket_types_by_id(db)?;
     let mut slots = grouped_rows(
         db,
         ids,
-        "SELECT socket.item_id AS owner_id,socket.sort_order,socket.slot_id,
-        sets.id AS option_set_id,sets.slug AS option_set_slug,sets.name AS option_set_name
-        FROM item_augment_slots socket LEFT JOIN socket_option_sets sets ON sets.id=socket.option_set_id
+        "SELECT socket.item_id AS owner_id,socket.sort_order,socket.slot_id,kind.kind,
+        sets.id AS option_set_id,sets.slug AS option_set_slug
+        FROM item_augment_slots socket
+        JOIN item_slot_kinds kind ON kind.item_id=socket.item_id AND kind.sort_order=socket.sort_order
+        LEFT JOIN socket_option_sets sets ON sets.id=socket.option_set_id
         WHERE socket.item_id IN ({ids}) ORDER BY socket.item_id,socket.sort_order",
     )?;
     let set_ids = slots.values().flatten().filter_map(|slot| slot["option_set_id"].as_i64()).collect::<Vec<_>>();
     let options = super::super::socket_option_sets::options_for_sets(db, &set_ids)?;
     for (item_id, item) in &mut items {
-        let mut item_slots = slots.remove(item_id).unwrap_or_default();
-        for slot in &mut item_slots {
-            let slot_id = slot["slot_id"].as_i64().unwrap();
-            let choices = slot["option_set_id"].as_i64().and_then(|id| options.get(&id)).cloned().unwrap_or_default();
-            let fields = slot.as_object_mut().unwrap();
-            fields.remove("slot_id");
-            fields.extend(sockets[&slot_id].as_object().unwrap().clone());
-            fields.insert("options".into(), Value::Array(choices));
+        for kind in ddo_model::enums::SlotTypeKind::ALL {
+            item[super::slot_collection_key(kind)] = Value::Array(Vec::new());
         }
-        item["augment_slots"] = Value::Array(item_slots);
+        for slot in slots.remove(item_id).unwrap_or_default() {
+            let slot_type = &socket_types[&slot["slot_id"].as_i64().unwrap()];
+            let kind = ddo_model::enums::SlotTypeKind::parse(slot["kind"].as_str().unwrap())
+                .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("unknown slot kind {}", slot["kind"])))?;
+            let mut row = serde_json::json!({"sort_order":slot["sort_order"],"label":slot_type["label"],"slot_type_slug":slot_type["slug"]});
+            if kind != ddo_model::enums::SlotTypeKind::AugmentSocket {
+                row["option_set_slug"] = slot["option_set_slug"].clone();
+                row["options"] = Value::Array(
+                    slot["option_set_id"].as_i64().and_then(|id| options.get(&id)).cloned().unwrap_or_default(),
+                );
+            }
+            match kind {
+                ddo_model::enums::SlotTypeKind::AugmentSocket => {}
+                ddo_model::enums::SlotTypeKind::CraftingSlot => {
+                    row["name"] = slot_type["recipe_group_name"].clone();
+                    row["crafting_system"] = slot_type["classification"]["crafting_system"].clone();
+                    row["not_crafting_reason"] = if row["crafting_system"].is_null() {
+                        slot_type["not_crafting_reason"].clone()
+                    } else {
+                        Value::Null
+                    };
+                }
+                ddo_model::enums::SlotTypeKind::RandomEffect => {
+                    row["reason"] = slot_type["not_crafting_reason"].clone();
+                }
+            }
+            item[super::slot_collection_key(kind)].as_array_mut().unwrap().push(row);
+        }
     }
 
     attach_rows(

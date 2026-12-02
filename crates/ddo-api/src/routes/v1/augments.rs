@@ -67,16 +67,6 @@ pub(super) fn attach_augment_collections(db: &rusqlite::Connection, augments: &m
     Ok(())
 }
 
-pub(super) fn augments_by_ids(db: &rusqlite::Connection, ids: &[i64]) -> Result<Vec<Value>, ApiError> {
-    let mut rows = json_rows(
-        db,
-        &format!("SELECT {AUGMENT_COLUMNS} FROM augments a WHERE a.id IN ({})", sql_integer_list(ids)),
-        [],
-    )?;
-    attach_augment_collections(db, &mut rows)?;
-    Ok(rows)
-}
-
 pub(super) fn augments_fitting_socket(db: &rusqlite::Connection, slot_id: i64) -> Result<Vec<Value>, ApiError> {
     let mut augments = json_rows(db,&format!("SELECT {AUGMENT_COLUMNS} FROM augments a JOIN augment_slots fits ON fits.augment_id=a.id WHERE fits.slot_id=?1 ORDER BY a.name,a.min_level,a.slug"),[slot_id])?;
     attach_augment_collections(db, &mut augments)?;

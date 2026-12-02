@@ -4,32 +4,16 @@
       "accepts_sentience": false,
       "adventure_packs": [],
       "armor": null,
-      "augment_slots": [
+      "augment_sockets": [
         {
-          "family": "standard",
           "label": "green",
-          "option_set_id": null,
-          "option_set_name": null,
-          "option_set_slug": null,
-          "options": [],
-          "qualifier": null,
-          "slot_type_id": 1769112694563431,
           "slot_type_slug": "green",
-          "sort_order": 0,
-          "variant": "green"
+          "sort_order": 0
         },
         {
-          "family": "standard",
           "label": "yellow",
-          "option_set_id": null,
-          "option_set_name": null,
-          "option_set_slug": null,
-          "options": [],
-          "qualifier": null,
-          "slot_type_id": 1357484692219291,
           "slot_type_slug": "yellow",
-          "sort_order": 1,
-          "variant": "yellow"
+          "sort_order": 1
         }
       ],
       "category": "Jewelry",
@@ -45,6 +29,7 @@
           "spell_slug": null
         }
       ],
+      "crafting_slots": [],
       "crafting_systems": [],
       "description": "A large brass ring bearing demonic script. The metal is warm to the touch and\nappears to shrink to fit your finger.",
       "drop_location": "Chains of Flame, Valgrim Forge-Bound 's Chest",
@@ -130,13 +115,15 @@
       "is_minor_artifact": false,
       "item_type": null,
       "matched": {
+        "augment_sockets": [],
+        "crafting_slots": [],
         "effects": [
           0,
           5
         ],
+        "random_effects": [],
         "set_tiers": [],
-        "sets": [],
-        "sockets": []
+        "sets": []
       },
       "material": "Gold",
       "minimum_level": 11,
@@ -217,6 +204,7 @@
         }
       ],
       "race_required": null,
+      "random_effects": [],
       "sagas": [],
       "set": {
         "icon": "Menechtarun",
@@ -276,24 +264,17 @@
       "accepts_sentience": false,
       "adventure_packs": [],
       "armor": null,
-      "augment_slots": [
+      "augment_sockets": [
         {
-          "family": "standard",
           "label": "blue",
-          "option_set_id": null,
-          "option_set_name": null,
-          "option_set_slug": null,
-          "options": [],
-          "qualifier": null,
-          "slot_type_id": 1347619477428085,
           "slot_type_slug": "blue",
-          "sort_order": 0,
-          "variant": "blue"
+          "sort_order": 0
         }
       ],
       "category": "Jewelry",
       "challenge_packs": [],
       "clickies": [],
+      "crafting_slots": [],
       "crafting_systems": [],
       "description": "Delight in your brutality.",
       "drop_location": "The Hobgoblin Horde, End chest",
@@ -379,12 +360,14 @@
       "is_minor_artifact": false,
       "item_type": null,
       "matched": {
+        "augment_sockets": [],
+        "crafting_slots": [],
         "effects": [
           0
         ],
+        "random_effects": [],
         "set_tiers": [],
-        "sets": [],
-        "sockets": []
+        "sets": []
       },
       "material": "Gem",
       "minimum_level": 21,
@@ -414,6 +397,7 @@
         }
       ],
       "race_required": null,
+      "random_effects": [],
       "sagas": [],
       "set": null,
       "set_name": null,

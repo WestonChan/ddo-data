@@ -8,7 +8,6 @@ const ROUTE_EXTRACTORS: &[(&str, &str)] = &[
     ("ApiQuery", "crate::query::ApiQuery"),
     ("ApiFilterQuery", "crate::query::ApiFilterQuery"),
     ("EntityPath", "crate::entity_slugs::EntityPath"),
-    ("ItemSocketPath", "crate::entity_slugs::ItemSocketPath"),
 ];
 
 const ROUTER_ASSEMBLY_METHODS: &[&str] = &["merge", "nest", "nest_service"];
@@ -200,10 +199,13 @@ fn route_extractor_findings(source: &str, path: &Path) -> Vec<(usize, String)> {
                     }))
         });
         if !is_allowed {
-            parsed.findings.push((argument.offset, format!(
-                "handler {} argument {} must use State, ApiQuery, ApiFilterQuery, EntityPath or ItemSocketPath from its canonical module",
+            parsed.findings.push((
+                argument.offset,
+                format!(
+                "handler {} argument {} must use State, ApiQuery, ApiFilterQuery, EntityPath from its canonical module",
                 argument.handler, argument.argument
-            )));
+            ),
+            ));
         }
     }
     for (offset, registration) in &parsed.registrations {
@@ -616,33 +618,97 @@ use crate::entity_slugs::EntityPath;";
             ("raw identifier", "type r#EntityPath = axum::http::Uri;", "declaration"),
             ("trait implementation", "impl axum::extract::FromRequestParts<AppState> for Raw {}", "implementation"),
             ("request implementation", "impl FromRequest<AppState> for Raw {}", "implementation"),
-            ("renamed trait", "use axum::extract::FromRequestParts as ReadRequest; impl ReadRequest<AppState> for Raw {}", "implementation"),
+            (
+                "renamed trait",
+                "use axum::extract::FromRequestParts as ReadRequest; impl ReadRequest<AppState> for Raw {}",
+                "implementation",
+            ),
             ("foreign handler", "fn router() { routes!(crate::other::listing); }", "registration"),
-            ("sync handler", "fn listing(uri: Uri) -> impl Future<Output = ()> { async {} } fn router() { routes!(listing); }", "registration"),
+            (
+                "sync handler",
+                "fn listing(uri: Uri) -> impl Future<Output = ()> { async {} } fn router() { routes!(listing); }",
+                "registration",
+            ),
             ("missing handler", "fn router() { routes!(listing); }", "registration"),
-            ("macro handler", "macro_rules! listing { () => { async fn listing(uri: Uri) {} } } listing!(); fn router() { routes!(listing); }", "registration"),
-            ("macro named handler", "macro_rules! listing { ($name:ident) => { async fn $name(uri: Uri) {} } } listing!(listing); fn router() { routes!(listing); }", "registration"),
-            ("multiple registrations", "async fn listing(State(state): State<AppState>) {} fn router() { routes!(listing, missing); }", "registration"),
+            (
+                "macro handler",
+                "macro_rules! listing { () => { async fn listing(uri: Uri) {} } } listing!(); fn router() { routes!(listing); }",
+                "registration",
+            ),
+            (
+                "macro named handler",
+                "macro_rules! listing { ($name:ident) => { async fn $name(uri: Uri) {} } } listing!(listing); fn router() { routes!(listing); }",
+                "registration",
+            ),
+            (
+                "multiple registrations",
+                "async fn listing(State(state): State<AppState>) {} fn router() { routes!(listing, missing); }",
+                "registration",
+            ),
             ("multiline registration", "fn router() { routes!\n(\ncrate::other::listing\n); }", "registration"),
             ("gated handler", "#[cfg(feature = \"extra\")] async fn listing(uri: Uri) {}", "argument"),
             ("nested module", "mod nested { async fn listing(uri: Uri) {} }", "argument"),
-            ("after tests", "#[cfg(test)] mod tests { async fn ignored(uri: Uri) {} } async fn listing(uri: Uri) {}", "argument"),
+            (
+                "after tests",
+                "#[cfg(test)] mod tests { async fn ignored(uri: Uri) {} } async fn listing(uri: Uri) {}",
+                "argument",
+            ),
             ("test-only decoy", "#[cfg(test)] async fn listing() {} fn router() { routes!(listing); }", "registration"),
-            ("nested decoy", "mod nested { async fn listing() {} } use elsewhere::listing; fn router() { routes!(listing); }", "registration"),
+            (
+                "nested decoy",
+                "mod nested { async fn listing() {} } use elsewhere::listing; fn router() { routes!(listing); }",
+                "registration",
+            ),
             ("generic shadow", "async fn listing<State>(State(uri): State) {}", "declaration"),
             ("namespace shadow", "mod axum { pub mod extract { pub type State = Uri; } }", "declaration"),
             ("namespace alias", "use other as axum;", "import"),
-            ("nested glob shadow", "mod nested { use other::*; async fn listing(state: State<AppState>) {} }", "argument"),
-            ("direct route", "fn router() { OpenApiRouter::new().route(\"/probe\", get(|uri: Uri| async {})); }", "registration"),
+            (
+                "nested glob shadow",
+                "mod nested { use other::*; async fn listing(state: State<AppState>) {} }",
+                "argument",
+            ),
+            (
+                "direct route",
+                "fn router() { OpenApiRouter::new().route(\"/probe\", get(|uri: Uri| async {})); }",
+                "registration",
+            ),
             ("associated merge", "fn router() { OpenApiRouter::merge(router, foreign::router()); }", "router assembly"),
-            ("associated nest service", "fn router() { OpenApiRouter::nest_service(router, \"/raw\", service); }", "router assembly"),
-            ("assembly function alias", "fn router() { let attach = OpenApiRouter::merge; attach(router, foreign::router()); }", "router assembly"),
+            (
+                "associated nest service",
+                "fn router() { OpenApiRouter::nest_service(router, \"/raw\", service); }",
+                "router assembly",
+            ),
+            (
+                "assembly function alias",
+                "fn router() { let attach = OpenApiRouter::merge; attach(router, foreign::router()); }",
+                "router assembly",
+            ),
             ("constructed routes", "fn router() { OpenApiRouter::new().routes(other::routes()); }", "registration"),
-            ("renamed registration macro", "use utoipa_axum::routes as register; fn router() { register!(other); }", "registration"),
-            ("shadowed handler", "async fn listing() {} fn router() { let listing = |uri: Uri| async {}; routes!(listing); }", "registration"),
-            ("shadowed handler import", "async fn listing() {} fn router() { use other::listing; routes!(listing); }", "registration"),
-            ("shadowed sync handler", "async fn listing() {} fn router() { fn listing(uri: Uri) -> impl Future<Output = ()> { async {} } routes!(listing); }", "registration"),
-            ("macro parameter handler", "macro_rules! make_handler { ($name:ident) => { async fn $name(uri: Uri) {} } }", "argument"),
+            (
+                "renamed registration macro",
+                "use utoipa_axum::routes as register; fn router() { register!(other); }",
+                "registration",
+            ),
+            (
+                "shadowed handler",
+                "async fn listing() {} fn router() { let listing = |uri: Uri| async {}; routes!(listing); }",
+                "registration",
+            ),
+            (
+                "shadowed handler import",
+                "async fn listing() {} fn router() { use other::listing; routes!(listing); }",
+                "registration",
+            ),
+            (
+                "shadowed sync handler",
+                "async fn listing() {} fn router() { fn listing(uri: Uri) -> impl Future<Output = ()> { async {} } routes!(listing); }",
+                "registration",
+            ),
+            (
+                "macro parameter handler",
+                "macro_rules! make_handler { ($name:ident) => { async fn $name(uri: Uri) {} } }",
+                "argument",
+            ),
         ] {
             probes.push((label.to_string(), source.to_string(), expected));
         }

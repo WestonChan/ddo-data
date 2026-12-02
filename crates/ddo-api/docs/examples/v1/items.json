@@ -10,13 +10,15 @@
       "is_rare": false,
       "item_type": null,
       "matched": {
+        "augment_sockets": [],
+        "crafting_slots": [],
         "effects": [
           0,
           5
         ],
+        "random_effects": [],
         "set_tiers": [],
-        "sets": [],
-        "sockets": []
+        "sets": []
       },
       "minimum_level": 11,
       "name": "Ring of Baphomet",
@@ -38,12 +40,14 @@
       "is_rare": false,
       "item_type": null,
       "matched": {
+        "augment_sockets": [],
+        "crafting_slots": [],
         "effects": [
           0
         ],
+        "random_effects": [],
         "set_tiers": [],
-        "sets": [],
-        "sockets": []
+        "sets": []
       },
       "minimum_level": 21,
       "name": "Ring of Brutal Force",
@@ -63,12 +67,14 @@
       "is_rare": false,
       "item_type": null,
       "matched": {
+        "augment_sockets": [],
+        "crafting_slots": [],
         "effects": [
           0
         ],
+        "random_effects": [],
         "set_tiers": [],
-        "sets": [],
-        "sockets": []
+        "sets": []
       },
       "minimum_level": 21,
       "name": "Ring of Crystalline Vanity",

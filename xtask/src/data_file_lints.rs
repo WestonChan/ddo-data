@@ -386,18 +386,32 @@ pub fn deny_separate_cost_line_readers(api_root: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub fn deny_separate_socket_choice_joins(api_root: &Path) -> anyhow::Result<()> {
-    let owner = api_root.join("routes/v1/items/socket_choices.rs");
+pub fn deny_separate_slot_choice_readers(api_root: &Path) -> anyhow::Result<()> {
+    let owner = api_root.join("routes/v1/items/slot_choices.rs");
     let mut findings = Vec::new();
     for entry in WalkDir::new(api_root) {
         let entry = entry?;
         let path = entry.path();
-        if path == owner || path.extension().is_none_or(|extension| extension != "rs") {
+        if path.extension().is_none_or(|extension| extension != "rs") {
             continue;
         }
         let source = std::fs::read_to_string(path)?;
-        for (offset, token) in code_tokens(&source) {
+        let tokens = code_tokens(&source);
+        let tests_start = test_code_start(&tokens, false);
+        for (offset, token) in tokens {
             let Some(literal) = decoded_string_literal(token) else { continue };
+            if offset < tests_start
+                && (literal == "standard" || literal.contains("'standard'") || literal.contains("is_rolled_on_drop"))
+            {
+                let line = source[..offset].matches('\n').count() + 1;
+                findings.push(format!(
+                    "{}:{line}: read slot kinds through slot_type_kinds or item_slot_kinds",
+                    path.display()
+                ));
+            }
+            if path == owner {
+                continue;
+            }
             let words = literal
                 .split(|letter: char| !letter.is_ascii_alphanumeric() && letter != '_')
                 .filter(|word| !word.is_empty())
@@ -422,8 +436,7 @@ pub fn deny_separate_socket_choice_joins(api_root: &Path) -> anyhow::Result<()> 
                 })
             {
                 let line = source[..offset].matches('\n').count() + 1;
-                findings
-                    .push(format!("{}:{line}: read socket choices through items/socket_choices.rs", path.display()));
+                findings.push(format!("{}:{line}: read socket choices through items/slot_choices.rs", path.display()));
             }
         }
     }
@@ -790,9 +803,31 @@ mod tests {
     }
 
     #[test]
+    fn slot_type_classification_has_no_api_copy() {
+        let root = tempfile::tempdir().unwrap();
+        let copied = root.path().join("copied.rs");
+        let mut accepted = Vec::new();
+        for source in [
+            r#"const SQL: &str = "SELECT id FROM augment_slot_types WHERE family='standard'";"#,
+            r#"const SQL: &str = "SELECT id FROM augment_slot_types WHERE is_rolled_on_drop";"#,
+            r#"fn copied(row: serde_json::Value) -> bool { row["family"] == "standard" }"#,
+        ] {
+            std::fs::write(&copied, source).unwrap();
+            match deny_separate_slot_choice_readers(root.path()) {
+                Ok(()) => accepted.push(source),
+                Err(error) => assert!(
+                    error.to_string().contains("copied.rs:1") && error.to_string().contains("read slot kinds through"),
+                    "{error}"
+                ),
+            }
+        }
+        assert!(accepted.is_empty(), "classification bypasses accepted: {accepted:?}");
+    }
+
+    #[test]
     fn socket_choice_joins_have_one_api_owner() {
         let root = tempfile::tempdir().unwrap();
-        let owner = root.path().join("routes/v1/items/socket_choices.rs");
+        let owner = root.path().join("routes/v1/items/slot_choices.rs");
         std::fs::create_dir_all(owner.parent().unwrap()).unwrap();
         let copied = root.path().join("copied.rs");
         for sql in [
@@ -801,7 +836,7 @@ mod tests {
             "SELECT socket.option_set_id FROM item_augment_slots socket LEFT JOIN socket_option_sets options ON options.id=socket.option_set_id",
         ] {
             std::fs::write(&copied, format!("const SQL: &str = {sql:?};")).unwrap();
-            deny_separate_socket_choice_joins(root.path()).unwrap();
+            deny_separate_slot_choice_readers(root.path()).unwrap();
         }
         std::fs::remove_file(&copied).unwrap();
         for table in [
@@ -815,10 +850,10 @@ mod tests {
             let sql = format!("SELECT socket.item_id FROM item_augment_slots socket JOIN {table} choice ON 1");
             let declaration = format!("const SQL: &str = {sql:?};");
             std::fs::write(&owner, &declaration).unwrap();
-            deny_separate_socket_choice_joins(root.path()).unwrap();
+            deny_separate_slot_choice_readers(root.path()).unwrap();
             std::fs::write(&copied, &declaration).unwrap();
-            let error = deny_separate_socket_choice_joins(root.path()).unwrap_err().to_string();
-            assert!(error.contains("copied.rs:1") && error.contains("socket_choices.rs"), "{table}: {error}");
+            let error = deny_separate_slot_choice_readers(root.path()).unwrap_err().to_string();
+            assert!(error.contains("copied.rs:1") && error.contains("slot_choices.rs"), "{table}: {error}");
             std::fs::remove_file(&copied).unwrap();
         }
     }
