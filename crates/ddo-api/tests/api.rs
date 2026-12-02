@@ -5957,37 +5957,65 @@ async fn crafting_systems_list_their_families_and_counts() {
 }
 
 #[tokio::test]
-async fn item_socket_options_read_through_sets_and_carry_the_recipes_that_price_them() {
-    let (_, _, original) = get("/v1/items/celestial-emerald-ring").await;
-    let state = fixture_state_with_data_edits("uniform-option-pricing", |root| {
-        let path = root.join("packs/shared/crafting/nearly-finished/crafting.toml");
-        let mut contents = std::fs::read_to_string(&path).unwrap();
-        contents
-            .push_str("\n[[recipe]]\noption = \"Uniform choice\"\ntier = \"legendary\"\nstep = \"Nearly Finished\"\n");
-        std::fs::write(path, contents).unwrap();
-    });
-    let (status, _, item) = get_from(state, "/v1/items/celestial-emerald-ring").await;
-    assert_eq!(status, StatusCode::OK);
-    let original_socket = original["augment_slots"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|socket| socket["label"] == "crafting: nearly finished")
-        .unwrap();
-    let socket = item["augment_slots"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|socket| socket["label"] == "crafting: nearly finished")
-        .unwrap();
-    for (before, option) in
-        original_socket["options"].as_array().unwrap().iter().zip(socket["options"].as_array().unwrap())
-    {
-        let expected = if option["name"] == "+8 Constitution" { "Choose Constitution" } else { "Uniform choice" };
-        assert_eq!(option["crafting"].as_array().unwrap().len(), 1);
-        assert_eq!(option["crafting"][0]["option"], expected);
-        if expected == "Uniform choice" {
-            assert_eq!(before["crafting"], serde_json::json!([]));
+async fn socket_options_use_linked_recipes_or_one_unlinked_step_recipe() {
+    for unlinked_count in 0..=2 {
+        let state = fixture_state_with_data_edits(&format!("option-pricing-{unlinked_count}"), |root| {
+            let path = root.join("packs/shared/crafting/nearly-finished/crafting.toml");
+            let mut contents = std::fs::read_to_string(&path).unwrap();
+            for index in 0..unlinked_count {
+                contents.push_str(&format!(
+                    "\n[[recipe]]\noption = \"Uniform choice {index}\"\ntier = \"legendary\"\nstep = \"Nearly Finished\"\n"
+                ));
+            }
+            contents.push_str("\n[[recipe]]\noption = \"Other step\"\ntier = \"legendary\"\nstep = \"Almost There\"\n");
+            std::fs::write(path, contents).unwrap();
+        });
+        let (status, _, item) = get_from(state.clone(), "/v1/items/celestial-emerald-ring").await;
+        assert_eq!(status, StatusCode::OK);
+        let socket = item["augment_slots"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|socket| socket["label"] == "crafting: nearly finished")
+            .unwrap();
+        let options = socket["options"].as_array().unwrap();
+        assert!(options.len() > 1);
+        for option in options {
+            let expected = if option["name"] == "+8 Constitution" {
+                vec!["Choose Constitution"]
+            } else if unlinked_count == 1 {
+                vec!["Uniform choice 0"]
+            } else {
+                vec![]
+            };
+            let recipes = option["crafting"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|recipe| recipe["option"].as_str().unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(recipes, expected, "{} with {unlinked_count} unlinked step recipes", option["name"]);
+        }
+        let set_path = format!("/v1/socket-option-sets/{}", socket["option_set_slug"].as_str().unwrap());
+        let (status, _, set) = get_from(state.clone(), &set_path).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(set["options"], socket["options"]);
+        let choices_path =
+            format!("/v1/items/celestial-emerald-ring/sockets/{}/choices?limit=10000", socket["sort_order"]);
+        let (status, _, choices) = get_from(state, &choices_path).await;
+        assert_eq!(status, StatusCode::OK);
+        for (position, option) in options.iter().enumerate() {
+            let choice = choices["choices"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|choice| {
+                    choice["kind"] == "option"
+                        && choice["option_set_slug"] == socket["option_set_slug"]
+                        && choice["position"] == position
+                })
+                .unwrap();
+            assert_eq!(choice["crafting"], option["crafting"]);
         }
     }
 }

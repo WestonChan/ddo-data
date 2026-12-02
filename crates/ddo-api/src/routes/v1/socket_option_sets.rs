@@ -61,7 +61,9 @@ fn options_where(db: &Connection, selector: &str, ids: &[i64]) -> Result<Vec<Val
         WHERE o.id IN ({ids}) AND (
           EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id AND price.recipe_id=r.id)
           OR (NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id)
-              AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=r.id)))
+              AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=r.id)
+              AND NOT EXISTS (SELECT 1 FROM crafting_recipes other WHERE other.step_id=step.id AND other.id<>r.id
+                  AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=other.id))))
         ORDER BY o.id,system.name,r.sort_order")?;
     for option in &mut options {
         let id = option["option_id"].as_i64().unwrap();
