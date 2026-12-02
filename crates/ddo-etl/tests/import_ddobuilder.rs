@@ -2528,6 +2528,53 @@ fn wiki_item_fixtures_cover_every_nested_record_array() {
 }
 
 #[test]
+fn crafting_slot_order_survives_export_and_both_xml_builds() {
+    let ours = fixture::database(|root| {
+        for (slug, order) in [("catalyst-crafting", "any"), ("heroic-green-steel", "sequential")] {
+            let path = root.join(format!("packs/shared/crafting/{slug}/crafting.toml"));
+            let original = std::fs::read_to_string(&path).unwrap();
+            std::fs::write(path, format!("slot_order='{order}'\n{original}")).unwrap();
+        }
+    });
+    let orders = |db: &Connection| {
+        db.prepare("SELECT name,slot_order FROM crafting_systems ORDER BY name")
+            .unwrap()
+            .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap()
+    };
+    let expected = orders(&ours);
+    let rebuilt = fixture::database(|root| {
+        tree::export_database(&ours, root).unwrap();
+    });
+    assert_eq!(orders(&rebuilt), expected);
+    let scratch = tempfile::tempdir().unwrap();
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let source = scratch.path().join("source");
+    copy_tree(&fixtures.join("DataFiles"), &source);
+    copy_data_icons_into_source(&fixtures.join("data"), &source, scratch.path());
+    let version = DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-12-02T00:00:00Z".into() };
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let corrections = Corrections::from_database(&ours).unwrap();
+    for previous in [true, false] {
+        let mut xml = Connection::open_in_memory().unwrap();
+        let writer = if previous { build::build_previous_database } else { build::build_database };
+        writer(fixture::groupings(), &source, &wiki, &corrections, &mut xml, &version).unwrap();
+        assert_eq!(orders(&xml), expected, "raw XML build, previous={previous}");
+        let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
+            &source,
+            &ours,
+            &version,
+            previous,
+            &scratch.path().join(if previous { "previous" } else { "new" }),
+        )
+        .unwrap();
+        assert_eq!(orders(&normalized.db), expected, "previous={previous}");
+    }
+}
+
+#[test]
 fn wiki_item_arrays_survive_both_xml_builds() {
     let ours = fixture::database(write_wiki_item_fixtures);
     let scratch = tempfile::tempdir().unwrap();

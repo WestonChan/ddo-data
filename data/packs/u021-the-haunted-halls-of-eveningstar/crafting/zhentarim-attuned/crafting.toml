@@ -1,6 +1,7 @@
 name = "Zhentarim Attuned"
 pack = "The Haunted Halls of Eveningstar"
 page = "https://ddowiki.com/page/Zhentarim_Attuned"
+slot_order = "any"
 
 [[station]]
 name = "Zhentarim Improvement"

@@ -1,6 +1,7 @@
 name = "Trace of Madness"
 pack = "Reign of Madness"
 page = "https://ddowiki.com/page/Altar_of_Insanity"
+slot_order = "any"
 
 [[station]]
 name = "Altar of Insanity"

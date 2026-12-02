@@ -29,7 +29,7 @@ pub(super) fn crafting_systems_vocabulary() -> VocabularySource {
     VocabularySource::new(
         "slug",
         &["name"],
-        "SELECT s.id, s.slug, s.name, s.page, p.name AS pack, facts.has_items, facts.has_item_input, facts.has_item_output, facts.can_apply_to_any_item,
+        "SELECT s.id, s.slug, s.name, s.page, s.slot_order, p.name AS pack, facts.has_items, facts.has_item_input, facts.has_item_output, facts.can_apply_to_any_item,
                 (SELECT station.name || COALESCE(', ' || station.place,'')
                  FROM crafting_system_stations link JOIN crafting_stations station ON station.id=link.station_id
                  WHERE link.system_id=s.id ORDER BY link.sort_order LIMIT 1) AS npc
@@ -247,6 +247,7 @@ const CRAFTING_SYSTEMS_SORT_FIELDS: &[(&str, &str)] = &[
     ("slug", "listed.name"),
     ("id", "listed.id"),
     ("pack", "listed.pack"),
+    ("slot_order", "listed.slot_order"),
     ("ingredient_count", "listed.ingredient_count"),
     ("recipe_count", "listed.recipe_count"),
     ("item_count", "listed.item_count"),

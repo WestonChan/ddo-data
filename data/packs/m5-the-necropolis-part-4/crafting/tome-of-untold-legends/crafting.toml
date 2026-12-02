@@ -1,6 +1,7 @@
 name = "Tome of Untold Legends"
 pack = "The Necropolis, Part 4"
 page = "https://ddowiki.com/page/Tome_of_Untold_Legends"
+slot_order = "any"
 
 [[station]]
 name = "Bilk Howland"

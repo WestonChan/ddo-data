@@ -283,6 +283,11 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         "a priced option belongs to a set on its recipe's socketed recipe group",
         OffenderQuery::Sql("SELECT c.name || ': ' || r.option,r.id,o.name FROM crafting_recipe_set_options link JOIN crafting_recipes r ON r.id=link.recipe_id JOIN crafting_systems c ON c.id=r.system_id JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets pool ON pool.id=o.set_id LEFT JOIN crafting_recipe_groups s ON s.id=r.recipe_group_id WHERE s.slot_id IS NULL OR s.slot_id<>pool.slot_id ORDER BY c.name,r.option"),
     ),
+    IntegrityCheck::warn(
+        "crafting_systems_state_slot_order",
+        "every crafting system states its slot order; readers settle the remainder, then slot_order becomes required and this check becomes HARD",
+        OffenderQuery::Sql("SELECT name,id,page FROM crafting_systems WHERE slot_order IS NULL ORDER BY name"),
+    ).showing_every_offender(),
     IntegrityCheck::hard(
         "recipe_group_costs_reach_a_recipe",
         "every recipe group cost line reaches a recipe that inherits its tier",

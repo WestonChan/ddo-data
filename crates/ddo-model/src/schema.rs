@@ -86,6 +86,7 @@ static DDL: LazyLock<String> = LazyLock::new(|| {
     let requirement_group = sql_in_clause(RequirementGroupKind::ALL.iter().map(|g| g.as_str()));
     let crafting_unlock_kind = sql_in_clause(crate::enums::CraftingUnlockKind::ALL.iter().map(|kind| kind.as_str()));
     let station_kind = sql_in_clause(crate::enums::StationKind::ALL.iter().map(|kind| kind.as_str()));
+    let crafting_slot_order = sql_in_clause(crate::enums::CraftingSlotOrder::ALL.iter().map(|order| order.as_str()));
     let crafting_tier = sql_in_clause(CraftingTier::ALL.iter().map(|t| t.as_str()));
     let crafting_cost_references = cost_reference_schema(CostLineKind::crafting_kinds());
     let vendor_cost_references = cost_reference_schema(CostLineKind::ALL.iter().copied());
@@ -1553,6 +1554,7 @@ CREATE TABLE IF NOT EXISTS crafting_systems (
     variant TEXT,
     name    TEXT    NOT NULL UNIQUE,
     page    TEXT    NOT NULL,
+    slot_order TEXT CHECK (slot_order {crafting_slot_order}),
     upgrade_reason TEXT CHECK (upgrade_reason IS NULL OR length(trim(upgrade_reason)) > 0),
     has_item_input INTEGER CHECK (has_item_input IN (0, 1)),
     has_item_output INTEGER CHECK (has_item_output IN (0, 1)),

@@ -863,6 +863,15 @@ fn schema_has_item_output() -> RefOr<Schema> {
     described_schema::<bool>("Whether this system makes or returns equipment, including a changed input item.")
 }
 
+fn schema_crafting_slot_order() -> RefOr<Schema> {
+    use utoipa::openapi::schema::{ObjectBuilder, Type};
+    ObjectBuilder::new()
+        .schema_type(utoipa::openapi::schema::SchemaType::from_iter([Type::String, Type::Null]))
+        .enum_values(Some(ddo_model::enums::CraftingSlotOrder::ALL.into_iter().map(|order| serde_json::json!(order.as_str())).chain(std::iter::once(serde_json::Value::Null))))
+        .description(Some("Whether an item's crafting slots must be filled in recipe group display order (sequential) or in any order (any); only that item's own slots apply. Groups without a slot are outside this rule; null means the system has not been reviewed yet."))
+        .into()
+}
+
 fn schema_can_apply_to_any_item() -> RefOr<Schema> {
     described_schema::<bool>("For a system with items, whether a recipe or recipe group cost accepts items by rule; otherwise the system's stated fact.")
 }
@@ -883,6 +892,8 @@ pub(crate) struct CraftingSystemsPageResponseCraftingSystemsEntry {
     pub(crate) has_item_output: bool,
     #[schema(schema_with = schema_can_apply_to_any_item)]
     pub(crate) can_apply_to_any_item: bool,
+    #[schema(required = true, schema_with = schema_crafting_slot_order)]
+    pub(crate) slot_order: Option<String>,
     pub(crate) name: String,
     #[schema(schema_with = schema_crafting_npc)]
     pub(crate) npc: Option<String>,
@@ -964,6 +975,8 @@ pub(crate) struct CraftingSystemsDetailResponse {
     pub(crate) has_item_output: bool,
     #[schema(schema_with = schema_can_apply_to_any_item)]
     pub(crate) can_apply_to_any_item: bool,
+    #[schema(required = true, schema_with = schema_crafting_slot_order)]
+    pub(crate) slot_order: Option<String>,
     pub(crate) name: String,
     #[schema(schema_with = schema_crafting_npc)]
     pub(crate) npc: Option<String>,

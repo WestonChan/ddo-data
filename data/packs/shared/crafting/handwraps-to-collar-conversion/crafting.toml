@@ -1,5 +1,6 @@
 name = "Handwraps to Collar Conversion"
 page = "https://ddowiki.com/page/Collar"
+slot_order = "any"
 has_item_input = true
 has_item_output = true
 can_apply_to_any_item = true

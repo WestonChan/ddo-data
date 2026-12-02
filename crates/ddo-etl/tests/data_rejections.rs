@@ -34,6 +34,23 @@ fn item_rule_files_reject_invalid_conditions() {
 }
 
 #[test]
+fn crafting_system_files_reject_unknown_slot_order() {
+    let path = "packs/shared/crafting/catalyst-crafting/crafting.toml";
+    let error = fixture::data_build_error(|root| {
+        let file = root.join(path);
+        let original = std::fs::read_to_string(&file).unwrap();
+        std::fs::write(file, format!("slot_order = 'ordered'\n{original}")).unwrap();
+    });
+    assert!(
+        error.contains(path)
+            && error.contains("unknown variant `ordered`")
+            && error.contains("sequential")
+            && error.contains("any"),
+        "{error}"
+    );
+}
+
+#[test]
 fn crafting_system_files_reject_the_removed_npc_field() {
     let path = "packs/shared/crafting/catalyst-crafting/crafting.toml";
     let error = fixture::data_build_error(|root| {

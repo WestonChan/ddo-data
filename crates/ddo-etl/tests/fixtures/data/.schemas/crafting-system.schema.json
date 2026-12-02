@@ -239,6 +239,13 @@
       ],
       "x-table": "crafting_recipe_group_effects"
     },
+    "CraftingSlotOrder": {
+      "enum": [
+        "sequential",
+        "any"
+      ],
+      "type": "string"
+    },
     "CraftingSystemFamily": {
       "additionalProperties": false,
       "properties": {
@@ -983,6 +990,16 @@
       },
       "type": "array"
     },
+    "slot_order": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CraftingSlotOrder"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "station": {
       "items": {
         "$ref": "#/$defs/CraftingSystemStation"
@@ -1015,6 +1032,7 @@
     "name",
     "pack_id",
     "page",
+    "slot_order",
     "upgrade_reason",
     "has_item_input",
     "has_item_output",

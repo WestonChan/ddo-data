@@ -5946,6 +5946,36 @@ async fn item_filter_vocabularies_serve_each_value_with_its_non_legacy_item_coun
 }
 
 #[tokio::test]
+async fn crafting_slot_order_is_served_on_rows_and_details() {
+    let (_, _, page) = get("/v1/crafting-systems?limit=100").await;
+    for system in page["crafting_systems"].as_array().unwrap() {
+        assert_eq!(system.get("slot_order"), Some(&serde_json::Value::Null), "{system}");
+        let (_, _, detail) = get(&format!("/v1/crafting-systems/{}", system["slug"].as_str().unwrap())).await;
+        assert_eq!(detail.get("slot_order"), system.get("slot_order"));
+    }
+    for order in ["sequential", "any"] {
+        let state = fixture_state_with_data_edits(&format!("slot-order-{order}"), |root| {
+            let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+            let original = std::fs::read_to_string(&path).unwrap();
+            std::fs::write(path, format!("slot_order = '{order}'\n{original}")).unwrap();
+        });
+        let (status, _, page) = get_from(state.clone(), "/v1/crafting-systems?sort=slot_order&limit=100").await;
+        assert_eq!(status, StatusCode::OK);
+        let row =
+            page["crafting_systems"].as_array().unwrap().iter().find(|row| row["slug"] == "catalyst-crafting").unwrap();
+        let (status, _, detail) = get_from(state, "/v1/crafting-systems/catalyst-crafting").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(row["slot_order"], order);
+        assert_eq!(detail["slot_order"], order);
+    }
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let schemas = &spec["components"]["schemas"];
+    let field = &schemas["CraftingSystemsDetailResponse"]["properties"]["slot_order"];
+    assert_eq!(field, &schemas["CraftingSystemsPageResponseCraftingSystemsEntry"]["properties"]["slot_order"]);
+    assert_eq!(field["enum"], serde_json::json!(["sequential", "any", null]));
+}
+
+#[tokio::test]
 async fn crafting_systems_list_their_families_and_counts() {
     let (status, _, json) = get_list_rows("/v1/crafting-systems").await;
     assert_eq!(status, StatusCode::OK);

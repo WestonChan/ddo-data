@@ -306,6 +306,8 @@ database_record! {
             pack: Option<String> => pack_id [optional_reference "adventure_packs"],
             page: String => page,
             #[serde(default, skip_serializing_if = "Option::is_none")]
+            slot_order: Option<ddo_model::enums::CraftingSlotOrder> => slot_order [optional_enum_text],
+            #[serde(default, skip_serializing_if = "Option::is_none")]
             upgrades_items: Option<String> => upgrade_reason,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             has_item_input: Option<bool> => has_item_input,

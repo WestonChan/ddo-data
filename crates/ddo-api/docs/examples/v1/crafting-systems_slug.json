@@ -218,6 +218,7 @@
       "yields_ingredient_slug": null
     }
   ],
+  "slot_order": null,
   "slug": "slave-lords-crafting",
   "stations": [
     {

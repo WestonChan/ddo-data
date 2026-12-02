@@ -1,6 +1,7 @@
 name = "Suppressed Power"
 pack = "The Dreaming Dark"
 page = "https://ddowiki.com/page/Dreamforge"
+slot_order = "any"
 
 [[station]]
 name = "Dreamforge"

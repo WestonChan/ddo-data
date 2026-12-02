@@ -1,6 +1,7 @@
 name = "Cauldron of Sora Katra"
 pack = "Attack on Stormreach"
 page = "https://ddowiki.com/page/Cauldron_of_Sora_Katra"
+slot_order = "any"
 
 [[station]]
 name = "Cauldron of Sora Katra"

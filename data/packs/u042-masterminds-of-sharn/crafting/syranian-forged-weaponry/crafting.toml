@@ -1,6 +1,7 @@
 name = "Syranian Forged Weaponry"
 pack = "Masterminds of Sharn"
 page = "https://ddowiki.com/page/Syranian_Forged_Weaponry"
+slot_order = "any"
 
 [[station]]
 name = "Rayne Cloud"

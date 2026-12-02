@@ -1,5 +1,6 @@
 name = "Incredible Potential"
 page = "https://ddowiki.com/page/Incredible_Potential"
+slot_order = "any"
 
 [[station]]
 name = "Altar of Subjugation"

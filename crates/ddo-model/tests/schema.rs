@@ -18,6 +18,29 @@ fn table_names(db: &Connection) -> HashSet<String> {
 }
 
 #[test]
+fn crafting_slot_order_accepts_only_known_values_or_null() {
+    let db = fresh_db();
+    db.execute(
+        "INSERT INTO crafting_systems(id,slug,name,page) VALUES(1,'probe','Probe','https://ddowiki.com/page/Probe')",
+        [],
+    )
+    .unwrap();
+    for order in [Some("sequential"), Some("any"), None] {
+        db.execute("UPDATE crafting_systems SET slot_order=?1", [order]).unwrap();
+        assert_eq!(
+            db.query_row("SELECT slot_order FROM crafting_systems", [], |row| row.get::<_, Option<String>>(0))
+                .unwrap()
+                .as_deref(),
+            order
+        );
+    }
+    for order in ["ordered", "", "Any", " any "] {
+        let error = db.execute("UPDATE crafting_systems SET slot_order=?1", [order]).unwrap_err();
+        assert!(error.to_string().contains("CHECK constraint failed"), "{error}");
+    }
+}
+
+#[test]
 fn only_effect_aliases_allow_a_missing_slug() {
     let db = fresh_db();
     for table in table_names(&db) {

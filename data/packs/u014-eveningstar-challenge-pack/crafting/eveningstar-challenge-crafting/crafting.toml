@@ -1,6 +1,7 @@
 name = "Eveningstar Challenge Crafting"
 pack = "Eveningstar Challenge Pack"
 page = "https://ddowiki.com/page/Eveningstar_Challenge_Pack"
+slot_order = "any"
 
 [[station]]
 name = "Gerad Poplar"

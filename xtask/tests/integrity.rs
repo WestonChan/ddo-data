@@ -374,6 +374,29 @@ fn authored_db_built_once() -> &'static Path {
 }
 
 #[test]
+fn slot_order_warning_lists_exactly_the_unstated_systems() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    let names = |sql: &str| {
+        db.prepare(sql)
+            .unwrap()
+            .query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap()
+    };
+    let all = names("SELECT name FROM crafting_systems ORDER BY name");
+    for statements in ["", "UPDATE crafting_systems SET slot_order='any' WHERE slug='catalyst-crafting'; UPDATE crafting_systems SET slot_order='sequential' WHERE slug='heroic-green-steel';", "UPDATE crafting_systems SET slot_order='any';"] {
+        db.execute_batch(statements).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome = report.outcome("crafting_systems_state_slot_order").expect("slot order check is registered");
+        let expected = if statements.is_empty() { all.clone() } else { names("SELECT name FROM crafting_systems WHERE slot_order IS NULL ORDER BY name") };
+        assert_eq!(outcome.status, if expected.is_empty() { CheckStatus::Passed } else { CheckStatus::Warned });
+        assert_eq!(outcome.offenders.iter().map(|row| row.name.clone()).collect::<Vec<_>>(), expected);
+    }
+}
+
+#[test]
 fn crafting_system_item_facts_match_the_recorded_table() {
     let db = Connection::open(authored_db_built_once()).unwrap();
     let expected = [
@@ -2754,6 +2777,7 @@ fn probe_quest_source_insert(loot_type: &str, chest: &str) -> String {
 
 fn injected_violations() -> Vec<InjectedViolation> {
     let mut violations = vec![
+        violation("crafting_systems_state_slot_order", "UPDATE crafting_systems SET slot_order='any'; UPDATE crafting_systems SET slot_order=NULL WHERE slug='catalyst-crafting';", "Catalyst Crafting"),
         violation(
             "recipe_group_costs_reach_a_recipe",
             "UPDATE crafting_recipe_group_costs SET tier='heroic' WHERE recipe_group_id=(SELECT id FROM crafting_recipe_groups WHERE name='Tier 1' AND system_id=(SELECT id FROM crafting_systems WHERE name='Thunder-Forged'));",

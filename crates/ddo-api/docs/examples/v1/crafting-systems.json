@@ -16,6 +16,7 @@
       "pack": "Secrets of the Artificers",
       "page": "https://ddowiki.com/page/Alchemical_Crafting",
       "recipe_count": 111,
+      "slot_order": null,
       "slug": "alchemical-crafting"
     },
     {
@@ -35,6 +36,7 @@
       "pack": null,
       "page": "https://ddowiki.com/page/Augmentation_Altar",
       "recipe_count": 7,
+      "slot_order": null,
       "slug": "augmentation-altar"
     },
     {
@@ -51,6 +53,7 @@
       "pack": "Terror of Demogorgon",
       "page": "https://ddowiki.com/page/Catalyst_Crafting",
       "recipe_count": 84,
+      "slot_order": "any",
       "slug": "catalyst-crafting"
     }
   ],

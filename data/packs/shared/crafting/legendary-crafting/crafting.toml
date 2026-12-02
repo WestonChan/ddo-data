@@ -1,5 +1,6 @@
 name = "Legendary Crafting"
 page = "https://ddowiki.com/page/Legendary_Crafting"
+slot_order = "any"
 
 [[station]]
 name = "Altar of Legendary Rituals"
