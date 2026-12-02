@@ -472,7 +472,7 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
             db.query_row(&format!("SELECT name, slug FROM {table} WHERE id = ?1"), [id], |row| {
                 Ok((row.get(0)?, row.get(1)?))
             })?;
-        if table != "augments" {
+        if !can_keep_provisional_xml_slug(table, id, metadata) {
             reject_provisional_xml_slug(table, id, &previous_slug)?;
         }
         let identity = identity_slug(table, &name, annotation.variant.as_deref());
@@ -519,7 +519,7 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
                     .filter(|(_, variant)| variant.is_some() || counts_by_base[&base] == 1)
                     .find(|(identity, _)| !occupied_slugs.contains(identity))
                     .with_context(|| format!("augment {name:?} has no unique name variant"))?;
-                if metadata.entity("augments", id).is_none() {
+                if !can_keep_provisional_xml_slug("augments", id, metadata) {
                     reject_provisional_xml_slug("augments", id, &previous_slug)?;
                 }
                 db.execute(
@@ -559,7 +559,9 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
                 "{table} slug collision {identity:?}: {:?} and {name:?}",
                 colliding_name.unwrap_or_default()
             );
-            reject_provisional_xml_slug(table, id, &previous_slug)?;
+            if !can_keep_provisional_xml_slug(table, id, metadata) {
+                reject_provisional_xml_slug(table, id, &previous_slug)?;
+            }
             db.execute(&format!("UPDATE {table} SET slug = ?1 WHERE id = ?2"), rusqlite::params![identity, id])?;
         }
     }
@@ -600,6 +602,10 @@ pub(crate) fn assign_xml_entity_slugs(db: &Connection, metadata: &annotations::E
     }
     reject_provisional_xml_slugs(db)?;
     insert_entity_identities(db)
+}
+
+fn can_keep_provisional_xml_slug(table: &str, id: i64, metadata: &annotations::EntityAnnotations) -> bool {
+    table == "augments" && metadata.entity(table, id).is_some()
 }
 
 fn reject_provisional_xml_slug(table: &str, id: i64, slug: &str) -> Result<()> {
