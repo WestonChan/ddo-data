@@ -1,6 +1,7 @@
 name = "Dragontouched Armor"
 pack = "The Reaver's Reach"
 page = "https://ddowiki.com/page/Dragontouched_Armor"
+slot_order = "any"
 
 [[station]]
 name = "Vorace"
@@ -103,6 +104,12 @@ family = "Dragontouched_TempestRune"
 
 [[family]]
 family = "Dragontouched_SovereignRune"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Item:Dragontouched_Armor"
+read = "2026-12-02"
+note = "The typed Rune Properties section explicitly says there are no tiers with Dragontouched armor and the runes can be used in any order."
 
 [[citation]]
 url = "https://ddowiki.com/page/Dragontouched_Armor"

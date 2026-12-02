@@ -1,6 +1,7 @@
 name = "Legendary Green Steel items"
 pack = "The Vale of Twilight"
 page = "https://ddowiki.com/page/Legendary_Green_Steel_items"
+slot_order = "any"
 
 [[station]]
 name = "Altar of Fecundity"
@@ -130,6 +131,12 @@ slot = "crafting: greensteel weapon active"
 
 [[family]]
 family = "Greensteel_Legendary"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items"
+read = "2026-12-02"
+note = "The typed Recipes, Slots and Augments section explicitly permits slotting Green Steel augments in any order without starting at Tier 1, covering the weapon and equipment tracks."
 
 [[citation]]
 url = "https://ddowiki.com/page/Legendary_Green_Steel_items"

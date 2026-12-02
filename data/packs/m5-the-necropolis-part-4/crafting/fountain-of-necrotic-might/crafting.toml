@@ -1,6 +1,7 @@
 name = "Fountain of Necrotic Might"
 pack = "The Necropolis, Part 4"
 page = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
+slot_order = "any"
 
 [[station]]
 name = "Fountain of Necrotic Might"
@@ -32,6 +33,18 @@ slot = "crafting: upgradeable - secondary augment"
 tier = "epic"
 ingredient = "Masterwork Tapestry Shred"
 quantity = 120
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
+read = "2026-12-02"
+note = "The typed Update 23 section states no order between Primary and Secondary Augment upgrades, which cost different currencies; any order is inferred from that absence of a prerequisite."
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Item:Emerald_Twilight"
+read = "2026-12-02"
+note = "The typed enchantment list shows both upgradeable slots present together with no prerequisite, supporting the inferred independence of the Primary and Secondary upgrades."
 
 [[citation]]
 url = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"

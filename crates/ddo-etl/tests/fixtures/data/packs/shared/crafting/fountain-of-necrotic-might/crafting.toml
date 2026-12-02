@@ -1,5 +1,6 @@
 name = "Fountain of Necrotic Might"
 page = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
+slot_order = "any"
 
 [[station]]
 name = "Fountain of Necrotic Might"

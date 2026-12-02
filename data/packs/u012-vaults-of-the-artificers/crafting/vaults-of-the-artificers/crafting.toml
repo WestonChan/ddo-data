@@ -1,6 +1,7 @@
 name = "Vaults of the Artificers"
 pack = "Vaults of the Artificers"
 page = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
+slot_order = "sequential"
 
 [[station]]
 name = "Challenge Traders"
@@ -21,6 +22,12 @@ slot = "upgrade: tier 2 (vaults of the artificers)"
 [[recipe_group]]
 name = "Tier 3"
 slot = "upgrade: tier 3 (vaults of the artificers)"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
+read = "2026-12-02"
+note = "The typed table states that each higher tier requires an item of the next lower tier, establishing Tier 1, then Tier 2, then Tier 3."
 
 [[citation]]
 url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"

@@ -5994,18 +5994,18 @@ async fn crafting_slot_order_is_served_on_rows_and_details() {
     let (_, _, page) = get("/v1/crafting-systems?limit=100").await;
     for system in page["crafting_systems"].as_array().unwrap() {
         let expected = match system["slug"].as_str().unwrap() {
-            "alchemical-crafting" | "catalyst-crafting" | "deck-of-many-curses" | "heroic-green-steel" => {
-                serde_json::json!("any")
+            "alchemical-crafting" | "mikrom-sum" | "nearly-finished" | "thunder-forged" => {
+                serde_json::json!("sequential")
             }
-            "dinosaur-bone-crafting"
+            "catalyst-crafting"
+            | "deck-of-many-curses"
+            | "heroic-green-steel"
+            | "dinosaur-bone-crafting"
             | "essence-crafting"
             | "fountain-of-necrotic-might"
-            | "mikrom-sum"
-            | "nearly-finished"
             | "slave-lords-crafting"
             | "test-upgrade-altar"
-            | "thunder-forged"
-            | "viktranium-experiment-crafting" => serde_json::Value::Null,
+            | "viktranium-experiment-crafting" => serde_json::json!("any"),
             other => panic!("add the slot-order expectation for fixture system {other}"),
         };
         assert_eq!(system.get("slot_order"), Some(&expected), "{system}");

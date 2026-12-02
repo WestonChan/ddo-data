@@ -1,6 +1,7 @@
 name = "Esoteric Table"
 pack = "Vecna Unleashed"
 page = "https://ddowiki.com/page/Esoteric_Table"
+slot_order = "sequential"
 
 [[station]]
 name = "Esoteric Table"
@@ -46,6 +47,12 @@ quantity = 12
 
 [[family]]
 family = "PlanarSearing"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Esoteric_Table"
+read = "2026-12-02"
+note = "The typed recipe tables imply the order through the effect chain: both Tier 1 recipes grant Leashed Power (Tier 2), which the Tier 2 recipes act on."
 
 [[citation]]
 url = "https://ddowiki.com/page/Esoteric_Table"

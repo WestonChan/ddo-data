@@ -1,5 +1,6 @@
 name = "Dusty Old Treasure of Crystal Cove"
 page = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
+slot_order = "sequential"
 
 [[station]]
 name = "Dusty Old Treasure of Crystal Cove"
@@ -20,6 +21,12 @@ name = "Level upgrade"
 
 [[recipe_group]]
 name = "Trinket upgrade"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
+read = "2026-12-02"
+note = "The typed text states that Upgrade I reaches Tier II, Upgrade II reaches Tier III, and an item cannot go directly to Tier III."
 
 [[citation]]
 field = "recipe"

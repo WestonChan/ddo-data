@@ -1,6 +1,7 @@
 name = "Stormreaver Monument"
 pack = "Ruins of Gianthold"
 page = "https://ddowiki.com/page/Stormreaver_Monument"
+slot_order = "sequential"
 
 [[station]]
 name = "Stormreaver Monument"
@@ -65,6 +66,18 @@ quantity = 9
 tier = "epic"
 ingredient = "Restored Dragon Relic"
 quantity = 9
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Stormreaver_Monument"
+read = "2026-12-02"
+note = "The typed Fall of Truth section implies the order: Normal items upgrade twice, Hard items arrive with Tier 1 and buy Tier 2 once, and Elite items are fully upgraded."
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Item:Braisingstar"
+read = "2026-12-02"
+note = "The typed tips imply cumulative tiers by listing 5 Commendations for Tier 1 and another 7 for Tier 2, 12 in total."
 
 [[citation]]
 url = "https://ddowiki.com/page/Stormreaver_Monument"

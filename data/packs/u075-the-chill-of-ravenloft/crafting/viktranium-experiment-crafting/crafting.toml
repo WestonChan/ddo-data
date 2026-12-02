@@ -1,6 +1,7 @@
 name = "Viktranium Experiment Crafting"
 pack = "The Chill of Ravenloft"
 page = "https://ddowiki.com/page/Viktranium_Experiment_crafting"
+slot_order = "any"
 
 [[station]]
 name = "Viktranium Experiment crafting workbench"
@@ -524,6 +525,12 @@ family = "Lamordia_Heroic"
 
 [[family]]
 family = "Lamordia_Legendary"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Viktranium_Experiment_crafting"
+read = "2026-12-02"
+note = "The typed tables imply independent slots structurally: all Lamordia slots are present up front, augments fit exact types and cost raw Bleak ingredients, and a Viktranium Pick can remove them; the page states no order."
 
 [[citation]]
 url = "https://ddowiki.com/page/Viktranium_Experiment_crafting"

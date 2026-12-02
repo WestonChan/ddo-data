@@ -1,5 +1,6 @@
 name = "Essence Crafting"
 page = "https://ddowiki.com/page/Essence_Crafting"
+slot_order = "any"
 
 [[station]]
 name = "Bound Crafting Device"

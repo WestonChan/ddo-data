@@ -1,6 +1,7 @@
 name = "Thunder-Forged"
 pack = "Shadowfell Conspiracy"
 page = "https://ddowiki.com/page/Thunder-Forged"
+slot_order = "sequential"
 
 [[station]]
 name = "Magma Forge"
@@ -94,6 +95,12 @@ slot = "crafting: thunderforged tier 3"
 
 [[family]]
 family = "Thunderforged"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-02"
+note = "The typed tier descriptions imply the sequence by calling Tier 1 reforged once and Tier 2 reforged twice; structurally, Tier 1 augments grant the Tier 2 slot and later tiers follow those grants."
 
 [[citation]]
 url = "https://ddowiki.com/page/Thunder-Forged"

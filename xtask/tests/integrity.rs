@@ -374,7 +374,7 @@ fn authored_db_built_once() -> &'static Path {
 }
 
 #[test]
-fn slot_order_warning_lists_exactly_the_unstated_systems() {
+fn slot_order_check_lists_exactly_the_unstated_systems() {
     let scratch = tempfile::tempdir().unwrap();
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
     let names = |sql: &str| {
@@ -385,18 +385,18 @@ fn slot_order_warning_lists_exactly_the_unstated_systems() {
             .collect::<rusqlite::Result<Vec<_>>>()
             .unwrap()
     };
-    for statements in ["", "UPDATE crafting_systems SET slot_order='any' WHERE slug='catalyst-crafting'; UPDATE crafting_systems SET slot_order='sequential' WHERE slug='heroic-green-steel';", "UPDATE crafting_systems SET slot_order='any';"] {
+    for statements in ["UPDATE crafting_systems SET slot_order=NULL;", "UPDATE crafting_systems SET slot_order='any' WHERE slug='catalyst-crafting'; UPDATE crafting_systems SET slot_order='sequential' WHERE slug='heroic-green-steel';", "UPDATE crafting_systems SET slot_order='any';"] {
         db.execute_batch(statements).unwrap();
         let report = integrity_report(&db, &fixture_options()).unwrap();
         let outcome = report.outcome("crafting_systems_state_slot_order").expect("slot order check is registered");
         let expected = names("SELECT s.name FROM crafting_systems s JOIN crafting_system_slot_orders orders ON orders.system_id=s.id WHERE orders.slot_order IS NULL ORDER BY s.name");
-        assert_eq!(outcome.status, if expected.is_empty() { CheckStatus::Passed } else { CheckStatus::Warned });
+        assert_eq!(outcome.status, if expected.is_empty() { CheckStatus::Passed } else { CheckStatus::Failed });
         assert_eq!(outcome.offenders.iter().map(|row| row.name.clone()).collect::<Vec<_>>(), expected);
     }
 }
 
 #[test]
-fn slot_order_warning_follows_a_newly_reachable_group() {
+fn slot_order_check_fails_on_a_newly_reachable_group() {
     let scratch = tempfile::tempdir().unwrap();
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
     db.execute_batch(
@@ -426,6 +426,13 @@ fn slot_order_warning_follows_a_newly_reachable_group() {
             expected,
             "grant={grant}: {report}"
         );
+        if grant {
+            assert_eq!(
+                outcome.status,
+                CheckStatus::Failed,
+                "Catalyst Crafting must fail when its second group is reachable"
+            );
+        }
     }
 }
 

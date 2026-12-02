@@ -1,5 +1,6 @@
 name = "Nearly Finished"
 page = "https://ddowiki.com/page/Nearly_Finished"
+slot_order = "sequential"
 
 [[station]]
 name = "Cannith Reforging Station"

@@ -1,6 +1,7 @@
 name = "Dragonscale Armor"
 pack = "Ruins of Gianthold"
 page = "https://ddowiki.com/page/Dragonscale_Armor"
+slot_order = "sequential"
 
 [[station]]
 name = "Master Scalesmiths"
@@ -43,6 +44,12 @@ slot = "crafting: attuned by heroism: tier 1 (dragonscale)"
 [[recipe_group]]
 name = "Attuned by Heroism: Tier 2"
 slot = "crafting: attuned by heroism: tier 2 (dragonscale)"
+
+[[citation]]
+field = "slot_order"
+in_game = true
+read = "2026-12-02"
+note = "The maintainer's in-game knowledge settles Tier 1 before Tier 2, given where the wiki states no order for Attuned by Heroism."
 
 [[citation]]
 url = "https://ddowiki.com/page/Dragonscale_Armor"

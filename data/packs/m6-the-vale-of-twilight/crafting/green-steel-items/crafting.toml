@@ -1,6 +1,7 @@
 name = "Green Steel items"
 pack = "The Vale of Twilight"
 page = "https://ddowiki.com/page/Green_Steel_items"
+slot_order = "sequential"
 
 [[station]]
 name = "Altar of Fecundity"
@@ -342,6 +343,10 @@ ingredient = "Shavarath Medium Energy Cell"
 quantity = 2
 
 [[recipe_group]]
+name = "Tier 2 aspect (accessory)"
+slot = "crafting: accessory aspect i"
+
+[[recipe_group]]
 name = "Tier 3 (weapon)"
 slot = "crafting: weapon devastation"
 
@@ -370,10 +375,6 @@ ingredient = "Shavarath High Energy Cell"
 quantity = 2
 
 [[recipe_group]]
-name = "Tier 2 aspect (accessory)"
-slot = "crafting: accessory aspect i"
-
-[[recipe_group]]
 name = "Tier 3 aspect (accessory)"
 slot = "crafting: accessory aspect ii"
 
@@ -383,6 +384,30 @@ slot = "crafting: weapon aspect"
 
 [[family]]
 family = "Greensteel_Heroic"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Green_Steel_items"
+read = "2026-12-02"
+note = "The typed process text implies successive upgrades at the Altars of Invasion, Subjugation and Devastation; strict altar order is inferred rather than explicitly stated."
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Green_Steel_item_crafting_steps"
+read = "2026-12-02"
+note = "The typed process text implies the sequence because each altar adds effects to earlier ones and aspects depend on the foci combined at Subjugation and Devastation."
+
+[[citation]]
+field = "recipe_group"
+url = "https://ddowiki.com/page/Green_Steel_items"
+read = "2026-12-02"
+note = "The typed process lists Invasion, Subjugation and Devastation in order; the accessory display order now places the Subjugation aspect before Devastation."
+
+[[citation]]
+field = "recipe_group"
+url = "https://ddowiki.com/page/Green_Steel_item_crafting_steps"
+read = "2026-12-02"
+note = "The typed text places the Tier 2 accessory aspect at Subjugation, before Tier 3 at Devastation, so its recipe group immediately follows Tier 2 (accessory)."
 
 [[citation]]
 url = "https://ddowiki.com/page/Green_Steel_items"

@@ -1,6 +1,7 @@
 name = "Slave Lords Crafting"
 pack = "Against the Slave Lords"
 page = "https://ddowiki.com/page/Slave_Lords_Crafting"
+slot_order = "any"
 
 [[station]]
 name = "Garvon"
@@ -202,6 +203,12 @@ family = "Slavelords_Heroic"
 
 [[family]]
 family = "Slavelords_Legendary"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Slave_Lords_Crafting"
+read = "2026-12-02"
+note = "The typed prose implies independent upgrades by allowing gems one at a time, partly finished items and a set bonus alone on named items; each effect takes its own ingredient and the page states no order."
 
 [[citation]]
 url = "https://ddowiki.com/page/Slave_Lords_Crafting"

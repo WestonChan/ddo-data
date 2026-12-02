@@ -1,5 +1,6 @@
 name = "Thunder-Forged"
 page = "https://ddowiki.com/page/Thunder-Forged"
+slot_order = "sequential"
 upgrades_items = "Upgrades existing equipment."
 
 [[station]]

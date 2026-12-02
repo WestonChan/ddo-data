@@ -3,7 +3,7 @@ name = "Epic Blasting Chime"
 
 [[option]]
 name = "Upgrades Sonic Lore to 18% and Resonance to 122 and a Green augment slot"
-description = "Adds a Purple augment slot to this item"
+description = "Adds a Green augment slot to this item"
 icon = "Upgrade"
 min_level = 20
 
@@ -35,3 +35,9 @@ bonus_type = "Equipment"
 effect = "Sonic Spell Power"
 effect_type = "SpellPower"
 targets = ["Sonic"]
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
+read = "2026-12-02"
+note = "The typed level-20 Tier 3 Blasting Chime row states a Green augment slot, agreeing with the option's grant; the description is corrected from Purple to Green."

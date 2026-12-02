@@ -1,5 +1,6 @@
 name = "Essence Crafting"
 page = "https://ddowiki.com/page/Essence_Crafting"
+slot_order = "any"
 
 [[station]]
 name = "Item Deconstruction Device"
@@ -320,6 +321,12 @@ slot = "crafting: cannith weapon prefix"
 [[recipe_group]]
 name = "cannith weapon suffix"
 slot = "crafting: cannith weapon suffix"
+
+[[citation]]
+field = "slot_order"
+in_game = true
+read = "2026-12-02"
+note = "The maintainer's in-game knowledge settles the prefix, suffix and extra slots as usable in any order, given where the wiki states no order."
 
 [[citation]]
 url = "https://ddowiki.com/page/Essence_Crafting"

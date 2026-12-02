@@ -306,9 +306,9 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         "a priced option belongs to a set on its recipe's socketed recipe group",
         OffenderQuery::Sql("SELECT c.name || ': ' || r.option,r.id,o.name FROM crafting_recipe_set_options link JOIN crafting_recipes r ON r.id=link.recipe_id JOIN crafting_systems c ON c.id=r.system_id JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets pool ON pool.id=o.set_id LEFT JOIN crafting_recipe_groups s ON s.id=r.recipe_group_id WHERE s.slot_id IS NULL OR s.slot_id<>pool.slot_id ORDER BY c.name,r.option"),
     ),
-    IntegrityCheck::warn(
+    IntegrityCheck::hard(
         "crafting_systems_state_slot_order",
-        "systems whose slot-filling groups can share an item state slot_order; readers settle the remainder, then this check becomes HARD",
+        "systems whose slot-filling groups can share a non-legacy item state their slot order",
         OffenderQuery::Sql("SELECT system.name,system.id,system.page FROM crafting_systems system JOIN crafting_system_slot_orders orders ON orders.system_id=system.id WHERE orders.slot_order IS NULL ORDER BY system.name"),
     ).showing_every_offender(),
     IntegrityCheck::hard(

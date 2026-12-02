@@ -1,6 +1,7 @@
 name = "Viktranium Experiment Crafting"
 pack = "Chill of Ravenloft"
 page = "https://ddowiki.com/page/Viktranium_Experiment_Crafting"
+slot_order = "any"
 
 [[station]]
 name = "Viktranium Experiment Workbench"

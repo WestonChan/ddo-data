@@ -1,6 +1,7 @@
 name = "Alchemical Crafting"
 pack = "Secrets of the Artificers"
 page = "https://ddowiki.com/page/Alchemical_Crafting"
+slot_order = "sequential"
 
 [[station]]
 name = "Cannith Melting Station"
@@ -243,6 +244,18 @@ quantity = 1
 
 [[family]]
 family = "Alchemical"
+
+[[citation]]
+field = "slot_order"
+in_game = true
+read = "2026-12-02"
+note = "The maintainer's in-game knowledge settles Tier 1 before Tier 2 for Toven's Hammer, given where the wiki states no order for that track."
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-02"
+note = "The typed text states the heroic material upgrade precedes Tiers 1 through 3, while each legendary tier combines the previous tier's item, establishing both tracks' order."
 
 [[citation]]
 url = "https://ddowiki.com/page/Alchemical_Crafting"

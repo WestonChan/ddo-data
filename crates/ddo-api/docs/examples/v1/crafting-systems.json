@@ -16,7 +16,7 @@
       "pack": "Secrets of the Artificers",
       "page": "https://ddowiki.com/page/Alchemical_Crafting",
       "recipe_count": 111,
-      "slot_order": null,
+      "slot_order": "sequential",
       "slug": "alchemical-crafting"
     },
     {

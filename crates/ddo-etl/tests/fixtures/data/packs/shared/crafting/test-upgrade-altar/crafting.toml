@@ -1,5 +1,6 @@
 name = "Test Upgrade Altar"
 page = "https://ddowiki.com/page/Test_Upgrade_Altar"
+slot_order = "any"
 
 [[station]]
 name = "Test Altar Keeper"

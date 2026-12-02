@@ -1,5 +1,6 @@
 name = "Dinosaur Bone crafting"
 page = "https://ddowiki.com/page/Dinosaur_Bone_crafting"
+slot_order = "any"
 
 [[station]]
 name = "Sharpened Bone"

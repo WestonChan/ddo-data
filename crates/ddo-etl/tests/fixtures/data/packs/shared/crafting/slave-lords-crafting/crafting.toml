@@ -1,5 +1,6 @@
 name = "Slave Lords Crafting"
 page = "https://ddowiki.com/page/Slave_Lords_Crafting"
+slot_order = "any"
 
 [[station]]
 name = "Garvon"

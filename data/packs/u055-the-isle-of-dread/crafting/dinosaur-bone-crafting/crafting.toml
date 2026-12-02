@@ -1,6 +1,7 @@
 name = "Dinosaur Bone crafting"
 pack = "The Isle of Dread"
 page = "https://ddowiki.com/page/Dinosaur_Bone_crafting"
+slot_order = "any"
 
 [[station]]
 name = "Sharpened Bone"
@@ -335,6 +336,12 @@ quantity = 50
 
 [[family]]
 family = "DinosaurBone"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Dinosaur_Bone_crafting"
+read = "2026-12-02"
+note = "The typed tables imply independent slots structurally: all slots are present up front, each augment fits only its exact type, and recipes use raw fossils rather than another stage's result; the page states no order."
 
 [[citation]]
 url = "https://ddowiki.com/page/Dinosaur_Bone_crafting"

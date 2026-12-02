@@ -1,5 +1,6 @@
 name = "Mikrom Sum"
 page = "https://ddowiki.com/page/Mikrom_Sum"
+slot_order = "sequential"
 
 [[station]]
 name = "Mikrom Sum"

@@ -1,6 +1,7 @@
 name = "Mikrom Sum"
 pack = "Menace of the Underdark"
 page = "https://ddowiki.com/page/Mikrom_Sum"
+slot_order = "sequential"
 
 [[station]]
 name = "Mikrom Sum"
@@ -51,6 +52,18 @@ quantity = 10
 [[recipe_group]]
 name = "Armor upgrade"
 slot = "crafting: upgrade"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Mikrom_Sum"
+read = "2026-12-02"
+note = "The typed text implies successive upgrades by saying the first upgrade becomes Attuned by Heroism Tier 1, then listing Tiers 1 through 4 with increasing costs; it does not explicitly require the previous tier."
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Item:Agony,_the_Knife_in_the_Dark"
+read = "2026-12-02"
+note = "The typed enchantment list shows Attuned by Heroism Tiers 1 through 4 in that order, supporting the sequence implied by Mikrom Sum's upgrade text."
 
 [[citation]]
 url = "https://ddowiki.com/page/Mikrom_Sum"

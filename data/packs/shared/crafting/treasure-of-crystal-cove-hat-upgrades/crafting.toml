@@ -1,5 +1,6 @@
 name = "Treasure of Crystal Cove Hat Upgrades"
 page = "https://ddowiki.com/page/Euphonia%27s_Hat_Box"
+slot_order = "any"
 
 [[station]]
 name = "Euphonia's Hat Box"
@@ -15,6 +16,12 @@ slot = "crafting: enchantable: crystal rush"
 [[recipe_group]]
 name = "Enchantable: Skilled Seaman"
 slot = "crafting: enchantable: skilled seaman"
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Euphonia%27s_Hat_Box"
+read = "2026-12-02"
+note = "The typed text explicitly permits upgrading a hat in any or all four lines; cumulative tiers within a line do not impose an order across the recipe groups."
 
 [[citation]]
 url = "https://ddowiki.com/page/Euphonia%27s_Hat_Box"

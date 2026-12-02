@@ -1,5 +1,6 @@
 name = "Nearly Finished"
 page = "https://ddowiki.com/page/Nearly_Finished"
+slot_order = "sequential"
 
 [[station]]
 name = "Cannith Reforging Station"
@@ -87,6 +88,12 @@ quantity = 1
 tier = "legendary"
 ingredient = "Thread of Fate"
 quantity = 500
+
+[[citation]]
+field = "slot_order"
+url = "https://ddowiki.com/page/Nearly_Finished"
+read = "2026-12-02"
+note = "The typed Fetters of the Forgewraith recipe rows establish the chain: Nearly Finished adds Almost There, which adds Finishing Touch; the two-stage Collective Sight track is not explicitly chained, and follows the system's stated order."
 
 [[citation]]
 url = "https://ddowiki.com/page/Nearly_Finished"
