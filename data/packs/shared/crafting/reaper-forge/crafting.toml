@@ -11,101 +11,101 @@ Opened by talking to Raven Queen Augur in the Eberron Hall of Heroes; introduced
 
 Makes Deconstruct a reaper-bonus item."""
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Goggles Enchantment"
 slot = "crafting: reaper goggles"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Helmet Enchantment"
 slot = "crafting: reaper helmet"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Necklace Enchantment"
 slot = "crafting: reaper necklace"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Cloak Enchantment"
 slot = "crafting: reaper cloak"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Belt Enchantment"
 slot = "crafting: reaper belt"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Gloves Enchantment"
 slot = "crafting: reaper gloves"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Boots Enchantment"
 slot = "crafting: reaper boot"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Bracers Enchantment"
 slot = "crafting: reaper bracers"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Armor Enchantment"
 slot = "crafting: reaper armor"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Shield Enchantment"
 slot = "crafting: reaper shield"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
 
-[[step]]
+[[recipe_group]]
 name = "Reaper Ring Boost"
 slot = "crafting: reaper ring"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Fragment of Reaper Power"
 quantity = 75
@@ -125,7 +125,7 @@ read = "2026-11-12"
 note = "The Reaper Forge is in the Eberron Hall of Heroes. The Hall of Heroes page says everyone can enter the Halls of Heroes, which provide basic amenities to all characters; the Reaper Forge page names no pack."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Reaper_Forge"
 read = "2026-11-04"
 note = """
@@ -158,7 +158,7 @@ tier = "any"
 note = "+1 Reaper Bonus to attack and +1 to Spell Penetration. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Goggles Enchantment"
 tier = "any"
-step = "Reaper Goggles Enchantment"
+recipe_group = "Reaper Goggles Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -173,7 +173,7 @@ level = 1
 note = "+2 Reaper Bonus to all Ability Scores; added before Update 52, unlike the other slot-specific bonuses. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Helmet Enchantment"
 tier = "any"
-step = "Reaper Helmet Enchantment"
+recipe_group = "Reaper Helmet Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -188,7 +188,7 @@ level = 1
 note = "+2 Reaper Bonus to melee/ranged/spell power and +2 PRR/MRR; Maetrim's augment name carries only the power half. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Necklace Enchantment"
 tier = "any"
-step = "Reaper Necklace Enchantment"
+recipe_group = "Reaper Necklace Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -203,7 +203,7 @@ level = 1
 note = "+1 Reaper Bonus to Dodge and Dodge Cap. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Cloak Enchantment"
 tier = "any"
-step = "Reaper Cloak Enchantment"
+recipe_group = "Reaper Cloak Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -218,7 +218,7 @@ level = 1
 note = "+10 Reaper Bonus to hit points, and +3 PRR. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Belt Enchantment"
 tier = "any"
-step = "Reaper Belt Enchantment"
+recipe_group = "Reaper Belt Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -233,7 +233,7 @@ level = 1
 note = "+1 Reaper Bonus to all skills and +3 PRR. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Gloves Enchantment"
 tier = "any"
-step = "Reaper Gloves Enchantment"
+recipe_group = "Reaper Gloves Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -248,7 +248,7 @@ level = 1
 note = "+5 Reaper Bonus to PRR/MRR. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Boots Enchantment"
 tier = "any"
-step = "Reaper Boots Enchantment"
+recipe_group = "Reaper Boots Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -263,7 +263,7 @@ level = 1
 note = "+1 Reaper Bonus to saves and +3 MRR. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Bracers Enchantment"
 tier = "any"
-step = "Reaper Bracers Enchantment"
+recipe_group = "Reaper Bracers Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -278,7 +278,7 @@ level = 1
 note = "+5% Reaper Bonus to AC and +3 PRR. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Armor Enchantment"
 tier = "any"
-step = "Reaper Armor Enchantment"
+recipe_group = "Reaper Armor Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -293,7 +293,7 @@ level = 1
 note = "+25% Reaper Bonus to Fortification and +3 PRR. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Shield Enchantment"
 tier = "any"
-step = "Reaper Shield Enchantment"
+recipe_group = "Reaper Shield Enchantment"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -308,7 +308,7 @@ level = 1
 note = "+1 Reaper Bonus to Spell, Tactical, and Assassinate DCs; in game every ring option is called Reaper Ring Boost. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Ring Boost (1)"
 tier = "any"
-step = "Reaper Ring Boost"
+recipe_group = "Reaper Ring Boost"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -323,7 +323,7 @@ level = 1
 note = "+10 Reaper Bonus to Universal Spell Power. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Ring Boost (2)"
 tier = "any"
-step = "Reaper Ring Boost"
+recipe_group = "Reaper Ring Boost"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -338,7 +338,7 @@ level = 1
 note = "+5 Reaper Bonus to Melee / Ranged Power. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Ring Boost (3)"
 tier = "any"
-step = "Reaper Ring Boost"
+recipe_group = "Reaper Ring Boost"
 
 [[recipe.unlock]]
 kind = "reaper_experience"
@@ -353,7 +353,7 @@ level = 1
 note = "+3% Reaper Bonus to Spell Cost Reduction, +3 MRR. Imprinted on an item of the matching slot with no existing reaper bonus; needs 2,500,000 Reaper Experience (50 Reaper Points)."
 option = "Reaper Ring Boost (4)"
 tier = "any"
-step = "Reaper Ring Boost"
+recipe_group = "Reaper Ring Boost"
 
 [[recipe.unlock]]
 kind = "reaper_experience"

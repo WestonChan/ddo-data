@@ -49,275 +49,275 @@ variant = "Guild Airship"
 name = "Item Crafting Device"
 variant = "Eveningstar"
 
-[[step]]
+[[recipe_group]]
 name = "add augment 1"
 slot = "crafting: add augment 1"
 
-[[step]]
+[[recipe_group]]
 name = "add augment 2"
 slot = "crafting: add augment 2"
 
-[[step]]
+[[recipe_group]]
 name = "cannith armor ac bonus"
 slot = "crafting: cannith armor ac bonus"
 
-[[step]]
+[[recipe_group]]
 name = "cannith armor check penalty"
 slot = "crafting: cannith armor check penalty"
 
-[[step]]
+[[recipe_group]]
 name = "cannith armor enhancement"
 slot = "crafting: cannith armor enhancement"
 
-[[step]]
+[[recipe_group]]
 name = "cannith armor extra"
 slot = "crafting: cannith armor extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith armor max dex/dodge bonus"
 slot = "crafting: cannith armor max dex/dodge bonus"
 
-[[step]]
+[[recipe_group]]
 name = "cannith armor prefix"
 slot = "crafting: cannith armor prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith armor suffix"
 slot = "crafting: cannith armor suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith belt extra"
 slot = "crafting: cannith belt extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith belt prefix"
 slot = "crafting: cannith belt prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith belt suffix"
 slot = "crafting: cannith belt suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith boots extra"
 slot = "crafting: cannith boots extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith boots prefix"
 slot = "crafting: cannith boots prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith boots suffix"
 slot = "crafting: cannith boots suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith bracers extra"
 slot = "crafting: cannith bracers extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith bracers prefix"
 slot = "crafting: cannith bracers prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith bracers suffix"
 slot = "crafting: cannith bracers suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith cloak extra"
 slot = "crafting: cannith cloak extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith cloak prefix"
 slot = "crafting: cannith cloak prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith cloak suffix"
 slot = "crafting: cannith cloak suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith gloves extra"
 slot = "crafting: cannith gloves extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith gloves prefix"
 slot = "crafting: cannith gloves prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith gloves suffix"
 slot = "crafting: cannith gloves suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith goggles extra"
 slot = "crafting: cannith goggles extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith goggles prefix"
 slot = "crafting: cannith goggles prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith goggles suffix"
 slot = "crafting: cannith goggles suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith handwraps prefix"
 slot = "crafting: cannith handwraps prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith helmet extra"
 slot = "crafting: cannith helmet extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith helmet prefix"
 slot = "crafting: cannith helmet prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith helmet suffix"
 slot = "crafting: cannith helmet suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith melee extra"
 slot = "crafting: cannith melee extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith melee prefix"
 slot = "crafting: cannith melee prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith melee suffix"
 slot = "crafting: cannith melee suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith necklace extra"
 slot = "crafting: cannith necklace extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith necklace prefix"
 slot = "crafting: cannith necklace prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith necklace suffix"
 slot = "crafting: cannith necklace suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith orb enhancement"
 slot = "crafting: cannith orb enhancement"
 
-[[step]]
+[[recipe_group]]
 name = "cannith orb extra"
 slot = "crafting: cannith orb extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith orb prefix"
 slot = "crafting: cannith orb prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith orb spell casting implement"
 slot = "crafting: cannith orb spell casting implement"
 
-[[step]]
+[[recipe_group]]
 name = "cannith orb suffix"
 slot = "crafting: cannith orb suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith ranged extra"
 slot = "crafting: cannith ranged extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith ranged prefix"
 slot = "crafting: cannith ranged prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith ranged suffix"
 slot = "crafting: cannith ranged suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith ring extra"
 slot = "crafting: cannith ring extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith ring prefix"
 slot = "crafting: cannith ring prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith ring suffix"
 slot = "crafting: cannith ring suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith rune arm extra"
 slot = "crafting: cannith rune arm extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith rune arm prefix"
 slot = "crafting: cannith rune arm prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith rune arm suffix"
 slot = "crafting: cannith rune arm suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith shield ac bonus"
 slot = "crafting: cannith shield ac bonus"
 
-[[step]]
+[[recipe_group]]
 name = "cannith shield arcane spell failure"
 slot = "crafting: cannith shield arcane spell failure"
 
-[[step]]
+[[recipe_group]]
 name = "cannith shield enhancement"
 slot = "crafting: cannith shield enhancement"
 
-[[step]]
+[[recipe_group]]
 name = "cannith shield extra"
 slot = "crafting: cannith shield extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith shield prefix"
 slot = "crafting: cannith shield prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith shield suffix"
 slot = "crafting: cannith shield suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith shield weapon base damage"
 slot = "crafting: cannith shield weapon base damage"
 
-[[step]]
+[[recipe_group]]
 name = "cannith thrown extra"
 slot = "crafting: cannith thrown extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith thrown prefix"
 slot = "crafting: cannith thrown prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith thrown suffix"
 slot = "crafting: cannith thrown suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith tower shield max dex bonus"
 slot = "crafting: cannith tower shield max dex bonus"
 
-[[step]]
+[[recipe_group]]
 name = "cannith trinket extra"
 slot = "crafting: cannith trinket extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith trinket prefix"
 slot = "crafting: cannith trinket prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith trinket suffix"
 slot = "crafting: cannith trinket suffix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith weapon extra"
 slot = "crafting: cannith weapon extra"
 
-[[step]]
+[[recipe_group]]
 name = "cannith weapon prefix"
 slot = "crafting: cannith weapon prefix"
 
-[[step]]
+[[recipe_group]]
 name = "cannith weapon suffix"
 slot = "crafting: cannith weapon suffix"
 

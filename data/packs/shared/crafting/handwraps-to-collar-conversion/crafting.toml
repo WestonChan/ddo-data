@@ -20,7 +20,7 @@ variant = "Eveningstar"
 name = "Device Workstation"
 variant = "Sharn Cliffside Docks"
 
-[[step]]
+[[recipe_group]]
 name = "Collar conversion"
 
 [[citation]]
@@ -57,7 +57,7 @@ Alternative recipe that works on any set of handwraps.
 The Trapmaking feat is not required. The resulting collar is Bound to Character on Acquire; crafted BtA handwraps converted to collars keep BtA. Once converted, nothing can be added to it at an Essence Crafting altar. Essence Crafting does not itself craft collars: convert Essence crafted handwraps instead."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Collar"
 read = "2026-11-04"
 note = "Trap parts scale with the handwraps enhancement bonus: +1 to +3 10, +4 to +6 25, +7 to +9 50, +10 to +12 75, +13 or more 100; the alternative recipe is 10 Magic Item Essences for any handwraps."
@@ -79,7 +79,7 @@ Convert a set of handwraps (random loot, Named or Crafted) whose total enhanceme
 The Trapmaking feat is not required. The resulting collar is Bound to Character on Acquire; crafted BtA handwraps converted to collars keep BtA. Once converted, nothing can be added to it at an Essence Crafting altar. Essence Crafting does not itself craft collars: convert Essence crafted handwraps instead."""
 option = "Handwraps +1 to +3"
 tier = "any"
-step = "Collar conversion"
+recipe_group = "Collar conversion"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"
@@ -89,7 +89,7 @@ quantity = 10
 note = "Convert a set of handwraps (random loot, Named or Crafted) whose total enhancement bonus is +4 to +6 into a Collar. The handwraps are consumed into an identical Collar."
 option = "Handwraps +4 to +6"
 tier = "any"
-step = "Collar conversion"
+recipe_group = "Collar conversion"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"
@@ -99,7 +99,7 @@ quantity = 25
 note = "Convert a set of handwraps (random loot, Named or Crafted) whose total enhancement bonus is +7 to +9 into a Collar. The handwraps are consumed into an identical Collar."
 option = "Handwraps +7 to +9"
 tier = "any"
-step = "Collar conversion"
+recipe_group = "Collar conversion"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"
@@ -109,7 +109,7 @@ quantity = 50
 note = "Convert a set of handwraps (random loot, Named or Crafted) whose total enhancement bonus is +10 to +12 into a Collar. The handwraps are consumed into an identical Collar."
 option = "Handwraps +10 to +12"
 tier = "any"
-step = "Collar conversion"
+recipe_group = "Collar conversion"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"
@@ -119,7 +119,7 @@ quantity = 75
 note = "Convert a set of handwraps (random loot, Named or Crafted) whose total enhancement bonus is +13 or more into a Collar. The handwraps are consumed into an identical Collar."
 option = "Handwraps +13 or more"
 tier = "any"
-step = "Collar conversion"
+recipe_group = "Collar conversion"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"
@@ -129,7 +129,7 @@ quantity = 100
 note = "Alternative recipe that works on any set of handwraps."
 option = "Handwraps (any bonus), Magic Item Essence"
 tier = "any"
-step = "Collar conversion"
+recipe_group = "Collar conversion"
 
 [[recipe.ingredient]]
 ingredient = "Magic Item Essence"

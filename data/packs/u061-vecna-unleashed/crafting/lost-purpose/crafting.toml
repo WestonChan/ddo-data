@@ -6,16 +6,16 @@ page = "https://ddowiki.com/page/Lost_Purpose"
 name = "Cannith Repurposing Station"
 note = "Makes every recipe."
 
-[[step]]
+[[recipe_group]]
 name = "Lost Purpose"
 slot = "crafting: lost purpose"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Esoteric Relic"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Esoteric Relic"
 quantity = 20
@@ -29,7 +29,7 @@ read = "2026-11-04"
 note = "Whole page read: intro, manual quote, location, the Heroic and Legendary recipe lists, the Lost Purpose effect text and the list of 44 items. Every recipe matches the data (11 heroic Awaken Set Bonus options at 10 Esoteric Relics, 11 Legendary at 20 Legendary Esoteric Relics), and the 44 items listed are exactly the 44 items the data gives the 'crafting: lost purpose' slot (20 Legendary University items, 20 University items, 4 Page Regalia items). The page shows no 'Requires access to adventure pack' box and states no pack, level, favor or quest gate; it only says the device came in Update 61 with the Vecna Unleashed expansion (the data's pack). It does not say where Esoteric Relics come from (the Esoteric Table page and the data give Vecna Unleashed end chests for the Legendary one). The 'Level 18+' nav grouping is the wiki's own."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Lost_Purpose"
 read = "2026-11-04"
 note = """
@@ -45,7 +45,7 @@ Page section 'Lost Purpose': the item effect 'This item is missing some parts th
 note = "All recipes are on this page. Awakens one Vecna Unleashed set bonus on a Lost Purpose item (the page lists 44 such items); the item can be brought back to choose another set bonus, which erases the old one."
 option = "Awaken Set Bonus: Heart of Blades"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Heart of Blades"
@@ -54,7 +54,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: Vol's Influence"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Vol's Influence"
@@ -63,7 +63,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: The Fury's Rage"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "The Fury's Rage"
@@ -72,7 +72,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: Delight of the Devourer"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Delight of the Devourer"
@@ -81,7 +81,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: Minion of the Mockery"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Minion of the Mockery"
@@ -90,7 +90,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: The Keeper's Coffin"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "The Keeper's Coffin"
@@ -99,7 +99,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: The Shadow's Emptiness"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "The Shadow's Emptiness"
@@ -108,7 +108,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: The Traveler's Guidance"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "The Traveler's Guidance"
@@ -117,7 +117,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: Devils' Infernal Dance"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Devils' Infernal Dance"
@@ -126,7 +126,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: Armaments of the Archons"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Armaments of the Archons"
@@ -135,7 +135,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: Forbidden Knowledge"
 tier = "heroic"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Forbidden Knowledge"
@@ -144,7 +144,7 @@ level = 18
 [[recipe]]
 option = "Awaken Set Bonus: Legendary Heart of Blades"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary Heart of Blades"
@@ -153,7 +153,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary Vol's Influence"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary Vol's Influence"
@@ -162,7 +162,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary The Fury's Rage"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary The Fury's Rage"
@@ -171,7 +171,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary Delight of the Devourer"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary Delight of the Devourer"
@@ -180,7 +180,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary Minion of the Mockery"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary Minion of the Mockery"
@@ -189,7 +189,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary The Keeper's Coffin"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary The Keeper's Coffin"
@@ -198,7 +198,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary The Shadow's Emptiness"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary The Shadow's Emptiness"
@@ -207,7 +207,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary The Traveler's Guidance"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary The Traveler's Guidance"
@@ -216,7 +216,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary Devils' Infernal Dance"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary Devils' Infernal Dance"
@@ -225,7 +225,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary Armaments of the Archons"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary Armaments of the Archons"
@@ -234,7 +234,7 @@ level = 32
 [[recipe]]
 option = "Awaken Set Bonus: Legendary Forbidden Knowledge"
 tier = "legendary"
-step = "Lost Purpose"
+recipe_group = "Lost Purpose"
 
 [[recipe.augment]]
 name = "Legendary Forbidden Knowledge"

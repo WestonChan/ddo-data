@@ -10,33 +10,33 @@ name = "Fetid Cauldron"
 [[station]]
 name = "Sealed Altar"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 1"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 2"
 slot = "upgrade: tier 2 (test upgrade altar)"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 3"
 slot = "upgrade: tier 3 (test upgrade altar)"
 
-[[step]]
+[[recipe_group]]
 name = "Add augment 1"
 slot = "crafting: add augment 1"
 
-[[step]]
+[[recipe_group]]
 name = "Add augment 2"
 slot = "crafting: add augment 2"
 
-[[step]]
+[[recipe_group]]
 name = "Item exchange"
 consumed_outputs = 2
 
-[[step]]
+[[recipe_group]]
 name = "Make rings"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Test Upgrade Token"
 quantity = 2
@@ -67,7 +67,7 @@ quantity = 3
 [[recipe]]
 option = "Create a test item"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.ingredient]]
 ingredient = "Test Upgrade Token"
@@ -80,7 +80,7 @@ quantity = 1
 [[recipe]]
 option = "Exchange a test item"
 tier = "any"
-step = "Item exchange"
+recipe_group = "Item exchange"
 
 [[recipe.ingredient]]
 ingredient = "Test Upgrade Token"
@@ -112,7 +112,7 @@ quantity = 1
 grants_slot = "colorless"
 option = "Add Colorless augment 1"
 tier = "any"
-step = "Add augment 1"
+recipe_group = "Add augment 1"
 
 [[recipe.set_option]]
 set = "Test Cannith Crafted Ring"
@@ -127,7 +127,7 @@ text = "Requires Reaper experience."
 grants_slot = "colorless"
 option = "Add Colorless augment 2"
 tier = "any"
-step = "Add augment 2"
+recipe_group = "Add augment 2"
 
 [[recipe.set_option]]
 set = "Test Cannith Crafted Ring"
@@ -141,7 +141,7 @@ text = "Requires Reaper experience."
 [[recipe]]
 option = "Make test rings"
 tier = "heroic"
-step = "Make rings"
+recipe_group = "Make rings"
 
 [[recipe.item]]
 name = "Test Cannith Crafted Ring"

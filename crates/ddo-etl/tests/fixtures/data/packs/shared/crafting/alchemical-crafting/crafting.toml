@@ -8,11 +8,11 @@ can_apply_to_any_item = false
 name = "Cannith Melting Station"
 variant = "Manufactury"
 
-[[step]]
+[[recipe_group]]
 name = "Legendary Alchemical Tier 1"
 slot = "crafting: legendary alchemical tier 1"
 
-[[step]]
+[[recipe_group]]
 name = "Legendary Alchemical Tier 2"
 slot = "crafting: legendary alchemical tier 2"
 

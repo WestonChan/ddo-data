@@ -4,19 +4,19 @@ page = "https://ddowiki.com/page/Mikrom_Sum"
 [[station]]
 name = "Mikrom Sum"
 
-[[step]]
+[[recipe_group]]
 name = "Attuned To Heroism 1"
 slot = "crafting: attuned to heroism 1"
 
-[[step]]
+[[recipe_group]]
 name = "Attuned To Heroism 2"
 slot = "crafting: attuned to heroism 2"
 
-[[step]]
+[[recipe_group]]
 name = "Attuned To Heroism 3"
 slot = "crafting: attuned to heroism 3"
 
-[[step]]
+[[recipe_group]]
 name = "Attuned To Heroism 4"
 slot = "crafting: attuned to heroism 4"
 

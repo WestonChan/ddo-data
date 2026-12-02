@@ -101,7 +101,7 @@ fn ddl_creates_effect_tables_without_legacy_bonus_tables() {
         "feat_conditional_groups",
         "feat_sub_items",
         "feat_effects",
-        "crafting_step_effects",
+        "crafting_recipe_group_effects",
         "socket_option_effects",
         "stances",
         "dcs",
@@ -476,7 +476,7 @@ fn crafting_schema_db() -> Connection {
         INSERT INTO crafting_recipes (id, system_id, tier, option, sort_order) VALUES (1, 1, 'epic', 'Upgrade', 0);
         INSERT INTO effects (id, name, slug, verbose_name_template) VALUES (1, 'Orb Bonus', 'orb-bonus', 'Orb Bonus');
         INSERT INTO augments (id, name, slug, family) VALUES (1, 'Choice', 'choice', 'Thunderforged');
-        INSERT INTO crafting_steps (id, system_id, name, sort_order, slot_id) VALUES (1, 1, 'Tier 1', 0, 1);
+        INSERT INTO crafting_recipe_groups (id, system_id, name, sort_order, slot_id) VALUES (1, 1, 'Tier 1', 0, 1);
         INSERT INTO crafting_stations (id, name, slug, kind, sort_order) VALUES (1, 'Forge', 'forge', 'interface', 0);
         INSERT INTO socket_option_sets (id, name, slug, slot_id) VALUES (1, 'Choices', 'choices', 1);
         INSERT INTO socket_options (id, set_id, option_order, name) VALUES (1, 1, 0, 'Choice');"
@@ -487,9 +487,11 @@ fn crafting_schema_db() -> Connection {
 #[test]
 fn can_apply_to_any_item_follows_rule_cost_lines() {
     let mut mismatches = Vec::new();
-    for (cost_table, has_recipe) in
-        [("crafting_recipe_ingredients", true), ("crafting_step_costs", true), ("crafting_step_costs", false)]
-    {
+    for (cost_table, has_recipe) in [
+        ("crafting_recipe_ingredients", true),
+        ("crafting_recipe_group_costs", true),
+        ("crafting_recipe_group_costs", false),
+    ] {
         for (reference_column, takes_items, accepts_rule) in [
             ("ingredient_id", false, false),
             ("item_id", true, false),
@@ -508,8 +510,8 @@ fn can_apply_to_any_item_follows_rule_cost_lines() {
             if !has_recipe {
                 db.execute("DELETE FROM crafting_recipes", []).unwrap();
             }
-            let (owner_column, tier_column, tier_value) = if cost_table == "crafting_step_costs" {
-                ("step_id", ",tier", ",'any'")
+            let (owner_column, tier_column, tier_value) = if cost_table == "crafting_recipe_group_costs" {
+                ("recipe_group_id", ",tier", ",'any'")
             } else {
                 ("recipe_id", "", "")
             };
@@ -547,64 +549,81 @@ fn can_apply_to_any_item_follows_rule_cost_lines() {
 }
 
 #[test]
-fn crafting_steps_consumed_outputs_is_a_positive_count() {
+fn crafting_recipe_groups_consumed_outputs_is_a_positive_count() {
     let db = crafting_schema_db();
     for quantity in [None, Some(1), Some(2), Some(i64::MAX)] {
-        db.execute("UPDATE crafting_steps SET consumed_outputs=?1 WHERE id=1", [quantity]).unwrap();
+        db.execute("UPDATE crafting_recipe_groups SET consumed_outputs=?1 WHERE id=1", [quantity]).unwrap();
         assert_eq!(
-            db.query_row("SELECT consumed_outputs FROM crafting_steps WHERE id=1", [], |row| row
+            db.query_row("SELECT consumed_outputs FROM crafting_recipe_groups WHERE id=1", [], |row| row
                 .get::<_, Option<i64>>(0))
                 .unwrap(),
             quantity
         );
     }
     for quantity in [0, -1, i64::MIN] {
-        assert!(db.execute("UPDATE crafting_steps SET consumed_outputs=?1 WHERE id=1", [quantity]).is_err());
+        assert!(db.execute("UPDATE crafting_recipe_groups SET consumed_outputs=?1 WHERE id=1", [quantity]).is_err());
     }
 }
 
 #[test]
-fn crafting_steps_use_distinct_slots_and_grant_scoped_lines() {
+fn crafting_recipe_groups_use_distinct_slots_and_grant_scoped_lines() {
     let db = crafting_schema_db();
-    db.execute_batch("INSERT INTO crafting_steps (system_id, name, sort_order, slot_id) VALUES (2, 'Tier 2', 0, 2);
-        INSERT INTO crafting_steps (system_id, name, sort_order) VALUES (1, 'Blank', 1), (1, 'Finish', 2);
-        INSERT INTO crafting_step_effects (step_id, effect_id, value, sort_order, equipment_slot_id) VALUES (1, 1, 10, 0, 1);
-        INSERT INTO crafting_step_effects (step_id, effect_id, sort_order) VALUES (1, 1, 1);").unwrap();
+    db.execute_batch("INSERT INTO crafting_recipe_groups (system_id, name, sort_order, slot_id) VALUES (2, 'Tier 2', 0, 2);
+        INSERT INTO crafting_recipe_groups (system_id, name, sort_order) VALUES (1, 'Blank', 1), (1, 'Finish', 2);
+        INSERT INTO crafting_recipe_group_effects (recipe_group_id, effect_id, value, sort_order, equipment_slot_id) VALUES (1, 1, 10, 0, 1);
+        INSERT INTO crafting_recipe_group_effects (recipe_group_id, effect_id, sort_order) VALUES (1, 1, 1);").unwrap();
     assert!(db
-        .execute("INSERT INTO crafting_steps (system_id, name, sort_order, slot_id) VALUES (1, 'Duplicate', 3, 1)", [])
+        .execute(
+            "INSERT INTO crafting_recipe_groups (system_id, name, sort_order, slot_id) VALUES (1, 'Duplicate', 3, 1)",
+            []
+        )
         .is_err());
-    assert!(db.execute("INSERT INTO crafting_steps (system_id, name, sort_order) VALUES (1, 'Blank', 3)", []).is_err());
     assert!(db
-        .execute("INSERT INTO crafting_steps (system_id, name, sort_order, is_random) VALUES (1, 'Random', 3, 2)", [])
+        .execute("INSERT INTO crafting_recipe_groups (system_id, name, sort_order) VALUES (1, 'Blank', 3)", [])
         .is_err());
     assert!(db
-        .execute("INSERT INTO crafting_step_effects (step_id, effect_id, value2, sort_order) VALUES (1, 1, 11, 2)", [])
+        .execute(
+            "INSERT INTO crafting_recipe_groups (system_id, name, sort_order, is_random) VALUES (1, 'Random', 3, 2)",
+            []
+        )
+        .is_err());
+    assert!(db
+        .execute("INSERT INTO crafting_recipe_group_effects (recipe_group_id, effect_id, value2, sort_order) VALUES (1, 1, 11, 2)", [])
         .is_err());
     db.execute("DELETE FROM crafting_systems WHERE id = 1", []).unwrap();
-    assert_eq!(db.query_row("SELECT count(*) FROM crafting_step_effects", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM crafting_recipe_group_effects", [], |r| r.get::<_, i64>(0)).unwrap(),
+        0
+    );
 }
 
 #[test]
-fn a_slot_type_is_filled_by_one_systems_step() {
+fn a_slot_type_is_filled_by_one_systems_recipe_group() {
     let db = crafting_schema_db();
-    let duplicate =
-        db.execute("INSERT INTO crafting_steps (system_id,name,sort_order,slot_id) VALUES (2,'Shared slot',0,1)", []);
+    let duplicate = db.execute(
+        "INSERT INTO crafting_recipe_groups (system_id,name,sort_order,slot_id) VALUES (2,'Shared slot',0,1)",
+        [],
+    );
     assert!(duplicate.is_err(), "a second system filled the same slot type");
     assert!(duplicate.unwrap_err().to_string().contains("UNIQUE"));
-    db.execute("INSERT INTO crafting_steps (system_id,name,sort_order,slot_id) VALUES (2,'Own slot',0,2)", []).unwrap();
-    db.execute("INSERT INTO crafting_steps (system_id,name,sort_order) VALUES (1,'Unslotted',1),(2,'Unslotted',1)", [])
+    db.execute("INSERT INTO crafting_recipe_groups (system_id,name,sort_order,slot_id) VALUES (2,'Own slot',0,2)", [])
         .unwrap();
+    db.execute(
+        "INSERT INTO crafting_recipe_groups (system_id,name,sort_order) VALUES (1,'Unslotted',1),(2,'Unslotted',1)",
+        [],
+    )
+    .unwrap();
 }
 
 #[test]
-fn crafting_step_costs_are_one_set_per_grade() {
+fn crafting_recipe_group_costs_are_one_set_per_grade() {
     let db = crafting_schema_db();
     for tier in ["heroic", "epic", "legendary", "any"] {
-        db.execute("INSERT INTO crafting_step_costs (step_id, tier, ingredient_id, quantity, sort_order) VALUES (1, ?1, 1, 60, 0)", [tier]).unwrap();
-        assert!(db.execute("INSERT INTO crafting_step_costs (step_id, tier, ingredient_id, quantity, sort_order) VALUES (1, ?1, 1, 61, 0)", [tier]).is_err());
+        db.execute("INSERT INTO crafting_recipe_group_costs (recipe_group_id, tier, ingredient_id, quantity, sort_order) VALUES (1, ?1, 1, 60, 0)", [tier]).unwrap();
+        assert!(db.execute("INSERT INTO crafting_recipe_group_costs (recipe_group_id, tier, ingredient_id, quantity, sort_order) VALUES (1, ?1, 1, 61, 0)", [tier]).is_err());
     }
     for (tier, quantity) in [("mythic", 1), ("epic", 0), ("epic", -1)] {
-        assert!(db.execute("INSERT INTO crafting_step_costs (step_id, tier, ingredient_id, quantity, sort_order) VALUES (1, ?1, 1, ?2, 1)", rusqlite::params![tier, quantity]).is_err());
+        assert!(db.execute("INSERT INTO crafting_recipe_group_costs (recipe_group_id, tier, ingredient_id, quantity, sort_order) VALUES (1, ?1, 1, ?2, 1)", rusqlite::params![tier, quantity]).is_err());
     }
 }
 
@@ -612,23 +631,23 @@ fn crafting_step_costs_are_one_set_per_grade() {
 fn crafting_cost_views_add_own_lines_to_exact_tiers_and_any_fallbacks() {
     let db = crafting_schema_db();
     db.execute_batch(
-        "UPDATE crafting_recipes SET step_id=1 WHERE id=1;
-        INSERT INTO crafting_steps (id,system_id,name,sort_order) VALUES (2,1,'Exact only',1);
-        INSERT INTO crafting_recipes (id,system_id,step_id,tier,option,sort_order) VALUES
+        "UPDATE crafting_recipes SET recipe_group_id=1 WHERE id=1;
+        INSERT INTO crafting_recipe_groups (id,system_id,name,sort_order) VALUES (2,1,'Exact only',1);
+        INSERT INTO crafting_recipes (id,system_id,recipe_group_id,tier,option,sort_order) VALUES
             (2,1,2,'heroic','Exact',1), (3,1,1,'legendary','Fallback',2),
-            (4,1,1,'epic','Shadow',3), (5,1,NULL,'any','No step',4),
+            (4,1,1,'epic','Shadow',3), (5,1,NULL,'any','No group',4),
             (6,1,2,'legendary','No grade cost',5);
-        INSERT INTO crafting_step_costs (step_id,tier,sort_order,ingredient_id,item_id,quantity) VALUES
+        INSERT INTO crafting_recipe_group_costs (recipe_group_id,tier,sort_order,ingredient_id,item_id,quantity) VALUES
             (1,'any',0,1,NULL,3), (1,'any',1,NULL,1,2),
             (1,'epic',0,1,NULL,60), (2,'heroic',0,1,NULL,11);
         INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,item_id,quantity) VALUES (1,0,1,7);",
     )
     .unwrap();
-    let step_rows = db.prepare("SELECT recipe_id,sort_order,ingredient_id,item_id,tier,quantity FROM crafting_recipe_step_costs ORDER BY recipe_id,sort_order").unwrap()
+    let inherited_rows = db.prepare("SELECT recipe_id,sort_order,ingredient_id,item_id,tier,quantity FROM crafting_recipe_inherited_costs ORDER BY recipe_id,sort_order").unwrap()
         .query_map([], |row| Ok((row.get::<_,i64>(0)?,row.get::<_,i64>(1)?,row.get::<_,Option<i64>>(2)?,row.get::<_,Option<i64>>(3)?,row.get::<_,String>(4)?,row.get::<_,i64>(5)?))).unwrap()
         .collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert_eq!(
-        step_rows,
+        inherited_rows,
         [
             (1, 0, Some(1), None, "epic".into(), 60),
             (2, 0, Some(1), None, "heroic".into(), 11),
@@ -637,7 +656,7 @@ fn crafting_cost_views_add_own_lines_to_exact_tiers_and_any_fallbacks() {
             (4, 0, Some(1), None, "epic".into(), 60),
         ]
     );
-    let effective = db.prepare("SELECT recipe_id,sort_order,ingredient_id,item_id,tier,quantity,from_step FROM crafting_recipe_effective_costs ORDER BY recipe_id,from_step,sort_order").unwrap()
+    let effective = db.prepare("SELECT recipe_id,sort_order,ingredient_id,item_id,tier,quantity,is_inherited FROM crafting_recipe_effective_costs ORDER BY recipe_id,is_inherited,sort_order").unwrap()
         .query_map([], |row| Ok((row.get::<_,i64>(0)?,row.get::<_,i64>(1)?,row.get::<_,Option<i64>>(2)?,row.get::<_,Option<i64>>(3)?,row.get::<_,String>(4)?,row.get::<_,i64>(5)?,row.get::<_,i64>(6)?))).unwrap()
         .collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert_eq!(
@@ -661,11 +680,11 @@ fn crafting_cost_views_preserve_lists_and_rules() {
             INSERT INTO item_list_members (list_id,item_id,sort_order) VALUES (1,1,0);
             INSERT INTO item_rules (id,slug,name) VALUES (1,'equipment','Equipment');
             INSERT INTO item_rule_alternatives (item_rule_id,sort_order) VALUES (1,0);
-            UPDATE crafting_recipes SET step_id=1 WHERE id=1;
-            INSERT INTO crafting_recipes (id,system_id,step_id,tier,option,sort_order) VALUES (2,1,1,'heroic','Fallback',1);").unwrap();
-        db.execute_batch(&format!("INSERT INTO crafting_step_costs (step_id,tier,sort_order,{shared_column},quantity) VALUES (1,'any',0,1,3),(1,'epic',0,1,7);
+            UPDATE crafting_recipes SET recipe_group_id=1 WHERE id=1;
+            INSERT INTO crafting_recipes (id,system_id,recipe_group_id,tier,option,sort_order) VALUES (2,1,1,'heroic','Fallback',1);").unwrap();
+        db.execute_batch(&format!("INSERT INTO crafting_recipe_group_costs (recipe_group_id,tier,sort_order,{shared_column},quantity) VALUES (1,'any',0,1,3),(1,'epic',0,1,7);
             INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,{own_column},quantity) VALUES (1,0,1,2);")).unwrap();
-        let actual = db.prepare("SELECT recipe_id,item_list_id,item_rule_id,quantity,from_step FROM crafting_recipe_effective_costs ORDER BY recipe_id,from_step,sort_order")
+        let actual = db.prepare("SELECT recipe_id,item_list_id,item_rule_id,quantity,is_inherited FROM crafting_recipe_effective_costs ORDER BY recipe_id,is_inherited,sort_order")
             .unwrap().query_map([], |row| Ok((row.get::<_,i64>(0)?,row.get::<_,Option<i64>>(1)?,row.get::<_,Option<i64>>(2)?,row.get::<_,i64>(3)?,row.get::<_,bool>(4)?)))
             .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
         let shared_list = (shared_column == "item_list_id").then_some(1);
@@ -730,7 +749,7 @@ fn every_cost_table_takes_the_same_kinds() {
         assert!(definition.contains(&format!("CHECK ({expected_check} = 1)")), "{table}: {definition}");
         let (owner, owner_table, extra_column, extra_value) = match table.as_str() {
             "crafting_recipe_ingredients" => ("recipe_id", "crafting_recipes", "", ""),
-            "crafting_step_costs" => ("step_id", "crafting_steps", ",tier", ",'epic'"),
+            "crafting_recipe_group_costs" => ("recipe_group_id", "crafting_recipe_groups", ",tier", ",'epic'"),
             "vendor_offer_costs" => ("offer_id", "vendor_offers", "", ""),
             _ => panic!("unverified cost owner in {table}"),
         };
@@ -816,7 +835,7 @@ fn every_cost_table_takes_the_same_kinds() {
     ] {
         db.execute(&format!("DELETE FROM {} WHERE id=1", kind.table_name()), []).unwrap();
         removed.insert(kind);
-        for table in ["crafting_recipe_ingredients", "crafting_step_costs", "vendor_offer_costs"] {
+        for table in ["crafting_recipe_ingredients", "crafting_recipe_group_costs", "vendor_offer_costs"] {
             let expected = CostLineKind::ALL
                 .iter()
                 .filter(|kind| {

@@ -21,500 +21,500 @@ kind = "pack"
 pack = "The Chill of Ravenloft"
 text = "Requires access to adventure pack: The Chill of Ravenloft"
 
-[[step]]
+[[recipe_group]]
 name = "Weapon creation"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Melancholic (weapon)"
 slot = "lamordia: melancholic (weapon)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Dolorous (weapon)"
 slot = "lamordia: dolorous (weapon)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Miserable (weapon)"
 slot = "lamordia: miserable (weapon)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Wire"
 quantity = 20
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Woeful (weapon)"
 slot = "lamordia: woeful (weapon)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Melancholic (accessory)"
 slot = "lamordia: melancholic (accessory)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Dolorous (accessory)"
 slot = "lamordia: dolorous (accessory)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Miserable (accessory)"
 slot = "lamordia: miserable (accessory)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Wire"
 quantity = 20
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Woeful (accessory)"
 slot = "lamordia: woeful (accessory)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Transformer"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Melancholic (armor)"
 slot = "lamordia: melancholic (armor)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Wire"
 quantity = 20
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Wire"
 quantity = 100
 
-[[step]]
+[[recipe_group]]
 name = "Dolorous (armor)"
 slot = "lamordia: dolorous (armor)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Conductor"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Insulator"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Resistor"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Transformer"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Conductor"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Insulator"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Resistor"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Transformer"
 quantity = 50
@@ -531,7 +531,7 @@ read = "2026-11-04"
 note = "Whole page read: intro, ingredients, crafting prose, every one of the 14 recipe tables (10 main-workbench, 4 Wicked) and the Cataclysmic section. Typed text only (the only images are the Wicked device and its location). Recipe counts per step match the survey: Melancholic weapon 7/7 (heroic/legendary), Dolorous weapon 15/17, Miserable weapon 23/23 plus 12 Wicked legendary, Woeful weapon 6 plus 10 Wicked (legendary only), Melancholic accessory 19/19, Dolorous accessory 26/26, Miserable accessory 17/17 plus 3 Wicked, Woeful accessory 7 heroic and 7 plus 14 Wicked legendary, Melancholic armor 4/4, Dolorous armor 3/3. Every option name and cost matches the data; the Heroic Dolorous 'Dreadful' bug (Flames, Chill, Sparks, Acid, Focus) is on the page as the data notes. The Wicked Woeful weapon list says '50 Bleak Mementos' (the accessory list says Legendary Bleak Mementos); read as Legendary Bleak Memento, since Woeful augments are Legendary-only. The page states the pack requirement and no level, favor or feat gate (ML 8 and ML 34 are the augments' and items' own levels). Sun and Moon Augment Slots are mentioned only as standard colours that replace the Dinosaur Bone Set Bonus slot on these items; no verdict is needed. Unslotting with a Viktranium Pick is not a crafting step."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Viktranium_Experiment_crafting"
 read = "2026-11-04"
 note = """
@@ -649,7 +649,7 @@ Creates an ML8 Calamitous weapon (+4 Enhancement, 1[W], Vampirism 1, Melancholic
 Creates an ML8 Calamitous weapon: +4 Enhancement Bonus and 1[W], Vampirism 1 (the Calamitous Sceptre has Quality Mystic Diversion +1% instead), Melancholic, Dolorous and Miserable weapon slots and a Red Augment Slot (thrown weapons also gain Returning). Bound to Account on Acquire, cannot have Mythic bonuses. Cost 5 each of Bleak Alternator, Conductor, Insulator and Resistor."""
 option = "Heroic Calamitous weapon"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Calamitous Bastard Sword"
@@ -781,7 +781,7 @@ Creates an ML34 Calamitous weapon (+15 Enhancement, 5.8[W], Melancholic, Dolorou
 Creates an ML34 Calamitous weapon: +15 Enhancement Bonus, 5.8[W] with +2 (one-handed) or +4 (two-handed) loaded weapon dice, Melancholic, Dolorous, Miserable and Woeful weapon slots plus Orange and Purple Augment Slots (thrown weapons also gain Returning). No standard enchantment, so the Legendary Calamitous Sceptre equals the Legendary Calamitous Club. Bound to Account on Acquire, no Mythic bonuses. Cost 25 each of the four Legendary Bleak materials."""
 option = "Legendary Calamitous weapon"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Calamitous Bastard Sword"
@@ -909,7 +909,7 @@ name = "Legendary Calamitous Warhammer"
 [[recipe]]
 option = "Melancholic Flames"
 tier = "heroic"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Flames (Heroic)"
@@ -919,7 +919,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Flames"
 tier = "legendary"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Flames (Legendary)"
@@ -929,7 +929,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Chill"
 tier = "heroic"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Chill (Heroic)"
@@ -939,7 +939,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Chill"
 tier = "legendary"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Chill (Legendary)"
@@ -949,7 +949,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Sparks"
 tier = "heroic"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Sparks (Heroic)"
@@ -959,7 +959,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Sparks"
 tier = "legendary"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Sparks (Legendary)"
@@ -969,7 +969,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Acid"
 tier = "heroic"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Acid (Heroic)"
@@ -979,7 +979,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Acid"
 tier = "legendary"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Acid (Legendary)"
@@ -989,7 +989,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Dimlight"
 tier = "heroic"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Dimlight (Heroic)"
@@ -999,7 +999,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Dimlight"
 tier = "legendary"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Dimlight (Legendary)"
@@ -1009,7 +1009,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Shadows"
 tier = "heroic"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Shadows (Heroic)"
@@ -1019,7 +1019,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Shadows"
 tier = "legendary"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Shadows (Legendary)"
@@ -1029,7 +1029,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Arcana"
 tier = "heroic"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Arcana (Heroic)"
@@ -1039,7 +1039,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Arcana"
 tier = "legendary"
-step = "Melancholic (weapon)"
+recipe_group = "Melancholic (weapon)"
 
 [[recipe.augment]]
 name = "Melancholic Arcana (Legendary)"
@@ -1050,7 +1050,7 @@ level = 34
 note = "The page notes the game lists this Heroic augment as Dreadful instead of Dolorous. The page also notes it grants Alchemical Fire Attunement and not Flaming."
 option = "Dolorous Flames"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Flames (Heroic)"
@@ -1060,7 +1060,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Flames"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Flames (Legendary)"
@@ -1071,7 +1071,7 @@ level = 34
 note = "The page notes the game lists this Heroic augment as Dreadful instead of Dolorous. The page also notes it grants Alchemical Water Attunement and not Freezing."
 option = "Dolorous Chill"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Chill (Heroic)"
@@ -1081,7 +1081,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Chill"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Chill (Legendary)"
@@ -1092,7 +1092,7 @@ level = 34
 note = "The page notes the game lists this Heroic augment as Dreadful instead of Dolorous. The page also notes it grants Alchemical Air Attunement and not Jolting."
 option = "Dolorous Sparks"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Sparks (Heroic)"
@@ -1102,7 +1102,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Sparks"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Sparks (Legendary)"
@@ -1113,7 +1113,7 @@ level = 34
 note = "The page notes the game lists this Heroic augment as Dreadful instead of Dolorous. The page also notes it grants Alchemical Earth Attunement and not Corroding."
 option = "Dolorous Acid"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Acid (Heroic)"
@@ -1123,7 +1123,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Acid"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Acid (Legendary)"
@@ -1134,7 +1134,7 @@ level = 34
 note = "The page notes there is no Heroic version."
 option = "Dolorous Dimlight"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Dimlight (Legendary)"
@@ -1145,7 +1145,7 @@ level = 34
 note = "The page notes there is no Heroic version."
 option = "Dolorous Shadows"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Shadows (Legendary)"
@@ -1156,7 +1156,7 @@ level = 34
 note = "The page notes the game lists this Heroic augment as Dreadful instead of Dolorous."
 option = "Dolorous Focus"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Focus (Heroic)"
@@ -1166,7 +1166,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Focus"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Focus (Legendary)"
@@ -1176,7 +1176,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Acid"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Acid (Heroic)"
@@ -1186,7 +1186,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Acid"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Acid (Legendary)"
@@ -1196,7 +1196,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Cold"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Cold (Heroic)"
@@ -1206,7 +1206,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Cold"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Cold (Legendary)"
@@ -1216,7 +1216,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Electric"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Electric (Heroic)"
@@ -1226,7 +1226,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Electric"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Electric (Legendary)"
@@ -1236,7 +1236,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Fire"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Fire (Heroic)"
@@ -1246,7 +1246,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Fire"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Fire (Legendary)"
@@ -1256,7 +1256,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Force"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Force (Heroic)"
@@ -1266,7 +1266,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Force"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Force (Legendary)"
@@ -1276,7 +1276,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Light"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Light (Heroic)"
@@ -1286,7 +1286,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Arcana: Light"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Light (Legendary)"
@@ -1296,7 +1296,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Negative"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Negative (Heroic)"
@@ -1306,7 +1306,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Arcana: Negative"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Negative (Legendary)"
@@ -1316,7 +1316,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Positive"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Positive (Heroic)"
@@ -1326,7 +1326,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Positive"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Positive (Legendary)"
@@ -1336,7 +1336,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Repair"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Repair (Heroic)"
@@ -1346,7 +1346,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Repair"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Repair (Legendary)"
@@ -1356,7 +1356,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Sonic"
 tier = "heroic"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Sonic (Heroic)"
@@ -1366,7 +1366,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Arcana: Sonic"
 tier = "legendary"
-step = "Dolorous (weapon)"
+recipe_group = "Dolorous (weapon)"
 
 [[recipe.augment]]
 name = "Dolorous Arcana: Sonic (Legendary)"
@@ -1376,7 +1376,7 @@ level = 34
 [[recipe]]
 option = "Miserable Flames"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Flames (Heroic)"
@@ -1386,7 +1386,7 @@ level = 8
 [[recipe]]
 option = "Miserable Flames"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Flames (Legendary)"
@@ -1400,7 +1400,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Chill"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Chill (Heroic)"
@@ -1410,7 +1410,7 @@ level = 8
 [[recipe]]
 option = "Miserable Chill"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Chill (Legendary)"
@@ -1424,7 +1424,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Sparks"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Sparks (Heroic)"
@@ -1434,7 +1434,7 @@ level = 8
 [[recipe]]
 option = "Miserable Sparks"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Sparks (Legendary)"
@@ -1448,7 +1448,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Acid"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Acid (Heroic)"
@@ -1458,7 +1458,7 @@ level = 8
 [[recipe]]
 option = "Miserable Acid"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Acid (Legendary)"
@@ -1472,7 +1472,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Dimlight"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Dimlight (Heroic)"
@@ -1482,7 +1482,7 @@ level = 8
 [[recipe]]
 option = "Miserable Dimlight"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Dimlight (Legendary)"
@@ -1496,7 +1496,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Shadows"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Shadows (Heroic)"
@@ -1506,7 +1506,7 @@ level = 8
 [[recipe]]
 option = "Miserable Shadows"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Shadows (Legendary)"
@@ -1520,7 +1520,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Acid"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Acid (Heroic)"
@@ -1530,7 +1530,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Acid"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Acid (Legendary)"
@@ -1544,7 +1544,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Cold"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Cold (Heroic)"
@@ -1554,7 +1554,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Cold"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Cold (Legendary)"
@@ -1568,7 +1568,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Electric"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Electric (Heroic)"
@@ -1578,7 +1578,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Electric"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Electric (Legendary)"
@@ -1592,7 +1592,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Fire"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Fire (Heroic)"
@@ -1602,7 +1602,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Fire"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Fire (Legendary)"
@@ -1616,7 +1616,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Force"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Force (Heroic)"
@@ -1626,7 +1626,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Force"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Force (Legendary)"
@@ -1640,7 +1640,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Light"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Light (Heroic)"
@@ -1650,7 +1650,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Light"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Light (Legendary)"
@@ -1664,7 +1664,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Negative"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Negative (Heroic)"
@@ -1674,7 +1674,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Negative"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Negative (Legendary)"
@@ -1688,7 +1688,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Positive"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Positive (Heroic)"
@@ -1698,7 +1698,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Positive"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Positive (Legendary)"
@@ -1712,7 +1712,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Repair"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Repair (Heroic)"
@@ -1722,7 +1722,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Repair"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Repair (Legendary)"
@@ -1736,7 +1736,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Arcana: Sonic"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Sonic (Heroic)"
@@ -1746,7 +1746,7 @@ level = 8
 [[recipe]]
 option = "Miserable Arcana: Sonic"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Arcana: Sonic (Legendary)"
@@ -1761,7 +1761,7 @@ quantity = 100
 note = "The page names the Heroic version Miserable Destruction."
 option = "Miserable (Improved) Destruction"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Destruction (Heroic)"
@@ -1771,7 +1771,7 @@ level = 8
 [[recipe]]
 option = "Miserable (Improved) Destruction"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Improved Destruction (Legendary)"
@@ -1785,7 +1785,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Maiming"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Maiming (Heroic)"
@@ -1795,7 +1795,7 @@ level = 8
 [[recipe]]
 option = "Miserable Maiming"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Maiming (Legendary)"
@@ -1809,7 +1809,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Humanoid Bane"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Humanoid Bane (Heroic)"
@@ -1819,7 +1819,7 @@ level = 8
 [[recipe]]
 option = "Miserable Humanoid Bane"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Humanoid Bane (Legendary)"
@@ -1833,7 +1833,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Monstrous Humanoid Bane"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Monstrous Humanoid Bane (Heroic)"
@@ -1843,7 +1843,7 @@ level = 8
 [[recipe]]
 option = "Miserable Monstrous Humanoid Bane"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Monstrous Humanoid Bane (Legendary)"
@@ -1857,7 +1857,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Undead Bane"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Undead Bane (Heroic)"
@@ -1867,7 +1867,7 @@ level = 8
 [[recipe]]
 option = "Miserable Undead Bane"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Undead Bane (Legendary)"
@@ -1881,7 +1881,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Vermin Bane"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Vermin Bane (Heroic)"
@@ -1891,7 +1891,7 @@ level = 8
 [[recipe]]
 option = "Miserable Vermin Bane"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Vermin Bane (Legendary)"
@@ -1905,7 +1905,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Armor-Piercing"
 tier = "heroic"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Armor-Piercing (Heroic)"
@@ -1915,7 +1915,7 @@ level = 8
 [[recipe]]
 option = "Miserable Armor-Piercing"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Armor-Piercing (Legendary)"
@@ -1930,7 +1930,7 @@ quantity = 100
 note = "The page notes Woeful weapon augments are Legendary only."
 option = "Woeful Flames"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Flames (Legendary)"
@@ -1945,7 +1945,7 @@ quantity = 50
 note = "The page notes Woeful weapon augments are Legendary only."
 option = "Woeful Chill"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Chill (Legendary)"
@@ -1960,7 +1960,7 @@ quantity = 50
 note = "The page notes Woeful weapon augments are Legendary only."
 option = "Woeful Sparks"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Sparks (Legendary)"
@@ -1975,7 +1975,7 @@ quantity = 50
 note = "The page notes Woeful weapon augments are Legendary only."
 option = "Woeful Acid"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Acid (Legendary)"
@@ -1990,7 +1990,7 @@ quantity = 50
 note = "The page notes Woeful weapon augments are Legendary only."
 option = "Woeful Dimlight"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Dimlight (Legendary)"
@@ -2005,7 +2005,7 @@ quantity = 50
 note = "The page notes Woeful weapon augments are Legendary only."
 option = "Woeful Shadows"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Shadows (Legendary)"
@@ -2019,7 +2019,7 @@ quantity = 50
 [[recipe]]
 option = "Melancholic False Life"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic False Life (Heroic)"
@@ -2029,7 +2029,7 @@ level = 8
 [[recipe]]
 option = "Melancholic False Life"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic False Life (Legendary)"
@@ -2039,7 +2039,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Charisma"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Charisma (Heroic)"
@@ -2049,7 +2049,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Charisma"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Charisma (Legendary)"
@@ -2059,7 +2059,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Constitution"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Constitution (Heroic)"
@@ -2069,7 +2069,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Constitution"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Constitution (Legendary)"
@@ -2079,7 +2079,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Dexterity"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Dexterity (Heroic)"
@@ -2089,7 +2089,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Dexterity"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Dexterity (Legendary)"
@@ -2099,7 +2099,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Intelligence"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Intelligence (Heroic)"
@@ -2109,7 +2109,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Intelligence"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Intelligence (Legendary)"
@@ -2119,7 +2119,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Strength"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Strength (Heroic)"
@@ -2129,7 +2129,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Strength"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Strength (Legendary)"
@@ -2139,7 +2139,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Wisdom"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Wisdom (Heroic)"
@@ -2149,7 +2149,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Wisdom"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Wisdom (Legendary)"
@@ -2159,7 +2159,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Acid Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Acid Spell Crit Damage (Heroic)"
@@ -2169,7 +2169,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Acid Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Acid Spell Crit Damage (Legendary)"
@@ -2179,7 +2179,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Cold Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Cold Spell Crit Damage (Heroic)"
@@ -2189,7 +2189,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Cold Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Cold Spell Crit Damage (Legendary)"
@@ -2199,7 +2199,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Electric Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Electric Spell Crit Damage (Heroic)"
@@ -2209,7 +2209,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Electric Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Electric Spell Crit Damage (Legendary)"
@@ -2219,7 +2219,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Fire Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Fire Spell Crit Damage (Heroic)"
@@ -2229,7 +2229,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Fire Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Fire Spell Crit Damage (Legendary)"
@@ -2239,7 +2239,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Force Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Force Spell Crit Damage (Heroic)"
@@ -2249,7 +2249,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Force Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Force Spell Crit Damage (Legendary)"
@@ -2259,7 +2259,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Light Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Light Spell Crit Damage (Heroic)"
@@ -2269,7 +2269,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Light Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Light Spell Crit Damage (Legendary)"
@@ -2279,7 +2279,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Negative Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Negative Spell Crit Damage (Heroic)"
@@ -2289,7 +2289,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Negative Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Negative Spell Crit Damage (Legendary)"
@@ -2299,7 +2299,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Positive Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Positive Spell Crit Damage (Heroic)"
@@ -2309,7 +2309,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Positive Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Positive Spell Crit Damage (Legendary)"
@@ -2319,7 +2319,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Repair Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Repair Spell Crit Damage (Heroic)"
@@ -2329,7 +2329,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Repair Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Repair Spell Crit Damage (Legendary)"
@@ -2339,7 +2339,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Sonic Spell Crit Damage"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Sonic Spell Crit Damage (Heroic)"
@@ -2349,7 +2349,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Sonic Spell Crit Damage"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Sonic Spell Crit Damage (Legendary)"
@@ -2359,7 +2359,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Doublestrike"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Doublestrike (Heroic)"
@@ -2369,7 +2369,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Doublestrike"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Doublestrike (Legendary)"
@@ -2379,7 +2379,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Doubleshot"
 tier = "heroic"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Doubleshot (Heroic)"
@@ -2389,7 +2389,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Doubleshot"
 tier = "legendary"
-step = "Melancholic (accessory)"
+recipe_group = "Melancholic (accessory)"
 
 [[recipe.augment]]
 name = "Melancholic Doubleshot (Legendary)"
@@ -2399,7 +2399,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Healing Amplification"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Healing Amplification (Heroic)"
@@ -2409,7 +2409,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Healing Amplification"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Healing Amplification (Legendary)"
@@ -2419,7 +2419,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Negative Amplification"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Negative Amplification (Heroic)"
@@ -2429,7 +2429,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Negative Amplification"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Negative Amplification (Legendary)"
@@ -2439,7 +2439,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Repair Amplification"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Repair Amplification (Heroic)"
@@ -2449,7 +2449,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Repair Amplification"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Repair Amplification (Legendary)"
@@ -2459,7 +2459,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Accuracy"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Accuracy (Heroic)"
@@ -2469,7 +2469,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Accuracy"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Accuracy (Legendary)"
@@ -2479,7 +2479,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Damage (Heroic)"
@@ -2489,7 +2489,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Damage (Legendary)"
@@ -2499,7 +2499,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Deception"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Deception (Heroic)"
@@ -2509,7 +2509,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Deception"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Deception (Legendary)"
@@ -2519,7 +2519,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Seeker"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Seeker (Heroic)"
@@ -2529,7 +2529,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Seeker"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Seeker (Legendary)"
@@ -2539,7 +2539,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Acid Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Acid Spell Crit Damage (Heroic)"
@@ -2549,7 +2549,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Acid Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Acid Spell Crit Damage (Legendary)"
@@ -2559,7 +2559,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Cold Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Cold Spell Crit Damage (Heroic)"
@@ -2569,7 +2569,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Cold Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Cold Spell Crit Damage (Legendary)"
@@ -2579,7 +2579,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Electric Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Electric Spell Crit Damage (Heroic)"
@@ -2589,7 +2589,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Electric Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Electric Spell Crit Damage (Legendary)"
@@ -2599,7 +2599,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Fire Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Fire Spell Crit Damage (Heroic)"
@@ -2609,7 +2609,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Fire Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Fire Spell Crit Damage (Legendary)"
@@ -2619,7 +2619,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Force Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Force Spell Crit Damage (Heroic)"
@@ -2629,7 +2629,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Force Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Force Spell Crit Damage (Legendary)"
@@ -2639,7 +2639,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Light Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Light Spell Crit Damage (Heroic)"
@@ -2649,7 +2649,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Light Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Light Spell Crit Damage (Legendary)"
@@ -2659,7 +2659,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Negative Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Negative Spell Crit Damage (Heroic)"
@@ -2669,7 +2669,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Negative Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Negative Spell Crit Damage (Legendary)"
@@ -2679,7 +2679,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Positive Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Positive Spell Crit Damage (Heroic)"
@@ -2689,7 +2689,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Positive Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Positive Spell Crit Damage (Legendary)"
@@ -2699,7 +2699,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Repair Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Repair Spell Crit Damage (Heroic)"
@@ -2709,7 +2709,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Repair Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Repair Spell Crit Damage (Legendary)"
@@ -2719,7 +2719,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Sonic Spell Crit Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Sonic Spell Crit Damage (Heroic)"
@@ -2729,7 +2729,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Sonic Spell Crit Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Sonic Spell Crit Damage (Legendary)"
@@ -2739,7 +2739,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Quality Charisma"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Charisma (Heroic)"
@@ -2749,7 +2749,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Quality Charisma"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Charisma (Legendary)"
@@ -2759,7 +2759,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Quality Constitution"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Constitution (Heroic)"
@@ -2769,7 +2769,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Quality Constitution"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Constitution (Legendary)"
@@ -2779,7 +2779,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Quality Dexterity"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Dexterity (Heroic)"
@@ -2789,7 +2789,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Quality Dexterity"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Dexterity (Legendary)"
@@ -2799,7 +2799,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Quality Intelligence"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Intelligence (Heroic)"
@@ -2809,7 +2809,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Quality Intelligence"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Intelligence (Legendary)"
@@ -2819,7 +2819,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Quality Strength"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Strength (Heroic)"
@@ -2829,7 +2829,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Quality Strength"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Strength (Legendary)"
@@ -2839,7 +2839,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Quality Wisdom"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Wisdom (Heroic)"
@@ -2849,7 +2849,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Quality Wisdom"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Wisdom (Legendary)"
@@ -2859,7 +2859,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Quality Accuracy"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Accuracy (Heroic)"
@@ -2869,7 +2869,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Quality Accuracy"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Accuracy (Legendary)"
@@ -2879,7 +2879,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Quality Damage"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Damage (Heroic)"
@@ -2889,7 +2889,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Quality Damage"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Damage (Legendary)"
@@ -2899,7 +2899,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Quality Combat Mastery"
 tier = "heroic"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Combat Mastery (Heroic)"
@@ -2909,7 +2909,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Quality Combat Mastery"
 tier = "legendary"
-step = "Dolorous (accessory)"
+recipe_group = "Dolorous (accessory)"
 
 [[recipe.augment]]
 name = "Dolorous Quality Combat Mastery (Legendary)"
@@ -2919,7 +2919,7 @@ level = 34
 [[recipe]]
 option = "Miserable Physical Resistance Rating"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Physical Resistance Rating (Heroic)"
@@ -2929,7 +2929,7 @@ level = 8
 [[recipe]]
 option = "Miserable Physical Resistance Rating"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Physical Resistance Rating (Legendary)"
@@ -2943,7 +2943,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Magical Resistance Rating"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Magical Resistance Rating (Heroic)"
@@ -2953,7 +2953,7 @@ level = 8
 [[recipe]]
 option = "Miserable Magical Resistance Rating"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Magical Resistance Rating (Legendary)"
@@ -2967,7 +2967,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Stunning"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Stunning (Heroic)"
@@ -2977,7 +2977,7 @@ level = 8
 [[recipe]]
 option = "Miserable Stunning"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Stunning (Legendary)"
@@ -2991,7 +2991,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Trip"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Trip (Heroic)"
@@ -3001,7 +3001,7 @@ level = 8
 [[recipe]]
 option = "Miserable Trip"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Trip (Legendary)"
@@ -3015,7 +3015,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Sunder"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Sunder (Heroic)"
@@ -3025,7 +3025,7 @@ level = 8
 [[recipe]]
 option = "Miserable Sunder"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Sunder (Legendary)"
@@ -3039,7 +3039,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Assassinate"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Assassinate (Heroic)"
@@ -3049,7 +3049,7 @@ level = 8
 [[recipe]]
 option = "Miserable Assassinate"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Assassinate (Legendary)"
@@ -3063,7 +3063,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Spell Penetration"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Spell Penetration (Heroic)"
@@ -3073,7 +3073,7 @@ level = 8
 [[recipe]]
 option = "Miserable Spell Penetration"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Spell Penetration (Legendary)"
@@ -3087,7 +3087,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Acid Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Acid Spell Crit Damage (Heroic)"
@@ -3097,7 +3097,7 @@ level = 8
 [[recipe]]
 option = "Miserable Acid Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Acid Spell Crit Damage (Legendary)"
@@ -3111,7 +3111,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Cold Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Cold Spell Crit Damage (Heroic)"
@@ -3121,7 +3121,7 @@ level = 8
 [[recipe]]
 option = "Miserable Cold Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Cold Spell Crit Damage (Legendary)"
@@ -3135,7 +3135,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Electric Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Electric Spell Crit Damage (Heroic)"
@@ -3145,7 +3145,7 @@ level = 8
 [[recipe]]
 option = "Miserable Electric Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Electric Spell Crit Damage (Legendary)"
@@ -3159,7 +3159,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Fire Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Fire Spell Crit Damage (Heroic)"
@@ -3169,7 +3169,7 @@ level = 8
 [[recipe]]
 option = "Miserable Fire Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Fire Spell Crit Damage (Legendary)"
@@ -3183,7 +3183,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Force Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Force Spell Crit Damage (Heroic)"
@@ -3193,7 +3193,7 @@ level = 8
 [[recipe]]
 option = "Miserable Force Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Force Spell Crit Damage (Legendary)"
@@ -3207,7 +3207,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Light Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Light Spell Crit Damage (Heroic)"
@@ -3217,7 +3217,7 @@ level = 8
 [[recipe]]
 option = "Miserable Light Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Light Spell Crit Damage (Legendary)"
@@ -3231,7 +3231,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Negative Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Negative Spell Crit Damage (Heroic)"
@@ -3241,7 +3241,7 @@ level = 8
 [[recipe]]
 option = "Miserable Negative Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Negative Spell Crit Damage (Legendary)"
@@ -3255,7 +3255,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Positive Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Positive Spell Crit Damage (Heroic)"
@@ -3265,7 +3265,7 @@ level = 8
 [[recipe]]
 option = "Miserable Positive Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Positive Spell Crit Damage (Legendary)"
@@ -3279,7 +3279,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Repair Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Repair Spell Crit Damage (Heroic)"
@@ -3289,7 +3289,7 @@ level = 8
 [[recipe]]
 option = "Miserable Repair Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Repair Spell Crit Damage (Legendary)"
@@ -3303,7 +3303,7 @@ quantity = 100
 [[recipe]]
 option = "Miserable Sonic Spell Crit Damage"
 tier = "heroic"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Sonic Spell Crit Damage (Heroic)"
@@ -3313,7 +3313,7 @@ level = 8
 [[recipe]]
 option = "Miserable Sonic Spell Crit Damage"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Sonic Spell Crit Damage (Legendary)"
@@ -3327,7 +3327,7 @@ quantity = 100
 [[recipe]]
 option = "Woeful Resistance"
 tier = "heroic"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Resistance (Heroic)"
@@ -3337,7 +3337,7 @@ level = 8
 [[recipe]]
 option = "Woeful Resistance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Resistance (Legendary)"
@@ -3351,7 +3351,7 @@ quantity = 50
 [[recipe]]
 option = "Woeful Enhanced Ghostly"
 tier = "heroic"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Enhanced Ghostly (Heroic)"
@@ -3361,7 +3361,7 @@ level = 8
 [[recipe]]
 option = "Woeful Enhanced Ghostly"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Enhanced Ghostly (Legendary)"
@@ -3375,7 +3375,7 @@ quantity = 50
 [[recipe]]
 option = "Woeful Relentless Fury"
 tier = "heroic"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Relentless Fury (Heroic)"
@@ -3385,7 +3385,7 @@ level = 8
 [[recipe]]
 option = "Woeful Relentless Fury"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Relentless Fury (Legendary)"
@@ -3399,7 +3399,7 @@ quantity = 50
 [[recipe]]
 option = "Woeful Armor Piercing"
 tier = "heroic"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Armor Piercing (Heroic)"
@@ -3409,7 +3409,7 @@ level = 8
 [[recipe]]
 option = "Woeful Armor Piercing"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Armor Piercing (Legendary)"
@@ -3423,7 +3423,7 @@ quantity = 50
 [[recipe]]
 option = "Woeful Wizardry"
 tier = "heroic"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Wizardry (Heroic)"
@@ -3433,7 +3433,7 @@ level = 8
 [[recipe]]
 option = "Woeful Wizardry"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Wizardry (Legendary)"
@@ -3447,7 +3447,7 @@ quantity = 50
 [[recipe]]
 option = "Woeful Profane DCs"
 tier = "heroic"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Profane DCs (Heroic)"
@@ -3457,7 +3457,7 @@ level = 8
 [[recipe]]
 option = "Woeful Profane DCs"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Profane DCs (Legendary)"
@@ -3471,7 +3471,7 @@ quantity = 50
 [[recipe]]
 option = "Woeful Sacred DCs"
 tier = "heroic"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Sacred DCs (Heroic)"
@@ -3481,7 +3481,7 @@ level = 8
 [[recipe]]
 option = "Woeful Sacred DCs"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Sacred DCs (Legendary)"
@@ -3495,7 +3495,7 @@ quantity = 50
 [[recipe]]
 option = "Melancholic Device"
 tier = "heroic"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Device (Heroic)"
@@ -3505,7 +3505,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Device"
 tier = "legendary"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Device (Legendary)"
@@ -3515,7 +3515,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Plating"
 tier = "heroic"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Plating (Heroic)"
@@ -3525,7 +3525,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Plating"
 tier = "legendary"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Plating (Legendary)"
@@ -3535,7 +3535,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Converter"
 tier = "heroic"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Converter (Heroic)"
@@ -3545,7 +3545,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Converter"
 tier = "legendary"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Converter (Legendary)"
@@ -3555,7 +3555,7 @@ level = 34
 [[recipe]]
 option = "Melancholic Booster"
 tier = "heroic"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Booster (Heroic)"
@@ -3565,7 +3565,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Booster"
 tier = "legendary"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Booster (Legendary)"
@@ -3575,7 +3575,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Silencer"
 tier = "heroic"
-step = "Dolorous (armor)"
+recipe_group = "Dolorous (armor)"
 
 [[recipe.augment]]
 name = "Dolorous Silencer (Heroic)"
@@ -3585,7 +3585,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Silencer"
 tier = "legendary"
-step = "Dolorous (armor)"
+recipe_group = "Dolorous (armor)"
 
 [[recipe.augment]]
 name = "Dolorous Silencer (Legendary)"
@@ -3595,7 +3595,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Invigorator"
 tier = "heroic"
-step = "Dolorous (armor)"
+recipe_group = "Dolorous (armor)"
 
 [[recipe.augment]]
 name = "Dolorous Invigorator (Heroic)"
@@ -3605,7 +3605,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Invigorator"
 tier = "legendary"
-step = "Dolorous (armor)"
+recipe_group = "Dolorous (armor)"
 
 [[recipe.augment]]
 name = "Dolorous Invigorator (Legendary)"
@@ -3615,7 +3615,7 @@ level = 34
 [[recipe]]
 option = "Dolorous Voidwheel"
 tier = "heroic"
-step = "Dolorous (armor)"
+recipe_group = "Dolorous (armor)"
 
 [[recipe.augment]]
 name = "Dolorous Voidwheel (Heroic)"
@@ -3625,7 +3625,7 @@ level = 8
 [[recipe]]
 option = "Dolorous Voidwheel"
 tier = "legendary"
-step = "Dolorous (armor)"
+recipe_group = "Dolorous (armor)"
 
 [[recipe.augment]]
 name = "Dolorous Voidwheel (Legendary)"
@@ -3636,7 +3636,7 @@ level = 34
 note = "Wicked Viktranium Experiment Crafting: a separate device inside the Relentless raid that makes Legendary-only augments. Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Metalline"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Metalline (Legendary)"
@@ -3651,7 +3651,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Planar"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Planar (Legendary)"
@@ -3666,7 +3666,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Acid Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Acid Spell Crit Chance (Legendary)"
@@ -3681,7 +3681,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Cold Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Cold Spell Crit Chance (Legendary)"
@@ -3696,7 +3696,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Electric Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Electric Spell Crit Chance (Legendary)"
@@ -3711,7 +3711,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Fire Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Fire Spell Crit Chance (Legendary)"
@@ -3726,7 +3726,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Force Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Force Spell Crit Chance (Legendary)"
@@ -3741,7 +3741,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Light Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Light Spell Crit Chance (Legendary)"
@@ -3756,7 +3756,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Negative Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Negative Spell Crit Chance (Legendary)"
@@ -3771,7 +3771,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Positive Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Positive Spell Crit Chance (Legendary)"
@@ -3786,7 +3786,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Repair Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Repair Spell Crit Chance (Legendary)"
@@ -3801,7 +3801,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Sonic Spell Crit Chance"
 tier = "legendary"
-step = "Miserable (weapon)"
+recipe_group = "Miserable (weapon)"
 
 [[recipe.augment]]
 name = "Miserable Sonic Spell Crit Chance (Legendary)"
@@ -3816,7 +3816,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Legendary Armor Piercing"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Legendary Armor Piercing (Legendary)"
@@ -3831,7 +3831,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Force Absorption"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Force Absorption (Legendary)"
@@ -3846,7 +3846,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless."
 option = "Miserable Rebellion"
 tier = "legendary"
-step = "Miserable (accessory)"
+recipe_group = "Miserable (accessory)"
 
 [[recipe.augment]]
 name = "Miserable Rebellion (Legendary)"
@@ -3861,7 +3861,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Exceptional Spell Focus Mastery"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Exceptional Spell Focus Mastery (Legendary)"
@@ -3876,7 +3876,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Salt"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Salt (Legendary)"
@@ -3891,7 +3891,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Shadow"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Shadow (Legendary)"
@@ -3906,7 +3906,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Magma"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Magma (Legendary)"
@@ -3921,7 +3921,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Frostbite"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Frostbite (Legendary)"
@@ -3936,7 +3936,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Lightning"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Lightning (Legendary)"
@@ -3951,7 +3951,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Acidburn"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Acidburn (Legendary)"
@@ -3966,7 +3966,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Echoes"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Echoes (Legendary)"
@@ -3981,7 +3981,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Venom"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Venom (Legendary)"
@@ -3996,7 +3996,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page's cost reads Bleak Mementos, which exist only as Legendary Bleak Mementos."
 option = "Woeful Energy"
 tier = "legendary"
-step = "Woeful (weapon)"
+recipe_group = "Woeful (weapon)"
 
 [[recipe.augment]]
 name = "Woeful Energy (Legendary)"
@@ -4011,7 +4011,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Acid Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Acid Spell Crit Chance (Legendary)"
@@ -4026,7 +4026,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Cold Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Cold Spell Crit Chance (Legendary)"
@@ -4041,7 +4041,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Electric Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Electric Spell Crit Chance (Legendary)"
@@ -4056,7 +4056,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Fire Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Fire Spell Crit Chance (Legendary)"
@@ -4071,7 +4071,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Force Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Force Spell Crit Chance (Legendary)"
@@ -4086,7 +4086,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Light Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Light Spell Crit Chance (Legendary)"
@@ -4101,7 +4101,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Negative Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Negative Spell Crit Chance (Legendary)"
@@ -4116,7 +4116,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Positive Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Positive Spell Crit Chance (Legendary)"
@@ -4131,7 +4131,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Repair Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Repair Spell Crit Chance (Legendary)"
@@ -4146,7 +4146,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Sonic Spell Crit Chance"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Sonic Spell Crit Chance (Legendary)"
@@ -4161,7 +4161,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Quality Seeker"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Quality Seeker (Legendary)"
@@ -4176,7 +4176,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Greater Marksmanship"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Greater Marksmanship (Legendary)"
@@ -4191,7 +4191,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Strength of Purpose"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Strength of Purpose (Legendary)"
@@ -4206,7 +4206,7 @@ quantity = 50
 note = "Wicked Viktranium Experiment device in Relentless. The page warns these augments are Bound to Character on Acquire."
 option = "Woeful Quality Spell Focus Mastery"
 tier = "legendary"
-step = "Woeful (accessory)"
+recipe_group = "Woeful (accessory)"
 
 [[recipe.augment]]
 name = "Woeful Quality Spell Focus Mastery (Legendary)"
@@ -4224,7 +4224,7 @@ Wicked Viktranium Experiment device in Relentless: creates a Cataclysmic weapon 
 Crafted at the Wicked workbench (raid Relentless or Ludendorf Wax Museum). Same slots as Legendary Calamitous (Melancholic, Dolorous, Miserable and Woeful weapon, Orange and Purple) and +15 Enhancement Bonus, 5.8[W], but +3 (one-handed) or +6 (two-handed) loaded weapon dice; shields: Buckler +6 loaded dice and +0.2[W] (6[W] total), Small and Large Shield +8 loaded damage dice, Tower Shield +10. Weapons are Bound to Character on Acquire, shields Bound to Account on Acquire. Cost 25 each of the four Legendary Bleak materials plus 25 Legendary Bleak Memento. Crafted ones cannot have Mythic bonuses; chest-looted ones may."""
 option = "Legendary Cataclysmic weapon or shield"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Cataclysmic Bastard Sword"

@@ -43,15 +43,15 @@ text = "Access to the pack Sands of Menechtarun is needed to collect the Pink Sh
 kind = "other"
 text = "Access to the pack Web of Chaos (a Free to Play pack) is needed to collect the Purple Shard (The Spinner of Shadows); all eight shards are needed to complete the Frame"
 
-[[step]]
+[[recipe_group]]
 name = "Perfected crafting"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Nebula Fragment"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Thread of Fate"
 quantity = 500
@@ -68,7 +68,7 @@ read = "2026-11-12"
 note = "The Item:Nebula_Fragment page (read 2026-11-04) says all eight locations where Shards of Power drop must be reachable, only one being free, so several adventure packs or expansions are all needed. The earlier rows name six: Sentinels of Stormreach, The Red Fens, Devil Assault, Vault of Night, Phiarlan Carnival and Sinister Secret of Saltmarsh. The Lahar station is in The Twelve."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Item:Nebula_Fragment"
 read = "2026-11-04"
 note = """
@@ -107,7 +107,7 @@ Upgrades the Legendary Jidz-Tet'ka into Perfected Jidz-Tet'ka (Bracers), a minor
 Side effects of every Perfected item: it is a Minor Artifact (cannot be equipped if another is worn); as a new item it does not inherit Mythic or Reaper bonuses, or Deck of Many Curses effects, from the item it was made from; up to 4 filigree slots."""
 option = "Perfected Jidz-Tet'ka"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Jidz-Tet'ka"
@@ -124,7 +124,7 @@ quantity = 250
 note = "Upgrades the Legendary Bracers of the Demon's Consort into Perfected Bracers of the Demon's Consort (Bracers), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Sands of Menechtarun components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Bracers of the Demon's Consort"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Bracers of the Demon's Consort"
@@ -141,7 +141,7 @@ quantity = 250
 note = "Upgrades the Legendary Cinderfingers into Perfected Cinderfingers (Gloves), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Sinister Secret of Saltmarsh components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Cinderfingers"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Cinderfingers"
@@ -158,7 +158,7 @@ quantity = 250
 note = "Upgrades the Legendary Charged Gauntlets into Perfected Charged Gauntlets (Gloves), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses The Chronoscope components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Charged Gauntlets"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Charged Gauntlets"
@@ -175,7 +175,7 @@ quantity = 250
 note = "Upgrades the Legendary Goggles of Time-Sensing into Perfected Goggles of Time-Sensing (Goggles), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses The Chronoscope components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Goggles of Time-Sensing"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Goggles of Time-Sensing"
@@ -192,7 +192,7 @@ quantity = 250
 note = "Upgrades the Legendary Darkstorm Helm into Perfected Darkstorm Helm (Helmet), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Web of Chaos components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Darkstorm Helm"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Darkstorm Helm"
@@ -209,7 +209,7 @@ quantity = 250
 note = "Upgrades the Legendary Helm of the Red Dragon into Perfected Helm of the Red Dragon (Helmet), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Vault of Night components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Helm of the Red Dragon"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Helm of the Red Dragon"
@@ -226,7 +226,7 @@ quantity = 250
 note = "Upgrades the Legendary Golden Guile into Perfected Golden Guile (Necklace), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Web of Chaos components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Golden Guile"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Golden Guile"
@@ -243,7 +243,7 @@ quantity = 250
 note = "Upgrades the Legendary Twisted Talisman into Perfected Twisted Talisman (Necklace), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses The Red Fens components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Twisted Talisman"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Twisted Talisman"
@@ -260,7 +260,7 @@ quantity = 250
 note = "Upgrades the Legendary Torc of Prince Raiyum-de II into Perfected Torc of Prince Raiyum-de II (Necklace), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Sands of Menechtarun components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Torc of Prince Raiyum-de II"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Torc of Prince Raiyum-de II"
@@ -277,7 +277,7 @@ quantity = 250
 note = "Upgrades the Legendary Vulkoorim Pendant into Perfected Vulkoorim Pendant (Necklace), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Sands of Menechtarun components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Vulkoorim Pendant"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Vulkoorim Pendant"
@@ -294,7 +294,7 @@ quantity = 250
 note = "Upgrades the Legendary Ring of Elemental Essence into Perfected Ring of Elemental Essence (Ring), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Phiarlan Carnival components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Ring of Elemental Essence"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Ring of Elemental Essence"
@@ -311,7 +311,7 @@ quantity = 250
 note = "Upgrades the Legendary Salt-Pearl Ring into Perfected Salt-Pearl Ring (Ring), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Sinister Secret of Saltmarsh components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Salt-Pearl Ring"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Salt-Pearl Ring"
@@ -328,7 +328,7 @@ quantity = 250
 note = "Upgrades the Legendary Dragon's Eye into Perfected Dragon's Eye (Trinket), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Vault of Night components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Dragon's Eye"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Dragon's Eye"
@@ -345,7 +345,7 @@ quantity = 250
 note = "Upgrades the Legendary Bloodstone into Perfected Bloodstone (Trinket), a minor artifact at ML 30 with up to 4 filigree slots. The Frame must be in the inventory and is not consumed. As a new item it inherits no Mythic, Reaper or Deck of Many Curses effects, and cannot be equipped alongside another minor artifact. Uses Sands of Menechtarun components per the Epic Crafting pack table. A separate item in Maetrim's data; no augment counterpart."
 option = "Perfected Bloodstone"
 tier = "legendary"
-step = "Perfected crafting"
+recipe_group = "Perfected crafting"
 
 [[recipe.item]]
 name = "Perfected Bloodstone"

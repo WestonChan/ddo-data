@@ -11,85 +11,85 @@ name = "Cannith Melting Station"
 note = "Stages 1 to 3 of the crafting sequence (ingots, alloys, compounds); a station shared with Alchemical Crafting and Nearly Finished"
 variant = "Sharn - Cliffside Docks District"
 
-[[step]]
+[[recipe_group]]
 name = "Weapon creation"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Iron Defender Claws"
 quantity = 30
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Iron Defender Rivets"
 quantity = 40
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Magefire Cannon Core"
 quantity = 30
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Magefire Cannon Parts"
 quantity = 40
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shield Guardian Cores"
 quantity = 45
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shield Guardian Gyroscopes"
 quantity = 45
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Worker Drone Actuators"
 quantity = 45
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Worker Drone Platings"
 quantity = 45
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Iron Defender Claws"
 quantity = 30
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Iron Defender Rivets"
 quantity = 40
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Magefire Cannon Core"
 quantity = 30
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Magefire Cannon Parts"
 quantity = 40
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Shield Guardian Cores"
 quantity = 45
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Shield Guardian Gyroscopes"
 quantity = 45
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Worker Drone Actuators"
 quantity = 45
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Worker Drone Platings"
 quantity = 45
@@ -100,7 +100,7 @@ read = "2026-11-04"
 note = "Page states: crafted with the Alchemical Crafting / Nearly Finished system by speaking to Rayne Cloud in the City of Sharn Docks district near the crafting stations; Cannith Melting Station in the Lower Docks of Sharn; Heroic (ML15) and Legendary (ML29) versions, Bound to Account on Acquire; 40 weapon types each with a Legendary Variant; total cost after Update 42 Patch 1 identical for heroic and legendary (Iron Defender Claws 30, Rivets 40, Magefire Cannon Cores 30, Magefire Cannon Parts 40, Shield Guardian Cores 45, Shield Guardian Gyroscopes 45, Worker Drone Actuators 45, Worker Drone Platings 45); sequence stage 1 4 Reforged Metallic, 4 Reforged Dense, 3 Reforged Pliable, 3 Reforged Glowing Ingot, stage 2 2 Energizing Alloy and 2 Dampening Alloy, stage 3 1 Caustic Compound and 1 Stabilizing Compound, stage 4 speak to Rayne Cloud to choose the item. The page states no pack-access, favor, level or quest gate."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Syranian_Forged_Weaponry"
 read = "2026-11-04"
 note = """
@@ -122,7 +122,7 @@ note = "Whole page read. All 16 Melting Station recipes match the data's ingredi
 note = "produces Syranian Bastard Sword (ML15); bound to account on acquire"
 option = "Syranian Bastard Sword"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Bastard Sword"
@@ -131,7 +131,7 @@ name = "Syranian Bastard Sword"
 note = "produces Syranian Battle Axe (ML15); bound to account on acquire"
 option = "Syranian Battle Axe"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Battle Axe"
@@ -140,7 +140,7 @@ name = "Syranian Battle Axe"
 note = "produces Syranian Club (ML15); bound to account on acquire"
 option = "Syranian Club"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Club"
@@ -149,7 +149,7 @@ name = "Syranian Club"
 note = "produces Syranian Dagger (ML15); bound to account on acquire"
 option = "Syranian Dagger"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Dagger"
@@ -158,7 +158,7 @@ name = "Syranian Dagger"
 note = "produces Syranian Dart (ML15); bound to account on acquire"
 option = "Syranian Dart"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Dart"
@@ -167,7 +167,7 @@ name = "Syranian Dart"
 note = "produces Syranian Dwarven Waraxe (ML15); bound to account on acquire"
 option = "Syranian Dwarven Waraxe"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Dwarven Waraxe"
@@ -176,7 +176,7 @@ name = "Syranian Dwarven Waraxe"
 note = "produces Syranian Falchion (ML15); bound to account on acquire"
 option = "Syranian Falchion"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Falchion"
@@ -185,7 +185,7 @@ name = "Syranian Falchion"
 note = "produces Syranian Great Crossbow (ML15); bound to account on acquire"
 option = "Syranian Great Crossbow"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Great Crossbow"
@@ -194,7 +194,7 @@ name = "Syranian Great Crossbow"
 note = "produces Syranian Greataxe (ML15); bound to account on acquire"
 option = "Syranian Greataxe"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Greataxe"
@@ -203,7 +203,7 @@ name = "Syranian Greataxe"
 note = "produces Syranian Greatclub (ML15); bound to account on acquire"
 option = "Syranian Greatclub"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Greatclub"
@@ -212,7 +212,7 @@ name = "Syranian Greatclub"
 note = "produces Syranian Greatsword (ML15); bound to account on acquire"
 option = "Syranian Greatsword"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Greatsword"
@@ -221,7 +221,7 @@ name = "Syranian Greatsword"
 note = "produces Syranian Hand Axe (ML15); bound to account on acquire"
 option = "Syranian Hand Axe"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Hand Axe"
@@ -230,7 +230,7 @@ name = "Syranian Hand Axe"
 note = "produces Syranian Handwraps (ML15); bound to account on acquire"
 option = "Syranian Handwraps"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Handwraps"
@@ -239,7 +239,7 @@ name = "Syranian Handwraps"
 note = "produces Syranian Heavy Crossbow (ML15); bound to account on acquire"
 option = "Syranian Heavy Crossbow"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Heavy Crossbow"
@@ -248,7 +248,7 @@ name = "Syranian Heavy Crossbow"
 note = "produces Syranian Heavy Mace (ML15); bound to account on acquire"
 option = "Syranian Heavy Mace"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Heavy Mace"
@@ -257,7 +257,7 @@ name = "Syranian Heavy Mace"
 note = "produces Syranian Heavy Pick (ML15); bound to account on acquire"
 option = "Syranian Heavy Pick"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Heavy Pick"
@@ -266,7 +266,7 @@ name = "Syranian Heavy Pick"
 note = "produces Syranian Kama (ML15); bound to account on acquire"
 option = "Syranian Kama"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Kama"
@@ -275,7 +275,7 @@ name = "Syranian Kama"
 note = "produces Syranian Khopesh (ML15); bound to account on acquire"
 option = "Syranian Khopesh"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Khopesh"
@@ -284,7 +284,7 @@ name = "Syranian Khopesh"
 note = "produces Syranian Kukri (ML15); bound to account on acquire"
 option = "Syranian Kukri"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Kukri"
@@ -293,7 +293,7 @@ name = "Syranian Kukri"
 note = "produces Syranian Light Crossbow (ML15); bound to account on acquire"
 option = "Syranian Light Crossbow"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Light Crossbow"
@@ -302,7 +302,7 @@ name = "Syranian Light Crossbow"
 note = "produces Syranian Light Hammer (ML15); bound to account on acquire"
 option = "Syranian Light Hammer"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Light Hammer"
@@ -311,7 +311,7 @@ name = "Syranian Light Hammer"
 note = "produces Syranian Light Mace (ML15); bound to account on acquire"
 option = "Syranian Light Mace"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Light Mace"
@@ -320,7 +320,7 @@ name = "Syranian Light Mace"
 note = "produces Syranian Light Pick (ML15); bound to account on acquire"
 option = "Syranian Light Pick"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Light Pick"
@@ -329,7 +329,7 @@ name = "Syranian Light Pick"
 note = "produces Syranian Longbow (ML15); bound to account on acquire"
 option = "Syranian Longbow"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Longbow"
@@ -338,7 +338,7 @@ name = "Syranian Longbow"
 note = "produces Syranian Longsword (ML15); bound to account on acquire"
 option = "Syranian Longsword"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Longsword"
@@ -347,7 +347,7 @@ name = "Syranian Longsword"
 note = "produces Syranian Maul (ML15); bound to account on acquire"
 option = "Syranian Maul"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Maul"
@@ -356,7 +356,7 @@ name = "Syranian Maul"
 note = "produces Syranian Morningstar (ML15); bound to account on acquire"
 option = "Syranian Morningstar"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Morningstar"
@@ -365,7 +365,7 @@ name = "Syranian Morningstar"
 note = "produces Syranian Quarterstaff (ML15); bound to account on acquire"
 option = "Syranian Quarterstaff"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Quarterstaff"
@@ -374,7 +374,7 @@ name = "Syranian Quarterstaff"
 note = "produces Syranian Rapier (ML15); bound to account on acquire"
 option = "Syranian Rapier"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Rapier"
@@ -383,7 +383,7 @@ name = "Syranian Rapier"
 note = "produces Syranian Repeating Heavy Crossbow (ML15); bound to account on acquire"
 option = "Syranian Repeating Heavy Crossbow"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Repeating Heavy Crossbow"
@@ -392,7 +392,7 @@ name = "Syranian Repeating Heavy Crossbow"
 note = "produces Syranian Repeating Light Crossbow (ML15); bound to account on acquire"
 option = "Syranian Repeating Light Crossbow"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Repeating Light Crossbow"
@@ -401,7 +401,7 @@ name = "Syranian Repeating Light Crossbow"
 note = "produces Syranian Scimitar (ML15); bound to account on acquire"
 option = "Syranian Scimitar"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Scimitar"
@@ -410,7 +410,7 @@ name = "Syranian Scimitar"
 note = "produces Syranian Shortbow (ML15); bound to account on acquire"
 option = "Syranian Shortbow"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Shortbow"
@@ -419,7 +419,7 @@ name = "Syranian Shortbow"
 note = "produces Syranian Shortsword (ML15); bound to account on acquire"
 option = "Syranian Shortsword"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Shortsword"
@@ -428,7 +428,7 @@ name = "Syranian Shortsword"
 note = "produces Syranian Shuriken (ML15); bound to account on acquire"
 option = "Syranian Shuriken"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Shuriken"
@@ -437,7 +437,7 @@ name = "Syranian Shuriken"
 note = "produces Syranian Sickle (ML15); bound to account on acquire"
 option = "Syranian Sickle"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Sickle"
@@ -446,7 +446,7 @@ name = "Syranian Sickle"
 note = "produces Syranian Throwing Axe (ML15); bound to account on acquire"
 option = "Syranian Throwing Axe"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Throwing Axe"
@@ -455,7 +455,7 @@ name = "Syranian Throwing Axe"
 note = "produces Syranian Throwing Dagger (ML15); bound to account on acquire"
 option = "Syranian Throwing Dagger"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Throwing Dagger"
@@ -464,7 +464,7 @@ name = "Syranian Throwing Dagger"
 note = "produces Syranian Throwing Hammer (ML15); bound to account on acquire"
 option = "Syranian Throwing Hammer"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Throwing Hammer"
@@ -473,7 +473,7 @@ name = "Syranian Throwing Hammer"
 note = "produces Syranian Warhammer (ML15); bound to account on acquire"
 option = "Syranian Warhammer"
 tier = "heroic"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Syranian Warhammer"
@@ -482,7 +482,7 @@ name = "Syranian Warhammer"
 note = "produces Legendary Syranian Bastard Sword (ML29); bound to account on acquire"
 option = "Legendary Syranian Bastard Sword"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Bastard Sword"
@@ -491,7 +491,7 @@ name = "Legendary Syranian Bastard Sword"
 note = "produces Legendary Syranian Battle Axe (ML29); bound to account on acquire"
 option = "Legendary Syranian Battle Axe"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Battle Axe"
@@ -500,7 +500,7 @@ name = "Legendary Syranian Battle Axe"
 note = "produces Legendary Syranian Club (ML29); bound to account on acquire"
 option = "Legendary Syranian Club"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Club"
@@ -509,7 +509,7 @@ name = "Legendary Syranian Club"
 note = "produces Legendary Syranian Dagger (ML29); bound to account on acquire"
 option = "Legendary Syranian Dagger"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Dagger"
@@ -518,7 +518,7 @@ name = "Legendary Syranian Dagger"
 note = "produces Legendary Syranian Dart (ML29); bound to account on acquire"
 option = "Legendary Syranian Dart"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Dart"
@@ -527,7 +527,7 @@ name = "Legendary Syranian Dart"
 note = "produces Legendary Syranian Dwarven Waraxe (ML29); bound to account on acquire"
 option = "Legendary Syranian Dwarven Waraxe"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Dwarven Waraxe"
@@ -536,7 +536,7 @@ name = "Legendary Syranian Dwarven Waraxe"
 note = "produces Legendary Syranian Falchion (ML29); bound to account on acquire"
 option = "Legendary Syranian Falchion"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Falchion"
@@ -545,7 +545,7 @@ name = "Legendary Syranian Falchion"
 note = "produces Legendary Syranian Great Crossbow (ML29); bound to account on acquire"
 option = "Legendary Syranian Great Crossbow"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Great Crossbow"
@@ -554,7 +554,7 @@ name = "Legendary Syranian Great Crossbow"
 note = "produces Legendary Syranian Greataxe (ML29); bound to account on acquire"
 option = "Legendary Syranian Greataxe"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Greataxe"
@@ -563,7 +563,7 @@ name = "Legendary Syranian Greataxe"
 note = "produces Legendary Syranian Greatclub (ML29); bound to account on acquire"
 option = "Legendary Syranian Greatclub"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Greatclub"
@@ -572,7 +572,7 @@ name = "Legendary Syranian Greatclub"
 note = "produces Legendary Syranian Greatsword (ML29); bound to account on acquire"
 option = "Legendary Syranian Greatsword"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Greatsword"
@@ -581,7 +581,7 @@ name = "Legendary Syranian Greatsword"
 note = "produces Legendary Syranian Hand Axe (ML29); bound to account on acquire"
 option = "Legendary Syranian Hand Axe"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Hand Axe"
@@ -590,7 +590,7 @@ name = "Legendary Syranian Hand Axe"
 note = "produces Legendary Syranian Handwraps (ML29); bound to account on acquire"
 option = "Legendary Syranian Handwraps"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Handwraps"
@@ -599,7 +599,7 @@ name = "Legendary Syranian Handwraps"
 note = "produces Legendary Syranian Heavy Crossbow (ML29); bound to account on acquire"
 option = "Legendary Syranian Heavy Crossbow"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Heavy Crossbow"
@@ -608,7 +608,7 @@ name = "Legendary Syranian Heavy Crossbow"
 note = "produces Legendary Syranian Heavy Mace (ML29); bound to account on acquire"
 option = "Legendary Syranian Heavy Mace"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Heavy Mace"
@@ -617,7 +617,7 @@ name = "Legendary Syranian Heavy Mace"
 note = "produces Legendary Syranian Heavy Pick (ML29); bound to account on acquire"
 option = "Legendary Syranian Heavy Pick"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Heavy Pick"
@@ -626,7 +626,7 @@ name = "Legendary Syranian Heavy Pick"
 note = "produces Legendary Syranian Kama (ML29); bound to account on acquire"
 option = "Legendary Syranian Kama"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Kama"
@@ -635,7 +635,7 @@ name = "Legendary Syranian Kama"
 note = "produces Legendary Syranian Khopesh (ML29); bound to account on acquire"
 option = "Legendary Syranian Khopesh"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Khopesh"
@@ -644,7 +644,7 @@ name = "Legendary Syranian Khopesh"
 note = "produces Legendary Syranian Kukri (ML29); bound to account on acquire"
 option = "Legendary Syranian Kukri"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Kukri"
@@ -653,7 +653,7 @@ name = "Legendary Syranian Kukri"
 note = "produces Legendary Syranian Light Crossbow (ML29); bound to account on acquire"
 option = "Legendary Syranian Light Crossbow"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Light Crossbow"
@@ -662,7 +662,7 @@ name = "Legendary Syranian Light Crossbow"
 note = "produces Legendary Syranian Light Hammer (ML29); bound to account on acquire"
 option = "Legendary Syranian Light Hammer"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Light Hammer"
@@ -671,7 +671,7 @@ name = "Legendary Syranian Light Hammer"
 note = "produces Legendary Syranian Light Mace (ML29); bound to account on acquire"
 option = "Legendary Syranian Light Mace"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Light Mace"
@@ -680,7 +680,7 @@ name = "Legendary Syranian Light Mace"
 note = "produces Legendary Syranian Light Pick (ML29); bound to account on acquire"
 option = "Legendary Syranian Light Pick"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Light Pick"
@@ -689,7 +689,7 @@ name = "Legendary Syranian Light Pick"
 note = "produces Legendary Syranian Longbow (ML29); bound to account on acquire"
 option = "Legendary Syranian Longbow"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Longbow"
@@ -698,7 +698,7 @@ name = "Legendary Syranian Longbow"
 note = "produces Legendary Syranian Longsword (ML29); bound to account on acquire"
 option = "Legendary Syranian Longsword"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Longsword"
@@ -707,7 +707,7 @@ name = "Legendary Syranian Longsword"
 note = "produces Legendary Syranian Maul (ML29); bound to account on acquire"
 option = "Legendary Syranian Maul"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Maul"
@@ -716,7 +716,7 @@ name = "Legendary Syranian Maul"
 note = "produces Legendary Syranian Morningstar (ML29); bound to account on acquire"
 option = "Legendary Syranian Morningstar"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Morningstar"
@@ -725,7 +725,7 @@ name = "Legendary Syranian Morningstar"
 note = "produces Legendary Syranian Quarterstaff (ML29); bound to account on acquire"
 option = "Legendary Syranian Quarterstaff"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Quarterstaff"
@@ -734,7 +734,7 @@ name = "Legendary Syranian Quarterstaff"
 note = "produces Legendary Syranian Rapier (ML29); bound to account on acquire"
 option = "Legendary Syranian Rapier"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Rapier"
@@ -743,7 +743,7 @@ name = "Legendary Syranian Rapier"
 note = "produces Legendary Syranian Repeating Heavy Crossbow (ML29); bound to account on acquire"
 option = "Legendary Syranian Repeating Heavy Crossbow"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Repeating Heavy Crossbow"
@@ -752,7 +752,7 @@ name = "Legendary Syranian Repeating Heavy Crossbow"
 note = "produces Legendary Syranian Repeating Light Crossbow (ML29); bound to account on acquire"
 option = "Legendary Syranian Repeating Light Crossbow"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Repeating Light Crossbow"
@@ -761,7 +761,7 @@ name = "Legendary Syranian Repeating Light Crossbow"
 note = "produces Legendary Syranian Scimitar (ML29); bound to account on acquire"
 option = "Legendary Syranian Scimitar"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Scimitar"
@@ -770,7 +770,7 @@ name = "Legendary Syranian Scimitar"
 note = "produces Legendary Syranian Shortbow (ML29); bound to account on acquire"
 option = "Legendary Syranian Shortbow"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Shortbow"
@@ -779,7 +779,7 @@ name = "Legendary Syranian Shortbow"
 note = "produces Legendary Syranian Shortsword (ML29); bound to account on acquire"
 option = "Legendary Syranian Shortsword"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Shortsword"
@@ -788,7 +788,7 @@ name = "Legendary Syranian Shortsword"
 note = "produces Legendary Syranian Shuriken (ML29); bound to account on acquire"
 option = "Legendary Syranian Shuriken"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Shuriken"
@@ -797,7 +797,7 @@ name = "Legendary Syranian Shuriken"
 note = "produces Legendary Syranian Sickle (ML29); bound to account on acquire"
 option = "Legendary Syranian Sickle"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Sickle"
@@ -806,7 +806,7 @@ name = "Legendary Syranian Sickle"
 note = "produces Legendary Syranian Throwing Axe (ML29); bound to account on acquire"
 option = "Legendary Syranian Throwing Axe"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Throwing Axe"
@@ -815,7 +815,7 @@ name = "Legendary Syranian Throwing Axe"
 note = "produces Legendary Syranian Throwing Dagger (ML29); bound to account on acquire"
 option = "Legendary Syranian Throwing Dagger"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Throwing Dagger"
@@ -824,7 +824,7 @@ name = "Legendary Syranian Throwing Dagger"
 note = "produces Legendary Syranian Throwing Hammer (ML29); bound to account on acquire"
 option = "Legendary Syranian Throwing Hammer"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Throwing Hammer"
@@ -833,7 +833,7 @@ name = "Legendary Syranian Throwing Hammer"
 note = "produces Legendary Syranian Warhammer (ML29); bound to account on acquire"
 option = "Legendary Syranian Warhammer"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Legendary Syranian Warhammer"

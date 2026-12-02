@@ -20,7 +20,7 @@ variant = "Eveningstar"
 name = "Device Workstation"
 variant = "Sharn Cliffside Docks"
 
-[[step]]
+[[recipe_group]]
 name = "Thieves' Tools construction"
 
 [[citation]]
@@ -55,7 +55,7 @@ Combine 100 Mechanical Trap Parts and a +5 weapon (consumed) in a Device Worksta
 The Trapmaking feat is not required to make Thieves' Tools; a character without it must get the Mechanical Trap Parts from another character (page statement)."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Thieves%27_Tools"
 read = "2026-11-04"
 note = "Mechanical Trap Parts 10, 25, 50, 75, 100 for +1 to +5; the consumed weapon (a +N weapon) is on the recipe note."
@@ -72,7 +72,7 @@ Combine 10 Mechanical Trap Parts and a +1 weapon (consumed) in a Device Workstat
 The Trapmaking feat is not required to make Thieves' Tools; a character without it must get the Mechanical Trap Parts from another character."""
 option = "+1 Thieves' Tools"
 tier = "any"
-step = "Thieves' Tools construction"
+recipe_group = "Thieves' Tools construction"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"
@@ -82,7 +82,7 @@ quantity = 10
 note = "Combine 25 Mechanical Trap Parts and a +2 weapon (consumed) in a Device Workstation to create a set of 50 +2 Thieves' Tools. The consumed weapon is any weapon with that enhancement bonus; +6 and greater weapons cannot be used."
 option = "+2 Thieves' Tools"
 tier = "any"
-step = "Thieves' Tools construction"
+recipe_group = "Thieves' Tools construction"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"
@@ -92,7 +92,7 @@ quantity = 25
 note = "Combine 50 Mechanical Trap Parts and a +3 weapon (consumed) in a Device Workstation to create a set of 50 +3 Thieves' Tools. The consumed weapon is any weapon with that enhancement bonus; +6 and greater weapons cannot be used."
 option = "+3 Thieves' Tools"
 tier = "any"
-step = "Thieves' Tools construction"
+recipe_group = "Thieves' Tools construction"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"
@@ -102,7 +102,7 @@ quantity = 50
 note = "Combine 75 Mechanical Trap Parts and a +4 weapon (consumed) in a Device Workstation to create a set of 50 +4 Thieves' Tools. The consumed weapon is any weapon with that enhancement bonus; +6 and greater weapons cannot be used."
 option = "+4 Thieves' Tools"
 tier = "any"
-step = "Thieves' Tools construction"
+recipe_group = "Thieves' Tools construction"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"
@@ -112,7 +112,7 @@ quantity = 75
 note = "Combine 100 Mechanical Trap Parts and a +5 weapon (consumed) in a Device Workstation to create a set of 50 +5 Thieves' Tools. The consumed weapon is any weapon with that enhancement bonus; +6 and greater weapons cannot be used."
 option = "+5 Thieves' Tools"
 tier = "any"
-step = "Thieves' Tools construction"
+recipe_group = "Thieves' Tools construction"
 
 [[recipe.ingredient]]
 ingredient = "Mechanical Trap Parts"

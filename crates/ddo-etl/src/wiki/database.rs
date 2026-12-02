@@ -285,7 +285,7 @@ fn crafting_source_reasons(db: &Connection, paths: &DataFilePaths) -> Result<Vec
 }
 
 fn crafting_systems(db: &Connection, paths: &DataFilePaths) -> Result<Vec<CraftingSystem>> {
-    let mut steps = crafting_steps(db)?;
+    let mut recipe_groups = crafting_recipe_groups(db)?;
     let mut set_options = groups(db,"SELECT l.recipe_id,s.name,s.variant,o.name FROM crafting_recipe_set_options l JOIN socket_options o ON o.id=l.option_id JOIN socket_option_sets s ON s.id=o.set_id ORDER BY l.recipe_id,s.slug,o.option_order",|row|Ok((row.get(0)?,CraftingRecipeSetOption {set:row.get(1)?,variant:row.get(2)?,name:row.get(3)?})))?;
     let mut stations = groups(db, "SELECT l.system_id,s.name,s.variant,l.note FROM crafting_system_stations l JOIN crafting_stations s ON s.id=l.station_id ORDER BY l.system_id,l.sort_order", |row| Ok((row.get(0)?, CraftingSystemStation {name:row.get(1)?,variant:row.get(2)?,note:row.get(3)?})))?;
     let mut unlocks = crafting_unlocks(db, "system_id")?;
@@ -308,28 +308,28 @@ fn crafting_systems(db: &Connection, paths: &DataFilePaths) -> Result<Vec<Crafti
     )?;
     let mut items = groups(db,"SELECT link.recipe_id,item.name FROM crafting_recipe_items link JOIN items item ON item.id=link.item_id ORDER BY link.recipe_id,link.sort_order",|row| Ok((row.get(0)?,row.get::<_,String>(1)?)))?;
     let mut recipes = BTreeMap::<i64, Vec<CraftingRecipe>>::new();
-    for (id,system,tier,grants_slot,option,note,step,yields_ingredient,yields_variant) in rows(db,"SELECT r.id,r.system_id,r.tier,g.label,r.option,r.note,step.name,i.name,i.variant FROM crafting_recipes r LEFT JOIN augment_slot_types g ON g.id=r.grants_slot_id LEFT JOIN crafting_steps step ON step.id=r.step_id LEFT JOIN crafting_ingredients i ON i.id=r.yields_ingredient_id ORDER BY r.system_id,r.sort_order",|r|Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?,r.get(6)?,r.get(7)?,r.get(8)?)))? {
-        recipes.entry(system).or_default().push(CraftingRecipe{tier,grants_slot,option,note,step,yields_ingredient,yields_variant,items:items.remove(&id).unwrap_or_default(),augments:augments.remove(&id).unwrap_or_default(),cost:costs.remove(&id).unwrap_or_default(),unlocks:recipe_unlocks.remove(&id).unwrap_or_default(),set_options:set_options.remove(&id).unwrap_or_default()});
+    for (id,system,tier,grants_slot,option,note,recipe_group,yields_ingredient,yields_variant) in rows(db,"SELECT r.id,r.system_id,r.tier,g.label,r.option,r.note,recipe_group.name,i.name,i.variant FROM crafting_recipes r LEFT JOIN augment_slot_types g ON g.id=r.grants_slot_id LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=r.recipe_group_id LEFT JOIN crafting_ingredients i ON i.id=r.yields_ingredient_id ORDER BY r.system_id,r.sort_order",|r|Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?,r.get(6)?,r.get(7)?,r.get(8)?)))? {
+        recipes.entry(system).or_default().push(CraftingRecipe{tier,grants_slot,option,note,recipe_group,yields_ingredient,yields_variant,items:items.remove(&id).unwrap_or_default(),augments:augments.remove(&id).unwrap_or_default(),cost:costs.remove(&id).unwrap_or_default(),unlocks:recipe_unlocks.remove(&id).unwrap_or_default(),set_options:set_options.remove(&id).unwrap_or_default()});
     }
-    rows(db,"SELECT s.id,s.name,s.page,p.name,s.upgrade_reason FROM crafting_systems s LEFT JOIN adventure_packs p ON p.id=s.pack_id ORDER BY s.id",|r|Ok((r.get::<_,i64>(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)))?.into_iter().map(|(id,name,wiki_url,pack,upgrade_reason)|Ok(CraftingSystem{name,wiki_url,pack,upgrade_reason,families:families.remove(&id).unwrap_or_default(),recipes:recipes.remove(&id).unwrap_or_default(),stations:stations.remove(&id).unwrap_or_default(),unlocks:unlocks.remove(&id).unwrap_or_default(),steps:steps.remove(&id).unwrap_or_default(),file_name:paths.path("crafting_systems",id)?.display().to_string()})).collect()
+    rows(db,"SELECT s.id,s.name,s.page,p.name,s.upgrade_reason FROM crafting_systems s LEFT JOIN adventure_packs p ON p.id=s.pack_id ORDER BY s.id",|r|Ok((r.get::<_,i64>(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)))?.into_iter().map(|(id,name,wiki_url,pack,upgrade_reason)|Ok(CraftingSystem{name,wiki_url,pack,upgrade_reason,families:families.remove(&id).unwrap_or_default(),recipes:recipes.remove(&id).unwrap_or_default(),stations:stations.remove(&id).unwrap_or_default(),unlocks:unlocks.remove(&id).unwrap_or_default(),recipe_groups:recipe_groups.remove(&id).unwrap_or_default(),file_name:paths.path("crafting_systems",id)?.display().to_string()})).collect()
 }
 
-fn crafting_steps(db: &Connection) -> Result<BTreeMap<i64, Vec<CraftingStep>>> {
-    let mut effects = groups(db,"SELECT l.step_id,e.name,b.name,l.alias,l.value,l.value2,s.name FROM crafting_step_effects l JOIN effects e ON e.id=l.effect_id LEFT JOIN bonus_types b ON b.id=l.bonus_type_id LEFT JOIN equipment_slots s ON s.id=l.equipment_slot_id ORDER BY l.step_id,l.sort_order",|row|Ok((row.get(0)?,CraftingStepEffect {effect:row.get(1)?,bonus_type:row.get(2)?,alias:row.get(3)?,value:row.get(4)?,value2:row.get(5)?,equipment_slot:row.get(6)?})))?;
+fn crafting_recipe_groups(db: &Connection) -> Result<BTreeMap<i64, Vec<CraftingRecipeGroup>>> {
+    let mut effects = groups(db,"SELECT l.recipe_group_id,e.name,b.name,l.alias,l.value,l.value2,s.name FROM crafting_recipe_group_effects l JOIN effects e ON e.id=l.effect_id LEFT JOIN bonus_types b ON b.id=l.bonus_type_id LEFT JOIN equipment_slots s ON s.id=l.equipment_slot_id ORDER BY l.recipe_group_id,l.sort_order",|row|Ok((row.get(0)?,CraftingRecipeGroupEffect {effect:row.get(1)?,bonus_type:row.get(2)?,alias:row.get(3)?,value:row.get(4)?,value2:row.get(5)?,equipment_slot:row.get(6)?})))?;
     let mut costs = groups(db, &format!(
-        "SELECT cost.step_id,cost.tier,{},cost.quantity,COALESCE(accepted_ingredient.variant,accepted_item.variant) AS variant
-         FROM (SELECT *,NULL AS currency_id FROM crafting_step_costs) cost {}
-         ORDER BY cost.step_id,cost.sort_order",
+        "SELECT cost.recipe_group_id,cost.tier,{},cost.quantity,COALESCE(accepted_ingredient.variant,accepted_item.variant) AS variant
+         FROM (SELECT *,NULL AS currency_id FROM crafting_recipe_group_costs) cost {}
+         ORDER BY cost.recipe_group_id,cost.sort_order",
         ddo_model::schema::COST_LINE_REFERENCE_COLUMNS.as_str(),
         ddo_model::schema::COST_LINE_REFERENCE_JOINS.as_str(),
-    ), |row| Ok((row.get("step_id")?, CraftingStepCost { tier: row.get("tier")?, cost: ingredient_cost(row)? })))?;
-    for step_costs in costs.values_mut() {
-        step_costs.sort_by_key(|cost| ddo_model::enums::CraftingTier::sort_key(&cost.tier));
+    ), |row| Ok((row.get("recipe_group_id")?, CraftingRecipeGroupCost { tier: row.get("tier")?, cost: ingredient_cost(row)? })))?;
+    for group_costs in costs.values_mut() {
+        group_costs.sort_by_key(|cost| ddo_model::enums::CraftingTier::sort_key(&cost.tier));
     }
     let mut modifiers = crate::tree::modifier_rows_by_owner(db)?;
-    groups(db,"SELECT s.id,s.system_id,s.name,t.label,s.is_random,s.consumed_outputs FROM crafting_steps s LEFT JOIN augment_slot_types t ON t.id=s.slot_id ORDER BY s.system_id,s.sort_order",|row| {
+    groups(db,"SELECT s.id,s.system_id,s.name,t.label,s.is_random,s.consumed_outputs FROM crafting_recipe_groups s LEFT JOIN augment_slot_types t ON t.id=s.slot_id ORDER BY s.system_id,s.sort_order",|row| {
         let id = row.get::<_,i64>(0)?;
-        Ok((row.get(1)?,CraftingStep {name:row.get(2)?,slot:row.get(3)?,is_random:row.get(4)?,consumed_outputs:row.get(5)?,effects:effects.remove(&id).unwrap_or_default(),costs:costs.remove(&id).unwrap_or_default(),modifiers:modifiers.remove(&("crafting_step".into(),id)).unwrap_or_default()}))
+        Ok((row.get(1)?,CraftingRecipeGroup {name:row.get(2)?,slot:row.get(3)?,is_random:row.get(4)?,consumed_outputs:row.get(5)?,effects:effects.remove(&id).unwrap_or_default(),costs:costs.remove(&id).unwrap_or_default(),modifiers:modifiers.remove(&("crafting_recipe_group".into(),id)).unwrap_or_default()}))
     })
 }
 

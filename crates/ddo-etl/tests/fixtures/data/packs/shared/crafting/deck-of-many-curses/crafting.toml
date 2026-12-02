@@ -7,7 +7,7 @@ can_apply_to_any_item = true
 [[station]]
 name = "Deck of Many Curses"
 
-[[step]]
+[[recipe_group]]
 name = "Curse"
 slot = "crafting: deck curse"
 is_random = true
@@ -22,7 +22,7 @@ read = "2026-11-08"
 [[recipe]]
 option = "Curse of Major Fortitude"
 tier = "any"
-step = "Curse"
+recipe_group = "Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Fortitude"
@@ -31,7 +31,7 @@ level = 1
 [[recipe]]
 option = "Curse of Major Will"
 tier = "any"
-step = "Curse"
+recipe_group = "Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Will"
@@ -41,4 +41,4 @@ level = 1
 note = "Use a Deck of Many Curses; remove an existing curse with a Curse Cleansing Card before applying another."
 option = "Apply the deck"
 tier = "any"
-step = "Curse"
+recipe_group = "Curse"

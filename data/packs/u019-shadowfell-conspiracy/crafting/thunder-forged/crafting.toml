@@ -11,84 +11,84 @@ kind = "pack"
 pack = "Shadow Under Thunderholme"
 text = "Requires access to adventure pack: Shadow Under Thunderholme, for The Ruins of Thunderholme, where the Magma Forge stands"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 0"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Thunder-Forged Dwarven Ingot"
 quantity = 20
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Valor"
 quantity = 15
 
-[[step]]
+[[recipe_group]]
 name = "Shadowscale Armor base"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Shadow Dragon Scale"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Valor"
 quantity = 240
 
-[[step]]
+[[recipe_group]]
 name = "Shadowscale Armor flawless upgrade"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Shadow Dragon Scale"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Valor"
 quantity = 240
 
-[[step]]
+[[recipe_group]]
 name = "Flawless version upgrade (Cloth)"
 slot = "crafting: shadow cloth variant"
 
-[[step]]
+[[recipe_group]]
 name = "Flawless version upgrade (Light)"
 slot = "crafting: shadow light variant"
 
-[[step]]
+[[recipe_group]]
 name = "Flawless version upgrade (Medium)"
 slot = "crafting: shadow medium variant"
 
-[[step]]
+[[recipe_group]]
 name = "Flawless version upgrade (Heavy)"
 slot = "crafting: shadow heavy variant"
 
-[[step]]
+[[recipe_group]]
 name = "Flawless version upgrade (Docent)"
 slot = "crafting: shadow docent variant"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 1"
 slot = "crafting: thunderforged tier 1"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Thunder-Forged Dwarven Ingot"
 quantity = 60
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Valor"
 quantity = 45
 
-[[step]]
+[[recipe_group]]
 name = "Tier 2"
 slot = "crafting: thunderforged tier 2"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 3"
 slot = "crafting: thunderforged tier 3"
 
@@ -101,7 +101,7 @@ read = "2026-11-04"
 note = "Every recipe table, the ingredient table, the Tier 0 and Shadowscale base-item tables and the weapon and armor base-property lists were read. No in-game screenshot of any crafted item is on the page (only Crafting_MagmaForge.png, the forge). The page states no level, favor, pack, feat or crafting-level gate for the system; the nav template's 'Level 22+' group is a navigation listing, not a stated gate."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Thunder-Forged"
 read = "2026-11-04"
 note = """
@@ -183,7 +183,7 @@ note = "Lists Ingrith Icefell as the free guide to both raid entrances and the f
 note = "All recipe tables are on this page; the linked Thunder-Forged_weapons page is a weapon damage chart with no recipes. Creates the ML22 Tier 0 weapon (+9 Enhancement, Metalline, an Orange augment slot), any weapon type; no augment counterpart."
 option = "Thunder-Forged (Tier 0) base weapon"
 tier = "epic"
-step = "Tier 0"
+recipe_group = "Tier 0"
 
 [[recipe.item]]
 name = "Thunder-Forged Alloy Bastard Sword"
@@ -314,7 +314,7 @@ name = "Thunder-Forged Orb"
 [[recipe]]
 option = "Blinding Fear"
 tier = "epic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Blinding Fear"
@@ -323,7 +323,7 @@ level = 24
 [[recipe]]
 option = "1st Degree Burns"
 tier = "epic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "1st Degree Burns"
@@ -332,7 +332,7 @@ level = 24
 [[recipe]]
 option = "Touch of Flames"
 tier = "epic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Touch of Flames"
@@ -341,7 +341,7 @@ level = 24
 [[recipe]]
 option = "Touch of Shadows"
 tier = "epic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Touch of Shadows"
@@ -350,7 +350,7 @@ level = 24
 [[recipe]]
 option = "Dwarvencraft Potency"
 tier = "epic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Dwarvencraft Potency"
@@ -359,7 +359,7 @@ level = 24
 [[recipe]]
 option = "Dwarvencraft <Spell-Power Type>"
 tier = "epic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Dwarvencraft Combustion"
@@ -404,7 +404,7 @@ level = 24
 [[recipe]]
 option = "Dragon's Blessing"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Dragon's Blessing"
@@ -429,7 +429,7 @@ quantity = 25
 [[recipe]]
 option = "Dragon's Edge"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Dragon's Edge"
@@ -454,7 +454,7 @@ quantity = 75
 [[recipe]]
 option = "2nd Degree Burns"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "2nd Degree Burns"
@@ -475,7 +475,7 @@ quantity = 100
 [[recipe]]
 option = "Wrath of Flames"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Wrath of Flames"
@@ -496,7 +496,7 @@ quantity = 100
 [[recipe]]
 option = "Paralyzing Fear"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Paralyzing Fear"
@@ -517,7 +517,7 @@ quantity = 100
 [[recipe]]
 option = "Wrath of Shadows"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Wrath of Shadows"
@@ -538,7 +538,7 @@ quantity = 100
 [[recipe]]
 option = "Dwarvencraft Focus"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Dwarvencraft Focus"
@@ -563,7 +563,7 @@ quantity = 50
 [[recipe]]
 option = "Dwarvencraft <Spell-school> Focus"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Dwarvencraft Abjuration Focus"
@@ -612,7 +612,7 @@ quantity = 50
 [[recipe]]
 option = "Dwarvencraft Spell Penetration"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Dwarvencraft Spell Penetration"
@@ -639,7 +639,7 @@ grants_slot = "green"
 note = "The page notes a Tier 2 augment slot excludes every other Tier 2 effect and the other slot."
 option = "Green Augment Slot"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Green Augment Slot"
@@ -658,7 +658,7 @@ grants_slot = "purple"
 note = "The page notes a Tier 2 augment slot excludes every other Tier 2 effect and the other slot."
 option = "Purple Augment Slot"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Purple Augment Slot"
@@ -675,7 +675,7 @@ quantity = 240
 [[recipe]]
 option = "Ice Storm"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Ice Storm"
@@ -700,7 +700,7 @@ quantity = 30
 [[recipe]]
 option = "3rd Degree Burns"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "3rd Degree Burns"
@@ -725,7 +725,7 @@ quantity = 30
 [[recipe]]
 option = "Crippling Flames"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Crippling Flames"
@@ -750,7 +750,7 @@ quantity = 30
 [[recipe]]
 option = "Leg Breaker"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Leg Breaker"
@@ -775,7 +775,7 @@ quantity = 30
 [[recipe]]
 option = "Mind Breaker"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Mind Breaker"
@@ -800,7 +800,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Acid Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Acid Lore"
@@ -825,7 +825,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Healing Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Healing Lore"
@@ -850,7 +850,7 @@ quantity = 30
 [[recipe]]
 option = "Eternal Chilling Darkness"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Eternal Chilling Darkness"
@@ -875,7 +875,7 @@ quantity = 30
 [[recipe]]
 option = "Acid Storm"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Acid Storm"
@@ -900,7 +900,7 @@ quantity = 30
 [[recipe]]
 option = "Mortal Fear"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Mortal Fear"
@@ -925,7 +925,7 @@ quantity = 30
 [[recipe]]
 option = "Body Breaker"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Body Breaker"
@@ -950,7 +950,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Lore"
@@ -975,7 +975,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Void Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Void Lore"
@@ -1000,7 +1000,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Ice Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Ice Lore"
@@ -1025,7 +1025,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Kinetic Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Kinetic Lore"
@@ -1050,7 +1050,7 @@ quantity = 30
 [[recipe]]
 option = "Eternal Scorching Light"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Eternal Scorching Light"
@@ -1075,7 +1075,7 @@ quantity = 30
 [[recipe]]
 option = "Fire Storm"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Fire Storm"
@@ -1100,7 +1100,7 @@ quantity = 30
 [[recipe]]
 option = "Lightning Storm"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Lightning Storm"
@@ -1125,7 +1125,7 @@ quantity = 30
 [[recipe]]
 option = "Burning Emptiness"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Burning Emptiness"
@@ -1150,7 +1150,7 @@ quantity = 30
 [[recipe]]
 option = "Draconic Reinvigoration"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Draconic Reinvigoration"
@@ -1175,7 +1175,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Fire Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Fire Lore"
@@ -1200,7 +1200,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Radiance Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Radiance Lore"
@@ -1225,7 +1225,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Sonic Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Sonic Lore"
@@ -1250,7 +1250,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Lightning Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Lightning Lore"
@@ -1275,7 +1275,7 @@ quantity = 30
 [[recipe]]
 option = "Dwarvencraft Repair Lore"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Dwarvencraft Repair Lore"
@@ -1301,7 +1301,7 @@ quantity = 30
 note = "Creates the ML26 Flawed Shadowscale robe, outfit, light, medium or heavy armor or docent (+11 Enhancement, Deathblock, Fortification +130%, Ghostly, a Blue augment slot, From The Shadows); no augment counterpart."
 option = "Flawed Shadowscale Armor (base item)"
 tier = "epic"
-step = "Shadowscale Armor base"
+recipe_group = "Shadowscale Armor base"
 
 [[recipe.item]]
 name = "Shadow Dragonhide Armor"
@@ -1326,7 +1326,7 @@ grants_slot = "green"
 note = "Flawless (ML28) upgrade, one choice per armor; compatible with cloth, light, medium, heavy and docent. Every choice also adds a Green augment slot."
 option = "Shadow Caster"
 tier = "epic"
-step = "Shadowscale Armor flawless upgrade"
+recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Caster - +3 Profane Concentration, +1 Profane Spell DCs"
@@ -1343,7 +1343,7 @@ grants_slot = "green"
 note = "Flawless (ML28) upgrade, one choice per armor; compatible with cloth, light, medium, heavy and docent. Every choice also adds a Green augment slot."
 option = "Shadow Disciple"
 tier = "epic"
-step = "Shadowscale Armor flawless upgrade"
+recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Disciple - +3 Profane Concentration, +1 Profane tactics DCs"
@@ -1360,7 +1360,7 @@ grants_slot = "green"
 note = "Flawless (ML28) upgrade, one choice per armor; compatible with light, medium, heavy and docent. Every choice also adds a Green augment slot."
 option = "Shadow Killer"
 tier = "epic"
-step = "Shadowscale Armor flawless upgrade"
+recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Killer - +2d6 Profane Sneak Attack, +1 Profane Reflex save"
@@ -1377,7 +1377,7 @@ grants_slot = "green"
 note = "Flawless (ML28) upgrade, one choice per armor; compatible with medium, heavy and docent (docent requires Mithral Body or Adamantine Body). Every choice also adds a Green augment slot."
 option = "Shadow Striker"
 tier = "epic"
-step = "Shadowscale Armor flawless upgrade"
+recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Striker - +3% Profane bonus to Doublestrike, Melee Alacrity 15%, Ranged Alacrity 20%"
@@ -1391,7 +1391,7 @@ grants_slot = "green"
 note = "Flawless (ML28) upgrade, one choice per armor; compatible with heavy and docent (docent requires Adamantine Body). Every choice also adds a Green augment slot."
 option = "Shadow Guardian"
 tier = "epic"
-step = "Shadowscale Armor flawless upgrade"
+recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Guardian - DR 30/Epic, DR 60/Epic while below 75% health"
@@ -1405,7 +1405,7 @@ grants_slot = "green"
 note = "Flawless (ML28) upgrade, one choice per armor; compatible with docent. Every choice also adds a Green augment slot."
 option = "Shadow Construct"
 tier = "epic"
-step = "Shadowscale Armor flawless upgrade"
+recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Construct - +10 Profane Repair Amplification"

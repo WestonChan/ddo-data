@@ -10,7 +10,7 @@ use ddo_model::enums::{ModifierSource, RequirementOwner};
 use rusqlite::params;
 
 const STAT_ROUTING_OWNERS: [EffectOwner; 4] =
-    [EffectOwner::Item, EffectOwner::Augment, EffectOwner::CraftingStep, EffectOwner::SocketOption];
+    [EffectOwner::Item, EffectOwner::Augment, EffectOwner::CraftingRecipeGroup, EffectOwner::SocketOption];
 
 pub struct StatLinkRoute {
     pub table: &'static str,
@@ -100,7 +100,7 @@ impl super::PendingDerivedEffects {
             EffectOwner::SocketOption => BonusOwnerKind::SocketOption,
             EffectOwner::Augment => BonusOwnerKind::Augment,
             EffectOwner::SetBonusTier => BonusOwnerKind::SetBonusTier,
-            EffectOwner::CraftingStep => {
+            EffectOwner::CraftingRecipeGroup => {
                 unreachable!("crafting owners have no pending XML effects")
             }
             EffectOwner::Item => unreachable!("item buffs already have links"),
@@ -331,7 +331,7 @@ impl<'a> TableWriter<'a> {
                 EffectOwner::Augment => ModifierSource::Augment,
                 EffectOwner::SocketOption => ModifierSource::SocketOption,
                 EffectOwner::SetBonusTier => ModifierSource::SetBonusTier,
-                EffectOwner::CraftingStep => ModifierSource::CraftingStep,
+                EffectOwner::CraftingRecipeGroup => ModifierSource::CraftingRecipeGroup,
                 EffectOwner::Item => unreachable!("item buffs already have links"),
             };
             if source.owner_kind == EffectOwner::SetBonusTier {

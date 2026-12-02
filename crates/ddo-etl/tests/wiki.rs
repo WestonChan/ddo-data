@@ -41,7 +41,7 @@ fn fixture_wiki() -> WikiOverrides {
 }
 
 #[test]
-fn xml_crafting_rejects_a_recipe_line_already_charged_by_its_step() {
+fn xml_crafting_rejects_a_recipe_line_already_charged_by_its_recipe_group() {
     let ours = fixture::database(|_| {});
     let reference_columns = ddo_model::enums::CostLineKind::crafting_kinds()
         .map(ddo_model::enums::CostLineKind::column)
@@ -53,7 +53,7 @@ fn xml_crafting_rejects_a_recipe_line_already_charged_by_its_step() {
             &format!(
                 "INSERT INTO crafting_recipe_ingredients (recipe_id, sort_order, {}, quantity)
          SELECT r.id, c.sort_order, {reference_projection}, c.quantity
-         FROM crafting_recipes r JOIN crafting_step_costs c ON c.step_id = r.step_id AND c.tier = r.tier
+         FROM crafting_recipes r JOIN crafting_recipe_group_costs c ON c.recipe_group_id = r.recipe_group_id AND c.tier = r.tier
          WHERE r.option = 'Blinding Fear'",
                 reference_columns.join(", ")
             ),
@@ -63,7 +63,7 @@ fn xml_crafting_rejects_a_recipe_line_already_charged_by_its_step() {
     assert!(inserted > 0);
     let wiki = WikiOverrides::from_database(&ours).unwrap();
     let error = build_report_with(&wiki).unwrap_err();
-    assert!(error.contains("Blinding Fear") && error.contains("already charged by step"), "{error}");
+    assert!(error.contains("Blinding Fear") && error.contains("already charged by recipe group"), "{error}");
 }
 
 #[test]
@@ -80,7 +80,7 @@ fn previous_xml_omits_later_item_costs_and_unlocks_but_current_xml_is_strict() {
         }
         let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(path,format!("{original}\n[[unlock]]\nkind='kept_item'\nitem='Later Ring'\ntext='Wear the later ring.'\n[[step]]\nname='Later upgrade'\n[[step.cost]]\ntier='any'\nitem='Later Ring'\nquantity=1\n[[recipe]]\noption='Later recipe'\nstep='Later upgrade'\ntier='any'\n[[recipe.ingredient]]\nitem='Later Recipe Ring'\nquantity=2\n[[recipe.unlock]]\nkind='kept_item'\nitem='Later Ring'\ntext='Keep the later ring.'\n")).unwrap();
+        std::fs::write(path,format!("{original}\n[[unlock]]\nkind='kept_item'\nitem='Later Ring'\ntext='Wear the later ring.'\n[[recipe_group]]\nname='Later upgrade'\n[[recipe_group.cost]]\ntier='any'\nitem='Later Ring'\nquantity=1\n[[recipe]]\noption='Later recipe'\nrecipe_group='Later upgrade'\ntier='any'\n[[recipe.ingredient]]\nitem='Later Recipe Ring'\nquantity=2\n[[recipe.unlock]]\nkind='kept_item'\nitem='Later Ring'\ntext='Keep the later ring.'\n")).unwrap();
         let path = root.join("packs/shared/crafting/stations.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
@@ -107,7 +107,7 @@ fn previous_xml_omits_later_item_costs_and_unlocks_but_current_xml_is_strict() {
 }
 
 #[test]
-fn crafting_twin_preserves_a_named_effect_used_only_by_a_step() {
+fn crafting_twin_preserves_a_named_effect_used_only_by_a_recipe_group() {
     let ours = fixture::database(|root| {
         let effect = std::fs::read_to_string(root.join("effects/improved-deception.toml"))
             .unwrap()
@@ -118,7 +118,7 @@ fn crafting_twin_preserves_a_named_effect_used_only_by_a_step() {
         std::fs::write(root.join("effects/crafting-deception.toml"), toml::to_string(&effect).unwrap()).unwrap();
         let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(path,format!("{original}\n[[step]]\nname='Deceptive upgrade'\n[[step.effect]]\neffect='Crafting Deception'\nbonus_type='Insight'\nvalue=7\n")).unwrap();
+        std::fs::write(path,format!("{original}\n[[recipe_group]]\nname='Deceptive upgrade'\n[[recipe_group.effect]]\neffect='Crafting Deception'\nbonus_type='Insight'\nvalue=7\n")).unwrap();
     });
     let groupings = ddo_etl::groupings::Groupings::from_database(&ours).unwrap();
     let wiki = WikiOverrides::from_database(&ours).unwrap();
@@ -132,27 +132,27 @@ fn crafting_twin_preserves_a_named_effect_used_only_by_a_step() {
         &fixture_dataset_version(),
     )
     .unwrap();
-    assert_eq!(string_column(&rebuilt,"SELECT e.name || '|' || b.amount FROM owner_bonuses b JOIN effects e ON e.id=b.stat_id WHERE b.owner_kind='crafting_step' AND b.owner_id=(SELECT id FROM crafting_steps WHERE name='Deceptive upgrade')"),["Bluff|7"]);
+    assert_eq!(string_column(&rebuilt,"SELECT e.name || '|' || b.amount FROM owner_bonuses b JOIN effects e ON e.id=b.stat_id WHERE b.owner_kind='crafting_recipe_group' AND b.owner_id=(SELECT id FROM crafting_recipe_groups WHERE name='Deceptive upgrade')"),["Bluff|7"]);
 }
 
 #[test]
-fn crafting_twin_preserves_steps_lines_modifiers_costs_and_recipe_links() {
-    let wiki = authored_wiki("INSERT INTO crafting_steps (id,system_id,sort_order,name,is_random) SELECT 900002,id,0,'Random creation',1 FROM crafting_systems WHERE name='Catalyst Crafting';
-        INSERT INTO crafting_step_effects (step_id,sort_order,effect_id,bonus_type_id,value,equipment_slot_id) VALUES (900002,0,(SELECT id FROM effects WHERE name='Constitution'),(SELECT id FROM bonus_types WHERE name='Enhancement'),10,(SELECT id FROM equipment_slots WHERE name='Off Hand'));
-        INSERT INTO modifiers (source_kind,source_id,sort_order,effect_type,amounts) VALUES ('crafting_step',900002,0,'Weapon_BaseDamage','[0.5]');
-        INSERT INTO crafting_step_costs (step_id,tier,sort_order,item_id,quantity) SELECT 900002,'heroic',0,id,2 FROM items WHERE name=\"Acrobat's Ring\";
-        INSERT INTO crafting_recipes (system_id,sort_order,tier,option,step_id) SELECT id,0,'heroic','Create random item',900002 FROM crafting_systems WHERE name='Catalyst Crafting';");
+fn crafting_twin_preserves_recipe_groups_lines_modifiers_costs_and_recipe_links() {
+    let wiki = authored_wiki("INSERT INTO crafting_recipe_groups (id,system_id,sort_order,name,is_random) SELECT 900002,id,0,'Random creation',1 FROM crafting_systems WHERE name='Catalyst Crafting';
+        INSERT INTO crafting_recipe_group_effects (recipe_group_id,sort_order,effect_id,bonus_type_id,value,equipment_slot_id) VALUES (900002,0,(SELECT id FROM effects WHERE name='Constitution'),(SELECT id FROM bonus_types WHERE name='Enhancement'),10,(SELECT id FROM equipment_slots WHERE name='Off Hand'));
+        INSERT INTO modifiers (source_kind,source_id,sort_order,effect_type,amounts) VALUES ('crafting_recipe_group',900002,0,'Weapon_BaseDamage','[0.5]');
+        INSERT INTO crafting_recipe_group_costs (recipe_group_id,tier,sort_order,item_id,quantity) SELECT 900002,'heroic',0,id,2 FROM items WHERE name=\"Acrobat's Ring\";
+        INSERT INTO crafting_recipes (system_id,sort_order,tier,option,recipe_group_id) SELECT id,0,'heroic','Create random item',900002 FROM crafting_systems WHERE name='Catalyst Crafting';");
     let (rebuilt, _) = built_db_with(&wiki);
-    assert_eq!(string_column(&rebuilt,"SELECT s.name || '|' || s.is_random || '|' || r.option FROM crafting_steps s JOIN crafting_recipes r ON r.step_id=s.id WHERE s.name='Random creation'"),["Random creation|1|Create random item"]);
-    assert_eq!(string_column(&rebuilt,"SELECT e.name || '|' || l.value || '|' || s.name FROM crafting_step_effects l JOIN effects e ON e.id=l.effect_id JOIN equipment_slots s ON s.id=l.equipment_slot_id WHERE l.step_id=(SELECT id FROM crafting_steps WHERE name='Random creation')"),["Constitution|10|Off Hand"]);
+    assert_eq!(string_column(&rebuilt,"SELECT s.name || '|' || s.is_random || '|' || r.option FROM crafting_recipe_groups s JOIN crafting_recipes r ON r.recipe_group_id=s.id WHERE s.name='Random creation'"),["Random creation|1|Create random item"]);
+    assert_eq!(string_column(&rebuilt,"SELECT e.name || '|' || l.value || '|' || s.name FROM crafting_recipe_group_effects l JOIN effects e ON e.id=l.effect_id JOIN equipment_slots s ON s.id=l.equipment_slot_id WHERE l.recipe_group_id=(SELECT id FROM crafting_recipe_groups WHERE name='Random creation')"),["Constitution|10|Off Hand"]);
     assert_eq!(
         string_column(
             &rebuilt,
-            "SELECT effect_type || '|' || amounts FROM modifiers WHERE source_kind='crafting_step' AND source_id=(SELECT id FROM crafting_steps WHERE name='Random creation')"
+            "SELECT effect_type || '|' || amounts FROM modifiers WHERE source_kind='crafting_recipe_group' AND source_id=(SELECT id FROM crafting_recipe_groups WHERE name='Random creation')"
         ),
         ["Weapon_BaseDamage|[0.5]"]
     );
-    assert_eq!(string_column(&rebuilt,"SELECT c.tier || '|' || i.name || '|' || c.quantity FROM crafting_step_costs c JOIN items i ON i.id=c.item_id"),["heroic|Acrobat's Ring|2"]);
+    assert_eq!(string_column(&rebuilt,"SELECT c.tier || '|' || i.name || '|' || c.quantity FROM crafting_recipe_group_costs c JOIN items i ON i.id=c.item_id"),["heroic|Acrobat's Ring|2"]);
 }
 
 #[test]
@@ -610,8 +610,8 @@ fn build_fails_naming_an_augment_absent_from_the_systems_families() {
 #[test]
 fn build_fails_naming_an_unknown_slot_label() {
     let wiki = crafting_wiki(|systems| {
-        let steps = &mut crafting_system(systems, "Heroic Green Steel").steps;
-        steps[0].slot = Some("crafting: accessory invasions".into());
+        let recipe_groups = &mut crafting_system(systems, "Heroic Green Steel").recipe_groups;
+        recipe_groups[0].slot = Some("crafting: accessory invasions".into());
     });
     let error = build_report_with(&wiki).unwrap_err();
     assert!(error.contains("Heroic Green Steel") && error.contains("crafting: accessory invasions"), "{error}");
@@ -647,7 +647,7 @@ fn recipe_rows(db: &Connection) -> Vec<RecipeRow> {
     let mut statement = db
         .prepare(
             "SELECT r.tier, t.label, r.option, r.note, r.sort_order FROM crafting_recipes r
-               JOIN crafting_systems s ON s.id = r.system_id LEFT JOIN crafting_steps step ON step.id=r.step_id LEFT JOIN augment_slot_types t ON t.id = step.slot_id WHERE s.name='Heroic Green Steel' ORDER BY r.sort_order",
+               JOIN crafting_systems s ON s.id = r.system_id LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=r.recipe_group_id LEFT JOIN augment_slot_types t ON t.id = recipe_group.slot_id WHERE s.name='Heroic Green Steel' ORDER BY r.sort_order",
         )
         .unwrap();
     statement

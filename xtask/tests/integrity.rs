@@ -157,17 +157,17 @@ fn description_templates_reject_spaces_before_closing_parentheses() {
 }
 
 fn insert_crafting_effect_owners(db: &Connection) {
-    db.execute_batch("INSERT INTO crafting_steps (id,system_id,name,sort_order) SELECT -1,id,'Test step',0 FROM crafting_systems LIMIT 1;
+    db.execute_batch("INSERT INTO crafting_recipe_groups (id,system_id,name,sort_order) SELECT -1,id,'Test step',0 FROM crafting_systems LIMIT 1;
         INSERT INTO socket_option_sets (id,slug,slot_id,name) SELECT -1,'test-choices',id,'Test choices' FROM augment_slot_types LIMIT 1;
         INSERT INTO socket_options (id,set_id,option_order,name) VALUES (-1,-1,0,'Test choice');
-        INSERT INTO crafting_step_effects (step_id,effect_id,bonus_type_id,value,sort_order) SELECT -1,effect_id,bonus_type_id,value,0 FROM item_effects LIMIT 1;
+        INSERT INTO crafting_recipe_group_effects (recipe_group_id,effect_id,bonus_type_id,value,sort_order) SELECT -1,effect_id,bonus_type_id,value,0 FROM item_effects LIMIT 1;
         INSERT INTO socket_option_effects (option_id,effect_id,bonus_type_id,value,sort_order) SELECT -1,effect_id,bonus_type_id,value,0 FROM item_effects LIMIT 1;").unwrap();
 }
 
 #[test]
 fn routed_stat_check_rejects_gear_links_but_keeps_sets_and_feats() {
     for (table, owner_column, eligible) in [
-        ("crafting_step_effects", "step_id", true),
+        ("crafting_recipe_group_effects", "recipe_group_id", true),
         ("item_effects", "item_id", true),
         ("augment_effects", "augment_id", true),
         ("socket_option_effects", "option_id", true),
@@ -286,7 +286,7 @@ fn template_name_check_reads_search_aliases_without_hiding_unrelated_titles() {
 #[test]
 fn repeated_words_are_rejected_on_every_rendered_owner_kind() {
     for (table, owner_column) in [
-        ("crafting_step_effects", "step_id"),
+        ("crafting_recipe_group_effects", "recipe_group_id"),
         ("item_effects", "item_id"),
         ("augment_effects", "augment_id"),
         ("set_bonus_tier_effects", "tier_id"),
@@ -2095,7 +2095,7 @@ fn item_acceptance_violations() -> Vec<InjectedViolation> {
         let column = kind.column();
         let records = kind.table_name();
         let mut deletions = String::new();
-        for table in ["crafting_recipe_ingredients", "crafting_step_costs", "vendor_offer_costs"] {
+        for table in ["crafting_recipe_ingredients", "crafting_recipe_group_costs", "vendor_offer_costs"] {
             let cleared = ddo_model::enums::CostLineKind::ALL
                 .iter()
                 .filter(|other| {
@@ -2280,7 +2280,7 @@ fn item_acceptance_quantities_count_non_legacy_rule_matches_and_all_list_members
         let cost_table = boundary.split_whitespace().nth(1).unwrap();
         let reference =
             if violation.check_name == "item_lists_hold_the_quantity_asked" { "item_list_id" } else { "item_rule_id" };
-        for table in ["crafting_recipe_ingredients", "crafting_step_costs", "vendor_offer_costs"] {
+        for table in ["crafting_recipe_ingredients", "crafting_recipe_group_costs", "vendor_offer_costs"] {
             if table != cost_table {
                 db.execute(&format!("DELETE FROM {table} WHERE {reference} IS NOT NULL"), []).unwrap();
             }
@@ -2297,7 +2297,7 @@ fn item_acceptance_quantities_count_non_legacy_rule_matches_and_all_list_members
         "DELETE FROM item_rule_conditions; UPDATE items SET is_legacy=1;",
         "DELETE FROM item_rule_alternatives;",
         "DELETE FROM crafting_recipe_ingredients WHERE item_rule_id IS NOT NULL;
-         DELETE FROM crafting_step_costs WHERE item_rule_id IS NOT NULL;
+         DELETE FROM crafting_recipe_group_costs WHERE item_rule_id IS NOT NULL;
          DELETE FROM vendor_offer_costs WHERE item_rule_id IS NOT NULL;
          DELETE FROM item_rule_alternatives;",
     ] {
@@ -2419,10 +2419,10 @@ fn rule_cost_statement_violations() -> Vec<InjectedViolation> {
          SELECT recipe.id,COALESCE((SELECT MAX(sort_order) FROM crafting_recipe_ingredients WHERE recipe_id=recipe.id),-1)+1,1,(SELECT MIN(id) FROM item_rules)
          FROM crafting_recipes recipe JOIN crafting_systems system ON system.id=recipe.system_id
          WHERE system.slug='heroic-green-steel' ORDER BY recipe.id LIMIT 1;",
-        "INSERT INTO crafting_step_costs(step_id,tier,sort_order,quantity,item_rule_id)
-         SELECT step.id,'any',COALESCE((SELECT MAX(sort_order) FROM crafting_step_costs WHERE step_id=step.id AND tier='any'),-1)+1,1,(SELECT MIN(id) FROM item_rules)
-         FROM crafting_steps step JOIN crafting_systems system ON system.id=step.system_id
-         WHERE system.slug='heroic-green-steel' ORDER BY step.id LIMIT 1;",
+        "INSERT INTO crafting_recipe_group_costs(recipe_group_id,tier,sort_order,quantity,item_rule_id)
+         SELECT recipe_group.id,'any',COALESCE((SELECT MAX(sort_order) FROM crafting_recipe_group_costs WHERE recipe_group_id=recipe_group.id AND tier='any'),-1)+1,1,(SELECT MIN(id) FROM item_rules)
+         FROM crafting_recipe_groups recipe_group JOIN crafting_systems system ON system.id=recipe_group.system_id
+         WHERE system.slug='heroic-green-steel' ORDER BY recipe_group.id LIMIT 1;",
     ]
     .into_iter()
     .map(|sql| violation("crafting_systems_derive_or_state_item_facts", sql, "Heroic Green Steel"))
@@ -2464,12 +2464,12 @@ fn stated_item_facts_reject_rule_costs_but_allow_lists() {
 }
 
 #[test]
-fn augment_yields_require_a_step_and_allow_pure_steps() {
+fn augment_yields_require_a_recipe_group_and_allow_groups_without_sockets() {
     let mut mismatches = Vec::new();
     for (mutation, expected) in [
-        ("UPDATE crafting_recipes SET step_id=NULL WHERE option='Blinding Fear'", CheckStatus::Failed),
+        ("UPDATE crafting_recipes SET recipe_group_id=NULL WHERE option='Blinding Fear'", CheckStatus::Failed),
         ("UPDATE augment_slots SET slot_id=(SELECT id FROM augment_slot_types WHERE label='colorless') WHERE augment_id=(SELECT id FROM augments WHERE name='Blinding Fear')", CheckStatus::Failed),
-        ("UPDATE crafting_steps SET slot_id=NULL WHERE id=(SELECT step_id FROM crafting_recipes WHERE option='Blinding Fear')", CheckStatus::Passed),
+        ("UPDATE crafting_recipe_groups SET slot_id=NULL WHERE id=(SELECT recipe_group_id FROM crafting_recipes WHERE option='Blinding Fear')", CheckStatus::Passed),
     ] {
         let scratch = tempfile::tempdir().unwrap();
         let db = Connection::open(fixture_db_copy_with(scratch.path(), mutation)).unwrap();
@@ -2492,7 +2492,7 @@ fn crafting_mirrors_accept_amount_variants_shared_augments_and_empty_effects() {
         "UPDATE augment_effects SET value2=value+1 WHERE augment_id IN (SELECT id FROM augments WHERE name IN ('Claw: +35 Magical Resistance Rating','Claw: +38 Magical Resistance Rating'));",
         "DELETE FROM augment_effects WHERE augment_id IN (SELECT id FROM augments WHERE name IN ('Claw: +35 Magical Resistance Rating','Claw: +38 Magical Resistance Rating'));",
         "INSERT INTO augment_slots (augment_id,slot_id) SELECT a.id,t.id FROM augments a,augment_slot_types t WHERE a.name IN ('Voidscale','Silverscale') AND t.label IN ('isle of dread: claw (accessory)','isle of dread: artifact claw (accessory)');
-         INSERT INTO crafting_recipes (system_id,tier,step_id,option,sort_order) SELECT system_id,tier,step_id,'Shared mirror recipe',999 FROM crafting_recipes WHERE option='Claw: Magical Resistance Rating';
+         INSERT INTO crafting_recipes (system_id,tier,recipe_group_id,option,sort_order) SELECT system_id,tier,recipe_group_id,'Shared mirror recipe',999 FROM crafting_recipes WHERE option='Claw: Magical Resistance Rating';
          INSERT INTO crafting_recipe_augments (recipe_id,augment_id) SELECT r.id,a.id FROM crafting_recipes r,augments a WHERE r.option='Shared mirror recipe' AND a.name='Voidscale';",
     ] {
         let scratch = tempfile::tempdir().unwrap();
@@ -2518,7 +2518,7 @@ fn crafting_mirror_offenders_name_the_recipe_or_augment_and_both_labels() {
         ("UPDATE augment_effects SET alias='Different alias' WHERE augment_id=(SELECT id FROM augments WHERE name='Claw: +38 Magical Resistance Rating');", "Claw: Magical Resistance Rating", "effect lines differ"),
         ("UPDATE augment_effects SET sort_order=7 WHERE augment_id=(SELECT id FROM augments WHERE name='Claw: +38 Magical Resistance Rating');", "Claw: Magical Resistance Rating", "effect lines differ"),
         ("DELETE FROM augment_effects WHERE augment_id=(SELECT id FROM augments WHERE name='Claw: +38 Magical Resistance Rating');", "Claw: Magical Resistance Rating", "effect lines differ"),
-        ("INSERT INTO crafting_recipes(system_id,tier,step_id,option,sort_order) SELECT system_id,'legendary',id,'Second mirror socket',999 FROM crafting_steps WHERE name='Scale (Armor)'; INSERT INTO crafting_recipe_augments(recipe_id,augment_id) SELECT r.id,a.id FROM crafting_recipes r,augments a WHERE r.option='Second mirror socket' AND a.name='Claw: +38 Magical Resistance Rating';", "Claw: Magical Resistance Rating", "mirrors multiple sockets"),
+        ("INSERT INTO crafting_recipes(system_id,tier,recipe_group_id,option,sort_order) SELECT system_id,'legendary',id,'Second mirror socket',999 FROM crafting_recipe_groups WHERE name='Scale (Armor)'; INSERT INTO crafting_recipe_augments(recipe_id,augment_id) SELECT r.id,a.id FROM crafting_recipes r,augments a WHERE r.option='Second mirror socket' AND a.name='Claw: +38 Magical Resistance Rating';", "Claw: Magical Resistance Rating", "mirrors multiple sockets"),
     ] {
         let scratch = tempfile::tempdir().unwrap();
         let db = Connection::open(fixture_db_copy_with(scratch.path(), mutation)).unwrap();
@@ -2531,7 +2531,7 @@ fn crafting_mirror_offenders_name_the_recipe_or_augment_and_both_labels() {
     }
 }
 
-fn blinding_fear_step_cost_copy_sql() -> String {
+fn blinding_fear_group_cost_copy_sql() -> String {
     let reference_columns = ddo_model::enums::CostLineKind::crafting_kinds()
         .map(ddo_model::enums::CostLineKind::column)
         .collect::<Vec<_>>();
@@ -2540,7 +2540,7 @@ fn blinding_fear_step_cost_copy_sql() -> String {
     format!(
         "INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,{},quantity)
          SELECT recipe.id,100-cost.sort_order,{reference_projection},cost.quantity
-         FROM crafting_recipes recipe JOIN crafting_step_costs cost ON cost.step_id=recipe.step_id AND cost.tier=recipe.tier
+         FROM crafting_recipes recipe JOIN crafting_recipe_group_costs cost ON cost.recipe_group_id=recipe.recipe_group_id AND cost.tier=recipe.tier
          WHERE recipe.option='Blinding Fear';",
         reference_columns.join(", ")
     )
@@ -2552,22 +2552,22 @@ fn crafting_integrity_checks_reject_each_injected_violation() {
         violation("crafting_mirrors_have_matching_augments", "DELETE FROM crafting_recipe_augments WHERE augment_id=(SELECT id FROM augments WHERE name='Claw: +35 Magical Resistance Rating');", "Claw: Magical Resistance Rating"),
         violation("crafting_mirrors_have_matching_augments", "INSERT INTO augment_slots(augment_id,slot_id) SELECT a.id,t.id FROM augments a,augment_slot_types t WHERE a.name='Voidscale' AND t.label='isle of dread: artifact claw (accessory)';", "Voidscale"),
         violation("crafting_mirrors_have_matching_augments", "UPDATE augment_effects SET alias='Different alias' WHERE augment_id=(SELECT id FROM augments WHERE name='Claw: +38 Magical Resistance Rating');", "Claw: Magical Resistance Rating"),
-        violation("crafting_mirrors_have_matching_augments", "INSERT INTO crafting_recipes(system_id,tier,step_id,option,sort_order) SELECT system_id,'legendary',id,'Second mirror socket',999 FROM crafting_steps WHERE name='Scale (Armor)'; INSERT INTO crafting_recipe_augments(recipe_id,augment_id) SELECT r.id,a.id FROM crafting_recipes r,augments a WHERE r.option='Second mirror socket' AND a.name='Claw: +38 Magical Resistance Rating';", "Claw: Magical Resistance Rating"),
-        violation("steps_consuming_outputs_belong_to_systems_with_outputs", "DELETE FROM crafting_outputs WHERE crafting_system_id=(SELECT id FROM crafting_systems WHERE name='Test Upgrade Altar');", "Item exchange"),
+        violation("crafting_mirrors_have_matching_augments", "INSERT INTO crafting_recipes(system_id,tier,recipe_group_id,option,sort_order) SELECT system_id,'legendary',id,'Second mirror socket',999 FROM crafting_recipe_groups WHERE name='Scale (Armor)'; INSERT INTO crafting_recipe_augments(recipe_id,augment_id) SELECT r.id,a.id FROM crafting_recipes r,augments a WHERE r.option='Second mirror socket' AND a.name='Claw: +38 Magical Resistance Rating';", "Claw: Magical Resistance Rating"),
+        violation("recipe_groups_consuming_outputs_belong_to_systems_with_outputs", "DELETE FROM crafting_outputs WHERE crafting_system_id=(SELECT id FROM crafting_systems WHERE name='Test Upgrade Altar');", "Item exchange"),
         violation("socket_option_sets_have_a_carrier", "INSERT INTO socket_option_sets (slug,name,slot_id) SELECT 'un carried','Uncarried Set',id FROM augment_slot_types LIMIT 1;", "Uncarried Set"),
-        violation("crafting_options_repeat_step_base_properties", "INSERT INTO augment_effects (augment_id,effect_id,bonus_type_id,value,sort_order) SELECT a.id,e.id,b.id,10,999 FROM augments a,effects e,bonus_types b WHERE a.name='Blinding Fear' AND e.name='Orb Bonus' AND b.name='Orb';", "Blinding Fear"),
-        violation("items_do_not_carry_step_base_properties", "UPDATE item_effects SET value=10 WHERE item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') AND effect_id=(SELECT id FROM effects WHERE name='Orb Bonus');", "Thunder-Forged Orb"),
+        violation("crafting_options_repeat_recipe_group_base_properties", "INSERT INTO augment_effects (augment_id,effect_id,bonus_type_id,value,sort_order) SELECT a.id,e.id,b.id,10,999 FROM augments a,effects e,bonus_types b WHERE a.name='Blinding Fear' AND e.name='Orb Bonus' AND b.name='Orb';", "Blinding Fear"),
+        violation("items_do_not_carry_recipe_group_base_properties", "UPDATE item_effects SET value=10 WHERE item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') AND effect_id=(SELECT id FROM effects WHERE name='Orb Bonus');", "Thunder-Forged Orb"),
         violation("items_do_not_carry_craftable_bonuses", "INSERT INTO item_effects (item_id,effect_id,bonus_type_id,value,sort_order) SELECT i.id,e.id,b.id,19,999 FROM items i,effects e,bonus_types b WHERE i.name='Gravekeeper''s Docent' AND e.name='Healing Amplification' AND b.name='Competence';", "Gravekeeper's Docent"),
         violation("crafting_recipe_augments_fit_their_socket", "UPDATE augment_slots SET slot_id=(SELECT id FROM augment_slot_types WHERE label='colorless') WHERE augment_id=(SELECT id FROM augments WHERE name='Blinding Fear');", "Blinding Fear"),
-        violation("crafting_recipe_set_options_match_step_sockets", "UPDATE crafting_recipes SET step_id=(SELECT s.id FROM crafting_steps s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Test Upgrade Altar' AND s.name='Tier 2') WHERE id IN (SELECT recipe_id FROM crafting_recipe_set_options);", "Test Upgrade Altar"),
-        violation("recipe_costs_do_not_repeat_their_step_costs", &blinding_fear_step_cost_copy_sql(), "Blinding Fear"),
-        violation("recipe_costs_do_not_repeat_their_step_costs", &format!("{} UPDATE crafting_step_costs SET tier='any' WHERE step_id=(SELECT step_id FROM crafting_recipes WHERE option='Blinding Fear');", blinding_fear_step_cost_copy_sql()), "Blinding Fear"),
-        violation("step_base_lines_scope_consistently", "INSERT INTO crafting_step_effects (step_id,effect_id,bonus_type_id,value,sort_order) SELECT step_id,effect_id,bonus_type_id,value,999 FROM crafting_step_effects LIMIT 1;", "Thunder-Forged"),
+        violation("crafting_recipe_set_options_match_recipe_group_sockets", "UPDATE crafting_recipes SET recipe_group_id=(SELECT s.id FROM crafting_recipe_groups s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Test Upgrade Altar' AND s.name='Tier 2') WHERE id IN (SELECT recipe_id FROM crafting_recipe_set_options);", "Test Upgrade Altar"),
+        violation("recipe_costs_do_not_repeat_their_group_costs", &blinding_fear_group_cost_copy_sql(), "Blinding Fear"),
+        violation("recipe_costs_do_not_repeat_their_group_costs", &format!("{} UPDATE crafting_recipe_group_costs SET tier='any' WHERE recipe_group_id=(SELECT recipe_group_id FROM crafting_recipes WHERE option='Blinding Fear');", blinding_fear_group_cost_copy_sql()), "Blinding Fear"),
+        violation("recipe_group_base_lines_scope_consistently", "INSERT INTO crafting_recipe_group_effects (recipe_group_id,effect_id,bonus_type_id,value,sort_order) SELECT recipe_group_id,effect_id,bonus_type_id,value,999 FROM crafting_recipe_group_effects LIMIT 1;", "Thunder-Forged"),
         violation("crafting_systems_have_stations", "DELETE FROM crafting_system_stations WHERE system_id=(SELECT id FROM crafting_systems WHERE name='Catalyst Crafting');", "Catalyst Crafting"),
         violation("crafted_outputs_keep_no_challenge_source", "UPDATE crafting_systems SET pack_id=(SELECT pack_id FROM quests WHERE is_challenge=1 LIMIT 1) WHERE name='Catalyst Crafting'; INSERT INTO challenge_rewards (owner_kind,pack_id,owner_id) SELECT 'item',q.pack_id,i.id FROM quests q,items i WHERE q.is_challenge=1 AND i.name='Visor of Fraz-Urb''luu' LIMIT 1;", "Visor of Fraz-Urb'luu"),
         violation("crafted_outputs_keep_no_turn_in_pack_source", "INSERT INTO pack_drops (owner_kind,pack_id,owner_id,loot_type,chest) SELECT 'item',p.id,i.id,'chest','turn in various ingredients' FROM adventure_packs p,items i WHERE i.name='Visor of Fraz-Urb''luu' LIMIT 1;", "Visor of Fraz-Urb'luu"),
         violation("crafted_outputs_keep_no_turn_in_pack_source", "INSERT INTO pack_drops (owner_kind,pack_id,owner_id,loot_type,chest) SELECT 'item',p.id,i.id,'chest','Turn in various ingredients' FROM adventure_packs p,items i WHERE i.name='Visor of Fraz-Urb''luu' LIMIT 1;", "Visor of Fraz-Urb'luu"),
-        violation("socket_labels_are_owned_or_declared_not_crafting", "DELETE FROM crafting_steps WHERE slot_id=(SELECT id FROM augment_slot_types WHERE label='lamordia: melancholic (armor)');", "melancholic"),
+        violation("socket_labels_are_owned_or_declared_not_crafting", "DELETE FROM crafting_recipe_groups WHERE slot_id=(SELECT id FROM augment_slot_types WHERE label='lamordia: melancholic (armor)');", "melancholic"),
         violation("socket_labels_are_owned_or_declared_not_crafting", "UPDATE augment_slot_types SET not_crafting_reason='Not crafting' WHERE label='crafting: thunderforged tier 1';", "thunderforged tier 1"),
         violation("socket_labels_fill_one_way", "INSERT INTO augment_slots (augment_id,slot_id) SELECT a.id,t.id FROM augments a,augment_slot_types t WHERE a.name='Blinding Fear' AND t.label='crafting: nearly finished';", "nearly finished"),
         violation("socket_option_sets_differing_only_by_option_names", "UPDATE socket_option_sets SET slot_id=(SELECT id FROM augment_slot_types WHERE label='crafting: add augment 1'),name='Equivalent Choices' WHERE slot_id=(SELECT id FROM augment_slot_types WHERE label='crafting: add augment 2'); UPDATE socket_options SET name='Another name' WHERE set_id=(SELECT id FROM socket_option_sets WHERE name='Equivalent Choices');", "Equivalent Choices"),
@@ -2615,11 +2615,11 @@ fn crafted_items_can_keep_pack_chests_with_a_turn_in_alternative() {
 }
 
 #[test]
-fn crafting_checks_remain_active_when_empty_steps_are_allowed() {
+fn crafting_checks_remain_active_when_empty_recipe_groups_are_allowed() {
     let scratch = tempfile::tempdir().unwrap();
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
     let mut options = fixture_options();
-    options.allowed_empty_tables.push("crafting_steps".into());
+    options.allowed_empty_tables.push("crafting_recipe_groups".into());
     let checks = [
         "crafting_systems_have_stations",
         "socket_labels_are_owned_or_declared_not_crafting",
@@ -2629,7 +2629,7 @@ fn crafting_checks_remain_active_when_empty_steps_are_allowed() {
     for name in checks {
         assert_ne!(populated.outcome(name).unwrap().status, CheckStatus::Skipped);
     }
-    db.execute_batch("UPDATE crafting_recipes SET step_id=NULL; DELETE FROM crafting_steps").unwrap();
+    db.execute_batch("UPDATE crafting_recipes SET recipe_group_id=NULL; DELETE FROM crafting_recipe_groups").unwrap();
     let allowed = integrity_report(&db, &options).unwrap();
     let required = integrity_report(&db, &fixture_options()).unwrap();
     for name in checks {
@@ -2675,7 +2675,7 @@ fn crafting_bonus_checks_respect_amounts_equipment_scope_and_colour_sockets() {
         let report = integrity_report(&db, &fixture_options()).unwrap();
         assert_eq!(
             report
-                .outcome("items_do_not_carry_step_base_properties")
+                .outcome("items_do_not_carry_recipe_group_base_properties")
                 .unwrap()
                 .offenders
                 .iter()
@@ -2683,7 +2683,7 @@ fn crafting_bonus_checks_respect_amounts_equipment_scope_and_colour_sockets() {
             amount == 10
         );
     }
-    db.execute_batch("UPDATE crafting_step_effects SET equipment_slot_id=(SELECT id FROM equipment_slots WHERE name='Ring');
+    db.execute_batch("UPDATE crafting_recipe_group_effects SET equipment_slot_id=(SELECT id FROM equipment_slots WHERE name='Ring');
         INSERT INTO item_effects (item_id,effect_id,bonus_type_id,value,sort_order) SELECT i.id,e.id,b.id,19,999 FROM items i,effects e,bonus_types b WHERE i.name='Gravekeeper''s Docent' AND e.name='Healing Amplification' AND b.name='Competence';").unwrap();
     db.execute_batch("INSERT OR IGNORE INTO augment_slots (augment_id,slot_id) SELECT b.owner_id,t.id FROM owner_bonuses b,augment_slot_types t WHERE b.owner_kind='augment' AND b.stat_id=(SELECT id FROM effects WHERE name='Healing Amplification') AND b.amount=19 AND t.label='blue';").unwrap();
     for (label, amount, repeats) in
@@ -2692,7 +2692,7 @@ fn crafting_bonus_checks_respect_amounts_equipment_scope_and_colour_sockets() {
         db.execute("UPDATE item_augment_slots SET slot_id=(SELECT id FROM augment_slot_types WHERE label=?1) WHERE item_id=(SELECT id FROM items WHERE name='Gravekeeper''s Docent') AND option_set_id IS NULL", [label]).unwrap();
         db.execute("UPDATE item_effects SET value=?1 WHERE item_id=(SELECT id FROM items WHERE name='Gravekeeper''s Docent') AND sort_order=999", [amount]).unwrap();
         let report = integrity_report(&db, &fixture_options()).unwrap();
-        assert!(report.outcome("items_do_not_carry_step_base_properties").unwrap().offenders.is_empty());
+        assert!(report.outcome("items_do_not_carry_recipe_group_base_properties").unwrap().offenders.is_empty());
         assert_eq!(
             report
                 .outcome("items_do_not_carry_craftable_bonuses")
@@ -2707,22 +2707,22 @@ fn crafting_bonus_checks_respect_amounts_equipment_scope_and_colour_sockets() {
 }
 
 #[test]
-fn step_cost_overlap_uses_grade_and_identity_regardless_of_quantity_or_order() {
+fn group_cost_overlap_uses_grade_and_identity_regardless_of_quantity_or_order() {
     let scratch = tempfile::tempdir().unwrap();
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
-    db.execute_batch(&blinding_fear_step_cost_copy_sql()).unwrap();
+    db.execute_batch(&blinding_fear_group_cost_copy_sql()).unwrap();
     for (change, repeats) in [
         ("SELECT 1;", true),
         ("UPDATE crafting_recipe_ingredients SET quantity=quantity+1 WHERE recipe_id=(SELECT id FROM crafting_recipes WHERE option='Blinding Fear');", true),
         ("UPDATE crafting_recipe_ingredients SET quantity=quantity-1 WHERE recipe_id=(SELECT id FROM crafting_recipes WHERE option='Blinding Fear');", true),
         ("UPDATE crafting_recipes SET tier='heroic' WHERE option='Blinding Fear';", false),
         ("UPDATE crafting_recipes SET tier='epic' WHERE option='Blinding Fear'; UPDATE crafting_recipe_ingredients SET ingredient_id=NULL,item_list_id=NULL,item_rule_id=NULL,item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') WHERE recipe_id=(SELECT id FROM crafting_recipes WHERE option='Blinding Fear');", false),
-        ("UPDATE crafting_step_costs SET ingredient_id=NULL,item_list_id=NULL,item_rule_id=NULL,item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') WHERE step_id=(SELECT step_id FROM crafting_recipes WHERE option='Blinding Fear') AND tier='epic';", true),
+        ("UPDATE crafting_recipe_group_costs SET ingredient_id=NULL,item_list_id=NULL,item_rule_id=NULL,item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') WHERE recipe_group_id=(SELECT recipe_group_id FROM crafting_recipes WHERE option='Blinding Fear') AND tier='epic';", true),
         ("DELETE FROM crafting_recipe_ingredients WHERE recipe_id=(SELECT id FROM crafting_recipes WHERE option='Blinding Fear');", false),
     ] {
         db.execute_batch(change).unwrap();
         let report = integrity_report(&db, &fixture_options()).unwrap();
-        assert_eq!(report.outcome("recipe_costs_do_not_repeat_their_step_costs").unwrap().offenders.iter().any(|offender| offender.name == "Blinding Fear"), repeats, "{change}");
+        assert_eq!(report.outcome("recipe_costs_do_not_repeat_their_group_costs").unwrap().offenders.iter().any(|offender| offender.name == "Blinding Fear"), repeats, "{change}");
     }
 }
 
@@ -2776,7 +2776,7 @@ fn injected_violations() -> Vec<InjectedViolation> {
         ),
         violation(
             "crafting_text_has_no_reader_commentary",
-            "UPDATE crafting_steps SET name='Proposed Tier 1' WHERE name='Tier 1' AND system_id=(SELECT id FROM crafting_systems WHERE name='Thunder-Forged');",
+            "UPDATE crafting_recipe_groups SET name='Proposed Tier 1' WHERE name='Tier 1' AND system_id=(SELECT id FROM crafting_systems WHERE name='Thunder-Forged');",
             "Thunder-Forged",
         ),
         violation(
@@ -3274,8 +3274,8 @@ fn injected_violations() -> Vec<InjectedViolation> {
     for (uses_authored_data, injected_sql, offender_name) in [
         (true, "UPDATE crafting_ingredients SET is_item_placeholder=1 WHERE slug='heroic-base-item';", "Epic Crafting"),
         (false, "DELETE FROM crafting_recipe_ingredients WHERE recipe_id IN (SELECT recipe.id FROM crafting_recipes recipe JOIN crafting_systems system ON system.id=recipe.system_id WHERE system.slug='catalyst-crafting');
-            INSERT INTO crafting_step_costs (step_id,tier,sort_order,ingredient_id,quantity)
-            SELECT step.id,'any',0,ingredient.id,1 FROM crafting_steps step JOIN crafting_systems system ON system.id=step.system_id CROSS JOIN crafting_ingredients ingredient
+            INSERT INTO crafting_recipe_group_costs (recipe_group_id,tier,sort_order,ingredient_id,quantity)
+            SELECT recipe_group.id,'any',0,ingredient.id,1 FROM crafting_recipe_groups recipe_group JOIN crafting_systems system ON system.id=recipe_group.system_id CROSS JOIN crafting_ingredients ingredient
             WHERE system.slug='catalyst-crafting' AND ingredient.slug='abyssal-gem';
             UPDATE crafting_ingredients SET is_item_placeholder=1 WHERE slug='abyssal-gem';", "Catalyst Crafting"),
     ] {
@@ -3330,7 +3330,9 @@ fn each_injected_violation_fails_or_warns_its_own_check() {
             (
                 path,
                 IntegrityOptions {
-                    allowed_empty_tables: ["vendors", "events", "crafting_step_effects"].map(str::to_string).into(),
+                    allowed_empty_tables: ["vendors", "events", "crafting_recipe_group_effects"]
+                        .map(str::to_string)
+                        .into(),
                 },
             )
         } else {

@@ -301,7 +301,7 @@ fn identity_qualifiers(table: &str) -> &'static [&'static str] {
     match table {
         "augments" => &["family", "min_level", "description"],
         "crafting_ingredients" => &["variant"],
-        "crafting_steps" => &["system_id"],
+        "crafting_recipe_groups" => &["system_id"],
         "socket_options" => &["set_id", "option_order"],
         "socket_option_sets" => &["slot_id", "variant"],
         "dcs" | "stances" => &["owner_kind", "owner_id"],
@@ -326,7 +326,7 @@ pub fn polymorphic_table(kind: &str) -> Option<&'static str> {
         "filigree" => "filigrees",
         "guild_buff" => "guild_buffs",
         "item" => "items",
-        "crafting_step" => "crafting_steps",
+        "crafting_recipe_group" => "crafting_recipe_groups",
         "socket_option" => "socket_options",
         "modifier" => "modifiers",
         "optional_buff" => "optional_buffs",

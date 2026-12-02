@@ -4,21 +4,21 @@ page = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
 [[station]]
 name = "Dusty Old Treasure of Crystal Cove"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 1"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 2"
 slot = "upgrade: tier 2 (crystal cove)"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 3"
 slot = "upgrade: tier 3 (crystal cove)"
 
-[[step]]
+[[recipe_group]]
 name = "Level upgrade"
 
-[[step]]
+[[recipe_group]]
 name = "Trinket upgrade"
 
 [[citation]]
@@ -648,7 +648,7 @@ Glass Cannon: the tiered table is headed Gold, Silver, Dragonshards, Gems, Item 
 On 2026-11-29 the Legacy Version table's Glass Cannon (tier 1) row printed 750 in the Gold column, 1500 in Silver and 80 Stolen Star Rubies, with no item. Recorded as 750 Golden Doubloon and 1500 Silver Doubloon exactly as those columns state, although the reader suspected their labels may be wrong compared with Swashbuckler; no in-game price was available."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Item:Cavalry_Plate"
 read = "2026-11-04"
 note = """
@@ -661,7 +661,7 @@ Cost differs by level; each recipe carries its cost.
 The Dusty Old Treasure page: the tier upgrades of the legacy Cove items are done at this box; the Cavalry Plate line page's Legacy Version table gives each tier's enhancements and costs. Shared with ToEE Crafting and Vaults of the Artificers: one step per system."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
 read = "2026-11-04"
 note = "Mid trinket: 200 gold, 400 silver, 800 copper doubloons, 200 dragonshards and the Lesser trinket; Greater: 300, 600, 1200, 400 and the mid trinket; uniform across the four trinkets but the item differs, so the costs sit on the recipes."
@@ -805,7 +805,7 @@ note = "Current item page read with its in-game screenshot viewed: no upgrade li
 note = "Upgrades Cavalry Plate (legacy) (level 4) from Tier 1 in place."
 option = "Cavalry Plate (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cavalry Plate (legacy) (level 4)"
@@ -827,7 +827,7 @@ quantity = 30
 note = "Upgrades Cavalry Plate (legacy) (level 4) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Cavalry Plate (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Cavalry Plate (legacy) (level 4)"
@@ -853,7 +853,7 @@ quantity = 1
 note = "Upgrades Cavalry Plate (level 4) from Tier 1 in place."
 option = "Cavalry Plate (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -871,7 +871,7 @@ quantity = 30
 note = "Upgrades Cavalry Plate (level 4) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Cavalry Plate (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -893,7 +893,7 @@ quantity = 1
 note = "Upgrades Cavalry Plate (legacy) (level 8) from Tier 1 in place."
 option = "Cavalry Plate (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cavalry Plate (legacy) (level 8)"
@@ -915,7 +915,7 @@ quantity = 30
 note = "Upgrades Cavalry Plate (legacy) (level 8) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Cavalry Plate (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Cavalry Plate (legacy) (level 8)"
@@ -941,7 +941,7 @@ quantity = 1
 note = "Upgrades Cavalry Plate (level 8) from Tier 1 in place."
 option = "Cavalry Plate (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -959,7 +959,7 @@ quantity = 30
 note = "Upgrades Cavalry Plate (level 8) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Cavalry Plate (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -981,7 +981,7 @@ quantity = 1
 note = "Upgrades Cavalry Plate (legacy) (level 12) from Tier 1 in place."
 option = "Cavalry Plate (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cavalry Plate (legacy) (level 12)"
@@ -1003,7 +1003,7 @@ quantity = 50
 note = "Upgrades Cavalry Plate (legacy) (level 12) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Cavalry Plate (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Cavalry Plate (legacy) (level 12)"
@@ -1029,7 +1029,7 @@ quantity = 1
 note = "Upgrades Cavalry Plate (level 12) from Tier 1 in place."
 option = "Cavalry Plate (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1047,7 +1047,7 @@ quantity = 50
 note = "Upgrades Cavalry Plate (level 12) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Cavalry Plate (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1069,7 +1069,7 @@ quantity = 1
 note = "Upgrades Cavalry Plate (legacy) (level 16) from Tier 1 in place."
 option = "Cavalry Plate (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cavalry Plate (legacy) (level 16)"
@@ -1091,7 +1091,7 @@ quantity = 60
 note = "Upgrades Cavalry Plate (legacy) (level 16) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Cavalry Plate (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Cavalry Plate (legacy) (level 16)"
@@ -1117,7 +1117,7 @@ quantity = 1
 note = "Upgrades Cavalry Plate (level 16) from Tier 1 in place."
 option = "Cavalry Plate (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1135,7 +1135,7 @@ quantity = 60
 note = "Upgrades Cavalry Plate (level 16) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Cavalry Plate (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1157,7 +1157,7 @@ quantity = 1
 note = "Upgrades Epic Cavalry Plate (legacy) (level 20) from Tier 1 in place."
 option = "Epic Cavalry Plate (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Cavalry Plate (legacy) (level 20)"
@@ -1179,7 +1179,7 @@ quantity = 50
 note = "Upgrades Epic Cavalry Plate (legacy) (level 20) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Epic Cavalry Plate (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Cavalry Plate (legacy) (level 20)"
@@ -1205,7 +1205,7 @@ quantity = 1
 note = "Upgrades Epic Cavalry Plate (level 20) from Tier 1 in place."
 option = "Epic Cavalry Plate (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1223,7 +1223,7 @@ quantity = 50
 note = "Upgrades Epic Cavalry Plate (level 20) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Epic Cavalry Plate (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1245,7 +1245,7 @@ quantity = 1
 note = "Upgrades Epic Cavalry Plate (legacy) (level 24) from Tier 1 in place."
 option = "Epic Cavalry Plate (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Cavalry Plate (legacy) (level 24)"
@@ -1267,7 +1267,7 @@ quantity = 55
 note = "Upgrades Epic Cavalry Plate (legacy) (level 24) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Epic Cavalry Plate (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Cavalry Plate (legacy) (level 24)"
@@ -1293,7 +1293,7 @@ quantity = 1
 note = "Upgrades Epic Cavalry Plate (level 24) from Tier 1 in place."
 option = "Epic Cavalry Plate (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1311,7 +1311,7 @@ quantity = 55
 note = "Upgrades Epic Cavalry Plate (level 24) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Epic Cavalry Plate (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1333,7 +1333,7 @@ quantity = 1
 note = "Level upgrade: consumes Cavalry Plate (legacy) (level 4) and yields Cavalry Plate (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version)."
 option = "Cavalry Plate (legacy) (level 8) from Cavalry Plate (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -1355,7 +1355,7 @@ quantity = 1
 note = "Level upgrade: consumes Cavalry Plate (legacy) (level 8) and yields Cavalry Plate (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version)."
 option = "Cavalry Plate (legacy) (level 12) from Cavalry Plate (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -1377,7 +1377,7 @@ quantity = 1
 note = "Level upgrade: consumes Cavalry Plate (legacy) (level 12) and yields Cavalry Plate (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version)."
 option = "Cavalry Plate (legacy) (level 16) from Cavalry Plate (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -1399,7 +1399,7 @@ quantity = 1
 note = "Level upgrade: consumes Cavalry Plate (legacy) (level 16) and yields Epic Cavalry Plate (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version)."
 option = "Epic Cavalry Plate (legacy) (level 20) from Cavalry Plate (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.ingredient]]
 ingredient = "Silver Doubloon"
@@ -1421,7 +1421,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Cavalry Plate (legacy) (level 20) and yields Epic Cavalry Plate (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version)."
 option = "Epic Cavalry Plate (legacy) (level 24) from Epic Cavalry Plate (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.ingredient]]
 ingredient = "Golden Doubloon"
@@ -1443,7 +1443,7 @@ quantity = 1
 note = "Tier 2 of the Bold Trinket, from Lesser Bold Trinket."
 option = "Bold Trinket"
 tier = "heroic"
-step = "Trinket upgrade"
+recipe_group = "Trinket upgrade"
 
 [[recipe.item]]
 name = "Bold Trinket"
@@ -1472,7 +1472,7 @@ quantity = 1
 note = "Tier 3 of the Bold Trinket, from Bold Trinket. Also an ingredient of the line items' Tier 3 recipes."
 option = "Greater Bold Trinket"
 tier = "heroic"
-step = "Trinket upgrade"
+recipe_group = "Trinket upgrade"
 
 [[recipe.item]]
 name = "Greater Bold Trinket"
@@ -1501,7 +1501,7 @@ quantity = 1
 note = "Tier 2 of the Cunning Trinket, from Lesser Cunning Trinket."
 option = "Cunning Trinket"
 tier = "heroic"
-step = "Trinket upgrade"
+recipe_group = "Trinket upgrade"
 
 [[recipe.item]]
 name = "Cunning Trinket"
@@ -1530,7 +1530,7 @@ quantity = 1
 note = "Tier 3 of the Cunning Trinket, from Cunning Trinket. Also an ingredient of the line items' Tier 3 recipes."
 option = "Greater Cunning Trinket"
 tier = "heroic"
-step = "Trinket upgrade"
+recipe_group = "Trinket upgrade"
 
 [[recipe.item]]
 name = "Greater Cunning Trinket"
@@ -1559,7 +1559,7 @@ quantity = 1
 note = "Tier 2 of the Nimble Trinket, from Lesser Nimble Trinket."
 option = "Nimble Trinket"
 tier = "heroic"
-step = "Trinket upgrade"
+recipe_group = "Trinket upgrade"
 
 [[recipe.item]]
 name = "Nimble Trinket"
@@ -1588,7 +1588,7 @@ quantity = 1
 note = "Tier 3 of the Nimble Trinket, from Nimble Trinket. Also an ingredient of the line items' Tier 3 recipes."
 option = "Greater Nimble Trinket"
 tier = "heroic"
-step = "Trinket upgrade"
+recipe_group = "Trinket upgrade"
 
 [[recipe.item]]
 name = "Greater Nimble Trinket"
@@ -1617,7 +1617,7 @@ quantity = 1
 note = "Tier 2 of the Stalwart Trinket, from Lesser Stalwart Trinket."
 option = "Stalwart Trinket"
 tier = "heroic"
-step = "Trinket upgrade"
+recipe_group = "Trinket upgrade"
 
 [[recipe.item]]
 name = "Stalwart Trinket"
@@ -1646,7 +1646,7 @@ quantity = 1
 note = "Tier 3 of the Stalwart Trinket, from Stalwart Trinket. Also an ingredient of the line items' Tier 3 recipes."
 option = "Greater Stalwart Trinket"
 tier = "heroic"
-step = "Trinket upgrade"
+recipe_group = "Trinket upgrade"
 
 [[recipe.item]]
 name = "Greater Stalwart Trinket"
@@ -1675,7 +1675,7 @@ quantity = 1
 note = "Upgrades Brigand's Cutlass (legacy) (level 12) from Tier 1 in place."
 option = "Brigand's Cutlass (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (legacy) (level 12)"
@@ -1697,7 +1697,7 @@ quantity = 40
 note = "Upgrades Brigand's Cutlass (legacy) (level 12) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Brigand's Cutlass (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (legacy) (level 12)"
@@ -1723,7 +1723,7 @@ quantity = 1
 note = "Upgrades Brigand's Cutlass (legacy) (level 16) from Tier 1 in place."
 option = "Brigand's Cutlass (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (legacy) (level 16)"
@@ -1745,7 +1745,7 @@ quantity = 45
 note = "Upgrades Brigand's Cutlass (legacy) (level 16) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Brigand's Cutlass (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (legacy) (level 16)"
@@ -1771,7 +1771,7 @@ quantity = 1
 note = "Upgrades Brigand's Cutlass (legacy) (level 4) from Tier 1 in place."
 option = "Brigand's Cutlass (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (legacy) (level 4)"
@@ -1793,7 +1793,7 @@ quantity = 30
 note = "Upgrades Brigand's Cutlass (legacy) (level 4) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Brigand's Cutlass (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (legacy) (level 4)"
@@ -1819,7 +1819,7 @@ quantity = 1
 note = "Upgrades Brigand's Cutlass (legacy) (level 8) from Tier 1 in place."
 option = "Brigand's Cutlass (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (legacy) (level 8)"
@@ -1841,7 +1841,7 @@ quantity = 30
 note = "Upgrades Brigand's Cutlass (legacy) (level 8) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Brigand's Cutlass (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (legacy) (level 8)"
@@ -1867,7 +1867,7 @@ quantity = 1
 note = "Upgrades Brigand's Cutlass (level 12)(pre-U39) from Tier 1 in place."
 option = "Brigand's Cutlass (level 12)(pre-U39) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (level 12)(pre-U39)"
@@ -1889,7 +1889,7 @@ quantity = 40
 note = "Upgrades Brigand's Cutlass (level 12)(pre-U39) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Brigand's Cutlass (level 12)(pre-U39) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (level 12)(pre-U39)"
@@ -1915,7 +1915,7 @@ quantity = 1
 note = "Upgrades Brigand's Cutlass (level 16)(pre-U39) from Tier 1 in place."
 option = "Brigand's Cutlass (level 16)(pre-U39) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (level 16)(pre-U39)"
@@ -1937,7 +1937,7 @@ quantity = 45
 note = "Upgrades Brigand's Cutlass (level 16)(pre-U39) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Brigand's Cutlass (level 16)(pre-U39) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (level 16)(pre-U39)"
@@ -1963,7 +1963,7 @@ quantity = 1
 note = "Upgrades Brigand's Cutlass (level 4)(pre-U39) from Tier 1 in place."
 option = "Brigand's Cutlass (level 4)(pre-U39) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (level 4)(pre-U39)"
@@ -1985,7 +1985,7 @@ quantity = 30
 note = "Upgrades Brigand's Cutlass (level 4)(pre-U39) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Brigand's Cutlass (level 4)(pre-U39) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (level 4)(pre-U39)"
@@ -2011,7 +2011,7 @@ quantity = 1
 note = "Upgrades Brigand's Cutlass (level 8)(pre-U39) from Tier 1 in place."
 option = "Brigand's Cutlass (level 8)(pre-U39) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (level 8)(pre-U39)"
@@ -2033,7 +2033,7 @@ quantity = 30
 note = "Upgrades Brigand's Cutlass (level 8)(pre-U39) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Brigand's Cutlass (level 8)(pre-U39) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brigand's Cutlass (level 8)(pre-U39)"
@@ -2059,7 +2059,7 @@ quantity = 1
 note = "Upgrades Epic Brigand's Cutlass (legacy) (level 20) from Tier 1 in place."
 option = "Epic Brigand's Cutlass (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Brigand's Cutlass (legacy) (level 20)"
@@ -2081,7 +2081,7 @@ quantity = 50
 note = "Upgrades Epic Brigand's Cutlass (legacy) (level 20) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Epic Brigand's Cutlass (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Brigand's Cutlass (legacy) (level 20)"
@@ -2107,7 +2107,7 @@ quantity = 1
 note = "Upgrades Epic Brigand's Cutlass (legacy) (level 24) from Tier 1 in place."
 option = "Epic Brigand's Cutlass (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Brigand's Cutlass (legacy) (level 24)"
@@ -2129,7 +2129,7 @@ quantity = 55
 note = "Upgrades Epic Brigand's Cutlass (legacy) (level 24) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Epic Brigand's Cutlass (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Brigand's Cutlass (legacy) (level 24)"
@@ -2155,7 +2155,7 @@ quantity = 1
 note = "Upgrades Epic Brigand's Cutlass (level 20)(pre-U39) from Tier 1 in place."
 option = "Epic Brigand's Cutlass (level 20)(pre-U39) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Brigand's Cutlass (level 20)(pre-U39)"
@@ -2177,7 +2177,7 @@ quantity = 50
 note = "Upgrades Epic Brigand's Cutlass (level 20)(pre-U39) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Epic Brigand's Cutlass (level 20)(pre-U39) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Brigand's Cutlass (level 20)(pre-U39)"
@@ -2203,7 +2203,7 @@ quantity = 1
 note = "Upgrades Epic Brigand's Cutlass (level 24)(pre-U39) from Tier 1 in place."
 option = "Epic Brigand's Cutlass (level 24)(pre-U39) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Brigand's Cutlass (level 24)(pre-U39)"
@@ -2225,7 +2225,7 @@ quantity = 55
 note = "Upgrades Epic Brigand's Cutlass (level 24)(pre-U39) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Epic Brigand's Cutlass (level 24)(pre-U39) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Brigand's Cutlass (level 24)(pre-U39)"
@@ -2251,7 +2251,7 @@ quantity = 1
 note = "Level upgrade: consumes Brigand's Cutlass (legacy) (level 4) and yields Brigand's Cutlass (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Brigand's Cutlass (legacy) (level 8) from Brigand's Cutlass (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Brigand's Cutlass (legacy) (level 8)"
@@ -2276,7 +2276,7 @@ quantity = 1
 note = "Level upgrade: consumes Brigand's Cutlass (legacy) (level 8) and yields Brigand's Cutlass (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Brigand's Cutlass (legacy) (level 12) from Brigand's Cutlass (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Brigand's Cutlass (legacy) (level 12)"
@@ -2301,7 +2301,7 @@ quantity = 1
 note = "Level upgrade: consumes Brigand's Cutlass (legacy) (level 12) and yields Brigand's Cutlass (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Brigand's Cutlass (legacy) (level 16) from Brigand's Cutlass (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Brigand's Cutlass (legacy) (level 16)"
@@ -2326,7 +2326,7 @@ quantity = 1
 note = "Level upgrade: consumes Brigand's Cutlass (legacy) (level 16) and yields Epic Brigand's Cutlass (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Brigand's Cutlass (legacy) (level 20) from Brigand's Cutlass (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Brigand's Cutlass (legacy) (level 20)"
@@ -2351,7 +2351,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Brigand's Cutlass (legacy) (level 20) and yields Epic Brigand's Cutlass (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Brigand's Cutlass (legacy) (level 24) from Epic Brigand's Cutlass (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Brigand's Cutlass (legacy) (level 24)"
@@ -2376,7 +2376,7 @@ quantity = 1
 note = "Upgrades Cutthroat's Smallblade (legacy) (level 12) from Tier 1 in place."
 option = "Cutthroat's Smallblade (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 12)"
@@ -2398,7 +2398,7 @@ quantity = 40
 note = "Upgrades Cutthroat's Smallblade (legacy) (level 12) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Cutthroat's Smallblade (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 12)"
@@ -2424,7 +2424,7 @@ quantity = 1
 note = "Upgrades Cutthroat's Smallblade (legacy) (level 16) from Tier 1 in place."
 option = "Cutthroat's Smallblade (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 16)"
@@ -2446,7 +2446,7 @@ quantity = 45
 note = "Upgrades Cutthroat's Smallblade (legacy) (level 16) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Cutthroat's Smallblade (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 16)"
@@ -2472,7 +2472,7 @@ quantity = 1
 note = "Upgrades Cutthroat's Smallblade (legacy) (level 4) from Tier 1 in place."
 option = "Cutthroat's Smallblade (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 4)"
@@ -2494,7 +2494,7 @@ quantity = 30
 note = "Upgrades Cutthroat's Smallblade (legacy) (level 4) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Cutthroat's Smallblade (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 4)"
@@ -2520,7 +2520,7 @@ quantity = 1
 note = "Upgrades Cutthroat's Smallblade (legacy) (level 8) from Tier 1 in place."
 option = "Cutthroat's Smallblade (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 8)"
@@ -2542,7 +2542,7 @@ quantity = 30
 note = "Upgrades Cutthroat's Smallblade (legacy) (level 8) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Cutthroat's Smallblade (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 8)"
@@ -2568,7 +2568,7 @@ quantity = 1
 note = "Upgrades Cutthroat's Smallblade (level 12) from Tier 1 in place."
 option = "Cutthroat's Smallblade (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2586,7 +2586,7 @@ quantity = 40
 note = "Upgrades Cutthroat's Smallblade (level 12) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Cutthroat's Smallblade (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2608,7 +2608,7 @@ quantity = 1
 note = "Upgrades Cutthroat's Smallblade (level 16) from Tier 1 in place."
 option = "Cutthroat's Smallblade (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2626,7 +2626,7 @@ quantity = 45
 note = "Upgrades Cutthroat's Smallblade (level 16) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Cutthroat's Smallblade (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2648,7 +2648,7 @@ quantity = 1
 note = "Upgrades Cutthroat's Smallblade (level 4) from Tier 1 in place."
 option = "Cutthroat's Smallblade (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2666,7 +2666,7 @@ quantity = 30
 note = "Upgrades Cutthroat's Smallblade (level 4) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Cutthroat's Smallblade (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2688,7 +2688,7 @@ quantity = 1
 note = "Upgrades Cutthroat's Smallblade (level 8) from Tier 1 in place."
 option = "Cutthroat's Smallblade (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2706,7 +2706,7 @@ quantity = 30
 note = "Upgrades Cutthroat's Smallblade (level 8) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Cutthroat's Smallblade (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2728,7 +2728,7 @@ quantity = 1
 note = "Upgrades Epic Cutthroat's Smallblade (legacy) (level 20) from Tier 1 in place."
 option = "Epic Cutthroat's Smallblade (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Cutthroat's Smallblade (legacy) (level 20)"
@@ -2750,7 +2750,7 @@ quantity = 50
 note = "Upgrades Epic Cutthroat's Smallblade (legacy) (level 20) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Epic Cutthroat's Smallblade (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Cutthroat's Smallblade (legacy) (level 20)"
@@ -2776,7 +2776,7 @@ quantity = 1
 note = "Upgrades Epic Cutthroat's Smallblade (legacy) (level 24) from Tier 1 in place."
 option = "Epic Cutthroat's Smallblade (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Cutthroat's Smallblade (legacy) (level 24)"
@@ -2798,7 +2798,7 @@ quantity = 55
 note = "Upgrades Epic Cutthroat's Smallblade (legacy) (level 24) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Epic Cutthroat's Smallblade (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Cutthroat's Smallblade (legacy) (level 20)"
@@ -2824,7 +2824,7 @@ quantity = 1
 note = "Upgrades Epic Cutthroat's Smallblade (level 24) from Tier 1 in place."
 option = "Epic Cutthroat's Smallblade (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Cutthroat's Smallblade (level 24)"
@@ -2846,7 +2846,7 @@ quantity = 55
 note = "Upgrades Epic Cutthroat's Smallblade (level 24) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Epic Cutthroat's Smallblade (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Cutthroat's Smallblade (level 24)"
@@ -2872,7 +2872,7 @@ quantity = 1
 note = "Level upgrade: consumes Cutthroat's Smallblade (legacy) (level 4) and yields Cutthroat's Smallblade (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Cutthroat's Smallblade (legacy) (level 8) from Cutthroat's Smallblade (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Cutthroat's Smallblade (legacy) (level 8)"
@@ -2897,7 +2897,7 @@ quantity = 1
 note = "Level upgrade: consumes Cutthroat's Smallblade (legacy) (level 8) and yields Cutthroat's Smallblade (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Cutthroat's Smallblade (legacy) (level 12) from Cutthroat's Smallblade (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Cutthroat's Smallblade (legacy) (level 12)"
@@ -2922,7 +2922,7 @@ quantity = 1
 note = "Level upgrade: consumes Cutthroat's Smallblade (legacy) (level 12) and yields Cutthroat's Smallblade (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Cutthroat's Smallblade (legacy) (level 16) from Cutthroat's Smallblade (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Cutthroat's Smallblade (legacy) (level 16)"
@@ -2947,7 +2947,7 @@ quantity = 1
 note = "Level upgrade: consumes Cutthroat's Smallblade (legacy) (level 16) and yields Epic Cutthroat's Smallblade (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Cutthroat's Smallblade (legacy) (level 20) from Cutthroat's Smallblade (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Cutthroat's Smallblade (legacy) (level 20)"
@@ -2972,7 +2972,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Cutthroat's Smallblade (legacy) (level 20) and yields Epic Cutthroat's Smallblade (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Cutthroat's Smallblade (legacy) (level 24) from Epic Cutthroat's Smallblade (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Cutthroat's Smallblade (legacy) (level 24)"
@@ -2997,7 +2997,7 @@ quantity = 1
 note = "Upgrades Epic Ornamented Dagger (legacy) (level 20) from Tier 1 in place."
 option = "Epic Ornamented Dagger (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Ornamented Dagger (legacy) (level 20)"
@@ -3019,7 +3019,7 @@ quantity = 50
 note = "Upgrades Epic Ornamented Dagger (legacy) (level 20) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Epic Ornamented Dagger (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Ornamented Dagger (legacy) (level 20)"
@@ -3045,7 +3045,7 @@ quantity = 1
 note = "Upgrades Epic Ornamented Dagger (legacy) (level 24) from Tier 1 in place."
 option = "Epic Ornamented Dagger (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Ornamented Dagger (legacy) (level 24)"
@@ -3067,7 +3067,7 @@ quantity = 55
 note = "Upgrades Epic Ornamented Dagger (legacy) (level 24) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Epic Ornamented Dagger (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Ornamented Dagger (legacy) (level 24)"
@@ -3093,7 +3093,7 @@ quantity = 1
 note = "Upgrades Epic Ornamented Dagger (level 20) from Tier 1 in place."
 option = "Epic Ornamented Dagger (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Ornamented Dagger (legacy) (level 20)"
@@ -3115,7 +3115,7 @@ quantity = 50
 note = "Upgrades Epic Ornamented Dagger (level 20) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Epic Ornamented Dagger (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Ornamented Dagger (level 20)"
@@ -3141,7 +3141,7 @@ quantity = 1
 note = "Upgrades Epic Ornamented Dagger (level 24) from Tier 1 in place."
 option = "Epic Ornamented Dagger (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Ornamented Dagger (legacy) (level 24)"
@@ -3163,7 +3163,7 @@ quantity = 55
 note = "Upgrades Epic Ornamented Dagger (level 24) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Epic Ornamented Dagger (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Ornamented Dagger (level 24)"
@@ -3189,7 +3189,7 @@ quantity = 1
 note = "Upgrades Ornamented Dagger (legacy) (level 12) from Tier 1 in place."
 option = "Ornamented Dagger (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Ornamented Dagger (legacy) (level 12)"
@@ -3211,7 +3211,7 @@ quantity = 40
 note = "Upgrades Ornamented Dagger (legacy) (level 12) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Ornamented Dagger (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ornamented Dagger (legacy) (level 12)"
@@ -3237,7 +3237,7 @@ quantity = 1
 note = "Upgrades Ornamented Dagger (legacy) (level 16) from Tier 1 in place."
 option = "Ornamented Dagger (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Ornamented Dagger (legacy) (level 16)"
@@ -3259,7 +3259,7 @@ quantity = 45
 note = "Upgrades Ornamented Dagger (legacy) (level 16) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Ornamented Dagger (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ornamented Dagger (legacy) (level 16)"
@@ -3285,7 +3285,7 @@ quantity = 1
 note = "Upgrades Ornamented Dagger (legacy) (level 4) from Tier 1 in place."
 option = "Ornamented Dagger (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Ornamented Dagger (legacy) (level 4)"
@@ -3307,7 +3307,7 @@ quantity = 30
 note = "Upgrades Ornamented Dagger (legacy) (level 4) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Ornamented Dagger (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ornamented Dagger (legacy) (level 4)"
@@ -3333,7 +3333,7 @@ quantity = 1
 note = "Upgrades Ornamented Dagger (legacy) (level 8) from Tier 1 in place."
 option = "Ornamented Dagger (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Ornamented Dagger (legacy) (level 8)"
@@ -3355,7 +3355,7 @@ quantity = 30
 note = "Upgrades Ornamented Dagger (legacy) (level 8) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Ornamented Dagger (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ornamented Dagger (legacy) (level 8)"
@@ -3381,7 +3381,7 @@ quantity = 1
 note = "Level upgrade: consumes Ornamented Dagger (legacy) (level 4) and yields Ornamented Dagger (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Ornamented Dagger (legacy) (level 8) from Ornamented Dagger (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Ornamented Dagger (legacy) (level 8)"
@@ -3406,7 +3406,7 @@ quantity = 1
 note = "Level upgrade: consumes Ornamented Dagger (legacy) (level 8) and yields Ornamented Dagger (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Ornamented Dagger (legacy) (level 12) from Ornamented Dagger (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Ornamented Dagger (legacy) (level 12)"
@@ -3431,7 +3431,7 @@ quantity = 1
 note = "Level upgrade: consumes Ornamented Dagger (legacy) (level 12) and yields Ornamented Dagger (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Ornamented Dagger (legacy) (level 16) from Ornamented Dagger (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Ornamented Dagger (legacy) (level 16)"
@@ -3456,7 +3456,7 @@ quantity = 1
 note = "Level upgrade: consumes Ornamented Dagger (legacy) (level 16) and yields Epic Ornamented Dagger (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Ornamented Dagger (legacy) (level 20) from Ornamented Dagger (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Ornamented Dagger (legacy) (level 20)"
@@ -3481,7 +3481,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Ornamented Dagger (legacy) (level 20) and yields Epic Ornamented Dagger (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Ornamented Dagger (legacy) (level 24) from Epic Ornamented Dagger (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Ornamented Dagger (legacy) (level 24)"
@@ -3506,7 +3506,7 @@ quantity = 1
 note = "Upgrades Epic Ratkiller (legacy) (level 20) from Tier 1 in place."
 option = "Epic Ratkiller (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Ratkiller (legacy) (level 20)"
@@ -3528,7 +3528,7 @@ quantity = 50
 note = "Upgrades Epic Ratkiller (legacy) (level 20) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Epic Ratkiller (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Ratkiller (legacy) (level 20)"
@@ -3554,7 +3554,7 @@ quantity = 1
 note = "Upgrades Epic Ratkiller (legacy) (level 24) from Tier 1 in place."
 option = "Epic Ratkiller (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Ratkiller (legacy) (level 24)"
@@ -3576,7 +3576,7 @@ quantity = 55
 note = "Upgrades Epic Ratkiller (legacy) (level 24) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Epic Ratkiller (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Ratkiller (legacy) (level 24)"
@@ -3602,7 +3602,7 @@ quantity = 1
 note = "Upgrades Ratkiller (legacy) (level 12) from Tier 1 in place."
 option = "Ratkiller (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 12)"
@@ -3624,7 +3624,7 @@ quantity = 40
 note = "Upgrades Ratkiller (legacy) (level 12) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Ratkiller (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ratkiller (legacy) (level 12)"
@@ -3650,7 +3650,7 @@ quantity = 1
 note = "Upgrades Ratkiller (legacy) (level 16) from Tier 1 in place."
 option = "Ratkiller (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 16)"
@@ -3672,7 +3672,7 @@ quantity = 45
 note = "Upgrades Ratkiller (legacy) (level 16) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Ratkiller (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ratkiller (legacy) (level 16)"
@@ -3698,7 +3698,7 @@ quantity = 1
 note = "Upgrades Ratkiller (legacy) (level 4) from Tier 1 in place."
 option = "Ratkiller (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 4)"
@@ -3720,7 +3720,7 @@ quantity = 30
 note = "Upgrades Ratkiller (legacy) (level 4) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Ratkiller (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ratkiller (legacy) (level 4)"
@@ -3746,7 +3746,7 @@ quantity = 1
 note = "Upgrades Ratkiller (legacy) (level 8) from Tier 1 in place."
 option = "Ratkiller (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Cutthroat's Smallblade (legacy) (level 8)"
@@ -3768,7 +3768,7 @@ quantity = 30
 note = "Upgrades Ratkiller (legacy) (level 8) from Tier 2 in place; also consumes a Greater Bold Trinket."
 option = "Ratkiller (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ratkiller (legacy) (level 8)"
@@ -3794,7 +3794,7 @@ quantity = 1
 note = "Level upgrade: consumes Ratkiller (legacy) (level 4) and yields Ratkiller (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Ratkiller (legacy) (level 8) from Ratkiller (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Ratkiller (legacy) (level 8)"
@@ -3819,7 +3819,7 @@ quantity = 1
 note = "Level upgrade: consumes Ratkiller (legacy) (level 8) and yields Ratkiller (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Ratkiller (legacy) (level 12) from Ratkiller (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Ratkiller (legacy) (level 12)"
@@ -3844,7 +3844,7 @@ quantity = 1
 note = "Level upgrade: consumes Ratkiller (legacy) (level 12) and yields Ratkiller (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Ratkiller (legacy) (level 16) from Ratkiller (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Ratkiller (legacy) (level 16)"
@@ -3869,7 +3869,7 @@ quantity = 1
 note = "Level upgrade: consumes Ratkiller (legacy) (level 16) and yields Epic Ratkiller (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Ratkiller (legacy) (level 20) from Ratkiller (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Ratkiller (legacy) (level 20)"
@@ -3894,7 +3894,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Ratkiller (legacy) (level 20) and yields Epic Ratkiller (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Ratkiller (legacy) (level 24) from Epic Ratkiller (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Ratkiller (legacy) (level 24)"
@@ -3919,7 +3919,7 @@ quantity = 1
 note = "Upgrades Swashbuckler (legacy) (level 4) from Tier 1 in place."
 option = "Swashbuckler (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3937,7 +3937,7 @@ quantity = 30
 note = "Upgrades Swashbuckler (legacy) (level 4) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Swashbuckler (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3959,7 +3959,7 @@ quantity = 1
 note = "Upgrades Swashbuckler (legacy) (level 8) from Tier 1 in place."
 option = "Swashbuckler (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3977,7 +3977,7 @@ quantity = 30
 note = "Upgrades Swashbuckler (legacy) (level 8) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Swashbuckler (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3999,7 +3999,7 @@ quantity = 1
 note = "Upgrades Swashbuckler (legacy) (level 12) from Tier 1 in place."
 option = "Swashbuckler (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4017,7 +4017,7 @@ quantity = 40
 note = "Upgrades Swashbuckler (legacy) (level 12) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Swashbuckler (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4039,7 +4039,7 @@ quantity = 1
 note = "Upgrades Swashbuckler (legacy) (level 16) from Tier 1 in place."
 option = "Swashbuckler (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4057,7 +4057,7 @@ quantity = 45
 note = "Upgrades Swashbuckler (legacy) (level 16) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Swashbuckler (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4079,7 +4079,7 @@ quantity = 1
 note = "Upgrades Epic Swashbuckler (legacy) (level 20) from Tier 1 in place."
 option = "Epic Swashbuckler (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4097,7 +4097,7 @@ quantity = 50
 note = "Upgrades Epic Swashbuckler (legacy) (level 20) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Epic Swashbuckler (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4119,7 +4119,7 @@ quantity = 1
 note = "Upgrades Epic Swashbuckler (legacy) (level 24) from Tier 1 in place."
 option = "Epic Swashbuckler (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4137,7 +4137,7 @@ quantity = 55
 note = "Upgrades Epic Swashbuckler (legacy) (level 24) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Epic Swashbuckler (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4159,7 +4159,7 @@ quantity = 1
 note = "Level upgrade: consumes Swashbuckler (legacy) (level 4) and yields Swashbuckler (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Swashbuckler (legacy) (level 8) from Swashbuckler (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Swashbuckler (legacy) (level 8)"
@@ -4184,7 +4184,7 @@ quantity = 1
 note = "Level upgrade: consumes Swashbuckler (legacy) (level 8) and yields Swashbuckler (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Swashbuckler (legacy) (level 12) from Swashbuckler (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Swashbuckler (legacy) (level 12)"
@@ -4209,7 +4209,7 @@ quantity = 1
 note = "Level upgrade: consumes Swashbuckler (legacy) (level 12) and yields Swashbuckler (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Swashbuckler (legacy) (level 16) from Swashbuckler (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Swashbuckler (legacy) (level 16)"
@@ -4234,7 +4234,7 @@ quantity = 1
 note = "Level upgrade: consumes Swashbuckler (legacy) (level 16) and yields Epic Swashbuckler (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Swashbuckler (legacy) (level 20) from Swashbuckler (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Swashbuckler (legacy) (level 20)"
@@ -4259,7 +4259,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Swashbuckler (legacy) (level 20) and yields Epic Swashbuckler (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Swashbuckler (legacy) (level 24) from Epic Swashbuckler (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Swashbuckler (legacy) (level 24)"
@@ -4284,7 +4284,7 @@ quantity = 1
 note = "Upgrades Duelist's Leathers (legacy) (level 12) from Tier 1 in place."
 option = "Duelist's Leathers (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Duelist's Leathers (legacy) (level 12)"
@@ -4306,7 +4306,7 @@ quantity = 40
 note = "Upgrades Duelist's Leathers (legacy) (level 12) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Duelist's Leathers (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Duelist's Leathers (legacy) (level 12)"
@@ -4332,7 +4332,7 @@ quantity = 1
 note = "Upgrades Duelist's Leathers (legacy) (level 16) from Tier 1 in place."
 option = "Duelist's Leathers (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Duelist's Leathers (legacy) (level 16)"
@@ -4354,7 +4354,7 @@ quantity = 45
 note = "Upgrades Duelist's Leathers (legacy) (level 16) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Duelist's Leathers (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Duelist's Leathers (legacy) (level 16)"
@@ -4380,7 +4380,7 @@ quantity = 1
 note = "Upgrades Duelist's Leathers (legacy) (level 4) from Tier 1 in place."
 option = "Duelist's Leathers (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Duelist's Leathers (legacy) (level 4)"
@@ -4402,7 +4402,7 @@ quantity = 30
 note = "Upgrades Duelist's Leathers (legacy) (level 4) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Duelist's Leathers (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Duelist's Leathers (legacy) (level 4)"
@@ -4428,7 +4428,7 @@ quantity = 1
 note = "Upgrades Duelist's Leathers (legacy) (level 8) from Tier 1 in place."
 option = "Duelist's Leathers (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Duelist's Leathers (legacy) (level 8)"
@@ -4450,7 +4450,7 @@ quantity = 30
 note = "Upgrades Duelist's Leathers (legacy) (level 8) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Duelist's Leathers (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Duelist's Leathers (legacy) (level 8)"
@@ -4476,7 +4476,7 @@ quantity = 1
 note = "Upgrades Epic Duelist's Leathers (legacy) (level 20) from Tier 1 in place."
 option = "Epic Duelist's Leathers (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Duelist's Leathers (legacy) (level 20)"
@@ -4498,7 +4498,7 @@ quantity = 50
 note = "Upgrades Epic Duelist's Leathers (legacy) (level 20) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Epic Duelist's Leathers (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Duelist's Leathers (legacy) (level 20)"
@@ -4524,7 +4524,7 @@ quantity = 1
 note = "Upgrades Epic Duelist's Leathers (legacy) (level 24) from Tier 1 in place."
 option = "Epic Duelist's Leathers (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Duelist's Leathers (legacy) (level 24)"
@@ -4546,7 +4546,7 @@ quantity = 55
 note = "Upgrades Epic Duelist's Leathers (legacy) (level 24) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Epic Duelist's Leathers (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Duelist's Leathers (legacy) (level 24)"
@@ -4572,7 +4572,7 @@ quantity = 1
 note = "Upgrades Epic Duelist's Leathers (level 24) from Tier 1 in place."
 option = "Epic Duelist's Leathers (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Duelist's Leathers (level 24)"
@@ -4594,7 +4594,7 @@ quantity = 55
 note = "Upgrades Epic Duelist's Leathers (level 24) from Tier 2 in place; also consumes a Greater Nimble Trinket."
 option = "Epic Duelist's Leathers (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Duelist's Leathers (level 24)"
@@ -4620,7 +4620,7 @@ quantity = 1
 note = "Level upgrade: consumes Duelist's Leathers (legacy) (level 4) and yields Duelist's Leathers (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Duelist's Leathers (legacy) (level 8) from Duelist's Leathers (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Duelist's Leathers (legacy) (level 8)"
@@ -4645,7 +4645,7 @@ quantity = 1
 note = "Level upgrade: consumes Duelist's Leathers (legacy) (level 8) and yields Duelist's Leathers (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Duelist's Leathers (legacy) (level 12) from Duelist's Leathers (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Duelist's Leathers (legacy) (level 12)"
@@ -4670,7 +4670,7 @@ quantity = 1
 note = "Level upgrade: consumes Duelist's Leathers (legacy) (level 12) and yields Duelist's Leathers (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Duelist's Leathers (legacy) (level 16) from Duelist's Leathers (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Duelist's Leathers (legacy) (level 16)"
@@ -4695,7 +4695,7 @@ quantity = 1
 note = "Level upgrade: consumes Duelist's Leathers (legacy) (level 16) and yields Epic Duelist's Leathers (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Duelist's Leathers (legacy) (level 20) from Duelist's Leathers (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Duelist's Leathers (legacy) (level 20)"
@@ -4720,7 +4720,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Duelist's Leathers (legacy) (level 20) and yields Epic Duelist's Leathers (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Duelist's Leathers (legacy) (level 24) from Epic Duelist's Leathers (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Duelist's Leathers (legacy) (level 24)"
@@ -4745,7 +4745,7 @@ quantity = 1
 note = "Upgrades Brawling Gloves (legacy) (level 12) from Tier 1 in place."
 option = "Brawling Gloves (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brawling Gloves (legacy) (level 12)"
@@ -4767,7 +4767,7 @@ quantity = 40
 note = "Upgrades Brawling Gloves (legacy) (level 12) from Tier 2 in place."
 option = "Brawling Gloves (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brawling Gloves (legacy) (level 12)"
@@ -4789,7 +4789,7 @@ quantity = 60
 note = "Upgrades Brawling Gloves (legacy) (level 16) from Tier 1 in place."
 option = "Brawling Gloves (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brawling Gloves (legacy) (level 16)"
@@ -4811,7 +4811,7 @@ quantity = 45
 note = "Upgrades Brawling Gloves (legacy) (level 16) from Tier 2 in place."
 option = "Brawling Gloves (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brawling Gloves (legacy) (level 16)"
@@ -4833,7 +4833,7 @@ quantity = 70
 note = "Upgrades Brawling Gloves (legacy) (level 4) from Tier 1 in place."
 option = "Brawling Gloves (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brawling Gloves (legacy) (level 4)"
@@ -4855,7 +4855,7 @@ quantity = 30
 note = "Upgrades Brawling Gloves (legacy) (level 4) from Tier 2 in place."
 option = "Brawling Gloves (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brawling Gloves (legacy) (level 4)"
@@ -4877,7 +4877,7 @@ quantity = 30
 note = "Upgrades Brawling Gloves (legacy) (level 8) from Tier 1 in place."
 option = "Brawling Gloves (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Brawling Gloves (legacy) (level 8)"
@@ -4899,7 +4899,7 @@ quantity = 30
 note = "Upgrades Brawling Gloves (legacy) (level 8) from Tier 2 in place."
 option = "Brawling Gloves (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Brawling Gloves (legacy) (level 8)"
@@ -4921,7 +4921,7 @@ quantity = 50
 note = "Upgrades Epic Brawling Gloves (legacy) (level 20) from Tier 1 in place."
 option = "Epic Brawling Gloves (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Brawling Gloves (legacy) (level 20)"
@@ -4943,7 +4943,7 @@ quantity = 50
 note = "Upgrades Epic Brawling Gloves (legacy) (level 20) from Tier 2 in place."
 option = "Epic Brawling Gloves (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Brawling Gloves (legacy) (level 20)"
@@ -4965,7 +4965,7 @@ quantity = 80
 note = "Upgrades Epic Brawling Gloves (legacy) (level 24) from Tier 1 in place."
 option = "Epic Brawling Gloves (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Brawling Gloves (legacy) (level 24)"
@@ -4987,7 +4987,7 @@ quantity = 55
 note = "Upgrades Epic Brawling Gloves (legacy) (level 24) from Tier 2 in place."
 option = "Epic Brawling Gloves (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Brawling Gloves (legacy) (level 24)"
@@ -5009,7 +5009,7 @@ quantity = 90
 note = "Upgrades Epic Brawling Gloves (level 20) from Tier 1 in place."
 option = "Epic Brawling Gloves (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Brawling Gloves (level 20)"
@@ -5031,7 +5031,7 @@ quantity = 50
 note = "Upgrades Epic Brawling Gloves (level 20) from Tier 2 in place."
 option = "Epic Brawling Gloves (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Brawling Gloves (legacy) (level 20)"
@@ -5053,7 +5053,7 @@ quantity = 80
 note = "Upgrades Epic Brawling Gloves (level 24) from Tier 1 in place."
 option = "Epic Brawling Gloves (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Brawling Gloves (level 24)"
@@ -5075,7 +5075,7 @@ quantity = 55
 note = "Upgrades Epic Brawling Gloves (level 24) from Tier 2 in place."
 option = "Epic Brawling Gloves (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Brawling Gloves (level 24)"
@@ -5097,7 +5097,7 @@ quantity = 90
 note = "Level upgrade: consumes Brawling Gloves (legacy) (level 4) and yields Brawling Gloves (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Brawling Gloves (legacy) (level 8) from Brawling Gloves (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Brawling Gloves (legacy) (level 8)"
@@ -5122,7 +5122,7 @@ quantity = 1
 note = "Level upgrade: consumes Brawling Gloves (legacy) (level 8) and yields Brawling Gloves (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Brawling Gloves (legacy) (level 12) from Brawling Gloves (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Brawling Gloves (legacy) (level 12)"
@@ -5147,7 +5147,7 @@ quantity = 1
 note = "Level upgrade: consumes Brawling Gloves (legacy) (level 12) and yields Brawling Gloves (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Brawling Gloves (legacy) (level 16) from Brawling Gloves (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Brawling Gloves (legacy) (level 16)"
@@ -5172,7 +5172,7 @@ quantity = 1
 note = "Level upgrade: consumes Brawling Gloves (legacy) (level 16) and yields Epic Brawling Gloves (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Brawling Gloves (legacy) (level 20) from Brawling Gloves (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Brawling Gloves (legacy) (level 20)"
@@ -5197,7 +5197,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Brawling Gloves (legacy) (level 20) and yields Epic Brawling Gloves (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Brawling Gloves (legacy) (level 24) from Epic Brawling Gloves (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Brawling Gloves (legacy) (level 24)"
@@ -5222,7 +5222,7 @@ quantity = 1
 note = "Upgrades Epic Ring of the Buccaneer (legacy) (level 20) from Tier 1 in place."
 option = "Epic Ring of the Buccaneer (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Ring of the Buccaneer (legacy) (level 20)"
@@ -5244,7 +5244,7 @@ quantity = 50
 note = "Upgrades Epic Ring of the Buccaneer (legacy) (level 20) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Epic Ring of the Buccaneer (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Ring of the Buccaneer (legacy) (level 20)"
@@ -5270,7 +5270,7 @@ quantity = 1
 note = "Upgrades Epic Ring of the Buccaneer (legacy) (level 24) from Tier 1 in place."
 option = "Epic Ring of the Buccaneer (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Ring of the Buccaneer (legacy) (level 24)"
@@ -5292,7 +5292,7 @@ quantity = 55
 note = "Upgrades Epic Ring of the Buccaneer (legacy) (level 24) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Epic Ring of the Buccaneer (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Ring of the Buccaneer (legacy) (level 24)"
@@ -5318,7 +5318,7 @@ quantity = 1
 note = "Upgrades Ring of the Buccaneer (legacy) (level 12) from Tier 1 in place."
 option = "Ring of the Buccaneer (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Ring of the Buccaneer (legacy) (level 12)"
@@ -5340,7 +5340,7 @@ quantity = 40
 note = "Upgrades Ring of the Buccaneer (legacy) (level 12) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Ring of the Buccaneer (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ring of the Buccaneer (legacy) (level 12)"
@@ -5366,7 +5366,7 @@ quantity = 1
 note = "Upgrades Ring of the Buccaneer (legacy) (level 16) from Tier 1 in place."
 option = "Ring of the Buccaneer (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Ring of the Buccaneer (legacy) (level 16)"
@@ -5388,7 +5388,7 @@ quantity = 45
 note = "Upgrades Ring of the Buccaneer (legacy) (level 16) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Ring of the Buccaneer (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ring of the Buccaneer (legacy) (level 16)"
@@ -5414,7 +5414,7 @@ quantity = 1
 note = "Upgrades Ring of the Buccaneer (legacy) (level 4) from Tier 1 in place."
 option = "Ring of the Buccaneer (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Ring of the Buccaneer (legacy) (level 4)"
@@ -5436,7 +5436,7 @@ quantity = 30
 note = "Upgrades Ring of the Buccaneer (legacy) (level 4) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Ring of the Buccaneer (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ring of the Buccaneer (legacy) (level 4)"
@@ -5462,7 +5462,7 @@ quantity = 1
 note = "Upgrades Ring of the Buccaneer (legacy) (level 8) from Tier 1 in place."
 option = "Ring of the Buccaneer (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Ring of the Buccaneer (legacy) (level 8)"
@@ -5484,7 +5484,7 @@ quantity = 30
 note = "Upgrades Ring of the Buccaneer (legacy) (level 8) from Tier 2 in place; also consumes a Greater Stalwart Trinket."
 option = "Ring of the Buccaneer (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Ring of the Buccaneer (legacy) (level 8)"
@@ -5510,7 +5510,7 @@ quantity = 1
 note = "Level upgrade: consumes Ring of the Buccaneer (legacy) (level 4) and yields Ring of the Buccaneer (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Ring of the Buccaneer (legacy) (level 8) from Ring of the Buccaneer (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Ring of the Buccaneer (legacy) (level 8)"
@@ -5535,7 +5535,7 @@ quantity = 1
 note = "Level upgrade: consumes Ring of the Buccaneer (legacy) (level 8) and yields Ring of the Buccaneer (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Ring of the Buccaneer (legacy) (level 12) from Ring of the Buccaneer (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Ring of the Buccaneer (legacy) (level 12)"
@@ -5560,7 +5560,7 @@ quantity = 1
 note = "Level upgrade: consumes Ring of the Buccaneer (legacy) (level 12) and yields Ring of the Buccaneer (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Ring of the Buccaneer (legacy) (level 16) from Ring of the Buccaneer (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Ring of the Buccaneer (legacy) (level 16)"
@@ -5585,7 +5585,7 @@ quantity = 1
 note = "Level upgrade: consumes Ring of the Buccaneer (legacy) (level 16) and yields Epic Ring of the Buccaneer (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Ring of the Buccaneer (legacy) (level 20) from Ring of the Buccaneer (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of the Buccaneer (legacy) (level 20)"
@@ -5610,7 +5610,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Ring of the Buccaneer (legacy) (level 20) and yields Epic Ring of the Buccaneer (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Ring of the Buccaneer (legacy) (level 24) from Epic Ring of the Buccaneer (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of the Buccaneer (legacy) (level 24)"
@@ -5635,7 +5635,7 @@ quantity = 1
 note = "Upgrades Epic Treasure Hunter's Spyglass (legacy) (level 20) from Tier 1 in place."
 option = "Epic Treasure Hunter's Spyglass (legacy) (level 20) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Treasure Hunter's Spyglass (legacy) (level 20)"
@@ -5657,7 +5657,7 @@ quantity = 50
 note = "Upgrades Epic Treasure Hunter's Spyglass (legacy) (level 20) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Epic Treasure Hunter's Spyglass (legacy) (level 20) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Treasure Hunter's Spyglass (legacy) (level 20)"
@@ -5683,7 +5683,7 @@ quantity = 1
 note = "Upgrades Epic Treasure Hunter's Spyglass (legacy) (level 24) from Tier 1 in place."
 option = "Epic Treasure Hunter's Spyglass (legacy) (level 24) Tier 2"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Epic Treasure Hunter's Spyglass (legacy) (level 24)"
@@ -5705,7 +5705,7 @@ quantity = 55
 note = "Upgrades Epic Treasure Hunter's Spyglass (legacy) (level 24) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Epic Treasure Hunter's Spyglass (legacy) (level 24) Tier 3"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Epic Treasure Hunter's Spyglass (legacy) (level 24)"
@@ -5731,7 +5731,7 @@ quantity = 1
 note = "Upgrades Treasure Hunter's Spyglass (legacy) (level 12) from Tier 1 in place."
 option = "Treasure Hunter's Spyglass (legacy) (level 12) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Treasure Hunter's Spyglass (legacy) (level 12)"
@@ -5753,7 +5753,7 @@ quantity = 40
 note = "Upgrades Treasure Hunter's Spyglass (legacy) (level 12) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Treasure Hunter's Spyglass (legacy) (level 12) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Treasure Hunter's Spyglass (legacy) (level 12)"
@@ -5779,7 +5779,7 @@ quantity = 1
 note = "Upgrades Treasure Hunter's Spyglass (legacy) (level 16) from Tier 1 in place."
 option = "Treasure Hunter's Spyglass (legacy) (level 16) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Treasure Hunter's Spyglass (legacy) (level 16)"
@@ -5801,7 +5801,7 @@ quantity = 45
 note = "Upgrades Treasure Hunter's Spyglass (legacy) (level 16) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Treasure Hunter's Spyglass (legacy) (level 16) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Treasure Hunter's Spyglass (legacy) (level 16)"
@@ -5827,7 +5827,7 @@ quantity = 1
 note = "Upgrades Treasure Hunter's Spyglass (legacy) (level 4) from Tier 1 in place."
 option = "Treasure Hunter's Spyglass (legacy) (level 4) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Treasure Hunter's Spyglass (legacy) (level 4)"
@@ -5849,7 +5849,7 @@ quantity = 30
 note = "Upgrades Treasure Hunter's Spyglass (legacy) (level 4) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Treasure Hunter's Spyglass (legacy) (level 4) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Treasure Hunter's Spyglass (legacy) (level 4)"
@@ -5875,7 +5875,7 @@ quantity = 1
 note = "Upgrades Treasure Hunter's Spyglass (legacy) (level 8) from Tier 1 in place."
 option = "Treasure Hunter's Spyglass (legacy) (level 8) Tier 2"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.set_option]]
 set = "Treasure Hunter's Spyglass (legacy) (level 8)"
@@ -5897,7 +5897,7 @@ quantity = 30
 note = "Upgrades Treasure Hunter's Spyglass (legacy) (level 8) from Tier 2 in place; also consumes a Greater Cunning Trinket."
 option = "Treasure Hunter's Spyglass (legacy) (level 8) Tier 3"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.set_option]]
 set = "Treasure Hunter's Spyglass (legacy) (level 8)"
@@ -5923,7 +5923,7 @@ quantity = 1
 note = "Level upgrade: consumes Treasure Hunter's Spyglass (legacy) (level 4) and yields Treasure Hunter's Spyglass (legacy) (level 8) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Treasure Hunter's Spyglass (legacy) (level 8) from Treasure Hunter's Spyglass (legacy) (level 4)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Treasure Hunter's Spyglass (legacy) (level 8)"
@@ -5948,7 +5948,7 @@ quantity = 1
 note = "Level upgrade: consumes Treasure Hunter's Spyglass (legacy) (level 8) and yields Treasure Hunter's Spyglass (legacy) (level 12) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Treasure Hunter's Spyglass (legacy) (level 12) from Treasure Hunter's Spyglass (legacy) (level 8)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Treasure Hunter's Spyglass (legacy) (level 12)"
@@ -5973,7 +5973,7 @@ quantity = 1
 note = "Level upgrade: consumes Treasure Hunter's Spyglass (legacy) (level 12) and yields Treasure Hunter's Spyglass (legacy) (level 16) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Treasure Hunter's Spyglass (legacy) (level 16) from Treasure Hunter's Spyglass (legacy) (level 12)"
 tier = "heroic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Treasure Hunter's Spyglass (legacy) (level 16)"
@@ -5998,7 +5998,7 @@ quantity = 1
 note = "Level upgrade: consumes Treasure Hunter's Spyglass (legacy) (level 16) and yields Epic Treasure Hunter's Spyglass (legacy) (level 20) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Treasure Hunter's Spyglass (legacy) (level 20) from Treasure Hunter's Spyglass (legacy) (level 16)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Treasure Hunter's Spyglass (legacy) (level 20)"
@@ -6023,7 +6023,7 @@ quantity = 1
 note = "Level upgrade: consumes Epic Treasure Hunter's Spyglass (legacy) (level 20) and yields Epic Treasure Hunter's Spyglass (legacy) (level 24) at Tier 1 (a level upgrade only gives the base version). The gem is the line's own initial-buy gem of the target level."
 option = "Epic Treasure Hunter's Spyglass (legacy) (level 24) from Epic Treasure Hunter's Spyglass (legacy) (level 20)"
 tier = "epic"
-step = "Level upgrade"
+recipe_group = "Level upgrade"
 
 [[recipe.item]]
 name = "Epic Treasure Hunter's Spyglass (legacy) (level 24)"
@@ -6048,7 +6048,7 @@ quantity = 1
 note = "Upgrades Glass Cannon (legacy) (tier 1) to Tier 2. The tiers are separate items. Tier 3 consumes only the Tier 2 item, no trinket."
 option = "Glass Cannon (legacy) (tier 2)"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.item]]
 name = "Glass Cannon (legacy) (tier 2)"
@@ -6077,7 +6077,7 @@ quantity = 1
 note = "Upgrades Glass Cannon (legacy) (tier 2) to Tier 3. The tiers are separate items. Tier 3 consumes only the Tier 2 item, no trinket."
 option = "Glass Cannon (legacy) (tier 3)"
 tier = "epic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.item]]
 name = "Glass Cannon (legacy) (tier 3)"
@@ -6105,7 +6105,7 @@ quantity = 1
 [[recipe]]
 option = "Cavalry Plate (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Cavalry Plate (legacy) (level 4)"
@@ -6125,7 +6125,7 @@ quantity = 15
 [[recipe]]
 option = "Cavalry Plate (legacy) (level 8)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Cavalry Plate (legacy) (level 8)"
@@ -6145,7 +6145,7 @@ quantity = 20
 [[recipe]]
 option = "Cavalry Plate (legacy) (level 12)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Cavalry Plate (legacy) (level 12)"
@@ -6165,7 +6165,7 @@ quantity = 25
 [[recipe]]
 option = "Cavalry Plate (legacy) (level 16)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Cavalry Plate (legacy) (level 16)"
@@ -6185,7 +6185,7 @@ quantity = 30
 [[recipe]]
 option = "Epic Cavalry Plate (legacy) (level 20)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Epic Cavalry Plate (legacy) (level 20)"
@@ -6205,7 +6205,7 @@ quantity = 35
 [[recipe]]
 option = "Epic Cavalry Plate (legacy) (level 24)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Epic Cavalry Plate (legacy) (level 24)"
@@ -6225,7 +6225,7 @@ quantity = 40
 [[recipe]]
 option = "Lesser Bold Trinket"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Lesser Bold Trinket"
@@ -6245,7 +6245,7 @@ quantity = 100
 [[recipe]]
 option = "Lesser Cunning Trinket"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Lesser Cunning Trinket"
@@ -6265,7 +6265,7 @@ quantity = 100
 [[recipe]]
 option = "Lesser Nimble Trinket"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Lesser Nimble Trinket"
@@ -6285,7 +6285,7 @@ quantity = 100
 [[recipe]]
 option = "Lesser Stalwart Trinket"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Lesser Stalwart Trinket"
@@ -6305,7 +6305,7 @@ quantity = 100
 [[recipe]]
 option = "Brigand's Cutlass (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Brigand's Cutlass (legacy) (level 4)"
@@ -6325,7 +6325,7 @@ quantity = 15
 [[recipe]]
 option = "Swashbuckler (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Swashbuckler (legacy) (level 4)"
@@ -6345,7 +6345,7 @@ quantity = 15
 [[recipe]]
 option = "Glass Cannon (legacy) (tier 1)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Glass Cannon (legacy) (tier 1)"
@@ -6365,7 +6365,7 @@ quantity = 80
 [[recipe]]
 option = "Ratkiller (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Ratkiller (legacy) (level 4)"
@@ -6385,7 +6385,7 @@ quantity = 15
 [[recipe]]
 option = "Cutthroat's Smallblade (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Cutthroat's Smallblade (legacy) (level 4)"
@@ -6405,7 +6405,7 @@ quantity = 15
 [[recipe]]
 option = "Duelist's Leathers (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Duelist's Leathers (legacy) (level 4)"
@@ -6425,7 +6425,7 @@ quantity = 15
 [[recipe]]
 option = "Ring of the Buccaneer (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Ring of the Buccaneer (legacy) (level 4)"
@@ -6445,7 +6445,7 @@ quantity = 15
 [[recipe]]
 option = "Treasure Hunter's Spyglass (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Treasure Hunter's Spyglass (legacy) (level 4)"
@@ -6465,7 +6465,7 @@ quantity = 15
 [[recipe]]
 option = "Ornamented Dagger (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Ornamented Dagger (legacy) (level 4)"
@@ -6486,7 +6486,7 @@ quantity = 15
 note = "The purchase price is not stated on the wiki."
 option = "Brawling Gloves (legacy) (level 4)"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.item]]
 name = "Brawling Gloves (legacy) (level 4)"

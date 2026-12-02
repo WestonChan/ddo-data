@@ -8,11 +8,11 @@ name = "Valanice Daventhorn"
 [[station]]
 name = "Rosella Daventhorn"
 
-[[step]]
+[[recipe_group]]
 name = "Heroic weapon exchange"
 consumed_outputs = 2
 
-[[step]]
+[[recipe_group]]
 name = "Legendary weapon exchange"
 consumed_outputs = 2
 
@@ -25,7 +25,7 @@ Weapons released with Update 69, rare drops in Magic of Myth Drannor quests; any
 Whole page read: lead, the enchantment lists (heroic ML13, legendary ML33, caster longswords), the 40 standard weapons and 10 sceptre line weapons each with a Legendary Variant. No images on the page. Typed only. Shields of the Golden Age (8 data items) are excluded by the page. Not stated: any level, favor or pack gate on the trade; which quests drop the weapons."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Weaponry_of_the_Golden_Age"
 read = "2026-11-04"
 note = """
@@ -45,7 +45,7 @@ note = "Weapon of your choice from the list; costs any two Golden Age weapons (s
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Bastard Sword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Bastard Sword of the Golden Age"
@@ -54,7 +54,7 @@ name = "Bastard Sword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Battle Axe of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Battle Axe of the Golden Age"
@@ -63,7 +63,7 @@ name = "Battle Axe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Club of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Club of the Golden Age"
@@ -72,7 +72,7 @@ name = "Club of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Dagger of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Dagger of the Golden Age"
@@ -81,7 +81,7 @@ name = "Dagger of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Dart of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Dart of the Golden Age"
@@ -90,7 +90,7 @@ name = "Dart of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Dwarven Waraxe of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Dwarven Waraxe of the Golden Age"
@@ -99,7 +99,7 @@ name = "Dwarven Waraxe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Falchion of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Falchion of the Golden Age"
@@ -108,7 +108,7 @@ name = "Falchion of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Great Crossbow of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Great Crossbow of the Golden Age"
@@ -117,7 +117,7 @@ name = "Great Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Greataxe of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Greataxe of the Golden Age"
@@ -126,7 +126,7 @@ name = "Greataxe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Greatclub of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Greatclub of the Golden Age"
@@ -135,7 +135,7 @@ name = "Greatclub of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Greatsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Greatsword of the Golden Age"
@@ -144,7 +144,7 @@ name = "Greatsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Hand Axe of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Hand Axe of the Golden Age"
@@ -153,7 +153,7 @@ name = "Hand Axe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Handwraps of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Handwraps of the Golden Age"
@@ -162,7 +162,7 @@ name = "Handwraps of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Heavy Crossbow of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Heavy Crossbow of the Golden Age"
@@ -171,7 +171,7 @@ name = "Heavy Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Heavy Mace of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Heavy Mace of the Golden Age"
@@ -180,7 +180,7 @@ name = "Heavy Mace of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Heavy Pick of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Heavy Pick of the Golden Age"
@@ -189,7 +189,7 @@ name = "Heavy Pick of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Kama of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Kama of the Golden Age"
@@ -198,7 +198,7 @@ name = "Kama of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Khopesh of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Khopesh of the Golden Age"
@@ -207,7 +207,7 @@ name = "Khopesh of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Kukri of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Kukri of the Golden Age"
@@ -216,7 +216,7 @@ name = "Kukri of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Light Crossbow of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Light Crossbow of the Golden Age"
@@ -225,7 +225,7 @@ name = "Light Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Light Hammer of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Light Hammer of the Golden Age"
@@ -234,7 +234,7 @@ name = "Light Hammer of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Light Mace of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Light Mace of the Golden Age"
@@ -243,7 +243,7 @@ name = "Light Mace of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Light Pick of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Light Pick of the Golden Age"
@@ -252,7 +252,7 @@ name = "Light Pick of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Longbow of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Longbow of the Golden Age"
@@ -261,7 +261,7 @@ name = "Longbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Longsword of the Golden Age"
@@ -270,7 +270,7 @@ name = "Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Maul of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Maul of the Golden Age"
@@ -279,7 +279,7 @@ name = "Maul of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Morningstar of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Morningstar of the Golden Age"
@@ -288,7 +288,7 @@ name = "Morningstar of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Quarterstaff of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Quarterstaff of the Golden Age"
@@ -297,7 +297,7 @@ name = "Quarterstaff of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Rapier of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Rapier of the Golden Age"
@@ -306,7 +306,7 @@ name = "Rapier of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Repeating Heavy Crossbow of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Repeating Heavy Crossbow of the Golden Age"
@@ -315,7 +315,7 @@ name = "Repeating Heavy Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Repeating Light Crossbow of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Repeating Light Crossbow of the Golden Age"
@@ -324,7 +324,7 @@ name = "Repeating Light Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Scimitar of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Scimitar of the Golden Age"
@@ -333,7 +333,7 @@ name = "Scimitar of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Shortbow of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Shortbow of the Golden Age"
@@ -342,7 +342,7 @@ name = "Shortbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Shortsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Shortsword of the Golden Age"
@@ -351,7 +351,7 @@ name = "Shortsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Shuriken of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Shuriken of the Golden Age"
@@ -360,7 +360,7 @@ name = "Shuriken of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Sickle of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Sickle of the Golden Age"
@@ -369,7 +369,7 @@ name = "Sickle of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Throwing Axe of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Throwing Axe of the Golden Age"
@@ -378,7 +378,7 @@ name = "Throwing Axe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Throwing Dagger of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Throwing Dagger of the Golden Age"
@@ -387,7 +387,7 @@ name = "Throwing Dagger of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Throwing Hammer of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Throwing Hammer of the Golden Age"
@@ -396,7 +396,7 @@ name = "Throwing Hammer of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Warhammer of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Warhammer of the Golden Age"
@@ -405,7 +405,7 @@ name = "Warhammer of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Blessed Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Blessed Longsword of the Golden Age"
@@ -414,7 +414,7 @@ name = "Blessed Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Booming Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Booming Longsword of the Golden Age"
@@ -423,7 +423,7 @@ name = "Booming Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Burning Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Burning Longsword of the Golden Age"
@@ -432,7 +432,7 @@ name = "Burning Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Caustic Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Caustic Longsword of the Golden Age"
@@ -441,7 +441,7 @@ name = "Caustic Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Deathly Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Deathly Longsword of the Golden Age"
@@ -450,7 +450,7 @@ name = "Deathly Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Freezing Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Freezing Longsword of the Golden Age"
@@ -459,7 +459,7 @@ name = "Freezing Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Gleaming Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Gleaming Longsword of the Golden Age"
@@ -468,7 +468,7 @@ name = "Gleaming Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Kinetic Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Kinetic Longsword of the Golden Age"
@@ -477,7 +477,7 @@ name = "Kinetic Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Mending Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Mending Longsword of the Golden Age"
@@ -486,7 +486,7 @@ name = "Mending Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Shocking Longsword of the Golden Age"
 tier = "heroic"
-step = "Heroic weapon exchange"
+recipe_group = "Heroic weapon exchange"
 
 [[recipe.item]]
 name = "Shocking Longsword of the Golden Age"
@@ -495,7 +495,7 @@ name = "Shocking Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Bastard Sword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Bastard Sword of the Golden Age"
@@ -504,7 +504,7 @@ name = "Legendary Bastard Sword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Battle Axe of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Battle Axe of the Golden Age"
@@ -513,7 +513,7 @@ name = "Legendary Battle Axe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Club of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Club of the Golden Age"
@@ -522,7 +522,7 @@ name = "Legendary Club of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Dagger of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Dagger of the Golden Age"
@@ -531,7 +531,7 @@ name = "Legendary Dagger of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Dart of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Dart of the Golden Age"
@@ -540,7 +540,7 @@ name = "Legendary Dart of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Dwarven Waraxe of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Dwarven Waraxe of the Golden Age"
@@ -549,7 +549,7 @@ name = "Legendary Dwarven Waraxe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Falchion of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Falchion of the Golden Age"
@@ -558,7 +558,7 @@ name = "Legendary Falchion of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Great Crossbow of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Great Crossbow of the Golden Age"
@@ -567,7 +567,7 @@ name = "Legendary Great Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Greataxe of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Greataxe of the Golden Age"
@@ -576,7 +576,7 @@ name = "Legendary Greataxe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Greatclub of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Greatclub of the Golden Age"
@@ -585,7 +585,7 @@ name = "Legendary Greatclub of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Greatsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Greatsword of the Golden Age"
@@ -594,7 +594,7 @@ name = "Legendary Greatsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Hand Axe of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Hand Axe of the Golden Age"
@@ -603,7 +603,7 @@ name = "Legendary Hand Axe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Handwraps of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Handwraps of the Golden Age"
@@ -612,7 +612,7 @@ name = "Legendary Handwraps of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Heavy Crossbow of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Heavy Crossbow of the Golden Age"
@@ -621,7 +621,7 @@ name = "Legendary Heavy Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Heavy Mace of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Heavy Mace of the Golden Age"
@@ -630,7 +630,7 @@ name = "Legendary Heavy Mace of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Heavy Pick of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Heavy Pick of the Golden Age"
@@ -639,7 +639,7 @@ name = "Legendary Heavy Pick of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Kama of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Kama of the Golden Age"
@@ -648,7 +648,7 @@ name = "Legendary Kama of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Khopesh of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Khopesh of the Golden Age"
@@ -657,7 +657,7 @@ name = "Legendary Khopesh of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Kukri of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Kukri of the Golden Age"
@@ -666,7 +666,7 @@ name = "Legendary Kukri of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Light Crossbow of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Light Crossbow of the Golden Age"
@@ -675,7 +675,7 @@ name = "Legendary Light Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Light Hammer of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Light Hammer of the Golden Age"
@@ -684,7 +684,7 @@ name = "Legendary Light Hammer of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Light Mace of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Light Mace of the Golden Age"
@@ -693,7 +693,7 @@ name = "Legendary Light Mace of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Light Pick of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Light Pick of the Golden Age"
@@ -702,7 +702,7 @@ name = "Legendary Light Pick of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Longbow of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Longbow of the Golden Age"
@@ -711,7 +711,7 @@ name = "Legendary Longbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Longsword of the Golden Age"
@@ -720,7 +720,7 @@ name = "Legendary Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Maul of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Maul of the Golden Age"
@@ -729,7 +729,7 @@ name = "Legendary Maul of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Morningstar of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Morningstar of the Golden Age"
@@ -738,7 +738,7 @@ name = "Legendary Morningstar of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Quarterstaff of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Quarterstaff of the Golden Age"
@@ -747,7 +747,7 @@ name = "Legendary Quarterstaff of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Rapier of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Rapier of the Golden Age"
@@ -756,7 +756,7 @@ name = "Legendary Rapier of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Repeating Heavy Crossbow of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Repeating Heavy Crossbow of the Golden Age"
@@ -765,7 +765,7 @@ name = "Legendary Repeating Heavy Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Repeating Light Crossbow of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Repeating Light Crossbow of the Golden Age"
@@ -774,7 +774,7 @@ name = "Legendary Repeating Light Crossbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Scimitar of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Scimitar of the Golden Age"
@@ -783,7 +783,7 @@ name = "Legendary Scimitar of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Shortbow of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Shortbow of the Golden Age"
@@ -792,7 +792,7 @@ name = "Legendary Shortbow of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Shortsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Shortsword of the Golden Age"
@@ -801,7 +801,7 @@ name = "Legendary Shortsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Shuriken of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Shuriken of the Golden Age"
@@ -810,7 +810,7 @@ name = "Legendary Shuriken of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Sickle of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Sickle of the Golden Age"
@@ -819,7 +819,7 @@ name = "Legendary Sickle of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Throwing Axe of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Throwing Axe of the Golden Age"
@@ -828,7 +828,7 @@ name = "Legendary Throwing Axe of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Throwing Dagger of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Throwing Dagger of the Golden Age"
@@ -837,7 +837,7 @@ name = "Legendary Throwing Dagger of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Throwing Hammer of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Throwing Hammer of the Golden Age"
@@ -846,7 +846,7 @@ name = "Legendary Throwing Hammer of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Warhammer of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Warhammer of the Golden Age"
@@ -855,7 +855,7 @@ name = "Legendary Warhammer of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Blessed Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Blessed Longsword of the Golden Age"
@@ -864,7 +864,7 @@ name = "Legendary Blessed Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Booming Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Booming Longsword of the Golden Age"
@@ -873,7 +873,7 @@ name = "Legendary Booming Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Burning Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Burning Longsword of the Golden Age"
@@ -882,7 +882,7 @@ name = "Legendary Burning Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Caustic Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Caustic Longsword of the Golden Age"
@@ -891,7 +891,7 @@ name = "Legendary Caustic Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Deathly Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Deathly Longsword of the Golden Age"
@@ -900,7 +900,7 @@ name = "Legendary Deathly Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Freezing Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Freezing Longsword of the Golden Age"
@@ -909,7 +909,7 @@ name = "Legendary Freezing Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Gleaming Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Gleaming Longsword of the Golden Age"
@@ -918,7 +918,7 @@ name = "Legendary Gleaming Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Kinetic Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Kinetic Longsword of the Golden Age"
@@ -927,7 +927,7 @@ name = "Legendary Kinetic Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Mending Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Mending Longsword of the Golden Age"
@@ -936,7 +936,7 @@ name = "Legendary Mending Longsword of the Golden Age"
 note = "Weapon of your choice from the list; costs any two Golden Age weapons."
 option = "Legendary Shocking Longsword of the Golden Age"
 tier = "legendary"
-step = "Legendary weapon exchange"
+recipe_group = "Legendary weapon exchange"
 
 [[recipe.item]]
 name = "Legendary Shocking Longsword of the Golden Age"

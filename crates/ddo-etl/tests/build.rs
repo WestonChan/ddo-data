@@ -110,7 +110,7 @@ fn authored_equipment_costs_have_item_input() {
             "SELECT ingredient.slug FROM crafting_ingredients ingredient
         WHERE ingredient.is_item_placeholder
           AND NOT EXISTS (SELECT 1 FROM crafting_recipe_ingredients cost WHERE cost.ingredient_id=ingredient.id)
-          AND NOT EXISTS (SELECT 1 FROM crafting_step_costs cost WHERE cost.ingredient_id=ingredient.id)
+          AND NOT EXISTS (SELECT 1 FROM crafting_recipe_group_costs cost WHERE cost.ingredient_id=ingredient.id)
         ORDER BY ingredient.slug",
         )
         .unwrap()
@@ -124,7 +124,7 @@ fn authored_equipment_costs_have_item_input() {
         WHERE NOT facts.has_item_input AND system.id IN (
             SELECT recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id
             JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id WHERE ingredient.is_item_placeholder
-            UNION SELECT step.system_id FROM crafting_step_costs cost JOIN crafting_steps step ON step.id=cost.step_id
+            UNION SELECT recipe_group.system_id FROM crafting_recipe_group_costs cost JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id
             JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id WHERE ingredient.is_item_placeholder
         ) ORDER BY system.slug").unwrap().query_map([], |row| row.get::<_, String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert!(
@@ -134,7 +134,7 @@ fn authored_equipment_costs_have_item_input() {
 }
 
 #[test]
-fn crafting_step_stat_groups_keep_their_authored_description_in_the_xml_build() {
+fn crafting_recipe_group_stat_groups_keep_their_authored_description_in_the_xml_build() {
     let (db, _) = built_fixture_db();
     let description: Option<String> =
         db.query_row("SELECT description_template FROM effects WHERE name='Orb Bonus'", [], |row| row.get(0)).unwrap();
@@ -161,25 +161,25 @@ fn crafting_station_variants_keep_their_authored_identity_in_the_xml_build() {
 }
 
 #[test]
-fn crafting_fixtures_cover_owned_pools_random_steps_and_pure_first_tiers() {
+fn crafting_fixtures_cover_owned_pools_random_recipe_groups_and_pure_first_tiers() {
     let db = fixture::database(|_| {});
     let converter_count: i64 = db.query_row(
-        "SELECT COUNT(*) FROM crafting_recipe_augments a JOIN crafting_recipes r ON r.id=a.recipe_id JOIN crafting_steps s ON s.id=r.step_id JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Viktranium Experiment Crafting' AND s.name='Melancholic (armor)'",
+        "SELECT COUNT(*) FROM crafting_recipe_augments a JOIN crafting_recipes r ON r.id=a.recipe_id JOIN crafting_recipe_groups s ON s.id=r.recipe_group_id JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Viktranium Experiment Crafting' AND s.name='Melancholic (armor)'",
         [], |row| row.get(0),
     ).unwrap();
     assert_eq!(converter_count, 2);
-    let random_steps: i64 = db.query_row(
-        "SELECT COUNT(*) FROM crafting_steps s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Deck of Many Curses' AND s.name='Curse' AND s.is_random=1",
+    let random_recipe_groups: i64 = db.query_row(
+        "SELECT COUNT(*) FROM crafting_recipe_groups s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Deck of Many Curses' AND s.name='Curse' AND s.is_random=1",
         [], |row| row.get(0),
     ).unwrap();
-    assert_eq!(random_steps, 1);
+    assert_eq!(random_recipe_groups, 1);
     let first_tier: i64 = db.query_row(
-        "SELECT COUNT(*) FROM crafting_steps s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Test Upgrade Altar' AND s.name='Tier 1' AND s.slot_id IS NULL",
+        "SELECT COUNT(*) FROM crafting_recipe_groups s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Test Upgrade Altar' AND s.name='Tier 1' AND s.slot_id IS NULL",
         [], |row| row.get(0),
     ).unwrap();
     assert_eq!(first_tier, 1);
     let unowned: i64 = db.query_row(
-        "SELECT COUNT(*) FROM augment_slot_types t WHERE t.family<>'standard' AND t.not_crafting_reason IS NULL AND NOT EXISTS (SELECT 1 FROM crafting_steps s WHERE s.slot_id=t.id)",
+        "SELECT COUNT(*) FROM augment_slot_types t WHERE t.family<>'standard' AND t.not_crafting_reason IS NULL AND NOT EXISTS (SELECT 1 FROM crafting_recipe_groups s WHERE s.slot_id=t.id)",
         [], |row| row.get(0),
     ).unwrap();
     assert_eq!(unowned, 0);
@@ -232,7 +232,7 @@ fn shared_crafting_slot_types_are_retired_and_their_carriers_are_relabelled() {
         .map(|declared| declared.slot_type.label)
         .collect::<std::collections::BTreeSet<_>>();
     assert_eq!(authored, expected);
-    let shared: i64 = db.query_row("SELECT COUNT(*) FROM (SELECT slot_id FROM crafting_steps WHERE slot_id IS NOT NULL GROUP BY slot_id HAVING COUNT(DISTINCT system_id)>1)", [], |row| row.get(0)).unwrap();
+    let shared: i64 = db.query_row("SELECT COUNT(*) FROM (SELECT slot_id FROM crafting_recipe_groups WHERE slot_id IS NOT NULL GROUP BY slot_id HAVING COUNT(DISTINCT system_id)>1)", [], |row| row.get(0)).unwrap();
     assert_eq!(shared, 0);
 }
 
@@ -355,7 +355,7 @@ fn unqualified_and_explicit_crafting_references_keep_their_variants() {
             )
             .unwrap();
             stations.push_str(&format!("[[row]]\nname='Test Forge'\n{field}kind='interface'\ncitation=[]\n"));
-            recipes.push_str(&format!("[[station]]\nname='Test Forge'\n{field}[[recipe]]\noption='Choice{suffix}'\nstep='Nearly Finished'\ntier='any'\n[[recipe.ingredient]]\ningredient='Test Key'\n{field}quantity=1\n[[recipe.set_option]]\nset='Test Choices'\nname='Choice'\n{}", field.replace("variant=", "set_variant=")));
+            recipes.push_str(&format!("[[station]]\nname='Test Forge'\n{field}[[recipe]]\noption='Choice{suffix}'\nrecipe_group='Nearly Finished'\ntier='any'\n[[recipe.ingredient]]\ningredient='Test Key'\n{field}quantity=1\n[[recipe.set_option]]\nset='Test Choices'\nname='Choice'\n{}", field.replace("variant=", "set_variant=")));
         }
         fixture::append_to_file(root.join("packs/shared/crafting/stations.toml"), stations);
         let system = root.join("packs/shared/crafting/nearly-finished/crafting.toml");
@@ -606,7 +606,7 @@ fn a_recipe_consumes_an_item_by_reference() {
 }
 
 #[test]
-fn a_step_consuming_the_systems_outputs_round_trips() {
+fn a_recipe_group_consuming_the_systems_outputs_round_trips() {
     let exported = tempfile::tempdir().unwrap();
     let db = fixture::database(|root| {
         for entry in walkdir::WalkDir::new(root).into_iter().map(Result::unwrap).filter(|entry| {
@@ -617,31 +617,39 @@ fn a_step_consuming_the_systems_outputs_round_trips() {
             std::fs::copy(entry.path(), path).unwrap();
         }
     });
-    let quantity: i64 = db.query_row("SELECT s.consumed_outputs FROM crafting_steps s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Test Upgrade Altar' AND s.name='Item exchange'", [], |row| row.get(0)).unwrap();
+    let quantity: i64 = db.query_row("SELECT s.consumed_outputs FROM crafting_recipe_groups s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Test Upgrade Altar' AND s.name='Item exchange'", [], |row| row.get(0)).unwrap();
     assert_eq!(quantity, 2);
     assert!(count(&db, "SELECT COUNT(*) FROM crafting_outputs o JOIN crafting_systems c ON c.id=o.crafting_system_id WHERE c.name='Test Upgrade Altar'")>0);
     ddo_etl::tree::export_database(&db, exported.path()).unwrap();
     let text = std::fs::read_to_string(exported.path().join("packs/shared/crafting/test-upgrade-altar/crafting.toml"))
         .unwrap();
     let system: toml::Value = toml::from_str(&text).unwrap();
-    let step =
-        system["step"].as_array().unwrap().iter().find(|step| step["name"].as_str() == Some("Item exchange")).unwrap();
-    assert_eq!(step["consumed_outputs"].as_integer(), Some(2));
-    assert!(step.get("slot").is_none());
+    let recipe_group = system["recipe_group"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|recipe_group| recipe_group["name"].as_str() == Some("Item exchange"))
+        .unwrap();
+    assert_eq!(recipe_group["consumed_outputs"].as_integer(), Some(2));
+    assert!(recipe_group.get("slot").is_none());
     let wiki = WikiOverrides::from_database(&db).unwrap();
     let system = wiki.crafting_systems.iter().find(|system| system.name == "Test Upgrade Altar").unwrap();
-    assert_eq!(system.steps.iter().find(|step| step.name == "Item exchange").unwrap().consumed_outputs, Some(2));
+    assert_eq!(
+        system.recipe_groups.iter().find(|recipe_group| recipe_group.name == "Item exchange").unwrap().consumed_outputs,
+        Some(2)
+    );
     let mut rebuilt = Connection::open_in_memory().unwrap();
     ddo_etl::tree::build_from_data(exported.path(), &mut rebuilt).unwrap();
-    assert_eq!(count(&rebuilt, "SELECT consumed_outputs FROM crafting_steps WHERE name='Item exchange'"), 2);
+    assert_eq!(count(&rebuilt, "SELECT consumed_outputs FROM crafting_recipe_groups WHERE name='Item exchange'"), 2);
 }
 
 #[test]
-fn step_costs_export_in_grade_order_on_both_paths() {
+fn recipe_group_costs_export_in_grade_order_on_both_paths() {
     let db = fixture::database(|root| {
-        let mut contents = "\n[[step]]\nname='Cost order'\n".to_string();
+        let mut contents = "\n[[recipe_group]]\nname='Cost order'\n".to_string();
         for tier in ["any", "legendary", "epic", "heroic"] {
-            contents.push_str(&format!("[[step.cost]]\ntier='{tier}'\ningredient='Thread of Fate'\nquantity=1\n"));
+            contents
+                .push_str(&format!("[[recipe_group.cost]]\ntier='{tier}'\ningredient='Thread of Fate'\nquantity=1\n"));
         }
         fixture::append_to_file(root.join("packs/shared/crafting/catalyst-crafting/crafting.toml"), &contents);
     });
@@ -650,36 +658,42 @@ fn step_costs_export_in_grade_order_on_both_paths() {
     let text =
         std::fs::read_to_string(exported.path().join("packs/shared/crafting/catalyst-crafting/crafting.toml")).unwrap();
     let system: toml::Value = toml::from_str(&text).unwrap();
-    let step =
-        system["step"].as_array().unwrap().iter().find(|step| step["name"].as_str() == Some("Cost order")).unwrap();
-    let tiers = step["cost"].as_array().unwrap().iter().map(|cost| cost["tier"].as_str().unwrap()).collect::<Vec<_>>();
+    let recipe_group = system["recipe_group"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|recipe_group| recipe_group["name"].as_str() == Some("Cost order"))
+        .unwrap();
+    let tiers =
+        recipe_group["cost"].as_array().unwrap().iter().map(|cost| cost["tier"].as_str().unwrap()).collect::<Vec<_>>();
     assert_eq!(tiers, ["heroic", "epic", "legendary", "any"]);
     let wiki = WikiOverrides::from_database(&db).unwrap();
     let system = wiki.crafting_systems.iter().find(|system| system.name == "Catalyst Crafting").unwrap();
-    let step = system.steps.iter().find(|step| step.name == "Cost order").unwrap();
-    assert_eq!(step.costs.iter().map(|cost| cost.tier.as_str()).collect::<Vec<_>>(), tiers);
+    let recipe_group = system.recipe_groups.iter().find(|recipe_group| recipe_group.name == "Cost order").unwrap();
+    assert_eq!(recipe_group.costs.iter().map(|cost| cost.tier.as_str()).collect::<Vec<_>>(), tiers);
 }
 
 #[test]
-fn a_step_cost_on_tier_any_applies_to_every_grade() {
+fn a_recipe_group_cost_on_tier_any_applies_to_every_grade() {
     let db = fixture::database(|root| {
         let mut contents =
-            "\n[[step]]\nname='Any cost'\n[[step.cost]]\ntier='any'\ningredient='Thread of Fate'\nquantity=2\n"
+            "\n[[recipe_group]]\nname='Any cost'\n[[recipe_group.cost]]\ntier='any'\ningredient='Thread of Fate'\nquantity=2\n"
                 .to_string();
         for tier in ["heroic", "epic", "legendary", "any"] {
-            contents.push_str(&format!("[[recipe]]\noption='{tier} default'\nstep='Any cost'\ntier='{tier}'\n"));
+            contents
+                .push_str(&format!("[[recipe]]\noption='{tier} default'\nrecipe_group='Any cost'\ntier='{tier}'\n"));
         }
         fixture::append_to_file(root.join("packs/shared/crafting/catalyst-crafting/crafting.toml"), &contents);
     });
     let wiki = WikiOverrides::from_database(&db).unwrap();
     let system = wiki.crafting_systems.iter().find(|system| system.name == "Catalyst Crafting").unwrap();
-    let step = system.steps.iter().find(|step| step.name == "Any cost").unwrap();
-    assert_eq!(step.costs.len(), 1);
-    assert_eq!(step.costs[0].tier.as_str(), "any");
-    assert_eq!(step.costs[0].cost.quantity, 2);
+    let recipe_group = system.recipe_groups.iter().find(|recipe_group| recipe_group.name == "Any cost").unwrap();
+    assert_eq!(recipe_group.costs.len(), 1);
+    assert_eq!(recipe_group.costs[0].tier.as_str(), "any");
+    assert_eq!(recipe_group.costs[0].cost.quantity, 2);
     for tier in ["heroic", "epic", "legendary", "any"] {
         let recipe = system.recipes.iter().find(|recipe| recipe.option == format!("{tier} default")).unwrap();
-        assert_eq!(recipe.step.as_deref(), Some("Any cost"));
+        assert_eq!(recipe.recipe_group.as_deref(), Some("Any cost"));
         assert!(recipe.cost.is_empty());
     }
     let exported = tempfile::tempdir().unwrap();
@@ -687,14 +701,18 @@ fn a_step_cost_on_tier_any_applies_to_every_grade() {
     let text =
         std::fs::read_to_string(exported.path().join("packs/shared/crafting/catalyst-crafting/crafting.toml")).unwrap();
     let record: toml::Value = toml::from_str(&text).unwrap();
-    let step =
-        record["step"].as_array().unwrap().iter().find(|step| step["name"].as_str() == Some("Any cost")).unwrap();
-    assert_eq!(step["cost"].as_array().unwrap().len(), 1);
-    assert_eq!(step["cost"][0]["tier"].as_str(), Some("any"));
+    let recipe_group = record["recipe_group"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|recipe_group| recipe_group["name"].as_str() == Some("Any cost"))
+        .unwrap();
+    assert_eq!(recipe_group["cost"].as_array().unwrap().len(), 1);
+    assert_eq!(recipe_group["cost"][0]["tier"].as_str(), Some("any"));
 }
 
 #[test]
-fn step_costs_add_to_each_recipes_own_lines() {
+fn recipe_group_costs_add_to_each_recipes_own_lines() {
     let db = fixture::database(|root| {
         let path = root.join("packs/shared/crafting/heroic-green-steel/crafting.toml");
         let mut file: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
@@ -702,7 +720,7 @@ fn step_costs_add_to_each_recipes_own_lines() {
         for recipe in recipes.iter_mut().take(2) {
             let row = recipe.as_table_mut().unwrap();
             row.remove("slot");
-            row.insert("step".into(), toml::Value::String("Invasion".into()));
+            row.insert("recipe_group".into(), toml::Value::String("Invasion".into()));
         }
         recipes[0]["ingredient"]
             .as_array_mut()
@@ -713,10 +731,10 @@ fn step_costs_add_to_each_recipes_own_lines() {
             root.join("packs/shared/crafting/heroic-green-steel/ingredients/small-focus-of-fire.toml"),
         )
         .unwrap();
-        file["step"][0].as_table_mut().unwrap().insert("cost".into(),toml::from_str::<toml::Value>("cost=[{tier='heroic',ingredient='Small Shard of Power',quantity=10},{tier='legendary',ingredient='Shroud Commendation',quantity=20}]").unwrap()["cost"].clone());
+        file["recipe_group"][0].as_table_mut().unwrap().insert("cost".into(),toml::from_str::<toml::Value>("cost=[{tier='heroic',ingredient='Small Shard of Power',quantity=10},{tier='legendary',ingredient='Shroud Commendation',quantity=20}]").unwrap()["cost"].clone());
         std::fs::write(path, toml::to_string(&file).unwrap()).unwrap();
     });
-    let costs=db.prepare("SELECT c.tier,i.name,c.quantity FROM crafting_step_costs c JOIN crafting_ingredients i ON i.id=c.ingredient_id JOIN crafting_steps s ON s.id=c.step_id WHERE s.system_id=(SELECT id FROM crafting_systems WHERE name='Heroic Green Steel') ORDER BY c.tier").unwrap()
+    let costs=db.prepare("SELECT c.tier,i.name,c.quantity FROM crafting_recipe_group_costs c JOIN crafting_ingredients i ON i.id=c.ingredient_id JOIN crafting_recipe_groups s ON s.id=c.recipe_group_id WHERE s.system_id=(SELECT id FROM crafting_systems WHERE name='Heroic Green Steel') ORDER BY c.tier").unwrap()
         .query_map([],|row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,i64>(2)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert_eq!(
         costs,
@@ -724,7 +742,7 @@ fn step_costs_add_to_each_recipes_own_lines() {
     );
     assert_eq!(db.query_row("SELECT COUNT(*) FROM crafting_recipe_ingredients c JOIN crafting_recipes r ON r.id=c.recipe_id WHERE r.option='Minor Fire Guard'",[],|row|row.get::<_,i64>(0)).unwrap(),0);
     assert_eq!(db.query_row("SELECT SUM(c.quantity) FROM crafting_recipe_ingredients c JOIN crafting_recipes r ON r.id=c.recipe_id WHERE r.option='+5 Fortitude Save'",[],|row|row.get::<_,i64>(0)).unwrap(),1);
-    let effective = db.prepare("SELECT r.option,i.name,c.quantity,c.from_step FROM crafting_recipe_effective_costs c JOIN crafting_recipes r ON r.id=c.recipe_id JOIN crafting_ingredients i ON i.id=c.ingredient_id WHERE r.option IN ('+5 Fortitude Save','Minor Fire Guard') ORDER BY r.option,c.from_step,c.sort_order").unwrap()
+    let effective = db.prepare("SELECT r.option,i.name,c.quantity,c.is_inherited FROM crafting_recipe_effective_costs c JOIN crafting_recipes r ON r.id=c.recipe_id JOIN crafting_ingredients i ON i.id=c.ingredient_id WHERE r.option IN ('+5 Fortitude Save','Minor Fire Guard') ORDER BY r.option,c.is_inherited,c.sort_order").unwrap()
         .query_map([],|row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,i64>(2)?,row.get::<_,bool>(3)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert_eq!(
         effective,
@@ -737,12 +755,12 @@ fn step_costs_add_to_each_recipes_own_lines() {
 }
 
 #[test]
-fn crafting_steps_build_from_the_file_and_derive_recipe_sockets() {
+fn crafting_recipe_groups_build_from_the_file_and_derive_recipe_sockets() {
     let db = fixture::database(|root| {
         let path = root.join("packs/shared/crafting/heroic-green-steel/crafting.toml");
         let mut file: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        file["step"][0].as_table_mut().unwrap().insert("is_random".into(), true.into());
-        file["step"][0].as_table_mut().unwrap().insert(
+        file["recipe_group"][0].as_table_mut().unwrap().insert("is_random".into(), true.into());
+        file["recipe_group"][0].as_table_mut().unwrap().insert(
             "effect".into(),
             toml::from_str::<toml::Value>(
                 "effect=[{effect='Constitution',bonus_type='Enhancement',value=10,equipment_slot='Off Hand'}]",
@@ -750,9 +768,10 @@ fn crafting_steps_build_from_the_file_and_derive_recipe_sockets() {
             .unwrap()["effect"]
                 .clone(),
         );
-        std::fs::write(path, format!("{}\n[[step]]\nname='Cleanse'\n", toml::to_string(&file).unwrap())).unwrap();
+        std::fs::write(path, format!("{}\n[[recipe_group]]\nname='Cleanse'\n", toml::to_string(&file).unwrap()))
+            .unwrap();
     });
-    let rows = db.prepare("SELECT r.option,s.name,t.label FROM crafting_recipes r JOIN crafting_steps s ON s.id=r.step_id JOIN augment_slot_types t ON t.id=s.slot_id WHERE r.system_id=(SELECT id FROM crafting_systems WHERE name='Heroic Green Steel') ORDER BY r.option").unwrap()
+    let rows = db.prepare("SELECT r.option,s.name,t.label FROM crafting_recipes r JOIN crafting_recipe_groups s ON s.id=r.recipe_group_id JOIN augment_slot_types t ON t.id=s.slot_id WHERE r.system_id=(SELECT id FROM crafting_systems WHERE name='Heroic Green Steel') ORDER BY r.option").unwrap()
         .query_map([], |row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,String>(2)?))).unwrap()
         .collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert_eq!(
@@ -762,12 +781,15 @@ fn crafting_steps_build_from_the_file_and_derive_recipe_sockets() {
             ("Minor Fire Guard".into(), "Invasion".into(), "crafting: accessory invasion".into())
         ]
     );
-    let line: (String,i64,bool) = db.query_row("SELECT e.name,l.value,s.is_random FROM crafting_step_effects l JOIN crafting_steps s ON s.id=l.step_id JOIN equipment_slots e ON e.id=l.equipment_slot_id WHERE s.system_id=(SELECT id FROM crafting_systems WHERE name='Heroic Green Steel')",[],|row| Ok((row.get(0)?,row.get(1)?,row.get(2)?))).unwrap();
+    let line: (String,i64,bool) = db.query_row("SELECT e.name,l.value,s.is_random FROM crafting_recipe_group_effects l JOIN crafting_recipe_groups s ON s.id=l.recipe_group_id JOIN equipment_slots e ON e.id=l.equipment_slot_id WHERE s.system_id=(SELECT id FROM crafting_systems WHERE name='Heroic Green Steel')",[],|row| Ok((row.get(0)?,row.get(1)?,row.get(2)?))).unwrap();
     assert_eq!(line, ("Off Hand".into(), 10, true));
     assert_eq!(
-        db.query_row("SELECT COUNT(*) FROM crafting_steps WHERE name='Cleanse' AND slot_id IS NULL", [], |row| row
-            .get::<_, i64>(0))
-            .unwrap(),
+        db.query_row(
+            "SELECT COUNT(*) FROM crafting_recipe_groups WHERE name='Cleanse' AND slot_id IS NULL",
+            [],
+            |row| row.get::<_, i64>(0)
+        )
+        .unwrap(),
         1
     );
 }

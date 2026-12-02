@@ -1,7 +1,7 @@
 use anyhow::{ensure, Context, Result};
 use rusqlite::{params, Connection, OptionalExtension};
 
-pub static RECIPE_COSTS_REPEATING_STEP_COSTS: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+pub static RECIPE_COSTS_REPEATING_GROUP_COSTS: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
     let kinds = ddo_model::enums::CostLineKind::crafting_kinds().collect::<Vec<_>>();
     let names = kinds.iter().map(|kind| format!("{}.name", kind.file_key())).collect::<Vec<_>>().join(",");
     let matching = kinds
@@ -23,25 +23,25 @@ pub static RECIPE_COSTS_REPEATING_STEP_COSTS: std::sync::LazyLock<String> = std:
         .join("\n");
     format!(
         "SELECT recipe.option AS name,recipe.id AS id,
-        step.name || ': ' || recipe.tier || ': ' || COALESCE({names}) AS detail
+        recipe_group.name || ': ' || recipe.tier || ': ' || COALESCE({names}) AS detail
         FROM crafting_recipe_ingredients own
-        JOIN crafting_recipe_step_costs shared ON shared.recipe_id=own.recipe_id AND ({matching})
+        JOIN crafting_recipe_inherited_costs shared ON shared.recipe_id=own.recipe_id AND ({matching})
         JOIN crafting_recipes recipe ON recipe.id=own.recipe_id
-        JOIN crafting_steps step ON step.id=recipe.step_id
+        JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
         {joins}"
     )
 });
 
-pub(crate) fn reject_repeated_step_costs(db: &Connection, recipe_id: i64) -> Result<()> {
+pub(crate) fn reject_repeated_group_costs(db: &Connection, recipe_id: i64) -> Result<()> {
     let repeated = db
         .prepare_cached(&format!(
             "SELECT name,detail FROM ({}) WHERE id=?1",
-            RECIPE_COSTS_REPEATING_STEP_COSTS.as_str()
+            RECIPE_COSTS_REPEATING_GROUP_COSTS.as_str()
         ))?
         .query_row([recipe_id], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
         .optional()?;
     if let Some((recipe, detail)) = repeated {
-        anyhow::bail!("recipe {recipe:?} has an own cost already charged by step {detail}");
+        anyhow::bail!("recipe {recipe:?} has an own cost already charged by recipe group {detail}");
     }
     Ok(())
 }
@@ -213,30 +213,30 @@ pub(crate) fn cost_reference(
 
 pub(crate) fn recipe_set_option_id(
     db: &Connection,
-    step_id: Option<i64>,
+    recipe_group_id: Option<i64>,
     set: &str,
     variant: Option<&str>,
     name: &str,
 ) -> Result<i64> {
-    recipe_set_option_id_if_set_exists(db, step_id, set, variant, name)?
-        .with_context(|| format!("socket option set {set:?} matched 0 rows on its step socket"))
+    recipe_set_option_id_if_set_exists(db, recipe_group_id, set, variant, name)?
+        .with_context(|| format!("socket option set {set:?} matched 0 rows on its recipe group socket"))
 }
 
 pub(crate) fn recipe_set_option_id_if_set_exists(
     db: &Connection,
-    step_id: Option<i64>,
+    recipe_group_id: Option<i64>,
     set: &str,
     variant: Option<&str>,
     name: &str,
 ) -> Result<Option<i64>> {
     let label: Option<String> = db
         .query_row(
-            "SELECT l.label FROM crafting_steps step JOIN augment_slot_types l ON l.id=step.slot_id WHERE step.id=?1",
-            [step_id],
+            "SELECT l.label FROM crafting_recipe_groups recipe_group JOIN augment_slot_types l ON l.id=recipe_group.slot_id WHERE recipe_group.id=?1",
+            [recipe_group_id],
             |row| row.get(0),
         )
         .optional()?;
-    ensure!(label.is_some(), "recipe set option {name:?} in {set:?} requires a socketed step");
+    ensure!(label.is_some(), "recipe set option {name:?} in {set:?} requires a socketed recipe group");
     let Some(set_id) = optional_socket_option_set_id(db, label.as_deref().unwrap(), set, variant)? else {
         return Ok(None);
     };
@@ -245,7 +245,7 @@ pub(crate) fn recipe_set_option_id_if_set_exists(
         query.query_map(params![set_id, name], |row| row.get::<_, i64>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
     ensure!(
         matches.len() == 1,
-        "recipe set option {name:?} in {set:?} matched {} rows on its step socket: {:?}",
+        "recipe set option {name:?} in {set:?} matched {} rows on its recipe group socket: {:?}",
         matches.len(),
         variant
     );

@@ -319,8 +319,8 @@ fn insert_crafting_system_contents(
             position as i64,
         )?;
     }
-    for (position, step) in crafting_system.steps.iter().enumerate() {
-        insert_crafting_step(transaction, references, system_id, step, position, effects)?;
+    for (position, recipe_group) in crafting_system.recipe_groups.iter().enumerate() {
+        insert_crafting_recipe_group(transaction, references, system_id, recipe_group, position, effects)?;
     }
     for (sort_order, recipe) in crafting_system.recipes.iter().enumerate() {
         insert_crafting_recipe(
@@ -346,7 +346,7 @@ fn insert_crafting_system_contents(
 pub struct OmittedRecipeSetOption {
     system: String,
     recipe: String,
-    step: Option<String>,
+    recipe_group: Option<String>,
     tier: String,
     set: String,
     variant: Option<String>,
@@ -358,7 +358,7 @@ impl OmittedRecipeSetOption {
         Self {
             system: system.name.clone(),
             recipe: recipe.option.clone(),
-            step: recipe.step.clone(),
+            recipe_group: recipe.recipe_group.clone(),
             tier: recipe.tier.clone(),
             set: option.set.clone(),
             variant: option.variant.clone(),
@@ -381,12 +381,12 @@ fn insert_crafting_recipe(
     recipe: &CraftingRecipe,
     omissions: &mut RecipeSetOptionOmissions<'_>,
 ) -> Result<()> {
-    let step_id = recipe
-        .step
+    let recipe_group_id = recipe
+        .recipe_group
         .as_deref()
         .map(|name| {
             transaction.query_row(
-                "SELECT id FROM crafting_steps WHERE system_id=?1 AND name=?2",
+                "SELECT id FROM crafting_recipe_groups WHERE system_id=?1 AND name=?2",
                 params![system_id, name],
                 |row| row.get::<_, i64>(0),
             )
@@ -403,7 +403,7 @@ fn insert_crafting_recipe(
         .map(|label| slot_type_id_labelled(transaction, references, "grants_slot", label))
         .transpose()?;
     transaction.execute(
-        "INSERT INTO crafting_recipes (system_id, tier, grants_slot_id, option, note, focus_path, sort_order,step_id,yields_ingredient_id)
+        "INSERT INTO crafting_recipes (system_id, tier, grants_slot_id, option, note, focus_path, sort_order,recipe_group_id,yields_ingredient_id)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8,?9)",
         params![
             system_id,
@@ -412,7 +412,7 @@ fn insert_crafting_recipe(
             recipe.option,
             recipe.note,
             recipe.note.as_deref().and_then(crate::tree::recipe_focus_path),
-            sort_order as i64,step_id,yielded_ingredient
+            sort_order as i64,recipe_group_id,yielded_ingredient
         ],
     )?;
     let recipe_id = transaction.last_insert_rowid();
@@ -424,7 +424,7 @@ fn insert_crafting_recipe(
         }
         let Some(option_id) = crate::tree::recipe_set_option_id_if_set_exists(
             transaction,
-            step_id,
+            recipe_group_id,
             &option.set,
             option.variant.as_deref(),
             &option.name,
@@ -487,7 +487,7 @@ fn insert_crafting_recipe(
             .chain(CostLineKind::crafting_kinds().map(|kind| rusqlite::types::Value::from(reference.id_for(kind))));
         insert_cost.execute(rusqlite::params_from_iter(values))?;
     }
-    crate::tree::reject_repeated_step_costs(transaction, recipe_id)?;
+    crate::tree::reject_repeated_group_costs(transaction, recipe_id)?;
     Ok(())
 }
 
@@ -508,26 +508,28 @@ fn crafting_cost_reference(
     )
 }
 
-fn insert_crafting_step(
+fn insert_crafting_recipe_group(
     transaction: &Transaction,
     references: &OverlayReferences,
     system_id: i64,
-    step: &crate::wiki::CraftingStep,
+    recipe_group: &crate::wiki::CraftingRecipeGroup,
     position: usize,
     effects: &mut super::effects::EffectCache<'_>,
 ) -> Result<()> {
-    let slot_id = step
+    let slot_id = recipe_group
         .slot
         .as_deref()
-        .map(|label| slot_type_id_labelled(transaction, references, "step slot", label))
+        .map(|label| slot_type_id_labelled(transaction, references, "recipe group slot", label))
         .transpose()?;
     transaction.execute(
-        "INSERT INTO crafting_steps (system_id,sort_order,name,slot_id,is_random,consumed_outputs) VALUES (?1,?2,?3,?4,?5,?6)",
-        params![system_id, position as i64, step.name, slot_id, step.is_random, step.consumed_outputs],
+        "INSERT INTO crafting_recipe_groups (system_id,sort_order,name,slot_id,is_random,consumed_outputs) VALUES (?1,?2,?3,?4,?5,?6)",
+        params![system_id, position as i64, recipe_group.name, slot_id, recipe_group.is_random, recipe_group.consumed_outputs],
     )?;
-    let step_id = transaction.last_insert_rowid();
-    for (position, line) in step.effects.iter().enumerate() {
-        let effect_id = effects.ensure_named_effect(&line.effect).with_context(|| format!("step {:?}", step.name))?;
+    let recipe_group_id = transaction.last_insert_rowid();
+    for (position, line) in recipe_group.effects.iter().enumerate() {
+        let effect_id = effects
+            .ensure_named_effect(&line.effect)
+            .with_context(|| format!("recipe group {:?}", recipe_group.name))?;
         let bonus_type = line
             .bonus_type
             .as_deref()
@@ -536,7 +538,7 @@ fn insert_crafting_step(
             })
             .transpose()?;
         effects.insert_link(
-            (EffectOwner::CraftingStep, step_id),
+            (EffectOwner::CraftingRecipeGroup, recipe_group_id),
             effect_id,
             line.alias.as_deref(),
             bonus_type,
@@ -552,25 +554,27 @@ fn insert_crafting_step(
             })
             .transpose()?;
         transaction.execute(
-            "UPDATE crafting_step_effects SET equipment_slot_id=?1 WHERE step_id=?2 AND sort_order=?3",
-            params![equipment_slot, step_id, position as i64],
+            "UPDATE crafting_recipe_group_effects SET equipment_slot_id=?1 WHERE recipe_group_id=?2 AND sort_order=?3",
+            params![equipment_slot, recipe_group_id, position as i64],
         )?;
     }
-    for (position, modifier) in step.modifiers.iter().enumerate() {
-        modifier.write_modifier(transaction, "crafting_step", step_id, position as i64)?;
+    for (position, modifier) in recipe_group.modifiers.iter().enumerate() {
+        modifier.write_modifier(transaction, "crafting_recipe_group", recipe_group_id, position as i64)?;
     }
-    let columns = ["step_id", "tier", "sort_order", "quantity"]
+    let columns = ["recipe_group_id", "tier", "sort_order", "quantity"]
         .into_iter()
         .chain(CostLineKind::crafting_kinds().map(CostLineKind::column))
         .collect::<Vec<_>>();
     let parameters = std::iter::repeat_n("?", columns.len()).collect::<Vec<_>>().join(",");
-    let mut insert_cost = transaction
-        .prepare_cached(&format!("INSERT INTO crafting_step_costs ({}) VALUES ({parameters})", columns.join(",")))?;
+    let mut insert_cost = transaction.prepare_cached(&format!(
+        "INSERT INTO crafting_recipe_group_costs ({}) VALUES ({parameters})",
+        columns.join(",")
+    ))?;
     let mut positions = std::collections::BTreeMap::new();
-    for cost in &step.costs {
+    for cost in &recipe_group.costs {
         let reference = crafting_cost_reference(transaction, &cost.cost)?;
         let position = positions.entry(&cost.tier).or_insert(0_i64);
-        let values = [step_id.into(), cost.tier.clone().into(), (*position).into(), cost.cost.quantity.into()]
+        let values = [recipe_group_id.into(), cost.tier.clone().into(), (*position).into(), cost.cost.quantity.into()]
             .into_iter()
             .chain(CostLineKind::crafting_kinds().map(|kind| rusqlite::types::Value::from(reference.id_for(kind))));
         insert_cost.execute(rusqlite::params_from_iter(values))?;

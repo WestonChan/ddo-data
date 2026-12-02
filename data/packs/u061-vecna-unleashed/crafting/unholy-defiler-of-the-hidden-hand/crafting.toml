@@ -6,45 +6,45 @@ page = "https://ddowiki.com/page/Unholy_Defiler_of_the_Hidden_Hand"
 name = "Unholy Defiler of the Hidden Hand"
 note = "Serves every heroic and legendary recipe."
 
-[[step]]
+[[recipe_group]]
 name = "Item upgrade"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Gray Dust of Vile Darkness"
 quantity = 6
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Black Dust of Vile Darkness"
 quantity = 6
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Crimson Dust of Vile Darkness"
 quantity = 6
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Golden Dust of Vile Darkness"
 quantity = 6
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Gray Dust of Vile Darkness"
 quantity = 12
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Black Dust of Vile Darkness"
 quantity = 12
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Crimson Dust of Vile Darkness"
 quantity = 12
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Golden Dust of Vile Darkness"
 quantity = 12
@@ -55,7 +55,7 @@ read = "2026-11-04"
 note = "Whole page read: intro (Update 61, Vecna Unleashed; location; Steps' Lenses), the four Dust of Vile Darkness drop notes, the Heroic and Legendary recipe tables, the Esoteric Table follow-on. Matches the data: heroic 6 of each of the four dusts, legendary 12 of each Legendary dust, one base item per recipe; the 16 recipe rows (5 heroic, 11 legendary; the weapon row stands for 50 weapons each tier). Dust drop places match the data. Page quirk: the Legendary Defiled Azure Tower row names Defiled Azure Tower (not Legendary Azure Tower) as its base item. No level, favor or pack gate is stated (the Level 18+ box is the wiki's navigation grouping); no screenshot."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Unholy_Defiler_of_the_Hidden_Hand"
 read = "2026-11-04"
 note = """
@@ -87,7 +87,7 @@ note = "Whole page read: the series released with Update 61, 'they never drop in
 note = "All recipe facts are on this page. Introduced in Update 61 to upgrade Vecna Unleashed weapons and shields and create Minor Artifacts; legendary weapons can be upgraded further at the Esoteric Table in Fire Over Morgrave, which removes Taint of Evil. Upgrades Shining Reliquary <Weapon> into Defiled Reliquary <Weapon>, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Defiled Reliquary <Weapon>"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Defiled Reliquary Bastard Sword"
@@ -243,7 +243,7 @@ name = "Defiled Reliquary Warhammer"
 note = "Upgrades Azure Buckler into Defiled Azure Buckler, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Defiled Azure Buckler"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Defiled Azure Buckler"
@@ -252,7 +252,7 @@ name = "Defiled Azure Buckler"
 note = "Upgrades Azure Targe into Defiled Azure Targe, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Defiled Azure Targe"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Defiled Azure Targe"
@@ -261,7 +261,7 @@ name = "Defiled Azure Targe"
 note = "Upgrades Azure Rotella into Defiled Azure Rotella, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Defiled Azure Rotella"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Defiled Azure Rotella"
@@ -270,7 +270,7 @@ name = "Defiled Azure Rotella"
 note = "Upgrades Azure Tower into Defiled Azure Tower, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Defiled Azure Tower"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Defiled Azure Tower"
@@ -282,7 +282,7 @@ Upgrades Legendary Shining Reliquary <Weapon> into Legendary Defiled Reliquary <
 Legendary weapons can be further upgraded at the Esoteric Table in Fire Over Morgrave to a 'Truly Vile Weapon': this removes Taint of Evil (and adds Warp Souls)."""
 option = "Legendary Defiled Reliquary <Weapon>"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Legendary Defiled Reliquary Bastard Sword"
@@ -438,7 +438,7 @@ name = "Legendary Defiled Reliquary Warhammer"
 note = "Upgrades Legendary Azure Buckler into Legendary Defiled Azure Buckler, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Legendary Defiled Azure Buckler"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Legendary Defiled Azure Buckler"
@@ -447,7 +447,7 @@ name = "Legendary Defiled Azure Buckler"
 note = "Upgrades Legendary Azure Targe into Legendary Defiled Azure Targe, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Legendary Defiled Azure Targe"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Legendary Defiled Azure Targe"
@@ -456,7 +456,7 @@ name = "Legendary Defiled Azure Targe"
 note = "Upgrades Legendary Azure Rotella into Legendary Defiled Azure Rotella, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Legendary Defiled Azure Rotella"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Legendary Defiled Azure Rotella"
@@ -465,7 +465,7 @@ name = "Legendary Defiled Azure Rotella"
 note = "Upgrades Defiled Azure Tower into Legendary Defiled Azure Tower, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Legendary Defiled Azure Tower"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Legendary Defiled Azure Tower"
@@ -474,7 +474,7 @@ name = "Legendary Defiled Azure Tower"
 note = "Upgrades Legendary Study Spectacles into Desolation Spectacles, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Desolation Spectacles"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Desolation Spectacles"
@@ -483,7 +483,7 @@ name = "Desolation Spectacles"
 note = "Upgrades Legendary Eyes of Enlightenment into Eyes of Defilement, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Eyes of Defilement"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Eyes of Defilement"
@@ -492,7 +492,7 @@ name = "Eyes of Defilement"
 note = "Upgrades Legendary Mystic Monocle into Misery Monocle, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Misery Monocle"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Misery Monocle"
@@ -501,7 +501,7 @@ name = "Misery Monocle"
 note = "Upgrades Legendary Buckle of Transformation into Buckle of Assimilation, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Buckle of Assimilation"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Buckle of Assimilation"
@@ -510,7 +510,7 @@ name = "Buckle of Assimilation"
 note = "Upgrades Legendary Bladesworn Bandolier into Blade-Barbed Bandolier, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Blade-Barbed Bandolier"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Blade-Barbed Bandolier"
@@ -519,7 +519,7 @@ name = "Blade-Barbed Bandolier"
 note = "Upgrades Legendary Book-Cover Beltstrap into Beltstrap of Forbidden Tomes, a new item; no augment counterpart, and Maetrim has no augment family for this system."
 option = "Beltstrap of Forbidden Tomes"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Beltstrap of Forbidden Tomes"

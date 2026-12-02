@@ -32,8 +32,8 @@ pub use annotations::{
 pub(crate) use annotations::{EntityAnnotations, OWNER_ANNOTATION_TABLES};
 pub(crate) use build::referenced_data_icons;
 pub use build::{build_from_data, rederive_data_build_tables};
-pub(crate) use crafting::reject_repeated_step_costs;
-pub use crafting::RECIPE_COSTS_REPEATING_STEP_COSTS;
+pub(crate) use crafting::reject_repeated_group_costs;
+pub use crafting::RECIPE_COSTS_REPEATING_GROUP_COSTS;
 pub(crate) use crafting::{
     cost_reference, ingredient_id, qualified_reference_id, recipe_focus_path, recipe_set_option_id_if_set_exists,
     socket_option_set_slug, CostLineNames, CostReference,
@@ -311,7 +311,10 @@ mod tests {
         let mut identities = super::ids::StableIds::default();
         let mut copied_slot_types = super::kinds::AugmentSlotTypesFile::from_rows(&db, &annotations).unwrap();
         copied_slot_types.row.retain(|slot| {
-            systems.values().flat_map(|system| &system.step).any(|step| step.slot.as_ref() == Some(&slot.label))
+            systems
+                .values()
+                .flat_map(|system| &system.recipe_group)
+                .any(|recipe_group| recipe_group.slot.as_ref() == Some(&slot.label))
         });
         for slot in &mut copied_slot_types.row {
             slot.label.push_str(" (copy)");
@@ -346,8 +349,8 @@ mod tests {
             system.name.push_str(" Copy");
             system.family.clear();
             system.recipe.clear();
-            for step in &mut system.step {
-                if let Some(slot) = &mut step.slot {
+            for recipe_group in &mut system.recipe_group {
+                if let Some(slot) = &mut recipe_group.slot {
                     slot.push_str(" (copy)");
                 }
             }

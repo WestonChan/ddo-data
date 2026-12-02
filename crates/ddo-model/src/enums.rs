@@ -1183,7 +1183,7 @@ impl DamageCategory {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ModifierSource {
     Item,
-    CraftingStep,
+    CraftingRecipeGroup,
     SocketOption,
     Augment,
     SetBonusTier,
@@ -1207,7 +1207,7 @@ pub enum ModifierSource {
 impl ModifierSource {
     pub const ALL: &'static [ModifierSource] = &[
         Self::Item,
-        Self::CraftingStep,
+        Self::CraftingRecipeGroup,
         Self::SocketOption,
         Self::Augment,
         Self::SetBonusTier,
@@ -1231,7 +1231,7 @@ impl ModifierSource {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Item => "item",
-            Self::CraftingStep => "crafting_step",
+            Self::CraftingRecipeGroup => "crafting_recipe_group",
             Self::SocketOption => "socket_option",
             Self::Augment => "augment",
             Self::SetBonusTier => "set_bonus_tier",
@@ -1260,13 +1260,13 @@ pub enum EffectOwner {
     Augment,
     SetBonusTier,
     Feat,
-    CraftingStep,
+    CraftingRecipeGroup,
     SocketOption,
 }
 
 impl EffectOwner {
     pub const ALL: [Self; 6] =
-        [Self::Item, Self::Augment, Self::SetBonusTier, Self::Feat, Self::CraftingStep, Self::SocketOption];
+        [Self::Item, Self::Augment, Self::SetBonusTier, Self::Feat, Self::CraftingRecipeGroup, Self::SocketOption];
 
     pub fn from_table(table: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|owner| owner.table().0 == table)
@@ -1278,7 +1278,7 @@ impl EffectOwner {
             Self::Augment => "augment",
             Self::SetBonusTier => "set_bonus_tier",
             Self::Feat => "feat",
-            Self::CraftingStep => "crafting_step",
+            Self::CraftingRecipeGroup => "crafting_recipe_group",
             Self::SocketOption => "socket_option",
         }
     }
@@ -1289,7 +1289,7 @@ impl EffectOwner {
             Self::Augment => ("augment_effects", "augment_id"),
             Self::SetBonusTier => ("set_bonus_tier_effects", "tier_id"),
             Self::Feat => ("feat_effects", "feat_id"),
-            Self::CraftingStep => ("crafting_step_effects", "step_id"),
+            Self::CraftingRecipeGroup => ("crafting_recipe_group_effects", "recipe_group_id"),
             Self::SocketOption => ("socket_option_effects", "option_id"),
         }
     }

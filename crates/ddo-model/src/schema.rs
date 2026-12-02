@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 pub const SCHEMA_VERSION: i64 = 52;
 
 pub const CRAFTING_INGREDIENT_USES: &str = "SELECT cost.ingredient_id,recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE cost.ingredient_id IS NOT NULL
-            UNION SELECT cost.ingredient_id,step.system_id FROM crafting_step_costs cost JOIN crafting_steps step ON step.id=cost.step_id WHERE cost.ingredient_id IS NOT NULL
+            UNION SELECT cost.ingredient_id,recipe_group.system_id FROM crafting_recipe_group_costs cost JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id WHERE cost.ingredient_id IS NOT NULL
             UNION SELECT yields_ingredient_id,system_id FROM crafting_recipes WHERE yields_ingredient_id IS NOT NULL
             UNION SELECT gate.crafting_ingredient_id,COALESCE(gate.system_id,recipe.system_id,station.system_id) FROM crafting_unlocks gate LEFT JOIN crafting_recipes recipe ON recipe.id=gate.recipe_id LEFT JOIN crafting_system_stations station ON station.station_id=gate.station_id WHERE gate.crafting_ingredient_id IS NOT NULL AND COALESCE(gate.system_id,recipe.system_id,station.system_id) IS NOT NULL";
 
@@ -103,7 +103,7 @@ static DDL: LazyLock<String> = LazyLock::new(|| {
         .collect::<Vec<_>>()
         .join(" OR ");
     let item_rule_column = CostLineKind::ItemRule.column();
-    let upgraded_items = "SELECT step.system_id, socket.item_id FROM crafting_steps step JOIN item_augment_slots socket ON socket.slot_id = step.slot_id";
+    let upgraded_items = "SELECT recipe_group.system_id, socket.item_id FROM crafting_recipe_groups recipe_group JOIN item_augment_slots socket ON socket.slot_id = recipe_group.slot_id";
     let correction_kind = sql_in_clause(CorrectionKind::ALL.iter().map(|k| k.as_str()));
     let saga_tier = sql_in_clause(SagaTier::ALL.iter().map(|t| t.as_str()));
     let quest_series_columns = format!(
@@ -1588,7 +1588,7 @@ CREATE TABLE IF NOT EXISTS crafting_system_stations (
     PRIMARY KEY (system_id, station_id)
 );
 
-CREATE TABLE IF NOT EXISTS crafting_steps (
+CREATE TABLE IF NOT EXISTS crafting_recipe_groups (
     id INTEGER PRIMARY KEY,
     system_id INTEGER NOT NULL REFERENCES crafting_systems(id) ON DELETE CASCADE,
     sort_order INTEGER NOT NULL,
@@ -1614,11 +1614,11 @@ WITH cost_evidence AS (
     JOIN crafting_recipes recipe ON recipe.id = cost.recipe_id
     LEFT JOIN crafting_ingredients ingredient ON ingredient.id = cost.ingredient_id
     UNION ALL
-    SELECT step.system_id,
+    SELECT recipe_group.system_id,
         ({item_input_cost} OR ingredient.is_item_placeholder),
         cost.{item_rule_column} IS NOT NULL
-    FROM crafting_step_costs cost
-    JOIN crafting_steps step ON step.id = cost.step_id
+    FROM crafting_recipe_group_costs cost
+    JOIN crafting_recipe_groups recipe_group ON recipe_group.id = cost.recipe_group_id
     LEFT JOIN crafting_ingredients ingredient ON ingredient.id = cost.ingredient_id
 ), evidence AS (
     SELECT id AS crafting_system_id,
@@ -1639,8 +1639,8 @@ SELECT evidence.*,
          ELSE COALESCE(system.can_apply_to_any_item, 0) END AS can_apply_to_any_item
 FROM evidence JOIN crafting_systems system ON system.id = evidence.crafting_system_id;
 
-CREATE TABLE IF NOT EXISTS crafting_step_effects (
-    step_id INTEGER NOT NULL REFERENCES crafting_steps(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS crafting_recipe_group_effects (
+    recipe_group_id INTEGER NOT NULL REFERENCES crafting_recipe_groups(id) ON DELETE CASCADE,
     alias TEXT,
     effect_id INTEGER NOT NULL REFERENCES effects(id),
     bonus_type_id INTEGER REFERENCES bonus_types(id),
@@ -1649,17 +1649,17 @@ CREATE TABLE IF NOT EXISTS crafting_step_effects (
     sort_order INTEGER NOT NULL,
     equipment_slot_id INTEGER REFERENCES equipment_slots(id),
     CHECK ((value IS NULL) <= (value2 IS NULL)),
-    PRIMARY KEY (step_id, sort_order)
+    PRIMARY KEY (recipe_group_id, sort_order)
 );
-CREATE INDEX IF NOT EXISTS idx_crafting_step_effects_effect ON crafting_step_effects(effect_id);
+CREATE INDEX IF NOT EXISTS idx_crafting_recipe_group_effects_effect ON crafting_recipe_group_effects(effect_id);
 
-CREATE TABLE IF NOT EXISTS crafting_step_costs (
-    step_id INTEGER NOT NULL REFERENCES crafting_steps(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS crafting_recipe_group_costs (
+    recipe_group_id INTEGER NOT NULL REFERENCES crafting_recipe_groups(id) ON DELETE CASCADE,
     tier TEXT NOT NULL CHECK (tier {crafting_tier}),
     sort_order INTEGER NOT NULL,
     quantity INTEGER NOT NULL CHECK (quantity > 0),
     {crafting_cost_references},
-    PRIMARY KEY (step_id, tier, sort_order)
+    PRIMARY KEY (recipe_group_id, tier, sort_order)
 );
 
 CREATE TABLE IF NOT EXISTS item_lists (
@@ -1732,7 +1732,7 @@ CREATE TABLE IF NOT EXISTS crafting_recipes (
     id             INTEGER PRIMARY KEY,
     system_id      INTEGER NOT NULL REFERENCES crafting_systems(id) ON DELETE CASCADE,
     tier           TEXT    NOT NULL CHECK (tier {crafting_tier}),
-    step_id INTEGER REFERENCES crafting_steps(id),
+    recipe_group_id INTEGER REFERENCES crafting_recipe_groups(id),
     yields_ingredient_id INTEGER REFERENCES crafting_ingredients(id),
     grants_slot_id INTEGER REFERENCES augment_slot_types(id),   -- the socket the row adds to the item
     option         TEXT    NOT NULL,                            -- the wiki's label for the row
@@ -1766,23 +1766,23 @@ CREATE TABLE IF NOT EXISTS crafting_recipe_ingredients (
     PRIMARY KEY (recipe_id, sort_order)
 );
 
-CREATE VIEW IF NOT EXISTS crafting_recipe_step_costs
+CREATE VIEW IF NOT EXISTS crafting_recipe_inherited_costs
     (recipe_id, sort_order, {crafting_cost_columns}, tier, quantity) AS
 SELECT recipe.id, cost.sort_order, {crafting_cost_projection}, recipe.tier, cost.quantity
 FROM crafting_recipes recipe
-JOIN crafting_step_costs cost ON cost.step_id = recipe.step_id
+JOIN crafting_recipe_group_costs cost ON cost.recipe_group_id = recipe.recipe_group_id
     AND (cost.tier = recipe.tier OR (cost.tier = 'any' AND NOT EXISTS (
-        SELECT 1 FROM crafting_step_costs exact
-        WHERE exact.step_id = recipe.step_id AND exact.tier = recipe.tier
+        SELECT 1 FROM crafting_recipe_group_costs exact
+        WHERE exact.recipe_group_id = recipe.recipe_group_id AND exact.tier = recipe.tier
     )));
 
 CREATE VIEW IF NOT EXISTS crafting_recipe_effective_costs
-    (recipe_id, sort_order, {crafting_cost_columns}, tier, quantity, from_step) AS
+    (recipe_id, sort_order, {crafting_cost_columns}, tier, quantity, is_inherited) AS
 SELECT cost.recipe_id, cost.sort_order, {crafting_cost_projection}, recipe.tier, cost.quantity, 0
 FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id = cost.recipe_id
 UNION ALL
 SELECT cost.recipe_id, cost.sort_order, {crafting_cost_projection}, cost.tier, cost.quantity, 1
-FROM crafting_recipe_step_costs cost;
+FROM crafting_recipe_inherited_costs cost;
 
 CREATE TABLE IF NOT EXISTS crafting_unlocks (
     id INTEGER PRIMARY KEY,

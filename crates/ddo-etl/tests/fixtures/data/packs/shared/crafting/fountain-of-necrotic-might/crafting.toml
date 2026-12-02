@@ -4,11 +4,11 @@ page = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
 [[station]]
 name = "Fountain of Necrotic Might"
 
-[[step]]
+[[recipe_group]]
 name = "Upgradeable - Primary Augment"
 slot = "crafting: upgradeable - primary augment"
 
-[[step]]
+[[recipe_group]]
 name = "Upgradeable - Secondary Augment"
 slot = "crafting: upgradeable - secondary augment"
 

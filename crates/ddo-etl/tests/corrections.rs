@@ -5166,8 +5166,8 @@ fn removing_a_last_carrier_keeps_priced_sets_and_cleans_unreferenced_modifiers()
             let mut system =
                 fixture_wiki.crafting_systems.into_iter().find(|system| system.name == "Nearly Finished").unwrap();
             system.stations.clear();
-            system.steps.truncate(1);
-            system.steps[0].slot = Some("upgrade: tier 2".into());
+            system.recipe_groups.truncate(1);
+            system.recipe_groups[0].slot = Some("upgrade: tier 2".into());
             system.recipes[0].set_options[0].set = "Epic Duelist's Leathers (level 20)".into();
             system.recipes[0].set_options[0].name = "Epic Nimbleness".into();
             wiki.crafting_systems.push(system);

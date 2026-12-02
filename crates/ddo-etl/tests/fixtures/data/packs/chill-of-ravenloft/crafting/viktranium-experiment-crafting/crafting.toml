@@ -27,25 +27,25 @@ kind = "feat"
 feat = "Adamantine Body"
 text = "Requires Adamantine Body."
 
-[[step]]
+[[recipe_group]]
 name = "Melancholic (armor)"
 slot = "lamordia: melancholic (armor)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Bleak Alternator"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Bleak Alternator"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Dolorous (armor)"
 slot = "lamordia: dolorous (armor)"
 
-[[step]]
+[[recipe_group]]
 name = "Miserable (accessory)"
 slot = "lamordia: miserable (accessory)"
 
@@ -62,7 +62,7 @@ read = "2026-11-08"
 [[recipe]]
 option = "Melancholic Converter (Heroic)"
 tier = "heroic"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Converter (Heroic)"
@@ -72,7 +72,7 @@ level = 8
 [[recipe]]
 option = "Melancholic Converter (Legendary)"
 tier = "legendary"
-step = "Melancholic (armor)"
+recipe_group = "Melancholic (armor)"
 
 [[recipe.augment]]
 name = "Melancholic Converter (Legendary)"

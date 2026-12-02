@@ -4,11 +4,11 @@ page = "https://ddowiki.com/page/Essence_Crafting"
 [[station]]
 name = "Bound Crafting Device"
 
-[[step]]
+[[recipe_group]]
 name = "Cannith Rune Arm Prefix"
 slot = "crafting: cannith rune arm prefix"
 
-[[step]]
+[[recipe_group]]
 name = "Cannith Rune Arm Suffix"
 slot = "crafting: cannith rune arm suffix"
 

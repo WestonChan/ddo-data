@@ -5,17 +5,17 @@ upgrades_items = "Upgrades existing equipment."
 [[station]]
 name = "Magma Forge"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 1"
 slot = "crafting: thunderforged tier 1"
 
-[[step.effect]]
+[[recipe_group.effect]]
 effect = "Orb Bonus"
 bonus_type = "Orb"
 value = 10
 equipment_slot = "Off Hand"
 
-[[step.modifier]]
+[[recipe_group.modifier]]
 amount_type = "Simple"
 amounts = [0.5]
 bonus_type = "Stacking"
@@ -23,7 +23,7 @@ effect_type = "Weapon_BaseDamage"
 is_item_specific = true
 targets = ["All"]
 
-[[step.modifier]]
+[[recipe_group.modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"
 dice_damage = "Bane"
@@ -41,36 +41,36 @@ extra_types = ["WeaponOtherDamageBonusCritical"]
 is_item_specific = true
 targets = ["All"]
 
-[[step.modifier.requirement]]
+[[recipe_group.modifier.requirement]]
 items = ["Dragon"]
 req_type = "Stance"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Thunder-Forged Dwarven Ingot"
 quantity = 60
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Valor"
 quantity = 45
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 item_list = "Fixture Trade Items"
 quantity = 2
 
-[[step]]
+[[recipe_group]]
 name = "Tier 2"
 slot = "crafting: thunderforged tier 2"
 
-[[step.effect]]
+[[recipe_group.effect]]
 effect = "Orb Bonus"
 bonus_type = "Orb"
 value = 11
 equipment_slot = "Off Hand"
 
-[[step.modifier]]
+[[recipe_group.modifier]]
 amount_type = "Simple"
 amounts = [0.5]
 bonus_type = "Stacking"
@@ -78,7 +78,7 @@ effect_type = "Weapon_BaseDamage"
 is_item_specific = true
 targets = ["All"]
 
-[[step.modifier]]
+[[recipe_group.modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"
 dice_damage = "Bane"
@@ -96,21 +96,21 @@ extra_types = ["WeaponOtherDamageBonusCritical"]
 is_item_specific = true
 targets = ["All"]
 
-[[step.modifier.requirement]]
+[[recipe_group.modifier.requirement]]
 items = ["Dragon"]
 req_type = "Stance"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 3"
 slot = "crafting: thunderforged tier 3"
 
-[[step.effect]]
+[[recipe_group.effect]]
 effect = "Orb Bonus"
 bonus_type = "Orb"
 value = 12
 equipment_slot = "Off Hand"
 
-[[step.modifier]]
+[[recipe_group.modifier]]
 amount_type = "Simple"
 amounts = [0.5]
 bonus_type = "Stacking"
@@ -118,7 +118,7 @@ effect_type = "Weapon_BaseDamage"
 is_item_specific = true
 targets = ["All"]
 
-[[step.modifier]]
+[[recipe_group.modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"
 dice_damage = "Bane"
@@ -136,7 +136,7 @@ extra_types = ["WeaponOtherDamageBonusCritical"]
 is_item_specific = true
 targets = ["All"]
 
-[[step.modifier.requirement]]
+[[recipe_group.modifier.requirement]]
 items = ["Dragon"]
 req_type = "Stance"
 
@@ -154,7 +154,7 @@ read = "2026-11-08"
 [[recipe]]
 option = "Blinding Fear"
 tier = "epic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Blinding Fear"
@@ -163,7 +163,7 @@ level = 24
 [[recipe]]
 option = "Tier 1 additional cost"
 tier = "epic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.ingredient]]
 ingredient = "Thread of Fate"
@@ -172,7 +172,7 @@ quantity = 1
 [[recipe]]
 option = "Dwarvencraft Focus"
 tier = "epic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Dwarvencraft Focus"

@@ -4,7 +4,7 @@ page = "https://ddowiki.com/page/Catalyst_Crafting"
 [[station]]
 name = "Strange Catalyst Forge"
 
-[[step]]
+[[recipe_group]]
 name = "Catalyst upgrade"
 
 [[citation]]
@@ -14,7 +14,7 @@ read = "2026-10-02"
 [[recipe]]
 option = "Visor of Fraz-Urb'luu"
 tier = "heroic"
-step = "Catalyst upgrade"
+recipe_group = "Catalyst upgrade"
 
 [[recipe.item]]
 name = "Visor of Fraz-Urb'luu"

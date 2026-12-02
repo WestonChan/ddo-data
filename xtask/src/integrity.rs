@@ -99,8 +99,8 @@ const CRAFTING_SERVED_TEXT: &str = "
         SELECT name || COALESCE(' (' || variant || ')', ''), id, 'crafting_stations.place', place
         FROM crafting_stations
         UNION ALL
-        SELECT s.name || ': ' || step.name, step.id, 'crafting_steps.name', step.name
-        FROM crafting_steps step JOIN crafting_systems s ON s.id=step.system_id
+        SELECT s.name || ': ' || recipe_group.name, recipe_group.id, 'crafting_recipe_groups.name', recipe_group.name
+        FROM crafting_recipe_groups recipe_group JOIN crafting_systems s ON s.id=recipe_group.system_id
         UNION ALL
         SELECT name || COALESCE(' (' || variant || ')', ''), id, 'crafting_ingredients.source', source
         FROM crafting_ingredients
@@ -254,14 +254,14 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         ),
     ),
     IntegrityCheck::hard(
-        "crafting_options_repeat_step_base_properties",
-        "a crafting candidate never repeats a stat and bonus type granted by its step",
-        OffenderQuery::Built(crafting_options_repeat_step_base_properties),
+        "crafting_options_repeat_recipe_group_base_properties",
+        "a crafting candidate never repeats a stat and bonus type granted by its recipe group",
+        OffenderQuery::Built(crafting_options_repeat_recipe_group_base_properties),
     ),
     IntegrityCheck::hard(
-        "items_do_not_carry_step_base_properties",
-        "an item never carries the same stat, type and amount as a base line on its crafting step",
-        OffenderQuery::Built(items_do_not_carry_step_base_properties),
+        "items_do_not_carry_recipe_group_base_properties",
+        "an item never carries the same stat, type and amount as a base line on its crafting recipe group",
+        OffenderQuery::Built(items_do_not_carry_recipe_group_base_properties),
     ),
     IntegrityCheck::warn(
         "items_do_not_carry_craftable_bonuses",
@@ -270,7 +270,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ).showing_every_offender(),
     IntegrityCheck::hard(
         "crafting_recipe_augments_fit_their_socket",
-        "a recipe that yields augments names a step, and on a socketed step each yielded augment fits the socket or a mirror of it",
+        "a recipe that yields augments names a recipe group, and on a socketed recipe group each yielded augment fits the socket or a mirror of it",
         OffenderQuery::Built(crafting_recipe_augments_fit_their_socket),
     ).showing_every_offender(),
     IntegrityCheck::hard(
@@ -279,15 +279,15 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         OffenderQuery::Built(crafting_mirrors_have_matching_augments),
     ).showing_every_offender(),
     IntegrityCheck::hard(
-        "crafting_recipe_set_options_match_step_sockets",
-        "a priced option belongs to a set on its recipe's socketed step",
-        OffenderQuery::Sql("SELECT c.name || ': ' || r.option,r.id,o.name FROM crafting_recipe_set_options link JOIN crafting_recipes r ON r.id=link.recipe_id JOIN crafting_systems c ON c.id=r.system_id JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets pool ON pool.id=o.set_id LEFT JOIN crafting_steps s ON s.id=r.step_id WHERE s.slot_id IS NULL OR s.slot_id<>pool.slot_id ORDER BY c.name,r.option"),
+        "crafting_recipe_set_options_match_recipe_group_sockets",
+        "a priced option belongs to a set on its recipe's socketed recipe group",
+        OffenderQuery::Sql("SELECT c.name || ': ' || r.option,r.id,o.name FROM crafting_recipe_set_options link JOIN crafting_recipes r ON r.id=link.recipe_id JOIN crafting_systems c ON c.id=r.system_id JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets pool ON pool.id=o.set_id LEFT JOIN crafting_recipe_groups s ON s.id=r.recipe_group_id WHERE s.slot_id IS NULL OR s.slot_id<>pool.slot_id ORDER BY c.name,r.option"),
     ),
     IntegrityCheck::hard(
-        "recipe_costs_do_not_repeat_their_step_costs",
-        "no recipe line repeats a reference charged by its step at that grade",
+        "recipe_costs_do_not_repeat_their_group_costs",
+        "no recipe line repeats a reference charged by its recipe group at that grade",
         OffenderQuery::Built(|db, _| Ok(Findings {
-            offenders: Some(offenders_from_sql(db, ddo_etl::tree::RECIPE_COSTS_REPEATING_STEP_COSTS.as_str())?),
+            offenders: Some(offenders_from_sql(db, ddo_etl::tree::RECIPE_COSTS_REPEATING_GROUP_COSTS.as_str())?),
             ..Findings::default()
         })),
     ),
@@ -298,7 +298,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "item_lists_hold_the_quantity_asked",
-        "each list holds enough members for every recipe, step and vendor cost line",
+        "each list holds enough members for every recipe, recipe group and vendor cost line",
         OffenderQuery::Built(item_lists_hold_the_quantity_asked),
     ),
     IntegrityCheck::hard(
@@ -308,7 +308,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "item_lists_and_rules_are_used",
-        "each list and rule is referenced by a recipe, step or vendor cost line",
+        "each list and rule is referenced by a recipe, recipe group or vendor cost line",
         OffenderQuery::Built(item_lists_and_rules_are_used),
     ),
     IntegrityCheck::hard(
@@ -318,19 +318,19 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "crafting_text_has_no_reader_commentary",
-        "unlock text, station-link notes, label reasons, station places, step names, ingredient sources, item rule requirements and crafting system or source reasons \
+        "unlock text, station-link notes, label reasons, station places, recipe group names, ingredient sources, item rule requirements and crafting system or source reasons \
          contain no reader commentary; put source quotations and research notes in citations",
         OffenderQuery::Built(crafting_text_has_no_reader_commentary),
     ).showing_every_offender(),
     IntegrityCheck::hard(
-        "step_base_lines_scope_consistently",
-        "a step's base lines are either all equipment-scoped or all unscoped",
-        OffenderQuery::Sql("SELECT c.name || ': ' || s.name,s.id,'mixed scoped and unscoped lines' FROM crafting_steps s JOIN crafting_systems c ON c.id=s.system_id JOIN crafting_step_effects e ON e.step_id=s.id GROUP BY s.id HAVING MIN(e.equipment_slot_id IS NULL)<>MAX(e.equipment_slot_id IS NULL)"),
+        "recipe_group_base_lines_scope_consistently",
+        "a recipe group's base lines are either all equipment-scoped or all unscoped",
+        OffenderQuery::Sql("SELECT c.name || ': ' || s.name,s.id,'mixed scoped and unscoped lines' FROM crafting_recipe_groups s JOIN crafting_systems c ON c.id=s.system_id JOIN crafting_recipe_group_effects e ON e.recipe_group_id=s.id GROUP BY s.id HAVING MIN(e.equipment_slot_id IS NULL)<>MAX(e.equipment_slot_id IS NULL)"),
     ),
     IntegrityCheck::hard(
-        "steps_consuming_outputs_belong_to_systems_with_outputs",
-        "a step consuming crafted outputs belongs to a system with outputs",
-        OffenderQuery::Sql("SELECT s.name,s.id,c.name FROM crafting_steps s JOIN crafting_systems c ON c.id=s.system_id WHERE s.consumed_outputs IS NOT NULL AND NOT EXISTS (SELECT 1 FROM crafting_outputs o WHERE o.crafting_system_id=s.system_id) ORDER BY c.name,s.sort_order"),
+        "recipe_groups_consuming_outputs_belong_to_systems_with_outputs",
+        "a recipe group consuming crafted outputs belongs to a system with outputs",
+        OffenderQuery::Sql("SELECT s.name,s.id,c.name FROM crafting_recipe_groups s JOIN crafting_systems c ON c.id=s.system_id WHERE s.consumed_outputs IS NOT NULL AND NOT EXISTS (SELECT 1 FROM crafting_outputs o WHERE o.crafting_system_id=s.system_id) ORDER BY c.name,s.sort_order"),
     ),
     IntegrityCheck::hard(
         "crafting_systems_have_stations",
@@ -340,7 +340,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     IntegrityCheck::hard(
         "crafted_items_have_a_making_recipe_or_a_reason",
         "every crafted item has a making recipe, a system upgrade reason and another source, or its own reason",
-        OffenderQuery::Sql("SELECT item.name,item.id,system.name || CASE WHEN (SELECT COUNT(*) FROM crafting_recipes recipe WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY)=1 THEN '; candidate recipe: ' || (SELECT recipe.option || ' (' || recipe.tier || COALESCE(', ' || step.name,'') || ')' FROM crafting_recipes recipe LEFT JOIN crafting_steps step ON step.id=recipe.step_id WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY) ELSE '; no making recipe or applicable reason' END
+        OffenderQuery::Sql("SELECT item.name,item.id,system.name || CASE WHEN (SELECT COUNT(*) FROM crafting_recipes recipe WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY)=1 THEN '; candidate recipe: ' || (SELECT recipe.option || ' (' || recipe.tier || COALESCE(', ' || recipe_group.name,'') || ')' FROM crafting_recipes recipe LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY) ELSE '; no making recipe or applicable reason' END
             FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id JOIN crafting_systems system ON system.id=output.crafting_system_id
             WHERE output.no_recipe_reason IS NULL
               AND NOT EXISTS (SELECT 1 FROM crafting_recipe_items link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id WHERE link.item_id=item.id AND recipe.system_id=system.id)
@@ -369,8 +369,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "socket_labels_are_owned_or_declared_not_crafting",
-        "every non-colour socket label has a crafting step or a not-crafting reason, never both",
-        OffenderQuery::Sql("SELECT t.label,t.id,CASE WHEN t.not_crafting_reason IS NULL THEN 'no step or reason' ELSE 'both step and reason' END FROM augment_slot_types t WHERE t.family<>'standard' AND (t.not_crafting_reason IS NOT NULL)=EXISTS (SELECT 1 FROM crafting_steps s WHERE s.slot_id=t.id) ORDER BY t.label"),
+        "every non-colour socket label has a crafting recipe group or a not-crafting reason, never both",
+        OffenderQuery::Sql("SELECT t.label,t.id,CASE WHEN t.not_crafting_reason IS NULL THEN 'no recipe group or reason' ELSE 'both recipe group and reason' END FROM augment_slot_types t WHERE t.family<>'standard' AND (t.not_crafting_reason IS NOT NULL)=EXISTS (SELECT 1 FROM crafting_recipe_groups s WHERE s.slot_id=t.id) ORDER BY t.label"),
     ).showing_every_offender(),
     IntegrityCheck::hard(
         "crafting_systems_derive_or_state_item_facts",
@@ -400,8 +400,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
                 JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id
                 JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id
                 WHERE ingredient.is_item_placeholder
-                UNION SELECT step.system_id FROM crafting_step_costs cost
-                JOIN crafting_steps step ON step.id=cost.step_id
+                UNION SELECT recipe_group.system_id FROM crafting_recipe_group_costs cost
+                JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id
                 JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id
                 WHERE ingredient.is_item_placeholder
             ) ORDER BY system.name"),
@@ -865,7 +865,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     IntegrityCheck::warn(
         "items_have_minimum_level",
         "every item has a minimum level of 1 or more. WARN until the follow-up: the Cannith Crafted blanks take their \
-         level from the crafting step, and Quiver of Alacrity has MinLevel 0 in Maetrim's file",
+         level from the crafting recipe group, and Quiver of Alacrity has MinLevel 0 in Maetrim's file",
         OffenderQuery::Sql(
             "SELECT name, id, 'minimum level ' || COALESCE(minimum_level, 'null') FROM items \
              WHERE minimum_level IS NULL OR minimum_level < 1 ORDER BY name",
@@ -1074,7 +1074,7 @@ fn offenders_from_sql(db: &Connection, sql: &str) -> Result<Vec<Offender>> {
 
 fn item_acceptance_costs() -> String {
     let columns = CostLineKind::definition_kinds().map(CostLineKind::column).collect::<Vec<_>>().join(",");
-    ["crafting_recipe_ingredients", "crafting_step_costs", "vendor_offer_costs"]
+    ["crafting_recipe_ingredients", "crafting_recipe_group_costs", "vendor_offer_costs"]
         .map(|table| format!("SELECT {columns},quantity FROM {table}"))
         .join(" UNION ALL ")
 }
@@ -1198,10 +1198,10 @@ const SOCKET_CANDIDATE_BONUSES: &str = "candidates AS MATERIALIZED (
 )";
 
 const CRAFTING_SOCKET_MIRRORS: &str = "mirrors AS MATERIALIZED (
-    SELECT DISTINCT step.id step_id,step.slot_id socket_id,fits.slot_id mirror_id,
+    SELECT DISTINCT recipe_group.id recipe_group_id,recipe_group.slot_id socket_id,fits.slot_id mirror_id,
         socket.label || ' / ' || mirror.label labels
-    FROM crafting_steps step JOIN augment_slot_types socket ON socket.id=step.slot_id
-    JOIN crafting_recipes recipe ON recipe.step_id=step.id
+    FROM crafting_recipe_groups recipe_group JOIN augment_slot_types socket ON socket.id=recipe_group.slot_id
+    JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.id
     JOIN crafting_recipe_augments yielded ON yielded.recipe_id=recipe.id
     JOIN augment_slots fits ON fits.augment_id=yielded.augment_id
     JOIN augment_slot_types mirror ON mirror.id=fits.slot_id
@@ -1211,13 +1211,13 @@ const CRAFTING_SOCKET_MIRRORS: &str = "mirrors AS MATERIALIZED (
 fn crafting_recipe_augments_fit_their_socket(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
     let sql = format!(
         "WITH {CRAFTING_SOCKET_MIRRORS}
-        SELECT r.option,r.id,a.name || ': ' || COALESCE(t.label, 'recipe has no step')
+        SELECT r.option,r.id,a.name || ': ' || COALESCE(t.label, 'recipe has no recipe group')
         FROM crafting_recipe_augments link JOIN crafting_recipes r ON r.id=link.recipe_id
-        JOIN augments a ON a.id=link.augment_id LEFT JOIN crafting_steps s ON s.id=r.step_id
+        JOIN augments a ON a.id=link.augment_id LEFT JOIN crafting_recipe_groups s ON s.id=r.recipe_group_id
         LEFT JOIN augment_slot_types t ON t.id=s.slot_id
         WHERE s.id IS NULL OR (t.id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM augment_slots fits WHERE fits.augment_id=a.id AND fits.slot_id=t.id)
           AND NOT EXISTS (SELECT 1 FROM mirrors m JOIN augment_slots fits ON fits.slot_id=m.mirror_id
-                          WHERE m.step_id=s.id AND fits.augment_id=a.id))
+                          WHERE m.recipe_group_id=s.id AND fits.augment_id=a.id))
         ORDER BY r.option,a.name"
     );
     Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
@@ -1226,24 +1226,24 @@ fn crafting_recipe_augments_fit_their_socket(db: &Connection, _options: &Integri
 fn crafting_mirrors_have_matching_augments(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
     let sql = format!(
         "WITH {CRAFTING_SOCKET_MIRRORS}, recipe_pairs AS MATERIALIZED (
-            SELECT m.step_id,m.socket_id,m.mirror_id,m.labels,r.id,r.option,
+            SELECT m.recipe_group_id,m.socket_id,m.mirror_id,m.labels,r.id,r.option,
                 COUNT(plain.augment_id) plain_count,COUNT(artifact.augment_id) mirror_count,
                 MIN(plain.augment_id) plain_augment_id,MIN(artifact.augment_id) mirror_augment_id
-            FROM mirrors m JOIN crafting_recipes r ON r.step_id=m.step_id
+            FROM mirrors m JOIN crafting_recipes r ON r.recipe_group_id=m.recipe_group_id
             LEFT JOIN crafting_recipe_augments yielded ON yielded.recipe_id=r.id
             LEFT JOIN augment_slots plain ON plain.augment_id=yielded.augment_id AND plain.slot_id=m.socket_id
             LEFT JOIN augment_slots artifact ON artifact.augment_id=yielded.augment_id AND artifact.slot_id=m.mirror_id
-            GROUP BY m.step_id,m.socket_id,m.mirror_id,r.id
+            GROUP BY m.recipe_group_id,m.socket_id,m.mirror_id,r.id
         )
         SELECT option,id,labels || ': yield counts ' || plain_count || ' / ' || mirror_count detail
         FROM recipe_pairs WHERE plain_count<>1 OR mirror_count<>1
         UNION ALL
-        SELECT a.name,a.id,m.labels || ': exclusive augment has no recipe at the step'
+        SELECT a.name,a.id,m.labels || ': exclusive augment has no recipe at the recipe group'
         FROM mirrors m JOIN augment_slots fits ON fits.slot_id IN (m.socket_id,m.mirror_id)
         JOIN augments a ON a.id=fits.augment_id
         WHERE NOT EXISTS (SELECT 1 FROM crafting_recipes r JOIN crafting_recipe_augments yielded ON yielded.recipe_id=r.id
-                          WHERE r.step_id=m.step_id AND yielded.augment_id=a.id)
-        GROUP BY m.step_id,m.socket_id,m.mirror_id,a.id HAVING COUNT(*)=1
+                          WHERE r.recipe_group_id=m.recipe_group_id AND yielded.augment_id=a.id)
+        GROUP BY m.recipe_group_id,m.socket_id,m.mirror_id,a.id HAVING COUNT(*)=1
         UNION ALL
         SELECT p.option,p.id,p.labels || ': effect lines differ'
         FROM recipe_pairs p WHERE plain_count=1 AND mirror_count=1 AND (
@@ -1260,33 +1260,36 @@ fn crafting_mirrors_have_matching_augments(db: &Connection, _options: &Integrity
     Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
 }
 
-fn crafting_options_repeat_step_base_properties(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+fn crafting_options_repeat_recipe_group_base_properties(
+    db: &Connection,
+    _options: &IntegrityOptions,
+) -> Result<Findings> {
     let sql = format!(
         "WITH {SOCKET_CANDIDATE_BONUSES}
-        SELECT DISTINCT candidate.name,candidate.owner_id,system.name || ': ' || step.name || ': ' || stat.name
-        FROM candidates candidate JOIN crafting_steps step ON step.slot_id=candidate.slot_id
-        JOIN crafting_systems system ON system.id=step.system_id
-        JOIN owner_bonuses base ON base.owner_kind='crafting_step' AND base.owner_id=step.id
+        SELECT DISTINCT candidate.name,candidate.owner_id,system.name || ': ' || recipe_group.name || ': ' || stat.name
+        FROM candidates candidate JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id=candidate.slot_id
+        JOIN crafting_systems system ON system.id=recipe_group.system_id
+        JOIN owner_bonuses base ON base.owner_kind='crafting_recipe_group' AND base.owner_id=recipe_group.id
           AND base.stat_id=candidate.stat_id AND base.bonus_type_id IS candidate.bonus_type_id
-        JOIN effects stat ON stat.id=base.stat_id ORDER BY candidate.name,system.name,step.name,stat.name"
+        JOIN effects stat ON stat.id=base.stat_id ORDER BY candidate.name,system.name,recipe_group.name,stat.name"
     );
     Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
 }
 
-fn items_do_not_carry_step_base_properties(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+fn items_do_not_carry_recipe_group_base_properties(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
     let sql = format!(
         "WITH {ITEM_INNATE_BONUSES}
-        SELECT DISTINCT item.name,item.id,system.name || ': ' || step.name || ': ' || stat.name
+        SELECT DISTINCT item.name,item.id,system.name || ': ' || recipe_group.name || ': ' || stat.name
         FROM innate JOIN items item ON item.id=innate.item_id
         JOIN item_augment_slots socket ON socket.item_id=item.id
-        JOIN crafting_steps step ON step.slot_id=socket.slot_id
-        JOIN crafting_systems system ON system.id=step.system_id
-        JOIN owner_bonuses base ON base.owner_kind='crafting_step' AND base.owner_id=step.id
+        JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id=socket.slot_id
+        JOIN crafting_systems system ON system.id=recipe_group.system_id
+        JOIN owner_bonuses base ON base.owner_kind='crafting_recipe_group' AND base.owner_id=recipe_group.id
           AND base.stat_id=innate.stat_id AND base.bonus_type_id IS innate.bonus_type_id AND base.amount=innate.amount
-        JOIN crafting_step_effects line ON line.step_id=step.id AND line.sort_order=base.effect_link_order
+        JOIN crafting_recipe_group_effects line ON line.recipe_group_id=recipe_group.id AND line.sort_order=base.effect_link_order
         JOIN effects stat ON stat.id=base.stat_id
         WHERE line.equipment_slot_id IS NULL OR line.equipment_slot_id=item.slot_id
-        ORDER BY item.name,system.name,step.name,stat.name"
+        ORDER BY item.name,system.name,recipe_group.name,stat.name"
     );
     Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
 }

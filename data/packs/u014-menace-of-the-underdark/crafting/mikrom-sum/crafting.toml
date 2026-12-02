@@ -12,43 +12,43 @@ patron = "Purple Dragon Knights"
 value = 375
 text = "Upgrading and purchasing the named items requires 'Oversword' status (375 points) on Purple Dragon Knights patron favor"
 
-[[step]]
+[[recipe_group]]
 name = "Attuned by Heroism: Tier 1"
 slot = "crafting: attuned by heroism: tier 1 (mikrom sum)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Heroism"
 quantity = 3
 
-[[step]]
+[[recipe_group]]
 name = "Attuned by Heroism: Tier 2"
 slot = "crafting: attuned by heroism: tier 2 (mikrom sum)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Heroism"
 quantity = 5
 
-[[step]]
+[[recipe_group]]
 name = "Attuned by Heroism: Tier 3"
 slot = "crafting: attuned by heroism: tier 3"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Heroism"
 quantity = 7
 
-[[step]]
+[[recipe_group]]
 name = "Attuned by Heroism: Tier 4"
 slot = "crafting: attuned by heroism: tier 4"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Heroism"
 quantity = 10
 
-[[step]]
+[[recipe_group]]
 name = "Armor upgrade"
 slot = "crafting: upgrade"
 
@@ -58,7 +58,7 @@ read = "2026-11-04"
 note = "Whole page read: NPC infobox, Usage, Attuned to Heroism upgrade, Caught in the Web Item Upgrades table (Tiers 1 to 4), Cormyrian Dragon Armors purchase table (10 rows), Armor upgrades table (5 sets). The page states a favor gate and no level, pack, quest or feat gate; the nav template's 'Level 22+' group is a navigation listing, not a stated gate."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Mikrom_Sum"
 read = "2026-11-04"
 note = """
@@ -101,7 +101,7 @@ note = "Infobox Notes: 'one is able to upgrade and purchase various named items 
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Agony, the Knife in the Dark: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Agony, the Knife in the Dark"
@@ -111,7 +111,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Agony, the Knife in the Dark: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Agony, the Knife in the Dark"
@@ -121,7 +121,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Hemorrhaging becomes Phlebotomizing. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Agony, the Knife in the Dark: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Agony, the Knife in the Dark"
@@ -132,7 +132,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Agony, the Knife in the Dark: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Agony, the Knife in the Dark"
@@ -142,7 +142,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Antipode, Fist of the Horizon: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Antipode, Fist of the Horizon"
@@ -152,7 +152,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Antipode, Fist of the Horizon: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Antipode, Fist of the Horizon"
@@ -162,7 +162,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 weapon dice multiplier. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Antipode, Fist of the Horizon: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Antipode, Fist of the Horizon"
@@ -173,7 +173,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Antipode, Fist of the Horizon: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Antipode, Fist of the Horizon"
@@ -183,7 +183,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Balizarde, Protector of the King: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Balizarde, Protector of the King"
@@ -193,7 +193,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Balizarde, Protector of the King: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Balizarde, Protector of the King"
@@ -203,7 +203,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Hemorrhaging becomes Phlebotomizing. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Balizarde, Protector of the King: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Balizarde, Protector of the King"
@@ -214,7 +214,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Balizarde, Protector of the King: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Balizarde, Protector of the King"
@@ -224,7 +224,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Breach, The Dividing Blade: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Breach, The Dividing Blade"
@@ -234,7 +234,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Breach, The Dividing Blade: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Breach, The Dividing Blade"
@@ -244,7 +244,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Shrieking becomes Wailing. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Breach, The Dividing Blade: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Breach, The Dividing Blade"
@@ -255,7 +255,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Breach, The Dividing Blade: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Breach, The Dividing Blade"
@@ -265,7 +265,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Celestia, Brightest Star of Day: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Celestia, Brightest Star of Day"
@@ -275,7 +275,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Celestia, Brightest Star of Day: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Celestia, Brightest Star of Day"
@@ -285,7 +285,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds Banishing. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Celestia, Brightest Star of Day: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Celestia, Brightest Star of Day"
@@ -296,7 +296,7 @@ grants_slot = "green"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Green Augment Slot."
 option = "Celestia, Brightest Star of Day: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Celestia, Brightest Star of Day"
@@ -306,7 +306,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Cleaver, Hewer of Suffering: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Cleaver, Hewer of Suffering"
@@ -316,7 +316,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Cleaver, Hewer of Suffering: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Cleaver, Hewer of Suffering"
@@ -326,7 +326,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Hemorrhaging becomes Phlebotomizing. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Cleaver, Hewer of Suffering: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Cleaver, Hewer of Suffering"
@@ -337,7 +337,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Cleaver, Hewer of Suffering: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Cleaver, Hewer of Suffering"
@@ -347,7 +347,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Mornh, Hammer of the Mountains: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Mornh, Hammer of the Mountains"
@@ -357,7 +357,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Mornh, Hammer of the Mountains: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Mornh, Hammer of the Mountains"
@@ -367,7 +367,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 weapon dice multiplier. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Mornh, Hammer of the Mountains: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Mornh, Hammer of the Mountains"
@@ -378,7 +378,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Mornh, Hammer of the Mountains: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Mornh, Hammer of the Mountains"
@@ -388,7 +388,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Needle, Quill-slinger: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Needle, Quill-slinger"
@@ -398,7 +398,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Needle, Quill-slinger: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Needle, Quill-slinger"
@@ -408,7 +408,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Hemorrhaging becomes Phlebotomizing. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Needle, Quill-slinger: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Needle, Quill-slinger"
@@ -419,7 +419,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Needle, Quill-slinger: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Needle, Quill-slinger"
@@ -429,7 +429,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Nightmare, the Fallen Moon: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Nightmare, the Fallen Moon"
@@ -439,7 +439,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Nightmare, the Fallen Moon: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Nightmare, the Fallen Moon"
@@ -449,7 +449,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 weapon dice multiplier. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Nightmare, the Fallen Moon: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Nightmare, the Fallen Moon"
@@ -460,7 +460,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Nightmare, the Fallen Moon: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Nightmare, the Fallen Moon"
@@ -470,7 +470,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Pinion, Cloud-piercer: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Pinion, Cloud-piercer"
@@ -480,7 +480,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Pinion, Cloud-piercer: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Pinion, Cloud-piercer"
@@ -490,7 +490,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Shrieking becomes Wailing. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Pinion, Cloud-piercer: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Pinion, Cloud-piercer"
@@ -501,7 +501,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Pinion, Cloud-piercer: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Pinion, Cloud-piercer"
@@ -511,7 +511,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Sireth, Spear of the Sky: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Sireth, Spear of the Sky"
@@ -521,7 +521,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Sireth, Spear of the Sky: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Sireth, Spear of the Sky"
@@ -531,7 +531,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 weapon dice multiplier. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Sireth, Spear of the Sky: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Sireth, Spear of the Sky"
@@ -542,7 +542,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Sireth, Spear of the Sky: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Sireth, Spear of the Sky"
@@ -552,7 +552,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Tinah, Sword of the Sea: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Tinah, Sword of the Sea"
@@ -562,7 +562,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Tinah, Sword of the Sea: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Tinah, Sword of the Sea"
@@ -572,7 +572,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 weapon dice multiplier. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Tinah, Sword of the Sea: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Tinah, Sword of the Sea"
@@ -583,7 +583,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Tinah, Sword of the Sea: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Tinah, Sword of the Sea"
@@ -593,7 +593,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Planar Conflux. Upgraded items keep their binding (unbound items stay tradeable) and their Mythic and Reaper bonuses; on the first upgrade Attuned to Heroism becomes Attuned by Heroism: Tier 1. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Twilight, Element of Magic: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Twilight, Element of Magic"
@@ -603,7 +603,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 2: +7 enhancement bonus becomes +8 enhancement bonus. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Twilight, Element of Magic: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Twilight, Element of Magic"
@@ -613,7 +613,7 @@ quantity = 1
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds one +120 Spell Power of choice (Combustion, Glaciation, Corrosion, Magnetism, Nullification, Devotion, Radiance). Changes the item's own effects; Maetrim holds them as an item-specific option on this socket."
 option = "Twilight, Element of Magic: Attuned by Heroism Tier 3"
 tier = "epic"
-step = "Attuned by Heroism: Tier 3"
+recipe_group = "Attuned by Heroism: Tier 3"
 
 [[recipe.ingredient]]
 item = "Twilight, Element of Magic"
@@ -624,7 +624,7 @@ grants_slot = "red"
 note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red Augment Slot."
 option = "Twilight, Element of Magic: Attuned by Heroism Tier 4"
 tier = "epic"
-step = "Attuned by Heroism: Tier 4"
+recipe_group = "Attuned by Heroism: Tier 4"
 
 [[recipe.ingredient]]
 item = "Twilight, Element of Magic"
@@ -904,7 +904,7 @@ quantity = 3
 note = "Upgrades Stone Heart to join the Eveningstar Commendation item set Amaunator's Blessing, gaining Amaunator's Blessing. Maetrim holds the set as an option on this socket."
 option = "Amaunator's Blessing: Stone Heart"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Stone Heart"
@@ -918,7 +918,7 @@ quantity = 15
 note = "Upgrades Terrorweb Chitin Breastplate to join the Eveningstar Commendation item set Amaunator's Blessing, gaining Amaunator's Blessing. Maetrim holds the set as an option on this socket."
 option = "Amaunator's Blessing: Terrorweb Chitin Breastplate"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Terrorweb Chitin Breastplate"
@@ -932,7 +932,7 @@ quantity = 15
 note = "Upgrades Stone Heart to join the Eveningstar Commendation item set Battle Arcanist, gaining Battle Arcanist. Maetrim holds the set as an option on this socket."
 option = "Battle Arcanist: Stone Heart"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Stone Heart"
@@ -946,7 +946,7 @@ quantity = 15
 note = "Upgrades Spidersilk Robes to join the Eveningstar Commendation item set Battle Arcanist, gaining Battle Arcanist."
 option = "Battle Arcanist: Spidersilk Robes"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Spidersilk Robes"
@@ -960,7 +960,7 @@ quantity = 15
 note = "Upgrades Stone Heart to join the Eveningstar Commendation item set Way of the Sun Soul, gaining Way of the Sun Soul. Maetrim holds the set as an option on this socket."
 option = "Way of the Sun Soul: Stone Heart"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Stone Heart"
@@ -974,7 +974,7 @@ quantity = 15
 note = "Upgrades Spider-spun Caparison to join the Eveningstar Commendation item set Way of the Sun Soul, gaining Way of the Sun Soul."
 option = "Way of the Sun Soul: Spider-spun Caparison"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Spider-spun Caparison"
@@ -988,7 +988,7 @@ quantity = 15
 note = "Upgrades Stone Heart to join the Eveningstar Commendation item set Woodsman's Guile, gaining Woodsman's Guile. Maetrim holds the set as an option on this socket."
 option = "Woodsman's Guile: Stone Heart"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Stone Heart"
@@ -1002,7 +1002,7 @@ quantity = 15
 note = "Upgrades Hide of the Goristro to join the Eveningstar Commendation item set Woodsman's Guile, gaining Woodsman's Guile."
 option = "Woodsman's Guile: Hide of the Goristro"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Hide of the Goristro"
@@ -1016,7 +1016,7 @@ quantity = 15
 note = "Upgrades Stone Heart to join the Eveningstar Commendation item set Knight's Loyalty, gaining Knight's Loyalty. Maetrim holds the set as an option on this socket."
 option = "Knight's Loyalty: Stone Heart"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Stone Heart"
@@ -1030,7 +1030,7 @@ quantity = 15
 note = "Upgrades Terrorweb Chitin Breastplate to join the Eveningstar Commendation item set Knight's Loyalty, gaining Knight's Loyalty. Maetrim holds the set as an option on this socket."
 option = "Knight's Loyalty: Terrorweb Chitin Breastplate"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Terrorweb Chitin Breastplate"
@@ -1044,7 +1044,7 @@ quantity = 15
 note = "Upgrades Embrace of the Spider Queen to join the Eveningstar Commendation item set Knight's Loyalty, gaining Knight's Loyalty."
 option = "Knight's Loyalty: Embrace of the Spider Queen"
 tier = "epic"
-step = "Armor upgrade"
+recipe_group = "Armor upgrade"
 
 [[recipe.ingredient]]
 item = "Embrace of the Spider Queen"

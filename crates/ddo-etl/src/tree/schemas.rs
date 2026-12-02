@@ -523,7 +523,7 @@ declared_records! {
     super::kinds::class::ClassSpellSlot,
     super::kinds::class::ClassFile,
     super::kinds::clickies::Clickie,
-    super::kinds::crafting_system::CraftingStepCost,
+    super::kinds::crafting_system::CraftingRecipeGroupCost,
     super::kinds::crafting_ingredient::CraftingIngredientFile,
     super::kinds::item_list::ItemListFile,
     super::kinds::item_list::ItemListMember,
@@ -538,8 +538,8 @@ declared_records! {
     super::kinds::crafting_stations::CraftingStation,
     super::kinds::crafting_system::CraftingUnlock,
     super::kinds::crafting_system::CraftingSystemStation,
-    super::kinds::crafting_system::CraftingStep,
-    super::kinds::crafting_system::CraftingStepEffect,
+    super::kinds::crafting_system::CraftingRecipeGroup,
+    super::kinds::crafting_system::CraftingRecipeGroupEffect,
     super::kinds::crafting_system::CraftingSystemRecipeAugment,
     super::kinds::crafting_system::CraftingSystemRecipeItem,
     super::kinds::crafting_system::CraftingSystemRecipeSetOption,
@@ -788,11 +788,11 @@ mod tests {
 
     #[test]
     fn crafting_cost_records_cover_every_reference_kind() {
-        use super::crafting_system::{CraftingStepCost, CraftingSystemRecipeIngredient};
+        use super::crafting_system::{CraftingRecipeGroupCost, CraftingSystemRecipeIngredient};
         let mut missing = Vec::new();
         for (record, columns) in [
             ("CraftingSystemRecipeIngredient", CraftingSystemRecipeIngredient::column_names()),
-            ("CraftingStepCost", CraftingStepCost::column_names()),
+            ("CraftingRecipeGroupCost", CraftingRecipeGroupCost::column_names()),
         ] {
             for kind in ddo_model::enums::CostLineKind::crafting_kinds() {
                 if !columns.contains(&kind.column()) {

@@ -8,15 +8,15 @@ can_apply_to_any_item = false
 name = "Soulforge"
 note = "Transforms a raid item (with Thread of Fate and an Empty Soul Vessel) into a Bound to Account level 30 essence augment"
 
-[[step]]
+[[recipe_group]]
 name = "Essence augment"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Thread of Fate"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Empty Soul Vessel"
 quantity = 1
@@ -36,7 +36,7 @@ read = "2026-11-12"
 note = "The Soulforge altar is in the lower level of the Eberron Hall of Heroes (listed on the Hall of Heroes page). That page says everyone can enter the Halls of Heroes, which provide basic amenities to all characters; the Soulforge page names no pack. The augments it makes come from raid items (not enumerated here)."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Soulforge"
 read = "2026-11-04"
 note = """
@@ -84,7 +84,7 @@ Transforms the raid item into a Bound to Account ML 30 Yellow augment whose slot
 Yellow augment, ML 30, Bound to Account; slotted effect Invisibility Guard. The item drops in Old Baba's Hut."""
 option = "Essence of the Cloak of Strahd"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of the Cloak of Strahd"
@@ -101,7 +101,7 @@ Transforms the raid item into a Bound to Account ML 30 Yellow augment whose slot
 Yellow augment, ML 30, Bound to Account; slotted effect Nullmagic Guard. The item drops in Killing Time."""
 option = "Essence of the Nullscale Armor"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of the Nullscale Armor"
@@ -118,7 +118,7 @@ Transforms the raid item into a Bound to Account ML 30 Colorless augment whose s
 Colorless augment, ML 30, Bound to Account; slotted effect Litany of the Dead II - Ability Bonus. The item drops in Mark of Death."""
 option = "Essence of the Epic Litany of the Dead"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of the Epic Litany of the Dead"
@@ -137,7 +137,7 @@ Pays either with both The Broken Blade of Constellation and The Shattered Hilt o
 Orange augment, ML 30, Bound to Account; slotted effect Improved Destruction. The item drops in Too Hot to Handle."""
 option = "Essence of Constellation, Broken and Reforged"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of Constellation, Broken and Reforged"
@@ -158,7 +158,7 @@ Transforms the raid item into a Bound to Account ML 30 Blue augment whose slotte
 Blue augment, ML 30, Bound to Account; slotted effect Soundproof. The item drops in The Curse of Strahd."""
 option = "Essence of The Masque"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of The Masque"
@@ -175,7 +175,7 @@ Transforms the raid item into a Bound to Account ML 30 Purple augment whose slot
 Purple augment, ML 30, Bound to Account; slotted effect Improved Quelling Strikes. The item drops in Riding the Storm Out."""
 option = "Essence of the Cobalt Guard"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of the Cobalt Guard"
@@ -192,7 +192,7 @@ Transforms the raid item into a Bound to Account ML 30 Yellow augment whose slot
 Yellow augment, ML 30, Bound to Account; slotted effect Alchemical Conservation. The item drops in Project Nemesis."""
 option = "Essence of the Cracked Core"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of the Cracked Core"
@@ -209,7 +209,7 @@ Transforms the raid item into a Bound to Account ML 30 Yellow augment whose slot
 Yellow augment, ML 30, Bound to Account; slotted effect Occultation. The item drops in Temple of the Deathwyrm."""
 option = "Essence of Dark Diversion"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of Dark Diversion"
@@ -226,7 +226,7 @@ Transforms the raid item into a Bound to Account ML 30 Orange augment whose slot
 Orange augment, ML 30, Bound to Account; slotted effect Touch of the Mournlands. The item drops in Legendary Lord of Blades."""
 option = "Essence of the Spear of the Mournlands"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of the Spear of the Mournlands"
@@ -243,7 +243,7 @@ Transforms the raid item into a Bound to Account ML 30 Blue augment whose slotte
 Blue augment, ML 30, Bound to Account; slotted effect Healers Bounty. The item drops in Legendary Vision of Destruction."""
 option = "Essence of the Champion of the Twins"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of the Champion of the Twins"
@@ -260,7 +260,7 @@ Transforms the raid item into a Bound to Account ML 30 Green augment whose slott
 Green augment, ML 30, Bound to Account; slotted effect Petrification Immunity. The item drops in Defiler of the Just."""
 option = "Essence of Ultimatum"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of Ultimatum"
@@ -277,7 +277,7 @@ Transforms the raid item into a Bound to Account ML 30 Green augment whose slott
 Green augment, ML 30, Bound to Account; slotted effect Runic Revitalization. The item drops in Fire on Thunder Peak."""
 option = "Essence of the Dethek Runestone"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of the Dethek Runestone"
@@ -294,7 +294,7 @@ Transforms the raid item into a Bound to Account ML 30 Green augment whose slott
 Green augment, ML 30, Bound to Account; slotted effect Insightful Spell Lore V. The item drops in Hunt or Be Hunted."""
 option = "Essence of Pomura's Memento"
 tier = "legendary"
-step = "Essence augment"
+recipe_group = "Essence augment"
 
 [[recipe.augment]]
 name = "Essence of Pomura's Memento"

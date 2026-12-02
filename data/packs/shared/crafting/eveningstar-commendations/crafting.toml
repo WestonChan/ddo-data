@@ -21,7 +21,7 @@ note = "Trades the Purple Dragon Knights Commendation list, including Ancient Ge
 name = "Wilkan Drome"
 note = "Trades the Clerics of Amaunator Commendation list, including Ancient Gemstone Docent Upgrade: Amaunator's Blessing for 5 Clerics of Amaunator Commendations."
 
-[[step]]
+[[recipe_group]]
 name = "Ancient Gemstone Docent Upgrade"
 slot = "crafting: commendation upgrade"
 
@@ -40,13 +40,13 @@ read = "2026-11-12"
 note = "The five traders stand in Eveningstar (a public area). The commendations drop in The High Road (the page says 'Requires access to adventure pack: The High Road of Shadows') and The King's Forest (the page says 'Requires access to expansion pack: Menace of the Underdark'), as the Eveningstar Commendations page ties them to those two zones (read 2026-11-12). Each commendation's own zone was not matched."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Eveningstar_Commendations"
 read = "2026-11-04"
 note = "Item:Ancient_Gemstone (Warforged docent, ML 20, The Lost Thread end chest / Menace of the Underdark: The Darkening chain reward) lists 'Upgrades: 5 Commendation: <faction> adds <set>' (Clerics of Amaunator: Amaunator's Blessing, Druids of the King's Forest: Woodsman's Guile, Purple Dragon Knights: Knight's Loyalty, Villagers of Eveningstar: Way of the Sun Soul, War Wizards: Battle Arcanist) and 'Upgradeable? Eveningstar Commendations Traders'. The Eveningstar Commendations page lists the same five trades as 'Ancient Gemstone Docent Upgrade: <set>' for 5 of the matching commendation at each of the five faction traders (Arcton Greenwort, Relton Trapalo, Tellie Scavelman, Toregar Falmon, Wilkan Drome), no favor stated. Only Ancient Gemstone carries this label in the data. The owner is a proposed NEW system 'Eveningstar Commendations' (the traders, a page of barter lists whose only item upgrades are these five rows); the alternative is Mikrom Sum's 'Armor upgrade' step (also commendations to a set bonus, but 15 commendations plus favor at Mikrom Sum and on different armors, none of which is the Ancient Gemstone). Not merged with Mikrom Sum's 'crafting: upgrade' label."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Item:Ancient_Gemstone"
 read = "2026-11-04"
 note = "Item:Ancient_Gemstone (Warforged docent, ML 20, The Lost Thread end chest / Menace of the Underdark: The Darkening chain reward) lists 'Upgrades: 5 Commendation: <faction> adds <set>' (Clerics of Amaunator: Amaunator's Blessing, Druids of the King's Forest: Woodsman's Guile, Purple Dragon Knights: Knight's Loyalty, Villagers of Eveningstar: Way of the Sun Soul, War Wizards: Battle Arcanist) and 'Upgradeable? Eveningstar Commendations Traders'. The Eveningstar Commendations page lists the same five trades as 'Ancient Gemstone Docent Upgrade: <set>' for 5 of the matching commendation at each of the five faction traders (Arcton Greenwort, Relton Trapalo, Tellie Scavelman, Toregar Falmon, Wilkan Drome), no favor stated. Only Ancient Gemstone carries this label in the data. The owner is a proposed NEW system 'Eveningstar Commendations' (the traders, a page of barter lists whose only item upgrades are these five rows); the alternative is Mikrom Sum's 'Armor upgrade' step (also commendations to a set bonus, but 15 commendations plus favor at Mikrom Sum and on different armors, none of which is the Ancient Gemstone). Not merged with Mikrom Sum's 'crafting: upgrade' label."

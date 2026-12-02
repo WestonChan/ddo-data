@@ -4,23 +4,23 @@ page = "https://ddowiki.com/page/Slave_Lords_Crafting"
 [[station]]
 name = "Garvon"
 
-[[step]]
+[[recipe_group]]
 name = "Slavelords Bonus"
 slot = "crafting: slavelords bonus"
 
-[[step]]
+[[recipe_group]]
 name = "Slavelords Extra"
 slot = "crafting: slavelords extra"
 
-[[step]]
+[[recipe_group]]
 name = "Slavelords Prefix"
 slot = "crafting: slavelords prefix"
 
-[[step]]
+[[recipe_group]]
 name = "Slavelords Suffix"
 slot = "crafting: slavelords suffix"
 
-[[step]]
+[[recipe_group]]
 name = "Slavelords Set Bonus"
 slot = "crafting: slavelords set bonus"
 

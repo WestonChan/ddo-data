@@ -11,16 +11,16 @@ name = "Altar of Subjugation"
 note = "Combines the ring, 9 Shavarath War Trophies and an Imbued Shard of Great Power"
 variant = "Devil Battlefield"
 
-[[step]]
+[[recipe_group]]
 name = "Incredible Potential"
 slot = "crafting: incredible potential"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Imbued Shard of Great Power"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shavarath War Trophy"
 quantity = 9
@@ -43,7 +43,7 @@ read = "2026-11-12"
 note = "Its two stations are both the Altar of Subjugation: one in The Shroud raid (the Shroud page says 'Requires access to adventure pack: The Vale of Twilight') and one in the Devil Battlefield (its page says 'Requires access to adventure pack: The Devils of Shavarath'). Either altar will do, so no single pack gates it. The Incredible Potential page states no pack."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Incredible_Potential"
 read = "2026-11-04"
 note = """
@@ -56,7 +56,7 @@ focus_path = "Air:Dominion:Ethereal"
 note = "All recipes are on this page; the focus, gem and essence recipes are on Altar of Subjugation - Raw Ingredients Recipes. Each recipe also consumes a Tower of Despair raid ring with Incredible Potential. Only one effect per ring; a Yellow Dopant removes it (since Update 14). Imbued Shard of Great Power made from focus type Air, gem type Dominion, essence type Ethereal."
 option = "Magnetism 78"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Magnetism +78"
@@ -67,7 +67,7 @@ focus_path = "Earth:Dominion:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Earth, gem type Dominion, essence type Ethereal."
 option = "Corrosion 78"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Corrosion +78"
@@ -78,7 +78,7 @@ focus_path = "Fire:Dominion:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Fire, gem type Dominion, essence type Ethereal."
 option = "Combustion 78"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Combustion +78"
@@ -89,7 +89,7 @@ focus_path = "Water:Dominion:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Water, gem type Dominion, essence type Ethereal."
 option = "Glaciation 78"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Glaciation +78"
@@ -100,7 +100,7 @@ focus_path = "Negative:Dominion:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Negative, gem type Dominion, essence type Ethereal."
 option = "Nullification 78"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Nullification +78"
@@ -111,7 +111,7 @@ focus_path = "Positive:Dominion:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Positive, gem type Dominion, essence type Ethereal."
 option = "Devotion 78"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Devotion +78"
@@ -122,7 +122,7 @@ focus_path = "Air:Dominion:Material"
 note = "Imbued Shard of Great Power made from focus type Air, gem type Dominion, essence type Material. Bursts apply only to unarmed attacks and do not stack with identical handwrap effects."
 option = "Shocking Burst*"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Shocking Burst"
@@ -133,7 +133,7 @@ focus_path = "Earth:Dominion:Material"
 note = "Imbued Shard of Great Power made from focus type Earth, gem type Dominion, essence type Material. Bursts apply only to unarmed attacks and do not stack with identical handwrap effects."
 option = "Acid Burst*"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Acid Burst"
@@ -144,7 +144,7 @@ focus_path = "Fire:Dominion:Material"
 note = "Imbued Shard of Great Power made from focus type Fire, gem type Dominion, essence type Material. Bursts apply only to unarmed attacks and do not stack with identical handwrap effects."
 option = "Flaming Burst*"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Flaming Burst"
@@ -155,7 +155,7 @@ focus_path = "Water:Dominion:Material"
 note = "Imbued Shard of Great Power made from focus type Water, gem type Dominion, essence type Material. Bursts apply only to unarmed attacks and do not stack with identical handwrap effects."
 option = "Icy Burst*"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Icy Burst"
@@ -166,7 +166,7 @@ focus_path = "Negative:Dominion:Material"
 note = "Imbued Shard of Great Power made from focus type Negative, gem type Dominion, essence type Material. Bursts apply only to unarmed attacks and do not stack with identical handwrap effects."
 option = "Unholy Burst*"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Unholy Burst"
@@ -177,7 +177,7 @@ focus_path = "Positive:Dominion:Material"
 note = "Imbued Shard of Great Power made from focus type Positive, gem type Dominion, essence type Material. Bursts apply only to unarmed attacks and do not stack with identical handwrap effects."
 option = "Holy Burst*"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Holy Burst"
@@ -188,7 +188,7 @@ focus_path = "Air:Escalation:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Air, gem type Escalation, essence type Ethereal."
 option = "Insightful Charisma +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Charisma +2"
@@ -199,7 +199,7 @@ focus_path = "Earth:Escalation:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Earth, gem type Escalation, essence type Ethereal."
 option = "Insightful Wisdom +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Wisdom +2"
@@ -210,7 +210,7 @@ focus_path = "Fire:Escalation:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Fire, gem type Escalation, essence type Ethereal."
 option = "Insightful Intelligence +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Intelligence +2"
@@ -221,7 +221,7 @@ focus_path = "Water:Escalation:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Water, gem type Escalation, essence type Ethereal."
 option = "Insightful Wisdom +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Wisdom +2"
@@ -232,7 +232,7 @@ focus_path = "Negative:Escalation:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Negative, gem type Escalation, essence type Ethereal."
 option = "Insightful Intelligence +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Intelligence +2"
@@ -243,7 +243,7 @@ focus_path = "Positive:Escalation:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Positive, gem type Escalation, essence type Ethereal."
 option = "Insightful Charisma +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Charisma +2"
@@ -254,7 +254,7 @@ focus_path = "Air:Escalation:Material"
 note = "Imbued Shard of Great Power made from focus type Air, gem type Escalation, essence type Material."
 option = "Insightful Dexterity +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Dexterity +2"
@@ -265,7 +265,7 @@ focus_path = "Earth:Escalation:Material"
 note = "Imbued Shard of Great Power made from focus type Earth, gem type Escalation, essence type Material."
 option = "Insightful Constitution +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Constitution +2"
@@ -276,7 +276,7 @@ focus_path = "Fire:Escalation:Material"
 note = "Imbued Shard of Great Power made from focus type Fire, gem type Escalation, essence type Material."
 option = "Insightful Dexterity +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Dexterity +2"
@@ -287,7 +287,7 @@ focus_path = "Water:Escalation:Material"
 note = "Imbued Shard of Great Power made from focus type Water, gem type Escalation, essence type Material."
 option = "Insightful Strength +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Strength +2"
@@ -298,7 +298,7 @@ focus_path = "Negative:Escalation:Material"
 note = "Imbued Shard of Great Power made from focus type Negative, gem type Escalation, essence type Material."
 option = "Insightful Strength +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Strength +2"
@@ -309,7 +309,7 @@ focus_path = "Positive:Escalation:Material"
 note = "Imbued Shard of Great Power made from focus type Positive, gem type Escalation, essence type Material."
 option = "Insightful Constitution +2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Insightful Constitution +2"
@@ -320,7 +320,7 @@ focus_path = "Air:Opposition:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Air, gem type Opposition, essence type Ethereal."
 option = "Heightened Awareness 2 (+2 AC Insight Bonus)"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Heightened Awareness +2"
@@ -331,7 +331,7 @@ focus_path = "Earth:Opposition:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Earth, gem type Opposition, essence type Ethereal."
 option = "Heightened Awareness 2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Heightened Awareness +2"
@@ -342,7 +342,7 @@ focus_path = "Fire:Opposition:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Fire, gem type Opposition, essence type Ethereal."
 option = "Heightened Awareness 2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Heightened Awareness +2"
@@ -353,7 +353,7 @@ focus_path = "Water:Opposition:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Water, gem type Opposition, essence type Ethereal."
 option = "Heightened Awareness 2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Heightened Awareness +2"
@@ -364,7 +364,7 @@ focus_path = "Negative:Opposition:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Negative, gem type Opposition, essence type Ethereal."
 option = "Heightened Awareness 2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Heightened Awareness +2"
@@ -375,7 +375,7 @@ focus_path = "Positive:Opposition:Ethereal"
 note = "Imbued Shard of Great Power made from focus type Positive, gem type Opposition, essence type Ethereal."
 option = "Heightened Awareness 2"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "Heightened Awareness +2"
@@ -386,7 +386,7 @@ focus_path = "Air:Opposition:Material"
 note = "Imbued Shard of Great Power made from focus type Air, gem type Opposition, essence type Material."
 option = "15% Electrical Absorption"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "+15% Electrical Absorption"
@@ -397,7 +397,7 @@ focus_path = "Earth:Opposition:Material"
 note = "Imbued Shard of Great Power made from focus type Earth, gem type Opposition, essence type Material."
 option = "15% Acid Absorption"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "+15% Acid Absorption"
@@ -408,7 +408,7 @@ focus_path = "Fire:Opposition:Material"
 note = "Imbued Shard of Great Power made from focus type Fire, gem type Opposition, essence type Material."
 option = "15% Fire Absorption"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "+15% Fire Absorption"
@@ -419,7 +419,7 @@ focus_path = "Water:Opposition:Material"
 note = "Imbued Shard of Great Power made from focus type Water, gem type Opposition, essence type Material."
 option = "15% Cold Absorption"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "+15% Cold Absorption"
@@ -430,7 +430,7 @@ focus_path = "Negative:Opposition:Material"
 note = "Imbued Shard of Great Power made from focus type Negative, gem type Opposition, essence type Material."
 option = "20% Negative Energy Absorption"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "+20% Negative Absorption"
@@ -441,7 +441,7 @@ focus_path = "Positive:Opposition:Material"
 note = "Imbued Shard of Great Power made from focus type Positive, gem type Opposition, essence type Material."
 option = "+40 Healing Amplification (Equipment bonus)"
 tier = "heroic"
-step = "Incredible Potential"
+recipe_group = "Incredible Potential"
 
 [[recipe.augment]]
 name = "+40 Healing Amplification"

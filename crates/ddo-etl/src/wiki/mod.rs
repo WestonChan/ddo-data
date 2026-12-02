@@ -16,7 +16,7 @@ pub use crafting::{
     CraftingIngredient, CraftingRecipe, CraftingSourceReason, CraftingStation, CraftingSystem, CraftingSystemStation,
     CraftingUnlock, IngredientCost,
 };
-pub use crafting::{CraftingRecipeSetOption, CraftingStep, CraftingStepCost, CraftingStepEffect};
+pub use crafting::{CraftingRecipeGroup, CraftingRecipeGroupCost, CraftingRecipeGroupEffect, CraftingRecipeSetOption};
 pub use events::WikiEvent;
 pub use items::{WikiArmorStats, WikiItem, WikiItemEffect, WikiWeaponStats};
 pub use quest_loot::{DescribedListedDrop, ListedDrop, QuestLoot, RareDrop, RareDropInChest};

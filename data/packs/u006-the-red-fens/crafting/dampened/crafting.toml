@@ -21,10 +21,10 @@ note = "The cleansed items are upgraded to their Epic versions here; the recipes
 name = "Altar of Legendary Rituals"
 note = "The Epic items are upgraded to their Legendary versions here (all but the wand); the recipes are Legendary Crafting's."
 
-[[step]]
+[[recipe_group]]
 name = "Item upgrade"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Token of Vulkoor"
 quantity = 1
@@ -35,7 +35,7 @@ read = "2026-11-04"
 note = "Whole page. Not stated: level, favor, pack, feat or a quest gate (the navigation box says Level 8+, not used; the Red Fens location is stated but no pack requirement). Dampened items are found in end chests of their quests, more often on higher difficulties; The Last Stand drops none. Base and upgraded items are ML 5 to 7."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Dampened"
 read = "2026-11-04"
 note = """
@@ -79,7 +79,7 @@ Cleanses Dampened Cacophonic Verge (drops in The Claw of Vulkoor: Sonic Blast, 5
 Consumes Dampened Cacophonic Verge (dropped in The Claw of Vulkoor) plus 1 Token of Vulkoor; gives the cleansed upgrade version."""
 option = "Cacophonic Verge (Wand)"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Cacophonic Verge"
@@ -95,7 +95,7 @@ Cleanses Dampened Shatterbow (drops in The Claw of Vulkoor: Dampened, +1 Enhance
 Consumes Dampened Shatterbow (dropped in The Claw of Vulkoor) plus 1 Token of Vulkoor; gives the cleansed upgrade version."""
 option = "Shatterbow (Longbow)"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Shatterbow"
@@ -111,7 +111,7 @@ Cleanses Dampened Robe of Dissonance (drops in Fathom the Depths: Dampened, Soni
 Consumes Dampened Robe of Dissonance (dropped in Fathom the Depths) plus 1 Token of Vulkoor; gives the cleansed upgrade version."""
 option = "Robe of Dissonance (Robe)"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Robe of Dissonance"
@@ -127,7 +127,7 @@ Cleanses Dampened Frozen Plate (drops in Into the Deep: +3 Enhancement Bonus, Da
 Consumes Dampened Frozen Plate (dropped in Into the Deep) plus 1 Token of Vulkoor; gives the cleansed upgrade version."""
 option = "Frozen Plate (Full Plate)"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Frozen Plate"
@@ -143,7 +143,7 @@ Cleanses Dampened Greatclub of the Scrag (drops in Into the Deep: [1d10], Dampen
 Consumes Dampened Greatclub of the Scrag (dropped in Into the Deep) plus 1 Token of Vulkoor; gives the cleansed upgrade version."""
 option = "Greatclub of the Scrag (Greatclub)"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Greatclub of the Scrag"

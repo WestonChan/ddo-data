@@ -107,8 +107,8 @@ database_record! {
 database_record! {
     #[derive(Debug, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
-    pub(crate) struct CraftingStepEffect in "crafting_step_effects" {
-        keys { step_id: i64, sort_order: i64 }
+    pub(crate) struct CraftingRecipeGroupEffect in "crafting_recipe_group_effects" {
+        keys { recipe_group_id: i64, sort_order: i64 }
         fields {
             effect: String => effect_id [reference "effects"],
             #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -128,7 +128,7 @@ database_record! {
 database_record! {
     #[derive(Debug, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
-    pub(crate) struct CraftingStep in "crafting_steps" {
+    pub(crate) struct CraftingRecipeGroup in "crafting_recipe_groups" {
         keys { id: Option<i64>, system_id: i64, sort_order: i64 }
         fields {
             name: String => name,
@@ -141,11 +141,11 @@ database_record! {
         }
         attached {
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
-            effect: Vec<CraftingStepEffect>,
+            effect: Vec<CraftingRecipeGroupEffect>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             modifier: Vec<crate::tree::Modifier>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
-            cost: Vec<CraftingStepCost>,
+            cost: Vec<CraftingRecipeGroupCost>,
         }
     }
 }
@@ -207,9 +207,9 @@ database_record! {
 database_record! {
     #[derive(Debug, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
-    pub(crate) struct CraftingStepCost in "crafting_step_costs" {
+    pub(crate) struct CraftingRecipeGroupCost in "crafting_recipe_group_costs" {
         context { reference: &crate::tree::CostReference }
-        keys { step_id: i64, sort_order: i64 }
+        keys { recipe_group_id: i64, sort_order: i64 }
         fields {
             tier: String => tier,
             #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -224,7 +224,7 @@ database_record! {
         }
         projected {
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            variant: Option<String> => "COALESCE((SELECT variant FROM crafting_ingredients WHERE id=crafting_step_costs.ingredient_id),(SELECT variant FROM items WHERE id=crafting_step_costs.item_id))",
+            variant: Option<String> => "COALESCE((SELECT variant FROM crafting_ingredients WHERE id=crafting_recipe_group_costs.ingredient_id),(SELECT variant FROM items WHERE id=crafting_recipe_group_costs.item_id))",
         }
     }
 }
@@ -261,7 +261,7 @@ database_record! {
     #[serde(deny_unknown_fields)]
     pub(crate) struct CraftingSystemRecipe in "crafting_recipes" {
         context { yields_ingredient_id: Option<i64> }
-        keys { id: Option<i64>, system_id: i64, sort_order: i64, step_id: Option<i64> }
+        keys { id: Option<i64>, system_id: i64, sort_order: i64, recipe_group_id: Option<i64> }
         fields {
             #[serde(default, skip_serializing_if = "Option::is_none")]
             yields_ingredient: Option<String> => yields_ingredient_id [resolved_reference "crafting_ingredients" yields_ingredient_id],
@@ -278,7 +278,7 @@ database_record! {
             #[serde(default, skip_serializing_if = "Option::is_none")]
             yields_variant: Option<String> => "(SELECT variant FROM crafting_ingredients WHERE id=crafting_recipes.yields_ingredient_id)",
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            step: Option<String> => "(SELECT name FROM crafting_steps WHERE id = crafting_recipes.step_id)",
+            recipe_group: Option<String> => "(SELECT name FROM crafting_recipe_groups WHERE id = crafting_recipes.recipe_group_id)",
         }
         attached {
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -320,7 +320,7 @@ database_record! {
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             unlock: Vec<CraftingUnlock>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
-            step: Vec<CraftingStep>,
+            recipe_group: Vec<CraftingRecipeGroup>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             family: Vec<CraftingSystemFamily>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -360,41 +360,45 @@ impl CraftingSystemFile {
             let system = files.get_mut(&system_id).context("station link has no system")?;
             system.station.push(station);
         }
-        let mut steps = db.prepare(&format!(
-            "SELECT {} FROM crafting_steps ORDER BY system_id,sort_order",
-            CraftingStep::select_columns()
+        let mut recipe_groups = db.prepare(&format!(
+            "SELECT {} FROM crafting_recipe_groups ORDER BY system_id,sort_order",
+            CraftingRecipeGroup::select_columns()
         ))?;
-        let mut step_locations = std::collections::BTreeMap::new();
-        for row in steps.query_map([], |row| {
-            Ok((row.get::<_, i64>("system_id")?, row.get::<_, i64>("id")?, CraftingStep::from_row(row)?))
+        let mut recipe_group_locations = std::collections::BTreeMap::new();
+        for row in recipe_groups.query_map([], |row| {
+            Ok((row.get::<_, i64>("system_id")?, row.get::<_, i64>("id")?, CraftingRecipeGroup::from_row(row)?))
         })? {
-            let (system_id, id, step) = row?;
-            let system = files.get_mut(&system_id).context("crafting step has no system")?;
-            step_locations.insert(id, (system_id, system.step.len()));
-            system.step.push(step);
+            let (system_id, id, recipe_group) = row?;
+            let system = files.get_mut(&system_id).context("crafting recipe group has no system")?;
+            recipe_group_locations.insert(id, (system_id, system.recipe_group.len()));
+            system.recipe_group.push(recipe_group);
         }
         let mut lines = db.prepare(&format!(
-            "SELECT {} FROM crafting_step_effects ORDER BY step_id,sort_order",
-            CraftingStepEffect::select_columns()
+            "SELECT {} FROM crafting_recipe_group_effects ORDER BY recipe_group_id,sort_order",
+            CraftingRecipeGroupEffect::select_columns()
         ))?;
-        for row in lines.query_map([], |row| Ok((row.get::<_, i64>("step_id")?, CraftingStepEffect::from_row(row)?)))? {
+        for row in lines.query_map([], |row| {
+            Ok((row.get::<_, i64>("recipe_group_id")?, CraftingRecipeGroupEffect::from_row(row)?))
+        })? {
             let (id, line) = row?;
-            let (system_id, position) = step_locations[&id];
-            files.get_mut(&system_id).unwrap().step[position].effect.push(line);
+            let (system_id, position) = recipe_group_locations[&id];
+            files.get_mut(&system_id).unwrap().recipe_group[position].effect.push(line);
         }
         let mut costs = db.prepare(&format!(
-            "SELECT {} FROM crafting_step_costs ORDER BY step_id,sort_order",
-            CraftingStepCost::select_columns()
+            "SELECT {} FROM crafting_recipe_group_costs ORDER BY recipe_group_id,sort_order",
+            CraftingRecipeGroupCost::select_columns()
         ))?;
-        for row in costs.query_map([], |row| Ok((row.get::<_, i64>("step_id")?, CraftingStepCost::from_row(row)?)))? {
+        for row in costs
+            .query_map([], |row| Ok((row.get::<_, i64>("recipe_group_id")?, CraftingRecipeGroupCost::from_row(row)?)))?
+        {
             let (id, cost) = row?;
-            let (system_id, position) = step_locations[&id];
-            files.get_mut(&system_id).unwrap().step[position].cost.push(cost);
+            let (system_id, position) = recipe_group_locations[&id];
+            files.get_mut(&system_id).unwrap().recipe_group[position].cost.push(cost);
         }
-        for (id, (system_id, position)) in &step_locations {
-            files.get_mut(system_id).unwrap().step[*position].modifier =
-                modifiers.remove(&("crafting_step".into(), *id)).unwrap_or_default();
-            files.get_mut(system_id).unwrap().step[*position]
+        for (id, (system_id, position)) in &recipe_group_locations {
+            files.get_mut(system_id).unwrap().recipe_group[*position].modifier =
+                modifiers.remove(&("crafting_recipe_group".into(), *id)).unwrap_or_default();
+            files.get_mut(system_id).unwrap().recipe_group[*position]
                 .cost
                 .sort_by_key(|cost| ddo_model::enums::CraftingTier::sort_key(&cost.tier));
         }
@@ -509,9 +513,10 @@ impl CraftingSystemFile {
         let identity = super::super::slug(&self.name);
         let id = ids.issue("crafting_systems", &identity, path)?;
         self.insert(db, id, &identity)?;
-        for (position, step) in self.step.iter().enumerate() {
-            step.insert(db, None, id, position as i64)
-                .map_err(|error| anyhow::anyhow!("{}: step {:?}: {error:#}", path.display(), step.name))?;
+        for (position, recipe_group) in self.recipe_group.iter().enumerate() {
+            recipe_group.insert(db, None, id, position as i64).map_err(|error| {
+                anyhow::anyhow!("{}: recipe group {:?}: {error:#}", path.display(), recipe_group.name)
+            })?;
         }
         for family in &self.family {
             family.insert(db, id)?;
@@ -541,21 +546,21 @@ impl CraftingSystemFile {
             unlock.write_unlock(db, CraftingUnlockOwner::System(id), position as i64)?;
             count += 1;
         }
-        for step in &self.step {
-            let step_id: i64 = db.query_row(
-                "SELECT id FROM crafting_steps WHERE system_id=?1 AND name=?2",
-                rusqlite::params![id, step.name],
+        for recipe_group in &self.recipe_group {
+            let recipe_group_id: i64 = db.query_row(
+                "SELECT id FROM crafting_recipe_groups WHERE system_id=?1 AND name=?2",
+                rusqlite::params![id, recipe_group.name],
                 |row| row.get(0),
             )?;
-            for (position, line) in step.effect.iter().enumerate() {
-                line.insert(db, step_id, position as i64)?;
+            for (position, line) in recipe_group.effect.iter().enumerate() {
+                line.insert(db, recipe_group_id, position as i64)?;
                 count += 1;
             }
-            for (position, modifier) in step.modifier.iter().enumerate() {
-                count += modifier.write_modifier(db, "crafting_step", step_id, position as i64)?;
+            for (position, modifier) in recipe_group.modifier.iter().enumerate() {
+                count += modifier.write_modifier(db, "crafting_recipe_group", recipe_group_id, position as i64)?;
             }
             let mut cost_positions = std::collections::BTreeMap::new();
-            for cost in &step.cost {
+            for cost in &recipe_group.cost {
                 let reference = crate::tree::crafting::cost_reference(
                     db,
                     crate::tree::CostLineNames {
@@ -568,29 +573,32 @@ impl CraftingSystemFile {
                     false,
                 )?;
                 let position = cost_positions.entry(&cost.tier).or_insert(0_i64);
-                cost.insert(db, &reference, step_id, *position)?;
+                cost.insert(db, &reference, recipe_group_id, *position)?;
                 *position += 1;
                 count += 1;
             }
         }
         for (position, recipe) in self.recipe.iter().enumerate() {
-            let step_id = recipe
-                .step
+            let recipe_group_id = recipe
+                .recipe_group
                 .as_ref()
                 .map(|name| {
                     use rusqlite::OptionalExtension;
                     db.query_row(
-                        "SELECT id FROM crafting_steps WHERE system_id=?1 AND name=?2",
+                        "SELECT id FROM crafting_recipe_groups WHERE system_id=?1 AND name=?2",
                         rusqlite::params![id, name],
                         |row| row.get::<_, i64>(0),
                     )
                     .optional()?
                     .with_context(|| {
                         format!(
-                            "{}: recipe step {name:?} matched 0 rows; nearest: {}",
+                            "{}: recipe group {name:?} matched 0 rows; nearest: {}",
                             path.display(),
-                            crate::tree::schemas::nearest_names(name, self.step.iter().map(|step| step.name.as_str()))
-                                .join(", ")
+                            crate::tree::schemas::nearest_names(
+                                name,
+                                self.recipe_group.iter().map(|recipe_group| recipe_group.name.as_str())
+                            )
+                            .join(", ")
                         )
                     })
                 })
@@ -600,12 +608,12 @@ impl CraftingSystemFile {
                 .as_deref()
                 .map(|name| crate::tree::crafting::ingredient_id(db, name, recipe.yields_variant.as_deref()))
                 .transpose()?;
-            recipe.insert(db, yielded_ingredient, None, id, position as i64, step_id)?;
+            recipe.insert(db, yielded_ingredient, None, id, position as i64, recipe_group_id)?;
             let recipe_id = db.last_insert_rowid();
             for option in &recipe.set_option {
                 let option_id = crate::tree::crafting::recipe_set_option_id(
                     db,
-                    step_id,
+                    recipe_group_id,
                     &option.option_set,
                     option.set_variant.as_deref(),
                     &option.name,
@@ -662,7 +670,7 @@ impl CraftingSystemFile {
                 cost.insert(db, &reference, recipe_id, position as i64)?;
                 count += 1;
             }
-            crate::tree::reject_repeated_step_costs(db, recipe_id)?;
+            crate::tree::reject_repeated_group_costs(db, recipe_id)?;
         }
         Ok(count)
     }

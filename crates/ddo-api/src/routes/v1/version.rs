@@ -101,7 +101,7 @@ const COUNTED_ROWS: &[(&str, &str)] = &[
     ("feat_effects", "feat_effects"),
     ("socket_option_effects", "socket_option_effects"),
     ("crafting_systems", "crafting_systems"),
-    ("crafting_steps", "crafting_steps"),
+    ("crafting_steps", "crafting_recipe_groups"),
     ("crafting_stations", "crafting_stations"),
     ("socket_option_sets", "socket_option_sets"),
     ("crafting_recipes", "crafting_recipes"),

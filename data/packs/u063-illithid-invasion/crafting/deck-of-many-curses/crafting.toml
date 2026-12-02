@@ -12,11 +12,11 @@ Used from the inventory: the Deck (made by turning in 12 each of Accursed, Uncan
 
 Makes Deck of Many Curses."""
 
-[[step]]
+[[recipe_group]]
 name = "Deck Curse"
 slot = "crafting: deck curse"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Deck of Many Curses"
 quantity = 1
@@ -33,7 +33,7 @@ Whole page read. The 93 curses on the page match the data's 93 curse recipes by 
 The page names no crafting device."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
 read = "2026-11-04"
 note = """
@@ -75,7 +75,7 @@ quantity = 12
 note = "Random outcome; +1 Fortune Bonus to Strength; rarity Common."
 option = "Curse of Minor Strength"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Strength"
@@ -85,7 +85,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Strength; rarity Uncommon."
 option = "Curse of Major Strength"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Strength"
@@ -95,7 +95,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Dexterity; rarity Common."
 option = "Curse of Minor Dexterity"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Dexterity"
@@ -105,7 +105,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Dexterity; rarity Uncommon."
 option = "Curse of Major Dexterity"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Dexterity"
@@ -115,7 +115,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Constitution; rarity Common."
 option = "Curse of Minor Constitution"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Constitution"
@@ -125,7 +125,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Constitution; rarity Uncommon."
 option = "Curse of Major Constitution"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Constitution"
@@ -135,7 +135,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Intelligence; rarity Common."
 option = "Curse of Minor Intelligence"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Intelligence"
@@ -145,7 +145,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Intelligence; rarity Uncommon."
 option = "Curse of Major Intelligence"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Intelligence"
@@ -155,7 +155,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Wisdom; rarity Common."
 option = "Curse of Minor Wisdom"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Wisdom"
@@ -165,7 +165,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Wisdom; rarity Uncommon."
 option = "Curse of Major Wisdom"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Wisdom"
@@ -175,7 +175,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Charisma; rarity Common."
 option = "Curse of Minor Charisma"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Charisma"
@@ -185,7 +185,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Charisma; rarity Uncommon."
 option = "Curse of Major Charisma"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Charisma"
@@ -195,7 +195,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Fortitude Saving Throws; rarity Common."
 option = "Curse of Minor Fortitude"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Fortitude"
@@ -205,7 +205,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Fortitude Saving Throws; rarity Uncommon."
 option = "Curse of Major Fortitude"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Fortitude"
@@ -215,7 +215,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Reflex Saving Throws; rarity Common."
 option = "Curse of Minor Reflexes"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Reflexes"
@@ -225,7 +225,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Reflex Saving Throws; rarity Uncommon."
 option = "Curse of Major Reflexes"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Reflexes"
@@ -235,7 +235,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Will Saving Throws; rarity Common."
 option = "Curse of Minor Will"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Will"
@@ -245,7 +245,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Will Saving Throws; rarity Uncommon."
 option = "Curse of Major Will"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Will"
@@ -255,7 +255,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Physical Resistance Rating; rarity Common."
 option = "Curse of Minor Sheltering"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Sheltering"
@@ -265,7 +265,7 @@ level = 1
 note = "Random outcome; +5 Fortune Bonus to Physical Resistance Rating; rarity Uncommon."
 option = "Curse of Major Sheltering"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Sheltering"
@@ -275,7 +275,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Magical Resistance Rating; rarity Common."
 option = "Curse of Minor Warding"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Warding"
@@ -285,7 +285,7 @@ level = 1
 note = "Random outcome; +5 Fortune Bonus to Magical Resistance Rating; rarity Uncommon."
 option = "Curse of Major Warding"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Warding"
@@ -295,7 +295,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Attack and Damage; rarity Common."
 option = "Curse of Minor Prowess"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Prowess"
@@ -305,7 +305,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Attack and Damage; rarity Uncommon."
 option = "Curse of Major Prowess"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Prowess"
@@ -315,7 +315,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Ranged Power; rarity Common."
 option = "Curse of Minor Archery"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Archery"
@@ -325,7 +325,7 @@ level = 1
 note = "Random outcome; +5 Fortune Bonus to Ranged Power; rarity Uncommon."
 option = "Curse of Major Archery"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Archery"
@@ -335,7 +335,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Melee Power; rarity Common."
 option = "Curse of the Minor Combatant"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Minor Combatant"
@@ -345,7 +345,7 @@ level = 1
 note = "Random outcome; +5 Fortune Bonus to Melee Power; rarity Uncommon."
 option = "Curse of the Major Combatant"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Major Combatant"
@@ -355,7 +355,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Tactical Feat DCs; rarity Common."
 option = "Curse of the Minor Tactician"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Minor Tactician"
@@ -365,7 +365,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Tactical Feat DCs; rarity Uncommon."
 option = "Curse of the Major Tactician"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Major Tactician"
@@ -375,7 +375,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Assassinate DCs; rarity Common."
 option = "Curse of the Minor Assassin"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Minor Assassin"
@@ -385,7 +385,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Assassinate DCs; rarity Uncommon."
 option = "Curse of the Major Assassin"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Major Assassin"
@@ -395,7 +395,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Sneak Attack Dice; rarity Common."
 option = "Curse of Minor Betrayal"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Betrayal"
@@ -405,7 +405,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Sneak Attack Dice; rarity Uncommon."
 option = "Curse of Major Betrayal"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Betrayal"
@@ -415,7 +415,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Imbue Dice; rarity Uncommon."
 option = "Curse of Minor Imbuement"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Imbuement"
@@ -425,7 +425,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Imbue Dice; rarity Rare."
 option = "Curse of Major Imbuement"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Imbuement"
@@ -435,7 +435,7 @@ level = 1
 note = "Random outcome; +4 Fortune Bonus to Universal Spell Power; rarity Common."
 option = "Curse of Minor Spellwork"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Spellwork"
@@ -445,7 +445,7 @@ level = 1
 note = "Random outcome; +10 Fortune Bonus to Universal Spell Power; rarity Uncommon."
 option = "Curse of Major Spellwork"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Spellwork"
@@ -455,7 +455,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Breath Attack DCs; rarity Common."
 option = "Curse of Minor Breath"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Breath"
@@ -465,7 +465,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Breath Attack DCs; rarity Uncommon."
 option = "Curse of Major Breath"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Breath"
@@ -475,7 +475,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Rune Arm DCs; rarity Common."
 option = "Curse of Minor Technica"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Technica"
@@ -485,7 +485,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Rune Arm DCs; rarity Uncommon."
 option = "Curse of Major Technica"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Technica"
@@ -495,7 +495,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Search and Spot; rarity Common."
 option = "Curse of Minor Perception"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Perception"
@@ -505,7 +505,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Search and Spot; rarity Uncommon."
 option = "Curse of Major Perception"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Perception"
@@ -515,7 +515,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Open Lock and Disable Device; rarity Common."
 option = "Curse of Minor Mechanics"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Mechanics"
@@ -525,7 +525,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Open Lock and Disable Device; rarity Uncommon."
 option = "Curse of Major Mechanics"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Mechanics"
@@ -535,7 +535,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Hide and Move Silently; rarity Common."
 option = "Curse of Minor Obscurity"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Obscurity"
@@ -545,7 +545,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Hide and Move Silently; rarity Uncommon."
 option = "Curse of Major Obscurity"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Obscurity"
@@ -555,7 +555,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Spellcraft and Concentration; rarity Common."
 option = "Curse of Minor Arcana"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Arcana"
@@ -565,7 +565,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Spellcraft and Concentration; rarity Uncommon."
 option = "Curse of Major Arcana"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Arcana"
@@ -575,7 +575,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Heal and Repair; rarity Common."
 option = "Curse of Minor Renewal"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Renewal"
@@ -585,7 +585,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Heal and Repair; rarity Uncommon."
 option = "Curse of Major Renewal"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Renewal"
@@ -595,7 +595,7 @@ level = 1
 note = "Random outcome; The power of some effects on this item has been increased as if it were one level higher; rarity Uncommon."
 option = "Curse of Minor Masterworks"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Minor Masterworks"
@@ -605,7 +605,7 @@ level = 1
 note = "Random outcome; The power of some effects on this item has been increased as if it were two levels higher; rarity Rare."
 option = "Curse of Major Masterworks"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Major Masterworks"
@@ -615,7 +615,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Strength, Dexterity, and Constitution; rarity Uncommon."
 option = "Curse of the Power of Body"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Power of Body"
@@ -625,7 +625,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Intelligence, Wisdom, and Charisma; rarity Uncommon."
 option = "Curse of the Power of Mind"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Power of Mind"
@@ -635,7 +635,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Abjuration DCs; rarity Common."
 option = "Curse of the Abjurer"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Abjurer"
@@ -645,7 +645,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Conjuration DCs; rarity Common."
 option = "Curse of the Conjurer"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Conjurer"
@@ -655,7 +655,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Enchantment DCs; rarity Common."
 option = "Curse of the Enchanter"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Enchanter"
@@ -665,7 +665,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Evocation DCs; rarity Common."
 option = "Curse of the Evoker"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Evoker"
@@ -675,7 +675,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Illusion DCs; rarity Common."
 option = "Curse of the Illusionist"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Illusionist"
@@ -685,7 +685,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Necromancy DCs; rarity Common."
 option = "Curse of the Necromancer"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Necromancer"
@@ -695,7 +695,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Transmutation DCs; rarity Common."
 option = "Curse of the Transmuter"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Transmuter"
@@ -705,7 +705,7 @@ level = 1
 note = "Random outcome; +5 Fortune Bonus to Acid Spell Power, +1% Fortune Bonus to Acid Absorption, +3 Fortune Bonus to Acid Resistance; rarity Uncommon."
 option = "Curse of the Caustic One"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Caustic One"
@@ -715,7 +715,7 @@ level = 1
 note = "Random outcome; +5 Fortune Bonus to Electric Spell Power, +1% Fortune Bonus to Electric Absorption, +3 Fortune Bonus to Electric Resistance; rarity Uncommon."
 option = "Curse of the Voltaic Way"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Voltaic Way"
@@ -725,7 +725,7 @@ level = 1
 note = "Random outcome; +5 Fortune Bonus to Cold Spell Power, +1% Fortune Bonus to Cold Absorption, +3 Fortune Bonus to Cold Resistance; rarity Uncommon."
 option = "Curse of the Icebreaker"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Icebreaker"
@@ -735,7 +735,7 @@ level = 1
 note = "Random outcome; +5 Fortune Bonus to Fire Spell Power, +1% Fortune Bonus to Fire Absorption, +3 Fortune Bonus to Fire Resistance; rarity Uncommon."
 option = "Curse of the Flametouched"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Flametouched"
@@ -745,7 +745,7 @@ level = 1
 note = "Random outcome; +2% Fortune Bonus to Spell Crit Damage; rarity Rare."
 option = "Curse of Uncontrollable Energy"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Uncontrollable Energy"
@@ -755,7 +755,7 @@ level = 1
 note = "Random outcome; +1 Fortune Bonus to Pact Dice; rarity Uncommon."
 option = "Curse of the Pact"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Pact"
@@ -765,7 +765,7 @@ level = 1
 note = "Random outcome; If the item is a weapon, it is always considered a Favored Weapon. Additionally, +4 Fortune Bonus to PRR, +1% Fortune Bonus to Acid, Cold, and Electricity Absorption, and +1 Fortune Bonus to Saves vs. Spells; rarity Rare."
 option = "Curse of Divine Fortune"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Divine Fortune"
@@ -775,7 +775,7 @@ level = 1
 note = "Random outcome; This item is now worth 10,000 Sentient XP and its sale value has increased by 100,000 Platinum. Note: This particular curse is slightly detrimental on a Bound item from Essence Crafting, which cannot be sold or fed to a Sentient Weapon, and will have its repair costs drastically increased; rarity Rare."
 option = "Curse of the Sentient's Meal"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Sentient's Meal"
@@ -785,7 +785,7 @@ level = 1
 note = "Random outcome; +2% Fortune Bonus to Damage vs. Helpless targets; rarity Rare."
 option = "Curse of Cruelty"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Cruelty"
@@ -795,7 +795,7 @@ level = 1
 note = "Random outcome; +2% Fortune Bonus to Dodge Cap, +2 Fortune Bonus to Maximum Dexterity Bonus of equipped armor; rarity Rare."
 option = "Curse of Intangibility"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Intangibility"
@@ -805,7 +805,7 @@ level = 1
 note = "Random outcome; +3% Fortune Bonus to Rune Arm Charge Rate, -3% Fortune Bonus to Rune Arm Cooldown Rate, +3 Fortune Bonus to Repair Amplification; rarity Rare."
 option = "Curse of the Mechanical Marvel"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Mechanical Marvel"
@@ -815,7 +815,7 @@ level = 1
 note = "Random outcome; +2% Fortune Bonus to Maximum Hit Points, +3% Fortune Bonus to Armor Class; rarity Rare."
 option = "Curse of the Unstoppable One"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Unstoppable One"
@@ -825,7 +825,7 @@ level = 1
 note = "Random outcome; While under the effects of any Action Boost, you gain a +6 Fortune Bonus to Strength; rarity Rare."
 option = "Curse of Unparalleled Might"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Unparalleled Might"
@@ -835,7 +835,7 @@ level = 1
 note = "Random outcome; +5% Fortune Bonus to Strikethrough, +2% Fortune Bonus to Offhand Strike Chance, +2% Fortune Bonus to Doublestrike and Doubleshot; rarity Rare."
 option = "Curse of Weapon's Touch"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Weapon's Touch"
@@ -845,7 +845,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Bluff; rarity Misc."
 option = "Curse of Charming Presence"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Charming Presence"
@@ -855,7 +855,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Intimidate; rarity Misc."
 option = "Curse of the Anger's Heart"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Anger's Heart"
@@ -865,7 +865,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Perform, +1 Bard Song; rarity Misc."
 option = "Curse of the Unending Song"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Unending Song"
@@ -875,7 +875,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Swim, Water Breathing; rarity Misc."
 option = "Curse of the Depths"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Depths"
@@ -885,7 +885,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Spot, True Seeing; rarity Misc."
 option = "Curse of the Visionary"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Visionary"
@@ -895,7 +895,7 @@ level = 1
 note = "Random outcome; Deathblock; rarity Misc."
 option = "Curse of the Shadowtouched"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Shadowtouched"
@@ -905,7 +905,7 @@ level = 1
 note = "Random outcome; Feather Falling, Cosmetic Butterflies; rarity Misc."
 option = "Curse of Butterflies"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Butterflies"
@@ -915,7 +915,7 @@ level = 1
 note = "Random outcome; Fear Immunity, Cosmetic Fireflies; rarity Misc."
 option = "Curse of the Forest's Embrace"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Forest's Embrace"
@@ -925,7 +925,7 @@ level = 1
 note = "Random outcome; Your pets and summoned creatures gain a +1 Fortune Bonus to all Ability Scores; rarity Misc."
 option = "Curse of the Commander"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Commander"
@@ -935,7 +935,7 @@ level = 1
 note = "Random outcome; This item is now immune to item damage; rarity Misc."
 option = "Curse of the Unbreakable"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Unbreakable"
@@ -945,7 +945,7 @@ level = 1
 note = "Random outcome; +5% Fortune Bonus to Dodge Bypass; rarity Rare."
 option = "Curse of Future Sight"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Future Sight"
@@ -955,7 +955,7 @@ level = 1
 note = "Random outcome; Your Inspire Courage grants you and your allies an additional +1 Fortune bonus to Attack, Damage, Saves versus Fear, and an additional +3 Fortune bonus to Universal Spell Power; rarity Rare."
 option = "Curse of the Winding Dirge"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Winding Dirge"
@@ -965,7 +965,7 @@ level = 1
 note = "Random outcome; +2 Fortune Bonus to Critical Confirmation and Critical Damage; rarity Rare."
 option = "Curse of the Merciless"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Merciless"
@@ -975,7 +975,7 @@ level = 1
 note = "Random outcome; +2% Fortune Bonus to MRR Cap; rarity Rare."
 option = "Curse of the Unfeeling"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of the Unfeeling"
@@ -985,7 +985,7 @@ level = 1
 note = "Random outcome; Ghost Touch; rarity Rare."
 option = "Curse of Ghostly Haunting"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe.augment]]
 name = "Curse of Ghostly Haunting"
@@ -995,7 +995,7 @@ level = 1
 note = "Introduced in Update 66, appearing on items with multiple curses. Has no effect. No augment counterpart in Maetrim's DeckOfManyCurses family."
 option = "Curse of the Overloaded"
 tier = "any"
-step = "Deck Curse"
+recipe_group = "Deck Curse"
 
 [[recipe]]
 note = "A Card of Curse Cleansing removes an item's existing curse; no augment counterpart."

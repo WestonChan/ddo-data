@@ -4,15 +4,15 @@ page = "https://ddowiki.com/page/Nearly_Finished"
 [[station]]
 name = "Cannith Reforging Station"
 
-[[step]]
+[[recipe_group]]
 name = "Nearly Finished"
 slot = "crafting: nearly finished"
 
-[[step]]
+[[recipe_group]]
 name = "Almost There"
 slot = "crafting: almost there"
 
-[[step]]
+[[recipe_group]]
 name = "Finishing Touch"
 slot = "crafting: finishing touch"
 
@@ -23,7 +23,7 @@ read = "2026-11-08"
 [[recipe]]
 option = "Fabricator's Ingenuity"
 tier = "any"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.set_option]]
 set = "Fabricator's Gauntlets"
@@ -32,7 +32,7 @@ name = "Fabricator's Ingenuity"
 [[recipe]]
 option = "Choose Constitution"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.set_option]]
 set = "Celestial Emerald Ring"

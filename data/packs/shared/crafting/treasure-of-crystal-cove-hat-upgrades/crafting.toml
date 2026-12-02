@@ -4,15 +4,15 @@ page = "https://ddowiki.com/page/Euphonia%27s_Hat_Box"
 [[station]]
 name = "Euphonia's Hat Box"
 
-[[step]]
+[[recipe_group]]
 name = "Enchantable: Adventuring Bonus"
 slot = "crafting: enchantable: adventuring bonus"
 
-[[step]]
+[[recipe_group]]
 name = "Enchantable: Crystal Rush"
 slot = "crafting: enchantable: crystal rush"
 
-[[step]]
+[[recipe_group]]
 name = "Enchantable: Skilled Seaman"
 slot = "crafting: enchantable: skilled seaman"
 
@@ -31,7 +31,7 @@ read = "2026-11-12"
 note = "Euphonia's Hat Box is on the ship in Smuggler's Rest, which the Smuggler's Rest page calls part of the Treasure of Crystal Cove event; neither it nor the Hat Box page names an adventure pack. The event is the gate."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Euphonia%27s_Hat_Box"
 read = "2026-11-04"
 note = """
@@ -42,7 +42,7 @@ Same basis as 'crafting: enchantable: adventuring bonus'. Item tooltip: 'This ha
 Same basis as 'crafting: enchantable: adventuring bonus'. Item tooltip: 'This hat can be enchanted to grant a bonus to one skill. You can have one skill bonus on a hat at a time, but can replace it with a different choice. Skill effects may change the minimum level of this item.' The Hat Box page: a skill bonus in any one skill except Spellcraft or Use Magical Device, which sets a minimum level for the hat."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Item:Admiral%27s_Tricorne"
 read = "2026-11-04"
 note = """

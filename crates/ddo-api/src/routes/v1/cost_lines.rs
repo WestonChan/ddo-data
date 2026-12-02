@@ -15,8 +15,10 @@ pub(super) enum CraftingCostOwner {
 
 pub(super) fn crafting_cost_rows(owner: CraftingCostOwner) -> String {
     let (table, owner_column, context_columns) = match owner {
-        CraftingCostOwner::Recipe => ("crafting_recipe_effective_costs", "recipe_id", "cost.from_step"),
-        CraftingCostOwner::Step => ("crafting_step_costs", "step_id", "1 AS from_step,cost.tier AS grade"),
+        CraftingCostOwner::Recipe => ("crafting_recipe_effective_costs", "recipe_id", "cost.is_inherited AS from_step"),
+        CraftingCostOwner::Step => {
+            ("crafting_recipe_group_costs", "recipe_group_id", "1 AS from_step,cost.tier AS grade")
+        }
     };
     format!(
         "SELECT cost.{owner_column} AS owner_id,{context_columns},cost.sort_order,{},
@@ -87,8 +89,8 @@ pub(super) fn attach_cost_definitions(
             format!(
                 "SELECT {columns} FROM crafting_recipe_ingredients cost
              JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE recipe.system_id=?1
-             UNION SELECT {columns} FROM crafting_step_costs cost
-             JOIN crafting_steps step ON step.id=cost.step_id WHERE step.system_id=?1"
+             UNION SELECT {columns} FROM crafting_recipe_group_costs cost
+             JOIN crafting_recipe_groups step ON step.id=cost.recipe_group_id WHERE step.system_id=?1"
             ),
             id,
         ),

@@ -11,10 +11,10 @@ kind = "level"
 value = 10
 text = "You must be at least level 10 to get the quest and the Tome: Binding from Bilk Howland"
 
-[[step]]
+[[recipe_group]]
 name = "Weapon turn-in"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "any"
 ingredient = "Tome: Binding"
 quantity = 1
@@ -25,7 +25,7 @@ read = "2026-11-04"
 note = "Whole page read: the Tome: Binding section, the numbered list of where each page drops most often, the Reward list (eight weapons, ML 14, Bound to Character on Acquire, 'Acquired: Tome of Untold Legends, Turn in completed Tome: Binding', all with a 1.5[W] multiplier), eight page sections (flavor text, Collector Bilk Howland, Located in Upper Necropolis, Commonly and Randomly drop locations). The page shows no 'Requires access to adventure pack' box, only the 'Litany of the Dead Part 4 item containers' navigation box (the Shield of Legend page does show the pack line). The page's two drop-location lists disagree for Legend II to V, VII and VIII (see the verification request). The Update 13 note says every Orchard of the Macabre chest that could drop Sigil Frame pieces, Tapestries, Tome pages or Shield fragments can now drop any of them."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Tome_of_Untold_Legends"
 read = "2026-11-04"
 note = """
@@ -52,7 +52,7 @@ Tome: Binding: the page does not call filling the Binding a recipe; the eight le
 note = "produces Skiver (Dagger, ML 14, Bound to Character on Acquire)"
 option = "Skiver"
 tier = "any"
-step = "Weapon turn-in"
+recipe_group = "Weapon turn-in"
 
 [[recipe.item]]
 name = "Skiver"
@@ -61,7 +61,7 @@ name = "Skiver"
 note = "produces Sever (Dwarven War Axe, ML 14, Bound to Character on Acquire)"
 option = "Sever"
 tier = "any"
-step = "Weapon turn-in"
+recipe_group = "Weapon turn-in"
 
 [[recipe.item]]
 name = "Sever"
@@ -70,7 +70,7 @@ name = "Sever"
 note = "produces Phosphor (Heavy Mace, ML 14, Bound to Character on Acquire)"
 option = "Phosphor"
 tier = "any"
-step = "Weapon turn-in"
+recipe_group = "Weapon turn-in"
 
 [[recipe.item]]
 name = "Phosphor"
@@ -79,7 +79,7 @@ name = "Phosphor"
 note = "produces Deathnip (Heavy Pick, ML 14, Bound to Character on Acquire)"
 option = "Deathnip"
 tier = "any"
-step = "Weapon turn-in"
+recipe_group = "Weapon turn-in"
 
 [[recipe.item]]
 name = "Deathnip"
@@ -88,7 +88,7 @@ name = "Deathnip"
 note = "produces Twinblade (Bastard Sword, ML 14, Bound to Character on Acquire)"
 option = "Twinblade"
 tier = "any"
-step = "Weapon turn-in"
+recipe_group = "Weapon turn-in"
 
 [[recipe.item]]
 name = "Twinblade"
@@ -97,7 +97,7 @@ name = "Twinblade"
 note = "produces Coronation (Morningstar, ML 14, Bound to Character on Acquire)"
 option = "Coronation"
 tier = "any"
-step = "Weapon turn-in"
+recipe_group = "Weapon turn-in"
 
 [[recipe.item]]
 name = "Coronation"
@@ -106,7 +106,7 @@ name = "Coronation"
 note = "produces Razorend (Short Sword, ML 14, Bound to Character on Acquire)"
 option = "Razorend"
 tier = "any"
-step = "Weapon turn-in"
+recipe_group = "Weapon turn-in"
 
 [[recipe.item]]
 name = "Razorend"
@@ -115,7 +115,7 @@ name = "Razorend"
 note = "produces Serrulae (Battle Axe, ML 14, Bound to Character on Acquire)"
 option = "Serrulae"
 tier = "any"
-step = "Weapon turn-in"
+recipe_group = "Weapon turn-in"
 
 [[recipe.item]]
 name = "Serrulae"

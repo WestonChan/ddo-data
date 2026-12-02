@@ -285,99 +285,99 @@ patron = "The Twelve"
 value = 40
 text = "40 favor with The Twelve (Tier 1 favor) to use the Altar of Fecundity; an in-game mail from the Twelve follows"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 1 (weapon)"
 slot = "crafting: weapon invasion"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shard of Power"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shavarath Low Energy Cell"
 quantity = 2
 
-[[step]]
+[[recipe_group]]
 name = "Tier 1 (accessory)"
 slot = "crafting: accessory invasion"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shard of Power"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shavarath Low Energy Cell"
 quantity = 2
 
-[[step]]
+[[recipe_group]]
 name = "Tier 2 (weapon)"
 slot = "crafting: weapon subjugation"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shard of Great Power"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shavarath Medium Energy Cell"
 quantity = 2
 
-[[step]]
+[[recipe_group]]
 name = "Tier 2 (accessory)"
 slot = "crafting: accessory subjugation"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shard of Great Power"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shavarath Medium Energy Cell"
 quantity = 2
 
-[[step]]
+[[recipe_group]]
 name = "Tier 3 (weapon)"
 slot = "crafting: weapon devastation"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shard of Supreme Power"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shavarath High Energy Cell"
 quantity = 2
 
-[[step]]
+[[recipe_group]]
 name = "Tier 3 (accessory)"
 slot = "crafting: accessory devastation"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shard of Supreme Power"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Shavarath High Energy Cell"
 quantity = 2
 
-[[step]]
+[[recipe_group]]
 name = "Tier 2 aspect (accessory)"
 slot = "crafting: accessory aspect i"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 3 aspect (accessory)"
 slot = "crafting: accessory aspect ii"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 3 aspect (weapon)"
 slot = "crafting: weapon aspect"
 
@@ -390,7 +390,7 @@ read = "2026-11-04"
 note = "Overview: pack, favor, pre-raid quests, altars' roles. No recipe tables."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Altar_of_Invasion_-_Manufactured_Ingredient_Recipes"
 read = "2026-11-04"
 note = """
@@ -401,7 +401,7 @@ Altar of Invasion page: "All Recipes assume you are also placing a Shard of Powe
 Altar of Invasion/Tier 1, Altar of Subjugation/Tier 2, Altar of Devastation/Tier 3 on the system's navigation box; the Invasion table lists a weapon attribute and a clothing/jewelry attribute per recipe (Subjugation and Devastation tables read in round 2: the same weapon/clothing split). Step name is the wiki's tier wording, not confirmed in game"""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Altar_of_Subjugation_-_Manufactured_Ingredient_Recipes"
 read = "2026-11-04"
 note = """
@@ -414,7 +414,7 @@ No cost of its own. The aspect is granted by the focus pair already used at Inva
 Altar of Subjugation page, "Additional Effects" table (36 rows: Invasion focus x Subjugation focus -> aspect and clicky). The aspect is added by the Tier 2 upgrade itself; it takes no ingredient of its own. Step name follows the page's "Tier 2 Aspect Properties" link, not the game."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
 read = "2026-11-04"
 note = """
@@ -2631,7 +2631,7 @@ quantity = 1
 note = "Weapon effect for Air/Dominion/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment. The cost is the page's full step list: one Shavarath Low Energy Cell with the Shard of Power and manufactured ingredients to make the Imbued Shard of Power, and a second cell to apply it to the item."
 option = "Magnetism (66)"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Air"
@@ -2649,7 +2649,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Dominion/Ethereal, applied with an Imbued Shard of Power. The cost is the page's full step list: one Shavarath Low Energy Cell with the Shard of Power and manufactured ingredients to make the Imbued Shard of Power, and a second cell to apply it to the item."
 option = "Lightning Lore III"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Lightning Lore III"
@@ -2671,7 +2671,7 @@ quantity = 1
 note = "Weapon effect for Earth/Dominion/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Corrosion (66)"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Earth"
@@ -2689,7 +2689,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Dominion/Ethereal, applied with an Imbued Shard of Power."
 option = "Acid Lore III"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Acid Lore III"
@@ -2711,7 +2711,7 @@ quantity = 1
 note = "Weapon effect for Fire/Dominion/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Combustion (66)"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Fire"
@@ -2729,7 +2729,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Dominion/Ethereal, applied with an Imbued Shard of Power."
 option = "Fire Lore III"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Fire Lore III"
@@ -2751,7 +2751,7 @@ quantity = 1
 note = "Weapon effect for Water/Dominion/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Glaciation (66)"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Water"
@@ -2769,7 +2769,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Dominion/Ethereal, applied with an Imbued Shard of Power."
 option = "Ice Lore III"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Ice Lore III"
@@ -2791,7 +2791,7 @@ quantity = 1
 note = "Weapon effect for Negative/Dominion/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Nullification (66)"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Negative Energy"
@@ -2809,7 +2809,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Dominion/Ethereal, applied with an Imbued Shard of Power."
 option = "Void Lore III"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Void Lore III"
@@ -2831,7 +2831,7 @@ quantity = 1
 note = "Weapon effect for Positive/Dominion/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Devotion (66)"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Positive Energy"
@@ -2849,7 +2849,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Dominion/Ethereal, applied with an Imbued Shard of Power."
 option = "Healing Lore III"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Healing Lore III"
@@ -2871,7 +2871,7 @@ quantity = 1
 note = "Weapon effect for Air/Dominion/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Shock"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Air"
@@ -2889,7 +2889,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Dominion/Material, applied with an Imbued Shard of Power."
 option = "Minor Lightning Guard"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Minor Lightning Guard"
@@ -2911,7 +2911,7 @@ quantity = 1
 note = "Weapon effect for Earth/Dominion/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Acid"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Earth"
@@ -2929,7 +2929,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Dominion/Material, applied with an Imbued Shard of Power."
 option = "Minor Acid Guard"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Minor Acid Guard"
@@ -2951,7 +2951,7 @@ quantity = 1
 note = "Weapon effect for Fire/Dominion/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Flaming"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Fire"
@@ -2969,7 +2969,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Dominion/Material, applied with an Imbued Shard of Power."
 option = "Minor Fire Guard"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Minor Fire Guard"
@@ -2991,7 +2991,7 @@ quantity = 1
 note = "Weapon effect for Water/Dominion/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Frost"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Water"
@@ -3009,7 +3009,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Dominion/Material, applied with an Imbued Shard of Power."
 option = "Minor Ice Guard"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Minor Ice Guard"
@@ -3031,7 +3031,7 @@ quantity = 1
 note = "Weapon effect for Negative/Dominion/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Unholy"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Negative Energy"
@@ -3049,7 +3049,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Dominion/Material, applied with an Imbued Shard of Power."
 option = "Minor Evil Guard"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Minor Evil Guard"
@@ -3071,7 +3071,7 @@ quantity = 1
 note = "Weapon effect for Positive/Dominion/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Holy"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Positive Energy"
@@ -3089,7 +3089,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Dominion/Material, applied with an Imbued Shard of Power."
 option = "Minor Good Guard"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Minor Good Guard"
@@ -3111,7 +3111,7 @@ quantity = 1
 note = "Weapon effect for Air/Escalation/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Charisma"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Air"
@@ -3129,7 +3129,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Escalation/Ethereal, applied with an Imbued Shard of Power."
 option = "Wizardry VI, Charisma Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Wizardry VI, +2 Exceptional Charisma Skills"
@@ -3163,7 +3163,7 @@ quantity = 1
 note = "Weapon effect for Earth/Escalation/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Wisdom"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Earth"
@@ -3181,7 +3181,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Escalation/Ethereal, applied with an Imbued Shard of Power."
 option = "Wizardry VI, Wisdom Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Wizardry VI, +2 Exceptional Wisdom Skills"
@@ -3215,7 +3215,7 @@ quantity = 1
 note = "Weapon effect for Fire/Escalation/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Intelligence"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Fire"
@@ -3233,7 +3233,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Escalation/Ethereal, applied with an Imbued Shard of Power."
 option = "Wizardry VI, Intelligence Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Wizardry VI, +2 Exceptional Intelligence Skills"
@@ -3267,7 +3267,7 @@ quantity = 1
 note = "Weapon effect for Water/Escalation/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Wisdom"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Water"
@@ -3285,7 +3285,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Escalation/Ethereal, applied with an Imbued Shard of Power."
 option = "Wizardry VI, Wisdom Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Wizardry VI, +2 Exceptional Wisdom Skills"
@@ -3319,7 +3319,7 @@ quantity = 1
 note = "Weapon effect for Negative/Escalation/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Intelligence"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Negative Energy"
@@ -3337,7 +3337,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Escalation/Ethereal, applied with an Imbued Shard of Power."
 option = "Wizardry VI, Intelligence Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Wizardry VI, +2 Exceptional Intelligence Skills"
@@ -3371,7 +3371,7 @@ quantity = 1
 note = "Weapon effect for Positive/Escalation/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Charisma"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Positive Energy"
@@ -3389,7 +3389,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Escalation/Ethereal, applied with an Imbued Shard of Power."
 option = "Wizardry VI, Charisma Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Wizardry VI, +2 Exceptional Charisma Skills"
@@ -3423,7 +3423,7 @@ quantity = 1
 note = "Weapon effect for Air/Escalation/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Dexterity"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Air"
@@ -3441,7 +3441,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Escalation/Material, applied with an Imbued Shard of Power."
 option = "+10 HP, Dexterity Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Hitpoints, +2 Exceptional Dexterity Skills"
@@ -3475,7 +3475,7 @@ quantity = 1
 note = "Weapon effect for Earth/Escalation/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Constitution"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Earth"
@@ -3493,7 +3493,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Escalation/Material, applied with an Imbued Shard of Power."
 option = "+10 HP, Constitution Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Hitpoints, +2 Exceptional Constitution Skills"
@@ -3527,7 +3527,7 @@ quantity = 1
 note = "Weapon effect for Fire/Escalation/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Dexterity"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Fire"
@@ -3545,7 +3545,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Escalation/Material, applied with an Imbued Shard of Power."
 option = "+10 HP, Dexterity Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Hitpoints, +2 Exceptional Dexterity Skills"
@@ -3579,7 +3579,7 @@ quantity = 1
 note = "Weapon effect for Water/Escalation/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Strength"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Water"
@@ -3597,7 +3597,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Escalation/Material, applied with an Imbued Shard of Power."
 option = "+10 HP, Strength Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Hitpoints, +2 Exceptional Strength Skills"
@@ -3631,7 +3631,7 @@ quantity = 1
 note = "Weapon effect for Negative/Escalation/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Strength"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Negative Energy"
@@ -3649,7 +3649,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Escalation/Material, applied with an Imbued Shard of Power."
 option = "+10 HP, Strength Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Hitpoints, +2 Exceptional Strength Skills"
@@ -3683,7 +3683,7 @@ quantity = 1
 note = "Weapon effect for Positive/Escalation/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "+6 Constitution"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Positive Energy"
@@ -3701,7 +3701,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Escalation/Material, applied with an Imbued Shard of Power."
 option = "+10 HP, Constitution Skills - Exceptional Bonus +2"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Hitpoints, +2 Exceptional Constitution Skills"
@@ -3735,7 +3735,7 @@ quantity = 1
 note = "Weapon effect for Air/Opposition/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Heightened Awareness 1"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Air"
@@ -3753,7 +3753,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Opposition/Ethereal, applied with an Imbued Shard of Power."
 option = "+5 Reflex Save"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Reflex Save"
@@ -3785,7 +3785,7 @@ quantity = 1
 note = "Weapon effect for Earth/Opposition/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Heightened Awareness 1"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Earth"
@@ -3803,7 +3803,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Opposition/Ethereal, applied with an Imbued Shard of Power."
 option = "+5 Fortitude Save"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Fortitude Save"
@@ -3835,7 +3835,7 @@ quantity = 1
 note = "Weapon effect for Fire/Opposition/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Heightened Awareness 1"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Fire"
@@ -3853,7 +3853,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Opposition/Ethereal, applied with an Imbued Shard of Power."
 option = "+5 Reflex Save"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Reflex Save"
@@ -3885,7 +3885,7 @@ quantity = 1
 note = "Weapon effect for Water/Opposition/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Heightened Awareness 1"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Water"
@@ -3903,7 +3903,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Opposition/Ethereal, applied with an Imbued Shard of Power."
 option = "+5 Will Save"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Will Save"
@@ -3935,7 +3935,7 @@ quantity = 1
 note = "Weapon effect for Negative/Opposition/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Heightened Awareness 1"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Negative Energy"
@@ -3953,7 +3953,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Opposition/Ethereal, applied with an Imbued Shard of Power."
 option = "+5 Fortitude Save"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Fortitude Save"
@@ -3985,7 +3985,7 @@ quantity = 1
 note = "Weapon effect for Positive/Opposition/Ethereal, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "Heightened Awareness 1"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Positive Energy"
@@ -4003,7 +4003,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Opposition/Ethereal, applied with an Imbued Shard of Power."
 option = "+5 Will Save"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Will Save"
@@ -4035,7 +4035,7 @@ quantity = 1
 note = "Weapon effect for Air/Opposition/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "10% Electrical Absorption"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Air"
@@ -4053,7 +4053,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Opposition/Material, applied with an Imbued Shard of Power."
 option = "Greater Lightning Resistance"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Lightning Resistance"
@@ -4075,7 +4075,7 @@ quantity = 1
 note = "Weapon effect for Earth/Opposition/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "10% Acid Absorption"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Earth"
@@ -4093,7 +4093,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Opposition/Material, applied with an Imbued Shard of Power."
 option = "Greater Acid Resistance"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Acid Resistance"
@@ -4115,7 +4115,7 @@ quantity = 1
 note = "Weapon effect for Fire/Opposition/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "10% Fire Absorption"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Fire"
@@ -4133,7 +4133,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Opposition/Material, applied with an Imbued Shard of Power."
 option = "Greater Fire Resistance"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Fire Resistance"
@@ -4155,7 +4155,7 @@ quantity = 1
 note = "Weapon effect for Water/Opposition/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "10% Cold Absorption"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Water"
@@ -4173,7 +4173,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Opposition/Material, applied with an Imbued Shard of Power."
 option = "Greater Cold Resistance"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Cold Resistance"
@@ -4195,7 +4195,7 @@ quantity = 1
 note = "Weapon effect for Negative/Opposition/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "15% Negative Energy Absorption"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Negative Energy"
@@ -4213,7 +4213,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Opposition/Material, applied with an Imbued Shard of Power."
 option = "Blindness Immunity, Proof against Disease +6"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Blindness Immunity and Proof against Disease +6"
@@ -4235,7 +4235,7 @@ quantity = 1
 note = "Weapon effect for Positive/Opposition/Material, applied with an Imbued Shard of Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Invasion - NYI for this socket, so the row links no augment."
 option = "10% Healing Amplification"
 tier = "heroic"
-step = "Tier 1 (weapon)"
+recipe_group = "Tier 1 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Inferior Focus of Positive Energy"
@@ -4253,7 +4253,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Opposition/Material, applied with an Imbued Shard of Power."
 option = "Lesser Regeneration"
 tier = "heroic"
-step = "Tier 1 (accessory)"
+recipe_group = "Tier 1 (accessory)"
 
 [[recipe.augment]]
 name = "Lesser Regeneration"
@@ -4583,7 +4583,7 @@ quantity = 1
 note = "Weapon effect for Air/Dominion/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment. The cost is the page's full step list: one Shavarath Medium Energy Cell with the Shard of Great Power and manufactured ingredients to make the Imbued Shard of Great Power, and a second cell to apply it to the item."
 option = "Magnetism (72)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Air"
@@ -4601,7 +4601,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Dominion/Ethereal, applied with an Imbued Shard of Great Power. The cost is the page's full step list: one Shavarath Medium Energy Cell with the Shard of Great Power and manufactured ingredients to make the Imbued Shard of Great Power, and a second cell to apply it to the item."
 option = "Lightning Lore IV"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Lightning Lore IV"
@@ -4623,7 +4623,7 @@ quantity = 1
 note = "Weapon effect for Earth/Dominion/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Corrosion (72)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Earth"
@@ -4641,7 +4641,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Dominion/Ethereal, applied with an Imbued Shard of Great Power."
 option = "Acid Lore IV"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Acid Lore IV"
@@ -4663,7 +4663,7 @@ quantity = 1
 note = "Weapon effect for Fire/Dominion/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Combustion (72)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Fire"
@@ -4681,7 +4681,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Dominion/Ethereal, applied with an Imbued Shard of Great Power."
 option = "Fire Lore IV"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Fire Lore IV"
@@ -4703,7 +4703,7 @@ quantity = 1
 note = "Weapon effect for Water/Dominion/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Glaciation (72)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Water"
@@ -4721,7 +4721,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Dominion/Ethereal, applied with an Imbued Shard of Great Power."
 option = "Ice Lore IV"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Ice Lore IV"
@@ -4743,7 +4743,7 @@ quantity = 1
 note = "Weapon effect for Negative/Dominion/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Nullification (72)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Negative Energy"
@@ -4761,7 +4761,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Dominion/Ethereal, applied with an Imbued Shard of Great Power."
 option = "Void Lore IV"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Void Lore IV"
@@ -4783,7 +4783,7 @@ quantity = 1
 note = "Weapon effect for Positive/Dominion/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Devotion (72)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Positive Energy"
@@ -4801,7 +4801,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Dominion/Ethereal, applied with an Imbued Shard of Great Power."
 option = "Healing Lore IV"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Healing Lore IV"
@@ -4823,7 +4823,7 @@ quantity = 1
 note = "Weapon effect for Air/Dominion/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Shocking Burst"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Air"
@@ -4841,7 +4841,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Dominion/Material, applied with an Imbued Shard of Great Power."
 option = "Lesser Lightning Guard"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Lesser Lightning Guard"
@@ -4863,7 +4863,7 @@ quantity = 1
 note = "Weapon effect for Earth/Dominion/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Acid Burst"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Earth"
@@ -4881,7 +4881,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Dominion/Material, applied with an Imbued Shard of Great Power."
 option = "Lesser Acid Guard"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Lesser Acid Guard"
@@ -4903,7 +4903,7 @@ quantity = 1
 note = "Weapon effect for Fire/Dominion/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Flaming Burst"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Fire"
@@ -4921,7 +4921,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Dominion/Material, applied with an Imbued Shard of Great Power."
 option = "Lesser Fire Guard"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Lesser Fire Guard"
@@ -4943,7 +4943,7 @@ quantity = 1
 note = "Weapon effect for Water/Dominion/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Icy Burst"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Water"
@@ -4961,7 +4961,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Dominion/Material, applied with an Imbued Shard of Great Power."
 option = "Lesser Ice Guard"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Lesser Ice Guard"
@@ -4983,7 +4983,7 @@ quantity = 1
 note = "Weapon effect for Negative/Dominion/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Evil Burst"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Negative Energy"
@@ -5001,7 +5001,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Dominion/Material, applied with an Imbued Shard of Great Power."
 option = "Lesser Evil Guard"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Lesser Evil Guard"
@@ -5023,7 +5023,7 @@ quantity = 1
 note = "Weapon effect for Positive/Dominion/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Good Burst"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Positive Energy"
@@ -5041,7 +5041,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Dominion/Material, applied with an Imbued Shard of Great Power."
 option = "Lesser Good Guard"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Lesser Good Guard"
@@ -5063,7 +5063,7 @@ quantity = 1
 note = "Weapon effect for Air/Escalation/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Charisma +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Air"
@@ -5081,7 +5081,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Escalation/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+50 Spell Points, +4 Charisma Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+50 Spell Points, +4 Exceptional Charisma Skills"
@@ -5115,7 +5115,7 @@ quantity = 1
 note = "Weapon effect for Earth/Escalation/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Wisdom +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Earth"
@@ -5133,7 +5133,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Escalation/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+50 Spell Points, +4 Wisdom Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+50 Spell Points, +4 Exceptional Wisdom Skills"
@@ -5167,7 +5167,7 @@ quantity = 1
 note = "Weapon effect for Fire/Escalation/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Intelligence +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Fire"
@@ -5185,7 +5185,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Escalation/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+50 Spell Points, +4 Intelligence Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+50 Spell Points, +4 Exceptional Intelligence Skills"
@@ -5219,7 +5219,7 @@ quantity = 1
 note = "Weapon effect for Water/Escalation/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Wisdom +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Water"
@@ -5237,7 +5237,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Escalation/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+50 Spell Points, +4 Wisdom Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+50 Spell Points, +4 Exceptional Wisdom Skills"
@@ -5271,7 +5271,7 @@ quantity = 1
 note = "Weapon effect for Negative/Escalation/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Intelligence +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Negative Energy"
@@ -5289,7 +5289,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Escalation/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+50 Spell Points, +4 Intelligence Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+50 Spell Points, +4 Exceptional Intelligence Skills"
@@ -5323,7 +5323,7 @@ quantity = 1
 note = "Weapon effect for Positive/Escalation/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Charisma +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Positive Energy"
@@ -5341,7 +5341,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Escalation/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+50 Spell Points, +4 Charisma Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+50 Spell Points, +4 Exceptional Charisma Skills"
@@ -5375,7 +5375,7 @@ quantity = 1
 note = "Weapon effect for Air/Escalation/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Dexterity +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Air"
@@ -5393,7 +5393,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Escalation/Material, applied with an Imbued Shard of Great Power."
 option = "+15 HP, +4 Dexterity Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+15 Hitpoints, +4 Exceptional Dexterity Skills"
@@ -5427,7 +5427,7 @@ quantity = 1
 note = "Weapon effect for Earth/Escalation/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Constitution +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Earth"
@@ -5445,7 +5445,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Escalation/Material, applied with an Imbued Shard of Great Power."
 option = "+15 HP, +4 Constitution Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+15 Hitpoints, +4 Exceptional Constitution Skills"
@@ -5479,7 +5479,7 @@ quantity = 1
 note = "Weapon effect for Fire/Escalation/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Dexterity +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Fire"
@@ -5497,7 +5497,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Escalation/Material, applied with an Imbued Shard of Great Power."
 option = "+15 HP, +4 Dexterity Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+15 Hitpoints, +4 Exceptional Dexterity Skills"
@@ -5531,7 +5531,7 @@ quantity = 1
 note = "Weapon effect for Water/Escalation/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Strength +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Water"
@@ -5549,7 +5549,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Escalation/Material, applied with an Imbued Shard of Great Power."
 option = "+15 HP, +4 Strength Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+15 Hitpoints, +4 Exceptional Strength Skills"
@@ -5583,7 +5583,7 @@ quantity = 1
 note = "Weapon effect for Negative/Escalation/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Strength +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Negative Energy"
@@ -5601,7 +5601,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Escalation/Material, applied with an Imbued Shard of Great Power."
 option = "+15 HP, +4 Strength Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+15 Hitpoints, +4 Exceptional Strength Skills"
@@ -5635,7 +5635,7 @@ quantity = 1
 note = "Weapon effect for Positive/Escalation/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "Exceptional Constitution +1"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Positive Energy"
@@ -5653,7 +5653,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Escalation/Material, applied with an Imbued Shard of Great Power."
 option = "+15 HP, +4 Constitution Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+15 Hitpoints, +4 Exceptional Constitution Skills"
@@ -5687,7 +5687,7 @@ quantity = 1
 note = "Weapon effect for Air/Opposition/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "+2 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Air"
@@ -5705,7 +5705,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Opposition/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+1 Reflex Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+1 Exceptional Reflex Save"
@@ -5737,7 +5737,7 @@ quantity = 1
 note = "Weapon effect for Earth/Opposition/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "+2 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Earth"
@@ -5755,7 +5755,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Opposition/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+1 Fortitude Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+1 Exceptional Fortitude Save"
@@ -5787,7 +5787,7 @@ quantity = 1
 note = "Weapon effect for Fire/Opposition/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "+2 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Fire"
@@ -5805,7 +5805,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Opposition/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+1 Reflex Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+1 Exceptional Reflex Save"
@@ -5837,7 +5837,7 @@ quantity = 1
 note = "Weapon effect for Water/Opposition/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "+2 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Water"
@@ -5855,7 +5855,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Opposition/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+1 Will Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+1 Exceptional Will Save"
@@ -5887,7 +5887,7 @@ quantity = 1
 note = "Weapon effect for Negative/Opposition/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "+2 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Negative Energy"
@@ -5905,7 +5905,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Opposition/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+1 Fortitude Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+1 Exceptional Fortitude Save"
@@ -5937,7 +5937,7 @@ quantity = 1
 note = "Weapon effect for Positive/Opposition/Ethereal, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "+2 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Positive Energy"
@@ -5955,7 +5955,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Opposition/Ethereal, applied with an Imbued Shard of Great Power."
 option = "+1 Will Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+1 Exceptional Will Save"
@@ -5987,7 +5987,7 @@ quantity = 1
 note = "Weapon effect for Air/Opposition/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "15% Electrical Absorption"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Air"
@@ -6005,7 +6005,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Opposition/Material, applied with an Imbued Shard of Great Power."
 option = "+5 Electrical Resistance (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Lightning Resistance"
@@ -6027,7 +6027,7 @@ quantity = 1
 note = "Weapon effect for Earth/Opposition/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "15% Acid Absorption"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Earth"
@@ -6045,7 +6045,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Opposition/Material, applied with an Imbued Shard of Great Power."
 option = "+5 Acid Resistance (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Acid Resistance"
@@ -6067,7 +6067,7 @@ quantity = 1
 note = "Weapon effect for Fire/Opposition/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "15% Fire Absorption"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Fire"
@@ -6085,7 +6085,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Opposition/Material, applied with an Imbued Shard of Great Power."
 option = "+5 Fire Resistance (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Fire Resistance"
@@ -6107,7 +6107,7 @@ quantity = 1
 note = "Weapon effect for Water/Opposition/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "15% Cold Absorption"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Water"
@@ -6125,7 +6125,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Opposition/Material, applied with an Imbued Shard of Great Power."
 option = "+5 Cold Resistance (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "+5 Cold Resistance"
@@ -6147,7 +6147,7 @@ quantity = 1
 note = "Weapon effect for Negative/Opposition/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "20% Negative Energy Absorption"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Negative Energy"
@@ -6165,7 +6165,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Opposition/Material, applied with an Imbued Shard of Great Power."
 option = "Proof against Poison +6, Fear Immunity"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Fear Immunity and Proof against Poison +6"
@@ -6187,7 +6187,7 @@ quantity = 1
 note = "Weapon effect for Positive/Opposition/Material, applied with an Imbued Shard of Great Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Subjugation - NYI for this socket, so the row links no augment."
 option = "+20% Healing Amplification"
 tier = "heroic"
-step = "Tier 2 (weapon)"
+recipe_group = "Tier 2 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Focus of Positive Energy"
@@ -6205,7 +6205,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Opposition/Material, applied with an Imbued Shard of Great Power."
 option = "Improved Regeneration (1 HP/30 Sec)"
 tier = "heroic"
-step = "Tier 2 (accessory)"
+recipe_group = "Tier 2 (accessory)"
 
 [[recipe.augment]]
 name = "Improved Regeneration"
@@ -6228,7 +6228,7 @@ focus_path = "Invasion Air / Subjugation Air"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Air and a Subjugation focus of Air; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Air: Haste (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Air"
@@ -6239,7 +6239,7 @@ focus_path = "Invasion Air / Subjugation Earth"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Air and a Subjugation focus of Earth; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Balance of Land and Sky: +3 Deflection, +3 Resistance, +11 Balance"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Balance of Land and Sky"
@@ -6250,7 +6250,7 @@ focus_path = "Invasion Air / Subjugation Fire"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Air and a Subjugation focus of Fire; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Smoke: Displacement (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Smoke"
@@ -6261,7 +6261,7 @@ focus_path = "Invasion Air / Subjugation Water"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Air and a Subjugation focus of Water; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Ice: Polar Ray (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Ice"
@@ -6272,7 +6272,7 @@ focus_path = "Invasion Air / Subjugation Negative"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Air and a Subjugation focus of Negative; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Vacuum: Destruction (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Vacuum"
@@ -6283,7 +6283,7 @@ focus_path = "Invasion Air / Subjugation Positive"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Air and a Subjugation focus of Positive; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Lightning: Chain Lightning (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Lightning"
@@ -6294,7 +6294,7 @@ focus_path = "Invasion Earth / Subjugation Air"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Earth and a Subjugation focus of Air; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Balance of Land and Sky: +3 Deflection, +3 Resistance, +11 Balance"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Balance of Land and Sky"
@@ -6305,7 +6305,7 @@ focus_path = "Invasion Earth / Subjugation Earth"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Earth and a Subjugation focus of Earth; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Earth: Summon Dense Stone Earth Elemental (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Earth"
@@ -6316,7 +6316,7 @@ focus_path = "Invasion Earth / Subjugation Fire"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Earth and a Subjugation focus of Fire; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Magma: Meteor Swarm (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Magma"
@@ -6327,7 +6327,7 @@ focus_path = "Invasion Earth / Subjugation Water"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Earth and a Subjugation focus of Water; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Ooze: Cloudkill (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Ooze"
@@ -6338,7 +6338,7 @@ focus_path = "Invasion Earth / Subjugation Negative"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Earth and a Subjugation focus of Negative; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Dust: Disintegrate (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Dust"
@@ -6349,7 +6349,7 @@ focus_path = "Invasion Earth / Subjugation Positive"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Earth and a Subjugation focus of Positive; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Mineral: Stoneskin (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Mineral"
@@ -6360,7 +6360,7 @@ focus_path = "Invasion Fire / Subjugation Air"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Fire and a Subjugation focus of Air; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Smoke: Displacement (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Smoke"
@@ -6371,7 +6371,7 @@ focus_path = "Invasion Fire / Subjugation Fire"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Fire and a Subjugation focus of Fire; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Fire: Delayed Blast Fireball (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Fire"
@@ -6382,7 +6382,7 @@ focus_path = "Invasion Fire / Subjugation Earth"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Fire and a Subjugation focus of Earth; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Magma: Meteor Swarm (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Magma"
@@ -6393,7 +6393,7 @@ focus_path = "Invasion Fire / Subjugation Water"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Fire and a Subjugation focus of Water; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Tempered: Increased Durability and Hardness. +7 Intimidate and Repair, +10 Concentration"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Tempered"
@@ -6404,7 +6404,7 @@ focus_path = "Invasion Fire / Subjugation Negative"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Fire and a Subjugation focus of Negative; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect Of Ash: Waves of Exhaustion (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Ash"
@@ -6415,7 +6415,7 @@ focus_path = "Invasion Fire / Subjugation Positive"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Fire and a Subjugation focus of Positive; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Radiance: Sunburst (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Radiance"
@@ -6426,7 +6426,7 @@ focus_path = "Invasion Water / Subjugation Air"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Water and a Subjugation focus of Air; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Ice: Polar Ray (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Ice"
@@ -6437,7 +6437,7 @@ focus_path = "Invasion Water / Subjugation Fire"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Water and a Subjugation focus of Fire; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Tempered: Increased Durability and Hardness. +7 Intimidate and Repair, +10 Concentration"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Tempered"
@@ -6448,7 +6448,7 @@ focus_path = "Invasion Water / Subjugation Earth"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Water and a Subjugation focus of Earth; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Ooze: Cloudkill (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Ooze"
@@ -6459,7 +6459,7 @@ focus_path = "Invasion Water / Subjugation Water"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Water and a Subjugation focus of Water; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Water: Panacea (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Water"
@@ -6470,7 +6470,7 @@ focus_path = "Invasion Water / Subjugation Negative"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Water and a Subjugation focus of Negative; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Salt: Horrid Wilting (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Salt"
@@ -6481,7 +6481,7 @@ focus_path = "Invasion Water / Subjugation Positive"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Water and a Subjugation focus of Positive; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Steam: Solid Fog (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Steam"
@@ -6492,7 +6492,7 @@ focus_path = "Invasion Negative / Subjugation Air"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Negative and a Subjugation focus of Air; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Vacuum: Destruction (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Vacuum"
@@ -6503,7 +6503,7 @@ focus_path = "Invasion Negative / Subjugation Fire"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Negative and a Subjugation focus of Fire; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Ash: Waves of Exhaustion (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Ash"
@@ -6514,7 +6514,7 @@ focus_path = "Invasion Negative / Subjugation Earth"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Negative and a Subjugation focus of Earth; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Dust: Disintegrate (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Dust"
@@ -6525,7 +6525,7 @@ focus_path = "Invasion Negative / Subjugation Water"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Negative and a Subjugation focus of Water; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Salt: Horrid Wilting (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Salt"
@@ -6536,7 +6536,7 @@ focus_path = "Invasion Negative / Subjugation Negative"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Negative and a Subjugation focus of Negative; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Negative Energy: Symbol of Weakness (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Negative Energy"
@@ -6547,7 +6547,7 @@ focus_path = "Invasion Negative / Subjugation Positive"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Negative and a Subjugation focus of Positive; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Existential Stalemate: +10 Diplomacy, +10 Haggle, +6 Wisdom"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Existential Stalemate"
@@ -6558,7 +6558,7 @@ focus_path = "Invasion Positive / Subjugation Air"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Positive and a Subjugation focus of Air; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Lightning: Chain Lightning (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Lightning"
@@ -6569,7 +6569,7 @@ focus_path = "Invasion Positive / Subjugation Fire"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Positive and a Subjugation focus of Fire; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Radiance: Sunburst (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Radiance"
@@ -6580,7 +6580,7 @@ focus_path = "Invasion Positive / Subjugation Earth"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Positive and a Subjugation focus of Earth; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Mineral: Stoneskin (2/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Mineral"
@@ -6591,7 +6591,7 @@ focus_path = "Invasion Positive / Subjugation Water"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Positive and a Subjugation focus of Water; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Steam: Solid Fog (3/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Steam"
@@ -6602,7 +6602,7 @@ focus_path = "Invasion Positive / Subjugation Negative"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Positive and a Subjugation focus of Negative; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Existential Stalemate: +10 Diplomacy, +10 Haggle, +6 Wisdom"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Existential Stalemate"
@@ -6613,7 +6613,7 @@ focus_path = "Invasion Positive / Subjugation Positive"
 note = "Additional effect the Altar of Subjugation adds for an Invasion focus of Positive and a Subjugation focus of Positive; it comes with the Subjugation upgrade and has no cost of its own."
 option = "Aspect of Positive Energy: Raise Dead (1/day)"
 tier = "heroic"
-step = "Tier 2 aspect (accessory)"
+recipe_group = "Tier 2 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Positive Energy"
@@ -6931,7 +6931,7 @@ quantity = 1
 note = "Weapon effect for Air/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment. The cost is the page's full step list: one Shavarath High Energy Cell with the Shard of Supreme Power and manufactured ingredients to make the Imbued Shard of Supreme Power; applying it to the item takes no further cell."
 option = "Magnetism +72"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Air"
@@ -6949,7 +6949,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power. The cost is the page's full step list: one Shavarath High Energy Cell with the Shard of Supreme Power and manufactured ingredients to make the Imbued Shard of Supreme Power; applying it to the item takes no further cell."
 option = "Lightning Lore V"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Lightning Lore V"
@@ -6971,7 +6971,7 @@ quantity = 1
 note = "Weapon effect for Earth/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Corrosion +72"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Earth"
@@ -6989,7 +6989,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "Acid Lore V"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Acid Lore V"
@@ -7011,7 +7011,7 @@ quantity = 1
 note = "Weapon effect for Fire/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Combustion +72"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Fire"
@@ -7029,7 +7029,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "Fire Lore V"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Fire Lore V"
@@ -7051,7 +7051,7 @@ quantity = 1
 note = "Weapon effect for Water/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Glaciation +72"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Water"
@@ -7069,7 +7069,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "Ice Lore V"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Ice Lore V"
@@ -7091,7 +7091,7 @@ quantity = 1
 note = "Weapon effect for Negative/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Nullification +72"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Negative Energy"
@@ -7109,7 +7109,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "Void Lore V"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Void Lore V"
@@ -7131,7 +7131,7 @@ quantity = 1
 note = "Weapon effect for Positive/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Devotion +72"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Positive Energy"
@@ -7149,7 +7149,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Dominion/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "Healing Lore V"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Healing Lore V"
@@ -7171,7 +7171,7 @@ quantity = 1
 note = "Weapon effect for Air/Dominion/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Shocking Blast"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Air"
@@ -7189,7 +7189,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Dominion/Material, applied with an Imbued Shard of Supreme Power."
 option = "Greater Lightning Guard"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Lightning Guard"
@@ -7211,7 +7211,7 @@ quantity = 1
 note = "Weapon effect for Earth/Dominion/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Acid Blast"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Earth"
@@ -7229,7 +7229,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Dominion/Material, applied with an Imbued Shard of Supreme Power."
 option = "Greater Acid Guard"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Acid Guard"
@@ -7251,7 +7251,7 @@ quantity = 1
 note = "Weapon effect for Fire/Dominion/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Flaming Blast"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Fire"
@@ -7269,7 +7269,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Dominion/Material, applied with an Imbued Shard of Supreme Power."
 option = "Greater Fire Guard"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Fire Guard"
@@ -7291,7 +7291,7 @@ quantity = 1
 note = "Weapon effect for Water/Dominion/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Icy Blast"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Water"
@@ -7309,7 +7309,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Dominion/Material, applied with an Imbued Shard of Supreme Power."
 option = "Greater Ice Guard"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Ice Guard"
@@ -7331,7 +7331,7 @@ quantity = 1
 note = "Weapon effect for Negative/Dominion/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Evil Blast"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Negative Energy"
@@ -7349,7 +7349,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Dominion/Material, applied with an Imbued Shard of Supreme Power."
 option = "Greater Evil Guard"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Evil Guard"
@@ -7371,7 +7371,7 @@ quantity = 1
 note = "Weapon effect for Positive/Dominion/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Good Blast"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Positive Energy"
@@ -7389,7 +7389,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Dominion/Material, applied with an Imbued Shard of Supreme Power."
 option = "Greater Good Guard"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Good Guard"
@@ -7411,7 +7411,7 @@ quantity = 1
 note = "Weapon effect for Air/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Charisma +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Air"
@@ -7429,7 +7429,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+100 Spell Points, +6 Charisma Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+100 Spell Points, +6 Exceptional Charisma Skills"
@@ -7463,7 +7463,7 @@ quantity = 1
 note = "Weapon effect for Earth/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Wisdom +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Earth"
@@ -7481,7 +7481,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+100 Spell Points, +6 Wisdom Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+100 Spell Points, +6 Exceptional Wisdom Skills"
@@ -7515,7 +7515,7 @@ quantity = 1
 note = "Weapon effect for Fire/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Intelligence +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Fire"
@@ -7533,7 +7533,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+100 Spell Points, +6 Intelligence Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+100 Spell Points, +6 Exceptional Intelligence Skills"
@@ -7567,7 +7567,7 @@ quantity = 1
 note = "Weapon effect for Water/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Wisdom +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Water"
@@ -7585,7 +7585,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+100 Spell Points, +6 Wisdom Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+100 Spell Points, +6 Exceptional Wisdom Skills"
@@ -7619,7 +7619,7 @@ quantity = 1
 note = "Weapon effect for Negative/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Intelligence +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Negative Energy"
@@ -7637,7 +7637,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+100 Spell Points, +6 Intelligence Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+100 Spell Points, +6 Exceptional Intelligence Skills"
@@ -7671,7 +7671,7 @@ quantity = 1
 note = "Weapon effect for Positive/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Charisma +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Positive Energy"
@@ -7689,7 +7689,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Escalation/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+100 Spell Points, +6 Charisma Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+100 Spell Points, +6 Exceptional Charisma Skills"
@@ -7723,7 +7723,7 @@ quantity = 1
 note = "Weapon effect for Air/Escalation/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Dexterity +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Air"
@@ -7741,7 +7741,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Escalation/Material, applied with an Imbued Shard of Supreme Power."
 option = "+20 HP, +6 Dexterity Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+20 Hitpoints, +6 Exceptional Dexterity Skills"
@@ -7775,7 +7775,7 @@ quantity = 1
 note = "Weapon effect for Earth/Escalation/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Constitution +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Earth"
@@ -7793,7 +7793,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Escalation/Material, applied with an Imbued Shard of Supreme Power."
 option = "+20 HP, +6 Constitution Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+20 Hitpoints, +6 Exceptional Constitution Skills"
@@ -7827,7 +7827,7 @@ quantity = 1
 note = "Weapon effect for Fire/Escalation/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Dexterity +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Fire"
@@ -7845,7 +7845,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Escalation/Material, applied with an Imbued Shard of Supreme Power."
 option = "+20 HP, +6 Dexterity Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+20 Hitpoints, +6 Exceptional Dexterity Skills"
@@ -7879,7 +7879,7 @@ quantity = 1
 note = "Weapon effect for Water/Escalation/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Strength +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Water"
@@ -7897,7 +7897,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Escalation/Material, applied with an Imbued Shard of Supreme Power."
 option = "+20 HP, +6 Strength Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+20 Hitpoints, +6 Exceptional Strength Skills"
@@ -7931,7 +7931,7 @@ quantity = 1
 note = "Weapon effect for Negative/Escalation/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Strength +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Negative Energy"
@@ -7949,7 +7949,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Escalation/Material, applied with an Imbued Shard of Supreme Power."
 option = "+20 HP, +6 Strength Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+20 Hitpoints, +6 Exceptional Strength Skills"
@@ -7983,7 +7983,7 @@ quantity = 1
 note = "Weapon effect for Positive/Escalation/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "Insightful Constitution +2"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Positive Energy"
@@ -8001,7 +8001,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Escalation/Material, applied with an Imbued Shard of Supreme Power."
 option = "+20 HP, +6 Constitution Skills (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+20 Hitpoints, +6 Exceptional Constitution Skills"
@@ -8035,7 +8035,7 @@ quantity = 1
 note = "Weapon effect for Air/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "+4 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Air"
@@ -8053,7 +8053,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+2 Reflex Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+2 Exceptional Reflex Save"
@@ -8085,7 +8085,7 @@ quantity = 1
 note = "Weapon effect for Earth/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "+4 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Earth"
@@ -8103,7 +8103,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+2 Fortitude Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+2 Exceptional Fortitude Save"
@@ -8135,7 +8135,7 @@ quantity = 1
 note = "Weapon effect for Fire/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "+4 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Fire"
@@ -8153,7 +8153,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+2 Reflex Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+2 Exceptional Reflex Save"
@@ -8185,7 +8185,7 @@ quantity = 1
 note = "Weapon effect for Water/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "+4 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Water"
@@ -8203,7 +8203,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+2 Will Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+2 Exceptional Will Save"
@@ -8235,7 +8235,7 @@ quantity = 1
 note = "Weapon effect for Negative/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "+4 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Negative Energy"
@@ -8253,7 +8253,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+2 Fortitude Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+2 Exceptional Fortitude Save"
@@ -8285,7 +8285,7 @@ quantity = 1
 note = "Weapon effect for Positive/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "+4 AC (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Positive Energy"
@@ -8303,7 +8303,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Opposition/Ethereal, applied with an Imbued Shard of Supreme Power."
 option = "+2 Will Save (Exceptional Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+2 Exceptional Will Save"
@@ -8335,7 +8335,7 @@ quantity = 1
 note = "Weapon effect for Air/Opposition/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "20% Electrical Absorption"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Air"
@@ -8353,7 +8353,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Air/Opposition/Material, applied with an Imbued Shard of Supreme Power."
 option = "Inherent Electrical Resistance 10 (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Inherent Lightning Resistance"
@@ -8375,7 +8375,7 @@ quantity = 1
 note = "Weapon effect for Earth/Opposition/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "20% Acid Absorption"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Earth"
@@ -8393,7 +8393,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Earth/Opposition/Material, applied with an Imbued Shard of Supreme Power."
 option = "Inherent Acid Resistance 10 (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Inherent Acid Resistance"
@@ -8415,7 +8415,7 @@ quantity = 1
 note = "Weapon effect for Fire/Opposition/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "20% Fire Absorption"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Fire"
@@ -8433,7 +8433,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Fire/Opposition/Material, applied with an Imbued Shard of Supreme Power."
 option = "Inherent Fire Resistance 10 (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Inherent Fire Resistance"
@@ -8455,7 +8455,7 @@ quantity = 1
 note = "Weapon effect for Water/Opposition/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "20% Cold Absorption"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Water"
@@ -8473,7 +8473,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Water/Opposition/Material, applied with an Imbued Shard of Supreme Power."
 option = "Inherent Cold Resistance 10 (Insight Bonus)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "+10 Inherent Cold Resistance"
@@ -8495,7 +8495,7 @@ quantity = 1
 note = "Weapon effect for Negative/Opposition/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "30% Negative Energy Absorption"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Negative Energy"
@@ -8513,7 +8513,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Negative/Opposition/Material, applied with an Imbued Shard of Supreme Power."
 option = "Deathblock"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Deathblock"
@@ -8535,7 +8535,7 @@ quantity = 1
 note = "Weapon effect for Positive/Opposition/Material, applied with an Imbued Shard of Supreme Power. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Devastation - NYI for this socket, so the row links no augment."
 option = "30% Healing Amplification"
 tier = "heroic"
-step = "Tier 3 (weapon)"
+recipe_group = "Tier 3 (weapon)"
 
 [[recipe.ingredient]]
 ingredient = "Superior Focus of Positive Energy"
@@ -8553,7 +8553,7 @@ quantity = 1
 note = "Clothing/jewelry effect for Positive/Opposition/Material, applied with an Imbued Shard of Supreme Power."
 option = "Greater Regeneration (2 HP/30 Sec)"
 tier = "heroic"
-step = "Tier 3 (accessory)"
+recipe_group = "Tier 3 (accessory)"
 
 [[recipe.augment]]
 name = "Greater Regeneration"
@@ -8575,37 +8575,37 @@ quantity = 1
 note = "Weapon additional effect the Altar of Devastation adds for foci Air and Air at Invasion and Subjugation (in either order) and the Devastation focus Air via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Aspect - NYI for this socket, so the row links no augment."
 option = "Aspect of Air II: Air Guard"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = "Weapon additional effect the Altar of Devastation adds for foci Earth and Earth at Invasion and Subjugation (in either order) and the Devastation focus Earth via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Aspect - NYI for this socket, so the row links no augment."
 option = "Aspect of Earth II: Earthgrab"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = "Weapon additional effect the Altar of Devastation adds for foci Fire and Fire at Invasion and Subjugation (in either order) and the Devastation focus Fire via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Aspect - NYI for this socket, so the row links no augment."
 option = "Aspect of Fire II: Incineration"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = "Weapon additional effect the Altar of Devastation adds for foci Water and Water at Invasion and Subjugation (in either order) and the Devastation focus Water via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Aspect - NYI for this socket, so the row links no augment."
 option = "Aspect of Water II: Crushing Wave"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = "Weapon additional effect the Altar of Devastation adds for foci Positive and Positive at Invasion and Subjugation (in either order) and the Devastation focus Positive via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Aspect - NYI for this socket, so the row links no augment."
 option = "Aspect of Positive Energy II: Greater Disruption"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = "Weapon additional effect the Altar of Devastation adds for foci Negative and Negative at Invasion and Subjugation (in either order) and the Devastation focus Negative via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own. Maetrim's Greensteel_Heroic carries only the placeholder Weapon Aspect - NYI for this socket, so the row links no augment."
 option = "Aspect of Negative Energy II: Slay Living"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8614,7 +8614,7 @@ Weapon additional effect the Altar of Devastation adds for foci Air and Water at
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Air + Water, with Air dominant."""
 option = "Aspect of Ice II: Freezing Ice"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8623,7 +8623,7 @@ Weapon additional effect the Altar of Devastation adds for foci Air and Positive
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Air + Positive, with Air dominant."""
 option = "Aspect of Lightning II: Lightning Strike"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8632,7 +8632,7 @@ Weapon additional effect the Altar of Devastation adds for foci Air and Negative
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Air + Negative, with Air dominant."""
 option = "Aspect of Vacuum II: Trap the Soul"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8641,7 +8641,7 @@ Weapon additional effect the Altar of Devastation adds for foci Fire and Water a
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Earth + Air, with Earth dominant."""
 option = "Tempered II: Elemental Mastery"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8650,7 +8650,7 @@ Weapon additional effect the Altar of Devastation adds for foci Earth and Positi
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Earth + Positive, with Earth dominant."""
 option = "Aspect of Mineral II: Metalline, Keen/Impact, Slicing, Mineral"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8659,7 +8659,7 @@ Weapon additional effect the Altar of Devastation adds for foci Earth and Negati
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Earth + Negative, with Earth dominant."""
 option = "Aspect of Dust II: Disintegration"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8670,7 +8670,7 @@ Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Fire + Air, with Fire dominant."""
 option = "Aspect of Smoke II: Smoke Screen"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8679,7 +8679,7 @@ Weapon additional effect the Altar of Devastation adds for foci Earth and Fire a
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Fire + Earth, with Fire dominant."""
 option = "Aspect of Magma II: Magma Surge"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8688,7 +8688,7 @@ Weapon additional effect the Altar of Devastation adds for foci Fire and Positiv
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Fire + Positive, with Fire dominant."""
 option = "Aspect of Radiance II: Radiance"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8697,7 +8697,7 @@ Weapon additional effect the Altar of Devastation adds for foci Fire and Negativ
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Fire + Negative, with Fire dominant."""
 option = "Aspect of Ash II: Enervation"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8706,7 +8706,7 @@ Weapon additional effect the Altar of Devastation adds for foci Earth and Water 
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Water + Earth, with Water dominant."""
 option = "Aspect of Ooze II: Sundering Ooze"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8715,7 +8715,7 @@ Weapon additional effect the Altar of Devastation adds for foci Air and Earth at
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Water + Fire, with Water dominant."""
 option = "Balance of Land and Sky II: Elemental Mastery"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8724,7 +8724,7 @@ Weapon additional effect the Altar of Devastation adds for foci Water and Positi
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Water + Positive, with Water dominant."""
 option = "Aspect of Steam II: Steam"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8733,7 +8733,7 @@ Weapon additional effect the Altar of Devastation adds for foci Water and Negati
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Water + Negative, with Water dominant."""
 option = "Aspect of Salt II: Corrosive Salt"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = """
@@ -8744,13 +8744,13 @@ Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Positive + Negative."""
 option = "Existential Stalemate II: Concordant Opposition"
 tier = "heroic"
-step = "Tier 3 aspect (weapon)"
+recipe_group = "Tier 3 aspect (weapon)"
 
 [[recipe]]
 note = "Clothing/jewelry additional effect the Altar of Devastation adds for foci Air and Air at Invasion and Subjugation (in either order) and the Devastation focus Air via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own."
 option = "Aspect of Air II: Air Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Air II"
@@ -8760,7 +8760,7 @@ level = 11
 note = "Clothing/jewelry additional effect the Altar of Devastation adds for foci Earth and Earth at Invasion and Subjugation (in either order) and the Devastation focus Earth via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own."
 option = "Aspect of Earth II: Earthgrab Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Earth II"
@@ -8770,7 +8770,7 @@ level = 11
 note = "Clothing/jewelry additional effect the Altar of Devastation adds for foci Fire and Fire at Invasion and Subjugation (in either order) and the Devastation focus Fire via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own."
 option = "Aspect of Fire II: Incineration Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Fire II"
@@ -8780,7 +8780,7 @@ level = 11
 note = "Clothing/jewelry additional effect the Altar of Devastation adds for foci Water and Water at Invasion and Subjugation (in either order) and the Devastation focus Water via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own."
 option = "Aspect of Water II: Crushing Wave Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Water II"
@@ -8790,7 +8790,7 @@ level = 11
 note = "Clothing/jewelry additional effect the Altar of Devastation adds for foci Positive and Positive at Invasion and Subjugation (in either order) and the Devastation focus Positive via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own."
 option = "Aspect of Positive Energy II: Greater Disruption Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Positive Energy II"
@@ -8800,7 +8800,7 @@ level = 11
 note = "Clothing/jewelry additional effect the Altar of Devastation adds for foci Negative and Negative at Invasion and Subjugation (in either order) and the Devastation focus Negative via a single Imbued Shard of Supreme Power; it comes with the Devastation upgrade and has no cost of its own."
 option = "Aspect of Negative Energy II: Slay Living Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Negative Energy II"
@@ -8813,7 +8813,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Air an
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Air + Water, with Air dominant."""
 option = "Aspect of Ice II: Freezing Ice Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Ice II"
@@ -8826,7 +8826,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Air an
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Air + Positive, with Air dominant."""
 option = "Aspect of Lightning II: Lightning Storm Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Lightning II"
@@ -8839,7 +8839,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Air an
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Air + Negative, with Air dominant."""
 option = "Aspect of Vacuum II: Trap the Soul Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Vacuum II"
@@ -8852,7 +8852,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Fire a
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Earth + Air, with Earth dominant."""
 option = "Tempered II: Elemental Mastery Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Tempered II"
@@ -8865,7 +8865,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Earth 
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Earth + Positive, with Earth dominant."""
 option = "Aspect of Mineral II: Protection +5, Fortification +100%"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Mineral II"
@@ -8878,7 +8878,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Earth 
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Earth + Negative, with Earth dominant."""
 option = "Aspect of Dust II: Disintegration Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Dust II"
@@ -8893,7 +8893,7 @@ Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Fire + Air, with Fire dominant."""
 option = "Aspect of Smoke II: Smoke Screen"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Smoke II"
@@ -8906,7 +8906,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Earth 
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Fire + Earth, with Fire dominant."""
 option = "Aspect of Magma II: Magma Surge Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Magma II"
@@ -8919,7 +8919,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Fire a
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Fire + Positive, with Fire dominant."""
 option = "Aspect of Radiance II: Radiance Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Radiance II"
@@ -8932,7 +8932,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Fire a
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Fire + Negative, with Fire dominant."""
 option = "Aspect of Ash II: Enervation Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Ash II"
@@ -8945,7 +8945,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Earth 
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Water + Earth, with Water dominant."""
 option = "Aspect of Ooze II: Sundering Ooze Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Ooze II"
@@ -8958,7 +8958,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Air an
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Water + Fire, with Water dominant."""
 option = "Balance of Land and Sky II: Elemental Mastery Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Balance of Land and Sky II"
@@ -8971,7 +8971,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Water 
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Water + Positive, with Water dominant."""
 option = "Aspect of Steam II: Steam Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Steam II"
@@ -8984,7 +8984,7 @@ Clothing/jewelry additional effect the Altar of Devastation adds for foci Water 
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Water + Negative, with Water dominant."""
 option = "Aspect of Salt II: Corrosive Salt Guard"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Aspect of Salt II"
@@ -8999,7 +8999,7 @@ Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power
 Mixed-element aspect: reached with a dual-affinity Imbued Shard of Supreme Power (two differently imbued shards combined at the Altar of Devastation); the Devastation focus is Positive + Negative."""
 option = "Existential Stalemate II: Concordant Opposition"
 tier = "heroic"
-step = "Tier 3 aspect (accessory)"
+recipe_group = "Tier 3 aspect (accessory)"
 
 [[recipe.augment]]
 name = "Existential Stalemate II"

@@ -97,9 +97,11 @@ pub(super) fn omit_unresolved_previous_facts(
     for system in &mut wiki.crafting_systems {
         references.retain_known_name("adventure_packs", &mut system.pack);
         system.unlocks.retain(|unlock| references.has_unlock_references(unlock));
-        for step in &mut system.steps {
-            references.retain_known_name("augment_slot_types", &mut step.slot);
-            step.costs.retain(|cost| cost.cost.item.as_deref().is_none_or(|name| references.contains("items", name)));
+        for recipe_group in &mut system.recipe_groups {
+            references.retain_known_name("augment_slot_types", &mut recipe_group.slot);
+            recipe_group
+                .costs
+                .retain(|cost| cost.cost.item.as_deref().is_none_or(|name| references.contains("items", name)));
         }
         for recipe in &mut system.recipes {
             recipe.unlocks.retain(|unlock| references.has_unlock_references(unlock));

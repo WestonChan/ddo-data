@@ -11,7 +11,7 @@ kind = "pack"
 pack = "Dragonblood Prophecy"
 text = "Requires access to adventure pack: Dragonblood Prophecy"
 
-[[step]]
+[[recipe_group]]
 name = "Item upgrade"
 
 [[citation]]
@@ -20,7 +20,7 @@ read = "2026-11-04"
 note = "Page states: pack Dragonblood Prophecy; NPC Varron Tertius in The Gatekeepers' Grove; Killing Time must be completed to speak to him and view recipes; 9 recipes, each 5 Schism Shards plus a base weapon, plus a Sentient Jewel (0 Sentience XP) for the three White Plume Mountain weapons. The page body states no level requirement; the page's level navbox lists it under Level 28+ (navbox only, not recorded as an unlock)."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Schism_Shard_Crafting"
 read = "2026-11-04"
 note = """
@@ -42,7 +42,7 @@ note = "Station page: Half-Orc, Gatekeepers affiliate, 'The Gatekeepers' Grove, 
 note = "Upgrades Legendary Echo of Wave into Reflection of Wave (Quarterstaff), Bound to Character on Acquire. Mythic and Reaper bonuses on the base weapon are lost; since Update 41 Threads of Fate can add Mythic +2 or +4 to the result. Each White Plume Mountain weapon offers a direct upgrade or a secondary weapon type. A separate item in Maetrim's data; no augment counterpart."
 option = "Reflection of Wave"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Reflection of Wave"
@@ -63,7 +63,7 @@ quantity = 1
 note = "Upgrades Legendary Echo of Wave into Sphere of Waves (Orb), Bound to Character on Acquire. Mythic and Reaper bonuses on the base weapon are lost; since Update 41 Threads of Fate can add Mythic +2 or +4 to the result. Each White Plume Mountain weapon offers a direct upgrade or a secondary weapon type. A separate item in Maetrim's data; no augment counterpart."
 option = "Sphere of Waves"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Sphere of Waves"
@@ -84,7 +84,7 @@ quantity = 1
 note = "Upgrades Legendary Echo of Blackrazor into Reflection of Blackrazor (Great Sword), Bound to Character on Acquire. Mythic and Reaper bonuses on the base weapon are lost; since Update 41 Threads of Fate can add Mythic +2 or +4 to the result. Each White Plume Mountain weapon offers a direct upgrade or a secondary weapon type. A separate item in Maetrim's data; no augment counterpart."
 option = "Reflection of Blackrazor"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Reflection of Blackrazor"
@@ -105,7 +105,7 @@ quantity = 1
 note = "Upgrades Legendary Echo of Blackrazor into Soulrazor (Long Sword), Bound to Character on Acquire. Mythic and Reaper bonuses on the base weapon are lost; since Update 41 Threads of Fate can add Mythic +2 or +4 to the result. Each White Plume Mountain weapon offers a direct upgrade or a secondary weapon type. A separate item in Maetrim's data; no augment counterpart."
 option = "Soulrazor"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Soulrazor"
@@ -126,7 +126,7 @@ quantity = 1
 note = "Upgrades Legendary Echo of Whelm into Reflection of Whelm (War Hammer), Bound to Character on Acquire. Mythic and Reaper bonuses on the base weapon are lost; since Update 41 Threads of Fate can add Mythic +2 or +4 to the result. Each White Plume Mountain weapon offers a direct upgrade or a secondary weapon type. A separate item in Maetrim's data; no augment counterpart."
 option = "Reflection of Whelm"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Reflection of Whelm"
@@ -147,7 +147,7 @@ quantity = 1
 note = "Upgrades Legendary Echo of Whelm into Overwhelming Impact (Throwing Hammer), Bound to Character on Acquire. Mythic and Reaper bonuses on the base weapon are lost; since Update 41 Threads of Fate can add Mythic +2 or +4 to the result. Each White Plume Mountain weapon offers a direct upgrade or a secondary weapon type. A separate item in Maetrim's data; no augment counterpart."
 option = "Overwhelming Impact"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Overwhelming Impact"
@@ -168,7 +168,7 @@ quantity = 1
 note = "Upgrades Legendary Wave of Sorrow into Reflection of Angdrelve (Great Sword), Bound to Character on Acquire. Mythic and Reaper bonuses on the base weapon are lost; since Update 41 Threads of Fate can add Mythic +2 or +4 to the result. A separate item in Maetrim's data; no augment counterpart."
 option = "Reflection of Angdrelve"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Reflection of Angdrelve"
@@ -185,7 +185,7 @@ quantity = 5
 note = "Upgrades Legendary Wave of Despair into Soul's Sorrow (Bastard Sword), Bound to Character on Acquire. Mythic and Reaper bonuses on the base weapon are lost; since Update 41 Threads of Fate can add Mythic +2 or +4 to the result. A separate item in Maetrim's data; no augment counterpart."
 option = "Soul's Sorrow"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Soul's Sorrow"
@@ -202,7 +202,7 @@ quantity = 5
 note = "Upgrades Epic Leopard's Chill into Reflection of The Frostblade (Scimitar), Bound to Character on Acquire. Mythic and Reaper bonuses on the base weapon are lost; since Update 41 Threads of Fate can add Mythic +2 or +4 to the result. A separate item in Maetrim's data; no augment counterpart."
 option = "Reflection of The Frostblade"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Reflection of The Frostblade"

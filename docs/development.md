@@ -18,8 +18,8 @@ The watcher checks file metadata once a second and waits for an unchanged snapsh
 
 ```sh
 cargo xtask verify
-cargo xtask verify --full-data --allow-empty-table crafting_step_effects
-cargo xtask verify --full-data --baseline /path/to/before.db --allow-empty-table crafting_step_effects
+cargo xtask verify --full-data --allow-empty-table crafting_recipe_group_effects
+cargo xtask verify --full-data --baseline /path/to/before.db --allow-empty-table crafting_recipe_group_effects
 ```
 
 The default checks are formatting, lint, all workspace tests and a release workspace build. They run sequentially to avoid competing heavy jobs. Each independent check runs even if another fails. Full-data mode adds a database build, integrity checks, every-response API validation and the authored round trip. A dependent check is blocked when its prerequisite fails. Empty-table allowances must be supplied explicitly, just as with `check-db`. An optional baseline adds `diff-db --by-slug`; an intentional difference still returns a failing comparison that must be inspected. This comparison has the same cross-schema limits as direct `diff-db`.

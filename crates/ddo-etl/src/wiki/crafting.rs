@@ -8,23 +8,23 @@ pub struct CraftingSystem {
     pub recipes: Vec<CraftingRecipe>,
     pub stations: Vec<CraftingSystemStation>,
     pub unlocks: Vec<CraftingUnlock>,
-    pub steps: Vec<CraftingStep>,
+    pub recipe_groups: Vec<CraftingRecipeGroup>,
     pub file_name: String,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct CraftingStep {
+pub struct CraftingRecipeGroup {
     pub name: String,
     pub slot: Option<String>,
     pub is_random: bool,
     pub consumed_outputs: Option<i64>,
-    pub effects: Vec<CraftingStepEffect>,
+    pub effects: Vec<CraftingRecipeGroupEffect>,
     pub(crate) modifiers: Vec<crate::tree::Modifier>,
-    pub costs: Vec<CraftingStepCost>,
+    pub costs: Vec<CraftingRecipeGroupCost>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CraftingStepEffect {
+pub struct CraftingRecipeGroupEffect {
     pub effect: String,
     pub bonus_type: Option<String>,
     pub alias: Option<String>,
@@ -34,7 +34,7 @@ pub struct CraftingStepEffect {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CraftingStepCost {
+pub struct CraftingRecipeGroupCost {
     pub tier: String,
     pub cost: IngredientCost,
 }
@@ -83,7 +83,7 @@ pub struct CraftingIngredient {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CraftingRecipe {
     pub tier: String,
-    pub step: Option<String>,
+    pub recipe_group: Option<String>,
     pub yields_ingredient: Option<String>,
     pub yields_variant: Option<String>,
     pub option: String,

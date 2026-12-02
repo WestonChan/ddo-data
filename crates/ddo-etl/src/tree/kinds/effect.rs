@@ -81,7 +81,7 @@ impl EffectAlias {
                  UNION ALL SELECT 'set_bonuses', t.set_id, l.effect_id, l.alias
                    FROM set_bonus_tier_effects l JOIN set_bonus_tiers t ON t.id = l.tier_id
                  UNION ALL SELECT 'crafting_systems', s.system_id, l.effect_id, l.alias
-                   FROM crafting_step_effects l JOIN crafting_steps s ON s.id = l.step_id
+                   FROM crafting_recipe_group_effects l JOIN crafting_recipe_groups s ON s.id = l.recipe_group_id
                  UNION ALL SELECT 'socket_option_sets', o.set_id, l.effect_id, l.alias
                    FROM socket_option_effects l JOIN socket_options o ON o.id = l.option_id
              )

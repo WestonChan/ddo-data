@@ -627,7 +627,7 @@ fn remove_duplicate_effect_links(
     owner_column: &str,
 ) -> Result<()> {
     let equipment_scope =
-        if table == ddo_model::enums::EffectOwner::CraftingStep.table().0 { ", equipment_slot_id" } else { "" };
+        if table == ddo_model::enums::EffectOwner::CraftingRecipeGroup.table().0 { ", equipment_slot_id" } else { "" };
     transaction.execute_batch(&format!(
         "DELETE FROM {table} WHERE rowid IN (
             SELECT rowid FROM (
@@ -1072,23 +1072,23 @@ mod duplicate_effect_link_tests {
     use rusqlite::Connection;
 
     #[test]
-    fn step_lines_with_different_equipment_scopes_remain_distinct() {
+    fn recipe_group_lines_with_different_equipment_scopes_remain_distinct() {
         let mut db = Connection::open_in_memory().unwrap();
         db.execute_batch(
-            "CREATE TABLE crafting_step_effects (
-            step_id INTEGER NOT NULL, effect_id INTEGER NOT NULL, bonus_type_id INTEGER,
+            "CREATE TABLE crafting_recipe_group_effects (
+            recipe_group_id INTEGER NOT NULL, effect_id INTEGER NOT NULL, bonus_type_id INTEGER,
             value REAL, value2 REAL, sort_order INTEGER NOT NULL, equipment_slot_id INTEGER,
-            PRIMARY KEY (step_id, sort_order));
-            INSERT INTO crafting_step_effects VALUES (1,10,1,10,NULL,0,1),(1,10,1,10,NULL,1,2),(1,10,1,10,NULL,2,1),
+            PRIMARY KEY (recipe_group_id, sort_order));
+            INSERT INTO crafting_recipe_group_effects VALUES (1,10,1,10,NULL,0,1),(1,10,1,10,NULL,1,2),(1,10,1,10,NULL,2,1),
                 (2,10,1,10,NULL,0,NULL),(2,10,1,10,NULL,1,NULL);",
         )
         .unwrap();
         let transaction = db.transaction().unwrap();
-        super::remove_duplicate_effect_links(&transaction, "crafting_step_effects", "step_id").unwrap();
+        super::remove_duplicate_effect_links(&transaction, "crafting_recipe_group_effects", "recipe_group_id").unwrap();
         transaction.commit().unwrap();
         let rows = db
             .prepare(
-                "SELECT step_id,equipment_slot_id,sort_order FROM crafting_step_effects ORDER BY step_id,sort_order",
+                "SELECT recipe_group_id,equipment_slot_id,sort_order FROM crafting_recipe_group_effects ORDER BY recipe_group_id,sort_order",
             )
             .unwrap()
             .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, Option<i64>>(1)?, row.get::<_, i64>(2)?)))

@@ -11,35 +11,35 @@ kind = "level"
 value = 20
 text = "You must be at least level 20 to enter the raid, whose entrance holds the table."
 
-[[step]]
+[[recipe_group]]
 name = "Tier 1"
 slot = "crafting: planar searing"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Burning Planar Scrap"
 quantity = 20
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Esoteric Relic"
 quantity = 20
 
-[[step]]
+[[recipe_group]]
 name = "Tier 2"
 slot = "crafting: leashed power"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Burning Planar Scrap"
 quantity = 120
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Esoteric Relic"
 quantity = 30
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Golden Dust of Vile Darkness"
 quantity = 12
@@ -56,7 +56,7 @@ Whole page read: intro, ingredients, the Tier 1 table (2 upgrades, one shared co
 The only station the page names. The shield recipes are unknown."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Esoteric_Table"
 read = "2026-11-04"
 note = """
@@ -82,7 +82,7 @@ note = "'Speak to Geth to enter the raid (note that you must be at least level 2
 note = "Tier 1. Removes Taint of Evil; adds Leashed Power (Tier 2) and Warp Souls (-1 Will, AC and Fortification, stacks 10 times). The page gives one cost for both Tier 1 rows."
 option = "Warp the Unholy (Truly Vile Weapon - Legendary Defiled Reliquary Weaponry)"
 tier = "legendary"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Warp the Unholy"
@@ -92,7 +92,7 @@ level = 32
 note = "Tier 1. Removes Planar Searing; adds Leashed Power (Tier 2) and Warp Souls (-1 Will, AC and Fortification, stacks 10 times). The page gives one cost for both Tier 1 rows."
 option = "Warp the Seared (Object Seared - Raid weapons Fire Over Morgrave)"
 tier = "legendary"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Warp the Seared"
@@ -102,7 +102,7 @@ level = 32
 note = "Tier 2. Removes Unleashed Storm and Unleashed Resistance; adds Unleashed Inferno (small chance of 10d440 fire damage plus a DC 110 Fortitude save against knockdown). Dev comments say the table should also work on certain shields, but the shield recipes are not shown on the altar and are unknown."
 option = "Unleash the Fire"
 tier = "legendary"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Unleash the Fire"
@@ -116,7 +116,7 @@ quantity = 12
 note = "Tier 2. Removes Unleashed Inferno and Unleashed Resistance; adds Unleashed Storm (small chance of 10d440 electric damage plus a DC 110 Fortitude save against paralysis). Dev comments say the table should also work on certain shields, but the shield recipes are not shown on the altar and are unknown."
 option = "Unleash the Lightning"
 tier = "legendary"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Unleash the Lightning"
@@ -130,7 +130,7 @@ quantity = 12
 note = "Tier 2. Removes Unleashed Inferno and Unleashed Storm; adds Unleashed Resistance (20 competence resistance and +5% profane absorption to fire and electric). Dev comments say the table should also work on certain shields, but the shield recipes are not shown on the altar and are unknown."
 option = "Unleash the Resistance"
 tier = "legendary"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Unleash the Resistance"

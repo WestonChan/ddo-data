@@ -37,15 +37,15 @@ kind = "pack"
 pack = "The Temple of Elemental Evil"
 text = "Ownership of or temporary access to this pack is required to use the Sealed Altar crafting system, because the Globes of Slime come from it."
 
-[[step]]
+[[recipe_group]]
 name = "Item upgrade"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Abyssal Gem"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Abyssal Gem"
 quantity = 50
@@ -59,7 +59,7 @@ Page read in full (prose and the two item tables, heroic and legendary). No in-g
 The page's text says all equipment crafted here is Bound to Character on Acquire; its tables list some items as Bound to Account."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Sealed_Altar"
 read = "2026-11-04"
 note = """
@@ -92,7 +92,7 @@ note = "Listed under 'Level 11+' in the page's crafting navigation box; no sente
 note = "All recipe facts are on this page. Introduced in Update 81; the page says all equipment crafted here is Bound to Character on Acquire, though its tables list some items as Bound to Account. Upgrades the corresponding heroic Duergarcraft item into a new item: 1.50[W], Bound to Account on Acquire, +5 Enhancement Bonus, Acid Blast 3, Insightful Shield Bashing +4, Acidic 3, Destructive Acid +2, Red Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
 option = "<Type> of the Oozing Hunger (Shields)"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Buckler of the Oozing Hunger"
@@ -110,7 +110,7 @@ name = "Tower Shield of the Oozing Hunger"
 note = "Upgrades the corresponding heroic Duergarcraft item into a new item: 1.50[1d6], Bound to Account on Acquire, +5 Enhancement Bonus, Potency +49, Blighted Lore +12%, Insightful Acid Intensity +7%, Acid Intensity +12%, Red Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
 option = "<Type> of the Oozing Hunger (Sceptre)"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Sceptre of the Oozing Hunger"
@@ -119,7 +119,7 @@ name = "Sceptre of the Oozing Hunger"
 note = "Upgrades the corresponding heroic Duergarcraft item into a new item: 1.50[W], Bound to Account on Acquire, +5 Enhancement Bonus, Acid Blast 3, Slime, Acidic 3, Destructive Acid +2, Red Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
 option = "<Type> of the Oozing Hunger (Other weapons)"
 tier = "heroic"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Bastard Sword of the Oozing Hunger"
@@ -245,7 +245,7 @@ name = "Warhammer of the Oozing Hunger"
 note = "Upgrades the corresponding Legendary Duergarcraft item into a new item: 6[W], Bound to Account on Acquire, +16 Enhancement Bonus, Lingering Acidic Burn, Insightful Shield Bashing +11, Acidic 7, Destructive Acid +7, Orange Augment Slot, Purple Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
 option = "Legendary <Type> of the Oozing Hunger (Shields)"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Legendary Buckler of the Oozing Hunger"
@@ -263,7 +263,7 @@ name = "Legendary Tower Shield of the Oozing Hunger"
 note = "Upgrades the corresponding Legendary Duergarcraft item into a new item: 6[1d6+3], Bound to Character on Acquire, +16 Enhancement Bonus, Lingering Acidic Burn, Blighted Lore +25%, Insightful Acid Intensity +14%, Acid Intensity +25%, Orange Augment Slot, Purple Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
 option = "Legendary <Type> of the Oozing Hunger (Sceptre)"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Legendary Sceptre of the Oozing Hunger"
@@ -272,7 +272,7 @@ name = "Legendary Sceptre of the Oozing Hunger"
 note = "Upgrades the corresponding Legendary Duergarcraft item into a new item: 6[W], Bound to Character on Acquire, +16 Enhancement Bonus, Lingering Acidic Burn, Legendary Slime, Acidic 7, Destructive Acid +7, Orange Augment Slot, Purple Augment Slot. Needs a Slime Emblem in inventory, which is not consumed. A new item, not an augment; Maetrim has no augment family for this system."
 option = "Legendary <Type> of the Oozing Hunger (Other weapons)"
 tier = "legendary"
-step = "Item upgrade"
+recipe_group = "Item upgrade"
 
 [[recipe.item]]
 name = "Legendary Bastard Sword of the Oozing Hunger"

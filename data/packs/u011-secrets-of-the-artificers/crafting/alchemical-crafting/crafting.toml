@@ -141,102 +141,102 @@ name = "Cannith Binding Station"
 note = "The same recipes."
 variant = "Eldritch Site Prime"
 
-[[step]]
+[[recipe_group]]
 name = "Material type"
 slot = "crafting: alchemical material type"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Cannith Power Cell"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Tier 1"
 slot = "crafting: alchemical tier 1"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 2"
 slot = "crafting: alchemical tier 2"
 
-[[step]]
+[[recipe_group]]
 name = "Tier 3"
 slot = "crafting: alchemical tier 3"
 
-[[step]]
+[[recipe_group]]
 name = "Legendary Tier 0: Material"
 slot = "crafting: legendary alchemical material"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Thread of Fate"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Legendary Tier 1"
 slot = "crafting: legendary alchemical tier 1"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Thread of Fate"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Stabilizing Compound"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Legendary Tier 2"
 slot = "crafting: legendary alchemical tier 2"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Thread of Fate"
 quantity = 100
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Stabilizing Compound"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Legendary Tier 3"
 slot = "crafting: legendary alchemical t3"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Thread of Fate"
 quantity = 250
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Stabilizing Compound"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Alchemical Crafting Tier 1 (Toven's Hammer)"
 slot = "crafting: alchemical crafting tier 1"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Cerebral Distillation Unit"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Cannith Power Cell"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Alchemical Crafting Tier 2 (Toven's Hammer)"
 slot = "crafting: alchemical crafting tier 2"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Elemental Motion Fixation Device"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Greater Cannith Power Cell"
 quantity = 1
@@ -250,7 +250,7 @@ read = "2026-11-04"
 note = "Whole page read. Heroic: blank items drop from The Master Artificer raid end chest and every 5th MA reward list; level 12 unbound, 12 BtA with a material type (page text elsewhere says ML 14 at the Reforging Station), 16 BtC with Tier 1, 18 with Tier 2, 20 with Tier 3. Legendary (Update 47): blanks from Legendary Lord of Blades and Legendary Master Artificer, Minimum Level 29, Bound to Character on Equip; Tier 0 material = blank plus 50 Threads of Fate, Tier 1 = 50 Threads and 1 Stabilizing Compound, Tier 2 = 100 and 1, Tier 3 = 250 and 1; Tier 3 element must equal the Tier 1 or Tier 2 element. All 7 Tier 0 materials, 20 Tier 1, 20 Tier 2 and 16 Tier 3 legendary options match the data. The nav box 'Level 12+' is the wiki's grouping and no level, favor, feat or pack gate is stated in the page body. Update 47 made many old heroic ingredients unused (Martial/Mystical Cannith Power Cells, Khyber Dragonshards of Binding, Elemental Spirits); they are not in the data. Only one image on the page, Crafting_AlchemicalGreataxe.jpg (a weapon look)."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Cannith_Reforging_Station"
 read = "2026-11-04"
 note = """
@@ -269,7 +269,7 @@ VERDICT: a different step from 'crafting: alchemical tier 1', not the same step 
 VERDICT: a different step from 'crafting: alchemical tier 2'. It is the Reforging Station recipe 'Complete Toven's Hammer' (adds Transform Kinetic Energy) for the Elemental Motion Fixation Device and a Greater Cannith Power Cell."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Cannith_Binding_Station"
 read = "2026-11-04"
 note = """
@@ -292,7 +292,7 @@ Heroic Tier 2 Elemental Binding at the Cannith Binding Station.
 Heroic Tier 3 Elemental Binding at the Cannith Binding Station; each Martial recipe adds an empty Red augment slot."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Alchemical_Crafting"
 read = "2026-11-04"
 note = """
@@ -790,7 +790,7 @@ quantity = 1
 note = "Cannith Reforging Station: reforge the prototype weapon or shield; it becomes Bound to Account and ML14. The page cautions that Cold Iron and Silver share a recipe, as do Crystal and Flametouched Iron."
 option = "Reforge Item (Adamantine)"
 tier = "heroic"
-step = "Material type"
+recipe_group = "Material type"
 
 [[recipe.augment]]
 name = "Adamantine: Mystical 1: Impulse +90, Mystical 2: Kinetic Lore VI"
@@ -812,7 +812,7 @@ quantity = 1
 note = "Cannith Reforging Station: reforge the prototype weapon or shield; it becomes Bound to Account and ML14. The page cautions that Cold Iron and Silver share a recipe, as do Crystal and Flametouched Iron."
 option = "Reforge Item (Byeshk)"
 tier = "heroic"
-step = "Material type"
+recipe_group = "Material type"
 
 [[recipe.augment]]
 name = "Byeshk: Mystical 1: Nullification +90, Mystical 2: Void Lore VI"
@@ -834,7 +834,7 @@ quantity = 1
 note = "Cannith Reforging Station: reforge the prototype weapon or shield; it becomes Bound to Account and ML14. The page cautions that Cold Iron and Silver share a recipe, as do Crystal and Flametouched Iron."
 option = "Reforge Item (Cold Iron)"
 tier = "heroic"
-step = "Material type"
+recipe_group = "Material type"
 
 [[recipe.augment]]
 name = "Cold Iron: Mystical 1: Resonance +90, Mystical 2: Sonic Lore VI"
@@ -856,7 +856,7 @@ quantity = 1
 note = "Cannith Reforging Station: reforge the prototype weapon or shield; it becomes Bound to Account and ML14. The page cautions that Cold Iron and Silver share a recipe, as do Crystal and Flametouched Iron."
 option = "Reforge Item (Crystal)"
 tier = "heroic"
-step = "Material type"
+recipe_group = "Material type"
 
 [[recipe.augment]]
 name = "Crystal: Mystical 1: Impulse +90, Mystical 2: Kinetic Lore VI"
@@ -878,7 +878,7 @@ quantity = 1
 note = "Cannith Reforging Station: reforge the prototype weapon or shield; it becomes Bound to Account and ML14. The page cautions that Cold Iron and Silver share a recipe, as do Crystal and Flametouched Iron."
 option = "Reforge Item (Flametouched Iron)"
 tier = "heroic"
-step = "Material type"
+recipe_group = "Material type"
 
 [[recipe.augment]]
 name = "Flametouched Iron: Mystical 1: Devotion +90, Mystical 2: Healing Lore VI"
@@ -900,7 +900,7 @@ quantity = 1
 note = "Cannith Reforging Station: reforge the prototype weapon or shield; it becomes Bound to Account and ML14. The page cautions that Cold Iron and Silver share a recipe, as do Crystal and Flametouched Iron."
 option = "Reforge Item (Silver)"
 tier = "heroic"
-step = "Material type"
+recipe_group = "Material type"
 
 [[recipe.augment]]
 name = "Silver: Mystical 1: Radiance +90, Mystical 2: Radiance Lore VI"
@@ -922,7 +922,7 @@ quantity = 1
 note = "Cannith Binding Station."
 option = "Martial Tier 1: Air"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Martial: Shocking Burst, Stunning +10, Heightened Awareness 4"
@@ -936,7 +936,7 @@ quantity = 1
 note = "Cannith Binding Station."
 option = "Martial Tier 1: Earth"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Martial: Acid Burst, Greater Stone Prison, Earthgrab"
@@ -950,7 +950,7 @@ quantity = 1
 note = "Cannith Binding Station."
 option = "Martial Tier 1: Fire"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Martial: Flaming Burst, Flaming Blast, Seeker +10"
@@ -964,7 +964,7 @@ quantity = 1
 note = "Cannith Binding Station."
 option = "Martial Tier 1: Water"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Martial: Icy Burst, Freezing Ice, Fire Shield (Cold)"
@@ -978,7 +978,7 @@ quantity = 1
 note = "Cannith Binding Station. The Binding Station page gives Superior <element> IX and a Superior IX metal-type effect where the main page and Maetrim's augment give +90."
 option = "Mystical Tier 1: Air"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Mystical: Magnetism +90, Metal Type Effect, Air Guard"
@@ -992,7 +992,7 @@ quantity = 1
 note = "Cannith Binding Station. The Binding Station page gives Superior <element> IX and a Superior IX metal-type effect where the main page and Maetrim's augment give +90."
 option = "Mystical Tier 1: Earth"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Mystical: Corrosion +90, Metal Type Effect, Earthgrab Guard"
@@ -1006,7 +1006,7 @@ quantity = 1
 note = "Cannith Binding Station. The Binding Station page gives Superior <element> IX and a Superior IX metal-type effect where the main page and Maetrim's augment give +90."
 option = "Mystical Tier 1: Fire"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Mystical: Combustion +90, Metal Type Effect, Magma Surge Guard"
@@ -1020,7 +1020,7 @@ quantity = 1
 note = "Cannith Binding Station. The Binding Station page gives Superior <element> IX and a Superior IX metal-type effect where the main page and Maetrim's augment give +90."
 option = "Mystical Tier 1: Water"
 tier = "heroic"
-step = "Tier 1"
+recipe_group = "Tier 1"
 
 [[recipe.augment]]
 name = "Mystical: Glaciation +90, Metal Type Effect, Freezing Ice Guard"
@@ -1034,7 +1034,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1."
 option = "Martial Tier 2: Air"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Martial: Alchemical Dexterity +2, Lightning Strike, Doublestrike 6%"
@@ -1052,7 +1052,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1."
 option = "Martial Tier 2: Earth"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Martial: Alchemical Constitution +2, Acid Blast, Disintegration"
@@ -1070,7 +1070,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1."
 option = "Martial Tier 2: Fire"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Martial: Alchemical Strength +2, Incineration, Righteous"
@@ -1088,7 +1088,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1."
 option = "Martial Tier 2: Water"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Martial: Alchemical Wisdom +2, Crushing Wave, Corrosive Salt"
@@ -1106,7 +1106,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1. The Binding Station page names the effects Superior <element> Lore and Superior <spell> IX; the main page and Maetrim give Lore VI and Greater <spell> (+20)."
 option = "Mystical Tier 2: Air"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Mystical: Lightning Lore VI, Greater Spark, Metal Type Effect"
@@ -1124,7 +1124,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1. The Binding Station page names the effects Superior <element> Lore and Superior <spell> IX; the main page and Maetrim give Lore VI and Greater <spell> (+20)."
 option = "Mystical Tier 2: Earth"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Mystical: Acid Lore VI, Greater Erosion, Metal Type Effect"
@@ -1142,7 +1142,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1. The Binding Station page names the effects Superior <element> Lore and Superior <spell> IX; the main page and Maetrim give Lore VI and Greater <spell> (+20)."
 option = "Mystical Tier 2: Fire"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Mystical: Fire Lore VI, Greater Inferno, Metal Type Effect"
@@ -1160,7 +1160,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1. The Binding Station page names the effects Superior <element> Lore and Superior <spell> IX; the main page and Maetrim give Lore VI and Greater <spell> (+20)."
 option = "Mystical Tier 2: Water"
 tier = "heroic"
-step = "Tier 2"
+recipe_group = "Tier 2"
 
 [[recipe.augment]]
 name = "Mystical: Ice Lore VI, Greater Freeze, Metal Type Effect"
@@ -1179,7 +1179,7 @@ grants_slot = "red"
 note = "Cannith Binding Station; adds an empty Red augment slot."
 option = "Martial Tier 3: Air"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Martial: +6 Enhancement Bonus, Electric Storm, Red Augment Slot"
@@ -1198,7 +1198,7 @@ grants_slot = "red"
 note = "Cannith Binding Station; adds an empty Red augment slot."
 option = "Martial Tier 3: Earth"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Martial: +6 Enhancement Bonus, Acid Torrent, Red Augment Slot"
@@ -1217,7 +1217,7 @@ grants_slot = "red"
 note = "Cannith Binding Station; adds an empty Red augment slot."
 option = "Martial Tier 3: Fire"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Martial: +6 Enhancement Bonus, Fiery Detonation, Red Augment Slot"
@@ -1236,7 +1236,7 @@ grants_slot = "red"
 note = "Cannith Binding Station; adds an empty Red augment slot."
 option = "Martial Tier 3: Water"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Martial: +6 Enhancement Bonus, Freezing Gale, Red Augment Slot"
@@ -1254,7 +1254,7 @@ quantity = 5
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1. The Binding Station page names the focus Greater <school> Focus (and Earth's Greater Spell Penetration IX); the main page and Maetrim give <school> Focus +2 and Spell Penetration III."
 option = "Mystical Tier 3: Air"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Mystical: Efficient Metamagic - Enlarge II, Enchantment Focus +2, Spell Focus Mastery +1"
@@ -1272,7 +1272,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1. The Binding Station page names the focus Greater <school> Focus (and Earth's Greater Spell Penetration IX); the main page and Maetrim give <school> Focus +2 and Spell Penetration III."
 option = "Mystical Tier 3: Earth"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Mystical: Efficient Metamagic - Empower II, Conjuration Focus +2, Spell Penetration III"
@@ -1290,7 +1290,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1. The Binding Station page names the focus Greater <school> Focus (and Earth's Greater Spell Penetration IX); the main page and Maetrim give <school> Focus +2 and Spell Penetration III."
 option = "Mystical Tier 3: Fire"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Mystical: Efficient Metamagic - Maximize II, Evocation Focus +2, Arcane Augmentation IX"
@@ -1308,7 +1308,7 @@ quantity = 1
 note = "Cannith Binding Station. The page shows the compound's icon without a count; recorded as 1. The Binding Station page names the focus Greater <school> Focus (and Earth's Greater Spell Penetration IX); the main page and Maetrim give <school> Focus +2 and Spell Penetration III."
 option = "Mystical Tier 3: Water"
 tier = "heroic"
-step = "Tier 3"
+recipe_group = "Tier 3"
 
 [[recipe.augment]]
 name = "Mystical: Efficient Metamagic - Extend II, Transmutation Focus +2, Greater Elemental Spell Power"
@@ -1326,7 +1326,7 @@ quantity = 1
 note = "Cannith Reforging Station: combine the prototype blank with 50 Threads of Fate."
 option = "Tier 0: Adamantine"
 tier = "legendary"
-step = "Legendary Tier 0: Material"
+recipe_group = "Legendary Tier 0: Material"
 
 [[recipe.augment]]
 name = "Adamantine"
@@ -1336,7 +1336,7 @@ level = 29
 note = "Cannith Reforging Station: combine the prototype blank with 50 Threads of Fate."
 option = "Tier 0: Byeshk"
 tier = "legendary"
-step = "Legendary Tier 0: Material"
+recipe_group = "Legendary Tier 0: Material"
 
 [[recipe.augment]]
 name = "Byeshk"
@@ -1346,7 +1346,7 @@ level = 29
 note = "Cannith Reforging Station: combine the prototype blank with 50 Threads of Fate."
 option = "Tier 0: Cold Iron"
 tier = "legendary"
-step = "Legendary Tier 0: Material"
+recipe_group = "Legendary Tier 0: Material"
 
 [[recipe.augment]]
 name = "Cold Iron"
@@ -1356,7 +1356,7 @@ level = 29
 note = "Cannith Reforging Station: combine the prototype blank with 50 Threads of Fate."
 option = "Tier 0: Crystal"
 tier = "legendary"
-step = "Legendary Tier 0: Material"
+recipe_group = "Legendary Tier 0: Material"
 
 [[recipe.augment]]
 name = "Crystal"
@@ -1366,7 +1366,7 @@ level = 29
 note = "Cannith Reforging Station: combine the prototype blank with 50 Threads of Fate."
 option = "Tier 0: Flametouched Iron"
 tier = "legendary"
-step = "Legendary Tier 0: Material"
+recipe_group = "Legendary Tier 0: Material"
 
 [[recipe.augment]]
 name = "Flametouched Iron"
@@ -1376,7 +1376,7 @@ level = 29
 note = "Cannith Reforging Station: combine the prototype blank with 50 Threads of Fate."
 option = "Tier 0: Silver"
 tier = "legendary"
-step = "Legendary Tier 0: Material"
+recipe_group = "Legendary Tier 0: Material"
 
 [[recipe.augment]]
 name = "Silver"
@@ -1386,7 +1386,7 @@ level = 29
 note = "Cannith Reforging Station: combine the prototype blank with 50 Threads of Fate."
 option = "Tier 0: Mithral"
 tier = "legendary"
-step = "Legendary Tier 0: Material"
+recipe_group = "Legendary Tier 0: Material"
 
 [[recipe.augment]]
 name = "Mithral"
@@ -1395,7 +1395,7 @@ level = 29
 [[recipe]]
 option = "Air: Shocking Blast 6, Sovereign Lightning Strike"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Air I: Shocking Blast + Lightning Strike"
@@ -1405,7 +1405,7 @@ level = 29
 note = "The page notes Heightened Awareness gives +6 Insightful AC, not saves."
 option = "Air: Heightened Awareness +6, Legendary Lightning Storm Guard"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Air I: Heightened Awareness + Lightning Storm guard(Alchemical)"
@@ -1414,7 +1414,7 @@ level = 29
 [[recipe]]
 option = "Air: Spell Resistance +40, Magical Sheltering +35"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Air I: MRR and Spell Resistance"
@@ -1423,7 +1423,7 @@ level = 29
 [[recipe]]
 option = "Air: Magnetism +148, Lightning Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Air I: Magnetism"
@@ -1432,7 +1432,7 @@ level = 29
 [[recipe]]
 option = "Air: Resonance +148, Sonic Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Air I: Resonance"
@@ -1441,7 +1441,7 @@ level = 29
 [[recipe]]
 option = "Earth: Acid Blast 6, Legendary Stone Prison"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Earth I: Acid Blast + Stone Prison"
@@ -1450,7 +1450,7 @@ level = 29
 [[recipe]]
 option = "Earth: Crippling, Legendary Earthgrab Guard"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Earth I: Crippling + Earthgrab Guard"
@@ -1459,7 +1459,7 @@ level = 29
 [[recipe]]
 option = "Earth: Fortification +148%, Physical Sheltering +35"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Earth I: Fortification and PRR"
@@ -1468,7 +1468,7 @@ level = 29
 [[recipe]]
 option = "Earth: Corrosion +148, Acid Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Earth I: Corrosion"
@@ -1477,7 +1477,7 @@ level = 29
 [[recipe]]
 option = "Earth: Nullification +148, Void Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Earth I: Nullification"
@@ -1487,7 +1487,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Icy Blast 6, Concentrated Corrosive Salt"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Cold I: Icy Blast + Corrosive Salt"
@@ -1497,7 +1497,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Fire Shield (Cold) (constantly on), Legendary Ice Shards Guard"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Cold I: Fire Shield (Cold) + Ice Shards Guard"
@@ -1507,7 +1507,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Glaciation +148, Ice Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Cold I: Glaciation"
@@ -1517,7 +1517,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Impulse +148, Kinetic Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Cold I: Impulse"
@@ -1527,7 +1527,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Reconstruction +148, Repair Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Cold I: Reconstruction"
@@ -1536,7 +1536,7 @@ level = 29
 [[recipe]]
 option = "Fire: Flaming Blast 6, Overwhelming Incineration"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Fire I: Flaming Blast + Overwhelming Incineration"
@@ -1545,7 +1545,7 @@ level = 29
 [[recipe]]
 option = "Fire: Seeker +13, Legendary Magma Surge Guard"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Fire I: Seeker + Legendary Magma Surge Guard"
@@ -1554,7 +1554,7 @@ level = 29
 [[recipe]]
 option = "Fire: Combustion +148, Fire Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Fire I: Combustion"
@@ -1563,7 +1563,7 @@ level = 29
 [[recipe]]
 option = "Fire: Radiance +148, Radiance Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Fire I: Radiance"
@@ -1572,7 +1572,7 @@ level = 29
 [[recipe]]
 option = "Fire: Devotion +148, Healing Lore +22%"
 tier = "legendary"
-step = "Legendary Tier 1"
+recipe_group = "Legendary Tier 1"
 
 [[recipe.augment]]
 name = "Fire I: Devotion"
@@ -1581,7 +1581,7 @@ level = 29
 [[recipe]]
 option = "Air: Legendary Electric Storm"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Air II: Electric Storm"
@@ -1590,7 +1590,7 @@ level = 29
 [[recipe]]
 option = "Air: Alchemical Dexterity +2"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Air II: Alchemical Dexterity"
@@ -1600,7 +1600,7 @@ level = 29
 note = "The page warns it does not function on melee weapons."
 option = "Air: Doubleshot +8%"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Air II: Doubleshot"
@@ -1609,7 +1609,7 @@ level = 29
 [[recipe]]
 option = "Air: Efficient Metamagic - Enlarge II"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Air II: Efficient Metamagic: Enlarge II"
@@ -1618,7 +1618,7 @@ level = 29
 [[recipe]]
 option = "Air: Vertigo +15"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Air II: Vertigo"
@@ -1627,7 +1627,7 @@ level = 29
 [[recipe]]
 option = "Earth: Legendary Acid Torrent"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Earth II: Acid Torrent"
@@ -1636,7 +1636,7 @@ level = 29
 [[recipe]]
 option = "Earth: Alchemical Constitution +2"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Earth II: Alchemical Constitution"
@@ -1645,7 +1645,7 @@ level = 29
 [[recipe]]
 option = "Earth: Alchemical Intelligence +2"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Earth II: Alchemical Intelligence"
@@ -1654,7 +1654,7 @@ level = 29
 [[recipe]]
 option = "Earth: Efficient Metamagic - Empower II"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Earth II: Efficient Metamagic: Empower II"
@@ -1663,7 +1663,7 @@ level = 29
 [[recipe]]
 option = "Earth: Shatter +15"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Earth II: Shatter"
@@ -1673,7 +1673,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Legendary Freezing Gale"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Cold II: Freezing Gale"
@@ -1683,7 +1683,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Alchemical Wisdom +2"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Cold II: Alchemical Wisdom"
@@ -1693,7 +1693,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Alchemical Charisma +2"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Cold II: Alchemical Charisma"
@@ -1703,7 +1703,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Efficient Metamagic - Extend II"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Cold II: Efficient Metamagic: Extend II"
@@ -1713,7 +1713,7 @@ level = 29
 note = "The page's Water element is Maetrim's Cold."
 option = "Water: Assassinate +6"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Cold II: Assassinate"
@@ -1722,7 +1722,7 @@ level = 29
 [[recipe]]
 option = "Fire: Legendary Fiery Detonation"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Fire II: Fiery Detonation"
@@ -1731,7 +1731,7 @@ level = 29
 [[recipe]]
 option = "Fire: Alchemical Strength +2"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Fire II: Alchemical Strength"
@@ -1741,7 +1741,7 @@ level = 29
 note = "The page warns it does not function on ranged weapons."
 option = "Fire: Doublestrike +15%"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Fire II: Doublestrike"
@@ -1750,7 +1750,7 @@ level = 29
 [[recipe]]
 option = "Fire: Efficient Metamagic - Maximize II"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Fire II: Efficient Metamagic: Maximize II"
@@ -1759,7 +1759,7 @@ level = 29
 [[recipe]]
 option = "Fire: Stunning +15"
 tier = "legendary"
-step = "Legendary Tier 2"
+recipe_group = "Legendary Tier 2"
 
 [[recipe.augment]]
 name = "Fire II: Stunning"
@@ -1770,7 +1770,7 @@ grants_slot = "orange"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Air: Alchemical Air Attunement, Orange slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Air III: Air Attunement"
@@ -1781,7 +1781,7 @@ grants_slot = "purple"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Air: Improved Electric Augmentation IX, Purple slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Air III: Improved Electric Augmentation"
@@ -1792,7 +1792,7 @@ grants_slot = "green"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Air: Enchantment Focus +6, Green slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Air III: Enchantment Focus"
@@ -1803,7 +1803,7 @@ grants_slot = "green"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Air: Illusion Focus +6, Green slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Air III: Illusion Focus"
@@ -1814,7 +1814,7 @@ grants_slot = "orange"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Earth: Alchemical Earth Attunement, Orange slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Earth III: Earth Attunement"
@@ -1825,7 +1825,7 @@ grants_slot = "purple"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Earth: Improved Acid Augmentation IX, Purple slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Earth III: Improved Acid Augmentation"
@@ -1836,7 +1836,7 @@ grants_slot = "green"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Earth: Conjuration Focus +6, Green slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Earth III: Conjuration Focus"
@@ -1847,7 +1847,7 @@ grants_slot = "green"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Earth: Transmutation Focus +6, Green slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Earth III: Transmutation Focus"
@@ -1858,7 +1858,7 @@ grants_slot = "orange"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element. The page's Water element is Maetrim's Cold."
 option = "Water: Alchemical Water Attunement, Orange slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Cold III: Water Attunement"
@@ -1869,7 +1869,7 @@ grants_slot = "purple"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element. The page's Water element is Maetrim's Cold."
 option = "Water: Improved Cold Augmentation IX, Purple slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Cold III: Improved Cold Augmentation"
@@ -1880,7 +1880,7 @@ grants_slot = "purple"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element. The page's Water element is Maetrim's Cold."
 option = "Water: Spell Penetration +9, Purple slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Cold III: Spell Penetration"
@@ -1891,7 +1891,7 @@ grants_slot = "green"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element. The page's Water element is Maetrim's Cold."
 option = "Water: Necromancy Focus +6, Green slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Cold III: Necromancy Focus"
@@ -1902,7 +1902,7 @@ grants_slot = "orange"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Fire: Alchemical Fire Attunement, Orange slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Fire III: Fire Attunement"
@@ -1913,7 +1913,7 @@ grants_slot = "purple"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Fire: Improved Fire Augmentation IX, Purple slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Fire III: Improved Fire Augmentation"
@@ -1924,7 +1924,7 @@ grants_slot = "purple"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Fire: Resistance +11, Purple slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Fire III: Resistance"
@@ -1935,7 +1935,7 @@ grants_slot = "green"
 note = "The page notes the Tier 3 element must match the Tier 1 or Tier 2 element."
 option = "Fire: Evocation Focus +6, Green slot"
 tier = "legendary"
-step = "Legendary Tier 3"
+recipe_group = "Legendary Tier 3"
 
 [[recipe.augment]]
 name = "Fire III: Evocation Focus"
@@ -1948,7 +1948,7 @@ Partially Repair Toven's Hammer, at the Cannith Reforging Station.
 Reforging Station recipe: Toven's Hammer + 1 Cerebral Distillation Unit + 1 Cannith Power Cell; effect applied Insightful Intelligence +2. The Cerebral Distillation Unit drops from the optional chest 'Destroy Soul-Cleansing Device' in The Master Artificer."""
 option = "Adds Insightful Intelligence +2"
 tier = "heroic"
-step = "Alchemical Crafting Tier 1 (Toven's Hammer)"
+recipe_group = "Alchemical Crafting Tier 1 (Toven's Hammer)"
 
 [[recipe.set_option]]
 set = "Toven's Hammer"
@@ -1961,7 +1961,7 @@ Complete Toven's Hammer, at the Cannith Reforging Station.
 Reforging Station recipe: Toven's Hammer + 1 Elemental Motion Fixation Device + 1 Greater Cannith Power Cell; effect applied Transform Kinetic Energy. The device (Bound to Character on Acquire) drops from the optional chest 'Grudge Maker' in The Lord of Blades."""
 option = "Adds Transform Kinetic Energy2"
 tier = "heroic"
-step = "Alchemical Crafting Tier 2 (Toven's Hammer)"
+recipe_group = "Alchemical Crafting Tier 2 (Toven's Hammer)"
 
 [[recipe.set_option]]
 set = "Toven's Hammer"

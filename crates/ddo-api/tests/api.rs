@@ -4362,7 +4362,7 @@ fn cost_definition_fixture_path(test_name: &str, additional: usize) -> PathBuf {
             system.push_str(&format!("\n[[recipe]]\noption = \"Definition choice {index}\"\ntier = \"any\"\n[[recipe.ingredient]]\nitem_list = \"Detail Choices {index}\"\nquantity = 1\n[[recipe.ingredient]]\nitem_rule = \"Detail Rule {index}\"\nquantity = 1\n"));
             item.push_str(&format!("\n[[source.price]]\nitem_list = \"Detail Choices {index}\"\nquantity = 1\n[[source.price]]\nitem_rule = \"Detail Rule {index}\"\nquantity = 1\n"));
         }
-        system.push_str("\n[[step]]\nname = \"Unassigned step\"\n[[step.cost]]\ntier = \"any\"\nitem_list = \"Detail Choices 0\"\nquantity = 1\n[[step.cost]]\ntier = \"any\"\nitem_rule = \"Detail Rule 0\"\nquantity = 1\n");
+        system.push_str("\n[[recipe_group]]\nname = \"Unassigned step\"\n[[recipe_group.cost]]\ntier = \"any\"\nitem_list = \"Detail Choices 0\"\nquantity = 1\n[[recipe_group.cost]]\ntier = \"any\"\nitem_rule = \"Detail Rule 0\"\nquantity = 1\n");
         std::fs::write(system_path, system).unwrap();
         std::fs::write(item_path, item).unwrap();
     })
@@ -4486,14 +4486,14 @@ async fn cost_definitions_share_schemas_on_both_details() {
 }
 
 #[tokio::test]
-async fn cost_definitions_include_steps_without_recipes() {
+async fn cost_definitions_include_recipe_groups_without_recipes() {
     let state = fixture_state_with_data_edits("step-only-definitions", |root| {
         let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
         let system = std::fs::read_to_string(&path).unwrap();
         let rule_cost = "\n[[recipe.ingredient]]\nitem_rule = \"Fixture Attuned Weapons\"\nquantity = 1\n";
         assert_eq!(system.matches(rule_cost).count(), 1);
         let mut contents = system.replace(rule_cost, "");
-        contents.push_str("\n[[step]]\nname = \"Unassigned step\"\n[[step.cost]]\ntier = \"any\"\nitem_list = \"Fixture Trade Items\"\nquantity = 2\n[[step.cost]]\ntier = \"any\"\nitem_rule = \"Fixture Attuned Weapons\"\nquantity = 1\n");
+        contents.push_str("\n[[recipe_group]]\nname = \"Unassigned step\"\n[[recipe_group.cost]]\ntier = \"any\"\nitem_list = \"Fixture Trade Items\"\nquantity = 2\n[[recipe_group.cost]]\ntier = \"any\"\nitem_rule = \"Fixture Attuned Weapons\"\nquantity = 1\n");
         std::fs::write(path, contents).unwrap();
     });
     let (status, _, detail) = get_from(state, "/v1/crafting-systems/test-upgrade-altar").await;
@@ -5308,7 +5308,7 @@ async fn aliased_titles_agree_across_every_effect_owner() {
             );
             let directory = root.join("packs/shared/crafting").join(&slug);
             std::fs::create_dir_all(&directory).unwrap();
-            std::fs::write(directory.join("crafting.toml"),format!("name={name:?}\npage='https://ddowiki.com/page/Test'\ncitation=[]\n[[step]]\nname='Alias step'\n[[step.effect]]\neffect='Improved Deception'\n{link}")).unwrap();
+            std::fs::write(directory.join("crafting.toml"),format!("name={name:?}\npage='https://ddowiki.com/page/Test'\ncitation=[]\n[[recipe_group]]\nname='Alias step'\n[[recipe_group.effect]]\neffect='Improved Deception'\n{link}")).unwrap();
         }
     });
     let db = rusqlite::Connection::open(&path).unwrap();
@@ -5464,7 +5464,7 @@ async fn crafting_system_filter_finds_made_and_upgraded_items() {
         }
         let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
-        let recipe_step = "step = \"Catalyst upgrade\"\n";
+        let recipe_step = "recipe_group = \"Catalyst upgrade\"\n";
         assert_eq!(contents.matches(recipe_step).count(), 1);
         std::fs::write(
             path,
@@ -5625,7 +5625,7 @@ async fn crafting_item_input_reads_every_step_cost() {
                 .unwrap()
                 .replace("[[recipe.ingredient]]\nitem = \"Acrobat's Ring\"\nquantity = 1\n", "");
             let costs = tier.map_or(String::new(), |tier| {
-                format!("[[step.cost]]\ntier='{tier}'\nitem=\"Acrobat's Ring\"\nquantity=1\n")
+                format!("[[recipe_group.cost]]\ntier='{tier}'\nitem=\"Acrobat's Ring\"\nquantity=1\n")
             });
             std::fs::write(path, contents.replace("[[citation]]", &format!("{costs}\n[[citation]]"))).unwrap();
         });
@@ -5641,8 +5641,9 @@ async fn crafting_item_input_reads_every_step_cost() {
 async fn crafting_item_input_counts_marked_recipe_and_step_ingredients() {
     for cost_owner in ["recipe", "step", "step without recipes"] {
         for is_item_placeholder in [true, false] {
-            let state =
-                fixture_state_with_data_edits(&format!("placeholder-{cost_owner}-{is_item_placeholder}"), |root| {
+            let state = fixture_state_with_data_edits(
+                &format!("placeholder-{cost_owner}-{is_item_placeholder}"),
+                |root| {
                     let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
                     let mut contents = std::fs::read_to_string(&path)
                         .unwrap()
@@ -5651,14 +5652,14 @@ async fn crafting_item_input_counts_marked_recipe_and_step_ingredients() {
                         contents =
                             contents.replace("[[recipe.ingredient]]\ningredient = \"Abyssal Gem\"\nquantity = 1\n", "");
                         let step = if cost_owner == "step without recipes" {
-                            "[[step]]\nname='Unused base input'\n"
+                            "[[recipe_group]]\nname='Unused base input'\n"
                         } else {
                             ""
                         };
                         contents = contents.replace(
                             "[[citation]]",
                             &format!(
-                                "{step}[[step.cost]]\ntier='any'\ningredient='Abyssal Gem'\nquantity=1\n\n[[citation]]"
+                                "{step}[[recipe_group.cost]]\ntier='any'\ningredient='Abyssal Gem'\nquantity=1\n\n[[citation]]"
                             ),
                         );
                     }
@@ -5668,14 +5669,15 @@ async fn crafting_item_input_counts_marked_recipe_and_step_ingredients() {
                         let contents = std::fs::read_to_string(&path).unwrap();
                         std::fs::write(path, format!("is_item_placeholder = true\n{contents}")).unwrap();
                     }
-                });
+                },
+            );
             let db = rusqlite::Connection::open(state.db_path()).unwrap();
             let mut consumers = db.prepare("SELECT system.slug FROM crafting_systems system WHERE system.id IN (
                 SELECT recipe.system_id FROM crafting_recipe_ingredients cost
                 JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id
                 JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id WHERE ingredient.is_item_placeholder
-                UNION SELECT step.system_id FROM crafting_step_costs cost
-                JOIN crafting_steps step ON step.id=cost.step_id
+                UNION SELECT step.system_id FROM crafting_recipe_group_costs cost
+                JOIN crafting_recipe_groups step ON step.id=cost.recipe_group_id
                 JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id WHERE ingredient.is_item_placeholder
             ) ORDER BY system.slug").unwrap().query_map([], |row| row.get::<_, String>(0)).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
             if is_item_placeholder {
@@ -5964,10 +5966,12 @@ async fn socket_options_use_linked_recipes_or_one_unlinked_step_recipe() {
             let mut contents = std::fs::read_to_string(&path).unwrap();
             for index in 0..unlinked_count {
                 contents.push_str(&format!(
-                    "\n[[recipe]]\noption = \"Uniform choice {index}\"\ntier = \"legendary\"\nstep = \"Nearly Finished\"\n"
+                    "\n[[recipe]]\noption = \"Uniform choice {index}\"\ntier = \"legendary\"\nrecipe_group = \"Nearly Finished\"\n"
                 ));
             }
-            contents.push_str("\n[[recipe]]\noption = \"Other step\"\ntier = \"legendary\"\nstep = \"Almost There\"\n");
+            contents.push_str(
+                "\n[[recipe]]\noption = \"Other step\"\ntier = \"legendary\"\nrecipe_group = \"Almost There\"\n",
+            );
             std::fs::write(path, contents).unwrap();
         });
         let (status, _, item) = get_from(state.clone(), "/v1/items/celestial-emerald-ring").await;
@@ -6028,7 +6032,7 @@ async fn exchange_steps_serve_consumed_outputs_on_the_step_and_its_recipes() {
         {
             let path = root.join(format!("packs/shared/crafting/{system}/crafting.toml"));
             let contents = std::fs::read_to_string(&path).unwrap();
-            let prefix = format!("[[step]]\nname = {step_name:?}\n");
+            let prefix = format!("[[recipe_group]]\nname = {step_name:?}\n");
             assert!(contents.contains(&prefix));
             std::fs::write(path, contents.replacen(&prefix, &format!("{prefix}consumed_outputs = {quantity}\n"), 1))
                 .unwrap();
@@ -6061,9 +6065,10 @@ async fn step_costs_are_served_in_grade_order() {
     let state = fixture_state_with_data_edits("step-grade-order", |root| {
         let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
         let mut contents = std::fs::read_to_string(&path).unwrap();
-        contents.push_str("\n[[step]]\nname='Cost order'\n");
+        contents.push_str("\n[[recipe_group]]\nname='Cost order'\n");
         for tier in ["any", "legendary", "epic", "heroic"] {
-            contents.push_str(&format!("[[step.cost]]\ntier='{tier}'\ningredient='Thread of Fate'\nquantity=1\n"));
+            contents
+                .push_str(&format!("[[recipe_group.cost]]\ntier='{tier}'\ningredient='Thread of Fate'\nquantity=1\n"));
         }
         std::fs::write(path, contents).unwrap();
     });
@@ -6075,14 +6080,15 @@ async fn step_costs_are_served_in_grade_order() {
 }
 
 #[tokio::test]
-async fn recipe_costs_add_own_lines_before_the_steps_applicable_grade() {
+async fn recipe_costs_list_own_lines_before_inherited_ones() {
     let state = fixture_state_with_data_edits("any-step-cost", |root| {
         let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
         let mut contents = std::fs::read_to_string(&path).unwrap();
-        contents.push_str("\n[[step]]\nname='Any cost'\n[[step.cost]]\ntier='any'\ningredient='Thread of Fate'\nquantity=1\n[[step.cost]]\ntier='any'\ningredient='Small Shard of Power'\nquantity=2\n[[step.cost]]\ntier='epic'\ningredient='Thread of Fate'\nquantity=3\n");
+        contents.push_str("\n[[recipe_group]]\nname='Any cost'\n[[recipe_group.cost]]\ntier='any'\ningredient='Thread of Fate'\nquantity=1\n[[recipe_group.cost]]\ntier='any'\ningredient='Small Shard of Power'\nquantity=2\n[[recipe_group.cost]]\ntier='epic'\ningredient='Thread of Fate'\nquantity=3\n");
         for tier in ["heroic", "epic", "legendary", "any"] {
-            contents.push_str(&format!("[[recipe]]\noption='{tier} default'\nstep='Any cost'\ntier='{tier}'\n"));
-            contents.push_str(&format!("[[recipe]]\noption='{tier} addition'\nstep='Any cost'\ntier='{tier}'\n[[recipe.ingredient]]\nitem=\"Acrobat's Ring\"\nquantity=4\n"));
+            contents
+                .push_str(&format!("[[recipe]]\noption='{tier} default'\nrecipe_group='Any cost'\ntier='{tier}'\n"));
+            contents.push_str(&format!("[[recipe]]\noption='{tier} addition'\nrecipe_group='Any cost'\ntier='{tier}'\n[[recipe.ingredient]]\nitem=\"Acrobat's Ring\"\nquantity=4\n"));
         }
         std::fs::write(path, contents).unwrap();
     });
@@ -6121,7 +6127,7 @@ async fn recipes_without_a_cost_for_their_grade_serve_an_empty_cost() {
     let state = fixture_state_with_data_edits("missing-step-grade", |root| {
         let path = root.join("packs/shared/crafting/thunder-forged/crafting.toml");
         let mut contents = std::fs::read_to_string(&path).unwrap();
-        contents.push_str("\n[[recipe]]\noption = \"No grade cost\"\ntier = \"heroic\"\nstep = \"Tier 1\"\n\n[[recipe]]\noption = \"No step cost\"\ntier = \"epic\"\n");
+        contents.push_str("\n[[recipe]]\noption = \"No grade cost\"\ntier = \"heroic\"\nrecipe_group = \"Tier 1\"\n\n[[recipe]]\noption = \"No step cost\"\ntier = \"epic\"\n");
         std::fs::write(path, contents).unwrap();
     });
     let (_, _, system) = get_from(state, "/v1/crafting-systems/thunder-forged").await;
@@ -6302,7 +6308,7 @@ async fn crafting_query_counts(
             let mut system = std::fs::read_to_string(&path).unwrap();
             for index in 0..additional {
                 system.push_str(&format!(
-                    "\n[[recipe]]\noption = \"Scale choice {index}\"\ntier = \"epic\"\nstep = \"Tier 1\"\n"
+                    "\n[[recipe]]\noption = \"Scale choice {index}\"\ntier = \"epic\"\nrecipe_group = \"Tier 1\"\n"
                 ));
                 if add_augments {
                     let original = root.join("packs/shared/crafting/thunder-forged/augments/blinding-fear.toml");

@@ -6,28 +6,28 @@ page = "https://ddowiki.com/page/Cauldron_of_Cadence"
 name = "Cauldron of Cadence"
 note = "Turns Chunks of Ferrocrystal into Ferrocrystal Weaponry and consumes a Thread of Fate stack, an Empty Soul Vessel and a named legendary item into a Set Augment"
 
-[[step]]
+[[recipe_group]]
 name = "Ferrocrystal weaponry"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Chunk of Ferrocrystal"
 quantity = 20
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Legendary Chunk of Ferrocrystal"
 quantity = 20
 
-[[step]]
+[[recipe_group]]
 name = "Set augment"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Thread of Fate"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Empty Soul Vessel"
 quantity = 1
@@ -41,7 +41,7 @@ read = "2026-11-04"
 note = "Whole page read: intro (device for Ferrocrystal Weaponry and Set Augments, reached through the Hut from Beyond), the Ferrocrystal Weaponry paragraph (20 Chunks or Legendary Chunks, ML5 heroic and ML29 legendary), the Set augments paragraph and the 21-row table (Set Augment, Color, ML, Items to Consume, Set bonus effect, item drop sites). Not stated: any level, favor, pack, quest or feat gate; the quantity of the Empty Soul Vessel (shown without a number, taken as 1)."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Cauldron_of_Cadence"
 read = "2026-11-04"
 note = """
@@ -125,7 +125,7 @@ note = "Whole page read: release in Update 48, random loot in the expansion pack
 note = "Yields a Ferrocrystal weapon crafted at ML 5; most bypass the DR of Feywild creatures and every standard weapon type exists. A named weapon, not an augment; no augment counterpart."
 option = "Ferrocrystal Weaponry"
 tier = "heroic"
-step = "Ferrocrystal weaponry"
+recipe_group = "Ferrocrystal weaponry"
 
 [[recipe.item]]
 name = "Ferrocrystal Bastard Sword"
@@ -257,7 +257,7 @@ name = "The Queen's Sceptre"
 note = "Yields a Ferrocrystal weapon crafted at ML 29. A named weapon, not an augment; no augment counterpart."
 option = "Legendary Ferrocrystal Weaponry"
 tier = "legendary"
-step = "Ferrocrystal weaponry"
+recipe_group = "Ferrocrystal weaponry"
 
 [[recipe.item]]
 name = "Legendary Ferrocrystal Bastard Sword"
@@ -392,7 +392,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact Bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact Bonus to Charisma. The consumed item drops in Too Hot to Handle. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Alluring Elocution"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Alluring Elocution"
@@ -409,7 +409,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +30 Magical Resista
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +30 Magical Resistance Rating Cap. The consumed item drops in The Curse of Strahd. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Arcane Barrier"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Arcane Barrier"
@@ -426,7 +426,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +30 Artifact bonus 
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +30 Artifact bonus to MRR. The consumed item drops in Too Hot to Handle. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Arcane Guardian"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Arcane Guardian"
@@ -443,7 +443,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Tactical DCs. The consumed item drops in Fire Over Morgrave. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Bold Tactician"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Bold Tactician"
@@ -460,7 +460,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Strength. The consumed item drops in Killing Time. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Brutal Blows"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Brutal Blows"
@@ -477,7 +477,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +15% Artifact bonus
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +15% Artifact bonus to damage vs the Helpless. The consumed item drops in Project Nemesis. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Cruel Cut"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Cruel Cut"
@@ -494,7 +494,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Dexterity. The consumed item drops in Defiler of the Just. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Cunning Impact"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Cunning Impact"
@@ -511,7 +511,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +15 Artifact Bonus 
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +15 Artifact Bonus to Melee and Ranged Power. The consumed item drops in The Curse of Strahd. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Dusk Raider"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Dusk Raider"
@@ -528,7 +528,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact Bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact Bonus to all Spell DCs. The consumed item drops in Killing Time. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Esoterica"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Esoterica"
@@ -545,7 +545,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to bonus Imbue Dice. The consumed item drops in Skeletons in the Closet. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Imbued Infusion"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Imbued Infusion"
@@ -562,7 +562,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +10% Legendary bonu
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +10% Legendary bonus to Maximum Hit Points. The consumed item drops in Hunt or Be Hunted. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Legendary Bulwark"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Legendary Bulwark"
@@ -579,7 +579,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +15% Artifact Bonus
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +15% Artifact Bonus to Armor Class. The consumed item drops in The Curse of Strahd. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Paragon Guard"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Paragon Guard"
@@ -596,7 +596,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact Bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact Bonus to Sneak Attack Dice. The consumed item drops in Old Baba's Hut. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Perfect Silence"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Perfect Silence"
@@ -613,7 +613,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Intelligence. The consumed item drops in Project Nemesis. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Piercing Mind"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Piercing Mind"
@@ -630,7 +630,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +15% Artifact bonus
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +15% Artifact bonus to Doublestrike and Doubleshot. The consumed item drops in Riding the Storm Out. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Quickblade"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Quickblade"
@@ -647,7 +647,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Assassinate DCs. The consumed item drops in Fire Over Morgrave. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Subtle Blade"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Subtle Blade"
@@ -664,7 +664,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +25 Artifact bonus 
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +25 Artifact bonus to each Spell Power. The consumed item drops in Project Nemesis. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Touch of Power"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Touch of Power"
@@ -681,7 +681,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +30 Artifact bonus 
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +30 Artifact bonus to Physical Resistance Rating. The consumed item drops in Temple of the Deathwyrm. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Tough Shields"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Tough Shields"
@@ -698,7 +698,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +30% Artifact bonus
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +30% Artifact bonus to Fortification Bypass. The consumed item drops in Project Nemesis. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Truthful Blow"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Truthful Blow"
@@ -715,7 +715,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Wisdom. The consumed item drops in Too Hot to Handle. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Visions of the Beyond"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Visions of the Beyond"
@@ -732,7 +732,7 @@ Colorless, ML 30, fits any augment color. 3 Pieces Equipped: +3 Artifact bonus t
 Colorless, ML 30; slots in any augment colour. Set bonus effect: 3 Pieces Equipped: +3 Artifact bonus to Constitution. The consumed item drops in Legendary Lord of Blades. The augment's set bonus overrides the item's own set bonus when slotted in a set item."""
 option = "Set Augment: Wild Fortitude"
 tier = "legendary"
-step = "Set augment"
+recipe_group = "Set augment"
 
 [[recipe.augment]]
 name = "Wild Fortitude"

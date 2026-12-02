@@ -30,8 +30,8 @@ const SOCKET_CHOICE_PATHS: [SocketChoicePath; 4] = [
     },
     SocketChoicePath {
         kind: ChoiceKind::Augment,
-        joins: "JOIN crafting_steps step ON step.slot_id = socket.slot_id \
-                JOIN crafting_recipes recipe ON recipe.step_id = step.id \
+        joins: "JOIN crafting_recipe_groups step ON step.slot_id = socket.slot_id \
+                JOIN crafting_recipes recipe ON recipe.recipe_group_id = step.id \
                 JOIN crafting_recipe_augments yielded ON yielded.recipe_id = recipe.id",
         id_column: "yielded.augment_id",
         is_fitting_augment: false,
@@ -44,8 +44,8 @@ const SOCKET_CHOICE_PATHS: [SocketChoicePath; 4] = [
     },
     SocketChoicePath {
         kind: ChoiceKind::Option,
-        joins: "JOIN crafting_steps step ON step.slot_id = socket.slot_id \
-                JOIN crafting_recipes recipe ON recipe.step_id = step.id \
+        joins: "JOIN crafting_recipe_groups step ON step.slot_id = socket.slot_id \
+                JOIN crafting_recipes recipe ON recipe.recipe_group_id = step.id \
                 JOIN crafting_recipe_set_options yielded ON yielded.recipe_id = recipe.id",
         id_column: "yielded.option_id",
         is_fitting_augment: false,

@@ -10,37 +10,37 @@ note = "Heroic Dragonscale armors (20 heroic scales of the colour) and the three
 name = "Stormreaver Monument"
 note = "Upgrades the Flawless armors' Attuned by Heroism Tier 1 and Tier 2."
 
-[[step]]
+[[recipe_group]]
 name = "Dragonscale armor"
 
-[[step]]
+[[recipe_group]]
 name = "Flawless Dragonscale armor"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Dragon Relic"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Giant Relic"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Elven Relic"
 quantity = 10
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Heroism"
 quantity = 3
 
-[[step]]
+[[recipe_group]]
 name = "Attuned by Heroism: Tier 1"
 slot = "crafting: attuned by heroism: tier 1 (dragonscale)"
 
-[[step]]
+[[recipe_group]]
 name = "Attuned by Heroism: Tier 2"
 slot = "crafting: attuned by heroism: tier 2 (dragonscale)"
 
@@ -56,7 +56,7 @@ read = "2026-11-12"
 note = "The Master Scalesmiths stand in Gianthold city, and the Gianthold page says 'Requires access to adventure pack: Ruins of Gianthold'. No Epic Red or Cormyrian recipe, station or output is listed under this system: the Epic Red armors are Epic Crafting's (made at the Altar of Epic Rituals) and the Cormyrian armors are Mikrom Sum's."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Dragonscale_Armor"
 read = "2026-11-04"
 note = """
@@ -69,7 +69,7 @@ Each recipe costs 20 heroic Dragon Scales of its colour (Black Dragon Scale, Blu
 Shared part; each recipe adds 20 of its Flawless Black, Blue or White Dragon Scale. The survey rows match."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Attuned_to_Heroism"
 read = "2026-11-04"
 note = """
@@ -91,7 +91,7 @@ Set bonus Draconic Resilience with the Helm of the White Dragon (levels 23-25): 
 2026-11-29: the Item description table links five armor types under each of Black, Blue, White, Flawless Black, Flawless Blue and Flawless White Dragon Scale Armors: Robe, Dragonhide, Dragonscale, Dragonplate and Docent. The six recipe output lists contain those 30 items, paired by colour and quality. Typed table, no screenshot."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Item:Flawless_Black_Dragonscale_Armor"
 read = "2026-11-04"
 note = """
@@ -131,7 +131,7 @@ note = "Item page read (Flawless White Dragonscale Armor): Tier 1 +7 -> +8 Enhan
 note = "At the Master Scalesmiths; yields one of Black Dragonscale Robe, Black Dragonhide Armor, Black Dragonscale Armor, Black Dragonplate Armor, Black Dragonscale Docent. ML 14: Haste Guard, Armor-Piercing 10%, Relentless Fury, Acid Resistance +30. Update 14 made the enhancements uniform across the armor types (robe Armor Bonus +8; leather 3, scalemail 6, full plate 9 base armor with +5 enhancement; docent). The results are separate items in Maetrim's data; no augment counterpart."
 option = "Black Dragon Scale Armors"
 tier = "heroic"
-step = "Dragonscale armor"
+recipe_group = "Dragonscale armor"
 
 [[recipe.item]]
 name = "Black Dragonscale Robe"
@@ -156,7 +156,7 @@ quantity = 20
 note = "At the Master Scalesmiths; yields one of Blue Dragonscale Robe, Blue Dragonhide Armor, Blue Dragonscale Armor, Blue Dragonplate Armor, Blue Dragonscale Docent. ML 14: Spell Penetration II, Spell Lore VI, Potency +52, Electric Resistance +30. Update 14 made the enhancements uniform across the armor types (robe Armor Bonus +8; leather 3, scalemail 6, full plate 9 base armor with +5 enhancement; docent). The results are separate items in Maetrim's data; no augment counterpart."
 option = "Blue Dragon Scale Armors"
 tier = "heroic"
-step = "Dragonscale armor"
+recipe_group = "Dragonscale armor"
 
 [[recipe.item]]
 name = "Blue Dragonscale Robe"
@@ -181,7 +181,7 @@ quantity = 20
 note = "At the Master Scalesmiths; yields one of White Dragonscale Robe, White Dragonhide Armor, White Dragonscale Armor, White Dragonplate Armor, White Dragonscale Docent. ML 14: Fortification +100%, Protection +5, Shield +4, Cold Resistance +30. Update 14 made the enhancements uniform across the armor types (robe Armor Bonus +8; leather 3, scalemail 6, full plate 9 base armor with +5 enhancement; docent). The results are separate items in Maetrim's data; no augment counterpart."
 option = "White Dragon Scale Armors"
 tier = "heroic"
-step = "Dragonscale armor"
+recipe_group = "Dragonscale armor"
 
 [[recipe.item]]
 name = "White Dragonscale Robe"
@@ -209,7 +209,7 @@ At the Master Scalesmiths; yields one of Flawless Black Dragonscale Robe, Flawle
 Set bonus Draconic Ferocity with the Helm of the Black Dragon (levels 23-25): +3% artifact bonus to Doublestrike and +2 artifact bonus to Hit and Damage with ranged and thrown weapons. Flawless armors have +7 enhancement where the others have +6 (Robe: Armor Bonus)."""
 option = "Flawless Black Dragon Scale Armors"
 tier = "epic"
-step = "Flawless Dragonscale armor"
+recipe_group = "Flawless Dragonscale armor"
 
 [[recipe.item]]
 name = "Flawless Black Dragonscale Robe"
@@ -237,7 +237,7 @@ At the Master Scalesmiths; yields one of Flawless Blue Dragonscale Robe, Flawles
 Set bonus Draconic Mind with the Helm of the Blue Dragon (levels 23-25): +15 artifact bonus to Universal Spell Power."""
 option = "Flawless Blue Dragon Scale Armors"
 tier = "epic"
-step = "Flawless Dragonscale armor"
+recipe_group = "Flawless Dragonscale armor"
 
 [[recipe.item]]
 name = "Flawless Blue Dragonscale Robe"
@@ -265,7 +265,7 @@ At the Master Scalesmiths; yields one of Flawless White Dragonscale Robe, Flawle
 Set bonus Draconic Resilience with the Helm of the White Dragon (levels 23-25): +50 artifact bonus to Hit Points."""
 option = "Flawless White Dragon Scale Armors"
 tier = "epic"
-step = "Flawless Dragonscale armor"
+recipe_group = "Flawless Dragonscale armor"
 
 [[recipe.item]]
 name = "Flawless White Dragonscale Robe"

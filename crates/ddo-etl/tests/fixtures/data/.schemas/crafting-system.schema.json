@@ -62,7 +62,7 @@
       ],
       "x-table": "citations"
     },
-    "CraftingStep": {
+    "CraftingRecipeGroup": {
       "additionalProperties": false,
       "properties": {
         "consumed_outputs": {
@@ -74,13 +74,13 @@
         },
         "cost": {
           "items": {
-            "$ref": "#/$defs/CraftingStepCost"
+            "$ref": "#/$defs/CraftingRecipeGroupCost"
           },
           "type": "array"
         },
         "effect": {
           "items": {
-            "$ref": "#/$defs/CraftingStepEffect"
+            "$ref": "#/$defs/CraftingRecipeGroupEffect"
           },
           "type": "array"
         },
@@ -117,9 +117,9 @@
         "is_random",
         "consumed_outputs"
       ],
-      "x-table": "crafting_steps"
+      "x-table": "crafting_recipe_groups"
     },
-    "CraftingStepCost": {
+    "CraftingRecipeGroupCost": {
       "additionalProperties": false,
       "properties": {
         "ingredient": {
@@ -170,7 +170,7 @@
       ],
       "type": "object",
       "x-columns": [
-        "step_id",
+        "recipe_group_id",
         "sort_order",
         "tier",
         "ingredient_id",
@@ -179,9 +179,9 @@
         "item_rule_id",
         "quantity"
       ],
-      "x-table": "crafting_step_costs"
+      "x-table": "crafting_recipe_group_costs"
     },
-    "CraftingStepEffect": {
+    "CraftingRecipeGroupEffect": {
       "additionalProperties": false,
       "properties": {
         "alias": {
@@ -228,7 +228,7 @@
       ],
       "type": "object",
       "x-columns": [
-        "step_id",
+        "recipe_group_id",
         "sort_order",
         "effect_id",
         "bonus_type_id",
@@ -237,7 +237,7 @@
         "value2",
         "equipment_slot_id"
       ],
-      "x-table": "crafting_step_effects"
+      "x-table": "crafting_recipe_group_effects"
     },
     "CraftingSystemFamily": {
       "additionalProperties": false,
@@ -299,17 +299,17 @@
         "option": {
           "type": "string"
         },
+        "recipe_group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "set_option": {
           "items": {
             "$ref": "#/$defs/CraftingSystemRecipeSetOption"
           },
           "type": "array"
-        },
-        "step": {
-          "type": [
-            "string",
-            "null"
-          ]
         },
         "tier": {
           "type": "string"
@@ -343,7 +343,7 @@
         "id",
         "system_id",
         "sort_order",
-        "step_id",
+        "recipe_group_id",
         "yields_ingredient_id",
         "focus_path",
         "grants_slot_id",
@@ -971,6 +971,12 @@
       },
       "type": "array"
     },
+    "recipe_group": {
+      "items": {
+        "$ref": "#/$defs/CraftingRecipeGroup"
+      },
+      "type": "array"
+    },
     "removed": {
       "items": {
         "$ref": "#/$defs/RemovedEntry"
@@ -980,12 +986,6 @@
     "station": {
       "items": {
         "$ref": "#/$defs/CraftingSystemStation"
-      },
-      "type": "array"
-    },
-    "step": {
-      "items": {
-        "$ref": "#/$defs/CraftingStep"
       },
       "type": "array"
     },

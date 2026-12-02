@@ -11,324 +11,324 @@ kind = "pack"
 pack = "The Isle of Dread"
 text = "Requires access to adventure pack: The Isle of Dread"
 
-[[step]]
+[[recipe_group]]
 name = "Weapon creation"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Scale (weapon)"
 slot = "isle of dread: scale (weapon)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Fang (weapon)"
 slot = "isle of dread: fang (weapon)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Claw (weapon)"
 slot = "isle of dread: claw (weapon)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Tyrannosaurus Tooth"
 quantity = 100
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Horn (weapon)"
 slot = "isle of dread: horn (weapon)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Black Pearl"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Scale (accessory)"
 slot = "isle of dread: scale (accessory)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Fang (accessory)"
 slot = "isle of dread: fang (accessory)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Claw (accessory)"
 slot = "isle of dread: claw (accessory)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Tyrannosaurus Tooth"
 quantity = 100
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Horn (accessory)"
 slot = "isle of dread: horn (accessory)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Black Pearl"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Scale (armor)"
 slot = "isle of dread: scale (armor)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Tyrannosaurus Tooth"
 quantity = 100
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 25
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 25
 
-[[step]]
+[[recipe_group]]
 name = "Fang (armor)"
 slot = "isle of dread: fang (armor)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Black Pearl"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Set Bonus"
 slot = "isle of dread: set bonus"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Black Pearl"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Triceratops Horn"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Ankylosaur Rib"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Raptor Claw"
 quantity = 50
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Fossilized Pteranodon Vertebrae"
 quantity = 50
@@ -342,7 +342,7 @@ read = "2026-11-04"
 note = "Whole page read: intro, ingredients, crafting, the slot table, all 11 recipe tables (every row name and the single cost cell over each table), the Raid Augments table and unslotting. Recipe counts per step match the survey (Scale weapon 7, Fang weapon 7, Claw weapon 16, Horn weapon 6, Scale accessory 17, Fang accessory 17, Claw accessory 17, Horn accessory 7, Scale armor 4, Fang armor 3, Set Bonus 6) and every cost matches. The Raid Augments table (Aspect of Tar, Black Sands' Desire, Fragment of Extraplanar Alignment, Fragment of Extraplanar Shadow, Dimensional Horn, Fossilized Amber) are drops from the raid Skeletons in the Closet's Free Yarrow optional ending, not recipes. The page states the pack requirement (box) and calls the system Legendary (ML31) with no Heroic version; no level, favor or feat gate. Attuned Bone weapons cannot be crafted and drop only in the raid. The page spells the claw ingredient 'Tyrannosaurus Teeth' in costs and 'Fossilized Tyrannosaurus Tooth' in the ingredient list."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Dinosaur_Bone_crafting"
 read = "2026-11-04"
 note = """
@@ -423,7 +423,7 @@ Creates an ML31 Dinosaur Bone weapon (+15 Enhancement, 5.2[W], Scale, Fang, Claw
 Barter at Sharpened Bone for 25 each of Fossilized Raptor Claws, Triceratops Horns, Pteranodon Vertebrae and Ankylosaur Ribs. The weapons also drop in the wilderness; the blue-border blanks are available from Isle of Dread quests, wilderness encounters, The Mountain Keeper's chest in the raid and the Sharpened Bone trader. Attuned Bone weapons (raid dice +3/+6, Bound to Character, Legendary Dread Isle's Curse set) cannot be crafted and drop only in the raid Skeletons in the Closet."""
 option = "Dinosaur Bone weapon"
 tier = "legendary"
-step = "Weapon creation"
+recipe_group = "Weapon creation"
 
 [[recipe.item]]
 name = "Dinosaur Bone Bastard Sword"
@@ -548,7 +548,7 @@ name = "Dinosaur Bone Warhammer"
 [[recipe]]
 option = "Flamescale"
 tier = "legendary"
-step = "Scale (weapon)"
+recipe_group = "Scale (weapon)"
 
 [[recipe.augment]]
 name = "Flamescale"
@@ -557,7 +557,7 @@ level = 31
 [[recipe]]
 option = "Icescale"
 tier = "legendary"
-step = "Scale (weapon)"
+recipe_group = "Scale (weapon)"
 
 [[recipe.augment]]
 name = "Icescale"
@@ -566,7 +566,7 @@ level = 31
 [[recipe]]
 option = "Sparkscale"
 tier = "legendary"
-step = "Scale (weapon)"
+recipe_group = "Scale (weapon)"
 
 [[recipe.augment]]
 name = "Sparkscale"
@@ -576,7 +576,7 @@ level = 31
 note = "Maetrim capitalizes it MeltScale."
 option = "Meltscale"
 tier = "legendary"
-step = "Scale (weapon)"
+recipe_group = "Scale (weapon)"
 
 [[recipe.augment]]
 name = "MeltScale"
@@ -585,7 +585,7 @@ level = 31
 [[recipe]]
 option = "Brightscale"
 tier = "legendary"
-step = "Scale (weapon)"
+recipe_group = "Scale (weapon)"
 
 [[recipe.augment]]
 name = "Brightscale"
@@ -594,7 +594,7 @@ level = 31
 [[recipe]]
 option = "Shadowscale"
 tier = "legendary"
-step = "Scale (weapon)"
+recipe_group = "Scale (weapon)"
 
 [[recipe.augment]]
 name = "Shadowscale"
@@ -603,7 +603,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Scale"
 tier = "legendary"
-step = "Scale (weapon)"
+recipe_group = "Scale (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Scale"
@@ -612,7 +612,7 @@ level = 31
 [[recipe]]
 option = "Flamefang"
 tier = "legendary"
-step = "Fang (weapon)"
+recipe_group = "Fang (weapon)"
 
 [[recipe.augment]]
 name = "Flamefang"
@@ -621,7 +621,7 @@ level = 31
 [[recipe]]
 option = "Icefang"
 tier = "legendary"
-step = "Fang (weapon)"
+recipe_group = "Fang (weapon)"
 
 [[recipe.augment]]
 name = "Icefang"
@@ -630,7 +630,7 @@ level = 31
 [[recipe]]
 option = "Sparkfang"
 tier = "legendary"
-step = "Fang (weapon)"
+recipe_group = "Fang (weapon)"
 
 [[recipe.augment]]
 name = "Sparkfang"
@@ -639,7 +639,7 @@ level = 31
 [[recipe]]
 option = "Meltfang"
 tier = "legendary"
-step = "Fang (weapon)"
+recipe_group = "Fang (weapon)"
 
 [[recipe.augment]]
 name = "Meltfang"
@@ -648,7 +648,7 @@ level = 31
 [[recipe]]
 option = "Brightfang"
 tier = "legendary"
-step = "Fang (weapon)"
+recipe_group = "Fang (weapon)"
 
 [[recipe.augment]]
 name = "Brightfang"
@@ -657,7 +657,7 @@ level = 31
 [[recipe]]
 option = "Shadowfang"
 tier = "legendary"
-step = "Fang (weapon)"
+recipe_group = "Fang (weapon)"
 
 [[recipe.augment]]
 name = "Shadowfang"
@@ -666,7 +666,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Fang"
 tier = "legendary"
-step = "Fang (weapon)"
+recipe_group = "Fang (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Fang"
@@ -675,7 +675,7 @@ level = 31
 [[recipe]]
 option = "Flameclaw"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Flameclaw: Strength"
@@ -684,7 +684,7 @@ level = 31
 [[recipe]]
 option = "Iceclaw"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iceclaw: Wisdom"
@@ -693,7 +693,7 @@ level = 31
 [[recipe]]
 option = "Sparkclaw"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Sparkclaw: Charisma"
@@ -702,7 +702,7 @@ level = 31
 [[recipe]]
 option = "Meltclaw"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Meltclaw: Constitution"
@@ -711,7 +711,7 @@ level = 31
 [[recipe]]
 option = "Brightclaw"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Brightclaw: Intelligence"
@@ -720,7 +720,7 @@ level = 31
 [[recipe]]
 option = "Shadowclaw"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Shadowclaw: Dexterity"
@@ -729,7 +729,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Acid"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Acid"
@@ -738,7 +738,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Cold"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Cold"
@@ -747,7 +747,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Electric"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Electric"
@@ -756,7 +756,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Fire"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Fire"
@@ -765,7 +765,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Force"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Force"
@@ -774,7 +774,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Light"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Light"
@@ -783,7 +783,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Negative"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Negative"
@@ -792,7 +792,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Positive"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Positive"
@@ -801,7 +801,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Repair"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Repair"
@@ -810,7 +810,7 @@ level = 31
 [[recipe]]
 option = "Iridiscent Claw: Sonic"
 tier = "legendary"
-step = "Claw (weapon)"
+recipe_group = "Claw (weapon)"
 
 [[recipe.augment]]
 name = "Iridiscent Claw: Sonic"
@@ -819,7 +819,7 @@ level = 31
 [[recipe]]
 option = "Flamehorn"
 tier = "legendary"
-step = "Horn (weapon)"
+recipe_group = "Horn (weapon)"
 
 [[recipe.augment]]
 name = "Flamehorn"
@@ -828,7 +828,7 @@ level = 31
 [[recipe]]
 option = "Icehorn"
 tier = "legendary"
-step = "Horn (weapon)"
+recipe_group = "Horn (weapon)"
 
 [[recipe.augment]]
 name = "Icehorn"
@@ -837,7 +837,7 @@ level = 31
 [[recipe]]
 option = "Sparkhorn"
 tier = "legendary"
-step = "Horn (weapon)"
+recipe_group = "Horn (weapon)"
 
 [[recipe.augment]]
 name = "Sparkhorn"
@@ -846,7 +846,7 @@ level = 31
 [[recipe]]
 option = "Melthorn"
 tier = "legendary"
-step = "Horn (weapon)"
+recipe_group = "Horn (weapon)"
 
 [[recipe.augment]]
 name = "Melthorn"
@@ -855,7 +855,7 @@ level = 31
 [[recipe]]
 option = "Brighthorn"
 tier = "legendary"
-step = "Horn (weapon)"
+recipe_group = "Horn (weapon)"
 
 [[recipe.augment]]
 name = "Brighthorn"
@@ -864,7 +864,7 @@ level = 31
 [[recipe]]
 option = "Shadowhorn"
 tier = "legendary"
-step = "Horn (weapon)"
+recipe_group = "Horn (weapon)"
 
 [[recipe.augment]]
 name = "Shadowhorn"
@@ -874,7 +874,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +53, or +58 in a Minor Artifact."
 option = "Scale: False Life"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: +53 False Life"
@@ -888,7 +888,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +14, or +15 in a Minor Artifact."
 option = "Scale: Charisma"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: +14 Charisma"
@@ -902,7 +902,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +14, or +15 in a Minor Artifact."
 option = "Scale: Constitution"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: +14 Constitution"
@@ -916,7 +916,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +14, or +15 in a Minor Artifact."
 option = "Scale: Dexterity"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: +14 Dexterity"
@@ -930,7 +930,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +14, or +15 in a Minor Artifact."
 option = "Scale: Intelligence"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: +14 Intelligence"
@@ -944,7 +944,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +14, or +15 in a Minor Artifact."
 option = "Scale: Strength"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: +14 Strength"
@@ -958,7 +958,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +14, or +15 in a Minor Artifact."
 option = "Scale: Wisdom"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: +14 Wisdom"
@@ -972,7 +972,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Acid Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Acid Spell Critical Damage"
@@ -982,7 +982,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Cold Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Cold Spell Critical Damage"
@@ -992,7 +992,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Electric Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Electric Spell Critical Damage"
@@ -1002,7 +1002,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Fire Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Fire Spell Critical Damage"
@@ -1012,7 +1012,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Force Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Force Spell Critical Damage"
@@ -1022,7 +1022,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Light Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Light Spell Critical Damage"
@@ -1032,7 +1032,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Negative Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Negative Spell Critical Damage"
@@ -1042,7 +1042,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Positive Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Positive Spell Critical Damage"
@@ -1052,7 +1052,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Repair Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Repair Spell Critical Damage"
@@ -1062,7 +1062,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Scale: Sonic Spell Crit Damage"
 tier = "legendary"
-step = "Scale (accessory)"
+recipe_group = "Scale (accessory)"
 
 [[recipe.augment]]
 name = "Scale: Sonic Spell Critical Damage"
@@ -1072,7 +1072,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +56, or +61 in a Minor Artifact."
 option = "Fang: Healing Amplification"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Healing Amplification +56"
@@ -1086,7 +1086,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +56, or +61 in a Minor Artifact."
 option = "Fang: Negative Amplification"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Negative Healing Amplification +56"
@@ -1100,7 +1100,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +56, or +61 in a Minor Artifact."
 option = "Fang: Repair Amplification"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Repair Amplification +56"
@@ -1114,7 +1114,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +21, or +23 in a Minor Artifact."
 option = "Fang: Accuracy"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Accuracy +21"
@@ -1128,7 +1128,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +11, or +12 in a Minor Artifact."
 option = "Fang: Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Damage +11"
@@ -1142,7 +1142,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +11 and +17, or +12 and +18 in a Minor Artifact. Maetrim's names carry only the Sneak Attack bonus."
 option = "Fang: Deception"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Deception +11"
@@ -1156,7 +1156,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +14, or +15 in a Minor Artifact."
 option = "Fang: Seeker"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Seeker +14"
@@ -1170,7 +1170,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Acid Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Acid Spell Critical Damage"
@@ -1180,7 +1180,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Cold Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Cold Spell Critical Damage"
@@ -1190,7 +1190,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Electric Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Electric Spell Critical Damage"
@@ -1200,7 +1200,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Fire Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Fire Spell Critical Damage"
@@ -1210,7 +1210,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Force Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Force Spell Critical Damage"
@@ -1220,7 +1220,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Light Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Light Spell Critical Damage"
@@ -1230,7 +1230,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Negative Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Negative Spell Critical Damage"
@@ -1240,7 +1240,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Positive Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Positive Spell Critical Damage"
@@ -1250,7 +1250,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Repair Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Repair Spell Critical Damage"
@@ -1260,7 +1260,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Fang: Sonic Spell Crit Damage"
 tier = "legendary"
-step = "Fang (accessory)"
+recipe_group = "Fang (accessory)"
 
 [[recipe.augment]]
 name = "Fang: Sonic Spell Critical Damage"
@@ -1270,7 +1270,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +35, or +38 in a Minor Artifact."
 option = "Claw: Physical Resistance Rating"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: +35 Physical Resistance Rating"
@@ -1284,7 +1284,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +35, or +38 in a Minor Artifact."
 option = "Claw: Magical Resistance Rating"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: +35 Magical Resistance Rating"
@@ -1297,7 +1297,7 @@ level = 31
 [[recipe]]
 option = "Claw: Stunning"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Stunning"
@@ -1306,7 +1306,7 @@ level = 31
 [[recipe]]
 option = "Claw: Trip"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Trip"
@@ -1315,7 +1315,7 @@ level = 31
 [[recipe]]
 option = "Claw: Sunder"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Sunder"
@@ -1325,7 +1325,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +15, or +17 in a Minor Artifact."
 option = "Claw: Assassinate"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: +15 Assassinate"
@@ -1339,7 +1339,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +9, or +10 in a Minor Artifact."
 option = "Claw: Spell Penetration"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: +9 Spell Penetration"
@@ -1353,7 +1353,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Acid Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Acid Spell Critical Damage"
@@ -1363,7 +1363,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Cold Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Cold Spell Critical Damage"
@@ -1373,7 +1373,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Electric Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Electric Spell Critical Damage"
@@ -1383,7 +1383,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Fire Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Fire Spell Critical Damage"
@@ -1393,7 +1393,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Force Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Force Spell Critical Damage"
@@ -1403,7 +1403,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Light Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Light Spell Critical Damage"
@@ -1413,7 +1413,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Negative Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Negative Spell Critical Damage"
@@ -1423,7 +1423,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Positive Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Positive Spell Critical Damage"
@@ -1433,7 +1433,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Repair Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Repair Spell Critical Damage"
@@ -1443,7 +1443,7 @@ level = 31
 note = "The page names it Spell Crit Damage; Maetrim's augment, which fits both the regular and the Minor Artifact slot, names it Spell Critical Damage."
 option = "Claw: Sonic Spell Crit Damage"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: Sonic Spell Critical Damage"
@@ -1453,7 +1453,7 @@ level = 31
 note = "The page gives +12 and notes, undocumented, that the bonus is actually +11."
 option = "Horn: Resistance"
 tier = "legendary"
-step = "Horn (accessory)"
+recipe_group = "Horn (accessory)"
 
 [[recipe.augment]]
 name = "Horn: +12 Resistance"
@@ -1462,7 +1462,7 @@ level = 31
 [[recipe]]
 option = "Horn: Enhanced Ghostly"
 tier = "legendary"
-step = "Horn (accessory)"
+recipe_group = "Horn (accessory)"
 
 [[recipe.augment]]
 name = "Horn: Enhanced Ghostly"
@@ -1471,7 +1471,7 @@ level = 31
 [[recipe]]
 option = "Horn: Relentless Fury"
 tier = "legendary"
-step = "Horn (accessory)"
+recipe_group = "Horn (accessory)"
 
 [[recipe.augment]]
 name = "Horn: Relentless Fury"
@@ -1481,7 +1481,7 @@ level = 31
 note = "Yields the regular and the Minor Artifact version of Maetrim's augment. The page gives +22%, or +24% in a Minor Artifact."
 option = "Horn: Armor Piercing"
 tier = "legendary"
-step = "Horn (accessory)"
+recipe_group = "Horn (accessory)"
 
 [[recipe.augment]]
 name = "Horn: +22 Armor Piercing"
@@ -1494,7 +1494,7 @@ level = 31
 [[recipe]]
 option = "Horn: Wizardry"
 tier = "legendary"
-step = "Horn (accessory)"
+recipe_group = "Horn (accessory)"
 
 [[recipe.augment]]
 name = "Horn: +286 Wizardry"
@@ -1503,7 +1503,7 @@ level = 31
 [[recipe]]
 option = "Horn: Profane DCs"
 tier = "legendary"
-step = "Horn (accessory)"
+recipe_group = "Horn (accessory)"
 
 [[recipe.augment]]
 name = "Horn: Profane DCs"
@@ -1512,7 +1512,7 @@ level = 31
 [[recipe]]
 option = "Horn: Sacred DCs"
 tier = "legendary"
-step = "Horn (accessory)"
+recipe_group = "Horn (accessory)"
 
 [[recipe.augment]]
 name = "Horn: Sacred DCs"
@@ -1521,7 +1521,7 @@ level = 31
 [[recipe]]
 option = "Bronzescale"
 tier = "legendary"
-step = "Scale (armor)"
+recipe_group = "Scale (armor)"
 
 [[recipe.augment]]
 name = "Bronzescale"
@@ -1530,7 +1530,7 @@ level = 31
 [[recipe]]
 option = "Goldscale"
 tier = "legendary"
-step = "Scale (armor)"
+recipe_group = "Scale (armor)"
 
 [[recipe.augment]]
 name = "Goldscale"
@@ -1539,7 +1539,7 @@ level = 31
 [[recipe]]
 option = "Silverscale"
 tier = "legendary"
-step = "Scale (armor)"
+recipe_group = "Scale (armor)"
 
 [[recipe.augment]]
 name = "Silverscale"
@@ -1548,7 +1548,7 @@ level = 31
 [[recipe]]
 option = "Voidscale"
 tier = "legendary"
-step = "Scale (armor)"
+recipe_group = "Scale (armor)"
 
 [[recipe.augment]]
 name = "Voidscale"
@@ -1557,7 +1557,7 @@ level = 31
 [[recipe]]
 option = "Goldfang"
 tier = "legendary"
-step = "Fang (armor)"
+recipe_group = "Fang (armor)"
 
 [[recipe.augment]]
 name = "Goldfang"
@@ -1566,7 +1566,7 @@ level = 31
 [[recipe]]
 option = "Silverfang"
 tier = "legendary"
-step = "Fang (armor)"
+recipe_group = "Fang (armor)"
 
 [[recipe.augment]]
 name = "Silverfang"
@@ -1575,7 +1575,7 @@ level = 31
 [[recipe]]
 option = "Voidfang"
 tier = "legendary"
-step = "Fang (armor)"
+recipe_group = "Fang (armor)"
 
 [[recipe.augment]]
 name = "Voidfang"
@@ -1585,7 +1585,7 @@ level = 31
 note = "Set Bonus augment for armor, cloak and helm."
 option = "Dread Stalker"
 tier = "legendary"
-step = "Set Bonus"
+recipe_group = "Set Bonus"
 
 [[recipe.augment]]
 name = "Dread Stalker"
@@ -1595,7 +1595,7 @@ level = 31
 note = "Set Bonus augment for armor, cloak and helm."
 option = "Devotion of the Firemouth"
 tier = "legendary"
-step = "Set Bonus"
+recipe_group = "Set Bonus"
 
 [[recipe.augment]]
 name = "Devotion of the Firemouth"
@@ -1605,7 +1605,7 @@ level = 31
 note = "Set Bonus augment for armor, cloak and helm."
 option = "Defender of Tanaroa"
 tier = "legendary"
-step = "Set Bonus"
+recipe_group = "Set Bonus"
 
 [[recipe.augment]]
 name = "Defender of Tanaroa"
@@ -1615,7 +1615,7 @@ level = 31
 note = "Set Bonus augment for armor, cloak and helm."
 option = "Deacon of the Auricular Sacrarium"
 tier = "legendary"
-step = "Set Bonus"
+recipe_group = "Set Bonus"
 
 [[recipe.augment]]
 name = "Deacon of the Auricular Sacrarium"
@@ -1625,7 +1625,7 @@ level = 31
 note = "Set Bonus augment for armor, cloak and helm."
 option = "Echoes of the Walking Ancestors"
 tier = "legendary"
-step = "Set Bonus"
+recipe_group = "Set Bonus"
 
 [[recipe.augment]]
 name = "Echoes of the Walking Ancestors"
@@ -1635,7 +1635,7 @@ level = 31
 note = "Set Bonus augment for armor, cloak and helm."
 option = "The Legendary Dread Isle's Curse"
 tier = "legendary"
-step = "Set Bonus"
+recipe_group = "Set Bonus"
 
 [[recipe.augment]]
 name = "The Legendary Dread Isle's Curse"

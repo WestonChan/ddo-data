@@ -3004,7 +3004,7 @@ fn crafting_file_and_xml_builds_preserve_the_same_authored_rows() {
         .unwrap();
         let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
         let system: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        std::fs::write(path,format!("{}\n[[station]]\nname='Test Altar Keeper'\nnote='Use this keeper.'\n[[unlock]]\nkind='kept_item'\ncrafting_ingredient='Thread of Fate'\ntext='Keep the thread.'\n[[step]]\nname='Create'\nis_random=true\n[[step.effect]]\neffect='Constitution'\nbonus_type='Enhancement'\nvalue=10\nequipment_slot='Off Hand'\n[[step.modifier]]\neffect_type='Weapon_BaseDamage'\namounts=[0.5]\n[[step.cost]]\ntier='heroic'\nitem=\"Acrobat's Ring\"\nquantity=2\n[[step.cost]]\ntier='legendary'\ningredient='Thread of Fate'\nquantity=3\n[[recipe]]\noption='Create thread'\nstep='Create'\ntier='heroic'\nyields_ingredient='Thread of Fate'\n[[recipe.unlock]]\nkind='crafting_level'\nvalue=20\ntext='Requires crafting level 20.'\n",toml::to_string(&system).unwrap())).unwrap();
+        std::fs::write(path,format!("{}\n[[station]]\nname='Test Altar Keeper'\nnote='Use this keeper.'\n[[unlock]]\nkind='kept_item'\ncrafting_ingredient='Thread of Fate'\ntext='Keep the thread.'\n[[recipe_group]]\nname='Create'\nis_random=true\n[[recipe_group.effect]]\neffect='Constitution'\nbonus_type='Enhancement'\nvalue=10\nequipment_slot='Off Hand'\n[[recipe_group.modifier]]\neffect_type='Weapon_BaseDamage'\namounts=[0.5]\n[[recipe_group.cost]]\ntier='heroic'\nitem=\"Acrobat's Ring\"\nquantity=2\n[[recipe_group.cost]]\ntier='legendary'\ningredient='Thread of Fate'\nquantity=3\n[[recipe]]\noption='Create thread'\nrecipe_group='Create'\ntier='heroic'\nyields_ingredient='Thread of Fate'\n[[recipe.unlock]]\nkind='crafting_level'\nvalue=20\ntext='Requires crafting level 20.'\n",toml::to_string(&system).unwrap())).unwrap();
         let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path,format!("{original}\n[[recipe]]\noption='Use thread'\ntier='any'\n[[recipe.ingredient]]\ningredient='Thread of Fate'\nquantity=1\n")).unwrap();
@@ -3221,19 +3221,19 @@ fn import_with_merged_socket_labels(adoption: HisAdoption) -> MergedSocketLabelI
     let item = wiki.items.iter_mut().find(|item| item.name == "Battle Axe of the Oozing Hunger").unwrap();
     item.augment_slots = vec!["crafting: reviewed tier 1".into(), "crafting: reviewed tier 2".into()];
     let system = wiki.crafting_systems.iter_mut().find(|system| system.name == "Mikrom Sum").unwrap();
-    let step_template = system.steps[0].clone();
-    system.steps = heroism_merges()
+    let recipe_group_template = system.recipe_groups[0].clone();
+    system.recipe_groups = heroism_merges()
         .into_iter()
         .map(|(_, label)| {
-            let mut step = step_template.clone();
-            step.name = label.clone();
-            step.slot = Some(label);
-            step
+            let mut recipe_group = recipe_group_template.clone();
+            recipe_group.name = label.clone();
+            recipe_group.slot = Some(label);
+            recipe_group
         })
         .collect();
     system.recipes.push(ddo_etl::wiki::CraftingRecipe {
         tier: "any".into(),
-        step: Some("crafting: reviewed tier 1".into()),
+        recipe_group: Some("crafting: reviewed tier 1".into()),
         yields_ingredient: None,
         yields_variant: None,
         option: "Reviewed socket grant".into(),
@@ -3297,17 +3297,17 @@ fn merged_socket_labels_follow_the_writer_and_have_no_import_delta() {
     assert!(!import.report.contains("CORRECTION"), "{}", import.report);
     assert!(!import.report.contains("reviewed tier"), "{}", import.report);
     for db in [&import.previous, &import.rebuilt] {
-        let steps = db
-            .prepare("SELECT t.label FROM crafting_steps s JOIN crafting_systems c ON c.id=s.system_id JOIN augment_slot_types t ON t.id=s.slot_id WHERE c.name='Mikrom Sum' ORDER BY s.sort_order")
+        let recipe_groups = db
+            .prepare("SELECT t.label FROM crafting_recipe_groups s JOIN crafting_systems c ON c.id=s.system_id JOIN augment_slot_types t ON t.id=s.slot_id WHERE c.name='Mikrom Sum' ORDER BY s.sort_order")
             .unwrap()
             .query_map([], |row| row.get::<_, String>(0))
             .unwrap()
             .collect::<rusqlite::Result<Vec<_>>>()
             .unwrap();
-        assert_eq!(steps, ["crafting: reviewed tier 1", "crafting: reviewed tier 2"]);
+        assert_eq!(recipe_groups, ["crafting: reviewed tier 1", "crafting: reviewed tier 2"]);
         let labels = db.prepare("SELECT s.label FROM item_augment_slots l JOIN items i ON i.id=l.item_id JOIN augment_slot_types s ON s.id=l.slot_id WHERE i.name='Battle Axe of the Oozing Hunger' ORDER BY l.sort_order").unwrap().query_map([], |row| row.get::<_, String>(0)).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
         assert_eq!(labels, ["crafting: reviewed tier 1", "crafting: reviewed tier 2"]);
-        assert_eq!(db.query_row("SELECT COUNT(*) FROM crafting_recipes r JOIN crafting_steps step ON step.id=r.step_id JOIN augment_slot_types s ON s.id=step.slot_id JOIN augment_slot_types g ON g.id=r.grants_slot_id WHERE s.label='crafting: reviewed tier 1' AND g.label='crafting: reviewed tier 2'", [], |row| row.get::<_, i64>(0)).unwrap(), import.recipe_count);
+        assert_eq!(db.query_row("SELECT COUNT(*) FROM crafting_recipes r JOIN crafting_recipe_groups recipe_group ON recipe_group.id=r.recipe_group_id JOIN augment_slot_types s ON s.id=recipe_group.slot_id JOIN augment_slot_types g ON g.id=r.grants_slot_id WHERE s.label='crafting: reviewed tier 1' AND g.label='crafting: reviewed tier 2'", [], |row| row.get::<_, i64>(0)).unwrap(), import.recipe_count);
         let sireth_labels = db
             .prepare("SELECT s.label FROM item_augment_slots l JOIN items i ON i.id=l.item_id JOIN augment_slot_types s ON s.id=l.slot_id WHERE i.name='Sireth, Spear of the Sky' AND s.label LIKE 'crafting: %' ORDER BY l.sort_order")
             .unwrap()
@@ -4016,9 +4016,9 @@ fn item_lists_and_rules_survive_both_import_builds_and_missing_previous_members(
         INSERT INTO item_rule_alternatives (id,item_rule_id,sort_order) VALUES (-1,-1,0),(-2,-1,1),(-3,-1,2);
         INSERT INTO item_rule_conditions (alternative_id,fact,value,sort_order) VALUES (-1,'category','Jewelry',0),(-1,'equipment_slot','Trinket',0),(-2,'item_type','Orb',0);
         INSERT INTO crafting_systems (id,slug,name,page,has_item_input,has_item_output,can_apply_to_any_item) VALUES (-1,'import-forge','Import Forge','https://ddowiki.com/page/Import_Forge',1,0,1);
-        INSERT INTO crafting_steps (id,system_id,sort_order,name) VALUES (-1,-1,0,'Import step');
-        INSERT INTO crafting_step_costs (step_id,tier,sort_order,item_list_id,quantity) VALUES (-1,'any',0,-1,1);
-        INSERT INTO crafting_recipes (id,system_id,step_id,tier,option,sort_order) VALUES (-1,-1,-1,'epic','Import upgrade',0);
+        INSERT INTO crafting_recipe_groups (id,system_id,sort_order,name) VALUES (-1,-1,0,'Import recipe group');
+        INSERT INTO crafting_recipe_group_costs (recipe_group_id,tier,sort_order,item_list_id,quantity) VALUES (-1,'any',0,-1,1);
+        INSERT INTO crafting_recipes (id,system_id,recipe_group_id,tier,option,sort_order) VALUES (-1,-1,-1,'epic','Import upgrade',0);
         INSERT INTO crafting_recipe_ingredients (recipe_id,sort_order,item_rule_id,quantity) VALUES (-1,0,-1,1);");
     std::fs::write(world.options.source_dir.join("Items/Later Member.item"),
         "<Items><Item><Name>Later Member</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Later member.</Description></Item></Items>").unwrap();
@@ -4045,9 +4045,12 @@ fn item_lists_and_rules_survive_both_import_builds_and_missing_previous_members(
             db.query_row("SELECT COUNT(*) FROM item_rule_alternatives", [], |row| row.get::<_, i64>(0)).unwrap(),
             3
         );
-        let costs = db.prepare("SELECT 'step', list.name, cost.quantity FROM crafting_step_costs cost JOIN item_lists list ON list.id=cost.item_list_id UNION ALL SELECT 'recipe', rule.name, cost.quantity FROM crafting_recipe_ingredients cost JOIN item_rules rule ON rule.id=cost.item_rule_id ORDER BY 1")
+        let costs = db.prepare("SELECT 'recipe_group', list.name, cost.quantity FROM crafting_recipe_group_costs cost JOIN item_lists list ON list.id=cost.item_list_id UNION ALL SELECT 'recipe', rule.name, cost.quantity FROM crafting_recipe_ingredients cost JOIN item_rules rule ON rule.id=cost.item_rule_id ORDER BY 1")
             .unwrap().query_map([], |row| Ok((row.get::<_, String>(0)?,row.get::<_, String>(1)?,row.get::<_, i64>(2)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
-        assert_eq!(costs, [("recipe".into(), "Import Rule".into(), 1), ("step".into(), "Import Members".into(), 1)]);
+        assert_eq!(
+            costs,
+            [("recipe".into(), "Import Rule".into(), 1), ("recipe_group".into(), "Import Members".into(), 1)]
+        );
         let members = db.prepare("SELECT item.name FROM item_list_members member JOIN items item ON item.id=member.item_id JOIN item_lists list ON list.id=member.list_id WHERE list.slug='import-members' ORDER BY member.sort_order")
             .unwrap().query_map([], |row| row.get::<_, String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
         assert_eq!(members, expected_members);

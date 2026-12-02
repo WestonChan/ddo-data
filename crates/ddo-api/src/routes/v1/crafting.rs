@@ -97,20 +97,20 @@ pub(super) fn steps_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, 
     let sockets = sockets_by_id(db)?;
     let mut effects = effects_via_with_link_order(
         db,
-        "crafting_step_effects",
-        "step_id",
-        &format!("j.step_id IN ({})", sql_integer_list(ids)),
+        "crafting_recipe_group_effects",
+        "recipe_group_id",
+        &format!("j.recipe_group_id IN ({})", sql_integer_list(ids)),
         [],
     )?;
-    let scopes = json_rows(db, &format!("SELECT e.step_id,e.sort_order,s.name AS equipment_slot FROM crafting_step_effects e LEFT JOIN equipment_slots s ON s.id=e.equipment_slot_id WHERE e.step_id IN ({})", sql_integer_list(ids)), [])?
-        .into_iter().map(|row| ((row["step_id"].as_i64().unwrap(),row["sort_order"].as_i64().unwrap()),row["equipment_slot"].clone())).collect::<BTreeMap<_,_>>();
-    let mut modifiers = modifiers_for_owners(db, "crafting_step", ids)?;
+    let scopes = json_rows(db, &format!("SELECT e.recipe_group_id,e.sort_order,s.name AS equipment_slot FROM crafting_recipe_group_effects e LEFT JOIN equipment_slots s ON s.id=e.equipment_slot_id WHERE e.recipe_group_id IN ({})", sql_integer_list(ids)), [])?
+        .into_iter().map(|row| ((row["recipe_group_id"].as_i64().unwrap(),row["sort_order"].as_i64().unwrap()),row["equipment_slot"].clone())).collect::<BTreeMap<_,_>>();
+    let mut modifiers = modifiers_for_owners(db, "crafting_recipe_group", ids)?;
     let mut costs = crafting_costs(db, ids, CraftingCostOwner::Step)?;
     let mut steps = BTreeMap::new();
     for mut step in json_rows(
         db,
         &format!(
-            "SELECT id,name,slot_id,is_random,consumed_outputs FROM crafting_steps WHERE id IN ({}) ORDER BY sort_order",
+            "SELECT id,name,slot_id,is_random,consumed_outputs FROM crafting_recipe_groups WHERE id IN ({}) ORDER BY sort_order",
             sql_integer_list(ids)
         ),
         [],
@@ -162,7 +162,7 @@ pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64
     let mut recipes = BTreeMap::new();
     for mut recipe in json_rows(db, &format!("SELECT r.id,r.tier,r.option,r.note,step.name AS step,step.consumed_outputs,t.label AS slot,g.label AS grants_slot,r.grants_slot_id,
         ingredient.name AS yields_ingredient,ingredient.id AS yields_ingredient_id,ingredient.slug AS yields_ingredient_slug
-        FROM crafting_recipes r LEFT JOIN crafting_steps step ON step.id=r.step_id LEFT JOIN augment_slot_types t ON t.id=step.slot_id
+        FROM crafting_recipes r LEFT JOIN crafting_recipe_groups step ON step.id=r.recipe_group_id LEFT JOIN augment_slot_types t ON t.id=step.slot_id
         LEFT JOIN augment_slot_types g ON g.id=r.grants_slot_id LEFT JOIN crafting_ingredients ingredient ON ingredient.id=r.yields_ingredient_id WHERE r.id IN ({}) ORDER BY r.sort_order",sql_integer_list(ids)),[])? {
         let id = recipe["id"].as_i64().unwrap();
         let mut recipe_costs = costs.remove(&id).unwrap_or_default();
@@ -200,7 +200,7 @@ pub(super) fn crafting_entries(
                 cost.kind AS cost_kind,cost.name AS cost_name,cost.id AS cost_id,cost.slug AS cost_slug,
                 cost.quantity AS cost_quantity,cost.tier AS cost_tier,cost.from_step
          FROM links link JOIN crafting_recipes r ON r.id=link.recipe_id
-         JOIN crafting_systems system ON system.id=r.system_id LEFT JOIN crafting_steps step ON step.id=r.step_id
+         JOIN crafting_systems system ON system.id=r.system_id LEFT JOIN crafting_recipe_groups step ON step.id=r.recipe_group_id
          LEFT JOIN costs cost ON cost.owner_id=r.id
          ORDER BY link.owner_id,system.name,r.sort_order,r.id,cost.from_step,cost.sort_order",
             crafting_cost_rows(CraftingCostOwner::Recipe)
@@ -365,9 +365,9 @@ async fn crafting_system_detail(
             let recipe_ids = json_rows(db,"SELECT id FROM crafting_recipes WHERE system_id=?1 ORDER BY sort_order",[id])?.iter().filter_map(|row| row["id"].as_i64()).collect::<Vec<_>>();
             let mut recipes = recipes_by_id(db,&recipe_ids)?;
             crafting_system["recipes"] = Value::Array(recipe_ids.into_iter().filter_map(|id| recipes.remove(&id)).collect());
-            let step_ids = json_rows(db,"SELECT id FROM crafting_steps WHERE system_id=?1 ORDER BY sort_order",[id])?.iter().filter_map(|row| row["id"].as_i64()).collect::<Vec<_>>();
-            let mut steps = steps_by_id(db,&step_ids)?;
-            crafting_system["steps"] = Value::Array(step_ids.into_iter().filter_map(|id| steps.remove(&id)).collect());
+            let recipe_group_ids = json_rows(db,"SELECT id FROM crafting_recipe_groups WHERE system_id=?1 ORDER BY sort_order",[id])?.iter().filter_map(|row| row["id"].as_i64()).collect::<Vec<_>>();
+            let mut steps = steps_by_id(db,&recipe_group_ids)?;
+            crafting_system["steps"] = Value::Array(recipe_group_ids.into_iter().filter_map(|id| steps.remove(&id)).collect());
             crafting_system["unlocks"] = Value::Array(unlocks_for(db,"system_id",&[id])?.remove(&id).unwrap_or_default());
             let mut stations = json_rows(db,"SELECT s.id,s.slug,s.name,s.variant,s.kind,s.place,q.name AS quest,q.id AS quest_id,q.slug AS quest_slug,link.note FROM crafting_system_stations link JOIN crafting_stations s ON s.id=link.station_id LEFT JOIN quests q ON q.id=s.quest_id WHERE link.system_id=?1 ORDER BY link.sort_order",[id])?;
             let station_ids = stations.iter().filter_map(|station| station["id"].as_i64()).collect::<Vec<_>>();

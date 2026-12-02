@@ -710,9 +710,9 @@ async fn augment_slot_type_detail(
         let mut socket = crate::db::socket_json(&row);
         socket["not_crafting_reason"] = row["not_crafting_reason"].clone();
         socket["augments"] = Value::Array(super::augments::augments_fitting_socket(db,id)?);
-        let mut steps = crate::db::json_rows(db,"SELECT step.id,system.name AS system,system.id AS system_id,system.slug AS system_slug FROM crafting_steps step JOIN crafting_systems system ON system.id=step.system_id WHERE step.slot_id=?1 ORDER BY system.name,step.sort_order",[id])?;
-        let step_ids = steps.iter().filter_map(|step| step["id"].as_i64()).collect::<Vec<_>>();
-        let mut details = super::crafting::steps_by_id(db,&step_ids)?;
+        let mut steps = crate::db::json_rows(db,"SELECT step.id,system.name AS system,system.id AS system_id,system.slug AS system_slug FROM crafting_recipe_groups step JOIN crafting_systems system ON system.id=step.system_id WHERE step.slot_id=?1 ORDER BY system.name,step.sort_order",[id])?;
+        let recipe_group_ids = steps.iter().filter_map(|step| step["id"].as_i64()).collect::<Vec<_>>();
+        let mut details = super::crafting::steps_by_id(db,&recipe_group_ids)?;
         for step in &mut steps {
             let id = step["id"].as_i64().unwrap();
             let fields = step.as_object_mut().unwrap();
@@ -720,7 +720,7 @@ async fn augment_slot_type_detail(
             fields.extend(details.remove(&id).unwrap().as_object().unwrap().clone());
         }
         socket["crafting_steps"] = Value::Array(steps);
-        let recipe_ids = crate::db::json_rows(db,"SELECT r.id FROM crafting_recipes r JOIN crafting_steps step ON step.id=r.step_id JOIN crafting_systems system ON system.id=r.system_id WHERE step.slot_id=?1 AND NOT EXISTS (SELECT 1 FROM crafting_recipe_augments yielded WHERE yielded.recipe_id=r.id) ORDER BY system.name,r.sort_order",[id])?.iter().filter_map(|row| row["id"].as_i64()).collect::<Vec<_>>();
+        let recipe_ids = crate::db::json_rows(db,"SELECT r.id FROM crafting_recipes r JOIN crafting_recipe_groups step ON step.id=r.recipe_group_id JOIN crafting_systems system ON system.id=r.system_id WHERE step.slot_id=?1 AND NOT EXISTS (SELECT 1 FROM crafting_recipe_augments yielded WHERE yielded.recipe_id=r.id) ORDER BY system.name,r.sort_order",[id])?.iter().filter_map(|row| row["id"].as_i64()).collect::<Vec<_>>();
         let mut recipes = super::crafting::recipes_by_id(db,&recipe_ids)?;
         socket["recipes"] = Value::Array(recipe_ids.into_iter().filter_map(|id| recipes.remove(&id)).collect());
         socket["option_sets"] = Value::Array(crate::db::json_rows(db,"SELECT s.id,s.slug,s.name,s.variant,t.label FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id WHERE s.slot_id=?1 ORDER BY s.name,s.variant,s.slug",[id])?);

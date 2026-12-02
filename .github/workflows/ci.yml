@@ -24,7 +24,7 @@ jobs:
       - name: Validate the database and the served data
         run: |
           cargo xtask check-db target/data-source.db \
-            --allow-empty-table crafting_step_effects
+            --allow-empty-table crafting_recipe_group_effects
           cargo xtask validate-api --db target/data-source.db --all-details
           cargo xtask wiki-tooltips --db target/data-source.db
       - name: Check the fixture database's integrity

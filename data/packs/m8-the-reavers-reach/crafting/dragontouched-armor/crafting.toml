@@ -23,74 +23,74 @@ kind = "pack"
 pack = "The Reaver's Reach"
 text = "Requires access to adventure pack: The Reaver's Reach"
 
-[[step]]
+[[recipe_group]]
 name = "Armor purchase"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Draconic Rune"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Eldritch rune purchase"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Draconic Rune"
 quantity = 50
 
-[[step]]
+[[recipe_group]]
 name = "Tempest rune empowerment"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Eldritch Rune"
 quantity = 3
 
-[[step]]
+[[recipe_group]]
 name = "Sovereign rune empowerment"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Tempest Rune"
 quantity = 3
 
-[[step]]
+[[recipe_group]]
 name = "Sovereign rune shattering"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Sovereign Rune"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Draconic Rune"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Eldritch Rune"
 slot = "crafting: eldritch rune"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Eldritch Rune"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Tempest Rune"
 slot = "crafting: tempest rune"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Tempest Rune"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Sovereign Rune"
 slot = "crafting: sovereign rune"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Sovereign Rune"
 quantity = 1
@@ -113,7 +113,7 @@ Whole page read: pack box ('Requires access to adventure pack: The Reaver's Reac
 Presumably also makes a Sovereign Rune from three Tempest Runes, as the Eldritch Altar makes a Tempest Rune from three Eldritch Runes; the page gives no chat-log line for this altar."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Dragontouched_Armor"
 read = "2026-11-04"
 note = """
@@ -174,7 +174,7 @@ Vorace sells the blank for 50 Draconic Runes once Stealer of Souls is complete; 
 Six armors, all ML 16: Plate (armor +22, max Dex +1), Breastplate (+17, +5), Leather (+11, +11), Docent (Adamantine +16, Mithral +7, Composite +2, Construct Fortification 10%), Shroud (Robe, +6), Vestments (Outfit, +6)."""
 option = "Dragontouched Armor (blank)"
 tier = "heroic"
-step = "Armor purchase"
+recipe_group = "Armor purchase"
 
 [[recipe.item]]
 name = "Dragontouched Breastplate"
@@ -198,31 +198,31 @@ name = "Dragontouched Vestments"
 note = "Vorace shows ten of the 25 possible Eldritch Runes and you pick one; Tempest and Sovereign Runes can no longer be bought (since Module 9). No augment counterpart."
 option = "Eldritch Rune from Vorace"
 tier = "heroic"
-step = "Eldritch rune purchase"
+recipe_group = "Eldritch rune purchase"
 
 [[recipe]]
 note = "Three Eldritch Runes at the Dragontouched Eldritch Altar make one random Tempest Rune; a stack of identical runes cannot be used, but separate identical runes can. No augment counterpart."
 option = "Tempest Rune Empowered"
 tier = "heroic"
-step = "Tempest rune empowerment"
+recipe_group = "Tempest rune empowerment"
 
 [[recipe]]
 note = "Three Tempest Runes make one random Sovereign Rune. No augment counterpart."
 option = "Sovereign Rune Empowered"
 tier = "heroic"
-step = "Sovereign rune empowerment"
+recipe_group = "Sovereign rune empowerment"
 
 [[recipe]]
 note = "At the Dragontouched Sovereign Altar (since Update 7) a Sovereign Rune and a Draconic Rune return 1-9 Eldritch Runes' worth, converted up (5 gives 1 Tempest and 2 Eldritch; 9 gives a Sovereign), with exceptions. No augment counterpart."
 option = "Sovereign Rune Shattered"
 tier = "heroic"
-step = "Sovereign rune shattering"
+recipe_group = "Sovereign rune shattering"
 
 [[recipe]]
 note = "Effect: Striding +20%."
 option = "Eldritch Rune of Striding"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Striding"
@@ -233,7 +233,7 @@ level = 16
 note = "Effect: Striding +25%."
 option = "Eldritch Rune of Greater Striding"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Greater Striding"
@@ -244,7 +244,7 @@ level = 16
 note = "Effect: Acid Resistance +30."
 option = "Eldritch Rune of Acid Resistance"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Acid Resistance"
@@ -255,7 +255,7 @@ level = 16
 note = "Effect: Cold Resistance +30."
 option = "Eldritch Rune of Cold Resistance"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Cold Resistance"
@@ -266,7 +266,7 @@ level = 16
 note = "Effect: Electric Resistance +30."
 option = "Eldritch Rune of Electricity Resistance"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Electricity Resistance"
@@ -277,7 +277,7 @@ level = 16
 note = "Effect: Fire Resistance +30."
 option = "Eldritch Rune of Fire Resistance"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Fire Resistance"
@@ -288,7 +288,7 @@ level = 16
 note = "Effect: Sonic Resistance +30."
 option = "Eldritch Rune of Sonic Resistance"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Sonic Resistance"
@@ -299,7 +299,7 @@ level = 16
 note = "Effect: Exceptional Strength Skills +6. The in-game text says +3; the actual bonus is +6."
 option = "Eldritch Rune of Skill:Strength"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Skill:Strength"
@@ -310,7 +310,7 @@ level = 16
 note = "Effect: Exceptional Dexterity Skills +6. The in-game text says +3; the actual bonus is +6."
 option = "Eldritch Rune of Skill:Dexterity"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Skill:Dexterity"
@@ -321,7 +321,7 @@ level = 16
 note = "Effect: Exceptional Constitution Skills +6. The in-game text says +3; the actual bonus is +6."
 option = "Eldritch Rune of Skill:Constitution"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Skill:Constitution"
@@ -332,7 +332,7 @@ level = 16
 note = "Effect: Exceptional Intelligence Skills +6. The in-game text says +3; the actual bonus is +6."
 option = "Eldritch Rune of Skill:Intelligence"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Skill:Intelligence"
@@ -343,7 +343,7 @@ level = 16
 note = "Effect: Exceptional Wisdom Skills +6. The in-game text says +3; the actual bonus is +6."
 option = "Eldritch Rune of Skill:Wisdom"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Skill:Wisdom"
@@ -354,7 +354,7 @@ level = 16
 note = "Effect: Exceptional Charisma Skills +6. The in-game text says +3; the actual bonus is +6."
 option = "Eldritch Rune of Skill:Charisma"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Skill:Charisma"
@@ -365,7 +365,7 @@ level = 16
 note = "Effect: Fortification +100%."
 option = "Eldritch Rune of Fortification"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Fortification"
@@ -376,7 +376,7 @@ level = 16
 note = "Effect: Resistance +5."
 option = "Eldritch Rune of Resistance"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Resistance"
@@ -387,7 +387,7 @@ level = 16
 note = "Effect: Improved False Life."
 option = "Eldritch Rune of Improved False Life"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Improved False Life"
@@ -398,7 +398,7 @@ level = 16
 note = "Effect: Greater False Life."
 option = "Eldritch Rune of Greater False Life"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Greater False Life"
@@ -409,7 +409,7 @@ level = 16
 note = "Effect: Fearsome."
 option = "Eldritch Rune of Fear"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Fear"
@@ -420,7 +420,7 @@ level = 16
 note = "Effect: Feather Falling."
 option = "Eldritch Rune of Featherfalling"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Featherfalling"
@@ -431,7 +431,7 @@ level = 16
 note = "Effect: Deathblock."
 option = "Eldritch Rune of Deathward"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Deathward"
@@ -442,7 +442,7 @@ level = 16
 note = "Effect: Lionheart (procs Remove Fear)."
 option = "Eldritch Rune of Lionheart"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Lionheart"
@@ -453,7 +453,7 @@ level = 16
 note = "Effect: Exceptional Healing Amplification +20."
 option = "Eldritch Rune of Lesser Healing Amplification"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Lesser Healing Amplification"
@@ -464,7 +464,7 @@ level = 16
 note = "Effect: Incite +10."
 option = "Eldritch Rune of Threat"
 tier = "heroic"
-step = "Eldritch Rune"
+recipe_group = "Eldritch Rune"
 
 [[recipe.augment]]
 name = "Eldritch Rune of Threat"
@@ -475,7 +475,7 @@ level = 16
 note = "Effect: Strength +6."
 option = "Tempest Rune of Strength"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Strength"
@@ -486,7 +486,7 @@ level = 16
 note = "Effect: Dexterity +6."
 option = "Tempest Rune of Dexterity"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Dexterity"
@@ -497,7 +497,7 @@ level = 16
 note = "Effect: Constitution +6."
 option = "Tempest Rune of Constitution"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Constitution"
@@ -508,7 +508,7 @@ level = 16
 note = "Effect: Intelligence +6."
 option = "Tempest Rune of Intelligence"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Intelligence"
@@ -519,7 +519,7 @@ level = 16
 note = "Effect: Wisdom +6."
 option = "Tempest Rune of Wisdom"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Wisdom"
@@ -530,7 +530,7 @@ level = 16
 note = "Effect: Charisma +6."
 option = "Tempest Rune of Charisma"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Charisma"
@@ -541,7 +541,7 @@ level = 16
 note = "Effect: Exceptional Strength +1."
 option = "Tempest Rune of Exceptional Strength"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Exceptional Strength"
@@ -552,7 +552,7 @@ level = 16
 note = "Effect: Exceptional Dexterity +1."
 option = "Tempest Rune of Exceptional Dexterity"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Exceptional Dexterity"
@@ -563,7 +563,7 @@ level = 16
 note = "Effect: Exceptional Constitution +1."
 option = "Tempest Rune of Exceptional Constitution"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Exceptional Constitution"
@@ -574,7 +574,7 @@ level = 16
 note = "Effect: Exceptional Intelligence +1."
 option = "Tempest Rune of Exceptional Intelligence"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Exceptional Intelligence"
@@ -585,7 +585,7 @@ level = 16
 note = "Effect: Exceptional Wisdom +1."
 option = "Tempest Rune of Exceptional Wisdom"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Exceptional Wisdom"
@@ -596,7 +596,7 @@ level = 16
 note = "Effect: Exceptional Charisma +1."
 option = "Tempest Rune of Exceptional Charisma"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Exceptional Charisma"
@@ -607,7 +607,7 @@ level = 16
 note = "Effect: Protection +5."
 option = "Tempest Rune of Protection"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Protection"
@@ -618,7 +618,7 @@ level = 16
 note = "Effect: Corrosive Salt Guard."
 option = "Tempest Rune of Salt"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Salt"
@@ -629,7 +629,7 @@ level = 16
 note = "Effect: Crushing Wave Guard."
 option = "Tempest Rune of Water"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Water"
@@ -640,7 +640,7 @@ level = 16
 note = "Effect: Magma Surge Guard."
 option = "Tempest Rune of Magma"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Magma"
@@ -651,7 +651,7 @@ level = 16
 note = "Effect: True Seeing."
 option = "Tempest Rune of Sight"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Sight"
@@ -662,7 +662,7 @@ level = 16
 note = "Effect: Spell Resistance +22."
 option = "Tempest Rune of Spell Resistance"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Spell Resistance"
@@ -673,7 +673,7 @@ level = 16
 note = "Effect: Equipment Healing Amplification +40."
 option = "Tempest Rune of Healing Amplification"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Healing Amplification"
@@ -684,7 +684,7 @@ level = 16
 note = "Effect: Incite +15."
 option = "Tempest Rune of Threat"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Threat"
@@ -695,7 +695,7 @@ level = 16
 note = "Effect: Wizardry +6."
 option = "Tempest Rune of Wizardry"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Wizardry"
@@ -706,7 +706,7 @@ level = 16
 note = "Effect: Efficient Metamagic - Empower Healing II."
 option = "Tempest Rune of Empowered Healing"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Empowered Healing"
@@ -717,7 +717,7 @@ level = 16
 note = "Effect: Spell Penetration II."
 option = "Tempest Rune of Spell Penetration"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Spell Penetration"
@@ -728,7 +728,7 @@ level = 16
 note = "Effect: Lesser Arcane Sigil."
 option = "Tempest Rune of Arcane Sigil"
 tier = "heroic"
-step = "Tempest Rune"
+recipe_group = "Tempest Rune"
 
 [[recipe.augment]]
 name = "Tempest Rune of Arcane Sigil"
@@ -742,7 +742,7 @@ Effect: Glacial Assault. Part of a three-piece set with two Module 7 raid items:
 Glacial Assault, Levik's Defender, Lorikk's Champion and Tharne's Wrath are each part of a three-piece set with two Module 7 raid items, 2 and 3 piece bonuses (Glacial Assault: Glaciation +72 / +78; Lorikk's Champion: Devotion +72 / +78; Levik's Defender: +3 / +5 insight AC with Melee threat)."""
 option = "Sovereign Rune of Glacial Assault"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Glacial Assault"
@@ -753,7 +753,7 @@ level = 16
 note = "Effect: Levik's Defender. Part of a three-piece set with two Module 7 raid items: 2 pieces +3 insight AC, 20% additional melee threat, unlisted +1 insight bonus to Fortitude and Will saves; 3 pieces +5 insight AC, 30% additional melee threat."
 option = "Sovereign Rune of Levik"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Levik"
@@ -764,7 +764,7 @@ level = 16
 note = "Effect: Lorikk's Champion. Part of a three-piece set with two Module 7 raid items: 2 pieces Devotion +72, 3 pieces Devotion +78."
 option = "Sovereign Rune of Lorikk"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Lorikk"
@@ -775,7 +775,7 @@ level = 16
 note = "Effect: Tharne's Wrath. Part of a three-piece set with two Module 7 raid items: 2 pieces Ghost Touch and -20% melee threat reduction, 3 pieces Feather Falling."
 option = "Sovereign Rune of Tharne"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Tharne"
@@ -786,7 +786,7 @@ level = 16
 note = "Effect: Dodge +3%."
 option = "Sovereign Rune of Dodging"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Dodging"
@@ -797,7 +797,7 @@ level = 16
 note = "Effect: Natural Armor +4."
 option = "Sovereign Rune of Natural Armor"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Natural Armor"
@@ -808,7 +808,7 @@ level = 16
 note = "Effect: Heightened Awareness 4."
 option = "Sovereign Rune of Insight"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Insight"
@@ -819,7 +819,7 @@ level = 16
 note = "Effect: Air Guard."
 option = "Sovereign Rune of Air"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Air"
@@ -830,7 +830,7 @@ level = 16
 note = "Effect: Disintegration Guard."
 option = "Sovereign Rune of Dust"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Dust"
@@ -841,7 +841,7 @@ level = 16
 note = "Effect: Earthen Guard."
 option = "Sovereign Rune of Stoneskin"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Stoneskin"
@@ -852,7 +852,7 @@ level = 16
 note = "Effect: Earthgrab Guard."
 option = "Sovereign Rune of Earth"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Earth"
@@ -863,7 +863,7 @@ level = 16
 note = "Effect: Enervation Guard."
 option = "Sovereign Rune of Ash"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Ash"
@@ -874,7 +874,7 @@ level = 16
 note = "Effect: Freezing Ice Guard."
 option = "Sovereign Rune of Ice"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Ice"
@@ -885,7 +885,7 @@ level = 16
 note = "Effect: Melodic Guard."
 option = "Sovereign Rune of Dancing"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Dancing"
@@ -896,7 +896,7 @@ level = 16
 note = "Effect: Sundering Ooze Guard."
 option = "Sovereign Rune of Ooze"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Ooze"
@@ -907,7 +907,7 @@ level = 16
 note = "Effect: Radiance Guard."
 option = "Sovereign Rune of Radiance"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Radiance"
@@ -918,7 +918,7 @@ level = 16
 note = "Effect: Crippling (Melee weapon attack only)."
 option = "Sovereign Rune of Crippling"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Crippling"
@@ -929,7 +929,7 @@ level = 16
 note = "Effect: Destruction (Melee weapon attack only)."
 option = "Sovereign Rune of Destruction"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Destruction"
@@ -940,7 +940,7 @@ level = 16
 note = "Effect: Smiting (Melee or ranged attack post U-11)."
 option = "Sovereign Rune of Smiting"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Smiting"
@@ -951,7 +951,7 @@ level = 16
 note = "Effect: Incite +20."
 option = "Sovereign Rune of Threat"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Threat"
@@ -962,7 +962,7 @@ level = 16
 note = "Effect: Greater Elemental Energy (+20 HP)."
 option = "Sovereign Rune of Health"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Health"
@@ -973,7 +973,7 @@ level = 16
 note = "Effect: Greater Elemental Spell Power (+100 SP)."
 option = "Sovereign Rune of Spell Power"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Spell Power"
@@ -984,7 +984,7 @@ level = 16
 note = "Effect: Arcane Sigil."
 option = "Sovereign Rune of Arcane Sigil"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Arcane Sigil"
@@ -995,7 +995,7 @@ level = 16
 note = "Effect: Combustion +84."
 option = "Sovereign Rune of Flame"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Flame"
@@ -1006,7 +1006,7 @@ level = 16
 note = "Effect: Combustion +84."
 option = "Sovereign Rune of the Inferno"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of the Inferno"
@@ -1017,7 +1017,7 @@ level = 16
 note = "Effect: Devotion +84."
 option = "Sovereign Rune of Life"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Life"
@@ -1028,7 +1028,7 @@ level = 16
 note = "Effect: Glaciation +84."
 option = "Sovereign Rune of Chill"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Chill"
@@ -1039,7 +1039,7 @@ level = 16
 note = "Effect: Glaciation +84."
 option = "Sovereign Rune of Frost"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Frost"
@@ -1050,7 +1050,7 @@ level = 16
 note = "Effect: Resonance +84."
 option = "Sovereign Rune of Sound"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Sound"
@@ -1061,7 +1061,7 @@ level = 16
 note = "Effect: Resonance +84."
 option = "Sovereign Rune of Cacophony"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Cacophony"
@@ -1072,7 +1072,7 @@ level = 16
 note = "Effect: Potency +56."
 option = "Sovereign Rune of Magic"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Magic"
@@ -1083,7 +1083,7 @@ level = 16
 note = "Effect: Potency +56."
 option = "Sovereign Rune of Power"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Power"
@@ -1094,7 +1094,7 @@ level = 16
 note = "Effect: Spell Penetration III."
 option = "Sovereign Rune of Spell Penetration"
 tier = "heroic"
-step = "Sovereign Rune"
+recipe_group = "Sovereign Rune"
 
 [[recipe.augment]]
 name = "Sovereign Rune of Spell Penetration"

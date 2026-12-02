@@ -6,7 +6,7 @@ page = "https://ddowiki.com/page/Altar_of_Insanity"
 name = "Altar of Insanity"
 note = "The crafting device for items with the Trace of Madness attributes."
 
-[[step]]
+[[recipe_group]]
 name = "Xoriat Madness"
 slot = "crafting: trace of madness"
 
@@ -25,7 +25,7 @@ read = "2026-11-12"
 note = "The Altar of Insanity is in The Twelve (no pack named). The Altar of Insanity page (read 2026-11-04, not reloaded) says the ingredients drop from Reign of Madness enemies and the Trace of Madness items from Harbinger of Madness, Reign of Madness and Disciples of Rage, so Reign of Madness supplies both and is the one pack the system needs. The page states no access gate itself."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Altar_of_Insanity"
 read = "2026-11-04"
 note = """
@@ -62,7 +62,7 @@ Xoriat Madness: Chaotic Ambition: the page says 'Any armor item with the 'Trace 
 note = "Applies Melodic Guard to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Mania"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Melodic Guard"
@@ -88,7 +88,7 @@ quantity = 10
 note = "Applies Hysteria to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Hysteria"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Hysteria"
@@ -114,7 +114,7 @@ quantity = 20
 note = "Applies Obsession to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Obsession"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Obsession"
@@ -140,7 +140,7 @@ quantity = 10
 note = "Applies Paranoia to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Paranoia"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Paranoia"
@@ -166,7 +166,7 @@ quantity = 10
 note = "Applies Delirium to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Delirium"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Delirium"
@@ -192,7 +192,7 @@ quantity = 20
 note = "Applies Solipsism to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten. The page gives Solipsism the same cost as Paranoia."
 option = "Xoriat Madness: Solipsism"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Solipsism"
@@ -218,7 +218,7 @@ quantity = 10
 note = "Applies Will Save +10 (does not stack with Resistance items) to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Alien Mind"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Alien Mind"
@@ -244,7 +244,7 @@ quantity = 50
 note = "Applies Reflex Save +10 (does not stack with Resistance items) to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Uncanny Awareness"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Uncanny Awareness"
@@ -270,7 +270,7 @@ quantity = 10
 note = "Applies Conjuration Focus +2, Illusion Focus +2 to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Subtle Ambition"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Subtle Ambition"
@@ -296,7 +296,7 @@ quantity = 50
 note = "Applies Spell Lore I to an item with the Trace of Madness trait (the page's tooltip says any armor item). The item stays Bound to Account with no change in minimum level; once applied the recipe is fixed and cannot be overwritten."
 option = "Xoriat Madness: Chaotic Ambition"
 tier = "any"
-step = "Xoriat Madness"
+recipe_group = "Xoriat Madness"
 
 [[recipe.augment]]
 name = "Chaotic Ambition"

@@ -50,6 +50,21 @@ fn crafting_system_files_reject_the_removed_npc_field() {
 }
 
 #[test]
+fn crafting_system_files_reject_the_removed_step_keys() {
+    for rows in [
+        "[[step]]\nname='Former group'\n",
+        "[[recipe]]\noption='Former reference'\ntier='any'\nstep='Catalyst upgrade'\n",
+        "[[citation]]\nfield='step'\nurl='https://ddowiki.com/page/Test'\nread='2026-11-11'\n",
+    ] {
+        let error = crafting_row_error(rows);
+        assert!(
+            error.contains("packs/shared/crafting/catalyst-crafting/crafting.toml") && error.contains("step"),
+            "expected removed step rejection naming the file for {rows:?}, got {error:?}"
+        );
+    }
+}
+
+#[test]
 fn crafting_recipe_files_reject_the_removed_slot_field() {
     let path = "packs/shared/crafting/former-recipe-socket/crafting.toml";
     let error = fixture::data_build_error(|root| {
@@ -86,23 +101,26 @@ fn recipe_costs_reject_the_legacy_ingredient_tier() {
 }
 
 #[test]
-fn recipe_costs_cannot_repeat_a_step_cost_reference() {
+fn recipe_costs_cannot_repeat_a_recipe_group_cost_reference() {
     for reference in [
         "ingredient='Thread of Fate'",
         "item=\"Acrobat's Ring\"",
         "item_list='Fixture Trade Items'",
         "item_rule='Fixture Attuned Weapons'",
     ] {
-        for step_tier in ["epic", "any"] {
+        for group_tier in ["epic", "any"] {
             for quantity in [1, 2] {
                 let error = crafting_row_error(&format!(
-                    "[[step]]\nname='Shared cost'\n[[step.cost]]\ntier='{step_tier}'\n{reference}\nquantity=1\n[[recipe]]\noption='Repeated cost'\ntier='epic'\nstep='Shared cost'\n[[recipe.ingredient]]\n{reference}\nquantity={quantity}\n"
+                    "[[recipe_group]]\nname='Shared cost'\n[[recipe_group.cost]]\ntier='{group_tier}'\n{reference}\nquantity=1\n[[recipe]]\noption='Repeated cost'\ntier='epic'\nrecipe_group='Shared cost'\n[[recipe.ingredient]]\n{reference}\nquantity={quantity}\n"
                 ));
                 assert!(
                     error.contains("packs/shared/crafting/catalyst-crafting/crafting.toml"),
                     "expected a rejection naming the crafting file, got {error:?}"
                 );
-                assert!(error.contains("Repeated cost") && error.contains("already charged by step"), "{error}");
+                assert!(
+                    error.contains("Repeated cost") && error.contains("already charged by recipe group"),
+                    "{error}"
+                );
             }
         }
     }
@@ -331,7 +349,7 @@ fn crafting_cost_files_require_exactly_one_accepted_kind() {
     for invalid in invalid_references {
         for header in [
             "[[recipe]]\noption='Invalid cost'\ntier='any'\n[[recipe.ingredient]]",
-            "[[step]]\nname='Invalid cost'\n[[step.cost]]\ntier='any'",
+            "[[recipe_group]]\nname='Invalid cost'\n[[recipe_group.cost]]\ntier='any'",
         ] {
             let error = crafting_row_error(&format!("{header}\n{invalid}\nquantity=1\n"));
             assert!(
@@ -373,17 +391,17 @@ fn an_unlock_naming_an_unknown_quest_is_rejected_with_nearest_names() {
 }
 
 #[test]
-fn a_recipe_set_option_on_a_recipe_without_a_socketed_step_is_rejected() {
+fn a_recipe_set_option_on_a_recipe_without_a_socketed_recipe_group_is_rejected() {
     let error = crafting_row_error("[[recipe]]\noption='Invalid price'\ntier='any'\n[[recipe.set_option]]\nset='Test options'\nname='Test option'\n");
-    assert!(error.contains("requires a socketed step"), "{error}");
-    let error = crafting_row_error("[[step]]\nname='Pure step'\n[[recipe]]\noption='Invalid price'\ntier='any'\nstep='Pure step'\n[[recipe.set_option]]\nset='Test options'\nname='Test option'\n");
-    assert!(error.contains("requires a socketed step"), "{error}");
+    assert!(error.contains("requires a socketed recipe group"), "{error}");
+    let error = crafting_row_error("[[recipe_group]]\nname='Pure group'\n[[recipe]]\noption='Invalid price'\ntier='any'\nrecipe_group='Pure group'\n[[recipe.set_option]]\nset='Test options'\nname='Test option'\n");
+    assert!(error.contains("requires a socketed recipe group"), "{error}");
 }
 
 #[test]
-fn a_step_cost_naming_an_unknown_ingredient_is_rejected_with_nearest_names() {
+fn a_recipe_group_cost_naming_an_unknown_ingredient_is_rejected_with_nearest_names() {
     let error = crafting_row_error(
-        "[[step]]\nname='Create item'\n[[step.cost]]\ntier='any'\ningredient='Small Shard of Powe'\nquantity=1\n",
+        "[[recipe_group]]\nname='Create item'\n[[recipe_group.cost]]\ntier='any'\ningredient='Small Shard of Powe'\nquantity=1\n",
     );
     assert!(error.contains("Small Shard of Power") && error.contains("nearest"), "{error}");
 }
@@ -469,19 +487,20 @@ fn an_unused_shared_ingredient_is_rejected_with_its_file() {
 }
 
 #[test]
-fn a_recipe_naming_no_step_of_its_file_is_rejected_with_nearest_names() {
-    let error = fixture::data_build_error(edited(CRAFTING, "step = \"Invasion\"", "step = \"Invasio\""));
+fn a_recipe_naming_no_recipe_group_of_its_file_is_rejected_with_nearest_names() {
+    let error =
+        fixture::data_build_error(edited(CRAFTING, "recipe_group = \"Invasion\"", "recipe_group = \"Invasio\""));
     assert!(error.contains(CRAFTING) && error.contains("Invasio") && error.contains("nearest: Invasion"), "{error}");
 }
 
 #[test]
-fn two_steps_sharing_a_socket_are_rejected() {
+fn two_recipe_groups_sharing_a_socket_are_rejected() {
     let error = fixture::data_build_error(|root| {
         let path = root.join(CRAFTING);
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
-            format!("{original}\n[[step]]\nname='Other invasion'\nslot='crafting: accessory invasion'\n"),
+            format!("{original}\n[[recipe_group]]\nname='Other invasion'\nslot='crafting: accessory invasion'\n"),
         )
         .unwrap();
     });
@@ -1018,7 +1037,7 @@ fn a_file_named_off_its_slug_fails_the_build_naming_the_expected_slug() {
 #[test]
 fn missing_cost_definitions_follow_the_export_placement() {
     for kind in ["item_list", "item_rule"] {
-        for owner in ["recipe", "step", "vendor", "shared"] {
+        for owner in ["recipe", "recipe_group", "vendor", "shared"] {
             fixture::database(|root| {
                 let system_path = "packs/shared/crafting/test-upgrade-altar/crafting.toml";
                 let definition_name = format!("Fixture Missing {}", if kind == "item_list" { "List" } else { "Rule" });
@@ -1039,9 +1058,9 @@ fn missing_cost_definitions_follow_the_export_placement() {
                         ),
                     )
                     .unwrap();
-                } else if owner == "step" {
+                } else if owner == "recipe_group" {
                     fixture::append_to_file(root.join(system_path), format!(
-                        "\n[[step]]\nname='Missing definition step'\n[[step.cost]]\ntier='any'\n{kind}={definition_name:?}\nquantity=1\n"
+                        "\n[[recipe_group]]\nname='Missing definition group'\n[[recipe_group.cost]]\ntier='any'\n{kind}={definition_name:?}\nquantity=1\n"
                     ));
                 }
                 if owner == "vendor" || owner == "shared" {

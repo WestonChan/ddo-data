@@ -5,10 +5,10 @@ page = "https://ddowiki.com/page/Restored_Dragoncraft_Armor"
 [[station]]
 name = "Sangefar"
 
-[[step]]
+[[recipe_group]]
 name = "Armor exchange"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Dragon Relic"
 quantity = 10
@@ -43,7 +43,7 @@ Robe: AC 9. The page's AC includes the +6 enhancement bonus; the data's armor_bo
 Docent: Adamantine Body +20, Mithral Body +9. The page's AC includes the +6 enhancement bonus; the data's armor_bonus is 6 less."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Restored_Dragoncraft_Armor"
 read = "2026-11-04"
 note = "10 Restored Dragon Relic for every armor type (breastplate, leather armor, plate armor, robe, docent)."
@@ -52,7 +52,7 @@ note = "10 Restored Dragon Relic for every armor type (breastplate, leather armo
 note = "Breastplate: AC 20, MDB 6, ACP 2, SF 25%. The AC includes the +6 enhancement bonus."
 option = "Restored Dragoncraft Breastplate"
 tier = "epic"
-step = "Armor exchange"
+recipe_group = "Armor exchange"
 
 [[recipe.item]]
 name = "Restored Dragoncraft Breastplate"
@@ -61,7 +61,7 @@ name = "Restored Dragoncraft Breastplate"
 note = "Leather Armor: AC 13, MDB 14, SF 15%. The AC includes the +6 enhancement bonus."
 option = "Restored Dragoncraft Leather Armor"
 tier = "epic"
-step = "Armor exchange"
+recipe_group = "Armor exchange"
 
 [[recipe.item]]
 name = "Restored Dragoncraft Leather Armor"
@@ -70,7 +70,7 @@ name = "Restored Dragoncraft Leather Armor"
 note = "Plate Armor: AC 26, MDB 1, ACP 4, SF 35%. The AC includes the +6 enhancement bonus."
 option = "Restored Dragoncraft Plate Armor"
 tier = "epic"
-step = "Armor exchange"
+recipe_group = "Armor exchange"
 
 [[recipe.item]]
 name = "Restored Dragoncraft Plate Armor"
@@ -79,7 +79,7 @@ name = "Restored Dragoncraft Plate Armor"
 note = "Robe: AC 9. The AC includes the +6 enhancement bonus."
 option = "Restored Dragoncraft Robe"
 tier = "epic"
-step = "Armor exchange"
+recipe_group = "Armor exchange"
 
 [[recipe.item]]
 name = "Restored Dragoncraft Robe"
@@ -88,7 +88,7 @@ name = "Restored Dragoncraft Robe"
 note = "Docent: Adamantine Body +20, Mithral Body +9. The AC includes the +6 enhancement bonus."
 option = "Restored Dragoncraft Docent"
 tier = "epic"
-step = "Armor exchange"
+recipe_group = "Armor exchange"
 
 [[recipe.item]]
 name = "Restored Dragoncraft Docent"

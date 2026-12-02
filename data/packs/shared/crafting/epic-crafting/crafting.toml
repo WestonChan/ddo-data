@@ -32,7 +32,7 @@ note = "Epic Trader and Seal Scroll Shard Cruncher"
 name = "Legacy Altar of Epic Rituals"
 note = "Old-version epic items"
 
-[[step]]
+[[recipe_group]]
 name = "Epic upgrade"
 
 [[citation]]
@@ -47,7 +47,7 @@ read = "2026-11-12"
 note = "The Altar of Epic Rituals is in The Twelve, a city zone whose page names no pack. The system's recipes take pack-specific ingredients (the Epic Crafting page's pack ingredient table, read 2026-11-04) and make items from many packs' epic quests, and no single pack gates it. The packs behind the ingredients were not enumerated in this pass."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Epic_Crafting"
 read = "2026-11-04"
 note = """
@@ -83,7 +83,7 @@ The in-game text is the examination panel image Shard_of_the_Red_Dragon.png; the
 note = "Upgrades the heroic version into Epic Adherent's Pendant (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Adherent's Pendant"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Adherent's Pendant"
@@ -100,7 +100,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Amethyst Loupe (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Amethyst Loupe"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Amethyst Loupe"
@@ -117,7 +117,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Anchorchain (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Anchorchain"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Anchorchain"
@@ -134,7 +134,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Ancient Vulkoorim Dagger (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ancient Vulkoorim Dagger"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ancient Vulkoorim Dagger"
@@ -151,7 +151,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Antique Greataxe (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Antique Greataxe"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Antique Greataxe"
@@ -168,7 +168,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Azure Necklace of Prophecy (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Azure Necklace of Prophecy"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Azure Necklace of Prophecy"
@@ -189,7 +189,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Bejeweled Letter Opener (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bejeweled Letter Opener"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bejeweled Letter Opener"
@@ -206,7 +206,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Belt of Myriad Pockets (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Belt of Myriad Pockets"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Belt of Myriad Pockets"
@@ -223,7 +223,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Belt of the Black Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Belt of the Black Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Belt of the Black Abishai"
@@ -244,7 +244,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Belt of the Blue Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Belt of the Blue Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Belt of the Blue Abishai"
@@ -265,7 +265,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Belt of the Green Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Belt of the Green Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Belt of the Green Abishai"
@@ -286,7 +286,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Belt of the Mroranon (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Belt of the Mroranon"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Belt of the Mroranon"
@@ -307,7 +307,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Belt of the Red Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Belt of the Red Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Belt of the Red Abishai"
@@ -328,7 +328,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Belt of the White Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Belt of the White Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Belt of the White Abishai"
@@ -349,7 +349,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Big Top (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Big Top"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Big Top"
@@ -366,7 +366,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Blademark's Docent (ML 20) at the Altar of Epic Rituals; Sentinels of Stormreach item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Blademark's Docent"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Blademark's Docent"
@@ -383,7 +383,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Bloodstone (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bloodstone"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bloodstone"
@@ -400,7 +400,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Boots of Corrosion (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Boots of Corrosion"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Boots of Corrosion"
@@ -421,7 +421,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Boots of the Mire (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Boots of the Mire"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Boots of the Mire"
@@ -438,7 +438,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Bow of the Elements (Air) (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bow of the Elements (Air)"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bow of the Elements (Air)"
@@ -455,7 +455,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Bow of the Silver Flame (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bow of the Silver Flame"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bow of the Silver Flame"
@@ -472,7 +472,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Bracers of Deftness (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bracers of Deftness"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bracers of Deftness"
@@ -489,7 +489,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Bracers of the Claw (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bracers of the Claw"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bracers of the Claw"
@@ -506,7 +506,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Bracers of the Demon's Consort (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bracers of the Demon's Consort"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bracers of the Demon's Consort"
@@ -527,7 +527,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Bracers of the Hunter (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bracers of the Hunter"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bracers of the Hunter"
@@ -544,7 +544,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Bramble-Casters (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bramble-Casters"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bramble-Casters"
@@ -565,7 +565,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Brawn's Spirits (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Brawn's Spirits"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Brawn's Spirits"
@@ -582,7 +582,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Bullywug Priestess' Staff (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Bullywug Priestess' Staff"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Bullywug Priestess' Staff"
@@ -599,7 +599,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Cacophonic Verge (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart. Maetrim has no Epic Cacophonic Verge (a wand)."
 option = "Epic Cacophonic Verge"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.ingredient]]
 ingredient = "Heroic base item"
@@ -613,7 +613,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Cape of the Roc (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Cape of the Roc"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Cape of the Roc"
@@ -630,7 +630,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Chainmail Coif (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Chainmail Coif"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Chainmail Coif"
@@ -647,7 +647,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Chaosblade (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Chaosblade"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Chaosblade"
@@ -668,7 +668,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Charged Gauntlets (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. Has a Perfected version (see Nebula Fragment Crafting). The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Charged Gauntlets"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Charged Gauntlets"
@@ -689,7 +689,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Chimera's Crown (ML 20) at the Altar of Epic Rituals; Sentinels of Stormreach item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Chimera's Crown"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Chimera's Crown"
@@ -706,7 +706,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Chimera's Fang (ML 20) at the Altar of Epic Rituals; Sentinels of Stormreach item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Chimera's Fang"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Chimera's Fang"
@@ -723,7 +723,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Cinderfingers (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. Has a Perfected version (see Nebula Fragment Crafting). The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Cinderfingers"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Cinderfingers"
@@ -740,7 +740,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Cloak of the Silver Concord (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Cloak of the Silver Concord"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Cloak of the Silver Concord"
@@ -761,7 +761,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Cloak of the Zephyr (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Cloak of the Zephyr"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Cloak of the Zephyr"
@@ -782,7 +782,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Collapsible Shortbow (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Collapsible Shortbow"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Collapsible Shortbow"
@@ -799,7 +799,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Coronation Shield (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Coronation Shield"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Coronation Shield"
@@ -816,7 +816,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Corroded Iron Lenses (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Corroded Iron Lenses"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Corroded Iron Lenses"
@@ -833,7 +833,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Crimson Necklace of Prophecy (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Crimson Necklace of Prophecy"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Crimson Necklace of Prophecy"
@@ -854,7 +854,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Crocodile Maw (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Crocodile Maw"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Crocodile Maw"
@@ -871,7 +871,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Crocodile Skin Boots (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Crocodile Skin Boots"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Crocodile Skin Boots"
@@ -888,7 +888,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Crocodile Tooth (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Crocodile Tooth"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Crocodile Tooth"
@@ -905,7 +905,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Cruel Nobility (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Cruel Nobility"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Cruel Nobility"
@@ -922,7 +922,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Darkstorm Helm (ML 20) at the Altar of Epic Rituals; Web of Chaos item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Darkstorm Helm"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Darkstorm Helm"
@@ -939,7 +939,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Demon Scale Armor (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Demon Scale Armor"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Demon Scale Armor"
@@ -960,7 +960,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Deneith Heavy Chain (ML 20) at the Altar of Epic Rituals; Sentinels of Stormreach item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Deneith Heavy Chain"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Deneith Heavy Chain"
@@ -977,7 +977,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Diabolist's Docent (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Diabolist's Docent"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Diabolist's Docent"
@@ -998,7 +998,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Diabolist's Ring (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Diabolist's Ring"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Diabolist's Ring"
@@ -1019,7 +1019,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Diabolist's Robe (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Diabolist's Robe"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Diabolist's Robe"
@@ -1040,7 +1040,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Docent of Grace (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Docent of Grace"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Docent of Grace"
@@ -1061,7 +1061,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Dockworker's Outfit (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Dockworker's Outfit"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Dockworker's Outfit"
@@ -1078,7 +1078,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Doublecross Bow (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Doublecross Bow"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Doublecross Bow"
@@ -1095,7 +1095,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Dragon's Eye (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Dragon's Eye"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Dragon's Eye"
@@ -1116,7 +1116,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Driftwood Bracers (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Driftwood Bracers"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Driftwood Bracers"
@@ -1133,7 +1133,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Duelist's Epee (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Duelist's Epee"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Duelist's Epee"
@@ -1150,7 +1150,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Dusk Heart (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Dusk Heart"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Dusk Heart"
@@ -1167,7 +1167,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Dustless Boots (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Dustless Boots"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Dustless Boots"
@@ -1184,7 +1184,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Dynastic Falcata (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Dynastic Falcata"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Dynastic Falcata"
@@ -1201,7 +1201,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Elder's Cap (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Elder's Cap"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Elder's Cap"
@@ -1218,7 +1218,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Elder's Focus (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Elder's Focus"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Elder's Focus"
@@ -1235,7 +1235,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Elyd Edge (ML 20) at the Altar of Epic Rituals; Sentinels of Stormreach item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Elyd Edge"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Elyd Edge"
@@ -1252,7 +1252,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Envenomed Blade (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Envenomed Blade"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Envenomed Blade"
@@ -1269,7 +1269,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Envenomed Cloak (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Envenomed Cloak"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Envenomed Cloak"
@@ -1290,7 +1290,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Ethereal Ring (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ethereal Ring"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ethereal Ring"
@@ -1307,7 +1307,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Firestorm Greaves (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Firestorm Greaves"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Firestorm Greaves"
@@ -1324,7 +1324,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Flameward (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Flameward"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Flameward"
@@ -1341,7 +1341,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Flint (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Flint"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Flint"
@@ -1358,7 +1358,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Frozen Plate (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Frozen Plate"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Frozen Plate"
@@ -1375,7 +1375,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Full Plate of the Ringleader (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Full Plate of the Ringleader"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Full Plate of the Ringleader"
@@ -1392,7 +1392,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Fury of the Flame (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Fury of the Flame"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Fury of the Flame"
@@ -1409,7 +1409,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Garos' Malice (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Garos' Malice"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Garos' Malice"
@@ -1426,7 +1426,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Gem of Many Facets (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Gem of Many Facets"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Gem of Many Facets"
@@ -1447,7 +1447,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Gloves of the Claw (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Gloves of the Claw"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Gloves of the Claw"
@@ -1464,7 +1464,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Gloves of the Falcon (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Gloves of the Falcon"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Gloves of the Falcon"
@@ -1481,7 +1481,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Gloves of the Tinkerer (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Gloves of the Tinkerer"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Gloves of the Tinkerer"
@@ -1498,7 +1498,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Goggles of Time-Sensing (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. Has a Perfected version (see Nebula Fragment Crafting). The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Goggles of Time-Sensing"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Goggles of Time-Sensing"
@@ -1519,7 +1519,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Goldcursed Dagger (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Goldcursed Dagger"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Goldcursed Dagger"
@@ -1536,7 +1536,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Golden Greaves (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Golden Greaves"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Golden Greaves"
@@ -1553,7 +1553,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Golden Guile (ML 20) at the Altar of Epic Rituals; Web of Chaos item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Golden Guile"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Golden Guile"
@@ -1570,7 +1570,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Greatclub of the Scrag (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Greatclub of the Scrag"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Greatclub of the Scrag"
@@ -1587,7 +1587,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Green Blade (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Green Blade"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Green Blade"
@@ -1608,7 +1608,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Grim's Bracelet (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Grim's Bracelet"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Grim's Bracelet"
@@ -1625,7 +1625,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Hammer of Life (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Hammer of Life"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Hammer of Life"
@@ -1646,7 +1646,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Hellfire Crossbow (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Hellfire Crossbow"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Hellfire Crossbow"
@@ -1667,7 +1667,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Hellstroke Great Axe (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Hellstroke Great Axe"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Hellstroke Great Axe"
@@ -1688,7 +1688,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Helm of Frost (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Helm of Frost"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Helm of Frost"
@@ -1709,7 +1709,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Helm of the Mroranon (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Helm of the Mroranon"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Helm of the Mroranon"
@@ -1730,7 +1730,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Hruvayah's Medallion (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Hruvayah's Medallion"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Hruvayah's Medallion"
@@ -1747,7 +1747,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Hyena Claw Necklace (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Hyena Claw Necklace"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Hyena Claw Necklace"
@@ -1764,7 +1764,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Illusionist's Garb (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Illusionist's Garb"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Illusionist's Garb"
@@ -1781,7 +1781,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Immaculate Globe (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Immaculate Globe"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Immaculate Globe"
@@ -1798,7 +1798,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Infested Armor (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Infested Armor"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Infested Armor"
@@ -1819,7 +1819,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Infested Scalemail (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Infested Scalemail"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Infested Scalemail"
@@ -1840,7 +1840,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Ironweave Robe (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ironweave Robe"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ironweave Robe"
@@ -1861,7 +1861,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Jidz-Tet'ka (ML 20) at the Altar of Epic Rituals; Sentinels of Stormreach item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Jidz-Tet'ka"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Jidz-Tet'ka"
@@ -1878,7 +1878,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Kron'zek's Cruelty (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Kron'zek's Cruelty"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Kron'zek's Cruelty"
@@ -1895,7 +1895,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Kundarak Delving Boots (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Kundarak Delving Boots"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Kundarak Delving Boots"
@@ -1916,7 +1916,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Kundarak Delving Goggles (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Kundarak Delving Goggles"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Kundarak Delving Goggles"
@@ -1937,7 +1937,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Kundarak Delving Suit (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Kundarak Delving Suit"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Kundarak Delving Suit"
@@ -1958,7 +1958,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Kundarak Warding Bracers (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Kundarak Warding Bracers"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Kundarak Warding Bracers"
@@ -1979,7 +1979,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Kundarak Warding Shield (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Kundarak Warding Shield"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Kundarak Warding Shield"
@@ -2000,7 +2000,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Lion-headed Belt Buckle (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Lion-headed Belt Buckle"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Lion-headed Belt Buckle"
@@ -2021,7 +2021,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Lizardfolk Tooth Necklace (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Lizardfolk Tooth Necklace"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Lizardfolk Tooth Necklace"
@@ -2038,7 +2038,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Luminous Truth (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Luminous Truth"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Luminous Truth"
@@ -2055,7 +2055,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Marilith Chain (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Marilith Chain"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Marilith Chain"
@@ -2076,7 +2076,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Marshreed Cloak (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Marshreed Cloak"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Marshreed Cloak"
@@ -2093,7 +2093,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Mask of Comedy (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Mask of Comedy"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Mask of Comedy"
@@ -2110,7 +2110,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Mask of Tragedy (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Mask of Tragedy"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Mask of Tragedy"
@@ -2127,7 +2127,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Midnight Greetings (ML 20) at the Altar of Epic Rituals; Sentinels of Stormreach item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Midnight Greetings"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Midnight Greetings"
@@ -2144,7 +2144,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Mirage (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Mirage"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Mirage"
@@ -2161,7 +2161,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Mummy Wrappings (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Mummy Wrappings"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Mummy Wrappings"
@@ -2178,7 +2178,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Necklace of Venom (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Necklace of Venom"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Necklace of Venom"
@@ -2195,7 +2195,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Noxious Fang (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Noxious Fang"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Noxious Fang"
@@ -2212,7 +2212,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Pendant of the Black Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Pendant of the Black Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Pendant of the Black Abishai"
@@ -2233,7 +2233,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Pendant of the Blue Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Pendant of the Blue Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Pendant of the Blue Abishai"
@@ -2254,7 +2254,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Pendant of the Green Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Pendant of the Green Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Pendant of the Green Abishai"
@@ -2275,7 +2275,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Pendant of the Red Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Pendant of the Red Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Pendant of the Red Abishai"
@@ -2296,7 +2296,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Pendant of the White Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Pendant of the White Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Pendant of the White Abishai"
@@ -2317,7 +2317,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Phiarlan Mirror Cloak (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Phiarlan Mirror Cloak"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Phiarlan Mirror Cloak"
@@ -2334,7 +2334,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Phiarlan Spy Dagger (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Phiarlan Spy Dagger"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Phiarlan Spy Dagger"
@@ -2351,7 +2351,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Pouch of Jerky (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Pouch of Jerky"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Pouch of Jerky"
@@ -2372,7 +2372,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Privateer's Leathers (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Privateer's Leathers"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Privateer's Leathers"
@@ -2389,7 +2389,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Rakshasa Hide (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Rakshasa Hide"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Rakshasa Hide"
@@ -2406,7 +2406,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Raven's Sight (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Raven's Sight"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Raven's Sight"
@@ -2423,7 +2423,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Raven's Talons (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Raven's Talons"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Raven's Talons"
@@ -2440,7 +2440,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Ring of Baphomet (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of Baphomet"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of Baphomet"
@@ -2457,7 +2457,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Ring of Elemental Essence (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of Elemental Essence"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of Elemental Essence"
@@ -2474,7 +2474,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Ring of Spell Storing (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of Spell Storing"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of Spell Storing"
@@ -2491,7 +2491,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Ring of the Black Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of the Black Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of the Black Abishai"
@@ -2512,7 +2512,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Ring of the Blue Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of the Blue Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of the Blue Abishai"
@@ -2533,7 +2533,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Ring of the Green Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of the Green Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of the Green Abishai"
@@ -2554,7 +2554,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Ring of the Mire (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of the Mire"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of the Mire"
@@ -2571,7 +2571,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Ring of the Red Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of the Red Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of the Red Abishai"
@@ -2592,7 +2592,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Ring of the Silver Concord (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of the Silver Concord"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of the Silver Concord"
@@ -2613,7 +2613,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Ring of the White Abishai (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of the White Abishai"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of the White Abishai"
@@ -2634,7 +2634,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Ring of Venom (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ring of Venom"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ring of Venom"
@@ -2651,7 +2651,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Robe of Dissonance (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Robe of Dissonance"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Robe of Dissonance"
@@ -2668,7 +2668,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Robe of Fire (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Robe of Fire"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Robe of Fire"
@@ -2685,7 +2685,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Ruby Encrusted Gauntlets (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ruby Encrusted Gauntlets"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ruby Encrusted Gauntlets"
@@ -2706,7 +2706,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Sacred Band (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Sacred Band"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Sacred Band"
@@ -2723,7 +2723,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Sacred Helm (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Sacred Helm"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Sacred Helm"
@@ -2740,7 +2740,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Sailcloth Cloak (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Sailcloth Cloak"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Sailcloth Cloak"
@@ -2757,7 +2757,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Salt-Pearl Ring (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. Has a Perfected version (see Nebula Fragment Crafting). The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Salt-Pearl Ring"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Salt-Pearl Ring"
@@ -2774,7 +2774,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Saltiron Bracer (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Saltiron Bracer"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Saltiron Bracer"
@@ -2791,7 +2791,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Saltiron Docent (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Saltiron Docent"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Saltiron Docent"
@@ -2808,7 +2808,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Saltiron Plate (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Saltiron Plate"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Saltiron Plate"
@@ -2825,7 +2825,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Saltiron Targe (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Saltiron Targe"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Saltiron Targe"
@@ -2842,7 +2842,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Sandstorm Glasses (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Sandstorm Glasses"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Sandstorm Glasses"
@@ -2859,7 +2859,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Scalegouger (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Scalegouger"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Scalegouger"
@@ -2876,7 +2876,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Scorched Bracers (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Scorched Bracers"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Scorched Bracers"
@@ -2897,7 +2897,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Seal of the Earth (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Seal of the Earth"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Seal of the Earth"
@@ -2914,7 +2914,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Shaman's Band (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Shaman's Band"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Shaman's Band"
@@ -2931,7 +2931,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Shaman's Beads (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Shaman's Beads"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Shaman's Beads"
@@ -2948,7 +2948,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Shard of Vollun (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Shard of Vollun"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Shard of Vollun"
@@ -2965,7 +2965,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Shatterbow (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Shatterbow"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Shatterbow"
@@ -2982,7 +2982,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Shield of the Scorpion (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Shield of the Scorpion"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Shield of the Scorpion"
@@ -2999,7 +2999,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Shimmering Pendant (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Shimmering Pendant"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Shimmering Pendant"
@@ -3016,7 +3016,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Shining Crest of St. Markus (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Shining Crest of St. Markus"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Shining Crest of St. Markus"
@@ -3037,7 +3037,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Ship-Mage's Attire (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ship-Mage's Attire"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ship-Mage's Attire"
@@ -3054,7 +3054,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Silken Mail (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Silken Mail"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Silken Mail"
@@ -3071,7 +3071,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Silver Necklace of Prophecy (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Silver Necklace of Prophecy"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Silver Necklace of Prophecy"
@@ -3092,7 +3092,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Silver Pocketwatch (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Silver Pocketwatch"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Silver Pocketwatch"
@@ -3109,7 +3109,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Silver Slinger (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Silver Slinger"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Silver Slinger"
@@ -3126,7 +3126,7 @@ quantity = 50
 note = "Upgrades the heroic version into Sir Squilliam IV, Esq. (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Sir Squilliam IV, Esq."
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Sir Squilliam IV, Esq."
@@ -3143,7 +3143,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Siren's Belt (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Siren's Belt"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Siren's Belt"
@@ -3160,7 +3160,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Siren's Charm (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Siren's Charm"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Siren's Charm"
@@ -3177,7 +3177,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Sirocco (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Sirocco"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Sirocco"
@@ -3194,7 +3194,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Skull of the Sea (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Skull of the Sea"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Skull of the Sea"
@@ -3211,7 +3211,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Skullduggery Cap (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Skullduggery Cap"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Skullduggery Cap"
@@ -3228,7 +3228,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Smash 'n Grabber (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Smash 'n Grabber"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Smash 'n Grabber"
@@ -3245,7 +3245,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Smuggler's Cap (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Smuggler's Cap"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Smuggler's Cap"
@@ -3262,7 +3262,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Smuggler's Gear (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Smuggler's Gear"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Smuggler's Gear"
@@ -3279,7 +3279,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Snakeskin Belt (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Snakeskin Belt"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Snakeskin Belt"
@@ -3296,7 +3296,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Souleater (ML 20) at the Altar of Epic Rituals; The Red Fens item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Souleater"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Souleater"
@@ -3313,7 +3313,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Sparksoles (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Sparksoles"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Sparksoles"
@@ -3330,7 +3330,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Spectacles of Spirit Sight (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Spectacles of Spirit Sight"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Spectacles of Spirit Sight"
@@ -3347,7 +3347,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Spectral Gloves (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Spectral Gloves"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Spectral Gloves"
@@ -3364,7 +3364,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Spiked Turban (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Spiked Turban"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Spiked Turban"
@@ -3381,7 +3381,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Splintermast (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Splintermast"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Splintermast"
@@ -3398,7 +3398,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Staff of Arcane Power (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Staff of Arcane Power"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Staff of Arcane Power"
@@ -3419,7 +3419,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Staff of Inner Sight (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Staff of Inner Sight"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Staff of Inner Sight"
@@ -3436,7 +3436,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Staff of Nat Gann (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Staff of Nat Gann"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Staff of Nat Gann"
@@ -3457,7 +3457,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Sting (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Sting"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Sting"
@@ -3474,7 +3474,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Stinkpelt's Hide (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Stinkpelt's Hide"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Stinkpelt's Hide"
@@ -3491,7 +3491,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Stonemeld Plate Armor (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Stonemeld Plate Armor"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Stonemeld Plate Armor"
@@ -3512,7 +3512,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Storm (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Storm"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Storm"
@@ -3533,7 +3533,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Sword of Shadow (ML 20) at the Altar of Epic Rituals; Vault of Night raid item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Sword of Shadow"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Sword of Shadow"
@@ -3554,7 +3554,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Templar's Bastion (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Templar's Bastion"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Templar's Bastion"
@@ -3571,7 +3571,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Templar's Bulwark (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Templar's Bulwark"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Templar's Bulwark"
@@ -3588,7 +3588,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Templar's Docent (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Templar's Docent"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Templar's Docent"
@@ -3605,7 +3605,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Templar's Justice (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Templar's Justice"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Templar's Justice"
@@ -3622,7 +3622,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Templar's Retribution (ML 20) at the Altar of Epic Rituals; Web of Chaos item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Templar's Retribution"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Templar's Retribution"
@@ -3639,7 +3639,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Thornlord (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Thornlord"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Thornlord"
@@ -3656,7 +3656,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Timeblade (ML 20) at the Altar of Epic Rituals; The Chronoscope raid item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Timeblade"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Timeblade"
@@ -3677,7 +3677,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Tinder (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Tinder"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Tinder"
@@ -3694,7 +3694,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Torc of Prince Raiyum-de II (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun raid item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Torc of Prince Raiyum-de II"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Torc of Prince Raiyum-de II"
@@ -3715,7 +3715,7 @@ quantity = 5
 note = "Upgrades the heroic version into Epic Tourney Armor (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Tourney Armor"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Tourney Armor"
@@ -3732,7 +3732,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Twisted Talisman (ML 20) at the Altar of Epic Rituals; The Red Fens item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Twisted Talisman"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Twisted Talisman"
@@ -3749,7 +3749,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Unkor's Cleaver (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Unkor's Cleaver"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Unkor's Cleaver"
@@ -3766,7 +3766,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Utility Vest (ML 20) at the Altar of Epic Rituals; Phiarlan Carnival item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Utility Vest"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Utility Vest"
@@ -3783,7 +3783,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Vambraces of Inner Light (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Vambraces of Inner Light"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Vambraces of Inner Light"
@@ -3800,7 +3800,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Vulkoorim Dervish Robe (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Vulkoorim Dervish Robe"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Vulkoorim Dervish Robe"
@@ -3817,7 +3817,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Vulkoorim Fighting Leathers (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Vulkoorim Fighting Leathers"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Vulkoorim Fighting Leathers"
@@ -3834,7 +3834,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Vulkoorim Pendant (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. Has a Perfected version (see Nebula Fragment Crafting). A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Vulkoorim Pendant"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Vulkoorim Pendant"
@@ -3851,7 +3851,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Ward of Undeath (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Ward of Undeath"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Ward of Undeath"
@@ -3868,7 +3868,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Weathered Targe (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Weathered Targe"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Weathered Targe"
@@ -3885,7 +3885,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Whirlwind (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Whirlwind"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Whirlwind"
@@ -3902,7 +3902,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Wind-Swept Buckler (ML 20) at the Altar of Epic Rituals; Sinister Secret of Saltmarsh item. The Legendary quest or raid can drop the Legendary version directly. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Wind-Swept Buckler"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Wind-Swept Buckler"
@@ -3919,7 +3919,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Wolf Whistle (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Wolf Whistle"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Wolf Whistle"
@@ -3936,7 +3936,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Xuum (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Xuum"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Xuum"
@@ -3953,7 +3953,7 @@ quantity = 50
 note = "Upgrades the heroic version into Epic Zephyr (ML 20) at the Altar of Epic Rituals; Sands of Menechtarun item. A separate item in Maetrim's data, created new (Mythic boosts and slotted augments are wiped); no augment counterpart."
 option = "Epic Zephyr"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Zephyr"
@@ -3973,7 +3973,7 @@ Vault of Night raid item with no heroic base item, so it takes additional ingred
 Yields one Epic Red Dragonscale armor of the player's choice: Epic Red Dragonhide Armor, Epic Red Dragonplate Armor, Epic Red Dragonscale Armor, Epic Red Dragonscale Docent or Epic Red Dragonscale Robe. The Shard of the Red Dragon's in-game text says to bring it to the Altar of Epic Rituals 'to convert it into a Dragonscale Armor of the type of your choice'."""
 option = "Epic Red Dragonscale Armor"
 tier = "epic"
-step = "Epic upgrade"
+recipe_group = "Epic upgrade"
 
 [[recipe.item]]
 name = "Epic Red Dragonscale Armor"

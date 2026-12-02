@@ -4,27 +4,27 @@ page = "https://ddowiki.com/page/Dinosaur_Bone_crafting"
 [[station]]
 name = "Sharpened Bone"
 
-[[step]]
+[[recipe_group]]
 name = "Claw (Weapon)"
 slot = "isle of dread: claw (weapon)"
 
-[[step]]
+[[recipe_group]]
 name = "Fang (Weapon)"
 slot = "isle of dread: fang (weapon)"
 
-[[step]]
+[[recipe_group]]
 name = "Horn (Weapon)"
 slot = "isle of dread: horn (weapon)"
 
-[[step]]
+[[recipe_group]]
 name = "Scale (Armor)"
 slot = "isle of dread: scale (armor)"
 
-[[step]]
+[[recipe_group]]
 name = "Scale (Weapon)"
 slot = "isle of dread: scale (weapon)"
 
-[[step]]
+[[recipe_group]]
 name = "Claw (accessory)"
 slot = "isle of dread: claw (accessory)"
 
@@ -38,7 +38,7 @@ read = "2026-11-08"
 [[recipe]]
 option = "Claw: Magical Resistance Rating"
 tier = "legendary"
-step = "Claw (accessory)"
+recipe_group = "Claw (accessory)"
 
 [[recipe.augment]]
 name = "Claw: +35 Magical Resistance Rating"

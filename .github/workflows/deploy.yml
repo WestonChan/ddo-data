@@ -106,7 +106,7 @@ jobs:
           cargo run --release -q -p xtask -- check-db ddo.db \
             --allow-empty-table vendors \
             --allow-empty-table events \
-            --allow-empty-table crafting_step_effects
+            --allow-empty-table crafting_recipe_group_effects
 
       - name: Validate every API response against its schema
         if: steps.compare.outputs.changed == 'true'

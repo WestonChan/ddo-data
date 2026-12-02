@@ -413,7 +413,7 @@ pub fn deny_separate_socket_choice_joins(api_root: &Path) -> anyhow::Result<()> 
                     matches!(
                         *table,
                         "augment_slots"
-                            | "crafting_steps"
+                            | "crafting_recipe_groups"
                             | "crafting_recipes"
                             | "crafting_recipe_augments"
                             | "crafting_recipe_set_options"
@@ -434,7 +434,7 @@ pub fn deny_separate_socket_choice_joins(api_root: &Path) -> anyhow::Result<()> 
     Ok(())
 }
 
-pub fn deny_copied_step_cost_fallbacks(roots: &[&Path]) -> anyhow::Result<()> {
+pub fn deny_copied_inherited_cost_fallbacks(roots: &[&Path]) -> anyhow::Result<()> {
     let mut findings = Vec::new();
     for root in roots {
         for entry in WalkDir::new(root) {
@@ -445,11 +445,11 @@ pub fn deny_copied_step_cost_fallbacks(roots: &[&Path]) -> anyhow::Result<()> {
             }
             let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
             for (index, line) in source.lines().enumerate() {
-                let names_step_costs = line.contains("crafting_step_costs");
+                let names_group_costs = line.contains("crafting_recipe_group_costs");
                 let names_any_tier = line.contains("'any'");
-                if names_step_costs && names_any_tier {
+                if names_group_costs && names_any_tier {
                     findings.push(format!(
-                        "{}:{}: step-cost fallback belongs in the model's crafting cost views",
+                        "{}:{}: inherited-cost fallback belongs in the model's crafting cost views",
                         path.display(),
                         index + 1
                     ));
@@ -757,7 +757,7 @@ mod tests {
         std::fs::create_dir_all(owner.parent().unwrap()).unwrap();
         let copied = root.path().join("copied.rs");
         let declarations = [
-            "const SQL: &str = r#\"SELECT * FROM CRAFTING_STEP_COSTS\"#;",
+            "const SQL: &str = r#\"SELECT * FROM CRAFTING_RECIPE_GROUP_COSTS\"#;",
             "const SQL: &str = \"SELECT * FROM crafting_\\x72ecipe_ingredients\";",
             "use ddo_model::schema::COST_LINE_REFERENCE_COLUMNS as OTHER;",
             "pub use ddo_model::schema::COST_LINE_REFERENCE_JOINS;",
@@ -806,7 +806,7 @@ mod tests {
         std::fs::remove_file(&copied).unwrap();
         for table in [
             "augment_slots",
-            "crafting_steps",
+            "crafting_recipe_groups",
             "crafting_recipes",
             "crafting_recipe_augments",
             "crafting_recipe_set_options",

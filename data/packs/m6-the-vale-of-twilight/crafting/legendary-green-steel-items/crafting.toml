@@ -100,31 +100,31 @@ kind = "level"
 value = 26
 text = "Minimum level 26."
 
-[[step]]
+[[recipe_group]]
 name = "Green Steel Tier 1 Equipment Slot"
 slot = "crafting: equipment tier 1"
 
-[[step]]
+[[recipe_group]]
 name = "Green Steel Tier 2 Equipment Slot"
 slot = "crafting: equipment tier 2"
 
-[[step]]
+[[recipe_group]]
 name = "Green Steel Tier 3 Equipment Slot"
 slot = "crafting: equipment tier 3"
 
-[[step]]
+[[recipe_group]]
 name = "Green Steel Tier 1 Slot"
 slot = "crafting: greensteel weapon tier 1"
 
-[[step]]
+[[recipe_group]]
 name = "Green Steel Tier 2 Slot"
 slot = "crafting: greensteel weapon tier 2"
 
-[[step]]
+[[recipe_group]]
 name = "Green Steel Tier 3 Slot"
 slot = "crafting: greensteel weapon tier 3"
 
-[[step]]
+[[recipe_group]]
 name = "Green Steel Active Slot"
 slot = "crafting: greensteel weapon active"
 
@@ -137,7 +137,7 @@ read = "2026-11-04"
 note = "Main page, whole: ingredients table (Codex Rune, Commendation of Valor, Legendary Small/Medium/Large raws, Immortal's Heart with sources and prices), 48 blanks, slot description (weapons 4 slots, equipment 5), differences from Heroic (+15/+7/+2 stats), bonus effects and set bonuses (typed tests), history. One UI image (UI_LGSAugment.png), opened separately (see its own citation)."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_1"
 read = "2026-11-04"
 note = """
@@ -148,7 +148,7 @@ Tier 1 page: 36 rows with an Equipment Augment column (Intensity 20%, Guard +10d
 Tier 1 page: 36 rows with a Weapon Augment column (Magnetism 139, Electrifying 12d6, stats +12 ...). Step name follows the main page's typed wording ("Green Steel Tier 1 Slot", "Green Steel Active Slot"); the weapon slot window was not seen."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_2"
 read = "2026-11-04"
 note = """
@@ -159,7 +159,7 @@ Tier 2 page: 36 rows with an Equipment Augment column (Insightful values). Step 
 Tier 2 page: 36 rows with a Weapon Augment column (Quality Magnetism 37, crit damage, Insightful stats +6 ...). Step name follows the main page's typed wording ("Green Steel Tier 1 Slot", "Green Steel Active Slot"); the weapon slot window was not seen."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
 read = "2026-11-04"
 note = """
@@ -174,7 +174,7 @@ Tier 3 page: 36 rows with an Equipment Augment column (Quality values); the page
 Tier 3 page: 36 rows with a Weapon Augment column (Exceptional values, 12d120 on vorpal) and a Dual Weapon Shard column; the weapon bonus effect comes from the combination of one Tier 1, one Tier 2 and two Tier 3 foci. Step name follows the main page's typed wording ("Green Steel Tier 1 Slot", "Green Steel Active Slot"); the weapon slot window was not seen."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Active"
 read = "2026-11-04"
 note = """
@@ -220,7 +220,7 @@ read = "2026-11-04"
 note = """Main page body: "Legendary Green Steel (abbreviated LGS) is a crafting system introduced in Update 29. Minimum level 26." The page does not say whether 26 gates the altars or is the crafted items' minimum level."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://images.ddowiki.com/UI_LGSAugment.png"
 read = "2026-11-04"
 note = """
@@ -432,7 +432,7 @@ quantity = 2500
 note = "Equipment augment for Air/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Lightning Intensity 20%"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Electric Spell Critical Damage 20%"
@@ -454,7 +454,7 @@ quantity = 1
 note = "Weapon augment for Air/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Magnetism 139"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Electric Spell Power - +139 Equipment"
@@ -476,7 +476,7 @@ quantity = 1
 note = "Equipment augment for Earth/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Acid Intensity 20%"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Acid Spell Critical Damage 20%"
@@ -498,7 +498,7 @@ quantity = 1
 note = "Weapon augment for Earth/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Corrosion 139"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Acid Spell Power - +139 Equipment"
@@ -520,7 +520,7 @@ quantity = 1
 note = "Equipment augment for Fire/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Fire Intensity 20%"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Fire Spell Critical Damage 20%"
@@ -542,7 +542,7 @@ quantity = 1
 note = "Weapon augment for Fire/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Combustion 139"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Fire Spell Power - +139 Equipment"
@@ -564,7 +564,7 @@ quantity = 1
 note = "Equipment augment for Water/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Ice Intensity 20%"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Cold Spell Critical Damage 20%"
@@ -586,7 +586,7 @@ quantity = 1
 note = "Weapon augment for Water/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Glaciation 139"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Cold Spell Power - +139 Equipment"
@@ -608,7 +608,7 @@ quantity = 1
 note = "Equipment augment for Negative/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Void Intensity 20%"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Negative Spell Critical Damage 20%"
@@ -630,7 +630,7 @@ quantity = 1
 note = "Weapon augment for Negative/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Nullification 139"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Negative Spell Power - +139 Equipment"
@@ -652,7 +652,7 @@ quantity = 1
 note = "Equipment augment for Positive/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Healing Intensity 20%"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Positive Spell Critical Damage 20%"
@@ -674,7 +674,7 @@ quantity = 1
 note = "Weapon augment for Positive/Dominion/Ethereal, made at the Legendary Altar of Invasion."
 option = "Devotion 139"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Positive Spell Power - +139 Equipment"
@@ -696,7 +696,7 @@ quantity = 1
 note = "Equipment augment for Air/Dominion/Material, made at the Legendary Altar of Invasion. The wiki's tier 1 and tier 2 pages disagree with each other about the guard dice (10d6 / 14d6); Maetrim's 8d6 and 10d6 are kept until the wiki settles."
 option = "Electric Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Electric damage on being hit - 8d6"
@@ -718,7 +718,7 @@ quantity = 1
 note = "Weapon augment for Air/Dominion/Material, made at the Legendary Altar of Invasion."
 option = "Electrifying 12d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Electric damage on hit - 12d6"
@@ -740,7 +740,7 @@ quantity = 1
 note = "Equipment augment for Earth/Dominion/Material, made at the Legendary Altar of Invasion. The wiki's tier 1 and tier 2 pages disagree with each other about the guard dice (10d6 / 14d6); Maetrim's 8d6 and 10d6 are kept until the wiki settles."
 option = "Acid Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Acid damage on being hit - 8d6"
@@ -762,7 +762,7 @@ quantity = 1
 note = "Weapon augment for Earth/Dominion/Material, made at the Legendary Altar of Invasion."
 option = "Acidic 12d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Acid damage on hit - 12d6"
@@ -784,7 +784,7 @@ quantity = 1
 note = "Equipment augment for Fire/Dominion/Material, made at the Legendary Altar of Invasion. The wiki's tier 1 and tier 2 pages disagree with each other about the guard dice (10d6 / 14d6); Maetrim's 8d6 and 10d6 are kept until the wiki settles."
 option = "Fire Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Fire damage on being hit - 8d6"
@@ -806,7 +806,7 @@ quantity = 1
 note = "Weapon augment for Fire/Dominion/Material, made at the Legendary Altar of Invasion."
 option = "Fiery 12d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Fire damage on hit - 12d6"
@@ -828,7 +828,7 @@ quantity = 1
 note = "Equipment augment for Water/Dominion/Material, made at the Legendary Altar of Invasion. The wiki's tier 1 and tier 2 pages disagree with each other about the guard dice (10d6 / 14d6); Maetrim's 8d6 and 10d6 are kept until the wiki settles."
 option = "Cold Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Cold damage on being hit - 8d6"
@@ -850,7 +850,7 @@ quantity = 1
 note = "Weapon augment for Water/Dominion/Material, made at the Legendary Altar of Invasion."
 option = "Chilling 12d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Cold damage on hit - 12d6"
@@ -872,7 +872,7 @@ quantity = 1
 note = "Equipment augment for Negative/Dominion/Material, made at the Legendary Altar of Invasion. The wiki's tier 1 and tier 2 pages disagree with each other about the guard dice (10d6 / 14d6); Maetrim's 8d6 and 10d6 are kept until the wiki settles."
 option = "Evil Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Evil damage on being hit - 8d6"
@@ -894,7 +894,7 @@ quantity = 1
 note = "Weapon augment for Negative/Dominion/Material, made at the Legendary Altar of Invasion."
 option = "Negativity 12d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Negative damage on hit - 12d6"
@@ -916,7 +916,7 @@ quantity = 1
 note = "Equipment augment for Positive/Dominion/Material, made at the Legendary Altar of Invasion. The wiki's tier 1 and tier 2 pages disagree with each other about the guard dice (10d6 / 14d6); Maetrim's 8d6 and 10d6 are kept until the wiki settles."
 option = "Good Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "Good damage on being hit - 8d6"
@@ -938,7 +938,7 @@ quantity = 1
 note = "Weapon augment for Positive/Dominion/Material, made at the Legendary Altar of Invasion."
 option = "Holy 12d6, Good Aligned"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "Good damage on hit - 12d6"
@@ -960,7 +960,7 @@ quantity = 1
 note = "Equipment augment for Air/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Profane Wizardry +151, Competence Charisma Skills +22, UMD +6"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Charisma Skills / +6 UMD, +151 Spell Points"
@@ -982,7 +982,7 @@ quantity = 1
 note = "Weapon augment for Air/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Charisma +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Charisma (Enhancement)"
@@ -1004,7 +1004,7 @@ quantity = 1
 note = "Equipment augment for Earth/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Profane Wizardry +151, Competence Wisdom Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Wisdom Skills, +151 Spell Points"
@@ -1026,7 +1026,7 @@ quantity = 1
 note = "Weapon augment for Earth/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Wisdom +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Wisdom (Enhancement)"
@@ -1048,7 +1048,7 @@ quantity = 1
 note = "Equipment augment for Fire/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Profane Wizardry +151, Competence Intelligence Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Intelligence Skills, +151 Spell Points"
@@ -1070,7 +1070,7 @@ quantity = 1
 note = "Weapon augment for Fire/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Intelligence +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Intelligence (Enhancement)"
@@ -1092,7 +1092,7 @@ quantity = 1
 note = "Equipment augment for Water/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Profane Wizardry +151, Competence Wisdom Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Wisdom Skills, +151 Spell Points"
@@ -1114,7 +1114,7 @@ quantity = 1
 note = "Weapon augment for Water/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Wisdom +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Wisdom (Enhancement)"
@@ -1136,7 +1136,7 @@ quantity = 1
 note = "Equipment augment for Negative/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Profane Wizardry +151, Competence Intelligence Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Intelligence Skills, +151 Spell Points"
@@ -1158,7 +1158,7 @@ quantity = 1
 note = "Weapon augment for Negative/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Intelligence +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Intelligence (Enhancement)"
@@ -1180,7 +1180,7 @@ quantity = 1
 note = "Equipment augment for Positive/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Profane Wizardry +151, Competence Charisma Skills +22, UMD +6"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Charisma Skills / +6 UMD, +151 Spell Points"
@@ -1202,7 +1202,7 @@ quantity = 1
 note = "Weapon augment for Positive/Escalation/Ethereal, made at the Legendary Altar of Invasion."
 option = "Charisma +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Charisma (Enhancement)"
@@ -1224,7 +1224,7 @@ quantity = 1
 note = "Equipment augment for Air/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Profane Lifeforce +28, Competence Dexterity Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Dexterity Skills, +28 Hit Points"
@@ -1246,7 +1246,7 @@ quantity = 1
 note = "Weapon augment for Air/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Dexterity +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Dexterity (Enhancement)"
@@ -1268,7 +1268,7 @@ quantity = 1
 note = "Equipment augment for Earth/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Profane Lifeforce +28, Competence Constitution Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Constitution Skills, +28 Hit Points"
@@ -1290,7 +1290,7 @@ quantity = 1
 note = "Weapon augment for Earth/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Constitution +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Constitution (Enhancement)"
@@ -1312,7 +1312,7 @@ quantity = 1
 note = "Equipment augment for Fire/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Profane Lifeforce +28, Competence Dexterity Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Dexterity Skills, +28 Hit Points"
@@ -1334,7 +1334,7 @@ quantity = 1
 note = "Weapon augment for Fire/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Dexterity +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Dexterity (Enhancement)"
@@ -1356,7 +1356,7 @@ quantity = 1
 note = "Equipment augment for Water/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Profane Lifeforce +28, Competence Strength Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Strength Skills, +28 Hit Points"
@@ -1378,7 +1378,7 @@ quantity = 1
 note = "Weapon augment for Water/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Strength +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Strength (Enhancement)"
@@ -1400,7 +1400,7 @@ quantity = 1
 note = "Equipment augment for Negative/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Profane Lifeforce +28, Competence Strength Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Strength Skills, +28 Hit Points"
@@ -1422,7 +1422,7 @@ quantity = 1
 note = "Weapon augment for Negative/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Strength +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Strength (Enhancement)"
@@ -1444,7 +1444,7 @@ quantity = 1
 note = "Equipment augment for Positive/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Profane Lifeforce +28, Competence Constitution Skills +22"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+22 Constitution Skills, +28 Hit Points"
@@ -1466,7 +1466,7 @@ quantity = 1
 note = "Weapon augment for Positive/Escalation/Material, made at the Legendary Altar of Invasion."
 option = "Constitution +12"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+15 Constitution (Enhancement)"
@@ -1488,7 +1488,7 @@ quantity = 1
 note = "Equipment augment for Air/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Reflex Saves +13"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+13 Reflex Save"
@@ -1510,7 +1510,7 @@ quantity = 1
 note = "Weapon augment for Air/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Magical Sheltering +35"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+35 Enhancement bonus to MRR"
@@ -1532,7 +1532,7 @@ quantity = 1
 note = "Equipment augment for Earth/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Fortitude Saves +13"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+13 Fortitude Save"
@@ -1554,7 +1554,7 @@ quantity = 1
 note = "Weapon augment for Earth/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Magical Sheltering +35"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+35 Enhancement bonus to MRR"
@@ -1576,7 +1576,7 @@ quantity = 1
 note = "Equipment augment for Fire/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Reflex Saves +13"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+13 Reflex Save"
@@ -1598,7 +1598,7 @@ quantity = 1
 note = "Weapon augment for Fire/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Magical Sheltering +35"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+35 Enhancement bonus to MRR"
@@ -1620,7 +1620,7 @@ quantity = 1
 note = "Equipment augment for Water/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Will Saves +13"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+13 Will Save"
@@ -1642,7 +1642,7 @@ quantity = 1
 note = "Weapon augment for Water/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Magical Sheltering +35"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+35 Enhancement bonus to MRR"
@@ -1664,7 +1664,7 @@ quantity = 1
 note = "Equipment augment for Negative/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Fortitude Saves +13"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+13 Fortitude Save"
@@ -1686,7 +1686,7 @@ quantity = 1
 note = "Weapon augment for Negative/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Magical Sheltering +35"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+35 Enhancement bonus to MRR"
@@ -1708,7 +1708,7 @@ quantity = 1
 note = "Equipment augment for Positive/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Will Saves +13"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+13 Will Save"
@@ -1730,7 +1730,7 @@ quantity = 1
 note = "Weapon augment for Positive/Opposition/Ethereal, made at the Legendary Altar of Invasion."
 option = "Magical Sheltering +35"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+35 Enhancement bonus to MRR"
@@ -1752,7 +1752,7 @@ quantity = 1
 note = "Equipment augment for Air/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Electric Resistance +50"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+50 Electric Resistance"
@@ -1774,7 +1774,7 @@ quantity = 1
 note = "Weapon augment for Air/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Electrical Absorption +25%"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+25 Enhancement bonus to Electric Absorption"
@@ -1796,7 +1796,7 @@ quantity = 1
 note = "Equipment augment for Earth/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Acid Resistance +50"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+50 Acid Resistance"
@@ -1818,7 +1818,7 @@ quantity = 1
 note = "Weapon augment for Earth/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Acid Absorption +25%"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+25 Enhancement bonus to Acid Absorption"
@@ -1840,7 +1840,7 @@ quantity = 1
 note = "Equipment augment for Fire/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Fire Resistance +50"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+50 Fire Resistance"
@@ -1862,7 +1862,7 @@ quantity = 1
 note = "Weapon augment for Fire/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Fire Absorption +25%"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+25 Enhancement bonus to Fire Absorption"
@@ -1884,7 +1884,7 @@ quantity = 1
 note = "Equipment augment for Water/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Cold Resistance +50"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+50 Cold Resistance"
@@ -1906,7 +1906,7 @@ quantity = 1
 note = "Weapon augment for Water/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Cold Absorption +25%"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+25 Enhancement bonus to Cold Absorption"
@@ -1928,7 +1928,7 @@ quantity = 1
 note = "Equipment augment for Negative/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Blindness Immunity, Insightful Proof Against Disease +4"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+4 Insight bonus against Disease and Blindness immunity"
@@ -1950,7 +1950,7 @@ quantity = 1
 note = "Weapon augment for Negative/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Negative Energy Absorption +25%"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+25 Enhancement bonus to Negative Absorption"
@@ -1972,7 +1972,7 @@ quantity = 1
 note = "Equipment augment for Positive/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Undying +128, 16 healing every 10 seconds"
 tier = "legendary"
-step = "Green Steel Tier 1 Equipment Slot"
+recipe_group = "Green Steel Tier 1 Equipment Slot"
 
 [[recipe.augment]]
 name = "+128 Unconsciousness Range, 16 healing every 10 seconds (Enhancement)"
@@ -1994,7 +1994,7 @@ quantity = 1
 note = "Weapon augment for Positive/Opposition/Material, made at the Legendary Altar of Invasion."
 option = "Enhancement Positive Healing Amplification +30"
 tier = "legendary"
-step = "Green Steel Tier 1 Slot"
+recipe_group = "Green Steel Tier 1 Slot"
 
 [[recipe.augment]]
 name = "+30 Enhancement bonus to Positive Healing Amplification"
@@ -2324,7 +2324,7 @@ quantity = 25
 note = "Equipment augment for Air/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Lightning Intensity 10%"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Electric Spell Critical Damage 10% (Insightful)"
@@ -2346,7 +2346,7 @@ quantity = 1
 note = "Weapon augment for Air/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Magnetism 37"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Electric Spell Power - +37 Quality"
@@ -2368,7 +2368,7 @@ quantity = 1
 note = "Equipment augment for Earth/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Acid Intensity 10%"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Acid Spell Critical Damage 10% (Insightful)"
@@ -2390,7 +2390,7 @@ quantity = 1
 note = "Weapon augment for Earth/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Corrosion 37"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Acid Spell Power - +37 Quality"
@@ -2412,7 +2412,7 @@ quantity = 1
 note = "Equipment augment for Fire/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Fire Intensity 10%"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Fire Spell Critical Damage 10% (Insightful)"
@@ -2434,7 +2434,7 @@ quantity = 1
 note = "Weapon augment for Fire/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Combustion 37"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Fire Spell Power - +37 Quality"
@@ -2456,7 +2456,7 @@ quantity = 1
 note = "Equipment augment for Water/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Ice Intensity 10%"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Cold Spell Critical Damage 10% (Insightful)"
@@ -2478,7 +2478,7 @@ quantity = 1
 note = "Weapon augment for Water/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Glaciation 37"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Cold Spell Power - +37 Quality"
@@ -2500,7 +2500,7 @@ quantity = 1
 note = "Equipment augment for Negative/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Void Intensity 10%"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Negative Spell Critical Damage 10% (Insightful)"
@@ -2522,7 +2522,7 @@ quantity = 1
 note = "Weapon augment for Negative/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Nullification 37"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Negative Spell Power - +37 Quality"
@@ -2544,7 +2544,7 @@ quantity = 1
 note = "Equipment augment for Positive/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Healing Intensity 10%"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Positive Spell Critical Damage 10% (Insightful)"
@@ -2566,7 +2566,7 @@ quantity = 1
 note = "Weapon augment for Positive/Dominion/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Devotion 37"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Positive Spell Power - +37 Quality"
@@ -2588,7 +2588,7 @@ quantity = 1
 note = "Equipment augment for Air/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Electric Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Electric damage on being hit - 10d6"
@@ -2610,7 +2610,7 @@ quantity = 1
 note = "Weapon augment for Air/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Electric damage on crit"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Electric burst damage on critical hit"
@@ -2632,7 +2632,7 @@ quantity = 1
 note = "Equipment augment for Earth/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Acid Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Acid damage on being hit - 10d6"
@@ -2654,7 +2654,7 @@ quantity = 1
 note = "Weapon augment for Earth/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Acid damage on crit"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Acid burst damage on critical hit"
@@ -2676,7 +2676,7 @@ quantity = 1
 note = "Equipment augment for Fire/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Fire Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Fire damage on being hit - 10d6"
@@ -2698,7 +2698,7 @@ quantity = 1
 note = "Weapon augment for Fire/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Fire damage on crit"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Fire burst damage on critical hit"
@@ -2720,7 +2720,7 @@ quantity = 1
 note = "Equipment augment for Water/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Cold Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Cold damage on being hit - 10d6"
@@ -2742,7 +2742,7 @@ quantity = 1
 note = "Weapon augment for Water/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Cold damage on crit"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Cold burst damage on critical hit"
@@ -2764,7 +2764,7 @@ quantity = 1
 note = "Equipment augment for Negative/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Evil Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Evil damage on being hit - 10d6"
@@ -2786,7 +2786,7 @@ quantity = 1
 note = "Weapon augment for Negative/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Evil damage on crit"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Negative burst damage on critical hit"
@@ -2808,7 +2808,7 @@ quantity = 1
 note = "Equipment augment for Positive/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Good Guard +10d6"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "Good damage on being hit - 10d6"
@@ -2830,7 +2830,7 @@ quantity = 1
 note = "Weapon augment for Positive/Dominion/Material, made at the Legendary Altar of Subjugation."
 option = "Good damage on crit, Good Aligned"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "Good burst damage on critical hit"
@@ -2852,7 +2852,7 @@ quantity = 1
 note = "Equipment augment for Air/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Wizardry +151, Insightful Charisma Skills +11, Insightful UMD +3"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Charisma Skills / +3 UMD, +151 Spell Points"
@@ -2874,7 +2874,7 @@ quantity = 1
 note = "Weapon augment for Air/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Charisma +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Charisma (Insight)"
@@ -2896,7 +2896,7 @@ quantity = 1
 note = "Equipment augment for Earth/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Wizardry +151, Insightful Wisdom Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Wisdom Skills, +151 Spell Points"
@@ -2918,7 +2918,7 @@ quantity = 1
 note = "Weapon augment for Earth/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Wisdom +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Wisdom (Insight)"
@@ -2940,7 +2940,7 @@ quantity = 1
 note = "Equipment augment for Fire/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Wizardry +151, Insightful Intelligence Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Intelligence Skills, +151 Spell Points"
@@ -2962,7 +2962,7 @@ quantity = 1
 note = "Weapon augment for Fire/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Intelligence +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Intelligence (Insight)"
@@ -2984,7 +2984,7 @@ quantity = 1
 note = "Equipment augment for Water/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Wizardry +151, Insightful Wisdom Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Wisdom Skills, +151 Spell Points"
@@ -3006,7 +3006,7 @@ quantity = 1
 note = "Weapon augment for Water/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Wisdom +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Wisdom (Insight)"
@@ -3028,7 +3028,7 @@ quantity = 1
 note = "Equipment augment for Negative/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Wizardry +151, Insightful Intelligence Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Intelligence Skills, +151 Spell Points"
@@ -3050,7 +3050,7 @@ quantity = 1
 note = "Weapon augment for Negative/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Intelligence +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Intelligence (Insight)"
@@ -3072,7 +3072,7 @@ quantity = 1
 note = "Equipment augment for Positive/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Wizardry +151, Insightful Charisma Skills +11, Insightful UMD +3"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Charisma Skills / +3 UMD, +151 Spell Points"
@@ -3094,7 +3094,7 @@ quantity = 1
 note = "Weapon augment for Positive/Escalation/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Charisma +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Charisma (Insight)"
@@ -3116,7 +3116,7 @@ quantity = 1
 note = "Equipment augment for Air/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful False Life +28, Insightful Dexterity Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Dexterity Skills, +28 Hit Points"
@@ -3138,7 +3138,7 @@ quantity = 1
 note = "Weapon augment for Air/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Dexterity +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Dexterity (Insight)"
@@ -3160,7 +3160,7 @@ quantity = 1
 note = "Equipment augment for Earth/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful False Life +28, Insightful Constitution Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Constitution Skills, +28 Hit Points"
@@ -3182,7 +3182,7 @@ quantity = 1
 note = "Weapon augment for Earth/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Constitution +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Constitution (Insight)"
@@ -3204,7 +3204,7 @@ quantity = 1
 note = "Equipment augment for Fire/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful False Life +28, Insightful Dexterity Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Dexterity Skills, +28 Hit Points"
@@ -3226,7 +3226,7 @@ quantity = 1
 note = "Weapon augment for Fire/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Dexterity +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Dexterity (Insight)"
@@ -3248,7 +3248,7 @@ quantity = 1
 note = "Equipment augment for Water/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful False Life +28, Insightful Strength Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Strength Skills, +28 Hit Points"
@@ -3270,7 +3270,7 @@ quantity = 1
 note = "Weapon augment for Water/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Strength +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Strength (Insight)"
@@ -3292,7 +3292,7 @@ quantity = 1
 note = "Equipment augment for Negative/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful False Life +28, Insightful Strength Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Strength Skills, +28 Hit Points"
@@ -3314,7 +3314,7 @@ quantity = 1
 note = "Weapon augment for Negative/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Strength +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Strength (Insight)"
@@ -3336,7 +3336,7 @@ quantity = 1
 note = "Equipment augment for Positive/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful False Life +28, Insightful Constitution Skills +11"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+11 Constitution Skills, +28 Hit Points"
@@ -3358,7 +3358,7 @@ quantity = 1
 note = "Weapon augment for Positive/Escalation/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Constitution +6"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+7 Constitution (Insight)"
@@ -3380,7 +3380,7 @@ quantity = 1
 note = "Equipment augment for Air/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Reflex Saves +7"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+7 Reflex Save (Insightful)"
@@ -3402,7 +3402,7 @@ quantity = 1
 note = "Weapon augment for Air/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+9 Quality bonus to MRR"
@@ -3424,7 +3424,7 @@ quantity = 1
 note = "Equipment augment for Earth/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Fortitude Saves +7"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+7 Fortitude Save (Insightful)"
@@ -3446,7 +3446,7 @@ quantity = 1
 note = "Weapon augment for Earth/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+9 Quality bonus to MRR"
@@ -3468,7 +3468,7 @@ quantity = 1
 note = "Equipment augment for Fire/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Reflex Saves +7"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+7 Reflex Save (Insightful)"
@@ -3490,7 +3490,7 @@ quantity = 1
 note = "Weapon augment for Fire/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+9 Quality bonus to MRR"
@@ -3512,7 +3512,7 @@ quantity = 1
 note = "Equipment augment for Water/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Will Saves +7"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+7 Will Save (Insightful)"
@@ -3534,7 +3534,7 @@ quantity = 1
 note = "Weapon augment for Water/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+9 Quality bonus to MRR"
@@ -3556,7 +3556,7 @@ quantity = 1
 note = "Equipment augment for Negative/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Fortitude Saves +7"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+7 Fortitude Save (Insightful)"
@@ -3578,7 +3578,7 @@ quantity = 1
 note = "Weapon augment for Negative/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+9 Quality bonus to MRR"
@@ -3600,7 +3600,7 @@ quantity = 1
 note = "Equipment augment for Positive/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Insightful Will Saves +7"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+7 Will Save (Insightful)"
@@ -3622,7 +3622,7 @@ quantity = 1
 note = "Weapon augment for Positive/Opposition/Ethereal, made at the Legendary Altar of Subjugation."
 option = "Quality Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+9 Quality bonus to MRR"
@@ -3644,7 +3644,7 @@ quantity = 1
 note = "Equipment augment for Air/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Electric Resistance +25"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+25 Electric Resistance (Insightful)"
@@ -3666,7 +3666,7 @@ quantity = 1
 note = "Weapon augment for Air/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Electrical Absorption +30%"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+30 Equipment bonus to Electric Absorption"
@@ -3688,7 +3688,7 @@ quantity = 1
 note = "Equipment augment for Earth/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Acid Resistance +25"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+25 Acid Resistance (Insightful)"
@@ -3710,7 +3710,7 @@ quantity = 1
 note = "Weapon augment for Earth/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Acid Absorption +30%"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+30 Equipment bonus to Acid Absorption"
@@ -3732,7 +3732,7 @@ quantity = 1
 note = "Equipment augment for Fire/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Fire Resistance +25"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+25 Fire Resistance (Insightful)"
@@ -3754,7 +3754,7 @@ quantity = 1
 note = "Weapon augment for Fire/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Fire Absorption +30%"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+30 Equipment bonus to Fire Absorption"
@@ -3776,7 +3776,7 @@ quantity = 1
 note = "Equipment augment for Water/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Cold Resistance +25"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+25 Cold Resistance (Insightful)"
@@ -3798,7 +3798,7 @@ quantity = 1
 note = "Weapon augment for Water/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Cold Absorption +30%"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+30 Equipment bonus to Cold Absorption"
@@ -3820,7 +3820,7 @@ quantity = 1
 note = "Equipment augment for Negative/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Proof Against Poison +4, Fear Immunity"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+4 Insight bonus against Poison and Fear immunity"
@@ -3842,7 +3842,7 @@ quantity = 1
 note = "Weapon augment for Negative/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Negative Energy Absorption +30%"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+30 Equipment bonus to Negative Absorption"
@@ -3864,7 +3864,7 @@ quantity = 1
 note = "Equipment augment for Positive/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Insightful Undying +64, Insightful Positive Healing every 10 seconds +8"
 tier = "legendary"
-step = "Green Steel Tier 2 Equipment Slot"
+recipe_group = "Green Steel Tier 2 Equipment Slot"
 
 [[recipe.augment]]
 name = "+64 Unconsciousness Range (Insightful), 8 healing every 10 seconds (Insightful)"
@@ -3886,7 +3886,7 @@ quantity = 1
 note = "Weapon augment for Positive/Opposition/Material, made at the Legendary Altar of Subjugation."
 option = "Equipment Positive Healing Amplification +50"
 tier = "legendary"
-step = "Green Steel Tier 2 Slot"
+recipe_group = "Green Steel Tier 2 Slot"
 
 [[recipe.augment]]
 name = "+50 Equipment bonus to Positive Healing Amplification"
@@ -4216,7 +4216,7 @@ quantity = 50
 note = "Equipment augment for Air/Dominion/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Lightning Intensity 5%"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Electric Spell Critical Damage 5% (Quality)"
@@ -4238,7 +4238,7 @@ quantity = 1
 note = "Weapon augment for Air/Dominion/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Magnetism 37"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Electric Spell Power - +37 Exceptional"
@@ -4260,7 +4260,7 @@ quantity = 1
 note = "Equipment augment for Earth/Dominion/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Acid Intensity 5%"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Acid Spell Critical Damage 5% (Quality)"
@@ -4282,7 +4282,7 @@ quantity = 1
 note = "Weapon augment for Earth/Dominion/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Corrosion 37"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Acid Spell Power - +37 Exceptional"
@@ -4304,7 +4304,7 @@ quantity = 1
 note = "Equipment augment for Fire/Dominion/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Fire Intensity 5%"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Fire Spell Critical Damage 5% (Quality)"
@@ -4326,7 +4326,7 @@ quantity = 1
 note = "Weapon augment for Fire/Dominion/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Combustion 37"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Fire Spell Power - +37 Exceptional"
@@ -4348,7 +4348,7 @@ quantity = 1
 note = "Equipment augment for Water/Dominion/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Ice Intensity 5%"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Cold Spell Critical Damage 5% (Quality)"
@@ -4370,7 +4370,7 @@ quantity = 1
 note = "Weapon augment for Water/Dominion/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Glaciation 37"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Cold Spell Power - +37 Exceptional"
@@ -4392,7 +4392,7 @@ quantity = 1
 note = "Equipment augment for Negative/Dominion/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Void Intensity 5%"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Negative Spell Critical Damage 5% (Quality)"
@@ -4414,7 +4414,7 @@ quantity = 1
 note = "Weapon augment for Negative/Dominion/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Nullification 37"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Negative Spell Power - +37 Exceptional"
@@ -4436,7 +4436,7 @@ quantity = 1
 note = "Equipment augment for Positive/Dominion/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Healing Intensity 5%"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Positive Spell Critical Damage 5% (Quality)"
@@ -4458,7 +4458,7 @@ quantity = 1
 note = "Weapon augment for Positive/Dominion/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Devotion 37"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Positive Spell Power - +37 Exceptional"
@@ -4480,7 +4480,7 @@ quantity = 1
 note = "Equipment augment for Air/Dominion/Material, made at the Legendary Altar of Devastation."
 option = "Electric Guard +15d6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Electric damage on being hit - 15d6"
@@ -4502,7 +4502,7 @@ quantity = 1
 note = "Weapon augment for Air/Dominion/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "12d120 Electric damage on vorpal hit"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Electric Blast damage on Vorpal hit"
@@ -4524,7 +4524,7 @@ quantity = 1
 note = "Equipment augment for Earth/Dominion/Material, made at the Legendary Altar of Devastation."
 option = "Acid Guard +15d6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Acid damage on being hit - 15d6"
@@ -4546,7 +4546,7 @@ quantity = 1
 note = "Weapon augment for Earth/Dominion/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "12d120 Acid damage on vorpal hit"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Acid Blast damage on Vorpal hit."
@@ -4568,7 +4568,7 @@ quantity = 1
 note = "Equipment augment for Fire/Dominion/Material, made at the Legendary Altar of Devastation."
 option = "Fire Guard +15d6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Fire damage on being hit - 15d6"
@@ -4590,7 +4590,7 @@ quantity = 1
 note = "Weapon augment for Fire/Dominion/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "12d120 Fire damage on vorpal hit"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Fire Blast damage on Vorpal hit."
@@ -4612,7 +4612,7 @@ quantity = 1
 note = "Equipment augment for Water/Dominion/Material, made at the Legendary Altar of Devastation."
 option = "Cold Guard +15d6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Cold damage on being hit - 15d6"
@@ -4634,7 +4634,7 @@ quantity = 1
 note = "Weapon augment for Water/Dominion/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "12d120 Cold damage on vorpal hit"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Cold Blast damage on Vorpal hit."
@@ -4656,7 +4656,7 @@ quantity = 1
 note = "Equipment augment for Negative/Dominion/Material, made at the Legendary Altar of Devastation."
 option = "Evil Guard +15d6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Evil damage on being hit - 15d6"
@@ -4678,7 +4678,7 @@ quantity = 1
 note = "Weapon augment for Negative/Dominion/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "12d120 Negative damage on vorpal hit"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Negative Blast damage on Vorpal hit."
@@ -4700,7 +4700,7 @@ quantity = 1
 note = "Equipment augment for Positive/Dominion/Material, made at the Legendary Altar of Devastation."
 option = "Good Guard +15d6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "Good damage on being hit - 15d6"
@@ -4722,7 +4722,7 @@ quantity = 1
 note = "Weapon augment for Positive/Dominion/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "12d120 Good damage on vorpal hit, Good Aligned"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "Good Blast damage on Vorpal hit."
@@ -4744,7 +4744,7 @@ quantity = 1
 note = "Equipment augment for Air/Escalation/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Wizardry +75, Quality Charisma Skills +6, Quality UMD +1"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Charisma Skills / +1 UMD, +75 Spell Points"
@@ -4766,7 +4766,7 @@ quantity = 1
 note = "Weapon augment for Air/Escalation/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Charisma +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Charisma (Exceptional)"
@@ -4788,7 +4788,7 @@ quantity = 1
 note = "Equipment augment for Earth/Escalation/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Wizardry +75, Quality Wisdom Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Wisdom Skills, +75 Spell Points"
@@ -4810,7 +4810,7 @@ quantity = 1
 note = "Weapon augment for Earth/Escalation/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Wisdom +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Wisdom (Exceptional)"
@@ -4832,7 +4832,7 @@ quantity = 1
 note = "Equipment augment for Fire/Escalation/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Wizardry +75, Quality Intelligence Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Intelligence Skills, +75 Spell Points"
@@ -4854,7 +4854,7 @@ quantity = 1
 note = "Weapon augment for Fire/Escalation/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Intelligence +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Intelligence (Exceptional)"
@@ -4876,7 +4876,7 @@ quantity = 1
 note = "Equipment augment for Water/Escalation/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Wizardry +75, Quality Wisdom Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Wisdom Skills, +75 Spell Points"
@@ -4898,7 +4898,7 @@ quantity = 1
 note = "Weapon augment for Water/Escalation/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Wisdom +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Wisdom (Exceptional)"
@@ -4920,7 +4920,7 @@ quantity = 1
 note = "Equipment augment for Negative/Escalation/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Wizardry +75, Quality Intelligence Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Intelligence Skills, +75 Spell Points"
@@ -4942,7 +4942,7 @@ quantity = 1
 note = "Weapon augment for Negative/Escalation/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Intelligence +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Intelligence (Exceptional)"
@@ -4964,7 +4964,7 @@ quantity = 1
 note = "Equipment augment for Positive/Escalation/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Wizardry +75, Quality Charisma Skills +6, Quality UMD +1"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Charisma Skills / +1 UMD, +75 Spell Points"
@@ -4986,7 +4986,7 @@ quantity = 1
 note = "Weapon augment for Positive/Escalation/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Charisma +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Charisma (Exceptional)"
@@ -5008,7 +5008,7 @@ quantity = 1
 note = "Equipment augment for Air/Escalation/Material, made at the Legendary Altar of Devastation."
 option = "Quality False Life +14, Quality Dexterity Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Dexterity Skills, +14 Hit Points"
@@ -5030,7 +5030,7 @@ quantity = 1
 note = "Weapon augment for Air/Escalation/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Dexterity +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Dexterity (Exceptional)"
@@ -5052,7 +5052,7 @@ quantity = 1
 note = "Equipment augment for Earth/Escalation/Material, made at the Legendary Altar of Devastation."
 option = "Quality False Life +14, Quality Constitution Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Constitution Skills, +14 Hit Points"
@@ -5074,7 +5074,7 @@ quantity = 1
 note = "Weapon augment for Earth/Escalation/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Constitution +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Constitution (Exceptional)"
@@ -5096,7 +5096,7 @@ quantity = 1
 note = "Equipment augment for Fire/Escalation/Material, made at the Legendary Altar of Devastation."
 option = "Quality False Life +14, Quality Dexterity Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Dexterity Skills, +14 Hit Points"
@@ -5118,7 +5118,7 @@ quantity = 1
 note = "Weapon augment for Fire/Escalation/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Dexterity +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Dexterity (Exceptional)"
@@ -5140,7 +5140,7 @@ quantity = 1
 note = "Equipment augment for Water/Escalation/Material, made at the Legendary Altar of Devastation."
 option = "Quality False Life +14, Quality Strength Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Strength Skills, +14 Hit Points"
@@ -5162,7 +5162,7 @@ quantity = 1
 note = "Weapon augment for Water/Escalation/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Strength +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Strength (Exceptional)"
@@ -5184,7 +5184,7 @@ quantity = 1
 note = "Equipment augment for Negative/Escalation/Material, made at the Legendary Altar of Devastation."
 option = "Quality False Life +14, Quality Strength Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Strength Skills, +14 Hit Points"
@@ -5206,7 +5206,7 @@ quantity = 1
 note = "Weapon augment for Negative/Escalation/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Strength +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Strength (Exceptional)"
@@ -5228,7 +5228,7 @@ quantity = 1
 note = "Equipment augment for Positive/Escalation/Material, made at the Legendary Altar of Devastation."
 option = "Quality False Life +14, Quality Constitution Skills +6"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+6 Constitution Skills, +14 Hit Points"
@@ -5250,7 +5250,7 @@ quantity = 1
 note = "Weapon augment for Positive/Escalation/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Constitution +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+2 Constitution (Exceptional)"
@@ -5272,7 +5272,7 @@ quantity = 1
 note = "Equipment augment for Air/Opposition/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Reflex Saves +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+2 Reflex Save (Quality)"
@@ -5294,7 +5294,7 @@ quantity = 1
 note = "Weapon augment for Air/Opposition/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+9 Exceptional bonus to MRR"
@@ -5316,7 +5316,7 @@ quantity = 1
 note = "Equipment augment for Earth/Opposition/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Fortitude Saves +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+2 Fortitude Save (Quality)"
@@ -5338,7 +5338,7 @@ quantity = 1
 note = "Weapon augment for Earth/Opposition/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+9 Exceptional bonus to MRR"
@@ -5360,7 +5360,7 @@ quantity = 1
 note = "Equipment augment for Fire/Opposition/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Reflex Saves +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+2 Reflex Save (Quality)"
@@ -5382,7 +5382,7 @@ quantity = 1
 note = "Weapon augment for Fire/Opposition/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+9 Exceptional bonus to MRR"
@@ -5404,7 +5404,7 @@ quantity = 1
 note = "Equipment augment for Water/Opposition/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Will Saves +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+2 Will Save (Quality)"
@@ -5426,7 +5426,7 @@ quantity = 1
 note = "Weapon augment for Water/Opposition/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+9 Exceptional bonus to MRR"
@@ -5448,7 +5448,7 @@ quantity = 1
 note = "Equipment augment for Negative/Opposition/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Fortitude Saves +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+2 Fortitude Save (Quality)"
@@ -5470,7 +5470,7 @@ quantity = 1
 note = "Weapon augment for Negative/Opposition/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+9 Exceptional bonus to MRR"
@@ -5492,7 +5492,7 @@ quantity = 1
 note = "Equipment augment for Positive/Opposition/Ethereal, made at the Legendary Altar of Devastation."
 option = "Quality Will Saves +2"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+2 Will Save (Quality)"
@@ -5514,7 +5514,7 @@ quantity = 1
 note = "Weapon augment for Positive/Opposition/Ethereal, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Exceptional Magical Sheltering +9"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+9 Exceptional bonus to MRR"
@@ -5536,7 +5536,7 @@ quantity = 1
 note = "Equipment augment for Air/Opposition/Material, made at the Legendary Altar of Devastation."
 option = "Competence Electric Resistance +17"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+17 Electric Resistance (Competence)"
@@ -5558,7 +5558,7 @@ quantity = 1
 note = "Weapon augment for Air/Opposition/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Electrical Absorption +35%"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+35 Exceptional bonus to Electric Absorption"
@@ -5580,7 +5580,7 @@ quantity = 1
 note = "Equipment augment for Earth/Opposition/Material, made at the Legendary Altar of Devastation."
 option = "Competence Acid Resistance +17"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+17 Acid Resistance (Competence)"
@@ -5602,7 +5602,7 @@ quantity = 1
 note = "Weapon augment for Earth/Opposition/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Acid Absorption +35%"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+35 Exceptional bonus to Acid Absorption"
@@ -5624,7 +5624,7 @@ quantity = 1
 note = "Equipment augment for Fire/Opposition/Material, made at the Legendary Altar of Devastation."
 option = "Competence Fire Resistance +17"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+17 Fire Resistance (Competence)"
@@ -5646,7 +5646,7 @@ quantity = 1
 note = "Weapon augment for Fire/Opposition/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Fire Absorption +35%"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+35 Exceptional bonus to Fire Absorption"
@@ -5668,7 +5668,7 @@ quantity = 1
 note = "Equipment augment for Water/Opposition/Material, made at the Legendary Altar of Devastation."
 option = "Competence Cold Resistance +17"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+17 Cold Resistance (Competence)"
@@ -5690,7 +5690,7 @@ quantity = 1
 note = "Weapon augment for Water/Opposition/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Cold Absorption +35%"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+35 Exceptional bonus to Cold Absorption"
@@ -5712,7 +5712,7 @@ quantity = 1
 note = "Equipment augment for Negative/Opposition/Material, made at the Legendary Altar of Devastation."
 option = "Deathblock, Competence Negative Resistance +25"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+25 Negative Resistance (Enhancement) and Deathblock"
@@ -5734,7 +5734,7 @@ quantity = 1
 note = "Weapon augment for Negative/Opposition/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Negative Energy Absorption +35%"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+35 Exceptional bonus to Negative Absorption"
@@ -5756,7 +5756,7 @@ quantity = 1
 note = "Equipment augment for Positive/Opposition/Material, made at the Legendary Altar of Devastation."
 option = "Quality Undying +32, Quality Positive Healing every 10 seconds +4"
 tier = "legendary"
-step = "Green Steel Tier 3 Equipment Slot"
+recipe_group = "Green Steel Tier 3 Equipment Slot"
 
 [[recipe.augment]]
 name = "+32 Unconsciousness Range (Quality), 4 healing every 10 seconds (Quality)"
@@ -5778,7 +5778,7 @@ quantity = 1
 note = "Weapon augment for Positive/Opposition/Material, made at the Legendary Altar of Devastation. The page's Dual Weapon Shard column adds a second Legendary Superior Focus of any element to every tier 3 weapon recipe (4 manufactured ingredients in total)."
 option = "Competence Positive Healing Amplification +70"
 tier = "legendary"
-step = "Green Steel Tier 3 Slot"
+recipe_group = "Green Steel Tier 3 Slot"
 
 [[recipe.augment]]
 name = "+70 Competence bonus to Positive Healing Amplification"
@@ -5801,7 +5801,7 @@ focus_path = "AAAa"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Air and Air, Tier 3 foci Air and Air (page code AAAa). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Air Strike"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Air Strike"
@@ -5812,7 +5812,7 @@ focus_path = "EEEe"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Earth and Earth, Tier 3 foci Earth and Earth (page code EEEe). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Earth"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Earth"
@@ -5823,7 +5823,7 @@ focus_path = "FFFf"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Fire and Fire, Tier 3 foci Fire and Fire (page code FFFf). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Incineration"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Incineration"
@@ -5834,7 +5834,7 @@ focus_path = "WWWw"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Water and Water, Tier 3 foci Water and Water (page code WWWw). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Water"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Water"
@@ -5845,7 +5845,7 @@ focus_path = "PPPp"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Positive Energy and Positive Energy, Tier 3 foci Positive Energy and Positive Energy (page code PPPp). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Affirmation"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Affirmation"
@@ -5856,7 +5856,7 @@ focus_path = "NNNn"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Negative Energy and Negative Energy, Tier 3 foci Negative Energy and Negative Energy (page code NNNn). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Negation"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Negation"
@@ -5867,7 +5867,7 @@ focus_path = "AWAw WAAw AWWa WAWa"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Air and Water, Tier 3 foci Air and Water (page code AWAw WAAw AWWa WAWa). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Ice"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Ice"
@@ -5878,7 +5878,7 @@ focus_path = "APAp PAAp APPa APPa"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Air and Positive Energy, Tier 3 foci Air and Positive Energy (page code APAp PAAp APPa APPa). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Lightning"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Lightning"
@@ -5889,7 +5889,7 @@ focus_path = "ANAn NAAn ANNa NANa"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Air and Negative Energy, Tier 3 foci Air and Negative Energy (page code ANAn NAAn ANNa NANa). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Vacuum"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Vacuum"
@@ -5900,7 +5900,7 @@ focus_path = "AEEa EAEa AEAe EAAe"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Air and Earth, Tier 3 foci Earth and Air (page code AEEa EAEa AEAe EAAe). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Tempered"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Tempered"
@@ -5911,14 +5911,14 @@ focus_path = "FWEa WFEa FWAe WFAe"
 note = "The page lists Tier 1/2 foci Fire and Water, Tier 3 foci Earth and Air (page code FWEa WFEa FWAe WFAe) as giving no weapon bonus effect (the combination that is Elemental Mastery on the heroic version)."
 option = "No effect"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe]]
 focus_path = "EPEp PEEp EPPe PEPe"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Earth and Positive Energy, Tier 3 foci Earth and Positive Energy (page code EPEp PEEp EPPe PEPe). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Mineral"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Mineral"
@@ -5929,7 +5929,7 @@ focus_path = "ENEn NEEn ENNe NENe"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Earth and Negative Energy, Tier 3 foci Earth and Negative Energy (page code ENEn NEEn ENNe NENe). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Dust"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Dust"
@@ -5940,7 +5940,7 @@ focus_path = "AFFa FAFa AFAf FAAf"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Air and Fire, Tier 3 foci Fire and Air (page code AFFa FAFa AFAf FAAf). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Smoke"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Smoke"
@@ -5951,7 +5951,7 @@ focus_path = "EFFe FEFe EFEf FEEf"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Earth and Fire, Tier 3 foci Fire and Earth (page code EFFe FEFe EFEf FEEf). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Magma"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Magma"
@@ -5962,7 +5962,7 @@ focus_path = "FPFp PFFp FPPf PFPf"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Fire and Positive Energy, Tier 3 foci Fire and Positive Energy (page code FPFp PFFp FPPf PFPf). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Radiance"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Radiance"
@@ -5973,7 +5973,7 @@ focus_path = "FNFn NFFn FNNf NFNf"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Fire and Negative Energy, Tier 3 foci Fire and Negative Energy (page code FNFn NFFn FNNf NFNf). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Ash"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Ash"
@@ -5984,14 +5984,14 @@ focus_path = "AEWf EAWf AEFw EAFw"
 note = "The page lists Tier 1/2 foci Air and Earth, Tier 3 foci Water and Fire (page code AEWf EAWf AEFw EAFw) as giving no weapon bonus effect (the combination that is Elemental Mastery on the heroic version)."
 option = "No effect"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe]]
 focus_path = "EWWe WEWe EWEw WEEw"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Earth and Water, Tier 3 foci Water and Earth (page code EWWe WEWe EWEw WEEw). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Ooze"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Ooze"
@@ -6002,7 +6002,7 @@ focus_path = "FWWf WFWf FWFw WFFw"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Fire and Water, Tier 3 foci Water and Fire (page code FWWf WFWf FWFw WFFw). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Balance of Land & Sky"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Balance of Land and Sky"
@@ -6013,7 +6013,7 @@ focus_path = "WPWp PWWp WPPw PWPw"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Water and Positive Energy, Tier 3 foci Water and Positive Energy (page code WPWp PWWp WPPw PWPw). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Steam"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Steam"
@@ -6024,7 +6024,7 @@ focus_path = "WNWn NWWn WNNw NWNw"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Water and Negative Energy, Tier 3 foci Water and Negative Energy (page code WNWn NWWn WNNw NWNw). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Salt"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Salt"
@@ -6035,7 +6035,7 @@ focus_path = "PNPn NPPn PNNp NPNp"
 note = "Weapon bonus effect from the combination of foci on the weapon's augments: Tier 1/2 foci Positive Energy and Negative Energy, Tier 3 foci Positive Energy and Negative Energy (page code PNPn NPPn PNNp NPNp). Maetrim models it as an augment in this socket; it has no cost of its own."
 option = "Legendary Concordant Opposition"
 tier = "legendary"
-step = "Green Steel Active Slot"
+recipe_group = "Green Steel Active Slot"
 
 [[recipe.augment]]
 name = "Legendary Concordant Opposition"

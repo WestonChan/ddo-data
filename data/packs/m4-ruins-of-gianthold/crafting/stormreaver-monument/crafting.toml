@@ -9,59 +9,59 @@ Upgrades The Reaver's Fate named loot (heroic), The Fall of Truth named loot (ep
 
 Makes Seal of the Stormreaver."""
 
-[[step]]
+[[recipe_group]]
 name = "Upgradeable Item (Stormreaver)"
 slot = "crafting: upgradeable item (stormreaver)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Seal of the Stormreaver"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Attuned by Heroism: Tier 1"
 slot = "crafting: attuned by heroism: tier 1 (stormreaver)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Heroism"
 quantity = 5
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Giant Relic"
 quantity = 6
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Elven Relic"
 quantity = 6
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Dragon Relic"
 quantity = 6
 
-[[step]]
+[[recipe_group]]
 name = "Attuned by Heroism: Tier 2"
 slot = "crafting: attuned by heroism: tier 2 (stormreaver)"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Commendation of Heroism"
 quantity = 7
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Giant Relic"
 quantity = 9
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Elven Relic"
 quantity = 9
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "epic"
 ingredient = "Restored Dragon Relic"
 quantity = 9
@@ -72,7 +72,7 @@ read = "2026-11-04"
 note = "Whole page read: overview (Update 12, 12 Patch 3, 17, 18), location, the Seal section, the heroic upgrade table (12 items), The Fall of Truth tier table (Tier 1 and Tier 2). No level, favor, pack, feat or quest gate is stated for the monument. The page does not give the quantity of Seals per upgrade as a number ('Place the seals and the named items'); Maetrim's x1 is kept and not contradicted. The page does not name a step for the heroic upgrade."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Stormreaver_Monument"
 read = "2026-11-04"
 note = """
@@ -166,7 +166,7 @@ quantity = 5
 note = "Upgrades Amulet of the Stormreaver (Necklace; Protection +4, Electric Resistance +30, Chain Lightning (3 Charges)) in place: loses Protection +4, Electric Resistance +30, gains Protection +5, Electric Resistance +40. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Amulet of the Stormreaver upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Amulet of the Stormreaver"
@@ -176,7 +176,7 @@ quantity = 1
 note = "Upgrades Cloudburst (Greatsword; Shocking Burst, Cloudburst) in place: gains Lightning Strike. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Cloudburst upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Cloudburst"
@@ -186,7 +186,7 @@ quantity = 1
 note = "Upgrades Dreamspitter (Quarterstaff; Greater Evil Outsider Bane, Enchantment Focus +2, Life Stealing, Suppressed Power Holy) in place: gains Force Burst. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Dreamspitter upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Dreamspitter"
@@ -196,7 +196,7 @@ quantity = 1
 note = "Upgrades Gauntlets of Eternity (Gloves; Heal +13, Repair +13, Devotion +60, Healing Lore V, Eternal Faith) in place: loses Heal +13, Repair +13, Devotion +60, gains Heal +15, Repair +15, Devotion +72. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Gauntlets of Eternity upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Gauntlets of Eternity"
@@ -206,7 +206,7 @@ quantity = 1
 note = "Upgrades Head of Good Fortune (Trinket; Good Luck +2, Fortification +75%) in place: loses Fortification +75%, gains Fortification +100%, Dodge +4%. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Head of Good Fortune upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Head of Good Fortune"
@@ -216,7 +216,7 @@ quantity = 1
 note = "Upgrades Madstone Boots (Boots; Dexterity +4, Potency +48, Striding +20%, Madstone Rage (1 Charge), unlisted Madstone Reaction) in place: loses Dexterity +4, Potency +48, Striding +20%, gains Dexterity +6, Potency +52, Striding +30%. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Madstone Boots upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Madstone Boots"
@@ -226,7 +226,7 @@ quantity = 1
 note = "Upgrades Madstone Shield (Tower shield; Shield Proficiency: Tower Shields) in place: gains Improved Bashing, Shield Bashing 10%. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Madstone Shield upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Madstone Shield"
@@ -236,7 +236,7 @@ quantity = 1
 note = "Upgrades Ring of Lies (Ring; Charisma +6, Diplomacy +10, Bluff +10, Haggle +10, Perform +10, Deception, hidden effect increasing all threat by 15%) in place: loses Deception, gains Improved Deception, Exceptional Charisma Skills +2. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Ring of Lies upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Ring of Lies"
@@ -246,7 +246,7 @@ quantity = 1
 note = "Upgrades Stormreaver's Napkin (Cloak; Intelligence +6, Spell Focus Mastery +1) in place: gains Spell Penetration II. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12."
 option = "Stormreaver's Napkin upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Stormreaver's Napkin"
@@ -256,7 +256,7 @@ quantity = 1
 note = "Upgrades Tenderizer (Morningstar; Increased base dice 1d10, Adamantine, Impact, Stunning +10, Bleed, Maladroit) in place: gains Spikes, Bone Breaking. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Tenderizer upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Tenderizer"
@@ -266,7 +266,7 @@ quantity = 1
 note = "Upgrades Treason (Shortsword; Expanded Threat Range 18-20 / x2, Sneak Attack Bonus +3, Deception, Treason, Armor-Piercing 10%, uses Dex or Str mod for attack and damage, whichever is highest) in place: loses Sneak Attack Bonus +3, Armor-Piercing 10%, gains Sneak Attack Bonus +4, Armor-Piercing 15%. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Treason upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Treason"
@@ -276,7 +276,7 @@ quantity = 1
 note = "Upgrades Ventilated Bracers (Bracers; Armor Bonus +6, Enhanced Disable Device +3, Enhanced Open Lock +3, Air Guard) in place: loses Armor Bonus +6, Enhanced Disable Device +3, Enhanced Open Lock +3, gains Armor Bonus +7, Enhanced Disable Device +5, Enhanced Open Lock +5. Upgrading does not remove a Deck of Many Curses curse. Introduced in Update 12. Maetrim holds the upgraded effects as an item-specific option on this socket, not in an augment family."
 option = "Ventilated Bracers upgrade"
 tier = "heroic"
-step = "Upgradeable Item (Stormreaver)"
+recipe_group = "Upgradeable Item (Stormreaver)"
 
 [[recipe.ingredient]]
 item = "Ventilated Bracers"
@@ -289,7 +289,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: +7 enhancemen
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Braisingstar: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Braisingstar"
@@ -302,7 +302,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: +7 enhancemen
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Dreampiercer: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Dreampiercer"
@@ -315,7 +315,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: +7 enhancemen
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Rebellion: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Rebellion"
@@ -328,7 +328,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: +7 enhancemen
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Skybreaker, Hand of the Stormreaver: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Skybreaker, Hand of the Stormreaver"
@@ -342,7 +342,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: Adds a Yellow
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Gauntlets of Immortality: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Gauntlets of Immortality"
@@ -356,7 +356,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: Adds a Yellow
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Halcyon Boots: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Halcyon Boots"
@@ -370,7 +370,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: Adds a Yellow
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Idol of Fortune: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Idol of Fortune"
@@ -384,7 +384,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: Adds a Yellow
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Pendant of the Stormreaver: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Pendant of the Stormreaver"
@@ -398,7 +398,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: Adds a Yellow
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Ring of Deceit: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Ring of Deceit"
@@ -412,7 +412,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: Adds a Yellow
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Stormreaver's Tablecloth: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Stormreaver's Tablecloth"
@@ -426,7 +426,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: Adds a Yellow
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Ventilated Armbands: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Ventilated Armbands"
@@ -439,7 +439,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 1: Shield Bonus 
 The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 Commendations of Heroism, then Tier 2 for 7). Epic Hard items drop already at Tier 1 and can be upgraded once, to Tier 2, for 7 Commendations of Heroism. Epic Elite items drop fully upgraded. The total is 5 to 12 Commendations of Heroism, depending on the difficulty the item was obtained on."""
 option = "Madstone Aegis: Attuned by Heroism Tier 1"
 tier = "epic"
-step = "Attuned by Heroism: Tier 1"
+recipe_group = "Attuned by Heroism: Tier 1"
 
 [[recipe.ingredient]]
 item = "Madstone Aegis"
@@ -452,7 +452,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Blazing becom
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Braisingstar: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Braisingstar"
@@ -465,7 +465,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Greater Good 
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Dreampiercer: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Dreampiercer"
@@ -479,7 +479,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Adds a Colorl
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Gauntlets of Immortality: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Gauntlets of Immortality"
@@ -493,7 +493,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Adds a Colorl
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Halcyon Boots: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Halcyon Boots"
@@ -507,7 +507,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Adds a Colorl
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Ring of Deceit: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Ring of Deceit"
@@ -520,7 +520,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Adds Good Luc
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Idol of Fortune: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Idol of Fortune"
@@ -534,7 +534,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Adds a Blue A
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Madstone Aegis: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Madstone Aegis"
@@ -547,7 +547,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Adds Electric
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Pendant of the Stormreaver: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Pendant of the Stormreaver"
@@ -561,7 +561,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Adds a Red Au
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Skybreaker, Hand of the Stormreaver: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Skybreaker, Hand of the Stormreaver"
@@ -574,7 +574,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Adds Spell Pe
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Stormreaver's Tablecloth: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Stormreaver's Tablecloth"
@@ -587,7 +587,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Adds Immunity
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Ventilated Armbands: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Ventilated Armbands"
@@ -600,7 +600,7 @@ The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Armor-Piercin
 Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
 option = "Rebellion: Attuned by Heroism Tier 2"
 tier = "epic"
-step = "Attuned by Heroism: Tier 2"
+recipe_group = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Rebellion"

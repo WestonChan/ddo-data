@@ -26,64 +26,64 @@ name = "Cannith Melting Station"
 note = "Makes the cost ingredients (alloys, ingots, compounds) from the materials found in the Masterminds of Sharn quest chests."
 variant = "Guild ship"
 
-[[step]]
+[[recipe_group]]
 name = "Nearly Finished"
 slot = "crafting: nearly finished"
 
-[[step]]
+[[recipe_group]]
 name = "Almost There"
 slot = "crafting: almost there"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Dampening Alloy"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Reforged Glowing Ingot"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Reforged Dense Ingot"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Stabilizing Compound"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Dampening Alloy"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Stabilizing Compound"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Finishing Touch"
 slot = "crafting: finishing touch"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Energizing Alloy"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Caustic Compound"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Stabilizing Compound"
 quantity = 1
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "legendary"
 ingredient = "Thread of Fate"
 quantity = 500
@@ -103,7 +103,7 @@ read = "2026-11-12"
 note = "The Cannith Reforging Station that unlocks Nearly Finished set bonuses stands in the Artificer Workshops (the page says 'Requires access to adventure pack: Secrets of the Artificers') and in Sharn - Cliffside Docks District (that page names no pack), so the station alone does not gate it. The Nearly Finished page's tables upgrade items from many packs' quests and raids and give the Secrets of the Artificers set bonuses."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Nearly_Finished"
 read = "2026-11-04"
 note = """
@@ -130,7 +130,7 @@ Removed properties 'Almost There' on the raid second stage rows and on Collectiv
 Removed properties 'Finishing Touch' on the raid third stage rows (13 weapons: 'Completed Weapon'; The Eclipse Itself: seven spell focus choices)."""
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Cannith_Reforging_Station"
 read = "2026-11-04"
 note = "The four set-bonus recipes, per item: 1 Lesser Cannith Power Cell plus three plain ingots (Tinker's: Pliable, Metallic, Dense; Magewright's: Glowing, Pliable, Dense; Fabricator's: Dense, Metallic, Glowing; Alchemist's: Metallic, Glowing, Pliable), 1 each, plus the item. Read from icon names (1_Lesser_Cannith_Power_Cell.jpg and so on); the Nearly Finished page gives no cost."
@@ -170,7 +170,7 @@ note = "Whole page read: location (Artificer Workshops and Sharn - Cliffside Doc
 note = "All recipe tables are on this page: Masterminds of Sharn quest items, Masterminds of Sharn raid items, The Soul Splitter, and Secrets of the Artificers set bonuses. The page's second quest-item column is headed Epic; its items are the Legendary versions, recorded at the legendary tier. Each recipe gives one effect of your choice; the page notes most values, especially heroic, need verification. Applied to Resplendant Fury; removes Nearly Finished and adds Insightful Charisma +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Resplendant Fury: Insightful Charisma +3"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -192,7 +192,7 @@ quantity = 1
 note = "Applied to Legendary Resplendant Fury; removes Nearly Finished and adds Insightful Charisma +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Resplendant Fury: Insightful Charisma +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -214,7 +214,7 @@ quantity = 1
 note = "Applied to Resplendant Fury; removes Nearly Finished and adds Insightful Wisdom +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Resplendant Fury: Insightful Wisdom +3"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -236,7 +236,7 @@ quantity = 1
 note = "Applied to Legendary Resplendant Fury; removes Nearly Finished and adds Insightful Wisdom +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Resplendant Fury: Insightful Wisdom +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -258,7 +258,7 @@ quantity = 1
 note = "Applied to Resplendant Fury; removes Nearly Finished and adds Insightful Intelligence +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Resplendant Fury: Insightful Intelligence +3"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -280,7 +280,7 @@ quantity = 1
 note = "Applied to Legendary Resplendant Fury; removes Nearly Finished and adds Insightful Intelligence +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Resplendant Fury: Insightful Intelligence +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -302,7 +302,7 @@ quantity = 1
 note = "Applied to Stygian Wrath; removes Nearly Finished and adds Insightful Charisma +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Stygian Wrath: Insightful Charisma +3"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -324,7 +324,7 @@ quantity = 1
 note = "Applied to Legendary Stygian Wrath; removes Nearly Finished and adds Insightful Charisma +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Stygian Wrath: Insightful Charisma +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -346,7 +346,7 @@ quantity = 1
 note = "Applied to Stygian Wrath; removes Nearly Finished and adds Insightful Wisdom +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Stygian Wrath: Insightful Wisdom +3"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -368,7 +368,7 @@ quantity = 1
 note = "Applied to Legendary Stygian Wrath; removes Nearly Finished and adds Insightful Wisdom +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Stygian Wrath: Insightful Wisdom +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -390,7 +390,7 @@ quantity = 1
 note = "Applied to Stygian Wrath; removes Nearly Finished and adds Insightful Intelligence +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Stygian Wrath: Insightful Intelligence +3"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -412,7 +412,7 @@ quantity = 1
 note = "Applied to Legendary Stygian Wrath; removes Nearly Finished and adds Insightful Intelligence +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Stygian Wrath: Insightful Intelligence +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -434,7 +434,7 @@ quantity = 1
 note = "Applied to Black Satin Waist; removes Nearly Finished and adds Quality Charisma +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Black Satin Waist: Quality Charisma +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -456,7 +456,7 @@ quantity = 1
 note = "Applied to Legendary Black Satin Waist; removes Nearly Finished and adds Quality Charisma +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Black Satin Waist: Quality Charisma +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -478,7 +478,7 @@ quantity = 1
 note = "Applied to Black Satin Waist; removes Nearly Finished and adds Quality Intelligence +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Black Satin Waist: Quality Intelligence +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -500,7 +500,7 @@ quantity = 1
 note = "Applied to Legendary Black Satin Waist; removes Nearly Finished and adds Quality Intelligence +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Black Satin Waist: Quality Intelligence +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -522,7 +522,7 @@ quantity = 1
 note = "Applied to Black Satin Waist; removes Nearly Finished and adds Quality Wisdom +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Black Satin Waist: Quality Wisdom +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -544,7 +544,7 @@ quantity = 1
 note = "Applied to Legendary Black Satin Waist; removes Nearly Finished and adds Quality Wisdom +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Black Satin Waist: Quality Wisdom +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -566,7 +566,7 @@ quantity = 1
 note = "Applied to Celestial Amethyst Ring; removes Nearly Finished and adds Strength +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Amethyst Ring: Strength +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -588,7 +588,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Amethyst Ring; removes Nearly Finished and adds Strength +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Amethyst Ring: Strength +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -610,7 +610,7 @@ quantity = 1
 note = "Applied to Celestial Amethyst Ring; removes Nearly Finished and adds Intelligence +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Amethyst Ring: Intelligence +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -632,7 +632,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Amethyst Ring; removes Nearly Finished and adds Intelligence +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Amethyst Ring: Intelligence +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -654,7 +654,7 @@ quantity = 1
 note = "Applied to Celestial Amethyst Ring; removes Nearly Finished and adds Charisma +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Amethyst Ring: Charisma +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -676,7 +676,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Amethyst Ring; removes Nearly Finished and adds Charisma +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Amethyst Ring: Charisma +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -698,7 +698,7 @@ quantity = 1
 note = "Applied to Celestial Emerald Ring; removes Nearly Finished and adds Constitution +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Emerald Ring: Constitution +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -720,7 +720,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Emerald Ring; removes Nearly Finished and adds Constitution +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Emerald Ring: Constitution +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -742,7 +742,7 @@ quantity = 1
 note = "Applied to Celestial Emerald Ring; removes Nearly Finished and adds Strength +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Emerald Ring: Strength +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -764,7 +764,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Emerald Ring; removes Nearly Finished and adds Strength +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Emerald Ring: Strength +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -786,7 +786,7 @@ quantity = 1
 note = "Applied to Celestial Emerald Ring; removes Nearly Finished and adds Wisdom +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Emerald Ring: Wisdom +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -808,7 +808,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Emerald Ring; removes Nearly Finished and adds Wisdom +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Emerald Ring: Wisdom +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -830,7 +830,7 @@ quantity = 1
 note = "Applied to Celestial Sapphire Ring; removes Nearly Finished and adds Dexterity +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Sapphire Ring: Dexterity +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -852,7 +852,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Sapphire Ring; removes Nearly Finished and adds Dexterity +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Sapphire Ring: Dexterity +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -874,7 +874,7 @@ quantity = 1
 note = "Applied to Celestial Sapphire Ring; removes Nearly Finished and adds Intelligence +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Sapphire Ring: Intelligence +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -896,7 +896,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Sapphire Ring; removes Nearly Finished and adds Intelligence +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Sapphire Ring: Intelligence +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -918,7 +918,7 @@ quantity = 1
 note = "Applied to Celestial Sapphire Ring; removes Nearly Finished and adds Constitution +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Sapphire Ring: Constitution +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -940,7 +940,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Sapphire Ring; removes Nearly Finished and adds Constitution +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Sapphire Ring: Constitution +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -962,7 +962,7 @@ quantity = 1
 note = "Applied to Celestial Ruby Ring; removes Nearly Finished and adds Strength +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Ruby Ring: Strength +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -984,7 +984,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Ruby Ring; removes Nearly Finished and adds Strength +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Ruby Ring: Strength +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1006,7 +1006,7 @@ quantity = 1
 note = "Applied to Celestial Ruby Ring; removes Nearly Finished and adds Dexterity +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Ruby Ring: Dexterity +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1028,7 +1028,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Ruby Ring; removes Nearly Finished and adds Dexterity +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Ruby Ring: Dexterity +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1050,7 +1050,7 @@ quantity = 1
 note = "Applied to Celestial Ruby Ring; removes Nearly Finished and adds Intelligence +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Ruby Ring: Intelligence +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1072,7 +1072,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Ruby Ring; removes Nearly Finished and adds Intelligence +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Ruby Ring: Intelligence +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1094,7 +1094,7 @@ quantity = 1
 note = "Applied to Celestial Topaz Ring; removes Nearly Finished and adds Intelligence +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Topaz Ring: Intelligence +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1116,7 +1116,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Topaz Ring; removes Nearly Finished and adds Intelligence +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Topaz Ring: Intelligence +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1138,7 +1138,7 @@ quantity = 1
 note = "Applied to Celestial Topaz Ring; removes Nearly Finished and adds Wisdom +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Topaz Ring: Wisdom +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1160,7 +1160,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Topaz Ring; removes Nearly Finished and adds Wisdom +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Topaz Ring: Wisdom +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1182,7 +1182,7 @@ quantity = 1
 note = "Applied to Celestial Topaz Ring; removes Nearly Finished and adds Charisma +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Celestial Topaz Ring: Charisma +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1204,7 +1204,7 @@ quantity = 1
 note = "Applied to Legendary Celestial Topaz Ring; removes Nearly Finished and adds Charisma +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Celestial Topaz Ring: Charisma +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1226,7 +1226,7 @@ quantity = 1
 note = "Applied to The Shattered Onyx; removes Nearly Finished and adds Insightful Charisma +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "The Shattered Onyx: Insightful Charisma +3"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1248,7 +1248,7 @@ quantity = 1
 note = "Applied to The Legendary Shattered Onyx; removes Nearly Finished and adds Insightful Charisma +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "The Legendary Shattered Onyx: Insightful Charisma +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1270,7 +1270,7 @@ quantity = 1
 note = "Applied to The Shattered Onyx; removes Nearly Finished and adds Insightful Wisdom +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "The Shattered Onyx: Insightful Wisdom +3"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1292,7 +1292,7 @@ quantity = 1
 note = "Applied to The Legendary Shattered Onyx; removes Nearly Finished and adds Insightful Wisdom +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "The Legendary Shattered Onyx: Insightful Wisdom +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1314,7 +1314,7 @@ quantity = 1
 note = "Applied to The Shattered Onyx; removes Nearly Finished and adds Insightful Intelligence +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "The Shattered Onyx: Insightful Intelligence +3"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1336,7 +1336,7 @@ quantity = 1
 note = "Applied to The Legendary Shattered Onyx; removes Nearly Finished and adds Insightful Intelligence +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "The Legendary Shattered Onyx: Insightful Intelligence +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1358,7 +1358,7 @@ quantity = 1
 note = "Applied to Collective Sight; removes Nearly Finished and adds Strength +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Strength +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1380,7 +1380,7 @@ quantity = 1
 note = "Applied to Legendary Collective Sight; removes Nearly Finished and adds Strength +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Strength +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1402,7 +1402,7 @@ quantity = 1
 note = "Applied to Collective Sight; removes Nearly Finished and adds Dexterity +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Dexterity +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1424,7 +1424,7 @@ quantity = 1
 note = "Applied to Legendary Collective Sight; removes Nearly Finished and adds Dexterity +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Dexterity +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1446,7 +1446,7 @@ quantity = 1
 note = "Applied to Collective Sight; removes Nearly Finished and adds Constitution +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Constitution +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1468,7 +1468,7 @@ quantity = 1
 note = "Applied to Legendary Collective Sight; removes Nearly Finished and adds Constitution +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Constitution +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1490,7 +1490,7 @@ quantity = 1
 note = "Applied to Collective Sight; removes Nearly Finished and adds Intelligence +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Intelligence +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1512,7 +1512,7 @@ quantity = 1
 note = "Applied to Legendary Collective Sight; removes Nearly Finished and adds Intelligence +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Intelligence +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1534,7 +1534,7 @@ quantity = 1
 note = "Applied to Collective Sight; removes Nearly Finished and adds Wisdom +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Wisdom +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1556,7 +1556,7 @@ quantity = 1
 note = "Applied to Legendary Collective Sight; removes Nearly Finished and adds Wisdom +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Wisdom +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1578,7 +1578,7 @@ quantity = 1
 note = "Applied to Collective Sight; removes Nearly Finished and adds Charisma +8. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Charisma +8"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1600,7 +1600,7 @@ quantity = 1
 note = "Applied to Legendary Collective Sight; removes Nearly Finished and adds Charisma +13. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Charisma +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1622,13 +1622,13 @@ quantity = 1
 note = "Applied to Collective Sight; removes Almost There and adds Insightful Strength +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Insightful Strength +3"
 tier = "heroic"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe]]
 note = "Applied to Legendary Collective Sight; removes Almost There and adds Insightful Strength +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Insightful Strength +6"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Reforged Glowing Ingot"
@@ -1642,13 +1642,13 @@ quantity = 1
 note = "Applied to Collective Sight; removes Almost There and adds Insightful Dexterity +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Insightful Dexterity +3"
 tier = "heroic"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe]]
 note = "Applied to Legendary Collective Sight; removes Almost There and adds Insightful Dexterity +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Insightful Dexterity +6"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Reforged Glowing Ingot"
@@ -1662,13 +1662,13 @@ quantity = 1
 note = "Applied to Collective Sight; removes Almost There and adds Insightful Constitution +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Insightful Constitution +3"
 tier = "heroic"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe]]
 note = "Applied to Legendary Collective Sight; removes Almost There and adds Insightful Constitution +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Insightful Constitution +6"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Reforged Glowing Ingot"
@@ -1682,13 +1682,13 @@ quantity = 1
 note = "Applied to Collective Sight; removes Almost There and adds Insightful Intelligence +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Insightful Intelligence +3"
 tier = "heroic"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe]]
 note = "Applied to Legendary Collective Sight; removes Almost There and adds Insightful Intelligence +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Insightful Intelligence +6"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Reforged Glowing Ingot"
@@ -1702,13 +1702,13 @@ quantity = 1
 note = "Applied to Collective Sight; removes Almost There and adds Insightful Wisdom +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Insightful Wisdom +3"
 tier = "heroic"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe]]
 note = "Applied to Legendary Collective Sight; removes Almost There and adds Insightful Wisdom +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Insightful Wisdom +6"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Reforged Glowing Ingot"
@@ -1722,13 +1722,13 @@ quantity = 1
 note = "Applied to Collective Sight; removes Almost There and adds Insightful Charisma +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Collective Sight: Insightful Charisma +3"
 tier = "heroic"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe]]
 note = "Applied to Legendary Collective Sight; removes Almost There and adds Insightful Charisma +6. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Collective Sight: Insightful Charisma +6"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Reforged Glowing Ingot"
@@ -1745,7 +1745,7 @@ Applied to The Cornerstone Champion; removes Nearly Finished and adds Quality St
 Offers Quality Strength +3, Quality Dexterity +3 or Quality Wisdom +3. Cost: Dampening Alloy, Caustic Compound, Stabilizing Compound, 250 Threads of Fate."""
 option = "The Cornerstone Champion: Quality Strength +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1767,7 +1767,7 @@ quantity = 250
 note = "Applied to The Cornerstone Champion; removes Nearly Finished and adds Quality Dexterity +3. Cost materials, melted at a Cannith Melting Station: Iron Defender Rivets, Iron Defender Claws, Worker Drone Actuators, Worker Drone Platings, Shield Guardian Gyroscopes, Shield Guardian Cores, Magefire Cannon Parts, Magefire Cannon Cores (no quantities given). Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Cornerstone Champion: Quality Dexterity +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1789,7 +1789,7 @@ quantity = 250
 note = "Applied to The Cornerstone Champion; removes Nearly Finished and adds Quality Wisdom +3. Cost materials, melted at a Cannith Melting Station: Iron Defender Rivets, Iron Defender Claws, Worker Drone Actuators, Worker Drone Platings, Shield Guardian Gyroscopes, Shield Guardian Cores, Magefire Cannon Parts, Magefire Cannon Cores (no quantities given). Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Cornerstone Champion: Quality Wisdom +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1811,7 +1811,7 @@ quantity = 250
 note = "Applied to Silver Dragonscale Capelet; removes Nearly Finished and adds Insightful Strength +6. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Silver Dragonscale Capelet: Insightful Strength +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1833,7 +1833,7 @@ quantity = 250
 note = "Applied to Silver Dragonscale Capelet; removes Nearly Finished and adds Insightful Dexterity +6. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Silver Dragonscale Capelet: Insightful Dexterity +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1855,7 +1855,7 @@ quantity = 250
 note = "Applied to Silver Dragonscale Capelet; removes Nearly Finished and adds Insightful Intelligence +6. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Silver Dragonscale Capelet: Insightful Intelligence +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1877,7 +1877,7 @@ quantity = 250
 note = "Applied to Silver Dragonscale Helmet; removes Nearly Finished and adds Insightful Strength +6. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Silver Dragonscale Helmet: Insightful Strength +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1899,7 +1899,7 @@ quantity = 250
 note = "Applied to Silver Dragonscale Helmet; removes Nearly Finished and adds Insightful Dexterity +6. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Silver Dragonscale Helmet: Insightful Dexterity +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1921,7 +1921,7 @@ quantity = 250
 note = "Applied to Silver Dragonscale Helmet; removes Nearly Finished and adds Insightful Intelligence +6. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Silver Dragonscale Helmet: Insightful Intelligence +6"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -1943,7 +1943,7 @@ quantity = 250
 note = "Applied to Wildwood Wrists; removes Nearly Finished and adds Intelligence +13. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Wildwood Wrists: Intelligence +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1965,7 +1965,7 @@ quantity = 250
 note = "Applied to Wildwood Wrists; removes Nearly Finished and adds Wisdom +13. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Wildwood Wrists: Wisdom +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -1987,7 +1987,7 @@ quantity = 250
 note = "Applied to Wildwood Wrists; removes Nearly Finished and adds Dexterity +13. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Wildwood Wrists: Dexterity +13"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2010,7 +2010,7 @@ grants_slot = "purple"
 note = "Applied to Fetters of the Forgewraith; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Fetters of the Forgewraith: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2033,7 +2033,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to Fetters of the Forgewraith; removes Almost There and adds Fetters of Unreality. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Fetters of the Forgewraith: Fetters of Unreality"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2047,14 +2047,14 @@ quantity = 250
 note = "Applied to Fetters of the Forgewraith; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Fetters of the Forgewraith: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to Hoarfrost, Herald of the Bitter Ice; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Hoarfrost, Herald of the Bitter Ice: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2077,7 +2077,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to Hoarfrost, Herald of the Bitter Ice; removes Almost There and adds Fetters of Unreality. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Hoarfrost, Herald of the Bitter Ice: Fetters of Unreality"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2091,14 +2091,14 @@ quantity = 250
 note = "Applied to Hoarfrost, Herald of the Bitter Ice; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Hoarfrost, Herald of the Bitter Ice: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to The Hallowed Splinters; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Hallowed Splinters: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2121,7 +2121,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Hallowed Splinters; removes Almost There and adds Conjure Radiant Bolt. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Hallowed Splinters: Conjure Radiant Bolt"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2135,14 +2135,14 @@ quantity = 250
 note = "Applied to The Hallowed Splinters; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Hallowed Splinters: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to The Labrythine Edge; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Labrythine Edge: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2165,7 +2165,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Labrythine Edge; removes Almost There and adds Fetters of Unreality. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Labrythine Edge: Fetters of Unreality"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2179,14 +2179,14 @@ quantity = 250
 note = "Applied to The Labrythine Edge; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Labrythine Edge: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to The Fractured Elegance; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Fractured Elegance: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2209,7 +2209,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Fractured Elegance; removes Almost There and adds Sovereign Vorpal. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Fractured Elegance: Sovereign Vorpal"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2223,14 +2223,14 @@ quantity = 250
 note = "Applied to The Fractured Elegance; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Fractured Elegance: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to Untold, Crack in the Sky; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Untold, Crack in the Sky: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2253,7 +2253,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to Untold, Crack in the Sky; removes Almost There and adds Armor-Piercing 21%. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Untold, Crack in the Sky: Armor-Piercing 21%"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2267,14 +2267,14 @@ quantity = 250
 note = "Applied to Untold, Crack in the Sky; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Untold, Crack in the Sky: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to The Everstorm, Maelstrom Courser; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Everstorm, Maelstrom Courser: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2297,7 +2297,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Everstorm, Maelstrom Courser; removes Almost There and adds Utter Disintegration. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Everstorm, Maelstrom Courser: Utter Disintegration"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2311,14 +2311,14 @@ quantity = 250
 note = "Applied to The Everstorm, Maelstrom Courser; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Everstorm, Maelstrom Courser: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to The Wide Open Sky; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Wide Open Sky: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2341,7 +2341,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Wide Open Sky; removes Almost There and adds Aligned. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Wide Open Sky: Aligned"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2355,14 +2355,14 @@ quantity = 250
 note = "Applied to The Wide Open Sky; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Wide Open Sky: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to Stickerclick, the Bitter Hail of Bolts; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Stickerclick, the Bitter Hail of Bolts: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2385,7 +2385,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to Stickerclick, the Bitter Hail of Bolts; removes Almost There and adds Fetters of Unreality. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Stickerclick, the Bitter Hail of Bolts: Fetters of Unreality"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2399,14 +2399,14 @@ quantity = 250
 note = "Applied to Stickerclick, the Bitter Hail of Bolts; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Stickerclick, the Bitter Hail of Bolts: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to Constellation, Cursed Blade; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Constellation, Cursed Blade: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2429,7 +2429,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to Constellation, Cursed Blade; removes Almost There and adds Fetters of Unreality. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Constellation, Cursed Blade: Fetters of Unreality"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2443,14 +2443,14 @@ quantity = 250
 note = "Applied to Constellation, Cursed Blade; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Constellation, Cursed Blade: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to The Shattered Hilt of Constellation; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Shattered Hilt of Constellation: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2473,7 +2473,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Shattered Hilt of Constellation; removes Almost There and adds Fetters of Unreality. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Shattered Hilt of Constellation: Fetters of Unreality"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2487,14 +2487,14 @@ quantity = 250
 note = "Applied to The Shattered Hilt of Constellation; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Shattered Hilt of Constellation: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
 note = "Applied to The Broken Blade of Constellation; removes Nearly Finished and adds Purple Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Broken Blade of Constellation: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2517,7 +2517,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Broken Blade of Constellation; removes Almost There and adds Fetters of Unreality. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Broken Blade of Constellation: Fetters of Unreality"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2531,7 +2531,7 @@ quantity = 250
 note = "Applied to The Broken Blade of Constellation; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Broken Blade of Constellation: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
@@ -2541,7 +2541,7 @@ Applied to The Eclipse Itself; removes Nearly Finished and adds Purple Augment S
 Adds a Purple Augment Slot and an Orange Augment Slot, then Almost There (the other raid weapons add the Purple slot only)."""
 option = "The Eclipse Itself: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2564,7 +2564,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Eclipse Itself; removes Almost There and adds Combustion +148 and Fire Lore +22%. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Combustion +148 and Fire Lore +22%"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2579,7 +2579,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Eclipse Itself; removes Almost There and adds Glaciation +148 and Ice Lore +22%. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Glaciation +148 and Ice Lore +22%"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2594,7 +2594,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Eclipse Itself; removes Almost There and adds Magnetism +148 and Lightning Lore +22%. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Magnetism +148 and Lightning Lore +22%"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2609,7 +2609,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Eclipse Itself; removes Almost There and adds Corrosion +148 and Acid Lore +22%. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Corrosion +148 and Acid Lore +22%"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2624,7 +2624,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Eclipse Itself; removes Almost There and adds Nullification +148 and Void Lore +22%. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Nullification +148 and Void Lore +22%"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2639,7 +2639,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Eclipse Itself; removes Almost There and adds Devotion +148 and Healing Lore +22%. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Devotion +148 and Healing Lore +22%"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2654,7 +2654,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Eclipse Itself; removes Almost There and adds Impulse +148 and Kinetic Lore +22%. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Impulse +148 and Kinetic Lore +22%"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2669,7 +2669,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to The Eclipse Itself; removes Almost There and adds Resonance +148 and Sonic Lore +22%. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Resonance +148 and Sonic Lore +22%"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2683,43 +2683,43 @@ quantity = 250
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Abjuration Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Abjuration Focus +8"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Conjuration Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Conjuration Focus +8"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Enchantment Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Enchantment Focus +8"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Evocation Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Evocation Focus +8"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Illusion Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Illusion Focus +8"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Necromancy Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Necromancy Focus +8"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Transmutation Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Transmutation Focus +8"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 grants_slot = "purple"
@@ -2729,7 +2729,7 @@ Applied to Baz'Morath, the Curator of Decay; removes Nearly Finished and adds Pu
 Materials: 25 Iron Defender Rivets (the other raid items take 35), 25 Claws, 30 Actuators, 45 Platings, 45 Gyroscopes, 30 Cores, 35 Parts, 25 Cannon Cores."""
 option = "Baz'Morath, the Curator of Decay: Purple Augment Slot"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -2752,7 +2752,7 @@ grants_slot = "crafting: finishing touch"
 note = "Applied to Baz'Morath, the Curator of Decay; removes Almost There and adds Fetters of Unreality. Also adds Finishing Touch. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 45 Worker Drone Actuators, 30 Worker Drone Platings, 30 Shield Guardian Gyroscopes, 45 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Baz'Morath, the Curator of Decay: Fetters of Unreality"
 tier = "legendary"
-step = "Almost There"
+recipe_group = "Almost There"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -2766,13 +2766,13 @@ quantity = 250
 note = "Applied to Baz'Morath, the Curator of Decay; removes Finishing Touch and adds Completed Weapon. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "Baz'Morath, the Curator of Decay: Completed Weapon"
 tier = "legendary"
-step = "Finishing Touch"
+recipe_group = "Finishing Touch"
 
 [[recipe]]
 note = "Applied to Cloak of Balance; removes Nearly Finished and adds Quality Strength +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Cloak of Balance: Quality Strength +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2794,7 +2794,7 @@ quantity = 1
 note = "Applied to Legendary Cloak of Balance; removes Nearly Finished and adds Quality Strength +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Cloak of Balance: Quality Strength +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2816,7 +2816,7 @@ quantity = 1
 note = "Applied to Cloak of Balance; removes Nearly Finished and adds Quality Dexterity +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Cloak of Balance: Quality Dexterity +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2838,7 +2838,7 @@ quantity = 1
 note = "Applied to Legendary Cloak of Balance; removes Nearly Finished and adds Quality Dexterity +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Cloak of Balance: Quality Dexterity +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2860,7 +2860,7 @@ quantity = 1
 note = "Applied to Cloak of Balance; removes Nearly Finished and adds Quality Constitution +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Cloak of Balance: Quality Constitution +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2882,7 +2882,7 @@ quantity = 1
 note = "Applied to Legendary Cloak of Balance; removes Nearly Finished and adds Quality Constitution +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Cloak of Balance: Quality Constitution +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2904,7 +2904,7 @@ quantity = 1
 note = "Applied to Concentrated Chaos; removes Nearly Finished and adds Quality Intelligence +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Concentrated Chaos: Quality Intelligence +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2926,7 +2926,7 @@ quantity = 1
 note = "Applied to Legendary Concentrated Chaos; removes Nearly Finished and adds Quality Intelligence +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Concentrated Chaos: Quality Intelligence +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2948,7 +2948,7 @@ quantity = 1
 note = "Applied to Concentrated Chaos; removes Nearly Finished and adds Quality Wisdom +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Concentrated Chaos: Quality Wisdom +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2970,7 +2970,7 @@ quantity = 1
 note = "Applied to Legendary Concentrated Chaos; removes Nearly Finished and adds Quality Wisdom +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Concentrated Chaos: Quality Wisdom +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -2992,7 +2992,7 @@ quantity = 1
 note = "Applied to Concentrated Chaos; removes Nearly Finished and adds Quality Charisma +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Concentrated Chaos: Quality Charisma +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -3014,7 +3014,7 @@ quantity = 1
 note = "Applied to Legendary Concentrated Chaos; removes Nearly Finished and adds Quality Charisma +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 50 Shield Guardian Cores, 5 Shield Guardian Gyroscopes, 50 Worker Drone Actuators, 5 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Concentrated Chaos: Quality Charisma +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Dampening Alloy"
@@ -3036,7 +3036,7 @@ quantity = 1
 note = "Applied to Solid Sound; removes Nearly Finished and adds Quality Intelligence +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Solid Sound: Quality Intelligence +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3058,7 +3058,7 @@ quantity = 1
 note = "Applied to Legendary Solid Sound; removes Nearly Finished and adds Quality Intelligence +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Solid Sound: Quality Intelligence +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3080,7 +3080,7 @@ quantity = 1
 note = "Applied to Solid Sound; removes Nearly Finished and adds Quality Wisdom +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Solid Sound: Quality Wisdom +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3102,7 +3102,7 @@ quantity = 1
 note = "Applied to Legendary Solid Sound; removes Nearly Finished and adds Quality Wisdom +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Solid Sound: Quality Wisdom +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3124,7 +3124,7 @@ quantity = 1
 note = "Applied to Solid Sound; removes Nearly Finished and adds Quality Charisma +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Solid Sound: Quality Charisma +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3146,7 +3146,7 @@ quantity = 1
 note = "Applied to Legendary Solid Sound; removes Nearly Finished and adds Quality Charisma +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Solid Sound: Quality Charisma +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3168,7 +3168,7 @@ quantity = 1
 note = "Applied to Sunken Chains; removes Nearly Finished and adds Quality Strength +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Sunken Chains: Quality Strength +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3190,7 +3190,7 @@ quantity = 1
 note = "Applied to Legendary Sunken Chains; removes Nearly Finished and adds Quality Strength +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Sunken Chains: Quality Strength +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3212,7 +3212,7 @@ quantity = 1
 note = "Applied to Sunken Chains; removes Nearly Finished and adds Quality Dexterity +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Sunken Chains: Quality Dexterity +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3234,7 +3234,7 @@ quantity = 1
 note = "Applied to Legendary Sunken Chains; removes Nearly Finished and adds Quality Dexterity +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Sunken Chains: Quality Dexterity +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3256,7 +3256,7 @@ quantity = 1
 note = "Applied to Sunken Chains; removes Nearly Finished and adds Quality Intelligence +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Sunken Chains: Quality Intelligence +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3278,7 +3278,7 @@ quantity = 1
 note = "Applied to Legendary Sunken Chains; removes Nearly Finished and adds Quality Intelligence +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Sunken Chains: Quality Intelligence +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3300,7 +3300,7 @@ quantity = 1
 note = "Applied to Sunken Slippers; removes Nearly Finished and adds Quality Intelligence +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Sunken Slippers: Quality Intelligence +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3322,7 +3322,7 @@ quantity = 1
 note = "Applied to Legendary Sunken Slippers; removes Nearly Finished and adds Quality Intelligence +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Sunken Slippers: Quality Intelligence +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3344,7 +3344,7 @@ quantity = 1
 note = "Applied to Sunken Slippers; removes Nearly Finished and adds Quality Wisdom +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Sunken Slippers: Quality Wisdom +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3366,7 +3366,7 @@ quantity = 1
 note = "Applied to Legendary Sunken Slippers; removes Nearly Finished and adds Quality Wisdom +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Sunken Slippers: Quality Wisdom +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3388,7 +3388,7 @@ quantity = 1
 note = "Applied to Sunken Slippers; removes Nearly Finished and adds Quality Charisma +1. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Sunken Slippers: Quality Charisma +1"
 tier = "heroic"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3410,7 +3410,7 @@ quantity = 1
 note = "Applied to Legendary Sunken Slippers; removes Nearly Finished and adds Quality Charisma +3. Cost materials, melted at a Cannith Melting Station: 20 Iron Defender Claws, 25 Iron Defender Rivets, 20 Magefire Cannon Cores, 25 Magefire Cannon Parts, 5 Shield Guardian Cores, 50 Shield Guardian Gyroscopes, 5 Worker Drone Actuators, 50 Worker Drone Platings. Maetrim has no augment family for this system."
 option = "Legendary Sunken Slippers: Quality Charisma +3"
 tier = "legendary"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3435,7 +3435,7 @@ Secrets of the Artificers pack. Completing the Nearly Finished recipe on both Ti
 Awaken Set Bonus on each of Tinker's Gloves and Tinker's Goggles (two recipes, one per item, 'Both items in a set must be upgraded to unlock the set bonus'); effect applied: Tinker's Finesse. Per item the Reforging Station takes the item, 1 each of Pliable Ingot, Metallic Ingot, Dense Ingot (plain ingots) and 1 Lesser Cannith Power Cell. Items change from Bound to Account to Bound to Character."""
 option = "Tinker's Set"
 tier = "any"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Lesser Cannith Power Cell"
@@ -3448,7 +3448,7 @@ Secrets of the Artificers pack. Completing the Nearly Finished recipe on both Ma
 Awaken Set Bonus on each of Magewright's Cloak and Magewright's Spectacles (two recipes, one per item, 'Both items in a set must be upgraded to unlock the set bonus'); effect applied: Magewright's Expertise. Per item the Reforging Station takes the item, 1 each of Glowing Ingot, Pliable Ingot, Dense Ingot (plain ingots) and 1 Lesser Cannith Power Cell. Items change from Bound to Account to Bound to Character."""
 option = "Magewright's Set"
 tier = "any"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Lesser Cannith Power Cell"
@@ -3461,7 +3461,7 @@ Secrets of the Artificers pack. Completing the Nearly Finished recipe on both Fa
 Awaken Set Bonus on each of Fabricator's Bracers and Fabricator's Gauntlets (two recipes, one per item, 'Both items in a set must be upgraded to unlock the set bonus'); effect applied: Fabricator's Ingenuity. Per item the Reforging Station takes the item, 1 each of Dense Ingot, Metallic Ingot, Glowing Ingot (plain ingots) and 1 Lesser Cannith Power Cell. Items change from Bound to Account to Bound to Character."""
 option = "Fabricator's Set"
 tier = "any"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Lesser Cannith Power Cell"
@@ -3474,7 +3474,7 @@ Secrets of the Artificers pack. Completing the Nearly Finished recipe on both Al
 Awaken Set Bonus on each of Alchemist's Pendant and Alchemist's Crown (two recipes, one per item, 'Both items in a set must be upgraded to unlock the set bonus'); effect applied: Alchemist's Lore. Per item the Reforging Station takes the item, 1 each of Metallic Ingot, Glowing Ingot, Pliable Ingot (plain ingots) and 1 Lesser Cannith Power Cell. Items change from Bound to Account to Bound to Character."""
 option = "Alchemist's Set"
 tier = "any"
-step = "Nearly Finished"
+recipe_group = "Nearly Finished"
 
 [[recipe.ingredient]]
 ingredient = "Lesser Cannith Power Cell"

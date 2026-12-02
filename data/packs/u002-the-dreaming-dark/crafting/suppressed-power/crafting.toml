@@ -23,19 +23,19 @@ Makes Crystal Disc of Dreams (from shards).
 
 Makes Crystal Disc of Dreams (purchase)."""
 
-[[step]]
+[[recipe_group]]
 name = "Ioun Stone upgrade"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Crystal Disc of Dreams"
 quantity = 1
 
-[[step]]
+[[recipe_group]]
 name = "Suppressed Power"
 slot = "crafting: suppressed power"
 
-[[step.cost]]
+[[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Crystal Disc of Dreams"
 quantity = 1
@@ -46,7 +46,7 @@ read = "2026-11-04"
 note = "Whole page read: overview (crafting station at the end of The Dreaming Dark; the quest must be completed each time to access it), essences/shards/discs and where the essences drop, the 9-row combinations table, Ioun Stone upgrades (10 rows), The Mindsunder item upgrades (9 rows), The Reaver's Fate upgrade (Dreamspitter), and two developer quotes. Essence sources: Eye of the Titan (Horrors, Nightmares), Reclaiming Memories (Horrors, Phantasms), Raiding the Giants' Vault (Horrors, Torments), Mining for Ancient Secrets (Horrors, Torments). Not stated: level, favor, pack or feat gate; the quantity of the Ioun Stone (taken as 1)."
 
 [[citation]]
-field = "step"
+field = "recipe_group"
 url = "https://ddowiki.com/page/Dreamforge"
 read = "2026-11-04"
 note = """
@@ -281,7 +281,7 @@ Upgrades Dark Blue Ioun Stone (drag it onto the crafting menu): loses Spot +3, L
 Effects lost: Spot +3, Listen +3. Effects gained: Spot +15, Listen +15."""
 option = "Dark Blue Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Dark Blue Ioun Stone (unsuppressed)"
@@ -297,7 +297,7 @@ Upgrades Deep Red Ioun Stone (drag it onto the crafting menu): loses Dexterity +
 Effects lost: Dexterity +2. Effects gained: Dexterity +6, Dexterity Skills - Exceptional Bonus +2."""
 option = "Deep Red Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Deep Red Ioun Stone (unsuppressed)"
@@ -313,7 +313,7 @@ Upgrades Dusty Rose Ioun Stone (drag it onto the crafting menu): loses Protectio
 Effects lost: Protection +1. Effects gained: Protection +5."""
 option = "Dusty Rose Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Dusty Rose Ioun Stone (unsuppressed)"
@@ -329,7 +329,7 @@ Upgrades Incandescent Blue Ioun Stone (drag it onto the crafting menu): loses Wi
 Effects lost: Wisdom +2. Effects gained: Wisdom +6, Wisdom Skills - Exceptional Bonus +2."""
 option = "Incandescent Blue Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Incandescent Blue Ioun Stone (unsuppressed)"
@@ -345,7 +345,7 @@ Upgrades Pale Blue Ioun Stone (drag it onto the crafting menu): loses Strength +
 Effects lost: Strength +2. Effects gained: Strength +6, Strength Skills - Exceptional Bonus +2."""
 option = "Pale Blue Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Pale Blue Ioun Stone (unsuppressed)"
@@ -361,7 +361,7 @@ Upgrades Pale Lavender Ioun Stone (drag it onto the crafting menu): loses Spell 
 Effects lost: Spell Absorption - 20 Charges, No Recharges. Effects gained: Spell Absorption - 50 Charges (Recharged/Day: 15)."""
 option = "Pale Lavender Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Pale Lavender Ioun Stone (unsuppressed)"
@@ -377,7 +377,7 @@ Upgrades Pink and Green Ioun Stone (drag it onto the crafting menu): loses Chari
 Effects lost: Charisma +2. Effects gained: Charisma +6, Charisma Skills - Exceptional Bonus +2."""
 option = "Pink and Green Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Pink and Green Ioun Stone (unsuppressed)"
@@ -393,7 +393,7 @@ Upgrades Pink Ioun Stone (drag it onto the crafting menu): loses Constitution +2
 Effects lost: Constitution +2. Effects gained: Constitution +6, Constitution Skills - Exceptional Bonus +2."""
 option = "Pink Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Pink Ioun Stone (unsuppressed)"
@@ -409,7 +409,7 @@ Upgrades Scarlet and Blue Ioun Stone (drag it onto the crafting menu): loses Int
 Effects lost: Intelligence +2. Effects gained: Intelligence +6, Intelligence Skills - Exceptional Bonus +2."""
 option = "Scarlet and Blue Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Scarlet and Blue Ioun Stone (unsuppressed)"
@@ -425,7 +425,7 @@ Upgrades Vibrant Purple Ioun Stone (drag it onto the crafting menu): loses Power
 Effects lost: Power III. Effects gained: Archmagi, Spell Penetration III."""
 option = "Vibrant Purple Ioun Stone upgrade"
 tier = "heroic"
-step = "Ioun Stone upgrade"
+recipe_group = "Ioun Stone upgrade"
 
 [[recipe.item]]
 name = "Vibrant Purple Ioun Stone (unsuppressed)"
@@ -441,7 +441,7 @@ Unlocks the Suppressed Power of Death's Touch (Sickle; Spellcasting Implement +1
 Sickle. Effects lost: none listed. Effects gained: Unholy Burst, Necromancy Focus II."""
 option = "Death's Touch upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Death's Touch"
@@ -454,7 +454,7 @@ Unlocks the Suppressed Power of Dream Edge (Kama; +5 Enhancement Bonus, Maiming,
 Kama. Effects lost: none listed. Effects gained: Lesser Vampirism."""
 option = "Dream Edge upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Dream Edge"
@@ -467,7 +467,7 @@ Unlocks the Suppressed Power of Elocator's Habiliment (Splint Mail; +5 Enhanceme
 Splint Mail. Effects lost: none listed. Effects gained: Greater Nimbleness."""
 option = "Elocator's Habiliment upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Elocator's Habiliment"
@@ -480,7 +480,7 @@ Unlocks the Suppressed Power of Gloves of Titan's Grip (Gloves; Titan's Grip (3 
 Gloves. Effects lost: none listed. Effects gained: Reconstruction +84, Repair Lore V, Repair Systems."""
 option = "Gloves of Titan's Grip upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Gloves of Titan's Grip"
@@ -493,7 +493,7 @@ Unlocks the Suppressed Power of Light and Darkness (Large Shield; +5 Enhancement
 Large Shield. Effects lost: none listed. Effects gained: DR 5/Epic, Bashing."""
 option = "Light and Darkness upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Light and Darkness"
@@ -506,7 +506,7 @@ Unlocks the Suppressed Power of Quorforged Docent of Battle (Docent; +5 Enhancem
 Docent. Effects lost: Improved False Life. Effects gained: Superior False Life, Vitality +20."""
 option = "Quorforged Docent of Battle upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Quorforged Docent of Battle"
@@ -519,7 +519,7 @@ Unlocks the Suppressed Power of Rahl's Might (Quarterstaff; +5 Enhancement Bonus
 Quarterstaff. Effects lost: 1Axiomatic, 2Bleed, 3Force, 4Impact, 5Shock. Effects gained: 1Axiomatic Burst, 2Puncturing, 3Force Burst, 4Maiming, 5Shocking Burst."""
 option = "Rahl's Might upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Rahl's Might"
@@ -532,7 +532,7 @@ Unlocks the Suppressed Power of Regalia of the Phoenix (Robe; Greater Inferno (3
 Robe. Effects lost: Evocation Focus I, Fire Lore III. Effects gained: Evocation Focus II, Fire Lore V."""
 option = "Regalia of the Phoenix upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Regalia of the Phoenix"
@@ -545,7 +545,7 @@ Unlocks the Suppressed Power of Terror (Greatsword; +5 Enhancement Bonus, Fearso
 Greatsword. Effects lost: none listed. Effects gained: Intimidate +15, Deception."""
 option = "Terror upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Terror"
@@ -558,7 +558,7 @@ Unlocks the Suppressed Power of Dreamspitter (Quarterstaff; +5 Enhancement Bonus
 Quarterstaff. Effects lost: none listed. Effects gained: Holy."""
 option = "Dreamspitter upgrade"
 tier = "heroic"
-step = "Suppressed Power"
+recipe_group = "Suppressed Power"
 
 [[recipe.ingredient]]
 item = "Dreamspitter"
