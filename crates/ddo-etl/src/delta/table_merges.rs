@@ -179,6 +179,7 @@ pub const REBUILT_COLUMNS: &[(&str, &str)] = &[
 ];
 
 pub const OURS_ONLY_COLUMNS: &[(&str, &str)] = &[
+    ("augment_slot_types", "is_rolled_on_drop"),
     ("effects", "omits_bonus_type"),
     ("effect_aliases", "omits_bonus_type"),
     ("quests", "is_free_to_play"),

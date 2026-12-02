@@ -143,6 +143,7 @@ family = "crafting"
 label = "crafting: variant"
 variant = "variant"
 not_crafting_reason = "Item base-property variants; Reaper Forge slot modelling is tracked by #76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "standard"

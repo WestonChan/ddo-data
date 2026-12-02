@@ -17,6 +17,8 @@ database_record! {
             variant: String => variant,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             not_crafting_reason: Option<String> => not_crafting_reason,
+            #[serde(default, skip_serializing_if = "crate::tree::file_types::is_false")]
+            is_rolled_on_drop: bool => is_rolled_on_drop,
         }
         attached {
             #[serde(default, skip_serializing_if = "Vec::is_empty")]

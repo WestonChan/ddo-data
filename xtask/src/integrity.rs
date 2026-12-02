@@ -269,6 +269,29 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         OffenderQuery::Built(items_do_not_carry_craftable_bonuses),
     ).showing_every_offender(),
     IntegrityCheck::hard(
+        "slot_types_have_one_kind",
+        "every slot type a non-legacy item carries or can gain has one kind; crafting slots have one system and rolled slots cannot be granted",
+        OffenderQuery::Sql(
+            "WITH reachable_slots AS MATERIALIZED (
+                 SELECT DISTINCT slot_id FROM item_reachable_slot_types
+             ), granted_slots AS (
+                 SELECT slot_id FROM socket_option_grants
+                 UNION SELECT slot_id FROM augment_socket_grants
+                 UNION SELECT grants_slot_id FROM crafting_recipes WHERE grants_slot_id IS NOT NULL
+             )
+             SELECT slot.label,slot.id,
+                    'kinds: ' || COUNT(kind.kind) || '; crafting systems: ' || COUNT(DISTINCT kind.crafting_system_id) ||
+                    CASE WHEN MAX(kind.kind='random_effect') AND slot.id IN granted_slots THEN '; rolled slot is grantable' ELSE '' END
+             FROM reachable_slots reachable JOIN augment_slot_types slot ON slot.id=reachable.slot_id
+             LEFT JOIN slot_type_kinds kind ON kind.slot_id=slot.id
+             GROUP BY slot.id
+             HAVING COUNT(kind.kind)<>1
+                 OR (MAX(kind.kind='crafting_slot') AND COUNT(DISTINCT kind.crafting_system_id)<>1)
+                 OR (MAX(kind.kind='random_effect') AND slot.id IN granted_slots)
+             ORDER BY slot.label",
+        ),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
         "crafting_recipe_augments_fit_their_socket",
         "a recipe that yields augments names a recipe group, and on a socketed recipe group each yielded augment fits the socket or a mirror of it",
         OffenderQuery::Built(crafting_recipe_augments_fit_their_socket),
@@ -1219,39 +1242,24 @@ const SOCKET_CANDIDATE_BONUSES: &str = "candidates AS MATERIALIZED (
       JOIN owner_bonuses b ON b.owner_kind='socket_option' AND b.owner_id=o.id
 )";
 
-const CRAFTING_SOCKET_MIRRORS: &str = "mirrors AS MATERIALIZED (
-    SELECT DISTINCT recipe_group.id recipe_group_id,recipe_group.slot_id socket_id,fits.slot_id mirror_id,
-        socket.label || ' / ' || mirror.label labels
-    FROM crafting_recipe_groups recipe_group JOIN augment_slot_types socket ON socket.id=recipe_group.slot_id
-    JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.id
-    JOIN crafting_recipe_augments yielded ON yielded.recipe_id=recipe.id
-    JOIN augment_slots fits ON fits.augment_id=yielded.augment_id
-    JOIN augment_slot_types mirror ON mirror.id=fits.slot_id
-    WHERE mirror.not_crafting_reason IS NOT NULL AND mirror.id<>socket.id
-)";
-
 fn crafting_recipe_augments_fit_their_socket(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
-    let sql = format!(
-        "WITH {CRAFTING_SOCKET_MIRRORS}
-        SELECT r.option,r.id,a.name || ': ' || COALESCE(t.label, 'recipe has no recipe group')
+    let sql = "SELECT r.option,r.id,a.name || ': ' || COALESCE(t.label, 'recipe has no recipe group')
         FROM crafting_recipe_augments link JOIN crafting_recipes r ON r.id=link.recipe_id
         JOIN augments a ON a.id=link.augment_id LEFT JOIN crafting_recipe_groups s ON s.id=r.recipe_group_id
         LEFT JOIN augment_slot_types t ON t.id=s.slot_id
         WHERE s.id IS NULL OR (t.id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM augment_slots fits WHERE fits.augment_id=a.id AND fits.slot_id=t.id)
-          AND NOT EXISTS (SELECT 1 FROM mirrors m JOIN augment_slots fits ON fits.slot_id=m.mirror_id
+          AND NOT EXISTS (SELECT 1 FROM crafting_socket_mirrors m JOIN augment_slots fits ON fits.slot_id=m.mirror_id
                           WHERE m.recipe_group_id=s.id AND fits.augment_id=a.id))
-        ORDER BY r.option,a.name"
-    );
-    Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
+        ORDER BY r.option,a.name";
+    Ok(Findings { offenders: Some(offenders_from_sql(db, sql)?), notes: vec![] })
 }
 
 fn crafting_mirrors_have_matching_augments(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
-    let sql = format!(
-        "WITH {CRAFTING_SOCKET_MIRRORS}, recipe_pairs AS MATERIALIZED (
+    let sql = "WITH recipe_pairs AS MATERIALIZED (
             SELECT m.recipe_group_id,m.socket_id,m.mirror_id,m.labels,r.id,r.option,
                 COUNT(plain.augment_id) plain_count,COUNT(artifact.augment_id) mirror_count,
                 MIN(plain.augment_id) plain_augment_id,MIN(artifact.augment_id) mirror_augment_id
-            FROM mirrors m JOIN crafting_recipes r ON r.recipe_group_id=m.recipe_group_id
+            FROM crafting_socket_mirrors m JOIN crafting_recipes r ON r.recipe_group_id=m.recipe_group_id
             LEFT JOIN crafting_recipe_augments yielded ON yielded.recipe_id=r.id
             LEFT JOIN augment_slots plain ON plain.augment_id=yielded.augment_id AND plain.slot_id=m.socket_id
             LEFT JOIN augment_slots artifact ON artifact.augment_id=yielded.augment_id AND artifact.slot_id=m.mirror_id
@@ -1261,7 +1269,7 @@ fn crafting_mirrors_have_matching_augments(db: &Connection, _options: &Integrity
         FROM recipe_pairs WHERE plain_count<>1 OR mirror_count<>1
         UNION ALL
         SELECT a.name,a.id,m.labels || ': exclusive augment has no recipe at the recipe group'
-        FROM mirrors m JOIN augment_slots fits ON fits.slot_id IN (m.socket_id,m.mirror_id)
+        FROM crafting_socket_mirrors m JOIN augment_slots fits ON fits.slot_id IN (m.socket_id,m.mirror_id)
         JOIN augments a ON a.id=fits.augment_id
         WHERE NOT EXISTS (SELECT 1 FROM crafting_recipes r JOIN crafting_recipe_augments yielded ON yielded.recipe_id=r.id
                           WHERE r.recipe_group_id=m.recipe_group_id AND yielded.augment_id=a.id)
@@ -1276,10 +1284,9 @@ fn crafting_mirrors_have_matching_augments(db: &Connection, _options: &Integrity
         )
         UNION ALL
         SELECT p.option,p.id,p.labels || ': label mirrors multiple sockets'
-        FROM recipe_pairs p WHERE EXISTS (SELECT 1 FROM mirrors other WHERE other.mirror_id=p.mirror_id AND other.socket_id<>p.socket_id)
-        ORDER BY 1,2,3"
-    );
-    Ok(Findings { offenders: Some(offenders_from_sql(db, &sql)?), notes: vec![] })
+        FROM recipe_pairs p WHERE EXISTS (SELECT 1 FROM crafting_socket_mirrors other WHERE other.mirror_id=p.mirror_id AND other.socket_id<>p.socket_id)
+        ORDER BY 1,2,3";
+    Ok(Findings { offenders: Some(offenders_from_sql(db, sql)?), notes: vec![] })
 }
 
 fn crafting_options_repeat_recipe_group_base_properties(

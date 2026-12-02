@@ -477,6 +477,7 @@ family = "crafting"
 label = "crafting: changestone ability"
 variant = "changestone ability"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row.citation]]
 url = "https://ddowiki.com/page/Item:The_Changestone"
@@ -488,6 +489,7 @@ family = "crafting"
 label = "crafting: changestone damage"
 variant = "changestone damage"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row.citation]]
 url = "https://ddowiki.com/page/Item:The_Changestone"
@@ -502,6 +504,7 @@ family = "crafting"
 label = "crafting: changestone option"
 variant = "changestone option"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row.citation]]
 url = "https://ddowiki.com/page/Item:The_Changestone"
@@ -516,6 +519,7 @@ family = "crafting"
 label = "crafting: changestone other"
 variant = "changestone other"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row.citation]]
 url = "https://ddowiki.com/page/Item:The_Changestone"
@@ -826,18 +830,21 @@ family = "crafting"
 label = "crafting: random effect"
 variant = "random effect"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random effect 1"
 variant = "random effect 1"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random effect 2"
 variant = "random effect 2"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
@@ -1067,6 +1074,7 @@ family = "crafting"
 label = "crafting: set bonus"
 variant = "set bonus"
 not_crafting_reason = "A random roll of one set bonus per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row.citation]]
 url = "https://ddowiki.com/page/Item:Mysterious_Ring"
@@ -1081,6 +1089,7 @@ family = "crafting"
 label = "crafting: set bonus 1"
 variant = "set bonus 1"
 not_crafting_reason = "A random roll, not a crafting choice: the game rolls the Gem of Many Facets' first set bonus (from Red Fens or Vault of Night; the Epic gem's from Epic Vault of Night or Epic Red Fens) when the gem is acquired or upgraded. The base gem cannot be rerolled; the Epic gem rerolls for free at the Legacy Altar of Epic Rituals (this destroys all augments, adamantine rituals, Curses and Essence Crafting enhancements) and the Legendary gem for 100 Threads of Fate at the Altar of Legendary Rituals. A reroll is a service of the altar, not a step."
+is_rolled_on_drop = true
 
 [[row.citation]]
 url = "https://ddowiki.com/page/Item:Gem_of_Many_Facets"
@@ -1095,6 +1104,7 @@ family = "crafting"
 label = "crafting: set bonus 2"
 variant = "set bonus 2"
 not_crafting_reason = "A random roll, not a crafting choice: the Gem of Many Facets' second set bonus (from Chronoscope or Sands of Menechtarun; the Epic gem's from Epic Chronoscope or Epic Sands of Menechtarun), rolled and rerolled like the first."
+is_rolled_on_drop = true
 
 [[row.citation]]
 url = "https://ddowiki.com/page/Item:Gem_of_Many_Facets"
@@ -1246,30 +1256,35 @@ family = "crafting"
 label = "crafting: variant"
 variant = "variant"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: variant 1"
 variant = "variant 1"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: variant 2"
 variant = "variant 2"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: variant ability"
 variant = "variant ability"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: variant combat"
 variant = "variant combat"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"

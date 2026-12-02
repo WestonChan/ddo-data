@@ -18,6 +18,108 @@ fn table_names(db: &Connection) -> HashSet<String> {
 }
 
 #[test]
+fn reachable_slot_types_follow_every_grant_path_without_crossing_option_sets() {
+    let db = fresh_db();
+    db.execute_batch(
+        "INSERT INTO equipment_slots(id,slug,name,sort_order,category) VALUES(1,'main-hand','Main Hand',0,'weapon');
+         INSERT INTO items(id,slug,name,slot_id,item_category,wiki_url,is_legacy) VALUES
+           (1,'current','Current',1,'Weapon','https://ddowiki.com/page/Current',0),
+           (2,'legacy','Legacy',1,'Weapon','https://ddowiki.com/page/Legacy',1);
+         INSERT INTO crafting_systems(id,slug,name,page) VALUES(1,'system','System','https://ddowiki.com/page/System');
+         INSERT INTO augment_slot_types(id,slug,label,family,variant) VALUES
+           (1,'one','One','crafting','one'),(2,'two','Two','crafting','two'),
+           (3,'three','Three','crafting','three'),(4,'four','Four','crafting','four'),
+           (5,'five','Five','crafting','five'),(6,'six','Six','crafting','six'),
+           (7,'unrelated','Unrelated','crafting','unrelated');
+         INSERT INTO socket_option_sets(id,slug,slot_id,name) VALUES(1,'own',1,'Own'),(2,'other',1,'Other'),(3,'yielded',3,'Yielded');
+         INSERT INTO socket_options(id,set_id,option_order,name) VALUES(1,1,0,'Own'),(2,2,0,'Other'),(3,3,0,'Yielded');
+         INSERT INTO socket_option_grants(option_id,sort_order,slot_id) VALUES(1,0,2),(2,0,7),(3,0,4);
+         INSERT INTO item_augment_slots VALUES(1,0,1,1),(2,0,7,NULL);
+         INSERT INTO augments(id,slug,name,family) VALUES(1,'fitting','Fitting','Test'),(2,'yielded','Yielded','Test');
+         INSERT INTO augment_slots VALUES(1,2);
+         INSERT INTO augment_socket_grants VALUES(1,0,3),(2,0,5);
+         INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id) VALUES(1,1,0,'Third',3),(2,1,1,'Fourth',4),(3,1,2,'Fifth',5),(4,1,3,'Sixth',6);
+         INSERT INTO crafting_recipes(id,system_id,tier,recipe_group_id,option,sort_order,grants_slot_id) VALUES
+           (1,1,'any',1,'Option',0,NULL),(2,1,'any',2,'Augment',1,NULL),(3,1,'any',3,'Sixth',2,6),(4,1,'any',4,'Cycle',3,1);
+         INSERT INTO crafting_recipe_set_options(recipe_id,option_id) VALUES(1,3);
+         INSERT INTO crafting_recipe_augments VALUES(2,2,0);",
+    ).unwrap();
+    let rows = db
+        .prepare("SELECT item_id,slot_id FROM item_reachable_slot_types ORDER BY item_id,slot_id")
+        .unwrap()
+        .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(rows, (1..=6).map(|slot| (1, slot)).collect::<Vec<_>>());
+}
+
+#[test]
+fn slot_type_kinds_include_mirrors_and_legacy_only_slots() {
+    let db = fresh_db();
+    db.execute_batch(
+        "INSERT INTO equipment_slots(id,slug,name,sort_order,category) VALUES(1,'main-hand','Main Hand',0,'weapon');
+         INSERT INTO items(id,slug,name,slot_id,item_category,wiki_url,is_legacy) VALUES
+           (1,'current','Current',1,'Weapon','https://ddowiki.com/page/Current',0),
+           (2,'legacy','Legacy',1,'Weapon','https://ddowiki.com/page/Legacy',1);
+         INSERT INTO crafting_systems(id,slug,name,page) VALUES(1,'system','System','https://ddowiki.com/page/System');
+         INSERT INTO augment_slot_types(id,slug,label,family,variant,not_crafting_reason,is_rolled_on_drop) VALUES
+           (1,'standard','Standard','standard','standard',NULL,0),(2,'crafted','Crafted','crafting','crafted',NULL,0),
+           (3,'mirror','Mirror','crafting','mirror','Artifact form',0),(4,'rolled','Rolled','crafting','rolled','Random on drop',1),
+           (5,'legacy','Legacy','crafting','legacy','Legacy upgrade',0),(6,'unused','Unused','crafting','unused','No carrier',0);
+         INSERT INTO item_augment_slots VALUES(1,0,1,NULL),(1,1,3,NULL),(1,2,4,NULL),(2,0,5,NULL);
+         INSERT INTO augments(id,slug,name,family) VALUES(1,'augment','Augment','Test');
+         INSERT INTO augment_slots VALUES(1,2),(1,3);
+         INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id) VALUES(1,1,0,'Crafted',2);
+         INSERT INTO crafting_recipes(id,system_id,tier,recipe_group_id,option,sort_order,grants_slot_id)
+           VALUES(1,1,'any',1,'Recipe',0,1);
+         INSERT INTO crafting_recipe_augments VALUES(1,1,0);",
+    ).unwrap();
+    let kinds = db
+        .prepare("SELECT slot_id,kind,crafting_system_id FROM slot_type_kinds ORDER BY slot_id")
+        .unwrap()
+        .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<i64>>(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(
+        kinds,
+        vec![
+            (1, "augment_socket".into(), None),
+            (2, "crafting_slot".into(), Some(1)),
+            (3, "crafting_slot".into(), Some(1)),
+            (4, "random_effect".into(), None),
+            (5, "crafting_slot".into(), None)
+        ]
+    );
+    let sockets = db
+        .prepare("SELECT item_id,sort_order,kind,crafting_system_id FROM item_slot_kinds ORDER BY item_id,sort_order")
+        .unwrap()
+        .query_map([], |r| {
+            Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, String>(2)?, r.get::<_, Option<i64>>(3)?))
+        })
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(
+        sockets,
+        vec![
+            (1, 0, "augment_socket".into(), None),
+            (1, 1, "crafting_slot".into(), Some(1)),
+            (1, 2, "random_effect".into(), None),
+            (2, 0, "crafting_slot".into(), None)
+        ]
+    );
+    db.execute("DELETE FROM item_augment_slots WHERE slot_id=1", []).unwrap();
+    assert_eq!(
+        db.query_row("SELECT COUNT(*) FROM item_reachable_slot_types WHERE item_id=1 AND slot_id=1", [], |r| r
+            .get::<_, i64>(0))
+            .unwrap(),
+        1
+    );
+}
+
+#[test]
 fn crafting_slot_order_accepts_only_known_values_or_null() {
     let db = fresh_db();
     db.execute(

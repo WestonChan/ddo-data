@@ -377,6 +377,7 @@ CREATE TABLE IF NOT EXISTS augment_slot_types (
     family    TEXT NOT NULL,                          -- 'standard', 'dino', 'lamordia', 'slavers', 'upgrade', 'crafting'
     variant   TEXT NOT NULL,                          -- the colour, tier, or family parameter
     not_crafting_reason TEXT,
+    is_rolled_on_drop INTEGER NOT NULL DEFAULT 0 CHECK (is_rolled_on_drop IN (0, 1)),
     qualifier TEXT                                    -- 'weapon' / 'armor' / 'accessory' / 'legendary'
 );
 
@@ -1815,6 +1816,77 @@ CREATE TABLE IF NOT EXISTS crafting_recipe_set_options (
     option_id INTEGER NOT NULL REFERENCES socket_options(id),
     PRIMARY KEY (recipe_id, option_id)
 );
+
+CREATE VIEW IF NOT EXISTS crafting_socket_mirrors (recipe_group_id, socket_id, mirror_id, labels) AS
+SELECT DISTINCT recipe_group.id,recipe_group.slot_id,fits.slot_id,
+    socket.label || ' / ' || mirror.label
+FROM crafting_recipe_groups recipe_group JOIN augment_slot_types socket ON socket.id=recipe_group.slot_id
+JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.id
+JOIN crafting_recipe_augments yielded ON yielded.recipe_id=recipe.id
+JOIN augment_slots fits ON fits.augment_id=yielded.augment_id
+JOIN augment_slot_types mirror ON mirror.id=fits.slot_id
+WHERE mirror.not_crafting_reason IS NOT NULL AND mirror.id<>socket.id;
+
+CREATE VIEW IF NOT EXISTS item_reachable_slot_types (item_id, slot_id) AS
+WITH RECURSIVE group_slots(recipe_group_id, slot_id) AS (
+    SELECT id,slot_id FROM crafting_recipe_groups WHERE slot_id IS NOT NULL
+    UNION SELECT recipe_group_id,mirror_id FROM crafting_socket_mirrors
+), grants(slot_id, option_set_id, granted_slot_id) AS (
+    SELECT fits.slot_id,NULL,grant.slot_id
+    FROM augment_slots fits JOIN augment_socket_grants grant USING(augment_id)
+    UNION
+    SELECT pool.slot_id,pool.id,grant.slot_id FROM socket_option_sets pool
+    JOIN socket_options choice ON choice.set_id=pool.id
+    JOIN socket_option_grants grant ON grant.option_id=choice.id
+    UNION
+    SELECT recipe_group.slot_id,NULL,grant.slot_id FROM group_slots recipe_group
+    JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.recipe_group_id
+    JOIN crafting_recipe_augments yielded ON yielded.recipe_id=recipe.id
+    JOIN augment_socket_grants grant ON grant.augment_id=yielded.augment_id
+    WHERE recipe_group.slot_id IS NOT NULL
+    UNION
+    SELECT recipe_group.slot_id,NULL,grant.slot_id FROM group_slots recipe_group
+    JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.recipe_group_id
+    JOIN crafting_recipe_set_options yielded ON yielded.recipe_id=recipe.id
+    JOIN socket_option_grants grant ON grant.option_id=yielded.option_id
+    WHERE recipe_group.slot_id IS NOT NULL
+    UNION
+    SELECT recipe_group.slot_id,NULL,recipe.grants_slot_id FROM group_slots recipe_group
+    JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.recipe_group_id
+    WHERE recipe_group.slot_id IS NOT NULL AND recipe.grants_slot_id IS NOT NULL
+), reachable(item_id, slot_id, option_set_id) AS (
+    SELECT socket.item_id,socket.slot_id,socket.option_set_id
+    FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id WHERE NOT item.is_legacy
+    UNION
+    SELECT reachable.item_id,grant.granted_slot_id,NULL FROM reachable
+    JOIN grants grant ON grant.slot_id=reachable.slot_id
+      AND (grant.option_set_id IS NULL OR grant.option_set_id=reachable.option_set_id)
+)
+SELECT DISTINCT item_id,slot_id FROM reachable;
+
+CREATE VIEW IF NOT EXISTS slot_type_kinds (slot_id, kind, crafting_system_id) AS
+WITH crafting_slots(slot_id, system_id) AS (
+    SELECT slot_id,system_id FROM crafting_recipe_groups WHERE slot_id IS NOT NULL
+    UNION
+    SELECT mirror.mirror_id,recipe_group.system_id FROM crafting_socket_mirrors mirror
+    JOIN crafting_recipe_groups recipe_group ON recipe_group.id=mirror.recipe_group_id
+)
+SELECT id,'augment_socket',NULL FROM augment_slot_types WHERE family='standard'
+UNION ALL
+SELECT slot_id,'crafting_slot',system_id FROM crafting_slots
+UNION ALL
+SELECT id,'random_effect',NULL FROM augment_slot_types WHERE is_rolled_on_drop
+UNION ALL
+SELECT slot.id,'crafting_slot',NULL FROM augment_slot_types slot
+WHERE slot.not_crafting_reason IS NOT NULL AND slot.family<>'standard' AND NOT slot.is_rolled_on_drop
+  AND NOT EXISTS (SELECT 1 FROM crafting_slots crafting WHERE crafting.slot_id=slot.id)
+  AND EXISTS (SELECT 1 FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
+              WHERE socket.slot_id=slot.id AND item.is_legacy)
+  AND NOT EXISTS (SELECT 1 FROM item_reachable_slot_types reachable WHERE reachable.slot_id=slot.id);
+
+CREATE VIEW IF NOT EXISTS item_slot_kinds (item_id, sort_order, kind, crafting_system_id) AS
+SELECT socket.item_id,socket.sort_order,kind.kind,kind.crafting_system_id
+FROM item_augment_slots socket JOIN slot_type_kinds kind ON kind.slot_id=socket.slot_id;
 
 -- Corrections (data files) ------------------------------------------------
 

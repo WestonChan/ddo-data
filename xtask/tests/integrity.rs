@@ -397,6 +397,64 @@ fn slot_order_warning_lists_exactly_the_unstated_systems() {
 }
 
 #[test]
+fn thunder_forged_granted_slots_have_their_crafting_system() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    let item: i64 = db
+        .query_row(
+            "SELECT id FROM items WHERE name='Thunder-Forged Alloy Bastard Sword' AND minimum_level=22",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let slot: i64 = db
+        .query_row("SELECT id FROM augment_slot_types WHERE label='crafting: thunderforged tier 2'", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(
+        db.query_row("SELECT COUNT(*) FROM item_augment_slots WHERE item_id=?1 AND slot_id=?2", [item, slot], |row| {
+            row.get::<_, i64>(0)
+        })
+        .unwrap(),
+        0
+    );
+    assert_eq!(
+        db.query_row(
+            "SELECT COUNT(*) FROM item_reachable_slot_types WHERE item_id=?1 AND slot_id=?2",
+            [item, slot],
+            |row| row.get::<_, i64>(0)
+        )
+        .unwrap(),
+        1
+    );
+    assert_eq!(db.query_row("SELECT k.kind,s.slug FROM slot_type_kinds k JOIN crafting_systems s ON s.id=k.crafting_system_id WHERE k.slot_id=?1", [slot], |row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?))).unwrap(), ("crafting_slot".into(),"thunder-forged".into()));
+}
+
+#[test]
+fn rolled_slot_types_cannot_be_granted() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    db.execute("UPDATE augment_slot_types SET is_rolled_on_drop=1 WHERE label='crafting: variant'", []).unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    assert_eq!(
+        report.outcome("slot_types_have_one_kind").expect("slot classification check is registered").status,
+        CheckStatus::Passed
+    );
+    db.execute_batch("INSERT INTO augment_socket_grants(augment_id,sort_order,slot_id)
+        SELECT fits.augment_id,COALESCE((SELECT MAX(sort_order)+1 FROM augment_socket_grants WHERE augment_id=fits.augment_id),0),
+               (SELECT id FROM augment_slot_types WHERE label='crafting: variant')
+        FROM augment_slots fits JOIN item_augment_slots socket ON socket.slot_id=fits.slot_id
+        JOIN items item ON item.id=socket.item_id WHERE NOT item.is_legacy LIMIT 1;").unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    let outcome = report.outcome("slot_types_have_one_kind").unwrap();
+    assert_eq!(outcome.status, CheckStatus::Failed, "{report}");
+    assert!(
+        outcome.offenders.iter().any(|row| row.name == "crafting: variant" && row.detail.contains("grant")),
+        "{report}"
+    );
+}
+
+#[test]
 fn crafting_system_item_facts_match_the_recorded_table() {
     let db = Connection::open(authored_db_built_once()).unwrap();
     let expected = [
@@ -2777,6 +2835,36 @@ fn probe_quest_source_insert(loot_type: &str, chest: &str) -> String {
 
 fn injected_violations() -> Vec<InjectedViolation> {
     let mut violations = vec![
+        violation(
+            "slot_types_have_one_kind",
+            "UPDATE augment_slot_types SET is_rolled_on_drop=0 WHERE label='crafting: variant';",
+            "crafting: variant",
+        ),
+        violation(
+            "slot_types_have_one_kind",
+            "UPDATE augment_slot_types SET is_rolled_on_drop=1 WHERE label='blue';",
+            "blue",
+        ),
+        violation(
+            "slot_types_have_one_kind",
+            "INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id)
+             SELECT (SELECT MAX(id)+1 FROM crafting_recipe_groups),
+               (SELECT id FROM crafting_systems WHERE slug='catalyst-crafting'),99,'Conflicting group',id
+             FROM augment_slot_types WHERE label='isle of dread: artifact claw (accessory)';
+             INSERT INTO item_augment_slots(item_id,sort_order,slot_id)
+             SELECT i.id,COALESCE((SELECT MAX(sort_order)+1 FROM item_augment_slots WHERE item_id=i.id),0),t.id
+             FROM items i,augment_slot_types t WHERE NOT i.is_legacy AND t.label='isle of dread: artifact claw (accessory)' LIMIT 1;",
+            "isle of dread: artifact claw (accessory)",
+        ),
+        violation(
+            "slot_types_have_one_kind",
+            "INSERT INTO augment_socket_grants(augment_id,sort_order,slot_id)
+             SELECT fits.augment_id,COALESCE((SELECT MAX(sort_order)+1 FROM augment_socket_grants WHERE augment_id=fits.augment_id),0),
+               (SELECT id FROM augment_slot_types WHERE label='crafting: variant')
+             FROM augment_slots fits JOIN item_augment_slots socket ON socket.slot_id=fits.slot_id
+             JOIN items item ON item.id=socket.item_id WHERE NOT item.is_legacy LIMIT 1;",
+            "crafting: variant",
+        ),
         violation("crafting_systems_state_slot_order", "UPDATE crafting_systems SET slot_order='any'; UPDATE crafting_systems SET slot_order=NULL WHERE slug='catalyst-crafting';", "Catalyst Crafting"),
         violation(
             "recipe_group_costs_reach_a_recipe",
