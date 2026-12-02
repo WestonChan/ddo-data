@@ -58,9 +58,10 @@ req_type = "Feat"
 name = "Enhanced Living Shadow"
 acquire = "Train"
 description = """
-When your living shadow darkgift now procs deep shadows instead of shadow
-exerts, which causes your damage and all incoming damage to be reduced by 15%
-for 6 seconds. This can only occur once every 30 seconds."""
+You feel your spirit weakened for a moment but also twist your body out of harms way.
+Fickle are the Dark Powers. A small chance when you critical hit a target, reduces
+your damage by 15% but you gain 15% uncapped Dodge for 6 seconds.
+This can only occur once every 30 seconds."""
 icon = "LivingShadow"
 source_name = "Dhampir Dark Bargainer"
 

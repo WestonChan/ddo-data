@@ -536,6 +536,11 @@ spell_level = 3
 spell_name = "Cure Moderate Wounds"
 
 [[spell]]
+spell = "Morphic Fangs"
+spell_level = 3
+spell_name = "Morphic Fangs"
+
+[[spell]]
 spell = "Neutralize Poison"
 spell_level = 3
 spell_name = "Neutralize Poison"
@@ -631,6 +636,11 @@ spell_name = "Baiting Bite"
 spell = "Shred"
 spell_level = 3
 spell_name = "Shred"
+
+[[spell]]
+spell = "Transmuted Fangs"
+spell_level = 4
+spell_name = "Transmuted Fangs"
 
 [[spell]]
 cost = 15

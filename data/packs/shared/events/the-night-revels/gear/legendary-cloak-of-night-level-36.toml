@@ -1,0 +1,35 @@
+name = "Legendary Cloak of Night (level 36)"
+description = """
+This Cloak is as smooth and dark as the most pitch-black of nights. Wearing
+it makes you difficult to spot and attack, and by awakening its powers you
+will enable it to aid you against creatures native to the darkness."""
+drop_location = "The Night Revels, Turn in Cloak of Night (level 28) \n and 350 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 160 Black Apple, obtained in 140 Shadowy Caramel, obtained in at Joe Candymaker"
+icon = "Cloak_14"
+item_category = "Clothing"
+material = "Leather"
+minimum_level = 36
+slot = "Back"
+
+[[effect]]
+name = "Invisibility Guard"
+
+[[effect]]
+name = "Enhanced Ghostly"
+
+[[effect]]
+name = "Deathblock"
+
+[[effect]]
+name = "Nightmare Guard"
+
+[[effect]]
+name = "Dodge"
+bonus_type = "Enhancement"
+value = 15
+
+[[effect]]
+name = "DR 15/Good"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"

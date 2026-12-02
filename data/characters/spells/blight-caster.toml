@@ -1197,6 +1197,17 @@ per_caster_levels = 2
 spell_power = "Acid"
 
 [[row]]
+name = "Morphic Fangs"
+description = """
+Your target's currently equipped weapons gain the ability to bypass physical
+based damage reduction. An item can have only one temporary item enchantment
+at a time."""
+icon = "MorphicWeapons"
+max_caster_level = 20
+metamagics = ["Quicken"]
+schools = ["Transmutation"]
+
+[[row]]
 name = "Necrotic Ray"
 description = """
 A negative energy ray that does 1d6+12 negative damage per caster level to a living
@@ -2334,6 +2345,17 @@ damage = "Pierce"
 spell_power = "Poison"
 
 [[row]]
+name = "Transmuted Fangs"
+description = """
+Your target's currently equipped weapons gain the ability to bypass material
+based damage reduction. An item can have only one temporary item enchantment
+at a time."""
+icon = "TransmutedWeapons"
+max_caster_level = 20
+metamagics = ["Quicken"]
+schools = ["Transmutation"]
+
+[[row]]
 name = "Tsunami"
 description = """
 Sends forth a wave of water, knocking enemies down and dealing 30 Cold
@@ -2367,7 +2389,7 @@ bonus_dice_bonus = 4
 bonus_dice_number = 1
 bonus_dice_sides = 6
 damage = "Bludgeon"
-spell_power = "Bludgeon"
+spell_power = "Force"
 
 [[row]]
 name = "Vigor"

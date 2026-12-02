@@ -2834,7 +2834,7 @@ kind = "all"
 
 [[row.modifier.requirement_group.requirement]]
 items = ["Hand and a Half"]
-req_type = "WeaponGroup"
+req_type = "GroupMember"
 
 [[row.modifier.requirement_group]]
 kind = "none_of"

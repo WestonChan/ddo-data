@@ -1,7 +1,7 @@
 name = "Crystallized Eternity (level 32)"
 accepts_sentience = true
 description = "This Greatclub is a manifestation of Eternity's will, otherwise lost to time."
-drop_location = "The Night Revels, Turn in Joe Candymaker"
+drop_location = "The Night Revels, Turn in Crystallized Eternity (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 120 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
 enhancement_bonus = 15
 icon = "GreatClub_3"
 item_category = "Weapon"
@@ -40,6 +40,7 @@ name = "The Night Revels"
 
 [[weapon]]
 attack_modifier = "Strength"
+base_dice_bonus = 4
 base_dice_count = 1
 base_dice_sides = 12
 critical_multiplier = 2

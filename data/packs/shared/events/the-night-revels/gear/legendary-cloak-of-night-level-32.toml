@@ -1,21 +1,18 @@
 name = "Legendary Cloak of Night (level 32)"
-is_wiki_only = true
-description = "This Cloak is as smooth and dark as the most pitch-black of nights. Wearing it makes you difficult to spot and attack, and by awakening its powers you will enable it to aid you against creatures native to the darkness."
-drop_location = "The Night Revels, Turn in Cloak of Night (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 100 Black Apple at Joe Candymaker"
+description = """
+This Cloak is as smooth and dark as the most pitch-black of nights. Wearing
+it makes you difficult to spot and attack, and by awakening its powers you
+will enable it to aid you against creatures native to the darkness."""
+drop_location = "The Night Revels, Turn in Cloak of Night (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 140 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
+icon = "Cloak_14"
 item_category = "Clothing"
 material = "Leather"
 minimum_level = 32
 slot = "Back"
-wiki_url = "https://ddowiki.com/page/Item:Legendary_Cloak_of_Night_%28level_32%29"
 
 [[citation]]
 url = "https://ddowiki.com/page/Item:Legendary_Cloak_of_Night_%28level_32%29"
 read = "2026-09-29"
-
-[[effect]]
-name = "Dodge"
-bonus_type = "Enhancement"
-value = 14
 
 [[effect]]
 name = "Invisibility Guard"
@@ -28,6 +25,11 @@ name = "Deathblock"
 
 [[effect]]
 name = "Nightmare Guard"
+
+[[effect]]
+name = "Dodge"
+bonus_type = "Enhancement"
+value = 14
 
 [[effect]]
 name = "DR 15/Good"

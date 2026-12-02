@@ -42,21 +42,24 @@ amount_type = "Simple"
 amounts = [20]
 bonus_type = "Artifact"
 effect = "Helpless Damage"
-effect_type = "UniversalSpellPower"
+effect_type = "SpellPower"
+targets = ["All"]
 
 [[tier.modifier]]
 amount_type = "Simple"
 amounts = [2]
 bonus_type = "Artifact"
 effect = "Helpless Damage"
-effect_type = "UniversalSpellLore"
+effect_type = "SpellLore"
+targets = ["All"]
 
 [[tier.modifier]]
 amount_type = "Simple"
 amounts = [5]
 bonus_type = "Artifact"
 effect = "Helpless Damage"
-effect_type = "UniversalSpellCriticalDamage"
+effect_type = "SpellCriticalDamage"
+targets = ["All"]
 
 [[tier.modifier]]
 amount_type = "Simple"

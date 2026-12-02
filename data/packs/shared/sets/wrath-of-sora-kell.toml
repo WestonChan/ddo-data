@@ -61,7 +61,8 @@ amount_type = "Simple"
 amounts = [20]
 bonus_type = "Artifact"
 effect = "Physical Resistance Rating"
-effect_type = "UniversalSpellPower"
+effect_type = "SpellPower"
+targets = ["All"]
 
 [[tier.modifier]]
 amount_type = "Simple"

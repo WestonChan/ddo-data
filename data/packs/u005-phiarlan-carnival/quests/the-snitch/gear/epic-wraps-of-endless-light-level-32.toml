@@ -1,0 +1,47 @@
+name = "Epic Wraps of Endless Light (level 32)"
+accepts_sentience = true
+description = "These silken wraps blaze with an aura of light."
+drop_location = "Joe Candymaker, Turn in 300 Pieces of Darkest Chocolate, obtained in: The Graveyard <wbr /> â¢ Any Challenge <wbr /> â¢ Draught of Midnight 120 Spooky Almonds, obtained in: Hayweird Foundry <wbr /> â¢ The Snitch and the Lich 140 Pinches of Sinister Cinnamon, obtained in: Getting Ahead in Lordsmarch Palace <wbr /> â¢ Under New Ravagement <wbr /> and Wraps of Endless Light (level 28)"
+enhancement_bonus = 15
+icon = "HandWraps_1f"
+item_category = "Weapon"
+item_type = "Handwraps"
+material = "Cloth"
+minimum_level = 32
+slot = "Main Hand"
+
+[[dr_bypass]]
+bypass = "Bludgeon"
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[effect]]
+name = "Undead Bane 6"
+
+[[effect]]
+name = "Coruscating"
+
+[[effect]]
+name = "Light Bringer"
+
+[[effect]]
+name = "Greater Sunburst"
+
+[[source]]
+chest = "the lich 140 pinches of sinister cinnamon, obtained in: getting ahead in lordsmarch palace <wbr /> â¢ under new ravagement <wbr /> and wraps of endless light"
+kind = "quest"
+loot_type = "chest"
+name = "The Snitch"
+
+[[weapon]]
+attack_modifier = "Strength, Dexterity"
+base_dice_bonus = 2
+base_dice_count = 1
+base_dice_sides = 6
+critical_multiplier = 2
+critical_threat_range = 1
+damage_modifier = "Strength, Dexterity"
+damage_multiplier = 5.4
+handedness = "Two-handed"
+weapon_type = "Handwraps"

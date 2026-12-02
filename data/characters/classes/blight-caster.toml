@@ -483,6 +483,11 @@ spell_level = 3
 spell_name = "Dominate Animal"
 
 [[spell]]
+spell = "Morphic Fangs"
+spell_level = 3
+spell_name = "Morphic Fangs"
+
+[[spell]]
 spell = "Neutralize Poison"
 spell_level = 3
 spell_name = "Neutralize Poison"
@@ -551,6 +556,11 @@ spell_name = "Thorn Bloom"
 spell = "Water Breathing"
 spell_level = 3
 spell_name = "Water Breathing"
+
+[[spell]]
+spell = "Transmuted Fangs"
+spell_level = 4
+spell_name = "Transmuted Fangs"
 
 [[spell]]
 spell = "Acid Rain"

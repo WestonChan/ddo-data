@@ -12,7 +12,7 @@ starting_world = "Forgotten Realms"
 
 [[ability_modifier]]
 modifier = 1
-stat = "Strength"
+stat = "Constitution"
 
 [[ability_modifier]]
 modifier = 1

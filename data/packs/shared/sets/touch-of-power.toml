@@ -18,4 +18,5 @@ amount_type = "Simple"
 amounts = [25]
 bonus_type = "Artifact"
 effect = "Universal Spell Power"
-effect_type = "UniversalSpellPower"
+effect_type = "SpellPower"
+targets = ["All"]

@@ -178,4 +178,5 @@ amount_type = "Simple"
 amounts = [15]
 bonus_type = "Profane"
 effect = "Universal Spell Power"
-effect_type = "UniversalSpellPower"
+effect_type = "SpellPower"
+targets = ["All"]

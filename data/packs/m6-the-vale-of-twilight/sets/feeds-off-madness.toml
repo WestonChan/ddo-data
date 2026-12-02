@@ -36,5 +36,5 @@ amount_type = "Simple"
 amounts = [52]
 bonus_type = "Equipment"
 effect = "Potency"
-effect_type = "UniversalSpellPower"
+effect_type = "SpellPower"
 targets = ["All"]

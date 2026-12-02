@@ -625,11 +625,6 @@ spell_level = 2
 spell_name = "Bull's Strength"
 
 [[spell]]
-spell = "Byeshk Weapons"
-spell_level = 2
-spell_name = "Byeshk Weapons"
-
-[[spell]]
 spell = "Cat's Grace"
 spell_level = 2
 spell_name = "Cat's Grace"
@@ -695,6 +690,11 @@ spell_level = 2
 spell_name = "Lucky Cape"
 
 [[spell]]
+spell = "Morphic Weapons"
+spell_level = 2
+spell_name = "Morphic Weapons"
+
+[[spell]]
 spell = "Owl's Wisdom"
 spell_level = 2
 spell_name = "Owl's Wisdom"
@@ -723,11 +723,6 @@ max_caster_level = 12
 spell = "Toughen Construct"
 spell_level = 2
 spell_name = "Toughen Construct"
-
-[[spell]]
-spell = "Adamantine Weapons"
-spell_level = 3
-spell_name = "Adamantine Weapons"
 
 [[spell]]
 max_caster_level = 10
@@ -803,15 +798,15 @@ spell_level = 3
 spell_name = "Stoneskin"
 
 [[spell]]
+spell = "Transmuted Weapons"
+spell_level = 3
+spell_name = "Transmuted Weapons"
+
+[[spell]]
 max_caster_level = 1
 spell = "Armor of Speed"
 spell_level = 4
 spell_name = "Armor of Speed"
-
-[[spell]]
-spell = "Cold Iron Weapons"
-spell_level = 4
-spell_name = "Cold Iron Weapons"
 
 [[spell]]
 spell = "Curative Admixture: Remove Poison"
@@ -972,11 +967,6 @@ max_caster_level = 35
 spell = "Repair Serious Damage, Mass"
 spell_level = 5
 spell_name = "Repair Serious Damage, Mass"
-
-[[spell]]
-spell = "Silver Weapons"
-spell_level = 5
-spell_name = "Silver Weapons"
 
 [[spell]]
 spell = "Tenser's Transformation"

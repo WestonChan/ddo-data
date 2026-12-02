@@ -1,8 +1,8 @@
 name = "Legendary Buckler of the Oozing Hunger"
-is_wiki_only = true
 description = "An aspect of the Unspeakable."
 drop_location = "Sealed Altar, Turn in Legendary Duergarcraft Buckler and 50 Legendary Abyssal Gems"
 enhancement_bonus = 16
+icon = "Shield_18e"
 item_category = "Shield"
 item_type = "Buckler"
 material = "Wood"
@@ -11,7 +11,10 @@ slot = "Off Hand"
 
 [[armor]]
 arcane_spell_failure = 0
+armor_check_penalty = 0
 armor_type = "Shield"
+damage_reduction = 20
+max_dex_bonus = 0
 shield_bonus = 35
 
 [[citation]]
@@ -34,7 +37,8 @@ bypass = "Magic"
 name = "Lingering Acidic Burn"
 
 [[effect]]
-name = "Insightful Shield Bashing +11"
+name = "Shield Bashing"
+bonus_type = "Insight"
 
 [[effect]]
 name = "Acidic 7"
@@ -53,11 +57,13 @@ kind = "crafting_system"
 name = "Sealed Altar"
 
 [[weapon]]
+attack_modifier = "Strength"
 base_dice_bonus = 4
 base_dice_count = 1
 base_dice_sides = 6
 critical_multiplier = 3
 critical_threat_range = 2
+damage_modifier = "Strength"
 damage_multiplier = 6.0
 handedness = "Off-hand"
 weapon_type = "Buckler"

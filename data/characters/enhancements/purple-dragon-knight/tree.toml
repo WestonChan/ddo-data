@@ -1156,7 +1156,7 @@ bonus_type = "Enhancement"
 effect_type = "SneakAttackDice"
 
 [[enhancement.selection.modifier.requirement]]
-items = ["Ranged"]
+items = ["Ranged Combat"]
 req_type = "Stance"
 
 [[enhancement.selection.modifier]]

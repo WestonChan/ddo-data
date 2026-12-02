@@ -305,7 +305,7 @@ req_type = "Exclusive"
 
 [[enhancement]]
 name = "Radiant Servant: Divine Cleansing"
-cost_per_rank = [2]
+cost_per_rank = [1]
 description = """
 Channel Divinity: Removes harmful effects from your target. Leaves a
 lingering immunity to natural and magical diseases and poisons for 12 seconds

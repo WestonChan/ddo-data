@@ -74,7 +74,8 @@ amount_type = "Simple"
 amounts = [25]
 bonus_type = "Artifact"
 effect = "Universal Spell Power"
-effect_type = "UniversalSpellPower"
+effect_type = "SpellPower"
+targets = ["All"]
 
 [[tier]]
 equipped_count = 3
@@ -89,7 +90,8 @@ amount_type = "Simple"
 amounts = [6]
 bonus_type = "Artifact"
 effect = "Universal Spell Lore"
-effect_type = "UniversalSpellLore"
+effect_type = "SpellLore"
+targets = ["All"]
 
 [[tier]]
 equipped_count = 4
@@ -156,4 +158,5 @@ amount_type = "Simple"
 amounts = [15]
 bonus_type = "Legendary"
 effect = "Universal Spell Critical Damage"
-effect_type = "UniversalSpellCriticalDamage"
+effect_type = "SpellCriticalDamage"
+targets = ["All"]

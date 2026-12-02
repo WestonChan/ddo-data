@@ -39,6 +39,7 @@ name = "The Night Revels"
 
 [[weapon]]
 attack_modifier = "Strength"
+base_dice_bonus = 2
 base_dice_count = 1
 base_dice_sides = 8
 critical_multiplier = 2

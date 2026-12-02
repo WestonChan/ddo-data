@@ -1232,10 +1232,6 @@ items = ["Druid"]
 req_type = "BaseClassMinLevel"
 value = 2
 
-[[enhancement.requirement]]
-items = ["SHProduceFlame"]
-req_type = "Enhancement"
-
 [[enhancement]]
 name = "Season's Herald: Wax and Wane II"
 arrows = ["ArrowUp"]
@@ -1440,10 +1436,6 @@ items = ["Druid"]
 req_type = "BaseClassMinLevel"
 value = 3
 
-[[enhancement.requirement]]
-items = ["SHCreepingCold"]
-req_type = "Enhancement"
-
 [[enhancement]]
 name = "Season's Herald: Wax and Wane III"
 arrows = ["ArrowUp"]
@@ -1630,10 +1622,6 @@ targets = [
 items = ["Druid"]
 req_type = "BaseClassMinLevel"
 value = 4
-
-[[enhancement.requirement]]
-items = ["SHCallLightning"]
-req_type = "Enhancement"
 
 [[enhancement]]
 name = "Season's Herald: Wax and Wane IV"
@@ -1871,10 +1859,6 @@ value = 5
 [[enhancement.requirement]]
 req_type = "Level"
 value = 12
-
-[[enhancement.requirement]]
-items = ["SHSaltRay"]
-req_type = "Enhancement"
 
 [[enhancement]]
 name = "Season's Herald: Time and Tide"

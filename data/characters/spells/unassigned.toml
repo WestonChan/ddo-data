@@ -23,6 +23,22 @@ damage = "Acid"
 spell_power = "Acid"
 
 [[row]]
+name = "Adamantine Weapons"
+description = """
+Your target's currently equipped weapons gain the ability to bypass Adamantine damage
+reduction. An item can have only one temporary item enchantment at a time."""
+icon = "AdamantineWeapons"
+metamagics = ["Quicken"]
+schools = ["Transmutation"]
+
+[[row.modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Enhancement"
+effect_type = "DRBypass"
+targets = ["All"]
+value = "Adamantine"
+
+[[row]]
 name = "Ameliorate"
 description = """
 Attempt to obliterate an Undead, or severely weaken any non-Undead foe. Undead must
@@ -185,6 +201,23 @@ This ability shares a counter with Lesser Dragonmark of Healing."""
 icon = "BreakOutTheLeeches"
 
 [[row]]
+name = "Byeshk Weapons"
+description = """
+Your target's currently equipped weapons gain the ability to bypass Byeshk damage reduction.
+An item can have only one temporary item enchantment at a time."""
+icon = "ByeshkWeapons"
+metamagics = ["Quicken"]
+schools = ["Transmutation"]
+
+[[row.modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Enhancement"
+effect_type = "DRBypass"
+is_item_specific = true
+targets = ["All"]
+value = "Byeshk"
+
+[[row]]
 name = "Call Wolf Companion"
 description = "Activate this ability to summon your Wolf Companion."
 icon = "CallWolf"
@@ -267,6 +300,22 @@ metamagics = [
     "Maximize",
     "Quicken",
 ]
+
+[[row]]
+name = "Cold Iron Weapons"
+description = """
+Your target's currently equipped weapons gain the ability to bypass Cold Iron damage
+reduction. An item can have only one temporary item enchantment at a time."""
+icon = "ColdIronWeapons"
+metamagics = ["Quicken"]
+schools = ["Transmutation"]
+
+[[row.modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Enhancement"
+effect_type = "DRBypass"
+targets = ["All"]
+value = "Cold Iron"
 
 [[row]]
 name = "Cold Light of the Moon"
@@ -1682,6 +1731,22 @@ bonus_dice_number = 1
 bonus_dice_sides = 6
 damage = "Electric"
 spell_power = "Electric"
+
+[[row]]
+name = "Silver Weapons"
+description = """
+Your target's currently equipped weapons gain the ability to bypass Silver damage reduction.
+An item can have only one temporary item enchantment at a time."""
+icon = "SilverWeapons"
+metamagics = ["Quicken"]
+schools = ["Transmutation"]
+
+[[row.modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Enhancement"
+effect_type = "DRBypass"
+targets = ["All"]
+value = "Silver"
 
 [[row]]
 name = "Smoke Trap"

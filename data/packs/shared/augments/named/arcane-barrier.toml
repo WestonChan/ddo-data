@@ -1,6 +1,6 @@
 name = "Arcane Barrier"
 description = """
-3-Piece Set Bonus: +30 Magical Resistance Rating Cap
+3-Piece Set Bonus: +30 Artifact bonus to Magical Resistance Rating Cap
 Requires: 50 Threads of Fate, Empty Soul Vessel and Mantle of Escher
 (The Curse of Strahd)"""
 effect_description = "This augment will suppress any set bonus this item may have."

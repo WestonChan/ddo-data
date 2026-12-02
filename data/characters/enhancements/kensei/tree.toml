@@ -966,7 +966,7 @@ phase = "follow_on"
 [[enhancement]]
 name = "Kensei: Reed In The Wind"
 cooldown_seconds = 8
-cost_per_rank = [2]
+cost_per_rank = [1]
 description = """
 Deals +60% Damage
 Gain a stack of Battle Guard per target hit.
@@ -1667,6 +1667,61 @@ value = 2
 [[enhancement.requirement]]
 items = ["Dodge"]
 req_type = "Feat"
+
+[[enhancement]]
+name = "Kensei: Weapon Variations"
+cost_per_rank = [1]
+description = "Select a way to modify your weapons."
+icon = "KenseiWeaponVariations"
+internal_name = "KenseiWeaponVariations"
+min_spent = 5
+ranks = 1
+x = 3
+y = 2
+
+[[enhancement.requirement]]
+items = ["Fighter"]
+req_type = "ClassMinLevel"
+value = 2
+
+[[enhancement.selection]]
+name = "Blunted Edges"
+cost_per_rank = [1]
+description = "Your weapons are considered to be Bludgeoning in addition to their normal damage types."
+icon = "KenseiWeaponVariationsBlunted"
+
+[[enhancement.selection.modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Enhancement"
+effect_type = "DRBypass"
+targets = ["All"]
+value = "Bludgeon"
+
+[[enhancement.selection]]
+name = "Precision Thrusts"
+cost_per_rank = [1]
+description = "Your weapons are considered to be Piercing in addition to their normal damage types."
+icon = "KenseiWeaponVariationsPiercing"
+
+[[enhancement.selection.modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Enhancement"
+effect_type = "DRBypass"
+targets = ["All"]
+value = "Pierce"
+
+[[enhancement.selection]]
+name = "Serrated Blades"
+cost_per_rank = [1]
+description = "Your weapons are considered to be Slashing in addition to their normal damage types."
+icon = "KenseiWeaponVariationsSlashing"
+
+[[enhancement.selection.modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Enhancement"
+effect_type = "DRBypass"
+targets = ["All"]
+value = "Slash"
 
 [[enhancement]]
 name = "Kensei: Ascetic Training"

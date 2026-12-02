@@ -1,7 +1,7 @@
 name = "Pick of Endless Light (level 32)"
 accepts_sentience = true
 description = "This pick is light upon light; both brilliant and lacking in weight."
-drop_location = "The Night Revels, Turn in Pick of Endless Light (level 28), Darkest Chocolates, Black Apples, Caramels at Joe Candymaker"
+drop_location = "The Night Revels, Turn in Pick of Endless Light (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 120 Spooky Almond, obtained in 120 Pinch of Sinister Cinnamon, obtained in at Joe Candymaker"
 enhancement_bonus = 15
 icon = "LightPick_1h"
 item_category = "Weapon"
@@ -33,13 +33,13 @@ kind = "event"
 name = "The Night Revels"
 
 [[weapon]]
-attack_modifier = "Strength"
+attack_modifier = "Strength, Dexterity"
 base_dice_bonus = 2
 base_dice_count = 1
 base_dice_sides = 4
 critical_multiplier = 4
 critical_threat_range = 1
-damage_modifier = "Strength"
+damage_modifier = "Strength, Dexterity"
 damage_multiplier = 5.4
 handedness = "One-handed"
 weapon_type = "Light Pick"

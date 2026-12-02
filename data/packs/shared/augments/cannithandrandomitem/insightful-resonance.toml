@@ -92,3 +92,6 @@ slot = "crafting: random weapon suffix"
 
 [[slot]]
 slot = "crafting: cannith rune arm extra"
+
+[[slot]]
+slot = "crafting: cannith ring extra"
