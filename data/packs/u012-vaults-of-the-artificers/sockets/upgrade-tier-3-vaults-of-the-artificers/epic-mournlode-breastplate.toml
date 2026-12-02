@@ -3,7 +3,7 @@ name = "Epic Mournlode Breastplate"
 
 [[option]]
 name = "Protection +9, Resistance +9, Negative Absorption 30%, Adds a Green augment slot"
-description = "Adds a Purple augment slot to this item"
+description = "Adds a Green augment slot to this item"
 icon = "Upgrade"
 min_level = 20
 
@@ -47,3 +47,9 @@ bonus_type = "Enhancement"
 effect = "Negative Absorption"
 effect_type = "EnergyAbsorbance"
 targets = ["Negative"]
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
+read = "2026-12-02"
+note = "The typed level-20 Tier 3 Mournlode armor row, shared by all four armor types, lists Colorless and Green augment slots and no Purple slot; the description is corrected from Purple to Green to agree with the option's grant."

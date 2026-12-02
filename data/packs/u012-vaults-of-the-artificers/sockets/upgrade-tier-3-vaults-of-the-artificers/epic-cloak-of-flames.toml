@@ -3,7 +3,7 @@ name = "Epic Cloak of Flames"
 
 [[option]]
 name = "Combustion 122, Fire Lore 18%, Fire Absorption 30% and a Green augment slot"
-description = "Adds a Purple augment slot to this item"
+description = "Adds a Green augment slot to this item"
 icon = "Upgrade"
 min_level = 20
 
@@ -48,3 +48,9 @@ bonus_type = "Equipment"
 effect = "Fire Absorption"
 effect_type = "EnergyAbsorbance"
 targets = ["Fire"]
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
+read = "2026-12-02"
+note = "The typed level-20 Tier 3 Cloak of Flames row lists Colorless and Green augment slots and no Purple slot; the description is corrected from Purple to Green to agree with the option's grant."
