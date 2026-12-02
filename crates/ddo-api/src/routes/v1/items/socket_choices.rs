@@ -1,6 +1,7 @@
 use super::matching::EffectMatch;
 use crate::db::sql_integer_list;
 use crate::error::ApiError;
+use crate::routes::v1::response_schemas::MatchedChoiceSet;
 use ddo_model::enums::EffectOwner;
 use rusqlite::Connection;
 use serde_json::{json, Value};
@@ -115,14 +116,14 @@ impl SocketChoiceScope {
 #[derive(Clone, Default)]
 pub(super) struct ChoiceMatch {
     pub(super) effects: BTreeSet<i64>,
-    pub(super) set: Option<String>,
+    pub(super) set: Option<MatchedChoiceSet>,
 }
 
 impl ChoiceMatch {
     fn extend(&mut self, other: &Self) {
         self.effects.extend(&other.effects);
         if let Some(set) = &other.set {
-            if self.set.as_ref().is_none_or(|existing| set < existing) {
+            if self.set.as_ref().is_none_or(|existing| set.slug < existing.slug) {
                 self.set = Some(set.clone());
             }
         }
@@ -166,16 +167,18 @@ impl ChoiceMatches {
                 ChoiceKind::Option => ("socket_option_set_bonuses", "option_id", "set_bonus_id"),
             };
             let sql = format!(
-                "SELECT {column},{set_column} FROM {table} WHERE {set_column} IN ({})",
+                "SELECT choice.{column},matched_set.slug,matched_set.name FROM {table} choice JOIN set_bonuses matched_set ON matched_set.id=choice.{set_column} WHERE choice.{set_column} IN ({})",
                 sql_integer_list(&sets.keys().copied().collect::<Vec<_>>())
             );
-            for row in db.prepare(&sql)?.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)))? {
+            for row in db.prepare(&sql)?.query_map([], |row| {
+                Ok((row.get::<_, i64>(0)?, MatchedChoiceSet { slug: row.get(1)?, name: row.get(2)? }))
+            })? {
                 let (id, set) = row?;
                 result
                     .for_kind_mut(kind)
                     .entry(id)
                     .or_default()
-                    .extend(&ChoiceMatch { effects: BTreeSet::new(), set: Some(sets[&set].clone()) });
+                    .extend(&ChoiceMatch { effects: BTreeSet::new(), set: Some(set) });
             }
         }
         Ok(result)
@@ -222,7 +225,8 @@ impl ChoiceRow {
     fn first(&self) -> Value {
         let mut first = self.identity.clone();
         first.as_object_mut().unwrap().remove("min_level");
-        first["set_slug"] = json!(self.matched.set);
+        first["set_slug"] = json!(self.matched.set.as_ref().map(|set| &set.slug));
+        first["set_name"] = json!(self.matched.set.as_ref().map(|set| &set.name));
         first
     }
 }

@@ -2542,7 +2542,7 @@ fn has_item_match(value: &Value) -> bool {
 }
 
 fn first_matching_choice(row: &Value) -> Value {
-    let mut value = serde_json::json!({"kind":row["kind"],"name":row["name"],"set_slug":row["matched_set"]});
+    let mut value = serde_json::json!({"kind":row["kind"],"name":row["name"],"set_slug":row["matched_set"]["slug"],"set_name":row["matched_set"]["name"]});
     if row["kind"] == "augment" {
         value["slug"] = row["slug"].clone();
     } else {
@@ -2550,6 +2550,67 @@ fn first_matching_choice(row: &Value) -> Value {
         value["position"] = row["position"].clone();
     }
     value
+}
+
+#[tokio::test]
+async fn socket_choice_matched_sets_use_served_names() {
+    let router = app(fixture_state());
+    let mut matched_kinds = std::collections::BTreeSet::new();
+    let mut saw_no_set = false;
+    for filter in ["set=Fabricator%27s%20Ingenuity", "set=Perfect%20Silence", "bonus=Constitution"] {
+        let parameters = format!("{filter}&include_crafting=true&include_color_augments=true");
+        let (status, _, page) = get_from_router(&router, &format!("/v1/items?{parameters}&limit=10000")).await;
+        assert_eq!(status, StatusCode::OK, "{page}");
+        for item in page["items"].as_array().unwrap() {
+            for socket in item["matched"]["sockets"].as_array().unwrap() {
+                let first = &socket["first"];
+                if let Some(slug) = first["set_slug"].as_str() {
+                    let (status, _, set) = get_from_router(&router, &format!("/v1/sets/{slug}")).await;
+                    assert_eq!(status, StatusCode::OK, "{set}");
+                    assert_eq!(
+                        first.get("set_name"),
+                        Some(&set["name"]),
+                        "matched set name must equal its detail: {first}"
+                    );
+                    matched_kinds.insert(first["kind"].as_str().unwrap().to_string());
+                } else {
+                    assert_eq!(first.get("set_name"), Some(&Value::Null), "no matching set: {first}");
+                    saw_no_set = true;
+                }
+                let (status, _, choices) = get_from_router(
+                    &router,
+                    &format!(
+                        "/v1/items/{}/sockets/{}/choices?{parameters}&limit=10000",
+                        item["slug"].as_str().unwrap(),
+                        socket["sort_order"]
+                    ),
+                )
+                .await;
+                assert_eq!(status, StatusCode::OK, "{choices}");
+                let matching = choices["choices"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|choice| {
+                        !choice["matched_effects"].as_array().unwrap().is_empty() || !choice["matched_set"].is_null()
+                    })
+                    .collect::<Vec<_>>();
+                assert_eq!(socket["count"], matching.len());
+                assert_eq!(*first, first_matching_choice(matching[0]));
+                for choice in matching {
+                    if let Some(slug) = choice["matched_set"]["slug"].as_str() {
+                        let (status, _, set) = get_from_router(&router, &format!("/v1/sets/{slug}")).await;
+                        assert_eq!(status, StatusCode::OK, "{set}");
+                        assert_eq!(choice["matched_set"], serde_json::json!({"slug":slug,"name":set["name"]}));
+                    } else {
+                        assert_eq!(choice["matched_set"], Value::Null);
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(matched_kinds, std::collections::BTreeSet::from(["augment".to_string(), "option".to_string()]));
+    assert!(saw_no_set, "the fixture must exercise a socket matching only through its effects");
 }
 
 #[tokio::test]
