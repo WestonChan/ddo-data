@@ -1,7 +1,6 @@
 name = "Unholy Defiler of the Hidden Hand"
 pack = "Vecna Unleashed"
 page = "https://ddowiki.com/page/Unholy_Defiler_of_the_Hidden_Hand"
-slot_order = "any"
 
 [[station]]
 name = "Unholy Defiler of the Hidden Hand"

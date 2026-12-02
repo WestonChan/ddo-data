@@ -1,6 +1,5 @@
 name = "Epic Crafting"
 page = "https://ddowiki.com/page/Epic_Crafting"
-slot_order = "any"
 
 [[station]]
 name = "Altar of Epic Rituals"

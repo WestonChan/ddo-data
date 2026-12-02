@@ -1,7 +1,6 @@
 name = "Schism Shard Crafting"
 pack = "Dragonblood Prophecy"
 page = "https://ddowiki.com/page/Schism_Shard_Crafting"
-slot_order = "any"
 
 [[station]]
 name = "Varron Tertius"

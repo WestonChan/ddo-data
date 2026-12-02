@@ -1,6 +1,5 @@
 name = "Stone of Change"
 page = "https://ddowiki.com/page/Stone_of_Change"
-slot_order = "any"
 
 [[station]]
 name = "Stone of Change"

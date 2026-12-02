@@ -1,7 +1,6 @@
 name = "Shield of Legend"
 pack = "The Necropolis, Part 4"
 page = "https://ddowiki.com/page/Shield_of_Legend"
-slot_order = "any"
 
 [[station]]
 name = "Racella Unary"

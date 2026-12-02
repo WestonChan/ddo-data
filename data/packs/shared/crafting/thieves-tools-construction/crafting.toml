@@ -1,6 +1,5 @@
 name = "Thieves' Tools Construction"
 page = "https://ddowiki.com/page/Thieves%27_Tools"
-slot_order = "any"
 has_item_input = true
 has_item_output = false
 can_apply_to_any_item = true

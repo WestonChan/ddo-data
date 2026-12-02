@@ -1,7 +1,6 @@
 name = "Cauldron of Cadence"
 pack = "Fables of the Feywild"
 page = "https://ddowiki.com/page/Cauldron_of_Cadence"
-slot_order = "any"
 
 [[station]]
 name = "Cauldron of Cadence"

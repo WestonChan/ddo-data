@@ -1,7 +1,6 @@
 name = "Restored Elfcraft Armor"
 pack = "Ruins of Gianthold"
 page = "https://ddowiki.com/page/Restored_Elfcraft_Armor"
-slot_order = "any"
 
 [[station]]
 name = "Hoorunoe"

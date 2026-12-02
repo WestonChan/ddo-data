@@ -1,7 +1,6 @@
 name = "Sealed Altar"
 pack = "Terror of Demogorgon"
 page = "https://ddowiki.com/page/Sealed_Altar"
-slot_order = "any"
 
 [[station]]
 name = "Sealed Altar"

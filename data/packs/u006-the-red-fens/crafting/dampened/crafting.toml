@@ -1,7 +1,6 @@
 name = "Dampened"
 pack = "The Red Fens"
 page = "https://ddowiki.com/page/Dampened"
-slot_order = "any"
 
 [[station]]
 name = "Altar of Vulkoor"

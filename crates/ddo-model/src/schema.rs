@@ -1879,14 +1879,35 @@ SELECT id,'random_effect',NULL FROM augment_slot_types WHERE is_rolled_on_drop
 UNION ALL
 SELECT slot.id,'crafting_slot',NULL FROM augment_slot_types slot
 WHERE slot.not_crafting_reason IS NOT NULL AND slot.family<>'standard' AND NOT slot.is_rolled_on_drop
-  AND NOT EXISTS (SELECT 1 FROM crafting_slots crafting WHERE crafting.slot_id=slot.id)
-  AND EXISTS (SELECT 1 FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
-              WHERE socket.slot_id=slot.id AND item.is_legacy)
-  AND NOT EXISTS (SELECT 1 FROM item_reachable_slot_types reachable WHERE reachable.slot_id=slot.id);
+  AND slot.id NOT IN (SELECT slot_id FROM crafting_slots)
+  AND slot.id IN (SELECT socket.slot_id FROM item_augment_slots socket
+                  JOIN items item ON item.id=socket.item_id WHERE item.is_legacy)
+  AND slot.id NOT IN (SELECT slot_id FROM item_reachable_slot_types);
 
 CREATE VIEW IF NOT EXISTS item_slot_kinds (item_id, sort_order, kind, crafting_system_id) AS
 SELECT socket.item_id,socket.sort_order,kind.kind,kind.crafting_system_id
 FROM item_augment_slots socket JOIN slot_type_kinds kind ON kind.slot_id=socket.slot_id;
+
+CREATE VIEW IF NOT EXISTS crafting_system_slot_orders (system_id, slot_order) AS
+WITH system_groups AS (
+    SELECT kind.crafting_system_id system_id,kind.slot_id,recipe_group.id recipe_group_id
+    FROM slot_type_kinds kind JOIN crafting_recipe_groups recipe_group
+      ON recipe_group.slot_id=kind.slot_id AND recipe_group.system_id=kind.crafting_system_id
+    WHERE kind.kind='crafting_slot'
+    UNION
+    SELECT kind.crafting_system_id,kind.slot_id,mirror.recipe_group_id
+    FROM slot_type_kinds kind JOIN crafting_socket_mirrors mirror ON mirror.mirror_id=kind.slot_id
+    JOIN crafting_recipe_groups recipe_group ON recipe_group.id=mirror.recipe_group_id
+      AND recipe_group.system_id=kind.crafting_system_id
+    WHERE kind.kind='crafting_slot'
+), items_with_multiple_groups AS (
+    SELECT groups.system_id,reachable.item_id
+    FROM item_reachable_slot_types reachable JOIN system_groups groups ON groups.slot_id=reachable.slot_id
+    GROUP BY groups.system_id,reachable.item_id HAVING COUNT(DISTINCT groups.recipe_group_id)>1
+)
+SELECT system.id,COALESCE(system.slot_order,CASE WHEN multiple.system_id IS NULL THEN 'any' END)
+FROM crafting_systems system
+LEFT JOIN (SELECT DISTINCT system_id FROM items_with_multiple_groups) multiple ON multiple.system_id=system.id;
 
 -- Corrections (data files) ------------------------------------------------
 

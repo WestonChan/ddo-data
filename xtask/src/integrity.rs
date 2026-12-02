@@ -308,8 +308,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::warn(
         "crafting_systems_state_slot_order",
-        "every crafting system states its slot order; readers settle the remainder, then slot_order becomes required and this check becomes HARD",
-        OffenderQuery::Sql("SELECT name,id,page FROM crafting_systems WHERE slot_order IS NULL ORDER BY name"),
+        "systems whose slot-filling groups can share an item state slot_order; readers settle the remainder, then this check becomes HARD",
+        OffenderQuery::Sql("SELECT system.name,system.id,system.page FROM crafting_systems system JOIN crafting_system_slot_orders orders ON orders.system_id=system.id WHERE orders.slot_order IS NULL ORDER BY system.name"),
     ).showing_every_offender(),
     IntegrityCheck::hard(
         "recipe_group_costs_reach_a_recipe",

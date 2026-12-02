@@ -385,14 +385,47 @@ fn slot_order_warning_lists_exactly_the_unstated_systems() {
             .collect::<rusqlite::Result<Vec<_>>>()
             .unwrap()
     };
-    let all = names("SELECT name FROM crafting_systems ORDER BY name");
     for statements in ["", "UPDATE crafting_systems SET slot_order='any' WHERE slug='catalyst-crafting'; UPDATE crafting_systems SET slot_order='sequential' WHERE slug='heroic-green-steel';", "UPDATE crafting_systems SET slot_order='any';"] {
         db.execute_batch(statements).unwrap();
         let report = integrity_report(&db, &fixture_options()).unwrap();
         let outcome = report.outcome("crafting_systems_state_slot_order").expect("slot order check is registered");
-        let expected = if statements.is_empty() { all.clone() } else { names("SELECT name FROM crafting_systems WHERE slot_order IS NULL ORDER BY name") };
+        let expected = names("SELECT s.name FROM crafting_systems s JOIN crafting_system_slot_orders orders ON orders.system_id=s.id WHERE orders.slot_order IS NULL ORDER BY s.name");
         assert_eq!(outcome.status, if expected.is_empty() { CheckStatus::Passed } else { CheckStatus::Warned });
         assert_eq!(outcome.offenders.iter().map(|row| row.name.clone()).collect::<Vec<_>>(), expected);
+    }
+}
+
+#[test]
+fn slot_order_warning_follows_a_newly_reachable_group() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    db.execute_batch(
+        "INSERT INTO augment_slot_types(id,slug,label,family,variant) VALUES
+        (-1,'structural-first','crafting: structural first','crafting','structural first'),
+        (-2,'structural-second','crafting: structural second','crafting','structural second');
+        INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id)
+        SELECT -1,id,10,'Structural first',-1 FROM crafting_systems WHERE slug='catalyst-crafting';
+        INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id)
+        SELECT -2,id,11,'Structural second',-2 FROM crafting_systems WHERE slug='catalyst-crafting';
+        INSERT INTO item_augment_slots(item_id,sort_order,slot_id)
+        SELECT id,100,-1 FROM items WHERE slug='second-test-crafted-ring';",
+    )
+    .unwrap();
+    for (grant, expected) in [(false, false), (true, true)] {
+        if grant {
+            db.execute_batch(
+                "INSERT INTO crafting_recipes(system_id,recipe_group_id,sort_order,tier,option,grants_slot_id)
+                SELECT id,-1,100,'any','Grant second group',-2 FROM crafting_systems WHERE slug='catalyst-crafting';",
+            )
+            .unwrap();
+        }
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome = report.outcome("crafting_systems_state_slot_order").unwrap();
+        assert_eq!(
+            outcome.offenders.iter().any(|row| row.name == "Catalyst Crafting"),
+            expected,
+            "grant={grant}: {report}"
+        );
     }
 }
 
@@ -2865,7 +2898,7 @@ fn injected_violations() -> Vec<InjectedViolation> {
              JOIN items item ON item.id=socket.item_id WHERE NOT item.is_legacy LIMIT 1;",
             "crafting: variant",
         ),
-        violation("crafting_systems_state_slot_order", "UPDATE crafting_systems SET slot_order='any'; UPDATE crafting_systems SET slot_order=NULL WHERE slug='catalyst-crafting';", "Catalyst Crafting"),
+        violation("crafting_systems_state_slot_order", "UPDATE crafting_systems SET slot_order='any'; UPDATE crafting_systems SET slot_order=NULL WHERE slug='dinosaur-bone-crafting';", "Dinosaur Bone crafting"),
         violation(
             "recipe_group_costs_reach_a_recipe",
             "UPDATE crafting_recipe_group_costs SET tier='heroic' WHERE recipe_group_id=(SELECT id FROM crafting_recipe_groups WHERE name='Tier 1' AND system_id=(SELECT id FROM crafting_systems WHERE name='Thunder-Forged'));",

@@ -54,8 +54,7 @@ fn reachable_slot_types_follow_every_grant_path_without_crossing_option_sets() {
     assert_eq!(rows, (1..=6).map(|slot| (1, slot)).collect::<Vec<_>>());
 }
 
-#[test]
-fn slot_type_kinds_include_mirrors_and_legacy_only_slots() {
+fn slot_classification_fixture() -> Connection {
     let db = fresh_db();
     db.execute_batch(
         "INSERT INTO equipment_slots(id,slug,name,sort_order,category) VALUES(1,'main-hand','Main Hand',0,'weapon');
@@ -75,6 +74,12 @@ fn slot_type_kinds_include_mirrors_and_legacy_only_slots() {
            VALUES(1,1,'any',1,'Recipe',0,1);
          INSERT INTO crafting_recipe_augments VALUES(1,1,0);",
     ).unwrap();
+    db
+}
+
+#[test]
+fn slot_type_kinds_include_mirrors_and_legacy_only_slots() {
+    let db = slot_classification_fixture();
     let kinds = db
         .prepare("SELECT slot_id,kind,crafting_system_id FROM slot_type_kinds ORDER BY slot_id")
         .unwrap()
@@ -117,6 +122,30 @@ fn slot_type_kinds_include_mirrors_and_legacy_only_slots() {
             .unwrap(),
         1
     );
+}
+
+#[test]
+fn slot_order_counts_group_identity_and_changes_with_reachable_grants() {
+    let db = slot_classification_fixture();
+    let order = || {
+        db.query_row("SELECT slot_order FROM crafting_system_slot_orders WHERE system_id=1", [], |r| {
+            r.get::<_, Option<String>>(0)
+        })
+        .unwrap()
+    };
+    db.execute("INSERT INTO item_augment_slots VALUES(1,3,2,NULL)", []).unwrap();
+    assert_eq!(order().as_deref(), Some("any"), "a group and its mirror are one group");
+    db.execute("UPDATE crafting_systems SET slot_order='sequential' WHERE id=1", []).unwrap();
+    assert_eq!(order().as_deref(), Some("sequential"), "a stated value wins over structural any");
+    db.execute("UPDATE crafting_systems SET slot_order=NULL WHERE id=1", []).unwrap();
+    db.execute("UPDATE augment_slot_types SET not_crafting_reason=NULL WHERE id=6", []).unwrap();
+    db.execute("INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id) VALUES(2,1,1,'Second',6)", [])
+        .unwrap();
+    assert_eq!(order().as_deref(), Some("any"), "no item can reach the second group yet");
+    db.execute("UPDATE crafting_recipes SET grants_slot_id=6 WHERE id=1", []).unwrap();
+    assert_eq!(order(), None, "a grant now reaches a second group");
+    db.execute("UPDATE items SET is_legacy=1 WHERE id=1", []).unwrap();
+    assert_eq!(order().as_deref(), Some("any"), "legacy items do not need an order");
 }
 
 #[test]

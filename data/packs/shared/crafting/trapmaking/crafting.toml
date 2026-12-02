@@ -1,6 +1,5 @@
 name = "Trapmaking"
 page = "https://ddowiki.com/page/Trapmaking"
-slot_order = "any"
 has_item_input = false
 has_item_output = false
 can_apply_to_any_item = false

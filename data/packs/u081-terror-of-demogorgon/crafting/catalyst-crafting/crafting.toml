@@ -1,7 +1,6 @@
 name = "Catalyst Crafting"
 pack = "Terror of Demogorgon"
 page = "https://ddowiki.com/page/Catalyst_Crafting"
-slot_order = "any"
 
 [[station]]
 name = "Strange Catalyst Forge"

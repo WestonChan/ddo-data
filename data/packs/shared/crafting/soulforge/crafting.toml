@@ -1,6 +1,5 @@
 name = "Soulforge"
 page = "https://ddowiki.com/page/Soulforge"
-slot_order = "any"
 has_item_input = true
 has_item_output = false
 can_apply_to_any_item = false

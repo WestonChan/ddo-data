@@ -5946,10 +5946,69 @@ async fn item_filter_vocabularies_serve_each_value_with_its_non_legacy_item_coun
 }
 
 #[tokio::test]
+async fn slot_order_changes_when_an_item_can_gain_a_second_group() {
+    for (grants_second, statement, expected) in [
+        (false, None, serde_json::json!("any")),
+        (true, None, serde_json::Value::Null),
+        (false, Some("sequential"), serde_json::json!("sequential")),
+    ] {
+        let state = fixture_state_with_data_edits(
+            &format!("derived-slot-order-{grants_second}-{statement:?}"),
+            |root| {
+                let slots = root.join("effects/augment-slot-types.toml");
+                let mut types = std::fs::read_to_string(&slots).unwrap();
+                for name in ["first", "second"] {
+                    types.push_str(&format!("\n[[row]]\nfamily='crafting'\nlabel='crafting: structural {name}'\nvariant='structural {name}'\n"));
+                }
+                std::fs::write(slots, types).unwrap();
+                let item = root.join("packs/shared/crafting/test-upgrade-altar/gear/second-test-crafted-ring.toml");
+                let item_text = std::fs::read_to_string(&item).unwrap();
+                std::fs::write(item, format!("{item_text}\n[[socket]]\nslot='crafting: structural first'\n")).unwrap();
+                let system = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+                let mut system_text = std::fs::read_to_string(&system).unwrap();
+                if let Some(order) = statement {
+                    system_text = format!("slot_order='{order}'\n{system_text}");
+                }
+                for name in ["first", "second"] {
+                    system_text.push_str(&format!(
+                        "\n[[recipe_group]]\nname='Structural {name}'\nslot='crafting: structural {name}'\n"
+                    ));
+                }
+                if grants_second {
+                    system_text.push_str("\n[[recipe]]\noption='Grant structural second'\ntier='any'\nrecipe_group='Structural first'\ngrants_slot='crafting: structural second'\n");
+                }
+                std::fs::write(system, system_text).unwrap();
+            },
+        );
+        let (_, _, detail) = get_from(state.clone(), "/v1/crafting-systems/catalyst-crafting").await;
+        assert_eq!(detail["slot_order"], expected, "grant={grants_second}, statement={statement:?}");
+        let (_, _, page) = get_from(state, "/v1/crafting-systems?sort=slot_order&limit=100").await;
+        let row =
+            page["crafting_systems"].as_array().unwrap().iter().find(|row| row["slug"] == "catalyst-crafting").unwrap();
+        assert_eq!(row["slot_order"], expected);
+    }
+}
+
+#[tokio::test]
 async fn crafting_slot_order_is_served_on_rows_and_details() {
     let (_, _, page) = get("/v1/crafting-systems?limit=100").await;
     for system in page["crafting_systems"].as_array().unwrap() {
-        assert_eq!(system.get("slot_order"), Some(&serde_json::Value::Null), "{system}");
+        let expected = match system["slug"].as_str().unwrap() {
+            "alchemical-crafting" | "catalyst-crafting" | "deck-of-many-curses" | "heroic-green-steel" => {
+                serde_json::json!("any")
+            }
+            "dinosaur-bone-crafting"
+            | "essence-crafting"
+            | "fountain-of-necrotic-might"
+            | "mikrom-sum"
+            | "nearly-finished"
+            | "slave-lords-crafting"
+            | "test-upgrade-altar"
+            | "thunder-forged"
+            | "viktranium-experiment-crafting" => serde_json::Value::Null,
+            other => panic!("add the slot-order expectation for fixture system {other}"),
+        };
+        assert_eq!(system.get("slot_order"), Some(&expected), "{system}");
         let (_, _, detail) = get(&format!("/v1/crafting-systems/{}", system["slug"].as_str().unwrap())).await;
         assert_eq!(detail.get("slot_order"), system.get("slot_order"));
     }

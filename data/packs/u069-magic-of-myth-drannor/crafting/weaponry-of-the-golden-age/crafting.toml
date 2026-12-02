@@ -1,7 +1,6 @@
 name = "Weaponry of the Golden Age"
 pack = "Magic of Myth Drannor"
 page = "https://ddowiki.com/page/Weaponry_of_the_Golden_Age"
-slot_order = "any"
 
 [[station]]
 name = "Valanice Daventhorn"

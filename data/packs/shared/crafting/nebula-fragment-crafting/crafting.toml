@@ -1,6 +1,5 @@
 name = "Nebula Fragment Crafting"
 page = "https://ddowiki.com/page/Item:Nebula_Fragment"
-slot_order = "any"
 
 [[station]]
 name = "Lahar"

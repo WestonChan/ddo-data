@@ -1,7 +1,6 @@
 name = "Lost Purpose"
 pack = "Vecna Unleashed"
 page = "https://ddowiki.com/page/Lost_Purpose"
-slot_order = "any"
 
 [[station]]
 name = "Cannith Repurposing Station"

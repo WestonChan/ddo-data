@@ -1,7 +1,6 @@
 name = "Restored Giantcraft Armor"
 pack = "Ruins of Gianthold"
 page = "https://ddowiki.com/page/Restored_Giantcraft_Armor"
-slot_order = "any"
 
 [[station]]
 name = "Horatin"

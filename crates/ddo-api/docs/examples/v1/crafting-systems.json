@@ -36,7 +36,7 @@
       "pack": null,
       "page": "https://ddowiki.com/page/Augmentation_Altar",
       "recipe_count": 7,
-      "slot_order": null,
+      "slot_order": "any",
       "slug": "augmentation-altar"
     },
     {

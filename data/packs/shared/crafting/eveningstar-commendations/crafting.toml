@@ -1,6 +1,5 @@
 name = "Eveningstar Commendations"
 page = "https://ddowiki.com/page/Eveningstar_Commendations"
-slot_order = "any"
 
 [[station]]
 name = "Arcton Greenwort"

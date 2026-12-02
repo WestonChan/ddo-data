@@ -1,7 +1,6 @@
 name = "Deck of Many Curses"
 pack = "Illithid Invasion"
 page = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
-slot_order = "any"
 has_item_input = true
 has_item_output = true
 can_apply_to_any_item = true
