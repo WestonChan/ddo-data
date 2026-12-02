@@ -2877,6 +2877,12 @@ fn injected_violations() -> Vec<InjectedViolation> {
     let mut violations = vec![
         violation(
             "slot_types_have_one_kind",
+            "INSERT INTO augment_slot_types(slug,label,family,variant,not_crafting_reason)
+             VALUES('unused-unclassified-slot','Unused unclassified slot','crafting','unused','Rolled when the item drops');",
+            "Unused unclassified slot",
+        ),
+        violation(
+            "slot_types_have_one_kind",
             "UPDATE augment_slot_types SET is_rolled_on_drop=0 WHERE label='crafting: variant';",
             "crafting: variant",
         ),
@@ -3390,8 +3396,8 @@ fn injected_violations() -> Vec<InjectedViolation> {
         ),
         violation(
             "slot_types_no_augment_fits",
-            "INSERT INTO augment_slot_types (label, family, variant, slug, not_crafting_reason)
-             VALUES ('crafting: integrity probe', 'crafting', 'integrity probe', 'crafting-integrity-probe', 'Integrity probe has no crafting owner');",
+            "INSERT INTO augment_slot_types (label, family, variant, slug, not_crafting_reason, is_rolled_on_drop)
+             VALUES ('crafting: integrity probe', 'crafting', 'integrity probe', 'crafting-integrity-probe', 'Rolled when the item drops', 1);",
             "crafting: integrity probe",
         ),
         violation(

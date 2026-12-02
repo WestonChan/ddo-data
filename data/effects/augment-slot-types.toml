@@ -664,6 +664,7 @@ family = "crafting"
 label = "crafting: mythic"
 variant = "mythic"
 not_crafting_reason = "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
@@ -740,90 +741,105 @@ family = "crafting"
 label = "crafting: random armor extra"
 variant = "random armor extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random armor prefix"
 variant = "random armor prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random armor suffix"
 variant = "random armor suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random belt extra"
 variant = "random belt extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random belt prefix"
 variant = "random belt prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random belt suffix"
 variant = "random belt suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random boots extra"
 variant = "random boots extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random boots prefix"
 variant = "random boots prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random boots suffix"
 variant = "random boots suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random bracers extra"
 variant = "random bracers extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random bracers prefix"
 variant = "random bracers prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random bracers suffix"
 variant = "random bracers suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random cloak extra"
 variant = "random cloak extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random cloak prefix"
 variant = "random cloak prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random cloak suffix"
 variant = "random cloak suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
@@ -851,126 +867,147 @@ family = "crafting"
 label = "crafting: random gloves extra"
 variant = "random gloves extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random gloves prefix"
 variant = "random gloves prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random gloves suffix"
 variant = "random gloves suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random goggles extra"
 variant = "random goggles extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random goggles prefix"
 variant = "random goggles prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random goggles suffix"
 variant = "random goggles suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random helmet extra"
 variant = "random helmet extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random helmet prefix"
 variant = "random helmet prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random helmet suffix"
 variant = "random helmet suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random necklace extra"
 variant = "random necklace extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random necklace prefix"
 variant = "random necklace prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random necklace suffix"
 variant = "random necklace suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random ring extra"
 variant = "random ring extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random ring prefix"
 variant = "random ring prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random ring suffix"
 variant = "random ring suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random shield extra"
 variant = "random shield extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random shield prefix"
 variant = "random shield prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random shield suffix"
 variant = "random shield suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random weapon extra"
 variant = "random weapon extra"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random weapon prefix"
 variant = "random weapon prefix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
 label = "crafting: random weapon suffix"
 variant = "random weapon suffix"
 not_crafting_reason = "The random loot generator's enchantment slot, not a crafting system."
+is_rolled_on_drop = true
 
 [[row]]
 family = "crafting"
@@ -1032,6 +1069,7 @@ family = "crafting"
 label = "crafting: reaper trinket"
 variant = "reaper trinket"
 not_crafting_reason = "No recipe: the Reaper Forge has no slot-specific bonus for a trinket; only the three generic bonuses (+3 Melee, Ranged and Spell Power; +3 PRR; +3 MRR) fit it, and these cannot be crafted at the forge and must be found naturally"
+is_rolled_on_drop = true
 
 [[row.citation]]
 url = "https://ddowiki.com/page/Reaper_Forge"
@@ -1043,6 +1081,7 @@ family = "crafting"
 label = "crafting: reaper weapon"
 variant = "reaper weapon"
 not_crafting_reason = "No recipe: the Reaper Forge has no slot-specific bonus for a weapon; only the three generic bonuses fit it, and these cannot be crafted at the forge and must be found naturally"
+is_rolled_on_drop = true
 
 [[row.citation]]
 url = "https://ddowiki.com/page/Reaper_Forge"

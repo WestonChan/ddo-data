@@ -270,7 +270,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ).showing_every_offender(),
     IntegrityCheck::hard(
         "slot_types_have_one_kind",
-        "every slot type a non-legacy item carries or can gain has one kind; crafting slots have one system and rolled slots cannot be granted",
+        "every slot type has one kind; crafting slots a non-legacy item carries or can gain have one system, and rolled slots cannot be granted",
         OffenderQuery::Sql(
             "WITH reachable_slots AS MATERIALIZED (
                  SELECT DISTINCT slot_id FROM item_reachable_slot_types
@@ -282,11 +282,11 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
              SELECT slot.label,slot.id,
                     'kinds: ' || COUNT(kind.kind) || '; crafting systems: ' || COUNT(DISTINCT kind.crafting_system_id) ||
                     CASE WHEN MAX(kind.kind='random_effect') AND slot.id IN granted_slots THEN '; rolled slot is grantable' ELSE '' END
-             FROM reachable_slots reachable JOIN augment_slot_types slot ON slot.id=reachable.slot_id
+             FROM augment_slot_types slot
              LEFT JOIN slot_type_kinds kind ON kind.slot_id=slot.id
              GROUP BY slot.id
              HAVING COUNT(kind.kind)<>1
-                 OR (MAX(kind.kind='crafting_slot') AND COUNT(DISTINCT kind.crafting_system_id)<>1)
+                 OR (slot.id IN reachable_slots AND MAX(kind.kind='crafting_slot') AND COUNT(DISTINCT kind.crafting_system_id)<>1)
                  OR (MAX(kind.kind='random_effect') AND slot.id IN granted_slots)
              ORDER BY slot.label",
         ),
