@@ -2235,7 +2235,7 @@ async fn item_match_query_count_is_fixed_for_summary_and_full_pages() {
         let mut counts = Vec::new();
         for limit in [1, 4] {
             QUERIES.store(0, Ordering::SeqCst);
-            let (status, _, page) = get_from(state.clone(), &format!("/v1/items?bonus=Constitution&include_crafting=true&include_color_augments=true&view={view}&limit={limit}")).await;
+            let (status, _, page) = get_from(state.clone(), &format!("/v1/items?bonus=Strength&include_crafting=true&include_color_augments=true&view={view}&limit={limit}")).await;
             assert_eq!(status, StatusCode::OK, "{page}");
             assert_eq!(page["items"].as_array().unwrap().len(), limit);
             counts.push(QUERIES.load(Ordering::SeqCst));
@@ -2389,7 +2389,6 @@ async fn items_match_effects_from_enabled_slot_choices() {
     for (bonus, item, route) in [
         ("Healing%20Amplification", "Gravekeeper's Docent", "a Melancholic Converter in its Lamordia socket"),
         ("Accuracy", "Prismatic Cloak, Grey (Level 27)", "an option rolled on drop"),
-        ("Constitution", "Baz'Morath, the Curator of Decay", "an option a recipe yields for its crafting step"),
     ] {
         let own_only = item_names_for(&format!("/v1/items?bonus={bonus}&limit=1000")).await;
         assert!(!own_only.iter().any(|name| name == item), "{item} has no {bonus} of its own: {own_only:?}");
@@ -2408,6 +2407,14 @@ async fn items_match_effects_from_enabled_slot_choices() {
         );
         assert!(own_only.iter().all(|name| with_crafting.contains(name)), "crafting only adds matches");
     }
+}
+
+#[tokio::test]
+async fn crafting_slots_do_not_take_options_from_another_items_recipe() {
+    let path = "/v1/items?slug=bazmorath-the-curator-of-decay&bonus=Constitution&include_crafting=true";
+    let (status, _, page) = get_from(fixture_state(), path).await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert_eq!(page["total"], 0, "Baz'Morath's own set grants Purple; a recipe yielding another item's Constitution option must not match it: {page}");
 }
 
 #[tokio::test]
@@ -2475,7 +2482,6 @@ async fn each_socket_choice_path_matches_without_the_other_paths() {
         ("fitting", "Gravekeeper's Docent", "Healing Amplification"),
         ("recipe-augment", "Gravekeeper's Docent", "Healing Amplification"),
         ("own-option", "Fabricator's Gauntlets", ""),
-        ("recipe-option", "Baz'Morath, the Curator of Decay", "Constitution"),
     ];
     for (path, item, bonus) in cases {
         let sql = match path {
@@ -2487,9 +2493,6 @@ async fn each_socket_choice_path_matches_without_the_other_paths() {
             }
             "own-option" => {
                 "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_set_options;"
-            }
-            "recipe-option" => {
-                "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; UPDATE item_augment_slots SET option_set_id = NULL;"
             }
             _ => unreachable!(),
         };

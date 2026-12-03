@@ -1845,12 +1845,6 @@ WITH RECURSIVE group_slots(recipe_group_id, slot_id) AS (
     JOIN augment_socket_grants grant ON grant.augment_id=yielded.augment_id
     WHERE recipe_group.slot_id IS NOT NULL
     UNION
-    SELECT recipe_group.slot_id,NULL,grant.slot_id FROM group_slots recipe_group
-    JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.recipe_group_id
-    JOIN crafting_recipe_set_options yielded ON yielded.recipe_id=recipe.id
-    JOIN socket_option_grants grant ON grant.option_id=yielded.option_id
-    WHERE recipe_group.slot_id IS NOT NULL
-    UNION
     SELECT recipe_group.slot_id,NULL,recipe.grants_slot_id FROM group_slots recipe_group
     JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.recipe_group_id
     WHERE recipe_group.slot_id IS NOT NULL AND recipe.grants_slot_id IS NOT NULL

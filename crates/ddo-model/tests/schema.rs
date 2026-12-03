@@ -33,14 +33,14 @@ fn reachable_slot_types_follow_every_grant_path_without_crossing_option_sets() {
            (7,'unrelated','Unrelated','crafting','unrelated');
          INSERT INTO socket_option_sets(id,slug,slot_id,name) VALUES(1,'own',1,'Own'),(2,'other',1,'Other'),(3,'yielded',3,'Yielded');
          INSERT INTO socket_options(id,set_id,option_order,name) VALUES(1,1,0,'Own'),(2,2,0,'Other'),(3,3,0,'Yielded');
-         INSERT INTO socket_option_grants(option_id,sort_order,slot_id) VALUES(1,0,2),(2,0,7),(3,0,4);
+         INSERT INTO socket_option_grants(option_id,sort_order,slot_id) VALUES(1,0,2),(2,0,7),(3,0,7);
          INSERT INTO item_augment_slots VALUES(1,0,1,1),(2,0,7,NULL);
          INSERT INTO augments(id,slug,name,family) VALUES(1,'fitting','Fitting','Test'),(2,'yielded','Yielded','Test');
          INSERT INTO augment_slots VALUES(1,2);
          INSERT INTO augment_socket_grants VALUES(1,0,3),(2,0,5);
          INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id) VALUES(1,1,0,'Third',3),(2,1,1,'Fourth',4),(3,1,2,'Fifth',5),(4,1,3,'Sixth',6);
          INSERT INTO crafting_recipes(id,system_id,tier,recipe_group_id,option,sort_order,grants_slot_id) VALUES
-           (1,1,'any',1,'Option',0,NULL),(2,1,'any',2,'Augment',1,NULL),(3,1,'any',3,'Sixth',2,6),(4,1,'any',4,'Cycle',3,1);
+           (1,1,'any',1,'Option',0,4),(2,1,'any',2,'Augment',1,NULL),(3,1,'any',3,'Sixth',2,6),(4,1,'any',4,'Cycle',3,1);
          INSERT INTO crafting_recipe_set_options(recipe_id,option_id) VALUES(1,3);
          INSERT INTO crafting_recipe_augments VALUES(2,2,0);",
     ).unwrap();

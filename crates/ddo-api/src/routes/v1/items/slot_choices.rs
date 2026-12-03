@@ -42,13 +42,6 @@ const CRAFTING_SLOT_PATHS: &[SlotChoicePath] = &[
         id_column: "yielded.augment_id",
     },
     OWN_OPTION,
-    SlotChoicePath {
-        kind: ChoiceKind::Option,
-        joins: "JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id = socket.slot_id \
-                JOIN crafting_recipes recipe ON recipe.recipe_group_id = recipe_group.id \
-                JOIN crafting_recipe_set_options yielded ON yielded.recipe_id = recipe.id",
-        id_column: "yielded.option_id",
-    },
 ];
 const RANDOM_EFFECT_PATHS: &[SlotChoicePath] = &[OWN_OPTION];
 
@@ -326,11 +319,130 @@ mod tests {
     use crate::query::EffectName;
     use crate::routes::v1::items::{matching::ItemMatches, slot_collection_key};
 
-    #[test]
-    fn each_kind_matches_the_list_and_counts_distinct_choices_for_every_fixture_item() {
+    fn fixture_db() -> Connection {
         let mut db = Connection::open_in_memory().unwrap();
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
         ddo_etl::tree::build_from_data(&data, &mut db).unwrap();
+        db
+    }
+
+    fn fixture_with_a_foreign_option_grant() -> Connection {
+        let db = fixture_db();
+        db.execute_batch(
+            "INSERT INTO socket_option_grants(option_id,sort_order,slot_id)
+             SELECT choice.id,0,slot.id FROM socket_options choice
+             JOIN socket_option_sets owner ON owner.id=choice.set_id
+             CROSS JOIN augment_slot_types slot
+             WHERE owner.slug='crafting-nearly-finished-celestial-emerald-ring'
+               AND choice.name='+8 Constitution' AND slot.slug='green';",
+        )
+        .unwrap();
+        assert_eq!(db.changes(), 1);
+        db
+    }
+
+    #[test]
+    fn reachable_slots_do_not_follow_another_items_option() {
+        let db = fixture_with_a_foreign_option_grant();
+        let count: i64 = db
+            .query_row(
+                "SELECT COUNT(*) FROM item_reachable_slot_types reachable
+             JOIN items item ON item.id=reachable.item_id
+             JOIN augment_slot_types slot ON slot.id=reachable.slot_id
+             WHERE item.slug='bazmorath-the-curator-of-decay' AND slot.slug='green'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(count, 0, "Baz'Morath cannot gain Green from Celestial Emerald Ring's option");
+    }
+
+    #[test]
+    fn reachable_slot_types_agree_with_choice_paths_for_every_fixture_item() {
+        let db = fixture_with_a_foreign_option_grant();
+        let scope = SlotChoiceScope {
+            includes_crafting_slots: true,
+            includes_augment_sockets: true,
+            includes_random_effects: true,
+        };
+        let initial = db
+            .prepare(
+                "SELECT socket.item_id,socket.slot_id,socket.option_set_id
+             FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
+             WHERE NOT item.is_legacy",
+            )
+            .unwrap()
+            .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?, row.get::<_, Option<i64>>(2)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        let mut pending = std::collections::VecDeque::from(initial);
+        let mut visited = BTreeSet::new();
+        while let Some((item, slot, option_set)) = pending.pop_front() {
+            if !visited.insert((item, slot, option_set)) {
+                continue;
+            }
+            let kind: String =
+                db.query_row("SELECT kind FROM slot_type_kinds WHERE slot_id=?1", [slot], |row| row.get(0)).unwrap();
+            let mut granted = BTreeSet::<i64>::new();
+            for (_, path) in scope.paths().filter(|(path_kind, _)| path_kind.as_str() == kind) {
+                let (table, column) = match path.kind {
+                    ChoiceKind::Augment => ("augment_socket_grants", "augment_id"),
+                    ChoiceKind::Option => ("socket_option_grants", "option_id"),
+                };
+                let sql = format!(
+                    "SELECT grant.slot_id FROM (SELECT ?1 AS slot_id,?2 AS option_set_id) socket {} \
+                     JOIN {table} grant ON grant.{column}={}",
+                    path.joins, path.id_column,
+                );
+                granted.extend(
+                    db.prepare(&sql)
+                        .unwrap()
+                        .query_map(rusqlite::params![slot, option_set], |row| row.get::<_, i64>(0))
+                        .unwrap()
+                        .collect::<rusqlite::Result<Vec<_>>>()
+                        .unwrap(),
+                );
+            }
+            granted.extend(
+                db.prepare(
+                    "SELECT recipe.grants_slot_id FROM crafting_recipes recipe
+                 WHERE recipe.grants_slot_id IS NOT NULL AND recipe.recipe_group_id IN (
+                     SELECT id FROM crafting_recipe_groups WHERE slot_id=?1
+                     UNION SELECT recipe_group_id FROM crafting_socket_mirrors WHERE mirror_id=?1)",
+                )
+                .unwrap()
+                .query_map([slot], |row| row.get::<_, i64>(0))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap(),
+            );
+            pending.extend(granted.into_iter().map(|next| (item, next, None)));
+        }
+        let expected = visited.into_iter().map(|(item, slot, _)| (item, slot)).collect::<BTreeSet<_>>();
+        let actual = db
+            .prepare("SELECT item_id,slot_id FROM item_reachable_slot_types")
+            .unwrap()
+            .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<BTreeSet<_>>>()
+            .unwrap();
+        let names = |pairs: BTreeSet<(i64, i64)>| {
+            pairs.into_iter().map(|(item,slot)| {
+            db.query_row("SELECT item.slug,slot.slug FROM items item CROSS JOIN augment_slot_types slot WHERE item.id=?1 AND slot.id=?2", [item,slot], |row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?))).unwrap()
+        }).collect::<BTreeSet<_>>()
+        };
+        assert!(
+            actual == expected,
+            "model reach must equal the module's transitive choice paths; unexpected: {:?}; missing: {:?}",
+            names(actual.difference(&expected).copied().collect()),
+            names(expected.difference(&actual).copied().collect())
+        );
+    }
+
+    #[test]
+    fn each_kind_matches_the_list_and_counts_distinct_choices_for_every_fixture_item() {
+        let db = fixture_db();
         let all = crate::db::json_rows(&db, "SELECT id,slug FROM items ORDER BY id", []).unwrap();
         let ids = all.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
         for crafting in [false, true] {

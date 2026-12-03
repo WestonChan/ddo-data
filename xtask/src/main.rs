@@ -414,6 +414,7 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
         ("ddo-api", &["--test", "api"][..], "each_socket_choice_path_matches_without_the_other_paths"),
         ("ddo-api", &["--test", "api"][..], "item_match_pages_and_fallbacks_agree_for_every_fixture_item_and_slot_kind"),
         ("ddo-api", &["--lib"][..], "routes::v1::items::slot_choices::tests::each_kind_matches_the_list_and_counts_distinct_choices_for_every_fixture_item"),
+        ("ddo-api", &["--lib"][..], "routes::v1::items::slot_choices::tests::reachable_slot_types_agree_with_choice_paths_for_every_fixture_item"),
         (
             "ddo-api",
             &["--test", "vocabulary_filters"][..],
