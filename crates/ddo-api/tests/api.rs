@@ -261,9 +261,11 @@ fn effect_name_fixture_state() -> AppState {
                 format!("{group}\n[[alias]]\nname = 'Mighty Athletics'\n"),
             )
             .unwrap();
-            for relative in
-                ["packs/shared/gear/alabaster-of-the-twelve.toml", "packs/free-to-play/gear/acrobats-ring.toml"]
-            {
+            for relative in [
+                "packs/shared/gear/alabaster-of-the-twelve.toml",
+                "packs/free-to-play/gear/acrobats-ring.toml",
+                "packs/shared/augments/named/test-gem-of-oozing-resistance.toml",
+            ] {
                 let path = root.join(relative);
                 let original = std::fs::read_to_string(&path).unwrap();
                 std::fs::write(
@@ -6420,6 +6422,211 @@ async fn augment_slot_type_detail_answers_candidates_from_one_slug() {
         assert_eq!(status, StatusCode::OK);
         assert!(!detail["options"].as_array().unwrap().is_empty());
         assert!(!detail["items"].as_array().unwrap().is_empty());
+    }
+}
+
+#[tokio::test]
+async fn augments_match_bonuses_with_effect_positions() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    let (status, _, page) =
+        get_from(state, "/v1/augments?slot=blue&bonus=False%20Life&sort=min_level&sort=name&limit=10000").await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    let rows = page["augments"].as_array().unwrap();
+    assert!(!rows.is_empty(), "the authored blue slot has a False Life augment");
+    for row in rows {
+        let expected = row["effects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .enumerate()
+            .filter(|(_, effect)| effect["name"] == "False Life")
+            .map(|(position, _)| serde_json::json!(position))
+            .collect::<Vec<_>>();
+        assert!(!expected.is_empty(), "{row}");
+        assert_eq!(row["matched"]["effects"], serde_json::json!(expected));
+        assert_eq!(row["matched"]["set"], Value::Null);
+    }
+}
+
+#[tokio::test]
+async fn augment_socket_lists_agree_with_item_matches() {
+    let router = app(fixture_state());
+    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let mut slots = db.prepare("SELECT i.slug,s.sort_order,t.label FROM items i JOIN item_augment_slots s ON s.item_id=i.id JOIN slot_type_kinds k ON k.slot_id=s.slot_id JOIN augment_slot_types t ON t.id=s.slot_id WHERE NOT i.is_legacy AND k.kind='augment_socket' ORDER BY i.slug,s.sort_order").unwrap();
+    let slots = slots
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, String>(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert!(!slots.is_empty());
+    for (_, _, label) in &slots {
+        let parameters = serde_urlencoded::to_string([("slot", label.as_str())]).unwrap();
+        let (status, _, page) =
+            get_from_router(&router, &format!("/v1/augments?{parameters}&sort=min_level&sort=name&limit=10000")).await;
+        assert_eq!(status, StatusCode::OK, "{page}");
+        let expected = db.prepare("SELECT a.slug FROM augments a JOIN augment_slots fits ON fits.augment_id=a.id JOIN augment_slot_types t ON t.id=fits.slot_id WHERE t.label=?1 ORDER BY a.min_level IS NULL,a.min_level,a.name,a.slug").unwrap().query_map([label],|row|row.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        let rows = page["augments"].as_array().unwrap();
+        assert_eq!(page["total"], expected.len());
+        assert_eq!(rows.iter().map(|row| row["slug"].as_str().unwrap()).collect::<Vec<_>>(), expected);
+        assert!(rows.iter().all(|row| row.get("matched") == Some(&Value::Null)), "unfiltered {label}: {page}");
+    }
+    let cases = [
+        vec![("bonus", "Strength")],
+        vec![("bonus", "Accuracy")],
+        vec![("bonus", "Melee Threat Generation")],
+        vec![("set", "Perfect Silence")],
+        vec![("set", "Eminence of Winter")],
+        vec![("bonus", "Strength"), ("bonus", "Accuracy")],
+        vec![("bonus", "Strength"), ("bonus", "Doublestrike")],
+        vec![("set", "Perfect Silence"), ("set", "Eminence of Winter")],
+        vec![("bonus", "Strength"), ("set", "Eminence of Winter")],
+        vec![("bonus", "Melee Threat Generation"), ("set", "Perfect Silence")],
+    ];
+    let mut choices_by_request = std::collections::BTreeMap::<String, Vec<Value>>::new();
+    let mut comparisons = 0;
+    for crafting in [false, true] {
+        for color in [false, true] {
+            for random in [false, true] {
+                for tiers in [false, true] {
+                    for bonus_match in ["any", "all"] {
+                        for set_match in ["any", "all"] {
+                            for filters in &cases {
+                                let parameters = serde_urlencoded::to_string(filters).unwrap();
+                                let settings = format!(
+                                    "include_set_bonuses={tiers}&bonus_match={bonus_match}&set_match={set_match}"
+                                );
+                                let (status, _, page) = get_from_router(&router, &format!("/v1/items?{parameters}&{settings}&include_crafting={crafting}&include_color_augments={color}&include_random_effects={random}&limit=10000")).await;
+                                assert_eq!(status, StatusCode::OK, "{page}");
+                                for item in page["items"].as_array().unwrap() {
+                                    for slot in item["matched"]["augment_sockets"].as_array().unwrap() {
+                                        let (_, _, label) = slots
+                                            .iter()
+                                            .find(|(slug, order, _)| {
+                                                item["slug"] == *slug && slot["sort_order"] == *order
+                                            })
+                                            .unwrap();
+                                        let mut contributors = std::collections::BTreeMap::<String, Value>::new();
+                                        for &(key, value) in filters {
+                                            let address =
+                                                serde_urlencoded::to_string([("slot", label.as_str()), (key, value)])
+                                                    .unwrap();
+                                            let request = format!("/v1/augments?{address}&include_set_bonuses={tiers}&sort=min_level&sort=name&limit=10000");
+                                            if !choices_by_request.contains_key(&request) {
+                                                let (status, _, choices) = get_from_router(&router, &request).await;
+                                                assert_eq!(status, StatusCode::OK, "{request}: {choices}");
+                                                let rows = choices["augments"].as_array().unwrap().clone();
+                                                assert_eq!(choices["total"], rows.len());
+                                                choices_by_request.insert(request.clone(), rows);
+                                            }
+                                            for row in &choices_by_request[&request] {
+                                                let existing = contributors
+                                                    .entry(row["slug"].as_str().unwrap().to_string())
+                                                    .or_insert_with(|| row.clone());
+                                                if row["matched"]["set"]["slug"].as_str().is_some_and(|slug| {
+                                                    existing["matched"]["set"]["slug"]
+                                                        .as_str()
+                                                        .is_none_or(|prior| slug < prior)
+                                                }) {
+                                                    existing["matched"]["set"] = row["matched"]["set"].clone();
+                                                }
+                                            }
+                                        }
+                                        let mut contributors = contributors.into_values().collect::<Vec<_>>();
+                                        contributors.sort_by_key(|row| {
+                                            (
+                                                row["min_level"].as_i64().unwrap_or(i64::MAX),
+                                                row["name"].as_str().unwrap().to_string(),
+                                                row["slug"].as_str().unwrap().to_string(),
+                                            )
+                                        });
+                                        assert_eq!(
+                                            slot["count"],
+                                            contributors.len(),
+                                            "{} {label}: {parameters}&{settings}",
+                                            item["slug"]
+                                        );
+                                        let first = &contributors[0];
+                                        assert_eq!(
+                                            slot["first"],
+                                            serde_json::json!({"kind":"augment","slug":first["slug"],"name":first["name"],"set_slug":first["matched"]["set"]["slug"],"set_name":first["matched"]["set"]["name"]})
+                                        );
+                                        comparisons += 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(comparisons > 0);
+}
+
+#[tokio::test]
+async fn augment_match_filters_apply_to_each_row() {
+    let router = app(fixture_state());
+    for tiers in [false, true] {
+        let filters = [
+            ("bonus", "Strength"),
+            ("bonus", "Charisma Skills"),
+            ("bonus", "Doublestrike"),
+            ("set", "Eminence of Winter"),
+            ("set", "Perfect Silence"),
+        ];
+        let mut singles = Vec::new();
+        for filter in filters {
+            let query = serde_urlencoded::to_string([filter]).unwrap();
+            let (status, _, page) =
+                get_from_router(&router, &format!("/v1/augments?{query}&include_set_bonuses={tiers}&limit=10000"))
+                    .await;
+            assert_eq!(status, StatusCode::OK, "{page}");
+            singles.push(
+                page["augments"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|row| row["slug"].as_str().unwrap().to_string())
+                    .collect::<std::collections::BTreeSet<_>>(),
+            );
+        }
+        assert!(singles.iter().all(|rows| !rows.is_empty()));
+        for selected in [vec![0, 1], vec![0, 2], vec![3, 4], vec![0, 3], vec![1, 3], vec![0, 1, 3, 4]] {
+            for all in [false, true] {
+                let query =
+                    serde_urlencoded::to_string(selected.iter().map(|&index| filters[index]).collect::<Vec<_>>())
+                        .unwrap();
+                let mode = if all { "all" } else { "any" };
+                let (status,_,page)=get_from_router(&router,&format!("/v1/augments?{query}&bonus_match={mode}&set_match={mode}&include_set_bonuses={tiers}&limit=10000")).await;
+                assert_eq!(status, StatusCode::OK, "{page}");
+                let possible = singles.iter().flatten().cloned().collect::<std::collections::BTreeSet<_>>();
+                let expected = possible
+                    .into_iter()
+                    .filter(|slug| {
+                        ["bonus", "set"].into_iter().all(|key| {
+                            let group =
+                                selected.iter().copied().filter(|&index| filters[index].0 == key).collect::<Vec<_>>();
+                            group.is_empty()
+                                || if all {
+                                    group.iter().all(|&index| singles[index].contains(slug))
+                                } else {
+                                    group.iter().any(|&index| singles[index].contains(slug))
+                                }
+                        })
+                    })
+                    .collect::<std::collections::BTreeSet<_>>();
+                assert_eq!(
+                    page["augments"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|row| row["slug"].as_str().unwrap().to_string())
+                        .collect::<std::collections::BTreeSet<_>>(),
+                    expected,
+                    "{query} {mode}"
+                );
+            }
+        }
     }
 }
 

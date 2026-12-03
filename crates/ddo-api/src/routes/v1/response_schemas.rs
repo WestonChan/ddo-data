@@ -337,8 +337,23 @@ pub(crate) struct AugmentFields {
 }
 
 #[derive(utoipa::ToSchema)]
+pub(crate) struct ChoiceMatch {
+    #[schema(schema_with = choice_match_positions)]
+    pub(crate) effects: Vec<i64>,
+    pub(crate) set: Option<MatchedChoiceSet>,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct MatchedAugment {
+    #[serde(flatten)]
+    pub(crate) augment: AugmentsPageResponseAugmentsEntry,
+    #[schema(required = true, schema_with = choice_match_evidence)]
+    pub(crate) matched: Option<ChoiceMatch>,
+}
+
+#[derive(utoipa::ToSchema)]
 pub(crate) struct AugmentsPageResponse {
-    pub(crate) augments: Vec<AugmentsPageResponseAugmentsEntry>,
+    pub(crate) augments: Vec<MatchedAugment>,
     pub(crate) limit: i64,
     pub(crate) offset: i64,
     pub(crate) total: i64,
@@ -1931,6 +1946,16 @@ pub(crate) struct ItemsPageResponseItemsEntry {
     pub(crate) slot: String,
 }
 
+fn choice_match_positions() -> RefOr<Schema> {
+    described_schema::<Vec<i64>>(
+        "Zero-based positions of this row's matching effects; empty when only a granted set matches.",
+    )
+}
+
+fn choice_match_evidence() -> RefOr<Schema> {
+    described_schema::<Option<ChoiceMatch>>("Evidence for this row's bonus and set filters; null without either filter. A matching granted set includes its served slug and name.")
+}
+
 fn matched_set_name() -> RefOr<Schema> {
     described_schema::<String>("The set's served name, as returned by /v1/sets/{slug}.")
 }
@@ -1943,7 +1968,7 @@ fn matched_tier_count() -> RefOr<Schema> {
     described_schema::<i64>("The tier's equipped_count, which identifies it within the set.")
 }
 fn item_match_evidence() -> RefOr<Schema> {
-    described_schema::<Option<ItemMatch>>("Filter evidence when bonus or set is present; null otherwise.")
+    described_schema::<Option<ItemMatch>>("Filter evidence when bonus or set is present; null otherwise. Slot evidence unions contributors across requested bonuses and sets: query choices once per bonus or set and union by identity, or use bonus_match=any for bonuses alone.")
 }
 
 fn schema_item_first_set() -> RefOr<Schema> {

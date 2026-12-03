@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum ChoiceKind {
+pub(in crate::routes::v1) enum ChoiceKind {
     Augment,
     Option,
 }
@@ -51,14 +51,30 @@ impl SlotChoicePath {
     }
 }
 
+pub(in crate::routes::v1) fn augment_socket_choices(slot_id: i64) -> String {
+    AUGMENT_SOCKET_PATHS
+        .iter()
+        .map(|path| format!("SELECT {} FROM (SELECT {slot_id} AS slot_id) socket {}", path.id_column, path.joins))
+        .collect::<Vec<_>>()
+        .join(" UNION ")
+}
+
 #[derive(Clone, Copy)]
-pub(super) struct SlotChoiceScope {
+pub(in crate::routes::v1) struct SlotChoiceScope {
     pub(super) includes_crafting_slots: bool,
     pub(super) includes_augment_sockets: bool,
     pub(super) includes_random_effects: bool,
 }
 
 impl SlotChoiceScope {
+    pub(in crate::routes::v1) fn for_kind(kind: SlotTypeKind) -> Self {
+        Self {
+            includes_crafting_slots: kind == SlotTypeKind::CraftingSlot,
+            includes_augment_sockets: kind == SlotTypeKind::AugmentSocket,
+            includes_random_effects: kind == SlotTypeKind::RandomEffect,
+        }
+    }
+
     fn paths(self) -> impl Iterator<Item = (SlotTypeKind, &'static SlotChoicePath)> {
         SlotTypeKind::ALL.into_iter().flat_map(move |kind| {
             let (enabled, paths) = match kind {
@@ -139,13 +155,44 @@ impl ChoiceMatch {
     }
 }
 
-#[derive(Default)]
-pub(super) struct ChoiceMatches {
+#[derive(Clone, Default)]
+pub(in crate::routes::v1) struct ChoiceMatches {
     augments: BTreeMap<i64, ChoiceMatch>,
     options: BTreeMap<i64, ChoiceMatch>,
 }
 
 impl ChoiceMatches {
+    pub(in crate::routes::v1) fn condition(&self, kind: ChoiceKind, column: &str) -> String {
+        format!("{column} IN ({})", sql_integer_list(&self.for_kind(kind).keys().copied().collect::<Vec<_>>()))
+    }
+
+    pub(in crate::routes::v1) fn attach(&self, kind: ChoiceKind, rows: &mut [Value], active: bool) {
+        for row in rows {
+            row["matched"] = if active {
+                let matched = self.for_kind(kind).get(&row["id"].as_i64().unwrap()).unwrap();
+                json!({"effects":matched.effects,"set":matched.set})
+            } else {
+                Value::Null
+            };
+        }
+    }
+
+    pub(super) fn retain_matches(&mut self, matches: &[&Self], all: bool) {
+        if matches.is_empty() {
+            return;
+        }
+        for kind in [ChoiceKind::Augment, ChoiceKind::Option] {
+            self.for_kind_mut(kind).retain(|id, _| {
+                let mut membership = matches.iter().map(|entry| entry.for_kind(kind).contains_key(id));
+                if all {
+                    membership.all(|matched| matched)
+                } else {
+                    membership.any(|matched| matched)
+                }
+            });
+        }
+    }
+
     fn for_kind(&self, kind: ChoiceKind) -> &BTreeMap<i64, ChoiceMatch> {
         match kind {
             ChoiceKind::Augment => &self.augments,

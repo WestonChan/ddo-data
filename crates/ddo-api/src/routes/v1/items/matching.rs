@@ -201,7 +201,7 @@ impl MatchEvidence {
     }
 }
 
-pub(super) struct ItemMatches {
+pub(in crate::routes::v1) struct ItemMatches {
     bonus: Vec<MatchEvidence>,
     bonus_all: bool,
     set_all: bool,
@@ -211,7 +211,15 @@ pub(super) struct ItemMatches {
 }
 
 impl ItemMatches {
-    pub(super) fn resolve(
+    pub(in crate::routes::v1) fn choices_for_rows(&self) -> ChoiceMatches {
+        let mut choices = self.choices.clone();
+        for (evidence, all) in [(&self.bonus, self.bonus_all), (&self.sets, self.set_all)] {
+            choices.retain_matches(&evidence.iter().map(|entry| &entry.choices).collect::<Vec<_>>(), all);
+        }
+        choices
+    }
+
+    pub(in crate::routes::v1) fn resolve(
         db: &Connection,
         bonuses: &[crate::query::EffectName],
         sets: &[String],
@@ -276,7 +284,7 @@ impl ItemMatches {
             .collect()
     }
 
-    pub(super) fn active(&self) -> bool {
+    pub(in crate::routes::v1) fn active(&self) -> bool {
         !self.bonus.is_empty() || !self.sets.is_empty()
     }
 

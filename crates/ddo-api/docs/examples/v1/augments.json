@@ -2,110 +2,74 @@
   "augments": [
     {
       "adds_augment": null,
-      "choose_level": false,
+      "choose_level": true,
       "crafting": [],
-      "description": "Artifact Abjuration Focus +2\nDrops in: Locked Away (Part Two), end chest (rare)\nThe Chill of Ravenloft (Heroic), any difficulty\nTerror of Demogorgon (Heroic), any difficulty",
+      "description": "False Life bonus to Hit Points",
       "dual_values": false,
       "effect_description": null,
       "effects": [
         {
-          "bonus_type": "Artifact",
+          "bonus_type": "Enhancement",
           "bonuses": [
             {
               "amount_source": "owner",
-              "bonus_type": "Artifact",
+              "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Abjuration Focus",
-              "stat_category": "magical",
-              "value": 2
+              "stat": "Hit Points",
+              "stat_category": "martial",
+              "value": 30
             }
           ],
           "damage": [],
-          "description": "+2 Artifact bonus to the DC of Abjuration spells.",
-          "effect_id": 8173522954163380,
-          "effect_slug": "abjuration-focus",
-          "name": "Abjuration Focus",
+          "description": "+30 Enhancement bonus to hit points.",
+          "effect_id": 5624875001893290,
+          "effect_slug": "false-life",
+          "name": "False Life",
           "notes": [],
           "tier": null,
-          "value": 2,
+          "value": 30,
           "value2": null,
-          "verbose_name": "Artifact Abjuration Focus +2"
+          "verbose_name": "False Life +30"
         }
       ],
       "enter_value": false,
-      "family": "SunAndMoon",
+      "family": "Sapphire",
       "grants_augment": null,
       "grants_sockets": [],
-      "icon": "HistoryBookWhite",
-      "id": 6098630551731069,
-      "level_values": null,
+      "icon": "Sapphire",
+      "id": 6514869362674972,
+      "level_values": [
+        4,
+        12,
+        18
+      ],
       "level_values2": null,
-      "levels": null,
-      "min_level": 1,
-      "name": "Solar Gem of Abjuration (Heroic)",
+      "levels": [
+        1,
+        4,
+        8
+      ],
+      "matched": {
+        "effects": [
+          0
+        ],
+        "set": null
+      },
+      "min_level": null,
+      "name": "Sapphire of False Life",
       "set_bonus": null,
       "slots": [
-        "sun"
+        "blue",
+        "green",
+        "purple"
       ],
-      "slug": "solar-gem-of-abjuration-heroic",
-      "suppress_set_bonus": false,
-      "weapon_class": null
-    },
-    {
-      "adds_augment": null,
-      "choose_level": false,
-      "crafting": [],
-      "description": "Artifact Abjuration Focus +4\nDrops in: Locked Away (Part Two), end chest (rare)\nThe Chill of Ravenloft (Legendary), any difficulty\nTerror of Demogorgon (Legendary), any difficulty",
-      "dual_values": false,
-      "effect_description": null,
-      "effects": [
-        {
-          "bonus_type": "Artifact",
-          "bonuses": [
-            {
-              "amount_source": "owner",
-              "bonus_type": "Artifact",
-              "group": null,
-              "scale": 1.0,
-              "stat": "Abjuration Focus",
-              "stat_category": "magical",
-              "value": 4
-            }
-          ],
-          "damage": [],
-          "description": "+4 Artifact bonus to the DC of Abjuration spells.",
-          "effect_id": 8173522954163380,
-          "effect_slug": "abjuration-focus",
-          "name": "Abjuration Focus",
-          "notes": [],
-          "tier": null,
-          "value": 4,
-          "value2": null,
-          "verbose_name": "Artifact Abjuration Focus +4"
-        }
-      ],
-      "enter_value": false,
-      "family": "SunAndMoon",
-      "grants_augment": null,
-      "grants_sockets": [],
-      "icon": "HistoryBookWhite",
-      "id": 4636400578114319,
-      "level_values": null,
-      "level_values2": null,
-      "levels": null,
-      "min_level": 30,
-      "name": "Solar Gem of Abjuration (Legendary)",
-      "set_bonus": null,
-      "slots": [
-        "sun"
-      ],
-      "slug": "solar-gem-of-abjuration-legendary",
+      "slug": "sapphire-of-false-life",
       "suppress_set_bonus": false,
       "weapon_class": null
     }
   ],
   "limit": 2,
   "offset": 0,
-  "total": 171
+  "total": 1
 }

@@ -422,6 +422,8 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
         ),
         ("ddo-api", &["--test", "api"][..], "effect_name_flags_cover_filters_and_exempt_declared_match_controls"),
         ("ddo-api", &["--test", "api"][..], "every_declared_effect_name_parameter_resolves_aliases"),
+        ("ddo-api", &["--test", "api"][..], "augment_socket_lists_agree_with_item_matches"),
+        ("ddo-api", &["--test", "api"][..], "augment_match_filters_apply_to_each_row"),
         ("ddo-etl", &["--test", "data_rejections"][..], "stat_aliases_read_one_amount_without_a_canonical_template"),
         ("ddo-api", &["--test", "api"][..], "item_pack_query_count_does_not_grow_with_rows_or_sources"),
         ("ddo-api", &["--test", "api"][..], "item_full_page_query_count_does_not_grow_with_rows"),

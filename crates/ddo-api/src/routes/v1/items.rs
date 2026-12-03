@@ -1,6 +1,6 @@
-mod matching;
+pub(super) mod matching;
 mod records;
-mod slot_choices;
+pub(super) mod slot_choices;
 
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;

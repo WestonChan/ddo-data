@@ -116,6 +116,8 @@ pub(crate) use vocabularies::ValueVocabulary;
         response_schemas::AugmentSlotTypesPageResponse,
         response_schemas::AugmentsPageResponseAugmentsEntry,
         response_schemas::AugmentsPageResponse,
+        response_schemas::ChoiceMatch,
+        response_schemas::MatchedChoiceSet,
         response_schemas::AugmentsDetailResponseAdventurePacksEntry,
         response_schemas::CraftingCost,
         response_schemas::ItemListMember,

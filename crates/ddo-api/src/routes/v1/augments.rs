@@ -1,4 +1,6 @@
 use super::crafting::crafting_recipes_yielding_many;
+use super::items::matching::ItemMatches;
+use super::items::slot_choices::{augment_socket_choices, ChoiceKind, SlotChoiceScope};
 use super::quests::{adventure_packs_dropping_via, quests_dropping_via, sources_via};
 use super::vocabularies::VocabularySource;
 use crate::db::{
@@ -11,6 +13,7 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery, 
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SlotTypeKind;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -22,6 +25,13 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
 declare_query_parameters! {
     pub(super) struct AugmentFilters {
         pub slot: Option<String>,
+        #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
+        pub bonus: Vec<crate::query::EffectName>,
+        pub bonus_match: Option<String>,
+        #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
+        pub set: Vec<String>,
+        pub set_match: Option<String>,
+        pub include_set_bonuses: Option<bool>,
         #[serde(default)]
         pub crafting_system: EntityFilter,
         pub family: Option<String>,
@@ -30,8 +40,13 @@ declare_query_parameters! {
     vocabularies: {
         crafting_system => CraftingSystems, "Repeat current or redirected slugs or numeric ids from /v1/crafting-systems to match augments yielded by any; omitted includes all.",
         slot => AugmentSlotTypes, "Case-insensitive socket label from /v1/augment-slot-types; omitted includes augments fitting any socket.",
+        set => Sets, "Repeat set names from /v1/sets to match sets granted by an augment; omitted applies no filter.",
         family => AugmentFamilies, "Exact family as served on augment rows; omitted includes every family.",
     }
+    parameters: {
+        include_set_bonuses => "Use true to match bonuses through tiers of sets granted by an augment; omitted is false.",
+    }
+    matchable: ["bonus", "set"]
 }
 
 pub(super) fn augment_families_vocabulary() -> VocabularySource {
@@ -68,7 +83,14 @@ pub(super) fn attach_augment_collections(db: &rusqlite::Connection, augments: &m
 }
 
 pub(super) fn augments_fitting_socket(db: &rusqlite::Connection, slot_id: i64) -> Result<Vec<Value>, ApiError> {
-    let mut augments = json_rows(db,&format!("SELECT {AUGMENT_COLUMNS} FROM augments a JOIN augment_slots fits ON fits.augment_id=a.id WHERE fits.slot_id=?1 ORDER BY a.name,a.min_level,a.slug"),[slot_id])?;
+    let choices = augment_socket_choices(slot_id);
+    let mut augments = json_rows(
+        db,
+        &format!(
+            "SELECT {AUGMENT_COLUMNS} FROM augments a WHERE a.id IN ({choices}) ORDER BY a.name,a.min_level,a.slug"
+        ),
+        [],
+    )?;
     attach_augment_collections(db, &mut augments)?;
     Ok(augments)
 }
@@ -96,6 +118,8 @@ const AUGMENTS_SORT_FIELDS: &[(&str, &str)] =
     ("weapon_class", "weapon_class"),
     ("slot", "(SELECT MIN(t.label) FROM augment_slots s JOIN augment_slot_types t ON t.id = s.slot_id WHERE s.augment_id = a.id)"),
     ("max_level", "a.min_level"),
+    ("set", "a.set_bonus"),
+    ("bonus", "(SELECT MIN(e.name) FROM augment_effects line JOIN effects e ON e.id=line.effect_id WHERE line.augment_id=a.id)"),
     ("crafting_system", "(SELECT MIN(system.name) FROM crafting_recipe_augments link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id JOIN crafting_systems system ON system.id=recipe.system_id WHERE link.augment_id=a.id)"),
 ];
 
@@ -128,9 +152,8 @@ async fn augments(
             let mut where_clause = WhereClause::default();
             where_clause.add_name_search(query.q.as_deref(), "a.name");
             if let Some(slot_label) = &filters.slot {
-                where_clause.add_bound_condition("EXISTS (SELECT 1 FROM augment_slots s JOIN augment_slot_types t ON t.id = s.slot_id WHERE s.augment_id = a.id AND t.label = ?)",
-                    slot_label.clone(),
-                );
+                let slot_id = db.query_row("SELECT id FROM augment_slot_types WHERE label=?1", [slot_label], |row| row.get(0))?;
+                where_clause.add_condition(&format!("a.id IN ({})", augment_socket_choices(slot_id)));
             }
             if !filters.crafting_system.ids().is_empty() {
                 where_clause.add_bound_list_condition("EXISTS (SELECT 1 FROM crafting_recipe_augments link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id WHERE link.augment_id=a.id AND recipe.system_id IN (?))", filters.crafting_system.ids().iter().copied());
@@ -141,6 +164,11 @@ async fn augments(
             if let Some(max_level) = filters.max_level {
                 where_clause.add_bound_condition("(a.min_level IS NULL OR a.min_level <= ?)", max_level);
             }
+            let matches = ItemMatches::resolve(db, &filters.bonus, &filters.set,
+                filters.include_set_bonuses == Some(true), SlotChoiceScope::for_kind(SlotTypeKind::AugmentSocket),
+                filters.bonus_match.as_deref()==Some("all"), filters.set_match.as_deref()==Some("all"))?;
+            let row_matches = matches.choices_for_rows();
+            if matches.active() { where_clause.add_condition(&row_matches.condition(ChoiceKind::Augment, "a.id")); }
             let mut page = paged_query(
                 db,
                 AUGMENT_COLUMNS,
@@ -151,6 +179,7 @@ async fn augments(
                 &where_clause,
             )?;
             attach_augment_collections(db,&mut page.rows)?;
+            row_matches.attach(ChoiceKind::Augment, &mut page.rows, matches.active());
             Ok(Json(page.into_json("augments")))
         })
         .await
