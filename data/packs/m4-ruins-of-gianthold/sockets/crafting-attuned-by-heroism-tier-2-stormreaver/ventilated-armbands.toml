@@ -6,7 +6,7 @@ name = "Adds Whirlwind Ward"
 description = """
 Whirlwind Ward: This effect renders you immune to being knocked down by an Air
 Elemental's whirlwind. However, it does not prevent you from being knocked back
-or away from touching the Air Elemental."""
+or away from touching an Air Elemental."""
 icon = "Heroism"
 min_level = 25
 
@@ -15,3 +15,21 @@ amount_type = "NotNeeded"
 bonus = "Not Set"
 effect_type = "Immunity"
 targets = ["Air Elemental Knock Down"]
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
+Whirlwind Ward: This effect renders you immune to being knocked down by an Air
+Elemental's whirlwind. However, it does not prevent you from being knocked back
+or away from touching the Air Elemental."""
+reason = "Ventilated Armbands' Tier 2 screenshot ends the Whirlwind Ward line 'touching an Air Elemental.'; the upstream text and the page's typed tooltip say 'the'."
+url = "https://images.ddowiki.com/thumb/Ventilated_Armbands_%28Tier_2%29.png/420px-Ventilated_Armbands_%28Tier_2%29.png"
+read = "2026-12-02"
+qualifier = 'option "Adds Whirlwind Ward"'
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Ventilated_Armbands"
+read = "2026-12-02"
+note = "Typed enchantments: 'Attuned by Heroism: Tier 2 / Adds Whirlwind Ward'. The in-game effect is named Whirlwind Ward (screenshot), which the option name keeps; the Stormreaver Monument page's 'Adds Immunity to Air Elemental Knockdown' is that page's paraphrase and appears nowhere on the item page or its screenshot."

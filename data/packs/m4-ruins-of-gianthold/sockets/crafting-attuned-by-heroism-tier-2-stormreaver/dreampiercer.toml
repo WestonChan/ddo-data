@@ -3,7 +3,7 @@ name = "Dreampiercer"
 
 [[option]]
 name = "Supreme Good"
-description = "Phlebotomizing: This weapon is wickedly sharp and will do an additional 3 to 24 damage to targets that are vulnerable to bleeding."
+description = "Supreme Good: This weapon is infused with the supreme Power of Good. It does an additional 3 to 18 damage to non-good targets and can only be wielded by Good-aligned characters."
 icon = "Heroism"
 min_level = 25
 
@@ -19,3 +19,18 @@ targets = ["All"]
 [[option.modifier.requirement]]
 items = ["Non-Good"]
 req_type = "EnemyType"
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = "Phlebotomizing: This weapon is wickedly sharp and will do an additional 3 to 24 damage to targets that are vulnerable to bleeding."
+reason = "Dreampiercer's Tier 2 screenshot shows Supreme Good replacing Greater Good, with this description and no Phlebotomizing line; the upstream description belongs to another effect."
+url = "https://images.ddowiki.com/thumb/Dreampiercer_%28Tier_2%29.png/450px-Dreampiercer_%28Tier_2%29.png"
+read = "2026-12-02"
+qualifier = 'option "Supreme Good"'
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Dreampiercer"
+read = "2026-12-02"
+note = "Typed enchantments: 'Attuned by Heroism: Tier 2 / Greater Good -> Supreme Good'; the typed Supreme Good tooltip gives the same sentence with '3d6' for the screenshot's '3 to 18', matching the option's 3d6 Good damage against non-good enemies."
