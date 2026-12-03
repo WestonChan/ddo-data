@@ -20,7 +20,6 @@ macro_rules! declare_query_parameters {
         $(parameters: { $($documented_field:ident => $parameter_description:literal),* $(,)? })?
         $(matchable: [$($matchable_key:literal),* $(,)?])?
         $(single_value_match: [$($single_value_match_key:literal),* $(,)?])?
-        $(fixed_order: $fixed_order:expr)?
     ) => {
         #[derive(Default, serde::Deserialize)]
         $visibility struct $name {
@@ -29,7 +28,6 @@ macro_rules! declare_query_parameters {
 
         impl crate::query::QueryParameters for $name {
             const KEYS: &'static [&'static str] = &[$(stringify!($field)),*];
-            $(const FIXED_ORDER: Option<&'static [&'static str]> = Some($fixed_order);)?
             const REPEATABLE_FIELDS: &'static [(&'static str, bool)] = &[$((stringify!($field), <$field_type as crate::query::QueryParameterType>::IS_REPEATABLE)),*];
             const MATCHABLE_KEYS: &'static [&'static str] = &[$($($matchable_key),*)?];
             const SINGLE_VALUE_MATCH_KEYS: &'static [&'static str] = &[$($($single_value_match_key),*)?];
@@ -342,7 +340,6 @@ pub(crate) struct ApiFilterQuery<T>(pub Unvalidated<T>);
 
 pub(crate) trait QueryParameters: DeserializeOwned {
     const KEYS: &'static [&'static str];
-    const FIXED_ORDER: Option<&'static [&'static str]> = None;
     const REPEATABLE_FIELDS: &'static [(&'static str, bool)] = &[];
     const MATCHABLE_KEYS: &'static [&'static str] = &[];
     const SINGLE_VALUE_MATCH_KEYS: &'static [&'static str] = &[];
@@ -362,7 +359,7 @@ impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
         let mut list_pairs = Vec::new();
         let mut filter_pairs = Vec::new();
         for (key, value) in pairs {
-            if ListQuery::KEYS.contains(&key.as_str()) && (key != "sort" || T::FIXED_ORDER.is_none()) {
+            if ListQuery::KEYS.contains(&key.as_str()) {
                 list_pairs.push((key, value));
             } else if T::KEYS.contains(&key.as_str())
                 || key.strip_suffix("_match").is_some_and(|filter| T::SINGLE_VALUE_MATCH_KEYS.contains(&filter))
@@ -379,7 +376,6 @@ impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
             } else {
                 let allowed_parameters = ListQuery::KEYS
                     .iter()
-                    .filter(|key| **key != "sort" || T::FIXED_ORDER.is_none())
                     .chain(T::KEYS)
                     .copied()
                     .map(str::to_string)
@@ -583,7 +579,11 @@ fn allowed_sort_fields(sortable_fields: &[(&str, &str)]) -> String {
     sortable_fields.iter().map(|(name, _)| *name).collect::<Vec<_>>().join(", ")
 }
 
-pub(crate) fn compare_fixed_order(a: &serde_json::Value, b: &serde_json::Value, fields: &[&str]) -> std::cmp::Ordering {
+pub(crate) fn compare_ordered_fields(
+    a: &serde_json::Value,
+    b: &serde_json::Value,
+    fields: &[&str],
+) -> std::cmp::Ordering {
     for field in fields {
         let (a, b) = (&a[*field], &b[*field]);
         let order = match (a, b) {

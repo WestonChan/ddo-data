@@ -1834,13 +1834,17 @@ WITH RECURSIVE group_slots(recipe_group_id, slot_id) AS (
 ), grants(slot_id, option_set_id, granted_slot_id) AS (
     SELECT fits.slot_id,NULL,grant.slot_id
     FROM augment_slots fits JOIN augment_socket_grants grant USING(augment_id)
+    JOIN slot_type_kinds kind ON kind.slot_id=fits.slot_id
+    WHERE kind.kind IN ('augment_socket','crafting_slot')
     UNION
     SELECT pool.slot_id,pool.id,grant.slot_id FROM socket_option_sets pool
     JOIN socket_options choice ON choice.set_id=pool.id
     JOIN socket_option_grants grant ON grant.option_id=choice.id
+    JOIN slot_type_kinds kind ON kind.slot_id=pool.slot_id
+    WHERE kind.kind IN ('crafting_slot','random_effect')
     UNION
-    SELECT recipe_group.slot_id,NULL,grant.slot_id FROM group_slots recipe_group
-    JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.recipe_group_id
+    SELECT recipe_group.slot_id,NULL,grant.slot_id FROM crafting_recipe_groups recipe_group
+    JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.id
     JOIN crafting_recipe_augments yielded ON yielded.recipe_id=recipe.id
     JOIN augment_socket_grants grant ON grant.augment_id=yielded.augment_id
     WHERE recipe_group.slot_id IS NOT NULL
@@ -1876,7 +1880,8 @@ WHERE slot.not_crafting_reason IS NOT NULL AND slot.family<>'standard' AND NOT s
   AND slot.id NOT IN (SELECT slot_id FROM crafting_slots)
   AND slot.id IN (SELECT socket.slot_id FROM item_augment_slots socket
                   JOIN items item ON item.id=socket.item_id WHERE item.is_legacy)
-  AND slot.id NOT IN (SELECT slot_id FROM item_reachable_slot_types);
+  AND NOT EXISTS (SELECT 1 FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
+                  WHERE socket.slot_id=slot.id AND NOT item.is_legacy);
 
 CREATE VIEW IF NOT EXISTS item_slot_kinds (item_id, sort_order, kind, crafting_system_id) AS
 SELECT socket.item_id,socket.sort_order,kind.kind,kind.crafting_system_id

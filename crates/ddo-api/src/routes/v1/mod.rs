@@ -86,10 +86,15 @@ pub(crate) use vocabularies::ValueVocabulary;
                        no line is affected; game-bug notes come first.\n\n\
                        **Filter evidence.** Item list rows carry `matched` with own effect positions, member sets, matching set tiers \
                        and socket choice counts and first choices when `bonus` or `set` is present; otherwise it is null. \
-                       Repeat `item` slugs or ids to retrieve the same evidence independently of other filters or paging. \
-                       Socket choices use a fixed minimum-level then name order with nulls last and identity ties, and reject `sort`. \
-                       The choices route returns all direct choices, with matching effect positions and a matching set slug; \
-                       granted sockets are not traversed.\n\n\
+                       Repeat `slug` on `/v1/items` to retrieve the same evidence independently of other filters or paging. \
+                       `/v1/augments` lists fitting augment socket choices; `/v1/crafting-systems/{slug}/augments` and \
+                       `/v1/crafting-systems/{slug}/options` list a system's crafting slot choices; `/v1/random-effects` lists rolled options. \
+                       Use `slot` and, for options, `option_set` to address a slot. Without `bonus` or `set`, row evidence is null; \
+                       with them each route returns only matching choices and their matching effect positions and granted set. \
+                       Item evidence unions the contributors to each selected bonus and set; choice routes apply the request's \
+                       match modes and require both filter groups. Query each selected bonus or set separately and union choice \
+                       identities to reproduce an item's count and first choice. Use `sort=min_level` then `sort=name` for picker \
+                       order, with nulls last and identity ties. Granted slots are not traversed for filter evidence.\n\n\
                        **Bulk.** Download `/v1/dump.sqlite` once instead of paging. Icons are at \
                        `/icons/{kind}/{icon}.png`, where `kind` is `items`, `augments`, `feats`, `enhancements`, \
                        `spells`, `classes`, `filigrees`, `sets`, `sentient-gems` or `ui` and `icon` is the row's \

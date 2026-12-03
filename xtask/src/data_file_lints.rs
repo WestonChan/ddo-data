@@ -386,6 +386,76 @@ pub fn deny_separate_cost_line_readers(api_root: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
+fn source_units<'a>(tokens: &[(usize, &'a str)]) -> Vec<Vec<(usize, &'a str)>> {
+    let mut units = Vec::new();
+    let mut outside = Vec::new();
+    let mut index = 0;
+    while index < tokens.len() {
+        if tokens[index].1 != "fn" {
+            outside.push(tokens[index]);
+            index += 1;
+            continue;
+        }
+        let start = index;
+        while index < tokens.len() && tokens[index].1 != "{" {
+            index += 1;
+        }
+        let mut depth = 0;
+        while index < tokens.len() {
+            match tokens[index].1 {
+                "{" => depth += 1,
+                "}" => depth -= 1,
+                _ => {}
+            }
+            index += 1;
+            if depth == 0 {
+                break;
+            }
+        }
+        units.push(tokens[start..index].to_vec());
+    }
+    let mut declarations = std::collections::BTreeMap::new();
+    for (index, (_, token)) in outside.iter().enumerate() {
+        if matches!(*token, "const" | "static") {
+            let declaration =
+                outside[index..].iter().take_while(|(_, token)| *token != ";").copied().collect::<Vec<_>>();
+            if let Some((_, name)) = declaration.get(1) {
+                declarations.insert(*name, declaration);
+            }
+        }
+    }
+    for unit in &mut units {
+        let mut expanded = BTreeSet::new();
+        loop {
+            let dependencies = unit
+                .iter()
+                .filter_map(|(_, token)| declarations.get(token).map(|definition| (*token, definition)))
+                .filter(|(name, _)| !expanded.contains(name))
+                .collect::<Vec<_>>();
+            if dependencies.is_empty() {
+                break;
+            }
+            let additions = dependencies
+                .into_iter()
+                .flat_map(|(name, definition)| {
+                    expanded.insert(name);
+                    definition.iter().copied()
+                })
+                .collect::<Vec<_>>();
+            unit.extend(additions);
+        }
+    }
+    units.push(outside);
+    units
+}
+
+fn sql_words(text: &str) -> Vec<String> {
+    text.split(|letter: char| !letter.is_ascii_alphanumeric() && letter != '_')
+        .filter(|word| !word.is_empty())
+        .map(str::to_ascii_lowercase)
+        .collect()
+}
+
 pub fn deny_separate_slot_choice_readers(api_root: &Path) -> anyhow::Result<()> {
     let owner = api_root.join("routes/v1/items/slot_choices.rs");
     let mut findings = Vec::new();
@@ -398,34 +468,78 @@ pub fn deny_separate_slot_choice_readers(api_root: &Path) -> anyhow::Result<()> 
         let source = std::fs::read_to_string(path)?;
         let tokens = code_tokens(&source);
         let tests_start = test_code_start(&tokens, false);
-        for (offset, token) in tokens {
-            let Some(literal) = decoded_string_literal(token) else { continue };
-            if offset < tests_start
-                && (literal == "standard" || literal.contains("'standard'") || literal.contains("is_rolled_on_drop"))
-            {
-                let line = source[..offset].matches('\n').count() + 1;
+        let production = tokens.into_iter().take_while(|(offset, _)| *offset < tests_start).collect::<Vec<_>>();
+        for unit in source_units(&production) {
+            let literals = unit.iter().filter_map(|(_, token)| decoded_string_literal(token)).collect::<Vec<_>>();
+            let sql = literals.join(" ");
+            let words = sql_words(&sql).into_iter().chain(sql_words(&literals.join(""))).collect::<BTreeSet<_>>();
+            let offset = unit.first().map_or(0, |token| token.0);
+            let line = source[..offset].matches('\n').count() + 1;
+            let raw_fields = ["family", "variant", "qualifier", "label"];
+            let statements = unit.split(|(_, token)| *token == ";").collect::<Vec<_>>();
+            let reads_raw = |statement: &[(usize, &str)], bindings: &BTreeSet<&str>| {
+                statement.iter().any(|(_, token)| {
+                    bindings.contains(token)
+                        || decoded_string_literal(token).is_some_and(|literal| raw_fields.contains(&literal.as_str()))
+                }) || statement.windows(2).any(|pair| pair[0].1 == "." && raw_fields.contains(&pair[1].1))
+            };
+            let mut bindings = BTreeSet::new();
+            loop {
+                let previous = bindings.len();
+                for statement in &statements {
+                    for (index, _) in statement.iter().enumerate().filter(|(_, (_, token))| *token == "let") {
+                        let declaration = &statement[index + 1..];
+                        let binding = declaration.iter().position(|(_, token)| *token != "mut");
+                        let name = binding.and_then(|index| {
+                            let name = declaration[index].1;
+                            (name.chars().all(|letter| letter.is_ascii_alphanumeric() || letter == '_')
+                                && declaration.get(index + 1).is_some_and(|(_, token)| matches!(*token, "=" | ":")))
+                            .then_some(name)
+                        });
+                        let value = declaration
+                            .iter()
+                            .position(|(_, token)| *token == "=")
+                            .map(|index| &declaration[index + 1..]);
+                        if let (Some(name), Some(value)) = (name, value) {
+                            if !value.iter().any(|(_, token)| *token == "json") && reads_raw(value, &bindings) {
+                                bindings.insert(name);
+                            }
+                        }
+                    }
+                }
+                if bindings.len() == previous {
+                    break;
+                }
+            }
+            let tests_raw_field = statements.iter().any(|statement| {
+                let compares = statement
+                    .iter()
+                    .any(|(_, token)| matches!(*token, "contains" | "starts_with" | "ends_with" | "match"))
+                    || statement.windows(2).any(|pair| matches!((pair[0].1, pair[1].1), ("=", "=") | ("!", "=")));
+                reads_raw(statement, &bindings) && compares
+            });
+            let sql_tokens = sql.to_ascii_lowercase().replace(['(', ')', ','], " ");
+            let sql_tokens = sql_tokens.replace('=', " = ");
+            let sql_tokens = sql_tokens.split_whitespace().collect::<Vec<_>>();
+            let tests_sql_field = sql_tokens.windows(3).any(|parts| {
+                raw_fields.contains(&parts[0].rsplit('.').next().unwrap_or_default())
+                    && matches!(parts[1], "=" | "in" | "like" | "<>" | "!=")
+                    && !parts[2].starts_with('?')
+            });
+            let raw_classification = literals.iter().any(|literal| {
+                literal == "standard" || literal.contains("'standard'") || literal.contains("is_rolled_on_drop")
+            });
+            if raw_classification || tests_raw_field || tests_sql_field {
                 findings.push(format!(
                     "{}:{line}: read slot kinds through slot_type_kinds or item_slot_kinds",
                     path.display()
                 ));
             }
-            if path == owner {
-                continue;
-            }
-            let words = literal
-                .split(|letter: char| !letter.is_ascii_alphanumeric() && letter != '_')
-                .filter(|word| !word.is_empty())
-                .map(str::to_ascii_lowercase)
-                .collect::<Vec<_>>();
-            let relations = words
-                .windows(2)
-                .filter(|pair| matches!(pair[0].as_str(), "from" | "join"))
-                .map(|pair| pair[1].as_str())
-                .collect::<BTreeSet<_>>();
-            if relations.contains("item_augment_slots")
-                && relations.iter().any(|table| {
+            if path != owner
+                && words.contains("item_augment_slots")
+                && words.iter().any(|table| {
                     matches!(
-                        *table,
+                        table.as_str(),
                         "augment_slots"
                             | "crafting_recipe_groups"
                             | "crafting_recipes"
@@ -435,7 +549,6 @@ pub fn deny_separate_slot_choice_readers(api_root: &Path) -> anyhow::Result<()> 
                     )
                 })
             {
-                let line = source[..offset].matches('\n').count() + 1;
                 findings.push(format!("{}:{line}: read socket choices through items/slot_choices.rs", path.display()));
             }
         }
@@ -803,6 +916,12 @@ mod tests {
     }
 
     #[test]
+    fn api_slot_readers_use_the_declared_paths_and_kinds() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/ddo-api/src");
+        deny_separate_slot_choice_readers(&root).unwrap();
+    }
+
+    #[test]
     fn slot_type_classification_has_no_api_copy() {
         let root = tempfile::tempdir().unwrap();
         let copied = root.path().join("copied.rs");
@@ -811,6 +930,10 @@ mod tests {
             r#"const SQL: &str = "SELECT id FROM augment_slot_types WHERE family='standard'";"#,
             r#"const SQL: &str = "SELECT id FROM augment_slot_types WHERE is_rolled_on_drop";"#,
             r#"fn copied(row: serde_json::Value) -> bool { row["family"] == "standard" }"#,
+            r#"fn copied(row: serde_json::Value) -> bool { ["blue", "green", "red"].contains(&row["variant"].as_str().unwrap()) }"#,
+            r#"fn copied() -> String { format!("SELECT id FROM augment_slot_types WHERE variant IN ({})", "'blue','green','red'") }"#,
+            r#"fn copied(row: serde_json::Value) -> bool { let label = row["variant"].as_str().unwrap(); ["blue", "green", "red"].contains(&label) }"#,
+            r#"fn copied(row: Slot) -> bool { let label = row.variant; match label.as_str() { "blue" | "green" | "red" => true, _ => false } }"#,
         ] {
             std::fs::write(&copied, source).unwrap();
             match deny_separate_slot_choice_readers(root.path()) {
@@ -822,6 +945,26 @@ mod tests {
             }
         }
         assert!(accepted.is_empty(), "classification bypasses accepted: {accepted:?}");
+    }
+
+    #[test]
+    fn constructed_socket_choice_joins_have_one_api_owner() {
+        let root = tempfile::tempdir().unwrap();
+        let copied = root.path().join("copied.rs");
+        let mut accepted = Vec::new();
+        for source in [
+            r#"fn copied() -> String { ["SELECT socket.item_id FROM item_augment_slots socket ", "JOIN augment_slots fits ON fits.slot_id=socket.slot_id"].concat() }"#,
+            r#"fn copied() -> String { let table = "augment_slots"; format!("SELECT socket.item_id FROM item_augment_slots socket JOIN {table} fits ON fits.slot_id=socket.slot_id") }"#,
+            r#"const CHOICE_TABLE: &str = "augment_slots"; fn copied() -> String { format!("SELECT item_id FROM item_augment_slots JOIN {} ON 1", CHOICE_TABLE) }"#,
+            r#"fn copied() -> String { ["SELECT item_id FROM item_augment_", "slots JOIN augment_slots ON 1"].concat() }"#,
+        ] {
+            std::fs::write(&copied, source).unwrap();
+            match deny_separate_slot_choice_readers(root.path()) {
+                Ok(()) => accepted.push(source),
+                Err(error) => assert!(error.to_string().contains("read socket choices through"), "{error}"),
+            }
+        }
+        assert!(accepted.is_empty(), "constructed choice bypasses accepted: {accepted:?}");
     }
 
     #[test]

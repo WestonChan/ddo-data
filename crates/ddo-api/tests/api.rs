@@ -4702,9 +4702,6 @@ async fn every_scalar_list_column_and_filter_has_a_sort_key() {
     ];
     for &(path, rows_key) in ALL_LIST_PATHS {
         let parameters = spec["paths"][path]["get"]["parameters"].as_array().unwrap();
-        if spec["paths"][path]["get"].get("x-fixed-order").is_some() {
-            continue;
-        }
         let sort_description =
             parameters.iter().find(|parameter| parameter["name"] == "sort").unwrap()["description"].as_str().unwrap();
         let allowed: std::collections::BTreeSet<&str> =
@@ -4796,9 +4793,6 @@ async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() 
             _ => "Case-insensitive name substring after trimming; blank applies no search.",
         };
         assert_eq!(search_description, expected_search_description, "{path}");
-        if spec["paths"][path]["get"].get("x-fixed-order").is_some() {
-            continue;
-        }
         let sort = params.iter().find(|param| param["name"] == "sort").unwrap();
         assert_eq!(sort["style"], "form", "{path}");
         assert_eq!(sort["explode"], true, "{path}");
@@ -4817,16 +4811,14 @@ async fn every_list_route_has_paging_sorting_and_an_envelope() {
     for &(path, rows_key) in ALL_LIST_PATHS {
         let operation = &spec["paths"][path]["get"];
         let parameters = operation["parameters"].as_array().unwrap_or_else(|| panic!("{path} has no parameters"));
-        let fixed = operation.get("x-fixed-order").is_some();
-        for name in ["q", "limit", "offset", "sort"].into_iter().filter(|name| *name != "sort" || !fixed) {
+        for name in ["q", "limit", "offset", "sort"] {
             let parameter = parameters
                 .iter()
                 .find(|parameter| parameter["name"] == name && parameter["in"] == "query")
                 .unwrap_or_else(|| panic!("{path} has no {name} query parameter"));
             assert!(parameter["description"].as_str().is_some_and(|description| !description.is_empty()));
         }
-        let sorting = if fixed { "" } else { "&sort=-name" };
-        let (status, _, page) = get(&format!("{path}?limit=1&offset=0{sorting}")).await;
+        let (status, _, page) = get(&format!("{path}?limit=1&offset=0&sort=-name")).await;
         assert_eq!(status, StatusCode::OK, "{path}: {page}");
         assert_eq!(page["limit"], 1, "{path}");
         assert_eq!(page["offset"], 0, "{path}");
@@ -4900,8 +4892,7 @@ async fn every_documented_sort_key_runs_and_paging_is_clamped() {
         assert!(capped_page[rows_key].as_array().unwrap().is_empty());
         let (status, _, invalid) = get(&format!("{path}?sort=not_a_field")).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{path}: {invalid}");
-        let rejected = if spec["paths"][path]["get"].get("x-fixed-order").is_some() { "sort" } else { "not_a_field" };
-        assert!(invalid["error"].as_str().unwrap().contains(rejected));
+        assert!(invalid["error"].as_str().unwrap().contains("not_a_field"));
     }
 }
 
@@ -5138,6 +5129,29 @@ async fn openapi_documents_item_filters_and_shared_query_conventions() {
         "crafting_system_match",
     ] {
         assert!(introduction.contains(phrase), "missing {phrase} in Introduction");
+    }
+}
+
+#[tokio::test]
+async fn introduction_names_served_routes_and_match_parameters() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let text = spec["info"]["description"].as_str().unwrap();
+    for span in text.split('`').skip(1).step_by(2).filter(|span| span.starts_with("/v1/")) {
+        assert!(spec["paths"].get(span).is_some(), "Introduction names an unserved route: {span}");
+    }
+    let evidence = text.split("**Filter evidence.**").nth(1).unwrap().split("**Bulk.**").next().unwrap();
+    let parameters = spec["paths"]
+        .as_object()
+        .unwrap()
+        .values()
+        .filter_map(|path| path["get"]["parameters"].as_array())
+        .flatten()
+        .filter(|parameter| parameter["in"] == "query")
+        .map(|parameter| parameter["name"].as_str().unwrap())
+        .collect::<std::collections::BTreeSet<_>>();
+    for span in evidence.split('`').skip(1).step_by(2).filter(|span| !span.starts_with('/')) {
+        let name = span.split('=').next().unwrap();
+        assert!(name == "matched" || parameters.contains(name), "Filter evidence names an unserved parameter: {name}");
     }
 }
 

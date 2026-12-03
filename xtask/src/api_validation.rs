@@ -316,7 +316,6 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
         checked_routes += 1;
         let selected =
             if all_details { requests.clone() } else { requests.iter().take(DETAIL_SAMPLE_COUNT).cloned().collect() };
-        let operation = Arc::new(route["get"].clone());
         let nested_schema = Arc::new(schema.clone());
         for group in selected.chunks(PARALLEL_DETAIL_REQUESTS) {
             let results = runtime.block_on(async {
@@ -324,7 +323,6 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
                 for request in group {
                     let request = request.clone();
                     let router = router.clone();
-                    let operation = operation.clone();
                     let schema = nested_schema.clone();
                     let schemas = shared_schemas.clone();
                     pending.spawn(async move {
@@ -342,17 +340,11 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
                             let total = response["total"].as_u64().context("nested page has no total")?;
                             let schema = schema.clone();
                             let schemas = schemas.clone();
-                            let operation = operation.clone();
                             failures.extend(
                                 tokio::task::spawn_blocking(move || {
                                     [
                                         response_matches_schema(&response, &schema, &schemas, &request_path),
                                         response_has_reference_slugs(&response, &request_path),
-                                        ddo_api::schema_validation::response_follows_fixed_order(
-                                            &response,
-                                            &operation,
-                                            &request_path,
-                                        ),
                                     ]
                                     .into_iter()
                                     .filter_map(Result::err)

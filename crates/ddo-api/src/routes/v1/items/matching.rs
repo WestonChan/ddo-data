@@ -11,8 +11,7 @@ macro_rules! declare_match_filters {
     ($visibility:vis struct $name:ident { $($fields:tt)* }
      vocabularies: { $($vocabularies:tt)* }
      matchable: [$($matchable:literal),*]
-     single_value_match: [$($single:literal),*]
-     $(fixed_order: $fixed_order:expr)?) => {
+     single_value_match: [$($single:literal),*]) => {
         crate::query::declare_query_parameters! {
             $visibility struct $name {
                 #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
@@ -33,7 +32,6 @@ macro_rules! declare_match_filters {
             }
             matchable: ["bonus","set",$($matchable),*]
             single_value_match: [$($single),*]
-            $(fixed_order: $fixed_order)?
         }
         impl $name {
             fn resolved_matches(&self, db: &rusqlite::Connection) -> Result<crate::routes::v1::items::matching::ItemMatches, crate::error::ApiError> {

@@ -38,7 +38,7 @@ fn reachable_slot_types_follow_every_grant_path_without_crossing_option_sets() {
          INSERT INTO augments(id,slug,name,family) VALUES(1,'fitting','Fitting','Test'),(2,'yielded','Yielded','Test');
          INSERT INTO augment_slots VALUES(1,2);
          INSERT INTO augment_socket_grants VALUES(1,0,3),(2,0,5);
-         INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id) VALUES(1,1,0,'Third',3),(2,1,1,'Fourth',4),(3,1,2,'Fifth',5),(4,1,3,'Sixth',6);
+         INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id) VALUES(1,1,0,'Third',3),(2,1,1,'Fourth',4),(3,1,2,'Fifth',5),(4,1,3,'Sixth',6),(5,1,4,'First',1),(6,1,5,'Second',2);
          INSERT INTO crafting_recipes(id,system_id,tier,recipe_group_id,option,sort_order,grants_slot_id) VALUES
            (1,1,'any',1,'Option',0,4),(2,1,'any',2,'Augment',1,NULL),(3,1,'any',3,'Sixth',2,6),(4,1,'any',4,'Cycle',3,1);
          INSERT INTO crafting_recipe_set_options(recipe_id,option_id) VALUES(1,3);

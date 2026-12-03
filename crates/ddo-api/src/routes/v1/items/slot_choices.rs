@@ -426,7 +426,7 @@ fn matching_choices(
     choices.sort_by(|a, b| {
         (a.item, a.slot_order)
             .cmp(&(b.item, b.slot_order))
-            .then_with(|| crate::query::compare_fixed_order(&a.identity, &b.identity, CHOICE_ORDER))
+            .then_with(|| crate::query::compare_ordered_fields(&a.identity, &b.identity, CHOICE_ORDER))
     });
     Ok(choices)
 }
@@ -479,8 +479,37 @@ mod tests {
     }
 
     #[test]
+    fn rolled_slots_do_not_follow_fitting_augment_grants() {
+        let root = std::env::temp_dir().join(format!("ddo-rolled-grant-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        ddo_etl::tree::export_database(&fixture_db(), &root).unwrap();
+        let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
+        ddo_etl::icons::copy_data_icons(&fixture, &root.join("icons")).unwrap();
+        ddo_etl::icons::place_enhancement_icons_beside_trees(&root).unwrap();
+        std::fs::remove_dir_all(root.join("icons/enhancements")).unwrap();
+        let path = root.join("packs/shared/augments/ruby/ruby-of-acid-damage.toml");
+        let original = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, format!("grants_augment = \"Sun\"\n{original}\n[[slot]]\nslot = \"crafting: variant\"\n"))
+            .unwrap();
+        let mut db = Connection::open_in_memory().unwrap();
+        ddo_etl::tree::build_from_data(&root, &mut db).unwrap();
+        assert_reachable_slots_agree(&db);
+    }
+
+    #[test]
     fn reachable_slot_types_agree_with_choice_paths_for_every_fixture_item() {
-        let db = fixture_with_a_foreign_option_grant();
+        assert_reachable_slots_agree(&fixture_with_a_foreign_option_grant());
+    }
+
+    #[test]
+    fn reachable_slot_types_agree_with_choice_paths_for_every_authored_item() {
+        let mut db = Connection::open_in_memory().unwrap();
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        ddo_etl::tree::build_from_data(&data, &mut db).unwrap();
+        assert_reachable_slots_agree(&db);
+    }
+
+    fn assert_reachable_slots_agree(db: &Connection) {
         let scope = SlotChoiceScope {
             includes_crafting_slots: true,
             includes_augment_sockets: true,
