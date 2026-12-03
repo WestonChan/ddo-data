@@ -118,6 +118,18 @@ url = "https://images.ddowiki.com/SealoftheStormreaver.jpg"
 read = "2026-11-04"
 note = "In-game examine window of the Seal of the Stormreaver: 'Bound To Account', 'Binds to Account on Acquire', 'Ingredient Type: valuable item that can be exchanged for goods if brought to a Challenge Trader', stores as an ingredient; text says to bring it to the Monument in Gianthold with a loot item from the Stormreaver raid. Base value 2,000. Matches the data's Bound to Account."
 
+[[citation]]
+field = "recipe"
+url = "https://ddowiki.com/page/Item:Rebellion"
+read = "2026-12-02"
+note = "Rebellion's Tier 2 recipe. Typed enchantments: 'Attuned by Heroism: Tier 2: Armor-Piercing 15% → Armor-Piercing 20%'; Tips: 'Tier 2: Epic Elite or with 7 Commendations of Heroism (12 total)'. The Monument's Tier 2 table lists the other eleven items and leaves Rebellion out (Rebellion appears only in its Tier 1 row), while the item page and its screenshots show the upgrade; the Monument's single Tier 2 cost cell spans every Tier 2 row and is the step's cost."
+
+[[citation]]
+field = "recipe"
+url = "https://images.ddowiki.com/thumb/Rebellion_%28Tier_2%29.png/450px-Rebellion_%28Tier_2%29.png"
+read = "2026-12-02"
+note = "In-game examine window of Rebellion at Tier 2: 'Attuned by Heroism: Tier 2' and 'Armor-Piercing - 20%: Passive: +20% Enhancement Bonus to Fortification Bypass.', in place of the Tier 1 window's Armor-Piercing - 15%. Matches Rebellion's Tier 2 option on this socket."
+
 [[recipe]]
 note = """
 Trade added in Update 18; a crafting ingredient, no augment counterpart.
@@ -579,4 +591,17 @@ step = "Attuned by Heroism: Tier 2"
 
 [[recipe.ingredient]]
 item = "Ventilated Armbands"
+quantity = 1
+
+[[recipe]]
+note = """
+The Fall of Truth upgrade (Update 17), Attuned by Heroism: Tier 2: Armor-Piercing 15% becomes Armor-Piercing 20%. The cost is 5 to 12 Commendations of Heroism depending on the difficulty the item came from. Changes the item's own effects; Maetrim holds them as an item-specific option on this socket.
+
+Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Hard items are bought at Tier 2 only (7 Commendations of Heroism). Epic Elite items drop with both upgrades already applied. Cost: 7 Commendations of Heroism and 9 each of Restored Giant, Elven and Dragon Relics."""
+option = "Rebellion: Attuned by Heroism Tier 2"
+tier = "epic"
+step = "Attuned by Heroism: Tier 2"
+
+[[recipe.ingredient]]
+item = "Rebellion"
 quantity = 1
