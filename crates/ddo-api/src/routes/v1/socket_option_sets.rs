@@ -1,4 +1,5 @@
 use super::crafting::crafting_entries;
+use super::items::matching::declare_choice_filters;
 use crate::db::{
     effects_via, grouped_rows, json_row, json_rows, modifiers_for_owners, paged_query, paged_query_ordered,
     sockets_by_id, sql_integer_list, WhereClause,
@@ -15,6 +16,19 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 
 pub(super) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new().routes(routes!(socket_option_sets)).routes(routes!(socket_option_set_detail))
+}
+
+declare_choice_filters! {
+    pub(super) struct OptionFilters {
+        #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
+        pub slot: Vec<String>,
+        #[serde(default)]
+        pub option_set: crate::query::EntityFilter,
+    }
+    vocabularies: {
+        slot => AugmentSlotTypes, "Repeat case-insensitive slot labels from /v1/augment-slot-types; omitted includes all eligible slot types.",
+        option_set => SocketOptionSets, "Repeat current or redirected slugs or ids from /v1/socket-option-sets; omitted includes every eligible set.",
+    }
 }
 
 pub(super) fn socket_option_sets_vocabulary() -> super::vocabularies::VocabularySource {
@@ -40,7 +54,7 @@ pub(super) fn option_page(
     query: &ListQuery,
     choices: &str,
     matches: &super::items::matching::ItemMatches,
-) -> Result<Value, ApiError> {
+) -> Result<crate::db::ListPage, ApiError> {
     use super::items::slot_choices::{choice_list_order, ChoiceKind};
     let mut conditions = WhereClause::default();
     conditions.add_name_search(query.q.as_deref(), "o.name");
@@ -81,7 +95,7 @@ pub(super) fn option_page(
         fields.insert("option_set".into(), serde_json::json!({"slug":slug,"name":name}));
         fields.extend(options.remove(&id).unwrap().as_object().unwrap().clone());
     }
-    Ok(page.into_json("options"))
+    Ok(page)
 }
 
 pub(super) fn options_for_sets(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {

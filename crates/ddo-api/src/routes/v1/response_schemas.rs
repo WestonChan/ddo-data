@@ -490,6 +490,14 @@ pub(crate) struct MatchedOption {
 }
 
 #[derive(utoipa::ToSchema)]
+pub(crate) struct RandomEffectsPageResponse {
+    pub(crate) random_effects: Vec<MatchedOption>,
+    pub(crate) total: i64,
+    pub(crate) limit: i64,
+    pub(crate) offset: i64,
+}
+
+#[derive(utoipa::ToSchema)]
 pub(crate) struct OptionsPageResponse {
     pub(crate) options: Vec<MatchedOption>,
     pub(crate) total: i64,

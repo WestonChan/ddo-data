@@ -36,6 +36,7 @@ pub const EXAMPLE_REQUESTS: &[ExampleRequest<'static>] = &[
     sample("damage-types", "/v1/damage-types"),
     sample("augment-slot-types", "/v1/augment-slot-types"),
     sample("augment-slot-types_slug", "/v1/augment-slot-types/sun"),
+    sample("random-effects", "/v1/random-effects?slot=crafting%3A%20variant&bonus=Spell%20Points&limit=2"),
     sample("socket-option-sets", "/v1/socket-option-sets"),
     sample("socket-option-sets_slug", "/v1/socket-option-sets/crafting-add-augment-1-cannith-crafted-belt"),
     sample("adventure-packs", "/v1/adventure-packs"),

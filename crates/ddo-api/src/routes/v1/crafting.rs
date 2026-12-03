@@ -1,6 +1,7 @@
 use super::cost_lines::{attach_cost_definitions, crafting_cost_rows, crafting_costs, CostDefinitionOwner};
 use super::items::matching::declare_choice_filters;
 use super::items::slot_choices::{crafting_slot_choices, ChoiceKind};
+use super::socket_option_sets::OptionFilters;
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 use crate::db::{
@@ -29,19 +30,6 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
 }
 
 declare_choice_filters! {
-    struct CraftingOptionFilters {
-        #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
-        pub slot: Vec<String>,
-        #[serde(default)]
-        pub option_set: crate::query::EntityFilter,
-    }
-    vocabularies: {
-        slot => AugmentSlotTypes, "Repeat case-insensitive slot labels from /v1/augment-slot-types; omitted includes all this system’s slot types.",
-        option_set => SocketOptionSets, "Repeat current or redirected slugs or ids from /v1/socket-option-sets; omitted includes every set owned by this system.",
-    }
-}
-
-declare_choice_filters! {
     struct CraftingAugmentFilters {
         #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
         pub slot: Vec<String>,
@@ -56,7 +44,7 @@ declare_list_parameters!(CraftingAugmentsParameters, super::augments::AUGMENTS_S
 
 #[utoipa::path(get, path="/v1/crafting-systems/{slug}/options", tag="crafting", summary="List a crafting system's options",
     description="Lists choices for this system's crafting slots, including mirror slots, with per-choice match evidence.",
-    params(("slug"=String,Path,description="Current crafting system slug; redirected slugs and numeric ids redirect to its current address."), CraftingOptionsParameters, CraftingOptionFilters),
+    params(("slug"=String,Path,description="Current crafting system slug; redirected slugs and numeric ids redirect to its current address."), CraftingOptionsParameters, OptionFilters),
     responses((status=200,description="The paged options with match evidence",body=super::response_schemas::OptionsPageResponse),
         (status=400,description="Unknown query key or filter value with accepted values",body=crate::error::ErrorBody),
         (status=308,description="Current system slug with the nested path and query preserved"),
@@ -64,7 +52,7 @@ declare_list_parameters!(CraftingAugmentsParameters, super::augments::AUGMENTS_S
 async fn crafting_options(
     State(state): State<AppState>,
     EntityPath(system): EntityPath,
-    ApiQuery(query, filters): ApiQuery<CraftingOptionFilters>,
+    ApiQuery(query, filters): ApiQuery<OptionFilters>,
 ) -> Result<Json<Value>, ApiError> {
     state
         .read_db(move |db| {
@@ -72,7 +60,7 @@ async fn crafting_options(
             let choices =
                 crafting_slot_choices(db, system, ChoiceKind::Option, &filters.slot, filters.option_set.ids())?;
             let matches = filters.resolved_matches(db, SlotTypeKind::CraftingSlot)?;
-            Ok(Json(super::socket_option_sets::option_page(db, &query, &choices, &matches)?))
+            Ok(Json(super::socket_option_sets::option_page(db, &query, &choices, &matches)?.into_json("options")))
         })
         .await
 }

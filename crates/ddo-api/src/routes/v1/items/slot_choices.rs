@@ -69,6 +69,14 @@ pub(in crate::routes::v1) fn crafting_slot_choices(
     slot_type_choices(db, SlotTypeKind::CraftingSlot, Some(system), kind, labels, option_sets)
 }
 
+pub(in crate::routes::v1) fn random_effect_choices(
+    db: &Connection,
+    labels: &[String],
+    option_sets: &[i64],
+) -> Result<String, ApiError> {
+    slot_type_choices(db, SlotTypeKind::RandomEffect, None, ChoiceKind::Option, labels, option_sets)
+}
+
 fn slot_type_choices(
     db: &Connection,
     slot_kind: SlotTypeKind,

@@ -76,7 +76,7 @@ macro_rules! declare_choice_filters {
             matchable: ["bonus", "set"]
         }
         impl $name {
-            fn resolved_matches(&self, db: &rusqlite::Connection, kind: ddo_model::enums::SlotTypeKind) -> Result<crate::routes::v1::items::matching::ItemMatches, crate::error::ApiError> {
+            pub(in crate::routes::v1) fn resolved_matches(&self, db: &rusqlite::Connection, kind: ddo_model::enums::SlotTypeKind) -> Result<crate::routes::v1::items::matching::ItemMatches, crate::error::ApiError> {
                 crate::routes::v1::items::matching::ItemMatches::resolve(db, &self.bonus, &self.set,
                     self.include_set_bonuses == Some(true), crate::routes::v1::items::slot_choices::SlotChoiceScope::for_kind(kind),
                     self.bonus_match.as_deref() == Some("all"), self.set_match.as_deref() == Some("all"))

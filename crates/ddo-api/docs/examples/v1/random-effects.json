@@ -1,0 +1,161 @@
+{
+  "limit": 2,
+  "offset": 0,
+  "random_effects": [
+    {
+      "crafting": [],
+      "description": "Wizardry V: This item grants the wearer +125 maximum spell points. Sorcerers and Favored Souls gain up to double spell points from items",
+      "effects": [
+        {
+          "bonus_type": "Enhancement",
+          "bonuses": [
+            {
+              "amount_source": "owner",
+              "bonus_type": "Enhancement",
+              "group": null,
+              "scale": 1.0,
+              "stat": "Spell Points",
+              "stat_category": "magical",
+              "value": 125
+            }
+          ],
+          "damage": [],
+          "description": null,
+          "effect_id": 3449126700026046,
+          "effect_slug": "spell-points",
+          "name": "Spell Points",
+          "notes": [],
+          "tier": null,
+          "value": 125,
+          "value2": null,
+          "verbose_name": "Spell Points +125"
+        }
+      ],
+      "grants_slot": null,
+      "grants_sockets": [],
+      "icon": null,
+      "matched": {
+        "effects": [
+          0
+        ],
+        "set": null
+      },
+      "min_level": 14,
+      "modifiers": [
+        {
+          "amount_type": "Simple",
+          "amounts": [
+            125
+          ],
+          "apply_as_item_effect": false,
+          "bonus": "Enhancement",
+          "bonus_type": "Enhancement",
+          "cap": null,
+          "damage": null,
+          "dice_bonus": null,
+          "dice_damage": null,
+          "dice_number": null,
+          "dice_sides": null,
+          "display_name": null,
+          "effect_type": "SpellPoints",
+          "extra_types": null,
+          "is_item_specific": false,
+          "is_rare": false,
+          "percent": false,
+          "rank": null,
+          "requirements": [],
+          "sort_order": 0,
+          "stack_source": null,
+          "targets": null,
+          "value": null
+        }
+      ],
+      "name": "Wizardry V",
+      "option_set": {
+        "name": "Stolen Necklace (Level 14)",
+        "slug": "crafting-variant-stolen-necklace-level-14"
+      },
+      "position": 3,
+      "sets": [],
+      "slot": "crafting: variant"
+    },
+    {
+      "crafting": [],
+      "description": "Wizardry V: This item grants the wearer +125 maximum spell points. Sorcerers and Favored Souls gain up to double spell points from items",
+      "effects": [
+        {
+          "bonus_type": "Enhancement",
+          "bonuses": [
+            {
+              "amount_source": "owner",
+              "bonus_type": "Enhancement",
+              "group": null,
+              "scale": 1.0,
+              "stat": "Spell Points",
+              "stat_category": "magical",
+              "value": 125
+            }
+          ],
+          "damage": [],
+          "description": null,
+          "effect_id": 3449126700026046,
+          "effect_slug": "spell-points",
+          "name": "Spell Points",
+          "notes": [],
+          "tier": null,
+          "value": 125,
+          "value2": null,
+          "verbose_name": "Spell Points +125"
+        }
+      ],
+      "grants_slot": null,
+      "grants_sockets": [],
+      "icon": null,
+      "matched": {
+        "effects": [
+          0
+        ],
+        "set": null
+      },
+      "min_level": 15,
+      "modifiers": [
+        {
+          "amount_type": "Simple",
+          "amounts": [
+            125
+          ],
+          "apply_as_item_effect": false,
+          "bonus": "Enhancement",
+          "bonus_type": "Enhancement",
+          "cap": null,
+          "damage": null,
+          "dice_bonus": null,
+          "dice_damage": null,
+          "dice_number": null,
+          "dice_sides": null,
+          "display_name": null,
+          "effect_type": "SpellPoints",
+          "extra_types": null,
+          "is_item_specific": false,
+          "is_rare": false,
+          "percent": false,
+          "rank": null,
+          "requirements": [],
+          "sort_order": 0,
+          "stack_source": null,
+          "targets": null,
+          "value": null
+        }
+      ],
+      "name": "Wizardry V",
+      "option_set": {
+        "name": "Stolen Necklace (Level 15)",
+        "slug": "crafting-variant-stolen-necklace-level-15"
+      },
+      "position": 3,
+      "sets": [],
+      "slot": "crafting: variant"
+    }
+  ],
+  "total": 7
+}

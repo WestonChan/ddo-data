@@ -277,9 +277,14 @@ fn effect_name_fixture_state() -> AppState {
                 )
                 .unwrap();
             }
-            let path=root.join("packs/shared/sockets/upgrade-tier-3-test-upgrade-altar/epic-ring-of-master-artifice.toml");
-            let original=std::fs::read_to_string(&path).unwrap();
-            std::fs::write(path,format!("{original}\n[[option.effect]]\neffect = 'Strength Skills'\nbonus_type = 'Exceptional'\nvalue = 3\n")).unwrap();
+            for relative in [
+                "packs/shared/sockets/upgrade-tier-3-test-upgrade-altar/epic-ring-of-master-artifice.toml",
+                "packs/shadowfell-conspiracy/sockets/crafting-variant/prismatic-cloak-grey-level-27.toml",
+            ] {
+                let path=root.join(relative);
+                let original=std::fs::read_to_string(&path).unwrap();
+                std::fs::write(path,format!("{original}\n[[option.effect]]\neffect = 'Strength Skills'\nbonus_type = 'Exceptional'\nvalue = 3\n")).unwrap();
+            }
         })
     }))
     .unwrap()
@@ -6578,6 +6583,55 @@ async fn augment_socket_lists_agree_with_item_matches() {
 }
 
 #[tokio::test]
+async fn random_effect_options_stay_in_their_kind() {
+    let router = app(AppState::open(authored_db_path()).unwrap());
+    let (status, _, page) =
+        get_from_router(&router, "/v1/random-effects?option_set=crafting-variant-prismatic-cloak-blue-level-26").await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert_eq!(page["total"], 14);
+    assert!(page["random_effects"].as_array().unwrap().iter().all(|row| row.get("matched") == Some(&Value::Null)));
+    let (status, _, page) = get_from_router(
+        &router,
+        "/v1/random-effects?option_set=upgrade-tier-2-vaults-of-the-artificers-epic-blasting-chime",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert_eq!(page["total"], 0);
+}
+
+#[tokio::test]
+async fn random_effects_match_granted_set_tiers_only_when_enabled() {
+    let state = fixture_state_with_data_edits("random-effect-set-tier", |root| {
+        let path = root.join("packs/shadowfell-conspiracy/sockets/crafting-variant/prismatic-cloak-grey-level-27.toml");
+        let original = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, format!("{original}\n[[option.set]]\nset = 'Perfect Silence'\n")).unwrap();
+    });
+    let router = app(state);
+    for (filter, count) in [
+        ("bonus=Sneak%20Attack%20Dice", 0),
+        ("bonus=Sneak%20Attack%20Dice&include_set_bonuses=false", 0),
+        ("bonus=Sneak%20Attack%20Dice&include_set_bonuses=true", 1),
+        ("set=Perfect%20Silence", 1),
+    ] {
+        let (status, _, page) = get_from_router(&router, &format!("/v1/random-effects?{filter}")).await;
+        assert_eq!(status, StatusCode::OK, "{page}");
+        assert_eq!(page["total"], count, "{filter}: {page}");
+        if count == 1 {
+            assert_eq!(page["random_effects"][0]["matched"]["effects"], serde_json::json!([]));
+            assert_eq!(
+                page["random_effects"][0]["matched"]["set"],
+                serde_json::json!({"slug":"perfect-silence","name":"Perfect Silence"})
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn random_effect_lists_agree_with_item_matches() {
+    assert_slot_lists_agree_with_item_matches("random_effect", "random_effects").await;
+}
+
+#[tokio::test]
 async fn crafting_slot_lists_agree_with_item_matches() {
     assert_slot_lists_agree_with_item_matches("crafting_slot", "crafting_slots").await;
 }
@@ -6623,7 +6677,13 @@ async fn assert_slot_lists_agree_with_item_matches(kind: &str, collection: &str)
     let mut slots = Vec::new();
     for (slug, order, label, system, option_set, slot_id, set_id) in raw {
         let option_rows = option_set.is_some();
-        let rows_key = if option_rows { "options" } else { "augments" };
+        let rows_key = if kind == "random_effect" {
+            "random_effects"
+        } else if option_rows {
+            "options"
+        } else {
+            "augments"
+        };
         let route = match kind {
             "augment_socket" => "/v1/augments".to_string(),
             "crafting_slot" => format!("/v1/crafting-systems/{}/{rows_key}", system.unwrap()),

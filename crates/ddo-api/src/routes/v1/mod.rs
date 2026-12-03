@@ -11,6 +11,7 @@ mod items;
 mod quest_series;
 mod quests;
 mod races;
+mod random_effects;
 mod response_schemas;
 mod sets;
 mod socket_option_sets;
@@ -315,6 +316,7 @@ declare_response_examples! { "v1":
     ("/v1/augment-slot-types", "augment-slot-types"),
     ("/v1/augment-slot-types/{slug}", "augment-slot-types_slug"),
     ("/v1/socket-option-sets", "socket-option-sets"),
+    ("/v1/random-effects", "random-effects"),
     ("/v1/socket-option-sets/{slug}", "socket-option-sets_slug"),
     ("/v1/adventure-packs", "adventure-packs"),
     ("/v1/adventure-packs/{slug}", "adventure-packs_slug"),
@@ -371,6 +373,7 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .merge(augments::router())
         .merge(crafting::router())
         .merge(socket_option_sets::router())
+        .merge(random_effects::router())
         .merge(sets::router())
         .merge(feats::router())
         .merge(stances::router())
