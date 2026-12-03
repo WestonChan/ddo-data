@@ -252,6 +252,17 @@ pub(crate) fn paged_query(
     where_clause: &WhereClause,
 ) -> Result<ListPage, ApiError> {
     let order_sql = sort_order(&query.sort, sortable_fields, default_order)?;
+    paged_query_ordered(db, columns, tables, query, &order_sql, where_clause)
+}
+
+pub(crate) fn paged_query_ordered(
+    db: &Connection,
+    columns: &str,
+    tables: &str,
+    query: &ListQuery,
+    order_sql: &str,
+    where_clause: &WhereClause,
+) -> Result<ListPage, ApiError> {
     let (limit, offset) = clamped_page(query.limit, query.offset);
     let from_sql = format!("FROM {tables} {}", where_clause.to_sql());
     let total = row_count(db, &format!("SELECT COUNT(*) {from_sql}"), where_clause.params())?;

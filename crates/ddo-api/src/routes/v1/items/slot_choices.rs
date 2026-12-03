@@ -1,5 +1,5 @@
 use super::matching::EffectMatch;
-use crate::db::sql_integer_list;
+use crate::db::{json_rows, sql_integer_list, WhereClause};
 use crate::error::ApiError;
 use crate::routes::v1::response_schemas::MatchedChoiceSet;
 use ddo_model::enums::{EffectOwner, SlotTypeKind};
@@ -57,6 +57,49 @@ pub(in crate::routes::v1) fn augment_socket_choices(slot_id: i64) -> String {
         .map(|path| format!("SELECT {} FROM (SELECT {slot_id} AS slot_id) socket {}", path.id_column, path.joins))
         .collect::<Vec<_>>()
         .join(" UNION ")
+}
+
+pub(in crate::routes::v1) fn crafting_slot_choices(
+    db: &Connection,
+    system: i64,
+    kind: ChoiceKind,
+    labels: &[String],
+    option_sets: &[i64],
+) -> Result<String, ApiError> {
+    slot_type_choices(db, SlotTypeKind::CraftingSlot, Some(system), kind, labels, option_sets)
+}
+
+fn slot_type_choices(
+    db: &Connection,
+    slot_kind: SlotTypeKind,
+    system: Option<i64>,
+    kind: ChoiceKind,
+    labels: &[String],
+    option_sets: &[i64],
+) -> Result<String, ApiError> {
+    let mut conditions = vec![format!("k.kind='{}'", slot_kind.as_str())];
+    if let Some(system) = system {
+        conditions.push(format!("k.crafting_system_id={system}"));
+    }
+    if !labels.is_empty() {
+        let mut filter = WhereClause::default();
+        filter.add_bound_list_condition("label IN (?)", labels.iter().cloned());
+        let ids = json_rows(db, &format!("SELECT id FROM augment_slot_types {}", filter.to_sql()), filter.params())?
+            .iter()
+            .map(|row| row["id"].as_i64().unwrap())
+            .collect::<Vec<_>>();
+        conditions.push(format!("k.slot_id IN ({})", sql_integer_list(&ids)));
+    }
+    if !option_sets.is_empty() {
+        conditions.push(format!("s.id IN ({})", sql_integer_list(option_sets)));
+    }
+    let source = format!("(SELECT k.slot_id,s.id AS option_set_id FROM slot_type_kinds k LEFT JOIN socket_option_sets s ON s.slot_id=k.slot_id WHERE {}) socket", conditions.join(" AND "));
+    Ok(SlotChoiceScope::for_kind(slot_kind)
+        .paths()
+        .filter(|(_, path)| path.kind == kind)
+        .map(|(_, path)| format!("SELECT {} FROM {source} {}", path.id_column, path.joins))
+        .collect::<Vec<_>>()
+        .join(" UNION "))
 }
 
 #[derive(Clone, Copy)]
@@ -267,6 +310,29 @@ impl ChoiceMatches {
 }
 
 const CHOICE_ORDER: &[&str] = &["min_level", "name", "kind", "slug", "option_set_slug", "position"];
+
+pub(in crate::routes::v1) fn choice_list_order(
+    query: &crate::query::ListQuery,
+    kind: ChoiceKind,
+    fields: &[(&str, &str)],
+    default: &str,
+) -> Result<String, ApiError> {
+    let mut order = crate::query::sort_order(&query.sort, fields, default)?;
+    for field in CHOICE_ORDER {
+        let column = match (kind, *field) {
+            (ChoiceKind::Augment, "min_level") => "a.min_level",
+            (ChoiceKind::Augment, "name") => "a.name",
+            (ChoiceKind::Augment, "slug") => "a.slug",
+            (ChoiceKind::Option, "min_level") => "o.min_level",
+            (ChoiceKind::Option, "name") => "o.name",
+            (ChoiceKind::Option, "option_set_slug") => "s.slug",
+            (ChoiceKind::Option, "position") => "o.option_order",
+            _ => continue,
+        };
+        order.push_str(&format!(",({column}) IS NULL,{column}"));
+    }
+    Ok(order)
+}
 
 struct ChoiceRow {
     item: i64,

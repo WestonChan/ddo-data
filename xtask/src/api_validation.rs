@@ -212,8 +212,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
         let Some(schema) = route["get"]["responses"]["200"]["content"]["application/json"].get("schema") else {
             continue;
         };
-        ddo_api::request_paths::ensure_simple_route(path)?;
-        if path.ends_with("/{slug}") {
+        if path.ends_with("/{slug}") || ddo_api::request_paths::NestedCollection::for_route(path)?.is_some() {
             continue;
         }
         checked_routes += 1;
@@ -305,6 +304,85 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
     );
     let full_item_rows = Arc::new(full_item_rows);
 
+    for (path, route) in paths {
+        let Some(collection) = ddo_api::request_paths::NestedCollection::for_route(path)? else {
+            continue;
+        };
+        let schema = &route["get"]["responses"]["200"]["content"]["application/json"]["schema"];
+        let requests = runtime.block_on(collection.enumerate(|path| {
+            let router = router.clone();
+            async move { json_response(&router, &path).await }
+        }))?;
+        checked_routes += 1;
+        let selected =
+            if all_details { requests.clone() } else { requests.iter().take(DETAIL_SAMPLE_COUNT).cloned().collect() };
+        let operation = Arc::new(route["get"].clone());
+        let nested_schema = Arc::new(schema.clone());
+        for group in selected.chunks(PARALLEL_DETAIL_REQUESTS) {
+            let results = runtime.block_on(async {
+                let mut pending = tokio::task::JoinSet::new();
+                for request in group {
+                    let request = request.clone();
+                    let router = router.clone();
+                    let operation = operation.clone();
+                    let schema = nested_schema.clone();
+                    let schemas = shared_schemas.clone();
+                    pending.spawn(async move {
+                        let mut offset = 0;
+                        let mut count = 0;
+                        let mut failures = Vec::new();
+                        loop {
+                            let request_path = format!("{request}?limit={PAGE_SIZE}&offset={offset}");
+                            let response = json_response(&router, &request_path).await?;
+                            let length = response
+                                .as_object()
+                                .and_then(|fields| fields.values().find_map(Value::as_array))
+                                .context("nested page has no rows")?
+                                .len();
+                            let total = response["total"].as_u64().context("nested page has no total")?;
+                            let schema = schema.clone();
+                            let schemas = schemas.clone();
+                            let operation = operation.clone();
+                            failures.extend(
+                                tokio::task::spawn_blocking(move || {
+                                    [
+                                        response_matches_schema(&response, &schema, &schemas, &request_path),
+                                        response_has_reference_slugs(&response, &request_path),
+                                        ddo_api::schema_validation::response_follows_fixed_order(
+                                            &response,
+                                            &operation,
+                                            &request_path,
+                                        ),
+                                    ]
+                                    .into_iter()
+                                    .filter_map(Result::err)
+                                    .collect::<Vec<_>>()
+                                })
+                                .await?,
+                            );
+                            count += 1;
+                            offset += length;
+                            if offset as u64 >= total {
+                                break;
+                            }
+                            ensure!(length > 0, "{request}: empty page before total");
+                        }
+                        Ok::<_, anyhow::Error>((count, failures))
+                    });
+                }
+                let mut results = Vec::new();
+                while let Some(result) = pending.join_next().await {
+                    results.push(result??);
+                }
+                Ok::<_, anyhow::Error>(results)
+            })?;
+            for (count, failures) in results {
+                checked_responses += count;
+                violations.extend(failures.into_iter().take(100_usize.saturating_sub(violations.len())));
+            }
+        }
+        println!("checked {path}: {} parent addresses", requests.len());
+    }
     for (path, route) in paths {
         let Some(list_path) = path.strip_suffix("/{slug}") else {
             continue;

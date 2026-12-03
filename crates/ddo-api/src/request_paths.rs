@@ -1,11 +1,52 @@
 use anyhow::{bail, Context, Result};
 use serde_json::Value;
 
-pub fn ensure_simple_route(route: &str) -> Result<()> {
-    if route.matches('{').count() > 1
-        || (route.contains('{') && !route.ends_with("/{slug}") && !route.ends_with("/{id}"))
+pub struct NestedCollection {
+    route: &'static str,
+}
+
+impl NestedCollection {
+    pub fn for_route(route: &str) -> Result<Option<Self>> {
+        for known in ["/v1/crafting-systems/{slug}/options", "/v1/crafting-systems/{slug}/augments"] {
+            if route == known {
+                return Ok(Some(Self { route: known }));
+            }
+        }
+        if route.matches('{').count() > 1
+            || (route.contains('{') && !route.ends_with("/{slug}") && !route.ends_with("/{id}"))
+        {
+            bail!("no request enumeration declared for nested route {route}");
+        }
+        Ok(None)
+    }
+
+    pub async fn enumerate<F, Fut>(&self, mut fetch: F) -> Result<Vec<String>>
+    where
+        F: FnMut(String) -> Fut,
+        Fut: std::future::Future<Output = Result<Value>>,
     {
-        bail!("no request enumeration declared for nested route {route}")
+        let mut offset = 0;
+        let mut result = Vec::new();
+        loop {
+            let page = fetch(format!("/v1/crafting-systems?limit=10000&offset={offset}")).await?;
+            let rows = page["crafting_systems"].as_array().context("crafting systems page has no rows")?;
+            for row in rows {
+                result.push(self.route.replace("{slug}", row["slug"].as_str().context("system has no slug")?));
+            }
+            offset += rows.len();
+            let total = page["total"].as_u64().context("crafting systems page has no total")? as usize;
+            if offset == total {
+                break;
+            }
+            anyhow::ensure!(!rows.is_empty() && offset < total, "crafting systems paging did not reach its total");
+        }
+        Ok(result)
+    }
+}
+
+pub fn ensure_simple_route(route: &str) -> Result<()> {
+    if NestedCollection::for_route(route)?.is_some() {
+        bail!("nested route requires enumeration: {route}");
     }
     Ok(())
 }
@@ -20,7 +61,7 @@ async fn json_response(router: &axum::Router, path: &str) -> Result<Value> {
 
 pub async fn example_request_path(router: &axum::Router, route: &str) -> Result<String> {
     let (route, query) = route.split_once('?').map_or((route, None), |(path, query)| (path, Some(query)));
-    ensure_simple_route(route)?;
+    NestedCollection::for_route(route)?;
     let path = {
         let mut result = String::new();
         for segment in route.split('/').filter(|segment| !segment.is_empty()) {

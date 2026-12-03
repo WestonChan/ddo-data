@@ -58,6 +58,8 @@ pub const EXAMPLE_REQUESTS: &[ExampleRequest<'static>] = &[
     sample("augments", "/v1/augments?slot=blue&bonus=False%20Life&sort=min_level&sort=name&limit=2"),
     sample("augments_slug", "/v1/augments/solar-gem-of-physical-resistance-rating-heroic"),
     sample("crafting-systems", "/v1/crafting-systems"),
+    sample("crafting-system-options", "/v1/crafting-systems/nearly-finished/options?option_set=crafting-nearly-finished-celestial-emerald-ring&bonus=Constitution"),
+    sample("crafting-system-augments", "/v1/crafting-systems/dinosaur-bone-crafting/augments?slot=isle%20of%20dread%3A%20artifact%20claw%20(accessory)&sort=min_level&sort=name&limit=2"),
     sample("crafting-systems_slug", "/v1/crafting-systems/slave-lords-crafting"),
     sample("sets", "/v1/sets"),
     sample("sets_full", "/v1/sets?slug=legendary-dreadkeeper&slug=legendary-feywild-dreamer&view=full"),

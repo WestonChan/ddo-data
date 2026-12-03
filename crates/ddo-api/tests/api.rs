@@ -265,6 +265,7 @@ fn effect_name_fixture_state() -> AppState {
                 "packs/shared/gear/alabaster-of-the-twelve.toml",
                 "packs/free-to-play/gear/acrobats-ring.toml",
                 "packs/shared/augments/named/test-gem-of-oozing-resistance.toml",
+                "packs/shared/crafting/thunder-forged/augments/dwarvencraft-focus.toml",
             ] {
                 let path = root.join(relative);
                 let original = std::fs::read_to_string(&path).unwrap();
@@ -276,6 +277,9 @@ fn effect_name_fixture_state() -> AppState {
                 )
                 .unwrap();
             }
+            let path=root.join("packs/shared/sockets/upgrade-tier-3-test-upgrade-altar/epic-ring-of-master-artifice.toml");
+            let original=std::fs::read_to_string(&path).unwrap();
+            std::fs::write(path,format!("{original}\n[[option.effect]]\neffect = 'Strength Skills'\nbonus_type = 'Exceptional'\nvalue = 3\n")).unwrap();
         })
     }))
     .unwrap()
@@ -319,10 +323,32 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
                 assert_eq!(status, StatusCode::PERMANENT_REDIRECT, "{alias_path}");
                 assert_eq!(headers[header::LOCATION], path.replace(&format!("{{{name}}}"), "strength-skills"));
             } else {
+                let address =
+                    if let Some(collection) = ddo_api::request_paths::NestedCollection::for_route(path).unwrap() {
+                        let paths = collection
+                            .enumerate(|path| {
+                                let state = state.clone();
+                                async move { Ok(get_from(state, &path).await.2) }
+                            })
+                            .await
+                            .unwrap();
+                        let mut matched = None;
+                        for address in paths {
+                            let (_, _, response) =
+                                get_from(state.clone(), &format!("{address}?{name}=Strength%20Skills")).await;
+                            if response["total"].as_u64().unwrap_or(0) > 0 {
+                                matched = Some(address);
+                                break;
+                            }
+                        }
+                        matched.expect("a real owner of the test effect")
+                    } else {
+                        path.clone()
+                    };
                 let mut responses = Vec::new();
                 for text in ["Strength Skills", "Mighty Skills Bonus", "Mighty Athletics"] {
                     let query = serde_urlencoded::to_string([(name, text), ("limit", "10000")]).unwrap();
-                    let (status, _, mut response) = get_from(state.clone(), &format!("{path}?{query}")).await;
+                    let (status, _, mut response) = get_from(state.clone(), &format!("{address}?{query}")).await;
                     assert_eq!(status, StatusCode::OK, "{path}: {response}");
                     assert!(response["total"].as_u64().unwrap() > 0, "{path}: {response}");
                     remove_matched_alias(&mut response);
@@ -3834,7 +3860,10 @@ async fn sample_response_for(
     _schema: &Value,
     _schemas: &serde_json::Map<String, Value>,
 ) -> Value {
-    ddo_api::request_paths::ensure_simple_route(path).unwrap();
+    if ddo_api::request_paths::NestedCollection::for_route(path).unwrap().is_some() {
+        let address = ddo_api::request_paths::example_request_path(&app(fixture_state()), path).await.unwrap();
+        return get(&address).await.2;
+    }
     if let Some(list_path) = path.strip_suffix("/{slug}") {
         let (_, _, list_response) = get_list_rows(list_path).await;
         let list_rows = list_response
@@ -4014,7 +4043,16 @@ async fn every_json_route_response_matches_its_openapi_schema() {
         let Some(schema) = route["get"]["responses"]["200"]["content"]["application/json"].get("schema") else {
             continue;
         };
-        if let Some(list_path) = path.strip_suffix("/{slug}") {
+        if let Some(collection) = ddo_api::request_paths::NestedCollection::for_route(path).unwrap() {
+            let requests = collection.enumerate(|path| async move { Ok(get(&path).await.2) }).await.unwrap();
+            for request in requests {
+                if let Err(error) =
+                    response_matches_schema(&get(&format!("{request}?limit=10000")).await.2, schema, schemas, &request)
+                {
+                    violations.push(error);
+                }
+            }
+        } else if let Some(list_path) = path.strip_suffix("/{slug}") {
             let (_, _, rows) = get_list_rows(list_path).await;
             let rows = rows.as_array().expect("detail list rows");
             let matching_rows: Vec<&Value> =
@@ -4177,7 +4215,12 @@ async fn every_cost_line_uses_the_shared_reference_shape() {
         if route["get"]["responses"]["200"]["content"]["application/json"].get("schema").is_none() {
             continue;
         }
-        if let Some(list_path) = path.strip_suffix("/{slug}") {
+        if let Some(collection) = ddo_api::request_paths::NestedCollection::for_route(path).unwrap() {
+            let requests = collection.enumerate(|path| async move { Ok(get(&path).await.2) }).await.unwrap();
+            for request in requests {
+                inspect(&get(&format!("{request}?limit=10000")).await.2, &request, &mut kinds, &references);
+            }
+        } else if let Some(list_path) = path.strip_suffix("/{slug}") {
             let (_, _, rows) = get_list_rows(list_path).await;
             for row in rows.as_array().unwrap() {
                 let response = get(&format!("{list_path}/{}", row["slug"].as_str().unwrap())).await.2;
@@ -6449,26 +6492,162 @@ async fn augments_match_bonuses_with_effect_positions() {
 }
 
 #[tokio::test]
+async fn slot_choice_picker_breaks_equal_level_and_name_by_identity() {
+    let state = fixture_state_with_data_edits("choice-order-ties", |root| {
+        let path = root.join("packs/shared/augments/named/test-gem-of-oozing-resistance.toml");
+        let original = std::fs::read_to_string(&path).unwrap();
+        for variant in ["Amber", "Azure", "Zircon"] {
+            std::fs::write(
+                path.with_file_name(format!("test-gem-of-oozing-resistance-{}.toml", variant.to_lowercase())),
+                format!("variant = '{variant}'\n{original}"),
+            )
+            .unwrap();
+        }
+    });
+    let (status, _, page) =
+        get_from(state, "/v1/augments?q=Test%20Gem%20of%20Oozing%20Resistance&sort=min_level&sort=name").await;
+    assert_eq!(status, StatusCode::OK);
+    let slugs =
+        page["augments"].as_array().unwrap().iter().map(|row| row["slug"].as_str().unwrap()).collect::<Vec<_>>();
+    assert_eq!(slugs.len(), 4);
+    let mut expected = slugs.clone();
+    expected.sort();
+    assert_eq!(slugs, expected);
+}
+
+#[tokio::test]
+async fn crafting_slot_options_are_scoped_and_match_effects() {
+    let router = app(AppState::open(authored_db_path()).unwrap());
+    let path = "/v1/crafting-systems/vaults-of-the-artificers/options?slot=upgrade%3A%20tier%202%20(vaults%20of%20the%20artificers)&option_set=upgrade-tier-2-vaults-of-the-artificers-epic-blasting-chime";
+    for filter in ["", "&bonus=Sonic%20Spell%20Lore"] {
+        let (status, _, page) = get_from_router(&router, &format!("{path}{filter}")).await;
+        assert_eq!(status, StatusCode::OK, "{page}");
+        assert_eq!(page["total"], 1);
+        let option = &page["options"][0];
+        assert_eq!(option["name"], "Upgrades Sonic Lore to 17% and Resonance to 116 and a Colorless augment slot");
+        if filter.is_empty() {
+            assert_eq!(option["matched"], Value::Null);
+        } else {
+            assert_eq!(option["matched"]["effects"].as_array().unwrap().len(), 1);
+        }
+    }
+}
+
+#[tokio::test]
+async fn crafting_slot_augments_include_mirror_choices() {
+    let (status, _, page) = get_from(AppState::open(authored_db_path()).unwrap(), "/v1/crafting-systems/dinosaur-bone-crafting/augments?slot=isle%20of%20dread%3A%20artifact%20claw%20(accessory)&sort=min_level&sort=name").await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert_eq!(page["total"], 17);
+    assert!(page["augments"].as_array().unwrap().iter().all(|row| row.get("matched") == Some(&Value::Null)));
+}
+
+#[tokio::test]
+async fn crafting_slot_routes_validate_ownership_and_nested_redirects() {
+    let state = fixture_state_with_data_edits("crafting-slot-redirects", |root| {
+        std::fs::write(root.join("redirects.toml"), "[[redirect]]\nkind = \"crafting-systems\"\nfrom = \"former-system\"\nto = \"thunder-forged\"\nsince = \"2026-11-15\"\n").unwrap();
+    });
+    let router = app(state);
+    let (_, _, system) = get_from_router(&router, "/v1/crafting-systems/thunder-forged").await;
+    for route in ["augments", "options"] {
+        let (status, _, _) = get_from_router(&router, &format!("/v1/crafting-systems/missing/{route}")).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        for key in ["former-system".to_string(), system["id"].to_string()] {
+            let (status, headers, _) =
+                get_from_router(&router, &format!("/v1/crafting-systems/{key}/{route}?limit=2")).await;
+            assert_eq!(status, StatusCode::PERMANENT_REDIRECT);
+            assert_eq!(headers["location"], format!("/v1/crafting-systems/thunder-forged/{route}?limit=2"));
+        }
+        let (status, _, page) =
+            get_from_router(&router, &format!("/v1/crafting-systems/thunder-forged/{route}?slot=blue")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(page["total"], 0);
+        for parameter in ["slot=missing", "unknown=true"] {
+            let (status, _, page) =
+                get_from_router(&router, &format!("/v1/crafting-systems/thunder-forged/{route}?{parameter}")).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{page}");
+        }
+    }
+    let (status, _, page) = get_from(AppState::open(authored_db_path()).unwrap(), "/v1/crafting-systems/nearly-finished/options?option_set=upgrade-tier-2-vaults-of-the-artificers-epic-blasting-chime").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(page["total"], 0);
+}
+
+#[tokio::test]
 async fn augment_socket_lists_agree_with_item_matches() {
+    assert_slot_lists_agree_with_item_matches("augment_socket", "augment_sockets").await;
+}
+
+#[tokio::test]
+async fn crafting_slot_lists_agree_with_item_matches() {
+    assert_slot_lists_agree_with_item_matches("crafting_slot", "crafting_slots").await;
+}
+
+fn slot_choice_identity(row: &Value) -> String {
+    row["slug"]
+        .as_str()
+        .map(str::to_string)
+        .unwrap_or_else(|| serde_json::json!([row["option_set"]["slug"], row["position"]]).to_string())
+}
+
+fn slot_choice_first(row: &Value) -> Value {
+    let mut first = serde_json::json!({"kind":if row.get("slug").is_some(){"augment"}else{"option"},"name":row["name"],"set_slug":row["matched"]["set"]["slug"],"set_name":row["matched"]["set"]["name"]});
+    if row.get("slug").is_some() {
+        first["slug"] = row["slug"].clone();
+    } else {
+        first["option_set_slug"] = row["option_set"]["slug"].clone();
+        first["position"] = row["position"].clone();
+    }
+    first
+}
+
+async fn assert_slot_lists_agree_with_item_matches(kind: &str, collection: &str) {
     let router = app(fixture_state());
     let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
-    let mut slots = db.prepare("SELECT i.slug,s.sort_order,t.label FROM items i JOIN item_augment_slots s ON s.item_id=i.id JOIN slot_type_kinds k ON k.slot_id=s.slot_id JOIN augment_slot_types t ON t.id=s.slot_id WHERE NOT i.is_legacy AND k.kind='augment_socket' ORDER BY i.slug,s.sort_order").unwrap();
-    let slots = slots
-        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, String>(2)?)))
+    let mut statement = db.prepare("SELECT i.slug,s.sort_order,t.label,system.slug,options.slug,s.slot_id,s.option_set_id FROM items i JOIN item_augment_slots s ON s.item_id=i.id JOIN slot_type_kinds k ON k.slot_id=s.slot_id JOIN augment_slot_types t ON t.id=s.slot_id LEFT JOIN crafting_systems system ON system.id=k.crafting_system_id LEFT JOIN socket_option_sets options ON options.id=s.option_set_id WHERE NOT i.is_legacy AND k.kind=?1 ORDER BY i.slug,s.sort_order").unwrap();
+    let raw = statement
+        .query_map([kind], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, i64>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, Option<String>>(3)?,
+                row.get::<_, Option<String>>(4)?,
+                row.get::<_, i64>(5)?,
+                row.get::<_, Option<i64>>(6)?,
+            ))
+        })
         .unwrap()
         .collect::<rusqlite::Result<Vec<_>>>()
         .unwrap();
-    assert!(!slots.is_empty());
-    for (_, _, label) in &slots {
-        let parameters = serde_urlencoded::to_string([("slot", label.as_str())]).unwrap();
+    assert!(!raw.is_empty());
+    let mut slots = Vec::new();
+    for (slug, order, label, system, option_set, slot_id, set_id) in raw {
+        let option_rows = option_set.is_some();
+        let rows_key = if option_rows { "options" } else { "augments" };
+        let route = match kind {
+            "augment_socket" => "/v1/augments".to_string(),
+            "crafting_slot" => format!("/v1/crafting-systems/{}/{rows_key}", system.unwrap()),
+            "random_effect" => "/v1/random-effects".to_string(),
+            _ => unreachable!(),
+        };
+        let mut parameters = vec![("slot", label)];
+        if let Some(set) = option_set {
+            parameters.push(("option_set", set));
+        }
+        let address = format!("{route}?{}", serde_urlencoded::to_string(parameters).unwrap());
         let (status, _, page) =
-            get_from_router(&router, &format!("/v1/augments?{parameters}&sort=min_level&sort=name&limit=10000")).await;
-        assert_eq!(status, StatusCode::OK, "{page}");
-        let expected = db.prepare("SELECT a.slug FROM augments a JOIN augment_slots fits ON fits.augment_id=a.id JOIN augment_slot_types t ON t.id=fits.slot_id WHERE t.label=?1 ORDER BY a.min_level IS NULL,a.min_level,a.name,a.slug").unwrap().query_map([label],|row|row.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
-        let rows = page["augments"].as_array().unwrap();
-        assert_eq!(page["total"], expected.len());
-        assert_eq!(rows.iter().map(|row| row["slug"].as_str().unwrap()).collect::<Vec<_>>(), expected);
-        assert!(rows.iter().all(|row| row.get("matched") == Some(&Value::Null)), "unfiltered {label}: {page}");
+            get_from_router(&router, &format!("{address}&sort=min_level&sort=name&limit=10000")).await;
+        assert_eq!(status, StatusCode::OK, "{address}: {page}");
+        let expected = if let Some(set) = set_id {
+            db.prepare("SELECT s.slug,o.option_order FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id WHERE s.id=?1 ORDER BY o.min_level IS NULL,o.min_level,o.name,s.slug,o.option_order").unwrap().query_map([set],|row|Ok(serde_json::json!([row.get::<_,String>(0)?,row.get::<_,i64>(1)?]).to_string())).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+        } else {
+            db.prepare("SELECT a.slug FROM augments a WHERE a.id IN (SELECT augment_id FROM augment_slots WHERE slot_id=?1 UNION SELECT yielded.augment_id FROM crafting_recipe_augments yielded JOIN crafting_recipes recipe ON recipe.id=yielded.recipe_id JOIN crafting_recipe_groups g ON g.id=recipe.recipe_group_id WHERE g.slot_id=?1 AND ?2='crafting_slot') ORDER BY a.min_level IS NULL,a.min_level,a.name,a.slug").unwrap().query_map(rusqlite::params![slot_id,kind],|row|row.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+        };
+        let rows = page[rows_key].as_array().unwrap();
+        assert_eq!(page["total"], expected.len(), "{address}");
+        assert_eq!(rows.iter().map(slot_choice_identity).collect::<Vec<_>>(), expected, "{address}");
+        assert!(rows.iter().all(|row| row.get("matched") == Some(&Value::Null)), "{address}");
+        slots.push((slug, order, address, rows_key, expected));
     }
     let cases = [
         vec![("bonus", "Strength")],
@@ -6498,29 +6677,27 @@ async fn augment_socket_lists_agree_with_item_matches() {
                                 let (status, _, page) = get_from_router(&router, &format!("/v1/items?{parameters}&{settings}&include_crafting={crafting}&include_color_augments={color}&include_random_effects={random}&limit=10000")).await;
                                 assert_eq!(status, StatusCode::OK, "{page}");
                                 for item in page["items"].as_array().unwrap() {
-                                    for slot in item["matched"]["augment_sockets"].as_array().unwrap() {
-                                        let (_, _, label) = slots
+                                    for slot in item["matched"][collection].as_array().unwrap() {
+                                        let (_, _, address, rows_key, _) = slots
                                             .iter()
-                                            .find(|(slug, order, _)| {
+                                            .find(|(slug, order, _, _, _)| {
                                                 item["slug"] == *slug && slot["sort_order"] == *order
                                             })
                                             .unwrap();
                                         let mut contributors = std::collections::BTreeMap::<String, Value>::new();
                                         for &(key, value) in filters {
-                                            let address =
-                                                serde_urlencoded::to_string([("slot", label.as_str()), (key, value)])
-                                                    .unwrap();
-                                            let request = format!("/v1/augments?{address}&include_set_bonuses={tiers}&sort=min_level&sort=name&limit=10000");
+                                            let parameter = serde_urlencoded::to_string([(key, value)]).unwrap();
+                                            let request = format!("{address}&{parameter}&include_set_bonuses={tiers}&sort=min_level&sort=name&limit=10000");
                                             if !choices_by_request.contains_key(&request) {
                                                 let (status, _, choices) = get_from_router(&router, &request).await;
                                                 assert_eq!(status, StatusCode::OK, "{request}: {choices}");
-                                                let rows = choices["augments"].as_array().unwrap().clone();
+                                                let rows = choices[rows_key].as_array().unwrap().clone();
                                                 assert_eq!(choices["total"], rows.len());
                                                 choices_by_request.insert(request.clone(), rows);
                                             }
                                             for row in &choices_by_request[&request] {
                                                 let existing = contributors
-                                                    .entry(row["slug"].as_str().unwrap().to_string())
+                                                    .entry(slot_choice_identity(row))
                                                     .or_insert_with(|| row.clone());
                                                 if row["matched"]["set"]["slug"].as_str().is_some_and(|slug| {
                                                     existing["matched"]["set"]["slug"]
@@ -6536,20 +6713,19 @@ async fn augment_socket_lists_agree_with_item_matches() {
                                             (
                                                 row["min_level"].as_i64().unwrap_or(i64::MAX),
                                                 row["name"].as_str().unwrap().to_string(),
-                                                row["slug"].as_str().unwrap().to_string(),
+                                                row["slug"].as_str().unwrap_or("").to_string(),
+                                                row["option_set"]["slug"].as_str().unwrap_or("").to_string(),
+                                                row["position"].as_i64().unwrap_or(0),
                                             )
                                         });
                                         assert_eq!(
                                             slot["count"],
                                             contributors.len(),
-                                            "{} {label}: {parameters}&{settings}",
+                                            "{} {address}: {parameters}&{settings}",
                                             item["slug"]
                                         );
                                         let first = &contributors[0];
-                                        assert_eq!(
-                                            slot["first"],
-                                            serde_json::json!({"kind":"augment","slug":first["slug"],"name":first["name"],"set_slug":first["matched"]["set"]["slug"],"set_name":first["matched"]["set"]["name"]})
-                                        );
+                                        assert_eq!(slot["first"], slot_choice_first(first));
                                         comparisons += 1;
                                     }
                                 }

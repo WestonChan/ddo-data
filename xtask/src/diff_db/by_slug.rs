@@ -1,6 +1,6 @@
 use super::{
-    baseline_response, json_differences, json_response, project_rows, shared_columns, table_columns, table_names,
-    DiffReport, PAGE_SIZE,
+    baseline_response, json_differences, json_response, nested_requests, project_rows, shared_columns, table_columns,
+    table_names, DiffReport, PAGE_SIZE,
 };
 use anyhow::{ensure, Context, Result};
 use ddo_api::{app, AppState};
@@ -371,8 +371,8 @@ fn compare_responses_by_slug(
     let mut detail_pairs = DetailPairs::new();
     let mut comparison = ResponseComparison { first_index, second_index, report };
     for (path, route) in paths {
-        ddo_api::request_paths::ensure_simple_route(path)?;
-        if path.ends_with("/{id}")
+        if ddo_api::request_paths::NestedCollection::for_route(path)?.is_some()
+            || path.ends_with("/{id}")
             || path.ends_with("/{slug}")
             || route["get"]["responses"]["200"]["content"]["application/json"].get("schema").is_none()
         {
@@ -408,6 +408,35 @@ fn compare_responses_by_slug(
         }
     }
 
+    for path in paths.keys() {
+        let Some(collection) = ddo_api::request_paths::NestedCollection::for_route(path)? else {
+            continue;
+        };
+        let requests = nested_requests(&first_router, &collection, &runtime, against_api)?
+            .into_iter()
+            .chain(nested_requests(&second_router, &collection, &runtime, None)?)
+            .collect::<BTreeSet<_>>();
+        for request in requests {
+            let mut offset = 0;
+            loop {
+                let request = format!("{request}?limit={PAGE_SIZE}&offset={offset}");
+                let first = baseline_response(&first_router, &request, &runtime, against_api);
+                let second = runtime.block_on(json_response(&second_router, &request));
+                let (first, second) = comparison.record_pair(&request, first, second, None)?;
+                let total = first["total"].as_u64().max(second["total"].as_u64()).unwrap_or(0);
+                let length = [&first, &second]
+                    .into_iter()
+                    .filter_map(|value| value.as_object()?.values().find_map(JsonValue::as_array))
+                    .map(Vec::len)
+                    .max()
+                    .unwrap_or(0);
+                offset += length;
+                if length == 0 || offset as u64 >= total {
+                    break;
+                }
+            }
+        }
+    }
     for path in detail_paths {
         let pairs = detail_pairs.remove(&path).unwrap_or_default();
         let Some(table) = route_table(&path) else { continue };

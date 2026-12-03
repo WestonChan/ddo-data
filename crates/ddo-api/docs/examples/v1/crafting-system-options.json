@@ -1,0 +1,86 @@
+{
+  "limit": 100,
+  "offset": 0,
+  "options": [
+    {
+      "crafting": [],
+      "description": "+8 Enhancement bonus to Constitution",
+      "effects": [
+        {
+          "bonus_type": "Enhancement",
+          "bonuses": [
+            {
+              "amount_source": "owner",
+              "bonus_type": "Enhancement",
+              "group": null,
+              "scale": 1.0,
+              "stat": "Constitution",
+              "stat_category": "ability",
+              "value": 8
+            }
+          ],
+          "damage": [],
+          "description": "Passive: +8 Enhancement bonus to Constitution.",
+          "effect_id": 2244905796782339,
+          "effect_slug": "constitution",
+          "name": "Constitution",
+          "notes": [],
+          "tier": null,
+          "value": 8,
+          "value2": null,
+          "verbose_name": "Constitution +8"
+        }
+      ],
+      "grants_slot": null,
+      "grants_sockets": [],
+      "icon": null,
+      "matched": {
+        "effects": [
+          0
+        ],
+        "set": null
+      },
+      "min_level": 15,
+      "modifiers": [
+        {
+          "amount_type": "Simple",
+          "amounts": [
+            8
+          ],
+          "apply_as_item_effect": false,
+          "bonus": "Enhancement",
+          "bonus_type": "Enhancement",
+          "cap": null,
+          "damage": null,
+          "dice_bonus": null,
+          "dice_damage": null,
+          "dice_number": null,
+          "dice_sides": null,
+          "display_name": null,
+          "effect_type": "AbilityBonus",
+          "extra_types": null,
+          "is_item_specific": false,
+          "is_rare": false,
+          "percent": false,
+          "rank": null,
+          "requirements": [],
+          "sort_order": 0,
+          "stack_source": null,
+          "targets": [
+            "Constitution"
+          ],
+          "value": null
+        }
+      ],
+      "name": "+8 Constitution",
+      "option_set": {
+        "name": "Celestial Emerald Ring",
+        "slug": "crafting-nearly-finished-celestial-emerald-ring"
+      },
+      "position": 0,
+      "sets": [],
+      "slot": "crafting: nearly finished"
+    }
+  ],
+  "total": 1
+}

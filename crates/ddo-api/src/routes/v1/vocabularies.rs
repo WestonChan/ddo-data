@@ -99,6 +99,7 @@ declare_value_vocabularies! {
         AugmentSlotTypes => super::items::augment_slot_types_vocabulary,
         AugmentSlotFamilies => super::items::augment_slot_families_vocabulary,
         AugmentFamilies => super::augments::augment_families_vocabulary,
+        SocketOptionSets => super::socket_option_sets::socket_option_sets_vocabulary,
         CraftingSystems => super::crafting::crafting_systems_vocabulary,
         ItemCraftingSystems => super::crafting::crafting_systems_vocabulary; has_items = true,
         EquipmentSlots => super::items::equipment_slots_vocabulary,

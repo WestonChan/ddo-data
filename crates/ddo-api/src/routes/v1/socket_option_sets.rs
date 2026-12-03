@@ -1,11 +1,11 @@
 use super::crafting::crafting_entries;
 use crate::db::{
-    effects_via, grouped_rows, json_row, json_rows, modifiers_for_owners, paged_query, sockets_by_id, sql_integer_list,
-    WhereClause,
+    effects_via, grouped_rows, json_row, json_rows, modifiers_for_owners, paged_query, paged_query_ordered,
+    sockets_by_id, sql_integer_list, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
-use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery};
+use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery, ListQuery};
 use crate::state::AppState;
 use axum::{extract::State, Json};
 use rusqlite::Connection;
@@ -15,6 +15,73 @@ use utoipa_axum::{router::OpenApiRouter, routes};
 
 pub(super) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new().routes(routes!(socket_option_sets)).routes(routes!(socket_option_set_detail))
+}
+
+pub(super) fn socket_option_sets_vocabulary() -> super::vocabularies::VocabularySource {
+    super::vocabularies::VocabularySource::new(
+        "slug",
+        &["name", "variant", "slug"],
+        "SELECT id,slug,name,variant FROM socket_option_sets",
+    )
+    .served_by("/v1/socket-option-sets", "socket_option_sets")
+    .for_entities(ddo_model::enums::EntityKind::SocketOptionSet)
+}
+
+pub(super) const OPTIONS_SORT_FIELDS: &[(&str, &str)] = &[
+    ("name","o.name"),("description","o.description"),("min_level","o.min_level"),("icon","o.icon"),
+    ("position","o.option_order"),("option_set","s.name"),("slot","t.label"),
+    ("bonus","(SELECT MIN(e.name) FROM socket_option_effects line JOIN effects e ON e.id=line.effect_id WHERE line.option_id=o.id)"),
+    ("set","(SELECT MIN(b.name) FROM socket_option_set_bonuses line JOIN set_bonuses b ON b.id=line.set_bonus_id WHERE line.option_id=o.id)"),
+    ("grants_slot","(SELECT t.label FROM socket_option_grants g JOIN augment_slot_types t ON t.id=g.slot_id WHERE g.option_id=o.id ORDER BY g.sort_order LIMIT 1)"),
+];
+
+pub(super) fn option_page(
+    db: &Connection,
+    query: &ListQuery,
+    choices: &str,
+    matches: &super::items::matching::ItemMatches,
+) -> Result<Value, ApiError> {
+    use super::items::slot_choices::{choice_list_order, ChoiceKind};
+    let mut conditions = WhereClause::default();
+    conditions.add_name_search(query.q.as_deref(), "o.name");
+    conditions.add_condition(&format!("o.id IN ({choices})"));
+    let row_matches = matches.choices_for_rows();
+    if matches.active() {
+        conditions.add_condition(&row_matches.condition(ChoiceKind::Option, "o.id"));
+    }
+    let order = choice_list_order(
+        query,
+        ChoiceKind::Option,
+        OPTIONS_SORT_FIELDS,
+        "o.min_level IS NULL,o.min_level,o.name,s.slug,o.option_order",
+    )?;
+    let mut page = paged_query_ordered(
+        db,
+        "o.id,o.option_order AS position,s.slug AS option_set_slug,s.name AS option_set_name,t.label AS slot",
+        "socket_options o JOIN socket_option_sets s ON s.id=o.set_id JOIN augment_slot_types t ON t.id=s.slot_id",
+        query,
+        &order,
+        &conditions,
+    )?;
+    let ids = page.rows.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
+    let mut options = options_where(db, "o.id", &ids)?
+        .into_iter()
+        .map(|mut row| {
+            let fields = row.as_object_mut().unwrap();
+            fields.remove("set_id");
+            (fields.remove("option_id").unwrap().as_i64().unwrap(), row)
+        })
+        .collect::<BTreeMap<_, _>>();
+    row_matches.attach(ChoiceKind::Option, &mut page.rows, matches.active());
+    for row in &mut page.rows {
+        let fields = row.as_object_mut().unwrap();
+        let id = fields.remove("id").unwrap().as_i64().unwrap();
+        let slug = fields.remove("option_set_slug").unwrap();
+        let name = fields.remove("option_set_name").unwrap();
+        fields.insert("option_set".into(), serde_json::json!({"slug":slug,"name":name}));
+        fields.extend(options.remove(&id).unwrap().as_object().unwrap().clone());
+    }
+    Ok(page.into_json("options"))
 }
 
 pub(super) fn options_for_sets(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {

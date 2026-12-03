@@ -1,0 +1,181 @@
+{
+  "augments": [
+    {
+      "adds_augment": null,
+      "choose_level": false,
+      "crafting": [
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "id": 4497288728793590,
+              "kind": "ingredient",
+              "name": "Fossilized Tyrannosaurus Tooth",
+              "quantity": 100,
+              "slug": "fossilized-tyrannosaurus-tooth",
+              "tier": "legendary"
+            },
+            {
+              "id": 3974558123783782,
+              "kind": "ingredient",
+              "name": "Fossilized Triceratops Horn",
+              "quantity": 25,
+              "slug": "fossilized-triceratops-horn",
+              "tier": "legendary"
+            },
+            {
+              "id": 5554682892275675,
+              "kind": "ingredient",
+              "name": "Fossilized Ankylosaur Rib",
+              "quantity": 25,
+              "slug": "fossilized-ankylosaur-rib",
+              "tier": "legendary"
+            }
+          ],
+          "option": "Claw: Spell Penetration",
+          "recipe_group": "Claw (accessory)",
+          "system": "Dinosaur Bone crafting",
+          "tier": "legendary"
+        }
+      ],
+      "description": "+10 Spell Penetration",
+      "dual_values": false,
+      "effect_description": null,
+      "effects": [
+        {
+          "bonus_type": "Equipment",
+          "bonuses": [
+            {
+              "amount_source": "owner",
+              "bonus_type": "Equipment",
+              "group": null,
+              "scale": 1.0,
+              "stat": "Spell Penetration",
+              "stat_category": "magical",
+              "value": 10
+            }
+          ],
+          "damage": [],
+          "description": "Passive: +10 Equipment bonus to Spell Penetration checks.",
+          "effect_id": 7772390809789321,
+          "effect_slug": "spell-penetration",
+          "name": "Spell Penetration",
+          "notes": [],
+          "tier": null,
+          "value": 10,
+          "value2": null,
+          "verbose_name": "Spell Penetration +10"
+        }
+      ],
+      "enter_value": false,
+      "family": "DinosaurBone",
+      "grants_augment": null,
+      "grants_sockets": [],
+      "icon": "Claw",
+      "id": 2230067385148304,
+      "level_values": null,
+      "level_values2": null,
+      "levels": null,
+      "matched": null,
+      "min_level": 31,
+      "name": "Claw: +10 Spell Penetration",
+      "set_bonus": null,
+      "slots": [
+        "isle of dread: artifact claw (accessory)"
+      ],
+      "slug": "claw--10-spell-penetration",
+      "suppress_set_bonus": false,
+      "weapon_class": null
+    },
+    {
+      "adds_augment": null,
+      "choose_level": false,
+      "crafting": [
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "id": 4497288728793590,
+              "kind": "ingredient",
+              "name": "Fossilized Tyrannosaurus Tooth",
+              "quantity": 100,
+              "slug": "fossilized-tyrannosaurus-tooth",
+              "tier": "legendary"
+            },
+            {
+              "id": 3974558123783782,
+              "kind": "ingredient",
+              "name": "Fossilized Triceratops Horn",
+              "quantity": 25,
+              "slug": "fossilized-triceratops-horn",
+              "tier": "legendary"
+            },
+            {
+              "id": 5554682892275675,
+              "kind": "ingredient",
+              "name": "Fossilized Ankylosaur Rib",
+              "quantity": 25,
+              "slug": "fossilized-ankylosaur-rib",
+              "tier": "legendary"
+            }
+          ],
+          "option": "Claw: Assassinate",
+          "recipe_group": "Claw (accessory)",
+          "system": "Dinosaur Bone crafting",
+          "tier": "legendary"
+        }
+      ],
+      "description": "+17 Assassinate",
+      "dual_values": false,
+      "effect_description": null,
+      "effects": [
+        {
+          "bonus_type": "Enhancement",
+          "bonuses": [
+            {
+              "amount_source": "owner",
+              "bonus_type": "Enhancement",
+              "group": null,
+              "scale": 1.0,
+              "stat": "Assassinate DC",
+              "stat_category": "martial",
+              "value": 17
+            }
+          ],
+          "damage": [],
+          "description": "+17 Enhancement bonus to the DC of character's Assassinate attempts.",
+          "effect_id": 1504465320732726,
+          "effect_slug": "assassinate",
+          "name": "Assassinate",
+          "notes": [],
+          "tier": null,
+          "value": 17,
+          "value2": null,
+          "verbose_name": "Assassinate +17"
+        }
+      ],
+      "enter_value": false,
+      "family": "DinosaurBone",
+      "grants_augment": null,
+      "grants_sockets": [],
+      "icon": "Claw",
+      "id": 759914316547314,
+      "level_values": null,
+      "level_values2": null,
+      "levels": null,
+      "matched": null,
+      "min_level": 31,
+      "name": "Claw: +17 Assassinate",
+      "set_bonus": null,
+      "slots": [
+        "isle of dread: artifact claw (accessory)"
+      ],
+      "slug": "claw--17-assassinate",
+      "suppress_set_bonus": false,
+      "weapon_class": null
+    }
+  ],
+  "limit": 2,
+  "offset": 0,
+  "total": 17
+}

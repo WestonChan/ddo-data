@@ -71,12 +71,16 @@ impl FromRequestParts<AppState> for EntityPath {
             ApiError::Internal(anyhow::anyhow!("detail route has no declared entity kind")).into_response()
         })?;
         let Path(text) = Path::<String>::from_request_parts(parts, state).await.map_err(IntoResponse::into_response)?;
+        let nested = crate::request_paths::NestedCollection::for_route(matched.as_str())
+            .map_err(|error| ApiError::Internal(error).into_response())?
+            .is_some();
+        let requested = text.clone();
         let resolved = state
             .read_db(move |db| resolve_entity_slug(db, kind, &text)?.ok_or(ApiError::NotFound))
             .await
             .map_err(IntoResponse::into_response)?;
-        if resolved.is_redirect {
-            let mut location = format!("/v1/{}/{}", kind.as_str(), resolved.slug);
+        if resolved.is_redirect || (nested && requested != resolved.slug) {
+            let mut location = matched.as_str().replace("{slug}", &resolved.slug);
             if let Some(query) = parts.uri.query() {
                 location.push('?');
                 location.push_str(query);

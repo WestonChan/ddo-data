@@ -53,6 +53,39 @@ macro_rules! declare_match_filters {
 }
 pub(super) use declare_match_filters;
 
+macro_rules! declare_choice_filters {
+    ($visibility:vis struct $name:ident { $($fields:tt)* } vocabularies: { $($vocabularies:tt)* }) => {
+        crate::query::declare_query_parameters! {
+            $visibility struct $name {
+                #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
+                pub bonus: Vec<crate::query::EffectName>,
+                pub bonus_match: Option<String>,
+                #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
+                pub set: Vec<String>,
+                pub set_match: Option<String>,
+                pub include_set_bonuses: Option<bool>,
+                $($fields)*
+            }
+            vocabularies: {
+                set => Sets, "Repeat set names from /v1/sets to match sets granted by a choice; omitted applies no filter.",
+                $($vocabularies)*
+            }
+            parameters: {
+                include_set_bonuses => "Use true to match bonuses through tiers of sets granted by a choice; omitted is false.",
+            }
+            matchable: ["bonus", "set"]
+        }
+        impl $name {
+            fn resolved_matches(&self, db: &rusqlite::Connection, kind: ddo_model::enums::SlotTypeKind) -> Result<crate::routes::v1::items::matching::ItemMatches, crate::error::ApiError> {
+                crate::routes::v1::items::matching::ItemMatches::resolve(db, &self.bonus, &self.set,
+                    self.include_set_bonuses == Some(true), crate::routes::v1::items::slot_choices::SlotChoiceScope::for_kind(kind),
+                    self.bonus_match.as_deref() == Some("all"), self.set_match.as_deref() == Some("all"))
+            }
+        }
+    };
+}
+pub(in crate::routes::v1) use declare_choice_filters;
+
 pub(super) struct MatchSourceParameters;
 
 impl utoipa::IntoParams for MatchSourceParameters {

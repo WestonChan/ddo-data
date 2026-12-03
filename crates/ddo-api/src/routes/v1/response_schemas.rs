@@ -473,6 +473,31 @@ pub(crate) struct SocketOptionSetRow {
 }
 
 #[derive(utoipa::ToSchema)]
+pub(crate) struct OptionSetReference {
+    pub(crate) slug: String,
+    pub(crate) name: String,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct MatchedOption {
+    #[serde(flatten)]
+    pub(crate) option: SocketOption,
+    pub(crate) option_set: OptionSetReference,
+    pub(crate) slot: String,
+    pub(crate) position: i64,
+    #[schema(required = true, schema_with = choice_match_evidence)]
+    pub(crate) matched: Option<ChoiceMatch>,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct OptionsPageResponse {
+    pub(crate) options: Vec<MatchedOption>,
+    pub(crate) total: i64,
+    pub(crate) limit: i64,
+    pub(crate) offset: i64,
+}
+
+#[derive(utoipa::ToSchema)]
 pub(crate) struct SocketOptionSetsResponse {
     pub(crate) socket_option_sets: Vec<SocketOptionSetRow>,
     pub(crate) total: i64,

@@ -337,6 +337,8 @@ declare_response_examples! { "v1":
     ("/v1/augments/{slug}", "augments_slug"),
     ("/v1/crafting-systems", "crafting-systems"),
     ("/v1/crafting-systems/{slug}", "crafting-systems_slug"),
+    ("/v1/crafting-systems/{slug}/options", "crafting-system-options"),
+    ("/v1/crafting-systems/{slug}/augments", "crafting-system-augments"),
     ("/v1/sets", "sets", "summary"),
     ("/v1/sets", "sets_full", "full"),
     ("/v1/sets/{slug}", "sets_slug"),

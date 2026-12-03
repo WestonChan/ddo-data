@@ -1,15 +1,15 @@
 use super::crafting::crafting_recipes_yielding_many;
-use super::items::matching::ItemMatches;
-use super::items::slot_choices::{augment_socket_choices, ChoiceKind, SlotChoiceScope};
+use super::items::matching::{declare_choice_filters, ItemMatches};
+use super::items::slot_choices::{augment_socket_choices, choice_list_order, ChoiceKind};
 use super::quests::{adventure_packs_dropping_via, quests_dropping_via, sources_via};
 use super::vocabularies::VocabularySource;
 use crate::db::{
-    convert_to_booleans, effects_via, grouped_rows, json_row, json_rows, modifiers_for, notes_for_owners, paged_query,
-    sockets_by_id, sql_integer_list, WhereClause,
+    convert_to_booleans, effects_via, grouped_rows, json_row, json_rows, modifiers_for, notes_for_owners,
+    paged_query_ordered, sockets_by_id, sql_integer_list, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
-use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery, EntityFilter};
+use crate::query::{declare_list_parameters, ApiQuery, EntityFilter, ListQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
@@ -22,16 +22,9 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new().routes(routes!(augments)).routes(routes!(augment_detail))
 }
 
-declare_query_parameters! {
+declare_choice_filters! {
     pub(super) struct AugmentFilters {
         pub slot: Option<String>,
-        #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
-        pub bonus: Vec<crate::query::EffectName>,
-        pub bonus_match: Option<String>,
-        #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
-        pub set: Vec<String>,
-        pub set_match: Option<String>,
-        pub include_set_bonuses: Option<bool>,
         #[serde(default)]
         pub crafting_system: EntityFilter,
         pub family: Option<String>,
@@ -40,13 +33,9 @@ declare_query_parameters! {
     vocabularies: {
         crafting_system => CraftingSystems, "Repeat current or redirected slugs or numeric ids from /v1/crafting-systems to match augments yielded by any; omitted includes all.",
         slot => AugmentSlotTypes, "Case-insensitive socket label from /v1/augment-slot-types; omitted includes augments fitting any socket.",
-        set => Sets, "Repeat set names from /v1/sets to match sets granted by an augment; omitted applies no filter.",
         family => AugmentFamilies, "Exact family as served on augment rows; omitted includes every family.",
     }
-    parameters: {
-        include_set_bonuses => "Use true to match bonuses through tiers of sets granted by an augment; omitted is false.",
-    }
-    matchable: ["bonus", "set"]
+
 }
 
 pub(super) fn augment_families_vocabulary() -> VocabularySource {
@@ -100,7 +89,7 @@ const AUGMENT_COLUMNS: &str =
                        a.level_values, a.level_values2, a.dual_values, a.enter_value, a.suppress_set_bonus, a.set_bonus,
                        a.adds_augment, a.grants_augment, a.weapon_class";
 
-const AUGMENTS_SORT_FIELDS: &[(&str, &str)] =
+pub(super) const AUGMENTS_SORT_FIELDS: &[(&str, &str)] =
     &[("name", "a.name"), ("slug", "a.name"), ("id", "a.id"), ("min_level", "a.min_level"), ("family", "a.family"),
     ("adds_augment", "adds_augment"),
     ("choose_level", "choose_level"),
@@ -150,7 +139,6 @@ async fn augments(
             let filters = filters.validated(db)?;
 
             let mut where_clause = WhereClause::default();
-            where_clause.add_name_search(query.q.as_deref(), "a.name");
             if let Some(slot_label) = &filters.slot {
                 let slot_id = db.query_row("SELECT id FROM augment_slot_types WHERE label=?1", [slot_label], |row| row.get(0))?;
                 where_clause.add_condition(&format!("a.id IN ({})", augment_socket_choices(slot_id)));
@@ -164,25 +152,28 @@ async fn augments(
             if let Some(max_level) = filters.max_level {
                 where_clause.add_bound_condition("(a.min_level IS NULL OR a.min_level <= ?)", max_level);
             }
-            let matches = ItemMatches::resolve(db, &filters.bonus, &filters.set,
-                filters.include_set_bonuses == Some(true), SlotChoiceScope::for_kind(SlotTypeKind::AugmentSocket),
-                filters.bonus_match.as_deref()==Some("all"), filters.set_match.as_deref()==Some("all"))?;
-            let row_matches = matches.choices_for_rows();
-            if matches.active() { where_clause.add_condition(&row_matches.condition(ChoiceKind::Augment, "a.id")); }
-            let mut page = paged_query(
-                db,
-                AUGMENT_COLUMNS,
-                "augments a",
-                &query,
-                "a.name, a.min_level, a.slug",
-                AUGMENTS_SORT_FIELDS,
-                &where_clause,
-            )?;
-            attach_augment_collections(db,&mut page.rows)?;
-            row_matches.attach(ChoiceKind::Augment, &mut page.rows, matches.active());
-            Ok(Json(page.into_json("augments")))
+            let matches = filters.resolved_matches(db, SlotTypeKind::AugmentSocket)?;
+            Ok(Json(augment_page(db, &query, where_clause, &matches)?))
         })
         .await
+}
+
+pub(super) fn augment_page(
+    db: &rusqlite::Connection,
+    query: &ListQuery,
+    mut conditions: WhereClause,
+    matches: &ItemMatches,
+) -> Result<Value, ApiError> {
+    conditions.add_name_search(query.q.as_deref(), "a.name");
+    let row_matches = matches.choices_for_rows();
+    if matches.active() {
+        conditions.add_condition(&row_matches.condition(ChoiceKind::Augment, "a.id"));
+    }
+    let order = choice_list_order(query, ChoiceKind::Augment, AUGMENTS_SORT_FIELDS, "a.name,a.min_level,a.slug")?;
+    let mut page = paged_query_ordered(db, AUGMENT_COLUMNS, "augments a", query, &order, &conditions)?;
+    attach_augment_collections(db, &mut page.rows)?;
+    row_matches.attach(ChoiceKind::Augment, &mut page.rows, matches.active());
+    Ok(page.into_json("augments"))
 }
 
 #[utoipa::path(
