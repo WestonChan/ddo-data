@@ -248,7 +248,7 @@ pub(super) fn write_wiki_crafting_systems(transaction: &Transaction, wiki_overri
     }
     for crafting_system in &wiki_overrides.crafting_systems {
         transaction.execute(
-            "INSERT INTO crafting_systems (name, page, slug, id, upgrade_reason, slot_order) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            "INSERT INTO crafting_systems (name, page, slug, id, slot_order) VALUES (?1, ?2, ?3, ?4, ?5)",
             params![
                 crafting_system.name,
                 crafting_system.wiki_url,
@@ -257,7 +257,6 @@ pub(super) fn write_wiki_crafting_systems(transaction: &Transaction, wiki_overri
                     "crafting_systems",
                     &crate::tree::xml_entity_slug("crafting_systems", &crafting_system.name, None)
                 )?,
-                crafting_system.upgrade_reason,
                 crafting_system.slot_order.map(|order| order.as_str())
             ],
         )?;

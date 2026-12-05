@@ -6,19 +6,7 @@ use rusqlite::Connection;
 fn recipe_items_and_reasons_round_trip_in_authored_order() {
     let db = fixture::database(|root| {
         let system = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
-        let original = std::fs::read_to_string(&system).unwrap();
-        std::fs::write(&system, format!("upgrades_items = 'Upgrades existing equipment.'\n{original}")).unwrap();
-        fixture::append_to_file(&system, "\n[[recipe]]\noption='Make rings'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n[[recipe.item]]\nname='Celestial Emerald Ring'\n");
-        let item = root.join("packs/shared/crafting/test-upgrade-altar/gear/test-cannith-crafted-ring.toml");
-        let original = std::fs::read_to_string(&item).unwrap();
-        std::fs::write(
-            item,
-            original.replace(
-                "kind = \"crafting_system\"",
-                "kind = \"crafting_system\"\nno_recipe_reason = \"Receives upgrades here.\"",
-            ),
-        )
-        .unwrap();
+        fixture::append_to_file(&system, "\n[[recipe]]\noption='Make rings'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n[[recipe.item]]\nname='Second Test Crafted Ring'\n");
     });
     let exported = tempfile::tempdir().unwrap();
     ddo_etl::tree::export_database(&db, exported.path()).unwrap();
@@ -28,21 +16,14 @@ fn recipe_items_and_reasons_round_trip_in_authored_order() {
     for database in [&db, &rebuilt] {
         let names = database.prepare("SELECT item.name FROM crafting_recipe_items link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id JOIN items item ON item.id=link.item_id WHERE recipe.option='Make rings' ORDER BY link.sort_order").unwrap()
             .query_map([], |row| row.get::<_, String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
-        assert_eq!(names, ["Test Cannith Crafted Ring", "Celestial Emerald Ring"]);
-        assert_eq!(
-            database
-                .query_row("SELECT upgrade_reason FROM crafting_systems WHERE name='Test Upgrade Altar'", [], |row| row
-                    .get::<_, String>(0))
-                .unwrap(),
-            "Upgrades existing equipment."
-        );
-        assert_eq!(database.query_row("SELECT no_recipe_reason FROM crafting_outputs WHERE owner_kind='item' AND owner_id=(SELECT id FROM items WHERE name='Test Cannith Crafted Ring')", [], |row| row.get::<_, String>(0)).unwrap(), "Receives upgrades here.");
+        assert_eq!(names, ["Test Cannith Crafted Ring", "Second Test Crafted Ring"]);
+        assert_eq!(database.query_row("SELECT no_recipe_reason FROM crafting_outputs WHERE owner_kind='item' AND owner_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb')", [], |row| row.get::<_, String>(0)).unwrap(), "This orb receives upgrades at the forge.");
     }
     let second_export = tempfile::tempdir().unwrap();
     ddo_etl::tree::export_database(&rebuilt, second_export.path()).unwrap();
     for path in [
         "packs/shared/crafting/test-upgrade-altar/crafting.toml",
-        "packs/shared/crafting/test-upgrade-altar/gear/test-cannith-crafted-ring.toml",
+        "packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml",
     ] {
         assert_eq!(
             std::fs::read(exported.path().join(path)).unwrap(),
@@ -93,12 +74,18 @@ fn recipe_reasons_reject_blank_text_and_noncrafting_sources() {
             std::fs::write(root.join("packs/unsourced/gear/reason-probe.toml"), format!("name='Reason Probe'\nitem_category='Jewelry'\nminimum_level=1\nslot='Ring'\ncitation=[]\n[[source]]\nkind='{kind}'\nname='{name}'\nno_recipe_reason='{reason}'\n")).unwrap();
         });
         assert!(error.contains("reason-probe.toml"), "{error}");
-        assert!(error.contains(expected), "{error}");
+        assert!(error.contains(expected), "expected {expected:?}, got {error:?}");
     }
+}
+
+#[test]
+fn system_upgrade_reasons_are_rejected_by_name() {
     let error = fixture::data_build_error(|root| {
         let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(path, format!("upgrades_items=' '\n{original}")).unwrap();
+        std::fs::write(path, format!("upgrades_items='Upgrades existing equipment.'\n{original}")).unwrap();
     });
-    assert!(error.contains("CHECK constraint failed"), "{error}");
+    for expected in ["test-upgrade-altar/crafting.toml", "unknown field", "upgrades_items"] {
+        assert!(error.contains(expected), "expected {expected:?}, got {error:?}");
+    }
 }

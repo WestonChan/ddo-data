@@ -2250,13 +2250,12 @@ fn recipe_output_checks_reject_each_injected_violation() {
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
     let baseline = integrity_report(&db, &fixture_options()).unwrap();
     let item = "(SELECT id FROM items WHERE name='Test Cannith Crafted Ring')";
-    let system = "(SELECT id FROM crafting_systems WHERE name='Test Upgrade Altar')";
     let other_system = "(SELECT id FROM crafting_systems WHERE name='Thunder-Forged')";
     let cases = [
+        ("crafted_items_have_a_making_recipe_or_a_reason",format!("UPDATE crafting_outputs SET no_recipe_reason='Receives upgrades here.' WHERE owner_kind='item' AND owner_id={item}"),"Test Cannith Crafted Ring"),
         ("crafted_items_have_a_making_recipe_or_a_reason",format!("DELETE FROM crafting_recipe_items WHERE item_id={item}; UPDATE crafting_outputs SET no_recipe_reason=NULL WHERE owner_kind='item' AND owner_id={item}"),"Test Cannith Crafted Ring"),
         ("recipe_items_are_sourced_to_their_system",format!("INSERT INTO crafting_recipe_items (recipe_id,item_id,sort_order) SELECT MIN(id),{item},999 FROM crafting_recipes WHERE system_id={other_system}"),"Test Cannith Crafted Ring"),
         ("crafted_items_come_from_one_system",format!("INSERT INTO crafting_outputs (crafting_system_id,owner_kind,owner_id) VALUES ({other_system},'item',{item})"),"Test Cannith Crafted Ring"),
-        ("crafting_text_has_no_reader_commentary",format!("UPDATE crafting_systems SET upgrade_reason='The wiki does not say which.' WHERE id={system}"),"Test Upgrade Altar"),
         ("crafting_text_has_no_reader_commentary",format!("UPDATE crafting_outputs SET no_recipe_reason='The reader saw no screenshot.' WHERE owner_kind='item' AND owner_id={item}"),"Test Cannith Crafted Ring"),
     ];
     let mut missed = Vec::new();
@@ -2281,7 +2280,7 @@ fn recipe_output_checks_reject_each_injected_violation() {
 }
 
 #[test]
-fn system_upgrade_reasons_require_a_noncrafting_source_and_suggestions_are_unambiguous() {
+fn item_recipe_reasons_and_unambiguous_recipe_suggestions() {
     let scratch = tempfile::tempdir().unwrap();
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
     let item: i64 =
@@ -2290,8 +2289,6 @@ fn system_upgrade_reasons_require_a_noncrafting_source_and_suggestions_are_unamb
         db.query_row("SELECT id FROM crafting_systems WHERE name='Test Upgrade Altar'", [], |row| row.get(0)).unwrap();
     db.execute("DELETE FROM crafting_recipe_items WHERE item_id=?1", [item]).unwrap();
     db.execute("UPDATE crafting_outputs SET no_recipe_reason=NULL WHERE owner_kind='item' AND owner_id=?1", [item])
-        .unwrap();
-    db.execute("UPDATE crafting_systems SET upgrade_reason='Upgrades existing equipment.' WHERE id=?1", [system])
         .unwrap();
     let has_offender = || {
         integrity_report(&db, &fixture_options())
@@ -2308,7 +2305,7 @@ fn system_upgrade_reasons_require_a_noncrafting_source_and_suggestions_are_unamb
         [item],
     )
     .unwrap();
-    assert!(!has_offender());
+    assert!(has_offender());
     db.execute("DELETE FROM quest_drops WHERE owner_kind='item' AND owner_id=?1", [item]).unwrap();
     db.execute("INSERT INTO crafting_recipes(system_id,tier,option,sort_order) VALUES (?1,'heroic','Test Cannith Crafted Ring',999)",[system]).unwrap();
     let details = || {
@@ -2328,6 +2325,39 @@ fn system_upgrade_reasons_require_a_noncrafting_source_and_suggestions_are_unamb
     assert!(!details().contains("candidate recipe"), "{}", details());
     db.execute("UPDATE crafting_outputs SET no_recipe_reason='Receives upgrades here.' WHERE owner_kind='item' AND owner_id=?1",[item]).unwrap();
     assert!(!has_offender());
+}
+
+#[test]
+fn making_recipe_or_reason_is_exclusive_for_non_legacy_items() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
+    let item: i64 =
+        db.query_row("SELECT id FROM items WHERE name='Test Cannith Crafted Ring'", [], |row| row.get(0)).unwrap();
+    for legacy in [false, true] {
+        for linked in [false, true] {
+            for reason in [false, true] {
+                db.execute_batch("SAVEPOINT recipe_state").unwrap();
+                db.execute("UPDATE items SET is_legacy=?1 WHERE id=?2", rusqlite::params![legacy, item]).unwrap();
+                if !linked {
+                    db.execute("DELETE FROM crafting_recipe_items WHERE item_id=?1", [item]).unwrap();
+                }
+                db.execute(
+                    "UPDATE crafting_outputs SET no_recipe_reason=?1 WHERE owner_kind='item' AND owner_id=?2",
+                    rusqlite::params![reason.then_some("Receives upgrades here."), item],
+                )
+                .unwrap();
+                let report = integrity_report(&db, &fixture_options()).unwrap();
+                let rejected = report
+                    .outcome("crafted_items_have_a_making_recipe_or_a_reason")
+                    .unwrap()
+                    .offenders
+                    .iter()
+                    .any(|offender| offender.id == Some(item));
+                assert_eq!(rejected, !legacy && linked == reason, "legacy={legacy}, linked={linked}, reason={reason}");
+                db.execute_batch("ROLLBACK TO recipe_state; RELEASE recipe_state").unwrap();
+            }
+        }
+    }
 }
 
 #[test]

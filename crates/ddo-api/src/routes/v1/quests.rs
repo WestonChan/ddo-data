@@ -337,7 +337,7 @@ pub(super) fn sources_via_many(
                 COALESCE(q.name, c.name, s.name, p.name, cs.name, v.name, e.name,
                          'Advance to level ' || loot.character_level) AS name,
                 loot.loot_type, loot.chest, loot.is_rare, loot.tier, loot.character_level,
-                CASE WHEN loot.item_id IS NOT NULL THEN COALESCE(loot.no_recipe_reason,cs.upgrade_reason) END AS no_recipe_reason,
+                CASE WHEN loot.item_id IS NOT NULL THEN loot.no_recipe_reason END AS no_recipe_reason,
                 COALESCE(c.wiki_url, s.wiki_url, cs.page, v.wiki_url, e.wiki_url) AS wiki_url
            FROM sources loot LEFT JOIN quests q ON q.id = loot.quest_id
            LEFT JOIN quest_chains c ON c.id = loot.chain_id LEFT JOIN sagas s ON s.id = loot.saga_id
@@ -370,6 +370,9 @@ pub(super) fn sources_via_many(
             } else {
                 Vec::new()
             });
+            if !source["recipes"].as_array().unwrap().is_empty() {
+                source["no_recipe_reason"] = Value::Null;
+            }
             source["price"] = Value::Array(if source["kind"] == "vendor" {
                 prices.remove(&(*owner_id, source["id"].as_i64().unwrap())).unwrap_or_default()
             } else {

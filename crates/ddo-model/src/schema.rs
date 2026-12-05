@@ -1556,7 +1556,6 @@ CREATE TABLE IF NOT EXISTS crafting_systems (
     name    TEXT    NOT NULL UNIQUE,
     page    TEXT    NOT NULL,
     slot_order TEXT CHECK (slot_order {crafting_slot_order}),
-    upgrade_reason TEXT CHECK (upgrade_reason IS NULL OR length(trim(upgrade_reason)) > 0),
     has_item_input INTEGER CHECK (has_item_input IN (0, 1)),
     has_item_output INTEGER CHECK (has_item_output IN (0, 1)),
     can_apply_to_any_item INTEGER CHECK (can_apply_to_any_item IN (0, 1)),

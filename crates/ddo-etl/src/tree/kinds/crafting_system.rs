@@ -308,8 +308,6 @@ database_record! {
             #[serde(default, skip_serializing_if = "Option::is_none")]
             slot_order: Option<ddo_model::enums::CraftingSlotOrder> => slot_order [optional_enum_text],
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            upgrades_items: Option<String> => upgrade_reason,
-            #[serde(default, skip_serializing_if = "Option::is_none")]
             has_item_input: Option<bool> => has_item_input,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             has_item_output: Option<bool> => has_item_output,

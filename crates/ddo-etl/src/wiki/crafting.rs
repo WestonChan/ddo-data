@@ -3,7 +3,6 @@ pub struct CraftingSystem {
     pub name: String,
     pub wiki_url: String,
     pub slot_order: Option<ddo_model::enums::CraftingSlotOrder>,
-    pub upgrade_reason: Option<String>,
     pub pack: Option<String>,
     pub families: Vec<String>,
     pub recipes: Vec<CraftingRecipe>,

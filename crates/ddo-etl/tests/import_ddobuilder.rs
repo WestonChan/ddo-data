@@ -2997,19 +2997,7 @@ fn recipe_items_omit_missing_previous_items_and_name_the_file_in_new_builds() {
 fn recipe_items_and_source_reasons_survive_both_xml_builds() {
     let ours = fixture::database(|root| {
         let system = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
-        let original = std::fs::read_to_string(&system).unwrap();
-        std::fs::write(&system, format!("upgrades_items='Upgrades existing equipment.'\n{original}")).unwrap();
-        fixture::append_to_file(system,"\n[[recipe]]\noption='Make imported rings'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n[[recipe.item]]\nname='Celestial Emerald Ring'\n");
-        let item = root.join("packs/shared/crafting/test-upgrade-altar/gear/test-cannith-crafted-ring.toml");
-        let original = std::fs::read_to_string(&item).unwrap();
-        std::fs::write(
-            item,
-            original.replace(
-                "kind = \"crafting_system\"",
-                "kind = \"crafting_system\"\nno_recipe_reason = \"Receives upgrades here.\"",
-            ),
-        )
-        .unwrap();
+        fixture::append_to_file(system,"\n[[recipe]]\noption='Make imported rings'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n[[recipe.item]]\nname='Second Test Crafted Ring'\n");
     });
     let scratch = tempfile::tempdir().unwrap();
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
@@ -3030,13 +3018,13 @@ fn recipe_items_and_source_reasons_survive_both_xml_builds() {
     }
     let wiki = WikiOverrides::from_database(&ours).unwrap();
     let corrections = Corrections::from_database(&ours).unwrap();
-    let path = source.join("Items/Test Cannith Crafted Ring.item");
+    let path = source.join("Items/Thunder-Forged Orb.item");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         &path,
         original.replace(
-            "<DropLocation>Test Upgrade Altar</DropLocation>",
-            "<DropLocation>Test Upgrade Altar; Redemption, End Chest</DropLocation>",
+            "<DropLocation>Magma Forge, Crafted from various ingredients</DropLocation>",
+            "<DropLocation>Magma Forge, Crafted from various ingredients; Redemption, End Chest</DropLocation>",
         ),
     )
     .unwrap();
@@ -3044,14 +3032,18 @@ fn recipe_items_and_source_reasons_survive_both_xml_builds() {
         let build = if previous { build::build_previous_database } else { build::build_database };
         let mut db = Connection::open_in_memory().unwrap();
         build(fixture::groupings(), &source, &wiki, &corrections, &mut db, &version).unwrap();
-        assert_eq!(db.query_row("SELECT no_recipe_reason FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id WHERE item.name='Test Cannith Crafted Ring'",[],|row|row.get::<_,String>(0)).unwrap(),"Receives upgrades here.");
-        assert_eq!(db.query_row("SELECT COUNT(*) FROM sources source JOIN items item ON item.id=source.item_id WHERE item.name='Test Cannith Crafted Ring'",[],|row|row.get::<_,i64>(0)).unwrap(),2);
+        assert_eq!(db.query_row("SELECT no_recipe_reason FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id WHERE item.name='Thunder-Forged Orb'",[],|row|row.get::<_,String>(0)).unwrap(),"This orb receives upgrades at the forge.");
+        assert_eq!(db.query_row("SELECT COUNT(*) FROM sources source JOIN items item ON item.id=source.item_id WHERE item.name='Thunder-Forged Orb'",[],|row|row.get::<_,i64>(0)).unwrap(),2);
     }
-    std::fs::write(&path, original.replace("<DropLocation>Test Upgrade Altar</DropLocation>", "")).unwrap();
+    std::fs::write(
+        &path,
+        original.replace("<DropLocation>Magma Forge, Crafted from various ingredients</DropLocation>", ""),
+    )
+    .unwrap();
     let mut previous = Connection::open_in_memory().unwrap();
     build::build_previous_database(fixture::groupings(), &source, &wiki, &corrections, &mut previous, &version)
         .unwrap();
-    assert_eq!(previous.query_row("SELECT COUNT(*) FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id WHERE item.name='Test Cannith Crafted Ring'",[],|row|row.get::<_,i64>(0)).unwrap(),0);
+    assert_eq!(previous.query_row("SELECT COUNT(*) FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id WHERE item.name='Thunder-Forged Orb'",[],|row|row.get::<_,i64>(0)).unwrap(),0);
     let error = build::build_database(
         fixture::groupings(),
         &source,
@@ -3062,9 +3054,7 @@ fn recipe_items_and_source_reasons_survive_both_xml_builds() {
     )
     .unwrap_err();
     let message = format!("{error:#}");
-    for expected in
-        ["test-cannith-crafted-ring.toml", "Test Cannith Crafted Ring", "Test Upgrade Altar", "no crafting source"]
-    {
+    for expected in ["thunder-forged-orb.toml", "Thunder-Forged Orb", "Thunder-Forged", "no crafting source"] {
         assert!(message.contains(expected), "{message}");
     }
 }

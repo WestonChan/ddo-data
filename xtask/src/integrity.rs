@@ -107,8 +107,6 @@ const CRAFTING_SERVED_TEXT: &str = "
         UNION ALL
         SELECT name, id, 'item_rules.requirement', requirement FROM item_rules
         UNION ALL
-        SELECT name, id, 'crafting_systems.upgrade_reason', upgrade_reason FROM crafting_systems
-        UNION ALL
         SELECT item.name, item.id, 'crafting_outputs.no_recipe_reason', output.no_recipe_reason
         FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id
     )
@@ -363,7 +361,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "crafting_text_has_no_reader_commentary",
-        "unlock text, station-link notes, label reasons, station places, recipe group names, ingredient sources, item rule requirements and crafting system or source reasons \
+        "unlock text, station-link notes, label reasons, station places, recipe group names, ingredient sources, item rule requirements and crafted item source reasons \
          contain no reader commentary; put source quotations and research notes in citations",
         OffenderQuery::Built(crafting_text_has_no_reader_commentary),
     ).showing_every_offender(),
@@ -384,12 +382,15 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "crafted_items_have_a_making_recipe_or_a_reason",
-        "every crafted item has a making recipe, a system upgrade reason and another source, or its own reason",
-        OffenderQuery::Sql("SELECT item.name,item.id,system.name || CASE WHEN (SELECT COUNT(*) FROM crafting_recipes recipe WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY)=1 THEN '; candidate recipe: ' || (SELECT recipe.option || ' (' || recipe.tier || COALESCE(', ' || recipe_group.name,'') || ')' FROM crafting_recipes recipe LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY) ELSE '; no making recipe or applicable reason' END
+        "every non-legacy crafted item has either a making recipe or its own reason for having none, never both",
+        OffenderQuery::Sql("SELECT item.name,item.id,system.name || CASE
+            WHEN output.no_recipe_reason IS NOT NULL THEN '; has both a making recipe and a no_recipe_reason'
+            WHEN (SELECT COUNT(*) FROM crafting_recipes recipe WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY)=1
+            THEN '; candidate recipe: ' || (SELECT recipe.option || ' (' || recipe.tier || COALESCE(', ' || recipe_group.name,'') || ')' FROM crafting_recipes recipe LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id WHERE recipe.system_id=system.id AND recipe.option=item.name COLLATE BINARY)
+            ELSE '; no making recipe or reason' END
             FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id JOIN crafting_systems system ON system.id=output.crafting_system_id
-            WHERE output.no_recipe_reason IS NULL
-              AND NOT EXISTS (SELECT 1 FROM crafting_recipe_items link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id WHERE link.item_id=item.id AND recipe.system_id=system.id)
-              AND NOT (system.upgrade_reason IS NOT NULL AND EXISTS (SELECT 1 FROM sources source WHERE source.item_id=item.id AND source.kind<>'crafting_system'))
+            WHERE NOT item.is_legacy AND (output.no_recipe_reason IS NOT NULL) =
+              EXISTS (SELECT 1 FROM crafting_recipe_items link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id WHERE link.item_id=item.id AND recipe.system_id=system.id)
             ORDER BY system.name,item.name,item.id"),
     ).showing_every_offender(),
     IntegrityCheck::hard(

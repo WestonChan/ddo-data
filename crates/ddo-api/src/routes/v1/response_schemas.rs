@@ -220,7 +220,7 @@ fn schema_source_recipes() -> RefOr<Schema> {
 
 fn schema_no_recipe_reason() -> RefOr<Schema> {
     described_schema::<Option<String>>(
-        "Why an item has no making recipe: its own crafting source reason takes precedence over the system's upgrade reason; null for other sources and augments.",
+        "The item's own reason for having no making recipe at this crafting system; null when recipes are present, for other sources and for augments.",
     )
 }
 

@@ -2074,12 +2074,32 @@ async fn crafting_sources_serve_making_recipes_and_ordered_outputs() {
 }
 
 #[tokio::test]
-async fn crafting_source_reasons_prefer_the_item_and_other_sources_stay_empty() {
+async fn crafting_sources_with_recipes_never_serve_a_no_recipe_reason() {
+    let state = fixture_state_with_data_edits("linked-recipe-reason", |root| {
+        let path = root.join("packs/shared/crafting/test-upgrade-altar/gear/test-cannith-crafted-ring.toml");
+        let contents = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(
+            path,
+            contents.replace(
+                "kind = \"crafting_system\"",
+                "kind = \"crafting_system\"\nno_recipe_reason = \"Receives upgrades here.\"",
+            ),
+        )
+        .unwrap();
+    });
+    let (_, _, item) = get_from(state, "/v1/items/test-cannith-crafted-ring").await;
+    let source = item["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "crafting_system").unwrap();
+    assert!(!source["recipes"].as_array().unwrap().is_empty());
+    assert!(source["no_recipe_reason"].is_null(), "a making recipe excludes a reason: {source}");
+}
+
+#[tokio::test]
+async fn crafting_source_reasons_belong_to_unlinked_items_and_other_sources_stay_empty() {
     let (_, _, item) = get("/v1/items/thunder-forged-orb").await;
     let source = item["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "crafting_system").unwrap();
     assert_eq!(source["recipes"], serde_json::json!([]));
     assert_eq!(source["no_recipe_reason"], "This orb receives upgrades at the forge.");
-    let state = fixture_state_with_data_edits("system-upgrade-reason", |root| {
+    let state = fixture_state_with_data_edits("missing-item-recipe-reason", |root| {
         let path = root.join("packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, contents.replace("no_recipe_reason = \"This orb receives upgrades at the forge.\"\n", ""))
@@ -2088,7 +2108,7 @@ async fn crafting_source_reasons_prefer_the_item_and_other_sources_stay_empty() 
     let (_, _, fallback) = get_from(state, "/v1/items/thunder-forged-orb").await;
     let fallback =
         fallback["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "crafting_system").unwrap();
-    assert_eq!(fallback["no_recipe_reason"], "Upgrades existing equipment.");
+    assert!(fallback["no_recipe_reason"].is_null());
     let (_, _, other) = get("/v1/items/sireth-spear-of-the-sky").await;
     assert!(!other["sources"].as_array().unwrap().is_empty());
     for source in other["sources"].as_array().unwrap() {

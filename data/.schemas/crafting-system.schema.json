@@ -1011,12 +1011,6 @@
         "$ref": "#/$defs/CraftingUnlock"
       },
       "type": "array"
-    },
-    "upgrades_items": {
-      "type": [
-        "string",
-        "null"
-      ]
     }
   },
   "required": [
@@ -1033,7 +1027,6 @@
     "pack_id",
     "page",
     "slot_order",
-    "upgrade_reason",
     "has_item_input",
     "has_item_output",
     "can_apply_to_any_item"
