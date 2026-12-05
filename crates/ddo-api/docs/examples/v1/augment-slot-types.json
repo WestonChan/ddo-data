@@ -2,6 +2,7 @@
   "augment_slot_types": [
     {
       "crafting_system": {
+        "id": 8648699210403513,
         "name": "Green Steel items",
         "slug": "green-steel-items"
       },
@@ -17,6 +18,7 @@
     },
     {
       "crafting_system": {
+        "id": 8648699210403513,
         "name": "Green Steel items",
         "slug": "green-steel-items"
       },
@@ -32,6 +34,7 @@
     },
     {
       "crafting_system": {
+        "id": 8648699210403513,
         "name": "Green Steel items",
         "slug": "green-steel-items"
       },

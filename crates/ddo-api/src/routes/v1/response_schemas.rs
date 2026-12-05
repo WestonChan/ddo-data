@@ -29,6 +29,14 @@ fn schema_spell_slots() -> RefOr<Schema> {
 }
 
 #[derive(utoipa::ToSchema)]
+#[schema(description = "An entity’s identity and display name.")]
+pub(crate) struct EntityReference {
+    pub(crate) id: i64,
+    pub(crate) slug: String,
+    pub(crate) name: String,
+}
+
+#[derive(utoipa::ToSchema)]
 pub(crate) struct EffectStatBonus {
     #[schema(schema_with = schema_stat_name)]
     pub(crate) stat: String,
@@ -284,7 +292,7 @@ pub(crate) struct AdventurePacksDetailResponse {
 pub(crate) struct AugmentSlotTypesPageResponseAugmentSlotTypesEntry {
     #[schema(schema_with = slot_type_kind)]
     pub(crate) kind: String,
-    pub(crate) crafting_system: Option<SlotCraftingSystem>,
+    pub(crate) crafting_system: Option<EntityReference>,
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) family: String,
@@ -380,16 +388,10 @@ fn slot_type_kind() -> RefOr<Schema> {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct SlotCraftingSystem {
-    pub(crate) slug: String,
-    pub(crate) name: String,
-}
-
-#[derive(utoipa::ToSchema)]
 pub(crate) struct SocketResponse {
     #[schema(schema_with = slot_type_kind)]
     pub(crate) kind: String,
-    pub(crate) crafting_system: Option<SlotCraftingSystem>,
+    pub(crate) crafting_system: Option<EntityReference>,
     pub(crate) slot_type_id: i64,
     pub(crate) slot_type_slug: String,
     pub(crate) label: String,
@@ -457,9 +459,7 @@ pub(crate) struct CraftingRecipeGroupResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingSetOptionResponse {
-    pub(crate) set: String,
-    pub(crate) set_id: i64,
-    pub(crate) set_slug: String,
+    pub(crate) set: EntityReference,
     pub(crate) name: String,
 }
 
@@ -533,9 +533,7 @@ pub(crate) struct SocketOptionSetResponse {
 pub(crate) struct SocketCraftingRecipeGroup {
     #[serde(flatten)]
     pub(crate) recipe_group: CraftingRecipeGroupResponse,
-    pub(crate) system: String,
-    pub(crate) system_id: i64,
-    pub(crate) system_slug: String,
+    pub(crate) crafting_system: EntityReference,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -591,18 +589,11 @@ fn schema_cost_item_rules() -> RefOr<Schema> {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct ItemListMember {
-    pub(crate) id: i64,
-    pub(crate) slug: String,
-    pub(crate) name: String,
-}
-
-#[derive(utoipa::ToSchema)]
 pub(crate) struct ItemListDefinition {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    pub(crate) items: Vec<ItemListMember>,
+    pub(crate) items: Vec<EntityReference>,
 }
 
 fn schema_item_rule_fact() -> RefOr<Schema> {
@@ -998,21 +989,14 @@ pub(crate) struct CraftingSystemsDetailResponseIngredientsEntry {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingSystemsDetailResponseRecipesEntryAugmentsEntry {
-    pub(crate) id: i64,
-    pub(crate) slug: String,
+    #[serde(flatten)]
+    pub(crate) augment: EntityReference,
     pub(crate) min_level: i64,
-    pub(crate) name: String,
-}
-
-#[derive(utoipa::ToSchema)]
-pub(crate) struct CraftingRecipeItem {
-    pub(crate) slug: String,
-    pub(crate) name: String,
 }
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingSystemsDetailResponseRecipesEntry {
-    pub(crate) items: Vec<CraftingRecipeItem>,
+    pub(crate) items: Vec<EntityReference>,
     pub(crate) consumed_outputs: Option<i64>,
     pub(crate) recipe_group: Option<String>,
     pub(crate) yields_ingredient: Option<String>,
@@ -2135,7 +2119,7 @@ pub(crate) struct ItemCraftingSlot {
     pub(crate) slot_type_slug: String,
     #[schema(schema_with = item_crafting_slot_name)]
     pub(crate) name: Option<String>,
-    pub(crate) crafting_system: Option<SlotCraftingSystem>,
+    pub(crate) crafting_system: Option<EntityReference>,
     pub(crate) option_set_slug: Option<String>,
     pub(crate) options: Vec<SocketOption>,
     #[schema(schema_with = item_crafting_slot_reason)]
@@ -2150,7 +2134,7 @@ pub(crate) struct ItemRandomEffect {
     pub(crate) option_set_slug: Option<String>,
     pub(crate) options: Vec<SocketOption>,
     #[schema(schema_with = item_random_effect_reason)]
-    pub(crate) reason: Option<String>,
+    pub(crate) not_crafting_reason: Option<String>,
 }
 
 #[derive(utoipa::ToSchema)]

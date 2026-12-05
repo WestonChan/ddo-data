@@ -120,7 +120,7 @@ pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>
     Ok(json_rows(db,
         "SELECT slot.id,slot.slug,slot.label,slot.family,slot.variant,slot.qualifier,
                 slot.not_crafting_reason,recipe_group.name AS recipe_group_name,
-                kind.kind,system.slug AS system_slug,system.name AS system_name
+                kind.kind,system.id AS system_id,system.slug AS system_slug,system.name AS system_name
          FROM augment_slot_types slot
          JOIN slot_type_kinds kind ON kind.slot_id=slot.id
          LEFT JOIN crafting_systems system ON system.id=kind.crafting_system_id
@@ -128,7 +128,7 @@ pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>
         .into_iter()
         .map(|mut row| {
             row["classification"] = serde_json::json!({"kind":row["kind"],"crafting_system":
-                if row["system_slug"].is_null() { Value::Null } else { serde_json::json!({"slug":row["system_slug"],"name":row["system_name"]}) }});
+                if row["system_slug"].is_null() { Value::Null } else { serde_json::json!({"id":row["system_id"],"slug":row["system_slug"],"name":row["system_name"]}) }});
             (row["id"].as_i64().expect("socket id"), row)
         })
         .collect())

@@ -702,6 +702,10 @@ async fn augment_slot_type_detail(
             let id = recipe_group["id"].as_i64().unwrap();
             let fields = recipe_group.as_object_mut().unwrap();
             fields.remove("id");
+            let system_id = fields.remove("system_id").unwrap();
+            let slug = fields.remove("system_slug").unwrap();
+            let name = fields.remove("system").unwrap();
+            fields.insert("crafting_system".into(),serde_json::json!({"id":system_id,"slug":slug,"name":name}));
             fields.extend(details.remove(&id).unwrap().as_object().unwrap().clone());
         }
         socket["recipe_groups"] = Value::Array(recipe_groups);

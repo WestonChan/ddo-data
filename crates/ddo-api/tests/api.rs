@@ -2055,13 +2055,15 @@ async fn crafting_sources_serve_making_recipes_and_ordered_outputs() {
     let (_, _, system) = get("/v1/crafting-systems/test-upgrade-altar").await;
     let output =
         system["recipes"].as_array().unwrap().iter().find(|recipe| recipe["option"] == "Make test rings").unwrap();
-    assert_eq!(
-        output["items"],
-        serde_json::json!([
-            {"slug":"test-cannith-crafted-ring","name":"Test Cannith Crafted Ring"},
-            {"slug":"second-test-crafted-ring","name":"Second Test Crafted Ring"}
-        ])
-    );
+    let outputs = output["items"].as_array().unwrap();
+    assert_eq!(outputs.len(), 2);
+    for (reference, slug, name) in [
+        (&outputs[0], "test-cannith-crafted-ring", "Test Cannith Crafted Ring"),
+        (&outputs[1], "second-test-crafted-ring", "Second Test Crafted Ring"),
+    ] {
+        let (_, _, detail) = get(&format!("/v1/items/{slug}")).await;
+        assert_eq!(reference, &serde_json::json!({"id":detail["id"],"slug":slug,"name":name}));
+    }
     assert_eq!(output["cost"], recipe["cost"]);
     response_matches_schema(
         &system,
@@ -2210,8 +2212,8 @@ async fn crystal_cove_socket_recipes_share_item_outputs() {
         let name = format!("Glass Cannon (legacy) (tier {tier})");
         let slug = format!("glass-cannon-legacy-tier-{tier}");
         let recipe = recipes.iter().find(|recipe| recipe["option"] == name).unwrap();
-        assert_eq!(recipe["items"], serde_json::json!([{"slug":slug,"name":name}]));
         let (_, _, item) = get_from(state.clone(), &format!("/v1/items/{slug}")).await;
+        assert_eq!(recipe["items"], serde_json::json!([{"id":item["id"],"slug":slug,"name":name}]));
         let source =
             item["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "crafting_system").unwrap();
         let making_recipe =
@@ -4127,6 +4129,51 @@ async fn documentation_tags_follow_reader_tasks() {
             "bulk"
         ]
     );
+}
+
+#[tokio::test]
+async fn crafting_references_share_the_entity_reference_schema() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let schemas = spec["components"]["schemas"].as_object().unwrap();
+    let reference = serde_json::json!({"$ref":"#/components/schemas/EntityReference"});
+    let items = schema_property(&schemas["CraftingSystemsDetailResponseRecipesEntry"], "items", schemas).unwrap();
+    assert_eq!(items["items"], reference, "recipes[].items[] must use EntityReference");
+    for (owner, field, nullable) in [
+        ("SocketResponse", "crafting_system", true),
+        ("AugmentSlotTypesPageResponseAugmentSlotTypesEntry", "crafting_system", true),
+        ("ItemCraftingSlot", "crafting_system", true),
+        ("SocketCandidatesResponse", "crafting_system", true),
+        ("SocketCraftingRecipeGroup", "crafting_system", false),
+        ("CraftingSetOptionResponse", "set", false),
+    ] {
+        let property = schema_property(&schemas[owner], field, schemas).unwrap();
+        if nullable {
+            let variants = property["oneOf"].as_array().expect("nullable reference");
+            assert_eq!(variants.len(), 2, "{owner}.{field}");
+            assert!(variants.contains(&reference), "{owner}.{field} must use EntityReference");
+            assert!(variants.contains(&serde_json::json!({"type":"null"})), "{owner}.{field} must allow null");
+        } else {
+            assert_eq!(property, &reference, "{owner}.{field}");
+        }
+    }
+    let augments = schema_property(&schemas["CraftingSystemsDetailResponseRecipesEntry"], "augments", schemas).unwrap();
+    let augment = resolved_schema(&augments["items"], schemas);
+    let parts = augment["allOf"].as_array().expect("augment output extends EntityReference");
+    assert_eq!(parts.iter().filter(|part| **part == reference).count(), 1);
+    let added = parts.iter().find_map(|part| part.get("properties")).unwrap();
+    assert_eq!(keys_of(added), ["min_level"]);
+    assert_eq!(keys_of(&schemas["EntityReference"]["properties"]), ["id", "name", "slug"]);
+    assert_eq!(schemas["EntityReference"]["required"], serde_json::json!(["id", "slug", "name"]));
+    for (owner, fields) in [
+        ("SocketCraftingRecipeGroup", &["system", "system_id", "system_slug"][..]),
+        ("CraftingSetOptionResponse", &["set_id", "set_slug"][..]),
+        ("ItemRandomEffect", &["reason"][..]),
+    ] {
+        for field in fields {
+            assert!(schema_property(&schemas[owner], field, schemas).is_none(), "retired {owner}.{field}");
+        }
+    }
+    assert!(schema_property(&schemas["ItemRandomEffect"], "not_crafting_reason", schemas).is_some());
 }
 
 #[tokio::test]
@@ -8265,6 +8312,7 @@ async fn batch_view_documentation_shares_carrier_parameters_and_examples() {
 #[tokio::test]
 async fn slots_by_kind_name_the_vaults_recipe_groups() {
     let state = AppState::open(authored_db_path()).unwrap();
+    let (_, _, system) = get_from(state.clone(), "/v1/crafting-systems/vaults-of-the-artificers").await;
     let (status, _, item) = get_from(state, "/v1/items/epic-blasting-chime").await;
     assert_eq!(status, StatusCode::OK, "{item}");
     let slots = item["crafting_slots"].as_array().expect("Epic Blasting Chime must serve crafting_slots");
@@ -8273,7 +8321,7 @@ async fn slots_by_kind_name_the_vaults_recipe_groups() {
         assert_eq!(slot["name"], name);
         assert_eq!(
             slot["crafting_system"],
-            serde_json::json!({"slug":"vaults-of-the-artificers","name":"Vaults of the Artificers"})
+            serde_json::json!({"id":system["id"],"slug":"vaults-of-the-artificers","name":"Vaults of the Artificers"})
         );
     }
     assert!(item.get("augment_slots").is_none());
@@ -8305,7 +8353,7 @@ async fn slots_by_kind_explain_random_effects() {
     assert_eq!(slots[0]["option_set_slug"], "crafting-variant-prismatic-cloak-blue-level-26");
     assert!(!slots[0]["options"].as_array().unwrap().is_empty());
     assert_eq!(
-        slots[0]["reason"],
+        slots[0]["not_crafting_reason"],
         "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
     );
 }

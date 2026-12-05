@@ -139,7 +139,7 @@ pub(super) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
                     };
                 }
                 ddo_model::enums::SlotTypeKind::RandomEffect => {
-                    row["reason"] = slot_type["not_crafting_reason"].clone();
+                    row["not_crafting_reason"] = slot_type["not_crafting_reason"].clone();
                 }
             }
             item[super::slot_collection_key(kind)].as_array_mut().unwrap().push(row);

@@ -135,12 +135,15 @@ fn loot_source_table(kind: &str) -> Result<Option<&'static str>> {
         .entity_table())
 }
 
-fn response_collection_identity(field: &str) -> Option<ResponseIdentity> {
+fn response_collection_identity(field: &str, owner_table: Option<&str>) -> Option<ResponseIdentity> {
     Some(ResponseIdentity::Table(match field {
         "cost" | "price" => return Some(ResponseIdentity::ByKind(cost_line_table)),
         "sources" => return Some(ResponseIdentity::ByKind(loot_source_table)),
         "socket_option_sets" | "option_sets" => "socket_option_sets",
         "set_options" => "socket_options",
+        "set" if owner_table == Some("socket_options") => "socket_option_sets",
+        "set" => "set_bonuses",
+        "crafting_system" => "crafting_systems",
         "stations" => "crafting_stations",
         "adventure_packs" => "adventure_packs",
         "augments" => "augments",
@@ -209,7 +212,7 @@ fn normalize_response_at(
                     normalize_response_at(
                         child,
                         index,
-                        response_collection_identity(field).or(child_table.map(ResponseIdentity::Table)),
+                        response_collection_identity(field, root_table).or(child_table.map(ResponseIdentity::Table)),
                         &format!("{path}.{field}"),
                     )?;
                 }
@@ -813,6 +816,26 @@ mod tests {
             .unwrap_err()
             .to_string()
             .contains(&format!("effects id {}", i64::MAX)));
+    }
+
+    #[test]
+    fn nested_crafting_references_use_their_entity_identity() {
+        let db = fixture_database();
+        let mut index = IdentityIndex::from_db(&db).unwrap();
+        for (table, field, parent) in [
+            ("crafting_systems", "crafting_system", "augment_slot_types"),
+            ("socket_option_sets", "set", "socket_options"),
+            ("set_bonuses", "set", "items"),
+        ] {
+            let (id, slug, name): (i64, String, String) = db
+                .query_row(&format!("SELECT id,slug,name FROM {table} LIMIT 1"), [], |row| {
+                    Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+                })
+                .unwrap();
+            let mut response = serde_json::json!({field:{"id":id,"slug":slug,"name":name}});
+            normalize_response(&mut response, &mut index, Some(parent)).unwrap();
+            assert_eq!(response[field]["id"], format!("{table}/{slug}"));
+        }
     }
 
     #[test]

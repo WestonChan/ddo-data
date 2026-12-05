@@ -52,6 +52,7 @@
       "name": "Prefix",
       "socket": {
         "crafting_system": {
+          "id": 2218020696701597,
           "name": "Slave Lords Crafting",
           "slug": "slave-lords-crafting"
         },
@@ -72,6 +73,7 @@
       "name": "Suffix",
       "socket": {
         "crafting_system": {
+          "id": 2218020696701597,
           "name": "Slave Lords Crafting",
           "slug": "slave-lords-crafting"
         },
@@ -92,6 +94,7 @@
       "name": "Extra",
       "socket": {
         "crafting_system": {
+          "id": 2218020696701597,
           "name": "Slave Lords Crafting",
           "slug": "slave-lords-crafting"
         },

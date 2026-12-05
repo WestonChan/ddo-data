@@ -126,7 +126,7 @@ pub(crate) use vocabularies::ValueVocabulary;
         response_schemas::MatchedChoiceSet,
         response_schemas::AugmentsDetailResponseAdventurePacksEntry,
         response_schemas::CraftingCost,
-        response_schemas::ItemListMember,
+        response_schemas::EntityReference,
         response_schemas::ItemListDefinition,
         response_schemas::ItemRuleCondition,
         response_schemas::ItemRuleAlternative,
