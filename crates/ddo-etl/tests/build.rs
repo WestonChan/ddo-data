@@ -4852,14 +4852,14 @@ fn writes_augment_slots_and_presets() {
     assert_eq!(count(&db, &format!("SELECT COUNT(*) FROM socket_options o JOIN item_augment_slots socket ON socket.option_set_id=o.set_id WHERE socket.item_id = {cloak}")), 0);
 }
 
-fn option_id(db: &Connection, item_name: &str, slot_order: i64) -> i64 {
+fn option_id(db: &Connection, item_name: &str, sort_order: i64) -> i64 {
     db.query_row(
         "SELECT o.id FROM socket_options o JOIN item_augment_slots socket ON socket.option_set_id=o.set_id JOIN items i ON i.id = socket.item_id
           WHERE i.name = ?1 AND socket.sort_order = ?2 AND o.option_order = 0",
-        params![item_name, slot_order],
+        params![item_name, sort_order],
         |r| r.get(0),
     )
-    .unwrap_or_else(|e| panic!("{item_name} slot {slot_order}: {e}"))
+    .unwrap_or_else(|e| panic!("{item_name} slot {sort_order}: {e}"))
 }
 
 fn option_strings(db: &Connection, sql: &str, option_id: i64) -> Vec<String> {

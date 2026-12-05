@@ -377,7 +377,7 @@ impl<'a> TableWriter<'a> {
 
         self.queue_effect_links(&item_owner, item_id, links);
 
-        for (slot_order, augment_slot) in item.augment_slots.iter().enumerate() {
+        for (sort_order, augment_slot) in item.augment_slots.iter().enumerate() {
             let (label, spelling_correction) = self.effective_socket_label(&augment_slot.kind)?;
             if let Some(removal) = self.retired_socket_removal(item, &label) {
                 self.record_item_socket_correction(removal, spelling_correction);
@@ -392,7 +392,7 @@ impl<'a> TableWriter<'a> {
             } else {
                 self.ensure_augment_slot_type(&augment_slot.kind)?
             };
-            self.insert_item_augment_slot(item_id, slot_order, slot_type_id)?;
+            self.insert_item_augment_slot(item_id, sort_order, slot_type_id)?;
             if !augment_slot.options.is_empty() {
                 let label = self.transaction.query_row(
                     "SELECT label FROM augment_slot_types WHERE id=?1",
@@ -402,7 +402,7 @@ impl<'a> TableWriter<'a> {
                 self.pending_socket_options.push(super::SocketOptionList {
                     label,
                     options: augment_slot.options.clone(),
-                    socket: (item_id, slot_order as i64),
+                    socket: (item_id, sort_order as i64),
                     item_slug: crate::tree::xml_entity_slug("items", item_name, None),
                     item_name: item_name.to_owned(),
                 });

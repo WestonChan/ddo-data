@@ -473,43 +473,6 @@ mod tests {
         }
     }
 
-    fn reject_numeric_slot_order(value: &toml::Value, path: &Path) -> anyhow::Result<()> {
-        match value {
-            toml::Value::Table(fields) => {
-                for (key, value) in fields {
-                    anyhow::ensure!(
-                        key != "slot_order" || !(value.is_integer() || value.is_float()),
-                        "{}: internal numeric slot_order must not be exported",
-                        path.display()
-                    );
-                    reject_numeric_slot_order(value, path)?;
-                }
-            }
-            toml::Value::Array(values) => {
-                for value in values {
-                    reject_numeric_slot_order(value, path)?;
-                }
-            }
-            _ => {}
-        }
-        Ok(())
-    }
-
-    #[test]
-    fn exported_slot_order_keeps_statements_and_rejects_nested_positions() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures/data/packs/shared/crafting/alchemical-crafting/crafting.toml");
-        let mut document: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        assert_eq!(document["slot_order"].as_str(), Some("sequential"));
-        reject_numeric_slot_order(&document, &path).unwrap();
-        for position in [toml::Value::Integer(7), toml::Value::Float(7.5)] {
-            document["recipe_group"][0].as_table_mut().unwrap().insert("slot_order".into(), position);
-            let error = reject_numeric_slot_order(&document, &path).unwrap_err().to_string();
-            assert!(error.contains(&path.display().to_string()), "{error}");
-            assert!(error.contains("internal numeric slot_order"), "{error}");
-        }
-    }
-
     #[test]
     fn fixture_export_round_trips_every_table_and_is_idempotent() {
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
@@ -604,7 +567,7 @@ mod tests {
                 assert!(!contents.contains("owner_id = "), "{}", entry.path().display());
                 assert!(!contents.contains("feat_id = "), "{}", entry.path().display());
                 assert!(!contents.contains("group_index = "), "{}", entry.path().display());
-                reject_numeric_slot_order(&toml::from_str(&contents).unwrap(), entry.path()).unwrap();
+                assert!(!contents.contains("sort_order = "), "{}", entry.path().display());
                 assert!(!contents.contains("option_order = "), "{}", entry.path().display());
                 if entry.path().file_name().is_some_and(|name| name == "quest.toml") {
                     assert!(!contents.contains("pack_id = "), "{}", entry.path().display());

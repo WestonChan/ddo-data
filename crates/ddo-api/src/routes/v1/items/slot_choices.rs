@@ -174,7 +174,7 @@ impl SlotChoiceScope {
         let choices = matching_choices(db, ids, self, matches)?;
         let mut groups = BTreeMap::<(i64, SlotTypeKind, i64), Vec<Value>>::new();
         for choice in choices {
-            groups.entry((choice.item, choice.slot_kind, choice.slot_order)).or_default().push(choice.first());
+            groups.entry((choice.item, choice.slot_kind, choice.sort_order)).or_default().push(choice.first());
         }
         let mut result = BTreeMap::<i64, BTreeMap<SlotTypeKind, Vec<Value>>>::new();
         for ((item, kind, sort_order), choices) in groups {
@@ -344,7 +344,7 @@ pub(in crate::routes::v1) fn choice_list_order(
 
 struct ChoiceRow {
     item: i64,
-    slot_order: i64,
+    sort_order: i64,
     slot_kind: SlotTypeKind,
     identity: Value,
     matched: ChoiceMatch,
@@ -409,10 +409,10 @@ fn matching_choices(
                 row.get::<_, Option<i64>>(7)?,
             ))
         })? {
-            let (item, slot_order, id, level, name, slug, owner, position) = row?;
-            choices.entry((item, slot_order, path.kind, id)).or_insert_with(|| ChoiceRow {
+            let (item, sort_order, id, level, name, slug, owner, position) = row?;
+            choices.entry((item, sort_order, path.kind, id)).or_insert_with(|| ChoiceRow {
                 item,
-                slot_order,
+                sort_order,
                 slot_kind,
                 matched: candidates[&id].clone(),
                 identity: match path.kind {
@@ -424,8 +424,8 @@ fn matching_choices(
     }
     let mut choices = choices.into_values().collect::<Vec<_>>();
     choices.sort_by(|a, b| {
-        (a.item, a.slot_order)
-            .cmp(&(b.item, b.slot_order))
+        (a.item, a.sort_order)
+            .cmp(&(b.item, b.sort_order))
             .then_with(|| crate::query::compare_ordered_fields(&a.identity, &b.identity, CHOICE_ORDER))
     });
     Ok(choices)
@@ -645,7 +645,7 @@ mod tests {
                                 for choice in
                                     choices.iter().filter(|choice| choice.item == id && choice.slot_kind == kind)
                                 {
-                                    expected.entry(choice.slot_order).or_default().push(choice);
+                                    expected.entry(choice.sort_order).or_default().push(choice);
                                 }
                                 assert_eq!(slots.len(), expected.len());
                                 for slot in slots {
