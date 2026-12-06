@@ -9,6 +9,8 @@ use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
 #[macro_use]
+mod record_registry;
+#[macro_use]
 mod records;
 mod annotations;
 mod build;

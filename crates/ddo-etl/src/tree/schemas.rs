@@ -491,20 +491,6 @@ pub(crate) fn read_file(root: &Path, path: &Path, contents: &str) -> Result<Sour
     Ok(source)
 }
 
-macro_rules! declared_records {
-    ($($record:ty,)+) => {
-        pub(crate) fn declared_record_columns() -> BTreeMap<String, std::collections::BTreeSet<String>> {
-            let mut declared: BTreeMap<String, std::collections::BTreeSet<String>> = BTreeMap::new();
-            $(
-                for (table, columns) in <$record as super::records::DeclaredRecord>::declared_columns() {
-                    declared.entry(table.to_string()).or_default().extend(columns.into_iter().map(str::to_string));
-                }
-            )+
-            declared
-        }
-    };
-}
-
 declared_records! {
     super::annotations::Citation,
     super::annotations::GameBugCorrection,
@@ -613,6 +599,10 @@ declared_records! {
     super::tables::Stance,
     super::tables::Skill,
     super::tables::EffectGrant,
+    ; test_only {
+        super::records::tests::TestRecord,
+        super::records::tests::TestSkill,
+    }
 }
 
 pub const UNPOPULATED_COLUMNS: &[(&str, &str)] = &[
@@ -779,6 +769,22 @@ mod tests {
         let db = rusqlite::Connection::open_in_memory().unwrap();
         db.execute_batch(ddo_model::ddl()).unwrap();
         db
+    }
+
+    #[test]
+    fn test_record_registration_does_not_supply_column_coverage() {
+        let declared = super::declared_record_columns();
+        for table in ["test_records", "race_skills"] {
+            assert!(!declared.contains_key(table), "test-only record contributes coverage for {table}");
+        }
+        let mut without_skill = declared;
+        for (table, columns) in <super::super::tables::Skill as super::DeclaredRecord>::declared_columns() {
+            for column in columns {
+                without_skill.get_mut(table).unwrap().remove(column);
+            }
+        }
+        let missing = super::undeclared_columns(&ddl_database(), &without_skill).unwrap();
+        assert!(missing.contains(&"class_skills.skill".to_string()), "{missing:?}");
     }
 
     #[test]

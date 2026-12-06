@@ -4,9 +4,7 @@ pub(super) struct InsertedRecord {
     pub(super) row_id: i64,
 }
 
-pub(crate) trait DeclaredRecord {
-    fn declared_columns() -> Vec<(&'static str, Vec<&'static str>)>;
-}
+pub(crate) use super::schemas::DeclaredRecord;
 
 macro_rules! database_record {
     (@mirror $visibility:vis $name:ident $table:literal $array:literal) => {
@@ -459,7 +457,7 @@ macro_rules! database_record {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use rusqlite::Connection;
 
     database_record! {
@@ -501,7 +499,7 @@ mod tests {
         use std::process::{Command, Stdio};
         let output_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/adapter-compile-test");
         std::fs::create_dir_all(&output_dir).unwrap();
-        let source = format!("include!({:?}); fn main() {{ let _ = database_record!(@select \"items\", effect_id [refrence \"effects\"]); }}", std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tree/records.rs"));
+        let source = format!("mod schemas {{ pub trait DeclaredRecord {{}} }} #[macro_use] mod records {{ include!({:?}); }} fn main() {{ let _ = database_record!(@select \"items\", effect_id [refrence \"effects\"]); }}", std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/tree/records.rs"));
         let mut compiler = Command::new("rustc")
             .args(["--edition=2021", "--crate-name", "unknown_adapter", "--out-dir"])
             .arg(&output_dir)

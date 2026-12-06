@@ -182,7 +182,6 @@ fn main() -> Result<()> {
                 &workspace_root().join("crates/ddo-etl/src"),
                 &workspace_root().join("xtask/src"),
             ])?;
-            xtask::data_file_lints::deny_unlisted_records(&workspace_root().join("crates/ddo-etl/src/tree"))?;
             xtask::route_extractors::deny_unchecked_route_extractors(
                 &workspace_root().join("crates/ddo-api/src/routes"),
             )?;

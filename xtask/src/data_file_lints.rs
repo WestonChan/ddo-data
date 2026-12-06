@@ -552,39 +552,6 @@ pub fn deny_citation_field_reads(roots: &[&Path]) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub fn deny_unlisted_records(tree_root: &Path) -> anyhow::Result<()> {
-    let test_files = declared_test_files(tree_root)?;
-    let registry_path = tree_root.join("schemas.rs");
-    let registry =
-        std::fs::read_to_string(&registry_path).with_context(|| format!("reading {}", registry_path.display()))?;
-    let registry = registry.split_once("declared_records! {").map_or("", |(_, listed)| listed);
-    let mut findings = Vec::new();
-    for entry in WalkDir::new(tree_root) {
-        let entry = entry?;
-        let path = entry.path();
-        if path.extension().is_none_or(|extension| extension != "rs") || path.ends_with("records.rs") {
-            continue;
-        }
-        let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-        let tokens = code_tokens(&source);
-        let test_start = test_code_start(&tokens, test_files.contains(path));
-        let code: Vec<_> = tokens.iter().take_while(|token| token.0 < test_start).map(|token| token.1).collect();
-        for window in code.windows(4) {
-            if window[0] == "struct" && window[2] == "in" && !registry.contains(&format!("::{},", window[1])) {
-                findings.push(format!(
-                    "{}: record {} is declared with database_record! but missing from declared_records! in schemas.rs",
-                    path.display(),
-                    window[1]
-                ));
-            }
-        }
-    }
-    if !findings.is_empty() {
-        bail!("{}", findings.join("\n"));
-    }
-    Ok(())
-}
-
 pub fn deny_generic_file_mappers(root: &Path) -> anyhow::Result<()> {
     let mut findings = Vec::new();
     for entry in WalkDir::new(root) {
@@ -838,16 +805,6 @@ mod tests {
     }
 
     #[test]
-    fn test_records_are_excluded_from_the_registry_lint() {
-        let folder = tempfile::tempdir().unwrap();
-        std::fs::write(folder.path().join("schemas.rs"), "declared_records! {}").unwrap();
-        std::fs::write(folder.path().join("mod.rs"), "#[cfg(test)] mod examples;").unwrap();
-        std::fs::write(folder.path().join("examples.rs"), "database_record! { pub struct Example in \"things\" {} }")
-            .unwrap();
-        deny_unlisted_records(folder.path()).unwrap();
-    }
-
-    #[test]
     fn missing_target_literals_belong_to_the_declaring_module() {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("corrections.rs");
@@ -958,20 +915,6 @@ mod tests {
         .unwrap();
         std::fs::write(&reader, "fn read_descriptions() {}\n#[cfg(test)]\nmod tests { fn t() { db.prepare(\"SELECT field FROM citations\"); } }\n").unwrap();
         deny_citation_field_reads(&[folder.path()]).unwrap();
-    }
-
-    #[test]
-    fn a_record_missing_from_the_registry_is_reported() {
-        let folder = tempfile::tempdir().unwrap();
-        std::fs::write(folder.path().join("schemas.rs"), "declared_records! {\n    super::kinds::Listed,\n}\n")
-            .unwrap();
-        std::fs::write(
-            folder.path().join("kind.rs"),
-            "database_record! {\n    pub struct Listed in \"things\" {}\n}\ndatabase_record! {\n    pub struct Forgotten in \"things\" {}\n}\n",
-        )
-        .unwrap();
-        let error = deny_unlisted_records(folder.path()).unwrap_err().to_string();
-        assert!(error.contains("Forgotten") && !error.contains("Listed"), "{error}");
     }
 
     #[test]
