@@ -50,10 +50,17 @@ impl SlotChoicePath {
     }
 }
 
-pub(in crate::routes::v1) fn augment_socket_choices(slot_id: i64) -> String {
+pub(in crate::routes::v1) fn augment_socket_choices(slot_ids: &[i64]) -> String {
     AUGMENT_SOCKET_PATHS
         .iter()
-        .map(|path| format!("SELECT {} FROM (SELECT {slot_id} AS slot_id) socket {}", path.id_column, path.joins))
+        .map(|path| {
+            format!(
+                "SELECT {} FROM (SELECT id AS slot_id FROM augment_slot_types WHERE id IN ({})) socket {}",
+                path.id_column,
+                sql_integer_list(slot_ids),
+                path.joins
+            )
+        })
         .collect::<Vec<_>>()
         .join(" UNION ")
 }
@@ -76,6 +83,15 @@ pub(in crate::routes::v1) fn random_effect_choices(
     slot_type_choices(db, SlotTypeKind::RandomEffect, None, ChoiceKind::Option, labels, option_sets)
 }
 
+pub(in crate::routes::v1) fn slot_ids_for_labels(db: &Connection, labels: &[String]) -> Result<Vec<i64>, ApiError> {
+    let mut filter = WhereClause::default();
+    filter.add_bound_list_condition("label IN (?)", labels.iter().cloned());
+    Ok(json_rows(db, &format!("SELECT id FROM augment_slot_types {}", filter.to_sql()), filter.params())?
+        .iter()
+        .map(|row| row["id"].as_i64().unwrap())
+        .collect())
+}
+
 fn slot_type_choices(
     db: &Connection,
     slot_kind: SlotTypeKind,
@@ -89,12 +105,7 @@ fn slot_type_choices(
         conditions.push(format!("k.crafting_system_id={system}"));
     }
     if !labels.is_empty() {
-        let mut filter = WhereClause::default();
-        filter.add_bound_list_condition("label IN (?)", labels.iter().cloned());
-        let ids = json_rows(db, &format!("SELECT id FROM augment_slot_types {}", filter.to_sql()), filter.params())?
-            .iter()
-            .map(|row| row["id"].as_i64().unwrap())
-            .collect::<Vec<_>>();
+        let ids = slot_ids_for_labels(db, labels)?;
         conditions.push(format!("k.slot_id IN ({})", sql_integer_list(&ids)));
     }
     if !option_sets.is_empty() {

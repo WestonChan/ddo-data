@@ -43,7 +43,7 @@ declare_list_parameters!(CraftingOptionsParameters, super::socket_option_sets::O
 declare_list_parameters!(CraftingAugmentsParameters, super::augments::AUGMENTS_SORT_FIELDS, "");
 
 #[utoipa::path(get, path="/v1/crafting-systems/{slug}/options", tag="crafting", summary="List a crafting system's options",
-    description="Lists choices for this system's crafting slots, including mirror slots, with per-choice match evidence.",
+    description="Lists options from this system's crafting slot option sets, with match evidence.",
     params(("slug"=String,Path,description="Current crafting system slug; redirected slugs and numeric ids redirect to its current address."), CraftingOptionsParameters, OptionFilters),
     responses((status=200,description="The paged options with match evidence",body=super::response_schemas::OptionsPageResponse),
         (status=400,description="Unknown query key or filter value with accepted values",body=crate::error::ErrorBody),
@@ -66,7 +66,7 @@ async fn crafting_options(
 }
 
 #[utoipa::path(get, path="/v1/crafting-systems/{slug}/augments", tag="crafting", summary="List a crafting system's augments",
-    description="Lists choices for this system's crafting slots, including mirror slots, with per-choice match evidence.",
+    description="Lists augments that fit this system's crafting slots, including mirror slots, or are made by their recipe groups, with match evidence.",
     params(("slug"=String,Path,description="Current crafting system slug; redirected slugs and numeric ids redirect to its current address."), CraftingAugmentsParameters, CraftingAugmentFilters),
     responses((status=200,description="The paged augments with match evidence",body=super::response_schemas::AugmentsPageResponse),
         (status=400,description="Unknown query key or filter value with accepted values",body=crate::error::ErrorBody),

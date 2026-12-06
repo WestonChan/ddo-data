@@ -6672,6 +6672,62 @@ async fn augment_slot_type_detail_answers_candidates_from_one_slug() {
 }
 
 #[tokio::test]
+async fn augment_slot_filters_accept_repeated_labels_as_a_union() {
+    let slugs = |page: &Value| {
+        page["augments"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row["slug"].as_str().unwrap().to_string())
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    let (_, _, blue) = get("/v1/augments?slot=blue&limit=10000").await;
+    let (_, _, green) = get("/v1/augments?slot=green&limit=10000").await;
+    let expected = slugs(&blue).union(&slugs(&green)).cloned().collect::<std::collections::BTreeSet<_>>();
+    assert!(expected.len() > slugs(&blue).len());
+    let (status, _, combined) = get("/v1/augments?slot=Blue&slot=green&limit=10000").await;
+    assert_eq!(status, StatusCode::OK, "{combined}");
+    assert_eq!(slugs(&combined), expected);
+    assert_eq!(combined["total"].as_u64().unwrap() as usize, expected.len());
+}
+
+#[tokio::test]
+async fn augment_sort_slug_orders_the_served_slug() {
+    let router = app(AppState::open(authored_db_path()).unwrap());
+    let (status, _, page) = get_from_router(&router, "/v1/augments?sort=slug&limit=10000").await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    let slugs =
+        page["augments"].as_array().unwrap().iter().map(|row| row["slug"].as_str().unwrap()).collect::<Vec<_>>();
+    assert!(slugs.windows(2).all(|pair| pair[0] <= pair[1]), "sort=slug must use slug, not name");
+    let (status, _, reverse) = get_from_router(&router, "/v1/augments?sort=-slug&limit=10000").await;
+    assert_eq!(status, StatusCode::OK, "{reverse}");
+    let reverse =
+        reverse["augments"].as_array().unwrap().iter().map(|row| row["slug"].as_str().unwrap()).collect::<Vec<_>>();
+    assert_eq!(reverse, slugs.into_iter().rev().collect::<Vec<_>>());
+}
+
+#[tokio::test]
+async fn augment_sort_set_orders_linked_set_names() {
+    let router = app(AppState::open(authored_db_path()).unwrap());
+    let (status, _, page) = get_from_router(&router, "/v1/augments?sort=set&limit=10000").await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    let rows = page["augments"].as_array().unwrap();
+    let position = |slug| rows.iter().position(|row| row["slug"] == slug).unwrap();
+    assert!(
+        position("acid-damage-on-being-hit-10d6") < position("11-charisma-skills-3-umd-151-spell-points"),
+        "Dominion must sort before Escalation, regardless of raw set text"
+    );
+}
+
+#[tokio::test]
+async fn crafting_choice_descriptions_distinguish_mirror_membership() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let paths = &spec["paths"];
+    assert!(!paths["/v1/crafting-systems/{slug}/options"]["get"]["description"].as_str().unwrap().contains("mirror"));
+    assert!(paths["/v1/crafting-systems/{slug}/augments"]["get"]["description"].as_str().unwrap().contains("mirror"));
+}
+
+#[tokio::test]
 async fn augments_match_bonuses_with_effect_positions() {
     let state = AppState::open(authored_db_path()).unwrap();
     let (status, _, page) =

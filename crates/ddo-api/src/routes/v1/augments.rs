@@ -1,6 +1,6 @@
 use super::crafting::crafting_recipes_yielding_many;
 use super::items::matching::{declare_choice_filters, ItemMatches};
-use super::items::slot_choices::{augment_socket_choices, choice_list_order, ChoiceKind};
+use super::items::slot_choices::{augment_socket_choices, choice_list_order, slot_ids_for_labels, ChoiceKind};
 use super::quests::{adventure_packs_dropping_via, quests_dropping_via, sources_via};
 use super::vocabularies::VocabularySource;
 use crate::db::{
@@ -24,7 +24,8 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
 
 declare_choice_filters! {
     pub(super) struct AugmentFilters {
-        pub slot: Option<String>,
+        #[serde(default, deserialize_with = "crate::query::repeated_key_values")]
+        pub slot: Vec<String>,
         #[serde(default)]
         pub crafting_system: EntityFilter,
         pub family: Option<String>,
@@ -32,7 +33,7 @@ declare_choice_filters! {
     }
     vocabularies: {
         crafting_system => CraftingSystems, "Repeat current or redirected slugs or numeric ids from /v1/crafting-systems to match augments yielded by any; omitted includes all.",
-        slot => AugmentSlotTypes, "Case-insensitive socket label from /v1/augment-slot-types; omitted includes augments fitting any socket.",
+        slot => AugmentSlotTypes, "Repeat case-insensitive slot labels from /v1/augment-slot-types; matches augments fitting any named slot. Omitted includes all augments.",
         family => AugmentFamilies, "Exact family as served on augment rows; omitted includes every family.",
     }
 
@@ -72,7 +73,7 @@ pub(super) fn attach_augment_collections(db: &rusqlite::Connection, augments: &m
 }
 
 pub(super) fn augments_fitting_socket(db: &rusqlite::Connection, slot_id: i64) -> Result<Vec<Value>, ApiError> {
-    let choices = augment_socket_choices(slot_id);
+    let choices = augment_socket_choices(&[slot_id]);
     let mut augments = json_rows(
         db,
         &format!(
@@ -90,7 +91,7 @@ const AUGMENT_COLUMNS: &str =
                        a.adds_augment, a.grants_augment, a.weapon_class";
 
 pub(super) const AUGMENTS_SORT_FIELDS: &[(&str, &str)] =
-    &[("name", "a.name"), ("slug", "a.name"), ("id", "a.id"), ("min_level", "a.min_level"), ("family", "a.family"),
+    &[("name", "a.name"), ("slug", "a.slug"), ("id", "a.id"), ("min_level", "a.min_level"), ("family", "a.family"),
     ("adds_augment", "adds_augment"),
     ("choose_level", "choose_level"),
     ("description", "description"),
@@ -107,7 +108,7 @@ pub(super) const AUGMENTS_SORT_FIELDS: &[(&str, &str)] =
     ("weapon_class", "weapon_class"),
     ("slot", "(SELECT MIN(t.label) FROM augment_slots s JOIN augment_slot_types t ON t.id = s.slot_id WHERE s.augment_id = a.id)"),
     ("max_level", "a.min_level"),
-    ("set", "a.set_bonus"),
+    ("set", "(SELECT MIN(s.name) FROM set_bonus_augments link JOIN set_bonuses s ON s.id=link.set_id WHERE link.augment_id=a.id)"),
     ("bonus", "(SELECT MIN(e.name) FROM augment_effects line JOIN effects e ON e.id=line.effect_id WHERE line.augment_id=a.id)"),
     ("crafting_system", "(SELECT MIN(system.name) FROM crafting_recipe_augments link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id JOIN crafting_systems system ON system.id=recipe.system_id WHERE link.augment_id=a.id)"),
 ];
@@ -139,9 +140,9 @@ async fn augments(
             let filters = filters.validated(db)?;
 
             let mut where_clause = WhereClause::default();
-            if let Some(slot_label) = &filters.slot {
-                let slot_id = db.query_row("SELECT id FROM augment_slot_types WHERE label=?1", [slot_label], |row| row.get(0))?;
-                where_clause.add_condition(&format!("a.id IN ({})", augment_socket_choices(slot_id)));
+            if !filters.slot.is_empty() {
+                let slots = slot_ids_for_labels(db, &filters.slot)?;
+                where_clause.add_condition(&format!("a.id IN ({})", augment_socket_choices(&slots)));
             }
             if !filters.crafting_system.ids().is_empty() {
                 where_clause.add_bound_list_condition("EXISTS (SELECT 1 FROM crafting_recipe_augments link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id WHERE link.augment_id=a.id AND recipe.system_id IN (?))", filters.crafting_system.ids().iter().copied());
