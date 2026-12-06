@@ -4,16 +4,16 @@
   "total": 6,
   "weapon_abilities": [
     {
-      "attack_item_count": 2827,
-      "damage_item_count": 3052,
+      "attack_item_count": 2832,
+      "damage_item_count": 3056,
       "id": 4051823190149989,
       "name": "Strength",
       "slug": "strength",
       "sort_order": 0
     },
     {
-      "attack_item_count": 762,
-      "damage_item_count": 295,
+      "attack_item_count": 767,
+      "damage_item_count": 301,
       "id": 677531331256551,
       "name": "Dexterity",
       "slug": "dexterity",

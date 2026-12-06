@@ -1,5 +1,158 @@
 # V9 data files served changes
 
+## A cost line says which items it accepts, and an item's slots come in three kinds (schema 52, 2026-12-06)
+
+This closes WestonChan/ddo-data#105. A recipe cost and a vendor price are one kind of line, and a line can accept an ingredient, one named item, any of a named list of items, or any item matching a rule; a vendor price can also accept a currency. A crafting system's steps are recipe groups, each recipe serves its whole cost, and a crafted item names its making recipes or its own reason for having none. An item's slots are served by kind (augment sockets, crafting slots, random effects), each kind's choices come from a list route, and a slot offers only its own choices. Compared with `main` at `452925f69`, including its DDOBuilder import and Stormreaver corrections.
+
+**What a consumer has to handle (v1 changed in place; the site has no users yet and moves in the same landing):**
+
+### Cost lines and recipes
+
+- **One cost line shape.** Every line of a crafting recipe's `cost` and an offer's `price` is `{ kind, name, id, slug, quantity }`.
+  - `kind` is `ingredient`, `item`, `item_list`, `item_rule` or `vendor_currency`, and `id` and `slug` belong to that kind.
+  - A crafting line adds `tier`.
+  - Gone from crafting lines: `ingredient`, `ingredient_id`, `ingredient_slug`, `item`, `item_id`, `item_slug` and `from_step`. Gone from price lines: `ingredient`.
+  - A label is `quantity` and `name` for every kind; a link is `kind` with `slug`. This holds wherever a recipe is served: the crafting system detail, an augment's `crafting[]`, and an option's `crafting[]`.
+- **Steps are recipe groups, and a recipe serves its whole cost.**
+  - On the crafting system detail, `steps[]` becomes `recipe_groups[]`, keeping `name`, `socket`, `consumed_outputs`, `is_random`, `effects` and `modifiers`. Its `costs` are gone.
+  - A recipe's `step` becomes `recipe_group`, wherever a recipe is served.
+  - `cost_from_step` is gone from every recipe. Each recipe's `cost` is its whole cost: its own lines first, then its group's lines for its tier, in the order served before.
+  - On `/v1/augment-slot-types/{slug}`, `crafting_steps[]` becomes `recipe_groups[]`, with no costs. Its flat `system`, `system_id` and `system_slug` become one `crafting_system: { id, slug, name }`. A recipe's `set_options[]` likewise nest their set as `set: { id, slug, name }` in place of `set`, `set_id` and `set_slug`.
+  - `/v1/version`'s `counts.crafting_steps` becomes `counts.crafting_recipe_groups` (240).
+- **The vendor `cost` string is gone** from every source row on an item or augment, from an item's `vendors[]`, and from a vendor detail's items. `price` holds the lines: "1 Epic Ethereal Ingot" is `[{ "kind": "vendor_currency", "name": "Epic Ethereal Ingot", "quantity": 1, … }]`.
+- **An option offers only its own recipes.**
+  - An option's `crafting[]` used to list every recipe of its recipe group.
+  - It now lists only the recipes linked to that option. With no link, it inherits the group's unlinked recipes only when exactly one exists.
+  - 223 options serve no recipes now: 16,411 of 16,426 unlinked option–recipe pairs are removed, and 15 Fountain of Necrotic Might options keep their single price.
+  - Linking each item's option to the one recipe that makes it is WestonChan/ddo-data#112.
+- **`can_apply_to_any_item` is calculated for a system with items.** It is true exactly when one of the system's recipe or recipe-group cost lines accepts items by rule. Stone of Change now serves true, so six systems do: the five that state it, and Stone of Change. `has_item_input` and `has_item_output` are unchanged for all 53 systems.
+- **17 ingredients are deleted,** with the redirects that led to them (809 redirect rows to 792), so their slugs and their older slugs answer 404:
+  - `any-attuned-armor`, `any-attuned-item`, `any-attuned-jewelry`, `any-attuned-shield-or-orb`, `any-attuned-weapon`, `any-equipable-item`;
+  - `dampened-item`;
+  - `epic-demon-scale-armor-legendary-demon-scale-armor`, `epic-torc-of-prince-raiyum-de-ii-legendary-torc-of-prince-raiyum-de-ii`;
+  - `legendary-weapon-of-the-golden-age`, `pre-update-12-ascension-chamber-item`;
+  - `sealed-in-fire-weapon`, `sealed-in-gloom-item`, `sealed-in-mist-item`, `sealed-in-undeath-item`;
+  - `trace-of-madness-item`, `update-23-epic-necropolis-item`.
+
+  Ingredients go from 434 to 417. Three placeholders stay until WestonChan/ddo-data#83 names their items: Heroic base item, Epic item and Legendary base item (448 cost rows).
+- **What replaced the 46 cost rows that named them** (each from a wiki read, cited on the system's file):
+  - **27 are dropped.**
+    - 26 named the item a slot's group upgrades in place, which the group's slot already says (Augmentation Altar 7, Fountain of Necrotic Might 2, Ritual Table 7, Trace of Madness 10).
+    - The 27th is the Fountain of Necrotic Might's conversion recipe, which now grants the Black Abbot upgradeable-item slot instead.
+  - **11 point at six item rules** on Stone of Change: Equipable Items, Attuned Items, Attuned Weapons, Attuned Armor, Attuned Shields or Orbs, Attuned Jewelry.
+  - **Two Catalyst Crafting rows point at a two-item list each:** the Epic or Legendary Torc of Prince Raiyum-de II, and the Epic or Legendary Demon Scale Armor.
+  - **Five Dampened rows** name their item.
+  - **The Ritual Table's one recipe** for "any Weapon of the Undying Age" becomes 50 recipes, each naming its Legendary Golden Age item.
+- **Recipes go from 3,694 to 3,759:**
+  - the Ritual Table's 50 above;
+  - 10 Dusty Old Treasure of Crystal Cove purchases (each starting item's initial buy, from its wiki page);
+  - 6 Stone of Change combines (a Battered shield plus its plain shield makes the Enhanced shield).
+- **Dampened's `item_count` goes from 4 to 5,** and `/v1/items?crafting_system=dampened` returns five items: Cacophonic Verge is new. Every other system's count, and every `has_items`, is unchanged.
+- **The three Battered shields split by shape.** `battered-guardian-shield`, `battered-marketplace-shield` and `battered-phiarlan-shield` answer 404, with no redirect, since no single item replaces each. Six wiki items take their place: `battered-{guardian,marketplace,phiarlan}-shield-{round,angular}`. They keep their armor stats, damage reduction included.
+- **Item counts:** `/v1/items?include_legacy=true` goes from 8,733 items to 8,738; the default non-legacy catalogue goes from 8,047 to 8,052 (the two wands and the shield split). Other existing items retain their data, apart from the response-shape and option-description changes described here.
+
+### An item's slots
+
+- **The item detail and `view=full` rows replace `augment_slots[]` with three arrays,** each keeping the item's `sort_order`. Gone from every slot: `family`, `variant`, `qualifier`, `slot_type_id`, `option_set_id` and `option_set_name`.
+  - **`augment_sockets[]`:** the standard colours, Sun and Moon, as `{ sort_order, label, slot_type_slug }`.
+  - **`crafting_slots[]`:** what a player modifies through a crafting system, as `{ sort_order, name, label, slot_type_slug, crafting_system: { id, slug, name } | null, option_set_slug | null, options[], not_crafting_reason }`.
+    - `name` is the recipe group's name ("Tier 2"). It is null for a slot that mirrors another (Dinosaur Bone's artifact accessory slots) and for a legacy slot.
+    - `crafting_system` is null, and `not_crafting_reason` set, only on legacy items' slots (the ToEE upgrades).
+  - **`random_effects[]`:** effects rolled when the item drops, as `{ sort_order, label, slot_type_slug, option_set_slug, options[], not_crafting_reason }`. The reason says why the slot is no crafting choice (a roll on drop).
+  - Across all 8,738 item details, 4,356 slots move to `crafting_slots` (3,184 on non-legacy items and 1,172 on legacy items), and 145 move to `random_effects`.
+- **Every served slot type carries its kind.** Each `SocketResponse` gains `kind` (`augment_socket`, `crafting_slot` or `random_effect`) and `crafting_system: { id, slug, name } | null`. That covers:
+  - `grants_sockets` on augments, options and recipes;
+  - a recipe group's `socket`;
+  - `/v1/augment-slot-types` rows and detail.
+
+  `/v1/augment-slot-types` gains the sort key `kind`. Every one of its 265 types has a kind: 9 augment sockets, 202 crafting slots and 54 random effects.
+- **A crafting slot offers only its own choices.**
+  - Before, a slot also offered every option any recipe in its group could price. For example, Epic Blasting Chime's Vaults Tier 3 option reached 111 other items' slots.
+  - The item list's filters follow the same rule. With crafting and random effects included, a Sonic Spell Lore search changes from 356 on main to 249: 108 items lose matches through foreign options, and the newly modelled Cacophonic Verge adds one.
+  - Removing the foreign-option path itself adds no matches and has no effect with crafting off.
+- **The per-item choices route,** `/v1/items/{slug}/sockets/{sort_order}/choices`, existed only on this branch and is not served. A slot's choices come from its kind's list route (below).
+
+### Item list (`/v1/items`)
+
+- **`matched` on every row:** null without `bonus` or `set`. Otherwise it is `{ effects, sets, set_tiers, augment_sockets, crafting_slots, random_effects }`, saying where the row matches.
+  - Each slot entry is `{ sort_order, count, first }`.
+  - `first` names the first matching choice in the picker's order, `{ kind: "augment", slug, name, matched }` or `{ kind: "option", option_set_slug, position, name, matched }`, where `matched` is that choice's evidence (below).
+  - A slot's evidence is every choice that contributes to any requested bonus or set, even when `bonus_match=all`.
+- **New `include_random_effects`** (default false). `include_crafting=true` no longer matches through random-effect slots:
+
+  | Bonus | Crafting only | With random effects |
+  |---|---:|---:|
+  | Accuracy | 400 | 437 |
+  | Strength | 865 | 879 |
+  | Constitution | 981 | 995 |
+  | Seeker | 414 | 420 |
+- **Sets granted by a crafting option now match.** With crafting and random effects included, these Set searches grow from main to this build: Amaunator's Blessing 3 → 6, Battle Arcanist 3 → 5, Divine Blessing 2 → 5, Draconic Prophecy 4 → 7, Windlasher's Ferocity 8 → 11, Woodsman's Guile 3 → 5. Matching tier effects from such sets also count for Bonus when `include_set_bonuses=true`.
+
+### Crafting systems
+
+- **New `slot_order`** (`sequential` | `any`) on detail and list rows, and as a sort key. It says whether an item's slots from this system must be filled in the recipe groups' listed order: 10 `sequential` (Vaults of the Artificers' Tier 2 before Tier 3) and 43 `any`.
+  - With no stated value, a system none of whose non-legacy items carries or can gain two of its slot-filling groups derives `any`. A stated value always wins.
+  - The 18 others are stated from a wiki read, or from the maintainer's in-game answer where the wiki is silent.
+- **Green Steel items:** "Tier 2 aspect (accessory)" moves to directly after "Tier 2 (accessory)", the game's order.
+- **New `recipes[].items[]`:** the items each recipe makes, as `{ id, slug, name }`. A recipe's `augments[]` keeps its existing `{ id, slug, name, min_level }` fields. Recipe item outputs and the nested `crafting_system` and recipe-output `set` references share `EntityReference`, `{ id, slug, name }`; augment outputs extend it with `min_level`. The picker row's `option_set` remains `{ slug, name }`.
+
+### Sources
+
+- **An item's or augment's sources gain `recipes[]` and `no_recipe_reason`.**
+  - A `crafting_system` source lists the recipes that make the item, each with its whole cost; other sources serve `[]`.
+  - The build requires each non-legacy crafted item to have making recipes or its own recorded reason, never both. In this build all 1,855 crafted items are covered: 1,843 items with 1,849 links, and 12 reasons.
+  - The reason is the item's own, `no_recipe_reason` on its `crafting_system` source, and it is null whenever `recipes[]` is not empty. A recipe and a reason never both apply.
+
+### Data text
+
+- **Three Vaults of the Artificers Tier 3 option descriptions** change from "Purple" to "Green", matching their grant and the loot page: Epic Blasting Chime, Epic Cloak of Flames, and the Epic Mournlode Breastplate set (4 items).
+
+**What is added:**
+
+- **`item_lists` and `item_rules`** on the crafting system detail and the vendor detail: the definitions its lines point at, each once.
+  - A list is `{ id, slug, name, items: [{ id, slug, name }] }`.
+  - A rule is `{ id, slug, name, requirement, alternatives: [{ conditions: [{ fact, values }] }], item_count }`.
+    - An item matches when it meets every condition of any one alternative, and an alternative with no condition matches every item.
+    - `fact` is `category`, `equipment_slot` or `item_type`.
+    - `requirement` is a state the data cannot check ("Attuned").
+    - `item_count` leaves out legacy items.
+  - Lists and rules have no route of their own.
+- **One list route per kind of slot,** each answering "what can go in this slot".
+  - **What they share.**
+    - Each takes the match filters: `bonus` (repeatable), `bonus_match`, `set` (repeatable), `set_match`, `include_set_bonuses`.
+    - With a filter, a route returns only matching rows, each with `matched`; without one, `matched` is null.
+    - Request the picker order with `sort=min_level&sort=name`; default list ordering remains the route's documented default.
+  - **`/v1/augments`** gains bonus matching and `matched` on its rows. `slot` is repeatable (a union of fitting augments); a single `slot` keeps its membership. `sort=set` now uses linked served set names rather than raw set-bonus text, and `sort=slug` uses the slug. The existing set filter and the new bonus filter share the choice matcher.
+  - **`GET /v1/crafting-systems/{slug}/options`** lists the options of the system's crafting slots.
+    - Parameters: `slot` (repeatable), `option_set` (repeatable; slug, redirected slug or id), the match filters, and `q`, `limit`, `offset`, `sort`.
+    - Rows: the option fields plus `option_set {slug, name}`, `slot`, `position` and `matched`, in `{options, total, limit, offset}`.
+    - A picker reads one slot's options with `slot` and `option_set`. For example, Epic Blasting Chime's Vaults Tier 2 is `/v1/crafting-systems/vaults-of-the-artificers/options?slot=upgrade%3A%20tier%202%20(vaults%20of%20the%20artificers)&option_set=upgrade-tier-2-vaults-of-the-artificers-epic-blasting-chime`, which returns its one option.
+  - **`GET /v1/crafting-systems/{slug}/augments`** lists the augments its slots take, mirror labels included. For example, Dinosaur Bone's artifact claw (accessory) takes 17. Rows use the same builder and match-evidence shape as `/v1/augments`.
+  - **The two crafting routes' errors:**
+    - 404 for an unknown system;
+    - 308 for an id or old slug, keeping the nested path and query;
+    - an empty page for a slot the system does not fill, or an option set it does not own;
+    - 400 for an unknown key or value.
+  - **`GET /v1/random-effects`** lists the options of rolled slots: 603 options in 75 populated option sets. Prismatic Cloak Blue (Level 26)'s set has 14. A set of another kind gives an empty page.
+- **One match-evidence shape** on item rows, choice rows and an item slot's `first`: `{ effects, sets, set_tiers }`.
+  - `effects` holds the positions of the choice's or item's own effects that meet `bonus`.
+  - `sets` holds the item's member sets, or the choice's granted sets, that the `set` filter names.
+  - `set_tiers` holds, with `include_set_bonuses`, the member or granted set tiers whose effects meet `bonus`.
+  - `sets` contains `{ id, slug, name }` references, once per set, sorted by set name then slug. `set_tiers` contains `{ set_slug, tier, effects }`, once per set and tier, sorted by set name, slug and tier. A set answering both filters appears in both lists.
+  - OpenAPI declares this once as `MatchEvidence`. `ItemMatch` extends it with the three slot arrays; choice rows and `first.matched` use it directly. The intermediate `matched.set` and `first.set_slug`/`set_name` are not served.
+- **How an item's evidence relates to the routes.** An item's `matched.<kind>[].count` and `first` are the union of the choices that meet each requested bonus or set alone. The routes apply `bonus_match`/`set_match` and require both groups. For example, A Garbage Can Lid's blue socket shows 11 for Strength and Constitution under `all`: 7 per bonus alone, with the union being 11. The route with both under `all` lists 3. The API introduction states this.
+- **Steps Obliss' 100 weapon offers have a price.** It is 2 of the Heroic Shining Reliquary Weapons and 10 Esoteric Relic, or 3 of the Legendary Shining Reliquary Weapons and 30 Legendary Esoteric Relic. The vendor's page says 20 and the Shining Reliquary Weaponry page 30; the later page is followed, and the vendor's file records the conflict. Steps' Lenses of Seein' Hidden Hand Secrets is free and has no price. Price rows go from 447 to 647.
+- **Two wands, the first in the data:** Dampened Cacophonic Verge (The Claw of Vulkoor) and Cacophonic Verge (Dampened). A wand is a Weapon in the main hand with weapon type Wand and no dice, and its spell is a clicky. `/v1/weapon-types` lists Wand. Wiki-only items go from 146 on main to 154 (the two wands and six shaped Battered shields).
+- **OpenAPI components.** `CostLine`, `ItemListDefinition` and `ItemRuleDefinition` describe the new cost references and definitions. `CraftingRecipe`, `CraftingRecipeGroupResponse` and `SocketCraftingRecipeGroup` replace the old step and augment-specific recipe shapes. The three item-slot components, `ItemMatch`, `MatchEvidence`, `MatchedSlot` and `MatchedSlotChoice` describe classification and evidence; `EntityReference` is shared by the named references above. `VendorPriceEntry`, `CraftingStepCost`, `CraftingStepEffect`, `CraftingStepResponse`, `SocketCraftingStep`, `AugmentsDetailResponseCraftingEntry` and the old `ItemsDetailResponseAugmentSlotsEntry*` components are removed. Cost-line `quantity` has a minimum of 1.
+
+**Model ownership.** `slot_type_kinds` is the sole slot classification; `item_slot_kinds` applies it to item positions. Private choice paths in `items/slot_choices.rs`, route/choice agreement tests, fixture and authored-data reach tests, and HARD integrity checks keep readers in agreement. There is no slot-reader source-text lint: it could not enforce the ownership rule and was removed. Recipe-group-made augments remain choices; recipes do not add options from another item's set.
+
+**What the comparisons showed.** Against a build of `main` at `452925f69`, `diff-db --by-slug` cannot serve the old schema through the new code, so the comparison used `--against-api` with main's own release binary and database. It compared 115 shared tables and 16,353 response addresses, reporting 31,146 table differences and 7,873 changed responses among the responses it could pair. Detail coverage was 13,510 paired, three removed, eight added and 2,798 pairing failures. Most table diagnostics come from the table/column renames changing nested recipe identities and from adding typed cost references; the remaining classes are the cited data changes, making-recipe links, slot-order statements and roll flags described above, plus their derived identities and counts.
+
+The 2,798 failed details and three augment-list pages were checked directly. The baseline's cost and price lines have no `kind` (2,696 affected addresses); 105 enhancement-tree details contain repeated enhancement names that the name-based baseline index cannot distinguish. Direct comparison covered all of them, plus nine other enhancement-tree details: 2,810 routes in total. After explicit transforms for the documented response shapes, option-price narrowing, three cited descriptions and Green Steel's group order, 1,954 were equal and 856 contained the remaining intended data changes: placeholder replacements, recipe output links, purchases and combines, slot orders and their derived counts. No failed pairing was counted as equality, and no unexplained difference remained. The new choice routes, absent from main, were checked by schema validation and the route/choice agreement tests.
+
+The landing rebase was also compared with the pre-rebase build at `007c7d120`, using `diff-db --by-slug` on the same schema: 124 tables and 16,453 responses, with 527 table differences and 178 changed responses; 16,301 details paired, four removed, 15 added and none failed. Every difference comes from main's DDOBuilder import, its wiki corrections, Rebellion's Tier 2 recipe and the two Stormreaver option-description fixes, including their derived counts and pagination changes. The landing preparation adds no other data or served change.
+
 ## Maetrim's Build 2.0.0.87 and its wiki review (2026-12-02)
 
 This imports DDOBuilderV2 `dfd96c44` (Build 2.0.0.87) and settles it against the wiki (WestonChan/ddo-data#88). The schema does not change. Against the previous dataset there are 504 table differences and 168 response differences. Detail responses: 16,296 paired, 4 removed, 15 added, none failed.
@@ -82,33 +235,6 @@ This imports DDOBuilderV2 `dfd96c44` (Build 2.0.0.87) and settles it against the
 All three lists accept `view=full`, returning the same records as their detail endpoints, with a default and maximum page size of 50. The default `view=summary` retains the existing compact response. Effects also accept `items_limit`, `items_offset`, `augments_limit`, `augments_offset`, `set_tiers_limit`, `set_tiers_offset` and `include_legacy`, with the same meaning on every full row as on detail; summary rows ignore them. Carrier limits default to 100 and clamp to 0–10000; offsets default to 0 and clamp to nonnegative values; `include_legacy` defaults to false.
 
 Effect detail previously clamped a carrier limit of zero to one. Both detail and full lists now return no carrier rows for zero, preserving carrier totals for hover cards.
-
-## A cost line says which items it accepts (schema 52, 2026-11-27)
-
-This closes WestonChan/ddo-data#105. A recipe cost, a step cost and a vendor price are now one kind of line, and a line can accept an ingredient, a currency, one named item, any of a named list of items, or any item matching a rule. The 17 ingredients that stood for "an item of some kind" are gone.
-
-**What a consumer has to handle (v1 changed in place; the site has no users yet):**
-- **One cost line shape.** Every line of a crafting recipe's `cost`, a crafting step's `costs[].cost` and an offer's `price` is `{ kind, name, id, slug, quantity }`. `kind` is `ingredient`, `item`, `item_list`, `item_rule` or `vendor_currency`, and `id` and `slug` belong to that kind. A crafting line adds `tier` and `from_step`, as before. Gone from crafting lines: `ingredient`, `ingredient_id`, `ingredient_slug`, `item`, `item_id`, `item_slug`. Gone from price lines: `ingredient`. A label is `quantity` and `name` for every kind; a link is `kind` with `slug`. This holds wherever a recipe's or step's cost is served, not only on the crafting system detail.
-- **The vendor `cost` string is gone** from every source row on an item or augment and from a vendor detail's items. `price` holds the lines ("1 Epic Ethereal Ingot" is `[{ "kind": "vendor_currency", "name": "Epic Ethereal Ingot", "quantity": 1, … }]`).
-- **`can_apply_to_any_item` is calculated for a system with items:** true exactly when one of its recipe or step lines accepts items by rule. Stone of Change now serves true; six systems do (the five that state it, and Stone of Change). `has_item_input` and `has_item_output` are unchanged for all 53 systems.
-- **17 ingredients are deleted**, with the redirects that led to them (806 redirect rows to 789), so their slugs and their older slugs answer 404: `any-attuned-armor`, `any-attuned-item`, `any-attuned-jewelry`, `any-attuned-shield-or-orb`, `any-attuned-weapon`, `any-equipable-item`, `dampened-item`, `epic-demon-scale-armor-legendary-demon-scale-armor`, `epic-torc-of-prince-raiyum-de-ii-legendary-torc-of-prince-raiyum-de-ii`, `legendary-weapon-of-the-golden-age`, `pre-update-12-ascension-chamber-item`, `sealed-in-fire-weapon`, `sealed-in-gloom-item`, `sealed-in-mist-item`, `sealed-in-undeath-item`, `trace-of-madness-item`, `update-23-epic-necropolis-item`. Ingredients go 434 to 417. Three placeholders stay until WestonChan/ddo-data#83 names their items: Heroic base item, Epic item and Legendary base item (448 cost rows).
-- **What replaced the 46 cost rows that named them** (each from a wiki read, cited on the system's file):
-  - 27 are dropped. 26 named the item a socket step upgrades in place, which the step's socket already says (Augmentation Altar 7, Fountain of Necrotic Might 2, Ritual Table 7, Trace of Madness 10); the 27th is the Fountain of Necrotic Might's conversion recipe, which now grants the Black Abbot upgradeable-item slot instead.
-  - 11 point at six item rules on Stone of Change: Equipable Items, Attuned Items, Attuned Weapons, Attuned Armor, Attuned Shields or Orbs, Attuned Jewelry.
-  - Two Catalyst Crafting rows point at a two-item list each (the Epic or Legendary Torc of Prince Raiyum-de II; the Epic or Legendary Demon Scale Armor).
-  - Five Dampened rows name their item.
-  - The Ritual Table's one recipe for "any Weapon of the Undying Age" is 50 recipes, each naming its Legendary Golden Age item. Recipes go 3,693 to 3,742.
-- **24 augments (48 crafting entries) now report `cost_from_step` true**, because their recipe's own placeholder line is gone and the step's cost is what remains. The same flip shows wherever those recipes are served: an item detail's socket options (`augment_slots[].options[].crafting[]`), and the augment slot type and socket option set details. Ten more augments (Trace of Madness) lose a cost line and keep lines of their own, so they stay false.
-- **Dampened's `item_count` goes 4 to 5** and `/v1/items?crafting_system=dampened` returns five items: Cacophonic Verge is new. Every other system's count, and every `has_items`, is unchanged.
-- **Item pages shift by two** on `/v1/items` (8,729 items to 8,731; 8,043 non-legacy to 8,045). Every existing row is unchanged.
-
-**What is added:**
-- **`item_lists` and `item_rules` on the crafting system detail and the vendor detail:** the definitions its lines point at, each once. A list is `{ id, slug, name, items: [{ id, slug, name }] }`. A rule is `{ id, slug, name, requirement, alternatives: [{ conditions: [{ fact, values }] }], item_count }`: an item matches when it meets every condition of any one alternative, an alternative with no condition matches every item, `fact` is `category`, `equipment_slot` or `item_type`, `requirement` is a state the data cannot check ("Attuned"), and `item_count` leaves out legacy items. Lists and rules have no route of their own; an item or augment detail serves such a line by its name.
-- **Steps Obliss' 100 weapon offers have a price:** 2 of the Heroic Shining Reliquary Weapons and 10 Esoteric Relic, or 3 of the Legendary Shining Reliquary Weapons and 30 Legendary Esoteric Relic (the vendor's page says 20 and the Shining Reliquary Weaponry page 30; the later page is followed and the vendor's file records the conflict). Steps' Lenses of Seein' Hidden Hand Secrets is free and has no price. Price rows go 447 to 647.
-- **Two wands, the first in the data:** Dampened Cacophonic Verge (The Claw of Vulkoor) and Cacophonic Verge (Dampened). A wand is a Weapon in the main hand with weapon type Wand and no dice, and its spell is a clicky. `/v1/weapon-types` lists Wand. Wiki-only items go 150 to 152.
-- **OpenAPI:** `CostLine`, `ItemListDefinition` and `ItemRuleDefinition`; `quantity` has a minimum of 1.
-
-**What the comparison showed.** The data step alone (same schema, `diff-db --by-slug`): 882 table differences and 215 changed responses, every one classified: 82 details that nest a crafting cost, 100 Steps Obliss weapon details, 7 crafting system details, 1 vendor detail, 2 new wand details, 1 quest detail, 5 effect or stat details, 9 item list pages (shifted only), 3 augment list pages, 3 derived vocabulary lists, the crafting system list and the version response. Across the schema change, against the schema 51 binary serving the schema 51 build: 1,656 table differences and 7,404 changed responses, which add the removed `cost` text, the replaced line fields, the definition arrays and the Wand weapon type. That run was taken before the two wands' descriptions were read from their screenshots; the reading added two citation rows (the 882 above includes them) and was not run across the schema again. `diff-db` pairs cost and price lines by `kind`, which schema 51 lines lack, so 2,696 routes could not be paired by the tool (and 105 more for repeated enhancement-selection names); those 2,801 were compared directly and differ only in the fields above. A rule's matches are computed on each request: the Stone of Change detail takes about 60 ms longer than before.
 
 ## The crafting system filter finds items a system makes or upgrades (schema 51, 2026-11-26)
 
