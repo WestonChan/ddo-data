@@ -1,10 +1,14 @@
 mod comments;
+mod development;
+mod verification;
 
 use anyhow::{bail, ensure, Context, Result};
 use clap::{Parser, Subcommand};
 use comments::{comments_in, without_comments};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
+use std::time::Instant;
 use walkdir::WalkDir;
 use xtask::api_validation::validate_api;
 use xtask::golden_refresh::{golden_merge_changes, golden_sample, merge_golden, SampleRequest};
@@ -22,6 +26,24 @@ struct Cli {
 #[derive(Subcommand)]
 enum Task {
     Lint,
+    #[command(about = "Build and serve a local API, rebuilding authored data after edits")]
+    Dev {
+        #[arg(long = "data", default_value = "data")]
+        data_dir: PathBuf,
+        #[arg(long, default_value_t = 0)]
+        port: u16,
+    },
+    #[command(about = "Run verification checks and save their logs and timing report")]
+    Verify {
+        #[arg(long, default_value = "target/verification")]
+        out: PathBuf,
+        #[arg(long)]
+        full_data: bool,
+        #[arg(long, requires = "full_data")]
+        baseline: Option<PathBuf>,
+        #[arg(long = "allow-empty-table", requires = "full_data")]
+        allowed_empty_tables: Vec<String>,
+    },
     NoComments {
         #[arg(long)]
         fix: bool,
@@ -124,6 +146,10 @@ enum Task {
 
 fn main() -> Result<()> {
     match Cli::parse().command {
+        Task::Verify { out, full_data, baseline, allowed_empty_tables } => {
+            verification::verify_workspace(&out, full_data, baseline.as_deref(), &allowed_empty_tables)
+        }
+        Task::Dev { data_dir, port } => development::develop_api(data_dir, port),
         Task::Lint => {
             xtask::data_file_lints::deny_test_file_basename_lookups(&[
                 &workspace_root().join("crates/ddo-model"),
@@ -344,8 +370,10 @@ fn deny_clippy_warnings() -> Result<()> {
 
 fn deny_contract_or_scale_regressions() -> Result<()> {
     let mut failures = Vec::new();
+    let mut guards_by_target: BTreeMap<(&str, &[&str]), Vec<&str>> = BTreeMap::new();
     for (crate_name, test_target, test_name) in [
         ("xtask", &["--bin", "xtask"][..], "contract_guard_tests::contract_guard_requires_a_passing_test"),
+        ("xtask", &["--bin", "xtask"][..], "contract_guard_tests::contract_guard_requires_every_named_test"),
         ("xtask", &["--bin", "xtask"][..], "contract_guard_tests::contract_guard_rejects_a_failed_process"),
         (
             "xtask",
@@ -613,15 +641,21 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
         ),
         ("ddo-etl", &["--test", "corrections"][..], "a_socket_label_merge_renames_every_listed_spelling_into_one_row"),
     ] {
-        eprintln!("Checking contract or scale guard: {test_name}");
+        guards_by_target.entry((crate_name, test_target)).or_default().push(test_name);
+    }
+    for ((crate_name, test_target), test_names) in guards_by_target {
+        let started = Instant::now();
+        eprintln!("Checking {} contract or scale guards: {crate_name} {}", test_names.len(), test_target.join(" "));
         let output = Command::new("cargo")
             .args(["test", "-p", crate_name])
             .args(test_target)
-            .args([test_name, "--", "--exact"])
+            .args(["--", "--exact", "--format=pretty", "--color=never"])
+            .args(&test_names)
             .stderr(Stdio::inherit())
             .output()
-            .with_context(|| format!("checking contract or scale guard: {test_name}"))?;
-        if let Err(error) = contract_guard_result(test_name, &output) {
+            .with_context(|| format!("checking contract or scale guards: {crate_name}"))?;
+        eprintln!("Guard batch finished in {:.2}s", started.elapsed().as_secs_f64());
+        if let Err(error) = contract_guard_result(&test_names, &output) {
             eprint!("{}", String::from_utf8_lossy(&output.stdout));
             failures.push(error.to_string());
         }
@@ -630,14 +664,20 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
     Ok(())
 }
 
-fn contract_guard_result(test_name: &str, output: &Output) -> Result<()> {
+fn contract_guard_result(test_names: &[&str], output: &Output) -> Result<()> {
+    let test_name = test_names.join(", ");
     ensure!(output.status.success(), "contract or scale guard failed: {test_name}");
-    let passed_count = String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .filter_map(|line| line.strip_prefix("test result: ok. "))
-        .filter_map(|summary| summary.split_whitespace().next()?.parse::<usize>().ok())
-        .sum::<usize>();
-    ensure!(passed_count > 0, "contract or scale guard ran no passing tests: {test_name}");
+    ensure!(!test_names.is_empty(), "contract guard batch has no checks");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let missing: Vec<_> = test_names
+        .iter()
+        .filter(|name| {
+            let passed = format!("test {name} ... ok");
+            let panicked_as_expected = format!("test {name} - should panic ... ok");
+            !stdout.lines().any(|line| line == passed || line == panicked_as_expected)
+        })
+        .collect();
+    ensure!(missing.is_empty(), "contract or scale guards ran no passing tests: {missing:?}");
     Ok(())
 }
 
@@ -689,12 +729,23 @@ mod contract_guard_tests {
         for (test_name, should_pass) in [(passing_test, true), ("missing_contract_guard", false)] {
             let output = Command::new(std::env::current_exe().unwrap()).args([test_name, "--exact"]).output().unwrap();
             assert_eq!(
-                contract_guard_result(test_name, &output).is_ok(),
+                contract_guard_result(&[test_name], &output).is_ok(),
                 should_pass,
                 "{test_name}: {}",
                 String::from_utf8_lossy(&output.stdout)
             );
         }
+    }
+
+    #[test]
+    fn contract_guard_requires_every_named_test() {
+        let passing_test = "contract_guard_tests::passing_guard";
+        let output = Command::new(std::env::current_exe().unwrap()).args([passing_test, "--exact"]).output().unwrap();
+        assert!(
+            contract_guard_result(&[passing_test, "missing_guard"], &output).is_err(),
+            "a passing sibling must not hide a missing guard"
+        );
+        assert!(contract_guard_result(&[], &output).is_err(), "an empty guard batch must fail");
     }
 
     #[test]
@@ -709,7 +760,7 @@ mod contract_guard_tests {
             .unwrap();
         assert!(!output.status.success(), "an invalid harness argument must fail the child process");
         assert_eq!(
-            contract_guard_result(test_name, &output).unwrap_err().to_string(),
+            contract_guard_result(&[test_name], &output).unwrap_err().to_string(),
             format!("contract or scale guard failed: {test_name}")
         );
     }

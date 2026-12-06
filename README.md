@@ -50,8 +50,12 @@ cargo xtask round-trip --data data
 
 ### Available Commands
 
+The [development guide](docs/development.md) covers a local API that rebuilds data after saves, verification reports and contract guard batching.
+
 | Command | Description |
 |---|---|
+| `cargo xtask dev` | Build and serve the local data, rebuilding after saves and retaining the last working API on errors |
+| `cargo xtask verify` | Run formatting, lint, workspace tests and release build with per-check logs and a JSON report |
 | `cargo test --workspace` | Run every crate's tests |
 | `cargo lint` | Clippy, the data-file checks and the no-comments check, as CI runs it |
 | `cargo xtask no-comments --fix` | Strip every comment and doc comment from the crates |

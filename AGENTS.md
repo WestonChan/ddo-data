@@ -7,6 +7,8 @@ Rust workspace that turns Maetrim's DDOBuilderV2 data files into SQLite and serv
 ```bash
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"   # cargo is keg-only on the maintainer's Mac
 cargo test --workspace
+cargo xtask dev --port 8089          # Build and watch authored data; retain the last good API on failed rebuilds
+cargo xtask verify                  # Format, lint, workspace tests and release build with logs and a JSON report
 cargo lint                          # clippy -D warnings, the data-file checks (schemas, templates, column coverage, citation fields, retired inputs), the API contract and scale guards (list-parameter docs, pack query count, the vocabulary-filter contract, the route-handler extractor allow-list and router-assembly rule), redirect expiry against today's date, copies of the queries `ddo-model` declares once (step-cost fallbacks, `CRAFTING_INGREDIENT_USES`), then the no-comments check; what CI runs
 cargo fmt --all --check
 cargo xtask no-comments --fix       # strip every comment and doc comment
@@ -22,6 +24,8 @@ DDO_DB_PATH=ddo.db ICONS_DIR=icons cargo run -p ddo-api
 ```
 
 ## Orientation
+
+The [development guide](docs/development.md) covers these commands, optional full-data verification and the frontend connection.
 
 This is the data half of a two-repo project. The site is `ddo-tools`, a sibling directory under `~/Documents/Personal Projects/` (GitHub `WestonChan/ddo-tools`, live at https://ddo-tools.com, its own `AGENTS.md`). This API is live at https://ddo-data.fly.dev (Fly app `ddo-data`, region `ord`, suspends to zero between requests; `/v1/docs` is the OpenAPI UI and `/docs` redirects to the latest version, `/v1/version` reports the dataset SHA and row counts).
 

@@ -18,7 +18,7 @@ ra-ap-rustc_lexer = "0.174"
 rusqlite = { workspace = true }
 serde_json = { workspace = true }
 tempfile = "3"
-tokio = { version = "1", features = ["rt"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "time", "sync"] }
 tower = "0.5"
 walkdir = { workspace = true }
 
