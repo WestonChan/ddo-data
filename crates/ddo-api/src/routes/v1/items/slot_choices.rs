@@ -447,6 +447,20 @@ mod tests {
         db
     }
 
+    fn fixture_with_data_edits(edit: impl FnOnce(&std::path::Path)) -> Connection {
+        let scratch = tempfile::tempdir().unwrap();
+        let root = scratch.path();
+        ddo_etl::tree::export_database(&fixture_db(), root).unwrap();
+        let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
+        ddo_etl::icons::copy_data_icons(&fixture, &root.join("icons")).unwrap();
+        ddo_etl::icons::place_enhancement_icons_beside_trees(root).unwrap();
+        std::fs::remove_dir_all(root.join("icons/enhancements")).unwrap();
+        edit(root);
+        let mut db = Connection::open_in_memory().unwrap();
+        ddo_etl::tree::build_from_data(root, &mut db).unwrap();
+        db
+    }
+
     fn fixture_with_a_foreign_option_grant() -> Connection {
         let db = fixture_db();
         db.execute_batch(
@@ -480,19 +494,34 @@ mod tests {
 
     #[test]
     fn rolled_slots_do_not_follow_fitting_augment_grants() {
-        let root = std::env::temp_dir().join(format!("ddo-rolled-grant-{}", std::process::id()));
-        std::fs::create_dir_all(&root).unwrap();
-        ddo_etl::tree::export_database(&fixture_db(), &root).unwrap();
-        let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
-        ddo_etl::icons::copy_data_icons(&fixture, &root.join("icons")).unwrap();
-        ddo_etl::icons::place_enhancement_icons_beside_trees(&root).unwrap();
-        std::fs::remove_dir_all(root.join("icons/enhancements")).unwrap();
-        let path = root.join("packs/shared/augments/ruby/ruby-of-acid-damage.toml");
-        let original = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(path, format!("grants_augment = \"Sun\"\n{original}\n[[slot]]\nslot = \"crafting: variant\"\n"))
+        let db = fixture_with_data_edits(|root| {
+            let path = root.join("packs/shared/augments/ruby/ruby-of-acid-damage.toml");
+            let original = std::fs::read_to_string(&path).unwrap();
+            std::fs::write(
+                path,
+                format!("grants_augment = \"Sun\"\n{original}\n[[slot]]\nslot = \"crafting: variant\"\n"),
+            )
             .unwrap();
-        let mut db = Connection::open_in_memory().unwrap();
-        ddo_etl::tree::build_from_data(&root, &mut db).unwrap();
+        });
+        assert_reachable_slots_agree(&db);
+    }
+
+    #[test]
+    fn augment_sockets_do_not_follow_option_grants() {
+        let db = fixture_with_data_edits(|root| {
+            let item = root.join("packs/unsourced/gear/celestial-emerald-ring.toml");
+            let original = std::fs::read_to_string(&item).unwrap();
+            assert_eq!(original.matches("slot = \"blue\"").count(), 1);
+            std::fs::write(item, original.replace("slot = \"blue\"", "slot = \"blue\"\nset = \"Reach Probe\""))
+                .unwrap();
+            let folder = root.join("packs/unsourced/sockets/blue");
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(
+                folder.join("reach-probe.toml"),
+                "label='blue'\nname='Reach Probe'\n[[option]]\nname='Adds Sun'\n[[option.grant]]\nslot='sun'\n",
+            )
+            .unwrap();
+        });
         assert_reachable_slots_agree(&db);
     }
 

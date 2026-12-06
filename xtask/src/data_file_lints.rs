@@ -386,67 +386,63 @@ pub fn deny_separate_cost_line_readers(api_root: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn source_units<'a>(tokens: &[(usize, &'a str)]) -> Vec<Vec<(usize, &'a str)>> {
-    let mut units = Vec::new();
-    let mut outside = Vec::new();
+struct SlotReadSite {
+    path: &'static str,
+    fields: &'static [&'static str],
+    tables: &'static [&'static str],
+    purpose: &'static str,
+}
+
+const RAW_SLOT_FIELDS: &[&str] = &["family", "variant", "is_rolled_on_drop"];
+const SLOT_CHOICE_TABLES: &[&str] = &[
+    "augment_slots",
+    "socket_options",
+    "crafting_recipe_groups",
+    "crafting_recipes",
+    "crafting_recipe_augments",
+    "crafting_recipe_set_options",
+];
+const SLOT_READ_SITES: &[SlotReadSite] = &[
+    SlotReadSite { path: "routes/v1/mod.rs", fields: &["family"], tables: &[], purpose: "The API introduction describes effect families; it contains no classification or SQL." },
+    SlotReadSite { path: "routes/v1/items/slot_choices.rs", fields: &[], tables: SLOT_CHOICE_TABLES, purpose: "The sole declaration and readers of slot choice paths." },
+    SlotReadSite { path: "db.rs", fields: &["family", "variant"], tables: &["crafting_recipe_groups"], purpose: "The shared slot metadata builder passes through labels and group names, and reads kind from the model view." },
+    SlotReadSite { path: "routes/v1/items.rs", fields: &["family", "variant"], tables: &["crafting_recipe_groups", "crafting_recipes", "crafting_recipe_augments"], purpose: "Slot vocabulary filters and slot-type detail metadata; choices are delegated to slot_choices." },
+    SlotReadSite { path: "routes/v1/augments.rs", fields: &["family"], tables: &["augment_slots", "crafting_recipe_augments", "crafting_recipes"], purpose: "Augment row metadata, fitting labels and recipe provenance; slot membership uses the declared paths." },
+    SlotReadSite { path: "routes/v1/socket_option_sets.rs", fields: &["variant"], tables: &["socket_options", "crafting_recipe_groups", "crafting_recipes", "crafting_recipe_set_options"], purpose: "Option records and their prices, addressed by the choices reader or option-set identity." },
+    SlotReadSite { path: "routes/v1/crafting.rs", fields: &["family", "variant"], tables: &["crafting_recipe_groups", "crafting_recipes", "crafting_recipe_augments", "crafting_recipe_set_options", "socket_options"], purpose: "Crafting system records, recipes, outputs and stations; slot choices are delegated." },
+    SlotReadSite { path: "routes/v1/cost_lines.rs", fields: &[], tables: &["crafting_recipes", "crafting_recipe_groups"], purpose: "The shared cost-line reader locates recipe and group owners." },
+    SlotReadSite { path: "routes/v1/version.rs", fields: &[], tables: &["crafting_recipes", "crafting_recipe_groups"], purpose: "Dataset row counts, without slot joins." },
+    SlotReadSite { path: "routes/v1/bonuses.rs", fields: &["family"], tables: &[], purpose: "Effect-carrier augment family metadata, unrelated to slot classification." },
+    SlotReadSite { path: "routes/v1/quests.rs", fields: &["family"], tables: &[], purpose: "Loot augment family metadata, unrelated to slot classification." },
+    SlotReadSite { path: "routes/v1/response_schemas.rs", fields: &["family", "variant"], tables: &[], purpose: "Schema declarations for metadata fields, with no queries or classification." },
+    SlotReadSite { path: "routes/v1/vocabularies.rs", fields: &["variant"], tables: &[], purpose: "Vocabulary macro variant identifiers, with no slot classification." },
+];
+
+fn production_tokens(source: &str) -> Vec<(usize, &str)> {
+    let tokens = code_tokens(source);
+    let mut result = Vec::new();
     let mut index = 0;
     while index < tokens.len() {
-        if tokens[index].1 != "fn" {
-            outside.push(tokens[index]);
-            index += 1;
-            continue;
-        }
-        let start = index;
-        while index < tokens.len() && tokens[index].1 != "{" {
-            index += 1;
-        }
-        let mut depth = 0;
-        while index < tokens.len() {
-            match tokens[index].1 {
-                "{" => depth += 1,
-                "}" => depth -= 1,
-                _ => {}
+        if tokens
+            .get(index..index + 10)
+            .is_some_and(|head| is_test_attribute(&head[..7]) && head[7].1 == "mod" && head[9].1 == "{")
+        {
+            index += 10;
+            let mut depth = 1;
+            while index < tokens.len() && depth > 0 {
+                match tokens[index].1 {
+                    "{" => depth += 1,
+                    "}" => depth -= 1,
+                    _ => {}
+                }
+                index += 1;
             }
+        } else {
+            result.push(tokens[index]);
             index += 1;
-            if depth == 0 {
-                break;
-            }
-        }
-        units.push(tokens[start..index].to_vec());
-    }
-    let mut declarations = std::collections::BTreeMap::new();
-    for (index, (_, token)) in outside.iter().enumerate() {
-        if matches!(*token, "const" | "static") {
-            let declaration =
-                outside[index..].iter().take_while(|(_, token)| *token != ";").copied().collect::<Vec<_>>();
-            if let Some((_, name)) = declaration.get(1) {
-                declarations.insert(*name, declaration);
-            }
         }
     }
-    for unit in &mut units {
-        let mut expanded = BTreeSet::new();
-        loop {
-            let dependencies = unit
-                .iter()
-                .filter_map(|(_, token)| declarations.get(token).map(|definition| (*token, definition)))
-                .filter(|(name, _)| !expanded.contains(name))
-                .collect::<Vec<_>>();
-            if dependencies.is_empty() {
-                break;
-            }
-            let additions = dependencies
-                .into_iter()
-                .flat_map(|(name, definition)| {
-                    expanded.insert(name);
-                    definition.iter().copied()
-                })
-                .collect::<Vec<_>>();
-            unit.extend(additions);
-        }
-    }
-    units.push(outside);
-    units
+    result
 }
 
 fn sql_words(text: &str) -> Vec<String> {
@@ -457,7 +453,6 @@ fn sql_words(text: &str) -> Vec<String> {
 }
 
 pub fn deny_separate_slot_choice_readers(api_root: &Path) -> anyhow::Result<()> {
-    let owner = api_root.join("routes/v1/items/slot_choices.rs");
     let mut findings = Vec::new();
     for entry in WalkDir::new(api_root) {
         let entry = entry?;
@@ -466,95 +461,47 @@ pub fn deny_separate_slot_choice_readers(api_root: &Path) -> anyhow::Result<()> 
             continue;
         }
         let source = std::fs::read_to_string(path)?;
-        let tokens = code_tokens(&source);
-        let tests_start = test_code_start(&tokens, false);
-        let production = tokens.into_iter().take_while(|(offset, _)| *offset < tests_start).collect::<Vec<_>>();
-        for unit in source_units(&production) {
-            let literals = unit.iter().filter_map(|(_, token)| decoded_string_literal(token)).collect::<Vec<_>>();
-            let sql = literals.join(" ");
-            let words = sql_words(&sql).into_iter().chain(sql_words(&literals.join(""))).collect::<BTreeSet<_>>();
-            let offset = unit.first().map_or(0, |token| token.0);
-            let line = source[..offset].matches('\n').count() + 1;
-            let raw_fields = ["family", "variant", "qualifier", "label"];
-            let statements = unit.split(|(_, token)| *token == ";").collect::<Vec<_>>();
-            let reads_raw = |statement: &[(usize, &str)], bindings: &BTreeSet<&str>| {
-                statement.iter().any(|(_, token)| {
-                    bindings.contains(token)
-                        || decoded_string_literal(token).is_some_and(|literal| raw_fields.contains(&literal.as_str()))
-                }) || statement.windows(2).any(|pair| pair[0].1 == "." && raw_fields.contains(&pair[1].1))
+        let tokens = production_tokens(&source);
+        let site = SLOT_READ_SITES.iter().find(|site| path == api_root.join(site.path));
+        let mut words = std::collections::BTreeMap::new();
+        let mut literals = String::new();
+        for (offset, token) in tokens {
+            let text = decoded_string_literal(token);
+            if let Some(text) = &text {
+                literals.push_str(text);
+            }
+            for word in sql_words(text.as_deref().unwrap_or(token)) {
+                words.entry(word).or_insert(offset);
+            }
+        }
+        for word in sql_words(&literals) {
+            words.entry(word).or_insert(0);
+        }
+        for (protected, field) in
+            RAW_SLOT_FIELDS.iter().map(|name| (*name, true)).chain(SLOT_CHOICE_TABLES.iter().map(|name| (*name, false)))
+        {
+            let Some(offset) = words.get(protected) else {
+                continue;
             };
-            let mut bindings = BTreeSet::new();
-            loop {
-                let previous = bindings.len();
-                for statement in &statements {
-                    for (index, _) in statement.iter().enumerate().filter(|(_, (_, token))| *token == "let") {
-                        let declaration = &statement[index + 1..];
-                        let binding = declaration.iter().position(|(_, token)| *token != "mut");
-                        let name = binding.and_then(|index| {
-                            let name = declaration[index].1;
-                            (name.chars().all(|letter| letter.is_ascii_alphanumeric() || letter == '_')
-                                && declaration.get(index + 1).is_some_and(|(_, token)| matches!(*token, "=" | ":")))
-                            .then_some(name)
-                        });
-                        let value = declaration
-                            .iter()
-                            .position(|(_, token)| *token == "=")
-                            .map(|index| &declaration[index + 1..]);
-                        if let (Some(name), Some(value)) = (name, value) {
-                            if !value.iter().any(|(_, token)| *token == "json") && reads_raw(value, &bindings) {
-                                bindings.insert(name);
-                            }
-                        }
-                    }
-                }
-                if bindings.len() == previous {
-                    break;
-                }
+            if site.is_some_and(
+                |site| if field { site.fields.contains(&protected) } else { site.tables.contains(&protected) },
+            ) {
+                continue;
             }
-            let tests_raw_field = statements.iter().any(|statement| {
-                let compares = statement
-                    .iter()
-                    .any(|(_, token)| matches!(*token, "contains" | "starts_with" | "ends_with" | "match"))
-                    || statement.windows(2).any(|pair| matches!((pair[0].1, pair[1].1), ("=", "=") | ("!", "=")));
-                reads_raw(statement, &bindings) && compares
-            });
-            let sql_tokens = sql.to_ascii_lowercase().replace(['(', ')', ','], " ");
-            let sql_tokens = sql_tokens.replace('=', " = ");
-            let sql_tokens = sql_tokens.split_whitespace().collect::<Vec<_>>();
-            let tests_sql_field = sql_tokens.windows(3).any(|parts| {
-                raw_fields.contains(&parts[0].rsplit('.').next().unwrap_or_default())
-                    && matches!(parts[1], "=" | "in" | "like" | "<>" | "!=")
-                    && !parts[2].starts_with('?')
-            });
-            let raw_classification = literals.iter().any(|literal| {
-                literal == "standard" || literal.contains("'standard'") || literal.contains("is_rolled_on_drop")
-            });
-            if raw_classification || tests_raw_field || tests_sql_field {
-                findings.push(format!(
-                    "{}:{line}: read slot kinds through slot_type_kinds or item_slot_kinds",
-                    path.display()
-                ));
-            }
-            if path != owner
-                && words.contains("item_augment_slots")
-                && words.iter().any(|table| {
-                    matches!(
-                        table.as_str(),
-                        "augment_slots"
-                            | "crafting_recipe_groups"
-                            | "crafting_recipes"
-                            | "crafting_recipe_augments"
-                            | "crafting_recipe_set_options"
-                            | "socket_options"
-                    )
-                })
-            {
-                findings.push(format!("{}:{line}: read socket choices through items/slot_choices.rs", path.display()));
-            }
+            let line = source[..*offset].matches('\n').count() + 1;
+            let rule = if field {
+                "read slot kinds through slot_type_kinds or item_slot_kinds"
+            } else {
+                "read socket choices through items/slot_choices.rs"
+            };
+            let purpose = site.map_or("No raw slot readers are declared for this module.", |site| site.purpose);
+            findings
+                .push(format!("{}:{line}: {rule}; {protected} has no declared reader here. {purpose}", path.display()));
         }
     }
     if !findings.is_empty() {
         findings.sort();
+        findings.dedup();
         bail!("{}", findings.join("\n"));
     }
     Ok(())
@@ -913,6 +860,77 @@ mod tests {
         std::fs::copy(&owner, &second_copy).unwrap();
         let error = deny_separate_cost_line_readers(root.path()).unwrap_err().to_string();
         assert!(error.contains("copy/routes/v1/cost_lines.rs"), "{error}");
+    }
+
+    #[test]
+    fn slot_guards_reject_every_spelling_and_file_boundary() {
+        let cases: &[(&str, &[(&str, &str)])] = &[
+            (
+                "colour list through matches!",
+                &[("copied.rs", r#"fn copied(row: serde_json::Value) -> bool { matches!(row["variant"].as_str(), Some("blue" | "green")) }"#)],
+            ),
+            (
+                "colour list bound as SQL parameters",
+                &[("copied.rs", r#"fn copied(db: &rusqlite::Connection) -> rusqlite::Result<i64> { db.query_row("SELECT COUNT(*) FROM augment_slot_types WHERE variant IN (?1, ?2)", ["blue", "green"], |row| row.get(0)) }"#)],
+            ),
+            (
+                "family compared with eq",
+                &[("copied.rs", r#"fn copied(row: serde_json::Value) -> bool { row["family"].as_str().eq(&Some("crafting")) }"#)],
+            ),
+            (
+                "join split across a helper function",
+                &[("copied.rs", r#"fn base() -> &'static str { "SELECT socket.item_id FROM item_augment_slots socket" } fn copied() -> String { format!("{} JOIN socket_options choice ON choice.set_id=socket.option_set_id", base()) }"#)],
+            ),
+            (
+                "join split across two files",
+                &[
+                    ("a.rs", r#"pub(crate) const BASE: &str = "SELECT socket.item_id FROM item_augment_slots socket";"#),
+                    ("b.rs", r#"fn copied() -> String { format!("{} JOIN augment_slots fits ON fits.slot_id=socket.slot_id", super::a::BASE) }"#),
+                ],
+            ),
+            (
+                "choices of reachable slots",
+                &[("copied.rs", r#"const SQL: &str = "SELECT reach.item_id, fits.augment_id FROM item_reachable_slot_types reach JOIN augment_slots fits ON fits.slot_id=reach.slot_id";"#)],
+            ),
+            (
+                "production code after a cfg(test) item",
+                &[("copied.rs", "#[cfg(test)]\nfn helper() {}\nfn copied() -> &'static str { \"SELECT id FROM augment_slot_types WHERE family='standard'\" }")],
+            ),
+        ];
+        let mut accepted = Vec::new();
+        for (name, files) in cases {
+            let root = tempfile::tempdir().unwrap();
+            for (file, source) in *files {
+                std::fs::write(root.path().join(file), source).unwrap();
+            }
+            match deny_separate_slot_choice_readers(root.path()) {
+                Ok(()) => {
+                    println!("ACCEPTED: {name}");
+                    accepted.push(*name);
+                }
+                Err(error) => println!("REJECTED: {name}: {}", error.to_string().lines().next().unwrap_or_default()),
+            }
+        }
+        assert!(accepted.is_empty(), "slot ownership bypasses accepted: {accepted:?}");
+    }
+
+    #[test]
+    fn slot_guards_scan_production_after_balanced_test_modules() {
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("reader.rs");
+        let tests = r#"#[cfg(test)] mod tests { fn probe() { let _ = "SELECT * FROM item_reachable_slot_types JOIN augment_slots ON 1 WHERE variant='blue'"; if true {} } }"#;
+        let reads_kind = r#"fn kind() -> &'static str { "SELECT kind FROM slot_type_kinds" }"#;
+        for module in ["tests", "vocabulary_filter_tests"] {
+            let tests = tests.replace("mod tests", &format!("mod {module}"));
+            std::fs::write(&source, format!("{tests}\n{reads_kind}")).unwrap();
+            deny_separate_slot_choice_readers(root.path()).unwrap();
+        }
+        std::fs::write(
+            &source,
+            format!("{tests}\nfn production() -> &'static str {{ \"SELECT variant FROM augment_slot_types\" }}"),
+        )
+        .unwrap();
+        assert!(deny_separate_slot_choice_readers(root.path()).is_err(), "production after mod tests must be checked");
     }
 
     #[test]

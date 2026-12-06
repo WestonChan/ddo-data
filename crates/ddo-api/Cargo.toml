@@ -27,6 +27,7 @@ utoipa-axum = "0.3"
 utoipa-scalar = { version = "0.4", features = ["axum"] }
 
 [dev-dependencies]
+tempfile = "3"
 ddo-etl = { path = "../ddo-etl" }
 http-body-util = "0.1"
 rusqlite = { workspace = true, features = ["trace", "column_metadata", "hooks"] }
