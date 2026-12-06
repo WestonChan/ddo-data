@@ -2641,19 +2641,18 @@ async fn matched_slot_choices_use_served_set_names() {
         for item in page["items"].as_array().unwrap() {
             for socket in item_slots(&item["matched"]) {
                 let first = &socket["first"];
-                if let Some(slug) = first["set_slug"].as_str() {
-                    let (status, _, set) = get_from_router(&router, &format!("/v1/sets/{slug}")).await;
+                let sets = first["matched"]["sets"].as_array().unwrap();
+                for matched_set in sets {
+                    let (status, _, set) =
+                        get_from_router(&router, &format!("/v1/sets/{}", matched_set["slug"].as_str().unwrap())).await;
                     assert_eq!(status, StatusCode::OK, "{set}");
-                    assert_eq!(
-                        first.get("set_name"),
-                        Some(&set["name"]),
-                        "matched set name must equal its detail: {first}"
-                    );
+                    for field in ["id", "slug", "name"] {
+                        assert_eq!(matched_set[field], set[field], "matched set must equal its detail: {first}");
+                    }
                     matched_kinds.insert(first["kind"].as_str().unwrap().to_string());
-                } else {
-                    assert_eq!(first.get("set_name"), Some(&Value::Null), "no matching set: {first}");
-                    saw_no_set = true;
                 }
+                saw_no_set |= sets.is_empty();
+                assert!(first.get("set_slug").is_none() && first.get("set_name").is_none());
             }
         }
     }
@@ -2746,6 +2745,7 @@ async fn item_match_pages_and_fallbacks_agree_for_every_fixture_item_and_slot_ki
 #[tokio::test]
 async fn slot_matches_deduplicate_paths_and_include_recipe_yields_that_do_not_fit() {
     let path = "/v1/items?slug=gravekeepers-docent&bonus=Healing%20Amplification&include_crafting=true";
+    let mut previous = None;
     for state in [
         fixture_state(),
         fixture_state_with_sql(
@@ -2759,6 +2759,9 @@ async fn slot_matches_deduplicate_paths_and_include_recipe_yields_that_do_not_fi
         assert_eq!(slots.len(), 1, "{page}");
         assert_eq!(slots[0]["count"], 2, "heroic and legendary converters, each once: {page}");
         assert_eq!(slots[0]["first"]["slug"], "melancholic-converter-heroic");
+        for field in ["effects","sets","set_tiers"] { assert!(slots[0]["first"]["matched"][field].is_array()); }
+        if let Some(previous) = previous { assert_eq!(page["items"][0]["matched"],previous); }
+        previous = Some(page["items"][0]["matched"].clone());
     }
 }
 
@@ -6573,8 +6576,96 @@ async fn augments_match_bonuses_with_effect_positions() {
             .collect::<Vec<_>>();
         assert!(!expected.is_empty(), "{row}");
         assert_eq!(row["matched"]["effects"], serde_json::json!(expected));
-        assert_eq!(row["matched"]["set"], Value::Null);
+        assert_eq!(row["matched"]["sets"], serde_json::json!([]));
+        assert_eq!(row["matched"]["set_tiers"], serde_json::json!([]));
     }
+}
+
+#[tokio::test]
+async fn choice_evidence_separates_selected_sets_from_bonus_tiers() {
+    let router = app(AppState::open(authored_db_path()).unwrap());
+    let (_, _, ethereal) = get_from_router(&router, "/v1/sets/ethereal").await;
+    let (_, _, dominion) = get_from_router(&router, "/v1/sets/dominion").await;
+    let reference = |set: &Value| serde_json::json!({"id":set["id"],"slug":set["slug"],"name":set["name"]});
+    let (status, _, page) = get_from_router(
+        &router,
+        "/v1/augments?set=Ethereal&bonus=Spell%20Point%20Augment%20Scaling&include_set_bonuses=true&q=electric",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert_eq!(page["total"], 3);
+    let expected_tiers = dominion["tiers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|tier| {
+            let effects = tier["effects"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .enumerate()
+                .filter(|(_, line)| line["name"] == "Spell Point Augment Scaling")
+                .map(|(position, _)| position)
+                .collect::<Vec<_>>();
+            (!effects.is_empty())
+                .then(|| serde_json::json!({"set_slug":"dominion","tier":tier["equipped_count"],"effects":effects}))
+        })
+        .collect::<Vec<_>>();
+    assert!(!expected_tiers.is_empty());
+    for row in page["augments"].as_array().unwrap() {
+        assert_eq!(
+            row["matched"]["sets"],
+            serde_json::json!([reference(&ethereal)]),
+            "selected sets must answer only the set filter: {row}"
+        );
+        assert_eq!(row["matched"]["set_tiers"], serde_json::json!(expected_tiers));
+        assert!(row["matched"].get("set").is_none());
+    }
+}
+
+#[tokio::test]
+async fn choice_evidence_keeps_every_selected_set_in_name_order() {
+    let router = app(AppState::open(authored_db_path()).unwrap());
+    let (_, _, ethereal) = get_from_router(&router, "/v1/sets/ethereal").await;
+    let (_, _, dominion) = get_from_router(&router, "/v1/sets/dominion").await;
+    let reference = |set: &Value| serde_json::json!({"id":set["id"],"slug":set["slug"],"name":set["name"]});
+    let (status, _, both) =
+        get_from_router(&router, "/v1/augments?set=Ethereal&set=Dominion&set_match=all&q=electric").await;
+    assert_eq!(status, StatusCode::OK, "{both}");
+    assert_eq!(both["total"], 3);
+    for row in both["augments"].as_array().unwrap() {
+        assert_eq!(row["matched"]["sets"], serde_json::json!([reference(&dominion), reference(&ethereal)]));
+        assert_eq!(row["matched"]["set_tiers"], serde_json::json!([]));
+    }
+}
+
+#[tokio::test]
+async fn every_match_surface_uses_the_shared_evidence_schema() {
+    fn has_reference(value: &Value, reference: &str) -> bool {
+        match value {
+            Value::Object(fields) => {
+                fields.get("$ref").and_then(Value::as_str) == Some(reference)
+                    || fields.values().any(|child| has_reference(child, reference))
+            }
+            Value::Array(rows) => rows.iter().any(|child| has_reference(child, reference)),
+            _ => false,
+        }
+    }
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let schemas = &spec["components"]["schemas"];
+    let reference = "#/components/schemas/MatchEvidence";
+    for owner in ["MatchedAugment", "MatchedOption", "ItemMatch", "MatchedSlotChoice"] {
+        assert!(has_reference(&schemas[owner], reference), "{owner} must reference MatchEvidence");
+    }
+    for variant in schemas["MatchedSlotChoice"]["oneOf"].as_array().unwrap() {
+        assert_eq!(variant["properties"]["matched"]["$ref"], reference, "every first-choice kind shares evidence");
+    }
+    for field in ["effects", "sets", "set_tiers"] {
+        assert!(schemas["MatchEvidence"]["required"].as_array().unwrap().contains(&serde_json::json!(field)));
+    }
+    assert!(has_reference(&schemas["MatchEvidence"]["properties"]["sets"], "#/components/schemas/EntityReference"));
+    assert!(schemas.get("ChoiceMatch").is_none());
+    assert!(schemas.get("MatchedChoiceSet").is_none());
 }
 
 #[tokio::test]
@@ -6688,6 +6779,8 @@ async fn random_effects_match_granted_set_tiers_only_when_enabled() {
         std::fs::write(path, format!("{original}\n[[option.set]]\nset = 'Perfect Silence'\n")).unwrap();
     });
     let router = app(state);
+    let (_, _, set) = get_from_router(&router, "/v1/sets/perfect-silence").await;
+    let reference = serde_json::json!({"id":set["id"],"slug":set["slug"],"name":set["name"]});
     for (filter, count) in [
         ("bonus=Sneak%20Attack%20Dice", 0),
         ("bonus=Sneak%20Attack%20Dice&include_set_bonuses=false", 0),
@@ -6699,10 +6792,18 @@ async fn random_effects_match_granted_set_tiers_only_when_enabled() {
         assert_eq!(page["total"], count, "{filter}: {page}");
         if count == 1 {
             assert_eq!(page["random_effects"][0]["matched"]["effects"], serde_json::json!([]));
-            assert_eq!(
-                page["random_effects"][0]["matched"]["set"],
-                serde_json::json!({"slug":"perfect-silence","name":"Perfect Silence"})
-            );
+            let matched = &page["random_effects"][0]["matched"];
+            if filter.starts_with("set=") {
+                assert_eq!(matched["sets"], serde_json::json!([reference]));
+                assert_eq!(matched["set_tiers"], serde_json::json!([]));
+            } else {
+                assert_eq!(matched["sets"], serde_json::json!([]));
+                let tiers = matched["set_tiers"].as_array().unwrap();
+                assert!(!tiers.is_empty());
+                assert!(tiers.iter().all(
+                    |tier| tier["set_slug"] == "perfect-silence" && !tier["effects"].as_array().unwrap().is_empty()
+                ));
+            }
         }
     }
 }
@@ -6725,7 +6826,7 @@ fn slot_choice_identity(row: &Value) -> String {
 }
 
 fn slot_choice_first(row: &Value) -> Value {
-    let mut first = serde_json::json!({"kind":if row.get("slug").is_some(){"augment"}else{"option"},"name":row["name"],"set_slug":row["matched"]["set"]["slug"],"set_name":row["matched"]["set"]["name"]});
+    let mut first = serde_json::json!({"kind":if row.get("slug").is_some(){"augment"}else{"option"},"name":row["name"],"matched":row["matched"]});
     if row.get("slug").is_some() {
         first["slug"] = row["slug"].clone();
     } else {
@@ -6735,9 +6836,52 @@ fn slot_choice_first(row: &Value) -> Value {
     first
 }
 
+fn union_match_evidence(target: &mut Value, source: &Value, names: &std::collections::BTreeMap<String, String>) {
+    let positions = |a: &Value, b: &Value| {
+        a.as_array()
+            .unwrap()
+            .iter()
+            .chain(b.as_array().unwrap())
+            .map(|position| position.as_i64().unwrap())
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    target["effects"] = serde_json::json!(positions(&target["effects"], &source["effects"]));
+    let mut sets = target["sets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .chain(source["sets"].as_array().unwrap())
+        .map(|set| (set["id"].as_i64().unwrap(), set.clone()))
+        .collect::<std::collections::BTreeMap<_, _>>()
+        .into_values()
+        .collect::<Vec<_>>();
+    sets.sort_by_key(|set| (set["name"].as_str().unwrap().to_string(), set["slug"].as_str().unwrap().to_string()));
+    target["sets"] = serde_json::json!(sets);
+    let mut tiers = std::collections::BTreeMap::<(String, i64), Value>::new();
+    for tier in target["set_tiers"].as_array().unwrap().iter().chain(source["set_tiers"].as_array().unwrap()) {
+        let row = tiers
+            .entry((tier["set_slug"].as_str().unwrap().to_string(), tier["tier"].as_i64().unwrap()))
+            .or_insert_with(|| tier.clone());
+        row["effects"] = serde_json::json!(positions(&row["effects"], &tier["effects"]));
+    }
+    let mut tiers = tiers.into_values().collect::<Vec<_>>();
+    tiers.sort_by_key(|tier| {
+        let slug = tier["set_slug"].as_str().unwrap();
+        (names[slug].clone(), slug.to_string(), tier["tier"].as_i64().unwrap())
+    });
+    target["set_tiers"] = serde_json::json!(tiers);
+}
+
 async fn assert_slot_lists_agree_with_item_matches(kind: &str, collection: &str) {
     let router = app(fixture_state());
     let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let set_names = db
+        .prepare("SELECT slug,name FROM set_bonuses")
+        .unwrap()
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<std::collections::BTreeMap<_, _>>>()
+        .unwrap();
     let mut statement = db.prepare("SELECT i.slug,s.sort_order,t.label,system.slug,options.slug,s.slot_id,s.option_set_id FROM items i JOIN item_augment_slots s ON s.item_id=i.id JOIN slot_type_kinds k ON k.slot_id=s.slot_id JOIN augment_slot_types t ON t.id=s.slot_id LEFT JOIN crafting_systems system ON system.id=k.crafting_system_id LEFT JOIN socket_option_sets options ON options.id=s.option_set_id WHERE NOT i.is_legacy AND k.kind=?1 ORDER BY i.slug,s.sort_order").unwrap();
     let raw = statement
         .query_map([kind], |row| {
@@ -6840,13 +6984,11 @@ async fn assert_slot_lists_agree_with_item_matches(kind: &str, collection: &str)
                                                 let existing = contributors
                                                     .entry(slot_choice_identity(row))
                                                     .or_insert_with(|| row.clone());
-                                                if row["matched"]["set"]["slug"].as_str().is_some_and(|slug| {
-                                                    existing["matched"]["set"]["slug"]
-                                                        .as_str()
-                                                        .is_none_or(|prior| slug < prior)
-                                                }) {
-                                                    existing["matched"]["set"] = row["matched"]["set"].clone();
-                                                }
+                                                union_match_evidence(
+                                                    &mut existing["matched"],
+                                                    &row["matched"],
+                                                    &set_names,
+                                                );
                                             }
                                         }
                                         let mut contributors = contributors.into_values().collect::<Vec<_>>();

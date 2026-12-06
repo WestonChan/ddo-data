@@ -54,7 +54,8 @@
         "effects": [
           0
         ],
-        "set": null
+        "set_tiers": [],
+        "sets": []
       },
       "min_level": null,
       "name": "Sapphire of False Life",

@@ -2,6 +2,7 @@ use super::slot_choices::{any_of, ChoiceMatches, SlotChoiceScope};
 use crate::db::sql_integer_list;
 use crate::effect_names::resolve_effect_name;
 use crate::error::ApiError;
+use crate::routes::v1::response_schemas::EntityReference;
 use ddo_model::enums::EffectOwner;
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::{json, Value};
@@ -202,14 +203,49 @@ impl EffectMatch {
     }
 }
 
-struct MatchEvidence {
-    effect: Option<EffectMatch>,
-    sets: BTreeMap<i64, String>,
-    tiers: BTreeMap<i64, BTreeSet<i64>>,
-    choices: ChoiceMatches,
+#[derive(Clone, Default)]
+pub(super) struct MatchEvidence {
+    pub(super) effects: BTreeSet<i64>,
+    sets: BTreeMap<i64, EntityReference>,
+    tiers: BTreeMap<(i64, i64), TierEvidence>,
+}
+
+#[derive(Clone)]
+struct TierEvidence {
+    set: EntityReference,
+    tier: i64,
+    effects: BTreeSet<i64>,
 }
 
 impl MatchEvidence {
+    pub(super) fn extend(&mut self, other: &Self) {
+        self.effects.extend(&other.effects);
+        self.sets.extend(other.sets.iter().map(|(&id, set)| (id, set.clone())));
+        for (&key, tier) in &other.tiers {
+            self.tiers.entry(key).or_insert_with(|| tier.clone()).effects.extend(&tier.effects);
+        }
+    }
+
+    pub(super) fn as_json(&self) -> Value {
+        let mut sets = self.sets.values().collect::<Vec<_>>();
+        sets.sort_by_key(|set| (&set.name, &set.slug));
+        let mut tiers = self.tiers.values().collect::<Vec<_>>();
+        tiers.sort_by_key(|tier| (&tier.set.name, &tier.set.slug, tier.tier));
+        let tiers = tiers
+            .into_iter()
+            .map(|tier| json!({"set_slug":tier.set.slug,"tier":tier.tier,"effects":tier.effects}))
+            .collect::<Vec<_>>();
+        json!({"effects":self.effects,"sets":sets,"set_tiers":tiers})
+    }
+}
+
+struct FilterMatch {
+    effect: Option<EffectMatch>,
+    sets: BTreeMap<i64, MatchEvidence>,
+    choices: ChoiceMatches,
+}
+
+impl FilterMatch {
     fn condition(&self, scope: SlotChoiceScope) -> String {
         let mut conditions = scope.items_whose_slots_take(&self.choices);
         if let Some(effect) = &self.effect {
@@ -233,10 +269,10 @@ impl MatchEvidence {
 }
 
 pub(in crate::routes::v1) struct ItemMatches {
-    bonus: Vec<MatchEvidence>,
+    bonus: Vec<FilterMatch>,
     bonus_all: bool,
     set_all: bool,
-    sets: Vec<MatchEvidence>,
+    sets: Vec<FilterMatch>,
     pub(super) scope: SlotChoiceScope,
     pub(super) choices: ChoiceMatches,
 }
@@ -262,13 +298,16 @@ impl ItemMatches {
         let mut result =
             Self { bonus: Vec::new(), bonus_all, set_all, sets: Vec::new(), scope, choices: ChoiceMatches::default() };
         for name in sets {
-            let (id, slug) = db.query_row("SELECT id,slug FROM set_bonuses WHERE name=?1", [name], |row| {
-                Ok((row.get(0)?, row.get(1)?))
+            let set = db.query_row("SELECT id,slug,name FROM set_bonuses WHERE name=?1", [name], |row| {
+                Ok(EntityReference { id: row.get(0)?, slug: row.get(1)?, name: row.get(2)? })
             })?;
-            let sets = BTreeMap::from([(id, slug)]);
+            let sets = BTreeMap::from([(
+                set.id,
+                MatchEvidence { sets: BTreeMap::from([(set.id, set)]), ..MatchEvidence::default() },
+            )]);
             let choices = ChoiceMatches::in_sets(db, &sets, scope)?;
             result.choices.extend(&choices);
-            result.sets.push(MatchEvidence { effect: None, sets, tiers: BTreeMap::new(), choices });
+            result.sets.push(FilterMatch { effect: None, sets, choices });
         }
         for name in bonuses {
             let effect = EffectMatch::resolve(db, &name.0)?;
@@ -277,15 +316,22 @@ impl ItemMatches {
             } else {
                 BTreeMap::new()
             };
-            let mut sets = BTreeMap::new();
+            let mut sets = BTreeMap::<i64, MatchEvidence>::new();
             if !tiers.is_empty() {
                 let ids = sql_integer_list(&tiers.keys().copied().collect::<Vec<_>>());
-                let sql = format!("SELECT DISTINCT s.id,s.slug FROM set_bonus_tiers t JOIN set_bonuses s ON s.id=t.set_id WHERE t.id IN ({ids})");
-                for row in
-                    db.prepare(&sql)?.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))?
-                {
-                    let (id, slug) = row?;
-                    sets.insert(id, slug);
+                let sql = format!("SELECT s.id,s.slug,s.name,t.id,t.equipped_count FROM set_bonus_tiers t JOIN set_bonuses s ON s.id=t.set_id WHERE t.id IN ({ids})");
+                for row in db.prepare(&sql)?.query_map([], |row| {
+                    Ok((
+                        EntityReference { id: row.get(0)?, slug: row.get(1)?, name: row.get(2)? },
+                        row.get::<_, i64>(3)?,
+                        row.get::<_, i64>(4)?,
+                    ))
+                })? {
+                    let (set, id, tier) = row?;
+                    sets.entry(set.id)
+                        .or_default()
+                        .tiers
+                        .insert((set.id, tier), TierEvidence { set, tier, effects: tiers[&id].clone() });
                 }
             }
             let mut choices = ChoiceMatches::in_sets(db, &sets, scope)?;
@@ -293,7 +339,7 @@ impl ItemMatches {
                 choices.add_effects(db, &effect, scope)?;
             }
             result.choices.extend(&choices);
-            result.bonus.push(MatchEvidence { effect: Some(effect), sets, tiers, choices });
+            result.bonus.push(FilterMatch { effect: Some(effect), sets, choices });
         }
         Ok(result)
     }
@@ -327,42 +373,34 @@ impl ItemMatches {
             return Ok(());
         }
         let ids = rows.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
-        let mut effects = BTreeMap::<i64, BTreeSet<i64>>::new();
-        let mut tiers = BTreeMap::<i64, BTreeSet<i64>>::new();
+        let mut evidence = BTreeMap::<i64, MatchEvidence>::new();
         for entry in &self.bonus {
             for (owner, positions) in entry.effect.as_ref().unwrap().positions(db, EffectOwner::Item, Some(&ids))? {
-                effects.entry(owner).or_default().extend(positions);
-            }
-            for (&tier, positions) in &entry.tiers {
-                tiers.entry(tier).or_default().extend(positions);
+                evidence.entry(owner).or_default().effects.extend(positions);
             }
         }
-        let selected = self.sets.iter().flat_map(|entry| entry.sets.keys().copied()).collect::<BTreeSet<_>>();
-        let mut member_sets = BTreeMap::<i64, BTreeSet<String>>::new();
-        let mut member_tiers = BTreeMap::<i64, Vec<Value>>::new();
-        let sql = format!("SELECT m.item_id,s.id,s.slug,t.id,t.equipped_count FROM set_bonus_items m JOIN set_bonuses s ON s.id=m.set_id LEFT JOIN set_bonus_tiers t ON t.set_id=s.id WHERE m.item_id IN ({}) ORDER BY m.item_id,s.slug,t.equipped_count",sql_integer_list(&ids));
-        for row in db.prepare(&sql)?.query_map([], |row| {
-            Ok((
-                row.get::<_, i64>(0)?,
-                row.get::<_, i64>(1)?,
-                row.get::<_, String>(2)?,
-                row.get::<_, Option<i64>>(3)?,
-                row.get::<_, Option<i64>>(4)?,
-            ))
-        })? {
-            let (item, set, slug, tier, count) = row?;
-            if selected.contains(&set) {
-                member_sets.entry(item).or_default().insert(slug.clone());
+        let mut sets = BTreeMap::<i64, MatchEvidence>::new();
+        for entry in self.bonus.iter().chain(&self.sets) {
+            for (&id, matched) in &entry.sets {
+                sets.entry(id).or_default().extend(matched);
             }
-            if let Some(positions) = tier.and_then(|tier| tiers.get(&tier)) {
-                member_tiers.entry(item).or_default().push(json!({"set_slug":slug,"tier":count,"effects":positions}));
+        }
+        if !sets.is_empty() {
+            let sql = format!(
+                "SELECT item_id,set_id FROM set_bonus_items WHERE item_id IN ({}) AND set_id IN ({})",
+                sql_integer_list(&ids),
+                sql_integer_list(&sets.keys().copied().collect::<Vec<_>>())
+            );
+            for row in db.prepare(&sql)?.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)))? {
+                let (item, set) = row?;
+                evidence.entry(item).or_default().extend(&sets[&set]);
             }
         }
         let mut sockets = self.scope.matched_choices(db, &ids, &self.choices)?;
         for row in rows {
             let id = row["id"].as_i64().unwrap();
             let mut slots = sockets.remove(&id).unwrap_or_default();
-            let mut matched = json!({"effects":effects.remove(&id).unwrap_or_default(),"sets":member_sets.remove(&id).unwrap_or_default(),"set_tiers":member_tiers.remove(&id).unwrap_or_default()});
+            let mut matched = evidence.remove(&id).unwrap_or_default().as_json();
             for kind in ddo_model::enums::SlotTypeKind::ALL {
                 matched[super::slot_collection_key(kind)] = Value::Array(slots.remove(&kind).unwrap_or_default());
             }

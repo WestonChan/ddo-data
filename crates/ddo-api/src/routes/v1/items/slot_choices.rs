@@ -1,11 +1,10 @@
-use super::matching::EffectMatch;
+use super::matching::{EffectMatch, MatchEvidence};
 use crate::db::{json_rows, sql_integer_list, WhereClause};
 use crate::error::ApiError;
-use crate::routes::v1::response_schemas::MatchedChoiceSet;
 use ddo_model::enums::{EffectOwner, SlotTypeKind};
 use rusqlite::Connection;
 use serde_json::{json, Value};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(in crate::routes::v1) enum ChoiceKind {
@@ -190,26 +189,9 @@ impl SlotChoiceScope {
 }
 
 #[derive(Clone, Default)]
-struct ChoiceMatch {
-    effects: BTreeSet<i64>,
-    set: Option<MatchedChoiceSet>,
-}
-
-impl ChoiceMatch {
-    fn extend(&mut self, other: &Self) {
-        self.effects.extend(&other.effects);
-        if let Some(set) = &other.set {
-            if self.set.as_ref().is_none_or(|existing| set.slug < existing.slug) {
-                self.set = Some(set.clone());
-            }
-        }
-    }
-}
-
-#[derive(Clone, Default)]
 pub(in crate::routes::v1) struct ChoiceMatches {
-    augments: BTreeMap<i64, ChoiceMatch>,
-    options: BTreeMap<i64, ChoiceMatch>,
+    augments: BTreeMap<i64, MatchEvidence>,
+    options: BTreeMap<i64, MatchEvidence>,
 }
 
 impl ChoiceMatches {
@@ -221,7 +203,7 @@ impl ChoiceMatches {
         for row in rows {
             row["matched"] = if active {
                 let matched = self.for_kind(kind).get(&row["id"].as_i64().unwrap()).unwrap();
-                json!({"effects":matched.effects,"set":matched.set})
+                matched.as_json()
             } else {
                 Value::Null
             };
@@ -244,13 +226,13 @@ impl ChoiceMatches {
         }
     }
 
-    fn for_kind(&self, kind: ChoiceKind) -> &BTreeMap<i64, ChoiceMatch> {
+    fn for_kind(&self, kind: ChoiceKind) -> &BTreeMap<i64, MatchEvidence> {
         match kind {
             ChoiceKind::Augment => &self.augments,
             ChoiceKind::Option => &self.options,
         }
     }
-    fn for_kind_mut(&mut self, kind: ChoiceKind) -> &mut BTreeMap<i64, ChoiceMatch> {
+    fn for_kind_mut(&mut self, kind: ChoiceKind) -> &mut BTreeMap<i64, MatchEvidence> {
         match kind {
             ChoiceKind::Augment => &mut self.augments,
             ChoiceKind::Option => &mut self.options,
@@ -258,7 +240,7 @@ impl ChoiceMatches {
     }
     pub(super) fn in_sets(
         db: &Connection,
-        sets: &BTreeMap<i64, String>,
+        sets: &BTreeMap<i64, MatchEvidence>,
         scope: SlotChoiceScope,
     ) -> Result<Self, ApiError> {
         let mut result = Self::default();
@@ -274,18 +256,12 @@ impl ChoiceMatches {
                 ChoiceKind::Option => ("socket_option_set_bonuses", "option_id", "set_bonus_id"),
             };
             let sql = format!(
-                "SELECT choice.{column},matched_set.slug,matched_set.name FROM {table} choice JOIN set_bonuses matched_set ON matched_set.id=choice.{set_column} WHERE choice.{set_column} IN ({})",
+                "SELECT choice.{column},choice.{set_column} FROM {table} choice WHERE choice.{set_column} IN ({})",
                 sql_integer_list(&sets.keys().copied().collect::<Vec<_>>())
             );
-            for row in db.prepare(&sql)?.query_map([], |row| {
-                Ok((row.get::<_, i64>(0)?, MatchedChoiceSet { slug: row.get(1)?, name: row.get(2)? }))
-            })? {
+            for row in db.prepare(&sql)?.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)))? {
                 let (id, set) = row?;
-                result
-                    .for_kind_mut(kind)
-                    .entry(id)
-                    .or_default()
-                    .extend(&ChoiceMatch { effects: BTreeSet::new(), set: Some(set) });
+                result.for_kind_mut(kind).entry(id).or_default().extend(&sets[&set]);
             }
         }
         Ok(result)
@@ -347,15 +323,14 @@ struct ChoiceRow {
     sort_order: i64,
     slot_kind: SlotTypeKind,
     identity: Value,
-    matched: ChoiceMatch,
+    matched: MatchEvidence,
 }
 
 impl ChoiceRow {
     fn first(&self) -> Value {
         let mut first = self.identity.clone();
         first.as_object_mut().unwrap().remove("min_level");
-        first["set_slug"] = json!(self.matched.set.as_ref().map(|set| &set.slug));
-        first["set_name"] = json!(self.matched.set.as_ref().map(|set| &set.name));
+        first["matched"] = self.matched.as_json();
         first
     }
 }
@@ -439,6 +414,7 @@ mod tests {
     use super::*;
     use crate::query::EffectName;
     use crate::routes::v1::items::{matching::ItemMatches, slot_collection_key};
+    use std::collections::BTreeSet;
 
     fn fixture_db() -> Connection {
         let mut db = Connection::open_in_memory().unwrap();

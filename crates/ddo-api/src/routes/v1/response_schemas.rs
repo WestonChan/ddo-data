@@ -28,7 +28,7 @@ fn schema_spell_slots() -> RefOr<Schema> {
         .into()
 }
 
-#[derive(utoipa::ToSchema)]
+#[derive(Clone, serde::Serialize, utoipa::ToSchema)]
 #[schema(description = "An entity’s identity and display name.")]
 pub(crate) struct EntityReference {
     pub(crate) id: i64,
@@ -345,18 +345,22 @@ pub(crate) struct AugmentFields {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct ChoiceMatch {
+#[schema(
+    description = "Evidence for bonus and set filters. Own matching effect positions, selected sets as identity references, and bonus-matching set tiers are separate lists. Sets and tiers are ordered by set name, slug and tier; duplicate identities are merged. The parent matched field is null without bonus or set filters."
+)]
+pub(crate) struct MatchEvidence {
     #[schema(schema_with = choice_match_positions)]
     pub(crate) effects: Vec<i64>,
-    pub(crate) set: Option<MatchedChoiceSet>,
+    pub(crate) sets: Vec<EntityReference>,
+    pub(crate) set_tiers: Vec<MatchedSetTier>,
 }
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct MatchedAugment {
     #[serde(flatten)]
     pub(crate) augment: AugmentsPageResponseAugmentsEntry,
-    #[schema(required = true, schema_with = choice_match_evidence)]
-    pub(crate) matched: Option<ChoiceMatch>,
+    #[schema(required = true)]
+    pub(crate) matched: Option<MatchEvidence>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -485,8 +489,8 @@ pub(crate) struct MatchedOption {
     pub(crate) option_set: OptionSetReference,
     pub(crate) slot: String,
     pub(crate) position: i64,
-    #[schema(required = true, schema_with = choice_match_evidence)]
-    pub(crate) matched: Option<ChoiceMatch>,
+    #[schema(required = true)]
+    pub(crate) matched: Option<MatchEvidence>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -1878,31 +1882,11 @@ pub(crate) struct ItemMaterialsPageResponse {
     pub(crate) total: i64,
 }
 
-#[derive(Clone, serde::Serialize, utoipa::ToSchema)]
-pub(crate) struct MatchedChoiceSet {
-    pub(crate) slug: String,
-    #[schema(schema_with = matched_set_name)]
-    pub(crate) name: String,
-}
-
 #[derive(utoipa::ToSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub(crate) enum MatchedSlotChoice {
-    Augment {
-        slug: String,
-        name: String,
-        set_slug: Option<String>,
-        #[schema(schema_with = nullable_matched_set_name)]
-        set_name: Option<String>,
-    },
-    Option {
-        option_set_slug: String,
-        position: i64,
-        name: String,
-        set_slug: Option<String>,
-        #[schema(schema_with = nullable_matched_set_name)]
-        set_name: Option<String>,
-    },
+    Augment { slug: String, name: String, matched: MatchEvidence },
+    Option { option_set_slug: String, position: i64, name: String, matched: MatchEvidence },
 }
 
 #[derive(utoipa::ToSchema)]
@@ -1925,9 +1909,8 @@ pub(crate) struct MatchedSetTier {
     description = "Evidence for the active bonus and set filters, independent of other filters and paging. Effects are zero-based positions in the owner's effects array; slot choices are distinct and ordered by minimum level, then name."
 )]
 pub(crate) struct ItemMatch {
-    pub(crate) effects: Vec<usize>,
-    pub(crate) sets: Vec<String>,
-    pub(crate) set_tiers: Vec<MatchedSetTier>,
+    #[serde(flatten)]
+    pub(crate) evidence: MatchEvidence,
     pub(crate) augment_sockets: Vec<MatchedSlot>,
     pub(crate) crafting_slots: Vec<MatchedSlot>,
     pub(crate) random_effects: Vec<MatchedSlot>,
@@ -1965,20 +1948,8 @@ pub(crate) struct ItemsPageResponseItemsEntry {
 
 fn choice_match_positions() -> RefOr<Schema> {
     described_schema::<Vec<i64>>(
-        "Zero-based positions of this row's matching effects; empty when only a granted set matches.",
+        "Zero-based positions of this row's matching effects; empty when only a selected set or a set tier matches.",
     )
-}
-
-fn choice_match_evidence() -> RefOr<Schema> {
-    described_schema::<Option<ChoiceMatch>>("Evidence for this row's bonus and set filters; null without either filter. A matching granted set includes its served slug and name.")
-}
-
-fn matched_set_name() -> RefOr<Schema> {
-    described_schema::<String>("The set's served name, as returned by /v1/sets/{slug}.")
-}
-
-fn nullable_matched_set_name() -> RefOr<Schema> {
-    described_schema::<Option<String>>("The matched set's served name; null exactly when set_slug is null.")
 }
 
 fn matched_tier_count() -> RefOr<Schema> {

@@ -38,7 +38,8 @@
         "effects": [
           0
         ],
-        "set": null
+        "set_tiers": [],
+        "sets": []
       },
       "min_level": 15,
       "modifiers": [
