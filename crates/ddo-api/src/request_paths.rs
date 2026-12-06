@@ -12,10 +12,12 @@ impl NestedCollection {
                 return Ok(Some(Self { route: known }));
             }
         }
-        if route.matches('{').count() > 1
-            || (route.contains('{') && !route.ends_with("/{slug}") && !route.ends_with("/{id}"))
-        {
-            bail!("no request enumeration declared for nested route {route}");
+        if route.contains('{') {
+            let parts = route.split('/').collect::<Vec<_>>();
+            if !matches!(parts.as_slice(), ["", "v1", kind, "{slug}" | "{id}"] if !kind.is_empty() && !kind.contains(['{', '}']))
+            {
+                bail!("no request enumeration declared for nested route {route}");
+            }
         }
         Ok(None)
     }
@@ -42,13 +44,6 @@ impl NestedCollection {
         }
         Ok(result)
     }
-}
-
-pub fn ensure_simple_route(route: &str) -> Result<()> {
-    if NestedCollection::for_route(route)?.is_some() {
-        bail!("nested route requires enumeration: {route}");
-    }
-    Ok(())
 }
 
 async fn json_response(router: &axum::Router, path: &str) -> Result<Value> {
@@ -93,9 +88,23 @@ mod tests {
 
     #[test]
     fn nested_routes_require_an_explicit_enumerator() {
-        assert!(ensure_simple_route("/v1/items/{slug}/sockets/{sort_order}/new-choices")
-            .unwrap_err()
-            .to_string()
-            .contains("no request enumeration"));
+        for route in [
+            "/v1/items/{slug}/sockets/{sort_order}/new-choices",
+            "/v1/items/undeclared/{slug}",
+            "/v1/items/undeclared/{id}",
+        ] {
+            assert!(
+                NestedCollection::for_route(route)
+                    .err()
+                    .is_some_and(|error| error.to_string().contains("no request enumeration")),
+                "undeclared nested route accepted: {route}"
+            );
+        }
+        for route in ["/v1/items", "/v1/items/{slug}", "/v1/items/{id}"] {
+            assert!(NestedCollection::for_route(route).unwrap().is_none());
+        }
+        for route in ["/v1/crafting-systems/{slug}/options", "/v1/crafting-systems/{slug}/augments"] {
+            assert!(NestedCollection::for_route(route).unwrap().is_some());
+        }
     }
 }

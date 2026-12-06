@@ -212,7 +212,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
         let Some(schema) = route["get"]["responses"]["200"]["content"]["application/json"].get("schema") else {
             continue;
         };
-        if path.ends_with("/{slug}") || ddo_api::request_paths::NestedCollection::for_route(path)?.is_some() {
+        if ddo_api::request_paths::NestedCollection::for_route(path)?.is_some() || path.ends_with("/{slug}") {
             continue;
         }
         checked_routes += 1;
