@@ -125,16 +125,31 @@ fn options_where(db: &Connection, selector: &str, ids: &[i64]) -> Result<Vec<Val
     let sets = grouped_rows(db,&option_ids,"SELECT link.option_id AS owner_id,s.id,s.slug,s.name FROM socket_option_set_bonuses link JOIN set_bonuses s ON s.id=link.set_bonus_id WHERE link.option_id IN ({ids}) ORDER BY link.option_id,s.name")?;
     let grants = grouped_rows(db,&option_ids,"SELECT option_id AS owner_id,slot_id FROM socket_option_grants WHERE option_id IN ({ids}) ORDER BY option_id,sort_order")?;
     let sockets = sockets_by_id(db)?;
-    let crafting = crafting_entries(db,&option_ids,"SELECT o.id AS owner_id,r.id AS recipe_id,system.name AS system
-        FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id=s.slot_id
-        JOIN crafting_recipes r ON r.recipe_group_id=recipe_group.id JOIN crafting_systems system ON system.id=r.system_id
-        WHERE o.id IN ({ids}) AND (
-          EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id AND price.recipe_id=r.id)
-          OR (NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id)
-              AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=r.id)
-              AND NOT EXISTS (SELECT 1 FROM crafting_recipes other WHERE other.recipe_group_id=recipe_group.id AND other.id<>r.id
-                  AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=other.id))))
-        ORDER BY o.id,system.name,r.sort_order")?;
+    let crafting = crafting_entries(db, &option_ids, "WITH unlinked AS MATERIALIZED (
+            SELECT r.recipe_group_id,MIN(r.id) AS recipe_id
+            FROM crafting_recipes r
+            WHERE NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.recipe_id=r.id)
+            GROUP BY r.recipe_group_id HAVING COUNT(*)=1
+        ), priced AS (
+            SELECT o.id AS owner_id,r.id AS recipe_id,r.system_id,r.sort_order
+            FROM crafting_recipe_set_options price
+            JOIN socket_options o ON o.id=price.option_id
+            JOIN socket_option_sets s ON s.id=o.set_id
+            JOIN crafting_recipes r ON r.id=price.recipe_id
+            JOIN crafting_recipe_groups g ON g.id=r.recipe_group_id AND g.slot_id=s.slot_id
+            WHERE o.id IN ({ids})
+            UNION ALL
+            SELECT o.id,r.id,r.system_id,r.sort_order
+            FROM socket_options o
+            JOIN socket_option_sets s ON s.id=o.set_id
+            JOIN crafting_recipe_groups g ON g.slot_id=s.slot_id
+            JOIN unlinked ON unlinked.recipe_group_id=g.id
+            JOIN crafting_recipes r ON r.id=unlinked.recipe_id
+            WHERE o.id IN ({ids}) AND NOT EXISTS (SELECT 1 FROM crafting_recipe_set_options price WHERE price.option_id=o.id)
+        )
+        SELECT priced.owner_id,priced.recipe_id,system.name AS system
+        FROM priced JOIN crafting_systems system ON system.id=priced.system_id
+        ORDER BY priced.owner_id,system.name,priced.sort_order")?;
     for option in &mut options {
         let id = option["option_id"].as_i64().unwrap();
         option["effects"] = Value::Array(effects.get(&id).cloned().unwrap_or_default());
