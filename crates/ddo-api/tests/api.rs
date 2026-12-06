@@ -5202,14 +5202,33 @@ async fn openapi_documents_item_filters_and_shared_query_conventions() {
     }
 }
 
-#[tokio::test]
-async fn introduction_names_served_routes_and_match_parameters() {
-    let (_, _, spec) = get("/v1/openapi.json").await;
-    let text = spec["info"]["description"].as_str().unwrap();
-    for span in text.split('`').skip(1).step_by(2).filter(|span| span.starts_with("/v1/")) {
-        assert!(spec["paths"].get(span).is_some(), "Introduction names an unserved route: {span}");
+fn introduction_reference_errors(spec: &Value, text: &str) -> std::collections::BTreeSet<String> {
+    use std::collections::BTreeSet;
+    fn identifier(word: &str) -> bool {
+        !word.is_empty()
+            && word.bytes().all(|letter| letter.is_ascii_lowercase() || letter.is_ascii_digit() || letter == b'_')
     }
-    let evidence = text.split("**Filter evidence.**").nth(1).unwrap().split("**Bulk.**").next().unwrap();
+    fn schema_identifiers(value: &Value, words: &mut BTreeSet<String>) {
+        match value {
+            Value::Object(fields) => {
+                if let Some(properties) = fields.get("properties").and_then(Value::as_object) {
+                    words.extend(properties.keys().cloned());
+                }
+                for child in fields.values() {
+                    schema_identifiers(child, words);
+                }
+            }
+            Value::Array(rows) => {
+                for child in rows {
+                    schema_identifiers(child, words);
+                }
+            }
+            Value::String(word) if identifier(word) => {
+                words.insert(word.clone());
+            }
+            _ => {}
+        }
+    }
     let parameters = spec["paths"]
         .as_object()
         .unwrap()
@@ -5218,10 +5237,105 @@ async fn introduction_names_served_routes_and_match_parameters() {
         .flatten()
         .filter(|parameter| parameter["in"] == "query")
         .map(|parameter| parameter["name"].as_str().unwrap())
-        .collect::<std::collections::BTreeSet<_>>();
-    for span in evidence.split('`').skip(1).step_by(2).filter(|span| !span.starts_with('/')) {
-        let name = span.split('=').next().unwrap();
-        assert!(name == "matched" || parameters.contains(name), "Filter evidence names an unserved parameter: {name}");
+        .collect::<BTreeSet<_>>();
+    let mut known = parameters.iter().map(|name| name.to_string()).collect::<BTreeSet<_>>();
+    schema_identifiers(spec, &mut known);
+    known.extend(ddo_etl::icons::ICON_KIND_SOURCE_FOLDERS.iter().map(|(kind, _)| kind.to_string()));
+    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let mut columns = db.prepare("SELECT DISTINCT p.name FROM sqlite_schema s JOIN pragma_table_info(s.name) p WHERE s.type IN ('table','view')").unwrap();
+    known.extend(
+        columns.query_map([], |row| row.get::<_, String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap(),
+    );
+    let mut errors = BTreeSet::new();
+    let mut parameter_names = BTreeSet::new();
+    for tail in text.split("/v1/").skip(1) {
+        let suffix = tail
+            .split(|letter: char| !(letter.is_ascii_alphanumeric() || "-_/{}.?=&%".contains(letter)))
+            .next()
+            .unwrap();
+        let address = format!("/v1/{suffix}");
+        let address = address.trim_end_matches(['.', ',', ';']);
+        let (route, query) = address.split_once('?').unwrap_or((address, ""));
+        let served = spec["paths"].as_object().unwrap().keys().any(|pattern| {
+            let pattern = pattern.split('/').collect::<Vec<_>>();
+            let address = route.split('/').collect::<Vec<_>>();
+            pattern.len() == address.len()
+                && pattern.iter().zip(address).all(|(expected, actual)| {
+                    *expected == actual || (expected.starts_with('{') && expected.ends_with('}') && !actual.is_empty())
+                })
+        });
+        if !served {
+            errors.insert(format!("unserved route: {route}"));
+        }
+        for pair in query.split('&').filter(|pair| !pair.is_empty()) {
+            parameter_names.insert(pair.split('=').next().unwrap().to_string());
+        }
+    }
+    let plain = text.replace('`', "");
+    let words = plain
+        .split(|letter: char| !(letter.is_ascii_alphanumeric() || letter == '_' || letter == '-' || letter == '='))
+        .filter(|word| !word.is_empty())
+        .collect::<Vec<_>>();
+    for (index, word) in words.iter().enumerate() {
+        if let Some((name, _)) = word.split_once('=') {
+            if identifier(name) {
+                parameter_names.insert(name.to_string());
+            }
+        }
+        if matches!(*word, "parameter" | "Repeat" | "repeat") {
+            if let Some(next) = words.get(index + 1).filter(|name| identifier(name)) {
+                parameter_names.insert(next.to_string());
+            }
+        }
+        if words.get(index + 1) == Some(&"parameter") && identifier(word) {
+            parameter_names.insert(word.to_string());
+        }
+    }
+    for name in parameter_names {
+        if !parameters.contains(name.as_str()) {
+            errors.insert(format!("unserved parameter: {name}"));
+        }
+    }
+    let names = text.split('`').skip(1).step_by(2).chain(words.iter().copied().filter(|word| word.contains('_')));
+    for name in names.filter(|name| identifier(name)) {
+        if !known.contains(name) && serde_json::from_str::<Value>(name).is_err() {
+            errors.insert(format!("undocumented identifier: {name}"));
+        }
+    }
+    errors
+}
+
+#[tokio::test]
+async fn introduction_names_served_routes_and_match_parameters() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let errors = introduction_reference_errors(&spec, spec["info"]["description"].as_str().unwrap());
+    assert!(errors.is_empty(), "{errors:?}");
+}
+
+#[tokio::test]
+async fn introduction_checks_references_in_every_section_and_format() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let original = spec["info"]["description"].as_str().unwrap();
+    assert!(introduction_reference_errors(&spec, original).is_empty());
+    assert!(introduction_reference_errors(
+        &spec,
+        &format!("{original}\n\nUse /v1/items/celestial-emerald-ring?limit=1. Repeat slug for another item.")
+    )
+    .is_empty());
+    for extra in [
+        "**Caching probe.** Query /v1/items/{slug}/dead-route and use `nonexistent_parameter`.",
+        "**Shapes probe.** Query `/v1/dead-route` with nonexistent_parameter=true.",
+        "**Bulk probe.** The parameter nonexistent is accepted.",
+        "**Effects probe.** Repeat item to select items.",
+    ] {
+        let errors = introduction_reference_errors(&spec, &format!("{original}\n\n{extra}"));
+        assert!(!errors.is_empty(), "introduction bypass accepted: {extra}");
+        if extra.contains("dead-route") {
+            assert!(errors.iter().any(|error| error.starts_with("unserved route:")), "{errors:?}");
+        }
+        if extra.contains("nonexistent_parameter") {
+            assert!(errors.iter().any(|error| error.contains("nonexistent_parameter")), "{errors:?}");
+        }
     }
 }
 
