@@ -118,8 +118,10 @@ mod tests {
         for root in [&previous, &new, &ours] {
             std::fs::create_dir_all(root).unwrap();
         }
-        let png = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures/import_ddobuilder/ba7e18e/DataFiles/FeatImages/Alertness.png");
+        let png = crate::input_paths::input_file(
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/import_ddobuilder/ba7e18e/DataFiles"),
+            "FeatImages/Alertness.png",
+        );
         for root in [&previous, &ours] {
             std::fs::create_dir_all(root.join("icons/feats")).unwrap();
             std::fs::copy(&png, root.join("icons/feats/Alertness.png")).unwrap();
@@ -129,6 +131,9 @@ mod tests {
         assert_eq!(report.declined.len(), 1);
         assert!(referenced.contains(&report.declined[0].0));
         assert_eq!(report.declined[0].1, "removed upstream, still referenced; kept our bytes");
-        assert_eq!(std::fs::read(staging.join("icons/feats/Alertness.png")).unwrap(), std::fs::read(png).unwrap());
+        assert_eq!(
+            std::fs::read(crate::input_paths::input_file(&staging, "icons/feats/Alertness.png")).unwrap(),
+            std::fs::read(png).unwrap()
+        );
     }
 }

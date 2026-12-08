@@ -515,7 +515,7 @@ mod tests {
         ] {
             let destination = scratch.path().join(relative);
             std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
-            std::fs::copy(source.join(relative), destination).unwrap();
+            std::fs::copy(crate::input_paths::input_file(&source, relative), destination).unwrap();
         }
         for name in [
             "+5 Ranged Power",
@@ -607,9 +607,11 @@ mod tests {
         ] {
             let destination = scratch.path().join(relative);
             std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
-            std::fs::copy(source.join(relative), destination).unwrap();
+            std::fs::copy(crate::input_paths::input_file(&source, relative), destination).unwrap();
         }
-        let mastery = std::fs::read_to_string(source.join("effects/stat-groups/combat-mastery.toml")).unwrap();
+        let mastery =
+            std::fs::read_to_string(crate::input_paths::input_file(&source, "effects/stat-groups/combat-mastery.toml"))
+                .unwrap();
         let partial = mastery.rsplit_once("[[bonus]]").unwrap().0.replace("Combat Mastery", "Trip and Sunder DC");
         std::fs::write(scratch.path().join("effects/trip-and-sunder-dc.toml"), partial).unwrap();
         let mut db = Connection::open_in_memory().unwrap();
@@ -637,20 +639,31 @@ mod tests {
             }
         }
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
-        let original = std::fs::read_to_string(source.join("effects/power-of-the-frozen-thunderstorm.toml"))
-            .unwrap()
-            .replace("home_bonus_type = \"Equipment\"\n", "");
+        let original = std::fs::read_to_string(crate::input_paths::input_file(
+            &source,
+            "effects/power-of-the-frozen-thunderstorm.toml",
+        ))
+        .unwrap()
+        .replace("home_bonus_type = \"Equipment\"\n", "");
         for effect_count in [1, 50] {
             let scratch = tempfile::tempdir().unwrap();
             let root = scratch.path();
             std::fs::create_dir_all(root.join("upstream")).unwrap();
             std::fs::create_dir_all(root.join("effects/stats")).unwrap();
             std::fs::write(root.join("upstream/source-aliases.toml"), "").unwrap();
-            std::fs::copy(source.join("upstream/commit.toml"), root.join("upstream/commit.toml")).unwrap();
-            std::fs::copy(source.join("effects/bonus-types.toml"), root.join("effects/bonus-types.toml")).unwrap();
+            std::fs::copy(
+                crate::input_paths::input_file(&source, "upstream/commit.toml"),
+                root.join("upstream/commit.toml"),
+            )
+            .unwrap();
+            std::fs::copy(
+                crate::input_paths::input_file(&source, "effects/bonus-types.toml"),
+                root.join("effects/bonus-types.toml"),
+            )
+            .unwrap();
             for stat in ["cold-spell-power", "electric-spell-power", "sonic-spell-power"] {
                 std::fs::copy(
-                    source.join(format!("effects/stats/{stat}.toml")),
+                    crate::input_paths::input_file(&source, format!("effects/stats/{stat}.toml")),
                     root.join(format!("effects/stats/{stat}.toml")),
                 )
                 .unwrap();

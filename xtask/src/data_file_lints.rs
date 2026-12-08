@@ -3,7 +3,7 @@ use ddo_etl::corrections::CorrectionValue;
 use ddo_etl::tree::{AppliedCorrection, Citation, EntityIdentity, PackException, Redirect, RemovedEntry};
 use ra_ap_rustc_lexer::{tokenize, FrontmatterAllowed, LiteralKind, TokenKind};
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use walkdir::WalkDir;
 
 const ANNOTATION_TABLES: [&str; 6] = [
@@ -16,35 +16,6 @@ const ANNOTATION_TABLES: [&str; 6] = [
 ];
 
 const DECLARED_ANNOTATION_TABLES: [&str; 3] = [AppliedCorrection::TABLE, Citation::TABLE, RemovedEntry::TABLE];
-
-pub fn deny_test_file_basename_lookups(roots: &[&Path]) -> anyhow::Result<()> {
-    let mut findings = Vec::new();
-    for root in roots {
-        let test_files = declared_test_files(root)?;
-        for entry in WalkDir::new(root) {
-            let entry = entry?;
-            let path = entry.path();
-            if path.extension().is_none_or(|extension| extension != "rs") {
-                continue;
-            }
-            let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-            let is_test_file = path.strip_prefix(root)?.starts_with("tests") || test_files.contains(path);
-            let tokens = code_tokens(&source);
-            for offset in basename_lookup_offsets(&tokens, test_code_start(&tokens, is_test_file)) {
-                let line = source[..offset].matches('\n').count() + 1;
-                findings.push(format!(
-                    "{}:{line}: test input selected by basename; join the exact path instead",
-                    path.display()
-                ));
-            }
-        }
-    }
-    findings.sort();
-    if !findings.is_empty() {
-        bail!("{}", findings.join("\n"));
-    }
-    Ok(())
-}
 
 fn code_tokens(source: &str) -> Vec<(usize, &str)> {
     let mut position = 0;
@@ -59,115 +30,6 @@ fn code_tokens(source: &str) -> Vec<(usize, &str)> {
             .then_some((start, &source[start..position]))
         })
         .collect()
-}
-
-fn is_test_attribute(tokens: &[(usize, &str)]) -> bool {
-    tokens.iter().map(|token| token.1).eq(["#", "[", "cfg", "(", "test", ")", "]"])
-}
-
-fn test_code_start(tokens: &[(usize, &str)], is_test_file: bool) -> usize {
-    if is_test_file {
-        0
-    } else {
-        tokens.windows(7).find(|attribute| is_test_attribute(attribute)).map_or(usize::MAX, |attribute| attribute[0].0)
-    }
-}
-
-fn declared_test_files(root: &Path) -> anyhow::Result<BTreeSet<PathBuf>> {
-    let mut test_files = BTreeSet::new();
-    for entry in WalkDir::new(root) {
-        let entry = entry?;
-        let path = entry.path();
-        if path.extension().is_none_or(|extension| extension != "rs") {
-            continue;
-        }
-        let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-        let tokens = code_tokens(&source);
-        for declaration in tokens.windows(10) {
-            if !is_test_attribute(&declaration[..7]) || declaration[7].1 != "mod" || declaration[9].1 != ";" {
-                continue;
-            }
-            let parent = path.parent().expect("a source file has a parent");
-            let stem = path.file_stem().expect("a source file has a stem");
-            let module_root = if ["lib", "main", "mod"].iter().any(|name| stem == *name) {
-                parent.to_path_buf()
-            } else {
-                parent.join(stem)
-            };
-            let module = module_root.join(declaration[8].1.trim_start_matches("r#"));
-            test_files.insert(module.with_extension("rs"));
-            if module.is_dir() {
-                for descendant in WalkDir::new(&module) {
-                    test_files.insert(descendant?.into_path());
-                }
-            }
-        }
-    }
-    Ok(test_files)
-}
-
-fn selects_one_entry(tokens: &[(usize, &str)]) -> bool {
-    if tokens.len() < 3 || tokens[0].1 != "." {
-        return false;
-    }
-    match tokens[1].1 {
-        "next" | "last" | "nth" => tokens[2].1 == "(",
-        "take" => tokens.get(2..5).is_some_and(|call| call.iter().map(|token| token.1).eq(["(", "1", ")"])),
-        "collect" => {
-            let Some(open) = tokens.iter().position(|token| token.1 == "(") else {
-                return false;
-            };
-            tokens.get(open + 1..open + 3).is_some_and(|call| call[0].1 == ")" && call[1].1 == "[")
-        }
-        _ => false,
-    }
-}
-
-fn basename_predicate(tokens: &[(usize, &str)]) -> bool {
-    tokens.windows(4).any(|call| {
-        if call[0].1 != "." || call[2].1 != "(" {
-            return false;
-        }
-        match call[1].1.trim_start_matches("r#") {
-            "file_name" | "file_stem" => call[3].1 == ")",
-            "ends_with" => {
-                decoded_string_literal(call[3].1).is_some_and(|name| !name.is_empty() && !name.contains(['/', '\\']))
-            }
-            _ => false,
-        }
-    })
-}
-
-fn basename_lookup_offsets(tokens: &[(usize, &str)], test_start: usize) -> Vec<usize> {
-    let mut offsets = Vec::new();
-    for (index, call) in tokens.windows(3).enumerate() {
-        let method = call[1].1.trim_start_matches("r#");
-        if call[0].0 < test_start
-            || call[0].1 != "."
-            || call[2].1 != "("
-            || !matches!(method, "find" | "find_map" | "rfind" | "position" | "filter" | "filter_map" | "skip_while")
-        {
-            continue;
-        }
-        let mut depth = 1;
-        let Some(end) = (index + 3..tokens.len()).find(|&cursor| {
-            match tokens[cursor].1 {
-                "(" => depth += 1,
-                ")" => depth -= 1,
-                _ => {}
-            }
-            depth == 0
-        }) else {
-            continue;
-        };
-        if matches!(method, "filter" | "filter_map" | "skip_while") && !selects_one_entry(&tokens[end + 1..]) {
-            continue;
-        }
-        if basename_predicate(&tokens[index + 3..end]) {
-            offsets.push(call[0].0);
-        }
-    }
-    offsets
 }
 
 pub fn deny_missing_target_literals(roots: &[&Path]) -> anyhow::Result<()> {
@@ -721,87 +583,6 @@ mod tests {
         std::fs::create_dir_all(declaring.parent().unwrap()).unwrap();
         std::fs::write(declaring, source).unwrap();
         deny_copied_ingredient_uses(&[folder.path()]).unwrap();
-    }
-
-    #[test]
-    fn test_file_lookups_require_exact_paths() {
-        let folder = tempfile::tempdir().unwrap();
-        let test_root = folder.path().join("tests");
-        std::fs::create_dir_all(&test_root).unwrap();
-        let path = test_root.join("lookup.rs");
-        let mut missed = Vec::new();
-        for expression in [
-            "walk.find(|entry| entry.file_name() == name)",
-            "walk.find(|entry| name == entry.file_name())",
-            "walk.find(|entry| { entry.file_name().to_str() == Some(name) })",
-            "walk.find(|entry| entry.path().file_stem().is_some_and(|stem| stem == name))",
-            "walk.find_map(|entry| (entry.file_name() == name).then(|| entry.path()))",
-            "walk.rfind(|entry| entry.file_name() == name)",
-            r#"walk.find(|entry| entry.path().ends_with("item.toml"))"#,
-            "walk.filter(|entry| entry.file_name() == name).collect::<Vec<_>>()[0]",
-            "walk.filter(|entry| entry.file_name() == name).take(1)",
-            "walk.skip_while(|entry| entry.file_name() != name).next()",
-            "walk.position(|entry| entry.file_name() == name)",
-            "walk.filter(|entry| entry.file_name() == name).next()",
-            "walk.filter_map(|entry| (entry.file_name() == name).then_some(entry)).next()",
-            "walk\n.find(\n|entry| entry\n.file_name() == name\n)",
-        ] {
-            std::fs::write(&path, format!("fn input() {{\n{expression}\n}}\n")).unwrap();
-            match deny_test_file_basename_lookups(&[folder.path()]) {
-                Ok(()) => missed.push(expression),
-                Err(error) => {
-                    let message = error.to_string();
-                    assert!(message.contains("lookup.rs:") && message.contains("join the exact path"), "{message}");
-                }
-            }
-        }
-        assert!(missed.is_empty(), "unreported basename lookups:\n{}", missed.join("\n"));
-        for expression in [
-            "root.join(\"packs/shared/gear/item.toml\")",
-            "walk.filter(|entry| entry.file_name() != excluded).collect::<Vec<_>>()",
-            "walk.map(|entry| entry.file_name()).collect::<Vec<_>>()",
-            "rows.find(|row| row.file_name == name)",
-            "walk.find(|entry| entry.path() == expected_path)",
-            r#"walk.find(|entry| entry.path().ends_with("gear/item.toml"))"#,
-            "r#\"walk.find(|entry| entry.file_name() == name)\"#",
-        ] {
-            std::fs::write(&path, format!("fn input() {{ {expression} }}")).unwrap();
-            deny_test_file_basename_lookups(&[folder.path()]).unwrap();
-        }
-        std::fs::remove_file(path).unwrap();
-        let unit_path = folder.path().join("unit.rs");
-        let lookup = "fn input() { walk.find(|entry| entry.file_name() == name); }";
-        std::fs::write(&unit_path, lookup).unwrap();
-        deny_test_file_basename_lookups(&[folder.path()]).unwrap();
-        std::fs::write(&unit_path, format!("#[cfg(test)]\nmod tests {{ {lookup} }}")).unwrap();
-        assert!(deny_test_file_basename_lookups(&[folder.path()]).unwrap_err().to_string().contains("unit.rs:2"));
-    }
-
-    #[test]
-    fn checkout_ancestors_do_not_make_production_files_tests() {
-        let folder = tempfile::tempdir().unwrap();
-        let crate_root = folder.path().join("tests/project");
-        std::fs::create_dir_all(crate_root.join("src")).unwrap();
-        std::fs::write(crate_root.join("src/lib.rs"), "fn input() { walk.find(|entry| entry.file_name() == name); }")
-            .unwrap();
-        deny_test_file_basename_lookups(&[&crate_root]).unwrap();
-    }
-
-    #[test]
-    fn declared_test_modules_are_scanned_without_repeating_the_attribute() {
-        let folder = tempfile::tempdir().unwrap();
-        let module_root = folder.path().join("src/delta");
-        std::fs::create_dir_all(&module_root).unwrap();
-        std::fs::write(module_root.join("mod.rs"), "#[cfg(test)] mod tests;\n#[cfg(test)] mod merge_tests;").unwrap();
-        for module in ["tests", "merge_tests"] {
-            std::fs::write(
-                module_root.join(format!("{module}.rs")),
-                "fn input() { walk.find(|entry| entry.file_name() == name); }",
-            )
-            .unwrap();
-        }
-        let error = deny_test_file_basename_lookups(&[folder.path()]).unwrap_err().to_string();
-        assert!(error.contains("delta/tests.rs:1") && error.contains("delta/merge_tests.rs:1"), "{error}");
     }
 
     #[test]

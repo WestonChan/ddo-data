@@ -2732,7 +2732,7 @@ mod tests {
 
     fn ambiguous_item_bonus_database() -> rusqlite::Connection {
         let scratch = copied_fixture("DataFiles");
-        let path = scratch.path().join("Items/Acid Rune Arm.item");
+        let path = crate::input_paths::input_file(scratch.path(), "Items/Acid Rune Arm.item");
         let original = std::fs::read_to_string(&path).unwrap();
         let buffs = [3, 2].into_iter().map(|amount| format!("<Buff><Type>AbilityBonus</Type><Value1>{amount}</Value1><BonusType>Quality</BonusType><Item>Strength</Item></Buff><Buff><Type>Deception</Type><Value1>{amount}</Value1><Value2>{}</Value2><BonusType>Enhancement</BonusType></Buff>", amount + 2)).collect::<String>();
         std::fs::write(path, original.replace("</Item>\n</Items>", &format!("{buffs}</Item>\n</Items>"))).unwrap();
@@ -2868,10 +2868,13 @@ mod tests {
     #[test]
     fn conflicting_link_aliases_are_stale() {
         let scratch = copied_fixture("data");
-        let stat_path = scratch.path().join("effects/stats/strength.toml");
+        let stat_path = crate::input_paths::input_file(scratch.path(), "effects/stats/strength.toml");
         let original = std::fs::read_to_string(&stat_path).unwrap();
         std::fs::write(stat_path, format!("{original}\n[[alias]]\nname = 'First Strength'\nverbose_name_template = '%b1 First Strength +{{1}}'\n\n[[alias]]\nname = 'Second Strength'\nverbose_name_template = '%b1 Second Strength +{{1}}'\n")).unwrap();
-        let owner_path = scratch.path().join("packs/shared/crafting/dinosaur-bone-crafting/augments/voidscale.toml");
+        let owner_path = crate::input_paths::input_file(
+            scratch.path(),
+            "packs/shared/crafting/dinosaur-bone-crafting/augments/voidscale.toml",
+        );
         let original = std::fs::read_to_string(&owner_path).unwrap();
         std::fs::write(owner_path, format!("{original}\n[[effect]]\nname = 'Strength'\nbonus_type = 'Quality'\nvalue = 3\nalias = 'First Strength'\n\n[[effect]]\nname = 'Strength'\nbonus_type = 'Quality'\nvalue = 2\nalias = 'Second Strength'\n")).unwrap();
         let mut db = rusqlite::Connection::open_in_memory().unwrap();
@@ -2894,18 +2897,29 @@ mod tests {
         let scratch = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(scratch.path().join("upstream")).unwrap();
         std::fs::write(scratch.path().join("upstream/source-aliases.toml"), "").unwrap();
-        std::fs::copy(fixture.join("upstream/commit.toml"), scratch.path().join("upstream/commit.toml")).unwrap();
+        std::fs::copy(
+            crate::input_paths::input_file(&fixture, "upstream/commit.toml"),
+            scratch.path().join("upstream/commit.toml"),
+        )
+        .unwrap();
         std::fs::create_dir_all(scratch.path().join("effects/stats")).unwrap();
         for slug in ["fire-spell-power", "electric-spell-power", "sonic-spell-power"] {
             std::fs::copy(
-                fixture.join(format!("effects/stats/{slug}.toml")),
+                crate::input_paths::input_file(&fixture, format!("effects/stats/{slug}.toml")),
                 scratch.path().join(format!("effects/stats/{slug}.toml")),
             )
             .unwrap();
         }
-        std::fs::copy(fixture.join("effects/bonus-types.toml"), scratch.path().join("effects/bonus-types.toml"))
-            .unwrap();
-        let contents = std::fs::read_to_string(fixture.join("effects/power-of-the-frozen-thunderstorm.toml")).unwrap();
+        std::fs::copy(
+            crate::input_paths::input_file(&fixture, "effects/bonus-types.toml"),
+            scratch.path().join("effects/bonus-types.toml"),
+        )
+        .unwrap();
+        let contents = std::fs::read_to_string(crate::input_paths::input_file(
+            &fixture,
+            "effects/power-of-the-frozen-thunderstorm.toml",
+        ))
+        .unwrap();
         std::fs::write(
             scratch.path().join("effects/power-of-the-frozen-thunderstorm.toml"),
             contents.replace("Cold Spell Power", "Fire Spell Power"),
@@ -3046,7 +3060,7 @@ mod tests {
             std::fs::create_dir_all(target.parent().unwrap()).unwrap();
             std::fs::copy(entry.path(), target).unwrap();
         }
-        let path = scratch.path().join("packs/shared/sets/anger-of-the-avalanche.toml");
+        let path = crate::input_paths::input_file(scratch.path(), "packs/shared/sets/anger-of-the-avalanche.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,

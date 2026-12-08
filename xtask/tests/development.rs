@@ -1,5 +1,9 @@
 #![cfg(unix)]
 
+#[path = "../../crates/ddo-etl/tests/fixture/input_paths.rs"]
+mod input_paths;
+
+use input_paths::input_file;
 use serde_json::Value;
 use std::fs;
 use std::io::{Read, Write};
@@ -67,11 +71,7 @@ fn data_edits_keep_the_api_available_and_interrupts_survive_rebuilds() {
     let text = fs::read_to_string(&log).unwrap();
     let address = text.split("API ready: http://").nth(1).unwrap().split_whitespace().next().unwrap();
     let before = api_version(address);
-    let edited = fs::read_dir(source.join("effects"))
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .find(|path| path.extension().is_some_and(|extension| extension == "toml"))
-        .unwrap();
+    let edited = input_file(&source, "effects/command.toml");
     let original = fs::read_to_string(&edited).unwrap();
     fs::write(&edited, format!("{original}\ninvalid = [\n")).unwrap();
     await_condition(|| fs::read_to_string(&log).unwrap().contains("Build failed; keeping the previous API"), &log);

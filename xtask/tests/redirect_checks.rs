@@ -23,16 +23,7 @@ fn owned_stance_changes_need_no_redirect() {
     exported_fixture(&root);
     let deployed = build(&root);
     deployed.execute_batch("DROP VIEW served_redirects; DROP TABLE redirects;").unwrap();
-    let path = walkdir::WalkDir::new(root.join("characters"))
-        .into_iter()
-        .map(Result::unwrap)
-        .find(|entry| {
-            entry.file_type().is_file()
-                && entry.path().extension().is_some_and(|extension| extension == "toml")
-                && std::fs::read_to_string(entry.path()).unwrap().contains("[[enhancement.stance]]")
-        })
-        .unwrap()
-        .into_path();
+    let path = common::input_file(&root, "characters/enhancements/kensei/tree.toml");
     let mut document: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     let enhancement = document["enhancement"]
         .as_array_mut()

@@ -1,7 +1,9 @@
+use super::input_file;
+
 use std::path::{Path, PathBuf};
 
 pub(crate) fn write_overlapping_enhancements(root: &Path, true_owner: &str) -> PathBuf {
-    let tree_path = root.join("characters/enhancements/kensei/tree.toml");
+    let tree_path = input_file(root, "characters/enhancements/kensei/tree.toml");
     let mut tree: toml::Value = toml::from_str(&std::fs::read_to_string(&tree_path).unwrap()).unwrap();
     let enhancements = tree["enhancement"].as_array_mut().unwrap();
     let template = enhancements.iter().find(|enhancement| enhancement.get("selection").is_some()).unwrap().clone();

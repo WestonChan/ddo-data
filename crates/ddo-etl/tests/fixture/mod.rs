@@ -1,4 +1,7 @@
 #![allow(dead_code)]
+#[path = "input_paths.rs"]
+mod input_paths;
+pub(crate) use input_paths::input_file;
 
 use ddo_etl::corrections::{Correction, CorrectionValue, Corrections};
 use ddo_model::enums::CorrectionKind;
@@ -113,7 +116,7 @@ pub(crate) fn bonus_correction_twins(case: &str, diverges: bool) -> (String, Cor
 }
 
 pub(crate) fn write_scion_feat(source: &std::path::Path) {
-    let path = source.join("Feats.xml");
+    let path = input_file(source, "Feats.xml");
     let feats = std::fs::read_to_string(&path).unwrap();
     let scion = include_str!("../fixtures/effect-groups/ScionOfTheAstralPlane.Feat.xml");
     std::fs::write(path, feats.replace("</Feats>", &format!("{scion}</Feats>"))).unwrap();
@@ -131,7 +134,7 @@ pub(crate) fn write_prose_sets(source: &std::path::Path) {
         ("SetBonuses.xml", "</SetBonuses>", include_str!("../fixtures/effect-groups/TextOnlySets.xml")),
         ("ItemBuffs.xml", "</Buffs>", include_str!("../fixtures/effect-groups/TextOnlyEffects.Buffs.xml")),
     ] {
-        let path = source.join(name);
+        let path = input_file(source, name);
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, original.replace(closing_tag, &format!("{additions}{closing_tag}"))).unwrap();
     }
@@ -166,7 +169,7 @@ pub(crate) fn write_prose_sets(source: &std::path::Path) {
 }
 
 pub(crate) fn write_plague_wolf_feat(source: &std::path::Path) {
-    let path = source.join("Feats.xml");
+    let path = input_file(source, "Feats.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let feat = include_str!("../fixtures/effect-groups/PlagueWolf.Feat.xml");
     std::fs::write(path, original.replace("</Feats>", &format!("{feat}</Feats>"))).unwrap();
@@ -179,7 +182,7 @@ pub(crate) fn write_plague_wolf_feat(source: &std::path::Path) {
 }
 
 pub(crate) fn write_diadem_item(source: &std::path::Path) {
-    let path = source.join("ItemBuffs.xml");
+    let path = input_file(source, "ItemBuffs.xml");
     let buffs = std::fs::read_to_string(&path).unwrap();
     let definitions = include_str!("../fixtures/effect-groups/TheDiademOfRot.Buffs.xml");
     std::fs::write(path, buffs.replace("</Buffs>", &format!("{definitions}</Buffs>"))).unwrap();
@@ -214,7 +217,7 @@ pub(crate) fn riposte_rank_database() -> rusqlite::Connection {
 }
 
 pub(crate) fn write_lore_items(source: &std::path::Path) {
-    let path = source.join("ItemBuffs.xml");
+    let path = input_file(source, "ItemBuffs.xml");
     let buffs = std::fs::read_to_string(&path).unwrap();
     let definitions = include_str!("../fixtures/effect-groups/Lore.Buffs.xml");
     std::fs::write(path, buffs.replace("</Buffs>", &format!("{definitions}</Buffs>"))).unwrap();
@@ -412,7 +415,7 @@ pub(crate) fn write_search_and_spot_item(source: &std::path::Path, amount: i64, 
         item.replace_range(start..end, "");
     }
     std::fs::write(source.join("Items/SearchAndSpot.item"), item).unwrap();
-    let path = source.join("ItemBuffs.xml");
+    let path = input_file(source, "ItemBuffs.xml");
     if !ddo_etl::xml::item_buffs::parse(&path).unwrap().contains_key("SkillBonus") {
         let buffs = std::fs::read_to_string(&path).unwrap();
         let definition = include_str!("../fixtures/effect-groups/SkillBonus.Buff.xml");
@@ -439,7 +442,7 @@ pub(crate) fn write_spyglass_options(source: &std::path::Path) {
         include_str!("../fixtures/effect-groups/SpyglassOptions.item"),
     )
     .unwrap();
-    let path = source.join("ItemBuffs.xml");
+    let path = input_file(source, "ItemBuffs.xml");
     let mut buffs = std::fs::read_to_string(&path).unwrap();
     let existing = ddo_etl::xml::item_buffs::parse(&path).unwrap();
     for definition in include_str!("../fixtures/effect-groups/SpyglassOptions.Buffs.xml").split("  <Buff>").skip(1) {
@@ -485,7 +488,7 @@ pub(crate) fn write_rank_options(source: &std::path::Path) {
         include_bytes!("../fixtures/effect-groups/icons/Variant.png"),
     )
     .unwrap();
-    let path = source.join("Items/SpyglassOptions.item");
+    let path = input_file(source, "Items/SpyglassOptions.item");
     let item = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         path,
@@ -505,7 +508,7 @@ pub(crate) fn write_command_owners(source: &std::path::Path) {
     ] {
         std::fs::write(source.join(name), contents).unwrap();
     }
-    let sets = source.join("SetBonuses.xml");
+    let sets = input_file(source, "SetBonuses.xml");
     let original = std::fs::read_to_string(&sets).unwrap();
     std::fs::write(
         sets,
@@ -556,7 +559,7 @@ pub(crate) fn write_elemental_resistance_owners(source: &std::path::Path) {
             _ => None,
         };
         if let Some(closing_tag) = closing_tag {
-            let original = std::fs::read_to_string(&destination).unwrap();
+            let original = std::fs::read_to_string(input_file(source, relative)).unwrap();
             let additions = std::fs::read_to_string(entry.path()).unwrap();
             std::fs::write(destination, original.replace(closing_tag, &format!("{additions}{closing_tag}"))).unwrap();
         } else {
@@ -580,7 +583,7 @@ pub(crate) fn rank_option_merge(rank: &str) -> CorrectionSet {
 }
 
 pub(crate) fn rank_option_description_correction(source: &std::path::Path) -> CorrectionSet {
-    let item = ddo_etl::xml::items::parse_item_file(&source.join("Items/SpyglassOptions.item")).unwrap();
+    let item = ddo_etl::xml::items::parse_item_file(&input_file(source, "Items/SpyglassOptions.item")).unwrap();
     let description = &item.items[0]
         .augment_slots
         .iter()

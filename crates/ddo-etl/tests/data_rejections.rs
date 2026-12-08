@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 const CHAIN: &str = "packs/free-to-play/chains/the-lost-seekers.toml";
@@ -8,7 +10,7 @@ const VENDOR_ITEM: &str = "packs/free-to-play/vendors/morten-edgewright/gear/eth
 
 fn crafting_row_error(rows: &str) -> String {
     fixture::data_build_error(|root| {
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{original}\n{rows}")).unwrap();
     })
@@ -25,7 +27,7 @@ fn item_rule_files_reject_invalid_conditions() {
         ("unknown=['Weapon']", "unknown item fact"),
     ] {
         let error = fixture::data_build_error(|root| {
-            let file = root.join(path);
+            let file = input_file(root, path);
             let original = std::fs::read_to_string(&file).unwrap();
             std::fs::write(file, original.replace("category = [\"Weapon\"]", condition)).unwrap();
         });
@@ -37,7 +39,7 @@ fn item_rule_files_reject_invalid_conditions() {
 fn crafting_system_files_reject_unknown_slot_order() {
     let path = "packs/shared/crafting/catalyst-crafting/crafting.toml";
     let error = fixture::data_build_error(|root| {
-        let file = root.join(path);
+        let file = input_file(root, path);
         let original = std::fs::read_to_string(&file).unwrap();
         std::fs::write(file, format!("slot_order = 'ordered'\n{original}")).unwrap();
     });
@@ -54,7 +56,7 @@ fn crafting_system_files_reject_unknown_slot_order() {
 fn crafting_system_files_reject_the_removed_npc_field() {
     let path = "packs/shared/crafting/catalyst-crafting/crafting.toml";
     let error = fixture::data_build_error(|root| {
-        let file = root.join(path);
+        let file = input_file(root, path);
         let mut system: toml::Value = toml::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
         system.as_table_mut().unwrap().remove("station");
         system.as_table_mut().unwrap().insert("npc".into(), "Fixture trader".into());
@@ -153,7 +155,7 @@ fn item_socket_label_notes_require_one_present_socket_with_a_changed_label() {
     ] {
         let error = fixture::data_build_error(|root| {
             if ambiguous {
-                let file = root.join(path);
+                let file = input_file(root, path);
                 let original = std::fs::read_to_string(&file).unwrap();
                 let start = original.find("[[socket]]").unwrap();
                 let end = original[start + 1..].find("[[socket]]").unwrap() + start + 1;
@@ -161,7 +163,7 @@ fn item_socket_label_notes_require_one_present_socket_with_a_changed_label() {
                 std::fs::write(file, format!("{original}\n{duplicate}")).unwrap();
             }
             let qualifier = format!("option {option:?}");
-            fixture::append_to_file(root.join(path), format!(
+            fixture::append_to_file(input_file(root, path), format!(
                 "\n[[ddobuilder_correction]]\nkind='item_socket'\nfield='label'\nqualifier={qualifier:?}\nupstream='crafting: nearly finished'\nreason='Fixture socket label.'\nin_game=true\nread='2026-11-11'\n"
             ));
         });
@@ -174,7 +176,7 @@ fn item_socket_label_notes_require_one_present_socket_with_a_changed_label() {
 fn a_correction_whose_qualifier_matches_no_line_is_rejected() {
     let qualifier = "Strength / Enhancement / 999";
     let error = fixture::data_build_error(|root| {
-        fixture::append_to_file(root.join(CHAIN_ITEM), format!("\n[[ddobuilder_correction]]\nkind='item_bonus'\nfield='bonus_type'\nqualifier={qualifier:?}\nupstream='Equipment'\nreason='Fixture target probe.'\nurl='https://ddowiki.com/page/Item:Acrobat%27s_Ring'\nread='2026-11-11'\n"));
+        fixture::append_to_file(input_file(root, CHAIN_ITEM), format!("\n[[ddobuilder_correction]]\nkind='item_bonus'\nfield='bonus_type'\nqualifier={qualifier:?}\nupstream='Equipment'\nreason='Fixture target probe.'\nurl='https://ddowiki.com/page/Item:Acrobat%27s_Ring'\nread='2026-11-11'\n"));
     });
     assert!(error.contains("correction target is absent"), "{error}");
     assert!(error.contains(CHAIN_ITEM), "{error}");
@@ -210,7 +212,7 @@ fn missing_correction_targets_agree_between_xml_and_tree_builds() {
             assert_eq!(report.stale_corrections[0].file_name, CHAIN_ITEM);
         }
         let error = fixture::data_build_error(|root| {
-            fixture::append_to_file(root.join(CHAIN_ITEM), format!("\n[[ddobuilder_correction]]\nkind='item_bonus'\nfield='alias'\nqualifier={qualifier:?}\nupstream={upstream:?}\nreason='Fixture target probe.'\nurl='https://ddowiki.com/page/Test'\nread='2026-11-11'\n"));
+            fixture::append_to_file(input_file(root, CHAIN_ITEM), format!("\n[[ddobuilder_correction]]\nkind='item_bonus'\nfield='alias'\nqualifier={qualifier:?}\nupstream={upstream:?}\nreason='Fixture target probe.'\nurl='https://ddowiki.com/page/Test'\nread='2026-11-11'\n"));
             if recorded_stale {
                 let mut rebuilt = rusqlite::Connection::open_in_memory().unwrap();
                 ddo_etl::tree::build_from_data(root, &mut rebuilt).unwrap();
@@ -246,7 +248,10 @@ fn vendor_price_files_require_exactly_one_accepted_kind() {
         }));
     for invalid in invalid_references {
         let error = fixture::data_build_error(|root| {
-            fixture::append_to_file(root.join(VENDOR_ITEM), format!("\n[[source.price]]\n{invalid}\nquantity=1\n"));
+            fixture::append_to_file(
+                input_file(root, VENDOR_ITEM),
+                format!("\n[[source.price]]\n{invalid}\nquantity=1\n"),
+            );
         });
         for expected in [VENDOR_ITEM, "Morten Edgewright", "Ethereal Great Crossbow", "must name exactly one"] {
             assert!(error.contains(expected), "{invalid}: {error}");
@@ -266,7 +271,7 @@ fn vendor_price_variants_select_an_ingredient_and_reject_unqualified_names() {
             )
             .unwrap();
         }
-        let system = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let system = input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
         fixture::append_to_file(&system, "\n[[recipe]]\noption='Both catalysts'\ntier='any'\n");
         for variant in ["Heroic", "Legendary"] {
             fixture::append_to_file(
@@ -279,7 +284,7 @@ fn vendor_price_variants_select_an_ingredient_and_reject_unqualified_names() {
         let db = fixture::database(|root| {
             add_ingredients(root);
             fixture::append_to_file(
-                root.join(VENDOR_ITEM),
+                input_file(root, VENDOR_ITEM),
                 format!("\n[[source.price]]\ningredient='Abyssal Catalyst'\nvariant='{variant}'\nquantity=2\n"),
             );
         });
@@ -305,7 +310,7 @@ fn vendor_price_variants_select_an_ingredient_and_reject_unqualified_names() {
     let error = fixture::data_build_error(|root| {
         add_ingredients(root);
         fixture::append_to_file(
-            root.join(VENDOR_ITEM),
+            input_file(root, VENDOR_ITEM),
             "\n[[source.price]]\ningredient='Abyssal Catalyst'\nquantity=2\n",
         );
     });
@@ -317,7 +322,7 @@ fn vendor_price_variants_select_an_ingredient_and_reject_unqualified_names() {
 #[test]
 fn vendor_item_prices_resolve_names_and_report_unmatched_variants() {
     let item_price = "\n[[source.price]]\nitem=\"Acrobat's Ring\"\nquantity=2\n";
-    let db = fixture::database(|root| fixture::append_to_file(root.join(VENDOR_ITEM), item_price));
+    let db = fixture::database(|root| fixture::append_to_file(input_file(root, VENDOR_ITEM), item_price));
     let accepted = db
         .query_row(
             "SELECT item.name,cost.quantity FROM vendor_offer_costs cost JOIN items item ON item.id=cost.item_id",
@@ -328,7 +333,7 @@ fn vendor_item_prices_resolve_names_and_report_unmatched_variants() {
     assert_eq!(accepted, ("Acrobat's Ring".to_string(), 2));
     for variant in ["Legendary", ""] {
         let error = fixture::data_build_error(|root| {
-            fixture::append_to_file(root.join(VENDOR_ITEM), format!("{item_price}variant=\"{variant}\"\n"));
+            fixture::append_to_file(input_file(root, VENDOR_ITEM), format!("{item_price}variant=\"{variant}\"\n"));
         });
         for expected in [VENDOR_ITEM, "Acrobat's Ring", "matched 0 rows"] {
             assert!(error.contains(expected), "{error}");
@@ -343,7 +348,7 @@ fn vendor_currencies_lists_and_rules_reject_variants() {
     {
         let error = fixture::data_build_error(|root| {
             fixture::append_to_file(
-                root.join(VENDOR_ITEM),
+                input_file(root, VENDOR_ITEM),
                 format!("\n[[source.price]]\n{reference}\nvariant='Legendary'\nquantity=1\n"),
             );
         });
@@ -425,8 +430,8 @@ fn a_recipe_group_cost_naming_an_unknown_ingredient_is_rejected_with_nearest_nam
 
 fn station_reference_error(stations: &str, reference: &str) -> String {
     fixture::data_build_error(|root| {
-        fixture::append_to_file(root.join("packs/shared/crafting/stations.toml"), stations);
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+        fixture::append_to_file(input_file(root, "packs/shared/crafting/stations.toml"), stations);
+        let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
         let file: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         std::fs::write(path, format!("{}\n[[station]]\n{reference}\n", toml::to_string(&file).unwrap())).unwrap();
     })
@@ -453,7 +458,7 @@ fn a_set_reference_without_an_unqualified_identity_lists_its_variants() {
         for variant in ["2", "3"] {
             std::fs::write(directory.join(format!("test-choices-{variant}.toml")), format!("label='crafting: nearly finished'\nname='Test Choices'\nvariant='{variant}'\n[[option]]\nname='Choice'\n")).unwrap();
         }
-        let path = root.join("packs/unsourced/gear/celestial-emerald-ring.toml");
+        let path = input_file(root, "packs/unsourced/gear/celestial-emerald-ring.toml");
         let mut record: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         record["socket"] =
             toml::from_str::<toml::Value>("[[socket]]\nslot='crafting: nearly finished'\nset='Test Choices'\n")
@@ -486,7 +491,7 @@ fn an_ingredient_reference_without_a_variant_is_ambiguous() {
             )
             .unwrap();
         }
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path,format!("{original}\n[[recipe]]\noption='Ambiguous cost'\ntier='any'\n[[recipe.ingredient]]\ningredient='Test Key'\nquantity=1\n")).unwrap();
     });
@@ -513,7 +518,7 @@ fn a_recipe_naming_no_recipe_group_of_its_file_is_rejected_with_nearest_names() 
 #[test]
 fn two_recipe_groups_sharing_a_socket_are_rejected() {
     let error = fixture::data_build_error(|root| {
-        let path = root.join(CRAFTING);
+        let path = input_file(root, CRAFTING);
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -539,7 +544,7 @@ fn an_adds_augment_line_naming_no_socket_label_fails_the_build() {
 
 fn edited(file: &'static str, from: &'static str, to: &'static str) -> impl Fn(&std::path::Path) {
     move |root| {
-        let path = root.join(file);
+        let path = input_file(root, file);
         let text = std::fs::read_to_string(&path).unwrap();
         assert!(text.contains(from), "{file} lacks {from:?}");
         std::fs::write(path, text.replacen(from, to, 1)).unwrap();
@@ -550,7 +555,7 @@ fn edited(file: &'static str, from: &'static str, to: &'static str) -> impl Fn(&
 fn socket_removal_requires_the_socket_to_be_absent_from_our_file() {
     let file = "packs/menace-of-the-underdark/quests/caught-in-the-web/gear/sireth-spear-of-the-sky.toml";
     let error = fixture::data_build_error(|root| {
-        let path = root.join(file);
+        let path = input_file(root, file);
         let mut text = std::fs::read_to_string(&path).unwrap();
         text.push_str("\n[[ddobuilder_correction]]\nkind = 'item_socket'\nfield = 'remove'\nqualifier = 'socket \"crafting: attuned to heroism 2\"'\nupstream = 0\nreason = 'The screenshot has no upgrade socket.'\nurl = 'https://ddowiki.com/page/Item:Sireth,_Spear_of_the_Sky'\nread = '2026-10-31'\n");
         std::fs::write(path, text).unwrap();
@@ -563,7 +568,7 @@ fn unequal_member_amounts_are_valid_links_but_not_a_lines_split() {
     let file = "packs/shared/crafting/dinosaur-bone-crafting/augments/voidscale.toml";
     let members = "\n[[effect]]\nname = 'Doublestrike'\nbonus_type = 'Profane'\nvalue = 3\n\n[[effect]]\nname = 'Doubleshot'\nbonus_type = 'Profane'\nvalue = 4\n";
     let db = fixture::database(|root| {
-        let path = root.join(file);
+        let path = input_file(root, file);
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{original}{members}")).unwrap();
     });
@@ -572,7 +577,7 @@ fn unequal_member_amounts_are_valid_links_but_not_a_lines_split() {
         .collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert_eq!(amounts, [("Doubleshot".into(), 4), ("Doublestrike".into(), 3)]);
     let error = fixture::data_build_error(|root| {
-        let path = root.join(file);
+        let path = input_file(root, file);
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{original}{members}\n[[ddobuilder_correction]]\nkind = 'augment_bonus'\nfield = 'lines'\nqualifier = 'Doublestrike, Doubleshot / Profane'\nupstream = [['Doublestrike', 'Doubleshot']]\nreason = 'Separate member lines'\nurl = 'https://ddowiki.com/page/Test'\nread = '2026-11-01'\n")).unwrap();
     });
@@ -584,7 +589,7 @@ fn files_cannot_redeclare_always_unnamed_home_types() {
     for file in ["effects/riposte.toml", "effects/stat-groups/charisma-skills.toml"] {
         for home in ["Enhancement", "Equipment", "Feat"] {
             let error = fixture::data_build_error(|root| {
-                let path = root.join(file);
+                let path = input_file(root, file);
                 let original = std::fs::read_to_string(&path).unwrap();
                 let original = original
                     .lines()
@@ -695,7 +700,7 @@ fn structural_rejections_fail_the_data_build_naming_their_file_once() {
             Box::new(|root| {
                 let destination = root.join("packs/shared/crafting/ingredients/small-focus-of-earth.toml");
                 std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
-                std::fs::copy(root.join("packs/shared/crafting/heroic-green-steel/ingredients/small-focus-of-earth.toml"), destination).unwrap();
+                std::fs::copy(input_file(root, "packs/shared/crafting/heroic-green-steel/ingredients/small-focus-of-earth.toml"), destination).unwrap();
             }),
         ),
         (
@@ -725,7 +730,7 @@ fn effect_replacement_requires_the_owner_to_link_the_qualified_destination() {
     let file = "packs/chill-of-ravenloft/quests/ghosts-of-perdition/gear/epic-ethereal-bracers.toml";
     for destination in ["Riposte IX", "Strength"] {
         let error = fixture::data_build_error(|root| {
-            let path = root.join(file);
+            let path = input_file(root, file);
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, format!("{original}\n[[ddobuilder_correction]]\nkind = 'item_effect'\nfield = 'effect'\nqualifier = '{destination}'\nupstream = 'Riposte V'\nreason = 'Fixture effect replacement.'\nurl = 'https://ddowiki.com/page/Riposte'\nread = '2026-10-23'\n")).unwrap();
         });
@@ -749,7 +754,7 @@ fn an_effect_member_removal_requires_the_member_absent_from_the_file() {
     let note = "\n[[ddobuilder_correction]]\nkind = 'effect'\nfield = 'remove'\nqualifier = 'stat \"Cold Spell Power\"'\nupstream = { target = 'Cold Spell Power', amount_from = 1, scale = 1.0, rounding = 'down' }\nreason = 'Fixture member removal.'\nurl = 'https://ddowiki.com/page/Test'\nread = '2026-10-23'\n";
     for keep_member in [true, false] {
         let error = fixture::data_build_error(|root| {
-            let path = root.join(file);
+            let path = input_file(root, file);
             let original = std::fs::read_to_string(&path).unwrap();
             assert!(original.contains(removed));
             let effect = if keep_member { original } else { original.replace(removed, "") };
@@ -776,7 +781,7 @@ fn omitted_bonus_type_is_restricted_to_complete_named_effect_titles() {
         ("effects/stat-groups/charisma-skills.toml", "Charisma Skills", true, "Quiet Skills +{1}", false),
     ] {
         let error = fixture::data_build_error(|root| {
-            let path = root.join(file);
+            let path = input_file(root, file);
             let original = std::fs::read_to_string(&path).unwrap().replace("omits_bonus_type = true\n", "");
             let modified = if is_alias {
                 format!("{original}\n[[alias]]\nname = 'Quiet Title'\nverbose_name_template = {template:?}\nomits_bonus_type = true\n")
@@ -802,11 +807,11 @@ fn omitted_bonus_type_is_restricted_to_complete_named_effect_titles() {
 fn search_only_aliases_build_but_cannot_be_chosen_by_links() {
     for chosen in [false, true] {
         let error = fixture::data_build_error(|root| {
-            let path = root.join("effects/stats/spot.toml");
+            let path = input_file(root, "effects/stats/spot.toml");
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, format!("{original}\n[[alias]]\nname = 'Awareness'\n")).unwrap();
             if chosen {
-                let path = root.join(SAGA_ITEM);
+                let path = input_file(root, SAGA_ITEM);
                 let original = std::fs::read_to_string(&path).unwrap();
                 std::fs::write(path, format!("{original}\n[[effect]]\nname = 'Spot'\nalias = 'Awareness'\nbonus_type = 'Competence'\nvalue = 3\n")).unwrap();
             }
@@ -826,7 +831,7 @@ fn search_only_aliases_build_but_cannot_be_chosen_by_links() {
 fn repeated_alias_names_identify_both_effects() {
     let error = fixture::data_build_error(|root| {
         for stat in ["search", "spot"] {
-            let path = root.join(format!("effects/stats/{stat}.toml"));
+            let path = input_file(root, format!("effects/stats/{stat}.toml"));
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(
                 path,
@@ -848,7 +853,7 @@ fn missing_aliases_name_the_file_for_every_link_owner() {
         ("packs/shared/sockets/upgrade-tier-2-test-upgrade-altar/epic-ring-of-master-artifice.toml", "option.effect"),
     ] {
         let error = fixture::data_build_error(|root| {
-            let path = root.join(file);
+            let path = input_file(root, file);
             let original = std::fs::read_to_string(&path).unwrap();
             let header = format!("[[{array}]]");
             assert!(original.contains(&header), "{file}");
@@ -862,14 +867,14 @@ fn missing_aliases_name_the_file_for_every_link_owner() {
 fn removing_or_renaming_an_alias_requires_updating_its_links() {
     for replacement in ["", "[[alias]]\nname = 'New Awareness'\nverbose_name_template = '%b1 New Awareness +{1}'\n"] {
         let error = fixture::data_build_error(|root| {
-            let stat_path = root.join("effects/stats/spot.toml");
+            let stat_path = input_file(root, "effects/stats/spot.toml");
             let original = std::fs::read_to_string(&stat_path).unwrap();
             std::fs::write(
                 &stat_path,
                 format!("{original}\n[[alias]]\nname = 'Awareness'\nverbose_name_template = '%b1 Awareness +{{1}}'\n"),
             )
             .unwrap();
-            let item_path = root.join(SAGA_ITEM);
+            let item_path = input_file(root, SAGA_ITEM);
             let item = std::fs::read_to_string(&item_path).unwrap();
             std::fs::write(
                 item_path,
@@ -891,18 +896,18 @@ fn effect_aliases_validate_names_slugs_templates_and_link_ownership() {
     let group = "effects/stat-groups/doublestrike-and-doubleshot.toml";
     let check = |name: &str, template: &str, linked: &str, chosen: &str, extra: &str| {
         fixture::data_build_error(|root| {
-            let path = root.join(group);
+            let path = input_file(root, group);
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(
                 path,
                 format!("{original}\n[[alias]]\nname = {name:?}\nverbose_name_template = {template:?}\n"),
             )
             .unwrap();
-            let path = root.join(SAGA_ITEM);
+            let path = input_file(root, SAGA_ITEM);
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, format!("{original}\n[[effect]]\nname = {linked:?}\nalias = {chosen:?}\nbonus_type = 'Enhancement'\nvalue = 3\n")).unwrap();
             if !extra.is_empty() {
-                let path = root.join("redirects.toml");
+                let path = input_file(root, "redirects.toml");
                 let original = std::fs::read_to_string(&path).unwrap_or_default();
                 std::fs::write(path, format!("{original}\n{extra}")).unwrap();
             }
@@ -957,7 +962,7 @@ fn game_bug_targets_and_intended_values_are_checked() {
     let absent = annotation("remove", "Intelligence / Penalty", "-2");
     let check = |notes: &str| {
         fixture::data_build_error(|root| {
-            let path = root.join(SAGA_ITEM);
+            let path = input_file(root, SAGA_ITEM);
             let contents = std::fs::read_to_string(&path).unwrap();
             std::fs::write(
                 path,
@@ -992,7 +997,7 @@ fn verification_requests_require_valid_targets_assumptions_and_sources() {
     let whole = request("", "'As recorded'");
     let check = |notes: &str| {
         fixture::data_build_error(|root| {
-            let path = root.join(SAGA_ITEM);
+            let path = input_file(root, SAGA_ITEM);
             let contents = std::fs::read_to_string(&path).unwrap();
             std::fs::write(
                 path,
@@ -1022,7 +1027,7 @@ fn a_citation_field_must_be_empty_or_a_field_of_its_record() {
     const ITEM: &str = "packs/shared/gear/alabaster-of-the-twelve.toml";
     let cite = |field: &'static str| {
         move |root: &std::path::Path| {
-            let path = root.join(ITEM);
+            let path = input_file(root, ITEM);
             let mut text = std::fs::read_to_string(&path).unwrap();
             text.push_str(&format!(
                 "\n[[citation]]\nfield = {field:?}\nurl = \"https://ddowiki.com/page/Item:Test\"\nread = \"2026-10-18\"\n"
@@ -1043,7 +1048,7 @@ fn a_citation_field_must_be_empty_or_a_field_of_its_record() {
 fn a_file_named_off_its_slug_fails_the_build_naming_the_expected_slug() {
     let message = fixture::data_build_error(|root| {
         std::fs::rename(
-            root.join("packs/shared/gear/alabaster-of-the-twelve.toml"),
+            input_file(root, "packs/shared/gear/alabaster-of-the-twelve.toml"),
             root.join("packs/shared/gear/alabaster-twelve.toml"),
         )
         .unwrap();
@@ -1061,11 +1066,12 @@ fn missing_cost_definitions_follow_the_export_placement() {
                 let definition_slug = definition_name.to_ascii_lowercase().replace(' ', "-");
                 let mut referring_path = system_path.to_string();
                 if owner == "recipe" || owner == "shared" {
-                    std::fs::remove_file(
-                        root.join("packs/shared/crafting/test-upgrade-altar/item-rules/fixture-attuned-weapons.toml"),
-                    )
+                    std::fs::remove_file(input_file(
+                        root,
+                        "packs/shared/crafting/test-upgrade-altar/item-rules/fixture-attuned-weapons.toml",
+                    ))
                     .unwrap();
-                    let path = root.join(system_path);
+                    let path = input_file(root, system_path);
                     let original = std::fs::read_to_string(&path).unwrap();
                     std::fs::write(
                         path,
@@ -1076,12 +1082,12 @@ fn missing_cost_definitions_follow_the_export_placement() {
                     )
                     .unwrap();
                 } else if owner == "recipe_group" {
-                    fixture::append_to_file(root.join(system_path), format!(
+                    fixture::append_to_file(input_file(root, system_path), format!(
                         "\n[[recipe_group]]\nname='Missing definition group'\n[[recipe_group.cost]]\ntier='any'\n{kind}={definition_name:?}\nquantity=1\n"
                     ));
                 }
                 if owner == "vendor" || owner == "shared" {
-                    let path = root.join(VENDOR_ITEM);
+                    let path = input_file(root, VENDOR_ITEM);
                     let mut document: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
                     let prices =
                         toml::from_str::<toml::Value>(&format!("rows=[{{{kind}={definition_name:?},quantity=1}}]"))

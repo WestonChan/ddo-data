@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::build::{build_database, BuildReport};
@@ -111,7 +113,7 @@ fn build_fails_naming_a_chain_quest_item_or_pack_his_files_lack() {
         ("saga", "Masterminds of Sharn", "No Such Ring"),
     ] {
         let ours = fixture::database(|root| {
-            let chain_path = root.join("packs/free-to-play/chains/the-lost-seekers.toml");
+            let chain_path = input_file(root, "packs/free-to-play/chains/the-lost-seekers.toml");
             let mut chain: toml::Table = toml::from_str(&std::fs::read_to_string(&chain_path).unwrap()).unwrap();
             match kind {
                 "quest" => {

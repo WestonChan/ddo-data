@@ -550,7 +550,7 @@ mod tests {
                 std::fs::copy(entry.path(), target).unwrap();
             }
         }
-        let path = tree.join("effects/command.toml");
+        let path = crate::input_paths::input_file(&tree, "effects/command.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{original}\n[[alias]]\nname = 'Quiet Command'\nverbose_name_template = 'Quiet Command +{{1}}'\nomits_bonus_type = true\n[[alias]]\nname = 'Typed Command'\nverbose_name_template = '%b1 Typed Command +{{1}}'\n")).unwrap();
         let mut db = rusqlite::Connection::open_in_memory().unwrap();

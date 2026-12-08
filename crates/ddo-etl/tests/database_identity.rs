@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::database_tables::{table_columns, table_names, table_rows};
@@ -59,6 +61,6 @@ fn data_file_bytes_contains_relative_toml_paths_and_exact_bytes() {
     for (path, bytes) in files {
         assert!(path.is_relative());
         assert_eq!(path.extension().unwrap(), "toml");
-        assert_eq!(bytes, std::fs::read(root.join(path)).unwrap());
+        assert_eq!(bytes, std::fs::read(input_file(&root, path)).unwrap());
     }
 }

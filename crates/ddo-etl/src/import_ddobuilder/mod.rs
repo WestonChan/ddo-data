@@ -331,7 +331,7 @@ mod tests {
         let scratch = tempfile::tempdir().unwrap();
         let staging = scratch.path().join("staging");
         let merged = fixture_database(&staging);
-        let path = staging.join("upstream/commit.toml");
+        let path = crate::input_paths::input_file(&staging, "upstream/commit.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(&path, format!("\n{original}")).unwrap();
         let error = verify_staging(&merged, &staging, &scratch.path().join("check")).unwrap_err();

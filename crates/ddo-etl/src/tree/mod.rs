@@ -444,9 +444,10 @@ mod tests {
         for relative in files {
             let destination = source.path().join(relative);
             std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
-            std::fs::copy(fixtures.join(relative), destination).unwrap();
+            std::fs::copy(crate::input_paths::input_file(&fixtures, relative), destination).unwrap();
         }
-        let group_path = source.path().join("effects/stat-groups/doublestrike-and-doubleshot.toml");
+        let group_path =
+            crate::input_paths::input_file(source.path(), "effects/stat-groups/doublestrike-and-doubleshot.toml");
         let original = std::fs::read_to_string(&group_path).unwrap();
         std::fs::write(
             &group_path,
@@ -500,7 +501,7 @@ mod tests {
         let error = format!("{:#}", build_from_data(&root, &mut stale_icon_db).unwrap_err());
         assert!(error.contains(&first_report.icon_actions[0]), "{error}");
         std::fs::remove_file(&stale_icon).unwrap();
-        let aliases_path = root.join("upstream/source-aliases.toml");
+        let aliases_path = crate::input_paths::input_file(&root, "upstream/source-aliases.toml");
         let aliases_contents = std::fs::read(&aliases_path).unwrap();
         std::fs::remove_file(&aliases_path).unwrap();
         let mut missing_file_db = Connection::open_in_memory().unwrap();
@@ -582,12 +583,16 @@ mod tests {
         }
         crate::icons::export_icons(&fixtures.join("DataFiles"), &root.join("icons")).unwrap();
         std::fs::create_dir_all(root.join("icons/ui")).unwrap();
-        std::fs::copy(root.join("icons/feats/PowerAttack.png"), root.join("icons/ui/Unknown.png")).unwrap();
+        std::fs::copy(
+            crate::input_paths::input_file(&root, "icons/feats/PowerAttack.png"),
+            root.join("icons/ui/Unknown.png"),
+        )
+        .unwrap();
         let icon_report = crate::icons::complete_referenced_icons(&root).unwrap();
         for missing_icon in icon_report.missing_icons {
             let icon_path = root.join("icons").join(missing_icon);
             std::fs::create_dir_all(icon_path.parent().unwrap()).unwrap();
-            std::fs::copy(root.join("icons/ui/Unknown.png"), icon_path).unwrap();
+            std::fs::copy(crate::input_paths::input_file(&root, "icons/ui/Unknown.png"), icon_path).unwrap();
         }
         for entry in walkdir::WalkDir::new(&root).into_iter().map(Result::unwrap) {
             let path = entry.path();
@@ -607,7 +612,7 @@ mod tests {
                     root.join("icons").join(if icon_kind == "*" { "" } else { icon_kind }).join(format!("{icon}.png"));
                 if !icon_path.is_file() {
                     std::fs::create_dir_all(icon_path.parent().unwrap()).unwrap();
-                    std::fs::copy(root.join("icons/ui/Unknown.png"), icon_path).unwrap();
+                    std::fs::copy(crate::input_paths::input_file(&root, "icons/ui/Unknown.png"), icon_path).unwrap();
                 }
             }
         }
@@ -625,7 +630,7 @@ mod tests {
                 .collect()
         };
         assert_eq!(png_bytes(&root), png_bytes(&fixtures.join("data")));
-        let missing_icon = root.join("icons/items/Quarterstaff_6a.png");
+        let missing_icon = crate::input_paths::input_file(&root, "icons/items/Quarterstaff_6a.png");
         let icon_bytes = std::fs::read(&missing_icon).unwrap();
         std::fs::remove_file(&missing_icon).unwrap();
         let mut missing_icon_db = Connection::open_in_memory().unwrap();
@@ -643,7 +648,7 @@ mod tests {
         ];
         let mut originals = Vec::new();
         for (relative, array, unknown) in broken_references {
-            let path = root.join(relative);
+            let path = crate::input_paths::input_file(&root, relative);
             let original = std::fs::read_to_string(&path).unwrap();
             let mut document: toml::Value = toml::from_str(&original).unwrap();
             if array == "quests" {
@@ -657,7 +662,7 @@ mod tests {
             std::fs::write(&path, toml::to_string(&document).unwrap()).unwrap();
             originals.push((path, original));
         }
-        let aliases_path = root.join("upstream/source-aliases.toml");
+        let aliases_path = crate::input_paths::input_file(&root, "upstream/source-aliases.toml");
         let aliases_original = std::fs::read_to_string(&aliases_path).unwrap();
         let mut aliases: toml::Value = toml::from_str(&aliases_original).unwrap();
         aliases["adventure_pack"][0]["reason"] = toml::Value::String(String::new());
@@ -724,7 +729,8 @@ mod tests {
         let built_report = build_from_data(&root, &mut from_files).unwrap();
         assert!(first_report.row_count >= built_report.row_count);
         assert!(built_report.layout_warnings.is_empty(), "{built_report}");
-        let shared_chain_path = root.join("packs/free-to-play/chains/the-lost-seekers.toml");
+        let shared_chain_path =
+            crate::input_paths::input_file(&root, "packs/free-to-play/chains/the-lost-seekers.toml");
         let original_chain = std::fs::read_to_string(&shared_chain_path).unwrap();
         let mut chain: super::kinds::QuestSeriesFile = toml::from_str(&original_chain).unwrap();
         chain.quests.retain(|quest| quest == "Redemption");
@@ -734,7 +740,8 @@ mod tests {
         let expected = "quest_chains \"The Lost Seekers\": move packs/free-to-play/chains/the-lost-seekers.toml -> packs/free-to-play/the-coin-lords/chains/the-lost-seekers.toml";
         assert!(shortened.layout_warnings.iter().any(|warning| warning == expected), "{shortened}");
         export_database(&shortened_chain_db, &root).unwrap();
-        let nested_chain_path = root.join("packs/free-to-play/the-coin-lords/chains/the-lost-seekers.toml");
+        let nested_chain_path =
+            crate::input_paths::input_file(&root, "packs/free-to-play/the-coin-lords/chains/the-lost-seekers.toml");
         std::fs::write(&nested_chain_path, &original_chain).unwrap();
         let mut restored_membership_db = Connection::open_in_memory().unwrap();
         let restored = build_from_data(&root, &mut restored_membership_db).unwrap();
@@ -977,7 +984,8 @@ mod tests {
                 std::fs::copy(entry.path(), destination).unwrap();
             }
         }
-        std::fs::remove_file(copied_root.join(exported_item.strip_prefix(&root).unwrap())).unwrap();
+        std::fs::remove_file(crate::input_paths::input_file(&copied_root, exported_item.strip_prefix(&root).unwrap()))
+            .unwrap();
         let mut without_new_item = Connection::open_in_memory().unwrap();
         build_from_data(&copied_root, &mut without_new_item).unwrap();
         let vocabulary_count = |db: &Connection| {
@@ -1026,8 +1034,11 @@ mod tests {
         let no_cost_export = copied_root.join("export-without-cost");
         super::export_database(&without_vendor_cost, &no_cost_export).unwrap();
         let restored_item: super::kinds::ItemFile = toml::from_str(
-            &std::fs::read_to_string(no_cost_export.join(priced_item_path.strip_prefix(&copied_root).unwrap()))
-                .unwrap(),
+            &std::fs::read_to_string(crate::input_paths::input_file(
+                &no_cost_export,
+                priced_item_path.strip_prefix(&copied_root).unwrap(),
+            ))
+            .unwrap(),
         )
         .unwrap();
         assert!(restored_item

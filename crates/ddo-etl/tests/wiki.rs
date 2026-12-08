@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::build::{build_database, ProbableDuplicateWikiEntry, SupersededWikiEntry};
@@ -28,7 +30,7 @@ fn authored_wiki(sql: &str) -> WikiOverrides {
     for missing in ddo_etl::icons::complete_referenced_icons(scratch.path()).unwrap().missing_icons {
         let path = scratch.path().join("icons").join(missing);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::copy(source.join("FeatImages/PowerAttack.png"), path).unwrap();
+        std::fs::copy(input_file(&source, "FeatImages/PowerAttack.png"), path).unwrap();
     }
     ddo_etl::icons::place_enhancement_icons_beside_trees(scratch.path()).unwrap();
     let mut rebuilt = Connection::open_in_memory().unwrap();
@@ -69,7 +71,7 @@ fn xml_crafting_rejects_a_recipe_line_already_charged_by_its_recipe_group() {
 #[test]
 fn previous_xml_omits_later_item_costs_and_unlocks_but_current_xml_is_strict() {
     let ours = fixture::database(|root| {
-        let original = std::fs::read_to_string(root.join("packs/free-to-play/gear/acrobats-ring.toml")).unwrap();
+        let original = std::fs::read_to_string(input_file(root, "packs/free-to-play/gear/acrobats-ring.toml")).unwrap();
         let mut item: toml::Value = toml::from_str(&original).unwrap();
         item.as_table_mut().unwrap().remove("source");
         item.as_table_mut().unwrap().remove("drop_location");
@@ -78,10 +80,10 @@ fn previous_xml_omits_later_item_costs_and_unlocks_but_current_xml_is_strict() {
             let path = root.join(format!("packs/unsourced/gear/{}.toml", ddo_etl::tree::slug(name)));
             std::fs::write(path, toml::to_string(&item).unwrap()).unwrap();
         }
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path,format!("{original}\n[[unlock]]\nkind='kept_item'\nitem='Later Ring'\ntext='Wear the later ring.'\n[[recipe_group]]\nname='Later upgrade'\n[[recipe_group.cost]]\ntier='any'\nitem='Later Ring'\nquantity=1\n[[recipe]]\noption='Later recipe'\nrecipe_group='Later upgrade'\ntier='any'\n[[recipe.ingredient]]\nitem='Later Recipe Ring'\nquantity=2\n[[recipe.unlock]]\nkind='kept_item'\nitem='Later Ring'\ntext='Keep the later ring.'\n")).unwrap();
-        let path = root.join("packs/shared/crafting/stations.toml");
+        let path = input_file(root, "packs/shared/crafting/stations.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -109,14 +111,14 @@ fn previous_xml_omits_later_item_costs_and_unlocks_but_current_xml_is_strict() {
 #[test]
 fn crafting_twin_preserves_a_named_effect_used_only_by_a_recipe_group() {
     let ours = fixture::database(|root| {
-        let effect = std::fs::read_to_string(root.join("effects/improved-deception.toml"))
+        let effect = std::fs::read_to_string(input_file(root, "effects/improved-deception.toml"))
             .unwrap()
             .replace("Improved Deception", "Crafting Deception");
         let mut effect: toml::Value = toml::from_str(&effect).unwrap();
         effect.as_table_mut().unwrap().remove("tier");
         effect.as_table_mut().unwrap().remove("tier_group");
         std::fs::write(root.join("effects/crafting-deception.toml"), toml::to_string(&effect).unwrap()).unwrap();
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path,format!("{original}\n[[recipe_group]]\nname='Deceptive upgrade'\n[[recipe_group.effect]]\neffect='Crafting Deception'\nbonus_type='Insight'\nvalue=7\n")).unwrap();
     });
@@ -178,7 +180,7 @@ fn crafting_twin_preserves_shared_ingredients() {
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(directory.join("shared-test-thread.toml"), "name='Shared Test Thread'\ntier='any'\ndrop_location='Fixture chest'\n[[citation]]\nurl='https://ddowiki.com/page/Test'\nread='2026-11-08'\n").unwrap();
         for system in ["catalyst-crafting", "test-upgrade-altar"] {
-            let path = root.join(format!("packs/shared/crafting/{system}/crafting.toml"));
+            let path = input_file(root, format!("packs/shared/crafting/{system}/crafting.toml"));
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, format!("{original}\n[[recipe]]\noption='Shared thread'\ntier='any'\n[[recipe.ingredient]]\ningredient='Shared Test Thread'\nquantity=3\n")).unwrap();
         }
@@ -192,7 +194,7 @@ fn crafting_twin_preserves_shared_ingredients() {
 #[test]
 fn crafting_twin_preserves_consumed_items() {
     let ours = fixture::database(|root| {
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{original}\n[[recipe]]\noption='Consume ring'\ntier='heroic'\n[[recipe.ingredient]]\nitem=\"Acrobat's Ring\"\nquantity=2\n")).unwrap();
     });

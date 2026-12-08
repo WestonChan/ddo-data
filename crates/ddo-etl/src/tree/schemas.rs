@@ -922,8 +922,10 @@ mod tests {
     fn pack_local_entity_names_do_not_override_folder_kinds() {
         let root = Path::new("data");
         let workspace_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let config: toml::Value =
-            toml::from_str(&std::fs::read_to_string(workspace_root.join("taplo.toml")).unwrap()).unwrap();
+        let config: toml::Value = toml::from_str(
+            &std::fs::read_to_string(crate::input_paths::input_file(&workspace_root, "taplo.toml")).unwrap(),
+        )
+        .unwrap();
         let rules = config["rule"].as_array().unwrap();
         for (folder, kind) in [
             ("sets", "Set"),
@@ -941,8 +943,10 @@ mod tests {
                 let matching = super::matching_taplo_rules(rules, path.to_str().unwrap());
                 assert_eq!(matching.len(), 1, "{}", path.display());
                 let schema_path = matching[0]["schema"]["path"].as_str().unwrap();
-                let schema: serde_json::Value =
-                    serde_json::from_str(&std::fs::read_to_string(workspace_root.join(schema_path)).unwrap()).unwrap();
+                let schema: serde_json::Value = serde_json::from_str(
+                    &std::fs::read_to_string(crate::input_paths::input_file(&workspace_root, schema_path)).unwrap(),
+                )
+                .unwrap();
                 assert_eq!(&schema, super::file_schema(kind), "{}", path.display());
             }
         }
@@ -952,8 +956,10 @@ mod tests {
     fn data_paths_share_reader_editor_and_icon_kinds() {
         let root = Path::new("data");
         let workspace_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let config: toml::Value =
-            toml::from_str(&std::fs::read_to_string(workspace_root.join("taplo.toml")).unwrap()).unwrap();
+        let config: toml::Value = toml::from_str(
+            &std::fs::read_to_string(crate::input_paths::input_file(&workspace_root, "taplo.toml")).unwrap(),
+        )
+        .unwrap();
         let rules = config["rule"].as_array().unwrap();
         for (relative, kind, icon_kind) in [
             ("packs/example/pack.toml", "Pack", None),
@@ -1018,8 +1024,10 @@ mod tests {
             let matching = super::matching_taplo_rules(rules, path.to_str().unwrap());
             assert_eq!(matching.len(), 1, "{relative}");
             let schema_path = matching[0]["schema"]["path"].as_str().unwrap();
-            let schema: serde_json::Value =
-                serde_json::from_str(&std::fs::read_to_string(workspace_root.join(schema_path)).unwrap()).unwrap();
+            let schema: serde_json::Value = serde_json::from_str(
+                &std::fs::read_to_string(crate::input_paths::input_file(&workspace_root, schema_path)).unwrap(),
+            )
+            .unwrap();
             assert_eq!(&schema, super::file_schema(kind), "{relative}");
         }
     }
@@ -1065,8 +1073,10 @@ mod tests {
     #[test]
     fn declared_file_paths_reject_missing_and_duplicate_taplo_rules() {
         let workspace_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let config: toml::Value =
-            toml::from_str(&std::fs::read_to_string(workspace_root.join("taplo.toml")).unwrap()).unwrap();
+        let config: toml::Value = toml::from_str(
+            &std::fs::read_to_string(crate::input_paths::input_file(&workspace_root, "taplo.toml")).unwrap(),
+        )
+        .unwrap();
         let rules = config["rule"].as_array().unwrap();
         super::validate_declared_taplo_paths(rules).unwrap();
         for (kind, placement) in super::FILE_KINDS {
@@ -1098,7 +1108,8 @@ mod tests {
     #[test]
     fn reader_keeps_a_written_item_typed() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
-        let path = root.join("packs/shared/crafting/epic-crafting/gear/sir-squilliam-iv-esq.toml");
+        let path =
+            crate::input_paths::input_file(&root, "packs/shared/crafting/epic-crafting/gear/sir-squilliam-iv-esq.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         let SourceFile::Item(item) = read_file(&root, &path, &contents).unwrap() else {
             panic!("item path read as another kind");
@@ -1117,7 +1128,7 @@ mod tests {
             ("characters/classes/fighter.toml", "small_icon"),
             ("characters/classes/fighter.toml", "large_icon"),
         ] {
-            let path = root.join(relative);
+            let path = crate::input_paths::input_file(&root, relative);
             let mut parsed: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
             parsed[field] = toml::Value::String("MissingImage".into());
             let file = read_file(&root, &path, &toml::to_string(&parsed).unwrap()).unwrap();
@@ -1164,7 +1175,7 @@ mod tests {
                 false,
             ),
         ] {
-            let path = root.join(relative);
+            let path = crate::input_paths::input_file(&root, relative);
             let file = read_file(&root, &path, contents).unwrap();
             let result = crate::tree::build::validate_file_icons(&root, &path, &file, &index, &mut Default::default());
             if valid {
@@ -1174,7 +1185,7 @@ mod tests {
                 assert!(error.contains(relative) && error.contains("icon"), "{error}");
             }
         }
-        let path = root.join("characters/classes/fighter.toml");
+        let path = crate::input_paths::input_file(&root, "characters/classes/fighter.toml");
         let mut document: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         document["large_icon"] = toml::Value::String(format!("classes/{}", document["large_icon"].as_str().unwrap()));
         let file = read_file(&root, &path, &toml::to_string(&document).unwrap()).unwrap();
@@ -1184,7 +1195,8 @@ mod tests {
     #[test]
     fn explicit_false_defaults_are_rejected_but_evidence_is_preserved() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
-        let path = root.join("packs/shared/crafting/epic-crafting/gear/sir-squilliam-iv-esq.toml");
+        let path =
+            crate::input_paths::input_file(&root, "packs/shared/crafting/epic-crafting/gear/sir-squilliam-iv-esq.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         for field in ["is_legacy", "accepts_sentience", "is_minor_artifact"] {
             let error = read_file(&root, &path, &format!("{field} = false\n{contents}")).unwrap_err().to_string();

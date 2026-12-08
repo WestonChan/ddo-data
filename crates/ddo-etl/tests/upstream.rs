@@ -1,3 +1,7 @@
+#[path = "fixture/input_paths.rs"]
+mod input_paths;
+use input_paths::input_file;
+
 use ddo_etl::upstream::data_files_dir_for;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -50,8 +54,8 @@ fn build_and_icons_default_to_the_data_tree_without_upstream() {
         .unwrap();
     assert!(icons_output.status.success(), "{}", String::from_utf8_lossy(&icons_output.stderr));
     assert_eq!(
-        std::fs::read(work_dir.path().join("icons/items/Quarterstaff_6a.png")).unwrap(),
-        std::fs::read(fixtures_dir().join("data/icons/items/Quarterstaff_6a.png")).unwrap()
+        std::fs::read(input_file(work_dir.path(), "icons/items/Quarterstaff_6a.png")).unwrap(),
+        std::fs::read(input_file(&fixtures_dir(), "data/icons/items/Quarterstaff_6a.png")).unwrap()
     );
 }
 

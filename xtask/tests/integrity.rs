@@ -1,3 +1,7 @@
+#[path = "../../crates/ddo-etl/tests/fixture/input_paths.rs"]
+mod input_paths;
+use input_paths::input_file;
+
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -60,14 +64,14 @@ fn a_kept_set_file_without_its_socket_fails_the_carrier_check() {
     let scratch = tempfile::tempdir().unwrap();
     let tree = scratch.path().join("data");
     copy_fixture_tree(&tree);
-    let path = tree.join("packs/unsourced/gear/celestial-emerald-ring.toml");
+    let path = input_file(&tree, "packs/unsourced/gear/celestial-emerald-ring.toml");
     let mut ring: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     ring["socket"]
         .as_array_mut()
         .unwrap()
         .retain(|socket| socket["slot"].as_str() != Some("crafting: nearly finished"));
     std::fs::write(path, toml::to_string(&ring).unwrap()).unwrap();
-    let system_path = tree.join("packs/shared/crafting/nearly-finished/crafting.toml");
+    let system_path = input_file(&tree, "packs/shared/crafting/nearly-finished/crafting.toml");
     let mut system: toml::Value = toml::from_str(&std::fs::read_to_string(&system_path).unwrap()).unwrap();
     system["recipe"].as_array_mut().unwrap().retain(|recipe| {
         recipe.get("set_option").is_none_or(|options| !options.to_string().contains("Celestial Emerald Ring"))
@@ -347,11 +351,11 @@ fn fixture_db_built_once() -> &'static Path {
         copy_fixture_tree(&tree);
         let production = fixtures_dir().join("../../../../data/effects");
         for name in ["shadow-striker", "baphomets-tactics", "stat-groups/combat-mastery"] {
-            let contents = std::fs::read_to_string(production.join(format!("{name}.toml"))).unwrap();
+            let contents = std::fs::read_to_string(input_file(&production, format!("{name}.toml"))).unwrap();
             let contents = if name == "shadow-striker" { contents.replace("+20%", "+15%") } else { contents };
             std::fs::write(tree.join(format!("effects/{name}.toml")), contents).unwrap();
         }
-        let carrier = tree.join("packs/vault-of-night/quests/plane-of-night/gear/kundarak-delving-boots.toml");
+        let carrier = input_file(&tree, "packs/vault-of-night/quests/plane-of-night/gear/kundarak-delving-boots.toml");
         let mut contents = std::fs::read_to_string(&carrier).unwrap();
         contents.push_str("\n[[effect]]\nname = \"Shadow Striker\"\n\n[[effect]]\nname = \"Baphomet's Tactics\"\n");
         std::fs::write(carrier, contents).unwrap();
@@ -812,7 +816,7 @@ fn open_verification_requests_list_each_target_once_and_remain_warnings() {
     let scratch = tempfile::tempdir().unwrap();
     let tree = scratch.path().join("data");
     copy_fixture_tree(&tree);
-    let path = tree.join("packs/shared/gear/alabaster-of-the-twelve.toml");
+    let path = input_file(&tree, "packs/shared/gear/alabaster-of-the-twelve.toml");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         &path,
@@ -1055,7 +1059,7 @@ fn mixed_unit_templates_state_each_unit_without_renderer_restoration() {
     let names = ["dodge-and-dodge-cap", "melee-power-and-doublestrike", "fire-cold-electric-acid-and-sonic-spell-lore"];
     let mut group_names = Vec::new();
     for slug in names {
-        let path = production.join(format!("{slug}.toml"));
+        let path = input_file(&production, format!("{slug}.toml"));
         let contents = std::fs::read_to_string(&path).unwrap();
         let parsed: toml::Value = toml::from_str(&contents).unwrap();
         group_names.push(parsed["name"].as_str().unwrap().to_string());
@@ -1318,7 +1322,8 @@ fn fixed_template_types_share_the_served_hidden_type_rule() {
         "eternal-faith",
         "blood",
     ] {
-        std::fs::copy(production.join(format!("{slug}.toml")), tree.join(format!("effects/{slug}.toml"))).unwrap();
+        std::fs::copy(input_file(&production, format!("{slug}.toml")), tree.join(format!("effects/{slug}.toml")))
+            .unwrap();
     }
     let mut db = Connection::open_in_memory().unwrap();
     ddo_etl::tree::build_from_data(&tree, &mut db).unwrap();
@@ -1442,7 +1447,7 @@ rounding = "down"
             ),
         )
         .unwrap();
-        let owner = tree.join("packs/shared/gear/alabaster-of-the-twelve.toml");
+        let owner = input_file(&tree, "packs/shared/gear/alabaster-of-the-twelve.toml");
         let original = std::fs::read_to_string(&owner).unwrap();
         let flag = if flagged { "skip_description_check = true\n" } else { "" };
         std::fs::write(
@@ -1507,7 +1512,7 @@ fn description_skip_flags_resolve_nested_owner_kinds() {
         let scratch = tempfile::tempdir().unwrap();
         let tree = scratch.path().join("data");
         copy_fixture_tree(&tree);
-        let path = tree.join(file);
+        let path = if kind == "socket_option_bonus" { tree.join(file) } else { input_file(&tree, file) };
         let original = if kind == "socket_option_bonus" {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             "label = 'crafting: attuned to heroism 2'\nname = 'Reviewed Wisdom'\n[[option]]\nname = 'Reviewed Wisdom'\n[[option.effect]]\neffect = 'Wisdom'\nbonus_type = 'Artifact'\nvalue = 3\n[[verification_request]]\nkind = 'socket_option_bonus'\nfield = 'value'\nqualifier = 'option \"Reviewed Wisdom\", Wisdom / Artifact'\nassumed = 3\nquestion = 'Does the recorded amount still apply?'\nraised = '2026-11-08'\n[[verification_request.source]]\nin_game = true\nread = '2026-11-08'\nsays = 'The recorded amount is three.'\n".to_string()
@@ -1515,7 +1520,7 @@ fn description_skip_flags_resolve_nested_owner_kinds() {
             std::fs::read_to_string(&path).unwrap()
         };
         std::fs::write(path, format!("{original}\n[[game_bug_correction]]\nkind = {kind:?}\nfield = 'value'\nqualifier = {qualifier:?}\nintended = 4\nreason = 'The displayed intended amount differs from the granted amount.'\nin_game = true\nread = '2026-11-01'\nskip_description_check = true\n")).unwrap();
-        let path = tree.join("effects/stats/wisdom.toml");
+        let path = input_file(&tree, "effects/stats/wisdom.toml");
         let mut stat: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         stat["description_template"] = toml::Value::String("Grants +4 Artifact Wisdom.".into());
         std::fs::write(path, toml::to_string(&stat).unwrap()).unwrap();
@@ -1551,7 +1556,7 @@ fn a_group_description_skip_covers_both_lines_and_becomes_stale_once() {
     let scratch = tempfile::tempdir().unwrap();
     let tree = scratch.path().join("data");
     copy_fixture_tree(&tree);
-    let owner = tree.join("packs/shared/augments/named/storms-bulwark.toml");
+    let owner = input_file(&tree, "packs/shared/augments/named/storms-bulwark.toml");
     let original = std::fs::read_to_string(&owner).unwrap();
     std::fs::write(
         &owner,
@@ -1578,7 +1583,7 @@ skip_description_check = true
         ),
     )
     .unwrap();
-    let stat = tree.join("effects/stats/doublestrike.toml");
+    let stat = input_file(&tree, "effects/stats/doublestrike.toml");
     let original_stat = std::fs::read_to_string(&stat).unwrap();
     for (description, expected_stale) in [("Grants a combat bonus.", 0), ("Grants +{1}% Doublestrike.", 1)] {
         std::fs::write(&stat, format!("{original_stat}\ndescription_template = {description:?}\n")).unwrap();
@@ -1654,7 +1659,7 @@ fn confirmed_percent_stats_render_units_on_their_real_set_lines() {
     ] {
         let destination = tree.join(path);
         std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
-        std::fs::copy(production.join(path), destination).unwrap();
+        std::fs::copy(input_file(&production, path), destination).unwrap();
     }
     let mut db = Connection::open_in_memory().unwrap();
     ddo_etl::tree::build_from_data(&tree, &mut db).unwrap();
@@ -1729,9 +1734,11 @@ fn shared_stat_set_report_lists_a_duplicate_but_not_a_constant_twin() {
     let scratch = tempfile::tempdir().unwrap();
     let exported = scratch.path().join("data");
     copy_fixture_tree(&exported);
-    let frozen_thunderstorm =
-        std::fs::read_to_string(fixtures_dir().join("../../../../data/effects/power-of-the-frozen-thunderstorm.toml"))
-            .unwrap();
+    let frozen_thunderstorm = std::fs::read_to_string(input_file(
+        &fixtures_dir().join("../../../../data"),
+        "effects/power-of-the-frozen-thunderstorm.toml",
+    ))
+    .unwrap();
     std::fs::write(exported.join("effects/power-of-the-frozen-thunderstorm.toml"), &frozen_thunderstorm).unwrap();
     let constant = frozen_thunderstorm
         .replace("Power of the Frozen Thunderstorm", "Frozen Thunderstorm Constant")
@@ -1791,7 +1798,7 @@ fn wiki_wand_has_weapon_stats_and_round_trips() {
     let scratch = tempfile::tempdir().unwrap();
     let tree = scratch.path().join("data");
     copy_fixture_tree(&tree);
-    let source = fixtures_dir().join("wiki-items/fixture-wiki-wand.toml");
+    let source = input_file(&fixtures_dir(), "wiki-items/fixture-wiki-wand.toml");
     let destination = tree.join("packs/free-to-play/quests/the-grotto/gear/fixture-wiki-wand.toml");
     std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
     std::fs::copy(source, destination).unwrap();
@@ -3516,7 +3523,7 @@ fn recipe_group_costs_reach_only_recipes_that_inherit_their_tier() {
     let scratch = tempfile::tempdir().unwrap();
     let tree = scratch.path().join("data");
     copy_fixture_tree(&tree);
-    let path = tree.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+    let path = input_file(&tree, "packs/shared/crafting/catalyst-crafting/crafting.toml");
     let mut file = std::fs::read_to_string(&path).unwrap();
     for (name, costs, tiers) in [
         ("Unused", vec!["any"], vec![]),

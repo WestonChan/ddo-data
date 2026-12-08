@@ -1242,7 +1242,11 @@ mod tests {
             "Maetrim's dfd96c44 gives Reaper's Constitution I cost 1, so its cost correction is resolved and gone"
         );
         let tree: toml::Value = toml::from_str(
-            &std::fs::read_to_string(root.join("characters/enhancements/grim-barricade/tree.toml")).unwrap(),
+            &std::fs::read_to_string(crate::input_paths::input_file(
+                &root,
+                "characters/enhancements/grim-barricade/tree.toml",
+            ))
+            .unwrap(),
         )
         .unwrap();
         let constitution = tree["enhancement"]

@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::build::build_database;
@@ -41,7 +43,7 @@ fn modifier_rows(db: &Connection, source_kind: &str, source_id: i64) -> Vec<(Str
 
 #[test]
 fn parses_guild_buffs() {
-    let parsed_buffs = guild_buffs::parse(&data_files_fixture_dir().join("GuildBuffs.xml")).unwrap();
+    let parsed_buffs = guild_buffs::parse(&input_file(&data_files_fixture_dir(), "GuildBuffs.xml")).unwrap();
     let names: Vec<&str> = parsed_buffs.iter().map(|b| b.name.as_str()).collect();
     assert_eq!(names, ["Sign of the Silver Flame I", "Old Sully's Grog Cellar", "Tactical Training Room"]);
     let flame = &parsed_buffs[0];
@@ -77,7 +79,7 @@ fn writes_guild_buffs_with_per_level_modifiers() {
 
 #[test]
 fn parses_optional_buffs_across_group_comments() {
-    let parsed_buffs = optional_buffs::parse(&data_files_fixture_dir().join("SelfAndPartyBuffs.xml")).unwrap();
+    let parsed_buffs = optional_buffs::parse(&input_file(&data_files_fixture_dir(), "SelfAndPartyBuffs.xml")).unwrap();
     let names: Vec<&str> = parsed_buffs.iter().map(|b| b.name.as_str()).collect();
     assert_eq!(
         names,

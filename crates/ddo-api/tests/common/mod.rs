@@ -1,4 +1,7 @@
 #![allow(dead_code)]
+#[path = "../../../ddo-etl/tests/fixture/input_paths.rs"]
+mod input_paths;
+pub(crate) use input_paths::input_file;
 
 use rusqlite::Connection;
 use std::path::Path;
@@ -29,9 +32,9 @@ pub(crate) fn add_note_fixtures(root: &Path) {
     let captured = workspace.join("tests/fixtures/notes");
     copy_files(&captured.join("data"), root);
     for name in ["clickies", "augment-slot-types"] {
-        let path = root.join(format!("effects/{name}.toml"));
+        let path = input_file(root, format!("effects/{name}.toml"));
         let original = std::fs::read_to_string(&path).unwrap();
-        let additional = std::fs::read_to_string(captured.join(format!("append/effects/{name}.toml"))).unwrap();
+        let additional = std::fs::read_to_string(input_file(&captured, format!("append/effects/{name}.toml"))).unwrap();
         std::fs::write(path, format!("{original}\n{additional}")).unwrap();
     }
 }

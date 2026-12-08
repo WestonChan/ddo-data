@@ -219,13 +219,17 @@ fn rebuilt_ordinary_database(original: &Connection) -> Connection {
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles");
     crate::icons::export_icons(&fixtures, &root.join("icons")).unwrap();
     std::fs::create_dir_all(root.join("icons/ui")).unwrap();
-    std::fs::copy(root.join("icons/feats/PowerAttack.png"), root.join("icons/ui/Unknown.png")).unwrap();
+    std::fs::copy(
+        crate::input_paths::input_file(&root, "icons/feats/PowerAttack.png"),
+        root.join("icons/ui/Unknown.png"),
+    )
+    .unwrap();
     let completion = crate::icons::complete_referenced_icons(&root).unwrap();
     assert!(completion.unresolved_case_aliases.is_empty());
     for missing in completion.missing_icons {
         let destination = root.join("icons").join(missing);
         std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
-        std::fs::copy(root.join("icons/ui/Unknown.png"), destination).unwrap();
+        std::fs::copy(crate::input_paths::input_file(&root, "icons/ui/Unknown.png"), destination).unwrap();
     }
     crate::icons::place_enhancement_icons_beside_trees(&root).unwrap();
     let mut rebuilt = Connection::open_in_memory().unwrap();

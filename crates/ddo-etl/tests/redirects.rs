@@ -1,3 +1,5 @@
+use common::input_file;
+
 use ddo_model::enums::EntityKind;
 use rusqlite::Connection;
 use std::collections::BTreeSet;
@@ -222,14 +224,14 @@ fn pruning_keeps_one_year_and_future_rows_and_uses_export_bytes() {
             assert_eq!(after[path], *bytes, "{} changed", path.display());
         }
     }
-    let contents = std::fs::read_to_string(root.join("redirects.toml")).unwrap();
+    let contents = std::fs::read_to_string(input_file(&root, "redirects.toml")).unwrap();
     assert!(contents.contains("one-year") && contents.contains("future"));
     assert!(!contents.contains("older-than-one-year"));
     let mut built = Connection::open_in_memory().unwrap();
     ddo_etl::tree::build_from_data(&root, &mut built).unwrap();
     let exported = folder.path().join("exported");
     ddo_etl::tree::export_database(&built, &exported).unwrap();
-    assert_eq!(std::fs::read_to_string(exported.join("redirects.toml")).unwrap(), contents);
+    assert_eq!(std::fs::read_to_string(input_file(&exported, "redirects.toml")).unwrap(), contents);
     assert!(ddo_etl::tree::redirects::prune_redirects(&root, Some("2026-02-30")).is_err());
 }
 
@@ -261,7 +263,7 @@ fn redirect_file_round_trips_authored_rows_and_derives_enhancement_selections() 
     );
     let exported = folder.path().join("exported");
     ddo_etl::tree::export_database(&built, &exported).unwrap();
-    assert_eq!(std::fs::read_to_string(exported.join("redirects.toml")).unwrap(), contents);
+    assert_eq!(std::fs::read_to_string(input_file(&exported, "redirects.toml")).unwrap(), contents);
 }
 
 #[test]

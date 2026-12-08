@@ -1,3 +1,7 @@
+#[path = "../../crates/ddo-etl/tests/fixture/input_paths.rs"]
+mod input_paths;
+use input_paths::input_file;
+
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use xtask::response_examples::{write_response_examples, ExampleRequest, EXAMPLE_REQUESTS};
@@ -60,7 +64,7 @@ fn refresh_writes_a_trimmed_example_for_every_documented_route() {
     write_response_examples(&db_path, &as_requests(&fixture_sample_paths(&db_path)), &examples_dir).unwrap();
 
     for documented_example in ddo_api::v1_response_examples() {
-        let example_path = examples_dir.join(documented_example.file_name);
+        let example_path = input_file(&examples_dir, documented_example.file_name);
         let example_text = std::fs::read_to_string(&example_path).unwrap_or_else(|e| {
             panic!("no example for {} at {}: {e}", documented_example.route, example_path.display())
         });
@@ -69,7 +73,7 @@ fn refresh_writes_a_trimmed_example_for_every_documented_route() {
         assert_arrays_trimmed(&example, documented_example.file_name);
         assert!(example_text.ends_with("}\n") || example_text.ends_with("]\n"), "{}", documented_example.file_name);
     }
-    let stats_text = std::fs::read_to_string(examples_dir.join("effects.json")).unwrap();
+    let stats_text = std::fs::read_to_string(input_file(&examples_dir, "effects.json")).unwrap();
     assert!(stats_text.starts_with("{\n  \"effects\": ["), "two-space indentation: {stats_text}");
 }
 
@@ -80,7 +84,7 @@ fn refresh_writes_keys_in_sorted_order() {
 
     write_response_examples(&db_path, &as_requests(&fixture_sample_paths(&db_path)), work_dir.path()).unwrap();
 
-    let version_text = std::fs::read_to_string(work_dir.path().join("version.json")).unwrap();
+    let version_text = std::fs::read_to_string(input_file(work_dir.path(), "version.json")).unwrap();
     let key_positions: Vec<usize> = ["\"api_commit\"", "\"counts\"", "\"dataset\"", "\"schema_version\""]
         .iter()
         .map(|key| version_text.find(key).unwrap_or_else(|| panic!("{key} missing from {version_text}")))
@@ -97,7 +101,7 @@ fn refresh_keeps_the_api_commit_already_in_version_json() {
     write_response_examples(&db_path, &as_requests(&fixture_sample_paths(&db_path)), work_dir.path()).unwrap();
 
     let version: Value =
-        serde_json::from_str(&std::fs::read_to_string(work_dir.path().join("version.json")).unwrap()).unwrap();
+        serde_json::from_str(&std::fs::read_to_string(input_file(work_dir.path(), "version.json")).unwrap()).unwrap();
     assert_eq!(version["api_commit"], "committed-sha");
     assert!(version["counts"]["items"].as_i64().unwrap() > 0);
 }
@@ -153,6 +157,10 @@ fn refresh_keeps_the_committed_quest_chain_and_saga_examples_while_no_wiki_file_
     write_response_examples(&db_path, &as_requests(&fixture_sample_paths(&db_path)), work_dir.path()).unwrap();
 
     for (file_name, committed_text) in committed_examples {
-        assert_eq!(std::fs::read_to_string(work_dir.path().join(file_name)).unwrap(), committed_text, "{file_name}");
+        assert_eq!(
+            std::fs::read_to_string(input_file(work_dir.path(), file_name)).unwrap(),
+            committed_text,
+            "{file_name}"
+        );
     }
 }

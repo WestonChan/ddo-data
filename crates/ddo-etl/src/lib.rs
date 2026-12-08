@@ -1,3 +1,7 @@
+#[cfg(test)]
+#[path = "../tests/fixture/input_paths.rs"]
+mod input_paths;
+
 mod annotation_source;
 pub use annotation_source::AnnotationSource;
 

@@ -1,3 +1,5 @@
+use common::input_file;
+
 mod common;
 
 use axum::body::Body;
@@ -68,7 +70,7 @@ fn item_filter_fixture_path() -> &'static PathBuf {
     static PATH: OnceLock<PathBuf> = OnceLock::new();
     PATH.get_or_init(|| {
         fixture_db_path_with_data_edits("item-filters", |root| {
-            let staff_path = root.join("packs/unsourced/gear/alarphons-staff.toml");
+            let staff_path = input_file(root, "packs/unsourced/gear/alarphons-staff.toml");
             let staff = std::fs::read_to_string(&staff_path).unwrap();
             assert!(staff.contains("attack_modifier = \"Strength\"\n"));
             assert!(staff.contains("damage_modifier = \"Strength\"\n"));
@@ -76,14 +78,14 @@ fn item_filter_fixture_path() -> &'static PathBuf {
                 staff.replace("attack_modifier = \"Strength\"\n", "").replace("damage_modifier = \"Strength\"\n", "");
             std::fs::write(staff_path, without_abilities).unwrap();
 
-            let orb_path = root.join("packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml");
+            let orb_path = input_file(root, "packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml");
             let mut orb = std::fs::read_to_string(&orb_path).unwrap();
             orb.push_str(
                 "\n[[socket]]\nslot = \"red\"\n\n[[socket]]\nslot = \"red\"\n\n[[socket]]\nslot = \"blue\"\n\n[[source]]\nkind = \"crafting_system\"\nname = \"Heroic Green Steel\"\n",
             );
             std::fs::write(orb_path, orb).unwrap();
 
-            let fish_path = root.join("packs/unsourced/gear/fried-sword-fish.toml");
+            let fish_path = input_file(root, "packs/unsourced/gear/fried-sword-fish.toml");
             let fish = std::fs::read_to_string(&fish_path).unwrap();
             std::fs::write(fish_path, format!("is_legacy = true\n{fish}")).unwrap();
         })
@@ -96,7 +98,7 @@ fn note_fixture_path() -> &'static PathBuf {
         fixture_db_path_with_data_edits("notes", |root| {
             common::add_note_fixtures(root);
             let append = |relative: &str, notes: &str| {
-                let path = root.join(relative);
+                let path = input_file(root, relative);
                 let original = std::fs::read_to_string(&path).unwrap();
                 std::fs::write(path, format!("{original}\n{notes}")).unwrap();
             };
@@ -267,7 +269,7 @@ fn effect_name_fixture_state() -> AppState {
                 "packs/shared/augments/named/test-gem-of-oozing-resistance.toml",
                 "packs/shared/crafting/thunder-forged/augments/dwarvencraft-focus.toml",
             ] {
-                let path = root.join(relative);
+                let path = input_file(root, relative);
                 let original = std::fs::read_to_string(&path).unwrap();
                 std::fs::write(
                     path,
@@ -281,7 +283,7 @@ fn effect_name_fixture_state() -> AppState {
                 "packs/shared/sockets/upgrade-tier-3-test-upgrade-altar/epic-ring-of-master-artifice.toml",
                 "packs/shadowfell-conspiracy/sockets/crafting-variant/prismatic-cloak-grey-level-27.toml",
             ] {
-                let path=root.join(relative);
+                let path=input_file(root, relative);
                 let original=std::fs::read_to_string(&path).unwrap();
                 std::fs::write(path,format!("{original}\n[[option.effect]]\neffect = 'Strength Skills'\nbonus_type = 'Exceptional'\nvalue = 3\n")).unwrap();
             }
@@ -422,7 +424,7 @@ async fn attack_bonus_alias_resolves_to_the_single_accuracy_stat() {
 async fn effect_aliases_choose_line_wording_and_expand_search() {
     let state = fixture_state_with_data_edits("effect-aliases", |root| {
         let append = |relative: &str, suffix: &str| {
-            let path = root.join(relative);
+            let path = input_file(root, relative);
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, format!("{original}\n{suffix}")).unwrap();
         };
@@ -486,11 +488,11 @@ async fn declared_stat_home_keeps_wording_when_a_carrier_changes_the_majority() 
     let fixtures = fixture_data_dir().parent().unwrap().to_path_buf();
     common::copy_files(&fixtures.join("DataFiles"), &source);
     let cases = fixtures.join("effect-groups");
-    let definitions = std::fs::read_to_string(source.join("ItemBuffs.xml")).unwrap();
-    let additional = std::fs::read_to_string(cases.join("AbjurationFocus.Buffs.xml")).unwrap();
+    let definitions = std::fs::read_to_string(input_file(&source, "ItemBuffs.xml")).unwrap();
+    let additional = std::fs::read_to_string(input_file(&cases, "AbjurationFocus.Buffs.xml")).unwrap();
     std::fs::write(source.join("ItemBuffs.xml"), definitions.replace("</Buffs>", &format!("{additional}</Buffs>")))
         .unwrap();
-    let item = std::fs::read_to_string(cases.join("AbjurationFocus.item")).unwrap();
+    let item = std::fs::read_to_string(input_file(&cases, "AbjurationFocus.item")).unwrap();
     for (bonus_type, count) in [("Insight", 4), ("Equipment", 3)] {
         for index in 0..count {
             std::fs::write(
@@ -547,9 +549,9 @@ async fn two_slot_feat_bonuses_match_the_response_schema() {
     let source = root.join("xml");
     let fixtures = fixture_data_dir().parent().unwrap().to_path_buf();
     common::copy_files(&fixtures.join("DataFiles"), &source);
-    let path = source.join("Feats.xml");
+    let path = input_file(&source, "Feats.xml");
     let feats = std::fs::read_to_string(&path).unwrap();
-    let captured = std::fs::read_to_string(fixtures.join("effect-groups/Feats.xml")).unwrap();
+    let captured = std::fs::read_to_string(input_file(&fixtures, "effect-groups/Feats.xml")).unwrap();
     std::fs::write(path, feats.replace("</Feats>", &format!("{captured}</Feats>"))).unwrap();
     let canonical = rusqlite::Connection::open(fixture_db_path()).unwrap();
     let groupings = ddo_etl::groupings::Groupings::from_database(&canonical).unwrap();
@@ -590,18 +592,18 @@ async fn strength_aliases_preserve_tooltip_names_and_share_search() {
     let fixtures = fixture_data_dir().parent().unwrap().to_path_buf();
     common::copy_files(&fixtures.join("DataFiles"), &source);
     let cases = fixtures.join("effect-groups");
-    let mut definitions = std::fs::read_to_string(source.join("ItemBuffs.xml")).unwrap();
+    let mut definitions = std::fs::read_to_string(input_file(&source, "ItemBuffs.xml")).unwrap();
     for file in ["StrengthSkills.Buffs.xml", "MightySkills.Buffs.xml"] {
-        let additional = std::fs::read_to_string(cases.join(file)).unwrap();
+        let additional = std::fs::read_to_string(input_file(&cases, file)).unwrap();
         definitions = definitions.replace("</Buffs>", &format!("{additional}</Buffs>"));
     }
     std::fs::write(source.join("ItemBuffs.xml"), definitions).unwrap();
     for file in ["StrengthSkills.item", "MightySkills.item"] {
-        std::fs::copy(cases.join(file), source.join("Items").join(file)).unwrap();
+        std::fs::copy(input_file(&cases, file), source.join("Items").join(file)).unwrap();
     }
     let canonical_path = fixture_db_path_with_data_edits("strength-alias-canonical", |root| {
         let relative = "effects/stat-groups/strength-skills.toml";
-        std::fs::copy(cases.join("data").join(relative), root.join(relative)).unwrap();
+        std::fs::copy(input_file(&cases.join("data"), relative), root.join(relative)).unwrap();
     });
     let canonical = rusqlite::Connection::open(canonical_path).unwrap();
     let groupings = ddo_etl::groupings::Groupings::from_database(&canonical).unwrap();
@@ -792,7 +794,7 @@ async fn note_queries_do_not_grow_from_one_to_fifty_owners() {
         common::add_note_fixtures(root);
         let relative = "packs/free-to-play/the-harpers/quests/search-and-rescue/gear/heartwood.toml";
         let original =
-            std::fs::read_to_string(note_fixture_path().parent().unwrap().join("data").join(relative)).unwrap();
+            std::fs::read_to_string(input_file(&note_fixture_path().parent().unwrap().join("data"), relative)).unwrap();
         std::fs::write(root.join(relative), &original).unwrap();
         let folder = root.join(relative).parent().unwrap().to_owned();
         for index in 1..50 {
@@ -871,13 +873,14 @@ async fn data_entities_build_and_serve_authored_fields_without_ids() {
     let id: i64 = db.query_row("SELECT id FROM items WHERE name = 'New API Item'", [], |row| row.get(0)).unwrap();
     let exported_files = root.join("exported");
     ddo_etl::tree::export_database(&db, &exported_files).unwrap();
-    let exported_item = std::fs::read_to_string(
-        exported_files.join("packs/u069-magic-of-myth-drannor/quests/book-burning/gear/new-api-item.toml"),
-    )
+    let exported_item = std::fs::read_to_string(input_file(
+        &exported_files,
+        "packs/u069-magic-of-myth-drannor/quests/book-burning/gear/new-api-item.toml",
+    ))
     .unwrap();
     assert!(exported_item.find("amounts = [6]").unwrap() < exported_item.find("amounts = [2]").unwrap());
     let exported_pack =
-        std::fs::read_to_string(exported_files.join("packs/u069-magic-of-myth-drannor/pack.toml")).unwrap();
+        std::fs::read_to_string(input_file(&exported_files, "packs/u069-magic-of-myth-drannor/pack.toml")).unwrap();
     assert!(exported_pack.contains("[[citation]]"));
     assert!(exported_pack.contains("note = \"Release research fixture\""));
     assert!(!exported_pack.contains("ddobuilder_correction"));
@@ -1044,7 +1047,7 @@ async fn detail_effects_render_family_stats_and_text_only_lines() {
 #[tokio::test]
 async fn complete_named_effect_titles_omit_types_without_changing_descriptions_or_other_templates() {
     let state = fixture_state_with_data_edits("omitted-bonus-type", |root| {
-        let path = root.join("effects/command.toml");
+        let path = input_file(root, "effects/command.toml");
         let original = std::fs::read_to_string(&path).unwrap().replace("omits_bonus_type = true\n", "");
         std::fs::write(path, format!("omits_bonus_type = true\n{original}\n[[alias]]\nname = 'Quiet Command'\nverbose_name_template = 'Quiet Command +{{1}}'\nomits_bonus_type = true\n[[alias]]\nname = 'Typed Command'\nverbose_name_template = '%b1 Typed Command +{{1}}'\n")).unwrap();
         for (name, bonus_type, amount, alias) in [
@@ -1056,10 +1059,12 @@ async fn complete_named_effect_titles_omit_types_without_changing_descriptions_o
             let alias = alias.map_or(String::new(), |name| format!("alias = {name:?}\n"));
             std::fs::write(root.join(format!("packs/unsourced/gear/{}.toml", ddo_model::identity::slug(name))), format!("name = {name:?}\nslot = 'Ring'\nminimum_level = 8\nitem_category = 'Jewelry'\n[[effect]]\nname = 'Command'\n{alias}bonus_type = {bonus_type:?}\nvalue = {amount}\nvalue2 = -6\n")).unwrap();
         }
-        let path = root.join("packs/shared/gear/alabaster-of-the-twelve.toml");
+        let path = input_file(root, "packs/shared/gear/alabaster-of-the-twelve.toml");
         let original = std::fs::read_to_string(&path).unwrap();
-        let source =
-            fixture_data_dir().parent().unwrap().join("effect-groups/data/effects/stat-groups/strength-skills.toml");
+        let source = input_file(
+            fixture_data_dir().parent().unwrap(),
+            "effect-groups/data/effects/stat-groups/strength-skills.toml",
+        );
         std::fs::copy(source, root.join("effects/stat-groups/strength-skills.toml")).unwrap();
         std::fs::write(
             path,
@@ -1676,7 +1681,8 @@ async fn repeated_source_and_socket_filters_use_union_or_intersection() {
             "name = \"Second Fixture Chain\"\npack = \"Free to Play\"\nquests = [\"The Grotto\"]\n\n[[citation]]\nurl = \"https://ddowiki.com/page/The_Lost_Seekers\"\nread = \"2026-10-02\"\n",
         )
         .unwrap();
-        let reward = data_dir.join("packs/the-necropolis-part-3/quests/the-cursed-crypt/gear/docent-of-defiance.toml");
+        let reward =
+            input_file(data_dir, "packs/the-necropolis-part-3/quests/the-cursed-crypt/gear/docent-of-defiance.toml");
         let mut contents = std::fs::read_to_string(&reward).unwrap();
         contents.push_str("\n[[source]]\nkind = \"quest_chain\"\nname = \"Second Fixture Chain\"\n");
         std::fs::write(reward, contents).unwrap();
@@ -2078,7 +2084,7 @@ async fn crafting_sources_serve_making_recipes_and_ordered_outputs() {
 #[tokio::test]
 async fn crafting_sources_with_recipes_never_serve_a_no_recipe_reason() {
     let state = fixture_state_with_data_edits("linked-recipe-reason", |root| {
-        let path = root.join("packs/shared/crafting/test-upgrade-altar/gear/test-cannith-crafted-ring.toml");
+        let path = input_file(root, "packs/shared/crafting/test-upgrade-altar/gear/test-cannith-crafted-ring.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -2102,7 +2108,7 @@ async fn crafting_source_reasons_belong_to_unlinked_items_and_other_sources_stay
     assert_eq!(source["recipes"], serde_json::json!([]));
     assert_eq!(source["no_recipe_reason"], "This orb receives upgrades at the forge.");
     let state = fixture_state_with_data_edits("missing-item-recipe-reason", |root| {
-        let path = root.join("packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml");
+        let path = input_file(root, "packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, contents.replace("no_recipe_reason = \"This orb receives upgrades at the forge.\"\n", ""))
             .unwrap();
@@ -2122,7 +2128,7 @@ async fn crafting_source_reasons_belong_to_unlinked_items_and_other_sources_stay
 #[tokio::test]
 async fn augment_crafting_sources_share_the_existing_recipe_contract() {
     let state = fixture_state_with_data_edits("augment-making-recipes", |root| {
-        let path = root.join("packs/shared/crafting/thunder-forged/augments/dwarvencraft-focus.toml");
+        let path = input_file(root, "packs/shared/crafting/thunder-forged/augments/dwarvencraft-focus.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{contents}\n[[source]]\nkind='crafting_system'\nname='Thunder-Forged'\n"))
             .unwrap();
@@ -2148,7 +2154,7 @@ async fn crafting_source_recipes_use_one_query_for_a_detail_or_full_page() {
     static RECIPE_QUERIES: AtomicUsize = AtomicUsize::new(0);
     static ALL_QUERIES: AtomicUsize = AtomicUsize::new(0);
     let state = fixture_state_with_data_edits("source-recipe-query-count", |root| {
-        let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
         let mut contents = std::fs::read_to_string(&path).unwrap();
         for index in 0..3 {
             contents.push_str(&format!("\n[[recipe]]\noption='Alternative ring {index}'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n"));
@@ -2849,7 +2855,7 @@ async fn grouped_hruit_spell_power_matches_each_stat_on_items_sets_and_carriers(
         let item = root.join("packs/unsourced/gear/legendary-bronze-dragonscale-plate.toml");
         std::fs::create_dir_all(item.parent().unwrap()).unwrap();
         std::fs::write(item, "name = 'Legendary Bronze Dragonscale Plate'\nitem_category = 'Armor'\nitem_type = 'Heavy'\nminimum_level = 29\nslot = 'Body'\n[[armor]]\narmor_type = 'Heavy'\narmor_bonus = 25\narmor_check_penalty = -5\narcane_spell_failure = 35\nmax_dex_bonus = 6\n").unwrap();
-        let set = root.join("packs/shared/sets/legendary-hruits-influence.toml");
+        let set = input_file(root, "packs/shared/sets/legendary-hruits-influence.toml");
         let contents = std::fs::read_to_string(&set).unwrap();
         std::fs::write(set, format!("{contents}\n[[item]]\nname = 'Legendary Bronze Dragonscale Plate'\n")).unwrap();
     });
@@ -4368,8 +4374,8 @@ async fn cost_definitions_describe_fixture_lists_and_rules_once() {
 
 fn cost_definition_fixture_path(test_name: &str, additional: usize) -> PathBuf {
     fixture_db_path_with_data_edits(test_name, |root| {
-        let system_path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
-        let item_path = root.join("packs/shared/gear/alabaster-of-the-twelve.toml");
+        let system_path = input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let item_path = input_file(root, "packs/shared/gear/alabaster-of-the-twelve.toml");
         let mut system = std::fs::read_to_string(&system_path).unwrap();
         let mut item = std::fs::read_to_string(&item_path).unwrap();
         let members = ["Acrobat's Ring", "Ethereal Great Crossbow", "Allegiance (historic)"];
@@ -4520,7 +4526,7 @@ async fn cost_definitions_share_schemas_on_both_details() {
 #[tokio::test]
 async fn cost_definitions_include_inherited_costs() {
     let state = fixture_state_with_data_edits("step-only-definitions", |root| {
-        let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
         let system = std::fs::read_to_string(&path).unwrap();
         let rule_cost = "\n[[recipe.ingredient]]\nitem_rule = \"Fixture Attuned Weapons\"\nquantity = 1\n";
         assert_eq!(system.matches(rule_cost).count(), 1);
@@ -5405,7 +5411,7 @@ async fn aliased_titles_agree_across_every_effect_owner() {
     ];
     let path = fixture_db_path_with_data_edits("alias-title-parity", |root| {
         let append = |relative: &str, suffix: &str| {
-            let path = root.join(relative);
+            let path = input_file(root, relative);
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, format!("{original}\n{suffix}")).unwrap();
         };
@@ -5578,7 +5584,7 @@ async fn crafting_system_filter_finds_made_and_upgraded_items() {
         original_pages.push(page);
     }
     let state = fixture_state_with_data_edits("crafting-reach", |root| {
-        let original = root.join("packs/shared/crafting/nearly-finished/crafting.toml");
+        let original = input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
         let contents = std::fs::read_to_string(&original).unwrap();
         let moved = root.join("packs/magic-of-myth-drannor/crafting/nearly-finished/crafting.toml");
         std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
@@ -5589,7 +5595,7 @@ async fn crafting_system_filter_finds_made_and_upgraded_items() {
             "packs/the-necropolis-part-3/quests/the-cursed-crypt/gear/docent-of-defiance.toml",
             "packs/unsourced/gear/fried-sword-fish.toml",
         ] {
-            let path = root.join(relative);
+            let path = input_file(root, relative);
             let mut contents = std::fs::read_to_string(&path).unwrap();
             contents.push_str("\n[[socket]]\nslot = \"crafting: nearly finished\"\n");
             if relative.ends_with("thunder-forged-orb.toml") {
@@ -5600,7 +5606,7 @@ async fn crafting_system_filter_finds_made_and_upgraded_items() {
             }
             std::fs::write(path, contents).unwrap();
         }
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         let recipe_step = "recipe_group = \"Catalyst upgrade\"\n";
         assert_eq!(contents.matches(recipe_step).count(), 1);
@@ -5758,7 +5764,7 @@ async fn crafting_item_facts_state_generic_systems_and_derive_named_systems() {
 async fn crafting_item_input_reads_every_step_cost() {
     for (tier, expected) in [(None, false), (Some("any"), true), (Some("heroic"), true), (Some("epic"), true)] {
         let state = fixture_state_with_data_edits(&format!("item-input-{tier:?}"), |root| {
-            let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+            let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
             let contents = std::fs::read_to_string(&path)
                 .unwrap()
                 .replace("[[recipe.ingredient]]\nitem = \"Acrobat's Ring\"\nquantity = 1\n", "");
@@ -5782,7 +5788,7 @@ async fn crafting_item_input_counts_marked_recipe_and_group_ingredients() {
             let state = fixture_state_with_data_edits(
                 &format!("placeholder-{cost_owner}-{is_item_placeholder}"),
                 |root| {
-                    let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+                    let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
                     let mut contents = std::fs::read_to_string(&path)
                         .unwrap()
                         .replace("[[recipe.ingredient]]\nitem = \"Acrobat's Ring\"\nquantity = 1\n", "");
@@ -5803,7 +5809,8 @@ async fn crafting_item_input_counts_marked_recipe_and_group_ingredients() {
                     }
                     std::fs::write(path, contents).unwrap();
                     if is_item_placeholder {
-                        let path = root.join("packs/shared/crafting/catalyst-crafting/ingredients/abyssal-gem.toml");
+                        let path =
+                            input_file(root, "packs/shared/crafting/catalyst-crafting/ingredients/abyssal-gem.toml");
                         let contents = std::fs::read_to_string(&path).unwrap();
                         std::fs::write(path, format!("is_item_placeholder = true\n{contents}")).unwrap();
                     }
@@ -5878,7 +5885,7 @@ async fn item_crafting_filter_lists_only_systems_reaching_non_legacy_items() {
 #[tokio::test]
 async fn item_crafting_filter_requires_non_legacy_items_for_every_address() {
     let state = fixture_state_with_data_edits("legacy-only-crafting-system", |root| {
-        let path = root.join("packs/unsourced/gear/fried-sword-fish.toml");
+        let path = input_file(root, "packs/unsourced/gear/fried-sword-fish.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -6067,16 +6074,17 @@ async fn slot_order_changes_when_an_item_can_gain_a_second_group() {
         let state = fixture_state_with_data_edits(
             &format!("derived-slot-order-{grants_second}-{statement:?}"),
             |root| {
-                let slots = root.join("effects/augment-slot-types.toml");
+                let slots = input_file(root, "effects/augment-slot-types.toml");
                 let mut types = std::fs::read_to_string(&slots).unwrap();
                 for name in ["first", "second"] {
                     types.push_str(&format!("\n[[row]]\nfamily='crafting'\nlabel='crafting: structural {name}'\nvariant='structural {name}'\n"));
                 }
                 std::fs::write(slots, types).unwrap();
-                let item = root.join("packs/shared/crafting/test-upgrade-altar/gear/second-test-crafted-ring.toml");
+                let item =
+                    input_file(root, "packs/shared/crafting/test-upgrade-altar/gear/second-test-crafted-ring.toml");
                 let item_text = std::fs::read_to_string(&item).unwrap();
                 std::fs::write(item, format!("{item_text}\n[[socket]]\nslot='crafting: structural first'\n")).unwrap();
-                let system = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+                let system = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
                 let mut system_text = std::fs::read_to_string(&system).unwrap();
                 if let Some(order) = statement {
                     system_text = format!("slot_order='{order}'\n{system_text}");
@@ -6126,7 +6134,7 @@ async fn crafting_slot_order_is_served_on_rows_and_details() {
     }
     for order in ["sequential", "any"] {
         let state = fixture_state_with_data_edits(&format!("slot-order-{order}"), |root| {
-            let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+            let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, format!("slot_order = '{order}'\n{original}")).unwrap();
         });
@@ -6191,7 +6199,7 @@ async fn crafting_systems_list_their_families_and_counts() {
 async fn socket_options_use_linked_recipes_or_one_unlinked_step_recipe() {
     for unlinked_count in 0..=2 {
         let state = fixture_state_with_data_edits(&format!("option-pricing-{unlinked_count}"), |root| {
-            let path = root.join("packs/shared/crafting/nearly-finished/crafting.toml");
+            let path = input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
             let mut contents = std::fs::read_to_string(&path).unwrap();
             for index in 0..unlinked_count {
                 contents.push_str(&format!(
@@ -6242,7 +6250,7 @@ async fn exchange_recipe_groups_serve_consumed_outputs_on_the_group_and_its_reci
         for (system, step_name, quantity) in
             [("nearly-finished", "Nearly Finished", 3_i64), ("thunder-forged", "Tier 1", 4_i64)]
         {
-            let path = root.join(format!("packs/shared/crafting/{system}/crafting.toml"));
+            let path = input_file(root, format!("packs/shared/crafting/{system}/crafting.toml"));
             let contents = std::fs::read_to_string(&path).unwrap();
             let prefix = format!("[[recipe_group]]\nname = {step_name:?}\n");
             assert!(contents.contains(&prefix));
@@ -6275,7 +6283,7 @@ async fn exchange_recipe_groups_serve_consumed_outputs_on_the_group_and_its_reci
 #[tokio::test]
 async fn recipe_costs_list_own_lines_before_inherited_ones() {
     let state = fixture_state_with_data_edits("any-step-cost", |root| {
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
         let mut contents = std::fs::read_to_string(&path).unwrap();
         contents.push_str("\n[[recipe_group]]\nname='Any cost'\n[[recipe_group.cost]]\ntier='any'\ningredient='Thread of Fate'\nquantity=1\n[[recipe_group.cost]]\ntier='any'\ningredient='Small Shard of Power'\nquantity=2\n[[recipe_group.cost]]\ntier='epic'\ningredient='Thread of Fate'\nquantity=3\n");
         for tier in ["heroic", "epic", "legendary", "any"] {
@@ -6315,7 +6323,7 @@ async fn recipe_costs_list_own_lines_before_inherited_ones() {
 #[tokio::test]
 async fn recipes_without_a_cost_for_their_grade_serve_an_empty_cost() {
     let state = fixture_state_with_data_edits("missing-step-grade", |root| {
-        let path = root.join("packs/shared/crafting/thunder-forged/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/thunder-forged/crafting.toml");
         let mut contents = std::fs::read_to_string(&path).unwrap();
         contents.push_str("\n[[recipe]]\noption = \"No grade cost\"\ntier = \"heroic\"\nrecipe_group = \"Tier 1\"\n\n[[recipe]]\noption = \"No group cost\"\ntier = \"epic\"\n");
         std::fs::write(path, contents).unwrap();
@@ -6505,14 +6513,14 @@ async fn crafting_query_counts(
     let mut counts = Vec::new();
     for additional in [1, 12] {
         let state = fixture_state_with_data_edits(&format!("crafting-scale-{additional}-{add_augments}"), |root| {
-            let path = root.join("packs/shared/crafting/thunder-forged/crafting.toml");
+            let path = input_file(root, "packs/shared/crafting/thunder-forged/crafting.toml");
             let mut system = std::fs::read_to_string(&path).unwrap();
             for index in 0..additional {
                 system.push_str(&format!(
                     "\n[[recipe]]\noption = \"Scale choice {index}\"\ntier = \"epic\"\nrecipe_group = \"Tier 1\"\n"
                 ));
                 if add_augments {
-                    let original = root.join("packs/shared/crafting/thunder-forged/augments/blinding-fear.toml");
+                    let original = input_file(root, "packs/shared/crafting/thunder-forged/augments/blinding-fear.toml");
                     let contents = std::fs::read_to_string(original)
                         .unwrap()
                         .replace("name = \"Blinding Fear\"", &format!("name = \"Scale augment {index}\""));
@@ -6841,7 +6849,7 @@ async fn every_match_surface_uses_the_shared_evidence_schema() {
 #[tokio::test]
 async fn slot_choice_picker_breaks_equal_level_and_name_by_identity() {
     let state = fixture_state_with_data_edits("choice-order-ties", |root| {
-        let path = root.join("packs/shared/augments/named/test-gem-of-oozing-resistance.toml");
+        let path = input_file(root, "packs/shared/augments/named/test-gem-of-oozing-resistance.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         for variant in ["Amber", "Azure", "Zircon"] {
             std::fs::write(
@@ -6944,7 +6952,8 @@ async fn random_effect_options_stay_in_their_kind() {
 #[tokio::test]
 async fn random_effects_match_granted_set_tiers_only_when_enabled() {
     let state = fixture_state_with_data_edits("random-effect-set-tier", |root| {
-        let path = root.join("packs/shadowfell-conspiracy/sockets/crafting-variant/prismatic-cloak-grey-level-27.toml");
+        let path =
+            input_file(root, "packs/shadowfell-conspiracy/sockets/crafting-variant/prismatic-cloak-grey-level-27.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{original}\n[[option.set]]\nset = 'Perfect Silence'\n")).unwrap();
     });
@@ -8112,18 +8121,18 @@ async fn version_counts_every_source_by_kind() {
 #[tokio::test]
 async fn item_pack_surfaces_follow_every_source_kind() {
     let state = fixture_state_with_data_edits("pack-sources", |data_dir| {
-        let ring_path = data_dir.join("packs/free-to-play/gear/acrobats-ring.toml");
+        let ring_path = input_file(data_dir, "packs/free-to-play/gear/acrobats-ring.toml");
         let ring = std::fs::read_to_string(&ring_path).unwrap();
         let event_source = "\n[[source]]\nkind = \"event\"\nname = \"Treasure of Crystal Cove\"\n";
         assert!(ring.contains(event_source));
         std::fs::write(ring_path, ring.replace(event_source, "")).unwrap();
-        let crafting_path = data_dir.join("packs/shared/crafting/thunder-forged/crafting.toml");
+        let crafting_path = input_file(data_dir, "packs/shared/crafting/thunder-forged/crafting.toml");
         let crafting = std::fs::read_to_string(&crafting_path).unwrap();
         std::fs::write(crafting_path, format!("pack = \"Free to Play\"\n{crafting}")).unwrap();
         let vendor_folder = data_dir.join("packs/shared/vendors/test-vendor-without-a-pack");
         std::fs::create_dir_all(&vendor_folder).unwrap();
         std::fs::write(vendor_folder.join("vendor.toml"), "name = \"Test Vendor Without a Pack\"\nlocation = \"\"\n[[citation]]\nurl = \"https://ddowiki.com/page/Test_Vendor\"\nread = \"2026-10-03\"\n").unwrap();
-        let boots_path = data_dir.join("packs/unsourced/gear/green-steel-weave-boots.toml");
+        let boots_path = input_file(data_dir, "packs/unsourced/gear/green-steel-weave-boots.toml");
         let boots = std::fs::read_to_string(&boots_path).unwrap();
         std::fs::write(
             boots_path,
@@ -8308,7 +8317,7 @@ async fn quest_sources_preserve_distinct_chests_for_items_and_augments() {
                 ("packs/shared/events/treasure-of-crystal-cove/gear/bold-trinket.toml", true),
                 ("packs/shared/augments/sunandmoon/lunar-gem-of-magical-protection-heroic.toml", false),
             ] {
-                let path = data_dir.join(relative_path);
+                let path = input_file(data_dir, relative_path);
                 let mut contents = std::fs::read_to_string(&path).unwrap();
                 for (quest_name, chest) in [("The Grotto", first_chest), ("Redemption", second_chest)] {
                     contents.push_str(&format!(

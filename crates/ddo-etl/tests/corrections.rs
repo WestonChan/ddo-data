@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::build::{build_database, BuildReport, StaleCorrection, StaleCorrectionCause};
@@ -100,7 +102,7 @@ fn item_effect_replacement_preserves_position_and_reports_a_missing_upstream_lin
         let source = fixture::xml_source();
         fixture::write_ship_kickers(source.path());
         if !present {
-            let path = source.path().join("Items/ShipKickers.item");
+            let path = input_file(source.path(), "Items/ShipKickers.item");
             let text = std::fs::read_to_string(&path).unwrap();
             let start = text.find("    <Buff>\n      <Type>Riposte</Type>").unwrap();
             let end = start + text[start..].find("    </Buff>").unwrap() + "    </Buff>".len();
@@ -142,7 +144,7 @@ fn item_effect_replacement_preserves_position_and_reports_a_missing_upstream_lin
 fn item_effect_replacement_reports_an_already_linked_destination_as_stale() {
     let source = fixture::xml_source();
     fixture::write_ship_kickers(source.path());
-    let path = source.path().join("Items/ShipKickers.item");
+    let path = input_file(source.path(), "Items/ShipKickers.item");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         path,
@@ -169,7 +171,7 @@ fn item_effect_replacement_reports_an_already_linked_destination_as_stale() {
 fn item_effect_replacement_refuses_a_stat_without_a_link_type() {
     let source = fixture::xml_source();
     fixture::write_ship_kickers(source.path());
-    let path = source.path().join("Items/ShipKickers.item");
+    let path = input_file(source.path(), "Items/ShipKickers.item");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(path, original.replace("<Type>Riposte</Type>", "<Type>Riposte</Type><Item>V</Item>")).unwrap();
     let replacement = new_qualified_correction(
@@ -226,7 +228,7 @@ fn item_effect_replacement_needs_no_upstream_definition_in_the_data_tree() {
     let exported = tempfile::tempdir().unwrap();
     ddo_etl::tree::export_database(&db, exported.path()).unwrap();
     copy_fixture_icons(exported.path());
-    std::fs::remove_file(exported.path().join("effects/riposte.toml")).unwrap();
+    std::fs::remove_file(input_file(exported.path(), "effects/riposte.toml")).unwrap();
     let mut rebuilt = Connection::open_in_memory().unwrap();
     ddo_etl::tree::build_from_data(exported.path(), &mut rebuilt).unwrap();
     assert_eq!(recorded_corrections(&db), recorded_corrections(&rebuilt));
@@ -264,7 +266,7 @@ fn effect_scale_and_rounding_corrections_target_the_definition() {
 fn alias_correction_can_restore_the_canonical_name() {
     let source = data_files_with_untyped("clear-alias", &[]);
     std::fs::copy(
-        fixtures_dir().join("effect-groups/EpicDuelistsLeathers.item"),
+        input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item"),
         source.join("Items/EpicDuelistsLeathers.item"),
     )
     .unwrap();
@@ -286,7 +288,7 @@ fn alias_correction_can_restore_the_canonical_name() {
 #[test]
 fn alias_correction_uses_the_link_alias_and_reports_a_missing_member() {
     let canonical = fixture::database(|root| {
-        let path = root.join("effects/stats/spot.toml");
+        let path = input_file(root, "effects/stats/spot.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -511,7 +513,8 @@ fn nested_icon_notes_remain_beside_the_corrected_rows() {
     let _ = std::fs::remove_dir_all(&output);
     ddo_etl::tree::export_database(&db, &output).unwrap();
     let tree: toml::Value = toml::from_str(
-        &std::fs::read_to_string(output.join("characters/enhancements/legendary-dreadnought/tree.toml")).unwrap(),
+        &std::fs::read_to_string(input_file(&output, "characters/enhancements/legendary-dreadnought/tree.toml"))
+            .unwrap(),
     )
     .unwrap();
     let enhancement = tree["enhancement"]
@@ -620,7 +623,7 @@ fn item_effect_second_value_corrections_preserve_the_first_slot_and_track_stalen
         let source = fixture::xml_source();
         fixture::write_command_owners(source.path());
         if let Some(amount) = upstream {
-            let path = source.path().join("Items/GrandRingmastersPlate4.item");
+            let path = input_file(source.path(), "Items/GrandRingmastersPlate4.item");
             let text = std::fs::read_to_string(&path).unwrap();
             let original = "<Type>Command</Type>\n      <Value1>3</Value1>";
             assert!(text.contains(original));
@@ -951,7 +954,7 @@ fn stat_set_splits_need_no_upstream_effect_definition() {
     copy_fixture_icons(exported.path());
     for name in ["DeckOfCurses.png", "Lamordia.png"] {
         std::fs::copy(
-            source.path().join("AugmentImages").join(name),
+            input_file(&source.path().join("AugmentImages"), name),
             exported.path().join("icons/augments").join(name),
         )
         .unwrap();
@@ -967,7 +970,7 @@ fn stat_set_splits_need_no_upstream_effect_definition() {
     assert!(result.is_err(), "overlapping split corrections must fail");
     let message = result.err().unwrap();
     assert!(message.contains("overlapping split corrections"), "{message}");
-    let path = exported.path().join("packs/shared/augments/curseofintangibility/curse-of-intangibility.toml");
+    let path = input_file(exported.path(), "packs/shared/augments/curseofintangibility/curse-of-intangibility.toml");
     let original = std::fs::read_to_string(&path).unwrap();
     let parsed: toml::Value = toml::from_str(&original).unwrap();
     let mut annotated = parsed.clone();
@@ -1077,7 +1080,7 @@ fn a_lines_merge_combines_item_buffs_and_reports_missing_members() {
         assert_eq!(bonuses(&merged), bonuses(&separate));
     }
     fixture::write_search_and_spot_item(source.path(), 20, true);
-    let item_path = source.path().join("Items/SearchAndSpot.item");
+    let item_path = input_file(source.path(), "Items/SearchAndSpot.item");
     let original = std::fs::read_to_string(&item_path).unwrap();
     std::fs::write(&item_path, original.replacen("<Value1>20</Value1>", "<Value1>21</Value1>", 1)).unwrap();
     let error = built_db_from_index(fixture::grouping_cases(), source.path(), &[("merged-lines.toml", &correction)])
@@ -1145,7 +1148,7 @@ fn a_two_slot_lines_merge_preserves_each_slots_stat_amounts() {
         assert_eq!(bonuses(&merged), expected);
     }
     fixture::write_swiftness_augment(source.path(), 30);
-    let path = source.path().join("Augments/Topaz.Augments.xml");
+    let path = input_file(source.path(), "Augments/Topaz.Augments.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let attack = original
         .split("<Effect>")
@@ -1278,7 +1281,7 @@ fn a_lines_merge_and_split_cannot_both_apply_to_one_line() {
 #[test]
 fn archons_resistances_stay_separate_without_a_lines_merge() {
     let source = fixture::xml_source();
-    let path = source.path().join("SetBonuses.xml");
+    let path = input_file(source.path(), "SetBonuses.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         &path,
@@ -1323,7 +1326,7 @@ fn an_augment_lines_merge_accepts_a_fixed_type_grouping() {
     )
     .unwrap();
     std::fs::copy(
-        fixtures_dir().join("effect-groups/icons/Lamordia.png"),
+        input_file(&fixtures_dir(), "effect-groups/icons/Lamordia.png"),
         source.path().join("AugmentImages/Lamordia.png"),
     )
     .unwrap();
@@ -1367,7 +1370,7 @@ fn a_lines_merge_uses_the_grouping_named_by_its_correction() {
     )
     .unwrap();
     std::fs::copy(
-        fixtures_dir().join("effect-groups/icons/Lamordia.png"),
+        input_file(&fixtures_dir(), "effect-groups/icons/Lamordia.png"),
         source.path().join("AugmentImages/Lamordia.png"),
     )
     .unwrap();
@@ -1446,7 +1449,7 @@ fn grouping_definition_queries_do_not_grow_with_corrections() {
     let index = fixture::groupings();
     let query_count = |count| {
         let source = fixture::xml_source();
-        let path = source.path().join("SetBonuses.xml");
+        let path = input_file(source.path(), "SetBonuses.xml");
         let xml = std::fs::read_to_string(&path).unwrap();
         let start = xml.find("<Type>Kundarak Delving Equipment</Type>").unwrap();
         let opening = xml[..start].rfind("<SetBonus>").unwrap();
@@ -1566,7 +1569,7 @@ fn a_split_uses_its_named_partition_even_when_other_effects_share_the_stats() {
     )
     .unwrap();
     std::fs::copy(
-        fixtures_dir().join("effect-groups/icons/Lamordia.png"),
+        input_file(&fixtures_dir(), "effect-groups/icons/Lamordia.png"),
         source.path().join("AugmentImages/Lamordia.png"),
     )
     .unwrap();
@@ -1608,7 +1611,7 @@ fn fixed_type_grouping_splits_into_stat_lines_at_its_resolved_type() {
     )
     .unwrap();
     std::fs::copy(
-        fixtures_dir().join("effect-groups/icons/Lamordia.png"),
+        input_file(&fixtures_dir(), "effect-groups/icons/Lamordia.png"),
         source.path().join("AugmentImages/Lamordia.png"),
     )
     .unwrap();
@@ -1646,7 +1649,7 @@ fn socket_option_targets_are_loaded_once_for_one_and_fifty_owners() {
     for (field, count) in [("lines", 1), ("lines", 50), ("value", 1), ("value", 50)] {
         let source = fixture::xml_source();
         fixture::write_spyglass_options(source.path());
-        let captured = std::fs::read_to_string(source.path().join("Items/SpyglassOptions.item")).unwrap();
+        let captured = std::fs::read_to_string(input_file(source.path(), "Items/SpyglassOptions.item")).unwrap();
         let mut corrections = Corrections::default();
         for index in 0..count {
             let mut correction = fixture::spyglass_option_correction(
@@ -1672,7 +1675,7 @@ fn socket_option_targets_are_loaded_once_for_one_and_fifty_owners() {
             correction.name = format!("upgrade-tier-2-{}", ddo_model::identity::slug(&renamed));
             corrections.entries.push(correction);
         }
-        std::fs::remove_file(source.path().join("Items/SpyglassOptions.item")).unwrap();
+        std::fs::remove_file(input_file(source.path(), "Items/SpyglassOptions.item")).unwrap();
         let mut db = Connection::open_in_memory().unwrap();
         db.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
         SELECTS.store(0, Ordering::SeqCst);
@@ -1702,15 +1705,20 @@ fn item_file_option_corrections_belong_on_the_set_file() {
         std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
         std::fs::copy(entry.path(), destination).unwrap();
     }
-    let set_path =
-        root.path().join("packs/u019-shadowfell-conspiracy/sockets/crafting-variant/shield-of-morning-level-17.toml");
+    let set_path = input_file(
+        root.path(),
+        "packs/u019-shadowfell-conspiracy/sockets/crafting-variant/shield-of-morning-level-17.toml",
+    );
     let mut option_set: toml::Value = toml::from_str(&std::fs::read_to_string(&set_path).unwrap()).unwrap();
     let notes = option_set.as_table_mut().unwrap().remove("ddobuilder_correction").unwrap();
     option_set.as_table_mut().unwrap().remove("citation");
     for level in [17, 18, 19] {
-        let path = root.path().join(format!(
-            "packs/u019-shadowfell-conspiracy/quests/breaking-the-ranks/gear/shield-of-morning-level-{level}.toml"
-        ));
+        let path = input_file(
+            root.path(),
+            format!(
+                "packs/u019-shadowfell-conspiracy/quests/breaking-the-ranks/gear/shield-of-morning-level-{level}.toml"
+            ),
+        );
         let mut carrier: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         let mut carrier_notes = notes.clone();
         for note in carrier_notes.as_array_mut().unwrap() {
@@ -1883,7 +1891,7 @@ fn socket_option_lines_split_and_merge_through_the_qualified_writer() {
         built_db_from_index(fixture::grouping_cases(), source.path(), &[("option-split.toml", &split)]).unwrap();
     assert_eq!(fixture::spyglass_option_lines(&db), [("Search".into(), 20), ("Spot".into(), 20)]);
     assert_eq!((report.correction_applied_count, report.correction_stale_count), (1, 0));
-    let path = source.path().join("Items/SpyglassOptions.item");
+    let path = input_file(source.path(), "Items/SpyglassOptions.item");
     let original = std::fs::read_to_string(&path).unwrap();
     let separate = original.replace("<Item>Search</Item>\n          <Item>Spot</Item>",
         "<Item>Search</Item><AType>Simple</AType><Amount size=\"1\">20</Amount></Effect><Effect><Type>SkillBonus</Type><Bonus>Competence</Bonus><Item>Spot</Item>");
@@ -1904,7 +1912,7 @@ fn socket_option_lines_split_and_merge_through_the_qualified_writer() {
 fn socket_option_corrections_reject_every_ambiguous_match() {
     let source = fixture::xml_source();
     fixture::write_spyglass_options(source.path());
-    let path = source.path().join("Items/SpyglassOptions.item");
+    let path = input_file(source.path(), "Items/SpyglassOptions.item");
     let original = std::fs::read_to_string(&path).unwrap();
     let option = original.split_once("      <Augment>").unwrap().1.split_once("      </Augment>").unwrap().0;
     std::fs::write(
@@ -1951,7 +1959,7 @@ fn rank_option_merges_preserve_constant_and_slot_amounts() {
             ("Riposte V".into(), "Saving Throws".into(), 2)
         ]
     );
-    let path = source.path().join("Items/SpyglassOptions.item");
+    let path = input_file(source.path(), "Items/SpyglassOptions.item");
     let original = std::fs::read_to_string(&path).unwrap();
     let start = original.find("        <Name>Riposte V</Name>").unwrap();
     let end = start + original[start..].find("      </Augment>").unwrap();
@@ -2019,7 +2027,7 @@ fn socket_option_description_rejects_ambiguous_pairs_with_the_file() {
     let source = fixture::xml_source();
     fixture::write_rank_options(source.path());
     let correction = fixture::rank_option_description_correction(source.path());
-    let path = source.path().join("Items/SpyglassOptions.item");
+    let path = input_file(source.path(), "Items/SpyglassOptions.item");
     let item = std::fs::read_to_string(&path).unwrap();
     let start = item.find("        <Name>Riposte VI</Name>").unwrap();
     let end = start + item[start..].find("      </Augment>").unwrap();
@@ -2077,7 +2085,7 @@ fn rank_option_merge_applies_a_source_value_correction_first() {
 #[test]
 fn socket_option_alias_round_trips_and_a_removed_option_is_stale() {
     let canonical = fixture::grouping_case_database(|root| {
-        let path = root.join("effects/stat-groups/search-and-spot.toml");
+        let path = input_file(root, "effects/stat-groups/search-and-spot.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -2097,7 +2105,7 @@ fn socket_option_alias_round_trips_and_a_removed_option_is_stale() {
         let source = fixture::xml_source();
         fixture::write_spyglass_options(source.path());
         if removed {
-            let path = source.path().join("Items/SpyglassOptions.item");
+            let path = input_file(source.path(), "Items/SpyglassOptions.item");
             let original = std::fs::read_to_string(&path).unwrap();
             let start = original.find("    <ItemAugment>").unwrap();
             let end = start + original[start..].find("    </ItemAugment>").unwrap() + "    </ItemAugment>".len();
@@ -2159,7 +2167,7 @@ fn socket_option_alias_round_trips_and_a_removed_option_is_stale() {
                 ddo_etl::tree::data_file_bytes(exported.path()).unwrap(),
                 ddo_etl::tree::data_file_bytes(second.path()).unwrap()
             );
-            let path = exported.path().join(&restored_alias.file_name);
+            let path = input_file(exported.path(), &restored_alias.file_name);
             let mut set: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
             let options = set["option"].as_array_mut().unwrap();
             options.push(options[0].clone());
@@ -2205,7 +2213,7 @@ fn feat_lines_split_and_merge_follow_the_real_writer() {
         built_db_from_index(fixture::grouping_cases(), source.path(), &[("feat-split.toml", &correction)]).unwrap();
     assert_eq!(fixture::scion_dodge_lines(&split), [("Dodge".into(), 4), ("Dodge Cap".into(), 4)]);
     assert_eq!((report.correction_applied_count, report.correction_stale_count), (1, 0));
-    let path = source.path().join("Feats.xml");
+    let path = input_file(source.path(), "Feats.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let separate = original.replace(
         "<Type>DodgeBonus</Type>\n        <Type>DodgeCapBonus</Type>",
@@ -2230,7 +2238,7 @@ fn feat_lines_split_and_merge_follow_the_real_writer() {
 #[test]
 fn a_feat_addition_feeds_a_merge_and_reports_upstream_values() {
     let source = fixture::xml_source();
-    let path = source.path().join("Feats.xml");
+    let path = input_file(source.path(), "Feats.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let captured = include_str!("fixtures/effect-groups/ScionOfTheFeywild.Feat.xml");
     std::fs::create_dir_all(source.path().join("FeatImages")).unwrap();
@@ -2334,7 +2342,7 @@ fn a_feat_addition_feeds_a_merge_and_reports_upstream_values() {
 #[test]
 fn a_feat_bonus_type_correction_preserves_amounts_and_tracks_upstream_types() {
     let source = fixture::xml_source();
-    let path = source.path().join("Feats.xml");
+    let path = input_file(source.path(), "Feats.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let captured = include_str!("fixtures/effect-groups/ShieldDeflection.Feat.xml");
     std::fs::create_dir_all(source.path().join("FeatImages")).unwrap();
@@ -2411,7 +2419,7 @@ fn a_feat_bonus_type_correction_preserves_amounts_and_tracks_upstream_types() {
 #[test]
 fn blighted_wolf_uses_the_committed_attack_speed_correction() {
     let source = fixture::xml_source();
-    let path = source.path().join("Feats.xml");
+    let path = input_file(source.path(), "Feats.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let captured = include_str!("fixtures/effect-groups/BlightedWolf.Feat.xml");
     std::fs::create_dir_all(source.path().join("FeatImages")).unwrap();
@@ -2475,7 +2483,7 @@ fn feat_bonus_removal_and_plain_stat_value_apply_independently() {
     let (db, report) = built_db_from(source.path(), &[("removal.toml", &removal)]).unwrap();
     assert_eq!(fixture::plague_wolf_penalties(&db), [("Charisma".into(), -2, "Penalty".into(), true)]);
     assert_eq!((report.correction_applied_count, report.correction_stale_count), (1, 0));
-    let path = source.path().join("Feats.xml");
+    let path = input_file(source.path(), "Feats.xml");
     let text = std::fs::read_to_string(&path).unwrap();
     let target = "<Item>Intelligence</Item>\n        <Item>Charisma</Item>";
     assert!(text.contains(target));
@@ -2506,7 +2514,7 @@ fn a_lines_split_preserves_the_default_and_follows_value_changes() {
     let augment = source.path().join("Augments/WoefulShadow.Augments.xml");
     std::fs::write(&augment, include_str!("fixtures/effect-groups/WoefulShadow.Augments.xml")).unwrap();
     std::fs::copy(
-        fixtures_dir().join("effect-groups/icons/Lamordia.png"),
+        input_file(&fixtures_dir(), "effect-groups/icons/Lamordia.png"),
         source.path().join("AugmentImages/Lamordia.png"),
     )
     .unwrap();
@@ -2551,14 +2559,14 @@ fn a_lines_split_preserves_the_default_and_follows_value_changes() {
         std::fs::copy(entry.path(), destination).unwrap();
     }
     std::fs::copy(
-        fixtures_dir().join("effect-groups/icons/Lamordia.png"),
+        input_file(&fixtures_dir(), "effect-groups/icons/Lamordia.png"),
         exported.path().join("icons/augments/Lamordia.png"),
     )
     .unwrap();
     let mut rebuilt = Connection::open_in_memory().unwrap();
     ddo_etl::tree::build_from_data(exported.path(), &mut rebuilt).unwrap();
     assert_eq!(recorded_corrections(&normalized), recorded_corrections(&rebuilt));
-    let path = exported.path().join("packs/shared/augments/woefulshadow/woeful-shadow-legendary.toml");
+    let path = input_file(exported.path(), "packs/shared/augments/woefulshadow/woeful-shadow-legendary.toml");
     let contents = std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path, contents.replace("name = \"Doubleshot\"", "name = \"Ranged Power\"")).unwrap();
     let error =
@@ -2583,7 +2591,7 @@ fn a_lines_split_preserves_the_default_and_follows_value_changes() {
 #[test]
 fn prose_stat_removals_are_not_recorded_without_removing_the_link() {
     let source = fixture::xml_source();
-    let path = source.path().join("SetBonuses.xml");
+    let path = input_file(source.path(), "SetBonuses.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         &path,
@@ -2609,7 +2617,7 @@ fn prose_stat_removals_are_not_recorded_without_removing_the_link() {
 #[test]
 fn set_prose_bonus_lines_follow_the_same_split_contract() {
     let source = data_files_with_untyped("vulkoor-prose-split", &[]);
-    let path = source.join("SetBonuses.xml");
+    let path = input_file(&source, "SetBonuses.xml");
     let xml = std::fs::read_to_string(&path).unwrap().replace(
         "</SetBonuses>",
         &format!("{}\n</SetBonuses>", include_str!("fixtures/effect-groups/VulkoorsMight.xml")),
@@ -2635,7 +2643,7 @@ fn set_prose_bonus_lines_follow_the_same_split_contract() {
         assert_eq!(lines, [("Accuracy".into(), 3, "Artifact".into()), ("Damage Bonus".into(), 3, "Artifact".into())]);
     }
     assert_eq!((report.correction_applied_count, report.correction_stale_count), (2, 0));
-    let path = source.join("SetBonuses.xml");
+    let path = input_file(&source, "SetBonuses.xml");
     let changed = std::fs::read_to_string(&path)
         .unwrap()
         .replace("+3 Artifact bonus to Attack and Damage", "Vulkoor's attack and damage line was removed");
@@ -2667,7 +2675,7 @@ fn a_set_tier_lines_split_preserves_its_member_lines() {
     assert_eq!(report.line_splits.len(), 1);
     assert_eq!((report.correction_applied_count, report.correction_stale_count), (1, 0));
     let source = data_files_with_untyped("kundarak-split-missing", &[]);
-    let path = source.join("SetBonuses.xml");
+    let path = input_file(&source, "SetBonuses.xml");
     let xml = std::fs::read_to_string(&path).unwrap();
     let start = xml.find("<Type>Kundarak Delving Equipment</Type>").unwrap();
     let end = start + xml[start..].find("</SetBonus>").unwrap();
@@ -2755,7 +2763,7 @@ fn an_added_grouping_can_come_only_from_the_canonical_index() {
 #[test]
 fn member_value_correction_accepts_a_group_with_only_one_stat() {
     let source = fixture::xml_source();
-    let path = source.path().join("Augments/Named.Augments.xml");
+    let path = input_file(source.path(), "Augments/Named.Augments.xml");
     let contents = std::fs::read_to_string(&path).unwrap();
     std::fs::write(path, contents.replace("<Item>Charisma</Item>", "<Item>Constitution</Item>")).unwrap();
     let correction = new_qualified_correction(
@@ -2779,7 +2787,7 @@ fn member_value_correction_accepts_a_group_with_only_one_stat() {
 #[test]
 fn member_guard_ignores_a_grouping_at_another_value() {
     let source = fixture::xml_source();
-    let path = source.path().join("SetBonuses.xml");
+    let path = input_file(source.path(), "SetBonuses.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let sets =
         include_str!("fixtures/effect-groups/MemberRemovalSets.xml").replace("<Type>FortificationBypass</Type>", "");
@@ -2811,7 +2819,7 @@ fn member_guard_ignores_a_grouping_at_another_value() {
 #[test]
 fn removed_wild_shape_penalties_keep_their_modifier_reference() {
     let source = fixture::xml_source();
-    let path = source.path().join("Feats.xml");
+    let path = input_file(source.path(), "Feats.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let captured = include_str!("fixtures/effect-groups/ElementalWildShapes.Feat.xml");
     std::fs::write(path, original.replace("</Feats>", &format!("{captured}</Feats>"))).unwrap();
@@ -2876,7 +2884,7 @@ fn removed_wild_shape_penalties_keep_their_modifier_reference() {
 #[test]
 fn member_removal_precedes_grouping_and_matches_only_its_value() {
     let source = fixture::xml_source();
-    let path = source.path().join("SetBonuses.xml");
+    let path = input_file(source.path(), "SetBonuses.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         &path,
@@ -3522,7 +3530,7 @@ fn a_wiki_fact_naming_the_old_spelling_fails_the_build() {
 #[test]
 fn same_named_augment_bonus_corrections_are_recorded_once() {
     let source = fixture::xml_source();
-    let path = source.path().join("Augments/Greensteel_Heroic.Augments.xml");
+    let path = input_file(source.path(), "Augments/Greensteel_Heroic.Augments.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let twins = include_str!("fixtures/effect-groups/GreensteelWillTwins.Augments.xml")
         .replace("<Augments>", "")
@@ -3568,7 +3576,7 @@ fn same_named_bonus_corrections_leave_all_twins_upstream_when_their_values_disag
         ),
     ] {
         let source = fixture::xml_source();
-        let path = source.path().join("Augments/Greensteel_Heroic.Augments.xml");
+        let path = input_file(source.path(), "Augments/Greensteel_Heroic.Augments.xml");
         let original = std::fs::read_to_string(&path).unwrap();
         let twins = include_str!("fixtures/effect-groups/GreensteelWillTwins.Augments.xml")
             .replace("<Augments>", "")
@@ -4085,19 +4093,21 @@ fn removes_only_the_qualified_bonus_link_for_each_owner_kind() {
         ("set_tier_bonus", "Eminence of Winter", "equipped_count = 2"),
     ] {
         let source = fixture::xml_source();
-        let other_item = source.path().join("Items/Acid Rune Arm.item");
+        let other_item = input_file(source.path(), "Items/Acid Rune Arm.item");
         let contents = std::fs::read_to_string(&other_item).unwrap();
         std::fs::write(other_item, contents.replace("</Item>\n</Items>", "<Buff><Type>AbilityBonus</Type><Value1>3</Value1><BonusType>Quality</BonusType><Item>Strength</Item></Buff></Item>\n</Items>")).unwrap();
         let (path, marker, closing) = match kind {
             "item_bonus" => (
-                source.path().join("Items/Docent of Defiance.item"),
+                input_file(source.path(), "Items/Docent of Defiance.item"),
                 "<Name>Docent of Defiance</Name>",
                 "</Item>\n</Items>",
             ),
-            "augment_bonus" => {
-                (source.path().join("Augments/DinosaurBone.Augments.xml"), "<Name>Silverscale</Name>", "</Augment>")
-            }
-            _ => (source.path().join("SetBonuses.xml"), "<Type>Eminence of Winter</Type>", "</Buff>"),
+            "augment_bonus" => (
+                input_file(source.path(), "Augments/DinosaurBone.Augments.xml"),
+                "<Name>Silverscale</Name>",
+                "</Augment>",
+            ),
+            _ => (input_file(source.path(), "SetBonuses.xml"), "<Type>Eminence of Winter</Type>", "</Buff>"),
         };
         let original = std::fs::read_to_string(&path).unwrap();
         let target = original.find(marker).unwrap();
@@ -4296,7 +4306,7 @@ fn corrects_a_set_tier_description_and_removes_an_unlisted_tier() {
 #[test]
 fn removing_a_set_tier_deletes_its_unowned_prose_family() {
     let data_files_dir = data_files_with_untyped("remove-prose-family", &[]);
-    let set_file = data_files_dir.join("SetBonuses.xml");
+    let set_file = input_file(&data_files_dir, "SetBonuses.xml");
     let set_xml = std::fs::read_to_string(&set_file).unwrap();
     let extra_set = "<SetBonus><Type>Removable Family Set</Type><Buff><EquippedCount>2</EquippedCount><Description>Unshared removable prose</Description></Buff></SetBonus></SetBonuses>";
     std::fs::write(&set_file, set_xml.replace("</SetBonuses>", extra_set)).unwrap();
@@ -4660,7 +4670,8 @@ fn an_added_effect_writes_its_description_only_on_the_effect_it_creates() {
 
 fn socket_relabel_source(name: &str, replacement: Option<(&str, &str)>) -> std::path::PathBuf {
     let source = data_files_with_untyped(name, &[]);
-    let mut xml = std::fs::read_to_string(fixtures_dir().join("effect-groups/EpicDuelistsLeathers.item")).unwrap();
+    let mut xml =
+        std::fs::read_to_string(input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item")).unwrap();
     if let Some((before, after)) = replacement {
         xml = xml.replace(before, after);
     }
@@ -4683,7 +4694,8 @@ fn leathers_socket_relabel(option: &str) -> CorrectionSet {
 fn item_socket_relabels_prevent_spelling_slug_collisions() {
     for reversed in [false, true] {
         let directory = data_files_with_untyped(&format!("per-item-socket-slug-{reversed}"), &[]);
-        let original = std::fs::read_to_string(fixtures_dir().join("effect-groups/EpicDuelistsLeathers.item")).unwrap();
+        let original =
+            std::fs::read_to_string(input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item")).unwrap();
         let mut corrections = Vec::new();
         for (index, spelling) in ["Upgradeable - Tier 2", "Upgradeable Tier 2"].iter().enumerate() {
             let name = format!("Split Carrier {index}");
@@ -4775,7 +4787,7 @@ fn item_socket_label_matches_the_option_name_corrected_on_its_own_set() {
 #[test]
 fn item_socket_label_ignores_an_option_rename_on_another_items_set() {
     let source = fixture::xml_source();
-    let path = source.path().join("Items/Sireth, Spear of the Sky.item");
+    let path = input_file(source.path(), "Items/Sireth, Spear of the Sky.item");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         source.path().join("Items/OtherCarrier.item"),
@@ -4831,7 +4843,7 @@ fn item_socket_label_ignores_an_option_rename_on_another_items_set() {
 fn item_socket_label_rejects_a_corrected_option_on_two_sockets() {
     let source = fixture::xml_source();
     let written = fixture::renamed_socket_option_database(source.path(), &fixture_dataset_version());
-    let path = source.path().join("Items/Sireth, Spear of the Sky.item");
+    let path = input_file(source.path(), "Items/Sireth, Spear of the Sky.item");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path, original.replace("<Name>+8 Enhancement Bonus</Name>", "<Name>Reviewed Conflux</Name>"))
         .unwrap();
@@ -4898,7 +4910,8 @@ fn item_socket_label_compares_the_label_after_a_socket_label_merge() {
 #[test]
 fn retired_socket_removals_prevent_spelling_slug_collisions() {
     let source = data_files_with_untyped("retired-socket-removal", &[]);
-    let original = std::fs::read_to_string(fixtures_dir().join("effect-groups/EpicDuelistsLeathers.item")).unwrap();
+    let original =
+        std::fs::read_to_string(input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item")).unwrap();
     std::fs::write(
         source.join("Items/Removed.item"),
         original
@@ -4981,7 +4994,7 @@ fn retired_socket_removals_prevent_spelling_slug_collisions() {
     ddo_etl::tree::export_database(&written, authored.path()).unwrap();
     copy_fixture_icons(authored.path());
     std::fs::copy(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/icons/items/LightArmor_1b.png"),
+        input_file(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), "icons/items/LightArmor_1b.png"),
         authored.path().join("icons/items/LightArmor_1b.png"),
     )
     .unwrap();
@@ -5016,7 +5029,7 @@ fn retired_socket_removals_prevent_spelling_slug_collisions() {
         ),
         0
     );
-    let item_path = source.join("Items/Removed.item");
+    let item_path = input_file(&source, "Items/Removed.item");
     let item_xml = std::fs::read_to_string(&item_path).unwrap();
     std::fs::write(&item_path, item_xml.replace("Upgradeable Tier 3", "Upgradeable Tier 2")).unwrap();
     let error = build_database(
@@ -5084,7 +5097,7 @@ fn item_socket_removal_compares_the_label_after_a_socket_label_merge() {
 fn item_socket_removal_deletes_only_the_qualified_socket_and_its_options() {
     let source = data_files_with_untyped("socket-removal", &[]);
     std::fs::copy(
-        fixtures_dir().join("effect-groups/EpicDuelistsLeathers.item"),
+        input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item"),
         source.join("Items/EpicDuelistsLeathers.item"),
     )
     .unwrap();
@@ -5128,7 +5141,7 @@ fn item_socket_removal_deletes_only_the_qualified_socket_and_its_options() {
 fn removing_an_item_removes_its_unshared_option_sets() {
     let source = data_files_with_untyped("carrier-removal", &[]);
     std::fs::copy(
-        fixtures_dir().join("effect-groups/EpicDuelistsLeathers.item"),
+        input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item"),
         source.join("Items/EpicDuelistsLeathers.item"),
     )
     .unwrap();
@@ -5144,7 +5157,7 @@ fn removing_an_item_removes_its_unshared_option_sets() {
 #[test]
 fn removing_a_last_carrier_keeps_priced_sets_and_cleans_unreferenced_modifiers() {
     let source = data_files_with_untyped("priced-carrier-removal", &[]);
-    let xml = std::fs::read_to_string(fixtures_dir().join("effect-groups/EpicDuelistsLeathers.item")).unwrap()
+    let xml = std::fs::read_to_string(input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item")).unwrap()
         .replace("<Type>ArmorCheckPenalty</Type>", "<Type>ArmorCheckPenalty</Type><Requirements><Requirement><Type>Stance</Type><Item>Power Attack</Item></Requirement></Requirements>");
     std::fs::write(source.join("Items/EpicDuelistsLeathers.item"), xml).unwrap();
     let (baseline, _) = built_db_from(&source, &[]).unwrap();
@@ -5208,7 +5221,8 @@ fn removing_a_last_carrier_keeps_priced_sets_and_cleans_unreferenced_modifiers()
 #[test]
 fn item_socket_removal_is_stale_when_his_socket_is_gone() {
     let source = data_files_with_untyped("socket-removal-stale", &[]);
-    let mut xml = std::fs::read_to_string(fixtures_dir().join("effect-groups/EpicDuelistsLeathers.item")).unwrap();
+    let mut xml =
+        std::fs::read_to_string(input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item")).unwrap();
     let start = xml.find("    <ItemAugment>").unwrap();
     let end = start + xml[start..].find("</ItemAugment>").unwrap() + "</ItemAugment>".len();
     xml.replace_range(start..end, "");
@@ -5232,7 +5246,7 @@ fn item_socket_removal_is_stale_when_his_socket_is_gone() {
 #[test]
 fn item_socket_removal_rejects_ambiguous_labels() {
     let source = data_files_with_untyped("socket-removal-ambiguous", &[]);
-    let xml = std::fs::read_to_string(fixtures_dir().join("effect-groups/EpicDuelistsLeathers.item"))
+    let xml = std::fs::read_to_string(input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item"))
         .unwrap()
         .replace("<Type>Tier 3</Type>", "<Type>Tier 2</Type>");
     std::fs::write(source.join("Items/EpicDuelistsLeathers.item"), xml).unwrap();
@@ -5279,7 +5293,7 @@ fn adds_a_socket_an_item_lacks_and_goes_stale_once_he_carries_it() {
 #[test]
 fn distinct_quest_names_with_colliding_slugs_are_not_silently_skipped() {
     let directory = data_files_with_untyped("quest-slug-collision", &[]);
-    let path = directory.join("Quests.xml");
+    let path = input_file(&directory, "Quests.xml");
     let quests = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         &path,
@@ -5297,7 +5311,7 @@ fn distinct_quest_names_with_colliding_slugs_are_not_silently_skipped() {
 fn colliding_socket_label_slugs_apply_the_recorded_rename_in_either_input_order() {
     for reversed in [false, true] {
         let directory = data_files_with_untyped(&format!("socket-slug-{reversed}"), &[]);
-        let path = directory.join("Items/Sireth, Spear of the Sky.item");
+        let path = input_file(&directory, "Items/Sireth, Spear of the Sky.item");
         let original = std::fs::read_to_string(&path).unwrap();
         let labels = if reversed {
             ["Upgradeable Tier 2", "Upgradeable - Tier 2"]
@@ -5340,7 +5354,7 @@ fn colliding_socket_label_spellings_merge_into_a_third_label_in_either_input_ord
     let mut failures = Vec::new();
     for order in [[0, 1, 2], [1, 0, 2], [2, 0, 1], [2, 1, 0], [0, 2, 1], [1, 2, 0]] {
         let directory = data_files_with_untyped(&format!("third-socket-label-{order:?}"), &[]);
-        let path = directory.join("Items/Sireth, Spear of the Sky.item");
+        let path = input_file(&directory, "Items/Sireth, Spear of the Sky.item");
         let mut xml = std::fs::read_to_string(&path).unwrap();
         for (position, label) in order.iter().enumerate() {
             xml = xml.replace(
@@ -5579,7 +5593,7 @@ fn effect_bonus_type_correction_changes_one_fixed_row_and_tracks_his_type() {
     for upstream_type in ["Competence", "Insight", "Enhancement"] {
         let source = fixture::xml_source();
         fixture::write_diadem_item(source.path());
-        let path = source.path().join("ItemBuffs.xml");
+        let path = input_file(source.path(), "ItemBuffs.xml");
         let original = std::fs::read_to_string(&path).unwrap();
         let lifeblood = include_str!("fixtures/effect-groups/TheDiademOfRot.Buffs.xml");
         std::fs::write(
@@ -5655,7 +5669,7 @@ fn effect_bonus_removal_deletes_only_its_row_and_reports_a_missing_member() {
         let source = fixture::xml_source();
         fixture::write_diadem_item(source.path());
         if !has_repair {
-            let path = source.path().join("ItemBuffs.xml");
+            let path = input_file(source.path(), "ItemBuffs.xml");
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, original.replace("      <Type>RepairAmplification</Type>\n", "")).unwrap();
         }
@@ -5697,7 +5711,7 @@ fn effect_bonus_removal_tracks_changes_to_constant_amounts() {
     for amount in [58, 59] {
         let source = fixture::xml_source();
         fixture::write_diadem_item(source.path());
-        let path = source.path().join("ItemBuffs.xml");
+        let path = input_file(source.path(), "ItemBuffs.xml");
         let original = std::fs::read_to_string(&path).unwrap();
         let definitions = include_str!("fixtures/effect-groups/TheDiademOfRot.Buffs.xml");
         let updated = definitions.replace("%v1", "58").replace(">58</Amount>", &format!(">{amount}</Amount>"));
@@ -5752,7 +5766,7 @@ fn periapt_of_dexterity_replaces_the_skill_group_with_insightful_seeker() {
     corrections.entries.retain(|correction| correction.name == "Periapt of Dexterity");
     for upstream_corrected in [false, true] {
         let source = fixture::xml_source();
-        let definitions = source.path().join("ItemBuffs.xml");
+        let definitions = input_file(source.path(), "ItemBuffs.xml");
         let original = std::fs::read_to_string(&definitions).unwrap();
         std::fs::write(
             definitions,
@@ -5839,7 +5853,7 @@ fn periapt_of_dexterity_replaces_the_skill_group_with_insightful_seeker() {
 #[test]
 fn deaths_touch_uses_its_cited_void_lore_rank_without_changing_the_bonus() {
     let canonical = fixture::grouping_case_database(|root| {
-        let original = std::fs::read_to_string(root.join("effects/void-lore-vi.toml")).unwrap();
+        let original = std::fs::read_to_string(input_file(root, "effects/void-lore-vi.toml")).unwrap();
         std::fs::write(root.join("effects/void-lore-iv.toml"), original.replace("Void Lore VI", "Void Lore IV"))
             .unwrap();
     });
@@ -5848,7 +5862,7 @@ fn deaths_touch_uses_its_cited_void_lore_rank_without_changing_the_bonus() {
     corrections.entries.retain(|correction| correction.name == "Death's Touch");
     for rank in ["VI", "IV"] {
         let source = fixture::xml_source();
-        let definitions = source.path().join("ItemBuffs.xml");
+        let definitions = input_file(source.path(), "ItemBuffs.xml");
         let original = std::fs::read_to_string(&definitions).unwrap();
         std::fs::write(
             definitions,
@@ -5941,7 +5955,7 @@ fn lore_definition_corrections_keep_only_the_wiki_stats() {
 fn owner_bonuses_resolve_owner_default_and_constant_amounts() {
     let data_files_dir = data_files_with_untyped("owner-bonus-sources", &[]);
     fixture::write_ship_kickers(&data_files_dir);
-    let buffs_file = data_files_dir.join("ItemBuffs.xml");
+    let buffs_file = input_file(&data_files_dir, "ItemBuffs.xml");
     let buffs_source = std::fs::read_to_string(&buffs_file).unwrap();
     let real_effect_sources = r#"  <Buff>
     <Type>Riposte</Type>
@@ -5959,7 +5973,7 @@ fn owner_bonuses_resolve_owner_default_and_constant_amounts() {
   </Buff>
 "#;
     std::fs::write(&buffs_file, buffs_source.replace("</Buffs>", &format!("{real_effect_sources}</Buffs>"))).unwrap();
-    let cloak_file = data_files_dir.join("Items/Legendary Cloak of Winter.item");
+    let cloak_file = input_file(&data_files_dir, "Items/Legendary Cloak of Winter.item");
     let cloak_source = std::fs::read_to_string(&cloak_file).unwrap();
     assert!(cloak_source.contains("<Type>FalseLife</Type>\n      <Value1>50</Value1>"));
     std::fs::write(
@@ -5990,7 +6004,7 @@ fn owner_bonuses_resolve_owner_default_and_constant_amounts() {
 #[test]
 fn a_stacked_critical_range_feat_stays_text_without_a_value() {
     let data_files_dir = data_files_with_untyped("stacked-critical-feat", &[]);
-    let feats_file = data_files_dir.join("Feats.xml");
+    let feats_file = input_file(&data_files_dir, "Feats.xml");
     let feats_source = std::fs::read_to_string(&feats_file).unwrap();
     let piercing_feat = r#"  <Feat>
     <Name>Improved Critical: Piercing Weapons</Name>
@@ -6020,7 +6034,7 @@ fn a_stacked_critical_range_feat_stays_text_without_a_value() {
 #[test]
 fn a_merged_stat_keeps_each_owners_source_bonus_type() {
     let data_files_dir = data_files_with_untyped("illusion-save-types", &[]);
-    let augments_file = data_files_dir.join("Augments/Named.Augments.xml");
+    let augments_file = input_file(&data_files_dir, "Augments/Named.Augments.xml");
     let augments_source = std::fs::read_to_string(&augments_file).unwrap();
     let illusion_augments = r#"  <Augment><Name>Illusion Resistance</Name><Description>Resistance to illusions.</Description>
     <MinLevel>1</MinLevel><Type>Blue</Type><Icon>Cannith</Icon>
@@ -6070,7 +6084,7 @@ fn a_merged_stat_keeps_each_owners_source_bonus_type() {
 #[test]
 fn acid_damage_correction_uses_the_real_buff_and_item_writer() {
     let data_files_dir = data_files_with_untyped("acid-damage", &[]);
-    let buffs_file = data_files_dir.join("ItemBuffs.xml");
+    let buffs_file = input_file(&data_files_dir, "ItemBuffs.xml");
     let buffs_source = std::fs::read_to_string(&buffs_file).unwrap();
     let acid_buff = r#"  <Buff>
     <Type>AcidII</Type><ApplyToWeaponOnly/>
@@ -6129,7 +6143,7 @@ fn acid_damage_correction_uses_the_real_buff_and_item_writer() {
 #[test]
 fn a_set_tier_correction_shares_a_family_with_the_same_effect_on_another_set() {
     let data_files_dir = data_files_with_untyped("shared-set-family", &[]);
-    let set_file = data_files_dir.join("SetBonuses.xml");
+    let set_file = input_file(&data_files_dir, "SetBonuses.xml");
     let source = std::fs::read_to_string(&set_file).unwrap();
     let added_sets = include_str!("fixtures/effect-groups/ShamansFury.xml");
     std::fs::write(&set_file, source.replace("</SetBonuses>", &format!("{added_sets}</SetBonuses>"))).unwrap();

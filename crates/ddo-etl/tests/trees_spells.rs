@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::build::build_database;
@@ -33,7 +35,7 @@ fn count(db: &Connection, sql: &str) -> i64 {
 
 #[test]
 fn parses_a_racial_tree() {
-    let tree = trees::parse(&data_files_fixture_dir().join("EnhancementTrees/Aasimar.tree.xml")).unwrap();
+    let tree = trees::parse(&input_file(&data_files_fixture_dir(), "EnhancementTrees/Aasimar.tree.xml")).unwrap();
     assert_eq!(tree.name, "Aasimar");
     assert!(tree.is_racial && !tree.is_destiny && !tree.is_legacy);
     assert_eq!(tree.enhancements.len(), 21);
@@ -59,7 +61,8 @@ fn parses_a_racial_tree() {
 
 #[test]
 fn parses_a_class_tree_with_tier5_and_exclusions() {
-    let tree = trees::parse(&data_files_fixture_dir().join("EnhancementTrees/Rogue_Assassin.tree.xml")).unwrap();
+    let tree =
+        trees::parse(&input_file(&data_files_fixture_dir(), "EnhancementTrees/Rogue_Assassin.tree.xml")).unwrap();
     assert!(!tree.is_racial);
     assert_eq!(tree.enhancements.iter().filter(|i| i.is_tier5).count(), 5);
     let with_exclusions = tree
@@ -73,7 +76,8 @@ fn parses_a_class_tree_with_tier5_and_exclusions() {
 
 #[test]
 fn parses_attack_cooldown_duration_and_follow_on() {
-    let tree = trees::parse(&data_files_fixture_dir().join("EnhancementTrees/Fighter_Kensei.tree.xml")).unwrap();
+    let tree =
+        trees::parse(&input_file(&data_files_fixture_dir(), "EnhancementTrees/Fighter_Kensei.tree.xml")).unwrap();
     let follow_on_effects = |attack: &ddo_etl::xml::feats::Attack| {
         attack
             .follow_on
@@ -110,7 +114,7 @@ fn parses_attack_cooldown_duration_and_follow_on() {
 
 #[test]
 fn parses_spells() {
-    let parsed_spells = spells::parse(&data_files_fixture_dir().join("Spells.xml")).unwrap();
+    let parsed_spells = spells::parse(&input_file(&data_files_fixture_dir(), "Spells.xml")).unwrap();
     assert_eq!(parsed_spells.len(), 19, "the fixture keeps both Dominate Person definitions");
     let shock = parsed_spells.iter().find(|s| s.name == "Static Shock").unwrap();
     assert_eq!(shock.schools, vec!["Evocation"]);
@@ -307,7 +311,8 @@ fn writes_spells_and_resolves_references() {
 #[test]
 fn writes_this_attack_modifiers_for_enhancements_and_selections() {
     let db = built_fixture_db();
-    let tree = trees::parse(&data_files_fixture_dir().join("EnhancementTrees/Fighter_Kensei.tree.xml")).unwrap();
+    let tree =
+        trees::parse(&input_file(&data_files_fixture_dir(), "EnhancementTrees/Fighter_Kensei.tree.xml")).unwrap();
     let reed = tree.enhancements.iter().find(|i| i.internal_name == "KenseiReedInTheWind").unwrap();
     let this_attack = reed.attack.as_ref().unwrap().this_attack.as_ref().unwrap();
     assert_eq!(this_attack.effects[0].amounts, [20.0, 40.0, 60.0]);

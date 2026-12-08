@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use rusqlite::Connection;
@@ -5,7 +7,7 @@ use rusqlite::Connection;
 #[test]
 fn recipe_items_and_reasons_round_trip_in_authored_order() {
     let db = fixture::database(|root| {
-        let system = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let system = input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
         fixture::append_to_file(&system, "\n[[recipe]]\noption='Make rings'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n[[recipe.item]]\nname='Second Test Crafted Ring'\n");
     });
     let exported = tempfile::tempdir().unwrap();
@@ -26,8 +28,8 @@ fn recipe_items_and_reasons_round_trip_in_authored_order() {
         "packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml",
     ] {
         assert_eq!(
-            std::fs::read(exported.path().join(path)).unwrap(),
-            std::fs::read(second_export.path().join(path)).unwrap(),
+            std::fs::read(input_file(exported.path(), path)).unwrap(),
+            std::fs::read(input_file(second_export.path(), path)).unwrap(),
             "{path}"
         );
     }
@@ -37,7 +39,7 @@ fn recipe_items_and_reasons_round_trip_in_authored_order() {
 fn recipe_item_references_reject_missing_and_duplicate_outputs() {
     for name in ["Missing crafted ring", "Test Cannith Crafted Ring"] {
         let error = fixture::data_build_error(|root| {
-            fixture::append_to_file(root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml"), format!("\n[[recipe]]\noption='Make rings'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n[[recipe.item]]\nname='{name}'\n"));
+            fixture::append_to_file(input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml"), format!("\n[[recipe]]\noption='Make rings'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n[[recipe.item]]\nname='{name}'\n"));
         });
         assert!(error.contains("crafting/test-upgrade-altar/crafting.toml"), "{error}");
         if name.starts_with("Missing") {
@@ -81,7 +83,7 @@ fn recipe_reasons_reject_blank_text_and_noncrafting_sources() {
 #[test]
 fn system_upgrade_reasons_are_rejected_by_name() {
     let error = fixture::data_build_error(|root| {
-        let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("upgrades_items='Upgrades existing equipment.'\n{original}")).unwrap();
     });

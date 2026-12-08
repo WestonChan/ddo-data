@@ -642,8 +642,11 @@ mod icon_index_tests {
     #[test]
     fn completion_preserves_qualified_paths_and_prefers_exact_source_names() {
         let root = std::env::temp_dir().join(format!("ddo-icon-qualified-completion-{}", std::process::id()));
-        let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures/import_ddobuilder/ba7e18e/DataFiles/FeatImages/Knock.png");
+        let fixture = crate::input_paths::input_file(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures/import_ddobuilder/ba7e18e/DataFiles"),
+            "FeatImages/Knock.png",
+        );
         for folder in ["icons/items", "icons/feats", "characters/enhancements/example", ".schemas"] {
             std::fs::create_dir_all(root.join(folder)).unwrap();
         }
@@ -661,7 +664,10 @@ mod icon_index_tests {
         assert!(report.missing_icons.is_empty(), "{report:?}");
         assert!(report.unresolved_case_aliases.is_empty(), "{report:?}");
         for path in ["characters/enhancements/example/icons/Knock.png", "icons/spells/Knock.png"] {
-            assert_eq!(std::fs::read(root.join(path)).unwrap(), std::fs::read(&fixture).unwrap());
+            assert_eq!(
+                std::fs::read(crate::input_paths::input_file(&root, path)).unwrap(),
+                std::fs::read(&fixture).unwrap()
+            );
         }
         super::place_enhancement_icons_beside_trees(&root).unwrap();
         let index = super::IconIndex::from_data(&root).unwrap();
@@ -702,9 +708,15 @@ mod icon_index_tests {
         let error = index.validate_file_icon("enhancements", Some("second"), "First.png").unwrap_err();
         assert!(error.to_string().contains("first") && error.to_string().contains("second"));
         super::copy_data_icons(&root, &output).unwrap();
-        assert_eq!(std::fs::read(output.join("enhancements/First.png")).unwrap(), b"first");
-        assert_eq!(std::fs::read(output.join("enhancements/first/First.png")).unwrap(), b"first");
-        assert_eq!(std::fs::read(output.join("enhancements/Shared.png")).unwrap(), b"shared");
+        assert_eq!(std::fs::read(crate::input_paths::input_file(&output, "enhancements/First.png")).unwrap(), b"first");
+        assert_eq!(
+            std::fs::read(crate::input_paths::input_file(&output, "enhancements/first/First.png")).unwrap(),
+            b"first"
+        );
+        assert_eq!(
+            std::fs::read(crate::input_paths::input_file(&output, "enhancements/Shared.png")).unwrap(),
+            b"shared"
+        );
         assert_eq!(super::copy_data_icons(&root, &output).unwrap().skipped_duplicate_count, 2);
         std::fs::remove_dir_all(root).unwrap();
         std::fs::remove_dir_all(output).unwrap();

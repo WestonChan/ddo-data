@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::{
@@ -36,7 +38,10 @@ fn exported_ddobuilder_tree_builds_with_dc_icons_from_other_kinds() {
         ("icons/feats/Diplomacy.png", "UIImages/Diplomacy.png"),
         ("icons/feats/Bluff.png", "UIImages/Bluff.png"),
     ] {
-        assert_eq!(std::fs::read(root.join(destination)).unwrap(), std::fs::read(source.join(original)).unwrap());
+        assert_eq!(
+            std::fs::read(input_file(&root, destination)).unwrap(),
+            std::fs::read(input_file(&source, original)).unwrap()
+        );
     }
     let completed = ddo_etl::icons::complete_referenced_icons(&root).unwrap();
     assert_eq!(completed, ddo_etl::icons::IconCompletionReport::default());
@@ -53,7 +58,7 @@ const NEW_SHA: &str = "d1350a0c6ec396a65dc02680fa9801a14a79ebf3";
 
 fn abjuration_home_import() -> ImportWorld {
     ImportWorld::with_sources(fixture::groupings(), Corrections::default(), WikiOverrides::default(), |source| {
-        let path = source.join("ItemBuffs.xml");
+        let path = input_file(source, "ItemBuffs.xml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -82,7 +87,7 @@ fn write_abjuration_carrier(source: &Path, bonus_type: &str, index: usize) {
 #[test]
 fn a_new_named_effect_reports_its_inferred_home() {
     let world = ImportWorld::new(Corrections::default());
-    let path = world.options.source_dir.join("ItemBuffs.xml");
+    let path = input_file(&world.options.source_dir, "ItemBuffs.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let definition = include_str!("fixtures/effect-groups/AbjurationFocus.Buffs.xml")
         .replace("SchoolFocusNumber", "NewWillWard")
@@ -146,7 +151,7 @@ fn missing_seeded_stat_reports_its_majority_without_a_home_or_recreating_its_del
     {
         let world = abjuration_home_import();
         world.edit(&format!("DELETE FROM items WHERE name LIKE 'Home %'; DELETE FROM effects WHERE name={stat:?}"));
-        let carrier_path = world.options.source_dir.join("Items/HomeInsight3.item");
+        let carrier_path = input_file(&world.options.source_dir, "Items/HomeInsight3.item");
         let carrier = std::fs::read_to_string(&carrier_path).unwrap();
         std::fs::write(
             carrier_path,
@@ -174,7 +179,7 @@ fn missing_seeded_stat_reports_its_majority_without_a_home_or_recreating_its_del
             )
             .unwrap();
         assert_eq!(home, None);
-        let declared = std::fs::read_to_string(upstream.join(&relative)).unwrap();
+        let declared = std::fs::read_to_string(input_file(&upstream, &relative)).unwrap();
         assert!(!declared.contains("home_bonus_type"), "{declared}");
         let report = import_ddobuilder(&world.options).unwrap();
         assert!(!report.has_conflicts(), "{report}");
@@ -245,7 +250,7 @@ fn alias_import_world_with_sources(add_items: impl FnOnce(&Path)) -> ImportWorld
 
 fn charisma_bonus_import_world(field: &str, from: &str, to: &str, add_items: impl FnOnce(&Path)) -> ImportWorld {
     let canonical = fixture::database(|root| {
-        let path = root.join("effects/stat-groups/charisma-skills.toml");
+        let path = input_file(root, "effects/stat-groups/charisma-skills.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{original}\n[[alias]]\nname = 'Charisma Skills - Exceptional Bonus'\nverbose_name_template = 'Charisma Skills - %b1 Bonus +{{1}}'\n[[alias]]\nname = 'Charisma Observance'\nverbose_name_template = '%b1 Charisma Observance +{{1}}'\n")).unwrap();
     });
@@ -261,7 +266,7 @@ fn charisma_bonus_import_world(field: &str, from: &str, to: &str, add_items: imp
     );
     let corrections = fixture::corrections_from(&[("charisma.toml", &correction)]).unwrap();
     ImportWorld::with_sources(&groupings, corrections, WikiOverrides::default(), |source| {
-        let path = source.join("ItemBuffs.xml");
+        let path = input_file(source, "ItemBuffs.xml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -300,7 +305,7 @@ fn an_upstream_alias_change_rebases_the_existing_alias_correction() {
 }
 
 fn remove_alias_bonus(world: &ImportWorld) -> String {
-    let path = world.options.source_dir.join("Items/CharismaSkills.item");
+    let path = input_file(&world.options.source_dir, "Items/CharismaSkills.item");
     let original = std::fs::read_to_string(&path).unwrap();
     let start = original.find("    <Buff>").unwrap();
     let end = start + original[start..].find("    </Buff>").unwrap() + "    </Buff>".len();
@@ -334,7 +339,7 @@ fn an_alias_missing_target_repeats_when_another_item_keeps_the_effect() {
 fn charisma_bonus_type_import_world(keeps_other_bonus: bool) -> ImportWorld {
     charisma_bonus_import_world("bonus_type", "'Exceptional'", "'Insight'", |source| {
         if keeps_other_bonus {
-            let path = source.join("Items/CharismaSkills.item");
+            let path = input_file(source, "Items/CharismaSkills.item");
             let item = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, item.replace("  </Item>", "    <Buff><Type>AbilityBonus</Type><Value1>1</Value1><BonusType>Enhancement</BonusType><Item>Strength</Item></Buff>\n  </Item>")).unwrap();
         }
@@ -388,11 +393,10 @@ fn restoring_a_target_whose_correction_lost_its_value_stops_without_writing() {
                 ImportWorld { scratch, options }
             }
         };
-        let path = world.options.source_dir.join(if field == "label" {
-            "Items/Sireth, Spear of the Sky.item"
-        } else {
-            "Items/CharismaSkills.item"
-        });
+        let path = input_file(
+            &world.options.source_dir,
+            if field == "label" { "Items/Sireth, Spear of the Sky.item" } else { "Items/CharismaSkills.item" },
+        );
         let original = if field == "label" {
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(
@@ -446,7 +450,7 @@ fn an_effect_stat_removal_missing_target_repeats_without_a_report() {
         WikiOverrides::default(),
         fixture::write_diadem_item,
     );
-    let path = world.options.source_dir.join("ItemBuffs.xml");
+    let path = input_file(&world.options.source_dir, "ItemBuffs.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let changed = original.replace("      <Type>RepairAmplification</Type>\n", "");
     assert_ne!(changed, original);
@@ -459,14 +463,14 @@ fn an_effect_stat_removal_missing_target_repeats_without_a_report() {
 #[test]
 fn changing_the_upstream_buff_route_clears_its_alias_without_a_conflict() {
     let canonical = fixture::database(|root| {
-        let path = root.join("effects/stat-groups/charisma-skills.toml");
+        let path = input_file(root, "effects/stat-groups/charisma-skills.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{original}\n[[alias]]\nname = 'Charisma Skills - Exceptional Bonus'\nverbose_name_template = 'Charisma Skills - %b1 Bonus +{{1}}'\n")).unwrap();
     });
     let groupings = ddo_etl::groupings::Groupings::from_database(&canonical).unwrap();
     let item = include_str!("fixtures/effect-groups/CharismaSkills.item");
     let world = ImportWorld::with_sources(&groupings, Corrections::default(), WikiOverrides::default(), |source| {
-        let path = source.join("ItemBuffs.xml");
+        let path = input_file(source, "ItemBuffs.xml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -502,7 +506,7 @@ fn changing_the_upstream_buff_route_clears_its_alias_without_a_conflict() {
 #[test]
 fn alias_choices_and_declarations_survive_import_and_round_trip() {
     let canonical = fixture::database(|root| {
-        let path = root.join("effects/stats/spot.toml");
+        let path = input_file(root, "effects/stats/spot.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(
             path,
@@ -542,11 +546,11 @@ fn a_riposte_rank_change_updates_the_link_without_conflict() {
         let captured = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles");
         std::fs::create_dir_all(source.join("Items")).unwrap();
         std::fs::copy(
-            captured.join("Items/Epic Ethereal Bracers.item"),
+            input_file(&captured, "Items/Epic Ethereal Bracers.item"),
             source.join("Items/Epic Ethereal Bracers.item"),
         )
         .unwrap();
-        std::fs::copy(captured.join("ItemBuffs.xml"), source.join("ItemBuffs.xml")).unwrap();
+        std::fs::copy(input_file(&captured, "ItemBuffs.xml"), source.join("ItemBuffs.xml")).unwrap();
         copy_tree(&captured.join("ItemImages"), &source.join("ItemImages"));
         copy_tree(&captured.join("AugmentImages"), &source.join("AugmentImages"));
         std::fs::create_dir_all(source.join("ItemImages/Bracers")).unwrap();
@@ -565,21 +569,26 @@ fn a_riposte_rank_change_updates_the_link_without_conflict() {
     for (directory, rank) in [("data", "ix"), ("effect-groups/data", "vii")] {
         let name = format!("riposte-{rank}.toml");
         std::fs::copy(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures").join(directory).join("effects").join(&name),
+            input_file(
+                &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures"),
+                format!("{directory}/effects/{name}"),
+            ),
             world.options.data_dir.join("effects").join(name),
         )
         .unwrap();
     }
-    let path = world.options.source_dir.join("Items/Epic Ethereal Bracers.item");
+    let path = input_file(&world.options.source_dir, "Items/Epic Ethereal Bracers.item");
     let previous = std::fs::read_to_string(&path).unwrap();
     assert!(previous.contains("<Item>IX</Item>"));
     std::fs::write(path, previous.replace("<Item>IX</Item>", "<Item>VII</Item>")).unwrap();
     let rank_paths = ["riposte-iv.toml", "riposte-v.toml", "riposte-vii.toml", "riposte-ix.toml"];
-    let before = rank_paths.map(|name| std::fs::read(world.options.data_dir.join("effects").join(name)).unwrap());
+    let before =
+        rank_paths.map(|name| std::fs::read(input_file(&world.options.data_dir.join("effects"), name)).unwrap());
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(!report.has_conflicts(), "{report}");
     assert!(!report.to_string().lines().any(|line| line.contains("riposte-") && line.contains("citation")), "{report}");
-    let after = rank_paths.map(|name| std::fs::read(world.options.data_dir.join("effects").join(name)).unwrap());
+    let after =
+        rank_paths.map(|name| std::fs::read(input_file(&world.options.data_dir.join("effects"), name)).unwrap());
     assert_eq!(before, after);
     let db = world.database();
     let link: (String, Option<i64>, Option<i64>,i64) = db.query_row("SELECT e.name,l.value,l.value2,l.sort_order FROM item_effects l JOIN effects e ON e.id=l.effect_id JOIN items i ON i.id=l.item_id WHERE i.name='Epic Ethereal Bracers' AND e.name LIKE 'Riposte%'", [], |row| Ok((row.get(0)?,row.get(1)?,row.get(2)?,row.get(3)?))).unwrap();
@@ -606,7 +615,7 @@ fn ship_kickers_effect_import_world(field: &str, effect: &str, from: &str, to: &
     ImportWorld::with_sources(&index, corrections, WikiOverrides::default(), |source| {
         fixture::write_ship_kickers(source);
         std::fs::copy(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles/ItemBuffs.xml"),
+            input_file(Path::new(env!("CARGO_MANIFEST_DIR")), "tests/fixtures/DataFiles/ItemBuffs.xml"),
             source.join("ItemBuffs.xml"),
         )
         .unwrap();
@@ -616,7 +625,7 @@ fn ship_kickers_effect_import_world(field: &str, effect: &str, from: &str, to: &
 #[test]
 fn an_effect_replacement_import_reports_a_removed_link_and_keeps_the_correction() {
     let mut world = ship_kickers_replacement_world();
-    let path = world.options.source_dir.join("Items/ShipKickers.item");
+    let path = input_file(&world.options.source_dir, "Items/ShipKickers.item");
     let previous = std::fs::read_to_string(&path).unwrap();
     let start = previous.find("    <Buff>\n      <Type>Riposte</Type>").unwrap();
     let end = start + previous[start..].find("    </Buff>").unwrap() + "    </Buff>".len();
@@ -653,7 +662,7 @@ fn an_effect_replacement_with_repeated_sources_conflicts_on_consecutive_imports(
 
 fn assert_replacement_conflicts_persist(additional_buff: &str) {
     let mut world = ship_kickers_replacement_world();
-    let path = world.options.source_dir.join("Items/ShipKickers.item");
+    let path = input_file(&world.options.source_dir, "Items/ShipKickers.item");
     let previous = std::fs::read_to_string(&path).unwrap();
     std::fs::write(path, previous.replace("  </Item>", &format!("    {additional_buff}\n  </Item>"))).unwrap();
     for pass in 0..2 {
@@ -698,7 +707,7 @@ fn will_save_value_import_world() -> ImportWorld {
 #[test]
 fn a_bonus_correction_conflicts_atomically_when_same_named_twins_diverge() {
     let world = will_save_value_import_world();
-    let path = world.options.source_dir.join("Augments/WillTwins.Augments.xml");
+    let path = input_file(&world.options.source_dir, "Augments/WillTwins.Augments.xml");
     let source = std::fs::read_to_string(&path).unwrap();
     std::fs::write(path, source.replacen("<Amount size=\"1\">1</Amount>", "<Amount size=\"1\">2</Amount>", 1)).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
@@ -719,7 +728,7 @@ fn a_bonus_correction_conflicts_atomically_when_same_named_twins_diverge() {
 #[test]
 fn removing_a_bonus_under_a_value_correction_stops_without_writing() {
     let world = will_save_value_import_world();
-    let path = world.options.source_dir.join("Augments/WillTwins.Augments.xml");
+    let path = input_file(&world.options.source_dir, "Augments/WillTwins.Augments.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let removed = original.replace("<Item>Will</Item>", "<Item>Fortitude</Item>");
     assert_ne!(removed, original);
@@ -768,7 +777,7 @@ fn removing_an_item_effect_under_a_remove_correction_stops_without_writing() {
 
 fn assert_removed_item_effect_stops_without_writing(field: &str, from: &str, to: &str) {
     let world = ship_kickers_effect_import_world(field, "Riposte", from, to);
-    let path = world.options.source_dir.join("Items/ShipKickers.item");
+    let path = input_file(&world.options.source_dir, "Items/ShipKickers.item");
     let original = std::fs::read_to_string(&path).unwrap();
     let start = original.find("    <Buff>\n      <Type>Riposte</Type>").unwrap();
     let end = start + original[start..].find("    </Buff>").unwrap() + "    </Buff>".len();
@@ -900,7 +909,7 @@ fn divergent_line_merges_conflict_on_consecutive_imports() {
 #[test]
 fn an_effect_replacement_resolves_when_upstream_names_the_destination() {
     let world = ship_kickers_replacement_world();
-    let path = world.options.source_dir.join("Items/ShipKickers.item");
+    let path = input_file(&world.options.source_dir, "Items/ShipKickers.item");
     let previous = std::fs::read_to_string(&path).unwrap();
     assert!(previous.contains("<Type>Riposte</Type>"));
     std::fs::write(path, previous.replace("<Type>Riposte</Type>", "<Type>Riposte</Type><Item>V</Item>")).unwrap();
@@ -957,7 +966,7 @@ fn a_data_build_rejects_an_add_governed_by_the_same_owners_split() {
     let world = ImportWorld::with_sources(fixture::grouping_cases(), corrections, WikiOverrides::default(), |source| {
         fixture::write_reaper_augment(source, None)
     });
-    let file = world.options.data_dir.join("packs/shared/augments/reaper/2-melee-ranged-and-spell-power.toml");
+    let file = input_file(&world.options.data_dir, "packs/shared/augments/reaper/2-melee-ranged-and-spell-power.toml");
     let original = std::fs::read_to_string(&file).unwrap();
     let note = "\n[[ddobuilder_correction]]\nkind = 'augment_bonus'\nfield = 'add'\nqualifier = 'Melee Power / Reaper'\nreason = 'The cited bonus is absent upstream.'\nurl = 'https://ddowiki.com/page/Reaper_Forge'\nread = '2026-10-29'\n";
     std::fs::write(&file, format!("{original}{note}")).unwrap();
@@ -1023,7 +1032,7 @@ fn an_unaccounted_merge_partition_reports_its_file_and_missing_bonus() {
     let world = ImportWorld::with_sources(fixture::grouping_cases(), corrections, WikiOverrides::default(), |source| {
         fixture::write_reaper_augment(source, None)
     });
-    let path = world.options.source_dir.join("Augments/Reaper.Augments.xml");
+    let path = input_file(&world.options.source_dir, "Augments/Reaper.Augments.xml");
     let xml = std::fs::read_to_string(&path).unwrap();
     std::fs::write(path, xml.replace("<Type>SpellPower</Type>", "<Type>PRR</Type>")).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
@@ -1048,7 +1057,7 @@ fn a_two_slot_merge_import_updates_only_the_changed_slot() {
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(!report.has_conflicts(), "{report}");
     assert_eq!(fixture::swiftness_links(&world.database()), [("Speed".into(), Some(25), Some(15))]);
-    let path = world.options.data_dir.join("packs/shared/augments/topaz/topaz-of-swiftness.toml");
+    let path = input_file(&world.options.data_dir, "packs/shared/augments/topaz/topaz-of-swiftness.toml");
     let original = std::fs::read_to_string(&path).unwrap();
     assert!(original.contains("value2 = 15"));
     std::fs::write(&path, original.replace("value2 = 15\n", "")).unwrap();
@@ -1076,7 +1085,7 @@ fn socket_option_bonus_types_import_from_the_authored_carrier_notes() {
             include_str!("fixtures/untyped_socket_options/Epic Bracers of Wind.item"),
         )
         .unwrap();
-        let path = source.join("ItemBuffs.xml");
+        let path = input_file(source, "ItemBuffs.xml");
         let existing = ddo_etl::xml::item_buffs::parse(&path).unwrap();
         let mut buffs = std::fs::read_to_string(&path).unwrap();
         for definition in include_str!("fixtures/DataFiles/ItemBuffs.xml").split("<Buff>").skip(1) {
@@ -1090,7 +1099,8 @@ fn socket_option_bonus_types_import_from_the_authored_carrier_notes() {
             [("ItemImages", "items", "Bracers_10.png"), ("AugmentImages", "augments", "Upgrade.png")]
         {
             std::fs::create_dir_all(source.join(folder)).unwrap();
-            std::fs::copy(root.join("icons").join(kind).join(name), source.join(folder).join(name)).unwrap();
+            std::fs::copy(input_file(&root, Path::new("icons").join(kind).join(name)), source.join(folder).join(name))
+                .unwrap();
         }
     });
     world.options.source_dir = world.options.previous_dir.clone();
@@ -1102,8 +1112,9 @@ fn socket_option_bonus_types_import_from_the_authored_carrier_notes() {
     for (tier, amount) in [(2, 17), (3, 18)] {
         let (id, kind): (i64, String) = db.query_row("SELECT s.id,b.name FROM socket_option_sets s JOIN socket_options o ON o.set_id=s.id JOIN socket_option_effects e ON e.option_id=o.id JOIN effects stat ON stat.id=e.effect_id JOIN bonus_types b ON b.id=e.bonus_type_id WHERE s.slug=?1 AND stat.name='Electric Spell Lore' AND e.value=?2", rusqlite::params![format!("upgrade-tier-{tier}-vaults-of-the-artificers-epic-bracers-of-wind"),amount], |row| Ok((row.get(0)?,row.get(1)?))).unwrap();
         assert_eq!(kind, "Equipment");
-        let file = std::fs::read_to_string(world.options.data_dir.join(paths.path("socket_option_sets", id).unwrap()))
-            .unwrap();
+        let file =
+            std::fs::read_to_string(input_file(&world.options.data_dir, paths.path("socket_option_sets", id).unwrap()))
+                .unwrap();
         assert!(file.contains("kind = \"socket_option_bonus\"") && file.contains("field = \"bonus_type\""), "{file}");
     }
 }
@@ -1126,7 +1137,7 @@ fn renamed_item_carriers_keep_their_set_identity_through_two_imports() {
     };
     let expected = identities(&world.database());
     assert!(!expected.is_empty());
-    let source = world.options.source_dir.join("Items/SpyglassOptions.item");
+    let source = input_file(&world.options.source_dir, "Items/SpyglassOptions.item");
     let xml = std::fs::read_to_string(&source).unwrap();
     let changed = xml.replace("Spot +20: Passive:", "Updated spot description. Spot +20: Passive:");
     assert_ne!(changed, xml);
@@ -1159,13 +1170,13 @@ fn sets_keep_their_identity_through_corrections_and_reimports() {
             std::fs::create_dir_all(source.join("Items")).unwrap();
             for level in [26, 27, 28] {
                 let name = format!("Shield of Morning (Level {level}).item");
-                std::fs::copy(captured.join(&name), source.join("Items").join(name)).unwrap();
+                std::fs::copy(input_file(&captured, &name), source.join("Items").join(name)).unwrap();
             }
             for (folder, name) in [("ItemImages", "Shield_13.png"), ("AugmentImages", "Variant.png")] {
                 std::fs::create_dir_all(source.join(folder)).unwrap();
-                std::fs::copy(captured.join(name), source.join(folder).join(name)).unwrap();
+                std::fs::copy(input_file(&captured, name), source.join(folder).join(name)).unwrap();
             }
-            let path = source.join("ItemBuffs.xml");
+            let path = input_file(source, "ItemBuffs.xml");
             let existing = ddo_etl::xml::item_buffs::parse(&path).unwrap();
             let mut buffs = std::fs::read_to_string(&path).unwrap();
             for definition in
@@ -1270,7 +1281,7 @@ fn a_rank_option_import_preserves_the_merge_and_resolves_corrected_prose() {
         WikiOverrides::default(),
         fixture::write_rank_options,
     );
-    let path = world.options.source_dir.join("Items/SpyglassOptions.item");
+    let path = input_file(&world.options.source_dir, "Items/SpyglassOptions.item");
     let original = std::fs::read_to_string(&path).unwrap();
     let corrected = original.replace(description.0[0].from.as_text().unwrap(), description.0[0].to.as_text().unwrap());
     assert_ne!(corrected, original);
@@ -1323,7 +1334,7 @@ fn a_merge_import_reports_a_missing_member_and_keeps_the_correction() {
 #[test]
 fn verification_requests_remain_ours_through_import_and_export() {
     let world = ImportWorld::new(Corrections::default());
-    let path = world.options.data_dir.join("characters/enhancements/bombardier/tree.toml");
+    let path = input_file(&world.options.data_dir, "characters/enhancements/bombardier/tree.toml");
     let original = std::fs::read_to_string(&path).unwrap();
     let request = "\n[[verification_request]]\nquestion = 'Is this tree current?'\nassumed = 'The recorded tree'\nraised = '2026-10-23'\n[[verification_request.source]]\nurl = 'https://ddowiki.com/page/Enhancements'\nread = '2026-10-23'\nsays = 'The typed tree'\n[[verification_request.source]]\nin_game = true\nread = '2026-10-23'\nsays = 'The observed tree'\n";
     std::fs::write(&path, format!("{original}{request}")).unwrap();
@@ -1373,7 +1384,7 @@ fn plague_wolf_import_preserves_game_bug_evidence_when_upstream_adopts_the_value
             WikiOverrides::default(),
             fixture::write_plague_wolf_feat,
         );
-        let path = world.options.data_dir.join("characters/feats/wild-shape.toml");
+        let path = input_file(&world.options.data_dir, "characters/feats/wild-shape.toml");
         let mut document: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         let feat = document["row"]
             .as_array_mut()
@@ -1402,7 +1413,7 @@ fn plague_wolf_import_preserves_game_bug_evidence_when_upstream_adopts_the_value
         tree::export_database(&rebuilt, &second).unwrap();
         assert_eq!(tree::data_file_bytes(&first).unwrap(), tree::data_file_bytes(&second).unwrap());
         if adopted {
-            let xml = world.options.source_dir.join("Feats.xml");
+            let xml = input_file(&world.options.source_dir, "Feats.xml");
             let original = std::fs::read_to_string(&xml).unwrap();
             let target =
                 "<Amount size=\"1\">-2</Amount>\n        <Item>Intelligence</Item>\n        <Item>Charisma</Item>";
@@ -1474,7 +1485,7 @@ fn a_stale_socket_removal_keeps_its_correction_as_a_conflict() {
         WikiOverrides::default(),
         fixture::write_spyglass_options,
     );
-    let path = world.options.source_dir.join("Items/SpyglassOptions.item");
+    let path = input_file(&world.options.source_dir, "Items/SpyglassOptions.item");
     let mut original = std::fs::read_to_string(&path).unwrap();
     let start = original.find("    <ItemAugment>").unwrap();
     let end = start + original[start..].find("    </ItemAugment>").unwrap() + "    </ItemAugment>".len();
@@ -1513,7 +1524,7 @@ fn socket_option_lines_import_follows_amounts_and_reports_changed_stats() {
             WikiOverrides::default(),
             fixture::write_spyglass_options,
         );
-        let path = world.options.source_dir.join("Items/SpyglassOptions.item");
+        let path = input_file(&world.options.source_dir, "Items/SpyglassOptions.item");
         let original = std::fs::read_to_string(&path).unwrap();
         let edited = if change == "stats" {
             original
@@ -1562,7 +1573,7 @@ fn feat_lines_import_follows_amounts_and_reports_changed_stats() {
             WikiOverrides::default(),
             fixture::write_scion_feat,
         );
-        let path = world.options.source_dir.join("Feats.xml");
+        let path = input_file(&world.options.source_dir, "Feats.xml");
         let original = std::fs::read_to_string(&path).unwrap();
         let edited = if changed_stats {
             original.replace("<Type>DodgeCapBonus</Type>", "<Type>RangedPower</Type>")
@@ -1599,7 +1610,7 @@ fn a_stat_set_split_import_reports_a_removed_assassinate_stat() {
         WikiOverrides::default(),
         fixture::write_stat_set_split_augments,
     );
-    let path = world.options.source_dir.join("Augments/DolorousInvigorator.Augments.xml");
+    let path = input_file(&world.options.source_dir, "Augments/DolorousInvigorator.Augments.xml");
     let xml = std::fs::read_to_string(&path).unwrap();
     std::fs::write(path, xml.replace("      <Item>Assassinate</Item>\n", "")).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
@@ -1652,7 +1663,7 @@ fn a_stat_set_split_import_reports_a_changed_qualified_amount() {
         WikiOverrides::default(),
         fixture::write_stat_set_split_augments,
     );
-    let path = world.options.source_dir.join("Augments/CurseOfIntangibility.Augments.xml");
+    let path = input_file(&world.options.source_dir, "Augments/CurseOfIntangibility.Augments.xml");
     let xml = std::fs::read_to_string(&path).unwrap();
     std::fs::write(path, xml.replace("<Amount size=\"1\">2</Amount>", "<Amount size=\"1\">3</Amount>")).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
@@ -1677,7 +1688,7 @@ fn a_stat_set_split_import_reports_a_changed_qualified_amount() {
 #[test]
 fn a_split_import_accepts_a_changed_amount_without_conflict() {
     let world = woeful_split_import();
-    let path = world.options.source_dir.join("Augments/WoefulShadow.Augments.xml");
+    let path = input_file(&world.options.source_dir, "Augments/WoefulShadow.Augments.xml");
     let xml = std::fs::read_to_string(&path).unwrap();
     std::fs::write(path, xml.replace(">3</Amount>", ">4</Amount>")).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
@@ -1688,7 +1699,7 @@ fn a_split_import_accepts_a_changed_amount_without_conflict() {
 #[test]
 fn a_split_import_reports_changed_stats_and_takes_the_new_lines() {
     let mut world = woeful_split_import();
-    let path = world.options.source_dir.join("Augments/WoefulShadow.Augments.xml");
+    let path = input_file(&world.options.source_dir, "Augments/WoefulShadow.Augments.xml");
     let xml = std::fs::read_to_string(&path).unwrap();
     std::fs::write(path, xml.replace("<Type>Doubleshot</Type>", "<Type>RangedPower</Type>")).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
@@ -1713,14 +1724,14 @@ fn a_split_import_reports_changed_stats_and_takes_the_new_lines() {
 #[test]
 fn a_lines_missing_target_repeats_after_its_parent_effect_file_is_removed() {
     let mut world = woeful_split_import_with_sources(|source| {
-        let path = source.join("Augments/WoefulShadow.Augments.xml");
+        let path = input_file(source, "Augments/WoefulShadow.Augments.xml");
         let original = std::fs::read_to_string(&path).unwrap();
         let carrier = original.replace("Woeful Shadow (Legendary)", "Uncorrected Woeful Shadow");
         std::fs::write(path, original.replace("</Augments>", &carrier.replace("<Augments>", ""))).unwrap();
     });
-    let parent = world.options.data_dir.join("effects/stat-groups/doublestrike-and-doubleshot.toml");
+    let parent = input_file(&world.options.data_dir, "effects/stat-groups/doublestrike-and-doubleshot.toml");
     assert!(parent.exists());
-    let path = world.options.source_dir.join("Augments/WoefulShadow.Augments.xml");
+    let path = input_file(&world.options.source_dir, "Augments/WoefulShadow.Augments.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let start = original.find("    <Effect>").unwrap();
     let end = start + original[start..].find("</Effect>").unwrap() + "</Effect>".len();
@@ -1742,7 +1753,7 @@ fn a_lines_missing_target_repeats_after_its_parent_effect_file_is_removed() {
 fn a_split_import_reports_a_changed_type_or_removed_effect() {
     for removed in [false, true] {
         let mut world = woeful_split_import();
-        let path = world.options.source_dir.join("Augments/WoefulShadow.Augments.xml");
+        let path = input_file(&world.options.source_dir, "Augments/WoefulShadow.Augments.xml");
         let xml = std::fs::read_to_string(&path).unwrap();
         let changed = if removed {
             let start = xml.find("    <Effect>").unwrap();
@@ -1860,7 +1871,7 @@ fn priced_socket_set_import() -> (tempfile::TempDir, DdobuilderImportOptions) {
 #[test]
 fn the_import_binary_exits_two_after_reporting_a_declined_set_removal() {
     let (_scratch, options) = priced_socket_set_import();
-    std::fs::remove_file(options.source_dir.join("Items/Fabricator's Gauntlets.item")).unwrap();
+    std::fs::remove_file(input_file(&options.source_dir, "Items/Fabricator's Gauntlets.item")).unwrap();
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_ddo-etl"))
         .arg("import-ddobuilder")
         .arg("--previous")
@@ -1895,7 +1906,7 @@ fn a_priced_set_survives_when_upstream_removes_its_last_carrier() {
         let previous = options.previous_dir.clone();
         let source = options.source_dir.clone();
         if removed_from_new {
-            let carrier = source.join("Items/Fabricator's Gauntlets.item");
+            let carrier = input_file(&source, "Items/Fabricator's Gauntlets.item");
             let xml = std::fs::read_to_string(&carrier).unwrap();
             std::fs::write(
                 &carrier,
@@ -1920,7 +1931,7 @@ fn a_priced_set_survives_when_upstream_removes_its_last_carrier() {
             std::fs::write(carrier, xml).unwrap();
         }
         let removed_from = if removed_from_new { &source } else { &previous };
-        std::fs::remove_file(removed_from.join("Items/Fabricator's Gauntlets.item")).unwrap();
+        std::fs::remove_file(input_file(removed_from, "Items/Fabricator's Gauntlets.item")).unwrap();
         let report = import_ddobuilder(&DdobuilderImportOptions {
             previous_dir: previous,
             source_dir: source.clone(),
@@ -1989,7 +2000,7 @@ fn canonical_wiki_rows_do_not_appear_in_an_unrelated_import_delta() {
     copy_tree(&fixtures.join("DataFiles"), &previous);
     copy_data_icons_into_source(&root, &previous, scratch.path());
     copy_tree(&previous, &source);
-    let item = source.join("Items/Bold Trinket.item");
+    let item = input_file(&source, "Items/Bold Trinket.item");
     let contents = std::fs::read_to_string(&item).unwrap();
     assert!(contents.contains("<MinLevel>4</MinLevel>"));
     std::fs::write(item, contents.replace("<MinLevel>4</MinLevel>", "<MinLevel>5</MinLevel>")).unwrap();
@@ -2031,7 +2042,7 @@ fn import_reports_a_text_only_prose_entry_that_stopped_matching() {
         );
         fixture::write_prose_sets(&world.options.source_dir);
         if changed {
-            let path = world.options.source_dir.join("SetBonuses.xml");
+            let path = input_file(&world.options.source_dir, "SetBonuses.xml");
             let original = std::fs::read_to_string(&path).unwrap();
             assert!(original.contains("<Description>Underwater action</Description>"));
             std::fs::write(
@@ -2074,7 +2085,7 @@ fn import_reports_a_valued_prose_entry_that_stopped_matching() {
     copy_tree(&fixtures.join("DataFiles"), &previous);
     copy_data_icons_into_source(&root, &previous, scratch.path());
     copy_tree(&previous, &source);
-    let path = source.join("SetBonuses.xml");
+    let path = input_file(&source, "SetBonuses.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     assert!(original.contains("+2 Artifact bonus to attack and damage."));
     std::fs::write(
@@ -2140,7 +2151,7 @@ fn import_reports_unmapped_damage_targets_without_losing_existing_targets() {
 #[test]
 fn import_reports_mapping_audits_without_changing_success_status() {
     let world = ImportWorld::new(Corrections::default());
-    let path = world.options.source_dir.join("ItemBuffs.xml");
+    let path = input_file(&world.options.source_dir, "ItemBuffs.xml");
     let definitions = std::fs::read_to_string(&path).unwrap();
     let probes = "<Buff><Type>ProbeFamily</Type><DisplayText>Probe Family: test</DisplayText><Effect><Type>UnclassifiedProbe</Type><AType>NotNeeded</AType><Item>Strength</Item><Item>Dexterity</Item></Effect></Buff><Buff><Type>UnusedMappingProbe</Type><DisplayText>Unused mapping probe +1</DisplayText><Effect><Type>AbilityBonus</Type><Bonus>UnrecognizedAuditBonus</Bonus><AType>Simple</AType><Amount>1</Amount><Item>Strength</Item><Item>Dexterity</Item></Effect></Buff>";
     assert!(definitions.contains("</Buffs>"));
@@ -2196,7 +2207,7 @@ fn export_fixture_with_icons(db: &Connection, source: &Path, root: &Path) {
     for missing in icons.missing_icons {
         let path = root.join("icons").join(missing);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::copy(source.join("FeatImages/PowerAttack.png"), path).unwrap();
+        std::fs::copy(input_file(source, "FeatImages/PowerAttack.png"), path).unwrap();
     }
     ddo_etl::icons::place_enhancement_icons_beside_trees(root).unwrap();
 }
@@ -2245,11 +2256,11 @@ fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
 fn vendor_prices_survive_both_xml_builds() {
     let ours = fixture::database(|root| {
         fixture::append_to_file(
-            root.join("packs/shared/gear/alabaster-of-the-twelve.toml"),
+            input_file(root, "packs/shared/gear/alabaster-of-the-twelve.toml"),
             "\n[[source.price]]\ningredient='Thunder-Forged Dwarven Ingot'\nquantity=2\n",
         );
         fixture::append_to_file(
-            root.join("packs/shared/gear/alabaster-of-the-twelve.toml"),
+            input_file(root, "packs/shared/gear/alabaster-of-the-twelve.toml"),
             "\n[[source.price]]\nitem=\"Acrobat's Ring\"\nquantity=1\n\n[[source.price]]\nitem_rule='Fixture Attuned Weapons'\nquantity=1\n",
         );
     });
@@ -2381,7 +2392,7 @@ fn previous_prices_omit_later_items_and_new_prices_name_the_owning_file() {
 fn item_placeholder_marks_survive_both_xml_builds_and_a_no_op_import() {
     for marked in [true, false] {
         let ours = fixture::database(|root| {
-            let path = root.join("packs/shared/crafting/catalyst-crafting/ingredients/abyssal-gem.toml");
+            let path = input_file(root, "packs/shared/crafting/catalyst-crafting/ingredients/abyssal-gem.toml");
             let contents = std::fs::read_to_string(&path).unwrap();
             if marked {
                 std::fs::write(path, format!("is_item_placeholder = true\n{contents}")).unwrap();
@@ -2420,9 +2431,11 @@ fn item_placeholder_marks_survive_both_xml_builds_and_a_no_op_import() {
         }
         let root = scratch.path().join("data");
         export_fixture_with_icons(&ours, &source, &root);
-        let ingredient =
-            std::fs::read_to_string(root.join("packs/shared/crafting/catalyst-crafting/ingredients/abyssal-gem.toml"))
-                .unwrap();
+        let ingredient = std::fs::read_to_string(input_file(
+            &root,
+            "packs/shared/crafting/catalyst-crafting/ingredients/abyssal-gem.toml",
+        ))
+        .unwrap();
         assert_eq!(ingredient.contains("is_item_placeholder = true"), marked);
         assert!(!ingredient.contains("is_item_placeholder = false"));
         let world = ImportWorld {
@@ -2561,7 +2574,7 @@ fn rolled_slot_flags_survive_both_normalized_xml_builds() {
 fn crafting_slot_order_survives_export_and_both_xml_builds() {
     let ours = fixture::database(|root| {
         for (slug, order) in [("catalyst-crafting", "any"), ("heroic-green-steel", "sequential")] {
-            let path = root.join(format!("packs/shared/crafting/{slug}/crafting.toml"));
+            let path = input_file(root, format!("packs/shared/crafting/{slug}/crafting.toml"));
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(path, format!("slot_order='{order}'\n{original}")).unwrap();
         }
@@ -2650,7 +2663,8 @@ fn wiki_item_arrays_survive_both_xml_builds() {
 #[test]
 fn a_removed_upstream_item_stays_split_into_wiki_items_in_both_xml_builds() {
     let ours = fixture::database(|root| {
-        let original = root.join("packs/the-necropolis-part-3/quests/the-cursed-crypt/gear/docent-of-defiance.toml");
+        let original =
+            input_file(root, "packs/the-necropolis-part-3/quests/the-cursed-crypt/gear/docent-of-defiance.toml");
         let mut record: toml::Value = toml::from_str(&std::fs::read_to_string(&original).unwrap()).unwrap();
         record.as_table_mut().unwrap().remove("ddobuilder_correction");
         record.as_table_mut().unwrap().insert("is_wiki_only".into(), true.into());
@@ -2754,7 +2768,7 @@ fn wiki_item_combat_stats_survive_both_xml_builds() {
             ("packs/unsourced/gear/1-starter-heavy-steel-shield.toml", "Fixture Wiki Shield", "fixture-wiki-shield"),
             ("packs/unsourced/gear/nightmothers-great-crossbow.toml", "Fixture Wiki Crossbow", "fixture-wiki-crossbow"),
         ] {
-            let original = root.join(path);
+            let original = input_file(root, path);
             let mut record: toml::Value = toml::from_str(&std::fs::read_to_string(&original).unwrap()).unwrap();
             record.as_table_mut().unwrap().remove("ddobuilder_correction");
             record.as_table_mut().unwrap().insert("is_wiki_only".into(), true.into());
@@ -2817,7 +2831,7 @@ fn wiki_clickies_omit_missing_previous_references_and_reject_missing_current_ref
     let version = DatasetVersion { upstream_sha: PREVIOUS_SHA.into(), built_at: "2026-11-26T00:00:00Z".into() };
     for (file, name) in [("Spells.xml", "Aid"), ("ItemClickies.xml", "Cure Serious Wounds, Mass")] {
         let source = fixture::xml_source();
-        let path = source.path().join(file);
+        let path = input_file(source.path(), file);
         let contents = std::fs::read_to_string(&path).unwrap();
         let record = contents
             .split("<Spell>")
@@ -2871,7 +2885,7 @@ fn wiki_clickies_do_not_infer_a_spell_from_their_name() {
     let corrections = Corrections::from_database(&ours).unwrap();
     let version = DatasetVersion { upstream_sha: PREVIOUS_SHA.into(), built_at: "2026-11-26T00:00:00Z".into() };
     let source = fixture::xml_source();
-    let path = source.path().join("ItemClickies.xml");
+    let path = input_file(source.path(), "ItemClickies.xml");
     let contents = std::fs::read_to_string(&path).unwrap();
     let first = contents.split_once("<Spell>").unwrap().1.split_once("</Spell>").unwrap().0;
     let same_named_clickie = format!("<Spell>{}</Spell>", first.replace("<Name>Acid Shot</Name>", "<Name>Aid</Name>"));
@@ -2903,7 +2917,7 @@ fn wiki_clickies_do_not_infer_a_spell_from_their_name() {
 #[test]
 fn upstream_clickies_still_infer_a_spell_from_their_name() {
     let source = fixture::xml_source();
-    let path = source.path().join("Items/Alabaster of the Twelve.item");
+    let path = input_file(source.path(), "Items/Alabaster of the Twelve.item");
     let contents = std::fs::read_to_string(&path).unwrap();
     assert!(contents.contains("<Item>Cure Serious Wounds, Mass</Item>"));
     std::fs::write(path, contents.replace("<Item>Cure Serious Wounds, Mass</Item>", "<Item>Aid</Item>")).unwrap();
@@ -2933,10 +2947,13 @@ fn upstream_clickies_still_infer_a_spell_from_their_name() {
 fn wiki_weapons_reject_a_type_absent_from_the_seed_list() {
     let ours = fixture::database(|root| {
         write_wiki_item_fixtures(root);
-        let path = root.join("packs/free-to-play/quests/the-grotto/gear/fixture-wiki-wand.toml");
+        let path = input_file(root, "packs/free-to-play/quests/the-grotto/gear/fixture-wiki-wand.toml");
         let contents = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, contents.replace("\"Wand\"", "\"Fixture Unknown Wand\"")).unwrap();
-        fixture::append_to_file(root.join("effects/weapon-types.toml"), "\n[[row]]\nname='Fixture Unknown Wand'\n");
+        fixture::append_to_file(
+            input_file(root, "effects/weapon-types.toml"),
+            "\n[[row]]\nname='Fixture Unknown Wand'\n",
+        );
     });
     let wiki = WikiOverrides::from_database(&ours).unwrap();
     let version = DatasetVersion { upstream_sha: PREVIOUS_SHA.into(), built_at: "2026-11-26T00:00:00Z".into() };
@@ -2966,7 +2983,7 @@ fn recipe_items_omit_missing_previous_items_and_name_the_file_in_new_builds() {
         )
         .unwrap();
         fixture::append_to_file(
-            root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml"),
+            input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml"),
             "\n[[recipe]]\noption='Make later ring'\ntier='heroic'\n[[recipe.item]]\nname='Later Crafted Ring'\n",
         );
     });
@@ -2996,7 +3013,7 @@ fn recipe_items_omit_missing_previous_items_and_name_the_file_in_new_builds() {
 #[test]
 fn recipe_items_and_source_reasons_survive_both_xml_builds() {
     let ours = fixture::database(|root| {
-        let system = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let system = input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
         fixture::append_to_file(system,"\n[[recipe]]\noption='Make imported rings'\ntier='heroic'\n[[recipe.item]]\nname='Test Cannith Crafted Ring'\n[[recipe.item]]\nname='Second Test Crafted Ring'\n");
     });
     let scratch = tempfile::tempdir().unwrap();
@@ -3018,7 +3035,7 @@ fn recipe_items_and_source_reasons_survive_both_xml_builds() {
     }
     let wiki = WikiOverrides::from_database(&ours).unwrap();
     let corrections = Corrections::from_database(&ours).unwrap();
-    let path = source.join("Items/Thunder-Forged Orb.item");
+    let path = input_file(&source, "Items/Thunder-Forged Orb.item");
     let original = std::fs::read_to_string(&path).unwrap();
     std::fs::write(
         &path,
@@ -3069,13 +3086,13 @@ fn crafting_file_and_xml_builds_preserve_the_same_authored_rows() {
             "name='Thread of Fate'\ntier='any'\ndrop_location='Fixture chest'\ncitation=[]\n",
         )
         .unwrap();
-        let path = root.join("packs/shared/crafting/catalyst-crafting/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");
         let system: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         std::fs::write(path,format!("{}\n[[station]]\nname='Test Altar Keeper'\nnote='Use this keeper.'\n[[unlock]]\nkind='kept_item'\ncrafting_ingredient='Thread of Fate'\ntext='Keep the thread.'\n[[recipe_group]]\nname='Create'\nis_random=true\n[[recipe_group.effect]]\neffect='Constitution'\nbonus_type='Enhancement'\nvalue=10\nequipment_slot='Off Hand'\n[[recipe_group.modifier]]\neffect_type='Weapon_BaseDamage'\namounts=[0.5]\n[[recipe_group.cost]]\ntier='heroic'\nitem=\"Acrobat's Ring\"\nquantity=2\n[[recipe_group.cost]]\ntier='legendary'\ningredient='Thread of Fate'\nquantity=3\n[[recipe]]\noption='Create thread'\nrecipe_group='Create'\ntier='heroic'\nyields_ingredient='Thread of Fate'\n[[recipe.unlock]]\nkind='crafting_level'\nvalue=20\ntext='Requires crafting level 20.'\n",toml::to_string(&system).unwrap())).unwrap();
-        let path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+        let path = input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path,format!("{original}\n[[recipe]]\noption='Use thread'\ntier='any'\n[[recipe.ingredient]]\ningredient='Thread of Fate'\nquantity=1\n")).unwrap();
-        let path = root.join("packs/shared/crafting/stations.toml");
+        let path = input_file(root, "packs/shared/crafting/stations.toml");
         let original = std::fs::read_to_string(&path).unwrap();
         std::fs::write(path, format!("{original}\n[[row.unlock]]\nkind='other'\ntext='Speak to the keeper.'\n"))
             .unwrap();
@@ -3332,7 +3349,7 @@ fn import_with_merged_socket_labels(adoption: HisAdoption) -> MergedSocketLabelI
     let new_source = scratch.path().join("new");
     copy_tree(&source, &new_source);
     if adoption != HisAdoption::Nothing {
-        let item = new_source.join("Items/Sireth, Spear of the Sky.item");
+        let item = input_file(&new_source, "Items/Sireth, Spear of the Sky.item");
         let mut contents = std::fs::read_to_string(&item).unwrap();
         for (types, adopted) in HEROISM_MERGES {
             let adopted_spellings = if adoption == HisAdoption::EverySpelling { 2 } else { 1 };
@@ -3521,7 +3538,7 @@ fn overlay_references_follow_only_renames_active_in_each_xml_build() {
         let source = scratch.path().join(state);
         copy_tree(&fixtures.join("DataFiles"), &source);
         if adopted {
-            let quests = source.join("Quests.xml");
+            let quests = input_file(&source, "Quests.xml");
             let contents = std::fs::read_to_string(&quests)
                 .unwrap()
                 .replace("Masterminds of Sharn", "Reviewed Masterminds of Sharn");
@@ -3614,7 +3631,7 @@ fn source_citations_do_not_change_drop_provenance() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data");
     let scratch = tempfile::tempdir().unwrap();
     copy_tree(&fixtures, scratch.path());
-    let item_path = scratch.path().join("packs/shared/gear/battle-axe-of-the-oozing-hunger.toml");
+    let item_path = input_file(scratch.path(), "packs/shared/gear/battle-axe-of-the-oozing-hunger.toml");
     let mut item: toml::Table = toml::from_str(&std::fs::read_to_string(&item_path).unwrap()).unwrap();
     let provenance = |root: &Path| {
         let mut db = Connection::open_in_memory().unwrap();
@@ -3641,7 +3658,7 @@ fn database_wiki_facts_ignore_item_citation_sources_and_use_constant_queries() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
     let scratch = tempfile::tempdir().unwrap();
     copy_tree(&fixtures.join("data"), scratch.path());
-    let item_path = scratch.path().join("packs/shared/gear/battle-axe-of-the-oozing-hunger.toml");
+    let item_path = input_file(scratch.path(), "packs/shared/gear/battle-axe-of-the-oozing-hunger.toml");
     let original: toml::Table = toml::from_str(&std::fs::read_to_string(&item_path).unwrap()).unwrap();
     let mut previous_facts = None;
     let mut previous_queries = None;
@@ -3716,7 +3733,7 @@ fn database_wiki_reference_failure_names_the_owning_data_file() {
     let corrections = Corrections::from_database(&ours).unwrap();
     let scratch = tempfile::tempdir().unwrap();
     copy_tree(&fixtures.join("DataFiles"), scratch.path());
-    std::fs::remove_file(scratch.path().join("Items/Buckler of the Golden Age.item")).unwrap();
+    std::fs::remove_file(input_file(scratch.path(), "Items/Buckler of the Golden Age.item")).unwrap();
     let error = build::build_database(
         fixture::groupings(),
         scratch.path(),
@@ -3861,8 +3878,11 @@ fn placeholder_augment_correction() -> Corrections {
 fn importing_an_augment_keeps_a_catalogued_wiki_augments_identity() {
     let ours = fixture::database(|root| {
         let relative = "packs/shared/augments/named/essence-of-the-masque-named.toml";
-        std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data").join(relative), root.join(relative))
-            .unwrap();
+        std::fs::copy(
+            input_file(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"), relative),
+            root.join(relative),
+        )
+        .unwrap();
     });
     let mut wiki = WikiOverrides::from_database(&ours).unwrap();
     wiki.augments.retain(|augment| augment.name == "Essence of The Masque");
@@ -3881,7 +3901,7 @@ fn importing_an_augment_keeps_a_catalogued_wiki_augments_identity() {
     write_placeholder_augment(&world.options.source_dir, 1, "?");
     std::fs::create_dir_all(world.options.source_dir.join("AugmentImages")).unwrap();
     std::fs::copy(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data/icons/augments/HistoryBookWhite.png"),
+        input_file(Path::new(env!("CARGO_MANIFEST_DIR")), "tests/fixtures/data/icons/augments/HistoryBookWhite.png"),
         world.options.source_dir.join("AugmentImages/HistoryBookWhite.png"),
     )
     .unwrap();
@@ -3981,8 +4001,10 @@ impl ImportWorld {
                 let icons = previous_dir.join("AugmentImages");
                 std::fs::create_dir_all(&icons).unwrap();
                 std::fs::copy(
-                    Path::new(env!("CARGO_MANIFEST_DIR"))
-                        .join("tests/fixtures/data/icons/augments/HistoryBookWhite.png"),
+                    input_file(
+                        &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data"),
+                        "icons/augments/HistoryBookWhite.png",
+                    ),
                     icons.join("HistoryBookWhite.png"),
                 )
                 .unwrap();
@@ -4177,7 +4199,7 @@ fn previous_xml_skips_later_named_wiki_facts_but_new_xml_stays_strict() {
     let file = wiki.vendors.iter().find(|vendor| vendor.name == "Later Vendor").unwrap().file_name.clone();
     let source = world.scratch.path().join("later-source");
     copy_tree(&world.options.previous_dir, &source);
-    let quests = source.join("Quests.xml");
+    let quests = input_file(&source, "Quests.xml");
     std::fs::write(
         &quests,
         std::fs::read_to_string(&quests).unwrap().replace("Terror of Demogorgon", "Later Terror of Demogorgon"),
@@ -4220,7 +4242,7 @@ fn import_reports_an_adopted_pack_rename_and_keeps_an_unchanged_one() {
         let source = world.scratch.path().join("rename-source");
         copy_tree(&world.options.previous_dir, &source);
         if adopted {
-            let quests = source.join("Quests.xml");
+            let quests = input_file(&source, "Quests.xml");
             let contents = std::fs::read_to_string(&quests)
                 .unwrap()
                 .replace("Terror of Demogorgon", "Reviewed Terror of Demogorgon");
@@ -4290,7 +4312,7 @@ read = "2026-10-18"
     assert_eq!(provenance(&db), "maetrim");
     let citations: i64 = db.query_row("SELECT COUNT(*) FROM citations WHERE owner_kind = 'items' AND owner_id = (SELECT id FROM items WHERE name = 'Reviewed Trinket') AND field = ''", [], |row| row.get(0)).unwrap();
     assert_eq!(citations, 1);
-    let path = world.options.data_dir.join("packs/unsourced/gear/reviewed-trinket.toml");
+    let path = input_file(&world.options.data_dir, "packs/unsourced/gear/reviewed-trinket.toml");
     assert!(!std::fs::read_to_string(path).unwrap().contains("is_wiki_only"));
 }
 
@@ -4337,8 +4359,8 @@ fn import_adds_his_new_file_where_the_layout_puts_it() {
     assert!(report.to_string().contains("characters/enhancements/bombardier/tree.toml: REMOVED"));
     assert!(world.options.data_dir.join("packs/shared/filigrees/night-revels-gifts.toml").is_file());
     assert_eq!(
-        std::fs::read(world.options.data_dir.join("icons/filigrees/NightRevelsGifts.png")).unwrap(),
-        std::fs::read(world.options.source_dir.join("FiligreeImages/NightRevelsGifts.png")).unwrap()
+        std::fs::read(input_file(&world.options.data_dir, "icons/filigrees/NightRevelsGifts.png")).unwrap(),
+        std::fs::read(input_file(&world.options.source_dir, "FiligreeImages/NightRevelsGifts.png")).unwrap()
     );
 }
 
@@ -4358,7 +4380,7 @@ fn relabelled_socket_import(keeps_upstream_label: bool) -> (tempfile::TempDir, D
     let source = scratch.path().join("DataFiles");
     copy_tree(&fixtures.join("DataFiles"), &source);
     if keeps_upstream_label {
-        let xml = std::fs::read_to_string(source.join("Items/Sireth, Spear of the Sky.item")).unwrap();
+        let xml = std::fs::read_to_string(input_file(&source, "Items/Sireth, Spear of the Sky.item")).unwrap();
         std::fs::write(
             source.join("Items/UncorrectedCarrier.item"),
             xml.replace("Sireth, Spear of the Sky", "Uncorrected Carrier"),
@@ -4467,7 +4489,7 @@ fn per_item_socket_import() -> ImportWorld {
 }
 
 fn add_uncorrected_socket_carrier(world: &ImportWorld, name: &str) {
-    let source = world.options.source_dir.join("Items/Sireth, Spear of the Sky.item");
+    let source = input_file(&world.options.source_dir, "Items/Sireth, Spear of the Sky.item");
     let xml = std::fs::read_to_string(source).unwrap();
     std::fs::write(
         world.options.source_dir.join(format!("Items/{name}.item")),
@@ -4535,8 +4557,8 @@ fn a_renamed_option_keeps_the_split_socket_and_reports_each_conflict() {
         .query_row("SELECT id FROM items WHERE name='Sireth, Spear of the Sky'", [], |row| row.get(0))
         .unwrap();
     let item_path = tree::DataFilePaths::from_database(&original_db).unwrap().path("items", item_id).unwrap();
-    let original = std::fs::read(world.options.data_dir.join(&item_path)).unwrap();
-    let source = world.options.source_dir.join("Items/Sireth, Spear of the Sky.item");
+    let original = std::fs::read(input_file(&world.options.data_dir, &item_path)).unwrap();
+    let source = input_file(&world.options.source_dir, "Items/Sireth, Spear of the Sky.item");
     let xml = std::fs::read_to_string(&source).unwrap();
     std::fs::write(source, xml.replace("<Name>Planar Conflux</Name>", "<Name>Replacement option</Name>")).unwrap();
     for pass in 0..2 {
@@ -4555,7 +4577,7 @@ fn a_renamed_option_keeps_the_split_socket_and_reports_each_conflict() {
             }
         }
         assert_eq!(stdout.contains("DECLINED REMOVAL"), pass == 0, "{stdout}");
-        assert_eq!(std::fs::read(world.options.data_dir.join(&item_path)).unwrap(), original, "{stdout}");
+        assert_eq!(std::fs::read(input_file(&world.options.data_dir, &item_path)).unwrap(), original, "{stdout}");
         let db = world.database();
         let socket: (String, String) = db.query_row(
             "SELECT t.label,o.name FROM item_augment_slots s JOIN items i ON i.id=s.item_id JOIN augment_slot_types t ON t.id=s.slot_id JOIN socket_options o ON o.set_id=s.option_set_id WHERE i.name='Sireth, Spear of the Sky' AND s.sort_order=0",
@@ -4593,7 +4615,7 @@ fn retired_socket_conflicts_report_new_carriers_and_keep_their_sockets() {
     for name in ["First Uncorrected Carrier", "Second Uncorrected Carrier"] {
         add_uncorrected_socket_carrier(&world, name);
     }
-    let source = world.options.source_dir.join("Items/Sireth, Spear of the Sky.item");
+    let source = input_file(&world.options.source_dir, "Items/Sireth, Spear of the Sky.item");
     let xml = std::fs::read_to_string(&source).unwrap();
     std::fs::write(source, xml.replace("<Name>Planar Conflux</Name>", "<Name>Replacement option</Name>")).unwrap();
     let output = cli(&world).output().unwrap();
@@ -4670,7 +4692,7 @@ fn a_socket_relabel_import_keeps_the_missing_target_correction_and_his_replaceme
     let (scratch, mut options, _) = relabelled_socket_import(true);
     let changed = scratch.path().join("changed");
     copy_tree(&options.source_dir, &changed);
-    let item = changed.join("Items/Sireth, Spear of the Sky.item");
+    let item = input_file(&changed, "Items/Sireth, Spear of the Sky.item");
     let xml = std::fs::read_to_string(&item).unwrap();
     std::fs::write(item, xml.replace("<Name>Planar Conflux</Name>", "<Name>Upstream replacement option</Name>"))
         .unwrap();
@@ -4937,7 +4959,7 @@ fn enhancement_notes_reject_identity_fields_and_fractional_upstream_costs() {
         ("cost_per_rank", toml::Value::Array(vec![toml::Value::Float(1.5)]), "integer"),
     ] {
         let world = ImportWorld::new(Corrections::default());
-        let path = world.options.data_dir.join("characters/enhancements/ravager-fighter/tree.toml");
+        let path = input_file(&world.options.data_dir, "characters/enhancements/ravager-fighter/tree.toml");
         let mut tree: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         let note = toml::Table::from_iter([
             ("kind".into(), toml::Value::String("enhancement".into())),
@@ -5002,7 +5024,7 @@ fn annotation_sources_and_correction_kinds_are_typed() {
             ),
         ] {
             let world = ImportWorld::new(Corrections::default());
-            let path = world.options.data_dir.join("characters/enhancements/ravager-fighter/tree.toml");
+            let path = input_file(&world.options.data_dir, "characters/enhancements/ravager-fighter/tree.toml");
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(&path, format!("{original}\n[[{array}]]\n{fields}{source}\nread = \"2026-10-18\"\n"))
                 .unwrap();
@@ -5029,7 +5051,7 @@ fn import_reports_enhancement_cost_resolution_conflict_and_unchanged_values() {
         }
         for (new_cost, expected) in [(1, None), (2, Some("RESOLVED CORRECTION")), (3, Some("CONFLICT"))] {
             let world = ImportWorld::new(fixture::corrections_from(&[("cost.toml", &correction)]).unwrap());
-            let path = world.options.source_dir.join("EnhancementTrees/Fighter_Ravager.tree.xml");
+            let path = input_file(&world.options.source_dir, "EnhancementTrees/Fighter_Ravager.tree.xml");
             let xml = std::fs::read_to_string(&path).unwrap();
             assert!(xml.contains("<CostPerRank size=\"1\">1</CostPerRank>"));
             std::fs::write(
@@ -5090,7 +5112,7 @@ fn ravager_corrections() -> Corrections {
 const DRACONIC_TREE: &str = "EnhancementTrees/Fighter_Ravager.tree.xml";
 
 fn blank_draconic_description(xml_root: &Path) {
-    let path = xml_root.join(DRACONIC_TREE);
+    let path = input_file(xml_root, DRACONIC_TREE);
     let xml = std::fs::read_to_string(&path).unwrap();
     let start = xml.find("<Description>Your Power Attack feat does").unwrap();
     let end = start + xml[start..].find("</Description>").unwrap() + "</Description>".len();
@@ -5139,7 +5161,7 @@ fn his_added_description_applies_where_ours_had_filled_a_blank() {
 }
 
 fn remove_quest(xml_root: &Path, quest: &str) {
-    let path = xml_root.join("Quests.xml");
+    let path = input_file(xml_root, "Quests.xml");
     let xml = std::fs::read_to_string(&path).unwrap();
     let name = xml.find(&format!("<Name>{quest}</Name>")).unwrap();
     let start = xml[..name].rfind("<Quest>").unwrap();
@@ -5174,10 +5196,10 @@ fn title_omission_declarations_remain_ours_through_import() {
     let world =
         ImportWorld::with_sources(fixture::groupings(), Corrections::default(), WikiOverrides::default(), |source| {
             let captured = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles");
-            std::fs::copy(captured.join("ItemBuffs.xml"), source.join("ItemBuffs.xml")).unwrap();
+            std::fs::copy(input_file(&captured, "ItemBuffs.xml"), source.join("ItemBuffs.xml")).unwrap();
             std::fs::create_dir_all(source.join("Items")).unwrap();
             std::fs::copy(
-                captured.join("Items/Grudgebearer's Plate.item"),
+                input_file(&captured, "Items/Grudgebearer's Plate.item"),
                 source.join("Items/GrudgebearersPlate.item"),
             )
             .unwrap();
@@ -5247,11 +5269,11 @@ fn his_xml_never_carries_a_column_declared_ours_only() {
 fn import_keeps_the_generated_templates() {
     let world = ImportWorld::new(Corrections::default());
     let templates = world.options.data_dir.join(".templates");
-    let before = std::fs::read(templates.join("item.toml")).unwrap();
-    let schema_before = std::fs::read(world.options.data_dir.join(".schemas/item.schema.json")).unwrap();
+    let before = std::fs::read(input_file(&templates, "item.toml")).unwrap();
+    let schema_before = std::fs::read(input_file(&world.options.data_dir, ".schemas/item.schema.json")).unwrap();
     import_ddobuilder(&world.options).unwrap();
-    assert_eq!(std::fs::read(templates.join("item.toml")).unwrap(), before);
-    assert_eq!(std::fs::read(world.options.data_dir.join(".schemas/item.schema.json")).unwrap(), schema_before);
+    assert_eq!(std::fs::read(input_file(&templates, "item.toml")).unwrap(), before);
+    assert_eq!(std::fs::read(input_file(&world.options.data_dir, ".schemas/item.schema.json")).unwrap(), schema_before);
     let actual = std::fs::read_dir(&templates)
         .unwrap()
         .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
@@ -5283,9 +5305,11 @@ fn import_keeps_a_corrected_value_he_changed_again() {
     assert!(report.has_conflicts(), "{report}");
     let result = Corrections::from_database(&world.database()).unwrap();
     assert_eq!(result.entries[0].to, corrections.entries[0].to);
-    let parsed =
-        ddo_etl::xml::trees::parse(&world.options.source_dir.join("EnhancementTrees/Barbarian_Ravager.tree.xml"))
-            .unwrap();
+    let parsed = ddo_etl::xml::trees::parse(&input_file(
+        &world.options.source_dir,
+        "EnhancementTrees/Barbarian_Ravager.tree.xml",
+    ))
+    .unwrap();
     assert_eq!(
         result.entries[0].from,
         ddo_etl::corrections::CorrectionValue::Text(parsed.enhancements[0].description.clone().unwrap())
@@ -5302,7 +5326,7 @@ fn import_places_his_new_tree_icons_beside_the_tree() {
     for entry in std::fs::read_dir(overlay).unwrap() {
         let entry = entry.unwrap();
         let destination =
-            world.options.data_dir.join("characters/enhancements/bombardier/icons").join(entry.file_name());
+            input_file(&world.options.data_dir.join("characters/enhancements/bombardier/icons"), entry.file_name());
         assert_eq!(std::fs::read(destination).unwrap(), std::fs::read(entry.path()).unwrap());
         checked += 1;
     }
@@ -5380,26 +5404,26 @@ fn import_takes_his_new_icon_bytes_on_a_file_we_left_alone() {
     let world = ImportWorld::new(Corrections::default());
     import_ddobuilder(&world.options).unwrap();
     assert_eq!(
-        std::fs::read(world.options.data_dir.join("icons/feats/Alertness.png")).unwrap(),
-        std::fs::read(world.options.source_dir.join("FeatImages/Alertness.png")).unwrap()
+        std::fs::read(input_file(&world.options.data_dir, "icons/feats/Alertness.png")).unwrap(),
+        std::fs::read(input_file(&world.options.source_dir, "FeatImages/Alertness.png")).unwrap()
     );
 }
 
 #[test]
 fn import_keeps_our_icon_bytes_and_lists_the_conflict() {
     let world = ImportWorld::new(Corrections::default());
-    let ours = std::fs::read(world.options.previous_dir.join("FeatImages/Knock.png")).unwrap();
+    let ours = std::fs::read(input_file(&world.options.previous_dir, "FeatImages/Knock.png")).unwrap();
     std::fs::write(world.options.data_dir.join("icons/feats/Alertness.png"), &ours).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(report.has_conflicts(), "{report}");
     assert!(report.to_string().contains("icons/feats/Alertness.png: ICON CONFLICT"));
-    assert_eq!(std::fs::read(world.options.data_dir.join("icons/feats/Alertness.png")).unwrap(), ours);
+    assert_eq!(std::fs::read(input_file(&world.options.data_dir, "icons/feats/Alertness.png")).unwrap(), ours);
 }
 
 #[test]
 fn import_fails_without_writing_when_his_build_fails() {
     let world = ImportWorld::new(ravager_corrections());
-    let path = world.options.source_dir.join("EnhancementTrees/Fighter_Ravager.tree.xml");
+    let path = input_file(&world.options.source_dir, "EnhancementTrees/Fighter_Ravager.tree.xml");
     let contents = std::fs::read_to_string(&path).unwrap();
     assert!(contents.contains("<Name>Ravager: Draconic Power Attack</Name>"));
     std::fs::write(
@@ -5416,7 +5440,7 @@ fn import_fails_without_writing_when_his_build_fails() {
 #[test]
 fn import_fails_without_writing_when_his_image_is_missing() {
     let world = ImportWorld::new(Corrections::default());
-    std::fs::remove_file(world.options.source_dir.join("FeatImages/Alertness.png")).unwrap();
+    std::fs::remove_file(input_file(&world.options.source_dir, "FeatImages/Alertness.png")).unwrap();
     let before = world.bytes();
     let error = format!("{:#}", import_ddobuilder(&world.options).unwrap_err());
     assert!(error.contains("missing image files"), "{error}");
@@ -5438,9 +5462,10 @@ fn import_removes_a_file_he_removed() {
 fn import_lists_his_change_to_an_entity_we_removed() {
     let world = ImportWorld::new(Corrections::default());
     world.edit("PRAGMA foreign_keys = OFF; DELETE FROM enhancements WHERE internal_name = 'ATShockGauntlet'; DELETE FROM requirements WHERE owner_kind = 'enhancement' AND owner_id NOT IN (SELECT id FROM enhancements); DELETE FROM modifiers WHERE source_kind = 'enhancement' AND source_id NOT IN (SELECT id FROM enhancements); DELETE FROM entity_identity");
-    std::fs::remove_file(
-        world.options.data_dir.join("characters/enhancements/arcanotechnician/icons/ATShockGauntlet.png"),
-    )
+    std::fs::remove_file(input_file(
+        &world.options.data_dir,
+        "characters/enhancements/arcanotechnician/icons/ATShockGauntlet.png",
+    ))
     .unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(report.to_string().contains("CHANGED UPSTREAM, ABSENT IN OURS"), "{report}");
@@ -5519,7 +5544,7 @@ fn import_lists_one_conflict_for_an_array_both_sides_changed() {
 fn import_replaces_an_array_he_changed_and_we_did_not() {
     let world = ImportWorld::new(Corrections::default());
     let parsed =
-        ddo_etl::xml::trees::parse(&world.options.source_dir.join("EnhancementTrees/Fighter_Ravager.tree.xml"))
+        ddo_etl::xml::trees::parse(&input_file(&world.options.source_dir, "EnhancementTrees/Fighter_Ravager.tree.xml"))
             .unwrap();
     let expected: Vec<_> = parsed.enhancements[0].effects.iter().map(|effect| effect.amounts.clone()).collect();
     import_ddobuilder(&world.options).unwrap();
@@ -5533,7 +5558,7 @@ fn import_replaces_an_array_he_changed_and_we_did_not() {
 fn import_lists_an_added_pack_as_needing_research() {
     let mut world = ImportWorld::new(Corrections::default());
     std::fs::copy(
-        fixture_root().join("quests-without-terror-of-demogorgon/Quests.xml"),
+        input_file(&fixture_root(), "quests-without-terror-of-demogorgon/Quests.xml"),
         world.options.previous_dir.join("Quests.xml"),
     )
     .unwrap();
@@ -5560,7 +5585,7 @@ fn import_preserves_unmanaged_files_and_removes_stale_managed_files() {
     std::fs::write(world.options.data_dir.join("README.md"), "Our local guide").unwrap();
     std::fs::write(world.options.data_dir.join(".schemas/stale.json"), "{}").unwrap();
     import_ddobuilder(&world.options).unwrap();
-    assert_eq!(std::fs::read_to_string(world.options.data_dir.join("README.md")).unwrap(), "Our local guide");
+    assert_eq!(std::fs::read_to_string(input_file(&world.options.data_dir, "README.md")).unwrap(), "Our local guide");
     assert!(!world.options.data_dir.join(".schemas/stale.json").exists());
 }
 
@@ -5568,7 +5593,7 @@ fn import_preserves_unmanaged_files_and_removes_stale_managed_files() {
 fn import_cli_exits_two_on_an_icon_conflict() {
     let world = ImportWorld::new(Corrections::default());
     std::fs::copy(
-        world.options.previous_dir.join("FeatImages/Knock.png"),
+        input_file(&world.options.previous_dir, "FeatImages/Knock.png"),
         world.options.data_dir.join("icons/feats/Alertness.png"),
     )
     .unwrap();
@@ -5606,11 +5631,11 @@ fn import_rebases_both_sides_without_mutating_our_correction_values() {
 #[test]
 fn import_icon_conflicts_name_the_final_tree_local_path() {
     let world = ImportWorld::new(Corrections::default());
-    let old_icon = world.options.previous_dir.join("EnhancementImages/BomBurningAmbition.png");
-    let ours = world.options.data_dir.join("characters/enhancements/bombardier/icons/BomBurningAmbition.png");
+    let old_icon = input_file(&world.options.previous_dir, "EnhancementImages/BomBurningAmbition.png");
+    let ours = input_file(&world.options.data_dir, "characters/enhancements/bombardier/icons/BomBurningAmbition.png");
     let incoming = world.options.source_dir.join("EnhancementImages/BomBurningAmbition.png");
-    let ours_bytes = std::fs::read(world.options.previous_dir.join("FeatImages/Knock.png")).unwrap();
-    let incoming_bytes = std::fs::read(world.options.source_dir.join("FeatImages/Alertness.png")).unwrap();
+    let ours_bytes = std::fs::read(input_file(&world.options.previous_dir, "FeatImages/Knock.png")).unwrap();
+    let incoming_bytes = std::fs::read(input_file(&world.options.source_dir, "FeatImages/Alertness.png")).unwrap();
     assert_ne!(ours_bytes, incoming_bytes);
     assert_ne!(std::fs::read(old_icon).unwrap(), incoming_bytes);
     std::fs::write(&ours, &ours_bytes).unwrap();

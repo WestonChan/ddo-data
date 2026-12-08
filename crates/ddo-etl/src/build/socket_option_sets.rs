@@ -310,7 +310,8 @@ mod tests {
         let output = tempfile::tempdir().unwrap();
         crate::tree::export_database(&db, output.path()).unwrap();
         let restored: ExportedSet =
-            toml::from_str(&std::fs::read_to_string(output.path().join(path)).unwrap()).unwrap();
+            toml::from_str(&std::fs::read_to_string(crate::input_paths::input_file(output.path(), path)).unwrap())
+                .unwrap();
         assert_eq!(restored.name, carrier);
         assert_eq!(restored.option, expected);
     }

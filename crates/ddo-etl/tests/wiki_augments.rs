@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::build::{build_database, BuildReport, ProbableDuplicateWikiEntry, SupersededWikiEntry};
@@ -19,7 +21,7 @@ const STORM_FILE: &str = "packs/shared/augments/named/storms-bulwark.toml";
 fn edited_augments(edit: impl FnOnce(&std::path::Path)) -> WikiOverrides {
     let ours = fixture::database(|root| {
         std::fs::write(
-            root.join(STORM_FILE),
+            input_file(root, STORM_FILE),
             r#"
 name = "Storm's Bulwark"
 is_wiki_only = true
@@ -38,7 +40,7 @@ slot = "green"
 }
 
 fn replace_file_text(root: &std::path::Path, path: &str, before: &str, after: &str) {
-    let path = root.join(path);
+    let path = input_file(root, path);
     let contents = std::fs::read_to_string(&path).unwrap();
     assert!(contents.contains(before), "{path:?}: missing {before:?}");
     std::fs::write(path, contents.replacen(before, after, 1)).unwrap();
@@ -74,7 +76,7 @@ fn augment_count(db: &Connection, sql_condition: &str) -> i64 {
 fn masque_database() -> Connection {
     fixture::database(|root| {
         let relative = "packs/shared/augments/named/essence-of-the-masque-named.toml";
-        std::fs::copy(fixtures_dir().join("../../../../data").join(relative), root.join(relative)).unwrap();
+        std::fs::copy(input_file(&fixtures_dir().join("../../../../data"), relative), root.join(relative)).unwrap();
     })
 }
 
@@ -90,7 +92,7 @@ fn masque_identity(db: &Connection) -> (i64, String, String) {
 #[test]
 fn catalogued_wiki_augment_takes_a_removed_upstream_claim() {
     let source = fixture::xml_source();
-    let path = source.path().join("Augments/Greensteel_Heroic.Augments.xml");
+    let path = input_file(source.path(), "Augments/Greensteel_Heroic.Augments.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let earth = original
         .split("<Augment>")
@@ -105,8 +107,9 @@ fn catalogued_wiki_augment_takes_a_removed_upstream_claim() {
     let description = earth.split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
     let ours = fixture::database(|root| {
         let crafting = root.join("packs/shared/crafting/heroic-green-steel");
-        std::fs::remove_file(crafting.join("augments/5-fortitude-save-earth-opposition-ethereal.toml")).unwrap();
-        let path = crafting.join("crafting.toml");
+        std::fs::remove_file(input_file(&crafting, "augments/5-fortitude-save-earth-opposition-ethereal.toml"))
+            .unwrap();
+        let path = input_file(&crafting, "crafting.toml");
         let mut system: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         for recipe in system["recipe"].as_array_mut().unwrap() {
             if let Some(augments) = recipe.get_mut("augment").and_then(toml::Value::as_array_mut) {
@@ -318,7 +321,7 @@ fn assert_colliding_augment_variants_export(db: &Connection, scenario: &str) {
     for (id, name, slug, variant) in rows {
         assert!(!variant.is_empty());
         assert_eq!(slug, format!("{}-{}", ddo_etl::tree::slug(&name), ddo_etl::tree::slug(&variant)));
-        let path = output.join(paths.path("augments", id).unwrap());
+        let path = input_file(&output, paths.path("augments", id).unwrap());
         let file: toml::Value = toml::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         assert_eq!(file["variant"].as_str(), Some(variant.as_str()));
     }
@@ -368,7 +371,7 @@ fn build_fails_naming_a_wiki_augment_value_absent_from_maetrims_files() {
                 );
             }
             if field == "slots" {
-                let path = root.join("effects/augment-slot-types.toml");
+                let path = input_file(root, "effects/augment-slot-types.toml");
                 let mut contents = std::fs::read_to_string(&path).unwrap();
                 contents
                     .push_str("\n[[row]]\nfamily = \"standard\"\nlabel = \"colourless\"\nvariant = \"colorless\"\n");
@@ -388,7 +391,7 @@ fn build_fails_naming_a_wiki_augment_value_absent_from_maetrims_files() {
             if field == "family" {
                 let destination = root.join("packs/shared/augments/unnamed/test-gem-of-oozing-resistance.toml");
                 std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
-                std::fs::rename(root.join(GEM_FILE), destination).unwrap();
+                std::fs::rename(input_file(root, GEM_FILE), destination).unwrap();
             }
         });
         let owner_file = &wiki.augments.iter().find(|augment| augment.name == WIKI_GEM).unwrap().file_name;
@@ -478,7 +481,7 @@ quantity = 1
 #[test]
 fn a_rare_augment_drop_may_name_a_wiki_augment() {
     let ours = fixture::database(|root| {
-        let path = root.join(GEM_FILE);
+        let path = input_file(root, GEM_FILE);
         let mut contents = std::fs::read_to_string(&path).unwrap();
         contents
             .push_str("\n[[source]]\nkind = \"quest\"\nname = \"The Grotto\"\nloot_type = \"chest\"\nis_rare = true\n");

@@ -482,7 +482,7 @@ mod tests {
     #[test]
     fn rolled_slots_do_not_follow_fitting_augment_grants() {
         let db = fixture_with_data_edits(|root| {
-            let path = root.join("packs/shared/augments/ruby/ruby-of-acid-damage.toml");
+            let path = crate::test_support::input_file(root, "packs/shared/augments/ruby/ruby-of-acid-damage.toml");
             let original = std::fs::read_to_string(&path).unwrap();
             std::fs::write(
                 path,
@@ -496,7 +496,7 @@ mod tests {
     #[test]
     fn augment_sockets_do_not_follow_option_grants() {
         let db = fixture_with_data_edits(|root| {
-            let item = root.join("packs/unsourced/gear/celestial-emerald-ring.toml");
+            let item = crate::test_support::input_file(root, "packs/unsourced/gear/celestial-emerald-ring.toml");
             let original = std::fs::read_to_string(&item).unwrap();
             assert_eq!(original.matches("slot = \"blue\"").count(), 1);
             std::fs::write(item, original.replace("slot = \"blue\"", "slot = \"blue\"\nset = \"Reach Probe\""))

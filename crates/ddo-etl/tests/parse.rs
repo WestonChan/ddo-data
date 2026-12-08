@@ -1,3 +1,7 @@
+#[path = "fixture/input_paths.rs"]
+mod input_paths;
+use input_paths::input_file;
+
 use ddo_etl::xml::items::{parse_item_file, EquipmentSlotTag};
 use ddo_etl::xml::{item_buffs, patrons, quests};
 use std::path::PathBuf;
@@ -7,7 +11,7 @@ fn data_files_fixture_dir() -> PathBuf {
 }
 
 fn parsed_item(name: &str) -> ddo_etl::xml::items::Item {
-    let file = parse_item_file(&data_files_fixture_dir().join("Items").join(format!("{name}.item"))).expect(name);
+    let file = parse_item_file(&input_file(&data_files_fixture_dir(), format!("Items/{name}.item"))).expect(name);
     assert_eq!(file.items.len(), 1, "one <Item> per file");
     file.items.into_iter().next().unwrap()
 }
@@ -126,7 +130,7 @@ fn parses_interleaved_repeated_elements() {
 
 #[test]
 fn parses_quests_patrons_and_item_buffs() {
-    let parsed_quests = quests::parse(&data_files_fixture_dir().join("Quests.xml")).unwrap();
+    let parsed_quests = quests::parse(&input_file(&data_files_fixture_dir(), "Quests.xml")).unwrap();
     assert_eq!(parsed_quests.len(), 23);
     let chronoscope = parsed_quests.iter().find(|q| q.name == "The Chronoscope").unwrap();
     assert_eq!(chronoscope.levels, vec![6, 21]);
@@ -148,10 +152,10 @@ fn parses_quests_patrons_and_item_buffs() {
     assert_eq!(madstone.epic_name.as_deref(), Some("Return to Madstone Crater"));
     assert_eq!(madstone.difficulties, vec![Normal, Hard, Elite, Reaper]);
 
-    let parsed_patrons = patrons::parse(&data_files_fixture_dir().join("Patrons.xml")).unwrap();
+    let parsed_patrons = patrons::parse(&input_file(&data_files_fixture_dir(), "Patrons.xml")).unwrap();
     assert!(parsed_patrons.iter().any(|p| p.name == "House Cannith"));
 
-    let definitions_by_buff_kind = item_buffs::parse(&data_files_fixture_dir().join("ItemBuffs.xml")).unwrap();
+    let definitions_by_buff_kind = item_buffs::parse(&input_file(&data_files_fixture_dir(), "ItemBuffs.xml")).unwrap();
     let display_text = |buff_kind: &str| definitions_by_buff_kind.get(buff_kind).map(|d| d.display_text.as_str());
     assert_eq!(
         display_text("WeaponEnchantment"),
@@ -178,7 +182,7 @@ fn parses_quests_patrons_and_item_buffs() {
 #[test]
 fn parses_every_effect_in_an_item_buff_definition() {
     let definitions =
-        item_buffs::parse(&data_files_fixture_dir().parent().unwrap().join("effect_item_buffs.xml")).unwrap();
+        item_buffs::parse(&input_file(data_files_fixture_dir().parent().unwrap(), "effect_item_buffs.xml")).unwrap();
     let ghostly = &definitions["Ghostly"];
     let effect_types: Vec<&str> = ghostly.effects.iter().map(|effect| effect.types[0].as_str()).collect();
     assert_eq!(effect_types, ["GhostTouch", "Incorporeality", "SkillBonus"]);

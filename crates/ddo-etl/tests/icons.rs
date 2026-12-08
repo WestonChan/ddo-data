@@ -1,3 +1,7 @@
+#[path = "fixture/input_paths.rs"]
+mod input_paths;
+use input_paths::input_file;
+
 use ddo_etl::icons::export_icons;
 use std::path::PathBuf;
 
@@ -18,8 +22,8 @@ fn flattens_item_images_and_copies_the_rest() {
     assert!(icons_dir.join("augments/HistoryBookWhite.png").is_file());
     assert!(icons_dir.join("augments/DeckOfCurses.png").is_file());
     assert_eq!(
-        std::fs::read(icons_dir.join("augments/Lamordia.png")).unwrap(),
-        std::fs::read(data_files_dir.join("AugmentImages/Lamordia.png")).unwrap()
+        std::fs::read(input_file(&icons_dir, "augments/Lamordia.png")).unwrap(),
+        std::fs::read(input_file(&data_files_dir, "AugmentImages/Lamordia.png")).unwrap()
     );
     assert!(!icons_dir.join("enhancements").exists(), "kinds absent from the source are skipped");
     let second_report = export_icons(&data_files_dir, &icons_dir).unwrap();

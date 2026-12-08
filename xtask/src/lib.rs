@@ -1,3 +1,7 @@
+#[cfg(test)]
+#[path = "../../crates/ddo-etl/tests/fixture/input_paths.rs"]
+mod input_paths;
+
 pub mod data_file_lints;
 pub mod diff_db;
 pub mod golden_refresh;

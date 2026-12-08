@@ -247,7 +247,7 @@ mod tests {
             std::fs::create_dir_all(target.parent().unwrap()).unwrap();
             std::fs::copy(entry.path(), target).unwrap();
         }
-        let augment_path = source.join("Augments/DinosaurBone.Augments.xml");
+        let augment_path = crate::input_paths::input_file(&source, "Augments/DinosaurBone.Augments.xml");
         let contents = std::fs::read_to_string(&augment_path).unwrap();
         let start = contents.find("<Augment>").unwrap();
         let end = start + contents[start..].find("</Augment>").unwrap() + "</Augment>".len();

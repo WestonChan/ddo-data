@@ -3563,13 +3563,16 @@ mod served_amount_tests {
             ] {
                 let destination = scratch.path().join(relative);
                 std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
-                std::fs::copy(source.join(relative), destination).unwrap();
+                std::fs::copy(crate::input_paths::input_file(&source, relative), destination).unwrap();
             }
             let sets = scratch.path().join("packs/shared/sets");
             std::fs::create_dir_all(&sets).unwrap();
             let effects = scratch.path().join("effects");
-            let group =
-                std::fs::read_to_string(source.join("effects/stat-groups/doublestrike-and-doubleshot.toml")).unwrap();
+            let group = std::fs::read_to_string(crate::input_paths::input_file(
+                &source,
+                "effects/stat-groups/doublestrike-and-doubleshot.toml",
+            ))
+            .unwrap();
             for index in 0..owner_count {
                 std::fs::write(
                     effects.join(format!("amount-rank-{index}.toml")),

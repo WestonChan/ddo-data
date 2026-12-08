@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::build::{build_database, unlinked_drop_segment_heads, unlinked_reward_givers, BuildReport};
@@ -32,7 +34,7 @@ fn built_with_fixture_wiki() -> (Connection, BuildReport) {
 }
 
 fn set_orb_crafting_source(root: &std::path::Path, system: &str) {
-    let path = root.join("packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml");
+    let path = input_file(root, "packs/shared/crafting/thunder-forged/gear/thunder-forged-orb.toml");
     let original = std::fs::read_to_string(&path).unwrap();
     let changed = original.replace("name = \"Thunder-Forged\"", &format!("name = {system:?}"));
     assert_ne!(changed, original);
@@ -431,7 +433,7 @@ fn a_segment_naming_a_crafting_system_links_no_event() {
         ),
         ("Green Steel Weave Boots", "Altar of Fecundity, Manufactured Ingredient Recipes", "Shared Event, Chest"),
     ] {
-        let path = source.path().join(format!("Items/{item}.item"));
+        let path = input_file(source.path(), format!("Items/{item}.item"));
         let contents = std::fs::read_to_string(&path).unwrap();
         assert!(contents.contains(original));
         std::fs::write(path, contents.replace(original, replacement)).unwrap();
@@ -463,7 +465,7 @@ fn a_segment_naming_a_pack_chest_and_a_crafting_system_keeps_both_sources() {
         .unwrap();
     });
     let source = fixture::xml_source();
-    let quests_path = source.path().join("Quests.xml");
+    let quests_path = input_file(source.path(), "Quests.xml");
     let quests = std::fs::read_to_string(&quests_path).unwrap();
     std::fs::write(
         quests_path,
@@ -473,7 +475,7 @@ fn a_segment_naming_a_pack_chest_and_a_crafting_system_keeps_both_sources() {
         ),
     )
     .unwrap();
-    let item_path = source.path().join("Items/Thunder-Forged Orb.item");
+    let item_path = input_file(source.path(), "Items/Thunder-Forged Orb.item");
     let contents = std::fs::read_to_string(&item_path).unwrap();
     let original = "Magma Forge, Crafted from various ingredients";
     assert!(contents.contains(original));
@@ -515,7 +517,7 @@ fn a_segment_a_crafting_system_alias_matches_links_no_pack_or_challenge() {
         }
     });
     let source = fixture::xml_source();
-    let quests_path = source.path().join("Quests.xml");
+    let quests_path = input_file(source.path(), "Quests.xml");
     let mut quests = std::fs::read_to_string(&quests_path).unwrap();
     for pack in ["Magma Forge", "Altar of Fecundity"] {
         quests = quests.replace("</Quests>", &format!("<Quest><Name>{pack} probe</Name><Patron>None</Patron><AdventurePack>{pack}</AdventurePack><Favor>0</Favor><Levels size=\"1\">1</Levels><DoNotShow /></Quest></Quests>"));
@@ -530,7 +532,7 @@ fn a_segment_a_crafting_system_alias_matches_links_no_pack_or_challenge() {
             "Altar of Fecundity, Chest",
         ),
     ] {
-        let path = source.path().join(format!("Items/{item}.item"));
+        let path = input_file(source.path(), format!("Items/{item}.item"));
         let contents = std::fs::read_to_string(&path).unwrap();
         assert!(contents.contains(original));
         std::fs::write(path, contents.replace(original, replacement)).unwrap();

@@ -602,8 +602,7 @@ pub(crate) fn compare_ordered_fields(
 }
 
 #[cfg(test)]
-#[path = "../tests/common/mod.rs"]
-mod fixture_files;
+use crate::test_support;
 
 #[cfg(test)]
 mod vocabulary_filter_tests {
@@ -703,7 +702,7 @@ mod vocabulary_filter_tests {
             .unwrap();
         let root = std::env::temp_dir().join(format!("ddo-query-redirects-{}", std::process::id()));
         let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
-        super::fixture_files::copy_files(&fixtures, &root);
+        super::test_support::copy_files(&fixtures, &root);
         std::fs::write(root.join("redirects.toml"), format!("[[redirect]]\nkind = \"crafting-systems\"\nfrom = \"former-system\"\nto = {slug:?}\nsince = \"2026-11-15\"\n")).unwrap();
         let mut db = Connection::open_in_memory().unwrap();
         ddo_etl::tree::build_from_data(&root, &mut db).unwrap();

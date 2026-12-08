@@ -1,3 +1,5 @@
+use common::input_file;
+
 #[path = "../../crates/ddo-api/tests/common/mod.rs"]
 mod common;
 
@@ -214,7 +216,7 @@ fn by_slug_distinguishes_costs_with_the_same_name_and_different_variants() {
         )
         .unwrap();
     }
-    let crafting_path = root.join("packs/shared/crafting/test-upgrade-altar/crafting.toml");
+    let crafting_path = input_file(&root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
     let mut original = std::fs::read_to_string(&crafting_path).unwrap();
     original.push_str("\n[[recipe]]\noption='Both catalysts'\ntier='any'\n");
     for variant in ["Heroic", "Legendary"] {

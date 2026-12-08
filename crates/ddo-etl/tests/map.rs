@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::map::augment_slot::AugmentSlotType;
@@ -32,11 +34,13 @@ fn buff(kind: &str, target: Option<&str>, value: Option<i64>, bonus_type: Option
 }
 
 fn fixture_item_buff_definitions() -> HashMap<String, ItemBuffDefinition> {
-    item_buffs::parse(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles/ItemBuffs.xml")).unwrap()
+    item_buffs::parse(&input_file(Path::new(env!("CARGO_MANIFEST_DIR")), "tests/fixtures/DataFiles/ItemBuffs.xml"))
+        .unwrap()
 }
 
 fn effect_item_buff_definitions() -> HashMap<String, ItemBuffDefinition> {
-    item_buffs::parse(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/effect_item_buffs.xml")).unwrap()
+    item_buffs::parse(&input_file(Path::new(env!("CARGO_MANIFEST_DIR")), "tests/fixtures/effect_item_buffs.xml"))
+        .unwrap()
 }
 
 fn resolved_bonus_type(map: &BuffResolver, buff: &Buff) -> Option<BonusType> {
@@ -407,9 +411,9 @@ fn effect_fallback_uses_definition_amounts_and_item_bonus_types() {
 #[test]
 fn numeric_parrying_grants_the_armor_class_and_saves_in_its_definition() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/effect-groups");
-    let definitions = item_buffs::parse(&fixtures.join("ParryingNumber.Buffs.xml")).unwrap();
+    let definitions = item_buffs::parse(&input_file(&fixtures, "ParryingNumber.Buffs.xml")).unwrap();
     let resolver = BuffResolver::from_definitions(&definitions);
-    let items = parse_item_file(&fixtures.join("BlackfeatherCloak.item")).unwrap().items;
+    let items = parse_item_file(&input_file(&fixtures, "BlackfeatherCloak.item")).unwrap().items;
     let cloak = items.iter().find(|item| item.name == "Blackfeather Cloak").unwrap();
     let parrying = cloak.buffs.iter().find(|buff| buff.kind == "ParryingNumber").unwrap();
     let ResolvedBuff::Bonuses { stats, .. } = resolver.resolved(parrying).unwrap() else {
@@ -590,13 +594,16 @@ fn effect_amount_sources_follow_definition_text_and_item_values() {
     let definitions = effect_item_buff_definitions();
     let resolver = BuffResolver::from_definitions(&definitions);
     let mut items =
-        parse_item_file(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/effect_real_items.item"))
+        parse_item_file(&input_file(Path::new(env!("CARGO_MANIFEST_DIR")), "tests/fixtures/effect_real_items.item"))
             .unwrap()
             .items;
     items.extend(
-        parse_item_file(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles/Items/ShipKickers.item"))
-            .unwrap()
-            .items,
+        parse_item_file(&input_file(
+            Path::new(env!("CARGO_MANIFEST_DIR")),
+            "tests/fixtures/DataFiles/Items/ShipKickers.item",
+        ))
+        .unwrap()
+        .items,
     );
     let cases = [
         ("Legendary Amethyst Loupe", "Improved Deception", vec![("Bluff", AmountFrom::ItemValue1, Some(20))]),
@@ -666,9 +673,10 @@ fn effect_amount_sources_follow_definition_text_and_item_values() {
 fn definition_bonus_type_is_fixed_unless_display_text_has_an_item_type_slot() {
     let definitions = effect_item_buff_definitions();
     let resolver = BuffResolver::from_definitions(&definitions);
-    let items = parse_item_file(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/effect_real_items.item"))
-        .unwrap()
-        .items;
+    let items =
+        parse_item_file(&input_file(Path::new(env!("CARGO_MANIFEST_DIR")), "tests/fixtures/effect_real_items.item"))
+            .unwrap()
+            .items;
     let alaric = items.iter().find(|item| item.name == "Alaric's Grim Gauntlets").unwrap();
     for (kind, stat_name, expected_type, has_item_type_slot) in [
         ("AbilityBonus", "Wisdom", BonusType::Enhancement, true),
@@ -779,9 +787,10 @@ fn fixed_effects_with_specific_targets_stay_family_effects() {
     let definitions = effect_item_buff_definitions();
     let qualifiers = EffectTargetQualifiers::from_vocabularies(["Sorcerer".to_string()], &[]);
     let resolver = BuffResolver::from_definitions(&definitions).with_qualifiers(qualifiers);
-    let items = parse_item_file(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/effect_real_items.item"))
-        .unwrap()
-        .items;
+    let items =
+        parse_item_file(&input_file(Path::new(env!("CARGO_MANIFEST_DIR")), "tests/fixtures/effect_real_items.item"))
+            .unwrap()
+            .items;
     let kind = "Arcane Augmentation IX";
     let definition = &definitions[kind];
     assert!(definition

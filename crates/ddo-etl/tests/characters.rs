@@ -1,3 +1,5 @@
+use fixture::input_file;
+
 mod fixture;
 
 use ddo_etl::build::build_database;
@@ -59,7 +61,7 @@ fn eschew_build_with(
     edit_source: impl FnOnce(&std::path::Path),
 ) -> Result<Connection, String> {
     let source = fixture::xml_source();
-    let path = source.path().join("Feats.xml");
+    let path = input_file(source.path(), "Feats.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let inserted: String = elements.iter().map(|element| format!("<Feat>{element}</Feat>\n")).collect();
     let edited = if first {
@@ -120,7 +122,7 @@ fn catalogued_augment_survives_removing_an_earlier_sibling() {
         fixture::new_qualified_correction("augment", "+5 Fortitude Save", "family = \"Alpha\"", "remove", "0", "1");
     let corrections = fixture::corrections_from(&[("remove-alpha.toml", &removal)]).unwrap();
     let db = eschew_build_with(&[], false, &corrections, |source| {
-        let original = std::fs::read_to_string(source.join("Augments/Greensteel_Heroic.Augments.xml")).unwrap();
+        let original = std::fs::read_to_string(input_file(source, "Augments/Greensteel_Heroic.Augments.xml")).unwrap();
         let earth = original
             .split("<Augment>")
             .skip(1)
@@ -278,7 +280,7 @@ fn eschew_changed_descriptions_name_both_unclaimed_rows() {
         elements.iter().map(|element| element.replacen(description, "His revised Eschew text", 1)).collect();
     let error = eschew_build(&changed.iter().map(String::as_str).collect::<Vec<_>>(), false, &Corrections::default())
         .unwrap_err();
-    let preceding_count = feats::parse(&data_files_fixture_dir().join("Feats.xml")).unwrap().len();
+    let preceding_count = feats::parse(&input_file(&data_files_fixture_dir(), "Feats.xml")).unwrap().len();
     for position in 1..=changed.len() {
         assert!(error.contains(&format!("row {} (", preceding_count + position)), "{error}");
     }
@@ -325,7 +327,7 @@ fn identity_problems_include_surplus_feats_and_reworded_augments() {
 }
 
 fn reword_earth_fortitude(source: &std::path::Path) {
-    let path = source.join("Augments/Greensteel_Heroic.Augments.xml");
+    let path = input_file(source, "Augments/Greensteel_Heroic.Augments.xml");
     let original = std::fs::read_to_string(&path).unwrap();
     let description = "Fortitude Save +5: +5 Resistance bonus to your Fortitude save.\nEarth:Opposition:Ethereal";
     assert_eq!(original.matches(description).count(), 1);
@@ -366,7 +368,7 @@ fn assert_cross_table_identity_problems(error: &str, inserted_feats: &[&str]) {
     assert!(lines[1].starts_with("augments:") && lines[1].contains("Add an entry"), "{error}");
     assert!(lines[2].starts_with("feats:") && !lines[2].contains("Add an entry"), "{error}");
     assert!(lines[2].ends_with("See docs/update-from-maetrim.md for what to do."), "{error}");
-    let preceding = feats::parse(&data_files_fixture_dir().join("Feats.xml")).unwrap().len();
+    let preceding = feats::parse(&input_file(&data_files_fixture_dir(), "Feats.xml")).unwrap().len();
     for position in 1..=inserted_feats.len() {
         assert!(lines[2].contains(&format!("row {} (name \"Eschew Materials\"", preceding + position)), "{error}");
     }
@@ -410,7 +412,7 @@ fn eschew_description_corrections_keep_the_original_identity() {
 
 #[test]
 fn parses_feats_with_every_child_shape() {
-    let parsed_feats = feats::parse(&data_files_fixture_dir().join("Feats.xml")).unwrap();
+    let parsed_feats = feats::parse(&input_file(&data_files_fixture_dir(), "Feats.xml")).unwrap();
     assert_eq!(parsed_feats.len(), 13);
     let power = parsed_feats.iter().find(|f| f.name == "Power Attack").unwrap();
     assert_eq!(power.acquire.as_deref(), Some("Train"));
@@ -443,17 +445,17 @@ fn parses_feats_with_every_child_shape() {
 
 #[test]
 fn parses_races_and_classes() {
-    let dwarf = races::parse(&data_files_fixture_dir().join("Races/Dwarf.race.xml")).unwrap();
+    let dwarf = races::parse(&input_file(&data_files_fixture_dir(), "Races/Dwarf.race.xml")).unwrap();
     assert_eq!(dwarf.name, "Dwarf");
     assert_eq!(dwarf.build_points, vec![28, 32, 34, 36]);
     assert_eq!(dwarf.ability_modifiers, vec![("Constitution".to_string(), 2), ("Charisma".to_string(), -2)]);
     assert_eq!(dwarf.granted_feat_names.len(), 5);
     assert_eq!(dwarf.feats.len(), 5);
-    let bladeforged = races::parse(&data_files_fixture_dir().join("Races/Bladeforged.race.xml")).unwrap();
+    let bladeforged = races::parse(&input_file(&data_files_fixture_dir(), "Races/Bladeforged.race.xml")).unwrap();
     assert_eq!(bladeforged.iconic_class.as_deref(), Some("Paladin"));
     assert!(bladeforged.is_construct);
 
-    let paladin = classes::parse(&data_files_fixture_dir().join("Classes/Paladin.class.xml")).unwrap();
+    let paladin = classes::parse(&input_file(&data_files_fixture_dir(), "Classes/Paladin.class.xml")).unwrap();
     assert_eq!(paladin.name, "Paladin");
     assert_eq!((paladin.hit_points, paladin.skill_points), (Some(10), Some(2)));
     assert_eq!(paladin.alignments, vec!["Lawful Good"]);
@@ -466,7 +468,8 @@ fn parses_races_and_classes() {
     assert_eq!(paladin.bab.len(), 21);
     assert!(paladin.class_spells.iter().any(|s| s.name == "Cure Light Wounds" && s.level == 1 && s.cost == Some(6)));
     assert!(paladin.automatic_feats.iter().any(|a| a.level == 2 && a.feat_names.contains(&"Lay on Hands".to_string())));
-    let dark_apostate = classes::parse(&data_files_fixture_dir().join("Classes/DarkApostate.class.xml")).unwrap();
+    let dark_apostate =
+        classes::parse(&input_file(&data_files_fixture_dir(), "Classes/DarkApostate.class.xml")).unwrap();
     assert_eq!(dark_apostate.base_class.as_deref(), Some("Cleric"));
 }
 
@@ -661,7 +664,7 @@ fn writes_classes() {
 
 #[test]
 fn parses_standalone_stances() {
-    let parsed_stances = stances::parse(&data_files_fixture_dir().join("Stances.xml")).unwrap();
+    let parsed_stances = stances::parse(&input_file(&data_files_fixture_dir(), "Stances.xml")).unwrap();
     let names: Vec<&str> = parsed_stances.iter().map(|s| s.name.as_str()).collect();
     assert_eq!(names, ["Two Weapon Fighting", "Two Handed Fighting", "Aura of Good"]);
     let two_weapon_fighting = &parsed_stances[0];
@@ -719,7 +722,7 @@ fn attack_bonuses(bonuses: Option<&feats::AttackBonuses>) -> Vec<(String, Vec<f6
 
 #[test]
 fn parses_feat_attack_cooldown_this_attack_and_follow_on() {
-    let parsed_feats = feats::parse(&data_files_fixture_dir().join("Feats.xml")).unwrap();
+    let parsed_feats = feats::parse(&input_file(&data_files_fixture_dir(), "Feats.xml")).unwrap();
     let feat_attack = |name: &str| parsed_feats.iter().find(|f| f.name == name).and_then(|f| f.attack.clone()).unwrap();
 
     let cleave = feat_attack("Cleave");
