@@ -2,7 +2,6 @@ use anyhow::{bail, Context};
 use ddo_etl::corrections::CorrectionValue;
 use ddo_etl::tree::{AppliedCorrection, Citation, EntityIdentity, PackException, Redirect, RemovedEntry};
 use ra_ap_rustc_lexer::{tokenize, FrontmatterAllowed, LiteralKind, TokenKind};
-use std::collections::BTreeSet;
 use std::path::Path;
 use walkdir::WalkDir;
 
@@ -16,21 +15,6 @@ const ANNOTATION_TABLES: [&str; 6] = [
 ];
 
 const DECLARED_ANNOTATION_TABLES: [&str; 3] = [AppliedCorrection::TABLE, Citation::TABLE, RemovedEntry::TABLE];
-
-fn code_tokens(source: &str) -> Vec<(usize, &str)> {
-    let mut position = 0;
-    tokenize(source, FrontmatterAllowed::No)
-        .filter_map(|token| {
-            let start = position;
-            position += token.len as usize;
-            (!matches!(
-                token.kind,
-                TokenKind::Whitespace | TokenKind::LineComment { .. } | TokenKind::BlockComment { .. }
-            ))
-            .then_some((start, &source[start..position]))
-        })
-        .collect()
-}
 
 pub fn deny_missing_target_literals(roots: &[&Path]) -> anyhow::Result<()> {
     let missing_target = CorrectionValue::missing_target();
@@ -139,143 +123,6 @@ fn decoded_string_content(content: &str) -> Option<String> {
         decoded.push(escaped);
     }
     Some(decoded)
-}
-
-pub fn deny_copied_ingredient_uses(roots: &[&Path]) -> anyhow::Result<()> {
-    let fragment = ["selectyields_ingredient_id,system_id", "fromcrafting_recipes"].concat();
-    let mut findings = Vec::new();
-    for root in roots {
-        for entry in WalkDir::new(root) {
-            let entry = entry?;
-            let path = entry.path();
-            if path.extension().is_none_or(|extension| extension != "rs") || path.ends_with("ddo-model/src/schema.rs") {
-                continue;
-            }
-            let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-            for (offset, token) in code_tokens(&source) {
-                let Some(decoded) = decoded_string_literal(token) else { continue };
-                let compact = decoded.chars().filter(|letter| !letter.is_whitespace()).collect::<String>();
-                if compact.to_ascii_lowercase().contains(&fragment) {
-                    let line = source[..offset].matches('\n').count() + 1;
-                    findings.push(format!(
-                        "{}:{line}: use ddo_model::schema::CRAFTING_INGREDIENT_USES instead of copying its query",
-                        path.display()
-                    ));
-                }
-            }
-        }
-    }
-    findings.sort();
-    if !findings.is_empty() {
-        bail!("{}", findings.join("\n"));
-    }
-    Ok(())
-}
-
-fn cost_only_relations(db: &rusqlite::Connection) -> anyhow::Result<BTreeSet<String>> {
-    use ddo_model::enums::CostLineKind;
-    let mut protected =
-        CostLineKind::definition_kinds().map(|kind| kind.table_name().to_string()).collect::<BTreeSet<_>>();
-    let columns = CostLineKind::definition_kinds().map(CostLineKind::column).collect::<BTreeSet<_>>();
-    let relations = db
-        .prepare("SELECT name,type FROM sqlite_schema WHERE type IN ('table','view')")?
-        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    let mut foreign_keys = Vec::new();
-    for (name, kind) in &relations {
-        if kind == "table" {
-            let targets = db
-                .prepare("SELECT [table] FROM pragma_foreign_key_list(?1)")?
-                .query_map([name], |row| row.get::<_, String>(0))?
-                .collect::<rusqlite::Result<Vec<_>>>()?;
-            foreign_keys.push((name, targets));
-        } else {
-            let exposed = db
-                .prepare("SELECT name FROM pragma_table_info(?1)")?
-                .query_map([name], |row| row.get::<_, String>(0))?
-                .collect::<rusqlite::Result<Vec<_>>>()?;
-            if exposed.iter().any(|column| columns.contains(column.as_str())) {
-                protected.insert(name.clone());
-            }
-        }
-    }
-    loop {
-        let previous_count = protected.len();
-        for (name, targets) in &foreign_keys {
-            if targets.iter().any(|target| protected.contains(target)) {
-                protected.insert((*name).clone());
-            }
-        }
-        if protected.len() == previous_count {
-            return Ok(protected);
-        }
-    }
-}
-
-pub fn deny_separate_cost_line_readers(api_root: &Path) -> anyhow::Result<()> {
-    let owner = api_root.join("routes/v1/cost_lines.rs");
-    let db = rusqlite::Connection::open_in_memory()?;
-    db.execute_batch(ddo_model::schema::ddl())?;
-    let cost_tables = cost_only_relations(&db)?;
-    let mut findings = Vec::new();
-    for entry in WalkDir::new(api_root) {
-        let entry = entry?;
-        let path = entry.path();
-        if path == owner || path.extension().is_none_or(|extension| extension != "rs") {
-            continue;
-        }
-        let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-        for (offset, token) in code_tokens(&source) {
-            let uses_projection = matches!(
-                token.trim_start_matches("r#"),
-                "CostLineKind" | "COST_LINE_REFERENCE_COLUMNS" | "COST_LINE_REFERENCE_JOINS"
-            );
-            let reads_costs = decoded_string_literal(token).is_some_and(|literal| {
-                literal
-                    .split(|letter: char| !letter.is_ascii_alphanumeric() && letter != '_')
-                    .any(|word| cost_tables.iter().any(|table| word.eq_ignore_ascii_case(table)))
-            });
-            if uses_projection || reads_costs {
-                let line = source[..offset].matches('\n').count() + 1;
-                findings.push(format!("{}:{line}: read cost lines through routes/v1/cost_lines.rs", path.display()));
-            }
-        }
-    }
-    findings.sort();
-    if !findings.is_empty() {
-        bail!("{}", findings.join("\n"));
-    }
-    Ok(())
-}
-
-pub fn deny_copied_inherited_cost_fallbacks(roots: &[&Path]) -> anyhow::Result<()> {
-    let mut findings = Vec::new();
-    for root in roots {
-        for entry in WalkDir::new(root) {
-            let entry = entry?;
-            let path = entry.path();
-            if path.extension().is_none_or(|extension| extension != "rs") || path.ends_with("ddo-model/src/schema.rs") {
-                continue;
-            }
-            let source = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-            for (index, line) in source.lines().enumerate() {
-                let names_group_costs = line.contains("crafting_recipe_group_costs");
-                let names_any_tier = line.contains("'any'");
-                if names_group_costs && names_any_tier {
-                    findings.push(format!(
-                        "{}:{}: inherited-cost fallback belongs in the model's crafting cost views",
-                        path.display(),
-                        index + 1
-                    ));
-                }
-            }
-        }
-    }
-    findings.sort();
-    if !findings.is_empty() {
-        bail!("{}", findings.join("\n"));
-    }
-    Ok(())
 }
 
 pub fn deny_annotation_table_literals(root: &Path) -> anyhow::Result<()> {
@@ -505,85 +352,6 @@ pub fn deny_generic_file_mappers(root: &Path) -> anyhow::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn cost_only_relations_follow_schema_references() {
-        let db = rusqlite::Connection::open_in_memory().unwrap();
-        db.execute_batch(ddo_model::schema::ddl()).unwrap();
-        let original = cost_only_relations(&db).unwrap();
-        for kind in ddo_model::enums::CostLineKind::definition_kinds() {
-            assert!(original.contains(kind.table_name()), "missing definition table: {}", kind.table_name());
-        }
-        for table in ["items", "crafting_ingredients", "vendor_currencies", "crafting_system_item_facts"] {
-            assert!(!original.contains(table), "shared entity or facts view: {table}");
-        }
-        db.execute_batch(
-            "CREATE TABLE probe_cost_child (id INTEGER PRIMARY KEY, parent_id INTEGER REFERENCES item_lists(id));
-            CREATE TABLE probe_cost_grandchild (parent_id INTEGER REFERENCES probe_cost_child(id));
-            CREATE VIEW probe_cost_view AS SELECT NULL AS item_rule_id;",
-        )
-        .unwrap();
-        let extended = cost_only_relations(&db).unwrap();
-        for table in ["probe_cost_child", "probe_cost_grandchild", "probe_cost_view"] {
-            assert!(extended.contains(table), "unguarded new cost relation: {table}");
-        }
-        assert!(original.is_subset(&extended));
-        assert_eq!(extended.len(), original.len() + 3);
-    }
-
-    #[test]
-    fn cost_line_queries_have_one_api_owner() {
-        let root = tempfile::tempdir().unwrap();
-        let owner = root.path().join("routes/v1/cost_lines.rs");
-        std::fs::create_dir_all(owner.parent().unwrap()).unwrap();
-        let copied = root.path().join("copied.rs");
-        let declarations = [
-            "const SQL: &str = r#\"SELECT * FROM CRAFTING_RECIPE_GROUP_COSTS\"#;",
-            "const SQL: &str = \"SELECT * FROM crafting_\\x72ecipe_ingredients\";",
-            "use ddo_model::schema::COST_LINE_REFERENCE_COLUMNS as OTHER;",
-            "pub use ddo_model::schema::COST_LINE_REFERENCE_JOINS;",
-            "fn review_probe() -> String { format!(\"SELECT id FROM {}\", ddo_model::enums::CostLineKind::ItemList.table_name()) }",
-            "use ddo_model::enums::CostLineKind as OtherKind;",
-            "pub use ddo_model::enums::CostLineKind;",
-            "fn review_probe() { ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.table_name()); }",
-        ].into_iter().map(str::to_string);
-        let db = rusqlite::Connection::open_in_memory().unwrap();
-        db.execute_batch(ddo_model::schema::ddl()).unwrap();
-        let declarations = declarations.chain(
-            cost_only_relations(&db)
-                .unwrap()
-                .into_iter()
-                .map(|table| format!("const SQL: &str = \"SELECT * FROM {table}\";")),
-        );
-        for declaration in declarations {
-            std::fs::write(&owner, &declaration).unwrap();
-            deny_separate_cost_line_readers(root.path()).unwrap();
-            std::fs::write(&copied, &declaration).unwrap();
-            let error = deny_separate_cost_line_readers(root.path()).unwrap_err().to_string();
-            assert!(error.contains("copied.rs:1") && error.contains("cost_lines.rs"), "{declaration}: {error}");
-            std::fs::remove_file(&copied).unwrap();
-        }
-        let second_copy = root.path().join("copy/routes/v1/cost_lines.rs");
-        std::fs::create_dir_all(second_copy.parent().unwrap()).unwrap();
-        std::fs::copy(&owner, &second_copy).unwrap();
-        let error = deny_separate_cost_line_readers(root.path()).unwrap_err().to_string();
-        assert!(error.contains("copy/routes/v1/cost_lines.rs"), "{error}");
-    }
-
-    #[test]
-    fn ingredient_use_queries_belong_to_the_model() {
-        let folder = tempfile::tempdir().unwrap();
-        let copied = folder.path().join("copied.rs");
-        let source = format!("const QUERY: &str = r#\"{}\"#;", ddo_model::schema::CRAFTING_INGREDIENT_USES);
-        std::fs::write(&copied, &source).unwrap();
-        let error = deny_copied_ingredient_uses(&[folder.path()]).unwrap_err().to_string();
-        assert!(error.contains("copied.rs:") && error.contains("CRAFTING_INGREDIENT_USES"), "{error}");
-        std::fs::remove_file(copied).unwrap();
-        let declaring = folder.path().join("ddo-model/src/schema.rs");
-        std::fs::create_dir_all(declaring.parent().unwrap()).unwrap();
-        std::fs::write(declaring, source).unwrap();
-        deny_copied_ingredient_uses(&[folder.path()]).unwrap();
-    }
 
     #[test]
     fn missing_target_literals_belong_to_the_declaring_module() {

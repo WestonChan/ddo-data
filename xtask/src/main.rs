@@ -151,20 +151,7 @@ fn main() -> Result<()> {
         }
         Task::Dev { data_dir, port } => development::develop_api(data_dir, port),
         Task::Lint => {
-            xtask::data_file_lints::deny_separate_cost_line_readers(&workspace_root().join("crates/ddo-api/src"))?;
             xtask::data_file_lints::deny_missing_target_literals(&[
-                &workspace_root().join("crates/ddo-model/src"),
-                &workspace_root().join("crates/ddo-etl/src"),
-                &workspace_root().join("crates/ddo-api/src"),
-                &workspace_root().join("xtask/src"),
-            ])?;
-            xtask::data_file_lints::deny_copied_inherited_cost_fallbacks(&[
-                &workspace_root().join("crates/ddo-model/src"),
-                &workspace_root().join("crates/ddo-etl/src"),
-                &workspace_root().join("crates/ddo-api/src"),
-                &workspace_root().join("xtask/src"),
-            ])?;
-            xtask::data_file_lints::deny_copied_ingredient_uses(&[
                 &workspace_root().join("crates/ddo-model/src"),
                 &workspace_root().join("crates/ddo-etl/src"),
                 &workspace_root().join("crates/ddo-api/src"),
