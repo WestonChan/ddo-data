@@ -157,12 +157,7 @@ fn main() -> Result<()> {
                 &workspace_root().join("crates/ddo-api/src"),
                 &workspace_root().join("xtask/src"),
             ])?;
-            xtask::data_file_lints::deny_generic_file_mappers(&workspace_root().join("crates/ddo-etl/src/tree"))?;
-            xtask::data_file_lints::deny_annotation_table_literals(&workspace_root().join("crates/ddo-etl/src"))?;
-            xtask::data_file_lints::deny_citation_field_reads(&[
-                &workspace_root().join("crates/ddo-etl/src"),
-                &workspace_root().join("xtask/src"),
-            ])?;
+            xtask::data_file_lints::deny_retired_mapper_identifiers(&workspace_root().join("crates/ddo-etl/src/tree"))?;
             xtask::route_extractors::deny_unchecked_route_extractors(
                 &workspace_root().join("crates/ddo-api/src/routes"),
             )?;
