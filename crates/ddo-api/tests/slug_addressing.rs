@@ -1,7 +1,7 @@
 mod common;
 
 use axum::body::Body;
-use axum::http::{header, HeaderMap, Request, StatusCode};
+use axum::http::{header, HeaderMap, StatusCode};
 use ddo_api::{app, AppState};
 use ddo_model::enums::EntityKind;
 use http_body_util::BodyExt;
@@ -61,7 +61,14 @@ fn fixture_path() -> &'static PathBuf {
 
 async fn response(path: &str) -> (StatusCode, HeaderMap, Value) {
     let response = app(AppState::open(fixture_path()).unwrap())
-        .oneshot(Request::get(path).header(header::ORIGIN, "https://example.com").body(Body::empty()).unwrap())
+        .oneshot(
+            axum::http::request::Builder::new()
+                .method("GET")
+                .uri(path)
+                .header(header::ORIGIN, "https://example.com")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     let status = response.status();

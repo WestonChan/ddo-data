@@ -70,7 +70,13 @@ mod tests {
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
         let version = runtime.block_on(async {
             let response = router
-                .oneshot(axum::http::Request::get("/v1/version").body(axum::body::Body::empty()).unwrap())
+                .oneshot(
+                    axum::http::request::Builder::new()
+                        .method("GET")
+                        .uri("/v1/version")
+                        .body(axum::body::Body::empty())
+                        .unwrap(),
+                )
                 .await
                 .unwrap();
             serde_json::from_slice::<serde_json::Value>(&response.into_body().collect().await.unwrap().to_bytes())

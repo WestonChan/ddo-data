@@ -1,6 +1,6 @@
 use anyhow::{bail, ensure, Context, Result};
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::http::StatusCode;
 use ddo_api::{app, AppState};
 use http_body_util::BodyExt;
 use serde_json::{Map, Value};
@@ -208,7 +208,9 @@ impl SampledResponse {
 }
 
 async fn sampled_response(state: &AppState, path: &str) -> Result<SampledResponse> {
-    let response = app(state.clone()).oneshot(Request::get(path).body(Body::empty())?).await?;
+    let response = app(state.clone())
+        .oneshot(axum::http::request::Builder::new().method("GET").uri(path).body(Body::empty())?)
+        .await?;
     let status = response.status();
     let body_bytes = response.into_body().collect().await?.to_bytes().to_vec();
     Ok(SampledResponse { status, body_bytes })

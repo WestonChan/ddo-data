@@ -3,7 +3,7 @@ use common::input_file;
 mod common;
 
 use axum::body::Body;
-use axum::http::{header, Request, StatusCode};
+use axum::http::{header, StatusCode};
 use ddo_api::drop_validation::{detail_has_unique_drop_locations, source_pack_names};
 use ddo_api::schema_validation::response_matches_schema;
 use ddo_api::{app, AppState};
@@ -199,7 +199,11 @@ async fn get_from_router(router: &axum::Router, path: &str) -> (StatusCode, axum
     } else {
         path.to_string()
     };
-    let response = router.clone().oneshot(Request::get(path).body(Body::empty()).unwrap()).await.unwrap();
+    let response = router
+        .clone()
+        .oneshot(axum::http::request::Builder::new().method("GET").uri(path).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
     let status = response.status();
     let headers = response.headers().clone();
     let body_bytes = response.into_body().collect().await.unwrap().to_bytes();
@@ -3411,14 +3415,23 @@ async fn etag_roundtrip_returns_not_modified() {
     let etag = headers.get(header::ETAG).unwrap().clone();
     let response = app(fixture_state())
         .oneshot(
-            Request::get("/v1/items?q=sireth").header(header::IF_NONE_MATCH, etag.clone()).body(Body::empty()).unwrap(),
+            axum::http::request::Builder::new()
+                .method("GET")
+                .uri("/v1/items?q=sireth")
+                .header(header::IF_NONE_MATCH, etag.clone())
+                .body(Body::empty())
+                .unwrap(),
         )
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::NOT_MODIFIED);
 
-    let head =
-        app(fixture_state()).oneshot(Request::head("/v1/items?q=sireth").body(Body::empty()).unwrap()).await.unwrap();
+    let head = app(fixture_state())
+        .oneshot(
+            axum::http::request::Builder::new().method("HEAD").uri("/v1/items?q=sireth").body(Body::empty()).unwrap(),
+        )
+        .await
+        .unwrap();
     assert_eq!(head.headers().get(header::ETAG).unwrap(), &etag);
 }
 
@@ -3688,8 +3701,10 @@ async fn sets_feats_races_classes_trees_spells() {
 
 #[tokio::test]
 async fn dump_and_openapi() {
-    let response =
-        app(fixture_state()).oneshot(Request::get("/v1/dump.sqlite").body(Body::empty()).unwrap()).await.unwrap();
+    let response = app(fixture_state())
+        .oneshot(axum::http::request::Builder::new().method("GET").uri("/v1/dump.sqlite").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers().get(header::CONTENT_TYPE).unwrap(), "application/vnd.sqlite3");
     let dump_bytes = response.into_body().collect().await.unwrap().to_bytes();
@@ -3708,7 +3723,10 @@ async fn dump_and_openapi() {
     ] {
         assert!(paths.contains_key(path), "missing {path}");
     }
-    let response = app(fixture_state()).oneshot(Request::get("/v1/docs").body(Body::empty()).unwrap()).await.unwrap();
+    let response = app(fixture_state())
+        .oneshot(axum::http::request::Builder::new().method("GET").uri("/v1/docs").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
 }
 
@@ -3719,19 +3737,33 @@ async fn icons_are_served_when_configured() {
     common::copy_files(&fixture_data_dir().join("icons"), &icons_dir);
     let fixture_state_with_icons = || fixture_state().with_icons_dir(&icons_dir);
     let response = app(fixture_state_with_icons())
-        .oneshot(Request::get("/icons/items/Quarterstaff_6a.png").body(Body::empty()).unwrap())
+        .oneshot(
+            axum::http::request::Builder::new()
+                .method("GET")
+                .uri("/icons/items/Quarterstaff_6a.png")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers().get(header::CONTENT_TYPE).unwrap(), "image/png");
     assert!(response.headers().get(header::ETAG).is_some());
     let response = app(fixture_state_with_icons())
-        .oneshot(Request::get("/icons/items/Nope.png").body(Body::empty()).unwrap())
+        .oneshot(
+            axum::http::request::Builder::new().method("GET").uri("/icons/items/Nope.png").body(Body::empty()).unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
     let response = app(fixture_state())
-        .oneshot(Request::get("/icons/items/Quarterstaff_6a.png").body(Body::empty()).unwrap())
+        .oneshot(
+            axum::http::request::Builder::new()
+                .method("GET")
+                .uri("/icons/items/Quarterstaff_6a.png")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::NOT_FOUND, "no icons directory, no route");
@@ -4667,10 +4699,16 @@ async fn each_api_version_has_its_own_docs_and_the_bare_paths_point_at_the_lates
     let (status, _, spec) = get("/v1/openapi.json").await;
     assert_eq!(status, StatusCode::OK);
     assert!(spec["paths"].as_object().unwrap().keys().all(|p| p.starts_with("/v1/")), "v1 spec lists other versions");
-    let response = app(fixture_state()).oneshot(Request::get("/v1/docs").body(Body::empty()).unwrap()).await.unwrap();
+    let response = app(fixture_state())
+        .oneshot(axum::http::request::Builder::new().method("GET").uri("/v1/docs").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
     for (from, to) in [("/docs", "/v1/docs"), ("/openapi.json", "/v1/openapi.json"), ("/", "/v1/docs")] {
-        let response = app(fixture_state()).oneshot(Request::get(from).body(Body::empty()).unwrap()).await.unwrap();
+        let response = app(fixture_state())
+            .oneshot(axum::http::request::Builder::new().method("GET").uri(from).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
         assert!(response.status().is_redirection(), "{from} should redirect");
         assert_eq!(response.headers()[header::LOCATION], to, "{from} should point at the latest version");
     }
@@ -4678,7 +4716,10 @@ async fn each_api_version_has_its_own_docs_and_the_bare_paths_point_at_the_lates
 
 #[tokio::test]
 async fn docs_page_carries_the_api_title_and_the_site_mark_as_its_icon() {
-    let response = app(fixture_state()).oneshot(Request::get("/v1/docs").body(Body::empty()).unwrap()).await.unwrap();
+    let response = app(fixture_state())
+        .oneshot(axum::http::request::Builder::new().method("GET").uri("/v1/docs").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
     let page_bytes = response.into_body().collect().await.unwrap().to_bytes();
     let page = String::from_utf8(page_bytes.to_vec()).unwrap();
     assert!(page.contains("<title>DDO Tools data API</title>"), "docs page title is not the API title");
@@ -7645,7 +7686,9 @@ async fn version_counts_quest_chains_sagas_and_their_rewards() {
 }
 
 async fn response_to_cross_origin_get(router: axum::Router, path: &str) -> axum::response::Response {
-    let request = Request::get(path)
+    let request = axum::http::request::Builder::new()
+        .method("GET")
+        .uri(path)
         .header(header::ORIGIN, "https://ddo-tools.com")
         .header("x-forwarded-for", "203.0.113.7")
         .body(Body::empty())
@@ -8437,7 +8480,7 @@ async fn error_responses_are_never_cached() {
     assert_never_cached(&rate_limited_response.expect("the burst of 100 runs out within 200 requests"), "a 429");
 
     let response_without_client_address = app(fixture_state().with_rate_limit())
-        .oneshot(Request::get("/v1/effects").body(Body::empty()).unwrap())
+        .oneshot(axum::http::request::Builder::new().method("GET").uri("/v1/effects").body(Body::empty()).unwrap())
         .await
         .unwrap();
     assert_eq!(response_without_client_address.status(), StatusCode::INTERNAL_SERVER_ERROR);
@@ -8450,7 +8493,14 @@ async fn version_is_revalidated_on_every_use_and_answers_304_while_unchanged() {
     assert_eq!(headers.get(header::CACHE_CONTROL).unwrap(), "no-cache");
     let etag = headers.get(header::ETAG).expect("version keeps its ETag").clone();
     let response = app(fixture_state())
-        .oneshot(Request::get("/v1/version").header(header::IF_NONE_MATCH, etag).body(Body::empty()).unwrap())
+        .oneshot(
+            axum::http::request::Builder::new()
+                .method("GET")
+                .uri("/v1/version")
+                .header(header::IF_NONE_MATCH, etag)
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::NOT_MODIFIED);
@@ -8464,14 +8514,23 @@ async fn data_responses_are_fresh_for_five_minutes_then_revalidated() {
     let _ = std::fs::remove_dir_all(&icons_dir);
     common::copy_files(&fixture_data_dir().join("icons"), &icons_dir);
     let router = app(fixture_state().with_icons_dir(&icons_dir));
-    let response_to = |request: Request<Body>| router.clone().oneshot(request);
+    let response_to = |request| router.clone().oneshot(request);
 
-    let data_response = response_to(Request::get("/v1/items?q=sireth").body(Body::empty()).unwrap()).await.unwrap();
+    let data_response = response_to(
+        axum::http::request::Builder::new().method("GET").uri("/v1/items?q=sireth").body(Body::empty()).unwrap(),
+    )
+    .await
+    .unwrap();
     assert_eq!(data_response.status(), StatusCode::OK);
     assert_eq!(data_response.headers().get(header::CACHE_CONTROL).unwrap(), DATA_CACHE_CONTROL);
     let etag = data_response.headers().get(header::ETAG).unwrap().clone();
     let not_modified_response = response_to(
-        Request::get("/v1/items?q=sireth").header(header::IF_NONE_MATCH, etag).body(Body::empty()).unwrap(),
+        axum::http::request::Builder::new()
+            .method("GET")
+            .uri("/v1/items?q=sireth")
+            .header(header::IF_NONE_MATCH, etag)
+            .body(Body::empty())
+            .unwrap(),
     )
     .await
     .unwrap();
@@ -8479,7 +8538,10 @@ async fn data_responses_are_fresh_for_five_minutes_then_revalidated() {
     assert_eq!(not_modified_response.headers().get(header::CACHE_CONTROL).unwrap(), DATA_CACHE_CONTROL);
 
     for path in ["/v1/dump.sqlite", "/icons/items/Quarterstaff_6a.png"] {
-        let response = response_to(Request::get(path).body(Body::empty()).unwrap()).await.unwrap();
+        let response =
+            response_to(axum::http::request::Builder::new().method("GET").uri(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
         assert_eq!(response.status(), StatusCode::OK, "{path}");
         assert_eq!(response.headers().get(header::CACHE_CONTROL).unwrap(), DATA_CACHE_CONTROL, "{path}");
     }
@@ -8488,8 +8550,16 @@ async fn data_responses_are_fresh_for_five_minutes_then_revalidated() {
 #[tokio::test]
 async fn a_new_api_build_changes_every_etag_even_on_the_same_dataset() {
     let etag_from = |state: AppState| async move {
-        let response =
-            app(state).oneshot(Request::get("/v1/items?q=sireth").body(Body::empty()).unwrap()).await.unwrap();
+        let response = app(state)
+            .oneshot(
+                axum::http::request::Builder::new()
+                    .method("GET")
+                    .uri("/v1/items?q=sireth")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
         response.headers().get(header::ETAG).unwrap().clone()
     };
     let first_build_etag = etag_from(fixture_state().with_api_commit("aaaaaaa")).await;
@@ -8497,7 +8567,7 @@ async fn a_new_api_build_changes_every_etag_even_on_the_same_dataset() {
     assert_ne!(first_build_etag, second_build_etag);
 
     let response = app(fixture_state().with_api_commit("bbbbbbb"))
-        .oneshot(Request::get("/v1/version").body(Body::empty()).unwrap())
+        .oneshot(axum::http::request::Builder::new().method("GET").uri("/v1/version").body(Body::empty()).unwrap())
         .await
         .unwrap();
     let version: Value = serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap();

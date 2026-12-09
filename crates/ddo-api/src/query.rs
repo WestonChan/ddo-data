@@ -1,9 +1,7 @@
 use crate::entity_slugs::resolve_entity_slug;
 use crate::error::ApiError;
 use crate::routes::v1::ValueVocabulary;
-use axum::extract::{FromRequestParts, Query};
-use axum::http::request::Parts;
-use axum::http::Uri;
+use axum::extract::FromRequestParts;
 use rusqlite::Connection;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
@@ -352,7 +350,11 @@ const REPEATED_VALUE_SEPARATOR: char = '\u{1F}';
 impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
     type Rejection = ApiError;
 
-    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
+    #[allow(
+        clippy::disallowed_types,
+        reason = "Validated extractors inspect request parts to reject undeclared parameters."
+    )]
+    async fn from_request_parts(parts: &mut axum::http::request::Parts, _state: &S) -> Result<Self, Self::Rejection> {
         let query_string = parts.uri.query().unwrap_or_default();
         let pairs: Vec<(String, String)> = serde_urlencoded::from_str(query_string)
             .map_err(|e| ApiError::BadRequest(format!("Failed to deserialize query string: {e}")))?;
@@ -394,7 +396,11 @@ impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
 impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiFilterQuery<T> {
     type Rejection = ApiError;
 
-    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
+    #[allow(
+        clippy::disallowed_types,
+        reason = "Validated extractors inspect request parts to reject undeclared parameters."
+    )]
+    async fn from_request_parts(parts: &mut axum::http::request::Parts, _state: &S) -> Result<Self, Self::Rejection> {
         let pairs: Vec<(String, String)> = serde_urlencoded::from_str(parts.uri.query().unwrap_or_default())
             .map_err(|error| ApiError::BadRequest(format!("Failed to deserialize query string: {error}")))?;
         for (key, _) in &pairs {
@@ -409,6 +415,10 @@ impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiFilterQuery<
     }
 }
 
+#[allow(
+    clippy::disallowed_types,
+    reason = "Decodes only the parameters already checked by the validated query extractors."
+)]
 fn query_from_pairs<T: QueryParameters>(pairs: Vec<(String, String)>) -> Result<T, ApiError> {
     let repeatable_keys = T::REPEATABLE_FIELDS
         .iter()
@@ -416,10 +426,11 @@ fn query_from_pairs<T: QueryParameters>(pairs: Vec<(String, String)>) -> Result<
         .collect::<Vec<_>>();
     let joined_query_string = serde_urlencoded::to_string(pairs_with_repeated_keys_joined(pairs, &repeatable_keys))
         .map_err(|e| ApiError::Internal(e.into()))?;
-    let joined_uri: Uri = format!("/?{joined_query_string}")
+    let joined_uri: axum::http::Uri = format!("/?{joined_query_string}")
         .parse()
         .map_err(|e: axum::http::uri::InvalidUri| ApiError::Internal(e.into()))?;
-    let Query(query) = Query::<T>::try_from_uri(&joined_uri).map_err(|e| ApiError::BadRequest(e.body_text()))?;
+    let axum::extract::Query(query) =
+        axum::extract::Query::<T>::try_from_uri(&joined_uri).map_err(|e| ApiError::BadRequest(e.body_text()))?;
     Ok(query)
 }
 
@@ -632,7 +643,8 @@ mod vocabulary_filter_tests {
     }
 
     async fn extracted_filters(query: &str) -> Unvalidated<DeclaredFilters> {
-        let (mut parts, ()) = axum::http::Request::get(format!("/?{query}")).body(()).unwrap().into_parts();
+        let (mut parts, ()) =
+            axum::http::request::Builder::new().method("GET").uri(format!("/?{query}")).body(()).unwrap().into_parts();
         let ApiQuery(_, filters) = ApiQuery::<DeclaredFilters>::from_request_parts(&mut parts, &()).await.unwrap();
         filters
     }
@@ -682,7 +694,8 @@ mod vocabulary_filter_tests {
     #[tokio::test]
     async fn both_query_extractors_require_vocabulary_validation() {
         let db = fixture_database();
-        let (mut parts, ()) = axum::http::Request::get("/?socket=made-up").body(()).unwrap().into_parts();
+        let (mut parts, ()) =
+            axum::http::request::Builder::new().method("GET").uri("/?socket=made-up").body(()).unwrap().into_parts();
         let ApiFilterQuery(filters) =
             ApiFilterQuery::<DeclaredFilters>::from_request_parts(&mut parts, &()).await.unwrap();
         assert!(filters.validated(&db).is_err());

@@ -1,5 +1,5 @@
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::http::StatusCode;
 use axum::Router;
 use ddo_api::{app, AppState};
 use http_body_util::BodyExt;
@@ -11,7 +11,8 @@ use tower::ServiceExt;
 
 async fn response(router: &Router, path: &str, parameters: &[(&str, &str)]) -> (StatusCode, Value) {
     let query = serde_urlencoded::to_string(parameters).unwrap();
-    let request = Request::get(format!("{path}?{query}")).body(Body::empty()).unwrap();
+    let request =
+        axum::http::request::Builder::new().method("GET").uri(format!("{path}?{query}")).body(Body::empty()).unwrap();
     let response = router.clone().oneshot(request).await.unwrap();
     let status = response.status();
     let bytes = response.into_body().collect().await.unwrap().to_bytes();

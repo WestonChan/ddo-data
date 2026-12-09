@@ -1,2 +1,16 @@
 disallowed-names = ["..", "data", "info", "tmp", "temp", "obj", "val", "stuff", "thing", "foo", "bar"]
 single-char-binding-names-threshold = 3
+
+disallowed-types = [
+    { path = "axum::http::Uri", reason = "A raw URI bypasses declared query and entity-path validation." },
+    { path = "axum::http::request::Parts", reason = "Only the validated extractors inspect raw request parts." },
+    { path = "axum::Form", reason = "Form parses GET queries without the declared-parameter validation." },
+    { path = "axum::extract::RawForm", reason = "RawForm reads GET queries without the declared-parameter validation." },
+    { path = "axum::extract::RawPathParams", reason = "Use EntityPath to validate entity addresses." },
+    { path = "axum::extract::Query", reason = "Use ApiQuery or ApiFilterQuery to validate documented query parameters." },
+    { path = "axum::extract::RawQuery", reason = "Use the validated query extractors instead of parsing a raw query." },
+    { path = "axum::extract::OriginalUri", reason = "Use declared query parameters instead of parsing a raw URI." },
+    { path = "axum::extract::Path", reason = "Use EntityPath for current, redirected and numeric entity addresses." },
+    { path = "axum::extract::Request", reason = "Handlers use validated extractors; only cache and ETag middleware consume raw requests." },
+    { path = "axum::http::Request", reason = "Construct internal requests through request::Builder; handlers use validated extractors." },
+]

@@ -1,7 +1,7 @@
 use crate::golden_refresh::{golden_age_report, today_day};
 use anyhow::{bail, Context, Result};
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::http::StatusCode;
 use ddo_api::{app, AppState};
 use http_body_util::BodyExt;
 use rusqlite::Connection;
@@ -199,7 +199,9 @@ fn compare_enhancement_bonus(owner_name: &str, golden: &Value, detail: &Value, c
 }
 
 async fn served_detail(state: &AppState, path: &str) -> Result<Value> {
-    let response = app(state.clone()).oneshot(Request::get(path).body(Body::empty())?).await?;
+    let response = app(state.clone())
+        .oneshot(axum::http::request::Builder::new().method("GET").uri(path).body(Body::empty())?)
+        .await?;
     if response.status() != StatusCode::OK {
         bail!("GET {path} returned {}", response.status());
     }

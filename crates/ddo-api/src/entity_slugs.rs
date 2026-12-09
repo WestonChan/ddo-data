@@ -1,7 +1,6 @@
 use crate::effect_names::resolve_effect_name;
 use crate::{error::ApiError, AppState};
-use axum::extract::{FromRequestParts, MatchedPath, Path};
-use axum::http::request::Parts;
+use axum::extract::{FromRequestParts, MatchedPath};
 use axum::response::{IntoResponse, Redirect, Response};
 use ddo_model::enums::EntityKind;
 use rusqlite::{Connection, OptionalExtension};
@@ -65,12 +64,21 @@ pub(crate) struct EntityPath(pub(crate) i64);
 impl FromRequestParts<AppState> for EntityPath {
     type Rejection = Response;
 
-    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {
+    #[allow(
+        clippy::disallowed_types,
+        reason = "Resolves entity paths through the current slug, redirect and numeric-id contract."
+    )]
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        state: &AppState,
+    ) -> Result<Self, Self::Rejection> {
         let matched = MatchedPath::from_request_parts(parts, state).await.map_err(IntoResponse::into_response)?;
         let kind = matched.as_str().split('/').nth(2).and_then(EntityKind::parse).ok_or_else(|| {
             ApiError::Internal(anyhow::anyhow!("detail route has no declared entity kind")).into_response()
         })?;
-        let Path(text) = Path::<String>::from_request_parts(parts, state).await.map_err(IntoResponse::into_response)?;
+        let axum::extract::Path(text) = axum::extract::Path::<String>::from_request_parts(parts, state)
+            .await
+            .map_err(IntoResponse::into_response)?;
         let nested = crate::request_paths::NestedCollection::for_route(matched.as_str())
             .map_err(|error| ApiError::Internal(error).into_response())?
             .is_some();

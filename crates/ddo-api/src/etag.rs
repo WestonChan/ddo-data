@@ -1,5 +1,5 @@
 use crate::state::AppState;
-use axum::extract::{Request, State};
+use axum::extract::State;
 use axum::http::{header, HeaderValue, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
@@ -7,7 +7,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 
 const DATASET_VERSION_HEADER: &str = "x-dataset-version";
 
-pub(crate) async fn apply_etag(State(state): State<AppState>, request: Request, next: Next) -> Response {
+#[allow(clippy::disallowed_types, reason = "Middleware must inspect the request before forwarding it unchanged.")]
+pub(crate) async fn apply_etag(State(state): State<AppState>, request: axum::extract::Request, next: Next) -> Response {
     let upstream_sha = &state.dataset_version().upstream_sha;
     let mut hasher = DefaultHasher::new();
     upstream_sha.hash(&mut hasher);

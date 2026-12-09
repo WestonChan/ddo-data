@@ -1,6 +1,6 @@
 use anyhow::{ensure, Context, Result};
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::http::StatusCode;
 use ddo_api::drop_validation::{detail_has_unique_drop_locations, source_pack_names};
 use ddo_api::reference_slugs::response_has_reference_slugs;
 use ddo_api::schema_validation::response_matches_schema;
@@ -17,7 +17,10 @@ const DETAIL_SAMPLE_COUNT: usize = 32;
 const PARALLEL_DETAIL_REQUESTS: usize = 16;
 
 async fn json_response(router: &axum::Router, path: &str) -> Result<Value> {
-    let response = router.clone().oneshot(Request::get(path).body(Body::empty())?).await?;
+    let response = router
+        .clone()
+        .oneshot(axum::http::request::Builder::new().method("GET").uri(path).body(Body::empty())?)
+        .await?;
     let status = response.status();
     let body = response.into_body().collect().await?.to_bytes();
     ensure!(status == StatusCode::OK, "GET {path}: {status}: {}", String::from_utf8_lossy(&body));

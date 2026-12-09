@@ -1,6 +1,5 @@
 use anyhow::{Context, Result};
 use axum::body::Body;
-use axum::http::Request;
 use ddo_api::{app, AppState};
 use ddo_etl::database_tables::{table_columns, table_names, table_rows};
 use http_body_util::BodyExt;
@@ -137,7 +136,10 @@ pub fn compare_tables(first: &Connection, second: &Connection, report: &mut Diff
 }
 
 async fn json_response(router: &axum::Router, path: &str) -> Result<JsonValue> {
-    let response = router.clone().oneshot(Request::get(path).body(Body::empty())?).await?;
+    let response = router
+        .clone()
+        .oneshot(axum::http::request::Builder::new().method("GET").uri(path).body(Body::empty())?)
+        .await?;
     let status = response.status();
     let bytes = response.into_body().collect().await?.to_bytes();
     anyhow::ensure!(status.is_success(), "{path} returned {status}: {}", String::from_utf8_lossy(&bytes));

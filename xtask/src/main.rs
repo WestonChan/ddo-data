@@ -152,9 +152,6 @@ fn main() -> Result<()> {
         Task::Dev { data_dir, port } => development::develop_api(data_dir, port),
         Task::Lint => {
             xtask::data_file_lints::deny_retired_mapper_identifiers(&workspace_root().join("crates/ddo-etl/src/tree"))?;
-            xtask::route_extractors::deny_unchecked_route_extractors(
-                &workspace_root().join("crates/ddo-api/src/routes"),
-            )?;
             deny_clippy_warnings()?;
             ddo_etl::tree::schemas::validate_source_fields(&workspace_root().join("data"))?;
             ddo_etl::tree::schemas::validate_column_coverage()?;

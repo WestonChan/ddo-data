@@ -48,7 +48,10 @@ impl NestedCollection {
 
 async fn json_response(router: &axum::Router, path: &str) -> Result<Value> {
     use tower::ServiceExt;
-    let response = router.clone().oneshot(axum::http::Request::get(path).body(axum::body::Body::empty())?).await?;
+    let response = router
+        .clone()
+        .oneshot(axum::http::request::Builder::new().method("GET").uri(path).body(axum::body::Body::empty())?)
+        .await?;
     anyhow::ensure!(response.status().is_success(), "{path}: {}", response.status());
     let bytes = axum::body::to_bytes(response.into_body(), usize::MAX).await?;
     Ok(serde_json::from_slice(&bytes)?)
