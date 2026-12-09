@@ -7,6 +7,23 @@ use ddo_etl::corrections::{Correction, CorrectionValue, Corrections};
 use ddo_model::enums::CorrectionKind;
 use std::ops::Add;
 
+pub(crate) fn stable_table_rows(db: &rusqlite::Connection, table: &str) -> Vec<Vec<rusqlite::types::Value>> {
+    const BUILD_CLOCK_COLUMNS: &[(&str, &str)] = &[("dataset_version", "built_at"), ("schema_version", "applied_at")];
+    let columns = ddo_etl::database_tables::table_columns(db, table).unwrap();
+    ddo_etl::database_tables::table_rows(db, table)
+        .unwrap()
+        .into_iter()
+        .map(|row| {
+            row.into_iter()
+                .zip(&columns)
+                .filter_map(|(value, column)| {
+                    (!BUILD_CLOCK_COLUMNS.contains(&(table, column.as_str()))).then_some(value)
+                })
+                .collect()
+        })
+        .collect()
+}
+
 pub(crate) fn append_to_file(path: impl AsRef<std::path::Path>, contents: impl AsRef<str>) {
     use std::io::Write;
     let mut file = std::fs::OpenOptions::new().append(true).open(path).unwrap();

@@ -9,7 +9,7 @@ export PATH="/opt/homebrew/opt/rustup/bin:$PATH"   # cargo is keg-only on the ma
 cargo test --workspace
 cargo xtask dev --port 8089          # Build and watch authored data; retain the last good API on failed rebuilds
 cargo xtask verify                  # Format, lint, workspace tests and release build with logs and a JSON report
-cargo lint                          # clippy -D warnings, the data-file checks (schemas, templates, column coverage, citation fields, retired inputs), the API contract and scale guards (list-parameter docs, pack query count, the vocabulary-filter contract, the route-handler extractor allow-list and router-assembly rule), redirect expiry against today's date, then the no-comments check; what CI runs
+cargo lint                          # clippy -D warnings, the data-file checks (schemas, templates, column coverage, citation fields), the API contract and scale guards (list-parameter docs, pack query count, the vocabulary-filter contract, the route-handler extractor allow-list and router-assembly rule), redirect expiry against today's date, then the no-comments check; what CI runs
 cargo fmt --all --check
 cargo xtask no-comments --fix       # strip every comment and doc comment
 cargo xtask refresh-examples        # rebuild crates/ddo-api/docs/examples/v1 from a build of data/ (or --db PATH)
@@ -114,7 +114,7 @@ Wiki facts behave differently in each build:
 - **In A,** a wiki fact naming something only Maetrim’s later files have is left out. Nothing is reported, because there is nothing to fix.
 - **In B,** such a fact fails the import, naming its data file.
 
-The 12 SunAndMoon gems whose description he leaves as "Drops in: ?" carry a description correction. His edit to one of those descriptions is reported as the stale-correction CONFLICT, for a person to settle. The XML-only mapping audits print as import report lines. The V9 entry in `ddo-tools/docs/architecture.md` records the XML-path inputs this replaced and why they went; the `retired_inputs` guard keeps them gone.
+The 12 SunAndMoon gems whose description he leaves as "Drops in: ?" carry a description correction. His edit to one of those descriptions is reported as the stale-correction CONFLICT, for a person to settle. The XML-only mapping audits print as import report lines. The V9 entry in `ddo-tools/docs/architecture.md` records the XML-path inputs this replaced and why they went; `served_dataset_commands_expose_only_canonical_inputs` checks the supported command interface, `build_and_icons_default_to_the_data_tree_even_when_upstream_exists` executes the default build and icons commands with the fixture XML present at the resolved `DDO_UPSTREAM` location; the build is compared across every table with a data-only build, excluding only the shared build-clock columns (`dataset_version.built_at` and `schema_version.applied_at`), and `database_checks_need_no_xml_or_data_files` checks database-only integrity. Legacy TOML inputs under `data/wiki` or `data/corrections` are not separate input kinds: their old shapes fail the data-tree schema validation. The authored round trip exercises the canonical pipeline. These are behavioral checks of the supported commands, not a source scan claiming that another hidden reader cannot exist.
 
 ## Worktrees
 

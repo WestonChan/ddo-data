@@ -2232,23 +2232,7 @@ fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
         if table == "citations" {
             continue;
         }
-        let columns = ddo_etl::database_tables::table_columns(ours, &table).unwrap();
-        let stable_rows = |db: &Connection| {
-            ddo_etl::database_tables::table_rows(db, &table)
-                .unwrap()
-                .into_iter()
-                .map(|row| {
-                    row.into_iter()
-                        .zip(&columns)
-                        .filter_map(|(value, column)| {
-                            (column != "built_at" && !(table == "schema_version" && column == "applied_at"))
-                                .then_some(value)
-                        })
-                        .collect::<Vec<_>>()
-                })
-                .collect::<Vec<_>>()
-        };
-        assert_eq!(stable_rows(normalized), stable_rows(ours), "{table}");
+        assert_eq!(fixture::stable_table_rows(normalized, &table), fixture::stable_table_rows(ours, &table), "{table}");
     }
 }
 
