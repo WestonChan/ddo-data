@@ -2,6 +2,7 @@
 
 Rust workspace that turns Maetrim's DDOBuilderV2 data files into SQLite and serves it as a read-only HTTP API. This file is the instruction set for every coding agent working here (Claude Code, Codex, and others that read `AGENTS.md`). Rules that apply to one folder live in an `AGENTS.md` inside it:
 
+- [`crates/ddo-etl/AGENTS.md`](crates/ddo-etl/AGENTS.md) — the ETL: file kinds, record registration, typed mapping, and the import of Maetrim's XML.
 - [`crates/ddo-api/AGENTS.md`](crates/ddo-api/AGENTS.md) — the API: where the surface is, item slot classification, route documentation, list parameters, value vocabularies, examples and versions.
 
 Before editing a file, read every `AGENTS.md` between the repo root and that file's folder. Claude Code loads them by itself when it reads a file in that folder; Codex loads only those from the root down to its working folder, so read the rest yourself. There is no `CLAUDE.md`: with one present, Claude Code stops reading `AGENTS.md`. `xtask/tests/agent_instructions.rs` fails on a `CLAUDE.md` anywhere, or a nested `AGENTS.md` missing from the list above.
@@ -50,26 +51,8 @@ This is the data half of a two-repo project. The site is `ddo-tools`, a sibling 
   - Two separate corrections with one target fail on every kind.
 - `[[citation]]`s record a check: one citation on the whole entity by default, with `field` (a field or nested array of the record it sits on) only for a partial check.
   - Each correction and each citation has exactly one source: `url` or `in_game = true`, with `read` the date. An optional free-text `note` goes with it.
-  - A citation means only "checked"; its `field` must not decide application behavior. `CitationField` keeps its inner string private to annotation serialization. `clearing_every_citation_field_preserves_every_other_table` rebuilds the fixture after clearing every citation field and compares every table except `citations`, keeping IDs and all cells exact except the two shared build-clock columns. `source_citations_do_not_change_drop_provenance` and `database_wiki_facts_ignore_item_citation_sources_and_use_constant_queries` also exercise source provenance and wiki query counts. Serialization and raw SQL can still expose them; no source scan claims to prohibit those reads.
 
 The database holds every value in typed columns and rows. File names are slugs (the name plus `variant`); references are display names; `cargo run -p ddo-etl -- find "<text>"` prints every entity whose name or slug contains the text with its path, or the nearest names, reading the files directly; an unresolved reference fails the build with every other one at once, each naming the file, the array and index, the kind, the name, the path the rule expected and the nearest existing names. `cargo run -p ddo-etl -- build --data data --out ddo.db` builds from it and `ddo-etl export --db ddo.db --out DIR` writes it back; `cargo xtask round-trip --data data` proves both directions (byte-equal files, equal tables and responses), and CI runs it. `cargo xtask diff-db --by-slug A.db B.db` compares two builds table by table and response by response. Ids are hashed from kind and slug at build and never written. Nested rows have no id. A file whose folder no longer matches what its sources imply gets a WARN naming the move, and the next export moves it. `data/README.md` and `docs/data-icons.md` describe editing: a file for a correction to something that exists; the database and `export --db` for anything that touches many entities, such as a new pack or Maetrim's update.
-
-Every kind of file is declared once (`declare_file_kinds!` in `tree/schemas.rs`), with one of four placements:
-- `Entity`: a path built from the slug.
-- `Rows`: a single vocabulary file.
-- `GroupedRows`: one file per group, such as `characters/feats/{group}.toml`.
-- `Dataset`: the four bookkeeping files (`upstream/commit.toml`, the excluded items, the source aliases and the pack exceptions). These have no template.
-
-From that one declaration come its schema in `data/.schemas/` (`taplo.toml` maps them for editors) and a copyable template in `data/.templates/`, both written by export. `cargo lint` checks:
-- every file against its schema
-- that every template builds
-- that every database column is declared by a record or listed in `UNPOPULATED_COLUMNS` (verified NULL; V11 fills the four listed)
-- that each file is named for its slug
-- that every reference resolves Two kinds of change: a fact about one entity (a value, a correction, a citation, a source) is a hand edit to its file, validated by `ddo-etl build --data data`; a change across many entities (a new pack, a rename everywhere, Maetrim's update) is made in a built database and written back with `ddo-etl export --db`, so the export does the placing; `data/README.md` has both sequences, and `ddo-etl import-ddobuilder` (`docs/update-from-maetrim.md`) is the second one automated for his pushes.
-
-**Record registration.** Every `database_record!` type implements `DeclaredRecord`, whose sealed supertrait is private to `tree/schemas.rs`. The `declared_records!` registry implements it; code inside that module or its children (including `schemas/catalog.rs`) can also reach the seal. The compiler therefore rejects an unregistered type even when its columns are already covered by another record. The registry also supplies column coverage; test-only records receive seal implementations under `#[cfg(test)]` without contributing column coverage. `record_registration_is_enforced_by_the_compiler` checks unregistered types, registration outside the seal module and duplicate aliases by their compiler error codes. No source-text lint decides registration.
-
-**Typed data-file mapping.** `database_record!` owns each record's columns, `TABLE`, reads and inserts; the sealed registry and column-coverage checks cover those declarations. Use the domain records in `tree/kinds/` and the typed annotation records in `tree/annotations.rs`, not a second mapper over untyped TOML. Annotation source/correction types, `every_entity_preserves_citations_with_notes_through_the_data_tree`, `annotation_sources_and_correction_kinds_are_typed`, the import's column-parity tests and the authored round trip test the existing readers and writers. These tests do not prohibit arbitrary SQL or another TOML reader. The separate `deny_retired_mapper_identifiers` naming check reads all Rust identifier tokens in the `tree/` module's `.rs` files, including raw identifiers and tests. It rejects the listed retired mapper names and capitalized names ending in `Row`, except `Row` itself. This is a lexical rule the lexer can decide for every written identifier spelling; strings, comments and names generated by macro expansion are not written identifier tokens. It makes no claim about mapping or SQL ownership.
 
 **Where upstream is.** Only `ddo-etl import-ddobuilder` reads Maetrim's XML, through its `--previous` and `--source` directories. `build`, `icons`, `export`, `refresh-examples`, `check-db`, the deploy and CI all read `data/`. `upstream/` is a gitignored checkout of his repository, kept for preparing an import (see `docs/update-from-maetrim.md`). A `git worktree` of this repo has none, so point the import at a checkout of each commit, for example `~/.cache/ddo-data/upstream-<sha>/Output/DataFiles`.
 
@@ -104,18 +87,6 @@ The rules his values follow:
 - **His blank never erases ours.**
 - **The five quest columns only the wiki supplies are always ours.** These are `OURS_ONLY_COLUMNS` in `delta/table_merges.rs`.
 
-**Missing correction targets.** `corrections/missing_target.rs` owns the private marker, `CorrectionValue::missing_target()` and the target predicates. Use those methods instead of comparing or constructing marker text. `recorded_missing_targets_validate_for_each_recording_shape_and_live_equal_values_do_not` and the correction/import tests check the recorded and resolved values, including repeat imports. `CorrectionValue::Text` still accepts incoming text; no source scan claims that equivalent marker strings cannot be constructed elsewhere.
-
-**The import's two builds of his XML.** `ddo-etl import-ddobuilder` builds A (his previous XML) and B (his new XML) through the XML mapping in `crates/ddo-etl/src/build/`. The wiki facts come from the data files (`WikiOverrides::from_database`) and so do the corrections (`Corrections::from_database`), so a wiki row is identical in A and B and never part of his delta. A wiki-only item carries its clickies and modifiers through both builds as the typed file records, and a test walks the item file's nested arrays so one the overlay drops fails. A clicky's spell is inferred by name only for his rows; a wiki item names its spell. In A, a wiki clicky naming a spell or clickie that only his new files hold is left out; in B it fails naming the file. A wiki weapon whose type is not in the seed list fails the build. Vendor prices reach both builds as structured lines, and item lists and item rules travel the same way: in A, a list member or a price line naming an item that only his new files hold is left out; in B it fails naming the file. The fill step (`import_ddobuilder/blanks.rs`) then:
-- fills every blank cell of a row both sides hold from ours, reporting `BLANKED UPSTREAM, OURS KEPT` where he blanked a value he had
-- sets the ours-only columns unconditionally
-
-Wiki facts behave differently in each build:
-- **In A,** a wiki fact naming something only Maetrim’s later files have is left out. Nothing is reported, because there is nothing to fix.
-- **In B,** such a fact fails the import, naming its data file.
-
-The 12 SunAndMoon gems whose description he leaves as "Drops in: ?" carry a description correction. His edit to one of those descriptions is reported as the stale-correction CONFLICT, for a person to settle. The XML-only mapping audits print as import report lines. The V9 entry in `ddo-tools/docs/architecture.md` records the XML-path inputs this replaced and why they went; `served_dataset_commands_expose_only_canonical_inputs` checks the supported command interface, `build_and_icons_default_to_the_data_tree_even_when_upstream_exists` executes the default build and icons commands with the fixture XML present at the resolved `DDO_UPSTREAM` location; the build is compared across every table with a data-only build, excluding only the shared build-clock columns (`dataset_version.built_at` and `schema_version.applied_at`), and `database_checks_need_no_xml_or_data_files` checks database-only integrity. Legacy TOML inputs under `data/wiki` or `data/corrections` are not separate input kinds: their old shapes fail the data-tree schema validation. The authored round trip exercises the canonical pipeline. These are behavioral checks of the supported commands, not a source scan claiming that another hidden reader cannot exist.
-
 ## Worktrees
 
 Any change goes in a git worktree, never in a checkout someone else may be using:
@@ -127,6 +98,8 @@ git worktree add -b <branch> /tmp/ddo-data-<branch> main
 The worktree compiles from scratch into its own `target/` (a few minutes the first time). When done: commit on the branch, fast-forward `main` from the main checkout, push, `git worktree remove` the directory and delete the branch. Never run a bare `git stash`; the stash is shared across worktrees.
 
 ## Changing data: the pipeline for groups, the file for one
+
+Two kinds of change: a fact about one entity (a value, a correction, a citation, a source) is a hand edit to its file, validated by `ddo-etl build --data data`; a change across many entities (a new pack, a rename everywhere, Maetrim's update) is made in a built database and written back with `ddo-etl export --db`, so the export does the placing; `data/README.md` has both sequences, and `ddo-etl import-ddobuilder` (`docs/update-from-maetrim.md`) is the second one automated for his pushes.
 
 **A change to one entity is a hand edit to its file**: a value, a correction, a citation, a source. **A change that touches a group of files goes through the pipeline, never through hand edits or scripts that write TOML:**
 - **If the change is upstream-shaped** (how Maetrim's data maps onto ours), change the import: `crates/ddo-etl/data/effect_map.toml` or the XML writer. Then re-derive the files through `ddo-etl import-ddobuilder` (`docs/update-from-maetrim.md`) or a fresh build and export.
