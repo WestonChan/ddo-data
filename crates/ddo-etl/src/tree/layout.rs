@@ -1020,6 +1020,41 @@ mod tests {
     use super::*;
 
     #[test]
+    fn every_ingredient_location_uses_all_system_memberships() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        for source in [root.join("tests/fixtures/data"), root.join("../../data")] {
+            let mut db = Connection::open_in_memory().unwrap();
+            crate::tree::build_from_data(&source, &mut db).unwrap();
+            let layout = ExportLayout::from_database(&db).unwrap();
+            let mut ingredients = db.prepare("SELECT id,slug FROM crafting_ingredients ORDER BY id").unwrap();
+            let mut uses = db
+                .prepare(&format!(
+                    "SELECT system_id FROM ({}) WHERE ingredient_id=?1 ORDER BY system_id",
+                    ddo_model::schema::CRAFTING_INGREDIENT_USES
+                ))
+                .unwrap();
+            for ingredient in
+                ingredients.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))).unwrap()
+            {
+                let (id, slug) = ingredient.unwrap();
+                let owners = uses
+                    .query_map([id], |row| row.get::<_, i64>(0))
+                    .unwrap()
+                    .map(|row| layout.path("crafting_systems", row.unwrap()).unwrap().to_path_buf())
+                    .collect::<BTreeSet<_>>();
+                let expected = referenced_record_folder(&owners, "ingredients", "crafting/ingredients")
+                    .join(format!("{slug}.toml"));
+                assert_eq!(
+                    layout.path("crafting_ingredients", id).unwrap(),
+                    expected.as_path(),
+                    "{}: {slug}",
+                    source.display()
+                );
+            }
+        }
+    }
+
+    #[test]
     fn ingredients_used_by_multiple_systems_share_the_narrowest_pack() {
         for (first_pack, second_pack, expected) in [
             ("u039-first", "u040-second", "packs/shared/crafting/ingredients"),

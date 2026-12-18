@@ -1879,7 +1879,7 @@ async fn version_reports_dataset_and_schema() {
             &json["counts"]["crafting_recipes"],
             &json["counts"]["crafting_ingredients"]
         ),
-        (&serde_json::json!(13), &serde_json::json!(24), &serde_json::json!(13))
+        (&serde_json::json!(13), &serde_json::json!(25), &serde_json::json!(17))
     );
     assert_eq!(headers.get("x-dataset-version").unwrap(), "fixture");
     assert!(headers.get(header::ETAG).is_some());
@@ -6483,13 +6483,36 @@ async fn crafting_npc_is_derived_and_deprecated_in_both_schemas() {
 
 #[tokio::test]
 async fn crafting_detail_ingredients_are_the_ingredients_its_recipes_groups_yields_and_unlocks_use() {
-    let (_, _, system) = get("/v1/crafting-systems/test-upgrade-altar").await;
-    for name in ["Thread of Fate", "Top of the Test Emblem", "Bottom of the Test Emblem"] {
-        assert_eq!(
-            system["ingredients"].as_array().unwrap().iter().filter(|ingredient| ingredient["name"] == name).count(),
-            1
-        );
+    for path in [fixture_db_path(), authored_db_path()] {
+        let db = rusqlite::Connection::open(path).unwrap();
+        let router = app(AppState::open(path).unwrap());
+        let mut systems = db.prepare("SELECT id,slug FROM crafting_systems ORDER BY id").unwrap();
+        let mut uses = db
+            .prepare(&format!(
+                "SELECT ingredient_id FROM ({}) WHERE system_id=?1 ORDER BY ingredient_id",
+                ddo_model::schema::CRAFTING_INGREDIENT_USES
+            ))
+            .unwrap();
+        for system in systems.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))).unwrap() {
+            let (id, slug) = system.unwrap();
+            let expected =
+                uses.query_map([id], |row| row.get::<_, i64>(0)).unwrap().collect::<Result<Vec<_>, _>>().unwrap();
+            let (status, _, detail) = get_from_router(&router, &format!("/v1/crafting-systems/{slug}")).await;
+            assert_eq!(status, StatusCode::OK, "{detail}");
+            let mut actual = detail["ingredients"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|row| row["id"].as_i64().unwrap())
+                .collect::<Vec<_>>();
+            actual.sort_unstable();
+            assert_eq!(actual, expected, "{}: {slug} ingredient membership", path.display());
+        }
     }
+}
+
+#[tokio::test]
+async fn crafting_stations_serve_their_kept_ingredient_unlocks() {
     let (_, _, thunder) = get("/v1/crafting-systems/thunder-forged").await;
     assert_eq!(thunder["npc"], "Magma Forge, The Ruins of Thunderholme");
     let (_, _, altar) = get("/v1/crafting-systems/test-upgrade-altar").await;

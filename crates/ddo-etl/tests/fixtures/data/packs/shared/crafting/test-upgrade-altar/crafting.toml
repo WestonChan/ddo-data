@@ -11,6 +11,11 @@ name = "Fetid Cauldron"
 [[station]]
 name = "Sealed Altar"
 
+[[unlock]]
+kind = "kept_item"
+crafting_ingredient = "Test Unlock Ingredient"
+text = "Requires Test Unlock Ingredient."
+
 [[recipe_group]]
 name = "Tier 1"
 
@@ -40,6 +45,14 @@ name = "Make rings"
 [[recipe_group.cost]]
 tier = "heroic"
 ingredient = "Test Upgrade Token"
+quantity = 2
+
+[[recipe_group]]
+name = "Ingredient coverage"
+
+[[recipe_group.cost]]
+tier = "any"
+ingredient = "Test Group Ingredient"
 quantity = 2
 
 [[citation]]
@@ -153,3 +166,13 @@ name = "Second Test Crafted Ring"
 [[recipe.ingredient]]
 ingredient = "Thread of Fate"
 quantity = 1
+
+[[recipe]]
+yields_ingredient = "Test Yield Ingredient"
+option = "Make test ingredient"
+tier = "any"
+recipe_group = "Ingredient coverage"
+
+[[recipe.ingredient]]
+ingredient = "Test Recipe Ingredient"
+quantity = 3
