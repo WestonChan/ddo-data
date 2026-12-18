@@ -702,7 +702,7 @@ pub fn validate_taplo_config(workspace_root: &Path) -> Result<()> {
         .collect::<std::io::Result<std::collections::BTreeSet<_>>>()?;
     let expected_entries: std::collections::BTreeSet<String> = GENERATED_FOLDERS
         .into_iter()
-        .chain(["README.md", "characters", "icons", "effects", "packs", "upstream", "redirects.toml"])
+        .chain(["AGENTS.md", "README.md", "characters", "icons", "effects", "packs", "upstream", "redirects.toml"])
         .map(str::to_string)
         .collect();
     ensure!(

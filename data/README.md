@@ -23,7 +23,7 @@ The export rewrites every file in the layout the placement rule gives it, so a m
 
 ## Layout
 
-Quests, crafting systems, vendors and events are folders holding their record and what they yield. Chains, sagas, sets, patrons, filigree sets and challenges are files in their kind folders. Quests never nest inside chains. The root has nine entries:
+Quests, crafting systems, vendors and events are folders holding their record and what they yield. Chains, sagas, sets, patrons, filigree sets and challenges are files in their kind folders. Quests never nest inside chains. The root has ten entries:
 
 ```
 data/
@@ -69,6 +69,7 @@ data/
   .schemas/
   .templates/
   README.md
+  AGENTS.md
 ```
 
 `gear/` and `augments/` on a source's line sit inside that source's folder. Free to Play and the pseudo-packs use the same shape. A Free to Play entity sits under a patron only when every relevant member resolves to that patron; otherwise it sits directly under `free-to-play/<kind>/`. Concrete source records include `packs/u043-the-soul-splitter/quests/members-only/quest.toml`, `packs/u032-against-the-slave-lords/crafting/slave-lords-crafting/crafting.toml`, `packs/m3-demon-sands/vendors/masei-mkembe/vendor.toml`, and `packs/free-to-play/the-coin-lords/events/invasion-tokens/event.toml`. Vendor currencies remain the shared vocabulary `packs/shared/vendors/currencies.toml`. Vocabularies and art stay flat: they are reached by name, not browsed.
