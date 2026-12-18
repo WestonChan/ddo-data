@@ -3635,6 +3635,63 @@ fn source_citations_do_not_change_drop_provenance() {
 }
 
 #[test]
+fn clearing_every_citation_field_preserves_every_other_table() {
+    fn clear_fields(value: &mut toml::Value) -> usize {
+        match value {
+            toml::Value::Table(fields) => {
+                let mut count = 0;
+                if let Some(citations) = fields.get_mut("citation").and_then(toml::Value::as_array_mut) {
+                    for citation in citations {
+                        count += usize::from(citation.as_table_mut().unwrap().remove("field").is_some());
+                    }
+                }
+                count + fields.iter_mut().map(|(_, value)| clear_fields(value)).sum::<usize>()
+            }
+            toml::Value::Array(values) => values.iter_mut().map(clear_fields).sum(),
+            _ => 0,
+        }
+    }
+    let before = fixture::database(|_| {});
+    let mut cleared = 0;
+    let after = fixture::database(|root| {
+        for entry in walkdir::WalkDir::new(root).into_iter().map(Result::unwrap) {
+            if entry.file_type().is_file() && entry.path().extension().is_some_and(|extension| extension == "toml") {
+                let path = input_file(root, entry.path().strip_prefix(root).unwrap());
+                let mut document: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+                let removed = clear_fields(&mut document);
+                if removed > 0 {
+                    std::fs::write(path, toml::to_string(&document).unwrap()).unwrap();
+                    cleared += removed;
+                }
+            }
+        }
+    });
+    let fields_before: i64 =
+        before.query_row("SELECT COUNT(*) FROM citations WHERE field != ''", [], |row| row.get(0)).unwrap();
+    let fields_after: i64 =
+        after.query_row("SELECT COUNT(*) FROM citations WHERE field != ''", [], |row| row.get(0)).unwrap();
+    assert!(fields_before > 0);
+    assert_eq!(i64::try_from(cleared).unwrap(), fields_before);
+    assert_eq!(fields_after, 0);
+    let tables = ddo_etl::database_tables::table_names(&before).unwrap();
+    assert_eq!(tables, ddo_etl::database_tables::table_names(&after).unwrap());
+    for table in tables {
+        if table != "citations" {
+            assert_eq!(
+                ddo_etl::database_tables::table_columns(&before, &table).unwrap(),
+                ddo_etl::database_tables::table_columns(&after, &table).unwrap(),
+                "{table} columns"
+            );
+            assert_eq!(
+                fixture::stable_table_rows(&before, &table),
+                fixture::stable_table_rows(&after, &table),
+                "{table}: citation fields changed non-citation rows"
+            );
+        }
+    }
+}
+
+#[test]
 fn database_wiki_facts_ignore_item_citation_sources_and_use_constant_queries() {
     use rusqlite::trace::{TraceEvent, TraceEventCodes};
     use std::sync::atomic::{AtomicUsize, Ordering};
