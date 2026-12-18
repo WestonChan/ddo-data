@@ -2238,16 +2238,7 @@ fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
 
 #[test]
 fn vendor_prices_survive_both_xml_builds() {
-    let ours = fixture::database(|root| {
-        fixture::append_to_file(
-            input_file(root, "packs/shared/gear/alabaster-of-the-twelve.toml"),
-            "\n[[source.price]]\ningredient='Thunder-Forged Dwarven Ingot'\nquantity=2\n",
-        );
-        fixture::append_to_file(
-            input_file(root, "packs/shared/gear/alabaster-of-the-twelve.toml"),
-            "\n[[source.price]]\nitem=\"Acrobat's Ring\"\nquantity=1\n\n[[source.price]]\nitem_rule='Fixture Attuned Weapons'\nquantity=1\n",
-        );
-    });
+    let ours = fixture::database(|_| {});
     let scratch = tempfile::tempdir().unwrap();
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
     let source = scratch.path().join("source");
@@ -2288,8 +2279,8 @@ fn vendor_prices_survive_both_xml_builds() {
         [
             ("vendor_currency", "planar-shard", 10, 0),
             ("item_list", "fixture-trade-items", 2, 1),
-            ("ingredient", "thunder-forged-dwarven-ingot", 2, 2),
-            ("item", "acrobats-ring", 1, 3),
+            ("ingredient", "test-upgrade-token", 3, 2),
+            ("item", "ethereal-great-crossbow", 1, 3),
             ("item_rule", "fixture-attuned-weapons", 1, 4),
         ]
     );

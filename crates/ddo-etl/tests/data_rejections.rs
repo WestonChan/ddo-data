@@ -18,7 +18,7 @@ fn crafting_row_error(rows: &str) -> String {
 
 #[test]
 fn item_rule_files_reject_invalid_conditions() {
-    let path = "packs/shared/crafting/test-upgrade-altar/item-rules/fixture-attuned-weapons.toml";
+    let path = "packs/shared/item-rules/fixture-attuned-weapons.toml";
     for (condition, expected) in [
         ("category=[]", "needs at least one value"),
         ("category=['Weapons']", "CHECK constraint"),
@@ -325,7 +325,7 @@ fn vendor_item_prices_resolve_names_and_report_unmatched_variants() {
     let db = fixture::database(|root| fixture::append_to_file(input_file(root, VENDOR_ITEM), item_price));
     let accepted = db
         .query_row(
-            "SELECT item.name,cost.quantity FROM vendor_offer_costs cost JOIN items item ON item.id=cost.item_id",
+            "SELECT item.name,cost.quantity FROM vendor_offer_costs cost JOIN items item ON item.id=cost.item_id WHERE item.name='Acrobat''s Ring'",
             [],
             |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
         )
@@ -1066,21 +1066,9 @@ fn missing_cost_definitions_follow_the_export_placement() {
                 let definition_slug = definition_name.to_ascii_lowercase().replace(' ', "-");
                 let mut referring_path = system_path.to_string();
                 if owner == "recipe" || owner == "shared" {
-                    std::fs::remove_file(input_file(
-                        root,
-                        "packs/shared/crafting/test-upgrade-altar/item-rules/fixture-attuned-weapons.toml",
-                    ))
-                    .unwrap();
-                    let path = input_file(root, system_path);
-                    let original = std::fs::read_to_string(&path).unwrap();
-                    std::fs::write(
-                        path,
-                        original.replace(
-                            "item_rule = \"Fixture Attuned Weapons\"",
-                            &format!("{kind} = {definition_name:?}"),
-                        ),
-                    )
-                    .unwrap();
+                    fixture::append_to_file(input_file(root, system_path), format!(
+                        "\n[[recipe]]\noption='Missing definition recipe'\ntier='any'\n[[recipe.ingredient]]\n{kind}={definition_name:?}\nquantity=1\n"
+                    ));
                 } else if owner == "recipe_group" {
                     fixture::append_to_file(input_file(root, system_path), format!(
                         "\n[[recipe_group]]\nname='Missing definition group'\n[[recipe_group.cost]]\ntier='any'\n{kind}={definition_name:?}\nquantity=1\n"

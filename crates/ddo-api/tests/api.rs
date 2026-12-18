@@ -1,6 +1,7 @@
 use common::input_file;
 
 mod common;
+mod costs;
 
 use axum::body::Body;
 use axum::http::{header, StatusCode};
@@ -4401,7 +4402,7 @@ async fn cost_definitions_describe_fixture_lists_and_rules_once() {
             assert_eq!(member[field], item[field]);
         }
     }
-    assert_eq!(vendor["item_rules"], serde_json::json!([]));
+    assert_eq!(vendor["item_rules"], system["item_rules"]);
 }
 
 fn cost_definition_fixture_path(test_name: &str, additional: usize) -> PathBuf {
@@ -8095,11 +8096,21 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
         db.query_row("SELECT id FROM vendor_currencies WHERE slug='planar-shard'", [], |row| row.get(0)).unwrap();
     let list_id: i64 =
         db.query_row("SELECT id FROM item_lists WHERE slug='fixture-trade-items'", [], |row| row.get(0)).unwrap();
+    let ingredient_id: i64 = db
+        .query_row("SELECT id FROM crafting_ingredients WHERE slug='test-upgrade-token'", [], |row| row.get(0))
+        .unwrap();
+    let item_id: i64 =
+        db.query_row("SELECT id FROM items WHERE slug='ethereal-great-crossbow'", [], |row| row.get(0)).unwrap();
+    let rule_id: i64 =
+        db.query_row("SELECT id FROM item_rules WHERE slug='fixture-attuned-weapons'", [], |row| row.get(0)).unwrap();
     assert_eq!(
         vendor_source["price"],
         serde_json::json!([
             {"kind":"vendor_currency","name":"Planar Shard","id":currency_id,"slug":"planar-shard","quantity":10},
             {"kind":"item_list","name":"Fixture Trade Items","id":list_id,"slug":"fixture-trade-items","quantity":2},
+            {"kind":"ingredient","name":"Test Upgrade Token","id":ingredient_id,"slug":"test-upgrade-token","quantity":3},
+            {"kind":"item","name":"Ethereal Great Crossbow","id":item_id,"slug":"ethereal-great-crossbow","quantity":1},
+            {"kind":"item_rule","name":"Fixture Attuned Weapons","id":rule_id,"slug":"fixture-attuned-weapons","quantity":1},
         ])
     );
     assert_eq!(vendor_source["price"], items[0]["price"]);

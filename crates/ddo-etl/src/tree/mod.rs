@@ -997,18 +997,8 @@ mod tests {
             .unwrap()
         };
         assert_eq!(vocabulary_count(&second_with_new_item), vocabulary_count(&without_new_item) + 1);
-        let priced_item_path = walkdir::WalkDir::new(&copied_root)
-            .into_iter()
-            .map(Result::unwrap)
-            .filter(|entry| {
-                entry.file_type().is_file() && entry.path().extension().is_some_and(|extension| extension == "toml")
-            })
-            .map(|entry| entry.into_path())
-            .find(|path| {
-                std::fs::read_to_string(path)
-                    .is_ok_and(|contents| contents.starts_with("name = \"Alabaster of the Twelve\""))
-            })
-            .unwrap();
+        let priced_item_path =
+            crate::input_paths::input_file(&copied_root, "packs/shared/gear/alabaster-of-the-twelve.toml");
         let mut priced_item: super::kinds::ItemFile =
             toml::from_str(&std::fs::read_to_string(&priced_item_path).unwrap()).unwrap();
         let offer = priced_item.source.iter_mut().find(|source| source.kind == "vendor").unwrap();
@@ -1023,6 +1013,21 @@ mod tests {
                 crate::vendor_prices::VendorPrice {
                     item_list: Some("Fixture Trade Items".to_string()),
                     quantity: 2,
+                    ..Default::default()
+                },
+                crate::vendor_prices::VendorPrice {
+                    ingredient: Some("Test Upgrade Token".to_string()),
+                    quantity: 3,
+                    ..Default::default()
+                },
+                crate::vendor_prices::VendorPrice {
+                    item: Some("Ethereal Great Crossbow".to_string()),
+                    quantity: 1,
+                    ..Default::default()
+                },
+                crate::vendor_prices::VendorPrice {
+                    item_rule: Some("Fixture Attuned Weapons".to_string()),
+                    quantity: 1,
                     ..Default::default()
                 },
             ]

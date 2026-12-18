@@ -38,3 +38,15 @@ quantity = 10
 [[source.price]]
 item_list = "Fixture Trade Items"
 quantity = 2
+
+[[source.price]]
+ingredient = "Test Upgrade Token"
+quantity = 3
+
+[[source.price]]
+item = "Ethereal Great Crossbow"
+quantity = 1
+
+[[source.price]]
+item_rule = "Fixture Attuned Weapons"
+quantity = 1
