@@ -9,7 +9,7 @@ export PATH="/opt/homebrew/opt/rustup/bin:$PATH"   # cargo is keg-only on the ma
 cargo test --workspace
 cargo xtask dev --port 8089          # Build and watch authored data; retain the last good API on failed rebuilds
 cargo xtask verify                  # Format, lint, workspace tests and release build with logs and a JSON report
-cargo lint                          # clippy -D warnings, the data-file checks (schemas, templates, column coverage, citation fields), the API contract and scale guards (list-parameter docs, pack query count, the vocabulary-filter contract), redirect expiry against today's date, then the no-comments check; what CI runs
+cargo lint                          # retired mapper identifiers, clippy -D warnings, the data-file checks (citation fields, column coverage, field names, stat homes, redirect expiry against today's date, unpopulated columns, then schema and template drift), the API contract and scale guards (list-parameter docs, pack query count, the vocabulary-filter contract), then the no-comments check; what CI runs
 cargo fmt --all --check
 cargo xtask no-comments --fix       # strip every comment and doc comment
 cargo xtask refresh-examples        # rebuild crates/ddo-api/docs/examples/v1 from a build of data/ (or --db PATH)
