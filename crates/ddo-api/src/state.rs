@@ -114,3 +114,29 @@ fn open_read_only_db(db_path: &Path) -> Result<Connection> {
     db.execute_batch("PRAGMA query_only = 1;")?;
     Ok(db)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sqlite_build_disables_global_memory_tracking() {
+        let scratch = tempfile::tempdir().unwrap();
+        let db_path = scratch.path().join("compile-options.db");
+        Connection::open(&db_path).unwrap().close().unwrap();
+        let db = open_read_only_db(&db_path).unwrap();
+        let compile_options: Vec<String> = db
+            .prepare("PRAGMA compile_options")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+
+        assert!(
+            !compile_options.iter().any(|option| option == "ENABLE_MEMORY_MANAGEMENT")
+                && compile_options.iter().any(|option| option == "DEFAULT_MEMSTATUS=0"),
+            "SQLite must omit ENABLE_MEMORY_MANAGEMENT and set DEFAULT_MEMSTATUS=0: {compile_options:?}"
+        );
+    }
+}

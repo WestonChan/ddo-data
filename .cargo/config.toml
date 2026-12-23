@@ -1,3 +1,6 @@
 [alias]
 xtask = "run -q -p xtask --"
 lint = "xtask lint"
+
+[env]
+LIBSQLITE3_FLAGS = "-USQLITE_ENABLE_MEMORY_MANAGEMENT -DSQLITE_DEFAULT_MEMSTATUS=0"
