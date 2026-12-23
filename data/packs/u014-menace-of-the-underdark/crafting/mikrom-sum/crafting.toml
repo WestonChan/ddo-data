@@ -116,6 +116,10 @@ option = "Agony, the Knife in the Dark: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
 
+[[recipe.upgrade]]
+item = "Agony, the Knife in the Dark"
+option = "Planar Conflux"
+
 [[recipe.ingredient]]
 item = "Agony, the Knife in the Dark"
 quantity = 1
@@ -126,6 +130,10 @@ option = "Agony, the Knife in the Dark: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Agony, the Knife in the Dark"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Agony, the Knife in the Dark"
 quantity = 1
@@ -135,6 +143,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Hemorrhagi
 option = "Agony, the Knife in the Dark: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Agony, the Knife in the Dark"
+option = "Phlebotomizing"
 
 [[recipe.ingredient]]
 item = "Agony, the Knife in the Dark"
@@ -147,6 +159,10 @@ option = "Agony, the Knife in the Dark: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Agony, the Knife in the Dark"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Agony, the Knife in the Dark"
 quantity = 1
@@ -156,6 +172,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Antipode, Fist of the Horizon: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Antipode, Fist of the Horizon"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Antipode, Fist of the Horizon"
@@ -167,6 +187,10 @@ option = "Antipode, Fist of the Horizon: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Antipode, Fist of the Horizon"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Antipode, Fist of the Horizon"
 quantity = 1
@@ -176,6 +200,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 
 option = "Antipode, Fist of the Horizon: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Antipode, Fist of the Horizon"
+option = "Adds 0.5[W] Base Damage"
 
 [[recipe.ingredient]]
 item = "Antipode, Fist of the Horizon"
@@ -188,6 +216,10 @@ option = "Antipode, Fist of the Horizon: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Antipode, Fist of the Horizon"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Antipode, Fist of the Horizon"
 quantity = 1
@@ -197,6 +229,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Balizarde, Protector of the King: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Balizarde, Protector of the King"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Balizarde, Protector of the King"
@@ -208,6 +244,10 @@ option = "Balizarde, Protector of the King: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Balizarde, Protector of the King"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Balizarde, Protector of the King"
 quantity = 1
@@ -217,6 +257,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Hemorrhagi
 option = "Balizarde, Protector of the King: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Balizarde, Protector of the King"
+option = "Phlebotomizing"
 
 [[recipe.ingredient]]
 item = "Balizarde, Protector of the King"
@@ -229,6 +273,10 @@ option = "Balizarde, Protector of the King: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Balizarde, Protector of the King"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Balizarde, Protector of the King"
 quantity = 1
@@ -238,6 +286,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Breach, The Dividing Blade: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Breach, The Dividing Blade"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Breach, The Dividing Blade"
@@ -249,6 +301,10 @@ option = "Breach, The Dividing Blade: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Breach, The Dividing Blade"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Breach, The Dividing Blade"
 quantity = 1
@@ -258,6 +314,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Shrieking 
 option = "Breach, The Dividing Blade: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Breach, The Dividing Blade"
+option = "Wailing"
 
 [[recipe.ingredient]]
 item = "Breach, The Dividing Blade"
@@ -270,6 +330,10 @@ option = "Breach, The Dividing Blade: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Breach, The Dividing Blade"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Breach, The Dividing Blade"
 quantity = 1
@@ -279,6 +343,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Celestia, Brightest Star of Day: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Celestia, Brightest Star of Day"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Celestia, Brightest Star of Day"
@@ -290,6 +358,10 @@ option = "Celestia, Brightest Star of Day: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Celestia, Brightest Star of Day"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Celestia, Brightest Star of Day"
 quantity = 1
@@ -299,6 +371,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds Banis
 option = "Celestia, Brightest Star of Day: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Celestia, Brightest Star of Day"
+option = "Adds Banishing"
 
 [[recipe.ingredient]]
 item = "Celestia, Brightest Star of Day"
@@ -311,6 +387,10 @@ option = "Celestia, Brightest Star of Day: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Celestia, Brightest Star of Day"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Celestia, Brightest Star of Day"
 quantity = 1
@@ -320,6 +400,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Cleaver, Hewer of Suffering: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Cleaver, Hewer of Suffering"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Cleaver, Hewer of Suffering"
@@ -331,6 +415,10 @@ option = "Cleaver, Hewer of Suffering: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Cleaver, Hewer of Suffering"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Cleaver, Hewer of Suffering"
 quantity = 1
@@ -340,6 +428,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Hemorrhagi
 option = "Cleaver, Hewer of Suffering: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Cleaver, Hewer of Suffering"
+option = "Phlebotomizing"
 
 [[recipe.ingredient]]
 item = "Cleaver, Hewer of Suffering"
@@ -352,6 +444,10 @@ option = "Cleaver, Hewer of Suffering: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Cleaver, Hewer of Suffering"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Cleaver, Hewer of Suffering"
 quantity = 1
@@ -361,6 +457,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Mornh, Hammer of the Mountains: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Mornh, Hammer of the Mountains"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Mornh, Hammer of the Mountains"
@@ -372,6 +472,10 @@ option = "Mornh, Hammer of the Mountains: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Mornh, Hammer of the Mountains"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Mornh, Hammer of the Mountains"
 quantity = 1
@@ -381,6 +485,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 
 option = "Mornh, Hammer of the Mountains: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Mornh, Hammer of the Mountains"
+option = "Adds +0.5[W]"
 
 [[recipe.ingredient]]
 item = "Mornh, Hammer of the Mountains"
@@ -393,6 +501,10 @@ option = "Mornh, Hammer of the Mountains: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Mornh, Hammer of the Mountains"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Mornh, Hammer of the Mountains"
 quantity = 1
@@ -402,6 +514,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Needle, Quill-slinger: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Needle, Quill-slinger"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Needle, Quill-slinger"
@@ -413,6 +529,10 @@ option = "Needle, Quill-slinger: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Needle, Quill-slinger"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Needle, Quill-slinger"
 quantity = 1
@@ -422,6 +542,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Hemorrhagi
 option = "Needle, Quill-slinger: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Needle, Quill-slinger"
+option = "Phlebotomizing"
 
 [[recipe.ingredient]]
 item = "Needle, Quill-slinger"
@@ -434,6 +558,10 @@ option = "Needle, Quill-slinger: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Needle, Quill-slinger"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Needle, Quill-slinger"
 quantity = 1
@@ -443,6 +571,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Nightmare, the Fallen Moon: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Nightmare, the Fallen Moon"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Nightmare, the Fallen Moon"
@@ -454,6 +586,10 @@ option = "Nightmare, the Fallen Moon: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Nightmare, the Fallen Moon"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Nightmare, the Fallen Moon"
 quantity = 1
@@ -463,6 +599,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 
 option = "Nightmare, the Fallen Moon: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Nightmare, the Fallen Moon"
+option = "Adds +0.5[W] Dice Multiplier"
 
 [[recipe.ingredient]]
 item = "Nightmare, the Fallen Moon"
@@ -475,6 +615,10 @@ option = "Nightmare, the Fallen Moon: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Nightmare, the Fallen Moon"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Nightmare, the Fallen Moon"
 quantity = 1
@@ -484,6 +628,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Pinion, Cloud-piercer: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Pinion, Cloud-piercer"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Pinion, Cloud-piercer"
@@ -495,6 +643,10 @@ option = "Pinion, Cloud-piercer: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Pinion, Cloud-piercer"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Pinion, Cloud-piercer"
 quantity = 1
@@ -504,6 +656,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Shrieking 
 option = "Pinion, Cloud-piercer: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Pinion, Cloud-piercer"
+option = "Wailing"
 
 [[recipe.ingredient]]
 item = "Pinion, Cloud-piercer"
@@ -516,6 +672,10 @@ option = "Pinion, Cloud-piercer: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Pinion, Cloud-piercer"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Pinion, Cloud-piercer"
 quantity = 1
@@ -525,6 +685,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Sireth, Spear of the Sky: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Sireth, Spear of the Sky"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Sireth, Spear of the Sky"
@@ -536,6 +700,10 @@ option = "Sireth, Spear of the Sky: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Sireth, Spear of the Sky"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Sireth, Spear of the Sky"
 quantity = 1
@@ -545,6 +713,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 
 option = "Sireth, Spear of the Sky: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Sireth, Spear of the Sky"
+option = "Adds 0.5[W] Weapon dice multiplier"
 
 [[recipe.ingredient]]
 item = "Sireth, Spear of the Sky"
@@ -557,6 +729,10 @@ option = "Sireth, Spear of the Sky: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Sireth, Spear of the Sky"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Sireth, Spear of the Sky"
 quantity = 1
@@ -566,6 +742,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Tinah, Sword of the Sea: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Tinah, Sword of the Sea"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Tinah, Sword of the Sea"
@@ -577,6 +757,10 @@ option = "Tinah, Sword of the Sea: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Tinah, Sword of the Sea"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Tinah, Sword of the Sea"
 quantity = 1
@@ -586,6 +770,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds +0.5 
 option = "Tinah, Sword of the Sea: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Tinah, Sword of the Sea"
+option = "+0.5[W] Weapon Dice"
 
 [[recipe.ingredient]]
 item = "Tinah, Sword of the Sea"
@@ -598,6 +786,10 @@ option = "Tinah, Sword of the Sea: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
 
+[[recipe.upgrade]]
+item = "Tinah, Sword of the Sea"
+option = "Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Tinah, Sword of the Sea"
 quantity = 1
@@ -607,6 +799,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 1: Adds Plana
 option = "Twilight, Element of Magic: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "Planar Conflux"
 
 [[recipe.ingredient]]
 item = "Twilight, Element of Magic"
@@ -618,6 +814,10 @@ option = "Twilight, Element of Magic: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Twilight, Element of Magic"
 quantity = 1
@@ -627,6 +827,34 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 3: Adds one +
 option = "Twilight, Element of Magic: Attuned by Heroism Tier 3"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 3"
+
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "Combustion +120"
+
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "Corrosion +120"
+
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "Devotion +120"
+
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "Glaciation +120"
+
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "Magnetism +120"
+
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "Nullification +120"
+
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "Radiance +120"
 
 [[recipe.ingredient]]
 item = "Twilight, Element of Magic"
@@ -638,6 +866,10 @@ note = "Caught in the Web weapon upgrade, Attuned by Heroism: Tier 4: Adds a Red
 option = "Twilight, Element of Magic: Attuned by Heroism Tier 4"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 4"
+
+[[recipe.upgrade]]
+item = "Twilight, Element of Magic"
+option = "Red Augment Slot"
 
 [[recipe.ingredient]]
 item = "Twilight, Element of Magic"
@@ -919,6 +1151,10 @@ option = "Amaunator's Blessing: Stone Heart"
 tier = "epic"
 recipe_group = "Armor upgrade"
 
+[[recipe.upgrade]]
+item = "Stone Heart"
+option = "Adds Amaunator's Blessing Set bonus"
+
 [[recipe.ingredient]]
 item = "Stone Heart"
 quantity = 1
@@ -932,6 +1168,10 @@ note = "Upgrades Terrorweb Chitin Breastplate to join the Eveningstar Commendati
 option = "Amaunator's Blessing: Terrorweb Chitin Breastplate"
 tier = "epic"
 recipe_group = "Armor upgrade"
+
+[[recipe.upgrade]]
+item = "Terrorweb Chitin Breastplate"
+option = "Adds Amaunator's Blessing"
 
 [[recipe.ingredient]]
 item = "Terrorweb Chitin Breastplate"
@@ -947,6 +1187,10 @@ option = "Battle Arcanist: Stone Heart"
 tier = "epic"
 recipe_group = "Armor upgrade"
 
+[[recipe.upgrade]]
+item = "Stone Heart"
+option = "Adds the Battle Arcanist Set bonus"
+
 [[recipe.ingredient]]
 item = "Stone Heart"
 quantity = 1
@@ -960,6 +1204,10 @@ note = "Upgrades Spidersilk Robes to join the Eveningstar Commendation item set 
 option = "Battle Arcanist: Spidersilk Robes"
 tier = "epic"
 recipe_group = "Armor upgrade"
+
+[[recipe.upgrade]]
+item = "Spidersilk Robes"
+option = "Adds the Battle Arcanist Set bonus"
 
 [[recipe.ingredient]]
 item = "Spidersilk Robes"
@@ -975,6 +1223,10 @@ option = "Way of the Sun Soul: Stone Heart"
 tier = "epic"
 recipe_group = "Armor upgrade"
 
+[[recipe.upgrade]]
+item = "Stone Heart"
+option = "Adds the Way of the Sun Soul Set bonus"
+
 [[recipe.ingredient]]
 item = "Stone Heart"
 quantity = 1
@@ -988,6 +1240,10 @@ note = "Upgrades Spider-spun Caparison to join the Eveningstar Commendation item
 option = "Way of the Sun Soul: Spider-spun Caparison"
 tier = "epic"
 recipe_group = "Armor upgrade"
+
+[[recipe.upgrade]]
+item = "Spider-spun Caparison"
+option = "Adds the Way of the Sun Soul Set bonus"
 
 [[recipe.ingredient]]
 item = "Spider-spun Caparison"
@@ -1003,6 +1259,10 @@ option = "Woodsman's Guile: Stone Heart"
 tier = "epic"
 recipe_group = "Armor upgrade"
 
+[[recipe.upgrade]]
+item = "Stone Heart"
+option = "Adds Woodsman's Guile Set bonus"
+
 [[recipe.ingredient]]
 item = "Stone Heart"
 quantity = 1
@@ -1016,6 +1276,10 @@ note = "Upgrades Hide of the Goristro to join the Eveningstar Commendation item 
 option = "Woodsman's Guile: Hide of the Goristro"
 tier = "epic"
 recipe_group = "Armor upgrade"
+
+[[recipe.upgrade]]
+item = "Hide of the Goristro"
+option = "Adds the Woodsman's Guile Set bonus"
 
 [[recipe.ingredient]]
 item = "Hide of the Goristro"
@@ -1031,6 +1295,10 @@ option = "Knight's Loyalty: Stone Heart"
 tier = "epic"
 recipe_group = "Armor upgrade"
 
+[[recipe.upgrade]]
+item = "Stone Heart"
+option = "Adds Knight's Loyalty Set bonus"
+
 [[recipe.ingredient]]
 item = "Stone Heart"
 quantity = 1
@@ -1045,6 +1313,10 @@ option = "Knight's Loyalty: Terrorweb Chitin Breastplate"
 tier = "epic"
 recipe_group = "Armor upgrade"
 
+[[recipe.upgrade]]
+item = "Terrorweb Chitin Breastplate"
+option = "Adds Knight's Loyalty"
+
 [[recipe.ingredient]]
 item = "Terrorweb Chitin Breastplate"
 quantity = 1
@@ -1058,6 +1330,10 @@ note = "Upgrades Embrace of the Spider Queen to join the Eveningstar Commendatio
 option = "Knight's Loyalty: Embrace of the Spider Queen"
 tier = "epic"
 recipe_group = "Armor upgrade"
+
+[[recipe.upgrade]]
+item = "Embrace of the Spider Queen"
+option = "Adds the Knight's Loyalty Set bonus"
 
 [[recipe.ingredient]]
 item = "Embrace of the Spider Queen"

@@ -443,6 +443,10 @@ option = "Death's Touch upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
 
+[[recipe.upgrade]]
+item = "Death's Touch"
+option = "Adds Unholy Burst and Necromancy Focus II"
+
 [[recipe.ingredient]]
 item = "Death's Touch"
 quantity = 1
@@ -455,6 +459,10 @@ Kama. Effects lost: none listed. Effects gained: Lesser Vampirism."""
 option = "Dream Edge upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
+
+[[recipe.upgrade]]
+item = "Dream Edge"
+option = "Adds Lesser Vampirism"
 
 [[recipe.ingredient]]
 item = "Dream Edge"
@@ -469,6 +477,10 @@ option = "Elocator's Habiliment upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
 
+[[recipe.upgrade]]
+item = "Elocator's Habiliment"
+option = "Adds Greater Nimbleness"
+
 [[recipe.ingredient]]
 item = "Elocator's Habiliment"
 quantity = 1
@@ -481,6 +493,10 @@ Gloves. Effects lost: none listed. Effects gained: Reconstruction +84, Repair Lo
 option = "Gloves of Titan's Grip upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
+
+[[recipe.upgrade]]
+item = "Gloves of Titan's Grip"
+option = "Adds Reconstruction +84, Repair Lore V and Repair Systems"
 
 [[recipe.ingredient]]
 item = "Gloves of Titan's Grip"
@@ -495,6 +511,10 @@ option = "Light and Darkness upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
 
+[[recipe.upgrade]]
+item = "Light and Darkness"
+option = "Adds DR 5/Epic, Bashing"
+
 [[recipe.ingredient]]
 item = "Light and Darkness"
 quantity = 1
@@ -507,6 +527,10 @@ Docent. Effects lost: Improved False Life. Effects gained: Superior False Life, 
 option = "Quorforged Docent of Battle upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
+
+[[recipe.upgrade]]
+item = "Quorforged Docent of Battle"
+option = "Adds Superior False Life and Vitality +20"
 
 [[recipe.ingredient]]
 item = "Quorforged Docent of Battle"
@@ -521,6 +545,9 @@ option = "Rahl's Might upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
 
+[[recipe.upgrade]]
+item = "Rahl's Might"
+
 [[recipe.ingredient]]
 item = "Rahl's Might"
 quantity = 1
@@ -533,6 +560,10 @@ Robe. Effects lost: Evocation Focus I, Fire Lore III. Effects gained: Evocation 
 option = "Regalia of the Phoenix upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
+
+[[recipe.upgrade]]
+item = "Regalia of the Phoenix"
+option = "Upgrades to Evocation Focus II and Fire Lore V"
 
 [[recipe.ingredient]]
 item = "Regalia of the Phoenix"
@@ -547,6 +578,10 @@ option = "Terror upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
 
+[[recipe.upgrade]]
+item = "Terror"
+option = "Adds intimidate +15 and Deception"
+
 [[recipe.ingredient]]
 item = "Terror"
 quantity = 1
@@ -559,6 +594,10 @@ Quarterstaff. Effects lost: none listed. Effects gained: Holy."""
 option = "Dreamspitter upgrade"
 tier = "heroic"
 recipe_group = "Suppressed Power"
+
+[[recipe.upgrade]]
+item = "Dreamspitter"
+option = "Adds Holy"
 
 [[recipe.ingredient]]
 item = "Dreamspitter"

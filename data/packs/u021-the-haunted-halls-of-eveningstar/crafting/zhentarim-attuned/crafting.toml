@@ -52,6 +52,10 @@ option = "Lantern Ring upgrade"
 tier = "epic"
 recipe_group = "Zhentarim Attuned"
 
+[[recipe.upgrade]]
+item = "Lantern Ring"
+option = "Adds Radiance Lore VIII, a stronger Radiant Glory and a Green Augment slot"
+
 [[recipe.ingredient]]
 item = "Lantern Ring"
 quantity = 1
@@ -62,6 +66,10 @@ note = "Upgrades Libram of Silver Magic (Orb; +8 Orb Bonus, Insightful Potency +
 option = "Libram of Silver Magic upgrade"
 tier = "epic"
 recipe_group = "Zhentarim Attuned"
+
+[[recipe.upgrade]]
+item = "Libram of Silver Magic"
+option = "+11 Orb Bonus, Insightful Spell Lore II, Intelligence +11, Charisma +11 and an Orange Augment slot"
 
 [[recipe.ingredient]]
 item = "Libram of Silver Magic"
@@ -74,6 +82,10 @@ option = "Magestar upgrade"
 tier = "epic"
 recipe_group = "Zhentarim Attuned"
 
+[[recipe.upgrade]]
+item = "Magestar"
+option = "Magestar Absorption increases to 10 charges and adds a Green augment slot"
+
 [[recipe.ingredient]]
 item = "Magestar"
 quantity = 1
@@ -85,6 +97,10 @@ option = "Manual of Stealthy Pilfering upgrade"
 tier = "epic"
 recipe_group = "Zhentarim Attuned"
 
+[[recipe.upgrade]]
+item = "Manual of Stealthy Pilfering"
+option = "Good Luck +3, Exceptional Bonus for Dex/Int to +6 and UMD +5"
+
 [[recipe.ingredient]]
 item = "Manual of Stealthy Pilfering"
 quantity = 1
@@ -94,6 +110,10 @@ note = "Upgrades Necklace of Mystic Eidolons (Necklace; Eidolon Summons, Ghostly
 option = "Necklace of Mystic Eidolons upgrade"
 tier = "epic"
 recipe_group = "Zhentarim Attuned"
+
+[[recipe.upgrade]]
+item = "Necklace of Mystic Eidolons"
+option = "Faster Eidolon Summons, Insightful Dex/Con +4 and Augment Summoning"
 
 [[recipe.ingredient]]
 item = "Necklace of Mystic Eidolons"
@@ -105,6 +125,10 @@ note = "Upgrades Purple Dragon Shield (Tower Shield; +8 Enhancement Bonus, Const
 option = "Purple Dragon Shield upgrade"
 tier = "epic"
 recipe_group = "Zhentarim Attuned"
+
+[[recipe.upgrade]]
+item = "Purple Dragon Shield"
+option = "Adds +8 Orb Bonus and a Purple Augment slot"
 
 [[recipe.ingredient]]
 item = "Purple Dragon Shield"

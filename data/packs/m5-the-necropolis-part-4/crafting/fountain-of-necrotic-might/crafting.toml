@@ -108,6 +108,10 @@ option = "Breeze upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
 
+[[recipe.upgrade]]
+item = "Breeze"
+option = "Adds Greater Sirocco and Greater Telekinetic"
+
 [[recipe.ingredient]]
 item = "Breeze"
 quantity = 1
@@ -117,6 +121,10 @@ note = "Upgrades Circle of Hatred (Ring; Harm (3 Charges), Intimidate +15, Resis
 option = "Circle of Hatred upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
+
+[[recipe.upgrade]]
+item = "Circle of Hatred"
+option = "Harm - 5 Charges per day, Incite 30%"
 
 [[recipe.ingredient]]
 item = "Circle of Hatred"
@@ -128,6 +136,10 @@ option = "Deific Diadem upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
 
+[[recipe.upgrade]]
+item = "Deific Diadem"
+option = "Adds Evocation Focus +2 and Increases Lesser Height Charges to 5"
+
 [[recipe.ingredient]]
 item = "Deific Diadem"
 quantity = 1
@@ -137,6 +149,10 @@ note = "Upgrades Enduring Conviction (Longsword; Absolute Law, Greater Good, Evi
 option = "Enduring Conviction upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
+
+[[recipe.upgrade]]
+item = "Enduring Conviction"
+option = "Greater Evil Outsider Bane"
 
 [[recipe.ingredient]]
 item = "Enduring Conviction"
@@ -148,6 +164,10 @@ option = "Litany of the Dead upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
 
+[[recipe.upgrade]]
+item = "Litany of the Dead"
+option = "Removes Taint of Evil"
+
 [[recipe.ingredient]]
 item = "Litany of the Dead"
 quantity = 1
@@ -157,6 +177,10 @@ note = "Upgrades Noxious Embers (Necklace; Lesser Maximize (3 Charges), Combusti
 option = "Noxious Embers upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
+
+[[recipe.upgrade]]
+item = "Noxious Embers"
+option = "Lesser maximize get 5 charges and Spell Lore VI"
 
 [[recipe.ingredient]]
 item = "Noxious Embers"
@@ -168,6 +192,10 @@ option = "Purging the Pantheon upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
 
+[[recipe.upgrade]]
+item = "Purging the Pantheon"
+option = "Quell 5 Charges and Fortification 100%"
+
 [[recipe.ingredient]]
 item = "Purging the Pantheon"
 quantity = 1
@@ -177,6 +205,10 @@ note = "Upgrades Quiver of Alacrity (Quiver; Ranged Alacrity 10%, Capacity 1,500
 option = "Quiver of Alacrity upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
+
+[[recipe.upgrade]]
+item = "Quiver of Alacrity"
+option = "Adds Striding 30%"
 
 [[recipe.ingredient]]
 item = "Quiver of Alacrity"
@@ -188,6 +220,10 @@ option = "Shroud of the Abbot upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
 
+[[recipe.upgrade]]
+item = "Shroud of the Abbot"
+option = "Light resistance +30 and adds Lesser Arcane Augmentation IX"
+
 [[recipe.ingredient]]
 item = "Shroud of the Abbot"
 quantity = 1
@@ -197,6 +233,10 @@ note = "Upgrades Staff of the Petitioner (Quarterstaff; Power Store, Enchantment
 option = "Staff of the Petitioner upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
+
+[[recipe.upgrade]]
+item = "Staff of the Petitioner"
+option = "Adds Potency +48 and Spellcasting Implement +15"
 
 [[recipe.ingredient]]
 item = "Staff of the Petitioner"
@@ -208,6 +248,10 @@ option = "Unwavering Ardency upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
 
+[[recipe.upgrade]]
+item = "Unwavering Ardency"
+option = "Adds Blinding Embers"
+
 [[recipe.ingredient]]
 item = "Unwavering Ardency"
 quantity = 1
@@ -218,6 +262,10 @@ option = "Vile Blasphemy upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
 
+[[recipe.upgrade]]
+item = "Vile Blasphemy"
+option = "Power Drain is now 3 charges and adds Greater Dispelling Guard"
+
 [[recipe.ingredient]]
 item = "Vile Blasphemy"
 quantity = 1
@@ -227,6 +275,10 @@ note = "Upgrades Wretched Twilight (Cloak; Ghostly, Nullification +72, Stealth S
 option = "Wretched Twilight upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Black Abbot)"
+
+[[recipe.upgrade]]
+item = "Wretched Twilight"
+option = "Void Lore V and Sneak Attack Bonus +5"
 
 [[recipe.ingredient]]
 item = "Wretched Twilight"

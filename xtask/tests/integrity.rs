@@ -3883,3 +3883,61 @@ fn litany_of_the_dead_carries_its_taint_and_offers_only_its_removal() {
         .unwrap();
     assert_eq!((taint_links, choices), (1, vec!["Removes Taint of Evil".to_owned()]));
 }
+
+#[test]
+fn authored_upgrade_links_cover_the_seven_systems_that_already_state_their_items() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    let counts = db
+        .prepare(
+            "SELECT system.name, COUNT(*),
+                    (SELECT COUNT(*) FROM crafting_recipe_upgrade_options choice
+                     JOIN crafting_recipes chosen ON chosen.id = choice.recipe_id
+                     WHERE chosen.system_id = system.id)
+             FROM crafting_recipe_upgrades upgrade
+             JOIN crafting_recipes recipe ON recipe.id = upgrade.recipe_id
+             JOIN crafting_systems system ON system.id = recipe.system_id
+             WHERE system.name IN ('Dusty Old Treasure of Crystal Cove', 'Fountain of Necrotic Might', 'Mikrom Sum',
+                 'Stormreaver Monument', 'Suppressed Power', 'Vaults of the Artificers', 'Zhentarim Attuned')
+             GROUP BY system.id ORDER BY system.name",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, i64>(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    let expected = [
+        ("Dusty Old Treasure of Crystal Cove", 132, 132),
+        ("Fountain of Necrotic Might", 13, 13),
+        ("Mikrom Sum", 63, 69),
+        ("Stormreaver Monument", 36, 36),
+        ("Suppressed Power", 10, 9),
+        ("Vaults of the Artificers", 224, 224),
+        ("Zhentarim Attuned", 6, 6),
+    ]
+    .map(|(system, upgrades, options)| (system.to_owned(), upgrades, options));
+    assert_eq!(counts, expected);
+}
+
+#[test]
+fn authored_vaults_and_crystal_cove_upgrade_links_name_the_item_their_recipe_is_for() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    let links = db
+        .prepare(
+            "SELECT recipe.option, item.name || ' ' || recipe_group.name
+             FROM crafting_recipe_upgrades upgrade
+             JOIN crafting_recipes recipe ON recipe.id = upgrade.recipe_id
+             JOIN crafting_recipe_groups recipe_group ON recipe_group.id = recipe.recipe_group_id
+             JOIN crafting_systems system ON system.id = recipe.system_id
+             JOIN items item ON item.id = upgrade.item_id
+             WHERE system.name IN ('Dusty Old Treasure of Crystal Cove', 'Vaults of the Artificers')",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(links.len(), 356);
+    for (recipe, item_and_tier) in links {
+        assert_eq!(recipe, item_and_tier);
+    }
+}

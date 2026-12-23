@@ -181,6 +181,10 @@ option = "Amulet of the Stormreaver upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
 
+[[recipe.upgrade]]
+item = "Amulet of the Stormreaver"
+option = "Superior Lightning Resistance"
+
 [[recipe.ingredient]]
 item = "Amulet of the Stormreaver"
 quantity = 1
@@ -190,6 +194,10 @@ note = "Upgrades Cloudburst (Greatsword; Shocking Burst, Cloudburst) in place: g
 option = "Cloudburst upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
+
+[[recipe.upgrade]]
+item = "Cloudburst"
+option = "Lightning Strike"
 
 [[recipe.ingredient]]
 item = "Cloudburst"
@@ -201,6 +209,10 @@ option = "Dreamspitter upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
 
+[[recipe.upgrade]]
+item = "Dreamspitter"
+option = "Adds Force Burst"
+
 [[recipe.ingredient]]
 item = "Dreamspitter"
 quantity = 1
@@ -210,6 +222,10 @@ note = "Upgrades Gauntlets of Eternity (Gloves; Heal +13, Repair +13, Devotion +
 option = "Gauntlets of Eternity upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
+
+[[recipe.upgrade]]
+item = "Gauntlets of Eternity"
+option = "Heal +15, Repair +15, Devotion +72"
 
 [[recipe.ingredient]]
 item = "Gauntlets of Eternity"
@@ -221,6 +237,10 @@ option = "Head of Good Fortune upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
 
+[[recipe.upgrade]]
+item = "Head of Good Fortune"
+option = "Fortification +100% and Dodge +4%"
+
 [[recipe.ingredient]]
 item = "Head of Good Fortune"
 quantity = 1
@@ -230,6 +250,10 @@ note = "Upgrades Madstone Boots (Boots; Dexterity +4, Potency +48, Striding +20%
 option = "Madstone Boots upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
+
+[[recipe.upgrade]]
+item = "Madstone Boots"
+option = "Dexterity +6, Potency +52, Striding 30%"
 
 [[recipe.ingredient]]
 item = "Madstone Boots"
@@ -241,6 +265,10 @@ option = "Madstone Shield upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
 
+[[recipe.upgrade]]
+item = "Madstone Shield"
+option = "Adds Improved Bashing, Adds Shield Bashing +10%"
+
 [[recipe.ingredient]]
 item = "Madstone Shield"
 quantity = 1
@@ -250,6 +278,10 @@ note = "Upgrades Ring of Lies (Ring; Charisma +6, Diplomacy +10, Bluff +10, Hagg
 option = "Ring of Lies upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
+
+[[recipe.upgrade]]
+item = "Ring of Lies"
+option = "Adds +2 Exceptional Charisma Skills and Improved Deception"
 
 [[recipe.ingredient]]
 item = "Ring of Lies"
@@ -261,6 +293,10 @@ option = "Stormreaver's Napkin upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
 
+[[recipe.upgrade]]
+item = "Stormreaver's Napkin"
+option = "Adds Spell Penetration II"
+
 [[recipe.ingredient]]
 item = "Stormreaver's Napkin"
 quantity = 1
@@ -270,6 +306,10 @@ note = "Upgrades Tenderizer (Morningstar; Increased base dice 1d10, Adamantine, 
 option = "Tenderizer upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
+
+[[recipe.upgrade]]
+item = "Tenderizer"
+option = "Adds Bone Breaking and Spikes"
 
 [[recipe.ingredient]]
 item = "Tenderizer"
@@ -281,6 +321,10 @@ option = "Treason upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
 
+[[recipe.upgrade]]
+item = "Treason"
+option = "Adds Sneak Attack Bonus +4 and Armor Piercing 15%"
+
 [[recipe.ingredient]]
 item = "Treason"
 quantity = 1
@@ -290,6 +334,10 @@ note = "Upgrades Ventilated Bracers (Bracers; Armor Bonus +6, Enhanced Disable D
 option = "Ventilated Bracers upgrade"
 tier = "heroic"
 recipe_group = "Upgradeable Item (Stormreaver)"
+
+[[recipe.upgrade]]
+item = "Ventilated Bracers"
+option = "Armor Bonus +7, Enhance Disable Device +5 and Enhanced Open Lock +5"
 
 [[recipe.ingredient]]
 item = "Ventilated Bracers"
@@ -304,6 +352,10 @@ option = "Braisingstar: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
 
+[[recipe.upgrade]]
+item = "Braisingstar"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Braisingstar"
 quantity = 1
@@ -316,6 +368,10 @@ The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 C
 option = "Dreampiercer: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Dreampiercer"
+option = "+8 Enhancement Bonus"
 
 [[recipe.ingredient]]
 item = "Dreampiercer"
@@ -330,6 +386,10 @@ option = "Rebellion: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
 
+[[recipe.upgrade]]
+item = "Rebellion"
+option = "+8 Enhancement Bonus"
+
 [[recipe.ingredient]]
 item = "Rebellion"
 quantity = 1
@@ -342,6 +402,10 @@ The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 C
 option = "Skybreaker, Hand of the Stormreaver: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Skybreaker, Hand of the Stormreaver"
+option = "+8 Enhancement Bonus and The Reaver's Quest"
 
 [[recipe.ingredient]]
 item = "Skybreaker, Hand of the Stormreaver"
@@ -357,6 +421,10 @@ option = "Gauntlets of Immortality: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
 
+[[recipe.upgrade]]
+item = "Gauntlets of Immortality"
+option = "Adds a Yellow Augment Slot"
+
 [[recipe.ingredient]]
 item = "Gauntlets of Immortality"
 quantity = 1
@@ -370,6 +438,10 @@ The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 C
 option = "Halcyon Boots: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Halcyon Boots"
+option = "Yellow Augment Slot"
 
 [[recipe.ingredient]]
 item = "Halcyon Boots"
@@ -385,6 +457,10 @@ option = "Idol of Fortune: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
 
+[[recipe.upgrade]]
+item = "Idol of Fortune"
+option = "Yellow Augment Slot"
+
 [[recipe.ingredient]]
 item = "Idol of Fortune"
 quantity = 1
@@ -398,6 +474,10 @@ The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 C
 option = "Pendant of the Stormreaver: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Pendant of the Stormreaver"
+option = "Adds a Yellow Augment Slot"
 
 [[recipe.ingredient]]
 item = "Pendant of the Stormreaver"
@@ -413,6 +493,10 @@ option = "Ring of Deceit: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
 
+[[recipe.upgrade]]
+item = "Ring of Deceit"
+option = "Yellow Augment Slot"
+
 [[recipe.ingredient]]
 item = "Ring of Deceit"
 quantity = 1
@@ -426,6 +510,10 @@ The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 C
 option = "Stormreaver's Tablecloth: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Stormreaver's Tablecloth"
+option = "Yellow Augment Slot"
 
 [[recipe.ingredient]]
 item = "Stormreaver's Tablecloth"
@@ -441,6 +529,10 @@ option = "Ventilated Armbands: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
 
+[[recipe.upgrade]]
+item = "Ventilated Armbands"
+option = "Yellow Augment Slot"
+
 [[recipe.ingredient]]
 item = "Ventilated Armbands"
 quantity = 1
@@ -453,6 +545,10 @@ The Fall of Truth items. Epic Normal items can be upgraded twice (Tier 1 for 5 C
 option = "Madstone Aegis: Attuned by Heroism Tier 1"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 1"
+
+[[recipe.upgrade]]
+item = "Madstone Aegis"
+option = "Shield Bonus +21, Blocking DR 16/- and +8 Enhancement Bonus"
 
 [[recipe.ingredient]]
 item = "Madstone Aegis"
@@ -467,6 +563,10 @@ option = "Braisingstar: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Braisingstar"
+option = "Conflagrating"
+
 [[recipe.ingredient]]
 item = "Braisingstar"
 quantity = 1
@@ -479,6 +579,10 @@ Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Har
 option = "Dreampiercer: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
+
+[[recipe.upgrade]]
+item = "Dreampiercer"
+option = "Supreme Good"
 
 [[recipe.ingredient]]
 item = "Dreampiercer"
@@ -494,6 +598,10 @@ option = "Gauntlets of Immortality: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Gauntlets of Immortality"
+option = "Adds a Colorless Augment Slot"
+
 [[recipe.ingredient]]
 item = "Gauntlets of Immortality"
 quantity = 1
@@ -507,6 +615,10 @@ Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Har
 option = "Halcyon Boots: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
+
+[[recipe.upgrade]]
+item = "Halcyon Boots"
+option = "Colorless Augment Slot"
 
 [[recipe.ingredient]]
 item = "Halcyon Boots"
@@ -522,6 +634,10 @@ option = "Ring of Deceit: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Ring of Deceit"
+option = "Colorless Augment Slot"
+
 [[recipe.ingredient]]
 item = "Ring of Deceit"
 quantity = 1
@@ -534,6 +650,10 @@ Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Har
 option = "Idol of Fortune: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
+
+[[recipe.upgrade]]
+item = "Idol of Fortune"
+option = "Good Luck +3"
 
 [[recipe.ingredient]]
 item = "Idol of Fortune"
@@ -549,6 +669,10 @@ option = "Madstone Aegis: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Madstone Aegis"
+option = "Blue Augment Slot"
+
 [[recipe.ingredient]]
 item = "Madstone Aegis"
 quantity = 1
@@ -561,6 +685,10 @@ Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Har
 option = "Pendant of the Stormreaver: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
+
+[[recipe.upgrade]]
+item = "Pendant of the Stormreaver"
+option = "Adds Electric Resistance +50"
 
 [[recipe.ingredient]]
 item = "Pendant of the Stormreaver"
@@ -576,6 +704,10 @@ option = "Skybreaker, Hand of the Stormreaver: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Skybreaker, Hand of the Stormreaver"
+option = "Adds Reaver's Fate and a Red Augment Slot"
+
 [[recipe.ingredient]]
 item = "Skybreaker, Hand of the Stormreaver"
 quantity = 1
@@ -588,6 +720,10 @@ Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Har
 option = "Stormreaver's Tablecloth: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
+
+[[recipe.upgrade]]
+item = "Stormreaver's Tablecloth"
+option = "Adds Spell Penetration III"
 
 [[recipe.ingredient]]
 item = "Stormreaver's Tablecloth"
@@ -602,6 +738,10 @@ option = "Ventilated Armbands: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
 
+[[recipe.upgrade]]
+item = "Ventilated Armbands"
+option = "Adds Whirlwind Ward"
+
 [[recipe.ingredient]]
 item = "Ventilated Armbands"
 quantity = 1
@@ -614,6 +754,10 @@ Epic Normal items need Tier 1 first (5 Commendations), then Tier 2 (7). Epic Har
 option = "Rebellion: Attuned by Heroism Tier 2"
 tier = "epic"
 recipe_group = "Attuned by Heroism: Tier 2"
+
+[[recipe.upgrade]]
+item = "Rebellion"
+option = "Armor-Piercing - 20%"
 
 [[recipe.ingredient]]
 item = "Rebellion"
