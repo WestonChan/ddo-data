@@ -41,8 +41,8 @@
     "sentient_gems": 14,
     "set_bonus_tier_effects": 990,
     "set_bonuses": 328,
-    "socket_option_effects": 903,
-    "socket_option_sets": 524,
+    "socket_option_effects": 913,
+    "socket_option_sets": 533,
     "sources": 9503,
     "spells": 710,
     "starter_items": 174,
@@ -53,7 +53,7 @@
     "wiki_quests": 4
   },
   "dataset": {
-    "built_at": "2026-12-06T07:22:14Z",
+    "built_at": "2026-12-23T02:54:22Z",
     "upstream_sha": "dfd96c44a44167655e46c278db1b7d3ed76b281b"
   },
   "schema_version": 52

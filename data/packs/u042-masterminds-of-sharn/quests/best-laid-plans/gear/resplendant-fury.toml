@@ -31,8 +31,17 @@ value = 9
 [[effect]]
 name = "Coalesced Flame"
 
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "label"
+upstream = "crafting: variant ability"
+reason = "The item's screenshot (https://images.ddowiki.com/Resplendant_Fury.png) and typed list call this upgrade Nearly Finished, a Cannith Reforging Station choice and not a random roll."
+url = "https://ddowiki.com/page/Item:Resplendant_Fury"
+read = "2026-12-22"
+qualifier = 'option "Insightful Charisma +3"'
+
 [[socket]]
-slot = "crafting: variant ability"
+slot = "crafting: nearly finished"
 set = "Resplendant Fury"
 
 [[socket]]

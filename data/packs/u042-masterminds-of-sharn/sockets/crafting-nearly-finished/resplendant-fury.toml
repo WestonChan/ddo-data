@@ -1,4 +1,4 @@
-label = "crafting: variant ability"
+label = "crafting: nearly finished"
 name = "Resplendant Fury"
 
 [[option]]
@@ -60,3 +60,9 @@ bonus_type = "Insight"
 effect = "Wisdom"
 effect_type = "AbilityBonus"
 targets = ["Wisdom"]
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Nearly_Finished"
+read = "2026-12-22"
+note = "Typed table only; no page shows a screenshot of the finished orb. Resplendant Fury and Stygian Wrath each offer Insightful Charisma, Wisdom or Intelligence +3, and the page says each recipe gives one effect of your choice. Both item pages list the same three under Nearly Finished. The page notes that most effect values, especially heroic, need to be verified."

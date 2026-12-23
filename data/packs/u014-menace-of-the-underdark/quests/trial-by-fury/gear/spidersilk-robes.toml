@@ -57,6 +57,7 @@ set = "Spidersilk Robes"
 
 [[socket]]
 slot = "crafting: upgrade"
+set = "Spidersilk Robes"
 
 [[source]]
 chest = "shufarix chest"

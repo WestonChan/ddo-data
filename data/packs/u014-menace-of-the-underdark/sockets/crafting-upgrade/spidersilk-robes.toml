@@ -1,0 +1,17 @@
+label = "crafting: upgrade"
+name = "Spidersilk Robes"
+
+[[option]]
+name = "Adds the Battle Arcanist Set bonus"
+description = "Adds the Battle Arcanist Set bonus"
+icon = "BattleArcanist"
+min_level = 22
+
+[[option.set]]
+set = "Battle Arcanist"
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Spidersilk_Robes"
+read = "2026-12-22"
+note = "Typed upgrade line and Notes only; the page has no screenshot of the upgraded armor. The one set it can join is Battle Arcanist, for 375 Purple Dragon Knights favor and 15 Commendation: War Wizards. The page mentions no added slot and no other change."

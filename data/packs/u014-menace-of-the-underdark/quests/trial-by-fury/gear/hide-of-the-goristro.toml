@@ -50,6 +50,7 @@ set = "Hide of the Goristro"
 
 [[socket]]
 slot = "crafting: upgrade"
+set = "Hide of the Goristro"
 
 [[source]]
 chest = "grulemith 's and hidden chest"

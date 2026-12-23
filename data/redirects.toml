@@ -3114,6 +3114,12 @@ since = "2026-11-24"
 
 [[redirect]]
 kind = "socket-option-sets"
+from = "crafting-variant-ability-resplendant-fury"
+to = "crafting-nearly-finished-resplendant-fury"
+since = "2026-12-22"
+
+[[redirect]]
+kind = "socket-option-sets"
 from = "upgrade-tier-2-3-combustion-scorched-bastard-sword"
 to = "upgrade-tier-2-toee-3-combustion-scorched-bastard-sword"
 since = "2026-11-24"

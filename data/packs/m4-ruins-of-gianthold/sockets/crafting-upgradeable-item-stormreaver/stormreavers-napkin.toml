@@ -1,0 +1,19 @@
+label = "crafting: upgradeable item (stormreaver)"
+name = "Stormreaver's Napkin"
+
+[[option]]
+name = "Adds Spell Penetration II"
+description = "Spell Penetration II: Passive: +2 Equipment bonus to Spell Penetration checks."
+icon = "Stormreaver"
+min_level = 13
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Spell Penetration II"
+value = 2
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Stormreaver%27s_Napkin"
+read = "2026-12-22"
+note = "Upgraded screenshot https://images.ddowiki.com/Stormreaver%27s_Napkin_%28upgraded%29.png: gains Spell Penetration II, +2 Equipment; Intelligence +6 and Spell Focus I stay. One outcome, no slot and no set. The typed list agrees."

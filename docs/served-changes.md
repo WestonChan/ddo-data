@@ -1,5 +1,21 @@
 # V9 data files served changes
 
+## Eleven items offer their crafting upgrade (2026-12-22)
+
+This closes WestonChan/ddo-data#128. These items had a crafting slot with no options, or a slot of the wrong kind. The schema and the response shapes do not change.
+
+- **Nine items' upgrade slots now serve one option each**, from nine new option sets:
+  - **Suppressed Power:** Gloves of Titan's Grip (Reconstruction +84, Repair Lore V, Repair Systems) and Regalia of the Phoenix (Evocation Focus II, Fire Lore V).
+  - **Armor upgrade (Mikrom Sum):** Embrace of the Spider Queen (Knight's Loyalty), Hide of the Goristro (Woodsman's Guile), Spider-spun Caparison (Way of the Sun Soul) and Spidersilk Robes (Battle Arcanist). Each armor joins only that set.
+  - **Upgradeable Item (Stormreaver Monument):** Stormreaver's Napkin (Spell Penetration II).
+  - **Zhentarim Attuned:** Lantern Ring (Radiance Lore VIII, Radiant Glory at 3 to 18, a Green slot) and Libram of Silver Magic (+11 Orb Bonus, Insightful Spell Lore II, Intelligence and Charisma +11, an Orange slot).
+- **Resplendant Fury and Stygian Wrath (level 15) carry `crafting: nearly finished`, not `crafting: variant ability`.** Their Insightful Charisma, Intelligence and Wisdom +3 move from the item's `random_effects[]` to its `crafting_slots[]`, since the player chooses one.
+- **One option set slug redirects for a year:** `crafting-variant-ability-resplendant-fury` to `crafting-nearly-finished-resplendant-fury`.
+- **Two effects are described and not linked:** Repair Systems, which has no effect entry and no stated amount, and the upgraded Radiant Glory, whose effect entry holds the 2 to 12 of the base ring.
+- **The five new options with effects serve `modifiers: []`.** Modifiers hold Maetrim's own rows and he has none for these upgrades, so read their stats from `effects[]`.
+- **The options serve no cost yet.** Their recipes are linked by WestonChan/ddo-data#112.
+- **Rahl's Might still offers no option.** The effect it rolled when it dropped decides its upgrade, which an option cannot express; that is left to WestonChan/ddo-data#72.
+
 ## A rejected bonus type echoes the whole bonus value (2026-12-22)
 
 This closes WestonChan/ddo-data#95.

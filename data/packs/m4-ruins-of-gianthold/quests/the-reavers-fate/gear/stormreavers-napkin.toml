@@ -31,6 +31,7 @@ qualifier = "crafting: upgradeable item (stormreaver)"
 
 [[socket]]
 slot = "crafting: upgradeable item (stormreaver)"
+set = "Stormreaver's Napkin"
 
 [[source]]
 chest = "raid warded chest"

@@ -1,0 +1,27 @@
+label = "crafting: suppressed power"
+name = "Regalia of the Phoenix"
+
+[[option]]
+name = "Upgrades to Evocation Focus II and Fire Lore V"
+description = """
+Evocation Focus II: Passive: +2 Equipment bonus to the DC to resist your Evocation spells.
+Fire Lore V: Passive: Your Fire spells gain a +15% Equipment bonus to their
+chance to critical hit."""
+icon = "Upgrade"
+min_level = 18
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Evocation Focus"
+value = 2
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Fire Lore"
+value = 15
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Regalia_of_the_Phoenix"
+read = "2026-12-22"
+note = "Unsuppressed screenshot https://images.ddowiki.com/Regalia_of_the_Phoenix_%28unsuppressed%29.png: Evocation Focus I becomes II (+2) and Fire Lore III becomes V (+15%); Combustion, Feather Falling and the Greater Inferno clicky stay. One outcome, no slot and no set. The typed list agrees."

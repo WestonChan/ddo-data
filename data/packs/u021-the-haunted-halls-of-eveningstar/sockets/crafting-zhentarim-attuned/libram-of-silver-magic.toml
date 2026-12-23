@@ -1,0 +1,45 @@
+label = "crafting: zhentarim attuned"
+name = "Libram of Silver Magic"
+
+[[option]]
+name = "+11 Orb Bonus, Insightful Spell Lore II, Intelligence +11, Charisma +11 and an Orange Augment slot"
+description = """
++11 Orb Bonus: While this orb is equipped and you are actively blocking, you
+gain a +11 Orb bonus to all saving throws, as well as Acid, Cold, Electric, Fire,
+and Sonic resistances.
+Insightful Spell Lore II: Passive: All of your spells gain a +2% Insight bonus to
+their chance to critical hit.
+Intelligence +11: Passive: +11 Enhancement bonus to Intelligence.
+Charisma +11: Passive: +11 Enhancement bonus to Charisma.
+Adds an Orange Augment slot"""
+icon = "Upgrade"
+min_level = 26
+
+[[option.effect]]
+bonus_type = "Orb"
+effect = "Orb Bonus"
+value = 11
+
+[[option.effect]]
+bonus_type = "Insight"
+effect = "Spell Lore II"
+value = 2
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Intelligence"
+value = 11
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Charisma"
+value = 11
+
+[[option.grant]]
+slot = "orange"
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Libram_of_Silver_Magic"
+read = "2026-12-22"
+note = "Upgraded screenshot https://images.ddowiki.com/Libram_of_Silver_Magic_%28Upgraded%29.png: +11 Orb Bonus, Insightful Spell Lore II, Intelligence +11, Charisma +11 and an Orange slot; Insightful Potency +10 and Spellcraft +20 stay. One outcome, no set. The screenshot still prints the +8 Orb Bonus beside +11, where the typed list has +11 replacing it; both are Orb bonuses, so only +11 counts."

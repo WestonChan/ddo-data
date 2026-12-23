@@ -80,6 +80,7 @@ set = "Embrace of the Spider Queen"
 
 [[socket]]
 slot = "crafting: upgrade"
+set = "Embrace of the Spider Queen"
 
 [[source]]
 chest = "end chest"

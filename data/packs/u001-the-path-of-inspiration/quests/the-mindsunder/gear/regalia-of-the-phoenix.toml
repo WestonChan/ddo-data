@@ -64,6 +64,7 @@ qualifier = "crafting: suppressed power"
 
 [[socket]]
 slot = "crafting: suppressed power"
+set = "Regalia of the Phoenix"
 
 [[source]]
 chest = "disc locked optional end chest"

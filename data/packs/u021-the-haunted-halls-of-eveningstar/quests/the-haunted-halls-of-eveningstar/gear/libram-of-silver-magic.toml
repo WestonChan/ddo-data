@@ -50,6 +50,7 @@ qualifier = "crafting: zhentarim attuned"
 
 [[socket]]
 slot = "crafting: zhentarim attuned"
+set = "Libram of Silver Magic"
 
 [[source]]
 chest = "miior or dragon chest"

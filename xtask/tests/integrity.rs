@@ -527,7 +527,7 @@ fn crafting_system_item_facts_match_the_recorded_table() {
         ("lost-purpose", 1, 1, 1, 0, 44),
         ("mikrom-sum", 1, 1, 1, 0, 29),
         ("nearly-complete", 1, 1, 1, 0, 150),
-        ("nearly-finished", 1, 1, 1, 0, 63),
+        ("nearly-finished", 1, 1, 1, 0, 65),
         ("nebula-fragment-crafting", 1, 1, 1, 0, 15),
         ("reaper-forge", 0, 1, 1, 1, 0),
         ("restored-dragoncraft-armor", 1, 0, 1, 0, 5),

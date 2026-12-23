@@ -1,0 +1,27 @@
+label = "crafting: zhentarim attuned"
+name = "Lantern Ring"
+
+[[option]]
+name = "Adds Radiance Lore VIII, a stronger Radiant Glory and a Green Augment slot"
+description = """
+Radiance Lore VIII: Passive: Your Light and Alignment spells gain a +18% Equipment
+bonus to their chance to critical hit.
+Radiant Glory: On Harmful Spellcast: Do an additional 3 to 18 Light damage, up
+from 2 to 12. This effect scales with Light Spell Power. Cooldown: 1 second.
+Adds a Green Augment slot"""
+icon = "Upgrade"
+min_level = 26
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Radiance Lore"
+value = 18
+
+[[option.grant]]
+slot = "green"
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Lantern_Ring"
+read = "2026-12-22"
+note = "Upgraded screenshot https://images.ddowiki.com/Lantern_Ring_%28Upgraded%29.png: gains Radiance Lore VIII (+18%) and a Green slot, and Radiant Glory goes from 2 to 12 to 3 to 18 Light damage; Radiance, Insightful Wisdom +2 and the Colorless slot stay. One outcome, no set. The typed list agrees."

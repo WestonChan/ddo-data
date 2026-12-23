@@ -1,0 +1,28 @@
+label = "crafting: suppressed power"
+name = "Gloves of Titan's Grip"
+
+[[option]]
+name = "Adds Reconstruction +84, Repair Lore V and Repair Systems"
+description = """
+Reconstruction: Passive: +84 Equipment bonus to Repair and Rust Spell Power.
+Repair Lore V: Passive: Your Repair and Rust spells gain a +15% Equipment bonus
+to their chance to critical hit.
+Repair Systems: This item gradually repairs constructs and living constructs."""
+icon = "Upgrade"
+min_level = 18
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Reconstruction"
+value = 84
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Repair Lore"
+value = 15
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Gloves_of_Titan%27s_Grip"
+read = "2026-12-22"
+note = "Unsuppressed screenshot https://images.ddowiki.com/Gloves_of_Titan%27s_Grip_%28unsuppressed%29.png: gains Reconstruction +84, Repair Lore V (+15%) and Repair Systems, whose line gives no amount; Strength +6 and the Titan's Grip clicky stay. One outcome, no slot and no set. The typed list agrees."

@@ -36,6 +36,7 @@ slot = "colorless"
 
 [[socket]]
 slot = "crafting: zhentarim attuned"
+set = "Lantern Ring"
 
 [[source]]
 chest = "fallen giant or dragon chest"
