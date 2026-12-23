@@ -1772,7 +1772,7 @@ async fn effect_filter_matches_families_ladders_and_typed_stats() {
     }
     let (status, _, unknown_type) = get("/v1/items?bonus=Strength%3ANotAType").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert!(unknown_type["error"].as_str().unwrap().contains("NotAType"));
+    assert_eq!(unknown_type["error"], r#"unknown bonus "Strength:NotAType""#);
 
     let (status, _, canonical) = get("/v1/items?bonus=Constitution%3AInsight").await;
     assert_eq!(status, StatusCode::OK, "{canonical}");
@@ -1783,6 +1783,33 @@ async fn effect_filter_matches_families_ladders_and_typed_stats() {
     let (status, _, unknown_slot) = get("/v1/items?slot=Bogus").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert!(unknown_slot["error"].as_str().unwrap().contains("slot"));
+}
+
+#[tokio::test]
+async fn bonus_filter_rejections_echo_the_whole_trimmed_value_on_every_route() {
+    let mut mismatches = Vec::new();
+    for route in [
+        "/v1/items",
+        "/v1/augments",
+        "/v1/random-effects",
+        "/v1/crafting-systems/nearly-finished/options",
+        "/v1/crafting-systems/nearly-finished/augments",
+    ] {
+        for (encoded_bonus, expected_error) in [
+            ("Strength%3ANotAType", r#"unknown bonus "Strength:NotAType""#),
+            ("%20Strength%3ANotAType%20", r#"unknown bonus "Strength:NotAType""#),
+            ("Strength%3A", r#"unknown bonus "Strength:""#),
+            ("NotAStat%3AEnhancement", r#"unknown bonus "NotAStat:Enhancement""#),
+            ("NotAStat", r#"unknown bonus "NotAStat""#),
+        ] {
+            let path = format!("{route}?bonus={encoded_bonus}");
+            let (status, _, rejection) = get(&path).await;
+            if status != StatusCode::BAD_REQUEST || rejection["error"] != expected_error {
+                mismatches.push(format!("{path}: expected 400 {expected_error}, got {status} {rejection}"));
+            }
+        }
+    }
+    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
 }
 
 #[tokio::test]

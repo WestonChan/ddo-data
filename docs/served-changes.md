@@ -1,5 +1,16 @@
 # V9 data files served changes
 
+## A rejected bonus type echoes the whole bonus value (2026-12-22)
+
+This closes WestonChan/ddo-data#95.
+
+**What a consumer has to handle:**
+
+- A `bonus=Strength:Nope` request still returns 400, but its error text changes from `unknown bonus type "Nope"` to `unknown bonus "Strength:Nope"`. The quoted value is trimmed, and nothing follows the closing quote.
+- This applies to `/v1/items`, `/v1/augments`, `/v1/random-effects`, `/v1/crafting-systems/{slug}/options` and `/v1/crafting-systems/{slug}/augments`.
+
+No schema or data change.
+
 ## A cost line says which items it accepts, and an item's slots come in three kinds (schema 52, 2026-12-06)
 
 This closes WestonChan/ddo-data#105. A recipe cost and a vendor price are one kind of line, and a line can accept an ingredient, one named item, any of a named list of items, or any item matching a rule; a vendor price can also accept a currency. A crafting system's steps are recipe groups, each recipe serves its whole cost, and a crafted item names its making recipes or its own reason for having none. An item's slots are served by kind (augment sockets, crafting slots, random effects), each kind's choices come from a list route, and a slot offers only its own choices. Compared with `main` at `452925f69`, including its DDOBuilder import and Stormreaver corrections.

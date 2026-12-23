@@ -121,6 +121,7 @@ pub(super) struct EffectMatch {
 
 impl EffectMatch {
     fn resolve(db: &Connection, name: &str) -> Result<Self, ApiError> {
+        let unknown_bonus = || ApiError::BadRequest(format!("unknown bonus {name:?}"));
         let (stat_name, type_name) = name.split_once(':').map_or((name, None), |(stat, kind)| (stat, Some(kind)));
         let resolved = resolve_effect_name(db, stat_name)?;
         let (stat_id, group_id) = match &resolved {
@@ -134,12 +135,12 @@ impl EffectMatch {
         let type_id = match type_name {
             Some(type_name) => {
                 if stat_id.is_none() {
-                    return Err(ApiError::BadRequest(format!("unknown bonus {name:?}")));
+                    return Err(unknown_bonus());
                 }
                 Some(
                 db.query_row("SELECT id FROM bonus_types WHERE name = ?1 UNION SELECT bonus_type_id FROM bonus_type_aliases WHERE name = ?1", [type_name], |row| row.get::<_, i64>(0))
                     .optional()?
-                    .ok_or_else(|| ApiError::BadRequest(format!("unknown bonus type {type_name:?}")))?,
+                    .ok_or_else(unknown_bonus)?,
             )
             }
             None => None,
@@ -159,7 +160,7 @@ impl EffectMatch {
             Vec::new()
         };
         if stat_id.is_none() && family_ids.is_empty() {
-            return Err(ApiError::BadRequest(format!("unknown bonus {name:?}")));
+            return Err(unknown_bonus());
         }
         Ok(Self { stat_id, group_id, type_id, family_ids })
     }
