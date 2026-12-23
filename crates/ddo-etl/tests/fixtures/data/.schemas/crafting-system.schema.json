@@ -312,12 +312,6 @@
             "null"
           ]
         },
-        "set_option": {
-          "items": {
-            "$ref": "#/$defs/CraftingSystemRecipeSetOption"
-          },
-          "type": "array"
-        },
         "tier": {
           "type": "string"
         },
@@ -477,33 +471,6 @@
         "item_id"
       ],
       "x-table": "crafting_recipe_items"
-    },
-    "CraftingSystemRecipeSetOption": {
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "set": {
-          "type": "string"
-        },
-        "set_variant": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "set",
-        "name"
-      ],
-      "type": "object",
-      "x-columns": [
-        "recipe_id",
-        "option_id"
-      ],
-      "x-table": "crafting_recipe_set_options"
     },
     "CraftingSystemRecipeUpgrade": {
       "additionalProperties": false,

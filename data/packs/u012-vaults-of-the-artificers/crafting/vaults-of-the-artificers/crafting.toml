@@ -731,10 +731,6 @@ recipe_group = "Tier 2"
 item = "Blasting Chime (Level 11)"
 option = "Resonance +88, Sonic Lore +13% and Anthem"
 
-[[recipe.set_option]]
-set = "Blasting Chime (Level 11)"
-name = "Resonance +88, Sonic Lore +13% and Anthem"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -756,10 +752,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Blasting Chime (Level 11)"
 option = "Resonance +94, Sonic Lore +14%, Sonic Guard +4, Anthem and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Blasting Chime (Level 11)"
-name = "Resonance +94, Sonic Lore +14%, Sonic Guard +4, Anthem and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -804,10 +796,6 @@ recipe_group = "Tier 2"
 item = "Blasting Chime (Level 15)"
 option = "Resonance +102, Sonic Lore +15% and Anthem"
 
-[[recipe.set_option]]
-set = "Blasting Chime (Level 15)"
-name = "Resonance +102, Sonic Lore +15% and Anthem"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -829,10 +817,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Blasting Chime (Level 15)"
 option = "Resonance +108, Sonic Lore +16% and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Blasting Chime (Level 15)"
-name = "Resonance +108, Sonic Lore +16% and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -894,10 +878,6 @@ recipe_group = "Tier 2"
 item = "Blasting Chime (Level 7)"
 option = "Resonance +74, Sonic Lore +11% and Sonic Guard +3"
 
-[[recipe.set_option]]
-set = "Blasting Chime (Level 7)"
-name = "Resonance +74, Sonic Lore +11% and Sonic Guard +3"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -919,10 +899,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Blasting Chime (Level 7)"
 option = "Resonance +79, Sonic Lore +12% and Sonic Guard +3"
-
-[[recipe.set_option]]
-set = "Blasting Chime (Level 7)"
-name = "Resonance +79, Sonic Lore +12% and Sonic Guard +3"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -967,10 +943,6 @@ recipe_group = "Tier 2"
 item = "Bracers of Wind (level 11)"
 option = "Magnetism +88, Lightning Lore +13% and Dodge 7%"
 
-[[recipe.set_option]]
-set = "Bracers of Wind (level 11)"
-name = "Magnetism +88, Lightning Lore +13% and Dodge 7%"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -992,10 +964,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Bracers of Wind (level 11)"
 option = "Magnetism +94, Lightning Lore +14%, Dodge 8% and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Bracers of Wind (level 11)"
-name = "Magnetism +94, Lightning Lore +14%, Dodge 8% and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -1040,10 +1008,6 @@ recipe_group = "Tier 2"
 item = "Bracers of Wind (level 15)"
 option = "Magnetism +102, Lightning Lore +15%"
 
-[[recipe.set_option]]
-set = "Bracers of Wind (level 15)"
-name = "Magnetism +102, Lightning Lore +15%"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -1065,10 +1029,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Bracers of Wind (level 15)"
 option = "Magnetism +108, Lightning Lore +16%, Dodge 9% and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Bracers of Wind (level 15)"
-name = "Magnetism +108, Lightning Lore +16%, Dodge 9% and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -1130,10 +1090,6 @@ recipe_group = "Tier 2"
 item = "Bracers of Wind (level 7)"
 option = "Magnetism +74 and Lightning Lore +11%"
 
-[[recipe.set_option]]
-set = "Bracers of Wind (level 7)"
-name = "Magnetism +74 and Lightning Lore +11%"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -1155,10 +1111,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Bracers of Wind (level 7)"
 option = "Magnetism +79 and Lightning Lore +12% and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Bracers of Wind (level 7)"
-name = "Magnetism +79 and Lightning Lore +12% and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -1683,10 +1635,6 @@ recipe_group = "Tier 2"
 item = "Cloak of Flames (level 11)"
 option = "Combustion +88, Fire Lore +13%, Fire Absorption +22%"
 
-[[recipe.set_option]]
-set = "Cloak of Flames (level 11)"
-name = "Combustion +88, Fire Lore +13%, Fire Absorption +22%"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -1708,10 +1656,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cloak of Flames (level 11)"
 option = "Combustion +94, Fire Lore +14%, Fire Absorption +24% and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Cloak of Flames (level 11)"
-name = "Combustion +94, Fire Lore +14%, Fire Absorption +24% and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -1756,10 +1700,6 @@ recipe_group = "Tier 2"
 item = "Cloak of Flames (level 15)"
 option = "Combustion +102, Fire Absorption +25%, Fire Shield (Hot)"
 
-[[recipe.set_option]]
-set = "Cloak of Flames (level 15)"
-name = "Combustion +102, Fire Absorption +25%, Fire Shield (Hot)"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -1781,10 +1721,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cloak of Flames (level 15)"
 option = "Combustion +108, Fire Lore +16%, Fire Absorption +27% and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Cloak of Flames (level 15)"
-name = "Combustion +108, Fire Lore +16%, Fire Absorption +27% and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -1846,10 +1782,6 @@ recipe_group = "Tier 2"
 item = "Cloak of Flames (level 7)"
 option = "Combustion +74, Fire Lore +11%"
 
-[[recipe.set_option]]
-set = "Cloak of Flames (level 7)"
-name = "Combustion +74, Fire Lore +11%"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -1871,10 +1803,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cloak of Flames (level 7)"
 option = "Combustion +79, Fire Lore +12% and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Cloak of Flames (level 7)"
-name = "Combustion +79, Fire Lore +12% and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -1919,10 +1847,6 @@ recipe_group = "Tier 2"
 item = "Elemental Greataxe of Fire (level 12)"
 option = "+4 Enhancement Bonus and Cold Resistance 24"
 
-[[recipe.set_option]]
-set = "Elemental Greataxe of Fire (level 12)"
-name = "+4 Enhancement Bonus and Cold Resistance 24"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 600
@@ -1944,10 +1868,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Greataxe of Fire (level 12)"
 option = "Adds a Purple augment slot and Cold Resistance 26"
-
-[[recipe.set_option]]
-set = "Elemental Greataxe of Fire (level 12)"
-name = "Adds a Purple augment slot and Cold Resistance 26"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -1992,10 +1912,6 @@ recipe_group = "Tier 2"
 item = "Elemental Greataxe of Fire (level 16)"
 option = "+5 Enhancement Bonus and Cold Resistance 32"
 
-[[recipe.set_option]]
-set = "Elemental Greataxe of Fire (level 16)"
-name = "+5 Enhancement Bonus and Cold Resistance 32"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -2017,10 +1933,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Greataxe of Fire (level 16)"
 option = "Adds a Purple augment slot and Cold Resistance 35"
-
-[[recipe.set_option]]
-set = "Elemental Greataxe of Fire (level 16)"
-name = "Adds a Purple augment slot and Cold Resistance 35"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -2082,10 +1994,6 @@ recipe_group = "Tier 2"
 item = "Elemental Greataxe of Fire (level 8)"
 option = "+3 Enhancement Bonus and Cold Resistance 20"
 
-[[recipe.set_option]]
-set = "Elemental Greataxe of Fire (level 8)"
-name = "+3 Enhancement Bonus and Cold Resistance 20"
-
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
 quantity = 400
@@ -2107,10 +2015,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Greataxe of Fire (level 8)"
 option = "Adds a Purple augment slot and Cold Resistance 22"
-
-[[recipe.set_option]]
-set = "Elemental Greataxe of Fire (level 8)"
-name = "Adds a Purple augment slot and Cold Resistance 22"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -2155,10 +2059,6 @@ recipe_group = "Tier 2"
 item = "Elemental Khopesh of Water (level 12)"
 option = "+4 Enhancement Bonus and Fire Resistance 20"
 
-[[recipe.set_option]]
-set = "Elemental Khopesh of Water (level 12)"
-name = "+4 Enhancement Bonus and Fire Resistance 20"
-
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 400
@@ -2180,10 +2080,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Khopesh of Water (level 12)"
 option = "Adds a Purple augment slot and Fire Resistance 29"
-
-[[recipe.set_option]]
-set = "Elemental Khopesh of Water (level 12)"
-name = "Adds a Purple augment slot and Fire Resistance 29"
 
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
@@ -2228,10 +2124,6 @@ recipe_group = "Tier 2"
 item = "Elemental Khopesh of Water (level 16)"
 option = "+5 Enhancement Bonus and Fire Resistance 32"
 
-[[recipe.set_option]]
-set = "Elemental Khopesh of Water (level 16)"
-name = "+5 Enhancement Bonus and Fire Resistance 32"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -2253,10 +2145,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Khopesh of Water (level 16)"
 option = "Adds a Purple augment slot and Fire Resistance 35"
-
-[[recipe.set_option]]
-set = "Elemental Khopesh of Water (level 16)"
-name = "Adds a Purple augment slot and Fire Resistance 35"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -2318,10 +2206,6 @@ recipe_group = "Tier 2"
 item = "Elemental Khopesh of Water (level 8)"
 option = "+3 Enhancement Bonus and Fire Resistance 20"
 
-[[recipe.set_option]]
-set = "Elemental Khopesh of Water (level 8)"
-name = "+3 Enhancement Bonus and Fire Resistance 20"
-
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
 quantity = 400
@@ -2343,10 +2227,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Khopesh of Water (level 8)"
 option = "Adds a Purple augment slot and Fire Resistance 22"
-
-[[recipe.set_option]]
-set = "Elemental Khopesh of Water (level 8)"
-name = "Adds a Purple augment slot and Fire Resistance 22"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -2391,10 +2271,6 @@ recipe_group = "Tier 2"
 item = "Elemental Longbow of Earth (level 12)"
 option = "+4 Enhancement Bonus and Acid Resistance 24"
 
-[[recipe.set_option]]
-set = "Elemental Longbow of Earth (level 12)"
-name = "+4 Enhancement Bonus and Acid Resistance 24"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 600
@@ -2416,10 +2292,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Longbow of Earth (level 12)"
 option = "Adds a Purple augment slot and Acid Resistance 29"
-
-[[recipe.set_option]]
-set = "Elemental Longbow of Earth (level 12)"
-name = "Adds a Purple augment slot and Acid Resistance 29"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -2464,10 +2336,6 @@ recipe_group = "Tier 2"
 item = "Elemental Longbow of Earth (level 16)"
 option = "+5 Enhancement Bonus and Acid Resistance 32"
 
-[[recipe.set_option]]
-set = "Elemental Longbow of Earth (level 16)"
-name = "+5 Enhancement Bonus and Acid Resistance 32"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -2489,10 +2357,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Longbow of Earth (level 16)"
 option = "Adds a Purple augment slot and Acid Resistance 35"
-
-[[recipe.set_option]]
-set = "Elemental Longbow of Earth (level 16)"
-name = "Adds a Purple augment slot and Acid Resistance 35"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -2554,10 +2418,6 @@ recipe_group = "Tier 2"
 item = "Elemental Longbow of Earth (level 8)"
 option = "+3 Enhancement Bonus and Acid Resistance 20"
 
-[[recipe.set_option]]
-set = "Elemental Longbow of Earth (level 8)"
-name = "+3 Enhancement Bonus and Acid Resistance 20"
-
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
 quantity = 400
@@ -2579,10 +2439,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Longbow of Earth (level 8)"
 option = "Adds a Purple augment slot and Acid Resistance 22"
-
-[[recipe.set_option]]
-set = "Elemental Longbow of Earth (level 8)"
-name = "Adds a Purple augment slot and Acid Resistance 22"
 
 [[recipe.ingredient]]
 ingredient = "Illuminated Manuscript"
@@ -2627,10 +2483,6 @@ recipe_group = "Tier 2"
 item = "Elemental Rapier of Air (level 12)"
 option = "+4 Enhancement Bonus and Electric Resistance 26"
 
-[[recipe.set_option]]
-set = "Elemental Rapier of Air (level 12)"
-name = "+4 Enhancement Bonus and Electric Resistance 26"
-
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
 quantity = 600
@@ -2652,10 +2504,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Rapier of Air (level 12)"
 option = "Adds a Purple augment slot and Electric Resistance 29"
-
-[[recipe.set_option]]
-set = "Elemental Rapier of Air (level 12)"
-name = "Adds a Purple augment slot and Electric Resistance 29"
 
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
@@ -2700,10 +2548,6 @@ recipe_group = "Tier 2"
 item = "Elemental Rapier of Air (level 16)"
 option = "+5 Enhancement Bonus and Electric Resistance 32"
 
-[[recipe.set_option]]
-set = "Elemental Rapier of Air (level 16)"
-name = "+5 Enhancement Bonus and Electric Resistance 32"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -2725,10 +2569,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Rapier of Air (level 16)"
 option = "Adds a Purple augment slot and Electric Resistance 35"
-
-[[recipe.set_option]]
-set = "Elemental Rapier of Air (level 16)"
-name = "Adds a Purple augment slot and Electric Resistance 35"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -2790,10 +2630,6 @@ recipe_group = "Tier 2"
 item = "Elemental Rapier of Air (level 8)"
 option = "+3 Enhancement Bonus and Electric Resistance 24"
 
-[[recipe.set_option]]
-set = "Elemental Rapier of Air (level 8)"
-name = "+3 Enhancement Bonus and Electric Resistance 24"
-
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
 quantity = 400
@@ -2815,10 +2651,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Elemental Rapier of Air (level 8)"
 option = "Adds a Purple augment slot and Electric Resistance 22"
-
-[[recipe.set_option]]
-set = "Elemental Rapier of Air (level 8)"
-name = "Adds a Purple augment slot and Electric Resistance 22"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -2863,10 +2695,6 @@ recipe_group = "Tier 2"
 item = "Epic Blasting Chime"
 option = "Upgrades Sonic Lore to 17% and Resonance to 116 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Blasting Chime"
-name = "Upgrades Sonic Lore to 17% and Resonance to 116 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
 quantity = 600
@@ -2888,10 +2716,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Blasting Chime"
 option = "Upgrades Sonic Lore to 18% and Resonance to 122 and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Blasting Chime"
-name = "Upgrades Sonic Lore to 18% and Resonance to 122 and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -2940,10 +2764,6 @@ recipe_group = "Tier 2"
 item = "Epic Bracers of Wind"
 option = "Magnetism 116, Lightning Lore 17%, Dodge 10% and a Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Bracers of Wind"
-name = "Magnetism 116, Lightning Lore 17%, Dodge 10% and a Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Arcanaloth Scroll"
 quantity = 600
@@ -2965,10 +2785,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Bracers of Wind"
 option = "Magnetism 122, Lightning Lore 18%, Dodge 11% and a Green Augment slot"
-
-[[recipe.set_option]]
-set = "Epic Bracers of Wind"
-name = "Magnetism 122, Lightning Lore 18%, Dodge 11% and a Green Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Arcanaloth Scroll"
@@ -3143,10 +2959,6 @@ recipe_group = "Tier 2"
 item = "Epic Cloak of Flames"
 option = "Combustion 116, Fire Lore 17%, Fire Absorption 28% and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Cloak of Flames"
-name = "Combustion 116, Fire Lore 17%, Fire Absorption 28% and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
 quantity = 600
@@ -3168,10 +2980,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Cloak of Flames"
 option = "Combustion 122, Fire Lore 18%, Fire Absorption 30% and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Cloak of Flames"
-name = "Combustion 122, Fire Lore 18%, Fire Absorption 30% and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
@@ -3220,10 +3028,6 @@ recipe_group = "Tier 2"
 item = "Epic Elemental Greataxe of Fire"
 option = "+6 Enhancement Bonus, Cold Resistance 38 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Elemental Greataxe of Fire"
-name = "+6 Enhancement Bonus, Cold Resistance 38 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -3245,10 +3049,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Elemental Greataxe of Fire"
 option = "Cold Resistance 41 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Elemental Greataxe of Fire"
-name = "Cold Resistance 41 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -3297,10 +3097,6 @@ recipe_group = "Tier 2"
 item = "Epic Elemental Khopesh of Water"
 option = "+6 Enhancement Bonus, Fire Resistance 38 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Elemental Khopesh of Water"
-name = "+6 Enhancement Bonus, Fire Resistance 38 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -3322,10 +3118,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Elemental Khopesh of Water"
 option = "Fire Resistance 41 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Elemental Khopesh of Water"
-name = "Fire Resistance 41 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -3374,10 +3166,6 @@ recipe_group = "Tier 2"
 item = "Epic Elemental Longbow of Earth"
 option = "+6 Enhancement Bonus, Acid Resistance 38 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Elemental Longbow of Earth"
-name = "+6 Enhancement Bonus, Acid Resistance 38 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -3399,10 +3187,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Elemental Longbow of Earth"
 option = "Acid Resistance 41 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Elemental Longbow of Earth"
-name = "Acid Resistance 41 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -3451,10 +3235,6 @@ recipe_group = "Tier 2"
 item = "Epic Elemental Rapier of Air"
 option = "+6 Enhancement Bonus, Electric Resistance 38 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Elemental Rapier of Air"
-name = "+6 Enhancement Bonus, Electric Resistance 38 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -3476,10 +3256,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Elemental Rapier of Air"
 option = "Electric Resistance 41 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Elemental Rapier of Air"
-name = "Electric Resistance 41 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -3528,10 +3304,6 @@ recipe_group = "Tier 2"
 item = "Epic Frozen Tunic"
 option = "+8 Armor Bonus, Glaciation 116, Ice Lore 17% and Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Frozen Tunic"
-name = "+8 Armor Bonus, Glaciation 116, Ice Lore 17% and Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -3553,10 +3325,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Frozen Tunic"
 option = "Glaciation 122, Ice Lore 18% and Green Augment slot"
-
-[[recipe.set_option]]
-set = "Epic Frozen Tunic"
-name = "Glaciation 122, Ice Lore 18% and Green Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -3605,10 +3373,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Breastplate"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Breastplate"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
 quantity = 600
@@ -3630,10 +3394,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Breastplate"
 option = "Protection +9, Resistance +9, Negative Absorption 30%, Adds a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Breastplate"
-name = "Protection +9, Resistance +9, Negative Absorption 30%, Adds a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
@@ -3682,10 +3442,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Chain"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Breastplate"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
 quantity = 600
@@ -3707,10 +3463,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Chain"
 option = "Protection +9, Resistance +9, Negative Absorption 30%, Adds a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Breastplate"
-name = "Protection +9, Resistance +9, Negative Absorption 30%, Adds a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
@@ -3759,10 +3511,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Docent"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Breastplate"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
 quantity = 600
@@ -3784,10 +3532,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Docent"
 option = "Protection +9, Resistance +9, Negative Absorption 30%, Adds a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Breastplate"
-name = "Protection +9, Resistance +9, Negative Absorption 30%, Adds a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
@@ -3836,10 +3580,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Fullplate"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Breastplate"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
 quantity = 600
@@ -3861,10 +3601,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Fullplate"
 option = "Protection +9, Resistance +9, Negative Absorption 30%, Adds a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Breastplate"
-name = "Protection +9, Resistance +9, Negative Absorption 30%, Adds a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
@@ -3997,10 +3733,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Shortsword"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
 quantity = 600
@@ -4022,10 +3754,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Shortsword"
 option = "Adds Blinding Flash and a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "Adds Blinding Flash and a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -4095,10 +3823,6 @@ recipe_group = "Tier 2"
 item = "Epic Ring of Master Artifice"
 option = "Wizardry 206, Reconstruction 116, Repair Lore 17% and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Ring of Master Artifice"
-name = "Wizardry 206, Reconstruction 116, Repair Lore 17% and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Arcanaloth Scroll"
 quantity = 600
@@ -4120,10 +3844,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ring of Master Artifice"
 option = "Wizardry 220, Reconstruction 122, Repair Lore 18%, Repair Systems and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ring of Master Artifice"
-name = "Wizardry 220, Reconstruction 122, Repair Lore 18%, Repair Systems and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Arcanaloth Scroll"
@@ -4172,10 +3892,6 @@ recipe_group = "Tier 2"
 item = "Epic Ring of the Stalker"
 option = "Ghostly, Insightful Deception +4, Seeker 10 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Ring of the Stalker"
-name = "Ghostly, Insightful Deception +4, Seeker 10 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Arcanaloth Scroll"
 quantity = 600
@@ -4197,10 +3913,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ring of the Stalker"
 option = "Seeker 11, Deception 8 and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ring of the Stalker"
-name = "Seeker 11, Deception 8 and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Arcanaloth Scroll"
@@ -4249,10 +3961,6 @@ recipe_group = "Tier 2"
 item = "Epic Rock Boots"
 option = "Corrosion 116, Acid Lore 17% and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Rock Boots"
-name = "Corrosion 116, Acid Lore 17% and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
 quantity = 600
@@ -4274,10 +3982,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Rock Boots"
 option = "Corrosion 122, Acid Lore 18% and a Colorless augment slot"
-
-[[recipe.set_option]]
-set = "Epic Rock Boots"
-name = "Corrosion 122, Acid Lore 18% and a Colorless augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Crystallized Magma Shard"
@@ -4326,10 +4030,6 @@ recipe_group = "Tier 2"
 item = "Epic Spare Hand"
 option = "Disable Device +18, Open Lock +18, Use Magic Device +3 and a Colorless Augment Slot"
 
-[[recipe.set_option]]
-set = "Epic Spare Hand"
-name = "Disable Device +18, Open Lock +18, Use Magic Device +3 and a Colorless Augment Slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Arcanaloth Scroll"
 quantity = 600
@@ -4351,10 +4051,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Spare Hand"
 option = "Riposte +5, Insightful Combat Mastery +5, UMD +4, Doublestrike 12% and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Spare Hand"
-name = "Riposte +5, Insightful Combat Mastery +5, UMD +4, Doublestrike 12% and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Arcanaloth Scroll"
@@ -4403,10 +4099,6 @@ recipe_group = "Tier 2"
 item = "Frozen Tunic (Level 12)"
 option = "Armor Bonus +6, Glaciation 88 and Ice Lore 13%"
 
-[[recipe.set_option]]
-set = "Frozen Tunic (Level 12)"
-name = "Armor Bonus +6, Glaciation 88 and Ice Lore 13%"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -4428,10 +4120,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Frozen Tunic (Level 12)"
 option = "Adds Glaciation 94, Ice Lore 14% and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Frozen Tunic (Level 12)"
-name = "Adds Glaciation 94, Ice Lore 14% and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -4476,10 +4164,6 @@ recipe_group = "Tier 2"
 item = "Frozen Tunic (Level 16)"
 option = "Armor Bonus +7, Glaciation 102 and Ice Lore 15%"
 
-[[recipe.set_option]]
-set = "Frozen Tunic (Level 16)"
-name = "Armor Bonus +7, Glaciation 102 and Ice Lore 15%"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -4501,10 +4185,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Frozen Tunic (Level 16)"
 option = "Adds Glaciation 108, Ice Lore 16% and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Frozen Tunic (Level 16)"
-name = "Adds Glaciation 108, Ice Lore 16% and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -4566,10 +4246,6 @@ recipe_group = "Tier 2"
 item = "Frozen Tunic (Level 8)"
 option = "Armor Bonus +5, Glaciation 74 and Ice Lore 11%"
 
-[[recipe.set_option]]
-set = "Frozen Tunic (Level 8)"
-name = "Armor Bonus +5, Glaciation 74 and Ice Lore 11%"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -4591,10 +4267,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Frozen Tunic (Level 8)"
 option = "Adds Glaciation 79, Ice Lore 12% and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Frozen Tunic (Level 8)"
-name = "Adds Glaciation 79, Ice Lore 12% and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -4639,10 +4311,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Breastplate (level 12)"
 option = "+4 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 12)"
-name = "+4 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -4664,10 +4332,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Breastplate (level 12)"
 option = "Undead Guard 4 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 12)"
-name = "Undead Guard 4 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4712,10 +4376,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Breastplate (level 16)"
 option = "+5 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 16)"
-name = "+5 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -4737,10 +4397,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Breastplate (level 16)"
 option = "Adds a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 16)"
-name = "Adds a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4802,10 +4458,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Breastplate (level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -4827,10 +4479,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Breastplate (level 8)"
 option = "Protection +5, Resistance +5 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 8)"
-name = "Protection +5, Resistance +5 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4875,10 +4523,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Chain (level 12)"
 option = "+4 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 12)"
-name = "+4 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -4900,10 +4544,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Chain (level 12)"
 option = "Undead Guard 4 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 12)"
-name = "Undead Guard 4 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4948,10 +4588,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Chain (level 16)"
 option = "+5 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 16)"
-name = "+5 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -4973,10 +4609,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Chain (level 16)"
 option = "Adds a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 16)"
-name = "Adds a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5038,10 +4670,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Chain (level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -5063,10 +4691,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Chain (level 8)"
 option = "Protection +5, Resistance +5 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 8)"
-name = "Protection +5, Resistance +5 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5111,10 +4735,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Docent (Level 12)"
 option = "+4 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 12)"
-name = "+4 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -5136,10 +4756,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Docent (Level 12)"
 option = "Undead Guard 4 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 12)"
-name = "Undead Guard 4 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5184,10 +4800,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Docent (Level 16)"
 option = "+5 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 16)"
-name = "+5 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -5209,10 +4821,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Docent (Level 16)"
 option = "Adds a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 16)"
-name = "Adds a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5274,10 +4882,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Docent (Level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -5299,10 +4903,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Docent (Level 8)"
 option = "Protection +5, Resistance +5 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 8)"
-name = "Protection +5, Resistance +5 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5347,10 +4947,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Fullplate (level 12)"
 option = "+4 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 12)"
-name = "+4 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -5372,10 +4968,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Fullplate (level 12)"
 option = "Undead Guard 4 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 12)"
-name = "Undead Guard 4 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5420,10 +5012,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Fullplate (level 16)"
 option = "+5 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 16)"
-name = "+5 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -5445,10 +5033,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Fullplate (level 16)"
 option = "Adds a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 16)"
-name = "Adds a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5510,10 +5094,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Fullplate (level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -5535,10 +5115,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Fullplate (level 8)"
 option = "Protection +5, Resistance +5 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Mournlode Breastplate (level 8)"
-name = "Protection +5, Resistance +5 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5903,10 +5479,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Shortsword (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -5928,10 +5500,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Shortsword (level 12)"
 option = "Undead bane 4 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "Undead bane 4 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -5976,10 +5544,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Shortsword (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -6001,10 +5565,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Shortsword (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -6066,10 +5626,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Shortsword (level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -6091,10 +5647,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Shortsword (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -6219,10 +5771,6 @@ recipe_group = "Tier 2"
 item = "Ring of Master Artifice (Level 11)"
 option = "Wizardry 140, Reconstruction 88, Repair Lore 13"
 
-[[recipe.set_option]]
-set = "Ring of Master Artifice (Level 11)"
-name = "Wizardry 140, Reconstruction 88, Repair Lore 13"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -6244,10 +5792,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of Master Artifice (Level 11)"
 option = "Wizardry 154, Reconstruction 94, Repair Lore 14 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Ring of Master Artifice (Level 11)"
-name = "Wizardry 154, Reconstruction 94, Repair Lore 14 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -6292,10 +5836,6 @@ recipe_group = "Tier 2"
 item = "Ring of Master Artifice (Level 15)"
 option = "Wizardry 173, Reconstruction 102, Repair Lore 15"
 
-[[recipe.set_option]]
-set = "Ring of Master Artifice (Level 15)"
-name = "Wizardry 173, Reconstruction 102, Repair Lore 15"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -6317,10 +5857,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of Master Artifice (Level 15)"
 option = "Wizardry 187, Reconstruction 108, Repair Lore 16 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Ring of Master Artifice (Level 15)"
-name = "Wizardry 187, Reconstruction 108, Repair Lore 16 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -6382,10 +5918,6 @@ recipe_group = "Tier 2"
 item = "Ring of Master Artifice (Level 7)"
 option = "Wizardry 107, Reconstruction 74, Repair Lore 11"
 
-[[recipe.set_option]]
-set = "Ring of Master Artifice (Level 7)"
-name = "Wizardry 107, Reconstruction 74, Repair Lore 11"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -6407,10 +5939,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of Master Artifice (Level 7)"
 option = "Wizardry 118, Reconstruction 79, Repair Lore 12 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Ring of Master Artifice (Level 7)"
-name = "Wizardry 118, Reconstruction 79, Repair Lore 12 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -6455,10 +5983,6 @@ recipe_group = "Tier 2"
 item = "Ring of the Stalker (Level 11)"
 option = "Seeker +7"
 
-[[recipe.set_option]]
-set = "Ring of the Stalker (Level 11)"
-name = "Seeker +7"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -6480,10 +6004,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of the Stalker (Level 11)"
 option = "Insightful Deception +3, Seeker +8 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Ring of the Stalker (Level 11)"
-name = "Insightful Deception +3, Seeker +8 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -6528,10 +6048,6 @@ recipe_group = "Tier 2"
 item = "Ring of the Stalker (Level 15)"
 option = "No change to item"
 
-[[recipe.set_option]]
-set = "Ring of the Stalker (Level 15)"
-name = "No change to item"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -6553,10 +6069,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of the Stalker (Level 15)"
 option = "Seeker +9 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Ring of the Stalker (Level 15)"
-name = "Seeker +9 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -6618,10 +6130,6 @@ recipe_group = "Tier 2"
 item = "Ring of the Stalker (Level 7)"
 option = "Insightful Deception +2"
 
-[[recipe.set_option]]
-set = "Ring of the Stalker (Level 7)"
-name = "Insightful Deception +2"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -6643,10 +6151,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of the Stalker (Level 7)"
 option = "Seeker +6 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Ring of the Stalker (Level 7)"
-name = "Seeker +6 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -6691,10 +6195,6 @@ recipe_group = "Tier 2"
 item = "Rock Boots (Level 11)"
 option = "Corrosion +88 and Acid Lore +13%"
 
-[[recipe.set_option]]
-set = "Rock Boots (Level 11)"
-name = "Corrosion +88 and Acid Lore +13%"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -6716,10 +6216,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Rock Boots (Level 11)"
 option = "Corrosion +94 and Acid Lore +14%, and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Rock Boots (Level 11)"
-name = "Corrosion +94 and Acid Lore +14%, and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -6764,10 +6260,6 @@ recipe_group = "Tier 2"
 item = "Rock Boots (Level 15)"
 option = "Corrosion +102 and Acid Lore +15%"
 
-[[recipe.set_option]]
-set = "Rock Boots (Level 15)"
-name = "Corrosion +102 and Acid Lore +15%"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -6789,10 +6281,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Rock Boots (Level 15)"
 option = "Corrosion +108 and Acid Lore +16%, and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Rock Boots (Level 15)"
-name = "Corrosion +108 and Acid Lore +16%, and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -6854,10 +6342,6 @@ recipe_group = "Tier 2"
 item = "Rock Boots (level 7)"
 option = "Corrosion +74 and Acid Lore +11%"
 
-[[recipe.set_option]]
-set = "Rock Boots (level 7)"
-name = "Corrosion +74 and Acid Lore +11%"
-
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
 quantity = 400
@@ -6879,10 +6363,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Rock Boots (level 7)"
 option = "Corrosion +79 and Acid Lore +12%, and a Green augment slot"
-
-[[recipe.set_option]]
-set = "Rock Boots (level 7)"
-name = "Corrosion +79 and Acid Lore +12%, and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -6927,10 +6407,6 @@ recipe_group = "Tier 2"
 item = "Spare Hand (Level 11)"
 option = "Riposte +3, Disable Device +15 and Open Lock +15"
 
-[[recipe.set_option]]
-set = "Spare Hand (Level 11)"
-name = "Riposte +3, Disable Device +15 and Open Lock +15"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -6952,10 +6428,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Spare Hand (Level 11)"
 option = "Disable Device +16, Open Lock +16 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Spare Hand (Level 11)"
-name = "Disable Device +16, Open Lock +16 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -7000,10 +6472,6 @@ recipe_group = "Tier 2"
 item = "Spare Hand (Level 15)"
 option = "Insightful Combat Mastery +4"
 
-[[recipe.set_option]]
-set = "Spare Hand (Level 15)"
-name = "Insightful Combat Mastery +4"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -7025,10 +6493,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Spare Hand (Level 15)"
 option = "Riposte +4, Disable Device +17, Open Lock +17 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Spare Hand (Level 15)"
-name = "Riposte +4, Disable Device +17, Open Lock +17 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -7090,10 +6554,6 @@ recipe_group = "Tier 2"
 item = "Spare Hand (Level 7)"
 option = "Disable Device +11 and Open Lock +11"
 
-[[recipe.set_option]]
-set = "Spare Hand (Level 7)"
-name = "Disable Device +11 and Open Lock +11"
-
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
 quantity = 400
@@ -7115,10 +6575,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Spare Hand (Level 7)"
 option = "Insightful Combat Mastery +3, Disable Device +13, Open Lock +13 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Spare Hand (Level 7)"
-name = "Insightful Combat Mastery +3, Disable Device +13, Open Lock +13 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Arcanaloth Scroll"
@@ -7146,10 +6602,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Longsword (level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7171,10 +6623,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Longsword (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7198,10 +6646,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Longsword (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7223,10 +6667,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Longsword (level 12)"
 option = "Undead bane 4 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "Undead bane 4 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7250,10 +6690,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Longsword (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7275,10 +6711,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Longsword (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7302,10 +6734,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Longsword"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
 quantity = 600
@@ -7327,10 +6755,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Longsword"
 option = "Adds Blinding Flash and a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "Adds Blinding Flash and a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -7358,10 +6782,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Greataxe (level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7383,10 +6803,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Greataxe (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7410,10 +6826,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Greataxe (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7435,10 +6847,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Greataxe (level 12)"
 option = "Undead bane 4 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "Undead bane 4 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7462,10 +6870,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Greataxe (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7487,10 +6891,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Greataxe (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7514,10 +6914,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Greataxe"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
 quantity = 600
@@ -7539,10 +6935,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Greataxe"
 option = "Adds Blinding Flash and a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "Adds Blinding Flash and a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -7570,10 +6962,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Light Mace (level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7595,10 +6983,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Light Mace (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7622,10 +7006,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Light Mace (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7647,10 +7027,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Light Mace (level 12)"
 option = "Undead bane 4 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "Undead bane 4 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7674,10 +7050,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Light Mace (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7699,10 +7071,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Light Mace (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7726,10 +7094,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Light Mace"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
 quantity = 600
@@ -7751,10 +7115,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Light Mace"
 option = "Adds Blinding Flash and a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "Adds Blinding Flash and a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -7782,10 +7142,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Warhammer (level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7807,10 +7163,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Warhammer (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7834,10 +7186,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Warhammer (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7859,10 +7207,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Warhammer (level 12)"
 option = "Undead bane 4 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "Undead bane 4 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7886,10 +7230,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Warhammer (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -7911,10 +7251,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Warhammer (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7938,10 +7274,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Warhammer"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
 quantity = 600
@@ -7963,10 +7295,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Warhammer"
 option = "Adds Blinding Flash and a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "Adds Blinding Flash and a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -7994,10 +7322,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Maul (level 8)"
 option = "+3 Enhancement Bonus and Undead Guard 3"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "+3 Enhancement Bonus and Undead Guard 3"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -8019,10 +7343,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Maul (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -8046,10 +7366,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Maul (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -8071,10 +7387,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Maul (level 12)"
 option = "Undead bane 4 and Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 12)"
-name = "Undead bane 4 and Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -8098,10 +7410,6 @@ recipe_group = "Tier 2"
 item = "Mournlode Maul (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
 quantity = 400
@@ -8123,10 +7431,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Mournlode Maul (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Mournlode Greataxe (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -8150,10 +7454,6 @@ recipe_group = "Tier 2"
 item = "Epic Mournlode Maul"
 option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
 quantity = 600
@@ -8175,10 +7475,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Mournlode Maul"
 option = "Adds Blinding Flash and a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Epic Mournlode Greataxe"
-name = "Adds Blinding Flash and a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -8206,10 +7502,6 @@ recipe_group = "Tier 2"
 item = "Calomel Falchion (level 8)"
 option = "+3 Enhancement Bonus and Dragon Bane 3"
 
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "+3 Enhancement Bonus and Dragon Bane 3"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8231,10 +7523,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Falchion (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8258,10 +7546,6 @@ recipe_group = "Tier 2"
 item = "Calomel Falchion (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8283,10 +7567,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Falchion (level 12)"
 option = "Dragon Bane 4  and adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "Dragon Bane 4  and adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8310,10 +7590,6 @@ recipe_group = "Tier 2"
 item = "Calomel Falchion (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8335,10 +7611,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Falchion (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8362,10 +7634,6 @@ recipe_group = "Tier 2"
 item = "Epic Calomel Falchion"
 option = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -8387,10 +7655,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Calomel Falchion"
 option = "Adds a Purple augment slot and Lifedrinker"
-
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "Adds a Purple augment slot and Lifedrinker"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -8418,10 +7682,6 @@ recipe_group = "Tier 2"
 item = "Calomel Scimitar (level 8)"
 option = "+3 Enhancement Bonus and Dragon Bane 3"
 
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "+3 Enhancement Bonus and Dragon Bane 3"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8443,10 +7703,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Scimitar (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8470,10 +7726,6 @@ recipe_group = "Tier 2"
 item = "Calomel Scimitar (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8495,10 +7747,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Scimitar (level 12)"
 option = "Dragon Bane 4  and adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "Dragon Bane 4  and adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8522,10 +7770,6 @@ recipe_group = "Tier 2"
 item = "Calomel Scimitar (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8547,10 +7791,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Scimitar (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8574,10 +7814,6 @@ recipe_group = "Tier 2"
 item = "Epic Calomel Scimitar"
 option = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -8599,10 +7835,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Calomel Scimitar"
 option = "Adds a Purple augment slot and Lifedrinker"
-
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "Adds a Purple augment slot and Lifedrinker"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -8630,10 +7862,6 @@ recipe_group = "Tier 2"
 item = "Calomel Rapier (level 8)"
 option = "+3 Enhancement Bonus and Dragon Bane 3"
 
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "+3 Enhancement Bonus and Dragon Bane 3"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8655,10 +7883,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Rapier (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8682,10 +7906,6 @@ recipe_group = "Tier 2"
 item = "Calomel Rapier (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8707,10 +7927,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Rapier (level 12)"
 option = "Dragon Bane 4  and adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "Dragon Bane 4  and adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8734,10 +7950,6 @@ recipe_group = "Tier 2"
 item = "Calomel Rapier (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8759,10 +7971,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Rapier (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8786,10 +7994,6 @@ recipe_group = "Tier 2"
 item = "Epic Calomel Rapier"
 option = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -8811,10 +8015,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Calomel Rapier"
 option = "Adds a Purple augment slot and Lifedrinker"
-
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "Adds a Purple augment slot and Lifedrinker"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -8842,10 +8042,6 @@ recipe_group = "Tier 2"
 item = "Calomel Strung Long Bow (level 8)"
 option = "+3 Enhancement Bonus and Dragon Bane 3"
 
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "+3 Enhancement Bonus and Dragon Bane 3"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8867,10 +8063,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Strung Long Bow (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8894,10 +8086,6 @@ recipe_group = "Tier 2"
 item = "Calomel Strung Long Bow (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8919,10 +8107,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Strung Long Bow (level 12)"
 option = "Dragon Bane 4  and adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "Dragon Bane 4  and adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8946,10 +8130,6 @@ recipe_group = "Tier 2"
 item = "Calomel Strung Long Bow (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -8971,10 +8151,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Strung Long Bow (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -8998,10 +8174,6 @@ recipe_group = "Tier 2"
 item = "Epic Calomel Long Bow"
 option = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -9023,10 +8195,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Calomel Long Bow"
 option = "Adds a Purple augment slot and Lifedrinker"
-
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "Adds a Purple augment slot and Lifedrinker"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -9054,10 +8222,6 @@ recipe_group = "Tier 2"
 item = "Calomel Studded Handwraps (level 8)"
 option = "+3 Enhancement Bonus and Dragon Bane 3"
 
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "+3 Enhancement Bonus and Dragon Bane 3"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -9079,10 +8243,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Studded Handwraps (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -9106,10 +8266,6 @@ recipe_group = "Tier 2"
 item = "Calomel Studded Handwraps (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -9131,10 +8287,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Studded Handwraps (level 12)"
 option = "Dragon Bane 4  and adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "Dragon Bane 4  and adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -9158,10 +8310,6 @@ recipe_group = "Tier 2"
 item = "Calomel Studded Handwraps (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -9183,10 +8331,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Studded Handwraps (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -9210,10 +8354,6 @@ recipe_group = "Tier 2"
 item = "Epic Calomel Studded Handwraps"
 option = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -9235,10 +8375,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Calomel Studded Handwraps"
 option = "Adds a Purple augment slot and Lifedrinker"
-
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "Adds a Purple augment slot and Lifedrinker"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
@@ -9266,10 +8402,6 @@ recipe_group = "Tier 2"
 item = "Calomel Banded Light Repeater (level 8)"
 option = "+3 Enhancement Bonus and Dragon Bane 3"
 
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "+3 Enhancement Bonus and Dragon Bane 3"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -9291,10 +8423,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Banded Light Repeater (level 8)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Light Repeater (level 8)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -9318,10 +8446,6 @@ recipe_group = "Tier 2"
 item = "Calomel Banded Heavy Repeater (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -9343,10 +8467,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Banded Heavy Repeater (level 12)"
 option = "Dragon Bane 4  and adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 12)"
-name = "Dragon Bane 4  and adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -9370,10 +8490,6 @@ recipe_group = "Tier 2"
 item = "Calomel Banded Heavy Repeater (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
 quantity = 400
@@ -9395,10 +8511,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Calomel Banded Heavy Repeater (level 16)"
 option = "Adds a Purple augment slot"
-
-[[recipe.set_option]]
-set = "Calomel Banded Heavy Repeater (level 16)"
-name = "Adds a Purple augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -9422,10 +8534,6 @@ recipe_group = "Tier 2"
 item = "Epic Calomel Banded Heavy Repeater"
 option = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
 
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "+6 Enhancement Bonus, Dragon Bane 5 and a Colorless augment slot"
-
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"
 quantity = 600
@@ -9447,10 +8555,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Calomel Banded Heavy Repeater"
 option = "Adds a Purple augment slot and Lifedrinker"
-
-[[recipe.set_option]]
-set = "Epic Calomel Banded Heavy Repeater"
-name = "Adds a Purple augment slot and Lifedrinker"
 
 [[recipe.ingredient]]
 ingredient = "Epic Orthon Metal Scrap"

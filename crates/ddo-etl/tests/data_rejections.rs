@@ -36,7 +36,13 @@ fn recipe_upgrades_reject_missing_ambiguous_and_duplicate_socket_choices() {
             let path = input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
             let option = option.map(|name| format!("option={name:?}\n")).unwrap_or_default();
             let link = format!("\n[[recipe.upgrade]]\nitem={item:?}\n{option}");
-            fixture::append_to_file(path, link.repeat(if duplicate { 2 } else { 1 }));
+            fixture::append_to_file(
+                path,
+                format!(
+                    "\n[[recipe]]\noption='Placement test'\ntier='any'\nrecipe_group='Nearly Finished'\n{}",
+                    link.repeat(if duplicate { 2 } else { 1 })
+                ),
+            );
             if repeated_socket {
                 fixture::append_to_file(
                     input_file(root, "packs/unsourced/gear/celestial-emerald-ring.toml"),
@@ -332,7 +338,7 @@ fn recipe_upgrades_accept_a_socket_without_a_set_and_disambiguate_by_option() {
             let option = option.map(|name| format!("option={name:?}\n")).unwrap_or_default();
             fixture::append_to_file(
                 input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml"),
-                format!("\n[[recipe.upgrade]]\nitem='Celestial Emerald Ring'\n{option}"),
+                format!("\n[[recipe]]\noption='Placement test'\ntier='any'\nrecipe_group='Nearly Finished'\n[[recipe.upgrade]]\nitem='Celestial Emerald Ring'\n{option}"),
             );
         });
         assert!(error.is_empty(), "{error}");
@@ -523,6 +529,13 @@ fn item_socket_label_notes_require_one_present_socket_with_a_changed_label() {
                 let end = original[start + 1..].find("[[socket]]").unwrap() + start + 1;
                 let duplicate = &original[start..end];
                 std::fs::write(file, format!("{original}\n{duplicate}")).unwrap();
+                let system = input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
+                let mut record: toml::Value = toml::from_str(&std::fs::read_to_string(&system).unwrap()).unwrap();
+                record["recipe"]
+                    .as_array_mut()
+                    .unwrap()
+                    .retain(|recipe| recipe["option"].as_str() != Some("Choose Constitution"));
+                std::fs::write(system, toml::to_string(&record).unwrap()).unwrap();
             }
             let qualifier = format!("option {option:?}");
             fixture::append_to_file(input_file(root, path), format!(
@@ -775,11 +788,22 @@ fn an_unlock_naming_an_unknown_quest_is_rejected_with_nearest_names() {
 }
 
 #[test]
-fn a_recipe_set_option_on_a_recipe_without_a_socketed_recipe_group_is_rejected() {
-    let error = crafting_row_error("[[recipe]]\noption='Invalid price'\ntier='any'\n[[recipe.set_option]]\nset='Test options'\nname='Test option'\n");
-    assert!(error.contains("requires a socketed recipe group"), "{error}");
-    let error = crafting_row_error("[[recipe_group]]\nname='Pure group'\n[[recipe]]\noption='Invalid price'\ntier='any'\nrecipe_group='Pure group'\n[[recipe.set_option]]\nset='Test options'\nname='Test option'\n");
-    assert!(error.contains("requires a socketed recipe group"), "{error}");
+fn retired_recipe_set_options_are_rejected() {
+    let error = fixture::data_build_error(|root| {
+        fixture::append_to_file(
+            input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml"),
+            "\n[[recipe]]\noption='Retired price'\ntier='legendary'\nrecipe_group='Nearly Finished'\n[[recipe.set_option]]\nset='Celestial Emerald Ring'\nname='+8 Constitution'\n",
+        );
+    });
+    assert!(error.contains("crafting.toml") && error.contains("unknown field `set_option`"), "{error}");
+}
+
+#[test]
+fn a_recipe_upgrade_on_a_recipe_without_a_socketed_recipe_group_is_rejected() {
+    let error = crafting_row_error("[[recipe]]\noption='Invalid price'\ntier='any'\n[[recipe.upgrade]]\nitem='Celestial Emerald Ring'\noption='+8 Constitution'\n");
+    assert!(error.contains("socketed recipe group"), "{error}");
+    let error = crafting_row_error("[[recipe_group]]\nname='Pure group'\n[[recipe]]\noption='Invalid price'\ntier='any'\nrecipe_group='Pure group'\n[[recipe.upgrade]]\nitem='Celestial Emerald Ring'\noption='+8 Constitution'\n");
+    assert!(error.contains("socketed recipe group"), "{error}");
 }
 
 #[test]

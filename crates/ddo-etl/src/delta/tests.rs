@@ -59,9 +59,9 @@ fn socket_link_comparisons_use_names_instead_of_socket_positions() {
         "PRAGMA foreign_keys=OFF;
          UPDATE item_augment_slots SET sort_order=sort_order+10 WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring');
          UPDATE item_augment_slots SET sort_order=11-sort_order WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring');
-         UPDATE crafting_recipe_upgrades SET sort_order=1;
-         UPDATE crafting_recipe_upgrade_options SET sort_order=1;
-         UPDATE item_option_no_recipe_reasons SET sort_order=1;
+         UPDATE crafting_recipe_upgrades SET sort_order=1 WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring');
+         UPDATE crafting_recipe_upgrade_options SET sort_order=1 WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring');
+         UPDATE item_option_no_recipe_reasons SET sort_order=1 WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring');
          PRAGMA foreign_keys=ON;",
     ).unwrap();
     let delta = database_delta(&previous, &reordered).unwrap();
@@ -77,7 +77,7 @@ fn socket_link_comparisons_use_names_instead_of_socket_positions() {
             );
         }
     }
-    reordered.execute("UPDATE crafting_recipe_upgrade_options SET option_id=(SELECT id FROM socket_options WHERE set_id=option_set_id AND name='+8 Strength')",[]).unwrap();
+    reordered.execute("UPDATE crafting_recipe_upgrade_options SET option_id=(SELECT id FROM socket_options WHERE set_id=option_set_id AND name='+8 Strength') WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring')",[]).unwrap();
     let delta = database_delta(&previous, &reordered).unwrap();
     let changed = delta.arrays.iter().filter(|(key, _)| key.array == "recipe").collect::<Vec<_>>();
     assert_eq!(changed.len(), 1, "{delta}");

@@ -44,7 +44,6 @@ pub(super) fn apply_wiki_overrides(
     wiki_overrides: &WikiOverrides,
     effects: &mut super::effects::EffectCache<'_>,
     report: &mut BuildReport,
-    omitted_recipe_set_options: &[OmittedRecipeSetOption],
     is_previous: bool,
 ) -> Result<()> {
     apply_crafting_source_reasons(transaction, references, &wiki_overrides.crafting_source_reasons, is_previous)?;
@@ -118,15 +117,8 @@ pub(super) fn apply_wiki_overrides(
         }
     }
     for crafting_system in &wiki_overrides.crafting_systems {
-        insert_crafting_system_contents(
-            transaction,
-            references,
-            crafting_system,
-            effects,
-            report,
-            omitted_recipe_set_options,
-        )
-        .with_context(|| format!("wiki {} crafting {:?}", crafting_system.file_name, crafting_system.name))?;
+        insert_crafting_system_contents(transaction, references, crafting_system, effects, report)
+            .with_context(|| format!("wiki {} crafting {:?}", crafting_system.file_name, crafting_system.name))?;
     }
     Ok(())
 }
@@ -270,7 +262,6 @@ fn insert_crafting_system_contents(
     crafting_system: &CraftingSystem,
     effects: &mut super::effects::EffectCache<'_>,
     report: &mut BuildReport,
-    omitted_recipe_set_options: &[OmittedRecipeSetOption],
 ) -> Result<()> {
     let pack_id = match &crafting_system.pack {
         Some(pack_name) => Some(references.id(transaction, "adventure_packs", pack_name)?.with_context(|| {
@@ -323,53 +314,12 @@ fn insert_crafting_system_contents(
         insert_crafting_recipe_group(transaction, references, system_id, recipe_group, position, effects)?;
     }
     for (sort_order, recipe) in crafting_system.recipes.iter().enumerate() {
-        insert_crafting_recipe(
-            transaction,
-            references,
-            crafting_system,
-            system_id,
-            sort_order,
-            recipe,
-            &mut RecipeSetOptionOmissions {
-                requested: omitted_recipe_set_options,
-                omitted: &mut report.omitted_recipe_set_options,
-            },
-        )
-        .with_context(|| format!("recipe {:?}", recipe.option))?;
+        insert_crafting_recipe(transaction, references, crafting_system, system_id, sort_order, recipe)
+            .with_context(|| format!("recipe {:?}", recipe.option))?;
         report.wiki_crafting_recipe_count += 1;
     }
     report.wiki_crafting_system_count += 1;
     Ok(())
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-pub struct OmittedRecipeSetOption {
-    system: String,
-    recipe: String,
-    recipe_group: Option<String>,
-    tier: String,
-    set: String,
-    variant: Option<String>,
-    option: String,
-}
-
-impl OmittedRecipeSetOption {
-    fn new(system: &CraftingSystem, recipe: &CraftingRecipe, option: &crate::wiki::CraftingRecipeSetOption) -> Self {
-        Self {
-            system: system.name.clone(),
-            recipe: recipe.option.clone(),
-            recipe_group: recipe.recipe_group.clone(),
-            tier: recipe.tier.clone(),
-            set: option.set.clone(),
-            variant: option.variant.clone(),
-            option: option.name.clone(),
-        }
-    }
-}
-
-struct RecipeSetOptionOmissions<'a> {
-    requested: &'a [OmittedRecipeSetOption],
-    omitted: &'a mut Vec<OmittedRecipeSetOption>,
 }
 
 fn insert_crafting_recipe(
@@ -379,7 +329,6 @@ fn insert_crafting_recipe(
     system_id: i64,
     sort_order: usize,
     recipe: &CraftingRecipe,
-    omissions: &mut RecipeSetOptionOmissions<'_>,
 ) -> Result<()> {
     let recipe_group_id = recipe
         .recipe_group
@@ -416,28 +365,6 @@ fn insert_crafting_recipe(
         ],
     )?;
     let recipe_id = transaction.last_insert_rowid();
-    for option in &recipe.set_options {
-        let option_identity = OmittedRecipeSetOption::new(crafting_system, recipe, option);
-        if omissions.requested.contains(&option_identity) {
-            omissions.omitted.push(option_identity);
-            continue;
-        }
-        let Some(option_id) = crate::tree::recipe_set_option_id_if_set_exists(
-            transaction,
-            recipe_group_id,
-            &option.set,
-            option.variant.as_deref(),
-            &option.name,
-        )?
-        else {
-            omissions.omitted.push(option_identity);
-            continue;
-        };
-        transaction.execute(
-            "INSERT INTO crafting_recipe_set_options (recipe_id,option_id) VALUES (?1,?2)",
-            params![recipe_id, option_id],
-        )?;
-    }
     for (position, unlock) in recipe.unlocks.iter().enumerate() {
         unlock_record(unlock).write_unlock(
             transaction,

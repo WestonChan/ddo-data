@@ -74,7 +74,7 @@ fn a_kept_set_file_without_its_socket_fails_the_carrier_check() {
     let system_path = input_file(&tree, "packs/shared/crafting/nearly-finished/crafting.toml");
     let mut system: toml::Value = toml::from_str(&std::fs::read_to_string(&system_path).unwrap()).unwrap();
     system["recipe"].as_array_mut().unwrap().retain(|recipe| {
-        recipe.get("set_option").is_none_or(|options| !options.to_string().contains("Celestial Emerald Ring"))
+        recipe.get("upgrade").is_none_or(|options| !options.to_string().contains("Celestial Emerald Ring"))
     });
     std::fs::write(system_path, toml::to_string(&system).unwrap()).unwrap();
     let mut db = Connection::open_in_memory().unwrap();
@@ -100,7 +100,11 @@ fn a_kept_set_file_without_its_socket_fails_the_carrier_check() {
 fn carrierless_sets_fail_and_name_every_referrer() {
     let scratch = tempfile::tempdir().unwrap();
     let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
-    let set: i64 = db.query_row("SELECT o.set_id FROM crafting_recipe_set_options link JOIN socket_options o ON o.id=link.option_id JOIN crafting_recipes r ON r.id=link.recipe_id WHERE r.option='Fabricator''s Ingenuity'", [], |row| row.get(0)).unwrap();
+    let set: i64 = db
+        .query_row("SELECT id FROM socket_option_sets WHERE name='Fabricator''s Gauntlets'", [], |row| row.get(0))
+        .unwrap();
+    db.execute("DELETE FROM crafting_recipe_upgrade_options WHERE option_set_id=?1", [set]).unwrap();
+    db.execute("DELETE FROM crafting_recipe_upgrades WHERE item_id IN (SELECT item_id FROM item_augment_slots WHERE option_set_id=?1)", [set]).unwrap();
     db.execute("UPDATE item_augment_slots SET option_set_id=NULL WHERE option_set_id=?1", [set]).unwrap();
     let offenders = || {
         let report = integrity_report(&db, &fixture_options()).unwrap();
@@ -109,24 +113,8 @@ fn carrierless_sets_fail_and_name_every_referrer() {
         assert!(outcome.offenders.iter().all(|row| row.name == "Fabricator's Gauntlets" && row.id == Some(set)));
         outcome.offenders.iter().map(|row| row.detail.clone()).collect::<Vec<_>>()
     };
-    let priced = offenders();
-    assert_eq!(priced.len(), 1);
-    assert!(priced[0].contains("Nearly Finished") && priced[0].contains("Fabricator's Ingenuity"), "{priced:?}");
+    assert_eq!(offenders(), ["unreferenced: crafting-nearly-finished-fabricators-gauntlets"]);
     db.execute("INSERT INTO corrections (kind,name,qualifier,field,from_value,to_value,reason,source,read) SELECT 'socket_option',s.slug,o.name,'name',json_quote('Old'),json_quote(o.name),'Fixture reference','https://ddowiki.com/page/Test','2026-11-11' FROM socket_option_sets s JOIN socket_options o ON o.set_id=s.id WHERE s.id=?1 LIMIT 1", [set]).unwrap();
-    let both = offenders();
-    assert_eq!(both.len(), 2);
-    assert!(both.contains(&priced[0]));
-    assert!(
-        both.iter().any(|detail| detail.contains("socket_option")
-            && detail.contains("Fabricator's Ingenuity")
-            && detail.contains("name")),
-        "{both:?}"
-    );
-    db.execute(
-        "DELETE FROM crafting_recipe_set_options WHERE option_id IN (SELECT id FROM socket_options WHERE set_id=?1)",
-        [set],
-    )
-    .unwrap();
     let corrected = offenders();
     assert_eq!(corrected.len(), 1);
     assert!(corrected[0].contains("socket_option"), "{corrected:?}");
@@ -2717,7 +2705,6 @@ fn crafting_integrity_checks_reject_each_injected_violation() {
         violation("items_do_not_carry_recipe_group_base_properties", "UPDATE item_effects SET value=10 WHERE item_id=(SELECT id FROM items WHERE name='Thunder-Forged Orb') AND effect_id=(SELECT id FROM effects WHERE name='Orb Bonus');", "Thunder-Forged Orb"),
         violation("items_do_not_carry_craftable_bonuses", "INSERT INTO item_effects (item_id,effect_id,bonus_type_id,value,sort_order) SELECT i.id,e.id,b.id,19,999 FROM items i,effects e,bonus_types b WHERE i.name='Gravekeeper''s Docent' AND e.name='Healing Amplification' AND b.name='Competence';", "Gravekeeper's Docent"),
         violation("crafting_recipe_augments_fit_their_socket", "UPDATE augment_slots SET slot_id=(SELECT id FROM augment_slot_types WHERE label='colorless') WHERE augment_id=(SELECT id FROM augments WHERE name='Blinding Fear');", "Blinding Fear"),
-        violation("crafting_recipe_set_options_match_recipe_group_sockets", "UPDATE crafting_recipes SET recipe_group_id=(SELECT s.id FROM crafting_recipe_groups s JOIN crafting_systems c ON c.id=s.system_id WHERE c.name='Test Upgrade Altar' AND s.name='Tier 2') WHERE id IN (SELECT recipe_id FROM crafting_recipe_set_options);", "Test Upgrade Altar"),
         violation("recipe_costs_do_not_repeat_their_group_costs", &blinding_fear_group_cost_copy_sql(), "Blinding Fear"),
         violation("recipe_costs_do_not_repeat_their_group_costs", &format!("{} UPDATE crafting_recipe_group_costs SET tier='any' WHERE recipe_group_id=(SELECT recipe_group_id FROM crafting_recipes WHERE option='Blinding Fear');", blinding_fear_group_cost_copy_sql()), "Blinding Fear"),
         violation("recipe_group_base_lines_scope_consistently", "INSERT INTO crafting_recipe_group_effects (recipe_group_id,effect_id,bonus_type_id,value,sort_order) SELECT recipe_group_id,effect_id,bonus_type_id,value,999 FROM crafting_recipe_group_effects LIMIT 1;", "Thunder-Forged"),
@@ -2787,7 +2774,7 @@ fn crafting_checks_remain_active_when_empty_recipe_groups_are_allowed() {
     for name in checks {
         assert_ne!(populated.outcome(name).unwrap().status, CheckStatus::Skipped);
     }
-    db.execute_batch("UPDATE crafting_recipes SET recipe_group_id=NULL; DELETE FROM crafting_recipe_groups").unwrap();
+    db.execute_batch("DELETE FROM crafting_recipe_upgrade_options; DELETE FROM crafting_recipe_upgrades; UPDATE crafting_recipes SET recipe_group_id=NULL; DELETE FROM crafting_recipe_groups").unwrap();
     let allowed = integrity_report(&db, &options).unwrap();
     let required = integrity_report(&db, &fixture_options()).unwrap();
     for name in checks {

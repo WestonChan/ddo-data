@@ -2673,13 +2673,13 @@ async fn each_socket_choice_path_matches_without_the_other_paths() {
     for (path, item, bonus) in cases {
         let sql = match path {
             "fitting" => {
-                "DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_set_options; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;"
+                "DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_upgrade_options; DELETE FROM crafting_recipe_upgrades; DELETE FROM item_option_no_recipe_reasons; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;"
             }
             "recipe-augment" => {
-                "DELETE FROM augment_slots; DELETE FROM crafting_recipe_set_options; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;"
+                "DELETE FROM augment_slots; DELETE FROM crafting_recipe_upgrade_options; DELETE FROM crafting_recipe_upgrades; DELETE FROM item_option_no_recipe_reasons; DELETE FROM item_augment_slots WHERE option_set_id IS NOT NULL;"
             }
             "own-option" => {
-                "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_set_options;"
+                "DELETE FROM augment_slots; DELETE FROM crafting_recipe_augments; DELETE FROM crafting_recipe_upgrade_options; DELETE FROM crafting_recipe_upgrades; DELETE FROM item_option_no_recipe_reasons;"
             }
             _ => unreachable!(),
         };
@@ -6400,8 +6400,6 @@ async fn socket_options_use_own_links_and_never_guess_among_several_step_recipes
         let state = fixture_state_with_data_edits(&format!("option-pricing-{unlinked_count}"), |root| {
             let path = input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
             let mut contents = std::fs::read_to_string(&path).unwrap();
-            contents
-                .push_str("\n[[recipe.upgrade]]\nitem = \"Celestial Emerald Ring\"\noption = \"+8 Constitution\"\n");
             for index in 0..unlinked_count {
                 contents.push_str(&format!(
                     "\n[[recipe]]\noption = \"Uniform choice {index}\"\ntier = \"legendary\"\nrecipe_group = \"Nearly Finished\"\n"
@@ -6452,10 +6450,6 @@ async fn exchange_recipe_groups_serve_consumed_outputs_on_the_group_and_its_reci
             std::fs::write(path, contents.replacen(&prefix, &format!("{prefix}consumed_outputs = {quantity}\n"), 1))
                 .unwrap();
         }
-        let path = input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
-        let contents = std::fs::read_to_string(&path).unwrap();
-        let upgrade = "[[recipe.upgrade]]\nitem = \"Celestial Emerald Ring\"\noption = \"+8 Constitution\"\n";
-        std::fs::write(path, format!("{contents}\n{upgrade}")).unwrap();
     });
     let (_, _, system) = get_from(state.clone(), "/v1/crafting-systems/test-upgrade-altar").await;
     let step = system["recipe_groups"].as_array().unwrap().iter().find(|step| step["name"] == "Item exchange").unwrap();

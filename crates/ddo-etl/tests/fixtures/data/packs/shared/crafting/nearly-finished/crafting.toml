@@ -26,15 +26,15 @@ option = "Fabricator's Ingenuity"
 tier = "any"
 recipe_group = "Nearly Finished"
 
-[[recipe.set_option]]
-set = "Fabricator's Gauntlets"
-name = "Fabricator's Ingenuity"
+[[recipe.upgrade]]
+item = "Fabricator's Gauntlets"
+option = "Fabricator's Ingenuity"
 
 [[recipe]]
 option = "Choose Constitution"
 tier = "legendary"
 recipe_group = "Nearly Finished"
 
-[[recipe.set_option]]
-set = "Celestial Emerald Ring"
-name = "+8 Constitution"
+[[recipe.upgrade]]
+item = "Celestial Emerald Ring"
+option = "+8 Constitution"

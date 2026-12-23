@@ -1963,10 +1963,6 @@ option = "Adds Insightful Intelligence +2"
 tier = "heroic"
 recipe_group = "Alchemical Crafting Tier 1 (Toven's Hammer)"
 
-[[recipe.set_option]]
-set = "Toven's Hammer"
-name = "Adds Insightful Intelligence +2"
-
 [[recipe]]
 note = """
 Complete Toven's Hammer, at the Cannith Reforging Station.
@@ -1975,7 +1971,3 @@ Reforging Station recipe: Toven's Hammer + 1 Elemental Motion Fixation Device + 
 option = "Adds Transform Kinetic Energy2"
 tier = "heroic"
 recipe_group = "Alchemical Crafting Tier 2 (Toven's Hammer)"
-
-[[recipe.set_option]]
-set = "Toven's Hammer"
-name = "Adds Transform Kinetic Energy2"

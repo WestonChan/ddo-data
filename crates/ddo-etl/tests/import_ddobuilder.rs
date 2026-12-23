@@ -1872,21 +1872,7 @@ fn socket_link_import() -> ImportWorld {
     let (scratch, options) = priced_socket_set_import();
     let world = ImportWorld { scratch, options };
     world.edit(
-        "INSERT INTO crafting_recipe_upgrades
-         SELECT DISTINCT recipe.id,recipe.recipe_group_id,socket.slot_id,socket.item_id,socket.sort_order
-         FROM crafting_recipe_set_options link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id
-         JOIN socket_options choice ON choice.id=link.option_id
-         JOIN item_augment_slots socket ON socket.option_set_id=choice.set_id
-         WHERE recipe.system_id=(SELECT id FROM crafting_systems WHERE name='Nearly Finished');
-         INSERT INTO crafting_recipe_upgrade_options
-         SELECT link.recipe_id,socket.item_id,socket.sort_order,choice.set_id,choice.id
-         FROM crafting_recipe_set_options link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id
-         JOIN socket_options choice ON choice.id=link.option_id
-         JOIN item_augment_slots socket ON socket.option_set_id=choice.set_id
-         WHERE recipe.system_id=(SELECT id FROM crafting_systems WHERE name='Nearly Finished');
-         DELETE FROM crafting_recipe_set_options WHERE recipe_id IN
-         (SELECT id FROM crafting_recipes WHERE system_id=(SELECT id FROM crafting_systems WHERE name='Nearly Finished'));
-         INSERT INTO item_option_no_recipe_reasons
+        "INSERT INTO item_option_no_recipe_reasons
          SELECT socket.item_id,socket.sort_order,choice.set_id,choice.id,'No recipe for this upgrade is known.'
          FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
          JOIN socket_options choice ON choice.set_id=socket.option_set_id
@@ -2253,7 +2239,7 @@ fn socket_link_import_reorders_two_sockets_without_losing_their_reasons() {
 }
 
 #[test]
-fn the_import_binary_exits_two_after_reporting_a_declined_set_removal() {
+fn the_import_binary_exits_two_after_reporting_a_declined_linked_item_removal() {
     let (_scratch, options) = priced_socket_set_import();
     std::fs::remove_file(input_file(&options.source_dir, "Items/Fabricator's Gauntlets.item")).unwrap();
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_ddo-etl"))
@@ -2271,7 +2257,7 @@ fn the_import_binary_exits_two_after_reporting_a_declined_set_removal() {
     let stderr = String::from_utf8(output.stderr).unwrap();
     for expected in [
         "table | added | removed | changed | conflicts | declined removals | resolved corrections",
-        "DECLINED REMOVAL socket_option_sets/",
+        "DECLINED REMOVAL items/fabricators-gauntlets",
         "0 conflicts",
     ] {
         assert!(stdout.contains(expected), "{stdout}\n{stderr}");
@@ -2283,37 +2269,12 @@ fn the_import_binary_exits_two_after_reporting_a_declined_set_removal() {
 }
 
 #[test]
-fn a_priced_set_survives_when_upstream_removes_its_last_carrier() {
+fn a_linked_item_and_its_set_survive_upstream_removal() {
     for removed_from_new in [true, false] {
         let (_scratch, options) = priced_socket_set_import();
         let root = options.data_dir.clone();
         let previous = options.previous_dir.clone();
         let source = options.source_dir.clone();
-        if removed_from_new {
-            let carrier = input_file(&source, "Items/Fabricator's Gauntlets.item");
-            let xml = std::fs::read_to_string(&carrier).unwrap();
-            std::fs::write(
-                &carrier,
-                xml.replace("<Name>Fabricator's Ingenuity</Name>", "<Name>Unpriced option</Name>"),
-            )
-            .unwrap();
-            let error = import_ddobuilder(&DdobuilderImportOptions {
-                previous_dir: previous.clone(),
-                source_dir: source.clone(),
-                data_dir: root.clone(),
-                previous_sha: Some("fixture".into()),
-                sha: Some("fixture-next".into()),
-            })
-            .expect_err("a missing option in an existing set stays a hard error");
-            let message = format!("{error:#}");
-            assert!(
-                message.contains("recipe set option")
-                    && message.contains("Fabricator's Ingenuity")
-                    && message.contains("matched 0 rows"),
-                "{message}"
-            );
-            std::fs::write(carrier, xml).unwrap();
-        }
         let removed_from = if removed_from_new { &source } else { &previous };
         std::fs::remove_file(input_file(removed_from, "Items/Fabricator's Gauntlets.item")).unwrap();
         let report = import_ddobuilder(&DdobuilderImportOptions {
@@ -2337,7 +2298,7 @@ fn a_priced_set_survives_when_upstream_removes_its_last_carrier() {
         assert!(!report.entries.iter().any(|entry| entry.category == "SKIPPED WIKI FACT"), "{rendered}");
         let mut rebuilt = Connection::open_in_memory().unwrap();
         tree::build_from_data(&root, &mut rebuilt).unwrap();
-        let (id, links): (i64, i64) = rebuilt.query_row("SELECT s.id,COUNT(*) FROM crafting_recipe_set_options link JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets s ON s.id=o.set_id JOIN crafting_recipes r ON r.id=link.recipe_id WHERE r.option='Fabricator''s Ingenuity' GROUP BY s.id", [], |row| Ok((row.get(0)?, row.get(1)?))).unwrap();
+        let (id, links): (i64, i64) = rebuilt.query_row("SELECT s.id,COUNT(*) FROM crafting_recipe_upgrade_options link JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets s ON s.id=o.set_id JOIN crafting_recipes r ON r.id=link.recipe_id WHERE r.option='Fabricator''s Ingenuity' GROUP BY s.id", [], |row| Ok((row.get(0)?, row.get(1)?))).unwrap();
         assert_eq!(links, 1);
         let carrierless = rebuilt
             .prepare(ddo_etl::build::CARRIERLESS_SOCKET_OPTION_SETS)
@@ -2348,16 +2309,14 @@ fn a_priced_set_survives_when_upstream_removes_its_last_carrier() {
             .unwrap()
             .collect::<Result<Vec<_>, _>>()
             .unwrap();
-        assert_eq!(carrierless.len(), usize::from(removed_from_new), "{carrierless:?}");
-        if removed_from_new {
-            assert_eq!((carrierless[0].0.as_str(), carrierless[0].1), ("Fabricator's Gauntlets", id));
-            let detail = carrierless[0].2.as_deref().unwrap();
-            assert!(detail.contains("Nearly Finished") && detail.contains("Fabricator's Ingenuity"), "{detail}");
-        }
-        if removed_from_new {
-            let paths = tree::DataFilePaths::from_database(&rebuilt).unwrap();
-            assert!(paths.path("socket_option_sets", id).unwrap().starts_with("packs/shared/sockets"));
-        }
+        assert!(carrierless.is_empty(), "{carrierless:?}");
+        assert_eq!(
+            rebuilt
+                .query_row("SELECT COUNT(*) FROM item_augment_slots WHERE option_set_id=?1", [id], |row| row
+                    .get::<_, i64>(0))
+                .unwrap(),
+            1
+        );
         let again = import_ddobuilder(&DdobuilderImportOptions {
             previous_dir: source.clone(),
             source_dir: source,
@@ -3709,7 +3668,6 @@ fn import_with_merged_socket_labels(adoption: HisAdoption) -> MergedSocketLabelI
         grants_slot: Some("crafting: reviewed tier 2".into()),
         cost: vec![],
         unlocks: vec![],
-        set_options: vec![],
     });
     let recipe_count = system.recipes.len() as i64;
     let source = scratch.path().join("DataFiles");

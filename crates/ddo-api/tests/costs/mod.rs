@@ -653,10 +653,6 @@ async fn option_prices_keep_recipes_and_reasons_with_their_items() {
             ),
         )
         .unwrap();
-        let recipes_path = super::input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
-        let mut recipes = std::fs::read_to_string(&recipes_path).unwrap();
-        recipes.push_str("\n[[recipe.upgrade]]\nitem = \"Celestial Emerald Ring\"\noption = \"+8 Constitution\"\n");
-        std::fs::write(recipes_path, recipes).unwrap();
     });
     let db = Connection::open(&path).unwrap();
     let stored = StoredCosts::from_db(&db);

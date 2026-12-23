@@ -278,7 +278,7 @@ fn gear_files_reject_per_item_socket_options() {
         let system_path = input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml");
         let mut system: toml::Value = toml::from_str(&std::fs::read_to_string(&system_path).unwrap()).unwrap();
         system["recipe"].as_array_mut().unwrap().retain(|recipe| {
-            recipe.get("set_option").is_none_or(|options| !options.to_string().contains("Celestial Emerald Ring"))
+            recipe.get("upgrade").is_none_or(|options| !options.to_string().contains("Celestial Emerald Ring"))
         });
         std::fs::write(system_path, toml::to_string(&system).unwrap()).unwrap();
         std::fs::write(&path, toml::to_string(&ring).unwrap()).unwrap();
@@ -358,7 +358,7 @@ fn unqualified_and_explicit_crafting_references_keep_their_variants() {
             )
             .unwrap();
             stations.push_str(&format!("[[row]]\nname='Test Forge'\n{field}kind='interface'\ncitation=[]\n"));
-            recipes.push_str(&format!("[[station]]\nname='Test Forge'\n{field}[[recipe]]\noption='Choice{suffix}'\nrecipe_group='Nearly Finished'\ntier='any'\n[[recipe.ingredient]]\ningredient='Test Key'\n{field}quantity=1\n[[recipe.set_option]]\nset='Test Choices'\nname='Choice'\n{}", field.replace("variant=", "set_variant=")));
+            recipes.push_str(&format!("[[station]]\nname='Test Forge'\n{field}[[recipe]]\noption='Choice{suffix}'\nrecipe_group='Nearly Finished'\ntier='any'\n[[recipe.ingredient]]\ningredient='Test Key'\n{field}quantity=1\n"));
         }
         fixture::append_to_file(input_file(root, "packs/shared/crafting/stations.toml"), stations);
         let system = input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
@@ -371,7 +371,6 @@ fn unqualified_and_explicit_crafting_references_keep_their_variants() {
         std::fs::write(item.with_file_name("reference-test-ring.toml"), toml::to_string(&record).unwrap()).unwrap();
     });
     for sql in [
-        "SELECT s.variant FROM crafting_recipe_set_options p JOIN socket_options o ON o.id=p.option_id JOIN socket_option_sets s ON s.id=o.set_id JOIN crafting_recipes r ON r.id=p.recipe_id WHERE s.name='Test Choices' ORDER BY r.sort_order",
         "SELECT s.variant FROM socket_option_sets s JOIN item_augment_slots l ON l.option_set_id=s.id WHERE s.name='Test Choices' ORDER BY l.sort_order",
         "SELECT s.variant FROM crafting_stations s JOIN crafting_system_stations l ON l.station_id=s.id WHERE s.name='Test Forge' ORDER BY l.sort_order",
         "SELECT i.variant FROM crafting_ingredients i JOIN crafting_recipe_ingredients c ON c.ingredient_id=i.id JOIN crafting_recipes r ON r.id=c.recipe_id WHERE i.name='Test Key' ORDER BY r.sort_order",

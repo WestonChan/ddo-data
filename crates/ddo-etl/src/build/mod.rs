@@ -22,7 +22,6 @@ pub use socket_option_sets::{ExistingSocketOptionSets, CARRIERLESS_SOCKET_OPTION
 mod trees_spells;
 mod vendors_and_events;
 mod wiki;
-pub use wiki::OmittedRecipeSetOption;
 mod wiki_previous;
 
 use crate::corrections::{Correction, Corrections};
@@ -53,7 +52,6 @@ pub struct BuildReport {
     pub line_splits: Vec<DerivedEffectSplit>,
     pub held_back_effects: Vec<DerivedEffectSplit>,
     pub matched_set_tier_prose: BTreeSet<SetTierProseMatch>,
-    pub omitted_recipe_set_options: Vec<OmittedRecipeSetOption>,
     pub written_item_count: usize,
     pub skipped_cosmetic_item_count: usize,
     pub legacy_item_count: usize,
@@ -230,14 +228,13 @@ pub fn build_previous_database(
         corrections,
         db,
         dataset_version,
-        WikiBuildOptions { is_previous: true, ..WikiBuildOptions::default() },
+        WikiBuildOptions { is_previous: true },
     )
 }
 
 #[derive(Clone, Copy, Default)]
-pub(crate) struct WikiBuildOptions<'a> {
+pub(crate) struct WikiBuildOptions {
     pub(crate) is_previous: bool,
-    pub(crate) omitted_recipe_set_options: &'a [OmittedRecipeSetOption],
 }
 
 pub(crate) fn build_with_wiki_references(
@@ -247,7 +244,7 @@ pub(crate) fn build_with_wiki_references(
     corrections: &Corrections,
     db: &mut Connection,
     dataset_version: &DatasetVersion,
-    options: WikiBuildOptions<'_>,
+    options: WikiBuildOptions,
 ) -> Result<BuildReport> {
     crate::tree::reject_invalid_xml_identity_catalog()?;
     let is_previous = options.is_previous;
@@ -551,7 +548,6 @@ pub(crate) fn build_with_wiki_references(
         wiki_overrides,
         &mut writer.effects,
         &mut report,
-        options.omitted_recipe_set_options,
         is_previous,
     )?;
     socket_option_sets::remove_unreferenced_carrierless_sets(&transaction, &mut writer.effects)?;

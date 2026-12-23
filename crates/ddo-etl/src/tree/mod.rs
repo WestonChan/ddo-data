@@ -37,8 +37,8 @@ pub(crate) use build::referenced_data_icons;
 pub use build::{build_from_data, rederive_data_build_tables};
 pub use crafting::RECIPE_COSTS_REPEATING_GROUP_COSTS;
 pub(crate) use crafting::{
-    cost_reference, ingredient_id, qualified_reference_id, recipe_focus_path, recipe_set_option_id_if_set_exists,
-    socket_option_set_slug, CostLineNames, CostReference,
+    cost_reference, ingredient_id, qualified_reference_id, recipe_focus_path, socket_option_set_slug, CostLineNames,
+    CostReference,
 };
 pub(crate) use crafting::{
     insert_placed_option_no_recipe_reason, item_option_no_recipe_reasons, named_option, recipe_upgrades,

@@ -818,10 +818,6 @@ recipe_group = "Tier 2"
 item = "Cavalry Plate (legacy) (level 4)"
 option = "+2 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cavalry Plate (legacy) (level 4)"
-name = "+2 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -843,10 +839,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cavalry Plate (legacy) (level 4)"
 option = "Adds False Life"
-
-[[recipe.set_option]]
-set = "Cavalry Plate (legacy) (level 4)"
-name = "Adds False Life"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -914,10 +906,6 @@ recipe_group = "Tier 2"
 item = "Cavalry Plate (legacy) (level 8)"
 option = "+3 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cavalry Plate (legacy) (level 8)"
-name = "+3 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -939,10 +927,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cavalry Plate (legacy) (level 8)"
 option = "Adds DR 1/Chaotic"
-
-[[recipe.set_option]]
-set = "Cavalry Plate (legacy) (level 8)"
-name = "Adds DR 1/Chaotic"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1010,10 +994,6 @@ recipe_group = "Tier 2"
 item = "Cavalry Plate (legacy) (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cavalry Plate (legacy) (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -1035,10 +1015,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cavalry Plate (legacy) (level 12)"
 option = "Adds Greater False Life"
-
-[[recipe.set_option]]
-set = "Cavalry Plate (legacy) (level 12)"
-name = "Adds Greater False Life"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1106,10 +1082,6 @@ recipe_group = "Tier 2"
 item = "Cavalry Plate (legacy) (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cavalry Plate (legacy) (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -1131,10 +1103,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cavalry Plate (legacy) (level 16)"
 option = "Adds DR 3/Chaotic"
-
-[[recipe.set_option]]
-set = "Cavalry Plate (legacy) (level 16)"
-name = "Adds DR 3/Chaotic"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1202,10 +1170,6 @@ recipe_group = "Tier 2"
 item = "Epic Cavalry Plate (legacy) (level 20)"
 option = "Superior False Life"
 
-[[recipe.set_option]]
-set = "Epic Cavalry Plate (legacy) (level 20)"
-name = "Superior False Life"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -1227,10 +1191,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Cavalry Plate (legacy) (level 20)"
 option = "Adds DR 5/Chaotic and a Blue augment slot"
-
-[[recipe.set_option]]
-set = "Epic Cavalry Plate (legacy) (level 20)"
-name = "Adds DR 5/Chaotic and a Blue augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1298,10 +1258,6 @@ recipe_group = "Tier 2"
 item = "Epic Cavalry Plate (legacy) (level 24)"
 option = "+7 Enhancement bonus, Superior False Life and DR 14/Chaotic"
 
-[[recipe.set_option]]
-set = "Epic Cavalry Plate (legacy) (level 24)"
-name = "+7 Enhancement bonus, Superior False Life and DR 14/Chaotic"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -1323,10 +1279,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Cavalry Plate (legacy) (level 24)"
 option = "Adds a Blue augment slot"
-
-[[recipe.set_option]]
-set = "Epic Cavalry Plate (legacy) (level 24)"
-name = "Adds a Blue augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1736,10 +1688,6 @@ recipe_group = "Tier 2"
 item = "Brigand's Cutlass (legacy) (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Brigand's Cutlass (legacy) (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -1761,10 +1709,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brigand's Cutlass (legacy) (level 12)"
 option = "Adds True Chaos"
-
-[[recipe.set_option]]
-set = "Brigand's Cutlass (legacy) (level 12)"
-name = "Adds True Chaos"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1792,10 +1736,6 @@ recipe_group = "Tier 2"
 item = "Brigand's Cutlass (legacy) (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Brigand's Cutlass (legacy) (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -1817,10 +1757,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brigand's Cutlass (legacy) (level 16)"
 option = "Adds Absolute Chaos"
-
-[[recipe.set_option]]
-set = "Brigand's Cutlass (legacy) (level 16)"
-name = "Adds Absolute Chaos"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1848,10 +1784,6 @@ recipe_group = "Tier 2"
 item = "Brigand's Cutlass (legacy) (level 4)"
 option = "+2 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Brigand's Cutlass (legacy) (level 4)"
-name = "+2 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -1873,10 +1805,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brigand's Cutlass (legacy) (level 4)"
 option = "Adds True Chaos"
-
-[[recipe.set_option]]
-set = "Brigand's Cutlass (legacy) (level 4)"
-name = "Adds True Chaos"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1904,10 +1832,6 @@ recipe_group = "Tier 2"
 item = "Brigand's Cutlass (legacy) (level 8)"
 option = "+3 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Brigand's Cutlass (legacy) (level 8)"
-name = "+3 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -1929,10 +1853,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brigand's Cutlass (legacy) (level 8)"
 option = "Adds True Chaos"
-
-[[recipe.set_option]]
-set = "Brigand's Cutlass (legacy) (level 8)"
-name = "Adds True Chaos"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -1960,10 +1880,6 @@ recipe_group = "Tier 2"
 item = "Brigand's Cutlass (level 12)(pre-U39)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Brigand's Cutlass (level 12)(pre-U39)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -1985,10 +1901,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brigand's Cutlass (level 12)(pre-U39)"
 option = "Adds True Chaos"
-
-[[recipe.set_option]]
-set = "Brigand's Cutlass (level 12)(pre-U39)"
-name = "Adds True Chaos"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2016,10 +1928,6 @@ recipe_group = "Tier 2"
 item = "Brigand's Cutlass (level 16)(pre-U39)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Brigand's Cutlass (level 16)(pre-U39)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -2041,10 +1949,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brigand's Cutlass (level 16)(pre-U39)"
 option = "Adds Absolute Chaos"
-
-[[recipe.set_option]]
-set = "Brigand's Cutlass (level 16)(pre-U39)"
-name = "Adds Absolute Chaos"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2072,10 +1976,6 @@ recipe_group = "Tier 2"
 item = "Brigand's Cutlass (level 4)(pre-U39)"
 option = "+2 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Brigand's Cutlass (level 4)(pre-U39)"
-name = "+2 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -2097,10 +1997,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brigand's Cutlass (level 4)(pre-U39)"
 option = "Adds True Chaos"
-
-[[recipe.set_option]]
-set = "Brigand's Cutlass (level 4)(pre-U39)"
-name = "Adds True Chaos"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2128,10 +2024,6 @@ recipe_group = "Tier 2"
 item = "Brigand's Cutlass (level 8)(pre-U39)"
 option = "+3 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Brigand's Cutlass (level 8)(pre-U39)"
-name = "+3 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -2153,10 +2045,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brigand's Cutlass (level 8)(pre-U39)"
 option = "Adds True Chaos"
-
-[[recipe.set_option]]
-set = "Brigand's Cutlass (level 8)(pre-U39)"
-name = "Adds True Chaos"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2184,10 +2072,6 @@ recipe_group = "Tier 2"
 item = "Epic Brigand's Cutlass (legacy) (level 20)"
 option = "+6 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Epic Brigand's Cutlass (legacy) (level 20)"
-name = "+6 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -2209,10 +2093,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Brigand's Cutlass (legacy) (level 20)"
 option = "Adds Absolute Chaos and a Red augment slot"
-
-[[recipe.set_option]]
-set = "Epic Brigand's Cutlass (legacy) (level 20)"
-name = "Adds Absolute Chaos and a Red augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2240,10 +2120,6 @@ recipe_group = "Tier 2"
 item = "Epic Brigand's Cutlass (legacy) (level 24)"
 option = "+6 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Epic Brigand's Cutlass (legacy) (level 24)"
-name = "+6 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -2265,10 +2141,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Brigand's Cutlass (legacy) (level 24)"
 option = "Adds Absolute Chaos and a Red augment slot"
-
-[[recipe.set_option]]
-set = "Epic Brigand's Cutlass (legacy) (level 24)"
-name = "Adds Absolute Chaos and a Red augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2296,10 +2168,6 @@ recipe_group = "Tier 2"
 item = "Epic Brigand's Cutlass (level 20)(pre-U39)"
 option = "+6 Enhancement Bonus and Incite 30"
 
-[[recipe.set_option]]
-set = "Epic Brigand's Cutlass (level 20)(pre-U39)"
-name = "+6 Enhancement Bonus and Incite 30"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -2321,10 +2189,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Brigand's Cutlass (level 20)(pre-U39)"
 option = "Adds Absolute Chaos and a Red augment slot"
-
-[[recipe.set_option]]
-set = "Epic Brigand's Cutlass (level 20)(pre-U39)"
-name = "Adds Absolute Chaos and a Red augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2352,10 +2216,6 @@ recipe_group = "Tier 2"
 item = "Epic Brigand's Cutlass (level 24)(pre-U39)"
 option = "+7 Enhancement Bonus and Incite 30"
 
-[[recipe.set_option]]
-set = "Epic Brigand's Cutlass (level 24)(pre-U39)"
-name = "+7 Enhancement Bonus and Incite 30"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -2377,10 +2237,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Brigand's Cutlass (level 24)(pre-U39)"
 option = "Adds Absolute Chaos and a Red augment slot"
-
-[[recipe.set_option]]
-set = "Epic Brigand's Cutlass (level 24)(pre-U39)"
-name = "Adds Absolute Chaos and a Red augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2533,10 +2389,6 @@ recipe_group = "Tier 2"
 item = "Cutthroat's Smallblade (legacy) (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -2558,10 +2410,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cutthroat's Smallblade (legacy) (level 12)"
 option = "Adds Doublestrike 6%"
-
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 12)"
-name = "Adds Doublestrike 6%"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2589,10 +2437,6 @@ recipe_group = "Tier 2"
 item = "Cutthroat's Smallblade (legacy) (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -2614,10 +2458,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cutthroat's Smallblade (legacy) (level 16)"
 option = "Adds Corrosive Salt and Doublestrike 6%"
-
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 16)"
-name = "Adds Corrosive Salt and Doublestrike 6%"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2645,10 +2485,6 @@ recipe_group = "Tier 2"
 item = "Cutthroat's Smallblade (legacy) (level 4)"
 option = "+2 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 4)"
-name = "+2 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -2670,10 +2506,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cutthroat's Smallblade (legacy) (level 4)"
 option = "Adds Bleed"
-
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 4)"
-name = "Adds Bleed"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2701,10 +2533,6 @@ recipe_group = "Tier 2"
 item = "Cutthroat's Smallblade (legacy) (level 8)"
 option = "+3 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 8)"
-name = "+3 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -2726,10 +2554,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Cutthroat's Smallblade (legacy) (level 8)"
 option = "Adds Slicing"
-
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 8)"
-name = "Adds Slicing"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2917,10 +2741,6 @@ recipe_group = "Tier 2"
 item = "Epic Cutthroat's Smallblade (legacy) (level 20)"
 option = "+6 Enhancement Bonus and Doublestrike 6%"
 
-[[recipe.set_option]]
-set = "Epic Cutthroat's Smallblade (legacy) (level 20)"
-name = "+6 Enhancement Bonus and Doublestrike 6%"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -2942,10 +2762,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Cutthroat's Smallblade (legacy) (level 20)"
 option = "Adds Corrosive Salt and a Red Augment Slot"
-
-[[recipe.set_option]]
-set = "Epic Cutthroat's Smallblade (legacy) (level 20)"
-name = "Adds Corrosive Salt and a Red Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2973,10 +2789,6 @@ recipe_group = "Tier 2"
 item = "Epic Cutthroat's Smallblade (legacy) (level 24)"
 option = "+7 Enhancement Bonus and Doublestrike 7%"
 
-[[recipe.set_option]]
-set = "Epic Cutthroat's Smallblade (legacy) (level 24)"
-name = "+7 Enhancement Bonus and Doublestrike 7%"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -2998,10 +2810,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Cutthroat's Smallblade (legacy) (level 24)"
 option = "Adds Corrosive Salt and a Red Augment Slot"
-
-[[recipe.set_option]]
-set = "Epic Cutthroat's Smallblade (legacy) (level 20)"
-name = "Adds Corrosive Salt and a Red Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3029,10 +2837,6 @@ recipe_group = "Tier 2"
 item = "Epic Cutthroat's Smallblade (level 24)"
 option = "+7 Enhancement Bonus, Doublestrike 7%"
 
-[[recipe.set_option]]
-set = "Epic Cutthroat's Smallblade (level 24)"
-name = "+7 Enhancement Bonus, Doublestrike 7%"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -3054,10 +2858,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Cutthroat's Smallblade (level 24)"
 option = "Adds Corrosive Salt and a Red augment slot"
-
-[[recipe.set_option]]
-set = "Epic Cutthroat's Smallblade (level 24)"
-name = "Adds Corrosive Salt and a Red augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3210,10 +3010,6 @@ recipe_group = "Tier 2"
 item = "Epic Ornamented Dagger (legacy) (level 20)"
 option = "Adds Spell Lore III"
 
-[[recipe.set_option]]
-set = "Epic Ornamented Dagger (legacy) (level 20)"
-name = "Adds Spell Lore III"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -3235,10 +3031,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ornamented Dagger (legacy) (level 20)"
 option = "Adds Potency +52 and a Yellow augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ornamented Dagger (legacy) (level 20)"
-name = "Adds Potency +52 and a Yellow augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3266,10 +3058,6 @@ recipe_group = "Tier 2"
 item = "Epic Ornamented Dagger (legacy) (level 24)"
 option = "Adds Spell Lore VIII"
 
-[[recipe.set_option]]
-set = "Epic Ornamented Dagger (legacy) (level 24)"
-name = "Adds Spell Lore VIII"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -3291,10 +3079,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ornamented Dagger (legacy) (level 24)"
 option = "Adds Potency +76 and a Orange augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ornamented Dagger (legacy) (level 24)"
-name = "Adds Potency +76 and a Orange augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3322,10 +3106,6 @@ recipe_group = "Tier 2"
 item = "Epic Ornamented Dagger (level 20)"
 option = "Adds Spell Lore III"
 
-[[recipe.set_option]]
-set = "Epic Ornamented Dagger (legacy) (level 20)"
-name = "Adds Spell Lore III"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -3347,10 +3127,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ornamented Dagger (level 20)"
 option = "Potency 52 and a Yellow Augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ornamented Dagger (level 20)"
-name = "Potency 52 and a Yellow Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3378,10 +3154,6 @@ recipe_group = "Tier 2"
 item = "Epic Ornamented Dagger (level 24)"
 option = "Adds Spell Lore VIII"
 
-[[recipe.set_option]]
-set = "Epic Ornamented Dagger (legacy) (level 24)"
-name = "Adds Spell Lore VIII"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -3403,10 +3175,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ornamented Dagger (level 24)"
 option = "Potency 76 and a Orange Augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ornamented Dagger (level 24)"
-name = "Potency 76 and a Orange Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3434,10 +3202,6 @@ recipe_group = "Tier 2"
 item = "Ornamented Dagger (legacy) (level 12)"
 option = "Potency +36"
 
-[[recipe.set_option]]
-set = "Ornamented Dagger (legacy) (level 12)"
-name = "Potency +36"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -3459,10 +3223,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ornamented Dagger (legacy) (level 12)"
 option = "Potency +44"
-
-[[recipe.set_option]]
-set = "Ornamented Dagger (legacy) (level 12)"
-name = "Potency +44"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3490,10 +3250,6 @@ recipe_group = "Tier 2"
 item = "Ornamented Dagger (legacy) (level 16)"
 option = "Ice Lore V"
 
-[[recipe.set_option]]
-set = "Ornamented Dagger (legacy) (level 16)"
-name = "Ice Lore V"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -3515,10 +3271,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ornamented Dagger (legacy) (level 16)"
 option = "Lightning Lore V"
-
-[[recipe.set_option]]
-set = "Ornamented Dagger (legacy) (level 16)"
-name = "Lightning Lore V"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3546,10 +3298,6 @@ recipe_group = "Tier 2"
 item = "Ornamented Dagger (legacy) (level 4)"
 option = "Glaciation +48"
 
-[[recipe.set_option]]
-set = "Ornamented Dagger (legacy) (level 4)"
-name = "Glaciation +48"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -3571,10 +3319,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ornamented Dagger (legacy) (level 4)"
 option = "Combustion +48"
-
-[[recipe.set_option]]
-set = "Ornamented Dagger (legacy) (level 4)"
-name = "Combustion +48"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3602,10 +3346,6 @@ recipe_group = "Tier 2"
 item = "Ornamented Dagger (legacy) (level 8)"
 option = "Potency +32"
 
-[[recipe.set_option]]
-set = "Ornamented Dagger (legacy) (level 8)"
-name = "Potency +32"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -3627,10 +3367,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ornamented Dagger (legacy) (level 8)"
 option = "Potency +36"
-
-[[recipe.set_option]]
-set = "Ornamented Dagger (legacy) (level 8)"
-name = "Potency +36"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3783,10 +3519,6 @@ recipe_group = "Tier 2"
 item = "Epic Ratkiller (legacy) (level 20)"
 option = "+6 Enhancement Bonus and Stunning +10"
 
-[[recipe.set_option]]
-set = "Epic Ratkiller (legacy) (level 20)"
-name = "+6 Enhancement Bonus and Stunning +10"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -3808,10 +3540,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ratkiller (legacy) (level 20)"
 option = "Earthgrab and a Red augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ratkiller (legacy) (level 20)"
-name = "Earthgrab and a Red augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3839,10 +3567,6 @@ recipe_group = "Tier 2"
 item = "Epic Ratkiller (legacy) (level 24)"
 option = "+7 Enhancement Bonus and Stunning +10"
 
-[[recipe.set_option]]
-set = "Epic Ratkiller (legacy) (level 24)"
-name = "+7 Enhancement Bonus and Stunning +10"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -3864,10 +3588,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ratkiller (legacy) (level 24)"
 option = "Earthgrab and a Red augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ratkiller (legacy) (level 24)"
-name = "Earthgrab and a Red augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3895,10 +3615,6 @@ recipe_group = "Tier 2"
 item = "Ratkiller (legacy) (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -3920,10 +3636,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ratkiller (legacy) (level 12)"
 option = "Adds Staggering Blow"
-
-[[recipe.set_option]]
-set = "Ratkiller (legacy) (level 12)"
-name = "Adds Staggering Blow"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3951,10 +3663,6 @@ recipe_group = "Tier 2"
 item = "Ratkiller (legacy) (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -3976,10 +3684,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ratkiller (legacy) (level 16)"
 option = "Adds Earthgrab"
-
-[[recipe.set_option]]
-set = "Ratkiller (legacy) (level 16)"
-name = "Adds Earthgrab"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4007,10 +3711,6 @@ recipe_group = "Tier 2"
 item = "Ratkiller (legacy) (level 4)"
 option = "+2 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 4)"
-name = "+2 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -4032,10 +3732,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ratkiller (legacy) (level 4)"
 option = "Stunning +4"
-
-[[recipe.set_option]]
-set = "Ratkiller (legacy) (level 4)"
-name = "Stunning +4"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4063,10 +3759,6 @@ recipe_group = "Tier 2"
 item = "Ratkiller (legacy) (level 8)"
 option = "+3 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Cutthroat's Smallblade (legacy) (level 8)"
-name = "+3 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -4088,10 +3780,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ratkiller (legacy) (level 8)"
 option = "Stunning +6"
-
-[[recipe.set_option]]
-set = "Ratkiller (legacy) (level 8)"
-name = "Stunning +6"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4609,10 +4297,6 @@ recipe_group = "Tier 2"
 item = "Duelist's Leathers (legacy) (level 12)"
 option = "+4 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Duelist's Leathers (legacy) (level 12)"
-name = "+4 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -4634,10 +4318,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Duelist's Leathers (legacy) (level 12)"
 option = "Balance +13"
-
-[[recipe.set_option]]
-set = "Duelist's Leathers (legacy) (level 12)"
-name = "Balance +13"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4665,10 +4345,6 @@ recipe_group = "Tier 2"
 item = "Duelist's Leathers (legacy) (level 16)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Duelist's Leathers (legacy) (level 16)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -4690,10 +4366,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Duelist's Leathers (legacy) (level 16)"
 option = "Balance +15"
-
-[[recipe.set_option]]
-set = "Duelist's Leathers (legacy) (level 16)"
-name = "Balance +15"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4721,10 +4393,6 @@ recipe_group = "Tier 2"
 item = "Duelist's Leathers (legacy) (level 4)"
 option = "+2 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Duelist's Leathers (legacy) (level 4)"
-name = "+2 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -4746,10 +4414,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Duelist's Leathers (legacy) (level 4)"
 option = "Adds Balance +7"
-
-[[recipe.set_option]]
-set = "Duelist's Leathers (legacy) (level 4)"
-name = "Adds Balance +7"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4777,10 +4441,6 @@ recipe_group = "Tier 2"
 item = "Duelist's Leathers (legacy) (level 8)"
 option = "+3 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Duelist's Leathers (legacy) (level 8)"
-name = "+3 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -4802,10 +4462,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Duelist's Leathers (legacy) (level 8)"
 option = "Superior Nimbleness"
-
-[[recipe.set_option]]
-set = "Duelist's Leathers (legacy) (level 8)"
-name = "Superior Nimbleness"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4833,10 +4489,6 @@ recipe_group = "Tier 2"
 item = "Epic Duelist's Leathers (legacy) (level 20)"
 option = "Epic Nimbleness"
 
-[[recipe.set_option]]
-set = "Epic Duelist's Leathers (legacy) (level 20)"
-name = "Epic Nimbleness"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -4858,10 +4510,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Duelist's Leathers (legacy) (level 20)"
 option = "Dodge 8% and a Blue Augment Slot"
-
-[[recipe.set_option]]
-set = "Epic Duelist's Leathers (legacy) (level 20)"
-name = "Dodge 8% and a Blue Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4889,10 +4537,6 @@ recipe_group = "Tier 2"
 item = "Epic Duelist's Leathers (legacy) (level 24)"
 option = "+7 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Epic Duelist's Leathers (legacy) (level 24)"
-name = "+7 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -4914,10 +4558,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Duelist's Leathers (legacy) (level 24)"
 option = "Dodge 10% and a Blue Augment Slot"
-
-[[recipe.set_option]]
-set = "Epic Duelist's Leathers (legacy) (level 24)"
-name = "Dodge 10% and a Blue Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4945,10 +4585,6 @@ recipe_group = "Tier 2"
 item = "Epic Duelist's Leathers (level 24)"
 option = "+5 Enhancement Bonus"
 
-[[recipe.set_option]]
-set = "Epic Duelist's Leathers (level 24)"
-name = "+5 Enhancement Bonus"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -4970,10 +4606,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Duelist's Leathers (level 24)"
 option = "Dodge 10% and Adds a Blue augment slot"
-
-[[recipe.set_option]]
-set = "Epic Duelist's Leathers (level 24)"
-name = "Dodge 10% and Adds a Blue augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5126,10 +4758,6 @@ recipe_group = "Tier 2"
 item = "Brawling Gloves (legacy) (level 12)"
 option = "Sneak Attack Bonus +3"
 
-[[recipe.set_option]]
-set = "Brawling Gloves (legacy) (level 12)"
-name = "Sneak Attack Bonus +3"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -5151,10 +4779,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brawling Gloves (legacy) (level 12)"
 option = "Strength +5"
-
-[[recipe.set_option]]
-set = "Brawling Gloves (legacy) (level 12)"
-name = "Strength +5"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5178,10 +4802,6 @@ recipe_group = "Tier 2"
 item = "Brawling Gloves (legacy) (level 16)"
 option = "Sneak Attack Bonus +4"
 
-[[recipe.set_option]]
-set = "Brawling Gloves (legacy) (level 16)"
-name = "Sneak Attack Bonus +4"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -5203,10 +4823,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brawling Gloves (legacy) (level 16)"
 option = "Strength +6"
-
-[[recipe.set_option]]
-set = "Brawling Gloves (legacy) (level 16)"
-name = "Strength +6"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5230,10 +4846,6 @@ recipe_group = "Tier 2"
 item = "Brawling Gloves (legacy) (level 4)"
 option = "Sneak Attack Bonus +1"
 
-[[recipe.set_option]]
-set = "Brawling Gloves (legacy) (level 4)"
-name = "Sneak Attack Bonus +1"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -5255,10 +4867,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brawling Gloves (legacy) (level 4)"
 option = "Strength +3"
-
-[[recipe.set_option]]
-set = "Brawling Gloves (legacy) (level 4)"
-name = "Strength +3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5282,10 +4890,6 @@ recipe_group = "Tier 2"
 item = "Brawling Gloves (legacy) (level 8)"
 option = "Sneak Attack Bonus +2"
 
-[[recipe.set_option]]
-set = "Brawling Gloves (legacy) (level 8)"
-name = "Sneak Attack Bonus +2"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -5307,10 +4911,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Brawling Gloves (legacy) (level 8)"
 option = "Strength +4"
-
-[[recipe.set_option]]
-set = "Brawling Gloves (legacy) (level 8)"
-name = "Strength +4"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5334,10 +4934,6 @@ recipe_group = "Tier 2"
 item = "Epic Brawling Gloves (legacy) (level 20)"
 option = "Strength +7"
 
-[[recipe.set_option]]
-set = "Epic Brawling Gloves (legacy) (level 20)"
-name = "Strength +7"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -5359,10 +4955,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Brawling Gloves (legacy) (level 20)"
 option = "Adds a Yellow augment slot"
-
-[[recipe.set_option]]
-set = "Epic Brawling Gloves (legacy) (level 20)"
-name = "Adds a Yellow augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5386,10 +4978,6 @@ recipe_group = "Tier 2"
 item = "Epic Brawling Gloves (legacy) (level 24)"
 option = "Strength +8"
 
-[[recipe.set_option]]
-set = "Epic Brawling Gloves (legacy) (level 24)"
-name = "Strength +8"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -5411,10 +4999,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Brawling Gloves (legacy) (level 24)"
 option = "Adds a Yellow augment slot"
-
-[[recipe.set_option]]
-set = "Epic Brawling Gloves (legacy) (level 24)"
-name = "Adds a Yellow augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5438,10 +5022,6 @@ recipe_group = "Tier 2"
 item = "Epic Brawling Gloves (level 20)"
 option = "Strength +7"
 
-[[recipe.set_option]]
-set = "Epic Brawling Gloves (level 20)"
-name = "Strength +7"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -5463,10 +5043,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Brawling Gloves (level 20)"
 option = "Adds a Yellow augment slot"
-
-[[recipe.set_option]]
-set = "Epic Brawling Gloves (legacy) (level 20)"
-name = "Adds a Yellow augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5490,10 +5066,6 @@ recipe_group = "Tier 2"
 item = "Epic Brawling Gloves (level 24)"
 option = "Strength +8"
 
-[[recipe.set_option]]
-set = "Epic Brawling Gloves (level 24)"
-name = "Strength +8"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -5515,10 +5087,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Brawling Gloves (level 24)"
 option = "Sneak Attack Bonus +5, Adds a Yellow augment slot"
-
-[[recipe.set_option]]
-set = "Epic Brawling Gloves (level 24)"
-name = "Sneak Attack Bonus +5, Adds a Yellow augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5667,10 +5235,6 @@ recipe_group = "Tier 2"
 item = "Epic Ring of the Buccaneer (legacy) (level 20)"
 option = "Dexterity +7"
 
-[[recipe.set_option]]
-set = "Epic Ring of the Buccaneer (legacy) (level 20)"
-name = "Dexterity +7"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -5692,10 +5256,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ring of the Buccaneer (legacy) (level 20)"
 option = "Good Luck +2 and a Adds a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ring of the Buccaneer (legacy) (level 20)"
-name = "Good Luck +2 and a Adds a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5723,10 +5283,6 @@ recipe_group = "Tier 2"
 item = "Epic Ring of the Buccaneer (legacy) (level 24)"
 option = "Good Luck +2 and Protection +7"
 
-[[recipe.set_option]]
-set = "Epic Ring of the Buccaneer (legacy) (level 24)"
-name = "Good Luck +2 and Protection +7"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -5748,10 +5304,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Ring of the Buccaneer (legacy) (level 24)"
 option = "Adds a Green augment slot"
-
-[[recipe.set_option]]
-set = "Epic Ring of the Buccaneer (legacy) (level 24)"
-name = "Adds a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5779,10 +5331,6 @@ recipe_group = "Tier 2"
 item = "Ring of the Buccaneer (legacy) (level 12)"
 option = "Adds Protection +3"
 
-[[recipe.set_option]]
-set = "Ring of the Buccaneer (legacy) (level 12)"
-name = "Adds Protection +3"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -5804,10 +5352,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of the Buccaneer (legacy) (level 12)"
 option = "Becomes Dexterity +5"
-
-[[recipe.set_option]]
-set = "Ring of the Buccaneer (legacy) (level 12)"
-name = "Becomes Dexterity +5"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5835,10 +5379,6 @@ recipe_group = "Tier 2"
 item = "Ring of the Buccaneer (legacy) (level 16)"
 option = "Adds Protection +4"
 
-[[recipe.set_option]]
-set = "Ring of the Buccaneer (legacy) (level 16)"
-name = "Adds Protection +4"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -5860,10 +5400,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of the Buccaneer (legacy) (level 16)"
 option = "Becomes Dexterity +6"
-
-[[recipe.set_option]]
-set = "Ring of the Buccaneer (legacy) (level 16)"
-name = "Becomes Dexterity +6"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5891,10 +5427,6 @@ recipe_group = "Tier 2"
 item = "Ring of the Buccaneer (legacy) (level 4)"
 option = "Adds Protection +1"
 
-[[recipe.set_option]]
-set = "Ring of the Buccaneer (legacy) (level 4)"
-name = "Adds Protection +1"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -5916,10 +5448,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of the Buccaneer (legacy) (level 4)"
 option = "Becomes Dexterity +3"
-
-[[recipe.set_option]]
-set = "Ring of the Buccaneer (legacy) (level 4)"
-name = "Becomes Dexterity +3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -5947,10 +5475,6 @@ recipe_group = "Tier 2"
 item = "Ring of the Buccaneer (legacy) (level 8)"
 option = "Adds Protection +2"
 
-[[recipe.set_option]]
-set = "Ring of the Buccaneer (legacy) (level 8)"
-name = "Adds Protection +2"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -5972,10 +5496,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Ring of the Buccaneer (legacy) (level 8)"
 option = "Becomes Dexterity +4"
-
-[[recipe.set_option]]
-set = "Ring of the Buccaneer (legacy) (level 8)"
-name = "Becomes Dexterity +4"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -6128,10 +5648,6 @@ recipe_group = "Tier 2"
 item = "Epic Treasure Hunter's Spyglass (legacy) (level 20)"
 option = "Spot +20, Search +20, Insightful Intelligence +2"
 
-[[recipe.set_option]]
-set = "Epic Treasure Hunter's Spyglass (legacy) (level 20)"
-name = "Spot +20, Search +20, Insightful Intelligence +2"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 500
@@ -6153,10 +5669,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Treasure Hunter's Spyglass (legacy) (level 20)"
 option = "Enhanced Use Magic Device +3 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Epic Treasure Hunter's Spyglass (legacy) (level 20)"
-name = "Enhanced Use Magic Device +3 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -6184,10 +5696,6 @@ recipe_group = "Tier 2"
 item = "Epic Treasure Hunter's Spyglass (legacy) (level 24)"
 option = "Open Lock +15"
 
-[[recipe.set_option]]
-set = "Epic Treasure Hunter's Spyglass (legacy) (level 24)"
-name = "Open Lock +15"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 600
@@ -6209,10 +5717,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Epic Treasure Hunter's Spyglass (legacy) (level 24)"
 option = "Insightful Intelligence +3, open Lock +20, Enhanced UMD +4 and a Green Augment Slot"
-
-[[recipe.set_option]]
-set = "Epic Treasure Hunter's Spyglass (legacy) (level 24)"
-name = "Insightful Intelligence +3, open Lock +20, Enhanced UMD +4 and a Green Augment Slot"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -6240,10 +5744,6 @@ recipe_group = "Tier 2"
 item = "Treasure Hunter's Spyglass (legacy) (level 12)"
 option = "Spot +13 and Search +13"
 
-[[recipe.set_option]]
-set = "Treasure Hunter's Spyglass (legacy) (level 12)"
-name = "Spot +13 and Search +13"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 300
@@ -6265,10 +5765,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Treasure Hunter's Spyglass (legacy) (level 12)"
 option = "Add Intelligence +5"
-
-[[recipe.set_option]]
-set = "Treasure Hunter's Spyglass (legacy) (level 12)"
-name = "Add Intelligence +5"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -6296,10 +5792,6 @@ recipe_group = "Tier 2"
 item = "Treasure Hunter's Spyglass (legacy) (level 16)"
 option = "Spot +15 and Search +15"
 
-[[recipe.set_option]]
-set = "Treasure Hunter's Spyglass (legacy) (level 16)"
-name = "Spot +15 and Search +15"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 400
@@ -6321,10 +5813,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Treasure Hunter's Spyglass (legacy) (level 16)"
 option = "Add Exceptional Intelligence +1"
-
-[[recipe.set_option]]
-set = "Treasure Hunter's Spyglass (legacy) (level 16)"
-name = "Add Exceptional Intelligence +1"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -6352,10 +5840,6 @@ recipe_group = "Tier 2"
 item = "Treasure Hunter's Spyglass (legacy) (level 4)"
 option = "Spot +7 and Search +7"
 
-[[recipe.set_option]]
-set = "Treasure Hunter's Spyglass (legacy) (level 4)"
-name = "Spot +7 and Search +7"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 100
@@ -6377,10 +5861,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Treasure Hunter's Spyglass (legacy) (level 4)"
 option = "Add Intelligence +3"
-
-[[recipe.set_option]]
-set = "Treasure Hunter's Spyglass (legacy) (level 4)"
-name = "Add Intelligence +3"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -6408,10 +5888,6 @@ recipe_group = "Tier 2"
 item = "Treasure Hunter's Spyglass (legacy) (level 8)"
 option = "Spot +11 and Search +11"
 
-[[recipe.set_option]]
-set = "Treasure Hunter's Spyglass (legacy) (level 8)"
-name = "Spot +11 and Search +11"
-
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
 quantity = 200
@@ -6433,10 +5909,6 @@ recipe_group = "Tier 3"
 [[recipe.upgrade]]
 item = "Treasure Hunter's Spyglass (legacy) (level 8)"
 option = "Add Intelligence +4"
-
-[[recipe.set_option]]
-set = "Treasure Hunter's Spyglass (legacy) (level 8)"
-name = "Add Intelligence +4"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"

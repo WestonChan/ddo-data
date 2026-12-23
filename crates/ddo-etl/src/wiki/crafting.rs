@@ -93,14 +93,6 @@ pub struct CraftingRecipe {
     pub grants_slot: Option<String>,
     pub cost: Vec<IngredientCost>,
     pub unlocks: Vec<CraftingUnlock>,
-    pub set_options: Vec<CraftingRecipeSetOption>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CraftingRecipeSetOption {
-    pub set: String,
-    pub variant: Option<String>,
-    pub name: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

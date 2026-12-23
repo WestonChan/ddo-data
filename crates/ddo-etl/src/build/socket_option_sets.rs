@@ -11,10 +11,6 @@ pub(crate) struct SocketOptionList<T = SocketOption> {
 }
 
 pub const CARRIERLESS_SOCKET_OPTION_SETS: &str = "WITH referrers(set_id,detail) AS (
-    SELECT o.set_id,'recipe ' || system.name || ' / ' || r.option || ' / option ' || o.name
-      FROM crafting_recipe_set_options link JOIN socket_options o ON o.id=link.option_id
-      JOIN crafting_recipes r ON r.id=link.recipe_id JOIN crafting_systems system ON system.id=r.system_id
-    UNION ALL
     SELECT s.id,c.kind || ' [' || c.qualifier || '].' || c.field
       FROM corrections c JOIN socket_option_sets s ON s.slug=c.name
       WHERE c.kind IN ('socket_option','socket_option_bonus')

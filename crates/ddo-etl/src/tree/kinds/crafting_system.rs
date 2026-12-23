@@ -241,22 +241,6 @@ database_record! {
 }
 
 database_record! {
-    #[derive(Debug, Serialize, Deserialize, JsonSchema)]
-    #[serde(deny_unknown_fields)]
-    pub(crate) struct CraftingSystemRecipeSetOption in "crafting_recipe_set_options" {
-        keys { recipe_id: i64, option_id: i64 }
-        fields {}
-        projected {
-            #[serde(rename = "set")]
-            option_set: String => "(SELECT s.name FROM socket_option_sets s JOIN socket_options o ON o.set_id=s.id WHERE o.id=crafting_recipe_set_options.option_id)",
-            name: String => "(SELECT name FROM socket_options WHERE id=crafting_recipe_set_options.option_id)",
-            #[serde(default, skip_serializing_if = "Option::is_none")]
-            set_variant: Option<String> => "(SELECT s.variant FROM socket_option_sets s JOIN socket_options o ON o.set_id=s.id WHERE o.id=crafting_recipe_set_options.option_id)",
-        }
-    }
-}
-
-database_record! {
     #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
     pub(crate) struct CraftingSystemRecipeUpgrade in "crafting_recipe_upgrades" {
@@ -310,8 +294,6 @@ database_record! {
         attached {
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             upgrade: Vec<CraftingSystemRecipeUpgrade>,
-            #[serde(default, skip_serializing_if = "Vec::is_empty")]
-            set_option: Vec<CraftingSystemRecipeSetOption>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             unlock: Vec<CraftingUnlock>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -457,17 +439,6 @@ impl CraftingSystemFile {
         for (recipe, upgrade) in crate::tree::crafting::recipe_upgrades(db)? {
             let (system, position) = recipe_locations[&recipe];
             files.get_mut(&system).unwrap().recipe[position].upgrade.push(upgrade);
-        }
-        let mut set_options = db.prepare(&format!(
-            "SELECT {} FROM crafting_recipe_set_options ORDER BY recipe_id,(SELECT s.slug FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id WHERE o.id=option_id),(SELECT option_order FROM socket_options WHERE id=option_id)",
-            CraftingSystemRecipeSetOption::select_columns()
-        ))?;
-        for row in set_options
-            .query_map([], |row| Ok((row.get::<_, i64>("recipe_id")?, CraftingSystemRecipeSetOption::from_row(row)?)))?
-        {
-            let (recipe, option) = row?;
-            let (system, position) = recipe_locations[&recipe];
-            files.get_mut(&system).unwrap().recipe[position].set_option.push(option);
         }
         let mut unlocks = db.prepare(&format!(
             "SELECT {} FROM crafting_unlocks WHERE station_id IS NULL ORDER BY sort_order,id",
@@ -665,17 +636,6 @@ impl CraftingSystemFile {
                 placement.with_context(|| {
                     crate::tree::link_placement::upgrade_location(position, upgrade_position, &recipe.option)
                 })?;
-                count += 1;
-            }
-            for option in &recipe.set_option {
-                let option_id = crate::tree::crafting::recipe_set_option_id(
-                    db,
-                    recipe_group_id,
-                    &option.option_set,
-                    option.set_variant.as_deref(),
-                    &option.name,
-                )?;
-                option.insert(db, recipe_id, option_id)?;
                 count += 1;
             }
             for (position, unlock) in recipe.unlock.iter().enumerate() {

@@ -61,7 +61,6 @@ pub struct NormalizedUpstreamDatabase {
     matched_set_tier_prose: BTreeSet<crate::build::SetTierProseMatch>,
     filled: Vec<FilledCell>,
     first_stale: Vec<crate::build::StaleCorrection>,
-    omitted_recipe_set_options: Vec<crate::build::OmittedRecipeSetOption>,
 }
 
 pub fn normalized_upstream_database(
@@ -76,7 +75,7 @@ pub fn normalized_upstream_database(
         source,
         ours,
         version,
-        WikiBuildOptions { is_previous, ..WikiBuildOptions::default() },
+        WikiBuildOptions { is_previous },
         destination,
         &corrections,
     )
@@ -86,30 +85,16 @@ fn normalized_database_with_corrections(
     source: &Path,
     ours: &Connection,
     version: &ddo_model::DatasetVersion,
-    options: WikiBuildOptions<'_>,
+    options: WikiBuildOptions,
     destination: &Path,
     corrections: &Corrections,
 ) -> Result<NormalizedUpstreamDatabase> {
     let wiki = WikiOverrides::from_database(ours)?;
     let groupings = crate::groupings::Groupings::from_database(ours)?;
     let upstream = if options.is_previous {
-        corrections::build_previous_matching_his_values(
-            &groupings,
-            source,
-            &wiki,
-            corrections,
-            version,
-            options.omitted_recipe_set_options,
-        )?
+        corrections::build_previous_matching_his_values(&groupings, source, &wiki, corrections, version)?
     } else {
-        corrections::build_database_matching_his_values(
-            &groupings,
-            source,
-            &wiki,
-            corrections,
-            version,
-            options.omitted_recipe_set_options,
-        )?
+        corrections::build_database_matching_his_values(&groupings, source, &wiki, corrections, version)?
     };
     let filled = blanks::fill_cells_from_ours(&upstream.db, ours)?;
     let db = build_normalized_database(&upstream.db, source, destination)?;
@@ -120,7 +105,6 @@ fn normalized_database_with_corrections(
         matched_set_tier_prose: upstream.matched_set_tier_prose,
         filled,
         first_stale: upstream.first_stale,
-        omitted_recipe_set_options: upstream.omitted_recipe_set_options,
     })
 }
 
@@ -185,36 +169,8 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     let mut previous =
         normalized_upstream_database(&options.previous_dir, &ours, &previous_version, true, &previous_tree)
             .context("building the previous DataFiles")?;
-    let mut new = normalized_upstream_database(&options.source_dir, &ours, &new_version, false, &new_tree)
+    let new = normalized_upstream_database(&options.source_dir, &ours, &new_version, false, &new_tree)
         .context("building the new DataFiles")?;
-    let omitted = previous
-        .omitted_recipe_set_options
-        .iter()
-        .chain(&new.omitted_recipe_set_options)
-        .cloned()
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect::<Vec<_>>();
-    if !omitted.is_empty() {
-        previous = normalized_database_with_corrections(
-            &options.previous_dir,
-            &ours,
-            &previous_version,
-            WikiBuildOptions { is_previous: true, omitted_recipe_set_options: &omitted },
-            &previous_tree,
-            &corrections,
-        )
-        .context("rebuilding the previous DataFiles with omitted recipe set options")?;
-        new = normalized_database_with_corrections(
-            &options.source_dir,
-            &ours,
-            &new_version,
-            WikiBuildOptions { is_previous: false, omitted_recipe_set_options: &omitted },
-            &new_tree,
-            &corrections,
-        )
-        .context("rebuilding the new DataFiles with omitted recipe set options")?;
-    }
     let mut applicable = corrections.clone();
     applicable.entries.retain(|correction| {
         !new.first_stale.iter().any(|stale| {
@@ -228,7 +184,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
             &options.previous_dir,
             &ours,
             &previous_version,
-            WikiBuildOptions { is_previous: true, omitted_recipe_set_options: &omitted },
+            WikiBuildOptions { is_previous: true },
             &scratch.path().join("previous-without-unresolved-corrections"),
             &applicable,
         )?;

@@ -55,7 +55,6 @@ pub const TABLE_MERGES: &[(&str, TableMerge)] = &[
         "crafting_recipe_upgrade_options",
         TableMerge::SocketLink { owner_column: "recipe_id", array: "recipe", position_column: "sort_order" },
     ),
-    ("crafting_recipe_set_options", TableMerge::Array { owner_column: "recipe_id", array: "recipe" }),
     ("crafting_recipes", TableMerge::Array { owner_column: "system_id", array: "recipe" }),
     ("crafting_stations", TableMerge::Entity { owner_column: None, position_column: Some("sort_order") }),
     ("crafting_recipe_group_costs", TableMerge::Array { owner_column: "recipe_group_id", array: "recipe_group" }),

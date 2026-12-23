@@ -128,10 +128,6 @@ option = "Add Colorless augment 1"
 tier = "any"
 recipe_group = "Add augment 1"
 
-[[recipe.set_option]]
-set = "Test Cannith Crafted Ring"
-name = "Adds a Colorless augment slot"
-
 [[recipe.unlock]]
 kind = "reaper_experience"
 value = 100
@@ -142,10 +138,6 @@ grants_slot = "colorless"
 option = "Add Colorless augment 2"
 tier = "any"
 recipe_group = "Add augment 2"
-
-[[recipe.set_option]]
-set = "Test Cannith Crafted Ring"
-name = "Adds a Colorless augment slot"
 
 [[recipe.unlock]]
 kind = "reaper_experience"

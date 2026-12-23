@@ -528,7 +528,6 @@ declared_records! {
     super::kinds::crafting_system::CraftingRecipeGroupEffect,
     super::kinds::crafting_system::CraftingSystemRecipeAugment,
     super::kinds::crafting_system::CraftingSystemRecipeItem,
-    super::kinds::crafting_system::CraftingSystemRecipeSetOption,
     super::kinds::crafting_system::CraftingSystemRecipeUpgrade,
     super::kinds::crafting_system::CraftingRecipeUpgradeOption,
     super::kinds::item::ItemOptionNoRecipeReason,

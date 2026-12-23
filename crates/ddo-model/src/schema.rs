@@ -1870,12 +1870,6 @@ LEFT JOIN socket_options choice ON choice.set_id=socket.option_set_id
 WHERE recipe.id IN (SELECT recipe_id FROM lone_recipes)
   AND NOT EXISTS (SELECT 1 FROM crafting_recipe_augments yielded WHERE yielded.recipe_id=recipe.id);
 
-CREATE TABLE IF NOT EXISTS crafting_recipe_set_options (
-    recipe_id INTEGER NOT NULL REFERENCES crafting_recipes(id) ON DELETE CASCADE,
-    option_id INTEGER NOT NULL REFERENCES socket_options(id),
-    PRIMARY KEY (recipe_id, option_id)
-);
-
 CREATE VIEW IF NOT EXISTS crafting_socket_mirrors (recipe_group_id, socket_id, mirror_id, labels) AS
 SELECT DISTINCT recipe_group.id,recipe_group.slot_id,fits.slot_id,
     socket.label || ' / ' || mirror.label

@@ -1,4 +1,4 @@
-use crate::build::{OmittedRecipeSetOption, StaleCorrection, StaleCorrectionCause, WikiBuildOptions};
+use crate::build::{StaleCorrection, StaleCorrectionCause, WikiBuildOptions};
 use crate::corrections::{Correction, CorrectionValue, Corrections};
 use crate::wiki::WikiOverrides;
 use anyhow::{ensure, Result};
@@ -10,7 +10,6 @@ use std::path::Path;
 pub(super) struct HisDatabase {
     pub(super) db: Connection,
     pub(super) first_stale: Vec<StaleCorrection>,
-    pub(super) omitted_recipe_set_options: Vec<crate::build::OmittedRecipeSetOption>,
     pub(super) line_splits: Vec<crate::build::DerivedEffectSplit>,
     pub(super) held_back_effects: Vec<crate::build::DerivedEffectSplit>,
     pub(super) matched_set_tier_prose: std::collections::BTreeSet<crate::build::SetTierProseMatch>,
@@ -54,16 +53,8 @@ pub(super) fn build_database_matching_his_values(
     wiki: &WikiOverrides,
     corrections: &Corrections,
     version: &DatasetVersion,
-    omitted_recipe_set_options: &[OmittedRecipeSetOption],
 ) -> Result<HisDatabase> {
-    build_matching_values(
-        groupings,
-        source,
-        wiki,
-        corrections,
-        version,
-        WikiBuildOptions { is_previous: false, omitted_recipe_set_options },
-    )
+    build_matching_values(groupings, source, wiki, corrections, version, WikiBuildOptions { is_previous: false })
 }
 
 pub(super) fn build_previous_matching_his_values(
@@ -72,16 +63,8 @@ pub(super) fn build_previous_matching_his_values(
     wiki: &WikiOverrides,
     corrections: &Corrections,
     version: &DatasetVersion,
-    omitted_recipe_set_options: &[OmittedRecipeSetOption],
 ) -> Result<HisDatabase> {
-    build_matching_values(
-        groupings,
-        source,
-        wiki,
-        corrections,
-        version,
-        WikiBuildOptions { is_previous: true, omitted_recipe_set_options },
-    )
+    build_matching_values(groupings, source, wiki, corrections, version, WikiBuildOptions { is_previous: true })
 }
 
 fn build_matching_values(
@@ -90,13 +73,12 @@ fn build_matching_values(
     wiki: &WikiOverrides,
     corrections: &Corrections,
     version: &DatasetVersion,
-    options: WikiBuildOptions<'_>,
+    options: WikiBuildOptions,
 ) -> Result<HisDatabase> {
     let mut db = Connection::open_in_memory()?;
     let first_report =
         crate::build::build_with_wiki_references(groupings, source, wiki, corrections, &mut db, version, options)?;
     let first_stale = first_report.stale_corrections;
-    let mut omitted_recipe_set_options = first_report.omitted_recipe_set_options;
     let mut line_splits = first_report.line_splits;
     let mut held_back_effects = first_report.held_back_effects;
     let mut matched_set_tier_prose = first_report.matched_set_tier_prose;
@@ -135,7 +117,6 @@ fn build_matching_values(
         line_splits = report.line_splits;
         held_back_effects = report.held_back_effects;
         matched_set_tier_prose = report.matched_set_tier_prose;
-        omitted_recipe_set_options.extend(report.omitted_recipe_set_options);
         for stale in report.stale_corrections {
             let resolved = rebased.entries.iter().any(|correction| {
                 CorrectionKey::from_correction(correction).matches(&stale)
@@ -151,16 +132,7 @@ fn build_matching_values(
             ensure!(resolved, "correction remains stale after rebasing: {stale:?}");
         }
     }
-    omitted_recipe_set_options.sort();
-    omitted_recipe_set_options.dedup();
-    Ok(HisDatabase {
-        db,
-        first_stale,
-        omitted_recipe_set_options,
-        line_splits,
-        held_back_effects,
-        matched_set_tier_prose,
-    })
+    Ok(HisDatabase { db, first_stale, line_splits, held_back_effects, matched_set_tier_prose })
 }
 
 pub(super) fn has_unresolved_targets(correction: &Correction, stale: &StaleCorrection) -> bool {
@@ -284,7 +256,6 @@ mod tests {
             &wiki,
             &corrections,
             &ddo_model::DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-10-17T00:00:00Z".into() },
-            &[],
         )
         .err()
         .expect("variant descriptions must disagree");

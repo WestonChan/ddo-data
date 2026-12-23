@@ -56,48 +56,36 @@ pub(crate) fn socket_option_set_slug(label: &str, name: &str, variant: Option<&s
     format!("{}-{}", crate::tree::slug(label), crate::tree::qualified_slug(name, variant))
 }
 
-fn optional_matching_option_set<Set>(
-    label: &str,
-    name: &str,
-    variant: Option<&str>,
-    sets_by_variant: impl IntoIterator<Item = (Option<String>, Set)>,
-) -> std::result::Result<Option<Set>, String> {
-    let mut matches = sets_by_variant
-        .into_iter()
-        .filter(|(set_variant, _)| variant.is_none() || set_variant.as_deref() == variant)
-        .collect::<Vec<_>>();
-    prefer_unqualified(&mut matches, variant, |(set_variant, _)| set_variant.as_deref());
-    if matches.len() > 1 {
-        return Err(format!(
-            "socket option set {name:?} on {label:?} matched {} rows: {:?}; specify set_variant when ambiguous",
-            matches.len(),
-            matches.iter().map(|(set_variant, _)| set_variant).collect::<Vec<_>>()
-        ));
-    }
-    Ok(matches.pop().map(|(_, set)| set))
-}
-
 pub(super) fn matching_option_set<Set>(
     label: &str,
     name: &str,
     variant: Option<&str>,
     sets_by_variant: impl IntoIterator<Item = (Option<String>, Set)>,
 ) -> std::result::Result<Set, String> {
-    optional_matching_option_set(label, name, variant, sets_by_variant)?.ok_or_else(|| {
-        let variant = variant.map(|variant| format!(" with set_variant {variant:?}")).unwrap_or_default();
-        format!("socket option set {name:?} on {label:?}{variant} matched 0 rows")
-    })
-}
-
-fn option_set_ids_by_variant(db: &Connection, label: &str, name: &str) -> Result<Vec<(Option<String>, i64)>> {
-    let mut query = db.prepare_cached("SELECT s.variant,s.id FROM socket_option_sets s JOIN augment_slot_types l ON l.id=s.slot_id WHERE l.label=?1 AND s.name=?2")?;
-    let sets =
-        query.query_map([label, name], |row| Ok((row.get(0)?, row.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
-    Ok(sets)
+    let mut matches = sets_by_variant
+        .into_iter()
+        .filter(|(set_variant, _)| variant.is_none() || set_variant.as_deref() == variant)
+        .collect::<Vec<_>>();
+    prefer_unqualified(&mut matches, variant, |(set_variant, _)| set_variant.as_deref());
+    match matches.len() {
+        1 => Ok(matches.remove(0).1),
+        0 => {
+            let variant = variant.map(|variant| format!(" with set_variant {variant:?}")).unwrap_or_default();
+            Err(format!("socket option set {name:?} on {label:?}{variant} matched 0 rows"))
+        }
+        count => Err(format!(
+            "socket option set {name:?} on {label:?} matched {count} rows: {:?}; specify set_variant when ambiguous",
+            matches.iter().map(|(set_variant, _)| set_variant).collect::<Vec<_>>()
+        )),
+    }
 }
 
 pub(crate) fn socket_option_set_id(db: &Connection, label: &str, name: &str, variant: Option<&str>) -> Result<i64> {
-    matching_option_set(label, name, variant, option_set_ids_by_variant(db, label, name)?).map_err(anyhow::Error::msg)
+    let mut query = db.prepare_cached("SELECT s.variant,s.id FROM socket_option_sets s JOIN augment_slot_types l ON l.id=s.slot_id WHERE l.label=?1 AND s.name=?2")?;
+    let sets_by_variant = query
+        .query_map([label, name], |row| Ok((row.get::<_, Option<String>>(0)?, row.get::<_, i64>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    matching_option_set(label, name, variant, sets_by_variant).map_err(anyhow::Error::msg)
 }
 
 pub(crate) fn recipe_focus_path(note: &str) -> Option<String> {
@@ -228,51 +216,6 @@ pub(crate) fn cost_reference(
         matches.iter().map(|(reference, variant)| (reference.kind.table_name(), variant)).collect::<Vec<_>>()
     );
     Ok(matches.remove(0).0)
-}
-
-pub(crate) fn recipe_set_option_id(
-    db: &Connection,
-    recipe_group_id: Option<i64>,
-    set: &str,
-    variant: Option<&str>,
-    name: &str,
-) -> Result<i64> {
-    recipe_set_option_id_if_set_exists(db, recipe_group_id, set, variant, name)?
-        .with_context(|| format!("socket option set {set:?} matched 0 rows on its recipe group socket"))
-}
-
-pub(crate) fn recipe_set_option_id_if_set_exists(
-    db: &Connection,
-    recipe_group_id: Option<i64>,
-    set: &str,
-    variant: Option<&str>,
-    name: &str,
-) -> Result<Option<i64>> {
-    let label: Option<String> = db
-        .query_row(
-            "SELECT l.label FROM crafting_recipe_groups recipe_group JOIN augment_slot_types l ON l.id=recipe_group.slot_id WHERE recipe_group.id=?1",
-            [recipe_group_id],
-            |row| row.get(0),
-        )
-        .optional()?;
-    ensure!(label.is_some(), "recipe set option {name:?} in {set:?} requires a socketed recipe group");
-    let label = label.as_deref().unwrap();
-    let sets_by_variant = option_set_ids_by_variant(db, label, set)?;
-    let Some(set_id) =
-        optional_matching_option_set(label, set, variant, sets_by_variant).map_err(anyhow::Error::msg)?
-    else {
-        return Ok(None);
-    };
-    let mut query = db.prepare_cached("SELECT id FROM socket_options WHERE set_id=?1 AND name=?2")?;
-    let matches =
-        query.query_map(params![set_id, name], |row| row.get::<_, i64>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
-    ensure!(
-        matches.len() == 1,
-        "recipe set option {name:?} in {set:?} matched {} rows on its recipe group socket: {:?}",
-        matches.len(),
-        variant
-    );
-    Ok(Some(matches[0]))
 }
 
 pub(crate) struct SocketOptionIds {

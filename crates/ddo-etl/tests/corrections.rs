@@ -5155,7 +5155,7 @@ fn removing_an_item_removes_its_unshared_option_sets() {
 }
 
 #[test]
-fn removing_a_last_carrier_keeps_priced_sets_and_cleans_unreferenced_modifiers() {
+fn removing_a_last_carrier_cleans_unreferenced_sets_and_modifiers() {
     let source = data_files_with_untyped("priced-carrier-removal", &[]);
     let xml = std::fs::read_to_string(input_file(&fixtures_dir(), "effect-groups/EpicDuelistsLeathers.item")).unwrap()
         .replace("<Type>ArmorCheckPenalty</Type>", "<Type>ArmorCheckPenalty</Type><Requirements><Requirement><Type>Stance</Type><Item>Power Attack</Item></Requirement></Requirements>");
@@ -5172,50 +5172,28 @@ fn removing_a_last_carrier_keeps_priced_sets_and_cleans_unreferenced_modifiers()
         "1",
     );
     let corrections = validated_corrections(&[("socket-removal.toml", &correction)]).unwrap();
-    for referenced in [true, false] {
-        let mut wiki = WikiOverrides::default();
-        if referenced {
-            let fixture_wiki = WikiOverrides::from_database(&fixture::database(|_| {})).unwrap();
-            let mut system =
-                fixture_wiki.crafting_systems.into_iter().find(|system| system.name == "Nearly Finished").unwrap();
-            system.stations.clear();
-            system.recipe_groups.truncate(1);
-            system.recipe_groups[0].slot = Some("upgrade: tier 2".into());
-            system.recipes[0].set_options[0].set = "Epic Duelist's Leathers (level 20)".into();
-            system.recipes[0].set_options[0].name = "Epic Nimbleness".into();
-            wiki.crafting_systems.push(system);
-        }
-        let mut db = Connection::open_in_memory().unwrap();
-        build_database(fixture::groupings(), &source, &wiki, &corrections, &mut db, &fixture_dataset_version())
-            .unwrap();
-        assert_eq!(
-            row_count(
-                &db,
-                "SELECT COUNT(*) FROM socket_option_sets WHERE slug='upgrade-tier-2-epic-duelists-leathers-level-20'"
-            ),
-            i64::from(referenced)
-        );
-        assert_eq!(row_count(&db, "SELECT COUNT(*) FROM crafting_recipe_set_options"), i64::from(referenced));
-        assert_eq!(row_count(&db, requirements), i64::from(referenced));
-        let carrierless = db
-            .prepare(ddo_etl::build::CARRIERLESS_SOCKET_OPTION_SETS)
-            .unwrap()
-            .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(2)?)))
-            .unwrap()
-            .collect::<Result<Vec<_>, _>>()
-            .unwrap();
-        assert_eq!(carrierless.len(), usize::from(referenced), "{carrierless:?}");
-        if referenced {
-            assert_eq!(carrierless[0].0, "Epic Duelist's Leathers (level 20)");
-            let detail = carrierless[0].1.as_deref().unwrap();
-            for expected in ["Nearly Finished", "Fabricator's Ingenuity", "Epic Nimbleness"] {
-                assert!(detail.contains(expected), "{detail}");
-            }
-        }
-        assert_eq!(row_count(&db, "SELECT COUNT(*) FROM requirements r WHERE r.owner_kind='modifier' AND NOT EXISTS (SELECT 1 FROM modifiers m WHERE m.id=r.owner_id)"), 0);
-        assert_eq!(row_count(&db, "SELECT COUNT(*) FROM modifiers m WHERE m.source_kind='socket_option' AND NOT EXISTS (SELECT 1 FROM socket_options o WHERE o.id=m.source_id)"), 0);
-        assert_eq!(row_count(&db, "SELECT COUNT(*) FROM corrections c WHERE c.kind IN ('socket_option','socket_option_bonus') AND NOT EXISTS (SELECT 1 FROM socket_option_sets s WHERE s.slug=c.name)"), 0);
-    }
+    let mut db = Connection::open_in_memory().unwrap();
+    build_database(
+        fixture::groupings(),
+        &source,
+        &WikiOverrides::default(),
+        &corrections,
+        &mut db,
+        &fixture_dataset_version(),
+    )
+    .unwrap();
+    assert_eq!(
+        row_count(
+            &db,
+            "SELECT COUNT(*) FROM socket_option_sets WHERE slug='upgrade-tier-2-epic-duelists-leathers-level-20'"
+        ),
+        0
+    );
+    assert_eq!(row_count(&db, requirements), 0);
+    assert!(!db.prepare(ddo_etl::build::CARRIERLESS_SOCKET_OPTION_SETS).unwrap().exists([]).unwrap());
+    assert_eq!(row_count(&db, "SELECT COUNT(*) FROM requirements r WHERE r.owner_kind='modifier' AND NOT EXISTS (SELECT 1 FROM modifiers m WHERE m.id=r.owner_id)"), 0);
+    assert_eq!(row_count(&db, "SELECT COUNT(*) FROM modifiers m WHERE m.source_kind='socket_option' AND NOT EXISTS (SELECT 1 FROM socket_options o WHERE o.id=m.source_id)"), 0);
+    assert_eq!(row_count(&db, "SELECT COUNT(*) FROM corrections c WHERE c.kind IN ('socket_option','socket_option_bonus') AND NOT EXISTS (SELECT 1 FROM socket_option_sets s WHERE s.slug=c.name)"), 0);
 }
 
 #[test]
