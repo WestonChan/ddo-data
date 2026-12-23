@@ -33,7 +33,8 @@ jobs:
         with:
           key: ${{ matrix.package }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo test -p ${{ matrix.package }}
+      - id: package-tests
+        run: cargo test -p ${{ matrix.package }}
   other-tests:
     runs-on: ubuntu-latest
     env: *test-profile
@@ -97,6 +98,19 @@ jobs:
           needs = JSON.parse(ENV.fetch('NEEDS_RESULTS'))
           missing_jobs = required_jobs - needs.keys
           abort "Jobs missing from ci-passed.needs: #{missing_jobs.join(', ')}" unless missing_jobs.empty?
+          required_jobs.each do |job_name|
+            job = jobs.fetch(job_name)
+            ['if', 'continue-on-error'].each do |key|
+              if job.key?(key) || job.fetch('steps').any? { |step| step.key?(key) }
+                abort "#{job_name} must not set #{key} on its job or steps"
+              end
+            end
+          end
+          package_test_step = jobs.fetch('tests').fetch('steps').find { |step| step['id'] == 'package-tests' }
+          expected_package_test_command = 'cargo test -p $' + '{{ matrix.package }}'
+          unless package_test_step && package_test_step['run'] == expected_package_test_command
+            abort "tests must run exactly #{expected_package_test_command} in package-tests"
+          end
           test_matrix = jobs.fetch('tests').fetch('strategy').fetch('matrix')
           abort 'Test matrix must contain only the package axis' unless test_matrix.keys == ['package']
           matrix_packages = test_matrix.fetch('package')
