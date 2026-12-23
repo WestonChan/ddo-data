@@ -63,8 +63,8 @@ The facts the `wstack:board-manager` skill reads from this repo. The skill holds
   - `groups`: the folders, crafting systems or vocabularies a change rewrites through a built database and `ddo-etl export`.
   - `tree: data/`: a vocabulary every file refers to, a removal by rule, or an import of Maetrim's files. It runs alone among data changes.
 - **Deriving a data change again** when `main` moved under it: `ddo-etl build` on the new `main`, the change, then `ddo-etl export --db`. `git diff --stat -- data/` and `cargo xtask diff-db --by-slug` show what a stale database wrote back.
-- **Heavy suite, lock `suite-ddo-data-full`:** `cargo test --workspace` and the full-data round trip (`cargo xtask round-trip --data data`), and so `cargo xtask verify`, which runs the first and, with `--full-data`, both. It takes 35 to 70 minutes of the whole machine. A really small change leaves it to CI (see [Testing](#testing)).
-- **A push to `main`** (lock `landing-ddo-data`) that changes more than Markdown deploys the API through GitHub Actions (see Deploying, above), without waiting for CI. Confirm it at `https://ddo-data.fly.dev/v1/version`, where `api_commit` is the pushed commit. A Markdown-only push runs CI and leaves `api_commit` as it was.
+- **Heavy suite, lock `suite-ddo-data-full`:** `cargo test --workspace` and the full-data round trip (`cargo xtask round-trip --data data`), and so `cargo xtask verify`, which runs the first and, with `--full-data`, both. With `CARGO_PROFILE_DEV_OPT_LEVEL=2` set, as CI's test jobs set it, the two took 41 minutes of a busy machine: 23 for the tests, 6 of them compiling, and 19 for the round trip. Everyday builds leave it unset, because optimizing makes each rebuild slower. A really small change leaves it to CI (see [Testing](#testing)).
+- **A push to `main`** (lock `landing-ddo-data`) that changes more than Markdown deploys the API through GitHub Actions (see Deploying, above), without waiting for CI. Confirm it at `https://ddo-data.fly.dev/v1/version`, where `api_commit` is the pushed commit. A Markdown-only push runs CI and leaves `api_commit` as it was. CI runs its checks as parallel jobs in 14 to 16 minutes, and `ci-passed` is the one that says whether all of them passed.
 
 ## Structure
 
@@ -116,6 +116,7 @@ Write the failing test first, confirm it fails for the right reason, then the mi
 ## Dependencies
 
 - `xtask` uses `ra-ap-rustc_lexer`, which asserts at compile time that `unicode-ident` and `unicode-properties` share a Unicode version. `Cargo.lock` pins `unicode-ident` to 1.0.24 until `unicode-properties` catches up; a bare `cargo update` reintroduces the mismatch. Bump both together.
+- `.cargo/config.toml` compiles the bundled SQLite without two defaults that make every connection wait on one lock: `SQLITE_ENABLE_MEMORY_MANAGEMENT` (one page pool for all connections, which `libsqlite3-sys` turns on) and the memory counters (`SQLITE_DEFAULT_MEMSTATUS`). Nothing here uses either. On CI, `validate-api --all-details` took 523 s with both, 317 s without the first and 153 s without either. A test in `crates/ddo-api/src/state.rs` fails if one comes back. An `LIBSQLITE3_FLAGS` already set in the environment overrides the file.
 - Docker is not installed on the maintainer's Mac; the image is only built by the deploy workflow.
 
 ## Commits
