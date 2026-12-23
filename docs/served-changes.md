@@ -1,5 +1,14 @@
 # V9 data files served changes
 
+## Spell Focus II on four Wizard's Wards and one description are corrected (2026-12-23)
+
+**What a consumer has to handle:**
+
+- Wizard's Ward (Level 18), (Level 23), (Level 24) and (Level 25) now serve Spell Focus II with an Equipment bonus of 2 instead of 50, matching their in-game tooltips.
+- Wizard's Ward (Level 18)'s description now says "exquisite" instead of "incomparable", as its in-game screenshot does. The three epic Wards' screenshots say "incomparable", so theirs stay.
+
+No schema or response shape change.
+
 ## Five values follow the items' screenshots (2026-12-23)
 
 This closes WestonChan/ddo-data#132. The schema and the response shapes do not change.

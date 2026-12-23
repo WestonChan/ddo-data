@@ -18,7 +18,7 @@ value = 7
 [[effect]]
 name = "Spell Focus II"
 bonus_type = "Equipment"
-value = 50
+value = 2
 
 [[effect]]
 name = "Spell Penetration III"
@@ -29,6 +29,15 @@ value = 3
 name = "Elemental Absorption"
 bonus_type = "Enhancement"
 value = 10
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 50
+reason = "The in-game screenshot at https://images.ddowiki.com/Wizard%27s_Ward_%28Level_25%29.png shows Spell Focus II granting a +2 Equipment bonus to all spell DCs."
+url = "https://ddowiki.com/page/Item:Wizard%27s_Ward_(level_25)"
+read = "2026-12-23"
+qualifier = 'effect "Spell Focus II"'
 
 [[socket]]
 slot = "crafting: variant"
