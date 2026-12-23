@@ -109,6 +109,11 @@ const CRAFTING_SERVED_TEXT: &str = "
         UNION ALL
         SELECT item.name, item.id, 'crafting_outputs.no_recipe_reason', output.no_recipe_reason
         FROM crafting_outputs output JOIN items item ON output.owner_kind='item' AND item.id=output.owner_id
+        UNION ALL
+        SELECT item.name, item.id, 'item_option_no_recipe_reasons.no_recipe_reason (' || choice.name || ')',
+               reason.no_recipe_reason
+        FROM item_option_no_recipe_reasons reason
+        JOIN items item ON item.id=reason.item_id JOIN socket_options choice ON choice.id=reason.option_id
     )
     SELECT name, id, field || ': ' || value, value FROM served_text
     WHERE value IS NOT NULL
@@ -300,6 +305,132 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         OffenderQuery::Built(crafting_mirrors_have_matching_augments),
     ).showing_every_offender(),
     IntegrityCheck::hard(
+        "item_crafting_options_have_a_recipe_or_a_reason",
+        "a choice on a non-legacy item, in a recipe group that has recipes, has a recipe that makes it on that item or a stated reason, never both",
+        OffenderQuery::Sql("SELECT item.name,item.id,system.name || ': ' || recipe_group.name || ': ' || choice.name ||
+                CASE WHEN reason.option_id IS NULL THEN '; no recipe or reason' ELSE '; both a recipe and a reason' END
+            FROM item_augment_slots socket
+            JOIN items item ON item.id=socket.item_id
+            JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id=socket.slot_id
+            JOIN crafting_systems system ON system.id=recipe_group.system_id
+            JOIN socket_options choice ON choice.set_id=socket.option_set_id
+            LEFT JOIN item_option_no_recipe_reasons reason
+              ON reason.item_id=socket.item_id AND reason.sort_order=socket.sort_order AND reason.option_id=choice.id
+            WHERE NOT item.is_legacy
+              AND EXISTS (SELECT 1 FROM crafting_recipes recipe WHERE recipe.recipe_group_id=recipe_group.id)
+              AND (reason.option_id IS NOT NULL)=((socket.item_id,socket.sort_order,choice.id) IN
+                  (SELECT item_id,sort_order,option_id FROM crafting_recipe_item_upgrades WHERE option_id IS NOT NULL))
+            ORDER BY system.name,recipe_group.sort_order,item.name,item.id,choice.option_order"),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
+        "recipe_upgrades_fit_their_items",
+        "a recipe link names a socket its item carries and its recipe group fills; it and a no-recipe reason name a choice of that item's own set",
+        OffenderQuery::Sql("WITH recipes AS (
+                SELECT recipe.id,recipe_group.id AS recipe_group_id,recipe_group.slot_id,
+                       system.name || ': ' || COALESCE(recipe_group.name || ': ','') || recipe.option AS subject
+                FROM crafting_recipes recipe JOIN crafting_systems system ON system.id=recipe.system_id
+                LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
+            ), links AS (
+                SELECT upgrade.*,recipe.subject,
+                       recipe.recipe_group_id IS NOT upgrade.recipe_group_id OR recipe.slot_id IS NOT upgrade.slot_id AS fills_another_socket
+                FROM crafting_recipe_upgrades upgrade JOIN recipes recipe ON recipe.id=upgrade.recipe_id
+            ), choices AS (
+                SELECT selected.item_id,selected.sort_order,selected.option_id,recipe.subject
+                FROM crafting_recipe_upgrade_options selected JOIN recipes recipe ON recipe.id=selected.recipe_id
+                UNION ALL
+                SELECT reason.item_id,reason.sort_order,reason.option_id,COALESCE(slot.label,'missing socket') || ': no-recipe reason'
+                FROM item_option_no_recipe_reasons reason
+                LEFT JOIN item_augment_slots socket ON socket.item_id=reason.item_id AND socket.sort_order=reason.sort_order
+                LEFT JOIN augment_slot_types slot ON slot.id=socket.slot_id
+            ), problems(item_id,detail) AS (
+                SELECT link.item_id,link.subject || '; the item has no such socket' FROM links link
+                WHERE NOT EXISTS (SELECT 1 FROM item_augment_slots socket WHERE socket.item_id=link.item_id
+                                    AND socket.sort_order=link.sort_order AND socket.slot_id=link.slot_id)
+                UNION ALL
+                SELECT item_id,subject || '; its recipe group fills another socket' FROM links WHERE fills_another_socket
+                UNION ALL
+                SELECT link.item_id,link.subject || '; the socket has choices and the link names none' FROM links link
+                JOIN item_augment_slots socket ON socket.item_id=link.item_id AND socket.sort_order=link.sort_order
+                WHERE socket.option_set_id IS NOT NULL AND NOT EXISTS (
+                    SELECT 1 FROM crafting_recipe_upgrade_options selected WHERE selected.recipe_id=link.recipe_id
+                      AND selected.item_id=link.item_id AND selected.sort_order=link.sort_order)
+                UNION ALL
+                SELECT chosen.item_id,chosen.subject || ': ' || COALESCE(named.name,'missing choice') || '; not a choice of the item''s own set'
+                FROM choices chosen LEFT JOIN socket_options named ON named.id=chosen.option_id
+                WHERE NOT EXISTS (SELECT 1 FROM item_augment_slots socket JOIN socket_options own ON own.set_id=socket.option_set_id
+                                  WHERE socket.item_id=chosen.item_id AND socket.sort_order=chosen.sort_order AND own.id=chosen.option_id)
+            )
+            SELECT COALESCE(item.name,'missing item'),problems.item_id,problems.detail
+            FROM problems LEFT JOIN items item ON item.id=problems.item_id ORDER BY 1,3"),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
+        "recipe_cost_items_match_their_upgrades",
+        "a recipe that costs an item carrying its recipe group's own socket upgrades exactly the items it costs",
+        OffenderQuery::Sql("WITH cost_items AS MATERIALIZED (
+                SELECT DISTINCT cost.recipe_id,cost.item_id FROM crafting_recipe_effective_costs cost
+                JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id
+                JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
+                JOIN item_augment_slots socket ON socket.item_id=cost.item_id AND socket.slot_id=recipe_group.slot_id
+            ), upgraded_items AS MATERIALIZED (
+                SELECT DISTINCT recipe_id,item_id FROM crafting_recipe_item_upgrades
+            ), mismatches(recipe_id,item_id,problem) AS (
+                SELECT recipe_id,item_id,'costs the item and does not upgrade it'
+                FROM (SELECT * FROM cost_items EXCEPT SELECT * FROM upgraded_items)
+                UNION ALL SELECT recipe_id,item_id,'upgrades the item and costs another'
+                FROM (SELECT * FROM upgraded_items WHERE recipe_id IN (SELECT recipe_id FROM cost_items)
+                      EXCEPT SELECT * FROM cost_items)
+            )
+            SELECT item.name,item.id,system.name || ': ' || recipe_group.name || ': ' || recipe.option || '; ' || mismatch.problem
+            FROM mismatches mismatch JOIN items item ON item.id=mismatch.item_id
+            JOIN crafting_recipes recipe ON recipe.id=mismatch.recipe_id
+            JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
+            JOIN crafting_systems system ON system.id=recipe.system_id
+            ORDER BY system.name,recipe.sort_order,item.name"),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
+        "lone_recipes_state_no_upgrades",
+        "a recipe group's only recipe applies to every item carrying its socket, so it names no items",
+        OffenderQuery::Sql("SELECT system.name || ': ' || recipe_group.name || ': ' || recipe.option,recipe.id,item.name
+            FROM crafting_recipe_upgrades upgrade
+            JOIN crafting_lone_recipes lone ON lone.recipe_id=upgrade.recipe_id
+            JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id
+            JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
+            JOIN crafting_systems system ON system.id=recipe.system_id
+            JOIN items item ON item.id=upgrade.item_id
+            ORDER BY system.name,recipe.sort_order,item.name"),
+    ),
+    IntegrityCheck::hard(
+        "granting_recipes_name_their_items",
+        "a recipe that adds a slot, makes no augment and shares a slot-filling recipe group with other recipes names the items it upgrades",
+        OffenderQuery::Sql("SELECT system.name || ': ' || recipe_group.name || ': ' || recipe.option,recipe.id,'adds ' || slot.label
+            FROM crafting_recipes recipe
+            JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
+            JOIN crafting_systems system ON system.id=recipe.system_id
+            JOIN augment_slot_types slot ON slot.id=recipe.grants_slot_id
+            WHERE recipe_group.slot_id IS NOT NULL
+              AND recipe.id NOT IN (SELECT recipe_id FROM crafting_lone_recipes)
+              AND recipe.id NOT IN (SELECT recipe_id FROM crafting_recipe_augments)
+              AND recipe.id NOT IN (SELECT recipe_id FROM crafting_recipe_upgrades)
+            ORDER BY system.name,recipe.sort_order"),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
+        "recipe_grants_match_their_options",
+        "where a recipe and a choice it makes both add standard augment slots, they add the same single slot",
+        OffenderQuery::Sql("SELECT system.name || ': ' || recipe_group.name || ': ' || recipe.option,recipe.id,
+                choice.name || '; the recipe adds ' || recipe_slot.label || ', the choice adds ' || GROUP_CONCAT(choice_slot.label,', ' ORDER BY granted.sort_order)
+            FROM (SELECT DISTINCT recipe_id,option_id FROM crafting_recipe_item_upgrades) made
+            JOIN crafting_recipes recipe ON recipe.id=made.recipe_id
+            JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
+            JOIN crafting_systems system ON system.id=recipe.system_id
+            JOIN augment_slot_types recipe_slot ON recipe_slot.id=recipe.grants_slot_id AND recipe_slot.family='standard'
+            JOIN socket_options choice ON choice.id=made.option_id
+            JOIN socket_option_grants granted ON granted.option_id=choice.id
+            JOIN augment_slot_types choice_slot ON choice_slot.id=granted.slot_id AND choice_slot.family='standard'
+            GROUP BY recipe.id,choice.id
+            HAVING COUNT(*)<>1 OR MIN(choice_slot.id)<>recipe_slot.id
+            ORDER BY system.name,recipe.sort_order,choice.option_order"),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
         "crafting_systems_state_slot_order",
         "systems whose slot-filling groups can share a non-legacy item state their slot order",
         OffenderQuery::Sql("SELECT system.name,system.id,system.page FROM crafting_systems system JOIN crafting_system_slot_orders orders ON orders.system_id=system.id WHERE orders.slot_order IS NULL ORDER BY system.name"),
@@ -356,7 +487,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "crafting_text_has_no_reader_commentary",
-        "unlock text, station-link notes, label reasons, station places, recipe group names, ingredient sources, item rule requirements and crafted item source reasons \
+        "unlock text, station-link notes, label reasons, station places, recipe group names, ingredient sources, item rule requirements, crafted item source reasons and choice no-recipe reasons \
          contain no reader commentary; put source quotations and research notes in citations",
         OffenderQuery::Built(crafting_text_has_no_reader_commentary),
     ).showing_every_offender(),
@@ -3137,13 +3268,6 @@ fn empty_tables(db: &Connection, options: &IntegrityOptions) -> Result<Findings>
         }
         if table_name == "effect_aliases" {
             notes.push("allowed empty: effect_aliases: aliases are optional; zero aliases is valid".to_string());
-            continue;
-        }
-        if matches!(
-            table_name.as_str(),
-            "crafting_recipe_upgrades" | "crafting_recipe_upgrade_options" | "item_option_no_recipe_reasons"
-        ) {
-            notes.push(format!("allowed empty: {table_name}: item-specific recipe links and reasons are optional"));
             continue;
         }
         if table_name == "redirects" {

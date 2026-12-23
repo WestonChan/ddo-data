@@ -42,10 +42,12 @@ fn commentary_markers_match_words_without_rejecting_game_names() {
         ("crafting_unlocks", "text", "The wiki does not say which.", CheckStatus::Failed),
         ("crafting_unlocks", "text", "Presumably makes a Sovereign Rune.", CheckStatus::Failed),
         ("crafting_unlocks", "text", "The reader saw no screenshot.", CheckStatus::Failed),
+        ("item_option_no_recipe_reasons", "no_recipe_reason", "The page gives no recipe.", CheckStatus::Failed),
+        ("item_option_no_recipe_reasons", "no_recipe_reason", "Not known to any crafter.", CheckStatus::Passed),
     ] {
         db.execute_batch("SAVEPOINT commentary_probe").unwrap();
         assert_eq!(
-            db.execute(&format!("UPDATE {table} SET {column}=?1 WHERE id=(SELECT MIN(id) FROM {table})"), [text])
+            db.execute(&format!("UPDATE {table} SET {column}=?1 WHERE rowid=(SELECT MIN(rowid) FROM {table})"), [text])
                 .unwrap(),
             1
         );
@@ -3960,4 +3962,164 @@ fn authored_reasons_cover_the_nine_items_whose_nearly_finished_recipes_are_unkno
     ]
     .map(|item| (item.to_owned(), "Nearly Finished".to_owned(), 3, "No recipe for this upgrade is known.".to_owned()));
     assert_eq!(reasons, expected);
+}
+
+#[test]
+fn recipe_link_checks_reject_each_injected_violation_naming_the_item_step_and_choice() {
+    let ring_option = |name: &str| {
+        format!("(SELECT choice.id FROM socket_options choice JOIN socket_option_sets owner ON owner.id=choice.set_id WHERE owner.name='Celestial Emerald Ring' AND choice.name='{name}')")
+    };
+    let recipe = |option: &str| format!("(SELECT id FROM crafting_recipes WHERE option='{option}')");
+    let item = |name: &str| format!("(SELECT id FROM items WHERE name='{name}')");
+    let slot = |label: &str| format!("(SELECT id FROM augment_slot_types WHERE label='{label}')");
+    let (ring, constitution) = (item("Celestial Emerald Ring"), recipe("Choose Constitution"));
+    let violations = [
+        (
+            "item_crafting_options_have_a_recipe_or_a_reason",
+            format!("DELETE FROM item_option_no_recipe_reasons WHERE option_id={}", ring_option("+8 Strength")),
+            "Celestial Emerald Ring",
+            "Nearly Finished: Nearly Finished: +8 Strength; no recipe or reason",
+        ),
+        (
+            "item_crafting_options_have_a_recipe_or_a_reason",
+            format!("DELETE FROM crafting_recipe_upgrade_options WHERE item_id={ring}"),
+            "Celestial Emerald Ring",
+            "Nearly Finished: Nearly Finished: +8 Constitution; no recipe or reason",
+        ),
+        (
+            "item_crafting_options_have_a_recipe_or_a_reason",
+            format!("INSERT INTO crafting_recipe_upgrade_options SELECT {constitution},item_id,sort_order,option_set_id,option_id FROM item_option_no_recipe_reasons WHERE option_id={}", ring_option("+8 Wisdom")),
+            "Celestial Emerald Ring",
+            "Nearly Finished: Nearly Finished: +8 Wisdom; both a recipe and a reason",
+        ),
+        (
+            "item_crafting_options_have_a_recipe_or_a_reason",
+            "INSERT INTO socket_options(set_id,option_order,name) SELECT id,9,'New choice' FROM socket_option_sets WHERE name='Celestial Emerald Ring'".into(),
+            "Celestial Emerald Ring",
+            "Nearly Finished: Nearly Finished: New choice; no recipe or reason",
+        ),
+        (
+            "recipe_upgrades_fit_their_items",
+            format!("DELETE FROM item_augment_slots WHERE item_id={}", item("Fabricator''s Gauntlets")),
+            "Fabricator's Gauntlets",
+            "Nearly Finished: Nearly Finished: Fabricator's Ingenuity; the item has no such socket",
+        ),
+        (
+            "recipe_upgrades_fit_their_items",
+            format!("UPDATE crafting_recipes SET recipe_group_id=(SELECT id FROM crafting_recipe_groups WHERE name='Almost There') WHERE id={constitution}"),
+            "Celestial Emerald Ring",
+            "Nearly Finished: Almost There: Choose Constitution; its recipe group fills another socket",
+        ),
+        (
+            "recipe_upgrades_fit_their_items",
+            format!("DELETE FROM crafting_recipe_upgrade_options WHERE item_id={ring}"),
+            "Celestial Emerald Ring",
+            "Nearly Finished: Nearly Finished: Choose Constitution; the socket has choices and the link names none",
+        ),
+        (
+            "recipe_upgrades_fit_their_items",
+            format!("UPDATE crafting_recipe_upgrade_options SET option_id=(SELECT id FROM socket_options WHERE name='Purple Augment Slot') WHERE item_id={ring}"),
+            "Celestial Emerald Ring",
+            "Nearly Finished: Nearly Finished: Choose Constitution: Purple Augment Slot; not a choice of the item's own set",
+        ),
+        (
+            "recipe_upgrades_fit_their_items",
+            format!("UPDATE item_option_no_recipe_reasons SET option_id=(SELECT id FROM socket_options WHERE name='Purple Augment Slot') WHERE option_id={}", ring_option("+8 Wisdom")),
+            "Celestial Emerald Ring",
+            "crafting: nearly finished: no-recipe reason: Purple Augment Slot; not a choice of the item's own set",
+        ),
+        (
+            "recipe_cost_items_match_their_upgrades",
+            format!("INSERT INTO crafting_recipe_ingredients(recipe_id,sort_order,quantity,item_id) VALUES({constitution},9,1,{})", item("Fabricator''s Gauntlets")),
+            "Fabricator's Gauntlets",
+            "Nearly Finished: Nearly Finished: Choose Constitution; costs the item and does not upgrade it",
+        ),
+        (
+            "recipe_cost_items_match_their_upgrades",
+            format!("INSERT INTO crafting_recipe_ingredients(recipe_id,sort_order,quantity,item_id) VALUES({constitution},9,1,{})", item("Fabricator''s Gauntlets")),
+            "Celestial Emerald Ring",
+            "Nearly Finished: Nearly Finished: Choose Constitution; upgrades the item and costs another",
+        ),
+        (
+            "lone_recipes_state_no_upgrades",
+            "INSERT INTO crafting_recipe_upgrades SELECT recipe.id,recipe.recipe_group_id,socket.slot_id,socket.item_id,socket.sort_order FROM crafting_recipes recipe JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id JOIN item_augment_slots socket ON socket.slot_id=recipe_group.slot_id WHERE recipe.option='Add Colorless augment 1'".into(),
+            "Test Upgrade Altar: Add augment 1: Add Colorless augment 1",
+            "Test Cannith Crafted Ring",
+        ),
+        (
+            "granting_recipes_name_their_items",
+            format!("UPDATE crafting_recipes SET grants_slot_id={} WHERE id={constitution}; DELETE FROM crafting_recipe_upgrade_options WHERE recipe_id={constitution}; DELETE FROM crafting_recipe_upgrades WHERE recipe_id={constitution}", slot("purple")),
+            "Nearly Finished: Nearly Finished: Choose Constitution",
+            "adds purple",
+        ),
+        (
+            "recipe_grants_match_their_options",
+            format!("UPDATE crafting_recipes SET grants_slot_id={} WHERE option='Add Colorless augment 1'", slot("red")),
+            "Test Upgrade Altar: Add augment 1: Add Colorless augment 1",
+            "the recipe adds red, the choice adds colorless",
+        ),
+        (
+            "recipe_grants_match_their_options",
+            format!("INSERT INTO socket_option_grants(option_id,sort_order,slot_id) SELECT option_id,1,{} FROM crafting_recipe_item_upgrades WHERE recipe_id={}", slot("red"), recipe("Add Colorless augment 1")),
+            "Test Upgrade Altar: Add augment 1: Add Colorless augment 1",
+            "the recipe adds colorless, the choice adds colorless, red",
+        ),
+    ];
+    let mut failures = Vec::new();
+    for (check, injected_sql, name, detail) in violations {
+        let scratch = tempfile::tempdir().unwrap();
+        let db = Connection::open(fixture_db_copy_with(scratch.path(), &injected_sql)).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome = report.outcome(check).unwrap_or_else(|| panic!("missing check: {check}"));
+        if outcome.status != CheckStatus::Failed
+            || !outcome.offenders.iter().any(|row| row.name == name && row.detail.contains(detail))
+        {
+            failures.push(format!("{injected_sql}: expected {name}: {detail}, found {outcome}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn full_data_without_its_recipe_links_or_without_its_reasons_fails() {
+    let scratch = tempfile::tempdir().unwrap();
+    for (emptied_tables, unanswered_choices, failed_checks) in [
+        (
+            vec!["crafting_recipe_upgrade_options", "crafting_recipe_upgrades"],
+            564,
+            vec![
+                "item_crafting_options_have_a_recipe_or_a_reason",
+                "recipe_cost_items_match_their_upgrades",
+                "granting_recipes_name_their_items",
+                "tables_not_empty",
+            ],
+        ),
+        (
+            vec!["item_option_no_recipe_reasons"],
+            27,
+            vec!["item_crafting_options_have_a_recipe_or_a_reason", "tables_not_empty"],
+        ),
+    ] {
+        let path = scratch.path().join(emptied_tables[0]);
+        std::fs::copy(authored_db_built_once(), &path).unwrap();
+        let db = Connection::open(path).unwrap();
+        for table in &emptied_tables {
+            db.execute(&format!("DELETE FROM {table}"), []).unwrap();
+        }
+        let options = IntegrityOptions {
+            allowed_empty_tables: ["vendors", "events", "crafting_recipe_group_effects"].map(String::from).to_vec(),
+        };
+        let report = integrity_report(&db, &options).unwrap();
+        let empty = report
+            .outcome("tables_not_empty")
+            .unwrap()
+            .offenders
+            .iter()
+            .map(|offender| offender.name.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(empty, emptied_tables);
+        let unanswered = report.outcome("item_crafting_options_have_a_recipe_or_a_reason").unwrap();
+        assert_eq!(unanswered.offenders.len(), unanswered_choices, "{emptied_tables:?}");
+        assert_eq!(report.failed_hard_check_names(), failed_checks);
+    }
 }

@@ -641,18 +641,11 @@ async fn option_prices_keep_recipes_and_reasons_with_their_items() {
     let path = super::fixture_db_path_with_data_edits("item-option-prices", |root| {
         let ring_path = super::input_file(root, "packs/unsourced/gear/celestial-emerald-ring.toml");
         let ring = std::fs::read_to_string(&ring_path).unwrap();
-        let with_reason = |contents: &str, option: &str| {
-            contents.replace("set = \"Celestial Emerald Ring\"",&format!("set = \"Celestial Emerald Ring\"\n\n[[socket.option_without_recipe]]\noption = \"{option}\"\nno_recipe_reason = \"No recipe for this upgrade is known.\""))
-        };
-        std::fs::write(&ring_path, with_reason(&ring, "+8 Strength")).unwrap();
-        std::fs::write(
-            root.join("packs/unsourced/gear/other-emerald-ring.toml"),
-            with_reason(
-                &ring.replacen("name = \"Celestial Emerald Ring\"", "name = \"Other Emerald Ring\"", 1),
-                "+8 Constitution",
-            ),
-        )
-        .unwrap();
+        let other_ring = ring
+            .replacen("name = \"Celestial Emerald Ring\"", "name = \"Other Emerald Ring\"", 1)
+            .replacen("option = \"+8 Strength\"", "option = \"+8 Constitution\"", 1);
+        assert!(ring.contains("option = \"+8 Strength\"") && other_ring.contains("option = \"+8 Constitution\""));
+        std::fs::write(root.join("packs/unsourced/gear/other-emerald-ring.toml"), other_ring).unwrap();
     });
     let db = Connection::open(&path).unwrap();
     let stored = StoredCosts::from_db(&db);

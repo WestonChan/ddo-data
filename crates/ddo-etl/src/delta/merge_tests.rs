@@ -14,21 +14,11 @@ fn assert_foreign_keys(db: &Connection) {
     assert!(!db.prepare("PRAGMA foreign_key_check").unwrap().exists([]).unwrap());
 }
 
-pub(super) fn socket_link_database() -> Connection {
-    ordinary_fixture_database(
-        "INSERT INTO item_option_no_recipe_reasons
-         SELECT socket.item_id,socket.sort_order,choice.set_id,choice.id,'No recipe for this upgrade is known.'
-         FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
-         JOIN socket_options choice ON choice.set_id=socket.option_set_id AND choice.name='+8 Wisdom'
-         WHERE item.name='Celestial Emerald Ring';",
-    )
-}
-
 #[test]
 fn every_socket_link_survives_an_unrelated_socket_change() {
     let previous = ordinary_fixture_database("");
     let new = ordinary_fixture_database("INSERT INTO item_augment_slots SELECT id,1,(SELECT id FROM augment_slot_types WHERE label='blue'),NULL FROM items WHERE name='Fabricator''s Gauntlets'");
-    let mut ours = socket_link_database();
+    let mut ours = ordinary_fixture_database("");
     let before = crate::database_tables::database_tables(&ours).unwrap();
     merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
     let after = crate::database_tables::database_tables(&ours).unwrap();
@@ -57,7 +47,7 @@ fn socket_link_merge_read_count_does_not_grow_with_links() {
     for add_link in [false, true] {
         let previous = ordinary_fixture_database("");
         let new = ordinary_fixture_database("");
-        let mut ours = socket_link_database();
+        let mut ours = ordinary_fixture_database("");
         if add_link {
             ours.execute("INSERT INTO crafting_recipe_upgrade_options SELECT recipe_id,item_id,sort_order,option_set_id,(SELECT id FROM socket_options WHERE set_id=option_set_id AND name='+8 Strength') FROM crafting_recipe_upgrade_options WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring')",[]).unwrap();
             ours = rebuilt_ordinary_database(&ours);
@@ -81,8 +71,8 @@ fn socket_link_merge_read_count_does_not_grow_with_links() {
 #[test]
 fn a_replaced_socket_array_keeps_links_by_name() {
     let previous = ordinary_fixture_database("");
-    let new = ordinary_fixture_database("DELETE FROM crafting_recipe_upgrade_options; DELETE FROM crafting_recipe_upgrades; UPDATE item_augment_slots SET sort_order=sort_order+10 WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); UPDATE item_augment_slots SET sort_order=11-sort_order WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring')");
-    let mut ours = socket_link_database();
+    let new = ordinary_fixture_database("DELETE FROM item_option_no_recipe_reasons; DELETE FROM crafting_recipe_upgrade_options; DELETE FROM crafting_recipe_upgrades; UPDATE item_augment_slots SET sort_order=sort_order+10 WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); UPDATE item_augment_slots SET sort_order=11-sort_order WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring')");
+    let mut ours = ordinary_fixture_database("");
     let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
     assert!(outcome.conflicts.is_empty(), "{:?}", outcome.conflicts);
     for table in ["crafting_recipe_upgrades", "crafting_recipe_upgrade_options", "item_option_no_recipe_reasons"] {
@@ -101,8 +91,8 @@ fn a_replaced_socket_array_keeps_links_by_name() {
 #[test]
 fn a_linked_item_removal_is_declined() {
     let previous = ordinary_fixture_database("");
-    let new = ordinary_fixture_database("DELETE FROM crafting_recipe_upgrade_options WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); DELETE FROM crafting_recipe_upgrades WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); DELETE FROM items WHERE name='Celestial Emerald Ring'");
-    let mut ours = socket_link_database();
+    let new = ordinary_fixture_database("DELETE FROM item_option_no_recipe_reasons; DELETE FROM crafting_recipe_upgrade_options WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); DELETE FROM crafting_recipe_upgrades WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); DELETE FROM items WHERE name='Celestial Emerald Ring'");
+    let mut ours = ordinary_fixture_database("");
     let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
     assert!(outcome.declined_removals.iter().any(|removal| removal.identity=="items/celestial-emerald-ring" && matches!(&removal.reason,RemovalDeclineReason::ReferencedBy(reason) if reason.contains("Choose Constitution") || reason.contains("No recipe"))),"{:?}",outcome.declined_removals);
     assert_foreign_keys(&ours);
@@ -188,7 +178,7 @@ fn an_upgrade_survives_an_unrelated_option_change() {
     let new = ordinary_fixture_database(
         "UPDATE socket_options SET description='Changed other choice' WHERE name='+8 Wisdom'",
     );
-    let mut ours = socket_link_database();
+    let mut ours = ordinary_fixture_database("");
     let expected = upgrade_links_by_name(&ours);
     let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
     assert!(outcome.conflicts.is_empty());
@@ -207,7 +197,7 @@ fn an_upgrade_survives_an_unrelated_option_change() {
 fn an_upgrade_follows_its_recipe_when_the_recipe_array_is_replaced() {
     let previous = ordinary_fixture_database("");
     let new = ordinary_fixture_database("INSERT INTO crafting_recipe_ingredients(recipe_id,ingredient_id,quantity,sort_order) SELECT recipe.id,ingredient.id,3,0 FROM crafting_recipes recipe,crafting_ingredients ingredient WHERE recipe.option='Choose Constitution' AND ingredient.name='Thread of Fate'");
-    let mut ours = socket_link_database();
+    let mut ours = ordinary_fixture_database("");
     let before_id: i64 = ours
         .query_row("SELECT id FROM crafting_recipes WHERE option='Choose Constitution'", [], |row| row.get(0))
         .unwrap();
@@ -240,7 +230,7 @@ fn an_upgrade_whose_recipe_changed_is_reported_unplaced() {
     let new = ordinary_fixture_database(
         "UPDATE crafting_recipes SET note='Changed recipe' WHERE option='Choose Constitution'",
     );
-    let mut ours = socket_link_database();
+    let mut ours = ordinary_fixture_database("");
     let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
     assert!(outcome.conflicts.is_empty());
     assert_eq!(
@@ -260,7 +250,8 @@ fn an_upgrade_whose_recipe_changed_is_reported_unplaced() {
     }
     let recipes = ours.prepare("SELECT recipe.option FROM crafting_recipe_upgrades upgrade JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id ORDER BY recipe.option").unwrap().query_map([], |row| row.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert_eq!(recipes, ["Fabricator's Ingenuity"]);
-    assert_eq!(ours.query_row("SELECT choice.name FROM item_option_no_recipe_reasons reason JOIN socket_options choice ON choice.id=reason.option_id", [], |row| row.get::<_,String>(0)).unwrap(), "+8 Wisdom");
+    let reasons = ours.prepare("SELECT choice.name FROM item_option_no_recipe_reasons reason JOIN socket_options choice ON choice.id=reason.option_id ORDER BY choice.name").unwrap().query_map([], |row| row.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(reasons, ["+8 Strength", "+8 Wisdom", "Purple Augment Slot"]);
     assert_foreign_keys(&ours);
 }
 
@@ -325,13 +316,39 @@ fn declining_one_recipe_group_removal_preserves_its_whole_array() {
 }
 
 #[test]
+fn a_reason_is_reported_instead_of_moving_to_another_socket_of_its_item() {
+    let second_socket = "INSERT INTO item_augment_slots(item_id,sort_order,slot_id,option_set_id)
+         SELECT item.id,2,choices.slot_id,choices.id FROM items item,socket_option_sets choices
+         WHERE item.name='Celestial Emerald Ring' AND choices.name='Fabricator''s Gauntlets';";
+    let previous = ordinary_fixture_database(second_socket);
+    let mut ours = ordinary_fixture_database(second_socket);
+    let new = ordinary_fixture_database(&format!(
+        "{second_socket}
+         DELETE FROM item_option_no_recipe_reasons;
+         UPDATE socket_options SET name='Renamed' WHERE name='+8 Wisdom';
+         INSERT INTO socket_options(set_id,option_order,name)
+         SELECT id,1,'+8 Wisdom' FROM socket_option_sets WHERE name='Fabricator''s Gauntlets';"
+    ));
+    let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
+    assert!(outcome.conflicts.is_empty(), "{:?}", outcome.conflicts);
+    let refused = outcome.unplaced_socket_links.iter().map(|link| link.detail.as_str()).collect::<Vec<_>>();
+    assert_eq!(refused.len(), 1, "{refused:?}");
+    assert!(
+        refused[0].contains("option \"+8 Wisdom\"")
+            && refused[0].ends_with("option \"+8 Wisdom\" belongs to a different socket, [[socket]] 3"),
+        "{refused:?}"
+    );
+    assert_foreign_keys(&ours);
+}
+
+#[test]
 fn removing_a_linked_set_reports_the_unplaced_upgrade() {
     let previous = ordinary_fixture_database("");
-    let new = ordinary_fixture_database("DELETE FROM crafting_recipe_upgrade_options WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); DELETE FROM crafting_recipe_upgrades WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); UPDATE item_augment_slots SET option_set_id=NULL WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); DELETE FROM requirements WHERE owner_kind='modifier' AND owner_id IN (SELECT m.id FROM modifiers m JOIN socket_options o ON m.source_kind='socket_option' AND m.source_id=o.id JOIN socket_option_sets s ON s.id=o.set_id WHERE s.name='Celestial Emerald Ring'); DELETE FROM modifiers WHERE source_kind='socket_option' AND source_id IN (SELECT o.id FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id WHERE s.name='Celestial Emerald Ring'); DELETE FROM socket_option_sets WHERE name='Celestial Emerald Ring'");
-    let mut ours = socket_link_database();
+    let new = ordinary_fixture_database("DELETE FROM item_option_no_recipe_reasons; DELETE FROM crafting_recipe_upgrade_options WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); DELETE FROM crafting_recipe_upgrades WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); UPDATE item_augment_slots SET option_set_id=NULL WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); DELETE FROM requirements WHERE owner_kind='modifier' AND owner_id IN (SELECT m.id FROM modifiers m JOIN socket_options o ON m.source_kind='socket_option' AND m.source_id=o.id JOIN socket_option_sets s ON s.id=o.set_id WHERE s.name='Celestial Emerald Ring'); DELETE FROM modifiers WHERE source_kind='socket_option' AND source_id IN (SELECT o.id FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id WHERE s.name='Celestial Emerald Ring'); DELETE FROM socket_option_sets WHERE name='Celestial Emerald Ring'");
+    let mut ours = ordinary_fixture_database("");
     let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
     assert!(outcome.declined_removals.is_empty(), "{:?}", outcome.declined_removals);
-    assert_eq!(outcome.unplaced_socket_links.len(), 2);
+    assert_eq!(outcome.unplaced_socket_links.len(), 3);
     assert_eq!(
         ours.query_row("SELECT COUNT(*) FROM socket_option_sets WHERE name='Celestial Emerald Ring'", [], |row| row
             .get::<_, i64>(0))
@@ -370,7 +387,7 @@ fn unlocks_of_a_station_and_a_recipe_with_one_id_number_merge_as_separate_arrays
     assert_foreign_keys(&ours);
 }
 
-fn ordinary_fixture_database(sql: &str) -> Connection {
+pub(super) fn ordinary_fixture_database(sql: &str) -> Connection {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
     let mut original = Connection::open_in_memory().unwrap();
     crate::tree::build_from_data(&root.join("data"), &mut original).unwrap();

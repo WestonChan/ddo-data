@@ -22,6 +22,10 @@ bypass = "Slash"
 slot = "crafting: nearly finished"
 set = "Baz'Morath, the Curator of Decay"
 
+[[socket.option_without_recipe]]
+no_recipe_reason = "No recipe for this upgrade is known."
+option = "Purple Augment Slot"
+
 [[socket]]
 slot = "crafting: almost there"
 set = "Baz'Morath, the Curator of Decay"

@@ -524,11 +524,11 @@ fn item_socket_label_notes_require_one_present_socket_with_a_changed_label() {
         let error = fixture::data_build_error(|root| {
             if ambiguous {
                 let file = input_file(root, path);
-                let original = std::fs::read_to_string(&file).unwrap();
-                let start = original.find("[[socket]]").unwrap();
-                let end = original[start + 1..].find("[[socket]]").unwrap() + start + 1;
-                let duplicate = &original[start..end];
-                std::fs::write(file, format!("{original}\n{duplicate}")).unwrap();
+                let mut ring: toml::Value = toml::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+                let sockets = ring["socket"].as_array_mut().unwrap();
+                sockets[0].as_table_mut().unwrap().remove("option_without_recipe");
+                sockets.push(sockets[0].clone());
+                std::fs::write(file, toml::to_string(&ring).unwrap()).unwrap();
                 let system = input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
                 let mut record: toml::Value = toml::from_str(&std::fs::read_to_string(&system).unwrap()).unwrap();
                 record["recipe"]

@@ -1870,15 +1870,7 @@ fn priced_socket_set_import() -> (tempfile::TempDir, DdobuilderImportOptions) {
 
 fn socket_link_import() -> ImportWorld {
     let (scratch, options) = priced_socket_set_import();
-    let world = ImportWorld { scratch, options };
-    world.edit(
-        "INSERT INTO item_option_no_recipe_reasons
-         SELECT socket.item_id,socket.sort_order,choice.set_id,choice.id,'No recipe for this upgrade is known.'
-         FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
-         JOIN socket_options choice ON choice.set_id=socket.option_set_id
-         WHERE item.name='Celestial Emerald Ring' AND choice.name='+8 Wisdom';",
-    );
-    world
+    ImportWorld { scratch, options }
 }
 
 fn socket_link_rows(db: &Connection) -> std::collections::BTreeMap<&'static str, Vec<Vec<String>>> {
@@ -2049,7 +2041,9 @@ fn socket_link_import_keeps_every_table_and_a_second_run_writes_nothing() {
 fn socket_link_import_reports_two_renamed_options_and_a_lost_socket_together() {
     let world = socket_link_import();
     world.edit(
-        "INSERT INTO crafting_recipe_upgrade_options
+        "DELETE FROM item_option_no_recipe_reasons
+         WHERE option_id=(SELECT id FROM socket_options WHERE name='+8 Strength');
+         INSERT INTO crafting_recipe_upgrade_options
          SELECT upgrade.recipe_id,upgrade.item_id,upgrade.sort_order,choice.set_id,choice.id
          FROM crafting_recipe_upgrades upgrade JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id
          JOIN item_augment_slots socket ON socket.item_id=upgrade.item_id AND socket.sort_order=upgrade.sort_order
@@ -2099,12 +2093,14 @@ fn socket_link_import_reports_two_renamed_options_and_a_lost_socket_together() {
     let rebuilt = world.database();
     let upgrades = rebuilt.prepare("SELECT recipe.option,item.name,choice.name FROM crafting_recipe_upgrades upgrade JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id JOIN items item ON item.id=upgrade.item_id LEFT JOIN crafting_recipe_upgrade_options selected ON selected.recipe_id=upgrade.recipe_id AND selected.item_id=upgrade.item_id AND selected.sort_order=upgrade.sort_order LEFT JOIN socket_options choice ON choice.id=selected.option_id").unwrap().query_map([],|row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,String>(2)?))).unwrap().collect::<Result<Vec<_>,_>>().unwrap();
     assert_eq!(upgrades, [("Choose Constitution".into(), "Celestial Emerald Ring".into(), "+8 Strength".into())]);
-    assert_eq!(
-        rebuilt
-            .query_row("SELECT COUNT(*) FROM item_option_no_recipe_reasons", [], |row| row.get::<_, i64>(0))
-            .unwrap(),
-        0
-    );
+    let reasons = rebuilt
+        .prepare("SELECT item.name FROM item_option_no_recipe_reasons reason JOIN items item ON item.id=reason.item_id")
+        .unwrap()
+        .query_map([], |row| row.get::<_, String>(0))
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    assert_eq!(reasons, ["Baz'Morath, the Curator of Decay"]);
     assert_eq!(
         rebuilt.query_row("SELECT upstream_sha FROM dataset_version", [], |row| row.get::<_, String>(0)).unwrap(),
         "fixture-next"
@@ -2315,7 +2311,7 @@ fn socket_link_import_reorders_two_sockets_without_losing_their_reasons() {
         String::from_utf8_lossy(&output.stderr)
     );
     let rebuilt = world.database();
-    let reasons = rebuilt.prepare("SELECT item.name,slot.label,reason.sort_order,choice.name,reason.no_recipe_reason FROM item_option_no_recipe_reasons reason JOIN items item ON item.id=reason.item_id JOIN item_augment_slots socket USING(item_id,sort_order) JOIN augment_slot_types slot ON slot.id=socket.slot_id JOIN socket_options choice ON choice.id=reason.option_id ORDER BY reason.sort_order").unwrap().query_map([],|row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,i64>(2)?,row.get::<_,String>(3)?,row.get::<_,String>(4)?))).unwrap().collect::<Result<Vec<_>,_>>().unwrap();
+    let reasons = rebuilt.prepare("SELECT item.name,slot.label,reason.sort_order,choice.name,reason.no_recipe_reason FROM item_option_no_recipe_reasons reason JOIN items item ON item.id=reason.item_id JOIN item_augment_slots socket USING(item_id,sort_order) JOIN augment_slot_types slot ON slot.id=socket.slot_id JOIN socket_options choice ON choice.id=reason.option_id WHERE item.name='Celestial Emerald Ring' ORDER BY reason.sort_order,choice.name").unwrap().query_map([],|row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,i64>(2)?,row.get::<_,String>(3)?,row.get::<_,String>(4)?))).unwrap().collect::<Result<Vec<_>,_>>().unwrap();
     assert_eq!(
         reasons,
         [
@@ -2324,6 +2320,13 @@ fn socket_link_import_reorders_two_sockets_without_losing_their_reasons() {
                 "crafting: almost there".into(),
                 0,
                 "Second step choice".into(),
+                "No recipe for this upgrade is known.".into()
+            ),
+            (
+                "Celestial Emerald Ring".into(),
+                "crafting: nearly finished".into(),
+                1,
+                "+8 Strength".into(),
                 "No recipe for this upgrade is known.".into()
             ),
             (

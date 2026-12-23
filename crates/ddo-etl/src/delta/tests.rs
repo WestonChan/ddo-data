@@ -53,8 +53,8 @@ fn delta_of_two_builds_of_the_same_files_is_empty() {
 
 #[test]
 fn socket_link_comparisons_use_names_instead_of_socket_positions() {
-    let previous = super::merge_tests::socket_link_database();
-    let reordered = super::merge_tests::socket_link_database();
+    let previous = super::merge_tests::ordinary_fixture_database("");
+    let reordered = super::merge_tests::ordinary_fixture_database("");
     reordered.execute_batch(
         "PRAGMA foreign_keys=OFF;
          UPDATE item_augment_slots SET sort_order=sort_order+10 WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring');
@@ -105,7 +105,7 @@ fn entity_identities_are_unique() {
 
 #[test]
 fn every_array_row_resolves_its_owner() {
-    let db = super::merge_tests::socket_link_database();
+    let db = super::merge_tests::ordinary_fixture_database("");
     let index = IdentityIndex::from_db(&db).unwrap();
     for &(table, ref rule) in TABLE_MERGES {
         let owner_columns = match rule {

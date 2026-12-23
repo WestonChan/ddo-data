@@ -26,5 +26,13 @@ value = 10
 slot = "crafting: nearly finished"
 set = "Celestial Emerald Ring"
 
+[[socket.option_without_recipe]]
+no_recipe_reason = "No recipe for this upgrade is known."
+option = "+8 Strength"
+
+[[socket.option_without_recipe]]
+no_recipe_reason = "No recipe for this upgrade is known."
+option = "+8 Wisdom"
+
 [[socket]]
 slot = "blue"

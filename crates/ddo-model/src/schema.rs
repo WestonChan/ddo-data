@@ -1853,11 +1853,11 @@ CREATE TABLE IF NOT EXISTS item_option_no_recipe_reasons (
     FOREIGN KEY (option_set_id,option_id) REFERENCES socket_options(set_id,id)
 );
 
+CREATE VIEW IF NOT EXISTS crafting_lone_recipes (recipe_id) AS
+SELECT MIN(id) FROM crafting_recipes WHERE recipe_group_id IS NOT NULL
+GROUP BY recipe_group_id HAVING COUNT(*)=1;
+
 CREATE VIEW IF NOT EXISTS crafting_recipe_item_upgrades (recipe_id,item_id,sort_order,option_id) AS
-WITH lone_recipes(recipe_id) AS (
-    SELECT MIN(id) FROM crafting_recipes WHERE recipe_group_id IS NOT NULL
-    GROUP BY recipe_group_id HAVING COUNT(*)=1
-)
 SELECT upgrade.recipe_id,upgrade.item_id,upgrade.sort_order,choice.option_id
 FROM crafting_recipe_upgrades upgrade
 LEFT JOIN crafting_recipe_upgrade_options choice USING(recipe_id,item_id,sort_order)
@@ -1867,7 +1867,7 @@ FROM crafting_recipes recipe
 JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
 JOIN item_augment_slots socket ON socket.slot_id=recipe_group.slot_id
 LEFT JOIN socket_options choice ON choice.set_id=socket.option_set_id
-WHERE recipe.id IN (SELECT recipe_id FROM lone_recipes)
+WHERE recipe.id IN (SELECT recipe_id FROM crafting_lone_recipes)
   AND NOT EXISTS (SELECT 1 FROM crafting_recipe_augments yielded WHERE yielded.recipe_id=recipe.id);
 
 CREATE VIEW IF NOT EXISTS crafting_socket_mirrors (recipe_group_id, socket_id, mirror_id, labels) AS
