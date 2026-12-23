@@ -3,8 +3,10 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -12,25 +14,106 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all --check
       - run: cargo lint
-      - run: cargo test --workspace
-      - name: Find an entity directly in the data files
-        run: cargo run -p ddo-etl -- find "Death House" --data data
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [ddo-api, ddo-etl]
+    env: &test-profile
+      CARGO_PROFILE_DEV_OPT_LEVEL: 2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.package }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo test -p ${{ matrix.package }}
+  other-tests:
+    runs-on: ubuntu-latest
+    env: *test-profile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - id: workspace-tests
+        run: cargo test --workspace --exclude ddo-api --exclude ddo-etl
+  round-trip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Verify the full data round trip
         run: cargo run --release -p xtask -- round-trip --data data
+  real-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Find an entity directly in the data files
+        run: cargo run --release -p ddo-etl -- find "Death House" --data data
       - name: Build the data files' database
         run: cargo run --release -p ddo-etl -- build --data data --out target/data-source.db
       - name: Validate the database and the served data
         run: |
-          cargo xtask check-db target/data-source.db \
+          cargo run --release -q -p xtask -- check-db target/data-source.db \
             --allow-empty-table crafting_recipe_group_effects
-          cargo xtask validate-api --db target/data-source.db --all-details
-          cargo xtask wiki-tooltips --db target/data-source.db
+          cargo run --release -q -p xtask -- validate-api --db target/data-source.db --all-details
+          cargo run --release -q -p xtask -- wiki-tooltips --db target/data-source.db
       - name: Check the fixture database's integrity
         run: |
           rm -f target/fixture.db
-          cargo run -q -p ddo-etl -- build --data crates/ddo-etl/tests/fixtures/data --out target/fixture.db
-          cargo xtask check-db target/fixture.db \
+          cargo run --release -q -p ddo-etl -- build --data crates/ddo-etl/tests/fixtures/data --out target/fixture.db
+          cargo run --release -q -p xtask -- check-db target/fixture.db \
             --allow-empty-table effect_damage --allow-empty-table race_feat_slots \
             --allow-empty-table removed_entities
+  ci-passed:
+    needs: [lint, tests, other-tests, round-trip, real-data]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Require every CI job to succeed
+        env:
+          NEEDS_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          ruby -r yaml -r json -r shellwords <<'RUBY'
+          workflow = YAML.safe_load(File.read('.github/workflows/ci.yml'), aliases: true)
+          jobs = workflow.fetch('jobs')
+          required_jobs = jobs.keys - ['ci-passed']
+          needs = JSON.parse(ENV.fetch('NEEDS_RESULTS'))
+          missing_jobs = required_jobs - needs.keys
+          abort "Jobs missing from ci-passed.needs: #{missing_jobs.join(', ')}" unless missing_jobs.empty?
+          test_matrix = jobs.fetch('tests').fetch('strategy').fetch('matrix')
+          abort 'Test matrix must contain only the package axis' unless test_matrix.keys == ['package']
+          matrix_packages = test_matrix.fetch('package')
+          abort 'Test matrix packages must be unique' unless matrix_packages.uniq == matrix_packages
+          workspace_test_step = jobs.fetch('other-tests').fetch('steps').find { |step| step['id'] == 'workspace-tests' }
+          workspace_test_arguments = Shellwords.split(workspace_test_step.fetch('run'))
+          unless workspace_test_arguments.shift(3) == ['cargo', 'test', '--workspace']
+            abort 'other-tests must run cargo test --workspace with package exclusions'
+          end
+          excluded_packages = workspace_test_arguments.each_slice(2).map do |flag, package|
+            abort 'Expected --exclude PACKAGE in other-tests' unless flag == '--exclude' && package
+            package
+          end
+          unless excluded_packages.uniq.sort == matrix_packages.sort
+            abort "Test package mismatch: matrix=#{matrix_packages.sort.to_json} excluded=#{excluded_packages.uniq.sort.to_json}"
+          end
+          unsuccessful_jobs = needs.reject { |_, job| job.fetch('result') == 'success' }
+          abort "CI jobs did not succeed: #{unsuccessful_jobs.to_json}" unless unsuccessful_jobs.empty?
+          puts "All #{required_jobs.length} CI jobs succeeded"
+          RUBY
