@@ -583,9 +583,9 @@ fn crafting_system_item_facts_match_the_recorded_table() {
 fn authored_cost_lines_replace_equipment_placeholders() {
     let db = Connection::open(authored_db_built_once()).unwrap();
     for (table, expected) in [
-        ("crafting_recipes", 3759),
+        ("crafting_recipes", 3763),
         ("crafting_ingredients", 417),
-        ("crafting_recipe_ingredients", 7227),
+        ("crafting_recipe_ingredients", 7263),
         ("vendor_offer_costs", 647),
         ("item_lists", 4),
         ("item_list_members", 104),
@@ -609,7 +609,7 @@ fn authored_cost_lines_replace_equipment_placeholders() {
             .unwrap(),
         3
     );
-    for (column, expected) in [("ingredient_id", 6468), ("item_id", 746), ("item_list_id", 2), ("item_rule_id", 11)] {
+    for (column, expected) in [("ingredient_id", 6496), ("item_id", 754), ("item_list_id", 2), ("item_rule_id", 11)] {
         let count: i64 = db
             .query_row(
                 &format!("SELECT COUNT(*) FROM crafting_recipe_ingredients WHERE {column} IS NOT NULL"),
@@ -3872,7 +3872,7 @@ fn litany_of_the_dead_carries_its_taint_and_offers_only_its_removal() {
 }
 
 #[test]
-fn authored_upgrade_links_cover_the_seven_systems_that_already_state_their_items() {
+fn authored_upgrade_links_cover_every_system_whose_recipes_share_a_step() {
     let db = Connection::open(authored_db_built_once()).unwrap();
     let counts = db
         .prepare(
@@ -3883,8 +3883,6 @@ fn authored_upgrade_links_cover_the_seven_systems_that_already_state_their_items
              FROM crafting_recipe_upgrades upgrade
              JOIN crafting_recipes recipe ON recipe.id = upgrade.recipe_id
              JOIN crafting_systems system ON system.id = recipe.system_id
-             WHERE system.name IN ('Dusty Old Treasure of Crystal Cove', 'Fountain of Necrotic Might', 'Mikrom Sum',
-                 'Stormreaver Monument', 'Suppressed Power', 'Vaults of the Artificers', 'Zhentarim Attuned')
              GROUP BY system.id ORDER BY system.name",
         )
         .unwrap()
@@ -3896,6 +3894,7 @@ fn authored_upgrade_links_cover_the_seven_systems_that_already_state_their_items
         ("Dusty Old Treasure of Crystal Cove", 132, 132),
         ("Fountain of Necrotic Might", 13, 13),
         ("Mikrom Sum", 63, 69),
+        ("Nearly Finished", 167, 167),
         ("Stormreaver Monument", 36, 36),
         ("Suppressed Power", 10, 9),
         ("Vaults of the Artificers", 224, 224),
@@ -3927,4 +3926,38 @@ fn authored_vaults_and_crystal_cove_upgrade_links_name_the_item_their_recipe_is_
     for (recipe, item_and_tier) in links {
         assert_eq!(recipe, item_and_tier);
     }
+}
+
+#[test]
+fn authored_reasons_cover_the_nine_items_whose_nearly_finished_recipes_are_unknown() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    let reasons = db
+        .prepare(
+            "SELECT item.name, recipe_group.name, COUNT(*), reason.no_recipe_reason
+             FROM item_option_no_recipe_reasons reason
+             JOIN items item ON item.id = reason.item_id
+             JOIN item_augment_slots socket ON socket.item_id = item.id AND socket.sort_order = reason.sort_order
+             JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id = socket.slot_id
+             GROUP BY item.id, recipe_group.id, reason.no_recipe_reason ORDER BY item.name",
+        )
+        .unwrap()
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?, row.get::<_, String>(3)?))
+        })
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    let expected = [
+        "Legendary Alchemist's Crown",
+        "Legendary Alchemist's Pendant",
+        "Legendary Fabricator's Bracers",
+        "Legendary Fabricator's Gauntlets",
+        "Legendary Magewright's Cloak",
+        "Legendary Magewright's Spectacles",
+        "Legendary Tinkerer's Gloves",
+        "Legendary Tinkerer's Goggles",
+        "Titan Control Matrix",
+    ]
+    .map(|item| (item.to_owned(), "Nearly Finished".to_owned(), 3, "No recipe for this upgrade is known.".to_owned()));
+    assert_eq!(reasons, expected);
 }

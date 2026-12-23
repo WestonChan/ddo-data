@@ -9,6 +9,12 @@ material = "Steel"
 minimum_level = 29
 slot = "Head"
 
+[[citation]]
+field = "socket"
+url = "https://ddowiki.com/page/Item:Legendary_Alchemist's_Crown"
+read = "2026-12-22"
+note = "The page (revision 631765) lists the same three Nearly Finished choices and no recipe or cost. The Nearly Finished (689902), Cannith Reforging Station (695816) and Cannith Melting Station (545851) pages and the pages of the raids Legendary Master Artificer and Legendary Lord of Blades name none either."
+
 [[effect]]
 name = "Devotion"
 bonus_type = "Equipment"
@@ -27,6 +33,18 @@ value = 283
 [[socket]]
 slot = "crafting: nearly finished"
 set = "Legendary Alchemist's Crown"
+
+[[socket.option_without_recipe]]
+no_recipe_reason = "No recipe for this upgrade is known."
+option = "+13 Wisdom"
+
+[[socket.option_without_recipe]]
+no_recipe_reason = "No recipe for this upgrade is known."
+option = "+3 Quality Wisdom"
+
+[[socket.option_without_recipe]]
+no_recipe_reason = "No recipe for this upgrade is known."
+option = "+6 Insightful Wisdom"
 
 [[socket]]
 slot = "green"

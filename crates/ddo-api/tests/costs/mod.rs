@@ -732,3 +732,47 @@ async fn lone_fountain_and_alchemical_recipes_price_every_carried_option() {
         stored.assert_recipes(&option["crafting"], &[id(&pair, "recipe_id")], slug);
     }
 }
+
+#[tokio::test]
+async fn each_awakened_artificer_item_serves_its_own_recipe_and_five_cost_lines() {
+    let router = app(AppState::open(authored_db_path()).unwrap());
+    let tinkers = ["Pliable Ingot", "Metallic Ingot", "Dense Ingot"];
+    let magewrights = ["Glowing Ingot", "Pliable Ingot", "Dense Ingot"];
+    let fabricators = ["Dense Ingot", "Metallic Ingot", "Glowing Ingot"];
+    let alchemists = ["Metallic Ingot", "Glowing Ingot", "Pliable Ingot"];
+    for (slug, name, effect, ingots) in [
+        ("tinkers-gloves", "Tinker's Gloves", "Tinker's Finesse", tinkers),
+        ("tinkers-goggles", "Tinker's Goggles", "Tinker's Finesse", tinkers),
+        ("magewrights-cloak", "Magewright's Cloak", "Magewright's Expertise", magewrights),
+        ("magewrights-spectacles", "Magewright's Spectacles", "Magewright's Expertise", magewrights),
+        ("fabricators-bracers", "Fabricator's Bracers", "Fabricator's Ingenuity", fabricators),
+        ("fabricators-gauntlets", "Fabricator's Gauntlets", "Fabricator's Ingenuity", fabricators),
+        ("alchemists-pendant", "Alchemist's Pendant", "Alchemist's Lore", alchemists),
+        ("alchemists-crown", "Alchemist's Crown", "Alchemist's Lore", alchemists),
+    ] {
+        let item = detail(&router, &format!("/v1/items/{slug}")).await;
+        let socket = item["crafting_slots"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|slot| slot["label"] == "crafting: nearly finished")
+            .unwrap();
+        let options = socket["options"].as_array().unwrap();
+        assert_eq!(options.len(), 1, "{slug}");
+        assert_eq!(options[0]["no_recipe_reasons"], json!([]), "{slug}");
+        let recipes = options[0]["crafting"].as_array().unwrap();
+        assert_eq!(recipes.len(), 1, "{slug}: {recipes:?}");
+        assert_eq!(recipes[0]["option"], format!("{name}: {effect}"), "{slug}");
+        assert_eq!(recipes[0]["upgrades_items"], json!([{"id":item["id"],"slug":slug,"name":name}]), "{slug}");
+        let cost = recipes[0]["cost"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|line| json!([line["kind"], line["name"], line["quantity"]]))
+            .collect::<Vec<_>>();
+        let mut expected = vec![json!(["item", name, 1])];
+        expected.extend(ingots.map(|ingot| json!(["ingredient", ingot, 1])));
+        expected.push(json!(["ingredient", "Lesser Cannith Power Cell", 1]));
+        assert_eq!(cost, expected, "{slug}");
+    }
+}
