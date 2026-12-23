@@ -51,6 +51,21 @@ This is the data half of a two-repo project. The site is `ddo-tools`, a sibling 
 - **Move the status as the work moves** (Backlog, Ready, In progress, Done): the sibling checkout's `scripts/project-status.sh <ddo-tools|ddo-data> <issue number> <status>` does it, and closing the issue sets Done. The orchestrator runs it and puts the issue's text in a sandboxed implementer's brief, since Codex's sandbox cannot reach the private project.
 - **Close the issue in the same commit that ships the work**, with `Closes #N` (or `Closes WestonChan/ddo-tools#N`) in the message; close the epic with its last sub-issue.
 
+## Board
+
+The facts the `wstack:board-manager` skill reads from this repo. The skill holds the method. One board covers both repos and its project name is `ddo-tools`; where the board is, its commands and rules, and which quick fixes go first are in `ddo-tools/AGENTS.md`, under Planning and Board.
+
+- **Lane `schema`:** `SCHEMA_VERSION` (`crates/ddo-model/src/schema.rs`) and the response examples under `crates/ddo-api/docs/examples/v1`. Bumping the number or changing the shape of a served response takes it; a data change that only moves values or counts in an example does not. No check notices that two branches took the same number, or that an example's values are stale (an API test catches only a changed shape).
+- **Shared lists, which no item reserves:** `data/redirects.toml` and `docs/served-changes.md`. The second to land exports the redirects again, or rebases its entry in the log. The build and `check-redirects` reject a malformed or expired row, but not a renamed entity's missing one, so compare the file with `main`'s after exporting. Nothing checks the log. An item that renames or removes entities in bulk names `data/redirects.toml` in its footprint.
+- **Counts a change can move:** the row-count floors in `.github/workflows/deploy.yml` (a count below its floor stops the deploy) and counts quoted in docs.
+- **How data changes group** (the rule and its commands are in [`data/AGENTS.md`](data/AGENTS.md), under "Changing data"):
+  - `files`: one entity, a hand edit to its file.
+  - `groups`: the folders, crafting systems or vocabularies a change rewrites through a built database and `ddo-etl export`.
+  - `tree: data/`: a vocabulary every file refers to, a removal by rule, or an import of Maetrim's files. It runs alone among data changes.
+- **Deriving a data change again** when `main` moved under it: `ddo-etl build` on the new `main`, the change, then `ddo-etl export --db`. `git diff --stat -- data/` and `cargo xtask diff-db --by-slug` show what a stale database wrote back.
+- **Heavy suite, lock `suite-ddo-data-full`:** `cargo test --workspace` and the full-data round trip (`cargo xtask round-trip --data data`), and so `cargo xtask verify`, which runs the first and, with `--full-data`, both. It takes 35 to 70 minutes of the whole machine. A really small change leaves it to CI (see [Testing](#testing)).
+- **A push to `main`** (lock `landing-ddo-data`) that changes more than Markdown deploys the API through GitHub Actions (see Deploying, above), without waiting for CI. Confirm it at `https://ddo-data.fly.dev/v1/version`, where `api_commit` is the pushed commit. A Markdown-only push runs CI and leaves `api_commit` as it was.
+
 ## Structure
 
 - `crates/ddo-model` — the schema as Rust: enums, seeds, DDL, `SCHEMA_VERSION`. Based on ddo-tools' schema, not on DDOBuilderV2's XML; the ETL is the adapter.
@@ -92,7 +107,9 @@ Names replace comments, so each name must answer the question a reader would oth
 
 ## Testing
 
-Write the failing test first, confirm it fails for the right reason, then the minimum code to pass, then the full suite. Parser tests use fixtures under `crates/ddo-etl/tests/fixtures`; API tests build an in-memory database. `cargo test --workspace`, `cargo lint`, and `cargo fmt --all --check` must all pass before committing.
+Write the failing test first, confirm it fails for the right reason, then the minimum code to pass, then the full suite. Parser tests use fixtures under `crates/ddo-etl/tests/fixtures`; API tests build an in-memory database. `cargo lint` and `cargo fmt --all --check` must pass before every commit, and `cargo test --workspace` once at the branch's tip before it lands, with one exception.
+
+**A really small change leaves the full suite to CI:** a test file, a message, one function with its test, or a data fix to one entity. It still passes format, lint, build and the tests of the crate it touched; a data fix passes the data build, `check-db`, `diff-db --by-slug` and the tests that read `data/`. Shared code many tests exercise, a schema or served-shape change, and a group or whole-tree data change are not small.
 
 **Test input files.** Tests select existing data files through the private `crates/ddo-etl/tests/fixture/input_paths.rs` module, included by the test targets that need it. `input_file(root, relative_path)` joins the exact relative path and fails at selection if it is missing or is not a file; it offers no basename lookup. Folder role names such as `crafting.toml` can repeat, so the full path is the identity. Its tests cover every file in the fixture trees and authored data, a pair of different crafting systems with that basename, and invalid or missing paths. Creating test outputs and copying whole trees are separate operations. Raw filesystem scans remain outside this API; no text lint claims to prevent them.
 
@@ -103,8 +120,8 @@ Write the failing test first, confirm it fails for the right reason, then the mi
 
 ## Commits
 
-Plain imperative subjects, no prefixes. One logical change per commit, passing `cargo lint` and tests, with `Closes #N` in the message of the commit that finishes an issue.
+Plain imperative subjects, no prefixes. One logical change per commit, passing `cargo lint` and the tests [Testing](#testing) asks of it, with `Closes #N` in the message of the commit that finishes an issue.
 
-**Never ignore lint or build output.** Before every commit, fix every error **and every warning** from `cargo lint`, `cargo build`, `cargo test` and `cargo fmt --all --check`, including ones that were already there before your change. The one exception is a warning a board issue already plans to fix: `check-db`'s WARN work lists are tracked by #17, and some are tied to #56. Name that issue in your report. If no issue covers a warning, fix it now, or file one and place it on the board (see Planning) before you commit. Push to `main` directly; CI runs on every push, and the deploy workflow runs on every push that changes more than Markdown and on dispatch.
+**Never ignore lint or build output.** Before every commit, fix every error **and every warning** from `cargo lint`, `cargo build`, `cargo test` (as far as [Testing](#testing) asks) and `cargo fmt --all --check`, including ones that were already there before your change. The one exception is a warning a board issue already plans to fix: `check-db`'s WARN work lists are tracked by #17, and some are tied to #56. Name that issue in your report. If no issue covers a warning, fix it now, or file one and place it on the board (see Planning) before you commit. Push to `main` directly; CI runs on every push, and the deploy workflow runs on every push that changes more than Markdown and on dispatch.
 
 `.github/dependabot.yml` opens weekly PRs (Mondays, after a 7-day cooldown) for Cargo and GitHub Actions, minor and patch bumps grouped into one PR per ecosystem, majors separate, `unicode-ident` with `unicode-properties` always together (see the pin above), and `utoipa` with `utoipa-axum` and `utoipa-scalar` always together because they share one `utoipa` type. The `utoipa` and `unicode` groups come before `cargo-minor-and-patch` in the file because a dependency joins the first group it matches. Merging one deploys, so merge only once CI passes, then pull `main`.
