@@ -3392,9 +3392,9 @@ async fn item_detail_keeps_what_each_slot_option_gives_on_the_option() {
         .collect();
     assert_eq!(bonus_lines, ["\"Spell Penetration\" \"Equipment\" 1", "\"Armor Class\" \"Insight\" 1"]);
     assert_eq!(first_tier["modifiers"][1]["effect_type"], "ACBonus");
-    assert!(first_tier["grants_slot"].is_null());
+    assert_eq!(first_tier["grants_sockets"], serde_json::json!([]));
     assert_eq!(first_tier["sets"], serde_json::json!([]));
-    assert_eq!(item_slots(&axe)[1]["options"][0]["grants_slot"], "purple");
+    assert_eq!(item_slots(&axe)[1]["options"][0]["grants_sockets"][0]["label"], "purple");
     assert!(
         !axe["effects"]
             .as_array()
@@ -3407,7 +3407,7 @@ async fn item_detail_keeps_what_each_slot_option_gives_on_the_option() {
 
     let sireth = item_detail_named("sireth").await;
     assert_eq!(item_slots(&sireth)[0]["options"][0]["icon"], "Heroism");
-    assert_eq!(item_slots(&sireth)[3]["options"][0]["grants_slot"], "red");
+    assert_eq!(item_slots(&sireth)[3]["options"][0]["grants_sockets"][0]["label"], "red");
 
     let gauntlets = item_detail_named("Fabricator").await;
     let option_sets = &item_slots(&gauntlets)[0]["options"][0]["sets"];
@@ -8959,6 +8959,27 @@ async fn slots_by_kind_classify_granted_color_sockets() {
     assert_eq!(granted["label"], "purple");
     assert_eq!(granted.get("kind"), Some(&serde_json::json!("augment_socket")));
     assert_eq!(granted.get("crafting_system"), Some(&Value::Null));
+}
+
+#[tokio::test]
+async fn an_option_that_adds_two_slots_serves_both_in_order_on_the_item_and_in_the_picker() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    let (status, _, item) = get_from(state.clone(), "/v1/items/the-eclipse-itself").await;
+    assert_eq!(status, StatusCode::OK, "{item}");
+    let slots = item_slots(&item);
+    let socket = slots.iter().find(|slot| slot["label"] == "crafting: nearly finished").unwrap();
+    let (status, _, picker) = get_from(
+        state,
+        "/v1/crafting-systems/nearly-finished/options?item=the-eclipse-itself&slot=crafting%3A%20nearly%20finished",
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{picker}");
+    for options in [&socket["options"], &picker["options"]] {
+        assert_eq!(options.as_array().unwrap().len(), 1, "{options}");
+        let granted = options[0]["grants_sockets"].as_array().unwrap();
+        assert_eq!(granted.iter().map(|slot| &slot["label"]).collect::<Vec<_>>(), ["purple", "orange"]);
+        assert!(options[0].get("grants_slot").is_none(), "one slot cannot stand for both: {options}");
+    }
 }
 
 #[tokio::test]

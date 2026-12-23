@@ -2067,7 +2067,6 @@ pub(crate) struct SocketOption {
     pub(crate) crafting: Vec<OptionCraftingRecipe>,
     pub(crate) description: Option<String>,
     pub(crate) effects: Vec<EffectLine>,
-    pub(crate) grants_slot: Option<String>,
     pub(crate) icon: Option<String>,
     pub(crate) min_level: Option<i64>,
     pub(crate) modifiers: Vec<SocketOptionModifier>,

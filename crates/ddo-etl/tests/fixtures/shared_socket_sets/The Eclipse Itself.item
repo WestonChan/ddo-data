@@ -1,0 +1,96 @@
+<Items>
+  <Item>
+    <NoAutoUpdate/>
+    <Name>The Eclipse Itself</Name>
+    <Icon>Quarterstaff_1g</Icon>
+    <Description>This was taken from the hands of the Radiant Idol, Qaspiel Mistwalker, before
+his departure. It resonates with latent fury.</Description>
+    <DropLocation>Project Nemesis, Raid Warded Chest</DropLocation>
+    <MinLevel>29</MinLevel>
+    <EquipmentSlot>
+      <Weapon1/>
+    </EquipmentSlot>
+    <Weapon>Quarterstaff</Weapon>
+    <AttackModifier>Strength</AttackModifier>
+    <DamageModifier>Strength</DamageModifier>
+    <DRBypass>Bludgeon</DRBypass>
+    <DRBypass>Magic</DRBypass>
+    <WeaponDamage>4.8</WeaponDamage>
+    <BaseDice>
+      <Number>1</Number>
+      <Sides>6</Sides>
+      <Bonus>6</Bonus>
+    </BaseDice>
+    <CriticalMultiplier>2</CriticalMultiplier>
+    <CriticalThreatRange>1</CriticalThreatRange>
+    <Material>Steel</Material>
+    <Buff>
+      <Type>SpellcastingImplement</Type>
+      <Value1>29</Value1>
+      <BonusType>Implement</BonusType>
+    </Buff>
+    <Buff>
+      <Type>WeaponEnchantment</Type>
+      <Value1>15</Value1>
+      <BonusType>Weapon Enchantment</BonusType>
+    </Buff>
+    <Buff>
+      <Type>Potency</Type>
+      <Value1>25</Value1>
+      <BonusType>Quality</BonusType>
+      <Description1>All</Description1>
+      <Item>All</Item>
+    </Buff>
+    <Buff>
+      <Type>SpellLore</Type>
+      <Value1>12</Value1>
+      <BonusType>Equipment</BonusType>
+    </Buff>
+    <Buff>
+      <Type>SpellFocusMastery</Type>
+      <Value1>2</Value1>
+      <BonusType>Quality</BonusType>
+    </Buff>
+    <Buff>
+      <Type>Arcane Augmentation IX</Type>
+    </Buff>
+    <ItemAugment>
+      <Type>Red</Type>
+    </ItemAugment>
+    <ItemAugment>
+      <Type>Nearly Finished</Type>
+      <Augment>
+        <Name>Purple Augment Slot</Name>
+        <Description>Adds a Purple Augment Slot</Description>
+        <GrantAugment>Purple</GrantAugment>
+      </Augment>
+    </ItemAugment>
+    <ItemAugment>
+      <Type>Almost There</Type>
+      <Augment>
+        <Name>Fetters of Unreality</Name>
+        <Description>Fetters of Unreality: This weapon is cruel and deadly, and leaves behind wounds
+that affect both the body and the soul. This weapon has a chance to inflict
+multiple stacks of Vulnerable.
+Vulnerable: You take 1% more damage for 3 seconds. This effect stacks up to 20
+times, and loses one stack on expiration.</Description>
+      </Augment>
+    </ItemAugment>
+    <ItemAugment>
+      <Type>Finishing Touch</Type>
+      <Augment>
+        <Name>Completed Weapon</Name>
+        <Description>This item is fully completed, and as a result deals an additional 0.5[W] damage.</Description>
+        <MinLevel>1</MinLevel>
+        <Effect>
+          <Type>Weapon_BaseDamage</Type>
+          <Bonus>Stacking</Bonus>
+          <Item>All</Item>
+          <Amount size="1">0.5</Amount>
+          <IsItemSpecific/>
+        </Effect>
+      </Augment>
+    </ItemAugment>
+    <IsAcceptsSentience/>
+  </Item>
+</Items>

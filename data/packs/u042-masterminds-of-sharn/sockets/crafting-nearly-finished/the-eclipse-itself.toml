@@ -1,0 +1,24 @@
+label = "crafting: nearly finished"
+name = "The Eclipse Itself"
+
+[[option]]
+name = "Purple and Orange Augment Slots"
+description = "Adds a Purple Augment Slot and an Orange Augment Slot"
+
+[[option.grant]]
+slot = "purple"
+
+[[option.grant]]
+slot = "orange"
+
+[[citation]]
+field = "option"
+url = "https://images.ddowiki.com/The_Eclipse_Itself_%28Completed%29.png"
+read = "2026-12-22"
+note = "In-game screenshot of the finished weapon: its augment slots are Purple, Orange and Red. Red is on the item before the upgrade."
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Nearly_Finished"
+read = "2026-12-22"
+note = "Raid Items Upgrade table (revision 689902), The Eclipse Itself: one recipe removes Nearly Finished and adds a Purple Augment Slot, an Orange Augment Slot and Almost There."

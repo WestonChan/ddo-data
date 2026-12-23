@@ -2194,6 +2194,105 @@ fn socket_link_import_declines_item_removal_and_keeps_the_sets_carrier() {
 }
 
 #[test]
+fn his_unchanged_eclipse_keeps_our_own_choices_and_their_recipes() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/shared_socket_sets");
+    let authored = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+    let (scratch, options) = priced_socket_set_import();
+    let mut world = ImportWorld { scratch, options };
+    for (name, icon) in
+        [("The Eclipse Itself", "Quarterstaff_1g.png"), ("Constellation, Cursed Blade", "Greatsword_1b.png")]
+    {
+        let item = format!("{name}.item");
+        std::fs::copy(input_file(&fixtures, &item), world.options.source_dir.join("Items").join(&item)).unwrap();
+        std::fs::copy(
+            input_file(&authored, Path::new("icons/items").join(icon)),
+            world.options.source_dir.join("ItemImages").join(icon),
+        )
+        .unwrap();
+    }
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.needs_settlement(), "{report}");
+    let choices = |db: &Connection| {
+        db.prepare(
+            "SELECT slot.label,choices.name,choice.name FROM items item
+             JOIN item_augment_slots socket ON socket.item_id=item.id
+             JOIN augment_slot_types slot ON slot.id=socket.slot_id
+             JOIN socket_option_sets choices ON choices.id=socket.option_set_id
+             JOIN socket_options choice ON choice.set_id=choices.id
+             WHERE item.name='The Eclipse Itself' ORDER BY socket.sort_order,choice.option_order",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap()
+    };
+    let his_choices = choices(&world.database());
+    assert_eq!(his_choices.len(), 3);
+    assert!(his_choices.iter().all(|(_, set, _)| set != "The Eclipse Itself"), "{his_choices:?}");
+
+    let item_path = input_file(
+        &world.options.data_dir,
+        "packs/masterminds-of-sharn/quests/project-nemesis/gear/the-eclipse-itself.toml",
+    );
+    let mut item: toml::Value = toml::from_str(&std::fs::read_to_string(&item_path).unwrap()).unwrap();
+    for socket in item["socket"].as_array_mut().unwrap() {
+        if let Some(set) = socket.get_mut("set") {
+            *set = "The Eclipse Itself".into();
+        }
+    }
+    std::fs::write(&item_path, toml::to_string(&item).unwrap()).unwrap();
+    for label in ["crafting-nearly-finished", "crafting-almost-there", "crafting-finishing-touch"] {
+        let file = Path::new("sockets").join(label).join("the-eclipse-itself.toml");
+        let mut set: toml::Value = toml::from_str(
+            &std::fs::read_to_string(input_file(&authored.join("packs/u042-masterminds-of-sharn"), &file)).unwrap(),
+        )
+        .unwrap();
+        for option in set["option"].as_array_mut().unwrap() {
+            option.as_table_mut().unwrap().remove("effect");
+        }
+        let written = world.options.data_dir.join("packs/masterminds-of-sharn").join(file);
+        std::fs::create_dir_all(written.parent().unwrap()).unwrap();
+        std::fs::write(written, toml::to_string(&set).unwrap()).unwrap();
+    }
+    let recipes_path = "packs/shared/crafting/nearly-finished/crafting.toml";
+    let authored_system: toml::Value =
+        toml::from_str(&std::fs::read_to_string(input_file(&authored, recipes_path)).unwrap()).unwrap();
+    let system_path = input_file(&world.options.data_dir, recipes_path);
+    let mut system: toml::Value = toml::from_str(&std::fs::read_to_string(&system_path).unwrap()).unwrap();
+    for recipe in authored_system["recipe"].as_array().unwrap() {
+        if recipe["option"].as_str().unwrap().starts_with("The Eclipse Itself: ") {
+            let mut recipe = recipe.clone();
+            recipe.as_table_mut().unwrap().remove("ingredient");
+            system["recipe"].as_array_mut().unwrap().push(recipe);
+        }
+    }
+    std::fs::write(&system_path, toml::to_string(&system).unwrap()).unwrap();
+    world.edit("");
+    let ours = world.database();
+    let (our_choices, our_links) = (choices(&ours), socket_link_rows(&ours));
+    assert_eq!(our_choices.len(), 16);
+    assert!(our_choices.iter().all(|(_, set, _)| set == "The Eclipse Itself"), "{our_choices:?}");
+    let eclipse_links = our_links["crafting_recipe_upgrade_options"]
+        .iter()
+        .filter(|row| row.iter().any(|cell| cell.contains("the-eclipse-itself")))
+        .count();
+    assert_eq!(eclipse_links, 16);
+
+    copy_tree(&world.options.source_dir, &world.options.previous_dir);
+    world.options.previous_sha = world.options.sha.clone();
+    world.options.sha = Some("fixture-later".into());
+    let trinket = input_file(&world.options.source_dir, "Items/Bold Trinket.item");
+    let xml = std::fs::read_to_string(&trinket).unwrap();
+    std::fs::write(&trinket, xml.replace("<MinLevel>4</MinLevel>", "<MinLevel>5</MinLevel>")).unwrap();
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.needs_settlement(), "{report}");
+    let rebuilt = world.database();
+    assert_eq!(choices(&rebuilt), our_choices);
+    assert_eq!(socket_link_rows(&rebuilt), our_links);
+}
+
+#[test]
 fn socket_link_import_reorders_two_sockets_without_losing_their_reasons() {
     let world = socket_link_import_with_almost_there(Some("Second step choice"));
     world.edit("INSERT INTO item_option_no_recipe_reasons SELECT socket.item_id,socket.sort_order,choice.set_id,choice.id,'No recipe for this upgrade is known.' FROM item_augment_slots socket JOIN socket_options choice ON choice.set_id=socket.option_set_id WHERE choice.name='Second step choice'");

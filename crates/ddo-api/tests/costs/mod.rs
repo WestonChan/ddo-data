@@ -776,3 +776,61 @@ async fn each_awakened_artificer_item_serves_its_own_recipe_and_five_cost_lines(
         assert_eq!(cost, expected, "{slug}");
     }
 }
+
+#[tokio::test]
+async fn the_eclipse_itself_serves_one_recipe_for_each_choice_of_its_three_upgrades() {
+    let router = app(AppState::open(authored_db_path()).unwrap());
+    let item = detail(&router, "/v1/items/the-eclipse-itself").await;
+    for (label, threads_of_fate, choices) in [
+        ("crafting: nearly finished", 100, vec!["Purple and Orange Augment Slots"]),
+        (
+            "crafting: almost there",
+            250,
+            vec![
+                "Combustion +148 and Fire Lore +22%",
+                "Glaciation +148 and Ice Lore +22%",
+                "Magnetism +148 and Lightning Lore +22%",
+                "Corrosion +148 and Acid Lore +22%",
+                "Nullification +148 and Void Lore +22%",
+                "Devotion +148 and Healing Lore +22%",
+                "Impulse +148 and Kinetic Lore +22%",
+                "Resonance +148 and Sonic Lore +22%",
+            ],
+        ),
+        (
+            "crafting: finishing touch",
+            500,
+            vec![
+                "Abjuration Focus +8",
+                "Conjuration Focus +8",
+                "Enchantment Focus +8",
+                "Evocation Focus +8",
+                "Illusion Focus +8",
+                "Necromancy Focus +8",
+                "Transmutation Focus +8",
+            ],
+        ),
+    ] {
+        let socket = item["crafting_slots"].as_array().unwrap().iter().find(|slot| slot["label"] == label).unwrap();
+        let options = socket["options"].as_array().unwrap();
+        assert_eq!(options.iter().map(|option| option["name"].as_str().unwrap()).collect::<Vec<_>>(), choices);
+        for option in options {
+            let recipes = option["crafting"].as_array().unwrap();
+            assert_eq!(recipes.len(), 1, "{label}: {}", option["name"]);
+            assert_eq!(
+                recipes[0]["option"],
+                format!("The Eclipse Itself: {}", option["name"].as_str().unwrap()),
+                "{label}"
+            );
+            assert!(
+                recipes[0]["cost"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|line| line["name"] == "Thread of Fate" && line["quantity"] == threads_of_fate),
+                "{label}: {}",
+                option["name"]
+            );
+        }
+    }
+}

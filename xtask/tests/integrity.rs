@@ -3894,7 +3894,7 @@ fn authored_upgrade_links_cover_every_system_whose_recipes_share_a_step() {
         ("Dusty Old Treasure of Crystal Cove", 132, 132),
         ("Fountain of Necrotic Might", 13, 13),
         ("Mikrom Sum", 63, 69),
-        ("Nearly Finished", 167, 167),
+        ("Nearly Finished", 183, 183),
         ("Stormreaver Monument", 36, 36),
         ("Suppressed Power", 10, 9),
         ("Vaults of the Artificers", 224, 224),

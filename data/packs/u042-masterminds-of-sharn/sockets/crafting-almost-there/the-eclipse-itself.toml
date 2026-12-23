@@ -1,0 +1,142 @@
+label = "crafting: almost there"
+name = "The Eclipse Itself"
+
+[[option]]
+name = "Combustion +148 and Fire Lore +22%"
+description = """
+Combustion +148: +148 Equipment Bonus to Fire Spell Power.
+Fire Lore +22%: Your Fire spells gain a +22% Equipment Bonus to their chance to Critical Hit."""
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Combustion"
+value = 148
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Fire Lore"
+value = 22
+
+[[option]]
+name = "Glaciation +148 and Ice Lore +22%"
+description = """
+Glaciation +148: +148 Equipment bonus to Cold Spell Power.
+Ice Lore +22%: Your Cold spells gain a 22% Equipment bonus to their chance to critical hit."""
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Glaciation"
+value = 148
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Ice Lore"
+value = 22
+
+[[option]]
+name = "Magnetism +148 and Lightning Lore +22%"
+description = """
+Magnetism +148: +148 Equipment bonus to Electricity Spell Power.
+Lightning Lore +22%: Your Electricity spells gain a 22% Equipment bonus to their chance to critical hit."""
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Magnetism"
+value = 148
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Lightning Lore"
+value = 22
+
+[[option]]
+name = "Corrosion +148 and Acid Lore +22%"
+description = """
+Corrosion +148: +148 Equipment bonus to Acid Spell Power.
+Acid Lore +22%: Your Acid spells gain a 22% Equipment bonus to their chance to critical hit."""
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Corrosion"
+value = 148
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Acid Lore"
+value = 22
+
+[[option]]
+name = "Nullification +148 and Void Lore +22%"
+description = """
+Nullification +148: +148 Equipment bonus to Negative (Necrotic) and Poison Spell Power.
+Void Lore +22%: Your Negative Energy and Poison spells gain a 22% Equipment bonus to their chance to critical hit."""
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Nullification"
+value = 148
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Void Lore"
+value = 22
+
+[[option]]
+name = "Devotion +148 and Healing Lore +22%"
+description = """
+Devotion +148: +148 Equipment bonus to Positive (Healing) Spell Power.
+Healing Lore +22%: Your Positive Energy spells gain a 22% Equipment bonus to their chance to critical hit."""
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Devotion"
+value = 148
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Healing Lore"
+value = 22
+
+[[option]]
+name = "Impulse +148 and Kinetic Lore +22%"
+description = """
+Impulse +148: +148 Equipment bonus to Force, Untyped, Slashing, Piercing, and Bludgeoning Spell Power.
+Kinetic Lore +22%: Your Force, Physical and Untyped spells gain a 22% Equipment bonus to their chance to critical hit."""
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Impulse"
+value = 148
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Kinetic Lore"
+value = 22
+
+[[option]]
+name = "Resonance +148 and Sonic Lore +22%"
+description = """
+Resonance +148: +148 Equipment bonus to Sonic Spell Power.
+Sonic Lore +22%: Your Sonic spells gain a 22% Equipment bonus to their chance to critical hit."""
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Resonance"
+value = 148
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Sonic Lore"
+value = 22
+
+[[citation]]
+field = "option"
+url = "https://images.ddowiki.com/The_Eclipse_Itself_%28Completed%29.png"
+read = "2026-12-22"
+note = "In-game screenshot of the finished weapon with Combustion +148 and Fire Lore +22%: the words of that choice. It has no Fetters of Unreality."
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Nearly_Finished"
+read = "2026-12-22"
+note = "Raid Items Upgrade table (revision 689902), The Eclipse Itself, Almost There: these eight choices. The words of the seven choices the screenshot does not show are the table's typed tooltips, without the 'Passive:' the game does not print."

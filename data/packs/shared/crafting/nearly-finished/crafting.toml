@@ -3045,14 +3045,17 @@ item = "The Broken Blade of Constellation"
 option = "Completed Weapon"
 
 [[recipe]]
-grants_slot = "purple"
 note = """
-Applied to The Eclipse Itself; removes Nearly Finished and adds Purple Augment Slot. Also adds an Orange Augment Slot and Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; ML 29.
+Applied to The Eclipse Itself; removes Nearly Finished and adds a Purple Augment Slot and an Orange Augment Slot. Also adds Almost There. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; ML 29.
 
 Adds a Purple Augment Slot and an Orange Augment Slot, then Almost There (the other raid weapons add the Purple slot only)."""
-option = "The Eclipse Itself: Purple Augment Slot"
+option = "The Eclipse Itself: Purple and Orange Augment Slots"
 tier = "legendary"
 recipe_group = "Nearly Finished"
+
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Purple and Orange Augment Slots"
 
 [[recipe.ingredient]]
 ingredient = "Energizing Alloy"
@@ -3077,6 +3080,10 @@ option = "The Eclipse Itself: Combustion +148 and Fire Lore +22%"
 tier = "legendary"
 recipe_group = "Almost There"
 
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Combustion +148 and Fire Lore +22%"
+
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
 quantity = 1
@@ -3091,6 +3098,10 @@ note = "Applied to The Eclipse Itself; removes Almost There and adds Glaciation 
 option = "The Eclipse Itself: Glaciation +148 and Ice Lore +22%"
 tier = "legendary"
 recipe_group = "Almost There"
+
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Glaciation +148 and Ice Lore +22%"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -3107,6 +3118,10 @@ option = "The Eclipse Itself: Magnetism +148 and Lightning Lore +22%"
 tier = "legendary"
 recipe_group = "Almost There"
 
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Magnetism +148 and Lightning Lore +22%"
+
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
 quantity = 1
@@ -3121,6 +3136,10 @@ note = "Applied to The Eclipse Itself; removes Almost There and adds Corrosion +
 option = "The Eclipse Itself: Corrosion +148 and Acid Lore +22%"
 tier = "legendary"
 recipe_group = "Almost There"
+
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Corrosion +148 and Acid Lore +22%"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -3137,6 +3156,10 @@ option = "The Eclipse Itself: Nullification +148 and Void Lore +22%"
 tier = "legendary"
 recipe_group = "Almost There"
 
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Nullification +148 and Void Lore +22%"
+
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
 quantity = 1
@@ -3151,6 +3174,10 @@ note = "Applied to The Eclipse Itself; removes Almost There and adds Devotion +1
 option = "The Eclipse Itself: Devotion +148 and Healing Lore +22%"
 tier = "legendary"
 recipe_group = "Almost There"
+
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Devotion +148 and Healing Lore +22%"
 
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
@@ -3167,6 +3194,10 @@ option = "The Eclipse Itself: Impulse +148 and Kinetic Lore +22%"
 tier = "legendary"
 recipe_group = "Almost There"
 
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Impulse +148 and Kinetic Lore +22%"
+
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
 quantity = 1
@@ -3182,6 +3213,10 @@ option = "The Eclipse Itself: Resonance +148 and Sonic Lore +22%"
 tier = "legendary"
 recipe_group = "Almost There"
 
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Resonance +148 and Sonic Lore +22%"
+
 [[recipe.ingredient]]
 ingredient = "Caustic Compound"
 quantity = 1
@@ -3196,11 +3231,19 @@ option = "The Eclipse Itself: Abjuration Focus +8"
 tier = "legendary"
 recipe_group = "Finishing Touch"
 
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Abjuration Focus +8"
+
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Conjuration Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Conjuration Focus +8"
 tier = "legendary"
 recipe_group = "Finishing Touch"
+
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Conjuration Focus +8"
 
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Enchantment Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
@@ -3208,11 +3251,19 @@ option = "The Eclipse Itself: Enchantment Focus +8"
 tier = "legendary"
 recipe_group = "Finishing Touch"
 
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Enchantment Focus +8"
+
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Evocation Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Evocation Focus +8"
 tier = "legendary"
 recipe_group = "Finishing Touch"
+
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Evocation Focus +8"
 
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Illusion Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
@@ -3220,17 +3271,29 @@ option = "The Eclipse Itself: Illusion Focus +8"
 tier = "legendary"
 recipe_group = "Finishing Touch"
 
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Illusion Focus +8"
+
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Necromancy Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Necromancy Focus +8"
 tier = "legendary"
 recipe_group = "Finishing Touch"
 
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Necromancy Focus +8"
+
 [[recipe]]
 note = "Applied to The Eclipse Itself; removes Finishing Touch and adds Transmutation Focus +8. Cost materials, melted at a Cannith Melting Station: 35 Iron Defender Rivets, 25 Iron Defender Claws, 30 Worker Drone Actuators, 45 Worker Drone Platings, 45 Shield Guardian Gyroscopes, 30 Shield Guardian Cores, 35 Magefire Cannon Parts, 25 Magefire Cannon Cores. Raid item; the page gives no tier, Maetrim's copy is ML29."
 option = "The Eclipse Itself: Transmutation Focus +8"
 tier = "legendary"
 recipe_group = "Finishing Touch"
+
+[[recipe.upgrade]]
+item = "The Eclipse Itself"
+option = "Transmutation Focus +8"
 
 [[recipe]]
 grants_slot = "purple"

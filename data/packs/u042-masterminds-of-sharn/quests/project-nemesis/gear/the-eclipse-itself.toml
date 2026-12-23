@@ -12,6 +12,18 @@ material = "Steel"
 minimum_level = 29
 slot = "Main Hand"
 
+[[citation]]
+field = "socket"
+url = "https://images.ddowiki.com/The_Eclipse_Itself_%28Completed%29.png"
+read = "2026-12-22"
+note = "In-game screenshot of the finished weapon: Purple, Orange and Red augment slots, Evocation Focus +8, Fire Lore +22% and Combustion +148. It has none of the choices his file gives its three upgrades (a purple slot alone, Fetters of Unreality, Completed Weapon)."
+
+[[citation]]
+field = "socket"
+url = "https://ddowiki.com/page/Nearly_Finished"
+read = "2026-12-22"
+note = "Raid Items Upgrade table (revision 689902): the item's choices at all three upgrades, as our three sets hold them."
+
 [[dr_bypass]]
 bypass = "Bludgeon"
 
@@ -46,15 +58,15 @@ slot = "red"
 
 [[socket]]
 slot = "crafting: nearly finished"
-set = "Constellation, Cursed Blade"
+set = "The Eclipse Itself"
 
 [[socket]]
 slot = "crafting: almost there"
-set = "Constellation, Cursed Blade"
+set = "The Eclipse Itself"
 
 [[socket]]
 slot = "crafting: finishing touch"
-set = "Baz'Morath, the Curator of Decay"
+set = "The Eclipse Itself"
 
 [[source]]
 chest = "raid warded chest"

@@ -3,7 +3,48 @@
   "offset": 0,
   "options": [
     {
-      "crafting": [],
+      "crafting": [
+        {
+          "consumed_outputs": null,
+          "cost": [
+            {
+              "id": 533717416455972,
+              "kind": "ingredient",
+              "name": "Dampening Alloy",
+              "quantity": 1,
+              "slug": "dampening-alloy",
+              "tier": "any"
+            },
+            {
+              "id": 3486791753221758,
+              "kind": "ingredient",
+              "name": "Reforged Glowing Ingot",
+              "quantity": 1,
+              "slug": "reforged-glowing-ingot",
+              "tier": "any"
+            },
+            {
+              "id": 4113717220914280,
+              "kind": "ingredient",
+              "name": "Reforged Dense Ingot",
+              "quantity": 1,
+              "slug": "reforged-dense-ingot",
+              "tier": "any"
+            }
+          ],
+          "option": "Celestial Emerald Ring: Constitution +8",
+          "recipe_group": "Nearly Finished",
+          "system": "Nearly Finished",
+          "tier": "heroic",
+          "upgrades_items": [
+            {
+              "id": 7266046121332002,
+              "name": "Celestial Emerald Ring",
+              "slug": "celestial-emerald-ring"
+            }
+          ]
+        }
+      ],
       "description": "+8 Enhancement bonus to Constitution",
       "effects": [
         {
@@ -31,7 +72,6 @@
           "verbose_name": "Constitution +8"
         }
       ],
-      "grants_slot": null,
       "grants_sockets": [],
       "icon": null,
       "matched": {

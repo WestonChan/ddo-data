@@ -27,7 +27,6 @@
       "crafting": [],
       "description": "Adds a Colorless augment slot to this item",
       "effects": [],
-      "grants_slot": "colorless",
       "grants_sockets": [
         {
           "crafting_system": null,
@@ -51,7 +50,6 @@
       "crafting": [],
       "description": "Adds a Red augment slot to this item",
       "effects": [],
-      "grants_slot": "red",
       "grants_sockets": [
         {
           "crafting_system": null,
@@ -75,7 +73,6 @@
       "crafting": [],
       "description": "Adds a Blue augment slot to this item",
       "effects": [],
-      "grants_slot": "blue",
       "grants_sockets": [
         {
           "crafting_system": null,

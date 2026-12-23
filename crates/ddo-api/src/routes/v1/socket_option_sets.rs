@@ -50,7 +50,6 @@ pub(super) const OPTIONS_SORT_FIELDS: &[(&str, &str)] = &[
     ("position","o.option_order"),("option_set","s.name"),("slot","t.label"),
     ("bonus","(SELECT MIN(e.name) FROM socket_option_effects line JOIN effects e ON e.id=line.effect_id WHERE line.option_id=o.id)"),
     ("set","(SELECT MIN(b.name) FROM socket_option_set_bonuses line JOIN set_bonuses b ON b.id=line.set_bonus_id WHERE line.option_id=o.id)"),
-    ("grants_slot","(SELECT t.label FROM socket_option_grants g JOIN augment_slot_types t ON t.id=g.slot_id WHERE g.option_id=o.id ORDER BY g.sort_order LIMIT 1)"),
 ];
 
 pub(super) fn option_page(
@@ -195,9 +194,7 @@ impl OptionPrices {
 }
 
 fn options_where(db: &Connection, selector: &str, ids: &[i64]) -> Result<Vec<Value>, ApiError> {
-    let mut options=json_rows(db,&format!("SELECT o.set_id,o.id AS option_id,o.name,o.description,o.min_level,o.icon,
-        (SELECT t.label FROM socket_option_grants g JOIN augment_slot_types t ON t.id=g.slot_id WHERE g.option_id=o.id ORDER BY g.sort_order LIMIT 1) AS grants_slot
-        FROM socket_options o WHERE {selector} IN ({}) ORDER BY o.set_id,o.option_order",sql_integer_list(ids)),[])?;
+    let mut options=json_rows(db,&format!("SELECT o.set_id,o.id AS option_id,o.name,o.description,o.min_level,o.icon FROM socket_options o WHERE {selector} IN ({}) ORDER BY o.set_id,o.option_order",sql_integer_list(ids)),[])?;
     let option_ids = options.iter().filter_map(|option| option["option_id"].as_i64()).collect::<Vec<_>>();
     let effects = effects_via(
         db,

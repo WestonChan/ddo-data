@@ -1,0 +1,77 @@
+label = "crafting: finishing touch"
+name = "The Eclipse Itself"
+
+[[option]]
+name = "Abjuration Focus +8"
+description = "Abjuration Focus +8: +8 Equipment bonus to the DC of Abjuration spells."
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Abjuration Focus"
+value = 8
+
+[[option]]
+name = "Conjuration Focus +8"
+description = "Conjuration Focus +8: +8 Equipment bonus to the DC of Conjuration spells."
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Conjuration Focus"
+value = 8
+
+[[option]]
+name = "Enchantment Focus +8"
+description = "Enchantment Focus +8: +8 Equipment bonus to the DC of Enchantment spells."
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Enchantment Focus"
+value = 8
+
+[[option]]
+name = "Evocation Focus +8"
+description = "Evocation Focus +8: +8 Equipment bonus to DC of Evocation spells."
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Evocation Focus"
+value = 8
+
+[[option]]
+name = "Illusion Focus +8"
+description = "Illusion Focus +8: +8 Equipment bonus to the DC of Illusion spells."
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Illusion Focus"
+value = 8
+
+[[option]]
+name = "Necromancy Focus +8"
+description = "Necromancy Focus +8: +8 Equipment bonus to the DC of Necromancy spells."
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Necromancy Focus"
+value = 8
+
+[[option]]
+name = "Transmutation Focus +8"
+description = "Transmutation Focus +8: +8 Equipment bonus to the DC of Transmutation spells."
+
+[[option.effect]]
+bonus_type = "Equipment"
+effect = "Transmutation Focus"
+value = 8
+
+[[citation]]
+field = "option"
+url = "https://images.ddowiki.com/The_Eclipse_Itself_%28Completed%29.png"
+read = "2026-12-22"
+note = "In-game screenshot of the finished weapon with Evocation Focus +8: the words of that choice. It has no Completed Weapon line and the same damage as before the upgrade."
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Nearly_Finished"
+read = "2026-12-22"
+note = "Raid Items Upgrade table (revision 689902), The Eclipse Itself, Finishing Touch: these seven choices. The words of the six choices the screenshot does not show are the table's typed tooltips."

@@ -120,7 +120,6 @@
               "verbose_name": "Accuracy +9"
             }
           ],
-          "grants_slot": null,
           "grants_sockets": [],
           "icon": null,
           "min_level": 25,
@@ -186,7 +185,6 @@
               "verbose_name": "Resistance Natural Armor Bonus +9"
             }
           ],
-          "grants_slot": null,
           "grants_sockets": [],
           "icon": null,
           "min_level": 25,
@@ -252,7 +250,6 @@
               "verbose_name": "Resistance +9"
             }
           ],
-          "grants_slot": null,
           "grants_sockets": [],
           "icon": null,
           "min_level": 25,

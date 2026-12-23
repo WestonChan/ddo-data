@@ -31,7 +31,6 @@
           "verbose_name": "Spell Points +125"
         }
       ],
-      "grants_slot": null,
       "grants_sockets": [],
       "icon": null,
       "matched": {
@@ -110,7 +109,6 @@
           "verbose_name": "Spell Points +125"
         }
       ],
-      "grants_slot": null,
       "grants_sockets": [],
       "icon": null,
       "matched": {
