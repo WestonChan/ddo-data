@@ -34,12 +34,21 @@ value = 72
 [[effect]]
 name = "Fire Lore"
 bonus_type = "Equipment"
-value = 13
+value = 14
 
 [[effect]]
 name = "Evocation Focus"
 bonus_type = "Equipment"
 value = 1
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 13
+reason = "The in-game screenshot at https://images.ddowiki.com/Crystalline_Scepter_%28Level_14%29.png prints Fire Lore IV, a +14% Equipment bonus."
+url = "https://ddowiki.com/page/Item:Crystalline_Scepter_(level_14)"
+read = "2026-12-23"
+qualifier = 'effect "Fire Lore"'
 
 [[source]]
 chest = "end chest"

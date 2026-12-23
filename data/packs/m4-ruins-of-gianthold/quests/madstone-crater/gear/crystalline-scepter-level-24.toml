@@ -37,6 +37,19 @@ name = "Fire Lore"
 bonus_type = "Equipment"
 value = 16
 
+[[effect]]
+name = "Evocation Focus"
+bonus_type = "Equipment"
+value = 2
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "add"
+reason = "The in-game screenshot at https://images.ddowiki.com/Crystalline_Scepter_%28Level_24%29.png prints Evocation Focus II, a +2 Equipment bonus missing from Maetrim's file."
+url = "https://ddowiki.com/page/Item:Crystalline_Scepter_(level_24)"
+read = "2026-12-23"
+qualifier = "Evocation Focus / Equipment"
+
 [[socket]]
 slot = "orange"
 

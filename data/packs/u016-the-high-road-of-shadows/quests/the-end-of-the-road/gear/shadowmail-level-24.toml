@@ -29,7 +29,16 @@ value = 225
 [[effect]]
 name = "Spell Lore"
 bonus_type = "Equipment"
-value = 4
+value = 6
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "value"
+upstream = 4
+reason = "The in-game screenshot at https://images.ddowiki.com/Shadowmail_%28Level_24%29.png prints Spell Lore VI, a +6% Equipment bonus."
+url = "https://ddowiki.com/page/Item:Shadowmail_(level_24)"
+read = "2026-12-23"
+qualifier = "Spell Lore / Equipment"
 
 [[socket]]
 slot = "crafting: variant"

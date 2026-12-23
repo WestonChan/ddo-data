@@ -1,5 +1,21 @@
 # V9 data files served changes
 
+## Lore, focus and rune arm lines on eleven items follow their screenshots (2026-12-23)
+
+**What a consumer has to handle:**
+
+- **Crystalline Scepter:** Fire Lore at level 14 goes from 13 to 14. Levels 23 and 24 gain Evocation Focus, a +2 Equipment bonus.
+- **Shadowmail (Level 24):** Spell Lore goes from 4 to 6.
+- **Echo of The Tome of Strahd:** Spell Lore V is an Insight bonus, not Equipment.
+- **Garstone's Lenses:** Insightful Rune Arm Focus goes from 52 to 2.
+- **Malleable Sceptre of Reconstruction:** Repair Lore goes from 2122 to 12.
+- **Rune Arm of the Great Decay and Rune Arm of Nature's Wrath:** Acid Lore and Kinetic Lore go from 15 to 13, and Insightful Corrosion and Insightful Impulse from 52 to 43.
+- **Legendary Rune Arm of the Great Decay and Legendary Rune Arm of Nature's Wrath:** Acid Lore and Kinetic Lore go from 22 to 23, Insightful Corrosion and Insightful Impulse from 76 to 78, and Rune Arm Focus from 6 to 11.
+- **All four of those rune arms:** Rune Arm Charge Rate is an Enhancement bonus, not Equipment, and each gains its Rune Arm Imbue line (Acid IV, Force IV, Acid VI, Force VI). No item serves Rune Arm Charge Rate or Spell Lore V as an Equipment bonus any more.
+- **Legendary Rune Arm of Nature's Wrath:** gains a yellow augment slot.
+
+No schema or response shape change.
+
 ## Spell Focus II on four Wizard's Wards and two descriptions are corrected (2026-12-23)
 
 **What a consumer has to handle:**

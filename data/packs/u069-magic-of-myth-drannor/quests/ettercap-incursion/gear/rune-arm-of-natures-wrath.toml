@@ -16,12 +16,12 @@ name = "Maximum Charge Tier IV"
 [[effect]]
 name = "Impulse"
 bonus_type = "Insight"
-value = 52
+value = 43
 
 [[effect]]
 name = "Kinetic Lore"
 bonus_type = "Equipment"
-value = 15
+value = 13
 
 [[effect]]
 name = "Rune Arm Spell Focus"
@@ -30,8 +30,11 @@ value = 4
 
 [[effect]]
 name = "Rune Arm Charge Rate"
-bonus_type = "Equipment"
+bonus_type = "Enhancement"
 value = 20
+
+[[effect]]
+name = "Rune Arm Imbue - Force IV"
 
 [[modifier]]
 amount_type = "SpellInfo"
@@ -47,6 +50,41 @@ targets = [
     "Bee Shot",
     "None",
 ]
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "bonus_type"
+upstream = "Equipment"
+reason = "The in-game screenshot at https://images.ddowiki.com/Rune_Arm_of_Nature%27s_Wrath.png gives the 20% Rune Arm Charge Rate as an Enhancement bonus."
+url = "https://ddowiki.com/page/Item:Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = "Rune Arm Charge Rate / Equipment"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 52
+reason = "The in-game screenshot at https://images.ddowiki.com/Rune_Arm_of_Nature%27s_Wrath.png prints Insightful Impulse +43."
+url = "https://ddowiki.com/page/Item:Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = 'effect "Impulse"'
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 15
+reason = "The in-game screenshot at https://images.ddowiki.com/Rune_Arm_of_Nature%27s_Wrath.png prints Kinetic Lore +13%."
+url = "https://ddowiki.com/page/Item:Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = 'effect "Kinetic Lore"'
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The in-game screenshot at https://images.ddowiki.com/Rune_Arm_of_Nature%27s_Wrath.png prints Rune Arm Imbue: Force IV, a line missing from Maetrim's file."
+url = "https://ddowiki.com/page/Item:Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = "Rune Arm Imbue - Force IV"
 
 [[socket]]
 slot = "green"

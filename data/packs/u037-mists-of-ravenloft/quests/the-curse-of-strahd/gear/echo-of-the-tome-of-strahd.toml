@@ -32,7 +32,7 @@ value = 13
 
 [[effect]]
 name = "Spell Lore V"
-bonus_type = "Equipment"
+bonus_type = "Insight"
 value = 5
 
 [[effect]]
@@ -62,6 +62,15 @@ reason = 'R16 screenshot/prose: screenshot: "Spellsight +20: +20 Competence bonu
 url = "https://ddowiki.com/page/Item:Echo_of_The_Tome_of_Strahd"
 read = "2026-10-31"
 qualifier = "Spellcraft / Competence"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "bonus_type"
+upstream = "Equipment"
+reason = "The in-game screenshot at https://images.ddowiki.com/Echo_of_the_Tome_of_Strahd.png prints Insightful Spell Lore V, a +5% Insight bonus."
+url = "https://ddowiki.com/page/Item:Echo_of_The_Tome_of_Strahd"
+read = "2026-12-23"
+qualifier = 'effect "Spell Lore V"'
 
 [[socket]]
 slot = "orange"

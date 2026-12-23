@@ -11,7 +11,7 @@ slot = "Goggles"
 name = "Rune Arm Spell Focus"
 alias = "Rune Arm Focus"
 bonus_type = "Insight"
-value = 52
+value = 2
 
 [[effect]]
 name = "Auto-Repair"
@@ -25,6 +25,15 @@ value = 77
 name = "Devotion"
 bonus_type = "Equipment"
 value = 77
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "value"
+upstream = 52
+reason = "The in-game screenshot at https://images.ddowiki.com/Garstone%27s_Lenses.png prints Insightful Rune Arm Focus +2."
+url = "https://ddowiki.com/page/Item:Garstone%27s_Lenses"
+read = "2026-12-23"
+qualifier = "Rune Arm Spell Focus / Insight"
 
 [[socket]]
 slot = "blue"

@@ -16,22 +16,25 @@ name = "Maximum Charge Tier V"
 [[effect]]
 name = "Corrosion"
 bonus_type = "Insight"
-value = 76
+value = 78
 
 [[effect]]
 name = "Acid Lore"
 bonus_type = "Equipment"
-value = 22
+value = 23
 
 [[effect]]
 name = "Rune Arm Spell Focus"
 bonus_type = "Equipment"
-value = 6
+value = 11
 
 [[effect]]
 name = "Rune Arm Charge Rate"
-bonus_type = "Equipment"
+bonus_type = "Enhancement"
 value = 30
+
+[[effect]]
+name = "Rune Arm Imbue - Acid VI"
 
 [[modifier]]
 amount_type = "SpellInfo"
@@ -47,6 +50,50 @@ targets = [
     "Acid Shot",
     "None",
 ]
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "bonus_type"
+upstream = "Equipment"
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_the_Great_Decay.png gives the 30% Rune Arm Charge Rate as an Enhancement bonus."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_the_Great_Decay"
+read = "2026-12-23"
+qualifier = "Rune Arm Charge Rate / Equipment"
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "value"
+upstream = 6
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_the_Great_Decay.png prints Rune Arm Focus +11."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_the_Great_Decay"
+read = "2026-12-23"
+qualifier = "Rune Arm Spell Focus / Equipment"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 76
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_the_Great_Decay.png prints Insightful Corrosion +78."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_the_Great_Decay"
+read = "2026-12-23"
+qualifier = 'effect "Corrosion"'
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 22
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_the_Great_Decay.png prints Acid Lore +23%."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_the_Great_Decay"
+read = "2026-12-23"
+qualifier = 'effect "Acid Lore"'
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_the_Great_Decay.png prints Rune Arm Imbue: Acid VI, a line missing from Maetrim's file."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_the_Great_Decay"
+read = "2026-12-23"
+qualifier = "Rune Arm Imbue - Acid VI"
 
 [[socket]]
 slot = "green"

@@ -23,7 +23,7 @@ value = 12
 [[effect]]
 name = "Repair Lore"
 bonus_type = "Equipment"
-value = 2122
+value = 12
 
 [[effect]]
 name = "Reconstruction"
@@ -42,6 +42,15 @@ value = 24
 
 [[effect]]
 name = "Malleable"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 2122
+reason = "The in-game screenshot at https://images.ddowiki.com/Malleable_Sceptre_of_Reconstruction.png prints Repair Lore +12%."
+url = "https://ddowiki.com/page/Item:Malleable_Sceptre_of_Reconstruction"
+read = "2026-12-23"
+qualifier = 'effect "Repair Lore"'
 
 [[socket]]
 slot = "red"

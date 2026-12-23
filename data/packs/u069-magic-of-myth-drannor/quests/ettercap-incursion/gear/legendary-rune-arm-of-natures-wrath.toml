@@ -16,22 +16,25 @@ name = "Maximum Charge Tier V"
 [[effect]]
 name = "Impulse"
 bonus_type = "Insight"
-value = 76
+value = 78
 
 [[effect]]
 name = "Kinetic Lore"
 bonus_type = "Equipment"
-value = 22
+value = 23
 
 [[effect]]
 name = "Rune Arm Spell Focus"
 bonus_type = "Equipment"
-value = 6
+value = 11
 
 [[effect]]
 name = "Rune Arm Charge Rate"
-bonus_type = "Equipment"
+bonus_type = "Enhancement"
 value = 30
+
+[[effect]]
+name = "Rune Arm Imbue - Force VI"
 
 [[modifier]]
 amount_type = "SpellInfo"
@@ -48,8 +51,63 @@ targets = [
     "None",
 ]
 
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "bonus_type"
+upstream = "Equipment"
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_Nature%27s_Wrath.png gives the 30% Rune Arm Charge Rate as an Enhancement bonus."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = "Rune Arm Charge Rate / Equipment"
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "value"
+upstream = 6
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_Nature%27s_Wrath.png prints Rune Arm Focus +11."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = "Rune Arm Spell Focus / Equipment"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 76
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_Nature%27s_Wrath.png prints Insightful Impulse +78."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = 'effect "Impulse"'
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 22
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_Nature%27s_Wrath.png prints Kinetic Lore +23%."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = 'effect "Kinetic Lore"'
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_Nature%27s_Wrath.png prints Rune Arm Imbue: Force VI, a line missing from Maetrim's file."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = "Rune Arm Imbue - Force VI"
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "add"
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Arm_of_Nature%27s_Wrath.png shows a Yellow Augment Slot missing from Maetrim's file."
+url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_Nature%27s_Wrath"
+read = "2026-12-23"
+qualifier = "yellow"
+
 [[socket]]
 slot = "green"
+
+[[socket]]
+slot = "yellow"
 
 [[source]]
 chest = "end chest"
