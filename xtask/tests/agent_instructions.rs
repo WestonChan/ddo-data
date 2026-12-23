@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 use std::fs;
+use std::path::Path;
 use std::process::Command;
 
 const ROOT_LISTING_BOTH_FILES: &str = "# ddo-data\n\
@@ -121,18 +122,46 @@ fn ignores_incomplete_links_and_other_file_names() {
     .is_empty());
 }
 
+fn invoke_git(repository_folder: &Path, arguments: &[&str]) -> Vec<u8> {
+    let mut command = Command::new("git");
+    command.args(arguments).current_dir(repository_folder);
+    for (name, _) in std::env::vars_os().filter(|(name, _)| name.as_encoded_bytes().starts_with(b"GIT_")) {
+        command.env_remove(name);
+    }
+    let output = command.output().expect("git must run to check agent instructions");
+    assert!(output.status.success(), "git {arguments:?} failed: {}", String::from_utf8_lossy(&output.stderr));
+    output.stdout
+}
+
+fn repository_agent_instruction_problems(repository_folder: &Path) -> Vec<String> {
+    let listing =
+        invoke_git(repository_folder, &["ls-files", "--cached", "--others", "--exclude-standard", "--deduplicate"]);
+    let paths = String::from_utf8(listing).unwrap();
+    let instructions = fs::read_to_string(repository_folder.join("AGENTS.md")).expect("read the root AGENTS.md");
+    agent_instruction_problems(&paths.lines().filter(|path| !path.is_empty()).collect::<Vec<_>>(), &instructions)
+}
+
+fn create_repository(files: &[(&str, &str)]) -> tempfile::TempDir {
+    let repository = tempfile::tempdir().unwrap();
+    for (path, contents) in files {
+        let absolute_path = repository.path().join(path);
+        fs::create_dir_all(absolute_path.parent().unwrap()).unwrap();
+        fs::write(absolute_path, contents).unwrap();
+    }
+    invoke_git(repository.path(), &["init", "-q", "--template="]);
+    invoke_git(repository.path(), &["-c", "core.excludesFile=/dev/null", "add", "."]);
+    repository
+}
+
+#[test]
+fn accepts_a_repository_whose_nested_agents_md_is_linked() {
+    let repository =
+        create_repository(&[("AGENTS.md", "[docs](docs/AGENTS.md)"), ("docs/AGENTS.md", "Documentation instructions")]);
+    assert_eq!(repository_agent_instruction_problems(repository.path()), Vec::<String>::new());
+}
+
 #[test]
 fn repository_agent_files_are_linked_and_have_no_claude_files() {
-    let root = xtask::workspace_root();
-    let listing = Command::new("git")
-        .args(["ls-files", "--cached", "--others", "--exclude-standard", "--deduplicate"])
-        .current_dir(&root)
-        .output()
-        .expect("git ls-files must run to check agent instructions");
-    assert!(listing.status.success(), "git ls-files failed: {}", String::from_utf8_lossy(&listing.stderr));
-    let paths = String::from_utf8(listing.stdout).unwrap();
-    let instructions = fs::read_to_string(root.join("AGENTS.md")).expect("read the root AGENTS.md");
-    let problems =
-        agent_instruction_problems(&paths.lines().filter(|path| !path.is_empty()).collect::<Vec<_>>(), &instructions);
+    let problems = repository_agent_instruction_problems(&xtask::workspace_root());
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
