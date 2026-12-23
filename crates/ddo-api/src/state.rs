@@ -3,9 +3,12 @@ use anyhow::{Context, Result};
 use ddo_model::DatasetVersion;
 use rusqlite::{Connection, OpenFlags};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 const POOL_CAPACITY: usize = 16;
+const SQLITE_STEPS_BETWEEN_TIME_CHECKS: i32 = 1_000;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -18,6 +21,7 @@ struct SharedAppState {
     dataset_version: DatasetVersion,
     schema_version: i64,
     is_rate_limited: bool,
+    query_time_limit: Option<Duration>,
     icons_dir: Option<PathBuf>,
     api_commit: Option<String>,
 }
@@ -40,6 +44,7 @@ impl AppState {
                 dataset_version,
                 schema_version,
                 is_rate_limited: false,
+                query_time_limit: None,
                 icons_dir: None,
                 api_commit: option_env!("DDO_API_COMMIT").map(str::to_string),
             }),
@@ -48,6 +53,11 @@ impl AppState {
 
     pub fn with_rate_limit(mut self) -> Self {
         Arc::get_mut(&mut self.shared).expect("state not yet shared").is_rate_limited = true;
+        self
+    }
+
+    pub fn with_query_time_limit(mut self, query_time_limit: Duration) -> Self {
+        Arc::get_mut(&mut self.shared).expect("state not yet shared").query_time_limit = Some(query_time_limit);
         self
     }
 
@@ -91,12 +101,17 @@ impl AppState {
         F: FnOnce(&Connection) -> Result<T, ApiError> + Send + 'static,
     {
         let shared = self.shared.clone();
+        let request_span = tracing::Span::current();
         tokio::task::spawn_blocking(move || {
+            let _entered_request_span = request_span.enter();
             let db = match shared.pool.lock().expect("pool lock").pop() {
                 Some(pooled_db) => pooled_db,
                 None => open_read_only_db(&shared.db_path).map_err(ApiError::from)?,
             };
-            let read_result = read(&db);
+            let read_result = match shared.query_time_limit {
+                Some(query_time_limit) => read_within_time_limit(&db, query_time_limit, read),
+                None => read(&db),
+            };
             let mut pool = shared.pool.lock().expect("pool lock");
             if pool.len() < POOL_CAPACITY {
                 pool.push(db);
@@ -105,6 +120,34 @@ impl AppState {
         })
         .await
         .map_err(|e| ApiError::Internal(anyhow::anyhow!("query task failed: {e}")))?
+    }
+}
+
+fn read_within_time_limit<T>(
+    db: &Connection,
+    query_time_limit: Duration,
+    read: impl FnOnce(&Connection) -> Result<T, ApiError>,
+) -> Result<T, ApiError> {
+    let deadline = Instant::now() + query_time_limit;
+    let has_stopped_query = Arc::new(AtomicBool::new(false));
+    let stopped_query_flag = has_stopped_query.clone();
+    db.progress_handler(
+        SQLITE_STEPS_BETWEEN_TIME_CHECKS,
+        Some(move || {
+            let is_past_deadline = Instant::now() >= deadline;
+            if is_past_deadline {
+                stopped_query_flag.store(true, Ordering::Relaxed);
+            }
+            is_past_deadline
+        }),
+    )?;
+    let read_result = read(db);
+    db.progress_handler(0, None::<fn() -> bool>)?;
+    if has_stopped_query.load(Ordering::Relaxed) {
+        tracing::warn!(?query_time_limit, "stopped a query at its time limit");
+        Err(ApiError::QueryTimedOut(query_time_limit))
+    } else {
+        read_result
     }
 }
 

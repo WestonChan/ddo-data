@@ -2,12 +2,14 @@ use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
 use serde::Serialize;
+use std::time::Duration;
 use utoipa::ToSchema;
 
 #[derive(Debug)]
 pub enum ApiError {
     NotFound,
     BadRequest(String),
+    QueryTimedOut(Duration),
     Internal(anyhow::Error),
 }
 
@@ -29,6 +31,10 @@ impl IntoResponse for ApiError {
         let (status, message) = match self {
             ApiError::NotFound => (StatusCode::NOT_FOUND, "not found".to_string()),
             ApiError::BadRequest(m) => (StatusCode::BAD_REQUEST, m),
+            ApiError::QueryTimedOut(time_limit) => (
+                StatusCode::SERVICE_UNAVAILABLE,
+                format!("the query ran past its {time_limit:?} limit and was stopped; ask for less in one request"),
+            ),
             ApiError::Internal(e) => {
                 tracing::error!(error = %e, "internal error");
                 (StatusCode::INTERNAL_SERVER_ERROR, "internal error".to_string())

@@ -12,7 +12,7 @@ axum = "0.8"
 bytes = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 ddo-model = { path = "../ddo-model" }
-rusqlite = { workspace = true }
+rusqlite = { workspace = true, features = ["hooks"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde_urlencoded = "0.7"
@@ -30,7 +30,7 @@ utoipa-scalar = { version = "0.4", features = ["axum"] }
 tempfile = "3"
 ddo-etl = { path = "../ddo-etl" }
 http-body-util = "0.1"
-rusqlite = { workspace = true, features = ["trace", "column_metadata", "hooks"] }
+rusqlite = { workspace = true, features = ["trace", "column_metadata"] }
 
 [lints]
 workspace = true
