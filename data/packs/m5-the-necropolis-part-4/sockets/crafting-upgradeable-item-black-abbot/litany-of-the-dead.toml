@@ -2,25 +2,19 @@ label = "crafting: upgradeable item (black abbot)"
 name = "Litany of the Dead"
 
 [[option]]
-name = "Taint of Evil"
-description = """
-Taint of Evil: Good aligned characters equipping this item suffer a temporary negative
-level until the item is removed."""
-icon = "BlackAbbot"
-min_level = 13
-
-[[option.modifier]]
-amount_type = "Simple"
-amounts = [1]
-bonus_type = "Equipment"
-effect_type = "NegativeLevel"
-
-[[option.modifier.requirement]]
-items = ["Good"]
-req_type = "AlignmentType"
-
-[[option]]
 name = "Removes Taint of Evil"
 description = "This item has been cleansed of its taint."
 icon = "BlackAbbot"
 min_level = 13
+
+[[citation]]
+field = "option"
+url = "https://images.ddowiki.com/Litany_of_the_Dead.png"
+read = "2026-12-22"
+note = "In-game screenshot: Taint of Evil is a line of the item before the upgrade, so it is no choice of the upgrade."
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
+read = "2026-12-22"
+note = "Upgrade table, Litany of the Dead: Effects Lost 'Taint of Evil', Effects Gained empty."

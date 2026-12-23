@@ -3855,3 +3855,31 @@ fn a_quest_chain_or_saga_without_quests_fails_the_deploy() {
     let check = INTEGRITY_CHECKS.iter().find(|check| check.name == "chains_and_sagas_have_quests").unwrap();
     assert_eq!(check.severity, Severity::Hard, "every chain and saga in the wiki files lists its quests");
 }
+
+#[test]
+fn litany_of_the_dead_carries_its_taint_and_offers_only_its_removal() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    let taint_links: i64 = db
+        .query_row(
+            "SELECT COUNT(*) FROM item_effects link
+             JOIN items item ON item.id = link.item_id
+             JOIN effects effect ON effect.id = link.effect_id
+             WHERE item.name = 'Litany of the Dead' AND item.minimum_level = 13 AND effect.name = 'Taint of Evil'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let choices = db
+        .prepare(
+            "SELECT choice.name FROM socket_options choice
+             JOIN socket_option_sets choices ON choices.id = choice.set_id
+             JOIN augment_slot_types slot ON slot.id = choices.slot_id
+             WHERE choices.name = 'Litany of the Dead' AND slot.label = 'crafting: upgradeable item (black abbot)'",
+        )
+        .unwrap()
+        .query_map([], |row| row.get::<_, String>(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!((taint_links, choices), (1, vec!["Removes Taint of Evil".to_owned()]));
+}

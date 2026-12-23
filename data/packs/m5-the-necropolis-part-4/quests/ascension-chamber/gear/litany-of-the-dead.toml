@@ -10,9 +10,18 @@ material = "Leather"
 minimum_level = 13
 slot = "Trinket"
 
+[[citation]]
+field = "effect"
+url = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
+read = "2026-12-22"
+note = "Upgrade table, Litany of the Dead: Effects Lost 'Taint of Evil', Effects Gained empty."
+
 [[clickie]]
 name = "Turn the Page"
 clickie = "Turn the Page"
+
+[[effect]]
+name = "Taint of Evil"
 
 [[effect]]
 name = "Litany of the Dead - Ability Bonus"
@@ -30,6 +39,14 @@ amounts = [
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Turn the Page"]
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The item page's in-game screenshot shows Taint of Evil on the item before its upgrade, and the upgrade removes it; upstream holds it only as a selected upgrade option."
+url = "https://images.ddowiki.com/Litany_of_the_Dead.png"
+read = "2026-12-22"
+qualifier = "Taint of Evil"
 
 [[socket]]
 slot = "crafting: upgradeable item (black abbot)"
