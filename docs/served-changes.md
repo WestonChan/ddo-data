@@ -1,5 +1,15 @@
 # V9 data files served changes
 
+## Spell Focus I on four items and two descriptions are corrected (2026-12-23)
+
+**What a consumer has to handle:**
+
+- Wizard's Ward (Level 16) and Wizard's Ward (Level 17) now serve Spell Focus I with an Equipment bonus of 1 instead of 25, matching their in-game tooltips.
+- Both Wards' descriptions now say "exquisite" instead of "incomparable", as their in-game screenshots do.
+- Magewright's Cloak and Magewright's Spectacles no longer serve Spell Focus I as an item effect. Their base tooltips have no Spell Focus line. In the game the +1 to all spell DCs comes from the two-piece Magewright's Expertise set that Nearly Finished adds; the data serves it as +1 Equipment Spell DCs on that slot's option.
+
+No schema or response shape change.
+
 ## A bonus filter accepts names containing a colon (2026-12-22)
 
 This closes WestonChan/ddo-data#131.

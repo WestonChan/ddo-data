@@ -28,10 +28,14 @@ name = "Perform"
 bonus_type = "Enhancement"
 value = 5
 
-[[effect]]
-name = "Spell Focus I"
-bonus_type = "Equipment"
-value = 25
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The in-game screenshot at https://images.ddowiki.com/Magewright%27s_Cloak.png has no Spell Focus line. The +1 to all spell DCs comes from the two-piece Magewright's Expertise set added by Nearly Finished, shown at https://images.ddowiki.com/Magewright%27s_%28upgraded%29.png."
+url = "https://ddowiki.com/page/Item:Magewright%27s_Cloak"
+read = "2026-12-23"
+qualifier = 'effect "Spell Focus I"'
 
 [[socket]]
 slot = "crafting: nearly finished"

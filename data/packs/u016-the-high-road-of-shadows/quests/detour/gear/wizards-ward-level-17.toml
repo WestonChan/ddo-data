@@ -1,6 +1,6 @@
 name = "Wizard's Ward (Level 17)"
 description = """
-This incomparable crystal orb is imbued with a myriad of enchantments to help
+This exquisite crystal orb is imbued with a myriad of enchantments to help
 a wielder better focus and direct arcane energies."""
 drop_location = "Detour, Song 's chest (Heroic Hard)"
 icon = "Orb_11"
@@ -18,7 +18,7 @@ value = 5
 [[effect]]
 name = "Spell Focus I"
 bonus_type = "Equipment"
-value = 25
+value = 1
 
 [[effect]]
 name = "Spell Penetration II"
@@ -29,6 +29,25 @@ value = 2
 name = "Elemental Absorption"
 bonus_type = "Enhancement"
 value = 5
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "description"
+upstream = """
+This incomparable crystal orb is imbued with a myriad of enchantments to help
+a wielder better focus and direct arcane energies."""
+reason = 'The in-game screenshot at https://images.ddowiki.com/Wizard%27s_Ward_%28Level_17%29.png reads "This exquisite crystal orb".'
+url = "https://ddowiki.com/page/Item:Wizard%27s_Ward_(level_17)"
+read = "2026-12-23"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 25
+reason = "The in-game screenshot at https://images.ddowiki.com/Wizard%27s_Ward_%28Level_17%29.png shows Spell Focus I granting a +1 Equipment bonus to all spell DCs."
+url = "https://ddowiki.com/page/Item:Wizard%27s_Ward_(level_17)"
+read = "2026-12-23"
+qualifier = 'effect "Spell Focus I"'
 
 [[socket]]
 slot = "crafting: variant"
