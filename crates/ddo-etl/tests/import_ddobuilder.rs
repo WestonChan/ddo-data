@@ -1957,6 +1957,302 @@ fn socket_links_stay_out_of_both_xml_builds_and_survive_import() {
 }
 
 #[test]
+fn overlay_comparisons_exclude_only_merge_owned_socket_links() {
+    let world = socket_link_import();
+    let ours = world.database();
+    let version = ours
+        .query_row("SELECT upstream_sha,built_at FROM dataset_version", [], |row| {
+            Ok(DatasetVersion { upstream_sha: row.get(0)?, built_at: row.get(1)? })
+        })
+        .unwrap();
+    let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
+        &world.options.source_dir,
+        &ours,
+        &version,
+        false,
+        &world.scratch.path().join("check-new"),
+    )
+    .unwrap();
+    assert_overlay_tables_match(&normalized.db, &ours);
+    normalized.db.pragma_update(None, "foreign_keys", false).unwrap();
+    for (table, rule) in ddo_etl::delta::TABLE_MERGES {
+        if !matches!(rule, ddo_etl::delta::TableMerge::SocketLink { .. }) {
+            continue;
+        }
+        let rows = ddo_etl::database_tables::table_rows(&ours, table).unwrap();
+        let first = rows.first().unwrap_or_else(|| panic!("fixture does not exercise {table}"));
+        let placeholders = vec!["?"; first.len()].join(",");
+        normalized
+            .db
+            .execute(&format!("INSERT INTO {table} VALUES ({placeholders})"), rusqlite::params_from_iter(first))
+            .unwrap();
+        let rejection = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            assert_overlay_tables_match(&normalized.db, &ours)
+        }))
+        .unwrap_err();
+        let message = rejection.downcast_ref::<String>().expect("a formatted guard failure");
+        assert!(message.contains(&format!("XML build wrote merge-owned table {table}")), "{message}");
+        normalized.db.execute(&format!("DELETE FROM {table}"), []).unwrap();
+    }
+    normalized.db.pragma_update(None, "foreign_keys", true).unwrap();
+    normalized.db.execute("UPDATE item_augment_slots SET option_set_id=NULL WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring')",[]).unwrap();
+    assert!(
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| assert_overlay_tables_match(&normalized.db, &ours)))
+            .is_err(),
+        "an actual socket difference must still fail"
+    );
+}
+
+fn socket_link_import_with_almost_there(option: Option<&str>) -> ImportWorld {
+    let mut world = socket_link_import();
+    let item = input_file(&world.options.source_dir, "Items/Celestial Emerald Ring.item");
+    let mut xml = std::fs::read_to_string(&item).unwrap();
+    let choice = option.map(|name| format!("<Augment><Name>{name}</Name></Augment>")).unwrap_or_default();
+    let closing_item = xml.rfind("</Item>").unwrap();
+    xml.insert_str(closing_item, &format!("<ItemAugment><Type>Almost There</Type>{choice}</ItemAugment>"));
+    std::fs::write(item, xml).unwrap();
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.needs_settlement(), "{report}");
+    copy_tree(&world.options.source_dir, &world.options.previous_dir);
+    world.options.previous_sha = world.options.sha.clone();
+    world.options.sha = Some("fixture-later".into());
+    world
+}
+
+#[test]
+fn socket_link_import_keeps_every_table_and_a_second_run_writes_nothing() {
+    let world = socket_link_import();
+    let before = socket_link_rows(&world.database());
+    for (table, rows) in &before {
+        assert!(!rows.is_empty(), "fixture does not exercise {table}");
+    }
+    let item = input_file(&world.options.source_dir, "Items/Bold Trinket.item");
+    let xml = std::fs::read_to_string(&item).unwrap();
+    assert!(xml.contains("<MinLevel>4</MinLevel>"));
+    std::fs::write(item, xml.replace("<MinLevel>4</MinLevel>", "<MinLevel>5</MinLevel>")).unwrap();
+    let output = cli(&world).output().unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let rebuilt = world.database();
+    assert_eq!(socket_link_rows(&rebuilt), before);
+    assert_eq!(
+        rebuilt
+            .query_row("SELECT minimum_level FROM items WHERE name='Bold Trinket'", [], |row| row.get::<_, i64>(0))
+            .unwrap(),
+        5
+    );
+    let again = import_ddobuilder(&DdobuilderImportOptions {
+        previous_dir: world.options.source_dir.clone(),
+        previous_sha: world.options.sha.clone(),
+        source_dir: world.options.source_dir.clone(),
+        data_dir: world.options.data_dir.clone(),
+        sha: world.options.sha.clone(),
+    })
+    .unwrap();
+    assert!(!again.needs_settlement(), "{again}");
+    assert_eq!((again.files.written, again.files.removed), (0, 0), "{again}");
+    assert_eq!(socket_link_rows(&world.database()), before);
+}
+
+#[test]
+fn socket_link_import_reports_two_renamed_options_and_a_lost_socket_together() {
+    let world = socket_link_import();
+    world.edit(
+        "INSERT INTO crafting_recipe_upgrade_options
+         SELECT upgrade.recipe_id,upgrade.item_id,upgrade.sort_order,choice.set_id,choice.id
+         FROM crafting_recipe_upgrades upgrade JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id
+         JOIN item_augment_slots socket ON socket.item_id=upgrade.item_id AND socket.sort_order=upgrade.sort_order
+         JOIN socket_options choice ON choice.set_id=socket.option_set_id
+         WHERE recipe.option='Choose Constitution' AND choice.name='+8 Strength';",
+    );
+    let ring = input_file(&world.options.source_dir, "Items/Celestial Emerald Ring.item");
+    let mut xml = std::fs::read_to_string(&ring).unwrap();
+    for name in ["+8 Constitution", "+8 Wisdom"] {
+        assert!(xml.contains(&format!("<Name>{name}</Name>")));
+        xml = xml.replace(&format!("<Name>{name}</Name>"), &format!("<Name>Renamed {name}</Name>"));
+    }
+    std::fs::write(ring, xml).unwrap();
+    let gloves = input_file(&world.options.source_dir, "Items/Fabricator's Gauntlets.item");
+    let mut xml = std::fs::read_to_string(&gloves).unwrap();
+    let start = xml.find("<ItemAugment>").unwrap();
+    let end = xml[start..].find("</ItemAugment>").unwrap() + start + "</ItemAugment>".len();
+    xml.replace_range(start..end, "");
+    std::fs::write(gloves, xml).unwrap();
+    let output = cli(&world).output().unwrap();
+    let rendered = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{rendered}\n{}", String::from_utf8_lossy(&output.stderr));
+    let lines = rendered.lines().filter(|line| line.contains("RECIPE LINK NOT PLACED")).collect::<Vec<_>>();
+    assert_eq!(lines.len(), 3, "{rendered}");
+    assert!(!rendered.contains("Some("), "{rendered}");
+    for (owner, name, detail) in [
+        (
+            "crafting.toml",
+            "option \"+8 Constitution\": item \"Celestial Emerald Ring\" socket \"crafting: nearly finished\" has no option",
+            "offers: \"+8 Strength\", \"Renamed +8 Constitution\", \"Renamed +8 Wisdom\"",
+        ),
+        ("crafting.toml", "Fabricator's Ingenuity", "has no such socket"),
+        ("celestial-emerald-ring.toml", "+8 Wisdom", "No recipe for this upgrade is known."),
+    ] {
+        assert!(
+            lines.iter().any(|line| line.contains(owner) && line.contains(name) && line.contains(detail)),
+            "{rendered}"
+        );
+    }
+    assert!(
+        lines
+            .iter()
+            .filter(|line| line.contains("Celestial Emerald Ring"))
+            .all(|line| line.contains("Renamed +8 Wisdom") && line.contains("Renamed +8 Constitution")),
+        "{rendered}"
+    );
+    let rebuilt = world.database();
+    let upgrades = rebuilt.prepare("SELECT recipe.option,item.name,choice.name FROM crafting_recipe_upgrades upgrade JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id JOIN items item ON item.id=upgrade.item_id LEFT JOIN crafting_recipe_upgrade_options selected ON selected.recipe_id=upgrade.recipe_id AND selected.item_id=upgrade.item_id AND selected.sort_order=upgrade.sort_order LEFT JOIN socket_options choice ON choice.id=selected.option_id").unwrap().query_map([],|row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,String>(2)?))).unwrap().collect::<Result<Vec<_>,_>>().unwrap();
+    assert_eq!(upgrades, [("Choose Constitution".into(), "Celestial Emerald Ring".into(), "+8 Strength".into())]);
+    assert_eq!(
+        rebuilt
+            .query_row("SELECT COUNT(*) FROM item_option_no_recipe_reasons", [], |row| row.get::<_, i64>(0))
+            .unwrap(),
+        0
+    );
+    assert_eq!(
+        rebuilt.query_row("SELECT upstream_sha FROM dataset_version", [], |row| row.get::<_, String>(0)).unwrap(),
+        "fixture-next"
+    );
+    assert_eq!(
+        rebuilt
+            .query_row("SELECT COUNT(*) FROM socket_options WHERE name LIKE 'Renamed %'", [], |row| row
+                .get::<_, i64>(0))
+            .unwrap(),
+        2
+    );
+    assert_eq!(rebuilt.query_row("SELECT COUNT(*) FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id WHERE item.name='Fabricator''s Gauntlets'",[],|row| row.get::<_,i64>(0)).unwrap(),0);
+}
+
+#[test]
+fn socket_link_import_reports_when_a_previously_unset_socket_gets_choices() {
+    let world = socket_link_import_with_almost_there(None);
+    world.edit(
+        "INSERT INTO crafting_recipes(system_id,tier,option,recipe_group_id,sort_order)
+         SELECT system_id,'any','Choose the first upgrade',id,2 FROM crafting_recipe_groups WHERE name='Almost There';
+         INSERT INTO crafting_recipes(system_id,tier,option,recipe_group_id,sort_order)
+         SELECT system_id,'any','Choose the other upgrade',id,3 FROM crafting_recipe_groups WHERE name='Almost There';
+         INSERT INTO crafting_recipe_upgrades
+         SELECT recipe.id,recipe.recipe_group_id,socket.slot_id,socket.item_id,socket.sort_order
+         FROM crafting_recipes recipe JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
+         JOIN item_augment_slots socket ON socket.slot_id=recipe_group.slot_id
+         JOIN items item ON item.id=socket.item_id
+         WHERE recipe.option='Choose the first upgrade' AND item.name='Celestial Emerald Ring';",
+    );
+    let ring = input_file(&world.options.source_dir, "Items/Celestial Emerald Ring.item");
+    let xml = std::fs::read_to_string(&ring).unwrap();
+    assert!(xml.contains("<Type>Almost There</Type></ItemAugment>"));
+    std::fs::write(
+        ring,
+        xml.replace(
+            "<Type>Almost There</Type></ItemAugment>",
+            "<Type>Almost There</Type><Augment><Name>New choice</Name></Augment></ItemAugment>",
+        ),
+    )
+    .unwrap();
+    let output = cli(&world).output().unwrap();
+    let rendered = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{rendered}\n{}", String::from_utf8_lossy(&output.stderr));
+    let lines = rendered.lines().filter(|line| line.contains("RECIPE LINK NOT PLACED")).collect::<Vec<_>>();
+    assert_eq!(lines.len(), 1, "{rendered}");
+    for expected in [
+        "crafting.toml",
+        "Choose the first upgrade",
+        "Celestial Emerald Ring",
+        "no option:",
+        "requires an option",
+        "New choice",
+    ] {
+        assert!(lines[0].contains(expected), "{rendered}");
+    }
+    let rebuilt = world.database();
+    assert_eq!(
+        rebuilt.query_row("SELECT upstream_sha FROM dataset_version", [], |row| row.get::<_, String>(0)).unwrap(),
+        "fixture-later"
+    );
+    assert_eq!(rebuilt.query_row("SELECT COUNT(*) FROM crafting_recipe_upgrades upgrade JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id WHERE recipe.option='Choose the first upgrade'",[],|row| row.get::<_,i64>(0)).unwrap(),0);
+    assert_eq!(
+        rebuilt
+            .query_row("SELECT COUNT(*) FROM socket_options WHERE name='New choice'", [], |row| row.get::<_, i64>(0))
+            .unwrap(),
+        1
+    );
+}
+
+#[test]
+fn socket_link_import_declines_item_removal_and_keeps_the_sets_carrier() {
+    let world = socket_link_import();
+    let before = socket_link_rows(&world.database());
+    std::fs::remove_file(input_file(&world.options.source_dir, "Items/Fabricator's Gauntlets.item")).unwrap();
+    let output = cli(&world).output().unwrap();
+    let rendered = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{rendered}\n{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        rendered.lines().any(|line| line.contains("DECLINED REMOVAL items/fabricators-gauntlets")
+            && line.contains("recipe Fabricator's Ingenuity")),
+        "{rendered}"
+    );
+    assert!(!rendered.contains("RECIPE LINK NOT PLACED"), "{rendered}");
+    let rebuilt = world.database();
+    assert_eq!(socket_link_rows(&rebuilt), before);
+    assert_eq!(rebuilt.query_row("SELECT COUNT(*) FROM item_augment_slots socket JOIN socket_option_sets choices ON choices.id=socket.option_set_id JOIN items item ON item.id=socket.item_id WHERE choices.name='Fabricator''s Gauntlets' AND item.name='Fabricator''s Gauntlets'",[],|row| row.get::<_,i64>(0)).unwrap(),1);
+}
+
+#[test]
+fn socket_link_import_reorders_two_sockets_without_losing_their_reasons() {
+    let world = socket_link_import_with_almost_there(Some("Second step choice"));
+    world.edit("INSERT INTO item_option_no_recipe_reasons SELECT socket.item_id,socket.sort_order,choice.set_id,choice.id,'No recipe for this upgrade is known.' FROM item_augment_slots socket JOIN socket_options choice ON choice.set_id=socket.option_set_id WHERE choice.name='Second step choice'");
+    let ring = input_file(&world.options.source_dir, "Items/Celestial Emerald Ring.item");
+    let mut xml = std::fs::read_to_string(&ring).unwrap();
+    let start = xml.rfind("<ItemAugment>").unwrap();
+    let end = xml[start..].find("</ItemAugment>").unwrap() + start + "</ItemAugment>".len();
+    let socket = xml[start..end].to_string();
+    assert!(socket.contains("<Type>Almost There</Type>"));
+    xml.replace_range(start..end, "");
+    let first = xml.find("<ItemAugment>").unwrap();
+    xml.insert_str(first, &socket);
+    std::fs::write(ring, xml).unwrap();
+    let output = cli(&world).output().unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let rebuilt = world.database();
+    let reasons = rebuilt.prepare("SELECT item.name,slot.label,reason.sort_order,choice.name,reason.no_recipe_reason FROM item_option_no_recipe_reasons reason JOIN items item ON item.id=reason.item_id JOIN item_augment_slots socket USING(item_id,sort_order) JOIN augment_slot_types slot ON slot.id=socket.slot_id JOIN socket_options choice ON choice.id=reason.option_id ORDER BY reason.sort_order").unwrap().query_map([],|row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,i64>(2)?,row.get::<_,String>(3)?,row.get::<_,String>(4)?))).unwrap().collect::<Result<Vec<_>,_>>().unwrap();
+    assert_eq!(
+        reasons,
+        [
+            (
+                "Celestial Emerald Ring".into(),
+                "crafting: almost there".into(),
+                0,
+                "Second step choice".into(),
+                "No recipe for this upgrade is known.".into()
+            ),
+            (
+                "Celestial Emerald Ring".into(),
+                "crafting: nearly finished".into(),
+                1,
+                "+8 Wisdom".into(),
+                "No recipe for this upgrade is known.".into()
+            ),
+        ]
+    );
+}
+
+#[test]
 fn the_import_binary_exits_two_after_reporting_a_declined_set_removal() {
     let (_scratch, options) = priced_socket_set_import();
     std::fs::remove_file(input_file(&options.source_dir, "Items/Fabricator's Gauntlets.item")).unwrap();
@@ -2301,7 +2597,21 @@ fn export_fixture_with_icons(db: &Connection, source: &Path, root: &Path) {
 }
 
 fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
-    let mut delta = ddo_etl::delta::database_delta(normalized, ours).unwrap();
+    let scratch = tempfile::tempdir().unwrap();
+    let copied_path = scratch.path().join("without-socket-links.db");
+    ours.execute("VACUUM INTO ?1", [copied_path.to_str().unwrap()]).unwrap();
+    let ours_without_socket_links = Connection::open(copied_path).unwrap();
+    ours_without_socket_links.pragma_update(None, "foreign_keys", false).unwrap();
+    for (table, rule) in ddo_etl::delta::TABLE_MERGES {
+        if matches!(rule, ddo_etl::delta::TableMerge::SocketLink { .. }) {
+            assert!(
+                ddo_etl::database_tables::table_rows(normalized, table).unwrap().is_empty(),
+                "XML build wrote merge-owned table {table}"
+            );
+            ours_without_socket_links.execute(&format!("DELETE FROM {table}"), []).unwrap();
+        }
+    }
+    let mut delta = ddo_etl::delta::database_delta(normalized, &ours_without_socket_links).unwrap();
     delta.arrays.retain(|key, change| {
         if key.array != "citation" {
             return true;
@@ -2320,7 +2630,11 @@ fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
         if table == "citations" {
             continue;
         }
-        assert_eq!(fixture::stable_table_rows(normalized, &table), fixture::stable_table_rows(ours, &table), "{table}");
+        assert_eq!(
+            fixture::stable_table_rows(normalized, &table),
+            fixture::stable_table_rows(&ours_without_socket_links, &table),
+            "{table}"
+        );
     }
 }
 

@@ -45,7 +45,14 @@ impl DdobuilderImportReport {
     pub fn needs_settlement(&self) -> bool {
         self.has_conflicts()
             || self.entries.iter().any(|entry| {
-                matches!(entry.category, "DECLINED REMOVAL" | "ICON DECLINED" | "NEEDS RESEARCH" | "NEEDS SLOT TYPE")
+                matches!(
+                    entry.category,
+                    "DECLINED REMOVAL"
+                        | "ICON DECLINED"
+                        | "NEEDS RESEARCH"
+                        | "NEEDS SLOT TYPE"
+                        | "RECIPE LINK NOT PLACED"
+                )
             })
     }
 }
@@ -155,6 +162,15 @@ pub(super) fn report(
                 reason,
                 if removal.position_renumbered { "; position was renumbered" } else { "" }
             ),
+        });
+    }
+    for link in outcome.unplaced_socket_links {
+        entries.push(ImportReportEntry {
+            path: paths
+                .path(link.owner_table, link.owner_id)
+                .or_else(|_| old_paths.path(link.owner_table, link.owner_id))?,
+            category: "RECIPE LINK NOT PLACED",
+            detail: link.detail,
         });
     }
     let mut correction_statement = rebuilt.prepare("SELECT id, kind, name, qualifier, field FROM corrections")?;
