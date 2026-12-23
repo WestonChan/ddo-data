@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 use std::fs;
+use std::os::unix::fs::symlink;
 use std::path::Path;
 use std::process::Command;
 
@@ -134,11 +135,18 @@ fn invoke_git(repository_folder: &Path, arguments: &[&str]) -> Vec<u8> {
 }
 
 fn repository_agent_instruction_problems(repository_folder: &Path) -> Vec<String> {
-    let listing =
-        invoke_git(repository_folder, &["ls-files", "--cached", "--others", "--exclude-standard", "--deduplicate"]);
+    let listing = invoke_git(
+        repository_folder,
+        &["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate"],
+    );
     let paths = String::from_utf8(listing).unwrap();
     let instructions = fs::read_to_string(repository_folder.join("AGENTS.md")).expect("read the root AGENTS.md");
-    agent_instruction_problems(&paths.lines().filter(|path| !path.is_empty()).collect::<Vec<_>>(), &instructions)
+    let repo_paths = paths
+        .split('\0')
+        .filter(|path| !path.is_empty())
+        .filter(|path| fs::symlink_metadata(repository_folder.join(path)).is_ok())
+        .collect::<Vec<_>>();
+    agent_instruction_problems(&repo_paths, &instructions)
 }
 
 fn create_repository(files: &[(&str, &str)]) -> tempfile::TempDir {
@@ -158,6 +166,62 @@ fn accepts_a_repository_whose_nested_agents_md_is_linked() {
     let repository =
         create_repository(&[("AGENTS.md", "[docs](docs/AGENTS.md)"), ("docs/AGENTS.md", "Documentation instructions")]);
     assert_eq!(repository_agent_instruction_problems(repository.path()), Vec::<String>::new());
+}
+
+#[test]
+fn reports_a_linked_agents_md_deleted_without_staging() {
+    let repository =
+        create_repository(&[("AGENTS.md", "[docs](docs/AGENTS.md)"), ("docs/AGENTS.md", "Documentation instructions")]);
+    fs::remove_file(repository.path().join("docs/AGENTS.md")).unwrap();
+    assert_eq!(
+        repository_agent_instruction_problems(repository.path()),
+        ["the root AGENTS.md links docs/AGENTS.md, which does not exist"]
+    );
+}
+
+#[test]
+fn ignores_a_tracked_claude_md_deleted_without_staging() {
+    let repository =
+        create_repository(&[("AGENTS.md", "Root instructions"), ("docs/CLAUDE.md", "Documentation instructions")]);
+    fs::remove_file(repository.path().join("docs/CLAUDE.md")).unwrap();
+    assert_eq!(repository_agent_instruction_problems(repository.path()), Vec::<String>::new());
+}
+
+#[test]
+fn reports_claude_md_under_a_non_ascii_folder_with_its_plain_path() {
+    let claude_path = "docs/caf\u{e9}/CLAUDE.md";
+    let repository =
+        create_repository(&[("AGENTS.md", "Root instructions"), (claude_path, "Documentation instructions")]);
+    assert_eq!(
+        repository_agent_instruction_problems(repository.path()),
+        [format!("{claude_path} exists; with a CLAUDE.md present, Claude Code stops reading AGENTS.md")]
+    );
+}
+
+#[test]
+fn reports_a_linked_agents_md_whose_folder_was_replaced_by_a_file() {
+    let repository =
+        create_repository(&[("AGENTS.md", "[docs](docs/AGENTS.md)"), ("docs/AGENTS.md", "Documentation instructions")]);
+    fs::remove_dir_all(repository.path().join("docs")).unwrap();
+    fs::write(repository.path().join("docs"), "A file replaced the folder").unwrap();
+    assert_eq!(
+        repository_agent_instruction_problems(repository.path()),
+        ["the root AGENTS.md links docs/AGENTS.md, which does not exist"]
+    );
+}
+
+#[test]
+fn reports_a_dangling_claude_md_symlink() {
+    let repository =
+        create_repository(&[("AGENTS.md", "Root instructions"), ("docs/CLAUDE.md", "Documentation instructions")]);
+    let claude_path = repository.path().join("docs/CLAUDE.md");
+    fs::remove_file(&claude_path).unwrap();
+    symlink("missing.md", claude_path).unwrap();
+    invoke_git(repository.path(), &["-c", "core.excludesFile=/dev/null", "add", "."]);
+    assert_eq!(
+        repository_agent_instruction_problems(repository.path()),
+        ["docs/CLAUDE.md exists; with a CLAUDE.md present, Claude Code stops reading AGENTS.md"]
+    );
 }
 
 #[test]
