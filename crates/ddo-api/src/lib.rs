@@ -25,6 +25,7 @@ use axum::http::{header, Method};
 use axum::response::Redirect;
 use axum::routing::get;
 use axum::{middleware, Json, Router};
+use serde_json::Value;
 use std::sync::Arc;
 use tower_governor::governor::GovernorConfigBuilder;
 use tower_governor::key_extractor::SmartIpKeyExtractor;
@@ -33,29 +34,29 @@ use tower_http::compression::CompressionLayer;
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::ServeDir;
 use tower_http::trace::TraceLayer;
-use utoipa::openapi::OpenApi;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_scalar::{Scalar, Servable};
 
-fn versioned_api(state: &AppState, api_version: &'static str) -> (Router<AppState>, OpenApi) {
+fn versioned_api(state: &AppState, api_version: &'static str) -> (Router<AppState>, Value) {
     let (router, mut spec) =
         OpenApiRouter::with_openapi(routes::v1::openapi()).merge(routes::v1::router()).split_for_parts();
     spec.info.version = format!("{api_version} · dataset {}", state.dataset_version().upstream_sha);
     docs::attach_examples(&mut spec, routes::v1::RESPONSE_EXAMPLES);
-    (router, spec)
+    let document = serde_json::to_value(spec).expect("OpenAPI document serializes");
+    (router, document)
 }
 
 const DOCS_PAGE_HTML: &str = include_str!("../res/docs.html");
 
 const RATE_LIMIT_REPLENISH_INTERVAL: std::time::Duration = std::time::Duration::from_millis(200);
 
-fn mount_docs(router: Router<AppState>, api_version: &'static str, spec: OpenApi) -> Router<AppState> {
-    let shared_spec = Arc::new(spec.clone());
-    router.merge(Scalar::with_url(format!("/{api_version}/docs"), spec).custom_html(DOCS_PAGE_HTML)).route(
+fn mount_docs(router: Router<AppState>, api_version: &'static str, document: Value) -> Router<AppState> {
+    let shared_document = Arc::new(document.clone());
+    router.merge(Scalar::with_url(format!("/{api_version}/docs"), document).custom_html(DOCS_PAGE_HTML)).route(
         &format!("/{api_version}/openapi.json"),
         get(move || {
-            let shared_spec = shared_spec.clone();
-            async move { Json((*shared_spec).clone()) }
+            let shared_document = shared_document.clone();
+            async move { Json((*shared_document).clone()) }
         }),
     )
 }
@@ -65,8 +66,8 @@ pub fn v1_response_examples() -> &'static [ResponseExample] {
 }
 
 pub fn app(state: AppState) -> Router {
-    let (api_router, spec) = versioned_api(&state, "v1");
-    let mut router = mount_docs(api_router, "v1", spec);
+    let (api_router, document) = versioned_api(&state, "v1");
+    let mut router = mount_docs(api_router, "v1", document);
     if let Some(icons_dir) = state.icons_dir() {
         router = router.nest_service("/icons", ServeDir::new(icons_dir));
     }

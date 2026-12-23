@@ -4743,6 +4743,42 @@ async fn each_api_version_has_its_own_docs_and_the_bare_paths_point_at_the_lates
 }
 
 #[tokio::test]
+async fn openapi_and_docs_serve_identical_bytes_across_app_builds() {
+    let state = fixture_state();
+    let mut first_bodies = [None, None];
+    let mut differing_routes = std::collections::BTreeSet::new();
+    for _ in 0..16 {
+        let router = app(state.clone());
+        for (route_index, path) in ["/v1/openapi.json", "/v1/docs"].into_iter().enumerate() {
+            let response = router
+                .clone()
+                .oneshot(axum::http::request::Builder::new().method("GET").uri(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
+            let body_bytes = response.into_body().collect().await.unwrap().to_bytes();
+            if path == "/v1/openapi.json" && first_bodies[route_index].is_none() {
+                let document: Value = serde_json::from_slice(&body_bytes).unwrap();
+                let has_multiple_extensions = document["paths"].as_object().unwrap().values().any(|route| {
+                    route["get"]["parameters"].as_array().into_iter().flatten().any(|parameter| {
+                        parameter.as_object().unwrap().keys().filter(|key| key.starts_with("x-")).count() >= 2
+                    })
+                });
+                assert!(has_multiple_extensions, "{path} needs a parameter with multiple extensions");
+            }
+            if let Some(first_body) = &first_bodies[route_index] {
+                if body_bytes != *first_body {
+                    differing_routes.insert(path);
+                }
+            } else {
+                first_bodies[route_index] = Some(body_bytes);
+            }
+        }
+    }
+    assert!(differing_routes.is_empty(), "response bytes changed across app builds for {differing_routes:?}");
+}
+
+#[tokio::test]
 async fn docs_page_carries_the_api_title_and_the_site_mark_as_its_icon() {
     let response = app(fixture_state())
         .oneshot(axum::http::request::Builder::new().method("GET").uri("/v1/docs").body(Body::empty()).unwrap())
