@@ -203,6 +203,10 @@ impl IdentityIndex {
         value: &SqlValue,
         fields: &RowFields,
     ) -> Result<String> {
+        if matches!(super::table_merge(table), Some(super::TableMerge::SocketLink { position_column, .. }) if column == *position_column)
+        {
+            return Ok("socket-position".into());
+        }
         let SqlValue::Integer(id) = value else { return Ok(scalar_text(value)) };
         if table == "entity_identity" && column == "entity_id" {
             fields.get("kind").and_then(sql_text).context("identity row has no kind")?;

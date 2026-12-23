@@ -52,6 +52,40 @@ fn delta_of_two_builds_of_the_same_files_is_empty() {
 }
 
 #[test]
+fn socket_link_comparisons_use_names_instead_of_socket_positions() {
+    let previous = super::merge_tests::socket_link_database();
+    let reordered = super::merge_tests::socket_link_database();
+    reordered.execute_batch(
+        "PRAGMA foreign_keys=OFF;
+         UPDATE item_augment_slots SET sort_order=sort_order+10 WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring');
+         UPDATE item_augment_slots SET sort_order=11-sort_order WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring');
+         UPDATE crafting_recipe_upgrades SET sort_order=1;
+         UPDATE crafting_recipe_upgrade_options SET sort_order=1;
+         UPDATE item_option_no_recipe_reasons SET sort_order=1;
+         PRAGMA foreign_keys=ON;",
+    ).unwrap();
+    let delta = database_delta(&previous, &reordered).unwrap();
+    assert!(!delta.arrays.keys().any(|key| key.array == "recipe"), "{delta}");
+    let mut before = IdentityIndex::from_db(&previous).unwrap();
+    let mut after = IdentityIndex::from_db(&reordered).unwrap();
+    for (table, rule) in TABLE_MERGES {
+        if matches!(rule, TableMerge::SocketLink { .. }) {
+            assert_eq!(
+                before.normalized_rows(&previous, table).unwrap(),
+                after.normalized_rows(&reordered, table).unwrap(),
+                "{table}"
+            );
+        }
+    }
+    reordered.execute("UPDATE crafting_recipe_upgrade_options SET option_id=(SELECT id FROM socket_options WHERE set_id=option_set_id AND name='+8 Strength')",[]).unwrap();
+    let delta = database_delta(&previous, &reordered).unwrap();
+    let changed = delta.arrays.iter().filter(|(key, _)| key.array == "recipe").collect::<Vec<_>>();
+    assert_eq!(changed.len(), 1, "{delta}");
+    assert!(changed[0].1.previous.iter().any(|row| row.contains("+8 Constitution")));
+    assert!(changed[0].1.new.iter().any(|row| row.contains("+8 Strength")));
+}
+
+#[test]
 fn entity_identities_are_unique() {
     let db = fixture_database();
     let mut index = IdentityIndex::from_db(&db).unwrap();
@@ -71,11 +105,11 @@ fn entity_identities_are_unique() {
 
 #[test]
 fn every_array_row_resolves_its_owner() {
-    let db = fixture_database();
+    let db = super::merge_tests::socket_link_database();
     let index = IdentityIndex::from_db(&db).unwrap();
     for &(table, ref rule) in TABLE_MERGES {
         let owner_columns = match rule {
-            TableMerge::Array { owner_column, .. } => vec![*owner_column],
+            TableMerge::SocketLink { owner_column, .. } | TableMerge::Array { owner_column, .. } => vec![*owner_column],
             TableMerge::ArrayOwnedByOneOf { owner_columns, .. } => owner_columns.to_vec(),
             _ => continue,
         };
@@ -93,7 +127,12 @@ fn every_array_row_resolves_its_owner() {
             assert!(index.row(&target, id).is_some(), "{table} -> {target}/{id}");
             assert!(matches!(
                 table_merge(&target),
-                Some(TableMerge::Array { .. } | TableMerge::ArrayOwnedByOneOf { .. } | TableMerge::Entity { .. })
+                Some(
+                    TableMerge::SocketLink { .. }
+                        | TableMerge::Array { .. }
+                        | TableMerge::ArrayOwnedByOneOf { .. }
+                        | TableMerge::Entity { .. }
+                )
             ));
         }
     }
@@ -119,7 +158,12 @@ fn assert_array_reference_contract(db: &Connection) {
     for (table, contents) in &snapshot.tables {
         if !matches!(
             table_merge(table),
-            Some(TableMerge::Array { .. } | TableMerge::ArrayOwnedByOneOf { .. } | TableMerge::Entity { .. })
+            Some(
+                TableMerge::SocketLink { .. }
+                    | TableMerge::Array { .. }
+                    | TableMerge::ArrayOwnedByOneOf { .. }
+                    | TableMerge::Entity { .. }
+            )
         ) {
             continue;
         }
@@ -152,14 +196,37 @@ fn references_resolve_by_identity() {
 
 #[test]
 fn referenced_array_rows_have_unique_identities() {
+    assert_referenced_array_identities(&super::merge_tests::crafting_reference_database());
+}
+
+#[test]
+fn ordinary_array_references_to_sockets_still_fail_the_identity_guard() {
     let db = super::merge_tests::crafting_reference_database();
-    let mut snapshot = super::compute::DatabaseSnapshot::from_database(&db).unwrap();
+    db.execute(
+        "ALTER TABLE item_effects ADD COLUMN forbidden_socket INTEGER REFERENCES item_augment_slots(sort_order)",
+        [],
+    )
+    .unwrap();
+    let rejected = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| assert_referenced_array_identities(&db)));
+    let panic = rejected.expect_err("an ordinary array reference to a socket must be rejected");
+    let message = panic.downcast_ref::<String>().expect("the identity guard names the referenced table");
+    assert!(message.contains("item_augment_slots: referenced array has no row identity"), "{message}");
+}
+
+fn assert_referenced_array_identities(db: &Connection) {
+    let mut snapshot = super::compute::DatabaseSnapshot::from_database(db).unwrap();
     let mut targets = BTreeSet::new();
     for table in snapshot.tables.keys() {
+        if matches!(table_merge(table), Some(TableMerge::SocketLink { .. })) {
+            continue;
+        }
         let mut statement = db.prepare(&format!("PRAGMA foreign_key_list('{table}')")).unwrap();
         for target in statement.query_map([], |row| row.get::<_, String>(2)).unwrap() {
             let target = target.unwrap();
-            if matches!(table_merge(&target), Some(TableMerge::Array { .. } | TableMerge::ArrayOwnedByOneOf { .. })) {
+            if matches!(
+                table_merge(&target),
+                Some(TableMerge::SocketLink { .. } | TableMerge::Array { .. } | TableMerge::ArrayOwnedByOneOf { .. })
+            ) {
                 targets.insert(target);
             }
         }

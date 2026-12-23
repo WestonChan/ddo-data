@@ -71,7 +71,18 @@ pub(super) struct DatabaseSnapshot {
 
 impl DatabaseSnapshot {
     pub(super) fn from_database(db: &Connection) -> Result<Self> {
-        let tables = database_tables(db)?;
+        Self::from_database_with_socket_links(db, true)
+    }
+
+    pub(super) fn without_socket_links(db: &Connection) -> Result<Self> {
+        Self::from_database_with_socket_links(db, false)
+    }
+
+    fn from_database_with_socket_links(db: &Connection, include_socket_links: bool) -> Result<Self> {
+        let mut tables = database_tables(db)?;
+        if !include_socket_links {
+            tables.retain(|table, _| !matches!(table_merge(table), Some(TableMerge::SocketLink { .. })));
+        }
         let index = IdentityIndex::from_tables(db, &tables)?;
         let mut snapshot = Self {
             tables,
@@ -115,7 +126,10 @@ impl DatabaseSnapshot {
                         "duplicate entity identity {identity}"
                     );
                 }
-                TableMerge::Array { .. } | TableMerge::ArrayOwnedByOneOf { .. } | TableMerge::DatasetArray { .. } => {
+                TableMerge::SocketLink { .. }
+                | TableMerge::Array { .. }
+                | TableMerge::ArrayOwnedByOneOf { .. }
+                | TableMerge::DatasetArray { .. } => {
                     let key = snapshot.array_key(&address, &mut BTreeSet::new())?;
                     snapshot.array_rows.entry(key).or_default().push(address);
                 }
@@ -156,7 +170,7 @@ impl DatabaseSnapshot {
         ensure!(visiting.insert(address.clone()), "cyclic array ownership at {}", address.table);
         let key = match table_merge(&address.table).context("array table has no merge rule")? {
             TableMerge::DatasetArray { array } => ArrayKey { owner: "dataset".to_string(), array },
-            TableMerge::Array { owner_column, array } => {
+            TableMerge::Array { owner_column, array } | TableMerge::SocketLink { owner_column, array, .. } => {
                 self.owned_array_key(address, owner_column, array, visiting)?
             }
             TableMerge::ArrayOwnedByOneOf { owner_columns, array } => {
@@ -190,7 +204,9 @@ impl DatabaseSnapshot {
                 let owner_id = self.id(&owner)?;
                 Ok(ArrayKey { owner: self.index.identity(&owner.table, owner_id)?, array })
             }
-            Some(TableMerge::Array { .. } | TableMerge::ArrayOwnedByOneOf { .. }) => self.array_key(&owner, visiting),
+            Some(TableMerge::SocketLink { .. } | TableMerge::Array { .. } | TableMerge::ArrayOwnedByOneOf { .. }) => {
+                self.array_key(&owner, visiting)
+            }
             _ => anyhow::bail!("array {} has unsupported owner {}", address.table, owner.table),
         }
     }

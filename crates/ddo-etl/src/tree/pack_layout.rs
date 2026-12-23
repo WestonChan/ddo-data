@@ -364,7 +364,14 @@ mod tests {
             let system: kinds::CraftingSystemFile = toml::from_str(&contents).unwrap();
             let id =
                 system.write_crafting_system(&db, Path::new("crafting.toml"), &mut ids::StableIds::default()).unwrap();
-            system.insert_recipes(&db, Path::new("crafting.toml"), id).unwrap();
+            system
+                .insert_recipes(
+                    &db,
+                    Path::new("crafting.toml"),
+                    id,
+                    &crate::tree::ItemSocketChoices::from_database(&db).unwrap(),
+                )
+                .unwrap();
             insert_test_item(
                 &db,
                 &format!("{name} Product"),

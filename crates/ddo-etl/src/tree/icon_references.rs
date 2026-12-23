@@ -64,3 +64,11 @@ impl<T: IconReferences> SocketOptionIcons for Vec<T> {
 impl SocketOptionIcons for String {
     fn append_option_icons<'a>(&'a self, _: &'a str, _: &mut Vec<(&'a str, &'a str, &'static str)>) {}
 }
+
+impl<T: SocketOptionIcons> SocketOptionIcons for Option<T> {
+    fn append_option_icons<'a>(&'a self, kind: &'a str, icons: &mut Vec<(&'a str, &'a str, &'static str)>) {
+        if let Some(option) = self {
+            option.append_option_icons(kind, icons);
+        }
+    }
+}

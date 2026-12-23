@@ -520,11 +520,16 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
                 }
                 files.push((path.to_path_buf(), file));
             }
-            Err(error) => validation_errors.push(format!("{}: {error:#}", path.display())),
+            Err(error) => {
+                catalog.mark_unread(path.strip_prefix(root)?);
+                validation_errors.push(format!("{}: {error:#}", path.display()));
+            }
         }
         bump_file_count(&mut report, path, root);
     }
+    validation_errors.extend(catalog.duplicate_errors());
     validation_errors.extend(catalog.reference_errors()?);
+    validation_errors.extend(super::link_placement::misplaced_link_errors(root, &files, &catalog)?);
     ensure!(validation_errors.is_empty(), "data validation failed:\n{}", validation_errors.join("\n"));
     let icon_index = icon_index?;
     let source_aliases = source_aliases?;
@@ -637,12 +642,14 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
             }
         }
     }
+    let socket_choices = super::ItemSocketChoices::from_database(&transaction)?;
     for (path, file, id) in inserted_files {
         let mut correction_notes_to_insert = Vec::<(String, DdobuilderCorrection)>::new();
         let mut removed_entries_to_insert = Vec::<RemovedEntry>::new();
         let outcome = (|| -> Result<()> {
             match file {
                 SourceFile::Item(file) => {
+                    file.insert_option_no_recipe_reasons(&transaction, &socket_choices)?;
                     let id = id.context("Item file has no identity")?;
                     file.insert_weapon_stats(&transaction, path, id)?;
                     file.insert_effect_links(&transaction, path, id)?;
@@ -728,7 +735,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
                 }
                 SourceFile::CraftingSystem(file) => {
                     let id = id.context("CraftingSystem file has no identity")?;
-                    file.insert_recipes(&transaction, path, id)?;
+                    file.insert_recipes(&transaction, path, id, &socket_choices)?;
                     removed_entries_to_insert.extend(file.removed.iter().cloned());
                 }
                 SourceFile::CraftingStations(file) => file.insert_unlocks(&transaction)?,

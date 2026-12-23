@@ -5,7 +5,7 @@ use crate::enums::{
 };
 use std::sync::LazyLock;
 
-pub const SCHEMA_VERSION: i64 = 52;
+pub const SCHEMA_VERSION: i64 = 53;
 
 pub const CRAFTING_INGREDIENT_USES: &str = "SELECT cost.ingredient_id,recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE cost.ingredient_id IS NOT NULL
             UNION SELECT cost.ingredient_id,recipe_group.system_id FROM crafting_recipe_group_costs cost JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id WHERE cost.ingredient_id IS NOT NULL
@@ -1809,6 +1809,64 @@ CREATE TABLE IF NOT EXISTS crafting_unlocks (
     CHECK ((item_id IS NOT NULL) + (crafting_ingredient_id IS NOT NULL) = (kind = 'kept_item')),
     CHECK ((value IS NOT NULL) = (kind IN ('favor', 'level', 'guild_amenity', 'crafting_level', 'reaper_experience')))
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_crafting_recipes_group_key ON crafting_recipes(id,recipe_group_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_crafting_recipe_groups_slot_key ON crafting_recipe_groups(id,slot_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_item_augment_slots_slot_key ON item_augment_slots(item_id,sort_order,slot_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_item_augment_slots_set_key ON item_augment_slots(item_id,sort_order,option_set_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_socket_options_set_key ON socket_options(set_id,id);
+
+CREATE TABLE IF NOT EXISTS crafting_recipe_upgrades (
+    recipe_id INTEGER NOT NULL REFERENCES crafting_recipes(id),
+    recipe_group_id INTEGER NOT NULL,
+    slot_id INTEGER NOT NULL REFERENCES augment_slot_types(id),
+    item_id INTEGER NOT NULL REFERENCES items(id),
+    sort_order INTEGER NOT NULL,
+    PRIMARY KEY (recipe_id,item_id,sort_order),
+    FOREIGN KEY (recipe_id,recipe_group_id) REFERENCES crafting_recipes(id,recipe_group_id),
+    FOREIGN KEY (recipe_group_id,slot_id) REFERENCES crafting_recipe_groups(id,slot_id),
+    FOREIGN KEY (item_id,sort_order,slot_id) REFERENCES item_augment_slots(item_id,sort_order,slot_id)
+);
+
+CREATE TABLE IF NOT EXISTS crafting_recipe_upgrade_options (
+    recipe_id INTEGER NOT NULL REFERENCES crafting_recipes(id),
+    item_id INTEGER NOT NULL REFERENCES items(id),
+    sort_order INTEGER NOT NULL,
+    option_set_id INTEGER NOT NULL REFERENCES socket_option_sets(id),
+    option_id INTEGER NOT NULL,
+    PRIMARY KEY (recipe_id,item_id,sort_order,option_id),
+    FOREIGN KEY (recipe_id,item_id,sort_order) REFERENCES crafting_recipe_upgrades(recipe_id,item_id,sort_order),
+    FOREIGN KEY (item_id,sort_order,option_set_id) REFERENCES item_augment_slots(item_id,sort_order,option_set_id),
+    FOREIGN KEY (option_set_id,option_id) REFERENCES socket_options(set_id,id)
+);
+
+CREATE TABLE IF NOT EXISTS item_option_no_recipe_reasons (
+    item_id INTEGER NOT NULL REFERENCES items(id),
+    sort_order INTEGER NOT NULL,
+    option_set_id INTEGER NOT NULL REFERENCES socket_option_sets(id),
+    option_id INTEGER NOT NULL,
+    no_recipe_reason TEXT NOT NULL CHECK (TRIM(no_recipe_reason) <> ''),
+    PRIMARY KEY (item_id,sort_order,option_id),
+    FOREIGN KEY (item_id,sort_order,option_set_id) REFERENCES item_augment_slots(item_id,sort_order,option_set_id),
+    FOREIGN KEY (option_set_id,option_id) REFERENCES socket_options(set_id,id)
+);
+
+CREATE VIEW IF NOT EXISTS crafting_recipe_item_upgrades (recipe_id,item_id,sort_order,option_id) AS
+WITH lone_recipes(recipe_id) AS (
+    SELECT MIN(id) FROM crafting_recipes WHERE recipe_group_id IS NOT NULL
+    GROUP BY recipe_group_id HAVING COUNT(*)=1
+)
+SELECT upgrade.recipe_id,upgrade.item_id,upgrade.sort_order,choice.option_id
+FROM crafting_recipe_upgrades upgrade
+LEFT JOIN crafting_recipe_upgrade_options choice USING(recipe_id,item_id,sort_order)
+UNION
+SELECT recipe.id,socket.item_id,socket.sort_order,choice.id
+FROM crafting_recipes recipe
+JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
+JOIN item_augment_slots socket ON socket.slot_id=recipe_group.slot_id
+LEFT JOIN socket_options choice ON choice.set_id=socket.option_set_id
+WHERE recipe.id IN (SELECT recipe_id FROM lone_recipes)
+  AND NOT EXISTS (SELECT 1 FROM crafting_recipe_augments yielded WHERE yielded.recipe_id=recipe.id);
 
 CREATE TABLE IF NOT EXISTS crafting_recipe_set_options (
     recipe_id INTEGER NOT NULL REFERENCES crafting_recipes(id) ON DELETE CASCADE,

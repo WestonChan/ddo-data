@@ -327,6 +327,12 @@
           },
           "type": "array"
         },
+        "upgrade": {
+          "items": {
+            "$ref": "#/$defs/CraftingSystemRecipeUpgrade"
+          },
+          "type": "array"
+        },
         "yields_ingredient": {
           "type": [
             "string",
@@ -498,6 +504,33 @@
         "option_id"
       ],
       "x-table": "crafting_recipe_set_options"
+    },
+    "CraftingSystemRecipeUpgrade": {
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "type": "string",
+          "x-reference-kind": "items"
+        },
+        "option": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "item"
+      ],
+      "type": "object",
+      "x-columns": [
+        "recipe_id",
+        "recipe_group_id",
+        "slot_id",
+        "item_id",
+        "sort_order"
+      ],
+      "x-table": "crafting_recipe_upgrades"
     },
     "CraftingSystemStation": {
       "additionalProperties": false,

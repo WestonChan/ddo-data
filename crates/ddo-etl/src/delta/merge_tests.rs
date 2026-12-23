@@ -14,6 +14,110 @@ fn assert_foreign_keys(db: &Connection) {
     assert!(!db.prepare("PRAGMA foreign_key_check").unwrap().exists([]).unwrap());
 }
 
+pub(super) fn socket_link_database() -> Connection {
+    ordinary_fixture_database(
+        "INSERT INTO crafting_recipe_upgrades
+         SELECT recipe.id,recipe.recipe_group_id,socket.slot_id,item.id,socket.sort_order
+         FROM crafting_recipes recipe JOIN items item ON item.name='Celestial Emerald Ring'
+         JOIN item_augment_slots socket ON socket.item_id=item.id
+         JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id AND recipe_group.slot_id=socket.slot_id
+         WHERE recipe.option='Choose Constitution';
+         INSERT INTO crafting_recipe_upgrade_options
+         SELECT upgrade.recipe_id,upgrade.item_id,upgrade.sort_order,choice.set_id,choice.id
+         FROM crafting_recipe_upgrades upgrade JOIN item_augment_slots socket USING(item_id,sort_order)
+         JOIN socket_options choice ON choice.set_id=socket.option_set_id AND choice.name='+8 Constitution';
+         INSERT INTO item_option_no_recipe_reasons
+         SELECT socket.item_id,socket.sort_order,choice.set_id,choice.id,'No recipe for this upgrade is known.'
+         FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
+         JOIN socket_options choice ON choice.set_id=socket.option_set_id AND choice.name='+8 Wisdom'
+         WHERE item.name='Celestial Emerald Ring';",
+    )
+}
+
+#[test]
+fn every_socket_link_survives_an_unrelated_socket_change() {
+    let previous = ordinary_fixture_database("");
+    let new = ordinary_fixture_database("INSERT INTO item_augment_slots SELECT id,1,(SELECT id FROM augment_slot_types WHERE label='blue'),NULL FROM items WHERE name='Fabricator''s Gauntlets'");
+    let mut ours = socket_link_database();
+    let before = crate::database_tables::database_tables(&ours).unwrap();
+    merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
+    let after = crate::database_tables::database_tables(&ours).unwrap();
+    for (table, rule) in TABLE_MERGES {
+        if matches!(rule, TableMerge::SocketLink { .. }) {
+            assert!(!before[*table].rows.is_empty(), "fixture does not exercise {table}");
+            assert_eq!(before[*table].rows, after[*table].rows, "{table}");
+        }
+    }
+    assert_foreign_keys(&ours);
+}
+
+#[test]
+fn socket_link_merge_read_count_does_not_grow_with_links() {
+    use rusqlite::trace::{TraceEvent, TraceEventCodes};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static SELECT_COUNT: AtomicUsize = AtomicUsize::new(0);
+    fn trace(event: TraceEvent<'_>) {
+        if let TraceEvent::Stmt(statement, _) = event {
+            if statement.sql().trim_start().to_uppercase().starts_with("SELECT") {
+                SELECT_COUNT.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+    }
+    let mut counts = Vec::new();
+    for add_link in [false, true] {
+        let previous = ordinary_fixture_database("");
+        let new = ordinary_fixture_database("");
+        let mut ours = socket_link_database();
+        if add_link {
+            ours.execute("INSERT INTO crafting_recipe_upgrade_options SELECT recipe_id,item_id,sort_order,option_set_id,(SELECT id FROM socket_options WHERE set_id=option_set_id AND name='+8 Strength') FROM crafting_recipe_upgrade_options",[]).unwrap();
+            ours = rebuilt_ordinary_database(&ours);
+        }
+        for db in [&previous, &new, &ours] {
+            db.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
+        }
+        SELECT_COUNT.store(0, Ordering::SeqCst);
+        let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
+        counts.push(SELECT_COUNT.load(Ordering::SeqCst));
+        assert!(outcome.unplaced_socket_links.is_empty());
+        assert_eq!(
+            ours.query_row("SELECT COUNT(*) FROM crafting_recipe_upgrade_options", [], |row| row.get::<_, i64>(0))
+                .unwrap(),
+            if add_link { 2 } else { 1 }
+        );
+    }
+    assert_eq!(counts, [4 * (1 + TABLE_MERGES.len()) + 8; 2]);
+}
+
+#[test]
+fn a_replaced_socket_array_keeps_links_by_name() {
+    let previous = ordinary_fixture_database("");
+    let new = ordinary_fixture_database("UPDATE item_augment_slots SET sort_order=sort_order+10 WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring'); UPDATE item_augment_slots SET sort_order=11-sort_order WHERE item_id=(SELECT id FROM items WHERE name='Celestial Emerald Ring')");
+    let mut ours = socket_link_database();
+    let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
+    assert!(outcome.conflicts.is_empty(), "{:?}", outcome.conflicts);
+    for table in ["crafting_recipe_upgrades", "crafting_recipe_upgrade_options", "item_option_no_recipe_reasons"] {
+        assert_eq!(
+            ours.query_row(&format!("SELECT sort_order FROM {table}"), [], |row| row.get::<_, i64>(0)).unwrap(),
+            1,
+            "{table}"
+        );
+    }
+    assert_foreign_keys(&ours);
+    rederive_data_build_tables(&ours).unwrap();
+    let rebuilt = rebuilt_ordinary_database(&ours);
+    assert!(database_delta(&ours, &rebuilt).unwrap().is_empty());
+}
+
+#[test]
+fn a_linked_item_removal_is_declined() {
+    let previous = ordinary_fixture_database("");
+    let new = ordinary_fixture_database("DELETE FROM items WHERE name='Celestial Emerald Ring'");
+    let mut ours = socket_link_database();
+    let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
+    assert!(outcome.declined_removals.iter().any(|removal| removal.identity=="items/celestial-emerald-ring" && matches!(&removal.reason,RemovalDeclineReason::ReferencedBy(reason) if reason.contains("Choose Constitution") || reason.contains("No recipe"))),"{:?}",outcome.declined_removals);
+    assert_foreign_keys(&ours);
+}
+
 #[test]
 fn an_incoming_retired_socket_type_keeps_the_authored_socket_array() {
     let previous = ordinary_fixture_database("");
@@ -824,7 +928,7 @@ fn merge_read_query_count_does_not_grow_with_rows() {
         counts.push(SELECT_COUNT.load(Ordering::SeqCst));
     }
     assert_eq!(counts[0], counts[1]);
-    assert_eq!(counts[0], 3 * (1 + TABLE_MERGES.len()));
+    assert_eq!(counts[0], 4 * (1 + TABLE_MERGES.len()) + 8);
 }
 
 #[test]
@@ -874,7 +978,8 @@ fn unique_positions_follow_entity_or_array_merge_policy() {
                     })
             }) {
                 match rule {
-                    TableMerge::Array { .. }
+                    TableMerge::SocketLink { .. }
+                    | TableMerge::Array { .. }
                     | TableMerge::ArrayOwnedByOneOf { .. }
                     | TableMerge::DatasetArray { .. }
                     | TableMerge::Rederived => {}

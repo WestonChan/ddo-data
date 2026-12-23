@@ -167,8 +167,7 @@ fn narrowest_folder(
 ) -> Result<PathBuf> {
     match placement {
         FolderPlacement::SocketOptionSet { items, label } => {
-            let pack = common_pack_folder(items.iter().map(|id| &paths[&("items".into(), *id)]));
-            Ok(pack.join("sockets").join(slug(label)))
+            Ok(socket_option_set_folder(items.iter().map(|id| &paths[&("items".into(), *id)]), &slug(label)))
         }
         FolderPlacement::ReferencedRecord { owners, local_folder, common_folder } => Ok(referenced_record_folder(
             &owners.iter().map(|owner| paths[owner].clone()).collect(),
@@ -307,6 +306,10 @@ fn referenced_record_folder(owner_paths: &BTreeSet<PathBuf>, local_folder: &str,
     }
 }
 
+fn socket_option_set_folder<'a>(carriers: impl Iterator<Item = &'a PathBuf>, label_folder: &str) -> PathBuf {
+    common_pack_folder(carriers).join("sockets").join(label_folder)
+}
+
 fn common_pack_folder<'a>(paths: impl Iterator<Item = &'a PathBuf>) -> PathBuf {
     let packs = paths.map(|path| pack_folder(path)).collect::<BTreeSet<_>>();
     if packs.len() == 1 && packs.first().unwrap() != Path::new("packs/unsourced") {
@@ -355,9 +358,15 @@ pub(super) fn expected_reference_path(
     name: &str,
     referring: &Path,
     owner_paths: &BTreeSet<PathBuf>,
+    socket: Option<&super::schemas::ReferringSocket<String>>,
 ) -> Result<PathBuf> {
     if let Ok(path) = fixed_data_file(table) {
         return Ok(path.to_path_buf());
+    }
+    if table == "socket_option_sets" {
+        let label_folder = socket.map_or("<label>".to_string(), |socket| slug(&socket.label));
+        let identity = super::qualified_slug(name, socket.and_then(|socket| socket.set_variant.as_deref()));
+        return Ok(socket_option_set_folder(owner_paths.iter(), &label_folder).join(format!("{identity}.toml")));
     }
     let identity = slug(name);
     let pack = pack_folder(referring);

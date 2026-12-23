@@ -1868,6 +1868,94 @@ fn priced_socket_set_import() -> (tempfile::TempDir, DdobuilderImportOptions) {
     (scratch, options)
 }
 
+fn socket_link_import() -> ImportWorld {
+    let (scratch, options) = priced_socket_set_import();
+    let world = ImportWorld { scratch, options };
+    world.edit(
+        "INSERT INTO crafting_recipe_upgrades
+         SELECT DISTINCT recipe.id,recipe.recipe_group_id,socket.slot_id,socket.item_id,socket.sort_order
+         FROM crafting_recipe_set_options link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id
+         JOIN socket_options choice ON choice.id=link.option_id
+         JOIN item_augment_slots socket ON socket.option_set_id=choice.set_id
+         WHERE recipe.system_id=(SELECT id FROM crafting_systems WHERE name='Nearly Finished');
+         INSERT INTO crafting_recipe_upgrade_options
+         SELECT link.recipe_id,socket.item_id,socket.sort_order,choice.set_id,choice.id
+         FROM crafting_recipe_set_options link JOIN crafting_recipes recipe ON recipe.id=link.recipe_id
+         JOIN socket_options choice ON choice.id=link.option_id
+         JOIN item_augment_slots socket ON socket.option_set_id=choice.set_id
+         WHERE recipe.system_id=(SELECT id FROM crafting_systems WHERE name='Nearly Finished');
+         DELETE FROM crafting_recipe_set_options WHERE recipe_id IN
+         (SELECT id FROM crafting_recipes WHERE system_id=(SELECT id FROM crafting_systems WHERE name='Nearly Finished'));
+         INSERT INTO item_option_no_recipe_reasons
+         SELECT socket.item_id,socket.sort_order,choice.set_id,choice.id,'No recipe for this upgrade is known.'
+         FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
+         JOIN socket_options choice ON choice.set_id=socket.option_set_id
+         WHERE item.name='Celestial Emerald Ring' AND choice.name='+8 Wisdom';",
+    );
+    world
+}
+
+fn socket_link_rows(db: &Connection) -> std::collections::BTreeMap<&'static str, Vec<Vec<String>>> {
+    let mut identities = ddo_etl::delta::IdentityIndex::from_db(db).unwrap();
+    ddo_etl::delta::TABLE_MERGES
+        .iter()
+        .filter(|(_, rule)| matches!(rule, ddo_etl::delta::TableMerge::SocketLink { .. }))
+        .map(|(table, _)| (*table, identities.normalized_rows(db, table).unwrap()))
+        .collect()
+}
+
+#[test]
+fn socket_links_stay_out_of_both_xml_builds_and_survive_import() {
+    let world = socket_link_import();
+    world.edit(
+        "INSERT INTO items(slug,name,slot_id,item_category,minimum_level,drop_location,wiki_url,provenance)
+         SELECT 'fixture-wiki-upgrade-ring','Fixture Wiki Upgrade Ring',slot_id,item_category,minimum_level,drop_location,'https://ddowiki.com/page/Item:Fixture_Wiki_Upgrade_Ring','wiki'
+         FROM items WHERE name='Celestial Emerald Ring';
+         INSERT INTO item_augment_slots
+         SELECT wiki_item.id,0,socket.slot_id,socket.option_set_id
+         FROM items wiki_item JOIN items carrier ON carrier.name='Celestial Emerald Ring'
+         JOIN item_augment_slots socket ON socket.item_id=carrier.id AND socket.option_set_id IS NOT NULL
+         WHERE wiki_item.name='Fixture Wiki Upgrade Ring';
+         INSERT INTO item_option_no_recipe_reasons
+         SELECT socket.item_id,socket.sort_order,choice.set_id,choice.id,'No recipe for this upgrade is known.'
+         FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id
+         JOIN socket_options choice ON choice.set_id=socket.option_set_id
+         WHERE item.name='Fixture Wiki Upgrade Ring' AND choice.name='+8 Wisdom';",
+    );
+    let ours = world.database();
+    let before = socket_link_rows(&ours);
+    for (table, rows) in &before {
+        assert!(!rows.is_empty(), "fixture does not exercise {table}");
+    }
+    let version = ours
+        .query_row("SELECT upstream_sha,built_at FROM dataset_version", [], |row| {
+            Ok(DatasetVersion { upstream_sha: row.get(0)?, built_at: row.get(1)? })
+        })
+        .unwrap();
+    for previous in [true, false] {
+        let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
+            &world.options.source_dir,
+            &ours,
+            &version,
+            previous,
+            &world.scratch.path().join(if previous { "check-previous" } else { "check-new" }),
+        )
+        .unwrap();
+        for (table, rows) in socket_link_rows(&normalized.db) {
+            assert!(rows.is_empty(), "XML build wrote merge-owned table {table}; previous={previous}: {rows:?}");
+        }
+    }
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.needs_settlement(), "{report}");
+    let rebuilt = world.database();
+    assert_eq!(socket_link_rows(&rebuilt), before);
+    let reason = rebuilt.query_row("SELECT choices.name,choice.name,reason.no_recipe_reason FROM items item JOIN item_augment_slots socket ON socket.item_id=item.id JOIN socket_option_sets choices ON choices.id=socket.option_set_id JOIN item_option_no_recipe_reasons reason ON reason.item_id=socket.item_id AND reason.sort_order=socket.sort_order JOIN socket_options choice ON choice.id=reason.option_id WHERE item.name='Fixture Wiki Upgrade Ring' AND item.provenance='wiki'",[],|row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,String>(2)?))).unwrap();
+    assert_eq!(
+        reason,
+        ("Celestial Emerald Ring".into(), "+8 Wisdom".into(), "No recipe for this upgrade is known.".into())
+    );
+}
+
 #[test]
 fn the_import_binary_exits_two_after_reporting_a_declined_set_removal() {
     let (_scratch, options) = priced_socket_set_import();
@@ -2455,6 +2543,11 @@ fn wiki_item_fixtures_cover_every_nested_record_array() {
             let mut entry = &schema["items"];
             if let Some(reference) = entry["$ref"].as_str() {
                 entry = root.pointer(reference.strip_prefix('#').unwrap()).unwrap();
+            }
+            if entry["x-table"].as_str().is_some_and(|table| {
+                matches!(ddo_etl::delta::table_merge(table), Some(ddo_etl::delta::TableMerge::SocketLink { .. }))
+            }) {
+                return;
             }
             if entry["type"] == "object" || entry["properties"].is_object() {
                 arrays.insert(path.into());

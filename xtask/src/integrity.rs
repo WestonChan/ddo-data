@@ -3144,6 +3144,13 @@ fn empty_tables(db: &Connection, options: &IntegrityOptions) -> Result<Findings>
             notes.push("allowed empty: effect_aliases: aliases are optional; zero aliases is valid".to_string());
             continue;
         }
+        if matches!(
+            table_name.as_str(),
+            "crafting_recipe_upgrades" | "crafting_recipe_upgrade_options" | "item_option_no_recipe_reasons"
+        ) {
+            notes.push(format!("allowed empty: {table_name}: item-specific recipe links and reasons are optional"));
+            continue;
+        }
         if table_name == "redirects" {
             continue;
         }

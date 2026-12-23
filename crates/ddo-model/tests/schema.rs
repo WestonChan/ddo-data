@@ -18,6 +18,56 @@ fn table_names(db: &Connection) -> HashSet<String> {
 }
 
 #[test]
+fn recipe_upgrade_foreign_keys_bind_the_item_socket_group_and_option() {
+    let db = slot_classification_fixture();
+    db.execute_batch(
+        "PRAGMA foreign_keys=ON;
+         INSERT INTO crafting_recipe_groups(id,system_id,sort_order,name,slot_id) VALUES(2,1,1,'Other group',3);
+         INSERT INTO socket_option_sets(id,slug,slot_id,name) VALUES(1,'first',2,'First'),(2,'second',2,'Second');
+         INSERT INTO socket_options(id,set_id,option_order,name) VALUES(1,1,0,'First'),(2,2,0,'Second');
+         INSERT INTO item_augment_slots VALUES(1,3,2,1),(1,4,2,NULL);
+         INSERT INTO crafting_recipe_upgrades VALUES(1,1,2,1,3),(1,1,2,1,4);
+         INSERT INTO crafting_recipe_upgrade_options VALUES(1,1,3,1,1);
+         INSERT INTO item_option_no_recipe_reasons VALUES(1,3,1,1,'Not known');",
+    )
+    .unwrap();
+    for sql in [
+        "INSERT INTO crafting_recipe_upgrades VALUES(1,1,2,2,3)",
+        "INSERT INTO crafting_recipe_upgrades VALUES(1,1,1,1,0)",
+        "INSERT INTO crafting_recipe_upgrades VALUES(1,2,3,1,1)",
+        "INSERT INTO crafting_recipe_upgrade_options VALUES(1,1,3,1,2)",
+        "INSERT INTO crafting_recipe_upgrade_options VALUES(1,1,4,1,1)",
+        "INSERT INTO item_option_no_recipe_reasons VALUES(1,4,1,1,'Not known')",
+        "INSERT INTO item_option_no_recipe_reasons VALUES(1,3,1,2,'Not known')",
+        "UPDATE item_option_no_recipe_reasons SET no_recipe_reason='  '",
+    ] {
+        assert!(db.execute_batch(sql).is_err(), "accepted invalid link: {sql}");
+    }
+}
+
+#[test]
+fn recipe_item_upgrades_derive_only_a_groups_lone_non_augment_recipe() {
+    let db = slot_classification_fixture();
+    db.execute_batch(
+        "INSERT INTO socket_option_sets(id,slug,slot_id,name) VALUES(1,'choices',2,'Choices');
+         INSERT INTO socket_options(id,set_id,option_order,name) VALUES(1,1,0,'First'),(2,1,1,'Second');
+         INSERT INTO item_augment_slots VALUES(1,3,2,1),(2,1,2,NULL);",
+    )
+    .unwrap();
+    let upgrades = || {
+        db.prepare("SELECT recipe_id,item_id,sort_order,option_id FROM crafting_recipe_item_upgrades ORDER BY recipe_id,item_id,option_id").unwrap()
+        .query_map([],|row| Ok((row.get::<_,i64>(0)?,row.get::<_,i64>(1)?,row.get::<_,i64>(2)?,row.get::<_,Option<i64>>(3)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    assert!(upgrades().is_empty());
+    db.execute("DELETE FROM crafting_recipe_augments", []).unwrap();
+    assert_eq!(upgrades(), [(1, 1, 3, Some(1)), (1, 1, 3, Some(2)), (1, 2, 1, None)]);
+    db.execute("INSERT INTO crafting_recipes(id,system_id,tier,recipe_group_id,option,sort_order) VALUES(2,1,'any',1,'Second recipe',1)",[]).unwrap();
+    assert!(upgrades().is_empty());
+    db.execute_batch("INSERT INTO crafting_recipe_upgrades VALUES(1,1,2,1,3),(2,1,2,2,1); INSERT INTO crafting_recipe_upgrade_options VALUES(1,1,3,1,2)").unwrap();
+    assert_eq!(upgrades(), [(1, 1, 3, Some(2)), (2, 2, 1, None)]);
+}
+
+#[test]
 fn reachable_slot_types_follow_every_grant_path_without_crossing_option_sets() {
     let db = fresh_db();
     db.execute_batch(

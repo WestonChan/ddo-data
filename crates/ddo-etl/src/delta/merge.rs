@@ -14,6 +14,14 @@ pub struct MergeOutcome {
     pub kept_corrections: Vec<String>,
     pub inserted: Vec<(String, i64)>,
     pub deleted: Vec<DeletedEntity>,
+    pub unplaced_socket_links: Vec<UnplacedSocketLink>,
+}
+
+#[derive(Debug)]
+pub struct UnplacedSocketLink {
+    pub owner_table: &'static str,
+    pub owner_id: i64,
+    pub detail: String,
 }
 
 #[derive(Debug, Default)]
@@ -85,6 +93,155 @@ struct MergeEdits {
     outcome: MergeOutcome,
 }
 
+struct NamedRecipeUpgrade {
+    recipe_identity: String,
+    recipe_name: String,
+    slot_label: String,
+    system_id: i64,
+    upgrade: crate::tree::CraftingSystemRecipeUpgrade,
+}
+
+struct DetachedSocketLinks {
+    upgrades: Vec<NamedRecipeUpgrade>,
+    reasons: Vec<crate::tree::NamedOptionReason>,
+}
+
+struct UpgradeRecipe {
+    id: i64,
+    system_id: i64,
+    sort_order: i64,
+    recipe_group_id: Option<i64>,
+    slot_label: Option<String>,
+}
+
+impl DetachedSocketLinks {
+    fn from_database(db: &Connection, identities: &mut super::IdentityIndex) -> Result<Self> {
+        let mut query = db.prepare("SELECT recipe.id,recipe.option,recipe.system_id,slot.label FROM crafting_recipes recipe LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id LEFT JOIN augment_slot_types slot ON slot.id=recipe_group.slot_id")?;
+        let recipes = query
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    (row.get::<_, String>(1)?, row.get::<_, i64>(2)?, row.get::<_, Option<String>>(3)?),
+                ))
+            })?
+            .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
+        let mut upgrades = Vec::new();
+        for (recipe_id, upgrade) in crate::tree::recipe_upgrades(db)? {
+            let (recipe_name, system_id, slot_label) = recipes.get(&recipe_id).context("upgrade has no recipe")?;
+            upgrades.push(NamedRecipeUpgrade {
+                recipe_identity: identities.identity("crafting_recipes", recipe_id)?,
+                recipe_name: recipe_name.clone(),
+                slot_label: slot_label.clone().context("upgrade recipe has no slot")?,
+                system_id: *system_id,
+                upgrade,
+            });
+        }
+        Ok(Self { upgrades, reasons: crate::tree::item_option_no_recipe_reasons(db)? })
+    }
+
+    fn place(self, db: &Connection) -> Result<Vec<UnplacedSocketLink>> {
+        let mut identities = super::IdentityIndex::from_db(db)?;
+        let choices = crate::tree::ItemSocketChoices::from_database(db)?;
+        let mut recipes_by_identity = BTreeMap::new();
+        let mut query = db.prepare("SELECT recipe.id,recipe.system_id,recipe.sort_order,recipe.recipe_group_id,slot.label FROM crafting_recipes recipe LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id LEFT JOIN augment_slot_types slot ON slot.id=recipe_group.slot_id")?;
+        for row in query.query_map([], |row| {
+            Ok(UpgradeRecipe {
+                id: row.get(0)?,
+                system_id: row.get(1)?,
+                sort_order: row.get(2)?,
+                recipe_group_id: row.get(3)?,
+                slot_label: row.get(4)?,
+            })
+        })? {
+            let recipe = row?;
+            recipes_by_identity.insert(identities.identity("crafting_recipes", recipe.id)?, recipe);
+        }
+        let mut refused = Vec::new();
+        let mut placed_upgrades = Vec::new();
+        for named_upgrade in self.upgrades {
+            let recipe = recipes_by_identity.get(&named_upgrade.recipe_identity);
+            let placement = match recipe.and_then(|recipe| recipe.slot_label.as_deref()) {
+                Some(label) => {
+                    choices.choice(&named_upgrade.upgrade.item, label, named_upgrade.upgrade.option.as_deref())
+                }
+                None => Err(format!(
+                    "no such socketed recipe {:?}; item offers: {}",
+                    named_upgrade.recipe_name,
+                    choices.offered_options(&named_upgrade.upgrade.item, &named_upgrade.slot_label)
+                )),
+            };
+            match placement {
+                Ok(socket) => placed_upgrades.push((
+                    recipe.context("placed upgrade has no recipe")?,
+                    socket,
+                    named_upgrade.upgrade,
+                )),
+                Err(reason) => refused.push(UnplacedSocketLink {
+                    owner_table: "crafting_systems",
+                    owner_id: named_upgrade.system_id,
+                    detail: format!(
+                        "recipe {:?}; item {:?}; {}: {reason}",
+                        named_upgrade.recipe_name,
+                        named_upgrade.upgrade.item,
+                        crate::tree::named_option(named_upgrade.upgrade.option.as_deref())
+                    ),
+                }),
+            }
+        }
+        placed_upgrades.sort_by(|(left_recipe, _, left), (right_recipe, _, right)| {
+            (left_recipe.system_id, left_recipe.sort_order, &left.item, &left.option).cmp(&(
+                right_recipe.system_id,
+                right_recipe.sort_order,
+                &right.item,
+                &right.option,
+            ))
+        });
+        let mut writer = crate::tree::RecipeUpgradeWriter::default();
+        for (recipe, socket, upgrade) in placed_upgrades {
+            writer.insert_upgrade(
+                db,
+                recipe.id,
+                recipe.recipe_group_id.context("placed upgrade has no group")?,
+                socket,
+                &upgrade,
+            )?;
+        }
+        let mut placed_reasons = Vec::new();
+        for named_reason in self.reasons {
+            match choices.choice_on_set(
+                &named_reason.item,
+                &named_reason.label,
+                &named_reason.reason.option,
+                named_reason.option_set_id,
+            ) {
+                Ok(socket) => placed_reasons.push((socket, named_reason.reason)),
+                Err(reason) => refused.push(UnplacedSocketLink {
+                    owner_table: "items",
+                    owner_id: named_reason.item_id,
+                    detail: format!(
+                        "item {:?}; socket {:?}; option {:?}; no_recipe_reason {:?}: {reason}",
+                        named_reason.item,
+                        named_reason.label,
+                        named_reason.reason.option,
+                        named_reason.reason.no_recipe_reason
+                    ),
+                }),
+            }
+        }
+        placed_reasons.sort_by(|(left_socket, left), (right_socket, right)| {
+            (left_socket.item_id, left_socket.sort_order, &left.option).cmp(&(
+                right_socket.item_id,
+                right_socket.sort_order,
+                &right.option,
+            ))
+        });
+        for (socket, reason) in placed_reasons {
+            crate::tree::insert_placed_option_no_recipe_reason(db, socket, &reason)?;
+        }
+        Ok(refused)
+    }
+}
+
 pub(crate) fn clear_rederived_tables(db: &Connection) -> Result<()> {
     for (table, rule) in TABLE_MERGES {
         if matches!(rule, TableMerge::Rederived) {
@@ -111,9 +268,9 @@ pub(crate) fn merge_delta_keeping_item_sockets(
     retained_item_sockets: &BTreeSet<String>,
 ) -> Result<MergeOutcome> {
     ensure!(ours.is_autocommit(), "merge requires a connection outside a transaction");
-    let mut previous = DatabaseSnapshot::from_database(previous)?;
-    let mut new = DatabaseSnapshot::from_database(new)?;
-    let mut current = DatabaseSnapshot::from_database(ours)?;
+    let mut previous = DatabaseSnapshot::without_socket_links(previous)?;
+    let mut new = DatabaseSnapshot::without_socket_links(new)?;
+    let mut current = DatabaseSnapshot::without_socket_links(ours)?;
     let upstream_delta = snapshot_delta(&mut previous, &mut new)?;
     let local_delta = snapshot_delta(&mut previous, &mut current)?;
     let mut edits = MergeEdits::default();
@@ -272,14 +429,31 @@ pub(crate) fn merge_delta_keeping_item_sockets(
             }
         }
     }
-    decline_removals(&mut edits, &mut current, &mut new, annotated, &edited_entities)?;
+    let linked_items = {
+        let mut query = ours.prepare(
+            "SELECT upgrade.item_id,'recipe ' || recipe.option FROM crafting_recipe_upgrades upgrade
+             JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id
+             UNION ALL SELECT item_id,'no recipe reason: ' || no_recipe_reason FROM item_option_no_recipe_reasons",
+        )?;
+        let references =
+            query.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?.collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
+        references
+    };
+    decline_removals(&mut edits, &mut current, &mut new, annotated, &edited_entities, &linked_items)?;
     assign_merged_positions(&mut edits, &mut previous, &mut current, &mut new)?;
     let foreign_keys: bool = ours.pragma_query_value(None, "foreign_keys", |row| row.get(0))?;
     ours.pragma_update(None, "foreign_keys", false)?;
     let applied = (|| {
         let transaction = ours.transaction()?;
+        let socket_links = DetachedSocketLinks::from_database(&transaction, &mut current.index)?;
+        for (table, rule) in TABLE_MERGES {
+            if matches!(rule, TableMerge::SocketLink { .. }) {
+                transaction.execute(&format!("DELETE FROM \"{table}\""), [])?;
+            }
+        }
         clear_rederived_tables(&transaction)?;
         apply_edits(&transaction, &mut edits, &mut current, &mut new)?;
+        edits.outcome.unplaced_socket_links = socket_links.place(&transaction)?;
         let violation: Option<String> = transaction
             .prepare("PRAGMA foreign_key_check")?
             .query_map([], |row| {
@@ -359,6 +533,7 @@ fn decline_removals(
     new: &mut DatabaseSnapshot,
     annotated: &BTreeSet<(String, i64)>,
     edited_entities: &BTreeSet<String>,
+    linked_items: &BTreeMap<i64, String>,
 ) -> Result<()> {
     let mut incoming_identities = BTreeSet::new();
     for ((table, id), address) in &new.rows_by_id {
@@ -388,7 +563,10 @@ fn decline_removals(
         }
     }
     for (identity, address) in &edits.removals {
-        if annotated.contains(&(address.table.clone(), current.id(address)?)) {
+        let id = current.id(address)?;
+        if let Some(reference) = linked_items.get(&id).filter(|_| address.table == "items") {
+            declined.insert(identity.clone(), RemovalDeclineReason::ReferencedBy(reference.clone()));
+        } else if annotated.contains(&(address.table.clone(), current.id(address)?)) {
             declined.insert(identity.clone(), RemovalDeclineReason::Annotated);
         } else if edited_entities.contains(identity) {
             declined.insert(identity.clone(), RemovalDeclineReason::EditedByUs);

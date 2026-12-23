@@ -24,6 +24,7 @@ mod ids;
 mod kinds;
 pub(crate) use kinds::{declared_correctable_fields, selection_correctable_fields};
 mod layout;
+mod link_placement;
 mod pack_layout;
 mod tables;
 mod xml_slugs;
@@ -34,17 +35,21 @@ pub use annotations::{
 pub(crate) use annotations::{EntityAnnotations, OWNER_ANNOTATION_TABLES};
 pub(crate) use build::referenced_data_icons;
 pub use build::{build_from_data, rederive_data_build_tables};
-pub(crate) use crafting::reject_repeated_group_costs;
 pub use crafting::RECIPE_COSTS_REPEATING_GROUP_COSTS;
 pub(crate) use crafting::{
     cost_reference, ingredient_id, qualified_reference_id, recipe_focus_path, recipe_set_option_id_if_set_exists,
     socket_option_set_slug, CostLineNames, CostReference,
+};
+pub(crate) use crafting::{
+    insert_placed_option_no_recipe_reason, item_option_no_recipe_reasons, named_option, recipe_upgrades,
+    reject_repeated_group_costs, ItemSocketChoices, NamedOptionReason, RecipeUpgradeWriter, SocketOptionIds,
 };
 pub use ddo_model::identity::slug;
 use export::*;
 pub use export::{
     annotated_entities, data_file_bytes, export_database, export_ddobuilder_tree, replace_data_files, DataFileChanges,
 };
+pub(crate) use kinds::crafting_system::CraftingSystemRecipeUpgrade;
 pub(crate) use kinds::insert_xml_vendor_currencies;
 pub(crate) use kinds::item::ItemClickie;
 pub use kinds::item_list::ItemListMember;

@@ -102,6 +102,20 @@ database_record! {
 database_record! {
     #[derive(Debug, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
+    pub(crate) struct ItemOptionNoRecipeReason in "item_option_no_recipe_reasons" {
+        keys { item_id: i64, sort_order: i64, option_set_id: i64, option_id: i64 }
+        fields {
+            no_recipe_reason: String => no_recipe_reason,
+        }
+        projected {
+            option: String => "(SELECT name FROM socket_options WHERE id=item_option_no_recipe_reasons.option_id)",
+        }
+    }
+}
+
+database_record! {
+    #[derive(Debug, Serialize, Deserialize, JsonSchema)]
+    #[serde(deny_unknown_fields)]
     pub(crate) struct Socket in "item_augment_slots" {
         context { option_set_id: Option<i64> }
         keys { item_id: i64, sort_order: i64 }
@@ -114,6 +128,19 @@ database_record! {
             #[serde(default, skip_serializing_if = "Option::is_none")]
             set_variant: Option<String> => "(SELECT variant FROM socket_option_sets WHERE id=item_augment_slots.option_set_id)",
         }
+        attached {
+            #[serde(default, skip_serializing_if = "Vec::is_empty")]
+            option_without_recipe: Vec<ItemOptionNoRecipeReason>,
+        }
+    }
+}
+
+impl Socket {
+    pub(in crate::tree) fn named_set(&self) -> std::result::Result<Option<&str>, String> {
+        if self.option_set.is_none() && self.set_variant.is_some() {
+            return Err("socket set_variant requires set".into());
+        }
+        Ok(self.option_set.as_deref())
     }
 }
 
@@ -311,6 +338,22 @@ impl ItemFile {
             socket_locations.insert((id, order), sockets.len());
             sockets.push(socket);
         }
+        let mut reasons = db.prepare(&format!(
+            "SELECT {} FROM item_option_no_recipe_reasons ORDER BY item_id,sort_order,(SELECT name FROM socket_options WHERE id=option_id)",
+            ItemOptionNoRecipeReason::select_columns()
+        ))?;
+        for row in reasons.query_map([], |row| {
+            Ok((
+                row.get::<_, i64>("item_id")?,
+                row.get::<_, i64>("sort_order")?,
+                ItemOptionNoRecipeReason::from_row(row)?,
+            ))
+        })? {
+            let (item, position, reason) = row?;
+            files.get_mut(&item).context("reason has no item")?.socket[socket_locations[&(item, position)]]
+                .option_without_recipe
+                .push(reason);
+        }
         for (id, entries) in std::mem::take(&mut source_rows.items) {
             let file = files.get_mut(&id).with_context(|| format!("sources have no item {id}"))?;
             if let Some(drop_location) = &file.drop_location {
@@ -349,18 +392,16 @@ impl ItemFile {
 
     pub(in crate::tree) fn insert_sockets(&self, db: &Connection, path: &Path, id: i64) -> Result<usize> {
         for (position, socket) in self.socket.iter().enumerate() {
-            ensure!(
-                socket.option_set.is_some() || socket.set_variant.is_none(),
-                "{}: socket set_variant requires set",
-                path.display()
-            );
+            let location = || format!("{}: [[socket]] {}", path.display(), position + 1);
             let set = socket
-                .option_set
-                .as_deref()
+                .named_set()
+                .map_err(anyhow::Error::msg)
+                .with_context(location)?
                 .map(|name| {
                     crate::tree::crafting::socket_option_set_id(db, &socket.slot, name, socket.set_variant.as_deref())
                 })
-                .transpose()?;
+                .transpose()
+                .with_context(location)?;
             socket
                 .insert(db, set, id, position as i64)
                 .with_context(|| format!("{}: socket {:?}", path.display(), socket.slot))?;
@@ -373,6 +414,25 @@ impl ItemFile {
             clickie.insert(db, id, position as i64).with_context(|| format!("{}: item clickie", path.display()))?;
         }
         Ok(self.clickie.len())
+    }
+
+    pub(in crate::tree) fn insert_option_no_recipe_reasons(
+        &self,
+        db: &Connection,
+        choices: &crate::tree::ItemSocketChoices<crate::tree::SocketOptionIds>,
+    ) -> Result<()> {
+        for (socket_position, socket) in self.socket.iter().enumerate() {
+            let mut reasons = socket.option_without_recipe.iter().enumerate().collect::<Vec<_>>();
+            reasons.sort_by_key(|(_, reason)| &reason.option);
+            for (position, reason) in reasons {
+                choices
+                    .choice_on_socket(&self.name, &socket.slot, &reason.option, socket_position as i64)
+                    .map_err(anyhow::Error::msg)
+                    .and_then(|placement| crate::tree::insert_placed_option_no_recipe_reason(db, placement, reason))
+                    .with_context(|| crate::tree::link_placement::reason_location(socket_position, position))?;
+            }
+        }
+        Ok(())
     }
 
     pub(in crate::tree) fn insert_effect_links(&self, db: &Connection, path: &Path, id: i64) -> Result<usize> {
@@ -525,6 +585,6 @@ mod tests {
             assert_eq!(restored.len(), counts.len() + 1);
             counts.push(QUERY_COUNT.load(Ordering::SeqCst));
         }
-        assert_eq!(counts, vec![7, 7]);
+        assert_eq!(counts, vec![8, 8]);
     }
 }

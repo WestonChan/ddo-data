@@ -1,6 +1,6 @@
 use crate::tree::{schemas, slug};
 use anyhow::{Context, Result};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 pub(super) const PARAMETERIZED_ENTITY_KINDS: &[(&str, &str)] = &[
@@ -24,6 +24,13 @@ struct Reference {
     path: PathBuf,
     location: String,
     cost_owner: Option<(String, String)>,
+    socket: Option<ReferringSocket<String>>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(in crate::tree) struct ReferringSocket<Text> {
+    pub(in crate::tree) label: Text,
+    pub(in crate::tree) set_variant: Option<Text>,
 }
 
 struct DocumentContext<'a> {
@@ -31,6 +38,23 @@ struct DocumentContext<'a> {
     schema: &'a serde_json::Value,
     fallback: Option<&'a str>,
     cost_owner: Option<(&'a str, &'a str)>,
+    socket: Option<ReferringSocket<&'a str>>,
+}
+
+impl DocumentContext<'_> {
+    fn reference(&self, table: &str, name: &str, location: String) -> Reference {
+        Reference {
+            table: table.into(),
+            name: name.into(),
+            path: self.path.into(),
+            location,
+            cost_owner: self.cost_owner.map(|(table, name)| (table.into(), name.into())),
+            socket: self.socket.map(|socket| ReferringSocket {
+                label: socket.label.into(),
+                set_variant: socket.set_variant.map(Into::into),
+            }),
+        }
+    }
 }
 
 #[derive(Default)]
@@ -38,6 +62,7 @@ pub(in crate::tree) struct Catalog {
     entities: Vec<NamedEntity>,
     references: Vec<Reference>,
     errors: Vec<String>,
+    unread_files: BTreeSet<PathBuf>,
 }
 
 fn singular_kind(table: &str) -> String {
@@ -90,7 +115,13 @@ impl Catalog {
         let schema = schemas::file_schema(kind);
         let fallback =
             PARAMETERIZED_ENTITY_KINDS.iter().find_map(|(file_kind, table)| (*file_kind == kind).then_some(*table));
-        self.visit(&DocumentContext { path, schema, fallback, cost_owner: None }, schema, &document, "", "");
+        self.visit(
+            &DocumentContext { path, schema, fallback, cost_owner: None, socket: None },
+            schema,
+            &document,
+            "",
+            "",
+        );
         Ok(())
     }
 
@@ -102,27 +133,15 @@ impl Catalog {
         location: &str,
         owner_slug: &str,
     ) {
-        let DocumentContext { path, schema, fallback, cost_owner } = *context;
+        let DocumentContext { path, schema, fallback, cost_owner, .. } = *context;
         let node = definition(schema, node);
         if let Some(table) = node["x-reference-kind"].as_str() {
             if let Some(name) = value.as_str().filter(|name| Some(*name) != node["x-null-reference"].as_str()) {
-                self.references.push(Reference {
-                    table: table.into(),
-                    name: name.into(),
-                    path: path.into(),
-                    location: location.into(),
-                    cost_owner: cost_owner.map(|(table, name)| (table.into(), name.into())),
-                });
+                self.references.push(context.reference(table, name, location.into()));
             } else if let Some(names) = value.as_array() {
                 for (index, name) in names.iter().enumerate() {
                     if let Some(name) = name.as_str() {
-                        self.references.push(Reference {
-                            table: table.into(),
-                            name: name.into(),
-                            path: path.into(),
-                            location: format!("{location} {}", index + 1),
-                            cost_owner: cost_owner.map(|(table, name)| (table.into(), name.into())),
-                        });
+                        self.references.push(context.reference(table, name, format!("{location} {}", index + 1)));
                     }
                 }
             }
@@ -136,13 +155,7 @@ impl Catalog {
                         ddo_model::enums::SourceKind::ALL.iter().copied().find(|candidate| candidate.as_str() == kind)
                     {
                         if let Some(table) = kind.entity_table() {
-                            self.references.push(Reference {
-                                table: table.into(),
-                                name: name.into(),
-                                path: path.into(),
-                                location: location.into(),
-                                cost_owner: cost_owner.map(|(table, name)| (table.into(), name.into())),
-                            });
+                            self.references.push(context.reference(table, name, location.into()));
                         }
                     } else {
                         self.errors.push(format!("{}: {location}: unknown source kind {kind:?}", path.display()));
@@ -159,7 +172,13 @@ impl Catalog {
             } else {
                 cost_owner
             };
-            let child_context = DocumentContext { cost_owner, ..*context };
+            let field_text = |field: &str| fields.get(field).and_then(toml::Value::as_str);
+            let socket = if table == Some("item_augment_slots") {
+                field_text("slot").map(|label| ReferringSocket { label, set_variant: field_text("set_variant") })
+            } else {
+                context.socket
+            };
+            let child_context = DocumentContext { cost_owner, socket, ..*context };
             let mut child_owner = owner_slug.to_string();
             if let Some(table) = table.filter(|table| {
                 crate::tree::NAMED_ENTITY_TABLES.contains(table)
@@ -240,6 +259,42 @@ impl Catalog {
         ranked.into_iter().map(|(_, entity)| entity).collect()
     }
 
+    pub(in crate::tree) fn mark_unread(&mut self, path: &Path) {
+        self.unread_files.insert(path.into());
+    }
+
+    fn repeated_entities(&self) -> impl Iterator<Item = (&NamedEntity, &NamedEntity)> {
+        let mut first_by_slug = BTreeMap::new();
+        self.entities
+            .iter()
+            .filter(|entity| crate::tree::NAMED_ENTITY_TABLES.contains(&entity.table.as_str()))
+            .filter_map(move |entity| {
+                let first = *first_by_slug.entry((&entity.table, &entity.slug)).or_insert(entity);
+                (!std::ptr::eq(first, entity)).then_some((first, entity))
+            })
+    }
+
+    pub(in crate::tree) fn duplicate_errors(&self) -> Vec<String> {
+        self.repeated_entities()
+            .map(|(first, repeated)| {
+                let NamedEntity { table, slug, path, .. } = repeated;
+                let other =
+                    if first.path == *path { String::new() } else { format!(" (also in {})", first.path.display()) };
+                format!("{}: duplicate {table} slug {slug:?}{other}", path.display())
+            })
+            .collect()
+    }
+
+    pub(in crate::tree) fn unsettled_names_and_slugs<'a>(
+        &'a self,
+        table: &'a str,
+    ) -> impl Iterator<Item = (&'a str, &'a str)> {
+        let unread = self.entities.iter().filter(|entity| self.unread_files.contains(&entity.path));
+        let repeated = self.repeated_entities().flat_map(|(first, repeated)| [first, repeated]);
+        let unsettled = unread.chain(repeated).filter(move |entity| entity.table == table);
+        unsettled.map(|entity| (entity.name.as_str(), entity.slug.as_str()))
+    }
+
     pub(in crate::tree) fn reference_errors(&self) -> Result<Vec<String>> {
         let names =
             self.entities.iter().map(|entity| (entity.table.as_str(), entity.name.as_str())).collect::<BTreeSet<_>>();
@@ -256,22 +311,31 @@ impl Catalog {
                 .take(3)
                 .map(|entity| format!("{} ({})", entity.name, entity.path.display()))
                 .collect::<Vec<_>>();
-            let owner_paths = self
-                .references
-                .iter()
-                .filter(|usage| usage.table == reference.table && usage.name == reference.name)
-                .filter_map(|usage| usage.cost_owner.as_ref())
-                .filter_map(|(table, name)| {
-                    self.entities.iter().find(|entity| entity.table == *table && entity.name == *name)
-                })
-                .map(|entity| entity.path.clone())
-                .collect();
+            let usages =
+                self.references.iter().filter(|usage| usage.table == reference.table && usage.name == reference.name);
+            let owner_paths = if reference.socket.is_some() {
+                usages.filter(|usage| usage.socket == reference.socket).map(|usage| usage.path.clone()).collect()
+            } else {
+                usages
+                    .filter_map(|usage| usage.cost_owner.as_ref())
+                    .filter_map(|(table, name)| {
+                        self.entities.iter().find(|entity| entity.table == *table && entity.name == *name)
+                    })
+                    .map(|entity| entity.path.clone())
+                    .collect()
+            };
             let expected = reference
                 .table
                 .split('|')
                 .map(|table| {
-                    crate::tree::layout::expected_reference_path(table, &reference.name, &reference.path, &owner_paths)
-                        .map(|path| path.display().to_string())
+                    crate::tree::layout::expected_reference_path(
+                        table,
+                        &reference.name,
+                        &reference.path,
+                        &owner_paths,
+                        reference.socket.as_ref(),
+                    )
+                    .map(|path| path.display().to_string())
                 })
                 .collect::<Result<Vec<_>>>()?
                 .join("\n  expected ");
@@ -322,6 +386,40 @@ pub fn find(root: &Path, query: &str) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unknown_name_of_every_reference_kind_has_an_expected_path() {
+        fn collect_reference_kinds(node: &serde_json::Value, kinds: &mut BTreeSet<String>) {
+            if let Some(tables) = node["x-reference-kind"].as_str() {
+                kinds.extend(tables.split('|').map(String::from));
+            }
+            match node {
+                serde_json::Value::Object(fields) => {
+                    fields.values().for_each(|child| collect_reference_kinds(child, kinds))
+                }
+                serde_json::Value::Array(rows) => rows.iter().for_each(|child| collect_reference_kinds(child, kinds)),
+                _ => {}
+            }
+        }
+        let source_kinds = ddo_model::enums::SourceKind::ALL.iter().filter_map(|kind| kind.entity_table());
+        let mut kinds = source_kinds.map(String::from).collect::<BTreeSet<_>>();
+        for (kind, _) in schemas::FILE_KINDS {
+            collect_reference_kinds(schemas::file_schema(kind), &mut kinds);
+        }
+        assert!(kinds.contains("socket_option_sets") && kinds.contains("items"), "{kinds:?}");
+        let path = PathBuf::from("packs/test-pack/gear/test-item.toml");
+        let socket = ReferringSocket { label: "Test label".to_string(), set_variant: Some("2".to_string()) };
+        let missing = kinds
+            .iter()
+            .flat_map(|table| [(table, None), (table, Some(&socket))])
+            .filter_map(|(table, socket)| {
+                let owners = BTreeSet::from([path.clone()]);
+                crate::tree::layout::expected_reference_path(table, "Test Name", &path, &owners, socket).err()
+            })
+            .map(|error| error.to_string())
+            .collect::<Vec<_>>();
+        assert!(missing.is_empty(), "{}", missing.join("\n"));
+    }
 
     #[test]
     fn catalog_names_and_slugs_match_the_real_export() {

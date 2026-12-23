@@ -257,6 +257,33 @@ database_record! {
 }
 
 database_record! {
+    #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+    #[serde(deny_unknown_fields)]
+    pub(crate) struct CraftingSystemRecipeUpgrade in "crafting_recipe_upgrades" {
+        keys { recipe_id: i64, recipe_group_id: i64, slot_id: i64, item_id: i64, sort_order: i64 }
+        fields {}
+        projected {
+            #[schemars(extend("x-reference-kind" = "items"))]
+            item: String => "(SELECT name FROM items WHERE id=crafting_recipe_upgrades.item_id)",
+        }
+        attached {
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            option: Option<String>,
+        }
+    }
+}
+
+database_record! {
+    pub(crate) struct CraftingRecipeUpgradeOption in "crafting_recipe_upgrade_options" {
+        keys { recipe_id: i64, item_id: i64, sort_order: i64, option_set_id: i64, option_id: i64 }
+        fields {}
+        projected {
+            name: String => "(SELECT name FROM socket_options WHERE id=crafting_recipe_upgrade_options.option_id)",
+        }
+    }
+}
+
+database_record! {
     #[derive(Debug, Serialize, Deserialize, JsonSchema)]
     #[serde(deny_unknown_fields)]
     pub(crate) struct CraftingSystemRecipe in "crafting_recipes" {
@@ -281,6 +308,8 @@ database_record! {
             recipe_group: Option<String> => "(SELECT name FROM crafting_recipe_groups WHERE id = crafting_recipes.recipe_group_id)",
         }
         attached {
+            #[serde(default, skip_serializing_if = "Vec::is_empty")]
+            upgrade: Vec<CraftingSystemRecipeUpgrade>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
             set_option: Vec<CraftingSystemRecipeSetOption>,
             #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -425,6 +454,10 @@ impl CraftingSystemFile {
             recipe_locations.insert(id, (system_id, system.recipe.len()));
             system.recipe.push(recipe);
         }
+        for (recipe, upgrade) in crate::tree::crafting::recipe_upgrades(db)? {
+            let (system, position) = recipe_locations[&recipe];
+            files.get_mut(&system).unwrap().recipe[position].upgrade.push(upgrade);
+        }
         let mut set_options = db.prepare(&format!(
             "SELECT {} FROM crafting_recipe_set_options ORDER BY recipe_id,(SELECT s.slug FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id WHERE o.id=option_id),(SELECT option_order FROM socket_options WHERE id=option_id)",
             CraftingSystemRecipeSetOption::select_columns()
@@ -524,13 +557,21 @@ impl CraftingSystemFile {
         Ok(id)
     }
 
+    pub(in crate::tree) fn missing_recipe_group(&self, name: &str) -> String {
+        let names = self.recipe_group.iter().map(|recipe_group| recipe_group.name.as_str());
+        let nearest = crate::tree::schemas::nearest_names(name, names).join(", ");
+        format!("recipe group {name:?} matched 0 rows; nearest: {nearest}")
+    }
+
     pub(in crate::tree) fn insert_recipes(
         &self,
         db: &rusqlite::Connection,
         path: &std::path::Path,
         id: i64,
+        socket_choices: &crate::tree::ItemSocketChoices<crate::tree::SocketOptionIds>,
     ) -> anyhow::Result<usize> {
         use anyhow::Context;
+        let mut upgrade_writer = crate::tree::RecipeUpgradeWriter::default();
         let mut count = 0;
         for (position, station) in self.station.iter().enumerate() {
             let station_id = crate::tree::crafting::qualified_reference_id(
@@ -590,17 +631,7 @@ impl CraftingSystemFile {
                         |row| row.get::<_, i64>(0),
                     )
                     .optional()?
-                    .with_context(|| {
-                        format!(
-                            "{}: recipe group {name:?} matched 0 rows; nearest: {}",
-                            path.display(),
-                            crate::tree::schemas::nearest_names(
-                                name,
-                                self.recipe_group.iter().map(|recipe_group| recipe_group.name.as_str())
-                            )
-                            .join(", ")
-                        )
-                    })
+                    .with_context(|| format!("{}: {}", path.display(), self.missing_recipe_group(name)))
                 })
                 .transpose()?;
             let yielded_ingredient = recipe
@@ -610,6 +641,32 @@ impl CraftingSystemFile {
                 .transpose()?;
             recipe.insert(db, yielded_ingredient, None, id, position as i64, recipe_group_id)?;
             let recipe_id = db.last_insert_rowid();
+            let mut upgrades = recipe.upgrade.iter().enumerate().collect::<Vec<_>>();
+            upgrades.sort_by_key(|(_, upgrade)| (&upgrade.item, &upgrade.option));
+            for (upgrade_position, upgrade) in upgrades {
+                let placement = (|| -> anyhow::Result<()> {
+                    let label = self
+                        .recipe_group
+                        .iter()
+                        .find(|group| Some(&group.name) == recipe.recipe_group.as_ref())
+                        .and_then(|group| group.slot.as_deref())
+                        .context("recipe upgrade requires an existing recipe with a socketed recipe group")?;
+                    let socket = socket_choices
+                        .choice(&upgrade.item, label, upgrade.option.as_deref())
+                        .map_err(anyhow::Error::msg)?;
+                    upgrade_writer.insert_upgrade(
+                        db,
+                        recipe_id,
+                        recipe_group_id.context("upgrade requires recipe group")?,
+                        socket,
+                        upgrade,
+                    )
+                })();
+                placement.with_context(|| {
+                    crate::tree::link_placement::upgrade_location(position, upgrade_position, &recipe.option)
+                })?;
+                count += 1;
+            }
             for option in &recipe.set_option {
                 let option_id = crate::tree::crafting::recipe_set_option_id(
                     db,

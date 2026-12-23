@@ -5,6 +5,7 @@ use crate::tree::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TableMerge {
     Entity { owner_column: Option<&'static str>, position_column: Option<&'static str> },
+    SocketLink { owner_column: &'static str, array: &'static str, position_column: &'static str },
     Array { owner_column: &'static str, array: &'static str },
     ArrayOwnedByOneOf { owner_columns: &'static [&'static str], array: &'static str },
     DatasetArray { array: &'static str },
@@ -46,6 +47,14 @@ pub const TABLE_MERGES: &[(&str, TableMerge)] = &[
     ("crafting_recipe_augments", TableMerge::Array { owner_column: "recipe_id", array: "recipe" }),
     ("crafting_recipe_items", TableMerge::Array { owner_column: "recipe_id", array: "recipe" }),
     ("crafting_recipe_ingredients", TableMerge::Array { owner_column: "recipe_id", array: "recipe" }),
+    (
+        "crafting_recipe_upgrades",
+        TableMerge::SocketLink { owner_column: "recipe_id", array: "recipe", position_column: "sort_order" },
+    ),
+    (
+        "crafting_recipe_upgrade_options",
+        TableMerge::SocketLink { owner_column: "recipe_id", array: "recipe", position_column: "sort_order" },
+    ),
     ("crafting_recipe_set_options", TableMerge::Array { owner_column: "recipe_id", array: "recipe" }),
     ("crafting_recipes", TableMerge::Array { owner_column: "system_id", array: "recipe" }),
     ("crafting_stations", TableMerge::Entity { owner_column: None, position_column: Some("sort_order") }),
@@ -93,6 +102,10 @@ pub const TABLE_MERGES: &[(&str, TableMerge)] = &[
     ("guild_buffs", TableMerge::Entity { owner_column: None, position_column: None }),
     ("item_armor_stats", TableMerge::Array { owner_column: "item_id", array: "armor" }),
     ("item_augment_slots", TableMerge::Array { owner_column: "item_id", array: "socket" }),
+    (
+        "item_option_no_recipe_reasons",
+        TableMerge::SocketLink { owner_column: "item_id", array: "socket", position_column: "sort_order" },
+    ),
     ("item_clickies", TableMerge::Array { owner_column: "item_id", array: "clickie" }),
     ("item_dr_bypass", TableMerge::Array { owner_column: "item_id", array: "dr_bypass" }),
     ("item_effects", TableMerge::Array { owner_column: "item_id", array: "effect" }),

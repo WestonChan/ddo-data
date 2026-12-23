@@ -448,6 +448,30 @@
       ],
       "x-table": "item_effects"
     },
+    "ItemOptionNoRecipeReason": {
+      "additionalProperties": false,
+      "properties": {
+        "no_recipe_reason": {
+          "type": "string"
+        },
+        "option": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "no_recipe_reason",
+        "option"
+      ],
+      "type": "object",
+      "x-columns": [
+        "item_id",
+        "sort_order",
+        "option_set_id",
+        "option_id",
+        "no_recipe_reason"
+      ],
+      "x-table": "item_option_no_recipe_reasons"
+    },
     "ItemSource": {
       "additionalProperties": false,
       "properties": {
@@ -779,6 +803,12 @@
     "Socket": {
       "additionalProperties": false,
       "properties": {
+        "option_without_recipe": {
+          "items": {
+            "$ref": "#/$defs/ItemOptionNoRecipeReason"
+          },
+          "type": "array"
+        },
         "set": {
           "type": [
             "string",

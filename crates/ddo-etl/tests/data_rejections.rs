@@ -17,6 +17,368 @@ fn crafting_row_error(rows: &str) -> String {
 }
 
 #[test]
+fn recipe_upgrades_reject_missing_ambiguous_and_duplicate_socket_choices() {
+    for (item, option, repeated_socket, duplicate, expected) in [
+        ("Missing item", Some("+8 Constitution"), false, false, "unknown item \"Missing item\", expected"),
+        ("Acrobat's Ring", Some("+8 Constitution"), false, false, "has no such socket"),
+        (
+            "Celestial Emerald Ring",
+            Some("Unknown"),
+            false,
+            false,
+            "has no option \"Unknown\"; offers: \"+8 Constitution\"",
+        ),
+        ("Celestial Emerald Ring", None, false, false, "requires an option"),
+        ("Celestial Emerald Ring", Some("+8 Constitution"), true, false, "has option \"+8 Constitution\" 2 times"),
+        ("Celestial Emerald Ring", Some("+8 Constitution"), false, true, ": repeats [[upgrade]] 1"),
+    ] {
+        let error = fixture::data_build_error(|root| {
+            let path = input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
+            let option = option.map(|name| format!("option={name:?}\n")).unwrap_or_default();
+            let link = format!("\n[[recipe.upgrade]]\nitem={item:?}\n{option}");
+            fixture::append_to_file(path, link.repeat(if duplicate { 2 } else { 1 }));
+            if repeated_socket {
+                fixture::append_to_file(
+                    input_file(root, "packs/unsourced/gear/celestial-emerald-ring.toml"),
+                    "\n[[socket]]\nslot='crafting: nearly finished'\nset='Celestial Emerald Ring'\n",
+                );
+            }
+        });
+        assert!(error.contains("crafting.toml") && error.contains(expected), "{expected}: {error}");
+    }
+}
+
+#[test]
+fn every_wrong_upgrade_and_reason_row_is_reported_at_once() {
+    const SYSTEM: &str = "packs/shared/crafting/nearly-finished/crafting.toml";
+    const RING: &str = "packs/unsourced/gear/celestial-emerald-ring.toml";
+    const GREATAXE: &str = "packs/masterminds-of-sharn/quests/project-nemesis/gear/bazmorath-the-curator-of-decay.toml";
+    let error = fixture::data_build_error(|root| {
+        fixture::append_to_file(
+            input_file(root, SYSTEM),
+            "\n[[recipe]]\noption='Misspelled items'\ntier='any'\nrecipe_group='Nearly Finished'\n
+             [[recipe.upgrade]]\nitem=\"Fabricator's Gauntlet\"\noption=\"Fabricator's Ingenuity\"\n
+             [[recipe.upgrade]]\nitem='Celestial Emerald Rin'\noption='+8 Constitution'\n
+             [[recipe.item]]\nname='Celestial Emerald Rin'\n
+             [[recipe]]\noption='Misplaced choices'\ntier='any'\nrecipe_group='Nearly Finished'\n
+             [[recipe.upgrade]]\nitem='Celestial Emerald Ring'\noption='Unknown'\n
+             [[recipe.upgrade]]\nitem='Celestial Emerald Ring'\n
+             [[recipe.upgrade]]\nitem=\"Acrobat's Ring\"\noption='+8 Constitution'\n",
+        );
+        for (path, set) in [(RING, "Celestial Emerald Ring"), (GREATAXE, "Baz'Morath, the Curator of Decay")] {
+            let item = input_file(root, path);
+            let original = std::fs::read_to_string(&item).unwrap();
+            let socket = format!("slot = \"crafting: nearly finished\"\nset = \"{set}\"\n");
+            assert_eq!(original.matches(&socket).count(), 1);
+            let reason = "[[socket.option_without_recipe]]\noption='Lost choice'\nno_recipe_reason='Not known'\n";
+            std::fs::write(item, original.replace(&socket, &format!("{socket}{reason}"))).unwrap();
+        }
+    });
+    let ring = "\"Celestial Emerald Ring\" socket \"crafting: nearly finished\"";
+    let ring_offers = "offers: \"+8 Constitution\", \"+8 Strength\", \"+8 Wisdom\"";
+    for (path, location, problem) in [
+        (SYSTEM, "[[recipe]] 3: [[upgrade]] 1", "unknown item \"Fabricator's Gauntlet\", expected".to_string()),
+        (SYSTEM, "[[recipe]] 3: [[upgrade]] 1", "nearest: Fabricator's Gauntlets (".into()),
+        (SYSTEM, "[[recipe]] 3: [[upgrade]] 2", "unknown item \"Celestial Emerald Rin\", expected".into()),
+        (SYSTEM, "[[recipe]] 3: [[upgrade]] 2", "nearest: Celestial Emerald Ring (".into()),
+        (SYSTEM, "[[recipe]] 4: [[upgrade]] 1", format!("item {ring} has no option \"Unknown\"; {ring_offers}")),
+        (SYSTEM, "[[recipe]] 4: [[upgrade]] 2", format!("item {ring} requires an option; {ring_offers}")),
+        (
+            SYSTEM,
+            "[[recipe]] 4: [[upgrade]] 3",
+            "item \"Acrobat's Ring\" has no such socket \"crafting: nearly finished\"".into(),
+        ),
+        (
+            RING,
+            "[[socket]] 1: [[option_without_recipe]] 1",
+            format!("item {ring} has no option \"Lost choice\"; {ring_offers}"),
+        ),
+        (
+            GREATAXE,
+            "[[socket]] 1: [[option_without_recipe]] 1",
+            "has no option \"Lost choice\"; offers: \"Purple Augment Slot\"".into(),
+        ),
+    ] {
+        let row = format!("{path}: {location}: ");
+        let line = error.lines().find(|line| line.starts_with(&row)).unwrap_or_else(|| panic!("no {row}\n{error}"));
+        assert!(line.contains(&problem), "{line}\nlacks {problem}");
+        assert_eq!(line.matches(path).count(), 1, "{line}");
+    }
+    let unknown_item = |row: &str| {
+        let row = format!("{SYSTEM}: [[recipe]] 3: {row}: ");
+        error.lines().find_map(|line| line.strip_prefix(&row)).unwrap_or_else(|| panic!("no {row}\n{error}"))
+    };
+    assert_eq!(unknown_item("[[upgrade]] 2"), unknown_item("[[item]] 1"), "one report for one kind of mistake");
+    assert_eq!(error.lines().filter(|line| line.contains(".toml: [[")).count(), 8, "{error}");
+}
+
+const NEARLY_FINISHED: &str = "packs/shared/crafting/nearly-finished/crafting.toml";
+const RING: &str = "packs/unsourced/gear/celestial-emerald-ring.toml";
+const RING_SET: &str = "packs/shared/sockets/crafting-nearly-finished/celestial-emerald-ring.toml";
+const RING_SOCKET: &str = "slot = \"crafting: nearly finished\"\nset = \"Celestial Emerald Ring\"\n";
+const MISSPELLED_LINK: &str = "\n[[recipe]]\noption='Unrelated mistake'\ntier='any'\nrecipe_group='Nearly Finished'\n[[recipe.upgrade]]\nitem=\"Fabricator's Gauntlets\"\noption='Unknown'\n";
+const MISSPELLED_LINK_ERROR: &str = "packs/shared/crafting/nearly-finished/crafting.toml: [[recipe]] 3: [[upgrade]] 1: recipe \"Unrelated mistake\": item \"Fabricator's Gauntlets\" socket \"crafting: nearly finished\" has no option \"Unknown\"; offers: \"Fabricator's Ingenuity\"";
+
+fn replace_in_file(root: &std::path::Path, path: &str, original: &str, replacement: &str) {
+    let path = input_file(root, path);
+    let contents = std::fs::read_to_string(&path).unwrap();
+    assert_eq!(contents.matches(original).count(), 1, "{original}");
+    std::fs::write(path, contents.replace(original, replacement)).unwrap();
+}
+
+fn write_ring_set_variant(root: &std::path::Path, variant: &str) {
+    let contents = std::fs::read_to_string(input_file(root, RING_SET)).unwrap();
+    std::fs::write(
+        root.join(RING_SET.replace(".toml", &format!("-{variant}.toml"))),
+        format!("variant = {variant:?}\n{contents}"),
+    )
+    .unwrap();
+}
+
+fn listed_errors(error: &str) -> Vec<&str> {
+    error.lines().filter(|line| *line != "data validation failed:").collect()
+}
+
+#[test]
+fn a_reason_must_sit_under_its_own_socket_when_the_set_variant_is_left_out() {
+    let elsewhere = "option \"Fabricator's Ingenuity\" belongs to a different socket, [[socket]] 3";
+    let offers = "offers: \"+8 Constitution\", \"+8 Strength\", \"+8 Wisdom\", \"Fabricator's Ingenuity\"";
+    let unknown = |option: &str| {
+        format!(
+            "item \"Celestial Emerald Ring\" socket \"crafting: nearly finished\" has no option {option:?}; {offers}"
+        )
+    };
+    for (options, problems) in [
+        (vec!["Fabricator's Ingenuity"], vec![elsewhere.to_string()]),
+        (vec!["Lost choice", "Other lost choice"], vec![unknown("Lost choice"), unknown("Other lost choice")]),
+    ] {
+        let error = fixture::data_build_error(|root| {
+            write_ring_set_variant(root, "2");
+            std::fs::remove_file(input_file(root, RING_SET)).unwrap();
+            let reasons = options.iter().map(|option| {
+                format!("\n[[socket.option_without_recipe]]\noption = {option:?}\nno_recipe_reason = 'Not known'\n")
+            });
+            replace_in_file(root, RING, RING_SOCKET, &format!("{RING_SOCKET}{}", reasons.collect::<String>()));
+            fixture::append_to_file(
+                input_file(root, RING),
+                "\n[[socket]]\nslot = 'crafting: nearly finished'\nset = \"Fabricator's Gauntlets\"\n",
+            );
+        });
+        let expected = problems.iter().enumerate().map(|(position, problem)| {
+            format!("{RING}: [[socket]] 1: [[option_without_recipe]] {}: {problem}", position + 1)
+        });
+        assert_eq!(listed_errors(&error), expected.collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn a_socket_without_a_set_variant_names_the_plain_set_or_the_only_one() {
+    let plain_set_beside_a_variant = fixture::data_build_error(|root| write_ring_set_variant(root, "2"));
+    assert_eq!(plain_set_beside_a_variant, "");
+    let only_variant = fixture::data_build_error(|root| {
+        write_ring_set_variant(root, "2");
+        std::fs::remove_file(input_file(root, RING_SET)).unwrap();
+    });
+    assert_eq!(only_variant, "");
+    let two_variants = fixture::data_build_error(|root| {
+        write_ring_set_variant(root, "2");
+        write_ring_set_variant(root, "3");
+        std::fs::remove_file(input_file(root, RING_SET)).unwrap();
+        fixture::append_to_file(input_file(root, NEARLY_FINISHED), MISSPELLED_LINK);
+    });
+    assert_eq!(
+        listed_errors(&two_variants),
+        [
+            &format!("{RING}: [[socket]] 1: socket option set \"Celestial Emerald Ring\" on \"crafting: nearly finished\" matched 2 rows: [Some(\"2\"), Some(\"3\")]; specify set_variant when ambiguous"),
+            MISSPELLED_LINK_ERROR
+        ]
+    );
+}
+
+#[test]
+fn a_socket_whose_set_does_not_fit_is_reported_without_judging_its_rows() {
+    for (socket, problem) in [
+        (
+            "slot = \"crafting: nearly finished\"\nset = \"Celestial Emerald Ring\"\nset_variant = \"9\"\n",
+            "socket option set \"Celestial Emerald Ring\" on \"crafting: nearly finished\" with set_variant \"9\" matched 0 rows",
+        ),
+        (
+            "slot = \"crafting: nearly finished\"\nset = \"Test Cannith Crafted Ring\"\n",
+            "socket option set \"Test Cannith Crafted Ring\" on \"crafting: nearly finished\" matched 0 rows",
+        ),
+        (
+            "slot = \"crafting: nearly finished\"\nset_variant = \"9\"\n",
+            "socket set_variant requires set",
+        ),
+    ] {
+        let error = fixture::data_build_error(|root| {
+            replace_in_file(root, RING, RING_SOCKET, socket);
+            fixture::append_to_file(input_file(root, NEARLY_FINISHED), MISSPELLED_LINK);
+        });
+        assert_eq!(listed_errors(&error), [&format!("{RING}: [[socket]] 1: {problem}"), MISSPELLED_LINK_ERROR]);
+    }
+}
+
+#[test]
+fn an_unknown_set_reads_like_any_other_unknown_reference() {
+    let error = fixture::data_build_error(|root| {
+        replace_in_file(root, RING, "set = \"Celestial Emerald Ring\"", "set = \"celestial emerald ring\"");
+        fixture::append_to_file(input_file(root, NEARLY_FINISHED), MISSPELLED_LINK);
+    });
+    let errors = listed_errors(&error);
+    assert_eq!(errors.len(), 2, "{error}");
+    let unknown_set = format!("{RING}: [[socket]] 1: unknown socket option set \"celestial emerald ring\", expected {RING_SET}; nearest: Celestial Emerald Ring ({RING_SET}), ");
+    assert!(errors[0].starts_with(&unknown_set), "{error}");
+    assert_eq!(errors[1], MISSPELLED_LINK_ERROR);
+}
+
+#[test]
+fn an_unknown_set_on_a_socket_without_a_slot_still_lists_every_error() {
+    let error = fixture::data_build_error(|root| {
+        replace_in_file(root, RING, RING_SOCKET, "set = \"celestial emerald ring\"\n");
+        fixture::append_to_file(input_file(root, NEARLY_FINISHED), MISSPELLED_LINK);
+    });
+    for expected in [
+        "Item has invalid fields: socket[0].slot",
+        "unknown socket option set \"celestial emerald ring\", expected packs/shared/sockets/<label>/celestial-emerald-ring.toml; nearest: Celestial Emerald Ring",
+        MISSPELLED_LINK_ERROR,
+    ] {
+        assert!(error.contains(expected), "{expected}\n{error}");
+    }
+}
+
+#[test]
+fn a_repeated_file_is_reported_without_judging_the_rows_it_spoils() {
+    for (original, copy, slug) in [
+        (RING, "packs/general/gear/celestial-emerald-ring.toml", "items slug \"celestial-emerald-ring\""),
+        (
+            RING_SET,
+            "packs/general/sockets/crafting-nearly-finished/celestial-emerald-ring.toml",
+            "socket_option_sets slug \"crafting-nearly-finished-celestial-emerald-ring\"",
+        ),
+    ] {
+        let error = fixture::data_build_error(|root| {
+            let contents = std::fs::read_to_string(input_file(root, original)).unwrap();
+            let copy = root.join(copy);
+            std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+            std::fs::write(copy, contents.replace("name = \"+8 ", "name = \"+9 ")).unwrap();
+            fixture::append_to_file(input_file(root, NEARLY_FINISHED), MISSPELLED_LINK);
+        });
+        assert_eq!(
+            listed_errors(&error),
+            [&format!("{original}: duplicate {slug} (also in {copy})"), MISSPELLED_LINK_ERROR]
+        );
+    }
+}
+
+#[test]
+fn rows_waiting_on_another_mistake_are_silent_only_beside_its_report() {
+    type Edit = fn(&std::path::Path);
+    let cases: [(Edit, &str); 4] = [
+        (
+            |root| replace_in_file(root, NEARLY_FINISHED, "option = \"Choose Constitution\"\ntier = \"legendary\"\nrecipe_group = \"Nearly Finished\"", "option = \"Choose Constitution\"\ntier = \"legendary\"\nrecipe_group = \"Nearly Finishd\""),
+            "packs/shared/crafting/nearly-finished/crafting.toml: [[recipe]] 2: recipe group \"Nearly Finishd\" matched 0 rows; nearest: Nearly Finished, ",
+        ),
+        (
+            |root| replace_in_file(root, RING_SET, "min_level = 15\n\n[[option.effect]]\nbonus_type = \"Enhancement\"\neffect = \"Constitution\"", "minimum = 15\n\n[[option.effect]]\nbonus_type = \"Enhancement\"\neffect = \"Constitution\""),
+            "<data>/packs/shared/sockets/crafting-nearly-finished/celestial-emerald-ring.toml: ",
+        ),
+        (
+            |root| replace_in_file(root, RING, "minimum_level = 15", "minimum_levl = 15"),
+            "<data>/packs/unsourced/gear/celestial-emerald-ring.toml: ",
+        ),
+        (
+            |root| replace_in_file(root, RING_SET, "label = \"crafting: nearly finished\"", "label = \"crafting: nearly finishd\""),
+            "packs/shared/sockets/crafting-nearly-finished/celestial-emerald-ring.toml: ",
+        ),
+    ];
+    for (break_one_thing, reported) in cases {
+        let error = fixture::data_build_error(|root| {
+            break_one_thing(root);
+            fixture::append_to_file(input_file(root, NEARLY_FINISHED), MISSPELLED_LINK);
+        });
+        assert!(error.contains(reported), "{reported}\n{error}");
+        assert!(error.contains(MISSPELLED_LINK_ERROR), "{error}");
+        assert!(!error.contains("socket \"crafting: nearly finished\" has no option \"+8"), "{error}");
+        assert!(!error.contains("\"Celestial Emerald Ring\" has no such socket"), "{error}");
+        assert!(!error.contains("matched 0 rows\n"), "{error}");
+    }
+}
+
+#[test]
+fn a_repeated_recipe_group_is_reported_once_without_judging_its_recipes() {
+    let error = fixture::data_build_error(|root| {
+        replace_in_file(
+            root,
+            NEARLY_FINISHED,
+            "[[recipe_group]]\nname = \"Almost There\"\n",
+            "[[recipe_group]]\nname = \"Nearly Finished\"\n",
+        );
+    });
+    assert_eq!(
+        listed_errors(&error),
+        [format!("{NEARLY_FINISHED}: [[recipe_group]] 2: recipe group \"Nearly Finished\" repeats [[recipe_group]] 1")]
+    );
+}
+
+#[test]
+fn recipe_upgrades_accept_a_socket_without_a_set_and_disambiguate_by_option() {
+    for option in [None, Some("+8 Constitution")] {
+        let error = fixture::data_build_error(|root| {
+            fixture::append_to_file(
+                input_file(root, "packs/unsourced/gear/celestial-emerald-ring.toml"),
+                "\n[[socket]]\nslot='crafting: nearly finished'\n",
+            );
+            let option = option.map(|name| format!("option={name:?}\n")).unwrap_or_default();
+            fixture::append_to_file(
+                input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml"),
+                format!("\n[[recipe.upgrade]]\nitem='Celestial Emerald Ring'\n{option}"),
+            );
+        });
+        assert!(error.is_empty(), "{error}");
+    }
+}
+
+#[test]
+fn an_upgrade_without_an_option_is_rejected_when_two_sockets_have_none() {
+    let error = fixture::data_build_error(|root| {
+        fixture::append_to_file(
+            input_file(root, "packs/free-to-play/gear/acrobats-ring.toml"),
+            "\n[[socket]]\nslot='crafting: nearly finished'\n\n[[socket]]\nslot='crafting: nearly finished'\n",
+        );
+        fixture::append_to_file(
+            input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml"),
+            "\n[[recipe]]\noption='Placement test'\ntier='any'\nrecipe_group='Nearly Finished'\n[[recipe.upgrade]]\nitem=\"Acrobat's Ring\"\n",
+        );
+    });
+    let expected =
+        "item \"Acrobat's Ring\" has 2 sockets \"crafting: nearly finished\" and no options to tell them apart";
+    assert!(error.contains(expected), "{error}");
+}
+
+#[test]
+fn option_no_recipe_reasons_require_a_known_option_and_nonblank_text() {
+    for (option, reason, expected) in
+        [("Unknown", "Not known", "offers"), ("+8 Constitution", "  ", "CHECK constraint")]
+    {
+        let error = fixture::data_build_error(|root| {
+            let path = input_file(root, "packs/unsourced/gear/celestial-emerald-ring.toml");
+            let original = std::fs::read_to_string(&path).unwrap();
+            std::fs::write(path,original.replace("set = \"Celestial Emerald Ring\"", &format!("set = \"Celestial Emerald Ring\"\n[[socket.option_without_recipe]]\noption={option:?}\nno_recipe_reason={reason:?}"))).unwrap();
+        });
+        assert!(error.contains("celestial-emerald-ring.toml") && error.contains(expected), "{error}");
+    }
+}
+
+#[test]
+fn a_reason_cannot_move_from_its_authored_socket_to_another_matching_label() {
+    let error = fixture::data_build_error(|root| {
+        fixture::append_to_file(input_file(root,"packs/unsourced/gear/celestial-emerald-ring.toml"),"\n[[socket]]\nslot='crafting: nearly finished'\n[[socket.option_without_recipe]]\noption='+8 Constitution'\nno_recipe_reason='Not known'\n");
+    });
+    assert!(error.contains("belongs to a different socket"), "{error}");
+}
+
+#[test]
 fn item_rule_files_reject_invalid_conditions() {
     let path = "packs/shared/item-rules/fixture-attuned-weapons.toml";
     for (condition, expected) in [

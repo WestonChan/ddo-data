@@ -1,7 +1,7 @@
 mod catalog;
 pub use catalog::find;
 pub(super) use catalog::nearest_names;
-pub(super) use catalog::Catalog;
+pub(super) use catalog::{Catalog, ReferringSocket};
 
 use super::kinds::*;
 use anyhow::{ensure, Context, Result};
@@ -529,6 +529,9 @@ declared_records! {
     super::kinds::crafting_system::CraftingSystemRecipeAugment,
     super::kinds::crafting_system::CraftingSystemRecipeItem,
     super::kinds::crafting_system::CraftingSystemRecipeSetOption,
+    super::kinds::crafting_system::CraftingSystemRecipeUpgrade,
+    super::kinds::crafting_system::CraftingRecipeUpgradeOption,
+    super::kinds::item::ItemOptionNoRecipeReason,
     super::kinds::crafting_system::CraftingSystemRecipeIngredient,
     super::kinds::crafting_system::CraftingSystemFamily,
     super::kinds::crafting_system::CraftingSystemRecipe,
@@ -1421,7 +1424,8 @@ mod tests {
             assert_eq!(property_name, declared, "a file array mirroring {table} must be named {declared}");
             let merged_array = crate::delta::TABLE_MERGES.iter().find(|(merged, _)| merged == table).and_then(
                 |(_, merge)| match merge {
-                    crate::delta::TableMerge::Array { array, .. }
+                    crate::delta::TableMerge::SocketLink { array, .. }
+                    | crate::delta::TableMerge::Array { array, .. }
                     | crate::delta::TableMerge::ArrayOwnedByOneOf { array, .. }
                     | crate::delta::TableMerge::Corrections { array } => Some(*array),
                     _ => None,
