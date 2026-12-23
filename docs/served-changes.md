@@ -1,5 +1,17 @@
 # V9 data files served changes
 
+## A bonus filter accepts names containing a colon (2026-12-22)
+
+This closes WestonChan/ddo-data#131.
+
+**What a consumer has to handle:**
+
+- A `bonus` value is tried as a whole effect name, slug, alias or tier-group name before it is read as `Stat:Type`. The 11 effect names containing a colon and the alias `Reaper Enchantment: Power` now return 200 instead of 400, including `bonus=Feat: Mobility`.
+- This applies to `/v1/items`, `/v1/augments`, `/v1/random-effects`, `/v1/crafting-systems/{slug}/options` and `/v1/crafting-systems/{slug}/augments`.
+- Typed values such as `Strength:Enhancement` and `Constitution:Insightful` are unchanged when the whole value matches no name. Rejections still return 400 with `unknown bonus "<whole trimmed value>"` and nothing after the closing quote.
+
+No schema or data change.
+
 ## Eleven items offer their crafting upgrade (2026-12-22)
 
 This closes WestonChan/ddo-data#128. These items had a crafting slot with no options, or a slot of the wrong kind. The schema and the response shapes do not change.

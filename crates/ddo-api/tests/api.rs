@@ -1785,16 +1785,110 @@ async fn effect_filter_matches_families_ladders_and_typed_stats() {
     assert!(unknown_slot["error"].as_str().unwrap().contains("slot"));
 }
 
+const BONUS_FILTER_ROUTES: [&str; 5] = [
+    "/v1/items",
+    "/v1/augments",
+    "/v1/random-effects",
+    "/v1/crafting-systems/nearly-finished/options",
+    "/v1/crafting-systems/nearly-finished/augments",
+];
+
+#[tokio::test]
+async fn bonus_filter_routes_match_openapi() {
+    let (status, _, spec) = get("/v1/openapi.json").await;
+    assert_eq!(status, StatusCode::OK);
+    let declared_routes = spec["paths"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .filter(|(_, route)| {
+            route["get"]["parameters"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .any(|parameter| parameter["in"] == "query" && parameter["name"] == "bonus")
+        })
+        .map(|(path, _)| path.replace("{slug}", "nearly-finished"))
+        .collect::<std::collections::BTreeSet<_>>();
+    let tested_routes = BONUS_FILTER_ROUTES.into_iter().map(str::to_owned).collect();
+    assert_eq!(declared_routes, tested_routes);
+}
+
+#[tokio::test]
+async fn bonus_filter_accepts_every_served_name_with_a_colon_on_every_route() {
+    let state = AppState::open(authored_db_path()).unwrap();
+    let (status, _, catalogue) = get_from(state.clone(), "/v1/effects?q=%3A&limit=10000").await;
+    assert_eq!(status, StatusCode::OK, "{catalogue}");
+    let effects = catalogue["effects"].as_array().unwrap();
+    assert_eq!(catalogue["total"].as_u64().unwrap(), effects.len() as u64);
+    let colon_names = effects
+        .iter()
+        .flat_map(|effect| {
+            ["name", "matched_alias"].into_iter().filter_map(move |field| {
+                effect[field].as_str().filter(|name| name.contains(':')).map(|name| (effect, field, name))
+            })
+        })
+        .collect::<Vec<_>>();
+    assert!(!colon_names.is_empty());
+    let mut mismatches = Vec::new();
+    for (effect, field, name) in colon_names {
+        let query = serde_urlencoded::to_string([("bonus", name)]).unwrap();
+        for route in BONUS_FILTER_ROUTES {
+            let path = format!("{route}?{query}");
+            let (status, _, page) = get_from(state.clone(), &path).await;
+            if status != StatusCode::OK {
+                mismatches.push(format!("{path}: expected 200, got {status} {page}"));
+            } else if route == "/v1/items" && effect["kind"] == "effect" && field == "name" {
+                assert_eq!(page["total"], effect["item_count"], "{path}");
+            }
+        }
+    }
+    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
+}
+
+#[tokio::test]
+async fn bonus_filter_whole_names_take_precedence_over_typed_stats() {
+    let mut mismatches = Vec::new();
+    for (label, files, effect_name) in [
+        (
+            "effect",
+            &[
+                (
+                    "effects/strength-enhancement.toml",
+                    "name = 'Strength:Enhancement'\nverbose_name_template = 'Strength:Enhancement'\n",
+                ),
+            ][..],
+            "Strength:Enhancement",
+        ),
+        (
+            "tier-group",
+            &[
+                ("effects/tiers/strength-enhancement.toml", "name = 'Strength:Enhancement'\n"),
+                ("effects/colon-precedence.toml", "name = 'Colon Precedence'\nverbose_name_template = 'Colon Precedence'\ntier_group = 'Strength:Enhancement'\ntier = 1\n"),
+            ][..],
+            "Colon Precedence",
+        ),
+    ] {
+        let state = fixture_state_with_data_edits(&format!("bonus-colon-{label}"), |root| {
+            for (relative_path, contents) in files {
+                std::fs::write(root.join(relative_path), contents).unwrap();
+            }
+            let item_path = input_file(root, "packs/shared/gear/alabaster-of-the-twelve.toml");
+            let item = std::fs::read_to_string(&item_path).unwrap();
+            std::fs::write(item_path, format!("{item}\n[[effect]]\nname = '{effect_name}'\n")).unwrap();
+        });
+        let (status, _, page) = get_from(state, "/v1/items?bonus=Strength%3AEnhancement&limit=10000").await;
+        if status != StatusCode::OK || page["total"] != 1 || item_names(&page) != ["Alabaster of the Twelve"] {
+            mismatches.push(format!("{label}: expected only Alabaster of the Twelve, got {status} {page}"));
+        }
+    }
+    assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
+}
+
 #[tokio::test]
 async fn bonus_filter_rejections_echo_the_whole_trimmed_value_on_every_route() {
     let mut mismatches = Vec::new();
-    for route in [
-        "/v1/items",
-        "/v1/augments",
-        "/v1/random-effects",
-        "/v1/crafting-systems/nearly-finished/options",
-        "/v1/crafting-systems/nearly-finished/augments",
-    ] {
+    for route in BONUS_FILTER_ROUTES {
         for (encoded_bonus, expected_error) in [
             ("Strength%3ANotAType", r#"unknown bonus "Strength:NotAType""#),
             ("%20Strength%3ANotAType%20", r#"unknown bonus "Strength:NotAType""#),

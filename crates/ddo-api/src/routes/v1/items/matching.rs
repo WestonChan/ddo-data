@@ -122,8 +122,24 @@ pub(super) struct EffectMatch {
 impl EffectMatch {
     fn resolve(db: &Connection, name: &str) -> Result<Self, ApiError> {
         let unknown_bonus = || ApiError::BadRequest(format!("unknown bonus {name:?}"));
-        let (stat_name, type_name) = name.split_once(':').map_or((name, None), |(stat, kind)| (stat, Some(kind)));
-        let resolved = resolve_effect_name(db, stat_name)?;
+        let whole_effect = resolve_effect_name(db, name)?;
+        let mut statement = db.prepare_cached(
+            "SELECT e.id FROM effects e JOIN effect_tier_groups tg ON tg.id = e.tier_group_id WHERE tg.name = ?1",
+        )?;
+        let tier_group_effect_ids =
+            statement.query_map([name], |row| row.get::<_, i64>(0))?.collect::<Result<Vec<_>, _>>()?;
+        let (resolved, type_name, family_ids) = if whole_effect.is_some() || !tier_group_effect_ids.is_empty() {
+            let mut family_ids = tier_group_effect_ids;
+            if let Some(effect) = &whole_effect {
+                family_ids.push(effect.effect_id);
+            }
+            family_ids.sort_unstable();
+            family_ids.dedup();
+            (whole_effect, None, family_ids)
+        } else {
+            let (stat_name, type_name) = name.split_once(':').ok_or_else(unknown_bonus)?;
+            (resolve_effect_name(db, stat_name)?, Some(type_name), Vec::new())
+        };
         let (stat_id, group_id) = match &resolved {
             Some(effect) => db.query_row(
                 "SELECT CASE WHEN is_stat THEN id END, CASE WHEN is_group THEN id END FROM effects WHERE id = ?1",
@@ -145,23 +161,6 @@ impl EffectMatch {
             }
             None => None,
         };
-        let family_ids = if type_name.is_none() {
-            let mut statement = db.prepare_cached(
-                "SELECT e.id FROM effects e JOIN effect_tier_groups tg ON tg.id = e.tier_group_id WHERE tg.name = ?1",
-            )?;
-            let mut ids = statement.query_map([name], |row| row.get::<_, i64>(0))?.collect::<Result<Vec<_>, _>>()?;
-            if let Some(effect) = resolved {
-                ids.push(effect.effect_id);
-            }
-            ids.sort_unstable();
-            ids.dedup();
-            ids
-        } else {
-            Vec::new()
-        };
-        if stat_id.is_none() && family_ids.is_empty() {
-            return Err(unknown_bonus());
-        }
         Ok(Self { stat_id, group_id, type_id, family_ids })
     }
 
