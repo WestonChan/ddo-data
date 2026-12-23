@@ -25,11 +25,20 @@ value = 47
 
 [[effect]]
 name = "Void Lore"
+alias = "Negative Lore"
 bonus_type = "Insight"
 value = 9
 
 [[effect]]
 name = "Sinister Chill"
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "alias"
+reason = "The item's screenshot (https://images.ddowiki.com/Stygian_Wrath.png) prints this line as Insightful Negative Lore +9%; the typed list says Void Lore."
+url = "https://ddowiki.com/page/Item:Stygian_Wrath"
+read = "2026-12-22"
+qualifier = "Void Lore / Insight"
 
 [[ddobuilder_correction]]
 kind = "item_socket"

@@ -1,5 +1,15 @@
 # V9 data files served changes
 
+## Five values follow the items' screenshots (2026-12-23)
+
+This closes WestonChan/ddo-data#132. The schema and the response shapes do not change.
+
+- **Regalia of the Phoenix:** Fire Lore goes from 3 to 13.
+- **Gloves of Titan's Grip:** the Titan's Grip clickie recharges 1 charge per day, not 3. Its `modifiers[]` amounts go from `[18, 3, 3]` to `[18, 3, 1]`.
+- **Stormreaver's Napkin:** Spell Focus I goes from 25 to 1.
+- **Stygian Wrath and Legendary Stygian Wrath:** the lore line reads "Insightful Negative Lore", not "Insightful Void Lore". The effect is still Void Lore, at 9% and 13%.
+- **Sinister Chill:** the description says a Negative, Poison, or Cold spell, not a Negative or Cold spell. Four items carry it: both versions of Stygian Wrath and of Cuffs of the Forbidden.
+
 ## Spell Focus I on four items and two descriptions are corrected (2026-12-23)
 
 **What a consumer has to handle:**

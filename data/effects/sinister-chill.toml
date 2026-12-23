@@ -1,3 +1,11 @@
 name = "Sinister Chill"
-description_template = "Whenever you cast a Negative or Cold spell, you gain +50 Temporary Spell Points that last for 30 seconds. This can only trigger once every 45 seconds."
+description_template = "Whenever you cast a Negative, Poison, or Cold spell, you gain +50 Temporary Spell Points that last for 30 seconds. This can only trigger once every 45 seconds."
 verbose_name_template = "Sinister Chill"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "Whenever you cast a Negative or Cold spell, you gain +50 Temporary Spell Points that last for 30 seconds. This can only trigger once every 45 seconds."
+reason = "The screenshots of all four items with this effect (Stygian Wrath and Cuffs of the Forbidden, each with its Legendary version) name Poison spells too, for example https://images.ddowiki.com/Stygian_Wrath.png; the wiki's typed tooltip leaves Poison out."
+url = "https://ddowiki.com/page/Item:Stygian_Wrath"
+read = "2026-12-22"

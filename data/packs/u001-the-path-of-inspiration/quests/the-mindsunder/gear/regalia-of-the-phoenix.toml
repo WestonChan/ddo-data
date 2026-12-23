@@ -35,7 +35,7 @@ value = 78
 [[effect]]
 name = "Fire Lore"
 bonus_type = "Equipment"
-value = 3
+value = 13
 
 [[effect]]
 name = "Feather Falling"
@@ -53,6 +53,15 @@ amounts = [
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Greater Inferno"]
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 3
+reason = "The base item's screenshot (https://images.ddowiki.com/Regalia_of_the_Phoenix.png) shows Fire Lore III as a +13% Equipment bonus; his 3 is the rank numeral."
+url = "https://ddowiki.com/page/Item:Regalia_of_the_Phoenix"
+read = "2026-12-22"
+qualifier = 'effect "Fire Lore"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"

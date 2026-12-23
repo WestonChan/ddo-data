@@ -19,7 +19,16 @@ value = 6
 [[effect]]
 name = "Spell Focus I"
 bonus_type = "Equipment"
-value = 25
+value = 1
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 25
+reason = "The base item's screenshot (https://images.ddowiki.com/Stormreaver%27s_Napkin.png) shows Spell Focus I as a +1 Equipment bonus to all spell DCs, and the typed list agrees."
+url = "https://ddowiki.com/page/Item:Stormreaver%27s_Napkin"
+read = "2026-12-22"
+qualifier = 'effect "Spell Focus I"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"

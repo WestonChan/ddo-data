@@ -7,6 +7,12 @@ material = "Gold"
 minimum_level = 18
 slot = "Hands"
 
+[[citation]]
+field = "modifier"
+url = "https://ddowiki.com/page/Item:Gloves_of_Titan%27s_Grip"
+read = "2026-12-22"
+note = "The three SLA amounts for Titan's Grip are caster level, charges and recharges per day: the screenshot (https://images.ddowiki.com/Gloves_of_Titan%27s_Grip.png) reads Caster Level: 18 and 3 / 3 Charges (Recharged/Day: 1), and the typed list agrees. Maetrim's row gives [18, 3, 3]."
+
 [[clickie]]
 name = "Titan's Grip"
 clickie = "Titan's Grip"
@@ -24,7 +30,7 @@ amount_type = "SLA"
 amounts = [
     18,
     3,
-    3,
+    1,
 ]
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
