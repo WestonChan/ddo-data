@@ -4123,3 +4123,34 @@ fn full_data_without_its_recipe_links_or_without_its_reasons_fails() {
         assert_eq!(report.failed_hard_check_names(), failed_checks);
     }
 }
+
+#[test]
+fn authored_items_gain_only_the_slots_their_own_upgrades_add() {
+    let db = Connection::open(authored_db_built_once()).unwrap();
+    let gained = |item: &str| {
+        db.prepare(
+            "SELECT slot.label FROM item_reachable_slot_types reachable
+             JOIN items item ON item.id = reachable.item_id
+             JOIN augment_slot_types slot ON slot.id = reachable.slot_id
+             WHERE item.slug = ?1 AND slot.family = 'standard' AND NOT EXISTS (
+                 SELECT 1 FROM item_augment_slots own WHERE own.item_id = item.id AND own.slot_id = slot.id)
+             ORDER BY slot.label",
+        )
+        .unwrap()
+        .query_map([item], |row| row.get::<_, String>(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap()
+    };
+    for (item, slots) in [
+        ("lantern-ring", vec!["green"]),
+        ("libram-of-silver-magic", vec!["orange"]),
+        ("the-eclipse-itself", vec!["orange", "purple"]),
+        ("constellation-cursed-blade", vec!["purple"]),
+        ("agony-the-knife-in-the-dark", vec!["red"]),
+        ("titan-control-matrix", vec![]),
+        ("tinkers-gloves", vec![]),
+    ] {
+        assert_eq!(gained(item), slots, "{item}");
+    }
+}

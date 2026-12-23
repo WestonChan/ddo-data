@@ -103,6 +103,34 @@ fn reachable_slot_types_follow_every_grant_path_without_crossing_option_sets() {
     assert_eq!(rows, (1..=6).map(|slot| (1, slot)).collect::<Vec<_>>());
 }
 
+#[test]
+fn a_shared_steps_recipe_grants_its_slot_only_to_the_items_it_upgrades() {
+    let db = slot_classification_fixture();
+    db.execute_batch(
+        "DELETE FROM crafting_recipe_augments;
+         INSERT INTO items(id,slug,name,slot_id,item_category,wiki_url,is_legacy)
+           VALUES(3,'peer','Peer',1,'Weapon','https://ddowiki.com/page/Peer',0);
+         DELETE FROM item_augment_slots WHERE item_id=1;
+         INSERT INTO item_augment_slots VALUES(1,0,2,NULL),(3,0,2,NULL);",
+    )
+    .unwrap();
+    let items_gaining_the_slot = || {
+        db.prepare("SELECT item_id FROM item_reachable_slot_types WHERE slot_id=1 ORDER BY item_id")
+            .unwrap()
+            .query_map([], |row| row.get::<_, i64>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap()
+    };
+    assert_eq!(items_gaining_the_slot(), [1, 3], "a step's only recipe upgrades every item carrying the slot");
+    db.execute("INSERT INTO crafting_recipes(id,system_id,tier,recipe_group_id,option,sort_order) VALUES(2,1,'any',1,'Other recipe',1)", []).unwrap();
+    assert!(items_gaining_the_slot().is_empty(), "no item is named by the recipe that adds the slot");
+    db.execute("INSERT INTO crafting_recipe_upgrades VALUES(1,1,2,1,0),(2,1,2,3,0)", []).unwrap();
+    assert_eq!(items_gaining_the_slot(), [1]);
+    db.execute("INSERT INTO crafting_recipe_augments VALUES(1,1,0)", []).unwrap();
+    assert_eq!(items_gaining_the_slot(), [1, 3], "an augment fits every item carrying the slot");
+}
+
 fn slot_classification_fixture() -> Connection {
     let db = fresh_db();
     db.execute_batch(

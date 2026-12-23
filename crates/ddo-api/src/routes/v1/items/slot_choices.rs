@@ -575,10 +575,15 @@ mod tests {
                     "SELECT recipe.grants_slot_id FROM crafting_recipes recipe
                  WHERE recipe.grants_slot_id IS NOT NULL AND recipe.recipe_group_id IN (
                      SELECT id FROM crafting_recipe_groups WHERE slot_id=?1
-                     UNION SELECT recipe_group_id FROM crafting_socket_mirrors WHERE mirror_id=?1)",
+                     UNION SELECT recipe_group_id FROM crafting_socket_mirrors WHERE mirror_id=?1)
+                   AND ((SELECT COUNT(*) FROM crafting_recipes sibling
+                         WHERE sibling.recipe_group_id=recipe.recipe_group_id)=1
+                     OR EXISTS (SELECT 1 FROM crafting_recipe_augments made WHERE made.recipe_id=recipe.id)
+                     OR EXISTS (SELECT 1 FROM crafting_recipe_upgrades upgrade
+                                WHERE upgrade.recipe_id=recipe.id AND upgrade.item_id=?2))",
                 )
                 .unwrap()
-                .query_map([slot], |row| row.get::<_, i64>(0))
+                .query_map([slot, item], |row| row.get::<_, i64>(0))
                 .unwrap()
                 .collect::<rusqlite::Result<Vec<_>>>()
                 .unwrap(),

@@ -1884,27 +1884,32 @@ CREATE VIEW IF NOT EXISTS item_reachable_slot_types (item_id, slot_id) AS
 WITH RECURSIVE group_slots(recipe_group_id, slot_id) AS (
     SELECT id,slot_id FROM crafting_recipe_groups WHERE slot_id IS NOT NULL
     UNION SELECT recipe_group_id,mirror_id FROM crafting_socket_mirrors
-), grants(slot_id, option_set_id, granted_slot_id) AS (
-    SELECT fits.slot_id,NULL,grant.slot_id
+), grants(slot_id, option_set_id, item_id, granted_slot_id) AS (
+    SELECT fits.slot_id,NULL,NULL,grant.slot_id
     FROM augment_slots fits JOIN augment_socket_grants grant USING(augment_id)
     JOIN slot_type_kinds kind ON kind.slot_id=fits.slot_id
     WHERE kind.kind IN ('augment_socket','crafting_slot')
     UNION
-    SELECT pool.slot_id,pool.id,grant.slot_id FROM socket_option_sets pool
+    SELECT pool.slot_id,pool.id,NULL,grant.slot_id FROM socket_option_sets pool
     JOIN socket_options choice ON choice.set_id=pool.id
     JOIN socket_option_grants grant ON grant.option_id=choice.id
     JOIN slot_type_kinds kind ON kind.slot_id=pool.slot_id
     WHERE kind.kind IN ('crafting_slot','random_effect')
     UNION
-    SELECT recipe_group.slot_id,NULL,grant.slot_id FROM crafting_recipe_groups recipe_group
+    SELECT recipe_group.slot_id,NULL,NULL,grant.slot_id FROM crafting_recipe_groups recipe_group
     JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.id
     JOIN crafting_recipe_augments yielded ON yielded.recipe_id=recipe.id
     JOIN augment_socket_grants grant ON grant.augment_id=yielded.augment_id
     WHERE recipe_group.slot_id IS NOT NULL
     UNION
-    SELECT recipe_group.slot_id,NULL,recipe.grants_slot_id FROM group_slots recipe_group
+    SELECT recipe_group.slot_id,NULL,NULL,recipe.grants_slot_id FROM group_slots recipe_group
     JOIN crafting_recipes recipe ON recipe.recipe_group_id=recipe_group.recipe_group_id
-    WHERE recipe_group.slot_id IS NOT NULL AND recipe.grants_slot_id IS NOT NULL
+    WHERE recipe.grants_slot_id IS NOT NULL AND recipe.id IN (
+        SELECT recipe_id FROM crafting_lone_recipes UNION SELECT recipe_id FROM crafting_recipe_augments)
+    UNION
+    SELECT upgrade.slot_id,NULL,upgrade.item_id,recipe.grants_slot_id FROM crafting_recipe_upgrades upgrade
+    JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id
+    WHERE recipe.grants_slot_id IS NOT NULL
 ), reachable(item_id, slot_id, option_set_id) AS (
     SELECT socket.item_id,socket.slot_id,socket.option_set_id
     FROM item_augment_slots socket JOIN items item ON item.id=socket.item_id WHERE NOT item.is_legacy
@@ -1912,6 +1917,7 @@ WITH RECURSIVE group_slots(recipe_group_id, slot_id) AS (
     SELECT reachable.item_id,grant.granted_slot_id,NULL FROM reachable
     JOIN grants grant ON grant.slot_id=reachable.slot_id
       AND (grant.option_set_id IS NULL OR grant.option_set_id=reachable.option_set_id)
+      AND (grant.item_id IS NULL OR grant.item_id=reachable.item_id)
 )
 SELECT DISTINCT item_id,slot_id FROM reachable;
 
