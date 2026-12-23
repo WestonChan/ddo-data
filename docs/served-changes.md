@@ -1,5 +1,37 @@
 # V9 data files served changes
 
+## A crafting choice serves its own item's recipe, or a reason (2026-12-23)
+
+This is the data part of WestonChan/ddo-data#112. The schema goes from 52 to 53.
+
+Items often share one set of choices, and a recipe used to link to the set. A choice therefore listed the recipes of every item sharing the set, or none. A recipe now links to one item's own choice.
+
+**What a consumer has to handle:**
+
+- **An option's `crafting[]` holds one item's recipes.** Item detail serves the recipes for that item only. Of the 591 choices that current items have in recipe groups with several recipes, 564 serve exactly one recipe and 27 serve a reason.
+  - 300 choices that listed no recipe now list theirs: Nearly Finished 167, Mikrom Sum 69, Stormreaver Monument 36, Fountain of Necrotic Might 13, Suppressed Power 9, Zhentarim Attuned 6.
+  - 128 Vaults of the Artificers choices drop from four or six recipes to their own, and 3 Crystal Cove choices from two to one.
+- **New `no_recipe_reasons[]` on every option,** as `{ item: { id, slug, name }, no_recipe_reason }`. It is empty where a recipe is known, and an item's choice never has both. The 27 are the choices of the eight Legendary Artificer items and Titan Control Matrix.
+- **New `upgrades_items[]` on recipes,** as `{ id, slug, name }`: on an option, the items this recipe makes the choice on; on the `recipes[]` of a crafting system or an augment slot type, every item the recipe upgrades.
+- **A recipe's `set_options[]` lists the choices it makes.** 303 recipes that listed none now do.
+- **New repeatable `item` filter** on `/v1/crafting-systems/{slug}/options`, `/v1/random-effects` and `/v1/socket-option-sets/{slug}`.
+  - With `item`, options serve the same recipes and reasons as that item's detail. The first two routes list only the options that item carries; a set's page still lists every option of the set.
+  - Without it, they serve every carrier's, each naming its items, so `crafting[]` is not one item's cost.
+  - An unknown value is a 400, `unknown item "{value}"`, with no list of accepted values.
+- **An option no longer serves `grants_slot`,** and `sort=grants_slot` on options is a 400. `grants_sockets` lists every slot an option adds. Recipes keep `grants_slot`.
+- **A recipe group's only recipe,** when it makes no augment, still applies to every choice on every item with the group's socket.
+
+**Items and recipes that change:**
+
+- **Nearly Finished** goes from 179 to 183 recipes. The four heroic Artificer set recipes become eight, one per item, each costing the item, three plain ingots and 1 Lesser Cannith Power Cell.
+- **The Eclipse Itself** offers one Nearly Finished upgrade that adds a purple and an orange slot, eight Almost There choices and seven Finishing Touch choices, each with its recipe and effects. It had one choice in each step.
+- **Litany of the Dead** (heroic) carries Taint of Evil as its own effect. It is no longer a choice of the upgrade.
+
+**In `/v1/dump.sqlite`:**
+
+- `crafting_recipe_set_options` is gone. `crafting_recipe_upgrades`, `crafting_recipe_upgrade_options` and `item_option_no_recipe_reasons` replace it, and the view `crafting_lone_recipes` lists each recipe group's only recipe.
+- `item_reachable_slot_types` counts a recipe's slot only for the items that recipe upgrades, 13,596 rows to 13,494. It drops 103 slots that items could not gain, and gains The Eclipse Itself's orange one.
+
 ## Lore, focus and rune arm lines on eleven items follow their screenshots (2026-12-23)
 
 **What a consumer has to handle:**

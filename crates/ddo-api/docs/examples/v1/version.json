@@ -22,7 +22,7 @@
     "feats": 1021,
     "filigrees": 445,
     "guild_buffs": 37,
-    "item_effects": 28604,
+    "item_effects": 28610,
     "items": 8738,
     "legacy_items": 686,
     "modifiers": 15044,
@@ -53,7 +53,7 @@
     "wiki_quests": 4
   },
   "dataset": {
-    "built_at": "2026-12-23T15:40:48Z",
+    "built_at": "2026-12-23T21:43:20Z",
     "upstream_sha": "dfd96c44a44167655e46c278db1b7d3ed76b281b"
   },
   "schema_version": 53
