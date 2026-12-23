@@ -22,10 +22,10 @@
     "feats": 1021,
     "filigrees": 445,
     "guild_buffs": 37,
-    "item_effects": 28603,
+    "item_effects": 28604,
     "items": 8738,
     "legacy_items": 686,
-    "modifiers": 15045,
+    "modifiers": 15044,
     "optional_buffs": 138,
     "pack_augment_loot": 0,
     "pack_loot": 478,
@@ -35,7 +35,7 @@
     "quest_loot": 4948,
     "quests": 607,
     "races": 30,
-    "requirements": 9852,
+    "requirements": 9851,
     "saga_rewards": 51,
     "sagas": 17,
     "sentient_gems": 14,
@@ -53,8 +53,8 @@
     "wiki_quests": 4
   },
   "dataset": {
-    "built_at": "2026-12-23T02:54:22Z",
+    "built_at": "2026-12-23T09:06:14Z",
     "upstream_sha": "dfd96c44a44167655e46c278db1b7d3ed76b281b"
   },
-  "schema_version": 52
+  "schema_version": 53
 }

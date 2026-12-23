@@ -1000,6 +1000,7 @@ pub(crate) struct CraftingSystemsDetailResponseRecipesEntryAugmentsEntry {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingSystemsDetailResponseRecipesEntry {
+    pub(crate) upgrades_items: Vec<EntityReference>,
     pub(crate) items: Vec<EntityReference>,
     pub(crate) consumed_outputs: Option<i64>,
     pub(crate) recipe_group: Option<String>,
@@ -2047,9 +2048,23 @@ pub(crate) struct SocketOptionSetBonus {
 }
 
 #[derive(utoipa::ToSchema)]
+pub(crate) struct OptionCraftingRecipe {
+    #[serde(flatten)]
+    pub(crate) recipe: CraftingRecipe,
+    pub(crate) upgrades_items: Vec<EntityReference>,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct OptionNoRecipeReason {
+    pub(crate) item: EntityReference,
+    pub(crate) no_recipe_reason: String,
+}
+
+#[derive(utoipa::ToSchema)]
 pub(crate) struct SocketOption {
+    pub(crate) no_recipe_reasons: Vec<OptionNoRecipeReason>,
     pub(crate) grants_sockets: Vec<SocketResponse>,
-    pub(crate) crafting: Vec<CraftingRecipe>,
+    pub(crate) crafting: Vec<OptionCraftingRecipe>,
     pub(crate) description: Option<String>,
     pub(crate) effects: Vec<EffectLine>,
     pub(crate) grants_slot: Option<String>,

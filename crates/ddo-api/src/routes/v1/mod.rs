@@ -60,7 +60,7 @@ pub(crate) use vocabularies::ValueVocabulary;
                        and clamps to nonnegative values; `total` counts before paging. Repeat `sort` keys in priority \
                        order and prefix `-` for descending; nulls sort last in either direction. Each route lists its \
                        sort fields, and invalid or unknown query keys return 400 naming the bad key and accepted keys. \
-                       Unknown vocabulary filter values return 400 listing every accepted value; `bonus` resolves names instead. \
+                       Unknown vocabulary filter values return 400 listing every accepted value; `bonus` and `item` errors name the rejected value without that list. \
                        On `/v1/items`, `/v1/effects` and `/v1/sets`, repeat `slug` to match any current or redirected slug or numeric id; \
                        unknown slugs contribute no row, blank values apply no filter, and results follow list sort order. \
                        These lists accept `view=full` for detail records; `summary` is the default. Effect full rows accept the same \

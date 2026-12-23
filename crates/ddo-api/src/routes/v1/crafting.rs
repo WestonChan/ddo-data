@@ -43,10 +43,10 @@ declare_list_parameters!(CraftingOptionsParameters, super::socket_option_sets::O
 declare_list_parameters!(CraftingAugmentsParameters, super::augments::AUGMENTS_SORT_FIELDS, "");
 
 #[utoipa::path(get, path="/v1/crafting-systems/{slug}/options", tag="crafting", summary="List a crafting system's options",
-    description="Lists options from this system's crafting slot option sets, with match evidence.",
+    description="Lists options from this system's crafting slots, with match evidence and item-labelled recipes and reasons.",
     params(("slug"=String,Path,description="Current crafting system slug; redirected slugs and numeric ids redirect to its current address."), CraftingOptionsParameters, OptionFilters),
     responses((status=200,description="The paged options with match evidence",body=super::response_schemas::OptionsPageResponse),
-        (status=400,description="Unknown query key or filter value with accepted values",body=crate::error::ErrorBody),
+        (status=400,description="Unknown query key or filter value; item errors omit the accepted-value list",body=crate::error::ErrorBody),
         (status=308,description="Current system slug with the nested path and query preserved"),
         (status=404,description="No crafting system has this slug or id",body=crate::error::ErrorBody)))]
 async fn crafting_options(
@@ -60,7 +60,10 @@ async fn crafting_options(
             let choices =
                 crafting_slot_choices(db, system, ChoiceKind::Option, &filters.slot, filters.option_set.ids())?;
             let matches = filters.resolved_matches(db, SlotTypeKind::CraftingSlot)?;
-            Ok(Json(super::socket_option_sets::option_page(db, &query, &choices, &matches)?.into_json("options")))
+            Ok(Json(
+                super::socket_option_sets::option_page(db, &query, &choices, filters.item.ids(), &matches)?
+                    .into_json("options"),
+            ))
         })
         .await
 }
@@ -209,7 +212,7 @@ pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64
     let mut costs = crafting_costs(db, ids)?;
     let mut items = grouped_rows(db, ids, "SELECT link.recipe_id AS owner_id,item.id,item.slug,item.name FROM crafting_recipe_items link JOIN items item ON item.id=link.item_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,link.sort_order")?;
     let mut augments = grouped_rows(db, ids, "SELECT link.recipe_id AS owner_id,a.id,a.slug,a.name,a.min_level FROM crafting_recipe_augments link JOIN augments a ON a.id=link.augment_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,link.sort_order")?;
-    let mut options = grouped_rows(db, ids, "SELECT link.recipe_id AS owner_id,s.name AS 'set',s.id AS set_id,s.slug AS set_slug,o.name FROM crafting_recipe_set_options link JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets s ON s.id=o.set_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,s.slug,o.option_order")?;
+    let mut options = grouped_rows(db, ids, "SELECT DISTINCT link.recipe_id AS owner_id,s.name AS 'set',s.id AS set_id,s.slug AS set_slug,o.name FROM crafting_recipe_item_upgrades link JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets s ON s.id=o.set_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,s.slug,o.option_order")?;
     for option in options.values_mut().flatten() {
         let fields = option.as_object_mut().unwrap();
         let id = fields.remove("set_id").unwrap();
@@ -217,6 +220,7 @@ pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64
         let name = fields.remove("set").unwrap();
         fields.insert("set".into(), serde_json::json!({"id":id,"slug":slug,"name":name}));
     }
+    let mut upgrades = grouped_rows(db,ids,"SELECT DISTINCT upgrade.recipe_id AS owner_id,item.id,item.slug,item.name FROM crafting_recipe_item_upgrades upgrade JOIN items item ON item.id=upgrade.item_id WHERE upgrade.recipe_id IN ({ids}) ORDER BY upgrade.recipe_id,item.name,item.slug")?;
     let mut unlocks = unlocks_for(db, "recipe_id", ids)?;
     let mut recipes = BTreeMap::new();
     for mut recipe in json_rows(db, &format!("SELECT r.id,r.tier,r.option,r.note,recipe_group.name AS recipe_group,recipe_group.consumed_outputs,t.label AS slot,g.label AS grants_slot,r.grants_slot_id,
@@ -228,6 +232,7 @@ pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64
         recipe["augments"] = Value::Array(augments.remove(&id).unwrap_or_default());
         recipe["items"] = Value::Array(items.remove(&id).unwrap_or_default());
         recipe["set_options"] = Value::Array(options.remove(&id).unwrap_or_default());
+        recipe["upgrades_items"] = Value::Array(upgrades.remove(&id).unwrap_or_default());
         recipe["unlocks"] = Value::Array(unlocks.remove(&id).unwrap_or_default());
         recipe["grants_sockets"] = Value::Array(recipe["grants_slot_id"].as_i64().and_then(|slot| sockets.get(&slot)).cloned().into_iter().collect());
         for key in ["id","grants_slot_id"] { recipe.as_object_mut().unwrap().remove(key); }
@@ -250,7 +255,7 @@ pub(super) fn crafting_entries(
         db,
         ids,
         &format!(
-            "WITH links AS ({links}), costs AS ({})
+            "WITH links AS ({links}), costs AS (SELECT * FROM ({}) WHERE owner_id IN (SELECT recipe_id FROM links))
          SELECT link.owner_id,r.id AS recipe_id,r.system_id,system.name AS system,
                 r.option,r.tier,recipe_group.name AS recipe_group,recipe_group.consumed_outputs,
                 cost.kind AS cost_kind,cost.name AS cost_name,cost.id AS cost_id,cost.slug AS cost_slug,

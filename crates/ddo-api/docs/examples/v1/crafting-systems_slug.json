@@ -151,6 +151,7 @@
       "slot": "crafting: slavelords prefix",
       "tier": "heroic",
       "unlocks": [],
+      "upgrades_items": [],
       "yields_ingredient": null,
       "yields_ingredient_id": null,
       "yields_ingredient_slug": null
@@ -197,6 +198,7 @@
       "slot": "crafting: legendary slavelords prefix",
       "tier": "legendary",
       "unlocks": [],
+      "upgrades_items": [],
       "yields_ingredient": null,
       "yields_ingredient_id": null,
       "yields_ingredient_slug": null
@@ -231,6 +233,7 @@
       "slot": "crafting: slavelords prefix",
       "tier": "heroic",
       "unlocks": [],
+      "upgrades_items": [],
       "yields_ingredient": null,
       "yields_ingredient_id": null,
       "yields_ingredient_slug": null

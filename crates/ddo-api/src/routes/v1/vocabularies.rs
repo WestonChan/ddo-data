@@ -11,6 +11,7 @@ pub(super) struct VocabularySource {
     served_by: Option<(&'static str, &'static str)>,
     entity_kind: Option<EntityKind>,
     is_case_insensitive: bool,
+    lists_accepted_values: bool,
 }
 
 struct CountedListing {
@@ -32,6 +33,7 @@ impl VocabularySource {
             served_by: None,
             entity_kind: None,
             is_case_insensitive: false,
+            lists_accepted_values: true,
         }
     }
 
@@ -55,6 +57,11 @@ impl VocabularySource {
 
     pub(super) fn for_entities(mut self, kind: EntityKind) -> Self {
         self.entity_kind = Some(kind);
+        self
+    }
+
+    pub(super) fn without_accepted_values(mut self) -> Self {
+        self.lists_accepted_values = false;
         self
     }
 
@@ -161,7 +168,8 @@ impl ValueVocabulary {
     }
 
     pub(crate) fn extension(&self) -> serde_json::Value {
-        let mut extension = serde_json::json!({"name": self.name()});
+        let mut extension =
+            serde_json::json!({"name": self.name(),"lists_accepted_values":self.queries().lists_accepted_values});
         if let Some((route, rows_key, value_key)) = self.queries().served_by {
             extension["route"] = route.into();
             extension["rows_key"] = rows_key.into();
@@ -189,6 +197,7 @@ struct VocabularyQueries {
     fixed_boolean_filters: &'static [(&'static str, bool)],
     entity_kind: Option<EntityKind>,
     is_case_insensitive: bool,
+    lists_accepted_values: bool,
 }
 
 impl VocabularyQueries {
@@ -223,6 +232,7 @@ impl VocabularyQueries {
             fixed_boolean_filters,
             entity_kind: source.entity_kind,
             is_case_insensitive: source.is_case_insensitive,
+            lists_accepted_values: source.lists_accepted_values,
         }
     }
 
@@ -267,6 +277,9 @@ impl VocabularyQueries {
     }
 
     fn unknown_value_error(&self, db: &Connection, parameter: &str, value: &str) -> ApiError {
+        if !self.lists_accepted_values {
+            return ApiError::BadRequest(format!("unknown {parameter} {value:?}"));
+        }
         let accepted = db.prepare_cached(&self.validation_sql).and_then(|mut statement| {
             statement.query_map([], |row| row.get::<_, String>(0))?.collect::<rusqlite::Result<Vec<_>>>()
         });
@@ -282,6 +295,14 @@ impl VocabularyQueries {
 #[cfg(test)]
 mod vocabulary_tests {
     use super::{ValueVocabulary, VocabularyQueries, VocabularySource};
+
+    fn expected_probe_error(vocabulary: &ValueVocabulary, value: &str, accepted: &[String]) -> String {
+        if vocabulary.queries().lists_accepted_values {
+            format!("unknown probe {value:?}; accepted values: {}", accepted.join(", "))
+        } else {
+            format!("unknown probe {value:?}")
+        }
+    }
 
     #[test]
     fn membership_validation_lists_on_failure_and_batches_repeated_values() {
@@ -311,13 +332,17 @@ mod vocabulary_tests {
             let mut cases = vec![
                 (vec![], None, 0),
                 (accepted.clone(), None, usize::from(!accepted.is_empty())),
-                (vec!["made-up".into()], Some("made-up"), 2),
+                (vec!["made-up".into()], Some("made-up"), 1 + usize::from(vocabulary.queries().lists_accepted_values)),
             ];
             if let Some(first) = accepted.first() {
                 cases.extend([
                     (vec![first.clone()], None, 1),
                     (vec![first.clone(); 1000], None, 1),
-                    (vec![first.clone(), "made-up".into(), "another-unknown".into()], Some("made-up"), 2),
+                    (
+                        vec![first.clone(), "made-up".into(), "another-unknown".into()],
+                        Some("made-up"),
+                        1 + usize::from(vocabulary.queries().lists_accepted_values),
+                    ),
                 ]);
             }
             for (values, unknown, expected_queries) in cases {
@@ -328,7 +353,7 @@ mod vocabulary_tests {
                     let crate::error::ApiError::BadRequest(message) = result.unwrap_err() else {
                         panic!("expected an unknown vocabulary value")
                     };
-                    assert_eq!(message, format!("unknown probe {unknown:?}; accepted values: {}", accepted.join(", ")));
+                    assert_eq!(message, expected_probe_error(vocabulary, unknown, &accepted));
                 } else {
                     result.unwrap();
                 }
@@ -386,7 +411,7 @@ mod vocabulary_tests {
                 let crate::error::ApiError::BadRequest(message) = error else {
                     panic!("{vocabulary:?} with NULL in {table}.{column} returned {error:?}");
                 };
-                assert_eq!(message, format!("unknown probe {value:?}; accepted values: "));
+                assert_eq!(message, expected_probe_error(vocabulary, value, &[]));
             }
             db.authorizer(None::<fn(AuthContext<'_>) -> Authorization>).unwrap();
             vocabulary.reject_unknown_values(&db, "probe", &before).unwrap();
@@ -416,7 +441,7 @@ mod vocabulary_tests {
                 let crate::error::ApiError::BadRequest(message) = error else {
                     panic!("{vocabulary:?} without an identity returned {error:?}");
                 };
-                assert_eq!(message, format!("unknown probe {value:?}; accepted values: {}", accepted.join(", ")));
+                assert_eq!(message, expected_probe_error(vocabulary, value, &accepted));
             }
         }
     }
@@ -490,24 +515,14 @@ mod vocabulary_tests {
         for vocabulary in ValueVocabulary::ALL {
             let queries = vocabulary.queries();
             for sql in [&queries.select_sql, &queries.validation_sql].into_iter().chain(&queries.membership_sql) {
-                let mut statement = db.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
-                let parameters = rusqlite::params_from_iter(std::iter::repeat_n("probe", statement.parameter_count()));
-                let plan = statement
-                    .query_map(parameters, |row| {
-                        Ok((row.get::<_, i64>(0)?, (row.get::<_, i64>(1)?, row.get::<_, String>(3)?)))
-                    })
-                    .unwrap()
-                    .collect::<rusqlite::Result<std::collections::BTreeMap<_, _>>>()
-                    .unwrap();
-                for (parent, detail) in plan.values().filter(|(_, detail)| detail.starts_with("SCAN ")) {
-                    let mut ancestor = *parent;
-                    while let Some((parent, ancestor_detail)) = plan.get(&ancestor) {
-                        if ancestor_detail.starts_with("CORRELATED ") {
-                            violations.push(format!("{vocabulary:?}: {ancestor_detail} -> {detail}"));
-                        }
-                        ancestor = *parent;
-                    }
-                }
+                let parameter_count = db.prepare(sql).unwrap().parameter_count();
+                let parameters = rusqlite::params_from_iter(std::iter::repeat_n("probe", parameter_count));
+                violations.extend(
+                    crate::query_plans::QueryPlan::of(&db, sql, parameters)
+                        .correlated_scans()
+                        .into_iter()
+                        .map(|scan| format!("{vocabulary:?}: {scan}")),
+                );
             }
         }
         assert!(violations.is_empty(), "{}", violations.join("\n"));

@@ -11,6 +11,8 @@ pub mod entity_slugs;
 pub mod error;
 mod etag;
 mod query;
+#[cfg(test)]
+mod query_plans;
 pub mod reference_slugs;
 pub mod request_paths;
 mod routes;

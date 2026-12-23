@@ -41,6 +41,10 @@ struct StoredCosts {
     options: BTreeMap<i64, Vec<i64>>,
     option_sets: BTreeMap<String, Vec<i64>>,
     option_ids: BTreeMap<(String, i64), i64>,
+    option_upgrades: BTreeMap<(i64, i64), BTreeSet<i64>>,
+    recipe_upgrades: BTreeMap<i64, BTreeSet<i64>>,
+    option_reasons: Vec<Value>,
+    item_references: Vec<Value>,
 }
 
 impl StoredCosts {
@@ -69,7 +73,7 @@ impl StoredCosts {
         };
         let mut recipes = rows(
             db,
-            "SELECT r.*,g.name AS recipe_group,g.slot_id,s.name AS system
+            "SELECT r.*,g.name AS recipe_group,g.consumed_outputs,g.slot_id,s.name AS system
             FROM crafting_recipes r LEFT JOIN crafting_recipe_groups g ON g.id=r.recipe_group_id
             JOIN crafting_systems s ON s.id=r.system_id",
         )
@@ -100,37 +104,34 @@ impl StoredCosts {
                 .unwrap()
                 .push(line(&cost, false));
         }
-        let links = rows(db, "SELECT * FROM crafting_recipe_set_options");
+        let links = rows(db,
+            "SELECT link.recipe_id,link.item_id,link.option_id FROM crafting_recipe_upgrade_options link
+             UNION SELECT recipe.id,socket.item_id,choice.id FROM crafting_recipes recipe
+             JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id
+             JOIN item_augment_slots socket ON socket.slot_id=recipe_group.slot_id
+             JOIN socket_options choice ON choice.set_id=socket.option_set_id
+             WHERE (SELECT COUNT(*) FROM crafting_recipes sibling WHERE sibling.recipe_group_id=recipe.recipe_group_id)=1
+             AND NOT EXISTS(SELECT 1 FROM crafting_recipe_augments augment WHERE augment.recipe_id=recipe.id)");
+        let mut option_upgrades = BTreeMap::<(i64, i64), BTreeSet<i64>>::new();
+        for link in links {
+            option_upgrades
+                .entry((id(&link, "option_id"), id(&link, "recipe_id")))
+                .or_default()
+                .insert(id(&link, "item_id"));
+        }
         let mut options = BTreeMap::new();
         let mut option_sets = BTreeMap::<String, Vec<i64>>::new();
         let mut option_ids = BTreeMap::new();
-        for option in rows(
-            db,
-            "SELECT o.id,o.option_order,s.slug,s.slot_id FROM socket_options o
-            JOIN socket_option_sets s ON s.id=o.set_id ORDER BY o.set_id,o.option_order",
-        ) {
-            let owner = id(&option, "id");
-            let linked = links
-                .iter()
-                .filter(|link| id(link, "option_id") == owner)
-                .map(|link| id(link, "recipe_id"))
-                .collect::<BTreeSet<_>>();
-            let ids = if linked.is_empty() {
-                let mut groups = BTreeMap::<i64, Vec<i64>>::new();
-                for recipe in recipes.values().filter(|recipe| {
-                    recipe["slot_id"] == option["slot_id"]
-                        && !links.iter().any(|link| id(link, "recipe_id") == id(recipe, "id"))
-                }) {
-                    groups.entry(id(recipe, "recipe_group_id")).or_default().push(id(recipe, "id"));
-                }
-                groups.into_values().filter(|group| group.len() == 1).flatten().collect()
-            } else {
-                linked.into_iter().filter(|recipe| recipes[recipe]["slot_id"] == option["slot_id"]).collect()
-            };
-            options.insert(owner, ids);
+        for option in rows(db,"SELECT o.id,o.option_order,s.slug FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id ORDER BY o.set_id,o.option_order") {
+            let owner = id(&option,"id");
+            options.insert(owner,option_upgrades.keys().filter(|(option,_)| *option==owner).map(|(_,recipe)|*recipe).collect::<Vec<_>>());
             let slug = option["slug"].as_str().unwrap().to_owned();
             option_sets.entry(slug.clone()).or_default().push(owner);
-            option_ids.insert((slug, id(&option, "option_order")), owner);
+            option_ids.insert((slug,id(&option,"option_order")),owner);
+        }
+        let mut recipe_upgrades = BTreeMap::<i64, BTreeSet<i64>>::new();
+        for link in rows(db,"SELECT recipe_id,item_id FROM crafting_recipe_upgrades UNION SELECT recipe.id,socket.item_id FROM crafting_recipes recipe JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id JOIN item_augment_slots socket ON socket.slot_id=recipe_group.slot_id WHERE (SELECT COUNT(*) FROM crafting_recipes sibling WHERE sibling.recipe_group_id=recipe.recipe_group_id)=1 AND NOT EXISTS(SELECT 1 FROM crafting_recipe_augments augment WHERE augment.recipe_id=recipe.id)") {
+            recipe_upgrades.entry(id(&link,"recipe_id")).or_default().insert(id(&link,"item_id"));
         }
         let mut result = Self {
             recipes,
@@ -138,6 +139,10 @@ impl StoredCosts {
             options,
             option_sets,
             option_ids,
+            option_upgrades,
+            recipe_upgrades,
+            option_reasons: rows(db,"SELECT reason.option_id,reason.item_id,reason.no_recipe_reason FROM item_option_no_recipe_reasons reason JOIN items item ON item.id=reason.item_id ORDER BY item.name,item.slug"),
+            item_references: rows(db,"SELECT id,slug,name FROM items ORDER BY name,slug"),
             item_links: rows(db, "SELECT * FROM crafting_recipe_items"),
             augment_links: rows(db, "SELECT * FROM crafting_recipe_augments"),
             source_links: rows(db, "SELECT * FROM crafting_outputs"),
@@ -224,6 +229,17 @@ impl StoredCosts {
         }
     }
 
+    fn assert_upgrade_items(&self, actual: &Value, expected: &[i64], address: &str) {
+        for (recipe, recipe_id) in actual.as_array().unwrap().iter().zip(expected) {
+            let items = self
+                .item_references
+                .iter()
+                .filter(|item| self.recipe_upgrades.get(recipe_id).is_some_and(|ids| ids.contains(&id(item, "id"))))
+                .collect::<Vec<_>>();
+            assert_eq!(recipe["upgrades_items"], json!(items), "{address}: recipe {recipe_id} upgraded items");
+        }
+    }
+
     fn assert_sources(&self, value: &Value, augment: bool, address: &str) {
         let owner = id(value, "id");
         let (links, column) = if augment { (&self.augment_links, "augment_id") } else { (&self.item_links, "item_id") };
@@ -294,12 +310,17 @@ impl StoredCosts {
         self.assert_recipes(&value["crafting"], &expected, address);
     }
 
-    fn assert_options(&self, value: &Value, set: &str, address: &str) {
+    fn assert_options(&self, value: &Value, set: &str, item: Option<i64>, address: &str) {
         let actual = value.as_array().unwrap();
         let expected = self.option_sets.get(set).cloned().unwrap_or_default();
         assert_eq!(actual.len(), expected.len(), "{address}: option count");
         for (option, owner) in actual.iter().zip(expected) {
-            self.assert_recipes(&option["crafting"], &self.options[&owner], address);
+            let recipes = self.options[&owner]
+                .iter()
+                .copied()
+                .filter(|recipe| item.is_none_or(|item| self.option_upgrades[&(owner, *recipe)].contains(&item)))
+                .collect::<Vec<_>>();
+            self.assert_recipes(&option["crafting"], &recipes, address);
         }
     }
 
@@ -307,6 +328,7 @@ impl StoredCosts {
         let key = (option["option_set"]["slug"].as_str().unwrap().to_owned(), id(option, "position"));
         let owner = self.option_ids[&key];
         self.assert_recipes(&option["crafting"], &self.options[&owner], address);
+        assert_eq!(option_prices(option), expected_option_prices(self, owner, &[]), "{address}");
     }
 
     fn assert_item(&self, value: &Value, address: &str) {
@@ -314,7 +336,7 @@ impl StoredCosts {
         for kind in ["crafting_slots", "random_effects"] {
             for slot in value[kind].as_array().unwrap() {
                 if let Some(set) = slot["option_set_slug"].as_str() {
-                    self.assert_options(&slot["options"], set, address);
+                    self.assert_options(&slot["options"], set, Some(id(value, "id")), address);
                 } else {
                     assert_eq!(slot["options"], json!([]));
                 }
@@ -376,6 +398,7 @@ async fn every_cost_consumer_preserves_every_stored_line_in_order() {
                     .map(|recipe| id(recipe, "id")),
             );
             stored.assert_recipes(&body["recipes"], &expected, &address);
+            stored.assert_upgrade_items(&body["recipes"], &expected, &address);
             for suffix in ["augments", "options"] {
                 for row in page_rows(&router, &format!("{address}/{suffix}"), suffix).await {
                     if suffix == "augments" {
@@ -444,7 +467,7 @@ async fn every_cost_consumer_preserves_every_stored_line_in_order() {
         for set in rows(&db, "SELECT slug FROM socket_option_sets") {
             let slug = set["slug"].as_str().unwrap();
             let address = format!("/v1/socket-option-sets/{slug}");
-            stored.assert_options(&detail(&router, &address).await["options"], slug, &address);
+            stored.assert_options(&detail(&router, &address).await["options"], slug, None, &address);
         }
         for option in page_rows(&router, "/v1/random-effects", "random_effects").await {
             stored.assert_option(&option, "/v1/random-effects");
@@ -463,9 +486,253 @@ async fn every_cost_consumer_preserves_every_stored_line_in_order() {
                     .map(|recipe| id(recipe, "id")),
             );
             stored.assert_recipes(&body["recipes"], &expected, &address);
+            stored.assert_upgrade_items(&body["recipes"], &expected, &address);
             for augment in body["augments"].as_array().unwrap() {
                 stored.assert_augment(augment, &address);
             }
         }
+    }
+}
+
+fn expected_option_prices(stored: &StoredCosts, option: i64, selected: &[i64]) -> Value {
+    let selected = selected.iter().copied().collect::<BTreeSet<_>>();
+    let mut by_recipe = BTreeMap::<i64, BTreeSet<i64>>::new();
+    for ((owner, recipe), items) in &stored.option_upgrades {
+        if *owner != option {
+            continue;
+        }
+        let selected_items = items
+            .iter()
+            .copied()
+            .filter(|item| selected.is_empty() || selected.contains(item))
+            .collect::<BTreeSet<_>>();
+        if !selected_items.is_empty() {
+            by_recipe.insert(*recipe, selected_items);
+        }
+    }
+    let crafting = stored
+        .ordered(by_recipe.keys().copied())
+        .into_iter()
+        .map(|recipe| {
+            let source = &stored.recipes[&recipe];
+            let mut expected = json!({});
+            for key in ["system", "tier", "option", "recipe_group", "consumed_outputs", "cost"] {
+                expected[key] = source[key].clone();
+            }
+            expected["upgrades_items"] = json!(stored
+                .item_references
+                .iter()
+                .filter(|item| by_recipe[&recipe].contains(&id(item, "id")))
+                .collect::<Vec<_>>());
+            expected
+        })
+        .collect::<Vec<_>>();
+    let reasons = stored.option_reasons.iter().filter(|reason| id(reason,"option_id")==option && (selected.is_empty() || selected.contains(&id(reason,"item_id")))).map(|reason| {
+        json!({"item":stored.item_references.iter().find(|item| item["id"]==reason["item_id"]).unwrap(),"no_recipe_reason":reason["no_recipe_reason"]})
+    }).collect::<Vec<_>>();
+    json!({"crafting":crafting,"no_recipe_reasons":reasons})
+}
+
+fn option_prices(option: &Value) -> Value {
+    json!({"crafting":option["crafting"],"no_recipe_reasons":option["no_recipe_reasons"]})
+}
+
+#[tokio::test]
+async fn item_option_prices_agree_on_detail_set_and_system_lists() {
+    let path = authored_db_path();
+    let db = Connection::open(path).unwrap();
+    let stored = StoredCosts::from_db(&db);
+    let router = app(AppState::open(path).unwrap());
+    let mut item_details = BTreeMap::new();
+    let sockets = rows(
+        &db,
+        "SELECT item.id AS item_id,item.slug AS item_slug,socket.sort_order,sets.slug AS set_slug,
+         system.slug AS system_slug,slot.label FROM item_augment_slots socket
+         JOIN items item ON item.id=socket.item_id JOIN socket_option_sets sets ON sets.id=socket.option_set_id
+         JOIN augment_slot_types slot ON slot.id=socket.slot_id
+         JOIN item_slot_kinds kind ON kind.item_id=socket.item_id AND kind.sort_order=socket.sort_order
+         JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id=socket.slot_id
+         JOIN crafting_systems system ON system.id=recipe_group.system_id
+         WHERE NOT item.is_legacy AND kind.kind='crafting_slot' ORDER BY item.slug,socket.sort_order",
+    );
+    assert!(!sockets.is_empty());
+    let mut pairs = 0;
+    for socket in sockets {
+        let item = id(&socket, "item_id");
+        let slug = socket["item_slug"].as_str().unwrap();
+        if let std::collections::btree_map::Entry::Vacant(detail_entry) = item_details.entry(item) {
+            detail_entry.insert(detail(&router, &format!("/v1/items/{slug}")).await);
+        }
+        let set = socket["set_slug"].as_str().unwrap();
+        let query = serde_urlencoded::to_string([
+            ("item", slug),
+            ("option_set", set),
+            ("slot", socket["label"].as_str().unwrap()),
+        ])
+        .unwrap();
+        let set_page = detail(&router, &format!("/v1/socket-option-sets/{set}?item={slug}")).await;
+        let picker = page_rows(
+            &router,
+            &format!("/v1/crafting-systems/{}/options?{query}", socket["system_slug"].as_str().unwrap()),
+            "options",
+        )
+        .await;
+        let own_socket = item_details[&item]["crafting_slots"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|slot| slot["sort_order"] == socket["sort_order"])
+            .unwrap();
+        let own_options = own_socket["options"].as_array().unwrap();
+        let set_options = set_page["options"].as_array().unwrap();
+        assert_eq!(own_options.len(), stored.option_sets[set].len(), "{slug}/{set}");
+        assert_eq!(set_options.len(), own_options.len(), "{slug}/{set}");
+        assert_eq!(picker.len(), own_options.len(), "{slug}/{set}");
+        for (position, option) in stored.option_sets[set].iter().enumerate() {
+            let expected = expected_option_prices(&stored, *option, &[item]);
+            for actual in [
+                &own_options[position],
+                &set_options[position],
+                picker.iter().find(|choice| choice["position"].as_i64() == Some(position as i64)).unwrap(),
+            ] {
+                assert_eq!(option_prices(actual), expected, "{slug}/{set}/{}", actual["name"]);
+            }
+            pairs += 1;
+        }
+    }
+    eprintln!("item option price contract: {} items, {pairs} pairs", item_details.len());
+}
+
+#[tokio::test]
+async fn itemless_option_prices_label_the_union_of_their_items() {
+    let path = authored_db_path();
+    let db = Connection::open(path).unwrap();
+    let stored = StoredCosts::from_db(&db);
+    let router = app(AppState::open(path).unwrap());
+    for (set, options) in &stored.option_sets {
+        let page = detail(&router, &format!("/v1/socket-option-sets/{set}")).await;
+        for (actual, option) in page["options"].as_array().unwrap().iter().zip(options) {
+            assert_eq!(
+                option_prices(actual),
+                expected_option_prices(&stored, *option, &[]),
+                "{set}/{}",
+                actual["name"]
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn item_option_filter_rejects_unknown_values_without_listing_items() {
+    let router = app(AppState::open(fixture_db_path()).unwrap());
+    for path in [
+        "/v1/random-effects",
+        "/v1/crafting-systems/nearly-finished/options",
+        "/v1/socket-option-sets/crafting-nearly-finished-celestial-emerald-ring",
+    ] {
+        let (status, _, body) = get_from_router(&router, &format!("{path}?item=%20unknown-item%20")).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{path}: {body}");
+        assert_eq!(body["error"], "unknown item \"unknown-item\"", "{path}");
+    }
+}
+
+#[tokio::test]
+async fn option_prices_keep_recipes_and_reasons_with_their_items() {
+    let path = super::fixture_db_path_with_data_edits("item-option-prices", |root| {
+        let ring_path = super::input_file(root, "packs/unsourced/gear/celestial-emerald-ring.toml");
+        let ring = std::fs::read_to_string(&ring_path).unwrap();
+        let with_reason = |contents: &str, option: &str| {
+            contents.replace("set = \"Celestial Emerald Ring\"",&format!("set = \"Celestial Emerald Ring\"\n\n[[socket.option_without_recipe]]\noption = \"{option}\"\nno_recipe_reason = \"No recipe for this upgrade is known.\""))
+        };
+        std::fs::write(&ring_path, with_reason(&ring, "+8 Strength")).unwrap();
+        std::fs::write(
+            root.join("packs/unsourced/gear/other-emerald-ring.toml"),
+            with_reason(
+                &ring.replacen("name = \"Celestial Emerald Ring\"", "name = \"Other Emerald Ring\"", 1),
+                "+8 Constitution",
+            ),
+        )
+        .unwrap();
+        let recipes_path = super::input_file(root, "packs/shared/crafting/nearly-finished/crafting.toml");
+        let mut recipes = std::fs::read_to_string(&recipes_path).unwrap();
+        recipes.push_str("\n[[recipe.upgrade]]\nitem = \"Celestial Emerald Ring\"\noption = \"+8 Constitution\"\n");
+        std::fs::write(recipes_path, recipes).unwrap();
+    });
+    let db = Connection::open(&path).unwrap();
+    let stored = StoredCosts::from_db(&db);
+    let router = app(AppState::open(&path).unwrap());
+    let system = detail(&router, "/v1/crafting-systems/nearly-finished").await;
+    let recipe_ids = stored.ordered(
+        stored.recipes.values().filter(|recipe| recipe["system"] == "Nearly Finished").map(|recipe| id(recipe, "id")),
+    );
+    stored.assert_recipes(&system["recipes"], &recipe_ids, "nearly-finished");
+    stored.assert_upgrade_items(&system["recipes"], &recipe_ids, "nearly-finished");
+    let set = "crafting-nearly-finished-celestial-emerald-ring";
+    let slugs = ["celestial-emerald-ring", "other-emerald-ring"];
+    for selected in [vec![], vec![slugs[0]], vec![slugs[1]], slugs.to_vec(), vec![slugs[0], slugs[0]]] {
+        let item_ids = stored
+            .item_references
+            .iter()
+            .filter(|item| selected.contains(&item["slug"].as_str().unwrap()))
+            .map(|item| id(item, "id"))
+            .collect::<Vec<_>>();
+        let query = serde_urlencoded::to_string(
+            selected.iter().map(|slug| ("item", *slug)).chain(std::iter::once(("option_set", set))).collect::<Vec<_>>(),
+        )
+        .unwrap();
+        let picker =
+            page_rows(&router, &format!("/v1/crafting-systems/nearly-finished/options?{query}"), "options").await;
+        for choice in &picker {
+            let option = stored.option_ids[&(set.into(), id(choice, "position"))];
+            assert_eq!(
+                option_prices(choice),
+                expected_option_prices(&stored, option, &item_ids),
+                "{query}/{}",
+                choice["name"]
+            );
+        }
+        assert_eq!(picker.len(), stored.option_sets[set].len());
+    }
+    for slug in slugs {
+        let body = detail(&router, &format!("/v1/items/{slug}")).await;
+        let set_page = detail(&router, &format!("/v1/socket-option-sets/{set}?item={slug}")).await;
+        for (index, option) in stored.option_sets[set].iter().enumerate() {
+            let expected = expected_option_prices(&stored, *option, &[id(&body, "id")]);
+            assert_eq!(option_prices(&body["crafting_slots"][0]["options"][index]), expected);
+            assert_eq!(option_prices(&set_page["options"][index]), expected);
+        }
+    }
+    let empty = page_rows(
+        &router,
+        &format!("/v1/crafting-systems/nearly-finished/options?option_set={set}&item=alarphons-staff"),
+        "options",
+    )
+    .await;
+    assert!(empty.is_empty());
+}
+
+#[tokio::test]
+async fn lone_fountain_and_alchemical_recipes_price_every_carried_option() {
+    let path = authored_db_path();
+    let db = Connection::open(path).unwrap();
+    let stored = StoredCosts::from_db(&db);
+    let router = app(AppState::open(path).unwrap());
+    let pairs = rows(&db,"SELECT recipe.id AS recipe_id,item.slug,socket.sort_order,choice.option_order FROM crafting_recipes recipe JOIN crafting_systems system ON system.id=recipe.system_id JOIN crafting_recipe_groups recipe_group ON recipe_group.id=recipe.recipe_group_id JOIN item_augment_slots socket ON socket.slot_id=recipe_group.slot_id JOIN items item ON item.id=socket.item_id JOIN socket_options choice ON choice.set_id=socket.option_set_id WHERE system.slug IN ('fountain-of-necrotic-might','alchemical-crafting') AND (SELECT COUNT(*) FROM crafting_recipes sibling WHERE sibling.recipe_group_id=recipe.recipe_group_id)=1 ORDER BY item.slug,socket.sort_order,choice.option_order");
+    assert_eq!(pairs.len(), 106);
+    assert_eq!(pairs.iter().map(|pair| id(pair, "recipe_id")).collect::<BTreeSet<_>>().len(), 4);
+    let mut details = BTreeMap::new();
+    for pair in pairs {
+        let slug = pair["slug"].as_str().unwrap();
+        if let std::collections::btree_map::Entry::Vacant(detail_entry) = details.entry(slug.to_owned()) {
+            detail_entry.insert(detail(&router, &format!("/v1/items/{slug}")).await);
+        }
+        let socket = details[slug]["crafting_slots"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|socket| socket["sort_order"] == pair["sort_order"])
+            .unwrap();
+        let option = &socket["options"][id(&pair, "option_order") as usize];
+        stored.assert_recipes(&option["crafting"], &[id(&pair, "recipe_id")], slug);
     }
 }

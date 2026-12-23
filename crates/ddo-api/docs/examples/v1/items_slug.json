@@ -154,6 +154,7 @@
             }
           ],
           "name": "Accuracy IX",
+          "no_recipe_reasons": [],
           "sets": []
         },
         {
@@ -219,6 +220,7 @@
             }
           ],
           "name": "Natural Armor +9",
+          "no_recipe_reasons": [],
           "sets": []
         },
         {
@@ -284,6 +286,7 @@
             }
           ],
           "name": "Resistance +9",
+          "no_recipe_reasons": [],
           "sets": []
         }
       ],

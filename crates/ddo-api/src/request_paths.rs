@@ -46,7 +46,7 @@ impl NestedCollection {
     }
 }
 
-async fn json_response(router: &axum::Router, path: &str) -> Result<Value> {
+pub(crate) async fn json_response(router: &axum::Router, path: &str) -> Result<Value> {
     use tower::ServiceExt;
     let response = router
         .clone()

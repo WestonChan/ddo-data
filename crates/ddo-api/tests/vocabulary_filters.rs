@@ -219,6 +219,21 @@ async fn every_vocabulary_filter_rejects_an_unknown_value_naming_its_accepted_va
                 assert_eq!(response(&router, path, &[(name, &format!(" {unknown} "))]).await.1, rejected);
                 continue;
             }
+            if vocabulary["lists_accepted_values"] == false {
+                assert_eq!(status, StatusCode::BAD_REQUEST, "{path}: {rejected}");
+                assert_eq!(message, prefix, "{path}");
+                let unfiltered = response(&router, path, &[]).await;
+                for blank in ["", " \t "] {
+                    assert_eq!(response(&router, path, &[(name, blank)]).await, unfiltered);
+                }
+                assert_eq!(response(&router, path, &[(name, &format!(" {unknown} "))]).await.1, rejected);
+                let known = response(&router, "/v1/items", &[("limit", "1")]).await.1;
+                let slug = known["items"][0]["slug"].as_str().unwrap();
+                let canonical = response(&router, path, &[(name, slug)]).await;
+                assert_eq!(canonical.0, StatusCode::OK, "{path}: {}", canonical.1);
+                assert_eq!(response(&router, path, &[(name, &format!(" {slug} "))]).await, canonical);
+                continue;
+            }
             let full_prefix = format!("{prefix}; accepted values: ");
             let Some(listed) = message.strip_prefix(&full_prefix).filter(|_| status == StatusCode::BAD_REQUEST) else {
                 findings.push(format!("{path}?{name}: expected 400 {full_prefix:?}, received {status}: {message:?}"));

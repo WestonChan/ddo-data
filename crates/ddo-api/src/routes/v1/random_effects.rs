@@ -15,10 +15,10 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
 declare_list_parameters!(RandomEffectsParameters, OPTIONS_SORT_FIELDS, "");
 
 #[utoipa::path(get,path="/v1/random-effects",tag="items",summary="List random effect choices",
-    description="Lists options rolled when an item drops, with per-choice match evidence.",
+    description="Lists options rolled when an item drops, with match evidence and item-labelled recipes and reasons.",
     params(RandomEffectsParameters,OptionFilters),
     responses((status=200,description="The paged random effects with match evidence",body=super::response_schemas::RandomEffectsPageResponse),
-        (status=400,description="Unknown query key or filter value with accepted values",body=crate::error::ErrorBody)))]
+        (status=400,description="Unknown query key or filter value; item errors omit the accepted-value list",body=crate::error::ErrorBody)))]
 async fn random_effects(
     State(state): State<AppState>,
     ApiQuery(query, filters): ApiQuery<OptionFilters>,
@@ -28,7 +28,7 @@ async fn random_effects(
             let filters = filters.validated(db)?;
             let choices = random_effect_choices(db, &filters.slot, filters.option_set.ids())?;
             let matches = filters.resolved_matches(db, SlotTypeKind::RandomEffect)?;
-            Ok(Json(option_page(db, &query, &choices, &matches)?.into_json("random_effects")))
+            Ok(Json(option_page(db, &query, &choices, filters.item.ids(), &matches)?.into_json("random_effects")))
         })
         .await
 }

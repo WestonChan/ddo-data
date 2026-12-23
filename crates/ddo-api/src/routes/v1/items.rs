@@ -110,7 +110,9 @@ pub(super) fn item_categories_vocabulary() -> VocabularySource {
 }
 
 pub(super) fn item_slugs_vocabulary() -> VocabularySource {
-    VocabularySource::new("slug", &["slug"], "SELECT slug FROM items").for_entities(ddo_model::enums::EntityKind::Item)
+    VocabularySource::new("slug", &["slug"], "SELECT slug FROM items")
+        .for_entities(ddo_model::enums::EntityKind::Item)
+        .without_accepted_values()
 }
 
 pub(super) fn record_views_vocabulary() -> VocabularySource {

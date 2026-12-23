@@ -44,6 +44,7 @@
       "min_level": 5,
       "modifiers": [],
       "name": "Adds a Colorless augment slot",
+      "no_recipe_reasons": [],
       "sets": []
     },
     {
@@ -67,6 +68,7 @@
       "min_level": 5,
       "modifiers": [],
       "name": "Adds a Red augment slot",
+      "no_recipe_reasons": [],
       "sets": []
     },
     {
@@ -90,6 +92,7 @@
       "min_level": 5,
       "modifiers": [],
       "name": "Adds a Blue augment slot",
+      "no_recipe_reasons": [],
       "sets": []
     }
   ],

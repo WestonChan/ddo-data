@@ -124,7 +124,7 @@ pub(super) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
             if kind != ddo_model::enums::SlotTypeKind::AugmentSocket {
                 row["option_set_slug"] = slot["option_set_slug"].clone();
                 row["options"] = Value::Array(
-                    slot["option_set_id"].as_i64().and_then(|id| options.get(&id)).cloned().unwrap_or_default(),
+                    slot["option_set_id"].as_i64().map(|id| options.for_set(id, &[*item_id])).unwrap_or_default(),
                 );
             }
             match kind {

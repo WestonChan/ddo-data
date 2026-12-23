@@ -666,6 +666,7 @@ CREATE TABLE IF NOT EXISTS item_augment_slots (
     FOREIGN KEY (slot_id, option_set_id) REFERENCES socket_option_sets(slot_id, id)
 );
 CREATE INDEX IF NOT EXISTS idx_item_augment_slots_slot ON item_augment_slots(slot_id);
+CREATE INDEX IF NOT EXISTS idx_item_augment_slots_option_set ON item_augment_slots(option_set_id, item_id);
 
 CREATE TABLE IF NOT EXISTS socket_option_sets (
     id INTEGER PRIMARY KEY,
@@ -1839,6 +1840,7 @@ CREATE TABLE IF NOT EXISTS crafting_recipe_upgrade_options (
     FOREIGN KEY (item_id,sort_order,option_set_id) REFERENCES item_augment_slots(item_id,sort_order,option_set_id),
     FOREIGN KEY (option_set_id,option_id) REFERENCES socket_options(set_id,id)
 );
+CREATE INDEX IF NOT EXISTS idx_crafting_recipe_upgrade_options_option ON crafting_recipe_upgrade_options(option_id);
 
 CREATE TABLE IF NOT EXISTS item_option_no_recipe_reasons (
     item_id INTEGER NOT NULL REFERENCES items(id),
