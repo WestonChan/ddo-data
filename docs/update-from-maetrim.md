@@ -94,6 +94,8 @@ Every edit after the import is an ordinary data-file edit: change the TOML, add 
 
 The HARD `socket_option_sets_have_a_carrier` check must pass: restore a carrier or remove or repoint each carrier-less set's references, then remove the unused set.
 
+An import changes the whole tree, so it runs the full suite once at the branch's tip and never leaves it to CI. Hold the lock `suite-ddo-data-full` around the first and last commands below ([`AGENTS.md`](../AGENTS.md), under Board).
+
 ```bash
 cargo xtask round-trip --data data
 cargo run --release -p ddo-etl -- build --data data --out ddo.db
