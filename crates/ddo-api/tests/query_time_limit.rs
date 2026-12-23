@@ -59,6 +59,10 @@ fn fly_config_value(line_start: &str) -> String {
     values[0].to_string()
 }
 
+fn health_check_path() -> String {
+    fly_config_value("path = \"")
+}
+
 fn deployed_log_filter() -> String {
     fly_config_value("RUST_LOG = \"")
 }
@@ -121,6 +125,15 @@ async fn a_read_after_a_stopped_query_gets_its_own_time_limit() {
     let next_count =
         state.read_db(|db| Ok(db.query_row(COUNT_TEN_THOUSAND_STEPS, [], |row| row.get::<_, i64>(0))?)).await.unwrap();
     assert_eq!(next_count, 10_000);
+}
+
+#[tokio::test]
+async fn the_health_check_answers_without_reading_the_database() {
+    let directory = tempfile::tempdir().unwrap();
+    let state = state_with_short_time_limit(directory.path());
+    let response = response_to_get(state, &health_check_path()).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
 }
 
 struct RunningServer {
@@ -214,4 +227,13 @@ async fn the_server_logs_which_request_it_stopped_after_the_caller_left() {
     drop(server.request_with_running_query().await);
     let log_line = server.awaited_log_line(STOPPED_QUERY_MESSAGE).await;
     assert!(log_line.contains("uri=/v1/version"), "{log_line}");
+}
+
+#[tokio::test]
+async fn the_health_check_answers_while_a_query_is_running() {
+    let directory = tempfile::tempdir().unwrap();
+    let server = RunningServer::start(directory.path()).await;
+    let _running_request = server.request_with_running_query().await;
+    assert_eq!(server.status_line(&health_check_path()).await, "HTTP/1.1 200 OK");
+    assert_eq!(server.log_line_with(STOPPED_QUERY_MESSAGE), None);
 }

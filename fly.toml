@@ -24,12 +24,13 @@ primary_region = "ord"
     soft_limit = 200
     hard_limit = 250
 
+# /health never reads the database, so a slow query cannot fail the check and take the site from slow to down.
 [[http_service.checks]]
   interval = "30s"
   timeout = "5s"
   grace_period = "10s"
   method = "GET"
-  path = "/v1/version"
+  path = "/health"
 
 [[vm]]
   size = "shared-cpu-1x"

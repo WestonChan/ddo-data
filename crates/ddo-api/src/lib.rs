@@ -80,6 +80,7 @@ pub fn app(state: AppState) -> Router {
             get(move || async move { Redirect::permanent(&format!("/{latest_version}/openapi.json")) }),
         )
         .route("/", get(move || async move { Redirect::permanent(&format!("/{latest_version}/docs")) }))
+        .route("/health", get(|| async { ([(header::CACHE_CONTROL, "no-store")], "ok") }))
         .layer(middleware::from_fn_with_state(state.clone(), etag::apply_etag))
         .layer(CompressionLayer::new());
     if state.is_rate_limited() {
