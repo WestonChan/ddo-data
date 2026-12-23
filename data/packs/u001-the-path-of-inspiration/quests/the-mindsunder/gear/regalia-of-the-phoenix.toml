@@ -2,7 +2,7 @@ name = "Regalia of the Phoenix"
 description = """
 This robe was the final true creation of the ancient tailor Sursadir, who was
 inspired by a vision of a mighty Phoenix flying overhead. Unable to ever capture
-the power and purity of that flame again, he found that all his subsequent
+the power and purity of that flame again, he found that all of his subsequent
 attempts at art were mere ashes."""
 drop_location = "The Mindsunder, Disc locked optional end chest"
 icon = "Cloth_1c"
@@ -53,6 +53,18 @@ amounts = [
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Greater Inferno"]
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "description"
+upstream = """
+This robe was the final true creation of the ancient tailor Sursadir, who was
+inspired by a vision of a mighty Phoenix flying overhead. Unable to ever capture
+the power and purity of that flame again, he found that all his subsequent
+attempts at art were mere ashes."""
+reason = 'The in-game screenshot at https://images.ddowiki.com/Regalia_of_the_Phoenix.png reads "all of his subsequent attempts at art".'
+url = "https://ddowiki.com/page/Item:Regalia_of_the_Phoenix"
+read = "2026-12-23"
 
 [[ddobuilder_correction]]
 kind = "item_effect"

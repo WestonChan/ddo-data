@@ -1,11 +1,12 @@
 # V9 data files served changes
 
-## Spell Focus II on four Wizard's Wards and one description are corrected (2026-12-23)
+## Spell Focus II on four Wizard's Wards and two descriptions are corrected (2026-12-23)
 
 **What a consumer has to handle:**
 
 - Wizard's Ward (Level 18), (Level 23), (Level 24) and (Level 25) now serve Spell Focus II with an Equipment bonus of 2 instead of 50, matching their in-game tooltips.
 - Wizard's Ward (Level 18)'s description now says "exquisite" instead of "incomparable", as its in-game screenshot does. The three epic Wards' screenshots say "incomparable", so theirs stay.
+- Regalia of the Phoenix's description now says "all of his subsequent attempts at art" instead of "all his subsequent attempts at art", as its in-game screenshot does.
 
 No schema or response shape change.
 
