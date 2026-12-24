@@ -53,8 +53,8 @@
     "wiki_quests": 4
   },
   "dataset": {
-    "built_at": "2026-12-24T09:49:33Z",
+    "built_at": "2026-12-24T12:53:27Z",
     "upstream_sha": "dfd96c44a44167655e46c278db1b7d3ed76b281b"
   },
-  "schema_version": 53
+  "schema_version": 54
 }
