@@ -1,6 +1,6 @@
 use crate::docs::ResponseExample;
 use crate::state::AppState;
-use crate::{cache_policy, etag, routes};
+use crate::{cache_policy, documented_v1_routes, etag, routes};
 use axum::http::{header, Method};
 use axum::response::Redirect;
 use axum::routing::get;
@@ -17,12 +17,10 @@ use tower_http::trace::{DefaultMakeSpan, TraceLayer};
 use tracing::Level;
 use utoipa::openapi::example::ExampleBuilder;
 use utoipa::openapi::{OpenApi, RefOr};
-use utoipa_axum::router::OpenApiRouter;
 use utoipa_scalar::{Scalar, Servable};
 
 fn versioned_api(state: &AppState, api_version: &'static str) -> (Router<AppState>, Value) {
-    let (router, mut spec) =
-        OpenApiRouter::with_openapi(routes::v1::openapi()).merge(routes::v1::router()).split_for_parts();
+    let (router, mut spec) = documented_v1_routes().split_for_parts();
     spec.info.version = format!("{api_version} · dataset {}", state.dataset_version().upstream_sha);
     attach_examples(&mut spec, routes::v1::RESPONSE_EXAMPLES);
     let document = serde_json::to_value(spec).expect("OpenAPI document serializes");
@@ -51,6 +49,8 @@ fn attach_examples(spec: &mut OpenApi, examples: &[ResponseExample]) {
     }
 }
 
+const LATEST_VERSION: &str = "v1";
+
 const DOCS_PAGE_HTML: &str = include_str!("../res/docs.html");
 
 const RATE_LIMIT_REPLENISH_INTERVAL: std::time::Duration = std::time::Duration::from_millis(200);
@@ -72,14 +72,10 @@ pub fn app(state: AppState) -> Router {
     if let Some(icons_dir) = state.icons_dir() {
         router = router.nest_service("/icons", ServeDir::new(icons_dir));
     }
-    let latest_version = routes::LATEST_VERSION;
     router = router
-        .route("/docs", get(move || async move { Redirect::permanent(&format!("/{latest_version}/docs")) }))
-        .route(
-            "/openapi.json",
-            get(move || async move { Redirect::permanent(&format!("/{latest_version}/openapi.json")) }),
-        )
-        .route("/", get(move || async move { Redirect::permanent(&format!("/{latest_version}/docs")) }))
+        .route("/docs", get(|| async { Redirect::permanent(&format!("/{LATEST_VERSION}/docs")) }))
+        .route("/openapi.json", get(|| async { Redirect::permanent(&format!("/{LATEST_VERSION}/openapi.json")) }))
+        .route("/", get(|| async { Redirect::permanent(&format!("/{LATEST_VERSION}/docs")) }))
         .layer(middleware::from_fn_with_state(state.clone(), etag::apply_etag))
         .layer(CompressionLayer::new())
         .route("/health", get(|| async { ([(header::CACHE_CONTROL, "no-store")], "ok") }));

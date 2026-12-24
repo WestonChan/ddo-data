@@ -6,25 +6,44 @@ license.workspace = true
 repository.workspace = true
 description = "Read-only public API over the DDO Tools game database"
 
+[features]
+default = ["server"]
+server = [
+    "axum/http1",
+    "axum/tokio",
+    "dep:bytes",
+    "dep:futures-util",
+    "dep:tokio",
+    "dep:tower-http",
+    "dep:tower_governor",
+    "dep:tracing-subscriber",
+    "dep:utoipa-scalar",
+]
+
+[[bin]]
+name = "ddo-api"
+path = "src/main.rs"
+required-features = ["server"]
+
 [dependencies]
 anyhow = { workspace = true }
-axum = "0.8"
-bytes = "1"
-futures-util = { version = "0.3", default-features = false, features = ["std"] }
+axum = { version = "0.8", default-features = false, features = ["form", "json", "matched-path", "original-uri", "query", "tower-log", "tracing"] }
+bytes = { version = "1", optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["std"], optional = true }
 ddo-model = { path = "../ddo-model" }
 rusqlite = { workspace = true, features = ["hooks"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde_urlencoded = "0.7"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "io-util", "sync", "time"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "io-util", "sync", "time"], optional = true }
 tower = "0.5"
-tower-http = { version = "0.7", features = ["cors", "compression-gzip", "compression-br", "trace", "set-header", "fs"] }
-tower_governor = "0.8"
+tower-http = { version = "0.7", features = ["cors", "compression-gzip", "compression-br", "trace", "set-header", "fs"], optional = true }
+tower_governor = { version = "0.8", optional = true }
 tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
 utoipa = { version = "6", features = ["axum_extras"] }
 utoipa-axum = "0.3"
-utoipa-scalar = { version = "0.4", features = ["axum"] }
+utoipa-scalar = { version = "0.4", features = ["axum"], optional = true }
 
 [dev-dependencies]
 tempfile = "3"
