@@ -1,5 +1,20 @@
 # V9 data files served changes
 
+## Alchemical and Viktranium crafting choices serve the enchantments they give (2026-12-24)
+
+Part of WestonChan/ddo-data#70.
+
+**What a consumer has to handle:**
+
+- **90 choices that served no effect now serve their lines, and 9 that missed some serve them all.** One upgrade option, "Adds Transform Kinetic Energy2" on Toven's Hammer, gains its line too. They appear wherever a choice is served: augment lists and details, crafting systems, and choices inside a slot.
+- **Most of these lines are a name and a description.** `value` and `bonus_type` are null, as on items ("Fiery Detonation", "Undead Bane 7"). Until now no augment line had a null `value`.
+- **23 new effects,** among them `enhancement-bonus`. Its line is "+6 Enhancement Bonus", with `value` 6 and type Enhancement, and it adds to no stat.
+- **Flaming Blast VI and Shocking Blast VI** have an alias in the wiki's other spelling ("Flaming Blast 6"), which the choice's line prints.
+- **Filters and carriers:** the linked effects list these choices as carriers, and `bonus` filters that look into crafting choices match more items.
+- **Eight choices still serve no effect,** because no source prints an enchantment name for them: the Legendary Alchemical Byeshk, Cold Iron, Flametouched Iron and Mithral, Citrene of Greater Dragonmarks, Clearwater Diamond, Dolorous Shadows and Woeful Shadows. Each carries a verification request.
+
+No schema or response shape change.
+
 ## A repeated parameter takes at most 100 values, and two 503s are documented (2026-12-23)
 
 This closes WestonChan/ddo-data#142.
