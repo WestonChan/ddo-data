@@ -6,6 +6,7 @@ use axum::response::Redirect;
 use axum::routing::get;
 use axum::{middleware, Json, Router};
 use serde_json::Value;
+use std::collections::BTreeSet;
 use std::sync::Arc;
 use tower_governor::governor::GovernorConfigBuilder;
 use tower_governor::key_extractor::SmartIpKeyExtractor;
@@ -17,10 +18,19 @@ use tower_http::trace::{DefaultMakeSpan, TraceLayer};
 use tracing::Level;
 use utoipa::openapi::example::ExampleBuilder;
 use utoipa::openapi::{OpenApi, RefOr};
+use utoipa_axum::router::OpenApiRouter;
 use utoipa_scalar::{Scalar, Servable};
 
+fn server_only_routes() -> OpenApiRouter<AppState> {
+    routes::v1::dump::router()
+}
+
+pub fn server_only_paths() -> BTreeSet<String> {
+    server_only_routes().into_openapi().paths.paths.into_keys().collect()
+}
+
 fn versioned_api(state: &AppState, api_version: &'static str) -> (Router<AppState>, Value) {
-    let (router, mut spec) = documented_v1_routes().split_for_parts();
+    let (router, mut spec) = documented_v1_routes().merge(server_only_routes()).split_for_parts();
     spec.info.version = format!("{api_version} · dataset {}", state.dataset_version().upstream_sha);
     attach_examples(&mut spec, routes::v1::RESPONSE_EXAMPLES);
     let document = serde_json::to_value(spec).expect("OpenAPI document serializes");
@@ -103,8 +113,28 @@ pub fn app(state: AppState) -> Router {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use crate::query_plans::ServedFixture;
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn the_browser_serves_every_documented_route_but_the_server_only_ones() {
+        let fixture = ServedFixture::build();
+        let document = crate::request_paths::json_response(&fixture.router(), "/v1/openapi.json").await.unwrap();
+        let documented_paths: BTreeSet<String> = document["paths"].as_object().unwrap().keys().cloned().collect();
+        let browser_paths: BTreeSet<String> = documented_v1_routes().into_openapi().paths.paths.into_keys().collect();
+        assert_eq!(documented_paths.difference(&browser_paths).cloned().collect::<BTreeSet<_>>(), server_only_paths());
+
+        let browser = crate::browser_app(fixture.state.clone());
+        for path in server_only_paths() {
+            let request = axum::http::request::Builder::new().uri(&path).body(axum::body::Body::empty()).unwrap();
+            let response = browser.clone().oneshot(request).await.unwrap();
+            assert_eq!(response.status(), axum::http::StatusCode::NOT_FOUND, "{path}");
+        }
+    }
+
     #[test]
     fn rate_limit_replenishes_five_requests_per_second() {
-        assert_eq!(super::RATE_LIMIT_REPLENISH_INTERVAL * 5, std::time::Duration::from_secs(1));
+        assert_eq!(RATE_LIMIT_REPLENISH_INTERVAL * 5, std::time::Duration::from_secs(1));
     }
 }

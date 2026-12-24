@@ -26,7 +26,7 @@ pub mod state;
 pub use db::{bonus_type_line_word, served_effect_lines, BonusTypeWording};
 pub use docs::ResponseExample;
 #[cfg(feature = "server")]
-pub use server::app;
+pub use server::{app, server_only_paths};
 pub use state::AppState;
 
 use axum::Router;
