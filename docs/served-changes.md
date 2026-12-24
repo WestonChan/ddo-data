@@ -1,5 +1,16 @@
 # V9 data files served changes
 
+## Legendary Alchemical amounts follow the wiki (2026-12-24)
+
+Part of WestonChan/ddo-data#70.
+
+**What a consumer has to handle:**
+
+- **20 Legendary Alchemical choices change amounts:** spell power goes from 152 to 148, spell lore from 21 to 22, Fortification from 152 to 148, Physical and Magical Resistance Rating from 33 to 35, Spell Resistance from 38 to 40, Doubleshot from 13 to 8, Doublestrike from 13 to 15, and the six school focuses from 5 to 6. Their texts change with them. "Fire I: Devotion" also gains Positive Spell Lore 22. The wiki's numbers are typed, with no screenshot.
+- **18 Legendary Alchemical choices no longer have an `effect_description`** (null). It said "No effects" or "???" beside the effects they serve. "Cold I: Fire Shield (Cold) + Ice Shards Guard" now says its Fire Shield is always on.
+- **Unconsciousness Range is positive on all seven augments that grant it,** for example 128 and no longer -128.
+- **Smaller corrections:** Clearwater Diamond goes from minimum level 4 to 1. The texts of heroic Freezing Gale (Will save), the heroic Cold Iron material, Woeful Salt and Woeful Strength of Purpose follow their sources.
+
 ## Enchanted Chocolates by Fabiano & Zelda loses its HTML entity (2026-12-24)
 
 **What a consumer has to handle:**
