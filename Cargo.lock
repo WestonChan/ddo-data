@@ -2013,6 +2013,7 @@ dependencies = [
  "ra-ap-rustc_lexer",
  "rusqlite",
  "serde_json",
+ "serde_urlencoded",
  "tempfile",
  "tokio",
  "toml",

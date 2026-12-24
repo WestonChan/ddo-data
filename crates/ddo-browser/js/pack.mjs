@@ -40,13 +40,21 @@ function strongestBrotli(contents) {
 
 if (isRunAsCommand(import.meta.url)) {
   const { values } = parseArgs({
-    options: { api: { type: 'string' }, database: { type: 'string' }, out: { type: 'string' } },
+    options: {
+      api: { type: 'string' },
+      database: { type: 'string' },
+      'answer-shapes': { type: 'string' },
+      out: { type: 'string' },
+    },
   })
-  if (values.api && values.database && values.out) {
-    const [apiModule, database] = await Promise.all([readFile(values.api), readFile(values.database)])
-    console.log(JSON.stringify(await packPair({ apiModule, database, outputDirectory: values.out })))
+  if (values.api && values.database && values['answer-shapes'] && values.out) {
+    const [apiModule, database, answerShapes] = await Promise.all(
+      [values.api, values.database, values['answer-shapes']].map((path) => readFile(path)),
+    )
+    const pair = await packPair({ apiModule, database, outputDirectory: values.out })
+    console.log(JSON.stringify({ ...pair, answer_shapes: sha256Hex(answerShapes) }))
   } else {
-    console.error('usage: pack.mjs --api MODULE.js --database TRIMMED.db --out DIR')
+    console.error('usage: pack.mjs --api MODULE.js --database TRIMMED.db --answer-shapes FILE --out DIR')
     process.exitCode = 2
   }
 }
