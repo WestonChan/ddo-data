@@ -1,4 +1,4 @@
-use super::slot_choices::{any_of, ChoiceMatches, SlotChoiceScope, SlotTypeIds};
+use super::slot_choices::{any_of, ChoiceMatches, MatchingSockets, SlotChoiceScope, SlotTypeIds};
 use crate::db::sql_integer_list;
 use crate::effect_names::resolve_effect_name;
 use crate::error::ApiError;
@@ -205,7 +205,7 @@ impl EffectMatch {
 }
 
 #[derive(Clone, Default)]
-pub(super) struct MatchEvidence {
+pub(in crate::routes::v1) struct MatchEvidence {
     pub(super) effects: BTreeSet<i64>,
     sets: BTreeMap<i64, EntityReference>,
     tiers: BTreeMap<(i64, i64), TierEvidence>,
@@ -353,6 +353,7 @@ impl ItemMatches {
 pub(super) struct ItemListMatches {
     filters: ItemMatches,
     slot_types: SlotTypeIds,
+    sockets: MatchingSockets,
 }
 
 impl ItemListMatches {
@@ -362,7 +363,8 @@ impl ItemListMatches {
         } else {
             SlotTypeIds::default()
         };
-        Ok(Self { filters, slot_types })
+        let sockets = MatchingSockets::read(db, filters.scope, &slot_types, &filters.choices)?;
+        Ok(Self { filters, slot_types, sockets })
     }
 
     pub(super) fn conditions(&self) -> Vec<String> {
@@ -413,13 +415,11 @@ impl ItemListMatches {
                 evidence.entry(item).or_default().extend(&sets[&set]);
             }
         }
-        let mut sockets = self.filters.scope.matched_choices(db, &ids, &self.filters.choices, &self.slot_types)?;
         for row in rows {
             let id = row["id"].as_i64().unwrap();
-            let mut slots = sockets.remove(&id).unwrap_or_default();
             let mut matched = evidence.remove(&id).unwrap_or_default().as_json();
             for kind in ddo_model::enums::SlotTypeKind::ALL {
-                matched[super::slot_collection_key(kind)] = Value::Array(slots.remove(&kind).unwrap_or_default());
+                matched[super::slot_collection_key(kind)] = self.sockets.evidence_for(id, kind, &self.filters.choices);
             }
             row["matched"] = matched;
         }

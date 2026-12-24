@@ -4,7 +4,8 @@ use crate::error::ApiError;
 use ddo_model::enums::{EffectOwner, SlotTypeKind};
 use rusqlite::Connection;
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::btree_map::Entry;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(in crate::routes::v1) enum ChoiceKind {
@@ -194,37 +195,33 @@ impl SlotChoiceScope {
             })
             .collect()
     }
-
-    pub(super) fn matched_choices(
-        self,
-        db: &Connection,
-        ids: &[i64],
-        matches: &ChoiceMatches,
-        slot_types: &SlotTypeIds,
-    ) -> Result<BTreeMap<i64, BTreeMap<SlotTypeKind, Vec<Value>>>, ApiError> {
-        let choices = matching_choices(db, ids, self, matches, slot_types)?;
-        let mut groups = BTreeMap::<(i64, SlotTypeKind, i64), Vec<Value>>::new();
-        for choice in choices {
-            groups.entry((choice.item, choice.slot_kind, choice.sort_order)).or_default().push(choice.first());
-        }
-        let mut result = BTreeMap::<i64, BTreeMap<SlotTypeKind, Vec<Value>>>::new();
-        for ((item, kind, sort_order), choices) in groups {
-            result
-                .entry(item)
-                .or_default()
-                .entry(kind)
-                .or_default()
-                .push(json!({"sort_order":sort_order,"count":choices.len(),"first":choices[0]}));
-        }
-        Ok(result)
-    }
 }
 
 #[derive(Clone, Default)]
-pub(in crate::routes::v1) struct ChoiceMatches {
-    augments: BTreeMap<i64, MatchEvidence>,
-    options: BTreeMap<i64, MatchEvidence>,
+pub(in crate::routes::v1) struct ByChoiceKind<T> {
+    augments: T,
+    options: T,
 }
+
+impl<T> ByChoiceKind<T> {
+    fn for_kind(&self, kind: ChoiceKind) -> &T {
+        match kind {
+            ChoiceKind::Augment => &self.augments,
+            ChoiceKind::Option => &self.options,
+        }
+    }
+
+    fn for_kind_mut(&mut self, kind: ChoiceKind) -> &mut T {
+        match kind {
+            ChoiceKind::Augment => &mut self.augments,
+            ChoiceKind::Option => &mut self.options,
+        }
+    }
+}
+
+pub(super) type ChoiceIds = ByChoiceKind<BTreeSet<i64>>;
+
+pub(in crate::routes::v1) type ChoiceMatches = ByChoiceKind<BTreeMap<i64, MatchEvidence>>;
 
 impl ChoiceMatches {
     pub(in crate::routes::v1) fn condition(&self, kind: ChoiceKind, column: &str) -> String {
@@ -258,18 +255,6 @@ impl ChoiceMatches {
         }
     }
 
-    fn for_kind(&self, kind: ChoiceKind) -> &BTreeMap<i64, MatchEvidence> {
-        match kind {
-            ChoiceKind::Augment => &self.augments,
-            ChoiceKind::Option => &self.options,
-        }
-    }
-    fn for_kind_mut(&mut self, kind: ChoiceKind) -> &mut BTreeMap<i64, MatchEvidence> {
-        match kind {
-            ChoiceKind::Augment => &mut self.augments,
-            ChoiceKind::Option => &mut self.options,
-        }
-    }
     pub(super) fn in_sets(
         db: &Connection,
         sets: &BTreeMap<i64, MatchEvidence>,
@@ -350,102 +335,173 @@ pub(in crate::routes::v1) fn choice_list_order(
     Ok(order)
 }
 
-struct ChoiceRow {
-    item: i64,
-    sort_order: i64,
-    slot_kind: SlotTypeKind,
-    identity: Value,
-    matched: MatchEvidence,
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct SlotAddress {
+    slot_id: i64,
+    option_set_id: Option<i64>,
 }
 
-impl ChoiceRow {
-    fn first(&self) -> Value {
-        let mut first = self.identity.clone();
-        first.as_object_mut().unwrap().remove("min_level");
-        first["matched"] = self.matched.as_json();
-        first
+struct RankedChoice {
+    kind: ChoiceKind,
+    id: i64,
+    identity: Value,
+}
+
+impl RankedChoice {
+    fn precedes(&self, other: &Self) -> bool {
+        crate::query::compare_ordered_fields(&self.identity, &other.identity, CHOICE_ORDER).is_lt()
+    }
+
+    fn as_json(&self, matches: &ChoiceMatches) -> Value {
+        let mut choice = self.identity.clone();
+        choice.as_object_mut().unwrap().remove("min_level");
+        choice["matched"] = matches.for_kind(self.kind)[&self.id].as_json();
+        choice
     }
 }
 
-fn matching_choices(
+struct AddressMatches {
+    slot_kind: SlotTypeKind,
+    choice_ids: ChoiceIds,
+    first: RankedChoice,
+}
+
+impl AddressMatches {
+    fn of(slot_kind: SlotTypeKind, choice: RankedChoice) -> Self {
+        let mut choice_ids = ChoiceIds::default();
+        choice_ids.for_kind_mut(choice.kind).insert(choice.id);
+        Self { slot_kind, choice_ids, first: choice }
+    }
+
+    fn add(&mut self, choice: RankedChoice) {
+        self.choice_ids.for_kind_mut(choice.kind).insert(choice.id);
+        if choice.precedes(&self.first) {
+            self.first = choice;
+        }
+    }
+
+    fn choice_count(&self) -> usize {
+        self.choice_ids.augments.len() + self.choice_ids.options.len()
+    }
+}
+
+fn matches_by_address(
     db: &Connection,
-    ids: &[i64],
     scope: SlotChoiceScope,
-    matches: &ChoiceMatches,
     slot_types: &SlotTypeIds,
-) -> Result<Vec<ChoiceRow>, ApiError> {
-    let mut choices = BTreeMap::<(i64, i64, ChoiceKind, i64), ChoiceRow>::new();
+    matches: &ChoiceMatches,
+) -> Result<BTreeMap<SlotAddress, AddressMatches>, ApiError> {
+    let mut by_address = BTreeMap::<SlotAddress, AddressMatches>::new();
     for (slot_kind, path) in scope.paths() {
         let candidates = matches.for_kind(path.kind);
         if candidates.is_empty() {
             continue;
         }
-        let (metadata, columns) = match path.kind {
+        let (details, columns) = match path.kind {
             ChoiceKind::Augment => (
                 format!("JOIN augments target ON target.id={}", path.id_column),
-                "target.min_level,target.name,target.slug,NULL,NULL",
+                "target.min_level,target.name,target.slug,NULL",
             ),
             ChoiceKind::Option => (
                 format!(
                     "JOIN socket_options target ON target.id={} JOIN socket_option_sets owner ON owner.id=target.set_id",
                     path.id_column
                 ),
-                "target.min_level,target.name,NULL,owner.slug,target.option_order",
+                "target.min_level,target.name,owner.slug,target.option_order",
             ),
         };
         let sql = format!(
-            "SELECT socket.item_id,socket.sort_order,{}, {columns} {} {metadata} \
-             WHERE socket.slot_id IN ({}) AND socket.item_id IN ({}) AND {} IN ({})",
+            "SELECT socket.slot_id,socket.option_set_id,{},{columns} \
+             FROM (SELECT DISTINCT slot_id,option_set_id FROM item_augment_slots WHERE slot_id IN ({})) socket \
+             {} {details} WHERE {} IN (SELECT value FROM json_each(?1))",
             path.id_column,
-            path.source_sql(),
             slot_types.sql_list(slot_kind),
-            sql_integer_list(ids),
+            path.joins,
             path.id_column,
-            sql_integer_list(&candidates.keys().copied().collect::<Vec<_>>())
         );
-        for row in db.prepare(&sql)?.query_map([], |row| {
-            Ok((
-                row.get::<_, i64>(0)?,
-                row.get::<_, i64>(1)?,
-                row.get::<_, i64>(2)?,
-                row.get::<_, Option<i64>>(3)?,
-                row.get::<_, String>(4)?,
-                row.get::<_, Option<String>>(5)?,
-                row.get::<_, Option<String>>(6)?,
-                row.get::<_, Option<i64>>(7)?,
-            ))
-        })? {
-            let (item, sort_order, id, level, name, slug, owner, position) = row?;
-            choices.entry((item, sort_order, path.kind, id)).or_insert_with(|| ChoiceRow {
-                item,
-                sort_order,
-                slot_kind,
-                matched: candidates[&id].clone(),
-                identity: match path.kind {
-                    ChoiceKind::Augment => json!({"kind":"augment","slug":slug,"name":name,"min_level":level}),
-                    ChoiceKind::Option => json!({"kind":"option","option_set_slug":owner,"position":position,"name":name,"min_level":level}),
-                },
-            });
+        let candidate_ids = json!(candidates.keys().collect::<Vec<_>>()).to_string();
+        let mut statement = db.prepare(&sql)?;
+        let mut rows = statement.query([candidate_ids])?;
+        while let Some(row) = rows.next()? {
+            let address = SlotAddress { slot_id: row.get(0)?, option_set_id: row.get(1)? };
+            let (level, name): (Option<i64>, String) = (row.get(3)?, row.get(4)?);
+            let (slug, position): (String, Option<i64>) = (row.get(5)?, row.get(6)?);
+            let identity = match path.kind {
+                ChoiceKind::Augment => json!({"kind":"augment","slug":slug,"name":name,"min_level":level}),
+                ChoiceKind::Option => {
+                    json!({"kind":"option","option_set_slug":slug,"position":position,"name":name,"min_level":level})
+                }
+            };
+            let choice = RankedChoice { kind: path.kind, id: row.get(2)?, identity };
+            match by_address.entry(address) {
+                Entry::Occupied(mut known) => known.get_mut().add(choice),
+                Entry::Vacant(unseen) => {
+                    unseen.insert(AddressMatches::of(slot_kind, choice));
+                }
+            }
         }
     }
-    let mut choices = choices.into_values().collect::<Vec<_>>();
-    choices.sort_by(|a, b| {
-        (a.item, a.sort_order)
-            .cmp(&(b.item, b.sort_order))
-            .then_with(|| crate::query::compare_ordered_fields(&a.identity, &b.identity, CHOICE_ORDER))
-    });
-    Ok(choices)
+    Ok(by_address)
+}
+
+struct ItemSocket {
+    item_id: i64,
+    sort_order: i64,
+    address_index: usize,
+}
+
+pub(super) struct MatchingSockets {
+    addresses: Vec<AddressMatches>,
+    sockets: Vec<ItemSocket>,
+}
+
+impl MatchingSockets {
+    pub(super) fn read(
+        db: &Connection,
+        scope: SlotChoiceScope,
+        slot_types: &SlotTypeIds,
+        matches: &ChoiceMatches,
+    ) -> Result<Self, ApiError> {
+        let (known_addresses, addresses): (Vec<_>, Vec<_>) =
+            matches_by_address(db, scope, slot_types, matches)?.into_iter().unzip();
+        let mut sockets = Vec::new();
+        if !addresses.is_empty() {
+            let mut statement = db.prepare_cached(
+                "SELECT item_id,sort_order,slot_id,option_set_id FROM item_augment_slots ORDER BY item_id,sort_order",
+            )?;
+            let mut rows = statement.query([])?;
+            while let Some(row) = rows.next()? {
+                let address = SlotAddress { slot_id: row.get(2)?, option_set_id: row.get(3)? };
+                if let Ok(address_index) = known_addresses.binary_search(&address) {
+                    sockets.push(ItemSocket { item_id: row.get(0)?, sort_order: row.get(1)?, address_index });
+                }
+            }
+        }
+        Ok(Self { addresses, sockets })
+    }
+
+    pub(super) fn evidence_for(&self, item_id: i64, slot_kind: SlotTypeKind, matches: &ChoiceMatches) -> Value {
+        let first = self.sockets.partition_point(|socket| socket.item_id < item_id);
+        let own_sockets = self.sockets[first..].iter().take_while(|socket| socket.item_id == item_id);
+        own_sockets
+            .map(|socket| (socket.sort_order, &self.addresses[socket.address_index]))
+            .filter(|(_, address)| address.slot_kind == slot_kind)
+            .map(|(sort_order, address)| {
+                json!({"sort_order":sort_order,"count":address.choice_count(),"first":address.first.as_json(matches)})
+            })
+            .collect()
+    }
 }
 
 pub(super) fn any_of(conditions: &[String]) -> String {
     format!("({})", conditions.join(" OR "))
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::query::EffectName;
     use crate::routes::v1::items::{matching::ItemMatches, slot_collection_key};
-    use std::collections::BTreeSet;
 
     fn fixture_db() -> Connection {
         let mut db = Connection::open_in_memory().unwrap();
