@@ -45,5 +45,18 @@ items = [
 ]
 req_type = "ItemTypeInSlot"
 
+[[verification_request]]
+kind = "augment_bonus"
+field = "value"
+qualifier = "Spell DCs / Exceptional"
+question = "Is the Exceptional bonus to Spell DCs 1 or 2?"
+assumed = 1
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "DDOBuilder's own description of this choice says +2 Exceptional bonus to Spell DCs, and its raw row says 1. The wiki page has not been read for it."
+url = "https://github.com/Maetrim/DDOBuilderV2/blob/dfd96c44/Output/DataFiles/Augments/Lamordia_Legendary.Augments.xml"
+read = "2026-12-24"
+
 [[slot]]
 slot = "lamordia: melancholic (weapon)"

@@ -2,7 +2,15 @@ name = "Clearwater Diamond"
 description = "Upgrade an item to grant 1 Positive Healing ever minute."
 family = "Alchemical"
 icon = "Diamond"
-min_level = 4
+min_level = 1
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "min_level"
+upstream = 4
+reason = "The screenshot https://images.ddowiki.com/Clearwater_Diamond.png and the page give Minimum Level 1."
+url = "https://ddowiki.com/page/Item:Clearwater_Diamond"
+read = "2026-12-24"
 
 [[verification_request]]
 question = "Which line does Clearwater Diamond print?"

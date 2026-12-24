@@ -11,3 +11,9 @@ min_level = 19
 
 [[option.effect]]
 effect = "Transform Kinetic Energy"
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Toven%27s_Hammer"
+read = "2026-12-24"
+note = "Transform Kinetic Energy: the screenshot of the upgraded, disjuncted hammer, https://images.ddowiki.com/Toven%27s_Hammer_%28upgraded%29_disjuncted.png, prints the line and its sentence after both upgrades. The page gives the tier by order only: it lists Insightful Intelligence +2, then Transform Kinetic Energy, beside upgrades 1 and 2."

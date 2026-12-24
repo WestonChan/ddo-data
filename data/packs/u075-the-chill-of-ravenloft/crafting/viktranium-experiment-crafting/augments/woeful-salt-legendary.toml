@@ -1,6 +1,6 @@
 name = "Woeful Salt (Legendary)"
 description = """
-Your attacks and offensive spells have a chance to significantly slow your enemies.
+Your attacks and offensive spells have a chance to greatly reduce enemy movement speed and attack speed.
 This inflicts 8 stacks, which fade over time. This effect has a short internal
 cooldown. Doesn't affect bosses."""
 family = "Lamordia_Legendary"
@@ -14,6 +14,17 @@ note = "Typed list. The screenshot prints a sentence without the name."
 
 [[effect]]
 name = "Legendary Salt"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = """
+Your attacks and offensive spells have a chance to significantly slow your enemies.
+This inflicts 8 stacks, which fade over time. This effect has a short internal
+cooldown. Doesn't affect bosses."""
+reason = "The screenshot https://images.ddowiki.com/Woeful_Salt.png names attack speed too: greatly reduce enemy movement speed and attack speed."
+url = "https://ddowiki.com/page/Item:Woeful_Salt"
+read = "2026-12-24"
 
 [[slot]]
 slot = "lamordia: woeful (weapon)"

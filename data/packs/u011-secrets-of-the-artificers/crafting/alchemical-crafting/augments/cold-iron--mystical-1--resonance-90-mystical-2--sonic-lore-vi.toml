@@ -1,6 +1,6 @@
 name = "Cold Iron: Mystical 1: Resonance +90, Mystical 2: Sonic Lore VI"
 description = """
-Your weapon gains Adamantine DR bypass.
+Your weapon gains Cold Iron DR bypass.
 If you select Mystical Augments at Tier 1 or 2 You gain:
 Tier 1: Resonance +90
 Tier 2: Sonic Lore VI"""
@@ -43,6 +43,18 @@ bonus_type = "Equipment"
 display_name = "Alchemical Material Mystical 2: Cold Iron"
 effect_type = "SpellLore"
 targets = ["Sonic"]
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = """
+Your weapon gains Adamantine DR bypass.
+If you select Mystical Augments at Tier 1 or 2 You gain:
+Tier 1: Resonance +90
+Tier 2: Sonic Lore VI"""
+reason = "The material is Cold Iron: the wiki types it as this step's effect, and his own raw row bypasses Cold Iron."
+url = "https://ddowiki.com/page/Cannith_Reforging_Station"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: alchemical material type"
