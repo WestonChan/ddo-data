@@ -1,0 +1,8 @@
+name = "Evil Aligned"
+description_template = "This weapon transmutes into a form that is able to bypass Evil alignment based Damage Reduction."
+verbose_name_template = "Evil Aligned"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dolorous_Acid_(legendary)"
+read = "2026-12-24"
+note = "Typed name and tooltip. Aligned is the effect that bypasses all four alignments."

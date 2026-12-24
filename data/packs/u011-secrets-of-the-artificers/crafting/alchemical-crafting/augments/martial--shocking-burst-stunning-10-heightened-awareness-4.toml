@@ -11,6 +11,14 @@ You gain a +4 Insight bonus to AC."""
 family = "Alchemical"
 min_level = 16
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed lines and tooltips."
+
+[[effect]]
+name = "Shocking Burst"
+
 [[effect]]
 name = "Stun DC"
 bonus_type = "Enhancement"

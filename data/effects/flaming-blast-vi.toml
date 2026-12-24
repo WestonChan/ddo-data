@@ -1,3 +1,12 @@
 name = "Flaming Blast VI"
 description_template = "This weapon burns with deadly magical fire. The weapon deals an extra 6d6 Fire damage each hit. In addition, critical hits deal an additional 6d6 Fire damage."
 verbose_name_template = "Flaming Blast VI"
+
+[[alias]]
+name = "Flaming Blast 6"
+verbose_name_template = "Flaming Blast 6"
+
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "The Legendary Tier 1 Fire list types Flaming Blast 6. The Blast_(enchantment) page gives a blast 6d6 on a hit and 6d6 more on a critical hit at rank 6, as this effect does."

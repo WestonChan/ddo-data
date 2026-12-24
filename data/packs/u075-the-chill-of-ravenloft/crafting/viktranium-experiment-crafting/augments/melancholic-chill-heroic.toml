@@ -4,6 +4,17 @@ family = "Lamordia_Heroic"
 icon = "Lamordia"
 min_level = 8
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Melancholic_Chill_(heroic)"
+read = "2026-12-24"
+note = "Typed list. The screenshot prints a sentence without the name."
+
+[[effect]]
+name = "Cold Iron"
+
+[[effect]]
+name = "Chilling 2"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Equipment"

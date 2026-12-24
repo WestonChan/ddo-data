@@ -1,0 +1,8 @@
+name = "Acid Torrent"
+description_template = "This weapon is imbued with a vitriolic wrath. On an attack roll of 20 which is confirmed as a critical hit this power will be released, dealing damage to the target and all enemies near it for 15d6 acid damage. A successful Reflex save (DC 39) reduces this by half."
+verbose_name_template = "Acid Torrent"
+
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "The heroic Martial Tier 3 Earth effect. Legendary Acid Torrent is a stronger effect of its own (30d6 + 90)."

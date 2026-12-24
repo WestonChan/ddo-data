@@ -6,6 +6,18 @@ family = "Alchemical"
 icon = "Diamond"
 min_level = 29
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed list. The page writes Shocking Blast 6; it is our Shocking Blast VI (6d6 on a hit and 6d6 more on a critical hit, by the Blast_(enchantment) page), linked through an alias."
+
+[[effect]]
+name = "Shocking Blast VI"
+alias = "Shocking Blast 6"
+
+[[effect]]
+name = "Sovereign Lightning Strike"
+
 [[ddobuilder_correction]]
 kind = "augment"
 original_name = "Air I: Electric Blast + Lightning Strike"

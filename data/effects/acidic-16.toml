@@ -1,0 +1,8 @@
+name = "Acidic 16"
+description_template = "This effect causes the edges of this weapon to drip with acid, dealing 16d6 Acid damage on each hit."
+verbose_name_template = "Acidic 16"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Melancholic_Acid_(legendary)"
+read = "2026-12-24"
+note = "Typed name and rank. The page shows the heroic augment's screenshot, so the 16d6 rests on typed text."

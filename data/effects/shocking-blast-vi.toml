@@ -1,3 +1,12 @@
 name = "Shocking Blast VI"
 description_template = "This weapon arcs with deadly electricity. The weapon deals an extra 6d6 electric damage each hit. In addition, critical hits deal an additional 6d6 electric damage."
 verbose_name_template = "Shocking Blast VI"
+
+[[alias]]
+name = "Shocking Blast 6"
+verbose_name_template = "Shocking Blast 6"
+
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "The Legendary Tier 1 Air list types Shocking Blast 6. The Blast_(enchantment) page gives a blast 6d6 on a hit and 6d6 more on a critical hit at rank 6, as this effect does."

@@ -4,6 +4,20 @@ family = "Lamordia_Legendary"
 icon = "Lamordia"
 min_level = 34
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Melancholic_Acid_(legendary)"
+read = "2026-12-24"
+note = "Typed list. The page shows the heroic augment's screenshot."
+
+[[effect]]
+name = "Byeshk"
+
+[[effect]]
+name = "Crystal"
+
+[[effect]]
+name = "Acidic 16"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Equipment"

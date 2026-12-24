@@ -8,6 +8,19 @@ family = "Alchemical"
 icon = "Diamond"
 min_level = 29
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed list, without tooltips."
+
+[[effect]]
+name = "Seeker"
+bonus_type = "Enhancement"
+value = 13
+
+[[effect]]
+name = "Legendary Magma Surge Guard"
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [13]

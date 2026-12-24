@@ -6,6 +6,14 @@ family = "Lamordia_Heroic"
 icon = "Lamordia"
 min_level = 8
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Miserable_Monstrous_Humanoid_Bane_(heroic)"
+read = "2026-12-24"
+note = "Typed list, with the rank. The screenshot prints the name without it."
+
+[[effect]]
+name = "Monstrous Humanoid Bane 2"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus = "Not Set"

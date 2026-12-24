@@ -10,5 +10,15 @@ min_level = 29
 url = "https://ddowiki.com/page/Alchemical_Crafting"
 read = "2026-10-02"
 
+[[verification_request]]
+question = "Which line does the Legendary Alchemical Mithral material print?"
+assumed = "No line is served."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The page types the material and that it breaks Mithral damage reduction, and names no line. The effect Mithral describes armor only."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+
 [[slot]]
 slot = "crafting: legendary alchemical material"

@@ -1,0 +1,335 @@
+use fixture::authored_database::read_only_authored_database;
+use rusqlite::Connection;
+use std::collections::BTreeMap;
+
+mod fixture;
+
+const LANDED_SYSTEMS: &[&str] = &["alchemical-crafting", "viktranium-experiment-crafting"];
+
+struct ChoiceWithoutLine {
+    choice: &'static str,
+    reason: &'static str,
+    issue: &'static str,
+}
+
+const CHOICES_WITHOUT_LINE: &[ChoiceWithoutLine] = &[
+    ChoiceWithoutLine {
+        choice: "augment byeshk",
+        reason: "no source prints a line for the legendary metal, and the effect Byeshk names no damage reduction",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment cold-iron",
+        reason: "no source prints a line for the legendary metal, and the effect Cold Iron names no damage reduction",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment flametouched-iron",
+        reason:
+            "no source prints a line for the legendary metal, and the effect Flametouched Iron grants saves instead",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment mithral",
+        reason: "no source prints a line for the legendary metal, and the effect Mithral describes armor only",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment citrene-of-greater-dragonmarks",
+        reason: "its tooltip prints a sentence and no enchantment name",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment clearwater-diamond",
+        reason: "its tooltip prints a sentence and no enchantment name",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment dolorous-shadows-legendary",
+        reason: "its tooltip prints a sentence and no enchantment name",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment woeful-shadows-legendary",
+        reason: "its tooltip prints a sentence and no enchantment name",
+        issue: "WestonChan/ddo-data#70",
+    },
+];
+
+fn choices_by_system(db: &Connection) -> BTreeMap<String, BTreeMap<String, bool>> {
+    let mut statement = db
+        .prepare(
+            "WITH crafting_slots AS (
+                 SELECT DISTINCT crafting_system_id AS system_id, slot_id FROM slot_type_kinds
+                  WHERE crafting_system_id IS NOT NULL
+             ), augment_choices AS (
+                 SELECT crafting.system_id, fits.augment_id
+                   FROM crafting_slots crafting JOIN augment_slots fits ON fits.slot_id = crafting.slot_id
+                 UNION
+                 SELECT belongs.system_id, augment.id
+                   FROM crafting_system_families belongs JOIN augments augment ON augment.family = belongs.family
+             )
+             SELECT system.slug, 'augment ' || augment.slug,
+                    EXISTS (SELECT 1 FROM augment_effects WHERE augment_id = augment.id)
+                      OR EXISTS (SELECT 1 FROM set_bonus_augments WHERE augment_id = augment.id)
+               FROM augment_choices choice JOIN crafting_systems system ON system.id = choice.system_id
+               JOIN augments augment ON augment.id = choice.augment_id
+             UNION ALL
+             SELECT system.slug, 'socket option ' || options.slug || ' / ' || option.name,
+                    EXISTS (SELECT 1 FROM socket_option_effects WHERE option_id = option.id)
+                      OR EXISTS (SELECT 1 FROM socket_option_set_bonuses WHERE option_id = option.id)
+               FROM crafting_slots crafting JOIN crafting_systems system ON system.id = crafting.system_id
+               JOIN socket_option_sets options ON options.slot_id = crafting.slot_id
+               JOIN socket_options option ON option.set_id = options.id",
+        )
+        .unwrap();
+    let mut by_system = BTreeMap::<String, BTreeMap<String, bool>>::new();
+    for row in statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?))).unwrap() {
+        let (system, choice, gives_line_or_set): (String, String, bool) = row.unwrap();
+        by_system.entry(system).or_default().insert(choice, gives_line_or_set);
+    }
+    by_system
+}
+
+fn choice_line_violations(
+    db: &Connection,
+    landed_systems: &[&str],
+    choices_without_line: &[ChoiceWithoutLine],
+) -> Vec<String> {
+    let choices_by_system = choices_by_system(db);
+    let mut violations = Vec::new();
+    let mut landed_choices = BTreeMap::new();
+    for system in landed_systems {
+        match choices_by_system.get(*system) {
+            Some(choices) => landed_choices.extend(choices),
+            None => violations.push(format!("crafting system {system:?} has no choices")),
+        }
+    }
+    for (choice, gives_line_or_set) in &landed_choices {
+        if !**gives_line_or_set && !choices_without_line.iter().any(|listed| listed.choice == choice.as_str()) {
+            violations.push(format!("{choice}: gives no line and no set, and no reason is listed"));
+        }
+    }
+    for ChoiceWithoutLine { choice, reason, issue } in choices_without_line {
+        match landed_choices.get(&choice.to_string()) {
+            Some(false) => {}
+            Some(true) => violations.push(format!("{choice}: gives a line or a set, but {issue} lists: {reason}")),
+            None => violations.push(format!("{choice}: is not a landed choice, but {issue} lists: {reason}")),
+        }
+    }
+    violations
+}
+
+fn writable_authored_database() -> (tempfile::TempDir, Connection) {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("authored-copy.db");
+    read_only_authored_database().execute("VACUUM INTO ?1", [path.to_str().unwrap()]).unwrap();
+    let db = Connection::open(path).unwrap();
+    (folder, db)
+}
+
+#[test]
+fn every_choice_of_a_landed_system_gives_a_line_or_a_set_or_has_a_listed_reason() {
+    let violations = choice_line_violations(&read_only_authored_database(), LANDED_SYSTEMS, CHOICES_WITHOUT_LINE);
+    assert!(violations.is_empty(), "{} violations:\n{}", violations.len(), violations.join("\n"));
+}
+
+#[test]
+fn a_landed_choice_stripped_of_its_lines_is_reported() {
+    const STRIP_SEEKER: &str = "DELETE FROM augment_effects WHERE augment_id =
+        (SELECT id FROM augments WHERE slug = 'dolorous-seeker-legendary');";
+    const STRIP_COMBUSTION: &str =
+        "DELETE FROM augment_effects WHERE augment_id = (SELECT id FROM augments WHERE slug = 'fire-i--combustion');";
+    const STRIP_GOOD_LUCK: &str =
+        "DELETE FROM augment_effects WHERE augment_id = (SELECT id FROM augments WHERE slug = 'sapphire-of-good-luck-3');";
+    const STRIP_TOVENS_HAMMER: &str = "DELETE FROM socket_option_effects WHERE option_id =
+        (SELECT id FROM socket_options WHERE name = 'Adds Insightful Intelligence +2');";
+    let (_folder, mut db) = writable_authored_database();
+    let grants_a_socket: bool = db
+        .query_row(
+            "SELECT EXISTS (SELECT 1 FROM augment_socket_grants granted JOIN augments a ON a.id = granted.augment_id
+              WHERE a.slug = 'fire-i--combustion')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert!(grants_a_socket);
+
+    for (strip_lines, choice) in [
+        (STRIP_SEEKER, "augment dolorous-seeker-legendary"),
+        (STRIP_COMBUSTION, "augment fire-i--combustion"),
+        (STRIP_GOOD_LUCK, "augment sapphire-of-good-luck-3"),
+        (
+            STRIP_TOVENS_HAMMER,
+            "socket option crafting-alchemical-crafting-tier-1-tovens-hammer / Adds Insightful Intelligence +2",
+        ),
+    ] {
+        let expected = format!("{choice}: gives no line and no set, and no reason is listed");
+        assert!(!choice_line_violations(&db, LANDED_SYSTEMS, &[]).contains(&expected), "{choice}");
+        let transaction = db.transaction().unwrap();
+        transaction.execute_batch(strip_lines).unwrap();
+        assert!(choice_line_violations(&transaction, LANDED_SYSTEMS, &[]).contains(&expected), "{choice}");
+    }
+}
+
+#[test]
+fn a_set_or_a_listed_reason_settles_a_choice_without_lines() {
+    let (_folder, db) = writable_authored_database();
+    let mentions_seeker = |violations: Vec<String>| {
+        violations.iter().any(|violation| violation.contains("augment dolorous-seeker-legendary"))
+    };
+    db.execute_batch(
+        "DELETE FROM augment_effects WHERE augment_id =
+             (SELECT id FROM augments WHERE slug = 'dolorous-seeker-legendary');",
+    )
+    .unwrap();
+    assert!(mentions_seeker(choice_line_violations(&db, LANDED_SYSTEMS, &[])));
+    let listed = [ChoiceWithoutLine {
+        choice: "augment dolorous-seeker-legendary",
+        reason: "no source prints its line",
+        issue: "WestonChan/ddo-data#70",
+    }];
+    assert!(!mentions_seeker(choice_line_violations(&db, LANDED_SYSTEMS, &listed)));
+
+    db.execute_batch(
+        "INSERT INTO set_bonus_augments (set_id, augment_id)
+         SELECT (SELECT MIN(id) FROM set_bonuses), id FROM augments WHERE slug = 'dolorous-seeker-legendary';",
+    )
+    .unwrap();
+    assert!(!mentions_seeker(choice_line_violations(&db, LANDED_SYSTEMS, &[])));
+}
+
+#[test]
+fn a_stale_reason_and_an_unknown_system_are_reported() {
+    let listed =
+        |choice| ChoiceWithoutLine { choice, reason: "no source prints its line", issue: "WestonChan/ddo-data#70" };
+    let violations = choice_line_violations(
+        &read_only_authored_database(),
+        &["viktranium-experiment-crafting", "viktranium-crafting"],
+        &[listed("augment dolorous-seeker-legendary"), listed("augment dolorous-seeker-mythic")],
+    );
+    for expected in [
+        "crafting system \"viktranium-crafting\" has no choices",
+        "augment dolorous-seeker-legendary: gives a line or a set, but WestonChan/ddo-data#70 lists: no source prints its line",
+        "augment dolorous-seeker-mythic: is not a landed choice, but WestonChan/ddo-data#70 lists: no source prints its line",
+    ] {
+        assert!(violations.iter().any(|violation| violation == expected), "{expected}\n{}", violations.join("\n"));
+    }
+}
+
+const FIERY_DETONATION: &str = "martial--6-enhancement-bonus-fiery-detonation-red-augment-slot";
+const COMBUSTION: &str = "mystical--combustion-90-metal-type-effect-magma-surge-guard";
+
+fn choice_lines(db: &Connection, slug: &str) -> Vec<(String, Option<String>, Option<i64>)> {
+    db.prepare(
+        "SELECT COALESCE(link.alias, effect.name), bonus_type.name, link.value
+           FROM augment_effects link JOIN augments augment ON augment.id = link.augment_id
+           JOIN effects effect ON effect.id = link.effect_id
+           LEFT JOIN bonus_types bonus_type ON bonus_type.id = link.bonus_type_id
+          WHERE augment.slug = ?1 ORDER BY link.sort_order",
+    )
+    .unwrap()
+    .query_map([slug], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+    .unwrap()
+    .collect::<rusqlite::Result<_>>()
+    .unwrap()
+}
+
+#[test]
+fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
+    type Line = (&'static str, Option<&'static str>, Option<i64>);
+    let db = read_only_authored_database();
+    let expected_lines: &[(&str, &[Line])] = &[
+        (FIERY_DETONATION, &[("Enhancement Bonus", Some("Enhancement"), Some(6)), ("Fiery Detonation", None, None)]),
+        (COMBUSTION, &[("Combustion", Some("Equipment"), Some(90)), ("Magma Surge Guard", None, None)]),
+        (
+            "martial--alchemical-dexterity-2-lightning-strike-doublestrike-6",
+            &[
+                ("Dexterity", Some("Alchemical"), Some(2)),
+                ("Lightning Strike", None, None),
+                ("Doublestrike", Some("Enhancement"), Some(6)),
+            ],
+        ),
+        ("adamantine--mystical-1--impulse-90-mystical-2--kinetic-lore-vi", &[("Adamantine", None, None)]),
+        (
+            "fire-i--flaming-blast-overwhelming-incineration",
+            &[("Flaming Blast 6", None, None), ("Overwhelming Incineration", None, None)],
+        ),
+        ("woeful-quality-seeker-legendary", &[("Seeker", Some("Quality"), Some(3))]),
+        ("woeful-greater-marksmanship-legendary", &[("Greater Marksmanship", None, None)]),
+        ("miserable-undead-bane-legendary", &[("Undead Bane 7", None, None)]),
+        ("melancholic-flames-legendary", &[("Adamantine", None, None), ("Fiery 16", None, None)]),
+    ];
+    for (slug, expected) in expected_lines {
+        let expected = expected
+            .iter()
+            .map(|(name, bonus_type, value)| (name.to_string(), bonus_type.map(str::to_string), *value))
+            .collect::<Vec<_>>();
+        assert_eq!(choice_lines(&db, slug), expected, "{slug}");
+    }
+}
+
+#[test]
+fn an_enhancement_bonus_line_adds_to_no_stat_total() {
+    let db = read_only_authored_database();
+    let (link_count, bonus_count): (i64, i64) = db
+        .query_row(
+            "SELECT (SELECT COUNT(*) FROM augment_effects WHERE effect_id = effect.id),
+                    (SELECT COUNT(*) FROM owner_bonuses WHERE via_effect_id = effect.id OR stat_id = effect.id)
+               FROM effects effect WHERE effect.name = 'Enhancement Bonus'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert!(link_count > 0);
+    assert_eq!(bonus_count, 0);
+}
+
+const LINES_TYPED_FROM_A_RAW_AMOUNT: &[(&str, &str, &str)] = &[
+    (COMBUSTION, "Combustion", "SpellPower"),
+    ("mystical--corrosion-90-metal-type-effect-earthgrab-guard", "Corrosion", "SpellPower"),
+    ("mystical--glaciation-90-metal-type-effect-freezing-ice-guard", "Glaciation", "SpellPower"),
+    ("mystical--magnetism-90-metal-type-effect-air-guard", "Magnetism", "SpellPower"),
+    ("woeful-quality-seeker-legendary", "Seeker", "Weapon_AttackCritical"),
+    ("fire-i--seeker-legendary-magma-surge-guard", "Seeker", "Weapon_DamageCritical"),
+    (FIERY_DETONATION, "Enhancement Bonus", "Weapon_Enchantment"),
+    ("martial--6-enhancement-bonus-acid-torrent-red-augment-slot", "Enhancement Bonus", "Weapon_Enchantment"),
+    ("martial--6-enhancement-bonus-electric-storm-red-augment-slot", "Enhancement Bonus", "Weapon_Enchantment"),
+    ("martial--6-enhancement-bonus-freezing-gale-red-augment-slot", "Enhancement Bonus", "Weapon_Enchantment"),
+];
+
+fn lines_differing_from_their_raw_amount(db: &Connection) -> Vec<String> {
+    LINES_TYPED_FROM_A_RAW_AMOUNT
+        .iter()
+        .filter_map(|(slug, line, effect_type)| {
+            let (_, _, value) = choice_lines(db, slug).into_iter().find(|(name, _, _)| name == line).unwrap();
+            let raw_amount: i64 = db
+                .query_row(
+                    "SELECT modifier.amounts ->> '$[0]'
+                       FROM modifiers modifier JOIN augments augment ON augment.id = modifier.source_id
+                      WHERE modifier.source_kind = 'augment' AND augment.slug = ?1 AND modifier.effect_type = ?2
+                        AND json_array_length(modifier.amounts) = 1",
+                    [slug, effect_type],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            (value != Some(raw_amount)).then(|| format!("{slug}: {line} is {value:?}, its raw amount {raw_amount}"))
+        })
+        .collect()
+}
+
+#[test]
+fn a_typed_line_follows_the_raw_amount_an_import_can_change() {
+    assert_eq!(lines_differing_from_their_raw_amount(&read_only_authored_database()), Vec::<String>::new());
+    let (_folder, db) = writable_authored_database();
+    db.execute(
+        "UPDATE modifiers SET amounts = '[100]' WHERE source_kind = 'augment' AND amounts = '[90]'
+            AND source_id = (SELECT id FROM augments WHERE slug = ?1)",
+        [COMBUSTION],
+    )
+    .unwrap();
+    assert_eq!(
+        lines_differing_from_their_raw_amount(&db),
+        [format!("{COMBUSTION}: Combustion is Some(90), its raw amount 100")]
+    );
+}

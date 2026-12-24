@@ -8,5 +8,13 @@ family = "Lamordia_Heroic"
 icon = "Lamordia"
 min_level = 8
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Woeful_Relentless_Fury_(heroic)"
+read = "2026-12-24"
+note = "The screenshot https://images.ddowiki.com/Woeful_Relentless_Fury_%28Heroic%29.png prints the name and the sentence."
+
+[[effect]]
+name = "Relentless Fury"
+
 [[slot]]
 slot = "lamordia: woeful (accessory)"

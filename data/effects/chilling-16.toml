@@ -1,0 +1,8 @@
+name = "Chilling 16"
+description_template = "This effect causes the edges of this weapon to become frozen to the touch, dealing 16d6 Ice damage on each hit."
+verbose_name_template = "Chilling 16"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Melancholic_Chill_(legendary)"
+read = "2026-12-24"
+note = "Typed name and rank; the augment's screenshot prints the 16d6 on hit without a name."

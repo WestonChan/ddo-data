@@ -12,10 +12,21 @@ disintegrate them."""
 family = "Alchemical"
 min_level = 18
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed lines and tooltips."
+
 [[effect]]
 name = "Constitution"
 bonus_type = "Alchemical"
 value = 2
+
+[[effect]]
+name = "Acid Blast"
+
+[[effect]]
+name = "Disintegration"
 
 [[modifier]]
 amount_type = "Simple"

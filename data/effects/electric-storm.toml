@@ -1,0 +1,8 @@
+name = "Electric Storm"
+description_template = "This weapon is imbued with an electrifying wrath. On an attack roll of 20 which is confirmed as a critical hit this power will be released, dealing damage to the target and all enemies near it for 15d6 electric damage. A successful Reflex save (DC 39) reduces this by half."
+verbose_name_template = "Electric Storm"
+
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "The heroic Martial Tier 3 Air effect. Greater Electric Storm (30d3 + 90) and Legendary Electric Storm (30d6 + 90) are stronger effects of their own."

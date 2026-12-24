@@ -1,0 +1,8 @@
+name = "Fiery 16"
+description_template = "This effect causes the edges of this weapon to burn with enchanted flames, dealing 16d6 Fire damage on each hit."
+verbose_name_template = "Fiery 16"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Melancholic_Flames_(legendary)"
+read = "2026-12-24"
+note = "Typed name and rank; the augment's screenshot prints 16d6 Fire damage on hit without a name."

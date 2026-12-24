@@ -1,0 +1,8 @@
+name = "Humanoid Bane 7"
+description_template = "This weapon is attuned specifically to those that walk among us, dealing an additional 7d10 bane damage vs. Humanoids."
+verbose_name_template = "Humanoid Bane 7"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Miserable_Humanoid_Bane_(legendary)"
+read = "2026-12-24"
+note = "Typed name and rank; the augment's screenshot prints the name without the rank, and the dice."

@@ -7,5 +7,15 @@ family = "Lamordia_Legendary"
 icon = "Lamordia"
 min_level = 34
 
+[[verification_request]]
+question = "What is the name of the enchantment Woeful Shadows gives?"
+assumed = "No line is served."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The screenshot https://images.ddowiki.com/Woeful_Shadows.png and the typed list print the sentence only. The crafting page likens it to Constricting Nightmare, the item page to Legendary Ooze."
+url = "https://ddowiki.com/page/Item:Woeful_Shadows"
+read = "2026-12-24"
+
 [[slot]]
 slot = "lamordia: woeful (weapon)"

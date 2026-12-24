@@ -5,6 +5,11 @@ critical hit."""
 family = "Alchemical"
 min_level = 18
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed lines and tooltips. Greater Spark (+20, 3 charges) is a clickie, which an augment file cannot hold (WestonChan/ddo-data#72). The metal line (a spell lore) depends on the material and is left out (WestonChan/ddo-data#16)."
+
 [[effect]]
 name = "Electric Spell Lore"
 bonus_type = "Equipment"

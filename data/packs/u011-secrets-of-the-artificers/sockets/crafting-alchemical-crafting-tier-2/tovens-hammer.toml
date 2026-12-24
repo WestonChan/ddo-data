@@ -8,3 +8,6 @@ Transform Kinetic Energy: Each time you are hit in melee combat there is a chanc
 that the energy of the blow will be converted into Spell Points."""
 icon = "Upgrade"
 min_level = 19
+
+[[option.effect]]
+effect = "Transform Kinetic Energy"

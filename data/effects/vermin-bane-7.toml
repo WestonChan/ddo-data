@@ -1,0 +1,8 @@
+name = "Vermin Bane 7"
+description_template = "This weapon is ideal for cleaning out rats and other annoying beasts. It deals an additional 7d10 bane damage vs. Vermin."
+verbose_name_template = "Vermin Bane 7"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Miserable_Vermin_Bane_(legendary)"
+read = "2026-12-24"
+note = "Typed name and rank; the augment's screenshot prints the name without the rank, and the dice."

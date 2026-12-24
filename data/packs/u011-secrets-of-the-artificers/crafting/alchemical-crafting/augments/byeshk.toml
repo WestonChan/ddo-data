@@ -13,5 +13,15 @@ is_item_specific = true
 targets = ["All"]
 value = "Byeshk"
 
+[[verification_request]]
+question = "Which line does the Legendary Alchemical Byeshk material print?"
+assumed = "No line is served."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The page types the material and that it breaks Byeshk damage reduction, and names no line. The effect Byeshk does not mention damage reduction."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+
 [[slot]]
 slot = "crafting: legendary alchemical material"

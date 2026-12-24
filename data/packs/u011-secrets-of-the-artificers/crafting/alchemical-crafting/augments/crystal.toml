@@ -5,6 +5,14 @@ family = "Alchemical"
 icon = "Diamond"
 min_level = 29
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "The page types the material and the damage reduction it breaks, and names no line. The name rests on the description of Crystal, the only effect that says the same."
+
+[[effect]]
+name = "Crystal"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"

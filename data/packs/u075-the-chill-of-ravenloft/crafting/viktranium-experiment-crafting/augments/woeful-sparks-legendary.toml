@@ -6,5 +6,13 @@ family = "Lamordia_Legendary"
 icon = "Lamordia"
 min_level = 34
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Woeful_Sparks"
+read = "2026-12-24"
+note = "Typed list. The screenshot prints a sentence without the name."
+
+[[effect]]
+name = "Legendary Vacuum"
+
 [[slot]]
 slot = "lamordia: woeful (weapon)"

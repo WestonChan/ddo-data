@@ -1,0 +1,8 @@
+name = "Lawful Aligned"
+description_template = "This weapon transmutes into a form that is able to bypass Lawful alignment based Damage Reduction."
+verbose_name_template = "Lawful Aligned"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dolorous_Sparks_(legendary)"
+read = "2026-12-24"
+note = "Typed name and tooltip. Aligned is the effect that bypasses all four alignments."

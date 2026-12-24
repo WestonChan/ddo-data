@@ -1,0 +1,8 @@
+name = "Legendary Affirmation"
+description_template = "Your attacks and offensive spells have a chance to grant you 1000 temporary hitpoints."
+verbose_name_template = "Legendary Affirmation"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Woeful_Dimlight"
+read = "2026-12-24"
+note = "Typed name; the augment's screenshot prints the sentence without a name."

@@ -10,10 +10,21 @@ good-aligned."""
 family = "Alchemical"
 min_level = 18
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed lines and tooltips."
+
 [[effect]]
 name = "Strength"
 bonus_type = "Alchemical"
 value = 2
+
+[[effect]]
+name = "Incineration"
+
+[[effect]]
+name = "Righteous"
 
 [[modifier]]
 amount_type = "Simple"

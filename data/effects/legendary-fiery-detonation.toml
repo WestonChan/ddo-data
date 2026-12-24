@@ -1,0 +1,8 @@
+name = "Legendary Fiery Detonation"
+description_template = "This weapon is imbued with a fiery wrath. On an attack roll of 20 which is confirmed as a critical hit this burning power will be released, dealing damage to the target and all enemies near it for 30d6 + 90 fire damage. A successful Fortitude save (DC 100) reduces this by half."
+verbose_name_template = "Legendary Fiery Detonation"
+
+[[citation]]
+url = "https://ddowiki.com/page/Elemental_Area_of_Effect"
+read = "2026-12-24"
+note = "The page gives the dice and the save; Alchemical_Crafting types the name on the Legendary Tier 2 Fire effect. Fiery Detonation is the heroic effect (15d6, DC 39)."

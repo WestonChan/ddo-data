@@ -1,0 +1,18 @@
+name = "Improved Electric Augmentation IX"
+description_template = "Increases the wearer's caster level when casting ninth level or lower Electric spells."
+verbose_name_template = "Improved Electric Augmentation IX"
+
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "The page types the name and rank on the Legendary Tier 3 Air effect and gives no amount."
+
+[[verification_request]]
+question = "By how many caster levels does Improved Electric Augmentation IX raise Electric spells?"
+assumed = "No amount in the description. Improved Fire Augmentation IX and Improved Cold Augmentation IX say three."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The Legendary Tier 3 list types Improved Electric Augmentation IX with no amount, and the wiki has no tooltip or page for it."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"

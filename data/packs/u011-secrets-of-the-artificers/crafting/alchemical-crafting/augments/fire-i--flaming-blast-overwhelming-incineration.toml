@@ -6,5 +6,17 @@ family = "Alchemical"
 icon = "Diamond"
 min_level = 29
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed list. The page writes Flaming Blast 6; it is our Flaming Blast VI (6d6 on a hit and 6d6 more on a critical hit, by the Blast_(enchantment) page), linked through an alias."
+
+[[effect]]
+name = "Flaming Blast VI"
+alias = "Flaming Blast 6"
+
+[[effect]]
+name = "Overwhelming Incineration"
+
 [[slot]]
 slot = "crafting: legendary alchemical tier 1"

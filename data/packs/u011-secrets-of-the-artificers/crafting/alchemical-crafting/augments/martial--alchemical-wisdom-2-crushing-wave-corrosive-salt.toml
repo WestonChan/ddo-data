@@ -10,10 +10,21 @@ noxious, corrosive salt that dissolves all substances."""
 family = "Alchemical"
 min_level = 18
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed lines and tooltips."
+
 [[effect]]
 name = "Wisdom"
 bonus_type = "Alchemical"
 value = 2
+
+[[effect]]
+name = "Crushing Wave"
+
+[[effect]]
+name = "Corrosive Salt"
 
 [[modifier]]
 amount_type = "Simple"

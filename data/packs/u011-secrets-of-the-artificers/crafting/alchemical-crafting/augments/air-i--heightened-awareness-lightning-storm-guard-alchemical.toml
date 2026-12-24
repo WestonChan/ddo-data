@@ -6,5 +6,18 @@ family = "Alchemical"
 icon = "Diamond"
 min_level = 29
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed list. The page writes Legendary Lightning Storm Guard; the screenshot of Legendary Charged Gauntlets prints Legendary Lightningstorm Guard."
+
+[[effect]]
+name = "Heightened Awareness"
+bonus_type = "Insight"
+value = 6
+
+[[effect]]
+name = "Legendary Lightningstorm Guard"
+
 [[slot]]
 slot = "crafting: legendary alchemical tier 1"

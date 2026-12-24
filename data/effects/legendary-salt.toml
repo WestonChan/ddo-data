@@ -1,0 +1,8 @@
+name = "Legendary Salt"
+description_template = "Your attacks and offensive spells have a chance to greatly reduce enemy movement speed and attack speed. This inflicts 8 stacks, which fade over time. This effect has a short internal cooldown and does not affect bosses."
+verbose_name_template = "Legendary Salt"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Woeful_Salt"
+read = "2026-12-24"
+note = "Typed name. The sentence follows the augment's screenshot, https://images.ddowiki.com/Woeful_Salt.png; the page's typed text leaves out the attack speed."

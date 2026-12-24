@@ -1,0 +1,8 @@
+name = "Legendary Ice"
+description_template = "Your attacks and offensive spells have a chance to freeze your target in a block of ice."
+verbose_name_template = "Legendary Ice"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Woeful_Chill"
+read = "2026-12-24"
+note = "Typed name; the augment's screenshot prints the sentence without a name."

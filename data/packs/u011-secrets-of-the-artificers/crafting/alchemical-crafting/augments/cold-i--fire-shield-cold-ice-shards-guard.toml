@@ -8,5 +8,26 @@ family = "Alchemical"
 icon = "Diamond"
 min_level = 29
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed list, without tooltips."
+
+[[effect]]
+name = "Fire Shield (Cold)"
+
+[[effect]]
+name = "Legendary Ice Shards Guard"
+
+[[verification_request]]
+question = "Is the Fire Shield (Cold) of this choice always on, or a 10% chance when hit?"
+assumed = "Fire Shield (Cold), whose description gives a 10% chance when hit, as DDOBuilder's text for this choice does."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The Legendary Tier 1 Water list types Fire Shield (Cold) as constantly on."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+
 [[slot]]
 slot = "crafting: legendary alchemical tier 1"

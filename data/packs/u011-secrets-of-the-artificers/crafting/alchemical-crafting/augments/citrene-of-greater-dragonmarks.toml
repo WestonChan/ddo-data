@@ -4,5 +4,15 @@ family = "Alchemical"
 icon = "Citrene"
 min_level = 28
 
+[[verification_request]]
+question = "Which line does Citrene of Greater Dragonmarks print?"
+assumed = "No line is served."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The screenshot https://images.ddowiki.com/Citrene_of_Greater_Dragonmarks.png prints the sentence only (+1 Greater Dragonmark charges), and the page names no enchantment. The nearest effect is Minor Greater Dragonmark Enhancement."
+url = "https://ddowiki.com/page/Item:Citrene_of_Greater_Dragonmarks"
+read = "2026-12-24"
+
 [[slot]]
 slot = "orange"

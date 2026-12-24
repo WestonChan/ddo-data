@@ -1,0 +1,8 @@
+name = "Jolting 6"
+description_template = "This effect causes the edges of this weapon to arc with electricity, dealing 6d6 Lightning damage on each critical hit."
+verbose_name_template = "Jolting 6"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dolorous_Sparks_(heroic)"
+read = "2026-12-24"
+note = "Typed name and rank; the augment's screenshot prints the name without the rank, and the dice."

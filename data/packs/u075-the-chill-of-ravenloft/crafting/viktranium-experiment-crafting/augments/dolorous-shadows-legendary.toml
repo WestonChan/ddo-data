@@ -8,5 +8,15 @@ family = "Lamordia_Legendary"
 icon = "Lamordia"
 min_level = 34
 
+[[verification_request]]
+question = "What is the name of the enchantment Dolorous Shadows gives?"
+assumed = "No line is served."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The screenshot https://images.ddowiki.com/Dolorous_Shadows.png and the typed list print the sentence only. No effect has the same trigger: Legendary Cursespewing has the same dice, on a vorpal hit."
+url = "https://ddowiki.com/page/Item:Dolorous_Shadows"
+read = "2026-12-24"
+
 [[slot]]
 slot = "lamordia: dolorous (weapon)"

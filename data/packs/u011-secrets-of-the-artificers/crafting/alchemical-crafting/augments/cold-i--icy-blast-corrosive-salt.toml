@@ -6,6 +6,17 @@ family = "Alchemical"
 icon = "Diamond"
 min_level = 29
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed list, without tooltips."
+
+[[effect]]
+name = "Icy Blast 6"
+
+[[effect]]
+name = "Concentrated Corrosive Salt"
+
 [[ddobuilder_correction]]
 kind = "augment"
 original_name = "Cold I: Cold Blast + Corrosive Salt"

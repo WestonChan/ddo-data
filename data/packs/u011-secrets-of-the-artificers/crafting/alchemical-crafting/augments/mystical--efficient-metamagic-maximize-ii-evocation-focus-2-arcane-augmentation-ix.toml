@@ -8,6 +8,11 @@ level or lower sorcerer or wizard spells by two."""
 family = "Alchemical"
 min_level = 20
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed lines and tooltips."
+
 [[effect]]
 name = "Maximize Cost Reduction"
 bonus_type = "Equipment"
@@ -17,6 +22,9 @@ value = -2
 name = "Evocation Focus"
 bonus_type = "Equipment"
 value = 2
+
+[[effect]]
+name = "Arcane Augmentation IX"
 
 [[modifier]]
 amount_type = "Simple"

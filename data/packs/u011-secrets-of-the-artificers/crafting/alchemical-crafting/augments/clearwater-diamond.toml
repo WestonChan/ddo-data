@@ -4,6 +4,16 @@ family = "Alchemical"
 icon = "Diamond"
 min_level = 4
 
+[[verification_request]]
+question = "Which line does Clearwater Diamond print?"
+assumed = "No line is served."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The screenshot https://images.ddowiki.com/Clearwater_Diamond.png prints the sentence only (1 Positive Healing per minute), and the page names no enchantment. The nearest effect is Regeneration."
+url = "https://ddowiki.com/page/Item:Clearwater_Diamond"
+read = "2026-12-24"
+
 [[slot]]
 slot = "colorless"
 

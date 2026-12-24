@@ -7,6 +7,14 @@ Tier 2: Kinetic Lore VI"""
 family = "Alchemical"
 min_level = 16
 
+[[citation]]
+url = "https://ddowiki.com/page/Cannith_Reforging_Station"
+read = "2026-12-24"
+note = "The Reforging step types Crystal as its effect. The lines a Mystical pick adds (Impulse +90, Kinetic Lore VI) depend on that pick and are left out (WestonChan/ddo-data#16)."
+
+[[effect]]
+name = "Crystal"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Equipment"

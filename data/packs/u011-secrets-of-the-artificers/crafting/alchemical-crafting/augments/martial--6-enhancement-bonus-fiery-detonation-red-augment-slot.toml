@@ -9,6 +9,19 @@ family = "Alchemical"
 grants_augment = "Red"
 min_level = 20
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed lines and tooltips."
+
+[[effect]]
+name = "Enhancement Bonus"
+bonus_type = "Enhancement"
+value = 6
+
+[[effect]]
+name = "Fiery Detonation"
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [6]

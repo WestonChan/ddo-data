@@ -9,10 +9,18 @@ is a chance to score an additional hit with a melee attack.)"""
 family = "Alchemical"
 min_level = 18
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "Typed lines and tooltips."
+
 [[effect]]
 name = "Dexterity"
 bonus_type = "Alchemical"
 value = 2
+
+[[effect]]
+name = "Lightning Strike"
 
 [[effect]]
 name = "Doublestrike"
