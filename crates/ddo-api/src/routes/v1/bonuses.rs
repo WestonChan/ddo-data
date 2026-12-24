@@ -389,8 +389,11 @@ fn carrier_pages(
             }
         }
         let total = link_rows_by_owner.len() as i64;
-        let page_owners: Vec<(i64, Vec<Value>)> =
-            link_rows_by_owner.into_iter().skip(offset as usize).take(limit as usize).collect();
+        let page_owners: Vec<(i64, Vec<Value>)> = link_rows_by_owner
+            .into_iter()
+            .skip(usize::try_from(offset).unwrap_or(usize::MAX))
+            .take(limit as usize)
+            .collect();
         let page_link_rows: Vec<Value> =
             page_owners.iter().flat_map(|(_, owner_link_rows)| owner_link_rows.iter().cloned()).collect();
         let lines = carrier_lines(db, owner_kind, &page_link_rows)?;
