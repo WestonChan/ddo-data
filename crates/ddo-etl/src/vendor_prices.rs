@@ -1,4 +1,5 @@
-use anyhow::{ensure, Context, Result};
+use crate::problems::{record_problem, reject_problems};
+use anyhow::{Context, Result};
 use ddo_model::enums::CostLineKind;
 use rusqlite::Connection;
 use schemars::JsonSchema;
@@ -71,6 +72,7 @@ pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPric
         "INSERT INTO vendor_offer_costs ({}) VALUES ({placeholders})",
         OFFER_COST_COLUMNS.join(",")
     ))?;
+    let mut problems = Vec::new();
     for (position, price) in prices.iter().enumerate() {
         let reference = crate::tree::cost_reference(
             db,
@@ -83,8 +85,12 @@ pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPric
             },
             true,
         )
-        .with_context(|| format!("vendor {vendor:?}, item {item:?}"))?;
-        ensure!(price.quantity > 0, "vendor {vendor:?}, item {item:?}: price quantity must be positive");
+        .with_context(|| format!("vendor {vendor:?}, item {item:?}"));
+        let Some(reference) = record_problem(&mut problems, reference) else { continue };
+        if price.quantity <= 0 {
+            problems.push(format!("vendor {vendor:?}, item {item:?}: price quantity must be positive"));
+            continue;
+        }
         let values = std::iter::once(rusqlite::types::Value::Integer(offer_id))
             .chain(CostLineKind::ALL.iter().map(|kind| reference.id_for(*kind).into()))
             .chain([price.quantity.into(), (position as i64).into()]);
@@ -92,7 +98,7 @@ pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPric
             .execute(rusqlite::params_from_iter(values))
             .with_context(|| format!("vendor {vendor:?}, item {item:?}"))?;
     }
-    Ok(())
+    reject_problems("prices that do not fit", &problems)
 }
 
 #[cfg(test)]

@@ -334,12 +334,17 @@ pub fn export_ddobuilder_tree(db: &Connection, data_files_dir: &Path, root: &Pat
     let report = export_database(db, root)?;
     crate::icons::export_icons(data_files_dir, &root.join("icons"))?;
     let icon_report = crate::icons::complete_referenced_icons(root)?;
-    ensure!(icon_report.missing_icons.is_empty(), "missing image files: {:?}", icon_report.missing_icons);
-    ensure!(
-        icon_report.unresolved_case_aliases.is_empty(),
-        "icon references differ from upstream filenames; correct the references with notes: {:?}",
-        icon_report.unresolved_case_aliases
-    );
+    let mut image_problems = Vec::new();
+    if !icon_report.missing_icon_uses.is_empty() {
+        image_problems.push(format!("missing image files: {:?}", icon_report.missing_icon_uses));
+    }
+    if !icon_report.unresolved_case_aliases.is_empty() {
+        image_problems.push(format!(
+            "icon references differ from upstream filenames; correct the references with notes: {:?}",
+            icon_report.unresolved_case_aliases
+        ));
+    }
+    crate::problems::reject_problems("kinds of image problem", &image_problems)?;
     crate::icons::place_enhancement_icons_beside_trees(root)?;
     ensure!(report.icon_actions.is_empty(), "export has HARD image layout failures");
     Ok(report)

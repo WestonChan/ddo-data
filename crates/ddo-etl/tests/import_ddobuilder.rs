@@ -3425,9 +3425,14 @@ fn recipe_items_omit_missing_previous_items_and_name_the_file_in_new_builds() {
             "name='Later Crafted Ring'\nitem_category='Jewelry'\nminimum_level=1\nslot='Ring'\ncitation=[]\n",
         )
         .unwrap();
+        std::fs::write(
+            root.join("packs/unsourced/gear/second-later-ring.toml"),
+            "name='Second Later Ring'\nitem_category='Jewelry'\nminimum_level=1\nslot='Ring'\ncitation=[]\n",
+        )
+        .unwrap();
         fixture::append_to_file(
             input_file(root, "packs/shared/crafting/test-upgrade-altar/crafting.toml"),
-            "\n[[recipe]]\noption='Make later ring'\ntier='heroic'\n[[recipe.item]]\nname='Later Crafted Ring'\n",
+            "\n[[recipe]]\noption='Make later ring'\ntier='heroic'\n[[recipe.item]]\nname='Later Crafted Ring'\n[[recipe.item]]\nname='Second Later Ring'\n[[recipe]]\noption='Make another ring'\ntier='heroic'\n[[recipe.item]]\nname='Second Later Ring'\n",
         );
     });
     let wiki = WikiOverrides::from_database(&ours).unwrap();
@@ -3448,8 +3453,18 @@ fn recipe_items_omit_missing_previous_items_and_name_the_file_in_new_builds() {
     )
     .unwrap_err();
     let message = format!("{error:#}");
-    for expected in ["crafting/test-upgrade-altar/crafting.toml", "Make later ring", "Later Crafted Ring"] {
-        assert!(message.contains(expected), "{message}");
+    assert_eq!(message.lines().count(), 4, "{message}");
+    for (option, item) in [
+        ("Make later ring", "Later Crafted Ring"),
+        ("Make later ring", "Second Later Ring"),
+        ("Make another ring", "Second Later Ring"),
+    ] {
+        assert!(
+            message.lines().any(|line| ["crafting/test-upgrade-altar/crafting.toml", option, item]
+                .iter()
+                .all(|expected| line.contains(expected))),
+            "{option} {item}: {message}"
+        );
     }
 }
 
@@ -5872,7 +5887,7 @@ fn import_reports_a_note_his_value_now_matches() {
     let text = report.to_string();
     assert!(text.contains("RESOLVED CORRECTION") && text.contains("ravager-fighter/tree.toml"), "{text}");
     let mut expected = corrections;
-    expected.entries[0].file_name = "data".into();
+    expected.entries[0].file_name = "characters/enhancements/ravager-fighter/tree.toml".into();
     assert_eq!(Corrections::from_database(&world.database()).unwrap(), expected);
 }
 
@@ -6226,4 +6241,312 @@ fn import_icon_conflicts_name_the_final_tree_local_path() {
         "{report}"
     );
     assert_eq!(std::fs::read(ours).unwrap(), ours_bytes);
+}
+
+fn rename_ravager_enhancement(xml_root: &Path, name: &str) {
+    let class = if name == DRACONIC { "Fighter" } else { "Barbarian" };
+    let path = input_file(xml_root, format!("EnhancementTrees/{class}_Ravager.tree.xml"));
+    let contents = std::fs::read_to_string(&path).unwrap();
+    let renamed = contents.replace(&format!("<Name>{name}</Name>"), "<Name>Missing corrected target</Name>");
+    assert!(renamed != contents, "{name} is not in {}", path.display());
+    std::fs::write(path, renamed).unwrap();
+}
+
+fn stopped_import_message(world: &ImportWorld) -> String {
+    let before = world.bytes();
+    let error = format!("{:#}", import_ddobuilder(&world.options).unwrap_err());
+    assert_eq!(before, world.bytes(), "a stopped import wrote files: {error}");
+    error
+}
+
+const DRACONIC: &str = "Ravager: Draconic Power Attack";
+const BARBARIAN: &str = "Ravager: Barbarian Power Attack";
+
+fn unmatched_ravager_line(name: &str) -> String {
+    let tree = if name == DRACONIC { "ravager-fighter" } else { "ravager-barbarian" };
+    format!("correction file characters/enhancements/{tree}/tree.toml: enhancement {name:?}.description: no enhancement in Maetrim's files is named {name:?}")
+}
+
+#[test]
+fn an_import_reports_two_unmatched_corrections_in_one_run_with_their_file() {
+    let world = ImportWorld::new(ravager_corrections());
+    for name in [DRACONIC, BARBARIAN] {
+        rename_ravager_enhancement(&world.options.source_dir, name);
+    }
+    let error = stopped_import_message(&world);
+    assert!(error.starts_with("building the new DataFiles: 2 corrections that do not fit:\n"), "{error}");
+    assert_eq!(error.lines().count(), 3, "{error}");
+    for name in [DRACONIC, BARBARIAN] {
+        assert!(error.contains(&unmatched_ravager_line(name)), "{name}: {error}");
+    }
+}
+
+#[test]
+fn an_import_reports_problems_of_both_builds_in_one_run() {
+    let world = ImportWorld::new(ravager_corrections());
+    rename_ravager_enhancement(&world.options.previous_dir, BARBARIAN);
+    rename_ravager_enhancement(&world.options.source_dir, DRACONIC);
+    let error = stopped_import_message(&world);
+    let lines = error.lines().collect::<Vec<_>>();
+    assert_eq!(lines.len(), 3, "{error}");
+    assert_eq!(lines[0], "2 failed builds of his files:");
+    for (line, side, name) in [(lines[1], "previous", BARBARIAN), (lines[2], "new", DRACONIC)] {
+        assert!(
+            line.starts_with(&format!("building the {side} DataFiles: {}", unmatched_ravager_line(name))),
+            "{error}"
+        );
+    }
+}
+
+#[test]
+fn an_import_reports_a_problem_both_builds_share_once() {
+    let world = ImportWorld::new(ravager_corrections());
+    for root in [&world.options.previous_dir, &world.options.source_dir] {
+        rename_ravager_enhancement(root, DRACONIC);
+    }
+    let error = stopped_import_message(&world);
+    assert_eq!(error.lines().count(), 1, "{error}");
+    assert!(
+        error.starts_with(&format!(
+            "building the previous DataFiles and the new DataFiles: {}",
+            unmatched_ravager_line(DRACONIC)
+        )),
+        "{error}"
+    );
+}
+
+#[test]
+fn an_import_reports_an_unmatched_correction_and_a_missing_image_in_one_run() {
+    let world = ImportWorld::new(ravager_corrections());
+    rename_ravager_enhancement(&world.options.previous_dir, BARBARIAN);
+    std::fs::remove_file(input_file(&world.options.source_dir, "FeatImages/Alertness.png")).unwrap();
+    let error = stopped_import_message(&world);
+    assert!(error.contains(&unmatched_ravager_line(BARBARIAN)), "{error}");
+    assert!(error.contains("building the new DataFiles: missing image files"), "{error}");
+    assert!(error.contains("Alertness.png"), "{error}");
+}
+
+#[test]
+fn an_import_reports_two_missing_images_in_one_run() {
+    let world = ImportWorld::new(Corrections::default());
+    for image in ["FeatImages/Alertness.png", "EnhancementImages/ATShockGauntlet.png"] {
+        std::fs::remove_file(input_file(&world.options.source_dir, image)).unwrap();
+    }
+    let error = stopped_import_message(&world);
+    assert!(error.contains("missing image files"), "{error}");
+    for (image, file) in [
+        ("feats/Alertness.png", "characters/feats/"),
+        ("ATShockGauntlet.png", "characters/enhancements/arcanotechnician/tree.toml"),
+    ] {
+        assert!(error.contains(&format!("{image} in {file}")), "{image}: {error}");
+    }
+}
+
+fn write_wiki_vendor(world: &ImportWorld, name: &str, item: &str) {
+    world.edit(&format!(
+        "INSERT INTO vendors (name,slug,location,pack_id,provenance,wiki_url) SELECT '{name}','{}','Fixture location',MIN(id),'wiki','https://ddowiki.com/page/Vendor' FROM adventure_packs;
+         INSERT INTO vendor_offers (vendor_id,item_id) SELECT v.id,i.id FROM vendors v, items i WHERE v.name='{name}' AND i.name='{item}';",
+        name.to_lowercase().replace(' ', "-")
+    ));
+}
+
+fn write_his_trinket(source: &Path, name: &str) {
+    let items = source.join("Items");
+    std::fs::create_dir_all(&items).unwrap();
+    std::fs::write(items.join(format!("{name}.item")), format!("<Items><Item><Name>{name}</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>His description</Description></Item></Items>")).unwrap();
+}
+
+#[test]
+fn an_import_reports_every_wiki_fact_naming_an_item_he_removed() {
+    let vendors = [("First Vendor", "First Trinket"), ("Second Vendor", "Second Trinket")];
+    let world =
+        ImportWorld::with_sources(fixture::groupings(), Corrections::default(), WikiOverrides::default(), |source| {
+            for (_, item) in vendors {
+                write_his_trinket(source, item);
+            }
+        });
+    for (vendor, item) in vendors {
+        write_wiki_vendor(&world, vendor, item);
+        std::fs::remove_file(input_file(&world.options.source_dir, format!("Items/{item}.item"))).unwrap();
+    }
+    world.edit(
+        "INSERT INTO quest_chains (name,slug,provenance,wiki_url) VALUES ('Fixture Chain','fixture-chain','wiki','https://ddowiki.com/page/Chain');
+         INSERT INTO quest_chain_rewards (chain_id,owner_kind,owner_id) SELECT c.id,'item',i.id FROM quest_chains c, items i WHERE c.name='Fixture Chain' AND i.name IN ('First Trinket','Second Trinket');",
+    );
+    let error = stopped_import_message(&world);
+    assert!(error.contains("building the new DataFiles: 2 groups of wiki facts that do not fit:\n"), "{error}");
+    assert_eq!(error.lines().count(), 7, "{error}");
+    for (_, item) in vendors {
+        let chain = "quest chain \"Fixture Chain\"";
+        assert!(error.lines().any(|line| line.contains(chain) && line.contains(item)), "{item}: {error}");
+    }
+    for (vendor, item) in vendors {
+        let file = format!("vendors/{}/vendor.toml", vendor.to_lowercase().replace(' ', "-"));
+        assert!(error.lines().any(|line| line.contains(&file) && line.contains(item)), "{vendor}: {error}");
+    }
+}
+
+fn write_wiki_trinket(world: &ImportWorld, name: &str) -> String {
+    let relative = format!("packs/unsourced/gear/{}.toml", name.to_lowercase().replace(' ', "-"));
+    let path = world.options.data_dir.join(&relative);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(
+        path,
+        format!(
+            "name = {name:?}\nis_wiki_only = true\nslot = \"Trinket\"\nitem_category = \"Jewelry\"\nminimum_level = 1\ndescription = \"Wiki description\"\ndrop_location = \"Unknown\"\n\n[[citation]]\nurl = \"https://ddowiki.com/page/Item:Trinket\"\nread = \"2026-10-18\"\n"
+        ),
+    )
+    .unwrap();
+    relative
+}
+
+#[test]
+fn an_import_reports_every_wiki_item_he_adds_under_another_spelling() {
+    let world = ImportWorld::new(Corrections::default());
+    let names = [("Reviewed Trinket", "Reviewed trinket"), ("Second Trinket", "Second trinket")];
+    let files = names.map(|(ours, _)| write_wiki_trinket(&world, ours));
+    for (_, his) in names {
+        write_his_trinket(&world.options.source_dir, his);
+    }
+    let error = stopped_import_message(&world);
+    assert_eq!(error.lines().count(), 3, "{error}");
+    for (file, (ours, his)) in files.iter().zip(names) {
+        assert!(
+            error.lines().any(|line| [file.as_str(), ours, his].iter().all(|part| line.contains(part))),
+            "{file}: {error}"
+        );
+    }
+}
+
+#[test]
+fn an_import_reports_each_wiki_only_item_his_row_replaces() {
+    let world = ImportWorld::new(Corrections::default());
+    let names = ["Reviewed Trinket", "Second Trinket"];
+    let files = names.map(|name| write_wiki_trinket(&world, name));
+    for name in names {
+        write_his_trinket(&world.options.source_dir, name);
+    }
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.needs_settlement(), "{report}");
+    let replaced = report
+        .entries
+        .iter()
+        .filter(|entry| entry.category == "WIKI-ONLY ROW REPLACED")
+        .map(|entry| (entry.path.display().to_string(), entry.detail.clone()))
+        .collect::<Vec<_>>();
+    let expected = files.into_iter().zip(names.map(|name| format!("item {name:?}"))).collect::<Vec<_>>();
+    assert_eq!(replaced, expected, "{report}");
+}
+
+#[test]
+fn import_cli_exits_one_and_prints_every_problem_without_writing() {
+    let world = ImportWorld::new(ravager_corrections());
+    for name in [DRACONIC, BARBARIAN] {
+        rename_ravager_enhancement(&world.options.source_dir, name);
+    }
+    let before = world.bytes();
+    let output = cli(&world).output().unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(before, world.bytes());
+    let printed = String::from_utf8_lossy(&output.stderr);
+    for name in [DRACONIC, BARBARIAN] {
+        assert!(printed.contains(&unmatched_ravager_line(name)), "{name}: {printed}");
+    }
+}
+
+#[test]
+fn an_import_reports_every_line_replaced_by_a_removal_and_an_addition() {
+    let world = abjuration_home_import();
+    let items = ["Home Insight 0", "Home Insight 1"];
+    for name in items {
+        world.edit(&format!(
+            r#"UPDATE item_effects SET value = 4 WHERE item_id = (SELECT id FROM items WHERE name = '{name}');
+               INSERT INTO corrections (kind,name,qualifier,field,from_value,to_value,reason,source,read,in_game) VALUES
+               ('item_effect','{name}','effect "Abjuration Focus"','remove','0','1','Fixture research.','https://ddowiki.com/page/Abjuration','2026-12-24',0),
+               ('item_bonus','{name}','Abjuration Focus / Insight','add','null','{{"stat":"Abjuration Focus","bonus_type":"Insight","value":4}}','Fixture research.','https://ddowiki.com/page/Abjuration','2026-12-24',0);"#
+        ));
+    }
+    let error = stopped_import_message(&world);
+    assert!(
+        error.starts_with(
+            "building the previous DataFiles and the new DataFiles: 2 correction notes that do not fit:\npacks/"
+        ),
+        "{error}"
+    );
+    assert_eq!(error.lines().count(), 3, "{error}");
+    for name in items {
+        let file = format!("{}.toml: correction note", name.to_lowercase().replace(' ', "-"));
+        assert!(
+            error.lines().any(|line| line.contains(&file)
+                && line.contains(&format!("added bonus \"Abjuration Focus\" on {name:?} has 0 values"))),
+            "{name}: {error}"
+        );
+    }
+}
+
+#[test]
+fn an_import_reports_every_item_bringing_a_second_spelling_of_a_socket_label() {
+    let world = ImportWorld::new(Corrections::default());
+    for (name, label) in [
+        ("First Carrier", "Upgradeable Tier 2"),
+        ("Second Carrier", "Upgradeable - Tier 2"),
+        ("Third Carrier", "Upgradeable - Tier 2"),
+    ] {
+        write_his_trinket(&world.options.source_dir, name);
+        let path = input_file(&world.options.source_dir, format!("Items/{name}.item"));
+        let item = std::fs::read_to_string(&path).unwrap();
+        let socket = format!("<ItemAugment><Type>{label}</Type></ItemAugment></Item>");
+        std::fs::write(path, item.replace("</Item></Items>", &format!("{socket}</Items>"))).unwrap();
+    }
+    let error = stopped_import_message(&world);
+    assert_eq!(error.lines().count(), 3, "{error}");
+    for name in ["Second Carrier", "Third Carrier"] {
+        assert!(
+            error.lines().any(|line| line.starts_with(&format!("Items/{name}.item: socket labels"))
+                && line.contains("without a correction joining them")),
+            "{name}: {error}"
+        );
+    }
+}
+
+#[test]
+fn an_import_reports_every_enhancement_and_every_unreadable_file_of_his() {
+    let world = ImportWorld::new(Corrections::default());
+    let tree = "EnhancementTrees/Alchemist_Bombardier.tree.xml";
+    let path = input_file(&world.options.source_dir, tree);
+    let contents = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path, contents.replace("<Bonus>Enhancement</Bonus>", "<Bonus>Unheard Of</Bonus>")).unwrap();
+    let error = stopped_import_message(&world);
+    assert!(error.starts_with("building the new DataFiles: "), "{error}");
+    assert!(error.lines().count() > 3, "{error}");
+    for line in error.lines().skip(1) {
+        assert!(line.starts_with(&format!("{tree}: enhancement ")) && line.contains("Unheard Of"), "{line}");
+    }
+    std::fs::write(path, contents).unwrap();
+    let items = world.options.source_dir.join("Items");
+    std::fs::create_dir_all(&items).unwrap();
+    for name in ["First", "Second"] {
+        std::fs::write(items.join(format!("{name}.item")), "<Items><Item><Name>Cut off").unwrap();
+    }
+    let error = stopped_import_message(&world);
+    for name in ["First", "Second"] {
+        assert!(error.lines().any(|line| line.contains(&format!("Items/{name}.item: "))), "{name}: {error}");
+    }
+}
+
+#[test]
+fn an_import_reports_every_augment_of_a_file_bringing_a_second_spelling() {
+    let world = ImportWorld::new(Corrections::default());
+    let augments = [("First", "Tier 2"), ("Second", "- Tier 2"), ("Third", "- Tier 2")]
+        .map(|(name, tier)| format!("<Augment><Name>{name}</Name><Type>Upgradeable {tier}</Type></Augment>"))
+        .concat();
+    let folder = world.options.source_dir.join("Augments");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("Carriers.Augments.xml"), format!("<Augments>{augments}</Augments>")).unwrap();
+    let error = stopped_import_message(&world);
+    assert_eq!(error.lines().count(), 3, "{error}");
+    for name in ["Second", "Third"] {
+        let line_start = format!("Augments/Carriers.Augments.xml: augment {name:?}: socket labels");
+        assert!(error.lines().any(|line| line.starts_with(&line_start)), "{name}: {error}");
+    }
 }

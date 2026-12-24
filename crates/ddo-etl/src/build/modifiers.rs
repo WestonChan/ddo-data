@@ -2,12 +2,16 @@ use super::bonus_types::BonusOwnerKind;
 use super::bonus_types::{BonusOrigin, BonusOwner};
 use super::effects::{BonusRule, EffectOwner};
 use super::{json_number_array, json_string_array, trimmed_non_empty, TableWriter};
+use crate::corrections::{Correction, UNFIT_CORRECTIONS};
 use crate::map::effect_map::EFFECT_MAP;
+use crate::problems::{record_problem, reject_problems};
 use crate::xml::effect::Effect;
 use crate::xml::requirements::Requirements;
 use anyhow::{Context, Result};
 use ddo_model::enums::{ModifierSource, RequirementOwner};
 use rusqlite::params;
+
+const UNWRITABLE_LINES: &str = "lines of his files that cannot be written";
 
 const STAT_ROUTING_OWNERS: [EffectOwner; 4] =
     [EffectOwner::Item, EffectOwner::Augment, EffectOwner::CraftingRecipeGroup, EffectOwner::SocketOption];
@@ -222,50 +226,60 @@ impl<'a> TableWriter<'a> {
         });
     }
 
+    fn apply_pending_bonus_correction(
+        &mut self,
+        correction: &'a Correction,
+        owners: &mut [PendingEffectLinks],
+    ) -> Result<()> {
+        let mut matching = Vec::new();
+        let mut values = Vec::new();
+        for (index, owner) in owners.iter().enumerate() {
+            if correction.kind == owner.kind.bonus_link_correction_kind()
+                && correction.name == owner.name
+                && self.correction_owner_matches(correction, owner.owner_id)?
+            {
+                let upstream = super::corrections::pending_bonus_correction_values(
+                    self.transaction,
+                    self.groupings,
+                    correction,
+                    owner.owner_id,
+                    &owner.links,
+                )?;
+                self.observed_bonus_corrections.extend(upstream.iter().cloned().map(|value| (correction, value)));
+                values.extend(upstream);
+                matching.push(index);
+            }
+        }
+        if correction.from.has_matching_target() && super::corrections::upstream_values_match(correction, &values)? {
+            for index in matching {
+                let owner = &mut owners[index];
+                super::corrections::write_pending_bonus_correction(
+                    self.transaction,
+                    &mut self.effects,
+                    self.groupings,
+                    correction,
+                    owner.owner_id,
+                    &mut owner.links,
+                )?;
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn write_pending_effect_links(&mut self) -> Result<()> {
         let mut owners = std::mem::take(&mut self.pending_effect_links);
+        let mut problems = Vec::new();
         for correction in
             self.bonus_link_corrections.iter().chain(&self.bonus_removal_corrections).copied().collect::<Vec<_>>()
         {
             if correction.field == "bonus_type" && correction.from == crate::corrections::CorrectionValue::Null {
                 continue;
             }
-            let mut matching = Vec::new();
-            let mut values = Vec::new();
-            for (index, owner) in owners.iter().enumerate() {
-                if correction.kind == owner.kind.bonus_link_correction_kind()
-                    && correction.name == owner.name
-                    && self.correction_owner_matches(correction, owner.owner_id)?
-                {
-                    let upstream = super::corrections::pending_bonus_correction_values(
-                        self.transaction,
-                        self.groupings,
-                        correction,
-                        owner.owner_id,
-                        &owner.links,
-                    )
-                    .with_context(|| format!("correction file {}: {}", correction.file_name, correction.label()))?;
-                    self.observed_bonus_corrections.extend(upstream.iter().cloned().map(|value| (correction, value)));
-                    values.extend(upstream);
-                    matching.push(index);
-                }
-            }
-            if correction.from.has_matching_target() && super::corrections::upstream_values_match(correction, &values)?
-            {
-                for index in matching {
-                    let owner = &mut owners[index];
-                    super::corrections::write_pending_bonus_correction(
-                        self.transaction,
-                        &mut self.effects,
-                        self.groupings,
-                        correction,
-                        owner.owner_id,
-                        &mut owner.links,
-                    )
-                    .with_context(|| format!("correction file {}: {}", correction.file_name, correction.label()))?;
-                }
-            }
+            let applied =
+                self.apply_pending_bonus_correction(correction, &mut owners).with_context(|| correction.citation());
+            record_problem(&mut problems, applied);
         }
+        reject_problems(UNFIT_CORRECTIONS, &problems)?;
         self.write_grouped_line_corrections(&mut owners)?;
         for pending in owners {
             let effect_owner = match pending.kind {
@@ -311,10 +325,12 @@ impl<'a> TableWriter<'a> {
     pub(super) fn link_pending_derived_effects(&mut self) -> Result<()> {
         let sources = std::mem::take(&mut self.pending_derived_effects);
         let mut pending = Vec::new();
+        let mut problems = Vec::new();
         for mut source in sources {
             source.normalize_option_targets();
-            pending.push(self.write_line_candidates(source)?);
+            pending.extend(record_problem(&mut problems, self.write_line_candidates(source)));
         }
+        reject_problems(UNWRITABLE_LINES, &problems)?;
         self.apply_candidate_removals(&mut pending)?;
         for pending in &mut pending {
             let owner = pending.source.owner();
@@ -323,48 +339,53 @@ impl<'a> TableWriter<'a> {
             }
         }
         self.select_candidate_splits(&mut pending)?;
-        for mut pending in pending {
-            let source = &pending.source;
-            let owner = source.owner();
-            let modifier_source = match source.owner_kind {
-                EffectOwner::Feat => ModifierSource::Feat,
-                EffectOwner::Augment => ModifierSource::Augment,
-                EffectOwner::SocketOption => ModifierSource::SocketOption,
-                EffectOwner::SetBonusTier => ModifierSource::SetBonusTier,
-                EffectOwner::CraftingRecipeGroup => ModifierSource::CraftingRecipeGroup,
-                EffectOwner::Item => unreachable!("item buffs already have links"),
-            };
-            if source.owner_kind == EffectOwner::SetBonusTier {
-                self.write_modifiers(modifier_source, source.owner_id, source.effects())?;
-            }
-            let mut links = self.write_derived_candidates(
-                &owner,
-                modifier_source,
-                source.owner_id,
-                source.effects(),
-                &mut pending.candidates,
-            )?;
-            if !pending.prose_links.is_empty() {
-                if let Some(first) = pending.prose_members.first() {
-                    if let Some(outcome) = self.write_split_lines(
-                        &owner,
-                        source.owner_id,
-                        first.bonus.bonus_type.context("typed prose member")?,
-                        &pending.prose_members,
-                    )? {
-                        let GroupingOutcome::Split { links: split_links, .. } = outcome else {
-                            anyhow::bail!("set {:?} prose split cannot preserve its single value", owner.name)
-                        };
-                        pending.prose_links = split_links;
-                    }
-                }
-                links.extend(pending.prose_links);
-            }
-            if source.owner_kind == EffectOwner::Augment {
-                links = self.collapse_source_backed_augment_lines(&source.owner_name, links)?;
-            }
-            self.queue_effect_links(&owner, source.owner_id, links);
+        for pending in pending {
+            record_problem(&mut problems, self.queue_derived_lines(pending));
         }
+        reject_problems(UNWRITABLE_LINES, &problems)
+    }
+
+    fn queue_derived_lines(&mut self, mut pending: PendingDerivedLines) -> Result<()> {
+        let source = &pending.source;
+        let owner = source.owner();
+        let modifier_source = match source.owner_kind {
+            EffectOwner::Feat => ModifierSource::Feat,
+            EffectOwner::Augment => ModifierSource::Augment,
+            EffectOwner::SocketOption => ModifierSource::SocketOption,
+            EffectOwner::SetBonusTier => ModifierSource::SetBonusTier,
+            EffectOwner::CraftingRecipeGroup => ModifierSource::CraftingRecipeGroup,
+            EffectOwner::Item => unreachable!("item buffs already have links"),
+        };
+        if source.owner_kind == EffectOwner::SetBonusTier {
+            self.write_modifiers(modifier_source, source.owner_id, source.effects())?;
+        }
+        let mut links = self.write_derived_candidates(
+            &owner,
+            modifier_source,
+            source.owner_id,
+            source.effects(),
+            &mut pending.candidates,
+        )?;
+        if !pending.prose_links.is_empty() {
+            if let Some(first) = pending.prose_members.first() {
+                if let Some(outcome) = self.write_split_lines(
+                    &owner,
+                    source.owner_id,
+                    first.bonus.bonus_type.context("typed prose member")?,
+                    &pending.prose_members,
+                )? {
+                    let GroupingOutcome::Split { links: split_links, .. } = outcome else {
+                        anyhow::bail!("set {:?} prose split cannot preserve its single value", owner.name)
+                    };
+                    pending.prose_links = split_links;
+                }
+            }
+            links.extend(pending.prose_links);
+        }
+        if source.owner_kind == EffectOwner::Augment {
+            links = self.collapse_source_backed_augment_lines(&source.owner_name, links)?;
+        }
+        self.queue_effect_links(&owner, source.owner_id, links);
         Ok(())
     }
 
@@ -533,6 +554,77 @@ impl<'a> TableWriter<'a> {
         (types.len() > 1).then_some(GroupingHold::DifferentTypes)
     }
 
+    fn apply_candidate_removal(
+        &mut self,
+        correction: &'a Correction,
+        pending: &mut [PendingDerivedLines],
+    ) -> Result<bool> {
+        let owners = self.matching_candidate_owners(correction, pending)?;
+        if owners.is_empty() {
+            return Ok(false);
+        }
+        let mut observations = Vec::new();
+        for (owner_id, indices) in &owners {
+            let links = indices
+                .iter()
+                .flat_map(|index| {
+                    let source = &pending[*index];
+                    source
+                        .candidates
+                        .iter()
+                        .flat_map(|candidate| candidate.bonuses_by_type.iter().flatten())
+                        .map(derived_bonus_link)
+                        .chain(source.prose_links.iter().cloned())
+                })
+                .collect::<Vec<_>>();
+            observations.extend(super::corrections::pending_bonus_correction_values(
+                self.transaction,
+                self.groupings,
+                correction,
+                *owner_id,
+                &links,
+            )?);
+        }
+        let applies = super::corrections::upstream_values_match(correction, &observations)?;
+        self.observed_bonus_corrections.extend(observations.into_iter().map(|upstream| (correction, upstream)));
+        if !applies {
+            return Ok(true);
+        }
+        for (owner_id, indices) in owners {
+            let bonuses = indices
+                .iter()
+                .flat_map(|index| pending[*index].candidates.iter())
+                .flat_map(|candidate| candidate.bonuses_by_type.iter().flatten())
+                .map(|bonus| (bonus.stat.id, bonus.bonus_type.expect("candidate has resolved type").id(), bonus.value))
+                .collect::<Vec<_>>();
+            let removed =
+                super::corrections::removed_derived_bonus_indices(self.transaction, correction, owner_id, &bonuses)?;
+            let mut position = 0;
+            for index in indices {
+                if !pending[index].prose_links.is_empty() {
+                    super::corrections::write_pending_bonus_correction(
+                        self.transaction,
+                        &mut self.effects,
+                        self.groupings,
+                        correction,
+                        owner_id,
+                        &mut pending[index].prose_links,
+                    )?;
+                }
+                for candidate in &mut pending[index].candidates {
+                    for bonuses in &mut candidate.bonuses_by_type {
+                        bonuses.retain(|_| {
+                            let keep = !removed.contains(&position);
+                            position += 1;
+                            keep
+                        });
+                    }
+                }
+            }
+        }
+        Ok(true)
+    }
+
     fn apply_candidate_removals(&mut self, pending: &mut [PendingDerivedLines]) -> Result<()> {
         let removals = self
             .bonus_removal_corrections
@@ -541,81 +633,14 @@ impl<'a> TableWriter<'a> {
             .filter(|correction| correction.stat.as_deref().and_then(ddo_model::stats::Stat::by_name).is_some())
             .collect::<Vec<_>>();
         let mut decided = Vec::new();
+        let mut problems = Vec::new();
         for correction in removals {
-            let owners = self.matching_candidate_owners(correction, pending)?;
-            if owners.is_empty() {
-                continue;
-            }
-            let mut observations = Vec::new();
-            for (owner_id, indices) in &owners {
-                let links = indices
-                    .iter()
-                    .flat_map(|index| {
-                        let source = &pending[*index];
-                        source
-                            .candidates
-                            .iter()
-                            .flat_map(|candidate| candidate.bonuses_by_type.iter().flatten())
-                            .map(derived_bonus_link)
-                            .chain(source.prose_links.iter().cloned())
-                    })
-                    .collect::<Vec<_>>();
-                observations.extend(
-                    super::corrections::pending_bonus_correction_values(
-                        self.transaction,
-                        self.groupings,
-                        correction,
-                        *owner_id,
-                        &links,
-                    )
-                    .with_context(|| format!("correction file {}: {}", correction.file_name, correction.label()))?,
-                );
-            }
-            let applies = super::corrections::upstream_values_match(correction, &observations)?;
-            self.observed_bonus_corrections.extend(observations.into_iter().map(|upstream| (correction, upstream)));
-            decided.push(correction);
-            if !applies {
-                continue;
-            }
-            for (owner_id, indices) in owners {
-                let bonuses = indices
-                    .iter()
-                    .flat_map(|index| pending[*index].candidates.iter())
-                    .flat_map(|candidate| candidate.bonuses_by_type.iter().flatten())
-                    .map(|bonus| {
-                        (bonus.stat.id, bonus.bonus_type.expect("candidate has resolved type").id(), bonus.value)
-                    })
-                    .collect::<Vec<_>>();
-                let removed = super::corrections::removed_derived_bonus_indices(
-                    self.transaction,
-                    correction,
-                    owner_id,
-                    &bonuses,
-                )?;
-                let mut position = 0;
-                for index in indices {
-                    if !pending[index].prose_links.is_empty() {
-                        super::corrections::write_pending_bonus_correction(
-                            self.transaction,
-                            &mut self.effects,
-                            self.groupings,
-                            correction,
-                            owner_id,
-                            &mut pending[index].prose_links,
-                        )?;
-                    }
-                    for candidate in &mut pending[index].candidates {
-                        for bonuses in &mut candidate.bonuses_by_type {
-                            bonuses.retain(|_| {
-                                let keep = !removed.contains(&position);
-                                position += 1;
-                                keep
-                            });
-                        }
-                    }
-                }
+            let is_decided = self.apply_candidate_removal(correction, pending).with_context(|| correction.citation());
+            if record_problem(&mut problems, is_decided) == Some(true) {
+                decided.push(correction);
             }
         }
+        reject_problems(UNFIT_CORRECTIONS, &problems)?;
         self.bonus_removal_corrections
             .retain(|correction| !decided.iter().any(|known| std::ptr::eq(*known, *correction)));
         Ok(())
@@ -1354,127 +1379,133 @@ impl<'a> TableWriter<'a> {
     fn write_grouped_line_corrections(&mut self, owners: &mut [PendingEffectLinks]) -> Result<()> {
         use crate::corrections::CorrectionValue;
         let mut conflicting_additions = vec![std::collections::BTreeSet::new(); owners.len()];
+        let mut problems = Vec::new();
         for correction in self.bonus_additions.clone() {
-            let mut matching = Vec::new();
-            for index in self.matching_pending_owners(correction, owners)? {
-                let owner = &owners[index];
-                let rows = super::corrections::added_bonus_rows(
-                    self.transaction,
-                    correction,
-                    owner.owner_id,
-                    Some(&owner.links),
-                )?;
-                let upstream = super::corrections::added_bonus_upstream(correction, &rows)?;
-                self.observed_bonus_corrections.push((correction, upstream.clone()));
-                matching.push((index, upstream, rows));
-            }
-            let values = matching.iter().map(|(_, value, _)| value.clone()).collect::<Vec<_>>();
-            let applies = super::corrections::upstream_values_match(correction, &values)?
-                && correction.from == CorrectionValue::Null;
-            let CorrectionValue::Bonus(bonus) = &correction.to else { unreachable!("validated bonus addition") };
-            for (index, upstream, rows) in matching {
-                if applies {
-                    owners[index].links.push(
-                        super::corrections::write_added_bonus_link(
-                            self.transaction,
-                            &mut self.effects,
-                            self.groupings,
-                            bonus,
-                        )
-                        .with_context(|| {
-                            format!(
-                                "writing effect lines for {:?}: correction file {}: {}",
-                                owners[index].name,
-                                correction.file_name,
-                                correction.label()
-                            )
-                        })?,
-                    );
-                } else if upstream != correction.to {
-                    conflicting_additions[index].extend(rows.iter().map(|row| row.order));
+            let applied = (|| -> Result<()> {
+                let mut matching = Vec::new();
+                for index in self.matching_pending_owners(correction, owners)? {
+                    let owner = &owners[index];
+                    let rows = super::corrections::added_bonus_rows(
+                        self.transaction,
+                        correction,
+                        owner.owner_id,
+                        Some(&owner.links),
+                    )?;
+                    let upstream = super::corrections::added_bonus_upstream(correction, &rows)?;
+                    self.observed_bonus_corrections.push((correction, upstream.clone()));
+                    matching.push((index, upstream, rows));
                 }
-            }
+                let values = matching.iter().map(|(_, value, _)| value.clone()).collect::<Vec<_>>();
+                let applies = super::corrections::upstream_values_match(correction, &values)?
+                    && correction.from == CorrectionValue::Null;
+                let CorrectionValue::Bonus(bonus) = &correction.to else { unreachable!("validated bonus addition") };
+                for (index, upstream, rows) in matching {
+                    if applies {
+                        owners[index].links.push(
+                            super::corrections::write_added_bonus_link(
+                                self.transaction,
+                                &mut self.effects,
+                                self.groupings,
+                                bonus,
+                            )
+                            .with_context(|| format!("writing effect lines for {:?}", owners[index].name))?,
+                        );
+                    } else if upstream != correction.to {
+                        conflicting_additions[index].extend(rows.iter().map(|row| row.order));
+                    }
+                }
+                Ok(())
+            })()
+            .with_context(|| correction.citation());
+            record_problem(&mut problems, applied);
         }
         let mut rows_by_owner = std::collections::BTreeMap::new();
         let mut consumed = vec![std::collections::BTreeSet::new(); owners.len()];
         let mut removed = vec![std::collections::BTreeSet::new(); owners.len()];
         for correction in self.line_corrections.clone().into_iter().filter(|correction| correction.is_line_merge()) {
-            correction.line_partition_stats(self.groupings)?;
-            let mut matching = Vec::new();
-            let mut observations = Vec::new();
-            for index in self.matching_pending_owners(correction, owners)? {
-                let owner = &owners[index];
-                let rows = match rows_by_owner.entry(index) {
-                    std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
-                    std::collections::btree_map::Entry::Vacant(entry) => {
-                        entry.insert(super::corrections::line_bonus_rows(
-                            self.transaction,
-                            correction.kind,
-                            owner.owner_id,
-                            Some(&owner.links),
-                        )?)
+            let applied = (|| -> Result<()> {
+                correction.line_partition_stats(self.groupings)?;
+                let mut matching = Vec::new();
+                let mut observations = Vec::new();
+                for index in self.matching_pending_owners(correction, owners)? {
+                    let owner = &owners[index];
+                    let rows = match rows_by_owner.entry(index) {
+                        std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+                        std::collections::btree_map::Entry::Vacant(entry) => {
+                            entry.insert(super::corrections::line_bonus_rows(
+                                self.transaction,
+                                correction.kind,
+                                owner.owner_id,
+                                Some(&owner.links),
+                            )?)
+                        }
+                    };
+                    use super::corrections::LineMergeMatch;
+                    let (selection, upstream) = match super::corrections::line_merge_selection(correction, rows)? {
+                        LineMergeMatch::Matched(selection)
+                            if selection.orders.is_disjoint(&conflicting_additions[index]) =>
+                        {
+                            (Some(selection), correction.from.clone())
+                        }
+                        LineMergeMatch::Ambiguous(reasons) => (None, CorrectionValue::Texts(reasons)),
+                        _ => (None, CorrectionValue::missing_target()),
+                    };
+                    self.observed_bonus_corrections.push((correction, upstream.clone()));
+                    observations.push(upstream);
+                    if let Some(selection) = selection {
+                        matching.push((index, selection));
                     }
-                };
-                use super::corrections::LineMergeMatch;
-                let (selection, upstream) = match super::corrections::line_merge_selection(correction, rows)? {
-                    LineMergeMatch::Matched(selection)
-                        if selection.orders.is_disjoint(&conflicting_additions[index]) =>
-                    {
-                        (Some(selection), correction.from.clone())
-                    }
-                    LineMergeMatch::Ambiguous(reasons) => (None, CorrectionValue::Texts(reasons)),
-                    _ => (None, CorrectionValue::missing_target()),
-                };
-                self.observed_bonus_corrections.push((correction, upstream.clone()));
-                observations.push(upstream);
-                if let Some(selection) = selection {
-                    matching.push((index, selection));
                 }
-            }
-            if !super::corrections::upstream_values_match(correction, &observations)? {
-                continue;
-            }
-            for (index, selection) in matching {
-                let links = &mut owners[index].links;
-                anyhow::ensure!(
-                    selection.orders.is_disjoint(&consumed[index]),
-                    "{}: overlapping merge corrections",
-                    correction.label()
-                );
-                anyhow::ensure!(
-                    selection.orders.iter().all(|order| !links[*order].is_split_line),
-                    "{}: a merge and a split cannot apply to one line",
-                    correction.label()
-                );
-                let grouping_name = correction.to.as_text().context("validated merge target")?;
-                let grouping = self
-                    .groupings
-                    .effect_named(grouping_name)
-                    .with_context(|| format!("{}: merge target is not indexed", correction.label()))?;
-                let bonus_type = correction
-                    .bonus_type
-                    .as_deref()
-                    .and_then(ddo_model::enums::BonusType::parse)
-                    .with_context(|| format!("{}: merged line needs a named type", correction.label()))?;
-                anyhow::ensure!(
-                    selection.stats == self.groupings.expanded_stat_names(grouping_name)?,
-                    "{}: merged line has different stats",
-                    correction.label()
-                );
-                let selected = rows_by_owner[&index]
-                    .iter()
-                    .filter(|row| selection.orders.contains(&row.order))
-                    .collect::<Vec<_>>();
-                let (value, value2) = super::corrections::merged_line_amounts(self.groupings, correction, &selected)?;
-                let effect_id = self.effects.ensure_indexed_effect(grouping)?;
-                let first = *selection.orders.first().context("merge has source lines")?;
-                links[first] = self.write_grouping_line(effect_id, bonus_type, value.unwrap_or_default())?;
-                links[first].value = value;
-                links[first].value2 = value2;
-                removed[index].extend(selection.orders.iter().copied().filter(|order| *order != first));
-                consumed[index].extend(selection.orders);
-            }
+                if !super::corrections::upstream_values_match(correction, &observations)? {
+                    return Ok(());
+                }
+                for (index, selection) in matching {
+                    let links = &mut owners[index].links;
+                    anyhow::ensure!(
+                        selection.orders.is_disjoint(&consumed[index]),
+                        "{}: overlapping merge corrections",
+                        correction.label()
+                    );
+                    anyhow::ensure!(
+                        selection.orders.iter().all(|order| !links[*order].is_split_line),
+                        "{}: a merge and a split cannot apply to one line",
+                        correction.label()
+                    );
+                    let grouping_name = correction.to.as_text().context("validated merge target")?;
+                    let grouping = self
+                        .groupings
+                        .effect_named(grouping_name)
+                        .with_context(|| format!("{}: merge target is not indexed", correction.label()))?;
+                    let bonus_type = correction
+                        .bonus_type
+                        .as_deref()
+                        .and_then(ddo_model::enums::BonusType::parse)
+                        .with_context(|| format!("{}: merged line needs a named type", correction.label()))?;
+                    anyhow::ensure!(
+                        selection.stats == self.groupings.expanded_stat_names(grouping_name)?,
+                        "{}: merged line has different stats",
+                        correction.label()
+                    );
+                    let selected = rows_by_owner[&index]
+                        .iter()
+                        .filter(|row| selection.orders.contains(&row.order))
+                        .collect::<Vec<_>>();
+                    let (value, value2) =
+                        super::corrections::merged_line_amounts(self.groupings, correction, &selected)?;
+                    let effect_id = self.effects.ensure_indexed_effect(grouping)?;
+                    let first = *selection.orders.first().context("merge has source lines")?;
+                    links[first] = self.write_grouping_line(effect_id, bonus_type, value.unwrap_or_default())?;
+                    links[first].value = value;
+                    links[first].value2 = value2;
+                    removed[index].extend(selection.orders.iter().copied().filter(|order| *order != first));
+                    consumed[index].extend(selection.orders);
+                }
+                Ok(())
+            })()
+            .with_context(|| correction.citation());
+            record_problem(&mut problems, applied);
         }
+        reject_problems(UNFIT_CORRECTIONS, &problems)?;
         for (owner, removed) in owners.iter_mut().zip(removed) {
             let mut order = 0;
             owner.links.retain(|_| {

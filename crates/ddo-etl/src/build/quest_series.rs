@@ -1,6 +1,7 @@
 use super::drop_text::{insert_source_link, DroppedLoot, LootSource, SourceLink};
-use super::wiki::OverlayReferences;
+use super::wiki::{OverlayReferences, UNFIT_WIKI_FACTS};
 use super::BuildReport;
+use crate::problems::{record_problem, reject_problems};
 use crate::wiki::{QuestSeriesReward, WikiOverrides, WikiQuestSeries};
 use anyhow::{Context, Result};
 use ddo_model::enums::Provenance;
@@ -57,16 +58,19 @@ pub(super) fn write_wiki_quest_series(
     wiki_overrides: &WikiOverrides,
     report: &mut BuildReport,
 ) -> Result<()> {
+    let mut problems = Vec::new();
     for quest_chain in &wiki_overrides.quest_chains {
-        report.quest_chain_quest_link_count +=
-            insert_quest_series(transaction, references, QuestSeriesTable::QuestChains, quest_chain)?;
+        let linked =
+            insert_quest_series(transaction, references, QuestSeriesTable::QuestChains, quest_chain, &mut problems);
+        report.quest_chain_quest_link_count += linked?;
         report.wiki_quest_chain_count += 1;
     }
     for saga in &wiki_overrides.sagas {
-        report.saga_quest_link_count += insert_quest_series(transaction, references, QuestSeriesTable::Sagas, saga)?;
+        let linked = insert_quest_series(transaction, references, QuestSeriesTable::Sagas, saga, &mut problems);
+        report.saga_quest_link_count += linked?;
         report.wiki_saga_count += 1;
     }
-    Ok(())
+    reject_problems(UNFIT_WIKI_FACTS, &problems)
 }
 
 pub(super) fn write_wiki_quest_series_rewards(
@@ -75,15 +79,22 @@ pub(super) fn write_wiki_quest_series_rewards(
     wiki_overrides: &WikiOverrides,
     report: &mut BuildReport,
 ) -> Result<()> {
+    let mut problems = Vec::new();
     for quest_chain in &wiki_overrides.quest_chains {
-        report.quest_chain_reward_count +=
-            insert_quest_series_rewards(transaction, references, QuestSeriesTable::QuestChains, quest_chain)?;
+        let linked = insert_quest_series_rewards(
+            transaction,
+            references,
+            QuestSeriesTable::QuestChains,
+            quest_chain,
+            &mut problems,
+        );
+        report.quest_chain_reward_count += linked?;
     }
     for saga in &wiki_overrides.sagas {
-        report.saga_reward_count +=
-            insert_quest_series_rewards(transaction, references, QuestSeriesTable::Sagas, saga)?;
+        let linked = insert_quest_series_rewards(transaction, references, QuestSeriesTable::Sagas, saga, &mut problems);
+        report.saga_reward_count += linked?;
     }
-    Ok(())
+    reject_problems(UNFIT_WIKI_FACTS, &problems)
 }
 
 fn citation<Reward>(table: QuestSeriesTable, series: &WikiQuestSeries<Reward>) -> String {
@@ -95,13 +106,17 @@ fn insert_quest_series<Reward>(
     references: &OverlayReferences,
     table: QuestSeriesTable,
     series: &WikiQuestSeries<Reward>,
+    problems: &mut Vec<String>,
 ) -> Result<usize> {
     let citation = citation(table, series);
     let pack_id = match &series.pack {
-        Some(pack_name) => Some(references.id(transaction, "adventure_packs", pack_name)?
+        Some(pack_name) => {
+            let pack_id = references.id(transaction, "adventure_packs", pack_name)?
             .with_context(|| {
                 format!("{citation}: pack {pack_name:?} is not an adventure pack in Maetrim's Quests.xml or Challenges.xml; use his spelling")
-            })?),
+            });
+            record_problem(problems, pack_id)
+        }
         None => None,
     };
     transaction.execute(
@@ -125,7 +140,8 @@ fn insert_quest_series<Reward>(
     for (sort_order, quest_name) in series.quests.iter().enumerate() {
         let quest_id = references.id(transaction, "quests", quest_name)?.with_context(|| {
             format!("{citation}: quest {quest_name:?} is not a quest in Maetrim's Quests.xml or Challenges.xml or the wiki quests; use his spelling")
-        })?;
+        });
+        let Some(quest_id) = record_problem(problems, quest_id) else { continue };
         transaction.execute(table.insert_quest_link_sql(), params![series_id, quest_id, sort_order as i64])?;
     }
     Ok(series.quests.len())
@@ -136,6 +152,7 @@ fn insert_quest_series_rewards<Reward: QuestSeriesReward>(
     references: &OverlayReferences,
     table: QuestSeriesTable,
     series: &WikiQuestSeries<Reward>,
+    problems: &mut Vec<String>,
 ) -> Result<usize> {
     let citation = citation(table, series);
     let series_id: i64 = transaction.query_row(table.series_id_sql(), params![series.name], |r| r.get(0))?;
@@ -145,7 +162,8 @@ fn insert_quest_series_rewards<Reward: QuestSeriesReward>(
             format!(
                 "{citation}: reward {item_name:?} is not in Maetrim's items or a wiki item; names must match exactly"
             )
-        })?;
+        });
+        let Some(item_id) = record_problem(problems, item_id) else { continue };
         insert_source_link(
             transaction,
             &SourceLink {

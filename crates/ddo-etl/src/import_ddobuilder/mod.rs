@@ -13,9 +13,10 @@ use crate::corrections::Corrections;
 #[cfg(test)]
 use crate::delta::merge_delta_into;
 use crate::delta::{database_delta, merge_delta_keeping_item_sockets};
+use crate::problems::reject_problems;
 use crate::tree::{self, DataFilePaths};
 use crate::wiki::WikiOverrides;
-use anyhow::{ensure, Context, Result};
+use anyhow::{anyhow, ensure, Context, Error, Result};
 use rusqlite::Connection;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -50,8 +51,26 @@ pub fn validate_previous_commit(
 fn build_normalized_database(db: &Connection, source: &Path, destination: &Path) -> Result<Connection> {
     tree::export_ddobuilder_tree(db, source, destination)?;
     let mut normalized = Connection::open_in_memory()?;
-    tree::build_from_data(destination, &mut normalized)?;
+    tree::build_from_data(destination, &mut normalized)
+        .map_err(|error| anyhow!(format!("{error:#}").replace(&format!("{}/", destination.display()), "")))?;
     Ok(normalized)
+}
+
+const PREVIOUS_BUILD: &str = "building the previous DataFiles";
+const NEW_BUILD: &str = "building the new DataFiles";
+
+fn reject_failed_builds(previous: Option<&Error>, new: Option<&Error>) -> Result<()> {
+    let previous = previous.map(|error| format!("{error:#}"));
+    let new = new.map(|error| format!("{error:#}"));
+    if previous.is_some() && previous == new {
+        let shared = previous.unwrap_or_default();
+        return Err(anyhow!(shared).context("building the previous DataFiles and the new DataFiles"));
+    }
+    let failures = [(PREVIOUS_BUILD, previous), (NEW_BUILD, new)]
+        .into_iter()
+        .filter_map(|(build, failure)| failure.map(|failure| format!("{build}: {failure}")))
+        .collect::<Vec<_>>();
+    reject_problems("failed builds of his files", &failures)
 }
 
 pub struct NormalizedUpstreamDatabase {
@@ -61,6 +80,7 @@ pub struct NormalizedUpstreamDatabase {
     matched_set_tier_prose: BTreeSet<crate::build::SetTierProseMatch>,
     filled: Vec<FilledCell>,
     first_stale: Vec<crate::build::StaleCorrection>,
+    replaced_wiki_rows: BTreeSet<corrections::ReplacedWikiRow>,
 }
 
 pub fn normalized_upstream_database(
@@ -105,6 +125,7 @@ fn normalized_database_with_corrections(
         matched_set_tier_prose: upstream.matched_set_tier_prose,
         filled,
         first_stale: upstream.first_stale,
+        replaced_wiki_rows: upstream.replaced_wiki_rows,
     })
 }
 
@@ -144,13 +165,18 @@ fn verify_staging(merged: &Connection, staging: &Path, check: &Path) -> Result<C
         .take(50)
         .map(|path| path.display().to_string())
         .collect();
-    ensure!(differences.is_empty(), "V1 export is not byte-stable:\n{}", differences.join("\n"));
+    let mut problems = Vec::new();
+    if !differences.is_empty() {
+        problems.push(format!("V1 export is not byte-stable:\n{}", differences.join("\n")));
+    }
     let delta = database_delta(merged, &rebuilt)?;
-    ensure!(
-        delta.is_empty(),
-        "V2 export does not preserve merged authored rows:\n{}",
-        verification_differences(&delta).join("\n")
-    );
+    if !delta.is_empty() {
+        problems.push(format!(
+            "V2 export does not preserve merged authored rows:\n{}",
+            verification_differences(&delta).join("\n")
+        ));
+    }
+    reject_problems("failed export checks", &problems)?;
     Ok(rebuilt)
 }
 
@@ -166,11 +192,10 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     let annotated = tree::annotated_entities(&ours)?;
     let previous_tree = scratch.path().join("previous");
     let new_tree = scratch.path().join("new");
-    let mut previous =
-        normalized_upstream_database(&options.previous_dir, &ours, &previous_version, true, &previous_tree)
-            .context("building the previous DataFiles")?;
-    let new = normalized_upstream_database(&options.source_dir, &ours, &new_version, false, &new_tree)
-        .context("building the new DataFiles")?;
+    let previous = normalized_upstream_database(&options.previous_dir, &ours, &previous_version, true, &previous_tree);
+    let new = normalized_upstream_database(&options.source_dir, &ours, &new_version, false, &new_tree);
+    reject_failed_builds(previous.as_ref().err(), new.as_ref().err())?;
+    let (mut previous, new) = (previous?, new?);
     let mut applicable = corrections.clone();
     applicable.entries.retain(|correction| {
         !new.first_stale.iter().any(|stale| {
@@ -187,7 +212,8 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
             WikiBuildOptions { is_previous: true },
             &scratch.path().join("previous-without-unresolved-corrections"),
             &applicable,
-        )?;
+        )
+        .context(PREVIOUS_BUILD)?;
         previous.first_stale = original_stale;
     }
     let blanked_upstream = blanks::blanked_upstream(&previous.db, &previous.filled, &new.filled)?;
@@ -246,6 +272,13 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
             detail: format!("{} {}.{}", cell.table, cell.slug, cell.column),
         });
     }
+    for row in new.replaced_wiki_rows.difference(&previous.replaced_wiki_rows) {
+        report.entries.push(ImportReportEntry {
+            path: PathBuf::from(&row.file_name),
+            category: "WIKI-ONLY ROW REPLACED",
+            detail: format!("{} {:?}", row.row_kind, row.name),
+        });
+    }
     report.files = tree::replace_data_files(&staging, &options.data_dir)?;
     Ok(report)
 }
@@ -281,6 +314,23 @@ mod tests {
         tree::export_database(&changed, &staging).unwrap();
         let error = verify_staging(&merged, &staging, &scratch.path().join("check")).unwrap_err();
         assert!(error.to_string().contains("V2 export does not preserve merged authored rows"), "{error:#}");
+    }
+
+    #[test]
+    fn verification_reports_both_failed_checks_together() {
+        let scratch = tempfile::tempdir().unwrap();
+        let staging = scratch.path().join("staging");
+        let merged = fixture_database(&staging);
+        merged
+            .execute("UPDATE enhancements SET description = 'Lost' WHERE internal_name = 'SDDefenseBoost'", [])
+            .unwrap();
+        let path = crate::input_paths::input_file(&staging, "upstream/commit.toml");
+        let original = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path, format!("\n{original}")).unwrap();
+        let error = verify_staging(&merged, &staging, &scratch.path().join("check")).unwrap_err().to_string();
+        for expected in ["V1 export is not byte-stable", "V2 export does not preserve merged authored rows"] {
+            assert!(error.contains(expected), "{expected}: {error}");
+        }
     }
 
     #[test]

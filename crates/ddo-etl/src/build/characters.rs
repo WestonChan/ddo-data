@@ -1,4 +1,5 @@
 use super::{json_number_array, json_string_array, trimmed_non_empty, BuildReport, TableWriter};
+use crate::problems::record_problem;
 use crate::xml::classes::{self, FeatSlot};
 use crate::xml::feats::{self, Feat};
 use crate::xml::{races, stances};
@@ -9,12 +10,19 @@ use rusqlite::params;
 use std::path::Path;
 
 impl TableWriter<'_> {
-    pub(super) fn write_standard_feats(&mut self, path: &Path, report: &mut BuildReport) -> Result<()> {
+    pub(super) fn write_standard_feats(
+        &mut self,
+        path: &Path,
+        problems: &mut Vec<String>,
+        report: &mut BuildReport,
+    ) -> Result<()> {
         if !path.is_file() {
             return Ok(());
         }
         for feat in feats::parse(path)? {
-            self.write_feat(&feat, FeatSource::Standard, None)?;
+            let written =
+                self.write_feat(&feat, FeatSource::Standard, None).with_context(|| format!("feat {:?}", feat.name));
+            record_problem(problems, written);
             report.feat_count += 1;
         }
         Ok(())
@@ -229,7 +237,12 @@ impl TableWriter<'_> {
             .copied()
     }
 
-    pub(super) fn write_race_file(&mut self, path: &Path, report: &mut BuildReport) -> Result<()> {
+    pub(super) fn write_race_file(
+        &mut self,
+        path: &Path,
+        problems: &mut Vec<String>,
+        report: &mut BuildReport,
+    ) -> Result<()> {
         let race = races::parse(path)?;
         self.transaction.execute(
             "INSERT INTO races (name, short_name, description, starting_world, build_points, iconic_class, is_construct, no_past_life, skill_points, slug) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
@@ -246,7 +259,9 @@ impl TableWriter<'_> {
             )?;
         }
         for feat in &race.feats {
-            self.write_feat(feat, FeatSource::Race, Some(race_id))?;
+            let written =
+                self.write_feat(feat, FeatSource::Race, Some(race_id)).with_context(|| format!("feat {:?}", feat.name));
+            record_problem(problems, written);
             report.feat_count += 1;
         }
         for (sort_order, feat_name) in race.granted_feat_names.iter().enumerate() {
@@ -272,7 +287,12 @@ impl TableWriter<'_> {
         Ok(())
     }
 
-    pub(super) fn write_class_file(&mut self, path: &Path, report: &mut BuildReport) -> Result<()> {
+    pub(super) fn write_class_file(
+        &mut self,
+        path: &Path,
+        problems: &mut Vec<String>,
+        report: &mut BuildReport,
+    ) -> Result<()> {
         let class = classes::parse(path)?;
         let save_progression = |code: &Option<String>| -> Result<Option<&'static str>> {
             match code.as_deref() {
@@ -325,7 +345,10 @@ impl TableWriter<'_> {
             self.write_class_feat_slot(class_id, sort_order, feat_slot)?;
         }
         for feat in &class.feats {
-            self.write_feat(feat, FeatSource::Class, Some(class_id))?;
+            let written = self
+                .write_feat(feat, FeatSource::Class, Some(class_id))
+                .with_context(|| format!("feat {:?}", feat.name));
+            record_problem(problems, written);
             report.feat_count += 1;
         }
         for automatic_feats in &class.automatic_feats {

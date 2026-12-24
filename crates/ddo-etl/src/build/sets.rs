@@ -1,10 +1,11 @@
 use super::modifiers::DerivedEffectLink;
 use super::{trimmed_non_empty, BuildReport, TableWriter};
 use crate::map::effect_map::EFFECT_MAP;
+use crate::problems::record_problem;
 use crate::xml::sentient_gems;
 use crate::xml::set_bonuses::parse_set_bonus_file;
 use crate::xml::set_bonuses::SetBonusTier;
-use anyhow::Result;
+use anyhow::{Context, Result};
 use ddo_model::enums::ModifierSource;
 use ddo_model::stats::Stat;
 use rusqlite::params;
@@ -16,6 +17,7 @@ impl TableWriter<'_> {
         &mut self,
         path: &Path,
         is_filigree_set: bool,
+        problems: &mut Vec<String>,
         report: &mut BuildReport,
     ) -> Result<()> {
         if !path.is_file() {
@@ -76,7 +78,10 @@ impl TableWriter<'_> {
                 params![filigree.name.trim()],
                 |r| r.get(0),
             )?;
-            self.write_modifiers(ModifierSource::Filigree, filigree_id, &filigree.effects)?;
+            let written = self
+                .write_modifiers(ModifierSource::Filigree, filigree_id, &filigree.effects)
+                .with_context(|| format!("filigree {:?}", filigree.name));
+            record_problem(problems, written);
             report.filigree_count += 1;
         }
         Ok(())

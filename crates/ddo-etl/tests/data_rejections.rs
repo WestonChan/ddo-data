@@ -1036,6 +1036,18 @@ fn undeclared_duplicate_groupings_fail_for_every_shape() {
 }
 
 #[test]
+fn every_undeclared_duplicate_grouping_is_listed_in_one_build() {
+    let error = fixture::data_build_error(|root| {
+        for shape in ["group", "ladder"] {
+            duplicate_grouping_file(root, shape, None);
+        }
+    });
+    for file in ["repeated-strikes.toml", "doublestrike-and-doubleshot-ii.toml"] {
+        assert!(error.lines().skip(1).any(|line| line.contains(file)), "{file}: {error}");
+    }
+}
+
+#[test]
 fn declared_duplicate_effects_remain_addressable() {
     for verdict in ["distinct", "composes"] {
         let db = fixture::database(|root| {

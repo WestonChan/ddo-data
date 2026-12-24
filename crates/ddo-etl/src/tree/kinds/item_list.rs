@@ -69,11 +69,13 @@ impl ItemListFile {
 
 impl ItemListMember {
     pub(crate) fn insert_members(db: &Connection, list_id: i64, members: &[Self]) -> Result<()> {
+        let mut problems = Vec::new();
         for (position, member) in members.iter().enumerate() {
-            let item_id = crate::tree::qualified_reference_id(db, "items", &member.name, member.variant.as_deref())?;
-            member.insert(db, item_id, list_id, position as i64)?;
+            let inserted = crate::tree::qualified_reference_id(db, "items", &member.name, member.variant.as_deref())
+                .and_then(|item_id| member.insert(db, item_id, list_id, position as i64));
+            crate::problems::record_problem(&mut problems, inserted);
         }
-        Ok(())
+        crate::problems::reject_problems("item list members that do not fit", &problems)
     }
 
     pub(crate) fn by_list(db: &Connection) -> Result<BTreeMap<i64, Vec<Self>>> {

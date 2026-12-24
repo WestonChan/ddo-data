@@ -4,9 +4,10 @@ use super::wiki::folded_effect_name;
 use super::{BuildReport, StaleCorrection, StaleCorrectionCause};
 use crate::corrections::{
     BonusAddition, CorrectableField, Correction, CorrectionValue, Corrections, DamageRow, FieldShape, TierAddition,
-    NULL_SPELLING,
+    NULL_SPELLING, UNFIT_CORRECTIONS,
 };
 use crate::map::buff::BuffResolver;
+use crate::problems::{record_problem, reject_problems};
 use anyhow::{bail, ensure, Context, Result};
 use ddo_model::enums::{CorrectionKind, ModifierSource, Provenance};
 use rusqlite::types::Value as SqlValue;
@@ -121,11 +122,15 @@ fn apply_corrections_where(
             correction.correctable_field().is_ok_and(|field| field.shape == FieldShape::RowName)
         });
     renames.sort_by_key(|correction| correction.selection.is_none());
+    let mut problems = Vec::new();
     for correction in field_corrections.into_iter().chain(renames) {
-        apply_correction(transaction, effects.as_deref_mut(), correction, context, report)
-            .with_context(|| format!("correction file {}: {}", correction.file_name, correction.label()))?;
+        record_problem(
+            &mut problems,
+            apply_correction(transaction, effects.as_deref_mut(), correction, context, report)
+                .with_context(|| correction.citation()),
+        );
     }
-    Ok(())
+    reject_problems(UNFIT_CORRECTIONS, &problems)
 }
 
 fn apply_correction(

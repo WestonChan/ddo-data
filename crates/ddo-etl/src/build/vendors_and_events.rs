@@ -1,6 +1,7 @@
 use super::drop_text::{insert_source_link, DroppedLoot, LootSource, SourceLink};
-use super::wiki::OverlayReferences;
+use super::wiki::{OverlayReferences, UNFIT_WIKI_FACTS};
 use super::BuildReport;
+use crate::problems::{record_problem, reject_problems};
 use crate::wiki::WikiOverrides;
 use anyhow::{bail, Context, Result};
 use ddo_model::enums::Provenance;
@@ -47,6 +48,7 @@ pub(super) fn write_wiki_vendor_and_event_items(
     wiki_overrides: &WikiOverrides,
     report: &mut BuildReport,
 ) -> Result<()> {
+    let mut problems = Vec::new();
     for vendor in &wiki_overrides.vendors {
         let citation = format!("wiki {} vendor {:?} ({})", vendor.file_name, vendor.name, vendor.wiki_url);
         let vendor_id = references
@@ -56,12 +58,15 @@ pub(super) fn write_wiki_vendor_and_event_items(
             let pack_id = references.id(transaction, "adventure_packs", pack_name)?
                 .with_context(|| {
                     format!("{citation}: pack {pack_name:?} is not an adventure pack in Maetrim's Quests.xml or Challenges.xml; use his spelling")
-                })?;
-            transaction.execute("UPDATE vendors SET pack_id = ?2 WHERE id = ?1", params![vendor_id, pack_id])?;
+                });
+            if let Some(pack_id) = record_problem(&mut problems, pack_id) {
+                transaction.execute("UPDATE vendors SET pack_id = ?2 WHERE id = ?1", params![vendor_id, pack_id])?;
+            }
         }
         for vendor_item in &vendor.items {
             let item_citation = format!("{}, vendor {:?}", vendor_item.file_name, vendor.name);
-            let item_id = listed_item_id(transaction, references, &citation, &vendor_item.name)?;
+            let listed_item = listed_item_id(transaction, references, &citation, &vendor_item.name);
+            let Some(item_id) = record_problem(&mut problems, listed_item) else { continue };
             insert_listed_item(transaction, LootSource::Vendor(vendor_id), item_id)?;
             if !vendor_item.price.is_empty() {
                 let offer_id: i64 = transaction.query_row(
@@ -69,8 +74,9 @@ pub(super) fn write_wiki_vendor_and_event_items(
                     params![vendor_id, item_id],
                     |row| row.get(0),
                 )?;
-                crate::vendor_prices::insert_prices(transaction, offer_id, &vendor_item.price)
-                    .with_context(|| format!("{item_citation}, item {:?}", vendor_item.name))?;
+                let priced = crate::vendor_prices::insert_prices(transaction, offer_id, &vendor_item.price)
+                    .with_context(|| format!("{item_citation}, item {:?}", vendor_item.name));
+                record_problem(&mut problems, priced);
             }
             report.vendor_item_count += 1;
         }
@@ -80,12 +86,13 @@ pub(super) fn write_wiki_vendor_and_event_items(
         let event_id =
             references.id(transaction, "events", &event.name)?.context("the event row is written before his items")?;
         for item_name in &event.items {
-            let item_id = listed_item_id(transaction, references, &citation, item_name)?;
+            let listed_item = listed_item_id(transaction, references, &citation, item_name);
+            let Some(item_id) = record_problem(&mut problems, listed_item) else { continue };
             insert_listed_item(transaction, LootSource::Event(event_id), item_id)?;
             report.event_item_count += 1;
         }
     }
-    Ok(())
+    reject_problems(UNFIT_WIKI_FACTS, &problems)
 }
 
 fn listed_item_id(

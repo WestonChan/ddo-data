@@ -42,6 +42,7 @@ pub struct IconExportReport {
 pub struct IconCompletionReport {
     pub copied_from_other_kind: usize,
     pub missing_icons: Vec<String>,
+    pub missing_icon_uses: BTreeSet<String>,
     pub unresolved_case_aliases: Vec<String>,
 }
 
@@ -314,6 +315,7 @@ pub fn complete_referenced_icons(data_dir: &Path) -> Result<IconCompletionReport
             {
                 report.unresolved_case_aliases.push(label);
             } else {
+                report.missing_icon_uses.insert(format!("{label} in {}", reference.data_file.display()));
                 report.missing_icons.push(label);
             }
             continue;

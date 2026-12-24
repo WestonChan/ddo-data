@@ -652,7 +652,18 @@ fn dangling_reference_stops_the_merge() {
     let mut ours = edited_database("UPDATE quests SET patron_id = NULL; DELETE FROM patrons");
     let before = crate::database_tables::table_rows(&ours, "entity_identity").unwrap();
     let error = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap_err();
-    assert!(error.to_string().contains("which the data files no longer have"), "{error:#}");
+    let message = error.to_string();
+    let dangling: usize = new
+        .query_row("SELECT count(*) FROM quests WHERE patron_id IS NOT NULL", [], |row| row.get::<_, i64>(0))
+        .unwrap()
+        .try_into()
+        .unwrap();
+    assert!(dangling > 1);
+    assert_eq!(
+        message.lines().filter(|line| line.contains("which the data files no longer have")).count(),
+        dangling,
+        "{message}"
+    );
     assert!(database_delta(&ours, &edited_database("UPDATE quests SET patron_id = NULL; DELETE FROM patrons"))
         .unwrap()
         .is_empty());

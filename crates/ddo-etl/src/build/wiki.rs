@@ -5,6 +5,7 @@ use super::drop_text::{
 use super::effects::EffectOwner;
 use super::items::{ArmorStatsRow, ItemRow, WeaponStatsRow};
 use super::{BuildReport, ProbableDuplicateWikiEntry, SupersededWikiEntry, TableWriter};
+use crate::problems::{record_owner_problems, record_problem, reject_problems};
 use crate::wiki::{
     CraftingRecipe, CraftingSystem, ListedDrop, WikiAugment, WikiBonus, WikiItem, WikiItemEffect, WikiOverrides,
     WikiQuest,
@@ -14,11 +15,14 @@ use ddo_model::enums::{CostLineKind, LootType, Provenance};
 use rusqlite::{params, Transaction};
 use std::collections::{HashMap, HashSet};
 
+pub(super) const UNFIT_WIKI_FACTS: &str = "wiki facts that do not fit";
+
 fn apply_crafting_source_reasons(
     db: &Transaction,
     references: &OverlayReferences,
     reasons: &[crate::wiki::CraftingSourceReason],
     is_previous: bool,
+    problems: &mut Vec<String>,
 ) -> Result<()> {
     for reason in reasons {
         let item_id = references.id(db, "items", &reason.item)?;
@@ -27,13 +31,12 @@ fn apply_crafting_source_reasons(
             "UPDATE crafting_outputs SET no_recipe_reason=?1 WHERE owner_kind='item' AND owner_id=?2 AND crafting_system_id=?3",
             params![reason.no_recipe_reason,item_id,system_id],
         )?;
-        ensure!(
-            is_previous || written == 1,
-            "{}: item {:?} has no crafting source {:?} for no_recipe_reason",
-            reason.file_name,
-            reason.item,
-            reason.system
-        );
+        if !is_previous && written != 1 {
+            problems.push(format!(
+                "{}: item {:?} has no crafting source {:?} for no_recipe_reason",
+                reason.file_name, reason.item, reason.system
+            ));
+        }
     }
     Ok(())
 }
@@ -46,21 +49,30 @@ pub(super) fn apply_wiki_overrides(
     report: &mut BuildReport,
     is_previous: bool,
 ) -> Result<()> {
-    apply_crafting_source_reasons(transaction, references, &wiki_overrides.crafting_source_reasons, is_previous)?;
-    insert_wiki_item_lists(transaction, &wiki_overrides.item_lists)?;
-    insert_wiki_item_rules(transaction, &wiki_overrides.item_rules)?;
+    let mut problems = Vec::new();
+    apply_crafting_source_reasons(
+        transaction,
+        references,
+        &wiki_overrides.crafting_source_reasons,
+        is_previous,
+        &mut problems,
+    )?;
+    insert_wiki_item_lists(transaction, &wiki_overrides.item_lists, &mut problems)?;
+    insert_wiki_item_rules(transaction, &wiki_overrides.item_rules, &mut problems)?;
     for quest_loot in &wiki_overrides.quest_loot {
         let citation = format!("wiki quest_loot {:?} ({})", quest_loot.name, quest_loot.file_name);
         let quest_id = references.id(transaction, "quests", &quest_loot.name)?.with_context(|| {
             format!(
                 "{citation}: no quest has this name in Quests.xml or Challenges.xml; fix the name to match Maetrim's"
             )
-        })?;
+        });
+        let Some(quest_id) = record_problem(&mut problems, quest_id) else { continue };
         for listed_item in &quest_loot.items {
             let item_name = listed_item.name();
             let item_id = references.id(transaction, "items", item_name)?.with_context(|| {
                 format!("{citation}: listed item {item_name:?} is not in Maetrim's items or a wiki item; names must match exactly")
-            })?;
+            });
+            let Some(item_id) = record_problem(&mut problems, item_id) else { continue };
             report.wiki_added_quest_loot_link_count +=
                 insert_listed_loot_link(transaction, quest_id, DroppedLoot::Item(item_id), listed_item)?;
             report.wiki_loot_drop_count += 1;
@@ -69,7 +81,8 @@ pub(super) fn apply_wiki_overrides(
             let augment_name = listed_augment.name();
             let augment_ids = references.ids(transaction, "augments", augment_name, None)?;
             if augment_ids.is_empty() {
-                bail!("{citation}: listed augment {augment_name:?} is not in Maetrim's augments or a wiki augment; names must match exactly");
+                problems.push(format!("{citation}: listed augment {augment_name:?} is not in Maetrim's augments or a wiki augment; names must match exactly"));
+                continue;
             }
             for augment_id in augment_ids {
                 report.wiki_added_quest_augment_loot_link_count +=
@@ -81,7 +94,8 @@ pub(super) fn apply_wiki_overrides(
             let item_name = rare_item.name();
             let item_id = references.id(transaction, "items", item_name)?.with_context(|| {
                 format!("{citation}: rare item {item_name:?} is not in Maetrim's items; report it upstream rather than adding it here")
-            })?;
+            });
+            let Some(item_id) = record_problem(&mut problems, item_id) else { continue };
             report.wiki_added_quest_loot_link_count +=
                 mark_rare_loot(transaction, quest_id, DroppedLoot::Item(item_id), rare_item.chest())?;
             report.wiki_rare_drop_count += 1;
@@ -90,7 +104,8 @@ pub(super) fn apply_wiki_overrides(
             let augment_name = rare_augment.name();
             let augment_ids = references.ids(transaction, "augments", augment_name, None)?;
             if augment_ids.is_empty() {
-                bail!("{citation}: rare augment {augment_name:?} is not in Maetrim's augments; names must match his exactly");
+                problems.push(format!("{citation}: rare augment {augment_name:?} is not in Maetrim's augments; names must match his exactly"));
+                continue;
             }
             for augment_id in augment_ids {
                 report.wiki_added_quest_augment_loot_link_count +=
@@ -117,24 +132,43 @@ pub(super) fn apply_wiki_overrides(
         }
     }
     for crafting_system in &wiki_overrides.crafting_systems {
-        insert_crafting_system_contents(transaction, references, crafting_system, effects, report)
-            .with_context(|| format!("wiki {} crafting {:?}", crafting_system.file_name, crafting_system.name))?;
+        let mut system_problems = Vec::new();
+        let written = insert_crafting_system_contents(
+            transaction,
+            references,
+            crafting_system,
+            effects,
+            report,
+            &mut system_problems,
+        );
+        record_problem(&mut system_problems, written);
+        let citation = format!("wiki {} crafting {:?}", crafting_system.file_name, crafting_system.name);
+        record_owner_problems(&mut problems, &citation, system_problems);
     }
-    Ok(())
+    reject_problems(UNFIT_WIKI_FACTS, &problems)
 }
 
-fn insert_wiki_item_lists(transaction: &Transaction, lists: &[crate::wiki::WikiItemList]) -> Result<()> {
+fn insert_wiki_item_lists(
+    transaction: &Transaction,
+    lists: &[crate::wiki::WikiItemList],
+    problems: &mut Vec<String>,
+) -> Result<()> {
     for list in lists {
         let slug = crate::tree::slug(&list.name);
         let id = crate::tree::xml_overlay_id("item_lists", &slug)?;
         transaction.execute("INSERT INTO item_lists (id,slug,name) VALUES (?1,?2,?3)", params![id, slug, list.name])?;
-        crate::tree::ItemListMember::insert_members(transaction, id, &list.items)
-            .with_context(|| format!("wiki {} item list {:?}", list.file_name, list.name))?;
+        let inserted = crate::tree::ItemListMember::insert_members(transaction, id, &list.items)
+            .with_context(|| format!("wiki {} item list {:?}", list.file_name, list.name));
+        record_problem(problems, inserted);
     }
     Ok(())
 }
 
-fn insert_wiki_item_rules(transaction: &Transaction, rules: &[crate::wiki::WikiItemRule]) -> Result<()> {
+fn insert_wiki_item_rules(
+    transaction: &Transaction,
+    rules: &[crate::wiki::WikiItemRule],
+    problems: &mut Vec<String>,
+) -> Result<()> {
     for rule in rules {
         let slug = crate::tree::slug(&rule.name);
         let id = crate::tree::xml_overlay_id("item_rules", &slug)?;
@@ -142,8 +176,9 @@ fn insert_wiki_item_rules(transaction: &Transaction, rules: &[crate::wiki::WikiI
             "INSERT INTO item_rules (id,slug,name,requirement) VALUES (?1,?2,?3,?4)",
             params![id, slug, rule.name, rule.requirement],
         )?;
-        crate::tree::ItemRuleAlternative::insert_alternatives(transaction, id, &rule.alternatives)
-            .with_context(|| format!("wiki {} item rule {:?}", rule.file_name, rule.name))?;
+        let inserted = crate::tree::ItemRuleAlternative::insert_alternatives(transaction, id, &rule.alternatives)
+            .with_context(|| format!("wiki {} item rule {:?}", rule.file_name, rule.name));
+        record_problem(problems, inserted);
     }
     Ok(())
 }
@@ -168,6 +203,7 @@ pub(super) fn write_wiki_quests(
             maetrim_quest_names_by_normalised_name.entry(normalised_name(epic_name)).or_insert(name.as_str());
         }
     }
+    let mut problems = Vec::new();
     for wiki_quest in wiki_quests {
         if maetrim_quest_name_set.contains(wiki_quest.name.as_str()) {
             report
@@ -176,8 +212,11 @@ pub(super) fn write_wiki_quests(
             report.wiki_quest_superseded_count += 1;
             continue;
         }
-        insert_wiki_quest(transaction, references, wiki_quest)
-            .with_context(|| format!("wiki {} quest {:?}", wiki_quest.file_name, wiki_quest.name))?;
+        let inserted = insert_wiki_quest(transaction, references, wiki_quest)
+            .with_context(|| format!("wiki {} quest {:?}", wiki_quest.file_name, wiki_quest.name));
+        if record_problem(&mut problems, inserted).is_none() {
+            continue;
+        }
         report.wiki_quest_created_count += 1;
         if let Some(maetrim_name) = maetrim_quest_names_by_normalised_name.get(&normalised_name(&wiki_quest.name)) {
             report.probable_duplicate_wiki_quests.push(ProbableDuplicateWikiEntry {
@@ -187,7 +226,7 @@ pub(super) fn write_wiki_quests(
             report.wiki_quest_probable_duplicate_count += 1;
         }
     }
-    Ok(())
+    reject_problems(UNFIT_WIKI_FACTS, &problems)
 }
 
 fn insert_wiki_quest(transaction: &Transaction, references: &OverlayReferences, wiki_quest: &WikiQuest) -> Result<()> {
@@ -262,13 +301,17 @@ fn insert_crafting_system_contents(
     crafting_system: &CraftingSystem,
     effects: &mut super::effects::EffectCache<'_>,
     report: &mut BuildReport,
+    problems: &mut Vec<String>,
 ) -> Result<()> {
     let pack_id = match &crafting_system.pack {
-        Some(pack_name) => Some(references.id(transaction, "adventure_packs", pack_name)?.with_context(|| {
+        Some(pack_name) => {
+            let pack_id = references.id(transaction, "adventure_packs", pack_name)?.with_context(|| {
             format!(
                 "pack {pack_name:?} is not an adventure pack in Maetrim's Quests.xml or Challenges.xml; use his spelling"
             )
-        })?),
+        });
+            record_problem(problems, pack_id)
+        }
         None => None,
     };
     for family in &crafting_system.families {
@@ -278,7 +321,7 @@ fn insert_crafting_system_contents(
             |r| r.get(0),
         )?;
         if !family_has_augments {
-            bail!("family {family:?} has no augments in Maetrim's Augments/; a family is an augment file's name before .Augments.xml");
+            problems.push(format!("family {family:?} has no augments in Maetrim's Augments/; a family is an augment file's name before .Augments.xml"));
         }
     }
     let system_id = references
@@ -311,11 +354,23 @@ fn insert_crafting_system_contents(
         )?;
     }
     for (position, recipe_group) in crafting_system.recipe_groups.iter().enumerate() {
-        insert_crafting_recipe_group(transaction, references, system_id, recipe_group, position, effects)?;
+        let inserted =
+            insert_crafting_recipe_group(transaction, references, system_id, recipe_group, position, effects);
+        record_problem(problems, inserted);
     }
     for (sort_order, recipe) in crafting_system.recipes.iter().enumerate() {
-        insert_crafting_recipe(transaction, references, crafting_system, system_id, sort_order, recipe)
-            .with_context(|| format!("recipe {:?}", recipe.option))?;
+        let mut recipe_problems = Vec::new();
+        let inserted = insert_crafting_recipe(
+            transaction,
+            references,
+            crafting_system,
+            system_id,
+            sort_order,
+            recipe,
+            &mut recipe_problems,
+        );
+        record_problem(&mut recipe_problems, inserted);
+        record_owner_problems(problems, &format!("recipe {:?}", recipe.option), recipe_problems);
         report.wiki_crafting_recipe_count += 1;
     }
     report.wiki_crafting_system_count += 1;
@@ -329,6 +384,7 @@ fn insert_crafting_recipe(
     system_id: i64,
     sort_order: usize,
     recipe: &CraftingRecipe,
+    problems: &mut Vec<String>,
 ) -> Result<()> {
     let recipe_group_id = recipe
         .recipe_group
@@ -375,7 +431,8 @@ fn insert_crafting_recipe(
     for (position, name) in recipe.items.iter().enumerate() {
         let item_id = references.id(transaction, "items", name)?.with_context(|| {
             format!("{}: recipe {:?} item {name:?} is missing", crafting_system.file_name, recipe.option)
-        })?;
+        });
+        let Some(item_id) = record_problem(problems, item_id) else { continue };
         transaction.execute(
             "INSERT INTO crafting_recipe_items (recipe_id,item_id,sort_order) VALUES (?1,?2,?3)",
             params![recipe_id, item_id, position as i64],
@@ -385,10 +442,10 @@ fn insert_crafting_recipe(
     for augment_name in &recipe.augments {
         let augment_ids = augment_ids_named_in(transaction, references, augment_name, &crafting_system.families)?;
         if augment_ids.is_empty() {
-            bail!(
+            problems.push(format!(
                 "augment {augment_name:?} is in none of the families {}; names must match Maetrim's exactly",
                 crafting_system.families.join(", ")
-            );
+            ));
         }
         for augment_id in augment_ids {
             transaction.execute(
@@ -408,7 +465,7 @@ fn insert_crafting_recipe(
         columns.join(",")
     ))?;
     for (sort_order, cost) in recipe.cost.iter().enumerate() {
-        let reference = crafting_cost_reference(transaction, cost)?;
+        let Some(reference) = record_problem(problems, crafting_cost_reference(transaction, cost)) else { continue };
         let values = [recipe_id.into(), (sort_order as i64).into(), cost.quantity.into()]
             .into_iter()
             .chain(CostLineKind::crafting_kinds().map(|kind| rusqlite::types::Value::from(reference.id_for(kind))));
@@ -738,6 +795,10 @@ impl TableWriter<'_> {
         };
         let maetrim_item_name_set: HashSet<&str> = maetrim_item_names.iter().map(String::as_str).collect();
         let maetrim_item_names_by_normalised_name = names_by_normalised_name(&maetrim_item_names);
+        let maetrim_item_names_by_slug: HashMap<String, &str> = maetrim_item_names
+            .iter()
+            .map(|name| (crate::tree::xml_entity_slug("items", name, None), name.as_str()))
+            .collect();
         let maetrim_item_names_by_unprefixed_name: HashMap<String, &str> =
             maetrim_item_names.iter().map(|name| (unprefixed_item_name(name), name.as_str())).collect();
         let mut effect_ids_by_folded_name: HashMap<String, (i64, i64)> = HashMap::new();
@@ -749,6 +810,7 @@ impl TableWriter<'_> {
                 .entry(folded_effect_name(&family.name))
                 .or_insert((family.id, family.amount_count));
         }
+        let mut problems = Vec::new();
         for wiki_item in wiki_items {
             if maetrim_item_name_set.contains(wiki_item.name.as_str()) {
                 report
@@ -757,9 +819,18 @@ impl TableWriter<'_> {
                 report.wiki_item_superseded_count += 1;
                 continue;
             }
-            let item_id = self.write_wiki_item(wiki_item, &mut effect_ids_by_folded_name).with_context(|| {
-                format!("wiki {} item {:?} ({})", wiki_item.file_name, wiki_item.name, wiki_item.wiki_url)
-            })?;
+            let citation =
+                || format!("wiki {} item {:?} ({})", wiki_item.file_name, wiki_item.name, wiki_item.wiki_url);
+            let slug = crate::tree::xml_entity_slug("items", &wiki_item.name, None);
+            if let Some(maetrim_name) = maetrim_item_names_by_slug.get(&slug) {
+                problems.push(format!(
+                    "{}: Maetrim's files hold this item as {maetrim_name:?}, and both names give the slug {slug:?}; rename ours to his spelling",
+                    citation()
+                ));
+                continue;
+            }
+            let written = self.write_wiki_item(wiki_item, &mut effect_ids_by_folded_name).with_context(citation);
+            let Some(item_id) = record_problem(&mut problems, written) else { continue };
             self.link_to_sources_named_in_drop_text(DroppedLoot::Item(item_id), &wiki_item.drop_location, report)?;
             report.wiki_item_written_count += 1;
             if let Some(maetrim_name) = maetrim_item_names_by_normalised_name
@@ -773,7 +844,7 @@ impl TableWriter<'_> {
                 report.wiki_item_probable_duplicate_count += 1;
             }
         }
-        Ok(())
+        reject_problems(UNFIT_WIKI_FACTS, &problems)
     }
 
     fn write_wiki_item(
@@ -984,6 +1055,7 @@ impl TableWriter<'_> {
             }
             names_by_family
         };
+        let mut problems = Vec::new();
         for wiki_augment in wiki_augments {
             let citation = format!("wiki {} augment {:?}", wiki_augment.file_name, wiki_augment.name);
             let maetrim_family_names = maetrim_augment_names_by_family.get(&wiki_augment.family).with_context(|| {
@@ -991,7 +1063,8 @@ impl TableWriter<'_> {
                     "{citation}: family {:?} has no augments in Maetrim's Augments/; a family is an augment file's name before .Augments.xml",
                     wiki_augment.family
                 )
-            })?;
+            });
+            let Some(maetrim_family_names) = record_problem(&mut problems, maetrim_family_names) else { continue };
             if maetrim_family_names.contains(&wiki_augment.name) {
                 report.superseded_wiki_augments.push(SupersededWikiEntry {
                     name: wiki_augment.name.clone(),
@@ -1000,7 +1073,10 @@ impl TableWriter<'_> {
                 report.wiki_augment_superseded_count += 1;
                 continue;
             }
-            self.write_wiki_augment(wiki_augment, report).with_context(|| citation.clone())?;
+            let written = self.write_wiki_augment(wiki_augment, report).with_context(|| citation.clone());
+            if record_problem(&mut problems, written).is_none() {
+                continue;
+            }
             report.wiki_augment_written_count += 1;
             if let Some(maetrim_name) =
                 names_by_normalised_name(maetrim_family_names).get(&normalised_name(&wiki_augment.name))
@@ -1012,7 +1088,7 @@ impl TableWriter<'_> {
                 report.wiki_augment_probable_duplicate_count += 1;
             }
         }
-        Ok(())
+        reject_problems(UNFIT_WIKI_FACTS, &problems)
     }
 
     fn write_wiki_augment(&mut self, wiki_augment: &WikiAugment, report: &mut BuildReport) -> Result<()> {

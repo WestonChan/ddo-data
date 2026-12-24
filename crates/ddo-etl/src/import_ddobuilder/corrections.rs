@@ -1,10 +1,11 @@
 use crate::build::{StaleCorrection, StaleCorrectionCause, WikiBuildOptions};
-use crate::corrections::{Correction, CorrectionValue, Corrections};
+use crate::corrections::{Correction, CorrectionValue, Corrections, UNFIT_CORRECTIONS};
+use crate::problems::reject_problems;
 use crate::wiki::WikiOverrides;
-use anyhow::{ensure, Result};
+use anyhow::Result;
 use ddo_model::DatasetVersion;
 use rusqlite::Connection;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 pub(super) struct HisDatabase {
@@ -12,7 +13,32 @@ pub(super) struct HisDatabase {
     pub(super) first_stale: Vec<StaleCorrection>,
     pub(super) line_splits: Vec<crate::build::DerivedEffectSplit>,
     pub(super) held_back_effects: Vec<crate::build::DerivedEffectSplit>,
-    pub(super) matched_set_tier_prose: std::collections::BTreeSet<crate::build::SetTierProseMatch>,
+    pub(super) matched_set_tier_prose: BTreeSet<crate::build::SetTierProseMatch>,
+    pub(super) replaced_wiki_rows: BTreeSet<ReplacedWikiRow>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct ReplacedWikiRow {
+    pub(super) file_name: String,
+    pub(super) row_kind: &'static str,
+    pub(super) name: String,
+}
+
+fn replaced_wiki_rows(report: &crate::build::BuildReport) -> BTreeSet<ReplacedWikiRow> {
+    [
+        ("quest", &report.superseded_wiki_quests),
+        ("item", &report.superseded_wiki_items),
+        ("augment", &report.superseded_wiki_augments),
+    ]
+    .into_iter()
+    .flat_map(|(row_kind, entries)| {
+        entries.iter().map(move |entry| ReplacedWikiRow {
+            file_name: entry.file_name.clone(),
+            row_kind,
+            name: entry.name.clone(),
+        })
+    })
+    .collect()
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -78,12 +104,14 @@ fn build_matching_values(
     let mut db = Connection::open_in_memory()?;
     let first_report =
         crate::build::build_with_wiki_references(groupings, source, wiki, corrections, &mut db, version, options)?;
+    let replaced_wiki_rows = replaced_wiki_rows(&first_report);
     let first_stale = first_report.stale_corrections;
     let mut line_splits = first_report.line_splits;
     let mut held_back_effects = first_report.held_back_effects;
     let mut matched_set_tier_prose = first_report.matched_set_tier_prose;
     let mut rebased = corrections.clone();
     let mut changed = false;
+    let mut problems = Vec::new();
     for correction in &mut rebased.entries {
         let key = CorrectionKey::from_correction(correction);
         let Some(stale) = first_stale.iter().find(|stale| key.matches(stale)) else { continue };
@@ -91,25 +119,25 @@ fn build_matching_values(
             continue;
         }
         if let StaleCorrectionCause::ValuesDisagree { maetrim_values, .. } = &stale.cause {
-            ensure!(
-                has_unresolved_targets(correction, stale),
-                "{}: his rows disagree: {}",
-                correction.label(),
-                maetrim_values.join(" / ")
-            );
+            if !has_unresolved_targets(correction, stale) {
+                problems.push(format!("{}: his rows disagree: {}", correction.citation(), maetrim_values.join(" / ")));
+            }
         }
         if let StaleCorrectionCause::ValueChanged { maetrim_value, .. } = &stale.cause {
-            ensure!(
-                correction.from.has_matching_target() || correction.to.has_matching_target(),
-                "{}: Maetrim's files have this target again (current value: {maetrim_value}), but the correction recorded it as missing and no longer holds our value; delete the correction, import, then add it again if it is still wanted",
-                correction.label()
-            );
+            if !correction.from.has_matching_target() && !correction.to.has_matching_target() {
+                problems.push(format!(
+                    "{}: Maetrim's files have this target again (current value: {maetrim_value}), but the correction recorded it as missing and no longer holds our value; delete the correction, import, then add it again if it is still wanted",
+                    correction.citation()
+                ));
+                continue;
+            }
             if *maetrim_value != correction.to.to_json() {
                 correction.from = CorrectionValue::from_json(maetrim_value)?;
                 changed = true;
             }
         }
     }
+    reject_problems(UNFIT_CORRECTIONS, &problems)?;
     if changed {
         db = Connection::open_in_memory()?;
         let report =
@@ -129,10 +157,13 @@ fn build_matching_values(
                             StaleCorrectionCause::ValuesDisagree { .. } => false,
                         })
             });
-            ensure!(resolved, "correction remains stale after rebasing: {stale:?}");
+            if !resolved {
+                problems.push(format!("correction remains stale after rebasing: {stale:?}"));
+            }
         }
+        reject_problems(UNFIT_CORRECTIONS, &problems)?;
     }
-    Ok(HisDatabase { db, first_stale, line_splits, held_back_effects, matched_set_tier_prose })
+    Ok(HisDatabase { db, first_stale, line_splits, held_back_effects, matched_set_tier_prose, replaced_wiki_rows })
 }
 
 pub(super) fn has_unresolved_targets(correction: &Correction, stale: &StaleCorrection) -> bool {
@@ -167,7 +198,7 @@ pub(super) fn correction_events(
     new_stale: &[StaleCorrection],
     corrections: &Corrections,
     ours: &Connection,
-    retained_item_sockets: &std::collections::BTreeSet<String>,
+    retained_item_sockets: &BTreeSet<String>,
 ) -> Result<Vec<CorrectionEvent>> {
     let mut statement = ours.prepare("SELECT kind, name, qualifier, field, to_value FROM corrections")?;
     let values = statement
@@ -221,34 +252,42 @@ mod tests {
         }
         let augment_path = crate::input_paths::input_file(&source, "Augments/DinosaurBone.Augments.xml");
         let contents = std::fs::read_to_string(&augment_path).unwrap();
-        let start = contents.find("<Augment>").unwrap();
-        let end = start + contents[start..].find("</Augment>").unwrap() + "</Augment>".len();
-        let duplicate = contents[start..end].replace("<Description>", "<Description>Different source prose: ");
-        std::fs::write(&augment_path, contents.replace("</Augments>", &format!("{duplicate}</Augments>"))).unwrap();
+        let names = ["Voidscale", "Silverscale"];
+        let duplicates = names
+            .map(|name| {
+                let name_position = contents.find(&format!("<Name>{name}</Name>")).unwrap();
+                let start = contents[..name_position].rfind("<Augment>").unwrap();
+                let end = start + contents[start..].find("</Augment>").unwrap() + "</Augment>".len();
+                contents[start..end].replace("<Description>", "<Description>Different source prose: ")
+            })
+            .concat();
+        std::fs::write(&augment_path, contents.replace("</Augments>", &format!("{duplicates}</Augments>"))).unwrap();
         let wiki = WikiOverrides::default();
         let corrections = Corrections {
-            entries: vec![crate::corrections::Correction {
-                kind: ddo_model::enums::CorrectionKind::Augment,
-                name: "Voidscale".into(),
-                field: "description".into(),
-                from: crate::corrections::CorrectionValue::Text("Previous text".into()),
-                to: crate::corrections::CorrectionValue::Text("Reviewed text".into()),
-                family: None,
-                socket: None,
-                option: None,
-                selection: None,
-                stance: None,
-                dc: None,
-                effect: None,
-                stat: None,
-                bonus_type: None,
-                bonus_value: None,
-                equipped_count: None,
-                reason: "Test disagreement between two XML augment records.".into(),
-                source: "https://ddowiki.com/page/Augment:Voidscale".to_string().into(),
-                read: "2026-10-17".into(),
-                file_name: "attack.toml".into(),
-            }],
+            entries: names
+                .map(|name| crate::corrections::Correction {
+                    kind: ddo_model::enums::CorrectionKind::Augment,
+                    name: name.into(),
+                    field: "description".into(),
+                    from: crate::corrections::CorrectionValue::Text("Previous text".into()),
+                    to: crate::corrections::CorrectionValue::Text("Reviewed text".into()),
+                    family: None,
+                    socket: None,
+                    option: None,
+                    selection: None,
+                    stance: None,
+                    dc: None,
+                    effect: None,
+                    stat: None,
+                    bonus_type: None,
+                    bonus_value: None,
+                    equipped_count: None,
+                    reason: "Test disagreement between two XML augment records.".into(),
+                    source: format!("https://ddowiki.com/page/Augment:{name}").into(),
+                    read: "2026-10-17".into(),
+                    file_name: "attack.toml".into(),
+                })
+                .to_vec(),
         };
         let error = build_database_matching_his_values(
             crate::groupings::fixture_groupings(),
@@ -259,6 +298,11 @@ mod tests {
         )
         .err()
         .expect("variant descriptions must disagree");
-        assert!(format!("{error:#}").contains("his rows disagree"), "{error:#}");
+        let message = format!("{error:#}");
+        assert_eq!(message.lines().count(), 3, "{message}");
+        for name in names {
+            let expected = format!("correction file attack.toml: augment {name:?}.description: his rows disagree");
+            assert!(message.contains(&expected), "{expected}: {message}");
+        }
     }
 }

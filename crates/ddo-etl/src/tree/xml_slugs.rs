@@ -223,12 +223,7 @@ impl XmlIdentityRows {
 const XML_IDENTITY_CATALOG_PATH: &str = "crates/ddo-etl/data/xml_identity.toml";
 
 pub(super) fn xml_identity_problem_message(problems: &[String]) -> String {
-    let messages = problems.join("\n");
-    if problems.len() > 1 {
-        format!("{} XML identity problems:\n{messages}", problems.len())
-    } else {
-        messages
-    }
+    crate::problems::problem_message("XML identity problems", problems)
 }
 
 fn identity_entry_diagnostics(entries: &[&XmlIdentity]) -> String {

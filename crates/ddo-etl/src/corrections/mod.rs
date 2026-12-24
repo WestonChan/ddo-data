@@ -429,6 +429,10 @@ impl Correction {
         }
     }
 
+    pub(crate) fn citation(&self) -> String {
+        format!("correction file {}: {}", self.file_name, self.label())
+    }
+
     pub fn label(&self) -> String {
         let qualifier = self.qualifier();
         if qualifier.is_empty() {
@@ -884,6 +888,8 @@ fn expected_value_text(field: &CorrectableField) -> String {
     }
 }
 
+pub(crate) const UNFIT_CORRECTIONS: &str = "corrections that do not fit";
+
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Corrections {
     pub entries: Vec<Correction>,
@@ -939,20 +945,18 @@ impl Corrections {
                 reason,
                 source,
                 read,
-                file_name: "data".to_string(),
+                file_name: String::new(),
             };
             set_correction_qualifiers(&mut correction, &qualifier)?;
-            if correction.targets_socket_option() || correction.kind == CorrectionKind::ItemSocket {
-                if file_paths.is_none() {
-                    file_paths = Some(crate::tree::DataFilePaths::from_database(db)?);
-                }
-                correction.file_name = file_paths
-                    .as_ref()
-                    .expect("socket-option file paths loaded")
-                    .path(crate::tree::AppliedCorrection::TABLE, id)?
-                    .display()
-                    .to_string();
+            if file_paths.is_none() {
+                file_paths = Some(crate::tree::DataFilePaths::from_database(db)?);
             }
+            correction.file_name = file_paths
+                .as_ref()
+                .expect("correction file paths loaded")
+                .path(crate::tree::AppliedCorrection::TABLE, id)?
+                .display()
+                .to_string();
             ensure!(correction.qualifier() == qualifier, "{} has unparsed qualifier {qualifier:?}", correction.label());
             correction.validate()?;
             entries.push(correction);

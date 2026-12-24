@@ -8,6 +8,7 @@ use crate::map::buff::{BuffResolutionSource, ResolvedBuff};
 use crate::map::item_version::names_legacy_version;
 use crate::map::material;
 use crate::map::placement::placement_of;
+use crate::problems::{record_problem, reject_problems};
 use crate::xml::items::{AugmentSlotOption, Item};
 use anyhow::{bail, ensure, Context, Result};
 use ddo_model::enums::{ArmorType, EquipmentSlot, Handedness, ItemCategory, ModifierSource, Provenance};
@@ -587,6 +588,7 @@ impl<'a> TableWriter<'a> {
                 options.item_slug = crate::tree::xml_entity_slug("items", &name, None);
             }
         }
+        let mut problems = Vec::new();
         for group in super::socket_option_sets::matched_socket_option_sets(
             std::mem::take(&mut self.pending_socket_options),
             existing,
@@ -600,10 +602,13 @@ impl<'a> TableWriter<'a> {
                 )?;
             }
             for (position, option) in group.options.iter().enumerate() {
-                self.write_socket_option(&group.slug, set_id, position, option)?;
+                let written = self
+                    .write_socket_option(&group.slug, set_id, position, option)
+                    .with_context(|| format!("option {:?} of {:?}", option.name, group.slug));
+                record_problem(&mut problems, written);
             }
         }
-        Ok(())
+        reject_problems(super::UNWRITABLE_ENTRIES, &problems)
     }
 
     fn write_socket_option(

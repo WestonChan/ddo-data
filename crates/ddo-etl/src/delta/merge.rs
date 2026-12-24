@@ -1,9 +1,12 @@
 use super::compute::{snapshot_delta, DatabaseSnapshot, RowAddress};
 use super::table_merges::position_column;
 use super::{table_merge, ArrayKey, RowFields, TableMerge, TABLE_MERGES};
+use crate::problems::{record_problem, reject_problems};
 use anyhow::{ensure, Context, Result};
 use rusqlite::{params_from_iter, types::Value as SqlValue, Connection};
 use std::collections::{BTreeMap, BTreeSet};
+
+const MISSING_REFERENCES: &str = "references the merge cannot resolve";
 
 #[derive(Debug, Default)]
 pub struct MergeOutcome {
@@ -443,7 +446,7 @@ pub(crate) fn merge_delta_keeping_item_sockets(
     assign_merged_positions(&mut edits, &mut previous, &mut current, &mut new)?;
     let foreign_keys: bool = ours.pragma_query_value(None, "foreign_keys", |row| row.get(0))?;
     ours.pragma_update(None, "foreign_keys", false)?;
-    let applied = (|| {
+    let applied = (|| -> Result<MergeOutcome> {
         let transaction = ours.transaction()?;
         let socket_links = DetachedSocketLinks::from_database(&transaction, &mut current.index)?;
         for (table, rule) in TABLE_MERGES {
@@ -454,19 +457,18 @@ pub(crate) fn merge_delta_keeping_item_sockets(
         clear_rederived_tables(&transaction)?;
         apply_edits(&transaction, &mut edits, &mut current, &mut new)?;
         edits.outcome.unplaced_socket_links = socket_links.place(&transaction)?;
-        let violation: Option<String> = transaction
+        let violations = transaction
             .prepare("PRAGMA foreign_key_check")?
             .query_map([], |row| {
                 Ok(format!(
-                    "{} row {} references {}",
+                    "merge foreign key check failed: {} row {} references {}",
                     row.get::<_, String>(0)?,
                     row.get::<_, i64>(1)?,
                     row.get::<_, String>(2)?
                 ))
             })?
-            .next()
-            .transpose()?;
-        ensure!(violation.is_none(), "merge foreign key check failed: {}", violation.unwrap_or_default());
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        reject_problems(MISSING_REFERENCES, &violations)?;
         transaction.commit()?;
         Ok(edits.outcome)
     })();
@@ -887,6 +889,19 @@ impl TranslatedRows {
         Ok(SqlValue::Integer(translated))
     }
 
+    fn reject_missing_references(&self, edits: &MergeEdits, new: &mut DatabaseSnapshot) -> Result<()> {
+        let mut problems = Vec::new();
+        for address in &edits.inserted {
+            for column in new.tables[&address.table].columns.clone() {
+                record_problem(&mut problems, self.cell(address, &column, new));
+            }
+        }
+        for (column, incoming) in edits.columns.values().flatten() {
+            record_problem(&mut problems, self.cell(incoming, column, new));
+        }
+        reject_problems(MISSING_REFERENCES, &problems)
+    }
+
     fn fields(&self, address: &RowAddress, new: &mut DatabaseSnapshot) -> Result<RowFields> {
         new.tables[&address.table]
             .columns
@@ -904,6 +919,7 @@ fn apply_edits(
     new: &mut DatabaseSnapshot,
 ) -> Result<()> {
     let translation = TranslatedRows::from_edits(edits, current, new)?;
+    translation.reject_missing_references(edits, new)?;
     for (table, contents) in &current.tables {
         let mut delete = db.prepare(&format!("DELETE FROM \"{table}\" WHERE rowid = ?1"))?;
         for address in edits.deleted.iter().filter(|address| &address.table == table) {

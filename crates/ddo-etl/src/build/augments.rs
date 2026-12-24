@@ -3,6 +3,7 @@ use super::modifiers::DerivedEffectLink;
 use super::{joined_non_empty, json_number_array, trimmed_non_empty, BuildReport, TableWriter};
 use crate::map::drop_location::drop_text_in_description;
 use crate::map::effect_map::EFFECT_MAP;
+use crate::problems::record_problem;
 use crate::xml::augments::parse_augments_file;
 use anyhow::{ensure, Context, Result};
 use ddo_model::enums::{BonusType, ModifierSource};
@@ -45,77 +46,94 @@ pub(crate) fn insert_augment_socket_grants(db: &rusqlite::Connection) -> Result<
 }
 
 impl TableWriter<'_> {
-    pub(super) fn write_augments_file(&mut self, path: &Path, report: &mut BuildReport) -> Result<()> {
+    pub(super) fn write_augments_file(
+        &mut self,
+        path: &Path,
+        problems: &mut Vec<String>,
+        report: &mut BuildReport,
+    ) -> Result<()> {
         let (family, augments) = parse_augments_file(path)?;
         for augment in &augments {
-            let description = trimmed_non_empty(augment.description.as_deref());
-            let slug = self.reserve_augment_slug(&augment.name, description, augment.minimum_level, &family)?;
-            self.transaction.execute(
-                "INSERT INTO augments (name, family, description, effect_description, min_level, icon, choose_level, levels,
-                                       level_values, level_values2, dual_values, enter_value, suppress_set_bonus, set_bonus,
-                                       adds_augment, grants_augment, weapon_class, slug)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)",
-                params![
-                    augment.name,
-                    family,
-                    description,
-                    joined_non_empty(&augment.effect_descriptions, "\n"),
-                    augment.minimum_level,
-                    trimmed_non_empty(augment.icon.as_deref()),
-                    augment.has_selectable_level,
-                    json_number_array(&augment.levels),
-                    json_number_array(&augment.level_values),
-                    json_number_array(&augment.second_level_values),
-                    augment.has_dual_values,
-                    augment.has_enterable_value,
-                    augment.suppresses_set_bonus,
-                    joined_non_empty(&augment.set_bonus_names, "\n"),
-                    joined_non_empty(&augment.added_augments, "\n"),
-                    trimmed_non_empty(augment.granted_augment.as_deref()),
-                    trimmed_non_empty(augment.weapon_class.as_deref()),
-                    slug,
-                ],
-            )?;
-            let augment_id = self.transaction.last_insert_rowid();
-            self.written.xml_identity_rows.record("augments", augment_id, &augment.name, description);
-            if let Some(exception) = crate::line_exceptions::deferred_augment_split(&slug) {
-                self.deferred_augment_splits.insert(augment_id, exception);
-            }
-            for set_name in augment.set_bonus_names.iter().map(|s| s.trim()).filter(|s| !s.is_empty()) {
-                self.pending_set_augment_links.push((augment_id, set_name.to_string()));
-            }
-            for slot_type_name in &augment.slot_types {
-                let slot_type_id = self.ensure_augment_slot_type(slot_type_name)?;
-                self.transaction.execute(
-                    "INSERT OR IGNORE INTO augment_slots (augment_id, slot_id) VALUES (?1, ?2)",
-                    params![augment_id, slot_type_id],
-                )?;
-            }
-            for label in augment
-                .added_augments
-                .iter()
-                .map(String::as_str)
-                .chain(augment.granted_augment.as_deref())
-                .flat_map(str::lines)
-                .map(str::trim)
-                .filter(|label| !label.is_empty())
-            {
-                self.ensure_augment_slot_type(label)?;
-            }
-            if let Some(description) = augment.description.as_deref() {
-                let drop_description = self.corrected_description(&augment.name, &family, description);
-                self.link_augment_to_quests(augment_id, drop_description, report)?;
-            }
-            self.write_modifiers(ModifierSource::Augment, augment_id, &augment.effects)?;
-            self.pending_derived_effects.push(super::PendingDerivedEffects {
-                owner_kind: super::effects::EffectOwner::Augment,
-                owner_id: augment_id,
-                owner_name: augment.name.clone(),
-                family: Some(family.clone()),
-                source: super::PendingEffectSource::Effects { effects: augment.effects.clone(), option_name: None },
-            });
+            let written =
+                self.write_augment(&family, augment, report).with_context(|| format!("augment {:?}", augment.name));
+            record_problem(problems, written);
         }
         report.augment_count += augments.len();
+        Ok(())
+    }
+
+    fn write_augment(
+        &mut self,
+        family: &str,
+        augment: &crate::xml::augments::Augment,
+        report: &mut BuildReport,
+    ) -> Result<()> {
+        let description = trimmed_non_empty(augment.description.as_deref());
+        let slug = self.reserve_augment_slug(&augment.name, description, augment.minimum_level, family)?;
+        self.transaction.execute(
+            "INSERT INTO augments (name, family, description, effect_description, min_level, icon, choose_level, levels,
+                                   level_values, level_values2, dual_values, enter_value, suppress_set_bonus, set_bonus,
+                                   adds_augment, grants_augment, weapon_class, slug)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)",
+            params![
+                augment.name,
+                family,
+                description,
+                joined_non_empty(&augment.effect_descriptions, "\n"),
+                augment.minimum_level,
+                trimmed_non_empty(augment.icon.as_deref()),
+                augment.has_selectable_level,
+                json_number_array(&augment.levels),
+                json_number_array(&augment.level_values),
+                json_number_array(&augment.second_level_values),
+                augment.has_dual_values,
+                augment.has_enterable_value,
+                augment.suppresses_set_bonus,
+                joined_non_empty(&augment.set_bonus_names, "\n"),
+                joined_non_empty(&augment.added_augments, "\n"),
+                trimmed_non_empty(augment.granted_augment.as_deref()),
+                trimmed_non_empty(augment.weapon_class.as_deref()),
+                slug,
+            ],
+        )?;
+        let augment_id = self.transaction.last_insert_rowid();
+        self.written.xml_identity_rows.record("augments", augment_id, &augment.name, description);
+        if let Some(exception) = crate::line_exceptions::deferred_augment_split(&slug) {
+            self.deferred_augment_splits.insert(augment_id, exception);
+        }
+        for set_name in augment.set_bonus_names.iter().map(|s| s.trim()).filter(|s| !s.is_empty()) {
+            self.pending_set_augment_links.push((augment_id, set_name.to_string()));
+        }
+        for slot_type_name in &augment.slot_types {
+            let slot_type_id = self.ensure_augment_slot_type(slot_type_name)?;
+            self.transaction.execute(
+                "INSERT OR IGNORE INTO augment_slots (augment_id, slot_id) VALUES (?1, ?2)",
+                params![augment_id, slot_type_id],
+            )?;
+        }
+        for label in augment
+            .added_augments
+            .iter()
+            .map(String::as_str)
+            .chain(augment.granted_augment.as_deref())
+            .flat_map(str::lines)
+            .map(str::trim)
+            .filter(|label| !label.is_empty())
+        {
+            self.ensure_augment_slot_type(label)?;
+        }
+        if let Some(description) = augment.description.as_deref() {
+            let drop_description = self.corrected_description(&augment.name, family, description);
+            self.link_augment_to_quests(augment_id, drop_description, report)?;
+        }
+        self.write_modifiers(ModifierSource::Augment, augment_id, &augment.effects)?;
+        self.pending_derived_effects.push(super::PendingDerivedEffects {
+            owner_kind: super::effects::EffectOwner::Augment,
+            owner_id: augment_id,
+            owner_name: augment.name.clone(),
+            family: Some(family.to_string()),
+            source: super::PendingEffectSource::Effects { effects: augment.effects.clone(), option_name: None },
+        });
         Ok(())
     }
 

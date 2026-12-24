@@ -27,6 +27,7 @@ pub(crate) struct DataIconReference {
     pub(crate) tree: Option<String>,
     pub(crate) icon: String,
     pub(crate) field: &'static str,
+    pub(crate) data_file: PathBuf,
 }
 
 pub(crate) fn data_file_icon_references(root: &Path, path: &Path, document: &SourceFile) -> Vec<DataIconReference> {
@@ -45,6 +46,7 @@ pub(crate) fn data_file_icon_references(root: &Path, path: &Path, document: &Sou
             tree: tree.clone(),
             icon: icon.to_string(),
             field,
+            data_file: relative_path.to_path_buf(),
         })
         .collect()
 }
@@ -77,7 +79,7 @@ pub(super) fn validate_file_icons(
     referenced_icons: &mut BTreeSet<(String, String)>,
 ) -> Result<()> {
     path.strip_prefix(root)?;
-    for DataIconReference { kind, tree, icon, field } in data_file_icon_references(root, path, document) {
+    for DataIconReference { kind, tree, icon, field, .. } in data_file_icon_references(root, path, document) {
         let reference = icon_index
             .validate_reference(&kind, tree.as_deref(), &icon)
             .with_context(|| format!("{}: {field} {icon:?}", path.display()))?;
@@ -918,8 +920,9 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         .flat_map(|(path, notes)| notes.into_iter().map(move |(entity_name, note)| (path, entity_name, note)))
         .collect::<Vec<_>>();
     ordered_notes.sort_by(|left, right| left.0.cmp(right.0));
+    let mut note_problems = Vec::new();
     for (path, entity_name, note) in ordered_notes {
-        (|| -> Result<()> {
+        let recorded = (|| -> Result<()> {
             let correction_name = if let Some(original_name) = &note.original_name {
                 original_name.clone()
             } else if note.field == "name"
@@ -981,8 +984,10 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
             .insert(&transaction)?;
             Ok(())
         })()
-        .with_context(|| format!("{}: correction note", path.display()))?;
+        .with_context(|| format!("{}: correction note", path.display()));
+        crate::problems::record_problem(&mut note_problems, recorded);
     }
+    crate::problems::reject_problems("correction notes that do not fit", &note_problems)?;
     for (path, removed) in
         removals_by_file.into_iter().flat_map(|(path, entries)| entries.into_iter().map(move |entry| (path, entry)))
     {

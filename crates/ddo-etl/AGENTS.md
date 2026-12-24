@@ -34,6 +34,8 @@ A citation means only "checked"; its `field` must not decide application behavio
 - fills an effect's rank and its tier group together, matching the group by name and adding it to his side when he has none of it
 - sets the ours-only columns unconditionally
 
+**Problems are collected, never returned one at a time.** A loop over his entries, our corrections or our wiki facts hands each failure to `record_problem` and ends in `reject_problems` (`src/problems.rs`), so a stop lists every instance in its stage. One problem prints as its own message; several print under a line that counts them. Both builds run before either failure is reported. No source scan claims that a new loop does this. The tests named `an_import_reports_…` in `tests/import_ddobuilder.rs`, with others in `tests/data_rejections.rs` and `delta/merge_tests.rs`, put two problems into one stage and expect both; add one with a new stop.
+
 Wiki facts behave differently in each build:
 - **In A,** a wiki fact naming something only Maetrim’s later files have is left out. Nothing is reported, because there is nothing to fix.
 - **In B,** such a fact fails the import, naming its data file.

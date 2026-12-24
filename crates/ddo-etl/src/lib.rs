@@ -21,6 +21,7 @@ pub mod import_ddobuilder;
 pub mod line_exceptions;
 mod loot_sources;
 pub mod map;
+mod problems;
 pub mod tree;
 pub mod upstream;
 mod vendor_prices;

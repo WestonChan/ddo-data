@@ -32,6 +32,7 @@ use crate::map::effect::EffectResolver;
 use crate::map::effect_map::EffectTargetQualifiers;
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
+use crate::problems::{record_owner_problems, record_problem, reject_problems};
 use crate::wiki::WikiOverrides;
 use crate::xml::challenges::{self, Challenge};
 use crate::xml::items::parse_item_file;
@@ -232,6 +233,34 @@ pub fn build_previous_database(
     )
 }
 
+const UNWRITABLE_ENTRIES: &str = "entries of his files that cannot be written";
+
+fn upstream_file_name(data_files_dir: &Path, path: &Path) -> String {
+    path.strip_prefix(data_files_dir).unwrap_or(path).display().to_string()
+}
+
+fn record_file_problems(problems: &mut Vec<String>, file_name: &str, mut in_file: Vec<String>, written: Result<()>) {
+    record_problem(&mut in_file, written);
+    record_owner_problems(problems, file_name, in_file);
+}
+
+fn parsed_files<Parsed>(
+    data_files_dir: &Path,
+    paths: impl IntoIterator<Item = PathBuf>,
+    parse: impl Fn(&Path) -> Result<Parsed>,
+) -> Result<Vec<(PathBuf, Parsed)>> {
+    let mut problems = Vec::new();
+    let mut parsed_files = Vec::new();
+    for path in paths {
+        let parsed = parse(&path).with_context(|| upstream_file_name(data_files_dir, &path));
+        if let Some(parsed) = record_problem(&mut problems, parsed) {
+            parsed_files.push((path, parsed));
+        }
+    }
+    reject_problems("files of his that cannot be read", &problems)?;
+    Ok(parsed_files)
+}
+
 #[derive(Clone, Copy, Default)]
 pub(crate) struct WikiBuildOptions {
     pub(crate) is_previous: bool,
@@ -254,10 +283,11 @@ pub(crate) fn build_with_wiki_references(
     seeds::insert_all(db).context("inserting seed tables")?;
 
     let item_buff_definitions = item_buffs::parse(&data_files_dir.join("ItemBuffs.xml"))?;
-    let class_names = files_with_extension(&data_files_dir.join("Classes"), "xml")?
-        .iter()
-        .map(|path| classes::parse(path).map(|class| class.name))
-        .collect::<Result<Vec<_>>>()?;
+    let class_paths = files_with_extension(&data_files_dir.join("Classes"), "xml")?;
+    let class_names = parsed_files(data_files_dir, class_paths, |path| classes::parse(path).map(|class| class.name))?
+        .into_iter()
+        .map(|(_, name)| name)
+        .collect::<Vec<_>>();
     let parsed_spells = if data_files_dir.join("Spells.xml").is_file() {
         spells::parse(&data_files_dir.join("Spells.xml"))?
     } else {
@@ -318,11 +348,10 @@ pub(crate) fn build_with_wiki_references(
         DropTextLinker::from_written_tables(&transaction, &LegacyDropSources::embedded()?, &source_aliases)?;
     report.unresolved_source_aliases = drop_text_linker.unresolved_alias_texts().to_vec();
 
-    let parsed_trees = files_with_extension(&data_files_dir.join("EnhancementTrees"), "xml")?
+    let tree_paths = files_with_extension(&data_files_dir.join("EnhancementTrees"), "xml")?
         .into_iter()
-        .filter(|path| path.file_name().is_some_and(|name| name.to_string_lossy().ends_with(".tree.xml")))
-        .map(|path| crate::xml::trees::parse(&path).map(|tree| (path, tree)))
-        .collect::<Result<Vec<_>>>()?;
+        .filter(|path| path.file_name().is_some_and(|name| name.to_string_lossy().ends_with(".tree.xml")));
+    let parsed_trees = parsed_files(data_files_dir, tree_paths, crate::xml::trees::parse)?;
     let mut enhancement_name_counts = HashMap::<String, usize>::new();
     let mut counted_trees = HashSet::new();
     for (_, tree) in &parsed_trees {
@@ -418,24 +447,36 @@ pub(crate) fn build_with_wiki_references(
     };
     writer.insert_per_item_slot_types(&wiki_overrides.per_item_slot_types)?;
 
-    writer.write_standard_feats(&data_files_dir.join("Feats.xml"), &mut report)?;
+    let file_name = |path: &Path| upstream_file_name(data_files_dir, path);
+    let mut problems = Vec::new();
+    let mut in_file = Vec::new();
+    let written = writer.write_standard_feats(&data_files_dir.join("Feats.xml"), &mut in_file, &mut report);
+    record_file_problems(&mut problems, "Feats.xml", in_file, written);
     for path in files_with_extension(&data_files_dir.join("Races"), "xml")? {
-        writer.write_race_file(&path, &mut report).with_context(|| format!("{}", path.display()))?;
+        let mut in_file = Vec::new();
+        let written = writer.write_race_file(&path, &mut in_file, &mut report);
+        record_file_problems(&mut problems, &file_name(&path), in_file, written);
     }
     for path in files_with_extension(&data_files_dir.join("Classes"), "xml")? {
-        writer.write_class_file(&path, &mut report).with_context(|| format!("{}", path.display()))?;
+        let mut in_file = Vec::new();
+        let written = writer.write_class_file(&path, &mut in_file, &mut report);
+        record_file_problems(&mut problems, &file_name(&path), in_file, written);
     }
+    reject_problems(UNWRITABLE_ENTRIES, &problems)?;
     writer.link_base_classes()?;
     for (path, tree) in &parsed_trees {
-        writer
-            .write_tree(tree, &enhancement_name_counts, &mut report)
-            .with_context(|| format!("{}", path.display()))?;
+        let mut in_file = Vec::new();
+        let written = writer.write_tree(tree, &enhancement_name_counts, &mut in_file, &mut report);
+        record_file_problems(&mut problems, &file_name(path), in_file, written);
     }
-    writer.write_spells(&parsed_spells, &mut report)?;
+    writer.write_spells(&parsed_spells, &mut problems, &mut report);
 
     for clickie in &parsed_clickies {
-        writer.write_clickie(clickie)?;
+        let written =
+            writer.write_clickie(clickie).with_context(|| format!("ItemClickies.xml: clickie {:?}", clickie.name));
+        record_problem(&mut problems, written);
     }
+    reject_problems(UNWRITABLE_ENTRIES, &problems)?;
     report.clickie_count = writer.written.clickie_ids_by_name.len();
 
     let drop_location_corrections: HashMap<_, _> = corrections
@@ -445,15 +486,15 @@ pub(crate) fn build_with_wiki_references(
         .map(|correction| (correction.name.as_str(), correction))
         .collect();
     let mut applied_drop_location_corrections = Vec::new();
-    let parsed_items = files_with_extension(&data_files_dir.join("Items"), "item")?
-        .into_iter()
-        .map(|path| parse_item_file(&path).map(|file| (path, file)))
-        .collect::<Result<Vec<_>>>()?;
+    let item_paths = files_with_extension(&data_files_dir.join("Items"), "item")?;
+    let parsed_items = parsed_files(data_files_dir, item_paths, parse_item_file)?;
     for (path, item_file) in &parsed_items {
         for item in &item_file.items {
-            writer.prepare_item_socket_types(item).with_context(|| format!("{}", path.display()))?;
+            let prepared = writer.prepare_item_socket_types(item).with_context(|| file_name(path));
+            record_problem(&mut problems, prepared);
         }
     }
+    reject_problems(UNWRITABLE_ENTRIES, &problems)?;
     overlay_references.capture_renames(&transaction, corrections)?;
     writer.apply_socket_label_corrections()?;
     for (path, item_file) in &parsed_items {
@@ -467,9 +508,11 @@ pub(crate) fn build_with_wiki_references(
                     applied_drop_location_corrections.push(*correction);
                 }
             }
-            writer.write_item(item, drop_location, &mut report).with_context(|| format!("{}", path.display()))?;
+            let written = writer.write_item(item, drop_location, &mut report).with_context(|| file_name(path));
+            record_problem(&mut problems, written);
         }
     }
+    reject_problems(UNWRITABLE_ENTRIES, &problems)?;
     overlay_references.capture_renames(&transaction, corrections)?;
     writer.write_socket_option_sets(&wiki_overrides.socket_option_sets, &overlay_references)?;
     if corrections.entries.iter().any(Correction::targets_socket_option) {
@@ -478,13 +521,19 @@ pub(crate) fn build_with_wiki_references(
         writer.socket_option_targets = Some(targets);
     }
     for path in files_with_extension(&data_files_dir.join("Augments"), "xml")? {
-        writer.write_augments_file(&path, &mut report).with_context(|| format!("{}", path.display()))?;
+        let mut in_file = Vec::new();
+        let written = writer.write_augments_file(&path, &mut in_file, &mut report);
+        record_file_problems(&mut problems, &file_name(&path), in_file, written);
     }
-
-    writer.write_set_bonus_file(&data_files_dir.join("SetBonuses.xml"), false, &mut report)?;
+    let mut in_file = Vec::new();
+    let written = writer.write_set_bonus_file(&data_files_dir.join("SetBonuses.xml"), false, &mut in_file, &mut report);
+    record_file_problems(&mut problems, "SetBonuses.xml", in_file, written);
     for path in files_with_extension(&data_files_dir.join("FiligreeSets"), "xml")? {
-        writer.write_set_bonus_file(&path, true, &mut report).with_context(|| format!("{}", path.display()))?;
+        let mut in_file = Vec::new();
+        let written = writer.write_set_bonus_file(&path, true, &mut in_file, &mut report);
+        record_file_problems(&mut problems, &file_name(&path), in_file, written);
     }
+    reject_problems(UNWRITABLE_ENTRIES, &problems)?;
     writer.link_pending_derived_effects()?;
     writer.write_pending_effect_links()?;
     overlay_references.capture_renames(&transaction, corrections)?;
@@ -542,22 +591,27 @@ pub(crate) fn build_with_wiki_references(
     writer.write_stat_type_effects(&stat_type_definitions)?;
     corrections::record_final_set_names(&transaction)?;
     writer.effects.write_missing_linked_stat_templates()?;
-    wiki::apply_wiki_overrides(
+    let overrides = wiki::apply_wiki_overrides(
         &transaction,
         &overlay_references,
         wiki_overrides,
         &mut writer.effects,
         &mut report,
         is_previous,
-    )?;
-    socket_option_sets::remove_unreferenced_carrierless_sets(&transaction, &mut writer.effects)?;
-    quest_series::write_wiki_quest_series_rewards(&transaction, &overlay_references, wiki_overrides, &mut report)?;
-    vendors_and_events::write_wiki_vendor_and_event_items(
+    );
+    record_problem(&mut problems, overrides);
+    let rewards =
+        quest_series::write_wiki_quest_series_rewards(&transaction, &overlay_references, wiki_overrides, &mut report);
+    record_problem(&mut problems, rewards);
+    let listed_items = vendors_and_events::write_wiki_vendor_and_event_items(
         &transaction,
         &overlay_references,
         wiki_overrides,
         &mut report,
-    )?;
+    );
+    record_problem(&mut problems, listed_items);
+    reject_problems("groups of wiki facts that do not fit", &problems)?;
+    socket_option_sets::remove_unreferenced_carrierless_sets(&transaction, &mut writer.effects)?;
     for owner in ddo_model::enums::EffectOwner::ALL {
         let (table, owner_column) = owner.table();
         remove_duplicate_effect_links(&transaction, table, owner_column)?;
