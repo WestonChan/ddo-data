@@ -4,7 +4,8 @@ mod buffs;
 mod classes;
 mod cost_lines;
 mod crafting;
-mod dump;
+#[cfg(feature = "server")]
+pub(crate) mod dump;
 mod enhancement_trees;
 mod feats;
 mod items;
@@ -400,5 +401,4 @@ pub(crate) fn router() -> OpenApiRouter<AppState> {
         .merge(quests::router())
         .merge(quest_series::router())
         .merge(vendors_and_events::router())
-        .merge(dump::router())
 }

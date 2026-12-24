@@ -325,12 +325,16 @@ fn check_database_integrity(db_path: &Path, allowed_empty_tables: Vec<String>) -
 }
 
 fn deny_clippy_warnings() -> Result<()> {
-    let clippy_status = Command::new("cargo")
-        .args(["clippy", "--workspace", "--all-targets", "--", "-D", "warnings"])
-        .status()
-        .context("running cargo clippy")?;
-    if !clippy_status.success() {
-        bail!("clippy failed");
+    let whole_workspace = ["--workspace", "--all-targets"].as_slice();
+    let browser_shape = ["-p", "ddo-api", "-p", "ddo-browser", "--lib", "--no-default-features"].as_slice();
+    for checked_code in [whole_workspace, browser_shape] {
+        let clippy_status = Command::new("cargo")
+            .arg("clippy")
+            .args(checked_code)
+            .args(["--", "-D", "warnings"])
+            .status()
+            .context("running cargo clippy")?;
+        ensure!(clippy_status.success(), "clippy failed on {}", checked_code.join(" "));
     }
     Ok(())
 }
