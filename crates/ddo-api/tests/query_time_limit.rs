@@ -74,6 +74,7 @@ async fn a_request_past_the_time_limit_answers_503() {
     let response = response_to_get(state_with_short_time_limit(directory.path()), "/v1/version").await;
     assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+    assert_eq!(response.headers().get(header::RETRY_AFTER), None);
     let body: Value = serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap();
     assert_eq!(body["error"], "the query ran past its 1s limit and was stopped; ask for less in one request");
 }

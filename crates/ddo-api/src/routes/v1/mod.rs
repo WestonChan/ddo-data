@@ -62,6 +62,7 @@ pub(crate) use vocabularies::ValueVocabulary;
                        and clamps to nonnegative values; `total` counts before paging. Repeat `sort` keys in priority \
                        order and prefix `-` for descending; nulls sort last in either direction. Each route lists its \
                        sort fields, and invalid or unknown query keys return 400 naming the bad key and accepted keys. \
+                       A repeatable key takes at most 100 values, blank and repeated ones included; more return 400 naming the key and the count. \
                        Unknown vocabulary filter values return 400 listing every accepted value; `bonus` and `item` errors name the rejected value without that list. \
                        On `/v1/items`, `/v1/effects` and `/v1/sets`, repeat `slug` to match any current or redirected slug or numeric id; \
                        unknown slugs contribute no row, blank values apply no filter, and results follow list sort order. \
@@ -106,7 +107,9 @@ pub(crate) use vocabularies::ValueVocabulary;
                        `/icons/{kind}/{icon}.png`, where `kind` is `items`, `augments`, `feats`, `enhancements`, \
                        `spells`, `classes`, `filigrees`, `sets`, `sentient-gems` or `ui` and `icon` is the row's \
                        `icon` field.\n\n\
-                       Requests are rate limited per IP (5 per second, bursts of 100); a limited request gets 429 with `Retry-After` in seconds. CORS allows any origin for GET, on error responses too, and exposes `Retry-After`.",
+                       Requests are rate limited per IP (5 per second, bursts of 100); a limited request gets 429 with `Retry-After` in seconds. \
+                       A 503 with `Retry-After` means the API is busy: send the request again after that many seconds. \
+                       A 503 whose `error` says the query was stopped carries no `Retry-After`: ask for less in one request. CORS allows any origin for GET, on error responses too, and exposes `Retry-After`.",
         license(name = "MIT")
     ),
     components(schemas(

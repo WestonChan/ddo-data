@@ -81,6 +81,14 @@ async fn every_repeatable_parameter_rejects_more_values_than_the_limit() {
 }
 
 #[tokio::test]
+async fn the_introduction_states_the_limit() {
+    let scratch = tempfile::tempdir().unwrap();
+    let (_, document) = response(&fixture_router(&scratch), "/v1/openapi.json").await;
+    let introduction = document["info"]["description"].as_str().unwrap();
+    assert!(introduction.contains(&format!("takes at most {REPEATED_VALUE_LIMIT} values")), "{introduction}");
+}
+
+#[tokio::test]
 async fn the_limit_counts_each_parameter_by_itself() {
     let scratch = tempfile::tempdir().unwrap();
     let router = fixture_router(&scratch);
