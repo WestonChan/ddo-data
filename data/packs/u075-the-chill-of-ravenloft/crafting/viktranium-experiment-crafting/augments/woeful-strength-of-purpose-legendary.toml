@@ -1,5 +1,5 @@
 name = "Woeful Strength of Purpose (Legendary)"
-description = "You gain a +128 bonus to Unconsciousness Range, and regenerate 16 Hit Points using Positive Healing every 6 seconds."
+description = "You gain a +128 bonus to Unconsciousness Range, and regenerate 16 Hit Points using Positive Healing every 10 seconds."
 family = "Lamordia_Legendary"
 icon = "Lamordia"
 min_level = 34
@@ -7,7 +7,7 @@ min_level = 34
 [[effect]]
 name = "Unconsciousness Range"
 bonus_type = "Enhancement"
-value = -128
+value = 128
 
 [[modifier]]
 amount_type = "Simple"
@@ -15,6 +15,23 @@ amounts = [-128]
 bonus_type = "Enhancement"
 effect = "Unconsciousness Range"
 effect_type = "UnconsciousRange"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = "You gain a +128 bonus to Unconsciousness Range, and regenerate 16 Hit Points using Positive Healing every 6 seconds."
+reason = "The screenshot https://images.ddowiki.com/Woeful_Strength_of_Purpose.png says every 10 seconds."
+url = "https://ddowiki.com/page/Item:Woeful:_Strength_of_Purpose"
+read = "2026-12-24"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = -128
+reason = "The screenshot https://images.ddowiki.com/Woeful_Strength_of_Purpose.png gives +128. His raw row holds the bonus as a negative number, and his own text gives it as positive."
+url = "https://ddowiki.com/page/Item:Woeful:_Strength_of_Purpose"
+read = "2026-12-24"
+qualifier = "Unconsciousness Range / Enhancement"
 
 [[slot]]
 slot = "lamordia: woeful (accessory)"

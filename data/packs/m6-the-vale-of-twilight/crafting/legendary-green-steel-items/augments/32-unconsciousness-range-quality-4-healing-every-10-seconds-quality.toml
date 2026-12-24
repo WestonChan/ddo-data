@@ -9,7 +9,7 @@ Opposition"""
 [[effect]]
 name = "Unconsciousness Range"
 bonus_type = "Quality"
-value = -32
+value = 32
 
 [[modifier]]
 amount_type = "Simple"
@@ -17,6 +17,15 @@ amounts = [-32]
 bonus_type = "Quality"
 effect = "Unconsciousness Range"
 effect_type = "UnconsciousRange"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = -32
+reason = "The wiki's table types Quality Undying +32. His raw row holds the bonus as a negative number, and his own text gives it as positive."
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-11-04"
+qualifier = "Unconsciousness Range / Quality"
 
 [[slot]]
 slot = "crafting: equipment tier 3"

@@ -7,7 +7,7 @@ min_level = 31
 [[effect]]
 name = "Unconsciousness Range"
 bonus_type = "Enhancement"
-value = -250
+value = 250
 
 [[modifier]]
 amount_type = "Simple"
@@ -15,6 +15,15 @@ amounts = [-250]
 bonus_type = "Enhancement"
 effect = "Unconsciousness Range"
 effect_type = "UnconsciousRange"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = -250
+reason = "His own description says +250, while his raw row holds the bonus as a negative number."
+url = "https://github.com/Maetrim/DDOBuilderV2/blob/dfd96c44/Output/DataFiles/Augments/DinosaurBone.Augments.xml"
+read = "2026-12-24"
+qualifier = "Unconsciousness Range / Enhancement"
 
 [[slot]]
 slot = "isle of dread: horn (accessory)"

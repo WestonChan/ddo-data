@@ -424,3 +424,22 @@ fn no_landed_choice_disowns_its_lines_in_its_text() {
         ["augment air-ii--electric-storm: says \"no effects\" beside its lines"]
     );
 }
+
+#[test]
+fn an_augment_widens_the_unconsciousness_range_by_a_positive_amount() {
+    let db = read_only_authored_database();
+    let amounts = db
+        .prepare(
+            "SELECT augment.slug, link.value FROM augment_effects link
+               JOIN augments augment ON augment.id = link.augment_id JOIN effects effect ON effect.id = link.effect_id
+              WHERE effect.name = 'Unconsciousness Range' ORDER BY augment.slug",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<(String, i64)>>>()
+        .unwrap();
+    assert!(!amounts.is_empty());
+    let negative_amounts = amounts.into_iter().filter(|(_, amount)| *amount <= 0).collect::<Vec<_>>();
+    assert_eq!(negative_amounts, []);
+}
