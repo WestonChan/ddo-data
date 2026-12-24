@@ -134,15 +134,22 @@ fn invoke_git(repository_folder: &Path, arguments: &[&str]) -> Vec<u8> {
     output.stdout
 }
 
+fn listed_paths(repository_folder: &Path, selection: &[&str]) -> String {
+    let arguments = [&["ls-files", "-z", "--exclude-standard"], selection].concat();
+    String::from_utf8(invoke_git(repository_folder, &arguments)).unwrap()
+}
+
+fn ignored_claude_paths(repository_folder: &Path) -> String {
+    listed_paths(repository_folder, &["--others", "--ignored", "--", ":(glob)**/CLAUDE.md", ":(exclude)target"])
+}
+
 fn repository_agent_instruction_problems(repository_folder: &Path) -> Vec<String> {
-    let listing = invoke_git(
-        repository_folder,
-        &["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate"],
-    );
-    let paths = String::from_utf8(listing).unwrap();
+    let unignored_paths = listed_paths(repository_folder, &["--cached", "--others", "--deduplicate"]);
+    let ignored_claude_paths = ignored_claude_paths(repository_folder);
     let instructions = fs::read_to_string(repository_folder.join("AGENTS.md")).expect("read the root AGENTS.md");
-    let repo_paths = paths
+    let repo_paths = unignored_paths
         .split('\0')
+        .chain(ignored_claude_paths.split('\0'))
         .filter(|path| !path.is_empty())
         .filter(|path| fs::symlink_metadata(repository_folder.join(path)).is_ok())
         .collect::<Vec<_>>();
@@ -222,6 +229,36 @@ fn reports_a_dangling_claude_md_symlink() {
         repository_agent_instruction_problems(repository.path()),
         ["docs/CLAUDE.md exists; with a CLAUDE.md present, Claude Code stops reading AGENTS.md"]
     );
+}
+
+#[test]
+fn reports_an_ignored_claude_md() {
+    for (ignore_pattern, claude_path) in [
+        ("/CLAUDE.md", "CLAUDE.md"),
+        ("CLAUDE.md", "docs/CLAUDE.md"),
+        (".claude/", ".claude/CLAUDE.md"),
+        ("CLAUDE.md", "crates/ddo-etl/src/target/CLAUDE.md"),
+    ] {
+        let repository = create_repository(&[
+            (".gitignore", ignore_pattern),
+            ("AGENTS.md", "Root instructions"),
+            (claude_path, "Ignored instructions"),
+        ]);
+        assert_eq!(
+            repository_agent_instruction_problems(repository.path()),
+            [format!("{claude_path} exists; with a CLAUDE.md present, Claude Code stops reading AGENTS.md")]
+        );
+    }
+}
+
+#[test]
+fn accepts_a_claude_md_in_the_ignored_target_folder() {
+    let repository = create_repository(&[
+        (".gitignore", "/target"),
+        ("AGENTS.md", "Root instructions"),
+        ("target/package/CLAUDE.md", "Instructions of a dependency"),
+    ]);
+    assert_eq!(repository_agent_instruction_problems(repository.path()), Vec::<String>::new());
 }
 
 #[test]
