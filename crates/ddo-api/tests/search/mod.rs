@@ -148,6 +148,9 @@ async fn every_list_rejects_more_different_words_than_the_limit() {
             if status != expected_status || answer["error"].as_str() != expected_error.as_deref() {
                 findings.push(format!("{route} {typed:?}: {status} {}", answer["error"]));
             }
+            if status == StatusCode::OK && answer["total"] != 0 {
+                findings.push(format!("{route} {typed:?}: {} rows hold none of the words", answer["total"]));
+            }
         }
     }
     assert!(findings.is_empty(), "{}", findings.join("\n"));
@@ -464,6 +467,8 @@ async fn search_lines_hold_only_words_of_the_page_and_of_the_names_behind_it() {
             let bonuses = line["bonuses"].as_array().unwrap();
             explained
                 .extend(bonuses.iter().flat_map(|bonus| words_by_effect_name[bonus["stat"].as_str().unwrap()].clone()));
+            let groups = bonuses.iter().filter_map(|bonus| bonus["group"].as_str());
+            explained.extend(groups.flat_map(|group| words_by_effect_name[group].clone()));
             for bonus_type in bonuses.iter().map(|bonus| &bonus["bonus_type"]).chain([&line["bonus_type"]]) {
                 let line_word = bonus_type
                     .as_str()
@@ -500,6 +505,11 @@ async fn filters_naming_searchable_text(router: &Router) -> Vec<(&'static str, S
         let names = vocabulary_names(router, path, parameters).await;
         assert!(!names.is_empty(), "{path}");
         filters.extend(names.into_iter().map(|name| (filter, name)));
+    }
+    for kind in ["stat", "group"] {
+        let effects = ServedList::from_path(router, "/v1/effects", &[("kind", kind)]).await;
+        let aliases = effects.rows.iter().flat_map(|effect| effect["aliases"].as_array().unwrap());
+        filters.extend(aliases.map(|alias| ("bonus", alias.as_str().unwrap().to_string())));
     }
     filters
         .extend(ddo_model::enums::ItemCategory::ALL.iter().map(|category| ("category", category.as_str().to_string())));

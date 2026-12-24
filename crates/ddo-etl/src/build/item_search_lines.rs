@@ -101,7 +101,7 @@ fn bonus_words_by_link(
         words.extend(names_by_effect[&row.get::<_, i64>(2)?].all().map(str::to_string));
         words.extend(bonus_type_words(&row.get::<_, Option<String>>(3)?.unwrap_or_default()));
         if let Some(group_id) = row.get::<_, Option<i64>>(4)? {
-            words.push(names_by_effect[&group_id].own_name.clone());
+            words.extend(names_by_effect[&group_id].all().map(str::to_string));
         }
     }
     Ok(words_by_link.into_iter().map(|(link, words)| (link, words.join(" "))).collect())
