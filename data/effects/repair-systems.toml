@@ -1,0 +1,8 @@
+name = "Repair Systems"
+description_template = "This item gradually repairs constructs and living constructs. Repair rate is 1 HP every 10 seconds."
+verbose_name_template = "Repair Systems"
+
+[[citation]]
+url = "https://ddowiki.com/page/Repair_Systems"
+read = "2026-12-23"
+note = "The rate comes from this enchantment page alone. The screenshots https://images.ddowiki.com/Epic_Ring_of_Master_Artifice_%28Tier_3%29.png and https://images.ddowiki.com/Gloves_of_Titan%27s_Grip_%28unsuppressed%29.png print the first sentence and no amount. The page also says it counts as a Regeneration effect: it does not stack with other Regeneration items, and only the greatest applies."

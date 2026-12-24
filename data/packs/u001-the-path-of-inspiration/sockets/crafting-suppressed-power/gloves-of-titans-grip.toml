@@ -21,6 +21,9 @@ bonus_type = "Equipment"
 effect = "Repair Lore"
 value = 15
 
+[[option.effect]]
+effect = "Repair Systems"
+
 [[citation]]
 field = "option"
 url = "https://ddowiki.com/page/Item:Gloves_of_Titan%27s_Grip"

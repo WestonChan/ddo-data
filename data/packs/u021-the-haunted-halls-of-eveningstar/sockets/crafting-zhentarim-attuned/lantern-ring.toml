@@ -17,6 +17,9 @@ bonus_type = "Equipment"
 effect = "Radiance Lore"
 value = 18
 
+[[option.effect]]
+effect = "Radiant Glory 3"
+
 [[option.grant]]
 slot = "green"
 

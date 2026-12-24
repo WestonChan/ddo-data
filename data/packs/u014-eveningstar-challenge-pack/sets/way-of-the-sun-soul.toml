@@ -1,6 +1,12 @@
 name = "Way of the Sun Soul"
 icon = "WayOfTheSunSoul"
 
+[[citation]]
+field = "tier"
+url = "https://ddowiki.com/page/Item:Vestments_of_the_Sun_Soul"
+read = "2026-12-23"
+note = "Screenshot https://images.ddowiki.com/Vestments_of_the_Sun_Soul.png: with all three items and while centered, +2 Artifact bonus to Attack and Damage rolls. His modifier types it Stacking; no correction kind covers a set's modifier yet (WestonChan/ddo-data#116). The benefits by elemental stance are named there without details."
+
 [[item]]
 name = "Belt of the Sun Soul"
 
@@ -19,7 +25,7 @@ effect = "Centered Attack and Damage"
 [[tier.modifier]]
 amount_type = "Simple"
 amounts = [2]
-bonus_type = "Stacking"
+bonus_type = "Artifact"
 effect_type = "Weapon_AttackAndDamage"
 targets = ["All"]
 

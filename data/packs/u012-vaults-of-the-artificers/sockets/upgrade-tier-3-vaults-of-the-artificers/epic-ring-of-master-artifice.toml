@@ -28,6 +28,9 @@ bonus_type = "Equipment"
 effect = "Repair Spell Lore"
 value = 18
 
+[[option.effect]]
+effect = "Repair Systems"
+
 [[option.grant]]
 slot = "green"
 
@@ -53,3 +56,9 @@ bonus_type = "Equipment"
 effect = "Repair Spell Lore"
 effect_type = "SpellLore"
 targets = ["Repair"]
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_Master_Artifice"
+read = "2026-12-23"
+note = "Only the Repair Systems line was checked. Tier 3 screenshot https://images.ddowiki.com/Epic_Ring_of_Master_Artifice_%28Tier_3%29.png: This item gradually repairs constructs and living constructs, with no amount."

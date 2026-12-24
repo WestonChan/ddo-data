@@ -1,3 +1,11 @@
 name = "Centered Attack and Damage"
-description_template = "In a centered state, you will gain +2 To-Hit and Damage rolls. In addition, when you roll a natural 20 on an attack that is confirmed as a critical hit, you will gain a temporary benefit based on the elemental stance you are in, if any."
+description_template = "In a centered state, you will gain a +2 Artifact bonus to your Attack and Damage rolls. In addition, when you roll a natural 20 on an attack that is confirmed as a critical hit, you will gain a temporary benefit based on the elemental stance you are in, if any."
 verbose_name_template = "Centered Attack and Damage"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "In a centered state, you will gain +2 To-Hit and Damage rolls. In addition, when you roll a natural 20 on an attack that is confirmed as a critical hit, you will gain a temporary benefit based on the elemental stance you are in, if any."
+reason = "The game gives a +2 Artifact bonus to Attack and Damage rolls; his text leaves out the type."
+url = "https://images.ddowiki.com/Vestments_of_the_Sun_Soul.png"
+read = "2026-12-23"

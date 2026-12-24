@@ -1,0 +1,8 @@
+name = "Radiant Glory 3"
+description_template = "On Harmful Spellcast: Do an additional 3 to 18 Light damage. This effect scales with Light Spell Power. Cooldown: 1 second."
+verbose_name_template = "Radiant Glory"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Lantern_Ring"
+read = "2026-12-23"
+note = "Upgraded screenshot https://images.ddowiki.com/Lantern_Ring_%28Upgraded%29.png: Radiant Glory, 3 to 18 Light damage, scales with Light Spell Power, cooldown 1 second. It prints no rank; the 3 is the wiki's typed name for 3d6."

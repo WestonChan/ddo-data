@@ -21,7 +21,7 @@ bonus_type = "Insight"
 value = 2
 
 [[effect]]
-name = "Radiant Glory"
+name = "Radiant Glory 2"
 
 [[ddobuilder_correction]]
 kind = "item_socket"
