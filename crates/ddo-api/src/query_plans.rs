@@ -252,6 +252,48 @@ async fn no_bonus_or_set_filter_tests_each_item_against_effects_or_slot_types() 
     }
 }
 
+fn typed_texts() -> [String; 3] {
+    ["e".into(), ('a'..='t').map(|letter| format!("{letter} ")).collect(), "e".repeat(5_000)]
+}
+
+#[tokio::test]
+async fn an_item_search_reads_the_stored_lines_once_whatever_is_typed() {
+    static STATEMENTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
+    let fixture = ServedFixture::build();
+    trace(&fixture.state, TraceEventCodes::SQLITE_TRACE_STMT, |event| {
+        if let TraceEvent::Stmt(statement, _) = event {
+            STATEMENTS.lock().unwrap().push(statement.sql().into_owned());
+        }
+    })
+    .await;
+    let router = fixture.router();
+    for typed in typed_texts() {
+        crate::request_paths::json_response(&router, &item_list_path(&[("q", &typed)])).await.unwrap();
+        let statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
+        let reads = statements.iter().map(|sql| relations_read(&fixture.db, sql)).collect::<Vec<_>>();
+        let line_reads = reads.iter().filter(|relations| relations.contains("item_search_lines")).collect::<Vec<_>>();
+        assert_eq!(line_reads, [&BTreeSet::from(["item_search_lines".to_string()])], "{} letters", typed.len());
+        assert_eq!(statements.len(), 3, "the lines, the count and the page: {statements:#?}");
+    }
+}
+
+#[tokio::test]
+async fn a_long_typed_word_costs_no_more_than_a_short_one() {
+    static STEPS: Mutex<i64> = Mutex::new(0);
+    let fixture = ServedFixture::build();
+    let mut steps = Vec::new();
+    for typed in ["qzx".to_string(), "e".repeat(5_000)] {
+        let path = item_list_path(&[("q", &typed)]);
+        let served_steps = steps_to_serve(&fixture, &path, &STEPS, |event| {
+            if let TraceEvent::Profile(statement, _) = event {
+                *STEPS.lock().unwrap() += i64::from(statement.get_status(StatementStatus::VmStep));
+            }
+        });
+        steps.push(served_steps.await);
+    }
+    assert!(steps[1] > 0 && steps[1] <= steps[0], "three letters took {} steps, a long word {}", steps[0], steps[1]);
+}
+
 fn copy_every_item(db: &Connection, copies: i64) {
     let item_columns: String = db
         .query_row(
@@ -265,7 +307,7 @@ fn copy_every_item(db: &Connection, copies: i64) {
         let id_offset = highest_id * copy;
         db.execute_batch(&format!(
             "INSERT INTO items(id,slug,name,{item_columns})
-             SELECT id+{id_offset},slug||'-copy-{copy}',name||' copy {copy}',{item_columns} FROM items WHERE id<={highest_id};
+             SELECT id+{id_offset},slug||'-copy-{copy}',name||' {copy}',{item_columns} FROM items WHERE id<={highest_id};
              INSERT INTO item_effects(item_id,alias,effect_id,bonus_type_id,value,value2,sort_order)
              SELECT item_id+{id_offset},alias,effect_id,bonus_type_id,value,value2,sort_order
              FROM item_effects WHERE item_id<={highest_id};
@@ -274,14 +316,32 @@ fn copy_every_item(db: &Connection, copies: i64) {
         ))
         .unwrap();
     }
+    ddo_etl::tree::rederive_data_build_tables(db).unwrap();
+}
+
+async fn steps_to_serve(
+    served: &ServedFixture,
+    path: &str,
+    counted_steps: &Mutex<i64>,
+    recorder: fn(TraceEvent<'_>),
+) -> i64 {
+    let state = crate::AppState::open(served.state.db_path()).unwrap();
+    trace(&state, TraceEventCodes::SQLITE_TRACE_PROFILE, recorder).await;
+    crate::request_paths::json_response(&crate::app(state), path).await.unwrap();
+    std::mem::take(&mut *counted_steps.lock().unwrap())
 }
 
 #[tokio::test]
-async fn matching_a_bonus_does_work_in_proportion_to_the_items() {
+async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
     static STEPS: Mutex<i64> = Mutex::new(0);
     const GROWTH: i64 = 8;
     let (fixture, grown_fixture) = (ServedFixture::build(), ServedFixture::build());
     copy_every_item(&grown_fixture.db, GROWTH);
+    let item_search_line_counts = [&fixture, &grown_fixture].map(|served| {
+        let count_sql = "SELECT COUNT(*) FROM item_search_lines";
+        served.db.query_row(count_sql, [], |row| row.get::<_, i64>(0)).unwrap()
+    });
+    assert_eq!(item_search_line_counts[1], item_search_line_counts[0] * GROWTH);
     let most_carried_effect: String = fixture
         .db
         .query_row(
@@ -292,29 +352,36 @@ async fn matching_a_bonus_does_work_in_proportion_to_the_items() {
             |row| row.get(0),
         )
         .unwrap();
+    let mut paths = Vec::new();
+    for bonus in [most_carried_effect.as_str(), "Healing Amplification"] {
+        paths.extend(
+            every_switch_combination()
+                .map(|switches| item_list_path(&[&[("bonus", bonus), ("limit", "1")], &switches[..]].concat())),
+        );
+    }
+    for typed in typed_texts() {
+        for sort in [&[][..], &[("sort", "-minimum_level")]] {
+            paths.push(item_list_path(&[&[("q", typed.as_str()), ("limit", "1")], sort].concat()));
+        }
+    }
     let mut disproportionate = Vec::new();
     for statistics in ["", "ANALYZE"] {
         for served in [&fixture, &grown_fixture] {
             served.db.execute_batch(statistics).unwrap();
         }
-        for bonus in [most_carried_effect.as_str(), "Healing Amplification"] {
-            for switches in every_switch_combination() {
-                let path = item_list_path(&[&[("bonus", bonus), ("limit", "1")], &switches[..]].concat());
-                let mut steps = Vec::new();
-                for served in [&fixture, &grown_fixture] {
-                    let state = crate::AppState::open(served.state.db_path()).unwrap();
-                    trace(&state, TraceEventCodes::SQLITE_TRACE_PROFILE, |event| {
-                        if let TraceEvent::Profile(statement, _) = event {
-                            *STEPS.lock().unwrap() += i64::from(statement.get_status(StatementStatus::VmStep));
-                        }
-                    })
-                    .await;
-                    crate::request_paths::json_response(&crate::app(state), &path).await.unwrap();
-                    steps.push(std::mem::take(&mut *STEPS.lock().unwrap()));
-                }
-                if steps[1] > steps[0] * GROWTH {
-                    disproportionate.push(format!("{statistics} {path}: {} steps became {}", steps[0], steps[1]));
-                }
+        for path in &paths {
+            let mut steps = Vec::new();
+            for served in [&fixture, &grown_fixture] {
+                let served_steps = steps_to_serve(served, path, &STEPS, |event| {
+                    if let TraceEvent::Profile(statement, _) = event {
+                        *STEPS.lock().unwrap() += i64::from(statement.get_status(StatementStatus::VmStep));
+                    }
+                });
+                steps.push(served_steps.await);
+            }
+            if steps[1] > steps[0] * GROWTH {
+                let shown_path = path.chars().take(100).collect::<String>();
+                disproportionate.push(format!("{statistics} {shown_path}: {} steps became {}", steps[0], steps[1]));
             }
         }
     }
