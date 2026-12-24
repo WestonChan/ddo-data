@@ -1,4 +1,5 @@
 use super::WhereClause;
+use crate::effect_names::searchable_effects;
 use crate::error::ApiError;
 use ddo_model::search_words::{SearchLines, SearchRank, TypedSearch};
 use rusqlite::Connection;
@@ -14,6 +15,16 @@ impl SearchOrder {
         self.0.push(usual_order.to_string());
         self.0.join(", ")
     }
+}
+
+pub(crate) struct EffectSearch {
+    pub(crate) order: SearchOrder,
+    pub(crate) matched_alias_sql: String,
+}
+
+struct BoundMatches {
+    placeholder: String,
+    order: SearchOrder,
 }
 
 impl WhereClause {
@@ -34,24 +45,52 @@ impl WhereClause {
                 names_by_rank.entry(rank).or_default().push(name);
             }
         }
-        Ok(self.add_ranked_matches(name_column, names_by_rank))
+        Ok(self.add_ranked_matches(name_column, names_by_rank, ()).order)
+    }
+
+    pub(crate) fn add_effect_search(
+        &mut self,
+        db: &Connection,
+        typed_text: Option<&str>,
+        id_column: &str,
+    ) -> Result<EffectSearch, ApiError> {
+        let Some(typed) = typed_text.and_then(TypedSearch::from_text) else {
+            return Ok(EffectSearch { order: SearchOrder::default(), matched_alias_sql: "NULL".into() });
+        };
+        let mut ids_by_rank = BTreeMap::<SearchRank, Vec<i64>>::new();
+        let mut matched_alias_by_id = BTreeMap::new();
+        for effect in searchable_effects(db)? {
+            if let Some(rank) = typed.rank(&effect.lines) {
+                ids_by_rank.entry(rank).or_default().push(effect.id);
+                if let Some(alias) = effect.matched_alias(&typed) {
+                    matched_alias_by_id.insert(effect.id, alias.to_string());
+                }
+            }
+        }
+        let BoundMatches { placeholder, order } = self.add_ranked_matches(id_column, ids_by_rank, matched_alias_by_id);
+        let matched_alias_sql = format!("json_extract({placeholder}, '$.attached.\"' || {id_column} || '\"')");
+        Ok(EffectSearch { order, matched_alias_sql })
     }
 
     fn add_ranked_matches<K: Serialize>(
         &mut self,
         key_column: &str,
         keys_by_rank: BTreeMap<SearchRank, Vec<K>>,
-    ) -> SearchOrder {
+        attached: impl Serialize,
+    ) -> BoundMatches {
         let key_groups = keys_by_rank.into_values().collect::<Vec<_>>();
         let placeholder = self.add_bound_condition(
-            &format!("+{key_column} IN (SELECT value FROM json_tree(?) WHERE type <> 'array')"),
-            serde_json::json!(key_groups).to_string(),
+            &format!("+{key_column} IN (SELECT value FROM json_tree(?, '$.ranked') WHERE type <> 'array')"),
+            serde_json::json!({"ranked": key_groups, "attached": attached}).to_string(),
         );
         let groups_before_the_last = 0..key_groups.len().saturating_sub(1);
-        SearchOrder(
+        let order = SearchOrder(
             groups_before_the_last
-                .map(|group| format!("+{key_column} NOT IN (SELECT value FROM json_each({placeholder}, '$[{group}]'))"))
+                .map(|group| {
+                    format!("+{key_column} NOT IN (SELECT value FROM json_each({placeholder}, '$.ranked[{group}]'))")
+                })
                 .collect(),
-        )
+        );
+        BoundMatches { placeholder, order }
     }
 }

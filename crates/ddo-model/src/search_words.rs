@@ -42,6 +42,11 @@ impl SearchLines {
         }
     }
 
+    pub fn add_lines_of(&mut self, other: &Self) {
+        self.0.push('\n');
+        self.0.push_str(&other.0);
+    }
+
     pub fn from_stored(stored: String) -> Self {
         Self(stored)
     }
@@ -199,6 +204,14 @@ mod tests {
         lines.add_line("Ring");
         assert_eq!(lines.as_stored(), "boom boom\ninsightful wisdom +7 insight\nring");
         assert_eq!(SearchLines::from_stored(lines.as_stored().to_string()), lines);
+    }
+
+    #[test]
+    fn the_lines_of_another_text_follow_the_name() {
+        let mut lines = SearchLines::of_name("Mighty Group");
+        lines.add_lines_of(&SearchLines::of_name("Jump"));
+        assert_eq!(lines.as_stored(), "mighty group\njump");
+        assert_eq!(TypedSearch::from_text("jump").unwrap().rank(&lines), Some(SearchRank::WordStarts));
     }
 
     #[test]

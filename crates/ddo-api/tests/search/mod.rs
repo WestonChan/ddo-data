@@ -1,4 +1,4 @@
-use super::{app, authored_db_path, fixture_state, get_from_router, AppState, StatusCode};
+use super::{app, authored_db_path, effect_name_fixture_state, fixture_state, get_from_router, AppState, StatusCode};
 use axum::Router;
 use ddo_api::request_paths::NestedCollection;
 use ddo_model::search_words::{SearchLines, SearchRank, TypedSearch};
@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 const SEARCH_WORD_LIMIT: usize = 20;
 const LISTS_SEARCHING_MORE_THAN_NAMES: [&str; 2] = ["/v1/effects", "/v1/items"];
-const LISTS_STILL_SEARCHING_FOR_ONE_PHRASE: [&str; 2] = ["/v1/effects", "/v1/items"];
+const LISTS_STILL_SEARCHING_FOR_ONE_PHRASE: [&str; 1] = ["/v1/items"];
 const FIXTURE_LISTS_WITHOUT_A_NAME_OF_SEVERAL_WORDS: [&str; 4] =
     ["/v1/damage-types", "/v1/item-materials", "/v1/races", "/v1/weapon-abilities"];
 
@@ -253,4 +253,77 @@ async fn an_exact_name_then_names_starting_with_the_text_come_before_a_lists_usu
     for route in ["/v1/spells", "/v1/optional-buffs", "/v1/random-effects"] {
         assert!(reordered_routes.contains(route), "{route} is not in {reordered_routes:?}");
     }
+}
+
+#[tokio::test]
+async fn effect_words_may_be_split_over_its_name_aliases_and_granted_stats() {
+    let router = app(effect_name_fixture_state());
+    let effects = ServedList::from_path(&router, "/v1/effects", &[]).await;
+    for (typed, matched_alias) in [
+        ("skills strength", None),
+        ("athletics", Some("Mighty Athletics")),
+        ("mighty", Some("Mighty Skills Bonus")),
+        ("bonus mighty", Some("Mighty Skills Bonus")),
+        ("ATHLETICS, mighty", Some("Mighty Athletics")),
+        ("strength athletics", None),
+        ("jump swim", None),
+        ("athletics jump", None),
+    ] {
+        let found = effects.searched(&router, typed, &[]).await;
+        let group = found.rows.iter().find(|row| row["name"] == "Strength Skills");
+        let group = group.unwrap_or_else(|| panic!("{typed:?} does not find Strength Skills: {:?}", found.rows));
+        assert_eq!(group["matched_alias"].as_str(), matched_alias, "{typed:?}");
+        for sort in ["matched_alias", "-matched_alias"] {
+            let sorted = effects.searched(&router, typed, &[("sort", sort)]).await;
+            assert_eq!(rows_in_any_order(&sorted), rows_in_any_order(&found), "{typed:?} sort={sort}");
+            let aliases = sorted.rows.iter().map(|row| row["matched_alias"].as_str()).collect::<Vec<_>>();
+            let alias_count = aliases.iter().flatten().count();
+            assert!(aliases[..alias_count].iter().all(Option::is_some), "{typed:?} sort={sort}: {aliases:?}");
+        }
+    }
+    let unmatched = effects.searched(&router, "strength athletics unknown", &[]).await;
+    assert!(unmatched.rows.is_empty(), "{:?}", unmatched.rows);
+}
+
+#[tokio::test]
+async fn an_effect_is_found_by_the_members_of_a_group_it_grants() {
+    let router = app(fixture_state());
+    for typed in ["command haggle", "bluff command", "charisma command diplomacy"] {
+        let query = serde_urlencoded::to_string([("q", typed)]).unwrap();
+        let (_, _, page) = get_from_router(&router, &format!("/v1/effects?{query}")).await;
+        assert_eq!(page["total"], 1, "{typed:?}: {page}");
+        assert_eq!(page["effects"][0]["name"], "Command", "{typed:?}");
+        assert_eq!(page["effects"][0]["matched_alias"], Value::Null, "{typed:?}");
+    }
+}
+
+#[tokio::test]
+async fn effects_with_every_word_in_their_own_name_come_first() {
+    let router = app(effect_name_fixture_state());
+    let effects = ServedList::from_path(&router, "/v1/effects", &[]).await;
+    for typed in ["strength", "strength skills", "lore spell", "resistance"] {
+        let typed_words = TypedSearch::from_text(typed).unwrap();
+        let found = effects.searched(&router, typed, &[]).await;
+        let ranks = found.names().map(|name| typed_words.rank(&SearchLines::of_name(name))).collect::<Vec<_>>();
+        let own_name_count = ranks.iter().flatten().count();
+        assert!(own_name_count > 0, "{typed:?}");
+        assert!(ranks[..own_name_count].is_sorted(), "{typed:?}: {ranks:?}");
+        assert!(ranks[own_name_count..].iter().all(Option::is_none), "{typed:?}: {ranks:?}");
+        let own_name_is_missing = effects
+            .rows
+            .iter()
+            .filter(|row| typed_words.rank(&SearchLines::of_name(served_name(row))).is_some())
+            .any(|row| !found.names().any(|name| name == served_name(row)));
+        assert!(!own_name_is_missing, "{typed:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_stat_is_never_found_through_the_effects_that_grant_it() {
+    let router = app(effect_name_fixture_state());
+    let stats = ServedList::from_path(&router, "/v1/effects", &[("kind", "stat")]).await;
+    for typed in ["strength skills", "mighty", "jump athletics"] {
+        assert!(stats.searched(&router, typed, &[("kind", "stat")]).await.rows.is_empty(), "{typed:?}");
+    }
+    assert_eq!(stats.searched(&router, "jump", &[("kind", "stat")]).await.names().collect::<Vec<_>>(), ["Jump"]);
 }

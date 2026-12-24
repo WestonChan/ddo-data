@@ -1,9 +1,8 @@
 use super::vocabularies::VocabularySource;
 use crate::db::{
-    effects_via_with_link_order, json_row, json_rows, like_escaped_text, notes_for_owners, paged_query,
-    paged_table_json, ListPage, TableListSource, WhereClause,
+    effects_via_with_link_order, json_row, json_rows, notes_for_owners, paged_query, paged_table_json, ListPage,
+    TableListSource, WhereClause,
 };
-use crate::effect_names::{effect_name_search_sql, matched_alias_sql};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
 use crate::query::{
@@ -133,7 +132,7 @@ declare_list_parameters!(
     EffectsParameters,
     EFFECTS_SORT_FIELDS,
     "",
-    EFFECT_NAME_SEARCH.with_description("Case-insensitive own-name, alias or granted-stat substring; without sort, own-name matches rank before alias and stat matches.")
+    EFFECT_NAME_SEARCH.within("the name, aliases or granted stats")
 );
 
 #[utoipa::path(
@@ -164,35 +163,13 @@ async fn effects(
             if let Some(kind) = &filters.kind {
                 where_clause.add_bound_condition("kind = ?", kind.clone());
             }
-            let mut default_order = "listed.name, listed.kind".to_string();
-            let mut matched_alias = matched_alias_sql("listed.id", None);
-            if let Some(search_text) = query.q.as_deref().map(str::trim).filter(|text| !text.is_empty()) {
-                let own_name = effect_name_search_sql("listed.id", "?");
-                let target_name = effect_name_search_sql("s.id", "?");
-                let member_name = effect_name_search_sql("ms.id", "?");
-                let search_placeholder = where_clause.add_bound_condition(
-                    &format!("({own_name} OR
-                      (listed.kind IN ('effect', 'group') AND EXISTS (
-                          SELECT 1 FROM effect_bonuses eb JOIN effects s ON s.id = eb.target_effect_id
-                           WHERE eb.effect_id = listed.id AND ({target_name} OR
-                             EXISTS (SELECT 1 FROM effect_bonuses member JOIN effects ms ON ms.id = member.target_effect_id
-                                      WHERE member.effect_id = s.id AND {member_name})))))"),
-                    like_escaped_text(search_text),
-                );
-                matched_alias = matched_alias_sql("listed.id", Some(&search_placeholder));
-                default_order = format!(
-                    "CASE WHEN listed.name LIKE {search_placeholder} ESCAPE '\\' THEN 0
-                          WHEN listed.name LIKE {search_placeholder} || '%' ESCAPE '\\' THEN 1
-                          WHEN listed.name LIKE '%' || {search_placeholder} || '%' ESCAPE '\\' THEN 2
-                          ELSE 3 END, listed.name, listed.kind"
-                );
-            }
+            let search = where_clause.add_effect_search(db, query.q.as_deref(), "listed.id")?;
             let mut page = paged_query(
                 db,
-                &format!("listed.*, {matched_alias} AS matched_alias"),
+                &format!("listed.*, {} AS matched_alias", search.matched_alias_sql),
                 &format!("({EFFECT_VOCABULARY_SQL}) listed"),
                 &query,
-                &default_order,
+                &search.order.then("listed.name, listed.kind"),
                 EFFECTS_SORT_FIELDS,
                 &where_clause,
             )?;
@@ -207,8 +184,12 @@ async fn effects(
             let types = json_rows(db, EFFECT_TYPES_SQL, [])?;
             let mut types_by_row: HashMap<(String, i64), Vec<Value>> = HashMap::new();
             let mut aliases_by_effect: HashMap<i64, Vec<Value>> = HashMap::new();
-            for alias in json_rows(db, "SELECT effect_id, name FROM effect_aliases ORDER BY effect_id, sort_order", [])? {
-                aliases_by_effect.entry(alias["effect_id"].as_i64().unwrap_or_default()).or_default().push(alias["name"].clone());
+            for alias in json_rows(db, "SELECT effect_id, name FROM effect_aliases ORDER BY effect_id, sort_order", [])?
+            {
+                aliases_by_effect
+                    .entry(alias["effect_id"].as_i64().unwrap_or_default())
+                    .or_default()
+                    .push(alias["name"].clone());
             }
             for row in types {
                 let key = (row["kind"].as_str().unwrap_or("").to_string(), row["id"].as_i64().unwrap_or(0));

@@ -346,18 +346,31 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
                     } else {
                         path.clone()
                     };
+                let slugs = |page: &Value| {
+                    let rows = page.as_object().unwrap().values().find_map(Value::as_array).unwrap();
+                    rows.iter()
+                        .map(|row| row["slug"].as_str().unwrap().to_string())
+                        .collect::<std::collections::BTreeSet<_>>()
+                };
+                let searched_effect =
+                    if path == "/v1/effects" { "slug=strength-skills" } else { "bonus=Strength%20Skills" };
                 let mut responses = Vec::new();
                 for text in ["Strength Skills", "Mighty Skills Bonus", "Mighty Athletics"] {
                     let query = serde_urlencoded::to_string([(name, text), ("limit", "10000")]).unwrap();
                     let (status, _, mut response) = get_from(state.clone(), &format!("{address}?{query}")).await;
                     assert_eq!(status, StatusCode::OK, "{path}: {response}");
                     assert!(response["total"].as_u64().unwrap() > 0, "{path}: {response}");
+                    if name == "q" {
+                        let (_, _, carriers) =
+                            get_from(state.clone(), &format!("{address}?limit=10000&{searched_effect}")).await;
+                        assert!(!slugs(&carriers).is_empty(), "{path}");
+                        assert!(slugs(&response).is_superset(&slugs(&carriers)), "{path}: {text}");
+                        continue;
+                    }
                     remove_matched_alias(&mut response);
                     responses.push(response);
                 }
-                for response in &responses[1..] {
-                    assert_eq!(&responses[0], response, "{path}: {name}");
-                }
+                assert!(responses.windows(2).all(|pair| pair[0] == pair[1]), "{path}: {name}");
             }
         }
     }
@@ -382,10 +395,6 @@ async fn effect_search_reports_only_the_first_matching_alias() {
         .unwrap();
         let (status, _, response) = get_from(state.clone(), &format!("/v1/effects?{query}")).await;
         assert_eq!(status, StatusCode::OK);
-        if search == Some("%") {
-            assert_eq!(response["total"], 0);
-            continue;
-        }
         let row = response["effects"].as_array().unwrap().iter().find(|row| row["name"] == "Strength Skills").unwrap();
         assert!(row.get("matched_alias").is_some());
         assert_eq!(row["matched_alias"], serde_json::json!(expected));
@@ -1806,19 +1815,23 @@ async fn bonus_filter_routes_match_openapi() {
 #[tokio::test]
 async fn bonus_filter_accepts_every_served_name_with_a_colon_on_every_route() {
     let state = AppState::open(authored_db_path()).unwrap();
-    let (status, _, catalogue) = get_from(state.clone(), "/v1/effects?q=%3A&limit=10000").await;
+    let (status, _, catalogue) = get_from(state.clone(), "/v1/effects?limit=10000").await;
     assert_eq!(status, StatusCode::OK, "{catalogue}");
     let effects = catalogue["effects"].as_array().unwrap();
     assert_eq!(catalogue["total"].as_u64().unwrap(), effects.len() as u64);
     let colon_names = effects
         .iter()
         .flat_map(|effect| {
-            ["name", "matched_alias"].into_iter().filter_map(move |field| {
-                effect[field].as_str().filter(|name| name.contains(':')).map(|name| (effect, field, name))
-            })
+            let aliases = effect["aliases"].as_array().unwrap().iter().map(|alias| ("alias", alias));
+            std::iter::once(("name", &effect["name"]))
+                .chain(aliases)
+                .map(move |(field, name)| (effect, field, name.as_str().unwrap()))
         })
+        .filter(|(_, _, name)| name.contains(':'))
         .collect::<Vec<_>>();
-    assert!(!colon_names.is_empty());
+    for field in ["name", "alias"] {
+        assert!(colon_names.iter().any(|(_, name_field, _)| *name_field == field), "no {field} holds a colon");
+    }
     let mut mismatches = Vec::new();
     for (effect, field, name) in colon_names {
         let query = serde_urlencoded::to_string([("bonus", name)]).unwrap();
@@ -5048,7 +5061,8 @@ async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() 
                 "Case-insensitive item or effect-name substring, including aliases, or exact slot, category or pack name; own names rank first without sort."
             }
             "/v1/effects" => {
-                "Case-insensitive own-name, alias or granted-stat substring; without sort, own-name matches rank before alias and stat matches."
+                "Words to find in the name, aliases or granted stats, in any order, ignoring case and punctuation, \
+                 at most 20; without `sort`, exact names come first, then names starting with the text."
             }
             "/v1/augment-slot-types" => {
                 "Words to find in the socket's display `label`, in any order, ignoring case and punctuation, at most 20; \
