@@ -1,5 +1,18 @@
 # V9 data files served changes
 
+## A repeated parameter takes at most 100 values, and two 503s are documented (2026-12-23)
+
+This closes WestonChan/ddo-data#142.
+
+**What a consumer has to handle:**
+
+- **More than 100 values for one repeatable parameter is a 400,** `too many {parameter} values: {count}; a repeated parameter takes at most 100`. Blank and repeated values count, each parameter is counted by itself, and `sort` is included. The document states the limit as `maxItems` on every repeatable parameter.
+- **A 503 has two meanings, and `Retry-After` tells them apart.** Both have been live since 2026-12-23 and are now in the Introduction.
+  - Without it, the query ran past its time limit and was stopped, as `error` says. Ask for less in one request; sending the same one again is likely to end the same way.
+  - With it, the API was busy with other requests. The same request can succeed after that many seconds.
+
+No schema or response shape change.
+
 ## Six current Crystal Cove items follow their own screenshots (2026-12-23)
 
 This closes WestonChan/ddo-data#135. These items held their "(legacy)" twins' stats and upgrades.

@@ -8,6 +8,7 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -20,12 +21,14 @@ jobs:
       - run: cargo lint
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         package: [ddo-api, ddo-etl]
     env: &test-profile
       CARGO_PROFILE_DEV_OPT_LEVEL: 2
+      CARGO_PROFILE_DEV_DEBUG: 0
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -37,6 +40,7 @@ jobs:
         run: cargo test -p ${{ matrix.package }}
   other-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env: *test-profile
     steps:
       - uses: actions/checkout@v7
@@ -48,6 +52,7 @@ jobs:
         run: cargo test --workspace --exclude ddo-api --exclude ddo-etl
   round-trip:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -58,6 +63,7 @@ jobs:
         run: cargo run --release -p xtask -- round-trip --data data
   real-data:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -85,6 +91,7 @@ jobs:
     needs: [lint, tests, other-tests, round-trip, real-data]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - name: Require every CI job to succeed
