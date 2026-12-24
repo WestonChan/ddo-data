@@ -11,6 +11,7 @@ use std::process::{Command, Output, Stdio};
 use std::time::Instant;
 use walkdir::WalkDir;
 use xtask::api_validation::validate_api;
+use xtask::browser_api::write_trimmed_database;
 use xtask::golden_refresh::{golden_merge_changes, golden_sample, merge_golden, SampleRequest};
 use xtask::integrity::{integrity_report, IntegrityOptions};
 use xtask::response_examples::{write_response_examples, write_v1_detail_snapshot, EXAMPLE_REQUESTS};
@@ -136,6 +137,13 @@ enum Task {
         #[arg(help = "JSON file containing items, augments or sets in golden entry shape")]
         file: PathBuf,
     },
+    #[command(about = "Write the database the browser downloads: the served tables, without build times")]
+    TrimDb {
+        #[arg(long)]
+        db: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
     #[command(about = "Check database integrity")]
     CheckDb {
         db: PathBuf,
@@ -236,6 +244,7 @@ fn main() -> Result<()> {
             println!("merged {} into {}\n{}", file.display(), golden_path.display(), changes.join("\n"));
             Ok(())
         }
+        Task::TrimDb { db, out } => write_trimmed_database(&db, &out),
         Task::CheckDb { db: db_path, allowed_empty_tables } => check_database_integrity(&db_path, allowed_empty_tables),
     }
 }
