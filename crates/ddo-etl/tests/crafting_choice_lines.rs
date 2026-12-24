@@ -467,3 +467,56 @@ fn a_legendary_green_steel_strength_prints_the_name_the_game_gives_it() {
         assert_eq!(name, format!("{printed_line} (Legendary Green Steel)"));
     }
 }
+
+#[test]
+fn every_thunder_forged_option_gets_its_tiers_shared_lines_from_the_recipe_group() {
+    let db = read_only_authored_database();
+    let lines = db
+        .prepare(
+            "SELECT recipe_group.name || ' / ' || slot.name || ' / ' || effect.name || COALESCE(' ' || link.value, '')
+               FROM crafting_recipe_group_effects link
+               JOIN crafting_recipe_groups recipe_group ON recipe_group.id = link.recipe_group_id
+               JOIN crafting_systems system ON system.id = recipe_group.system_id
+               JOIN effects effect ON effect.id = link.effect_id
+               JOIN equipment_slots slot ON slot.id = link.equipment_slot_id
+              WHERE system.slug = 'thunder-forged' ORDER BY recipe_group.sort_order, link.sort_order",
+        )
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<String>>>()
+        .unwrap();
+    assert_eq!(
+        lines,
+        [
+            "Tier 1 / Main Hand / Enhancement Bonus 10",
+            "Tier 1 / Main Hand / Epic Bane of Dragons",
+            "Tier 1 / Off Hand / Orb Bonus 10",
+            "Tier 1 / Off Hand / Epic Bane of Dragons",
+            "Tier 2 / Main Hand / Enhancement Bonus 11",
+            "Tier 2 / Main Hand / Greater Epic Bane of Dragons",
+            "Tier 2 / Off Hand / Orb Bonus 11",
+            "Tier 2 / Off Hand / Greater Epic Bane of Dragons",
+            "Tier 3 / Main Hand / Enhancement Bonus 12",
+            "Tier 3 / Off Hand / Orb Bonus 12",
+        ]
+    );
+    let owners_of_an_orb_bonus = db
+        .prepare(
+            "SELECT 'augment ' || augment.slug || ' ' || link.value
+               FROM augment_effects link JOIN augments augment ON augment.id = link.augment_id
+               JOIN effects effect ON effect.id = link.effect_id
+              WHERE effect.name = 'Orb Bonus' AND augment.family = 'Thunderforged'
+             UNION ALL
+             SELECT 'item ' || item.slug || ' ' || link.value
+               FROM item_effects link JOIN items item ON item.id = link.item_id
+               JOIN effects effect ON effect.id = link.effect_id
+              WHERE effect.name = 'Orb Bonus' AND item.name LIKE 'Thunder-Forged %'",
+        )
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<String>>>()
+        .unwrap();
+    assert_eq!(owners_of_an_orb_bonus, ["item thunder-forged-orb 9"]);
+}

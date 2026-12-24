@@ -75,6 +75,26 @@ slot = "crafting: shadow docent variant"
 name = "Tier 1"
 slot = "crafting: thunderforged tier 1"
 
+[[recipe_group.effect]]
+effect = "Enhancement Bonus"
+bonus_type = "Enhancement"
+value = 10
+equipment_slot = "Main Hand"
+
+[[recipe_group.effect]]
+effect = "Epic Bane of Dragons"
+equipment_slot = "Main Hand"
+
+[[recipe_group.effect]]
+effect = "Orb Bonus"
+bonus_type = "Orb"
+value = 10
+equipment_slot = "Off Hand"
+
+[[recipe_group.effect]]
+effect = "Epic Bane of Dragons"
+equipment_slot = "Off Hand"
+
 [[recipe_group.cost]]
 tier = "epic"
 ingredient = "Thunder-Forged Dwarven Ingot"
@@ -89,9 +109,41 @@ quantity = 45
 name = "Tier 2"
 slot = "crafting: thunderforged tier 2"
 
+[[recipe_group.effect]]
+effect = "Enhancement Bonus"
+bonus_type = "Enhancement"
+value = 11
+equipment_slot = "Main Hand"
+
+[[recipe_group.effect]]
+effect = "Greater Epic Bane of Dragons"
+equipment_slot = "Main Hand"
+
+[[recipe_group.effect]]
+effect = "Orb Bonus"
+bonus_type = "Orb"
+value = 11
+equipment_slot = "Off Hand"
+
+[[recipe_group.effect]]
+effect = "Greater Epic Bane of Dragons"
+equipment_slot = "Off Hand"
+
 [[recipe_group]]
 name = "Tier 3"
 slot = "crafting: thunderforged tier 3"
+
+[[recipe_group.effect]]
+effect = "Enhancement Bonus"
+bonus_type = "Enhancement"
+value = 12
+equipment_slot = "Main Hand"
+
+[[recipe_group.effect]]
+effect = "Orb Bonus"
+bonus_type = "Orb"
+value = 12
+equipment_slot = "Off Hand"
 
 [[family]]
 family = "Thunderforged"
@@ -144,7 +196,9 @@ Page section 'Tier 1 upgrade ML 24'; item text 'Thunder-Forged (Tier 1)'
 
 Page section 'Tier 2 upgrade ML 26'; the Green and Purple Augment Slot recipes are options of this step and grant a socket (grants_slot green / purple)
 
-Page section 'Tier 3 upgrade ML 28'"""
+Page section 'Tier 3 upgrade ML 28'
+
+What every option of a tier shares, typed, no screenshot (read 2026-12-24). Tier 1: +10 Enhancement Bonus, or +10 Orb Bonus on orbs, and Epic Bane of Dragons. Tier 2: +11 and Greater Epic Bane of Dragons. Tier 3: +12; its row names no bane. Left out: the Minor Focus, Minor Lore, Minor Potency and Red slot that only two-handed weapons get (WestonChan/ddo-data#16)."""
 
 [[citation]]
 field = "recipe"

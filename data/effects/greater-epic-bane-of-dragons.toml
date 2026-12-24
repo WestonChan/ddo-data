@@ -1,0 +1,8 @@
+name = "Greater Epic Bane of Dragons"
+description_template = "Against dragons, this weapon has an additional +8 to hit. It deals an extra 8d6 (8 to 48) points of damage against this foe."
+verbose_name_template = "Greater Epic Bane of Dragons"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "The Tier 2 table types it for every option, no screenshot."
