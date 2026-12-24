@@ -267,7 +267,7 @@ async fn items(
                 filters.crafting_system.ids(), filters.crafting_system_match.as_deref(),
             );
             let matches = filters.resolved_matches(db)?;
-            for condition in matches.conditions() { where_clause.add_condition(&condition); }
+            matches.add_conditions(&mut where_clause);
             if filters.raid == Some(true) {
                 where_clause.add_condition("EXISTS (SELECT 1 FROM sources ql WHERE ql.item_id = i.id AND ql.kind = 'quest' AND ql.loot_type = 'raid')");
             }
@@ -313,7 +313,7 @@ async fn items(
                     .map(|id| records.remove(&id).ok_or(ApiError::NotFound))
                     .collect::<Result<Vec<_>, _>>()?;
             }
-            matches.attach(db, &mut page.rows)?;
+            matches.attach(&mut page.rows);
             Ok(Json(page.into_json("items")))
         })
         .await

@@ -178,10 +178,10 @@ impl SlotChoiceScope {
         self.paths().next().is_some()
     }
 
-    pub(super) fn items_whose_slots_take(self, matches: &ChoiceMatches, slot_types: &SlotTypeIds) -> Vec<String> {
+    pub(super) fn items_whose_slots_take(self, choices: &ChoiceIds, slot_types: &SlotTypeIds) -> Vec<String> {
         self.paths()
             .filter_map(|(kind, path)| {
-                let ids = matches.for_kind(path.kind).keys().copied().collect::<Vec<_>>();
+                let ids = choices.for_kind(path.kind);
                 if ids.is_empty() {
                     return None;
                 }
@@ -190,7 +190,7 @@ impl SlotChoiceScope {
                     path.source_sql(),
                     slot_types.sql_list(kind),
                     path.id_column,
-                    sql_integer_list(&ids)
+                    sql_integer_list(&ids.iter().copied().collect::<Vec<_>>())
                 ))
             })
             .collect()
@@ -221,6 +221,12 @@ impl<T> ByChoiceKind<T> {
 
 pub(super) type ChoiceIds = ByChoiceKind<BTreeSet<i64>>;
 
+impl ChoiceIds {
+    fn shares_a_choice_with(&self, other: &Self) -> bool {
+        !self.augments.is_disjoint(&other.augments) || !self.options.is_disjoint(&other.options)
+    }
+}
+
 pub(in crate::routes::v1) type ChoiceMatches = ByChoiceKind<BTreeMap<i64, MatchEvidence>>;
 
 impl ChoiceMatches {
@@ -239,13 +245,17 @@ impl ChoiceMatches {
         }
     }
 
-    pub(super) fn retain_matches(&mut self, matches: &[&Self], all: bool) {
+    pub(super) fn ids(&self) -> ChoiceIds {
+        ChoiceIds { augments: self.augments.keys().copied().collect(), options: self.options.keys().copied().collect() }
+    }
+
+    pub(super) fn retain_matches(&mut self, matches: &[&ChoiceIds], all: bool) {
         if matches.is_empty() {
             return;
         }
         for kind in [ChoiceKind::Augment, ChoiceKind::Option] {
             self.for_kind_mut(kind).retain(|id, _| {
-                let mut membership = matches.iter().map(|entry| entry.for_kind(kind).contains_key(id));
+                let mut membership = matches.iter().map(|entry| entry.for_kind(kind).contains(id));
                 if all {
                     membership.all(|matched| matched)
                 } else {
@@ -295,7 +305,7 @@ impl ChoiceMatches {
             if !scope.takes(kind) {
                 continue;
             }
-            for (id, effects) in effect.positions(db, owner, None)? {
+            for (id, effects) in effect.positions(db, owner)? {
                 self.for_kind_mut(kind).entry(id).or_default().effects.extend(effects);
             }
         }
@@ -480,6 +490,12 @@ impl MatchingSockets {
         Ok(Self { addresses, sockets })
     }
 
+    pub(super) fn items_taking<'a>(&'a self, choices: &ChoiceIds) -> impl Iterator<Item = i64> + 'a {
+        let takes_a_choice =
+            self.addresses.iter().map(|address| address.choice_ids.shares_a_choice_with(choices)).collect::<Vec<_>>();
+        self.sockets.iter().filter(move |socket| takes_a_choice[socket.address_index]).map(|socket| socket.item_id)
+    }
+
     pub(super) fn evidence_for(&self, item_id: i64, slot_kind: SlotTypeKind, matches: &ChoiceMatches) -> Value {
         let first = self.sockets.partition_point(|socket| socket.item_id < item_id);
         let own_sockets = self.sockets[first..].iter().take_while(|socket| socket.item_id == item_id);
@@ -491,10 +507,6 @@ impl MatchingSockets {
             })
             .collect()
     }
-}
-
-pub(super) fn any_of(conditions: &[String]) -> String {
-    format!("({})", conditions.join(" OR "))
 }
 
 #[cfg(test)]

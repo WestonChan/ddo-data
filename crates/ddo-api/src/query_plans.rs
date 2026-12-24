@@ -1,6 +1,6 @@
-use rusqlite::hooks::{AuthContext, Authorization};
+use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
 use rusqlite::trace::{TraceEvent, TraceEventCodes};
-use rusqlite::{Connection, Params};
+use rusqlite::{Connection, Params, StatementStatus};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
@@ -66,20 +66,19 @@ fn scans_repeated_for_each_row(db: &Connection, sql: &str) -> Vec<String> {
     scans.map(|scan| format!("{scan}\n  {sql}")).collect()
 }
 
-fn reads_view(db: &Connection, sql: &str, view: &'static str) -> bool {
-    let is_read = Arc::new(Mutex::new(false));
-    let seen = is_read.clone();
+fn relations_read(db: &Connection, sql: &str) -> BTreeSet<String> {
+    let relations = Arc::new(Mutex::new(BTreeSet::new()));
+    let seen = relations.clone();
     db.authorizer(Some(move |context: AuthContext<'_>| {
-        if context.accessor == Some(view) {
-            *seen.lock().unwrap() = true;
-        }
+        let table = if let AuthAction::Read { table_name, .. } = context.action { Some(table_name) } else { None };
+        seen.lock().unwrap().extend(table.into_iter().chain(context.accessor).map(str::to_string));
         Authorization::Allow
     }))
     .unwrap();
     db.prepare(sql).unwrap();
     db.authorizer(None::<fn(AuthContext<'_>) -> Authorization>).unwrap();
-    let is_read = *is_read.lock().unwrap();
-    is_read
+    let relations = std::mem::take(&mut *relations.lock().unwrap());
+    relations
 }
 
 pub(crate) struct ServedFixture {
@@ -166,7 +165,8 @@ async fn no_served_query_scans_the_upgrade_view_again_for_each_row() {
         crate::request_paths::json_response(&router, &path).await.unwrap();
     }
     let statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
-    let readers = statements.iter().filter(|sql| reads_view(&fixture.db, sql, UPGRADE_VIEW)).collect::<Vec<_>>();
+    let readers =
+        statements.iter().filter(|sql| relations_read(&fixture.db, sql).contains(UPGRADE_VIEW)).collect::<Vec<_>>();
     assert!(!readers.is_empty(), "no request read {UPGRADE_VIEW}");
     let violations = readers.iter().flat_map(|sql| scans_repeated_for_each_row(&fixture.db, sql)).collect::<Vec<_>>();
     assert!(violations.is_empty(), "{}", violations.join("\n"));
@@ -186,4 +186,137 @@ fn the_upgrade_view_scans_nothing_for_each_row_whichever_columns_filter_it() {
         })
         .collect::<Vec<_>>();
     assert!(violations.is_empty(), "{}", violations.join("\n"));
+}
+
+const BONUSES: [(&str, &str); 3] =
+    [("bonus", "Healing Amplification"), ("bonus", "Melee Threat Generation"), ("bonus", "Constitution")];
+
+#[tokio::test]
+async fn several_bonuses_run_only_the_statements_each_runs_alone() {
+    static STATEMENTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+    let fixture = ServedFixture::build();
+    trace(&fixture.state, TraceEventCodes::SQLITE_TRACE_STMT, |event| {
+        if let TraceEvent::Stmt(statement, _) = event {
+            STATEMENTS.lock().unwrap().insert(statement.sql().into_owned());
+        }
+    })
+    .await;
+    let router = fixture.router();
+    for match_mode in ["any", "all"] {
+        let switches = MATCH_SWITCHES.map(|switch| (switch, "true"));
+        let options = [&switches[..], &[("bonus_match", match_mode)]].concat();
+        let mut run_alone = BTreeSet::new();
+        for bonus in BONUSES {
+            crate::request_paths::json_response(&router, &item_list_path(&[&[bonus], &options[..]].concat()))
+                .await
+                .unwrap();
+            run_alone.append(&mut STATEMENTS.lock().unwrap());
+        }
+        crate::request_paths::json_response(&router, &item_list_path(&[&BONUSES[..], &options[..]].concat()))
+            .await
+            .unwrap();
+        let run_together = std::mem::take(&mut *STATEMENTS.lock().unwrap());
+        let only_together = run_together.difference(&run_alone).collect::<Vec<_>>();
+        let only_alone = run_alone.difference(&run_together).collect::<Vec<_>>();
+        assert!(only_together.is_empty(), "{match_mode}: only for several bonuses: {only_together:#?}");
+        assert!(only_alone.is_empty(), "{match_mode}: only for one bonus: {only_alone:#?}");
+    }
+}
+
+#[tokio::test]
+async fn no_bonus_or_set_filter_tests_each_item_against_effects_or_slot_types() {
+    static STATEMENTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
+    let fixture = ServedFixture::build();
+    trace(&fixture.state, TraceEventCodes::SQLITE_TRACE_STMT, |event| {
+        if let TraceEvent::Stmt(statement, _) = event {
+            STATEMENTS.lock().unwrap().push(statement.sql().into_owned());
+        }
+    })
+    .await;
+    let router = fixture.router();
+    for switches in every_switch_combination() {
+        let path = item_list_path(&[&BONUSES[..], &[("set", "Eminence of Winter")], &switches[..]].concat());
+        crate::request_paths::json_response(&router, &path).await.unwrap();
+        let statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
+        let reads = statements.iter().map(|sql| (sql, relations_read(&fixture.db, sql))).collect::<Vec<_>>();
+        let readers_of = |relations: &[&str]| {
+            let reads_all = |read: &BTreeSet<String>| relations.iter().all(|relation| read.contains(*relation));
+            reads.iter().filter(|(_, read)| reads_all(read)).map(|(sql, _)| *sql).collect::<Vec<_>>()
+        };
+        let per_item_matches = readers_of(&["items", "item_effects"]);
+        assert!(per_item_matches.is_empty(), "{path}: {per_item_matches:#?}");
+        assert!(!readers_of(&["item_effects"]).is_empty(), "{path}: no statement read the items' effects");
+        let classifies_slots = switches.iter().any(|(switch, _)| *switch != "include_set_bonuses");
+        let slot_type_readers = readers_of(&["slot_type_kinds"]);
+        assert_eq!(slot_type_readers.len(), usize::from(classifies_slots), "{path}: {slot_type_readers:#?}");
+    }
+}
+
+fn copy_every_item(db: &Connection, copies: i64) {
+    let item_columns: String = db
+        .query_row(
+            "SELECT group_concat('\"'||name||'\"') FROM pragma_table_info('items') WHERE name NOT IN ('id','slug','name')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let highest_id: i64 = db.query_row("SELECT MAX(id) FROM items", [], |row| row.get(0)).unwrap();
+    for copy in 1..copies {
+        let id_offset = highest_id * copy;
+        db.execute_batch(&format!(
+            "INSERT INTO items(id,slug,name,{item_columns})
+             SELECT id+{id_offset},slug||'-copy-{copy}',name||' copy {copy}',{item_columns} FROM items WHERE id<={highest_id};
+             INSERT INTO item_effects(item_id,alias,effect_id,bonus_type_id,value,value2,sort_order)
+             SELECT item_id+{id_offset},alias,effect_id,bonus_type_id,value,value2,sort_order
+             FROM item_effects WHERE item_id<={highest_id};
+             INSERT INTO item_augment_slots(item_id,sort_order,slot_id,option_set_id)
+             SELECT item_id+{id_offset},sort_order,slot_id,option_set_id FROM item_augment_slots WHERE item_id<={highest_id};"
+        ))
+        .unwrap();
+    }
+}
+
+#[tokio::test]
+async fn matching_a_bonus_does_work_in_proportion_to_the_items() {
+    static STEPS: Mutex<i64> = Mutex::new(0);
+    const GROWTH: i64 = 8;
+    let (fixture, grown_fixture) = (ServedFixture::build(), ServedFixture::build());
+    copy_every_item(&grown_fixture.db, GROWTH);
+    let most_carried_effect: String = fixture
+        .db
+        .query_row(
+            "SELECT effect.name FROM item_effects line JOIN effects effect ON effect.id=line.effect_id
+             WHERE NOT effect.is_stat AND NOT effect.is_group
+             GROUP BY effect.id ORDER BY COUNT(*) DESC,effect.name LIMIT 1",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let mut disproportionate = Vec::new();
+    for statistics in ["", "ANALYZE"] {
+        for served in [&fixture, &grown_fixture] {
+            served.db.execute_batch(statistics).unwrap();
+        }
+        for bonus in [most_carried_effect.as_str(), "Healing Amplification"] {
+            for switches in every_switch_combination() {
+                let path = item_list_path(&[&[("bonus", bonus), ("limit", "1")], &switches[..]].concat());
+                let mut steps = Vec::new();
+                for served in [&fixture, &grown_fixture] {
+                    let state = crate::AppState::open(served.state.db_path()).unwrap();
+                    trace(&state, TraceEventCodes::SQLITE_TRACE_PROFILE, |event| {
+                        if let TraceEvent::Profile(statement, _) = event {
+                            *STEPS.lock().unwrap() += i64::from(statement.get_status(StatementStatus::VmStep));
+                        }
+                    })
+                    .await;
+                    crate::request_paths::json_response(&crate::app(state), &path).await.unwrap();
+                    steps.push(std::mem::take(&mut *STEPS.lock().unwrap()));
+                }
+                if steps[1] > steps[0] * GROWTH {
+                    disproportionate.push(format!("{statistics} {path}: {} steps became {}", steps[0], steps[1]));
+                }
+            }
+        }
+    }
+    assert!(disproportionate.is_empty(), "{}", disproportionate.join("\n"));
 }
