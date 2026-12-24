@@ -5,7 +5,7 @@ use crate::enums::{
 };
 use std::sync::LazyLock;
 
-pub const SCHEMA_VERSION: i64 = 53;
+pub const SCHEMA_VERSION: i64 = 54;
 
 pub const CRAFTING_INGREDIENT_USES: &str = "SELECT cost.ingredient_id,recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE cost.ingredient_id IS NOT NULL
             UNION SELECT cost.ingredient_id,recipe_group.system_id FROM crafting_recipe_group_costs cost JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id WHERE cost.ingredient_id IS NOT NULL
@@ -456,6 +456,11 @@ CREATE TABLE IF NOT EXISTS items (
 CREATE INDEX IF NOT EXISTS idx_items_slot ON items(slot_id);
 CREATE INDEX IF NOT EXISTS idx_items_minimum_level ON items(minimum_level);
 CREATE INDEX IF NOT EXISTS idx_items_category ON items(item_category);
+
+CREATE TABLE IF NOT EXISTS item_search_lines (
+    item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
+    lines   TEXT NOT NULL CHECK (TRIM(lines) <> '')
+);
 
 CREATE TABLE IF NOT EXISTS item_weapon_stats (
     item_id               INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,

@@ -862,6 +862,79 @@ fn item_id(db: &Connection, name: &str) -> i64 {
         .unwrap_or_else(|e| panic!("{name}: {e}"))
 }
 
+fn search_lines_of(db: &Connection, item_name: &str) -> String {
+    db.query_row(
+        "SELECT lines FROM item_search_lines WHERE item_id = (SELECT id FROM items WHERE name = ?1)",
+        [item_name],
+        |row| row.get(0),
+    )
+    .unwrap_or_else(|error| panic!("{item_name}: {error}"))
+}
+
+#[test]
+fn every_item_stores_the_words_of_its_page() {
+    let db = fixture::database(|_| {});
+    assert_eq!(count(&db, "SELECT COUNT(*) FROM items"), count(&db, "SELECT COUNT(*) FROM item_search_lines"));
+    assert_eq!(
+        search_lines_of(&db, "Battle Axe of the Oozing Hunger").lines().collect::<Vec<_>>(),
+        [
+            "battle axe of the oozing hunger",
+            "main hand",
+            "weapon battle axe",
+            "steel",
+            "strength +15 enhancement",
+            "insightful doublestrike 5 insight",
+            "potency +49 equipment fire spell power cold electric acid sonic light force negative positive repair \
+             poison chaos good evil law",
+            "test oozing hunger",
+            "ethereal",
+            "inevitable balance",
+            "chill of ravenloft",
+            "free to play",
+        ]
+    );
+}
+
+#[test]
+fn an_enchantment_line_names_the_group_it_grants_and_each_member() {
+    let db = fixture::database(|_| {});
+    let lines = search_lines_of(&db, "Grudgebearer's Plate");
+    let command = lines.lines().find(|line| line.starts_with("command")).unwrap_or_else(|| panic!("{lines}"));
+    for word in ["charisma", "skills", "haggle", "bluff", "use", "magic", "device"] {
+        assert!(command.split(' ').any(|stored| stored == word), "{word:?} is not in {command:?}");
+    }
+}
+
+#[test]
+fn an_item_without_enchantments_sets_or_packs_stores_its_name_and_kind() {
+    let db = fixture::database(|_| {});
+    let bare_item: String = db
+        .query_row(
+            "SELECT i.name FROM items i
+              WHERE i.material_id IS NULL AND i.item_type IS NULL
+                AND i.id NOT IN (SELECT item_id FROM item_effects)
+                AND i.id NOT IN (SELECT item_id FROM set_bonus_items)
+                AND i.id NOT IN (SELECT item_id FROM loot_adventure_packs WHERE item_id IS NOT NULL)
+              ORDER BY i.name LIMIT 1",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(search_lines_of(&db, &bare_item).lines().count(), 3, "{bare_item}: name, slot and category");
+}
+
+#[test]
+fn deriving_the_tables_again_stores_a_renamed_items_words() {
+    let db = fixture::database(|_| {});
+    db.execute("UPDATE items SET name = 'Titan’s Two-Handed Grip' WHERE name = 'Battle Axe of the Oozing Hunger'", [])
+        .unwrap();
+    ddo_etl::tree::rederive_data_build_tables(&db).unwrap();
+    let lines = search_lines_of(&db, "Titan’s Two-Handed Grip");
+    assert_eq!(lines.lines().next(), Some("titans two handed grip"));
+    assert_eq!(lines.lines().count(), 12);
+    assert_eq!(count(&db, "SELECT COUNT(*) FROM items"), count(&db, "SELECT COUNT(*) FROM item_search_lines"));
+}
+
 #[test]
 fn note_lines_resolve_split_links_and_only_the_qualified_set_tier() {
     let db = fixture::verification_note_database(|root| {

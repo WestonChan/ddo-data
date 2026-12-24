@@ -42,7 +42,8 @@ fn compare_tables_by_slug(
         first_rows.sort();
         second_rows.sort();
         if first_rows != second_rows {
-            let key_index = columns.iter().position(|column| column == "id");
+            let key_column = if table == "item_search_lines" { "item_id" } else { "id" };
+            let key_index = columns.iter().position(|column| column == key_column);
             let rows_by_key = |rows: Vec<Vec<String>>| {
                 let mut counts = BTreeMap::<String, usize>::new();
                 rows.into_iter()
@@ -826,6 +827,32 @@ mod tests {
                 "{report}"
             );
         }
+    }
+
+    #[test]
+    fn a_changed_items_search_lines_are_one_difference() {
+        let first = fixture_database();
+        let second = fixture_database();
+        let slug: String =
+            second.query_row("SELECT slug FROM items ORDER BY slug LIMIT 1", [], |row| row.get(0)).unwrap();
+        second
+            .execute(
+                "UPDATE item_search_lines SET lines = 'edited' WHERE item_id = (SELECT id FROM items WHERE slug = ?1)",
+                [&slug],
+            )
+            .unwrap();
+        let mut report = DiffReport::default();
+        compare_tables_by_slug(
+            &first,
+            &second,
+            &mut IdentityIndex::from_db(&first).unwrap(),
+            &mut IdentityIndex::from_db(&second).unwrap(),
+            &mut report,
+        )
+        .unwrap();
+        let [difference] = report.table_differences.as_slice() else { panic!("{report}") };
+        assert!(difference.contains("table item_search_lines:") && difference.contains("column lines:"), "{report}");
+        assert!(difference.contains(&slug) && difference.contains("edited"), "{report}");
     }
 
     #[test]

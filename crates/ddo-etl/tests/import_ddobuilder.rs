@@ -10,6 +10,7 @@ use ddo_etl::{
 };
 use ddo_model::DatasetVersion;
 use rusqlite::Connection;
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 #[test]
@@ -2908,7 +2909,6 @@ fn write_wiki_item_fixtures(root: &Path) {
 #[test]
 fn wiki_item_fixtures_cover_every_nested_record_array() {
     use serde_json::Value;
-    use std::collections::BTreeSet;
     fn record_arrays(root: &Value, schema: &Value, path: &str, arrays: &mut BTreeSet<String>) {
         if let Some(reference) = schema["$ref"].as_str() {
             record_arrays(root, root.pointer(reference.strip_prefix('#').unwrap()).unwrap(), path, arrays);
@@ -4040,6 +4040,16 @@ fn overlay_references_follow_only_renames_active_in_each_xml_build() {
     assert!(format!("{error:#}").contains(&owner_file), "{error:#}");
 }
 
+fn search_words_by_item(db: &Connection) -> HashMap<String, BTreeSet<String>> {
+    db.prepare("SELECT i.name, stored.lines FROM items i JOIN item_search_lines stored ON stored.item_id = i.id")
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get::<_, String>(1)?)))
+        .unwrap()
+        .map(|row| row.map(|(name, lines)| (name, lines.split_whitespace().map(str::to_string).collect())))
+        .collect::<rusqlite::Result<_>>()
+        .unwrap()
+}
+
 #[test]
 fn canonical_fixture_reproduces_all_tables_with_xml_citations_a_subset_of_ours() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
@@ -4075,6 +4085,7 @@ fn canonical_fixture_reproduces_all_tables_with_xml_citations_a_subset_of_ours()
         ordered_corrections(Corrections::from_database(&upstream).unwrap()),
         ordered_corrections(corrections.clone())
     );
+    assert_eq!(search_words_by_item(&upstream), search_words_by_item(&ours));
     ddo_etl::import_ddobuilder::fill_cells_from_ours(&upstream, &ours).unwrap();
     let scratch = tempfile::tempdir().unwrap();
     export_fixture_with_icons(&upstream, &fixtures.join("DataFiles"), scratch.path());
