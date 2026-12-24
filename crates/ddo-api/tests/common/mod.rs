@@ -4,7 +4,7 @@ mod input_paths;
 pub(crate) use input_paths::input_file;
 
 use rusqlite::Connection;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub(crate) fn copy_files(source: &Path, destination: &Path) {
     std::fs::create_dir_all(destination).unwrap();
@@ -24,6 +24,17 @@ pub(crate) fn copy_fixture_data(fixtures: &Path, root: &Path) -> Connection {
     let mut db = Connection::open_in_memory().unwrap();
     ddo_etl::tree::build_from_data(root, &mut db).unwrap();
     db
+}
+
+pub(crate) fn fixture_db_path_with_data_edits(database_name: &str, edit: impl FnOnce(&Path)) -> PathBuf {
+    let root = std::env::temp_dir().join(format!("ddo-{database_name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let data_dir = root.join("data");
+    copy_files(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data"), &data_dir);
+    edit(&data_dir);
+    let path = root.join("fixture.db");
+    ddo_etl::tree::build_from_data(&data_dir, &mut Connection::open(&path).unwrap()).unwrap();
+    path
 }
 
 pub(crate) fn add_note_fixtures(root: &Path) {

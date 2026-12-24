@@ -7,56 +7,49 @@ use ddo_model::enums::EntityKind;
 use http_body_util::BodyExt;
 use rusqlite::Connection;
 use serde_json::Value;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use tower::ServiceExt;
 
 fn fixture_path() -> &'static PathBuf {
     static DATABASE: OnceLock<PathBuf> = OnceLock::new();
-    DATABASE.get_or_init(|| {
-        let root = std::env::temp_dir().join(format!("ddo-slug-addressing-{}", std::process::id()));
-        std::fs::create_dir_all(&root).unwrap();
-        let data_dir = root.join("data");
-        let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures");
-        common::copy_fixture_data(&fixtures, &data_dir);
-        std::fs::write(
-            data_dir.join("effects/5-artifact-bonus-to-hit-and-damage-versus-evil-creatures.toml"),
-            include_str!("../../../data/effects/5-artifact-bonus-to-hit-and-damage-versus-evil-creatures.toml"),
-        )
-        .unwrap();
-        let mut original = Connection::open_in_memory().unwrap();
-        ddo_etl::tree::build_from_data(&data_dir, &mut original).unwrap();
-        let mut redirects = String::new();
-        for kind in EntityKind::ALL {
-            let limit = if matches!(
-                kind,
-                EntityKind::Item
-                    | EntityKind::Quest
-                    | EntityKind::QuestChain
-                    | EntityKind::Saga
-                    | EntityKind::CraftingSystem
-            ) {
-                ""
-            } else {
-                " LIMIT 1"
-            };
-            let mut statement =
-                original.prepare(&format!("SELECT slug FROM {} ORDER BY slug{limit}", kind.table_name())).unwrap();
-            for slug in statement.query_map([], |row| row.get::<_, String>(0)).unwrap() {
-                let slug = slug.unwrap();
-                redirects.push_str(&format!(
-                    "[[redirect]]\nkind = {:?}\nfrom = {:?}\nto = {slug:?}\nsince = \"2026-10-17\"\n\n",
-                    kind.as_str(),
-                    format!("former-{}-{slug}", kind.as_str())
-                ));
-            }
+    DATABASE.get_or_init(|| common::fixture_db_path_with_data_edits("slug-addressing", add_a_redirect_for_every_kind))
+}
+
+fn add_a_redirect_for_every_kind(data_dir: &Path) {
+    std::fs::write(
+        data_dir.join("effects/5-artifact-bonus-to-hit-and-damage-versus-evil-creatures.toml"),
+        include_str!("../../../data/effects/5-artifact-bonus-to-hit-and-damage-versus-evil-creatures.toml"),
+    )
+    .unwrap();
+    let mut original = Connection::open_in_memory().unwrap();
+    ddo_etl::tree::build_from_data(data_dir, &mut original).unwrap();
+    let mut redirects = String::new();
+    for kind in EntityKind::ALL {
+        let limit = if matches!(
+            kind,
+            EntityKind::Item
+                | EntityKind::Quest
+                | EntityKind::QuestChain
+                | EntityKind::Saga
+                | EntityKind::CraftingSystem
+        ) {
+            ""
+        } else {
+            " LIMIT 1"
+        };
+        let mut statement =
+            original.prepare(&format!("SELECT slug FROM {} ORDER BY slug{limit}", kind.table_name())).unwrap();
+        for slug in statement.query_map([], |row| row.get::<_, String>(0)).unwrap() {
+            let slug = slug.unwrap();
+            redirects.push_str(&format!(
+                "[[redirect]]\nkind = {:?}\nfrom = {:?}\nto = {slug:?}\nsince = \"2026-10-17\"\n\n",
+                kind.as_str(),
+                format!("former-{}-{slug}", kind.as_str())
+            ));
         }
-        std::fs::write(data_dir.join("redirects.toml"), redirects).unwrap();
-        let path = root.join("fixture.db");
-        let mut built = Connection::open(&path).unwrap();
-        ddo_etl::tree::build_from_data(&data_dir, &mut built).unwrap();
-        path
-    })
+    }
+    std::fs::write(data_dir.join("redirects.toml"), redirects).unwrap();
 }
 
 async fn response(path: &str) -> (StatusCode, HeaderMap, Value) {

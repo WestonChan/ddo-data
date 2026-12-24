@@ -1,4 +1,4 @@
-use common::input_file;
+use common::{fixture_db_path_with_data_edits, input_file};
 
 mod common;
 mod costs;
@@ -49,18 +49,6 @@ fn authored_db_path() -> &'static PathBuf {
         ddo_etl::tree::build_from_data(&root, &mut db).unwrap();
         path
     })
-}
-
-fn fixture_db_path_with_data_edits(test_name: &str, edit: impl FnOnce(&Path)) -> PathBuf {
-    let root = std::env::temp_dir().join(format!("ddo-api-{test_name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
-    let data_dir = root.join("data");
-    common::copy_files(&fixture_data_dir(), &data_dir);
-    edit(&data_dir);
-    let path = root.join("fixture.db");
-    let mut db = rusqlite::Connection::open(&path).unwrap();
-    ddo_etl::tree::build_from_data(&data_dir, &mut db).unwrap();
-    path
 }
 
 fn fixture_state_with_data_edits(test_name: &str, edit: impl FnOnce(&Path)) -> AppState {
