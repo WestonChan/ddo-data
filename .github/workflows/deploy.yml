@@ -6,7 +6,8 @@
 # the live API answers, and keeps the stored answers and fails when it does not. Needs two
 # repository secrets: FLY_API_TOKEN, a deploy token scoped to the app
 # (`fly tokens create deploy -x 999999h`), and VERCEL_CACHE_TOKEN, a Vercel access token scoped
-# to the ddo-tools project.
+# to the ddo-tools project. The browser's copy of the API is published by a workflow of its own,
+# publish-browser-api.yml, which starts when a run of this one ends.
 name: Deploy
 
 on:
