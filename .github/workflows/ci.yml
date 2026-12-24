@@ -78,7 +78,8 @@ jobs:
         run: |
           cargo run --release -q -p xtask -- check-db target/data-source.db \
             --allow-empty-table crafting_recipe_group_effects
-          cargo run --release -q -p xtask -- validate-api --db target/data-source.db --all-details
+          cargo run --release -q -p xtask -- trim-db --db target/data-source.db --out target/trimmed.db
+          cargo run --release -q -p xtask -- validate-api --db target/trimmed.db --all-details
           cargo run --release -q -p xtask -- wiki-tooltips --db target/data-source.db
       - name: Check the fixture database's integrity
         run: |
@@ -87,8 +88,29 @@ jobs:
           cargo run --release -q -p xtask -- check-db target/fixture.db \
             --allow-empty-table effect_damage --allow-empty-table race_feat_slots \
             --allow-empty-table removed_entities
+  browser-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: browser-api
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test the packing and publishing scripts
+        run: node --test 'crates/ddo-browser/js/*.test.mjs'
+      - name: Build the data files' database
+        run: cargo run --release -p ddo-etl -- build --data data --out target/browser-api.db
+      - name: Compare the browser build's answers with the server's
+        run: |
+          cargo run --release -p xtask -- browser-api \
+            --db target/browser-api.db --api-commit "$GITHUB_SHA" --out target/browser-api
   ci-passed:
-    needs: [lint, tests, other-tests, round-trip, real-data]
+    needs: [lint, tests, other-tests, round-trip, real-data, browser-api]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
