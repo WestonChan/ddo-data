@@ -280,12 +280,10 @@ fn delta_query_count_does_not_grow_with_rows() {
     use rusqlite::trace::{TraceEvent, TraceEventCodes};
     use std::sync::atomic::{AtomicUsize, Ordering};
     static QUERY_COUNT: AtomicUsize = AtomicUsize::new(0);
-    let mut fixture = fixture_database();
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
-    let mut committed = Connection::open_in_memory().unwrap();
-    crate::tree::build_from_data(&root, &mut committed).unwrap();
+    let fixture = fixture_database();
+    let committed = crate::authored_database::read_only_authored_database();
     let mut counts = Vec::new();
-    for db in [&mut fixture, &mut committed] {
+    for db in [&fixture, &committed] {
         db.trace_v2(
             TraceEventCodes::SQLITE_TRACE_STMT,
             Some(|event| {

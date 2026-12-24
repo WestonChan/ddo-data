@@ -2,6 +2,8 @@
 #[path = "input_paths.rs"]
 mod input_paths;
 pub(crate) use input_paths::input_file;
+#[path = "authored_database.rs"]
+pub(crate) mod authored_database;
 
 use ddo_etl::corrections::{Correction, CorrectionValue, Corrections};
 use ddo_model::enums::CorrectionKind;

@@ -1133,9 +1133,7 @@ mod overlay_identity_tests {
 
     #[test]
     fn overlay_identity_catalog_matches_data_rows() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
-        let mut db = rusqlite::Connection::open_in_memory().unwrap();
-        crate::tree::build_from_data(&root, &mut db).unwrap();
+        let db = crate::authored_database::read_only_authored_database();
         for_each_identity_catalog(|catalog| {
             let problems = catalog_row_problems(&db, catalog);
             assert!(problems.is_empty(), "catalogue entries do not match data/:\n{}", problems.join("\n"));

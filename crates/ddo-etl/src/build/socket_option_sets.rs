@@ -296,9 +296,7 @@ mod tests {
         .unwrap();
         let expected = source.option;
         assert_eq!(expected.len(), 27);
-        let mut db = rusqlite::Connection::open_in_memory().unwrap();
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
-        crate::tree::build_from_data(&root, &mut db).unwrap();
+        let db = crate::authored_database::read_only_authored_database();
         let id: i64 = db.query_row("SELECT s.option_set_id FROM item_augment_slots s JOIN items i ON i.id=s.item_id JOIN augment_slot_types l ON l.id=s.slot_id WHERE i.name='Gem of Many Facets' AND l.label='crafting: set bonus 1'", [], |row| row.get(0)).unwrap();
         let carrier: String = db.query_row("SELECT i.name FROM items i JOIN item_augment_slots s ON s.item_id=i.id WHERE s.option_set_id=?1 ORDER BY i.slug LIMIT 1", [id], |row| row.get(0)).unwrap();
         let path = crate::tree::DataFilePaths::from_database(&db).unwrap().path("socket_option_sets", id).unwrap();

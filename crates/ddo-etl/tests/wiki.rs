@@ -909,8 +909,7 @@ type WikiItemRow =
 
 #[test]
 fn committed_shadow_robes_keep_their_ranked_lore_through_wiki_overrides() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     let wiki = WikiOverrides::from_database(&db).unwrap();
     for level in [20, 24] {
         let name = format!("Epic Robe of Shadow (Level {level})");
@@ -944,8 +943,7 @@ fn committed_shadow_robes_keep_their_ranked_lore_through_wiki_overrides() {
 
 #[test]
 fn committed_dark_bargainer_grants_only_physical_sheltering() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     let bonuses = db
         .prepare(
             "SELECT stat.name, bt.name, ob.amount FROM owner_bonuses ob

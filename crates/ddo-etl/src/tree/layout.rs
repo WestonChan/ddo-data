@@ -1030,10 +1030,11 @@ mod tests {
 
     #[test]
     fn every_ingredient_location_uses_all_system_memberships() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-        for source in [root.join("tests/fixtures/data"), root.join("../../data")] {
-            let mut db = Connection::open_in_memory().unwrap();
-            crate::tree::build_from_data(&source, &mut db).unwrap();
+        let mut fixture = Connection::open_in_memory().unwrap();
+        crate::tree::build_from_data(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data"), &mut fixture)
+            .unwrap();
+        let authored = crate::authored_database::read_only_authored_database();
+        for (source, db) in [("fixture", fixture), ("authored", authored)] {
             let layout = ExportLayout::from_database(&db).unwrap();
             let mut ingredients = db.prepare("SELECT id,slug FROM crafting_ingredients ORDER BY id").unwrap();
             let mut uses = db
@@ -1053,12 +1054,7 @@ mod tests {
                     .collect::<BTreeSet<_>>();
                 let expected = referenced_record_folder(&owners, "ingredients", "crafting/ingredients")
                     .join(format!("{slug}.toml"));
-                assert_eq!(
-                    layout.path("crafting_ingredients", id).unwrap(),
-                    expected.as_path(),
-                    "{}: {slug}",
-                    source.display()
-                );
+                assert_eq!(layout.path("crafting_ingredients", id).unwrap(), expected.as_path(), "{source}: {slug}");
             }
         }
     }

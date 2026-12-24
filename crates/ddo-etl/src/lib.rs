@@ -1,6 +1,11 @@
 #[cfg(test)]
+#[path = "../tests/fixture/authored_database.rs"]
+mod authored_database;
+#[cfg(test)]
 #[path = "../tests/fixture/input_paths.rs"]
 mod input_paths;
+#[cfg(test)]
+extern crate self as ddo_etl;
 
 mod annotation_source;
 pub use annotation_source::AnnotationSource;

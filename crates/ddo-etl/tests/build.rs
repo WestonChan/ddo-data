@@ -90,8 +90,7 @@ fn crafting_item_statements_preserve_false_true_and_absence_through_export() {
 
 #[test]
 fn authored_equipment_costs_have_item_input() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     for slug in ["dampened", "epic-crafting", "legendary-crafting", "nebula-fragment-crafting", "stone-of-change"] {
         let has_item_input: bool = db.query_row(
             "SELECT facts.has_item_input FROM crafting_system_item_facts facts JOIN crafting_systems system ON system.id=facts.crafting_system_id WHERE system.slug=?1",
@@ -189,8 +188,7 @@ fn crafting_fixtures_cover_owned_pools_random_recipe_groups_and_pure_first_tiers
 
 #[test]
 fn shared_crafting_slot_types_are_retired_and_their_carriers_are_relabelled() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     for label in [
         "crafting: attuned by heroism: tier 1",
         "crafting: attuned by heroism: tier 2",
@@ -906,8 +904,7 @@ fn note_lines_include_zero_amounts_and_named_effect_targets() {
 
 #[test]
 fn r15_line_templates_keep_stat_names_and_search_only_aliases() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     Corrections::from_database(&db).unwrap();
     let mut mismatches = Vec::new();
     for (name, template, alias) in [
@@ -1104,8 +1101,7 @@ fn renamed_families_write_their_search_only_aliases() {
 
 #[test]
 fn armor_effect_names_follow_tooltips_and_keep_old_search_names() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     Corrections::from_database(&db).unwrap();
     for (old_name, name, template) in [
         ("Natural Armor", "Natural Armor Bonus", "%b1 Natural Armor Bonus +{1}"),
@@ -1127,8 +1123,7 @@ fn armor_effect_names_follow_tooltips_and_keep_old_search_names() {
 
 #[test]
 fn verified_amplification_and_riposte_lines_follow_the_r15_screenshots() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     Corrections::from_database(&db).unwrap();
     let mut mismatches = Vec::new();
     for (name, stat, bonus_type, amount) in [
@@ -1173,8 +1168,7 @@ fn verified_amplification_and_riposte_lines_follow_the_r15_screenshots() {
 
 #[test]
 fn verification_requests_follow_the_resolved_and_unsettled_reader_findings() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     for (kind, name) in [("augments", "Weaverwisp Melody"), ("items", "Epic Duelist's Leathers (legacy) (level 20)")] {
         let requests: i64 = db.query_row("SELECT COUNT(*) FROM verification_requests v JOIN entity_identity e ON e.kind=v.owner_kind AND e.entity_id=v.owner_id WHERE v.owner_kind=?1 AND e.name=?2",params![kind,name],|row|row.get(0)).unwrap();
         assert!(requests > 0, "{name} needs the unresolved reading recorded");
@@ -1187,8 +1181,7 @@ fn verification_requests_follow_the_resolved_and_unsettled_reader_findings() {
 
 #[test]
 fn filigree_set_questions_preserve_the_recorded_bonuses() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     for name in ["Divinity", "Snowpeak's Gifts", "Frozen Wanderer", "Keeper of the Curse"] {
         let requests: Vec<(String, String)> = db
             .prepare(
@@ -1243,9 +1236,7 @@ fn filigree_set_questions_preserve_the_recorded_bonuses() {
 
 #[test]
 fn committed_verification_requests_cover_the_initial_review_cases() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db)
-        .unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     for (owner, field, qualifier, expected_assumed, line_count) in [
         (
             "Epic Death's Rampart",
@@ -2042,12 +2033,7 @@ fn declared_damage_targets_preserve_thunderforged_stats_and_requirements() {
 
 #[test]
 fn blinding_fear_uses_its_cited_orb_line_in_data_and_the_xml_writer() {
-    let mut canonical = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(
-        &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"),
-        &mut canonical,
-    )
-    .unwrap();
+    let canonical = fixture::authored_database::read_only_authored_database();
     let grouping_cases = fixture::grouping_case_database(|root| {
         std::fs::write(
             root.join("effects/stat-groups/orb-bonus.toml"),
@@ -2635,9 +2621,7 @@ fn riposte_item_rank_missing_from_the_index_names_the_buff_and_owner() {
 
 #[test]
 fn roman_riposte_ranks_keep_direct_constants_and_cited_composition_declarations() {
-    let mut db = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db)
-        .unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
     for (rank, armor_class, saves) in [
         ("IV", 2, 2),
         ("V", 3, 2),
@@ -3266,9 +3250,7 @@ fn declared_speed_rank_preserves_its_label_and_two_amounts() {
 
 #[test]
 fn declared_parrying_ranks_release_aura_of_good_as_one_line() {
-    let mut canonical = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut canonical)
-        .unwrap();
+    let canonical = fixture::authored_database::read_only_authored_database();
     let mut upstream = Connection::open_in_memory().unwrap();
     let report = build_database(
         fixture::grouping_cases(),

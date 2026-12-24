@@ -253,6 +253,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::authored_database::read_only_authored_database;
     use crate::build::build_database;
 
     fn fixture_database(scratch: &Path) -> Connection {
@@ -312,8 +313,7 @@ mod tests {
         for full in [false, true] {
             let exported = scratch.path().join(if full { "full" } else { "fixture" });
             let db = if full {
-                let mut db = Connection::open_in_memory().unwrap();
-                tree::build_from_data(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut db).unwrap();
+                let db = read_only_authored_database();
                 tree::export_database(&db, &exported).unwrap();
                 db
             } else {
@@ -352,12 +352,10 @@ mod tests {
         }
         let mut counts = Vec::new();
         let mut row_counts = Vec::new();
-        for data in [
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data"),
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"),
-        ] {
-            let mut ours = Connection::open_in_memory().unwrap();
-            tree::build_from_data(&data, &mut ours).unwrap();
+        let mut fixture = Connection::open_in_memory().unwrap();
+        tree::build_from_data(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data"), &mut fixture)
+            .unwrap();
+        for ours in [fixture, read_only_authored_database()] {
             let copy = tempfile::tempdir().unwrap();
             let copy_path = copy.path().join("his.db");
             ours.execute("VACUUM INTO ?1", [copy_path.to_str().unwrap()]).unwrap();

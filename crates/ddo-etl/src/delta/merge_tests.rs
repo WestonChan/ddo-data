@@ -929,6 +929,11 @@ fn rederivation_is_idempotent_and_preserves_authored_rows() {
     }
 }
 
+fn writable_copy(db: &Connection, path: &std::path::Path) -> Connection {
+    db.execute("VACUUM INTO ?1", [path.to_str().unwrap()]).unwrap();
+    Connection::open(path).unwrap()
+}
+
 #[test]
 fn merge_read_query_count_does_not_grow_with_rows() {
     use rusqlite::trace::{TraceEvent, TraceEventCodes};
@@ -943,10 +948,12 @@ fn merge_read_query_count_does_not_grow_with_rows() {
     }
     let mut counts = Vec::new();
     for is_committed in [false, true] {
-        let build_side = |incoming: bool| {
+        let unedited =
+            if is_committed { crate::authored_database::read_only_authored_database() } else { fixture_database() };
+        let rebuilt_side = |incoming: bool| {
             let scratch = tempfile::tempdir().unwrap();
             let root = scratch.path().join("data");
-            let mut original = if is_committed {
+            if is_committed {
                 let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
                 for entry in walkdir::WalkDir::new(&source).into_iter().map(Result::unwrap) {
                     if entry.file_type().is_file()
@@ -957,16 +964,12 @@ fn merge_read_query_count_does_not_grow_with_rows() {
                         std::fs::copy(entry.path(), destination).unwrap();
                     }
                 }
-                let mut db = Connection::open_in_memory().unwrap();
-                crate::tree::build_from_data(&source, &mut db).unwrap();
-                db
             } else {
-                let db = fixture_database();
                 let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                     .join("tests/fixtures/import_ddobuilder/ba7e18e/DataFiles");
-                crate::tree::export_ddobuilder_tree(&db, &source, &root).unwrap();
-                db
-            };
+                crate::tree::export_ddobuilder_tree(&unedited, &source, &root).unwrap();
+            }
+            let original = writable_copy(&unedited, &scratch.path().join("original.db"));
             let columns = crate::database_tables::table_columns(&original, "feats").unwrap();
             let selected = columns
                 .iter()
@@ -986,13 +989,14 @@ fn merge_read_query_count_does_not_grow_with_rows() {
                 original.execute("UPDATE modifiers SET amounts = '[7]' WHERE source_kind = 'enhancement' AND source_id IN (SELECT id FROM enhancements WHERE internal_name = 'RavBarbarianPowerAttack')", []).unwrap();
             }
             crate::tree::export_database(&original, &root).unwrap();
-            original = Connection::open_in_memory().unwrap();
-            crate::tree::build_from_data(&root, &mut original).unwrap();
-            original
+            let mut rebuilt = Connection::open_in_memory().unwrap();
+            crate::tree::build_from_data(&root, &mut rebuilt).unwrap();
+            rebuilt
         };
-        let previous = build_side(false);
-        let new = build_side(true);
-        let mut ours = build_side(false);
+        let previous = rebuilt_side(false);
+        let new = rebuilt_side(true);
+        let ours_folder = tempfile::tempdir().unwrap();
+        let mut ours = writable_copy(&previous, &ours_folder.path().join("ours.db"));
         new.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
         previous.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
         ours.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));

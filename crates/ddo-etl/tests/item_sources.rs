@@ -179,8 +179,7 @@ fn links_no_crafting_system_the_data_files_lack() {
 
 #[test]
 fn every_crafting_station_and_vendor_alias_names_a_wiki_crafting_system_or_vendor() {
-    let mut ours = Connection::open_in_memory().unwrap();
-    ddo_etl::tree::build_from_data(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data"), &mut ours).unwrap();
+    let ours = fixture::authored_database::read_only_authored_database();
     let wiki = WikiOverrides::from_database(&ours).unwrap();
     let crafting_system_names: Vec<String> = wiki.crafting_systems.into_iter().map(|system| system.name).collect();
     let vendor_names: Vec<String> = wiki.vendors.into_iter().map(|vendor| vendor.name).collect();
