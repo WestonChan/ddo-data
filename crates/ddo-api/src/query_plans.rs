@@ -82,6 +82,50 @@ fn reads_view(db: &Connection, sql: &str, view: &'static str) -> bool {
     is_read
 }
 
+pub(crate) struct ServedFixture {
+    pub(crate) db: Connection,
+    pub(crate) state: crate::AppState,
+    _files: tempfile::TempDir,
+}
+
+impl ServedFixture {
+    pub(crate) fn build() -> Self {
+        let files = tempfile::tempdir().unwrap();
+        let path = files.path().join("fixture.db");
+        let mut db = Connection::open(&path).unwrap();
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
+        ddo_etl::tree::build_from_data(&fixtures, &mut db).unwrap();
+        let state = crate::AppState::open(&path).unwrap();
+        Self { db, state, _files: files }
+    }
+
+    pub(crate) fn router(&self) -> axum::Router {
+        crate::app(self.state.clone())
+    }
+}
+
+async fn trace(state: &crate::AppState, events: TraceEventCodes, recorder: fn(TraceEvent<'_>)) {
+    let trace_connection = move |db: &Connection| {
+        db.trace_v2(events, Some(recorder));
+        Ok(())
+    };
+    state.read_db(trace_connection).await.unwrap();
+}
+
+pub(crate) fn item_list_path(parameters: &[(&str, &str)]) -> String {
+    format!("/v1/items?{}", serde_urlencoded::to_string(parameters).unwrap())
+}
+
+const MATCH_SWITCHES: [&str; 4] =
+    ["include_set_bonuses", "include_crafting", "include_color_augments", "include_random_effects"];
+
+pub(crate) fn every_switch_combination() -> impl Iterator<Item = Vec<(&'static str, &'static str)>> {
+    (0..1 << MATCH_SWITCHES.len()).map(|combination| {
+        let chosen = MATCH_SWITCHES.into_iter().enumerate().filter(|(index, _)| combination & (1 << index) != 0);
+        chosen.map(|(_, switch)| (switch, "true")).collect()
+    })
+}
+
 async fn every_json_request_path(router: &axum::Router) -> Vec<String> {
     let document = crate::request_paths::json_response(router, "/v1/openapi.json").await.unwrap();
     let mut paths = Vec::new();
@@ -110,34 +154,21 @@ async fn every_json_request_path(router: &axum::Router) -> Vec<String> {
 #[tokio::test]
 async fn no_served_query_scans_the_upgrade_view_again_for_each_row() {
     static STATEMENTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
-    let scratch = tempfile::tempdir().unwrap();
-    let path = scratch.path().join("fixture.db");
-    let mut db = Connection::open(&path).unwrap();
-    let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
-    ddo_etl::tree::build_from_data(&fixtures, &mut db).unwrap();
-    let state = crate::AppState::open(&path).unwrap();
-    state
-        .read_db(|db| {
-            db.trace_v2(
-                TraceEventCodes::SQLITE_TRACE_STMT,
-                Some(|event| {
-                    if let TraceEvent::Stmt(statement, _) = event {
-                        STATEMENTS.lock().unwrap().extend(statement.expanded_sql());
-                    }
-                }),
-            );
-            Ok(())
-        })
-        .await
-        .unwrap();
-    let router = crate::app(state);
+    let fixture = ServedFixture::build();
+    trace(&fixture.state, TraceEventCodes::SQLITE_TRACE_STMT, |event| {
+        if let TraceEvent::Stmt(statement, _) = event {
+            STATEMENTS.lock().unwrap().extend(statement.expanded_sql());
+        }
+    })
+    .await;
+    let router = fixture.router();
     for path in every_json_request_path(&router).await {
         crate::request_paths::json_response(&router, &path).await.unwrap();
     }
     let statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
-    let readers = statements.iter().filter(|sql| reads_view(&db, sql, UPGRADE_VIEW)).collect::<Vec<_>>();
+    let readers = statements.iter().filter(|sql| reads_view(&fixture.db, sql, UPGRADE_VIEW)).collect::<Vec<_>>();
     assert!(!readers.is_empty(), "no request read {UPGRADE_VIEW}");
-    let violations = readers.iter().flat_map(|sql| scans_repeated_for_each_row(&db, sql)).collect::<Vec<_>>();
+    let violations = readers.iter().flat_map(|sql| scans_repeated_for_each_row(&fixture.db, sql)).collect::<Vec<_>>();
     assert!(violations.is_empty(), "{}", violations.join("\n"));
 }
 

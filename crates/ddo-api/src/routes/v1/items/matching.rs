@@ -409,3 +409,110 @@ impl ItemMatches {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::query_plans::{every_switch_combination, item_list_path, ServedFixture};
+    use crate::request_paths::json_response;
+    use serde_json::Value;
+    use std::collections::{BTreeMap, BTreeSet};
+
+    type SourcesByItem = BTreeMap<String, BTreeSet<String>>;
+
+    async fn matched_sources(router: &axum::Router, parameters: &[(&str, &str)]) -> SourcesByItem {
+        let path = item_list_path(&[parameters, &[("include_legacy", "true"), ("limit", "10000")]].concat());
+        let page = json_response(router, &path).await.unwrap();
+        let rows = page["items"].as_array().unwrap();
+        assert_eq!(page["total"], rows.len(), "{path}");
+        let sources_of = |row: &Value| {
+            let evidence = row["matched"].as_object().unwrap().iter();
+            let sources = evidence.filter(|(_, matches)| !matches.as_array().unwrap().is_empty());
+            sources.map(|(source, _)| source.clone()).collect()
+        };
+        rows.iter().map(|row| (row["slug"].as_str().unwrap().to_string(), sources_of(row))).collect()
+    }
+
+    fn combined(matches: &[SourcesByItem], match_mode: &str) -> BTreeSet<String> {
+        let items = matches.iter().map(|sources| sources.keys().cloned().collect::<BTreeSet<_>>());
+        let combined = items.reduce(|a, b| if match_mode == "all" { &a & &b } else { &a | &b });
+        combined.unwrap()
+    }
+
+    #[tokio::test]
+    async fn any_lists_the_union_and_all_the_intersection_of_what_each_filter_lists_alone() {
+        let fixture = ServedFixture::build();
+        let router = fixture.router();
+        let mut has_matched_through_different_sources = false;
+        let mut has_listed_nothing = false;
+        for switches in every_switch_combination() {
+            for (bonuses, sets) in [
+                (["Healing Amplification", "Acid Absorption"], ["Fabricator's Ingenuity", "Eminence of Winter"]),
+                (["Melee Threat Generation", "Constitution"], ["Eminence of Winter", "Perfect Silence"]),
+            ] {
+                let mut listed_by_group = BTreeMap::new();
+                for (key, match_key, names) in [("bonus", "bonus_match", bonuses), ("set", "set_match", sets)] {
+                    let mut alone = Vec::new();
+                    for name in names {
+                        let parameters = [&[(key, name)], switches.as_slice()].concat();
+                        alone.push(matched_sources(&router, &parameters).await);
+                    }
+                    for mode in ["any", "all"] {
+                        let filters = [(key, names[0]), (key, names[1]), (match_key, mode)];
+                        let parameters = [&filters, switches.as_slice()].concat();
+                        let listed = matched_sources(&router, &parameters).await;
+                        let listed = listed.into_keys().collect::<BTreeSet<_>>();
+                        assert_eq!(listed, combined(&alone, mode), "{parameters:?}");
+                        has_listed_nothing |= listed.is_empty();
+                        has_matched_through_different_sources |=
+                            mode == "all" && listed.iter().any(|item| alone[0][item].is_disjoint(&alone[1][item]));
+                        listed_by_group.insert((key, mode), listed);
+                    }
+                }
+                for bonus_mode in ["any", "all"] {
+                    for set_mode in ["any", "all"] {
+                        let filters = [
+                            ("bonus", bonuses[0]),
+                            ("bonus", bonuses[1]),
+                            ("bonus_match", bonus_mode),
+                            ("set", sets[0]),
+                            ("set", sets[1]),
+                            ("set_match", set_mode),
+                        ];
+                        let parameters = [&filters, switches.as_slice()].concat();
+                        let listed = matched_sources(&router, &parameters).await;
+                        let expected = &listed_by_group[&("bonus", bonus_mode)] & &listed_by_group[&("set", set_mode)];
+                        assert_eq!(listed.into_keys().collect::<BTreeSet<_>>(), expected, "{parameters:?}");
+                    }
+                }
+            }
+        }
+        assert!(has_matched_through_different_sources, "no item meets two filters through different sources");
+        assert!(has_listed_nothing, "every combination lists an item");
+    }
+
+    async fn listed_slugs(router: &axum::Router, parameters: &[(&str, &str)]) -> Vec<String> {
+        let page = json_response(router, &item_list_path(parameters)).await.unwrap();
+        page["items"].as_array().unwrap().iter().map(|row| row["slug"].as_str().unwrap().to_string()).collect()
+    }
+
+    #[tokio::test]
+    async fn a_bonus_filter_keeps_the_order_of_items_that_sort_equal() {
+        let fixture = ServedFixture::build();
+        let router = fixture.router();
+        let level = [("min_level", "4")];
+        let category = [("category", "Jewelry"), ("category", "Clothing")];
+        let slot = [("slot", "Ring"), ("slot", "Hands"), ("slot", "Feet")];
+        for filters in [&[][..], &level, &category, &slot, &[&level[..], &category, &slot].concat()] {
+            for sort in ["slot", "-category", "item_type"] {
+                let unfiltered = [filters, &[("sort", sort), ("limit", "10000")]].concat();
+                let every_slug = listed_slugs(&router, &unfiltered).await;
+                for bonus in ["Freedom of Movement", "Spell Focus Mastery", "Potency"] {
+                    let parameters = [&unfiltered[..], &[("bonus", bonus)]].concat();
+                    let matched = listed_slugs(&router, &parameters).await;
+                    let expected = every_slug.iter().filter(|slug| matched.contains(slug)).collect::<Vec<_>>();
+                    assert_eq!(matched.iter().collect::<Vec<_>>(), expected, "{parameters:?}");
+                }
+            }
+        }
+    }
+}

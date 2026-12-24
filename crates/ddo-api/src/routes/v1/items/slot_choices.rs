@@ -611,11 +611,120 @@ mod tests {
         );
     }
 
-    #[test]
-    fn each_kind_matches_the_list_and_counts_distinct_choices_for_every_fixture_item() {
-        let db = fixture_db();
-        let all = crate::db::json_rows(&db, "SELECT id,slug FROM items ORDER BY id", []).unwrap();
-        let ids = all.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
+    #[derive(Clone)]
+    struct ChoiceDetails {
+        served: Value,
+        rank: (bool, Option<i64>, String, ChoiceKind, String, i64),
+    }
+
+    fn choice_details_by_id(db: &Connection, kind: ChoiceKind) -> BTreeMap<i64, ChoiceDetails> {
+        let sql = match kind {
+            ChoiceKind::Augment => "SELECT id,min_level,name,slug,0 FROM augments",
+            ChoiceKind::Option => {
+                "SELECT choice.id,choice.min_level,choice.name,owner.slug,choice.option_order
+                 FROM socket_options choice JOIN socket_option_sets owner ON owner.id=choice.set_id"
+            }
+        };
+        db.prepare(sql)
+            .unwrap()
+            .query_map([], |row| {
+                let (level, name): (Option<i64>, String) = (row.get(1)?, row.get(2)?);
+                let (slug, position): (String, i64) = (row.get(3)?, row.get(4)?);
+                let served = match kind {
+                    ChoiceKind::Augment => json!({"kind":"augment","slug":slug,"name":name}),
+                    ChoiceKind::Option => {
+                        json!({"kind":"option","option_set_slug":slug,"position":position,"name":name})
+                    }
+                };
+                let rank = (level.is_none(), level, name, kind, slug, position);
+                Ok((row.get(0)?, ChoiceDetails { served, rank }))
+            })
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap()
+    }
+
+    type ChoicesBySlot = BTreeMap<(i64, SlotTypeKind), BTreeMap<i64, BTreeSet<(ChoiceKind, i64)>>>;
+
+    fn every_choice_by_slot(db: &Connection) -> ChoicesBySlot {
+        let every_kind = SlotChoiceScope {
+            includes_crafting_slots: true,
+            includes_augment_sockets: true,
+            includes_random_effects: true,
+        };
+        let mut choices = ChoicesBySlot::new();
+        for (slot_kind, path) in every_kind.paths() {
+            let sql = format!(
+                "SELECT socket.item_id,socket.sort_order,{} FROM item_slot_kinds classified
+                 JOIN item_augment_slots socket USING(item_id,sort_order) {} WHERE classified.kind=?1",
+                path.id_column, path.joins
+            );
+            let mut statement = db.prepare(&sql).unwrap();
+            let mut rows = statement.query([slot_kind.as_str()]).unwrap();
+            while let Some(row) = rows.next().unwrap() {
+                let slots = choices.entry((row.get(0).unwrap(), slot_kind)).or_default();
+                slots.entry(row.get(1).unwrap()).or_default().insert((path.kind, row.get(2).unwrap()));
+            }
+        }
+        choices
+    }
+
+    fn matching_line_positions(db: &Connection, bonus: &str) -> BTreeMap<i64, Vec<usize>> {
+        let mut statement = db
+            .prepare(
+                "SELECT line.item_id,(effect.name=?1 OR tier_group.name IS ?1 OR EXISTS (
+                     SELECT 1 FROM owner_bonuses granted JOIN effects target
+                       ON target.id IN (granted.stat_id,granted.group_effect_id)
+                     WHERE granted.owner_kind='item' AND granted.owner_id=line.item_id
+                       AND granted.effect_link_order=line.sort_order AND target.name=?1))
+                 FROM item_effects line JOIN effects effect ON effect.id=line.effect_id
+                 LEFT JOIN effect_tier_groups tier_group ON tier_group.id=effect.tier_group_id
+                 ORDER BY line.item_id,line.sort_order",
+            )
+            .unwrap();
+        let mut lines = BTreeMap::<i64, Vec<bool>>::new();
+        let mut rows = statement.query([bonus]).unwrap();
+        while let Some(row) = rows.next().unwrap() {
+            lines.entry(row.get(0).unwrap()).or_default().push(row.get(1).unwrap());
+        }
+        lines
+            .into_iter()
+            .map(|(item, matches)| {
+                (item, matches.iter().enumerate().filter(|(_, matches)| **matches).map(|(index, _)| index).collect())
+            })
+            .collect()
+    }
+
+    fn set_slugs_by_member(db: &Connection, set_condition: &str, name: &str) -> BTreeMap<i64, BTreeSet<String>> {
+        let sql = format!(
+            "SELECT member.item_id,joined.slug FROM set_bonus_items member
+             JOIN set_bonuses joined ON joined.id=member.set_id WHERE {set_condition}"
+        );
+        let mut statement = db.prepare(&sql).unwrap();
+        let mut rows = statement.query([name]).unwrap();
+        let mut slugs = BTreeMap::<i64, BTreeSet<String>>::new();
+        while let Some(row) = rows.next().unwrap() {
+            slugs.entry(row.get(0).unwrap()).or_default().insert(row.get(1).unwrap());
+        }
+        slugs
+    }
+
+    const NAMED_SET: &str = "joined.name=?1";
+    const SET_WITH_A_TIER_GRANTING: &str = "joined.id IN (
+        SELECT tier.set_id FROM set_bonus_tiers tier JOIN owner_bonuses granted
+          ON granted.owner_kind='set_bonus_tier' AND granted.owner_id=tier.id
+        JOIN effects target ON target.id=granted.stat_id WHERE target.name=?1)";
+
+    #[tokio::test]
+    async fn each_kind_matches_the_list_and_counts_distinct_choices_for_every_fixture_item() {
+        let fixture = crate::query_plans::ServedFixture::build();
+        let (db, router) = (&fixture.db, fixture.router());
+        let slot_choices = every_choice_by_slot(db);
+        let details = [ChoiceKind::Augment, ChoiceKind::Option].map(|kind| (kind, choice_details_by_id(db, kind)));
+        let details = BTreeMap::from(details);
+        let all = crate::db::json_rows(db, "SELECT id,slug FROM items ORDER BY id", []).unwrap();
+        let mut counted_several = false;
+        let mut listed_sources = BTreeSet::new();
         for crafting in [false, true] {
             for color in [false, true] {
                 for random in [false, true] {
@@ -624,65 +733,120 @@ mod tests {
                         includes_augment_sockets: color,
                         includes_random_effects: random,
                     };
-                    for (bonus, set, tiers) in [
-                        (Some("Constitution"), None, false),
-                        (Some("Healing Amplification"), None, false),
-                        (Some("Accuracy"), None, false),
-                        (None, Some("Fabricator's Ingenuity"), false),
-                        (None, Some("Perfect Silence"), false),
-                        (Some("Sneak Attack Dice"), None, true),
+                    for (key, name, tiers) in [
+                        ("bonus", "Constitution", false),
+                        ("bonus", "Healing Amplification", false),
+                        ("bonus", "Accuracy", false),
+                        ("bonus", "Freedom of Movement", false),
+                        ("set", "Fabricator's Ingenuity", false),
+                        ("set", "Perfect Silence", false),
+                        ("set", "Eminence of Winter", false),
+                        ("bonus", "Sneak Attack Dice", true),
+                        ("bonus", "Melee Threat Generation", true),
                     ] {
-                        let bonuses = bonus.into_iter().map(|name| EffectName(name.to_string())).collect::<Vec<_>>();
-                        let sets = set.into_iter().map(str::to_string).collect::<Vec<_>>();
-                        let matches = ItemMatches::resolve(&db, &bonuses, &sets, tiers, scope, false, false).unwrap();
-                        let sql = format!("SELECT i.id FROM items i WHERE {}", matches.conditions().join(" AND "));
-                        let listed = db
-                            .prepare(&sql)
+                        let query = serde_urlencoded::to_string([
+                            (key, name.to_string()),
+                            ("include_set_bonuses", tiers.to_string()),
+                            ("include_crafting", crafting.to_string()),
+                            ("include_color_augments", color.to_string()),
+                            ("include_random_effects", random.to_string()),
+                            ("include_legacy", "true".to_string()),
+                            ("limit", "10000".to_string()),
+                        ])
+                        .unwrap();
+                        let page =
+                            crate::request_paths::json_response(&router, &format!("/v1/items?{query}")).await.unwrap();
+                        let listed = page["items"].as_array().unwrap();
+                        assert_eq!(page["total"], listed.len(), "{query}");
+                        let listed =
+                            listed.iter().map(|row| (row["id"].as_i64().unwrap(), row)).collect::<BTreeMap<_, _>>();
+                        let (bonuses, sets) = match key {
+                            "bonus" => (vec![EffectName(name.to_string())], Vec::new()),
+                            _ => (Vec::new(), vec![name.to_string()]),
+                        };
+                        let matching_choices = ItemMatches::resolve(db, &bonuses, &sets, tiers, scope, false, false)
                             .unwrap()
-                            .query_map([], |row| row.get::<_, i64>(0))
-                            .unwrap()
-                            .collect::<Result<BTreeSet<_>, _>>()
-                            .unwrap();
-                        let choices = matching_choices(&db, &ids, scope, &matches.choices).unwrap();
-                        let mut rows = all.clone();
-                        matches.attach(&db, &mut rows).unwrap();
-                        for row in rows {
-                            let id = row["id"].as_i64().unwrap();
-                            let evidence = &row["matched"];
-                            let any = evidence
-                                .as_object()
-                                .unwrap()
-                                .values()
-                                .any(|value| !value.as_array().unwrap().is_empty());
-                            assert_eq!(listed.contains(&id),any,"{}: bonus={bonus:?},set={set:?},crafting={crafting},color={color},random={random}: {evidence}",row["slug"]);
-                            for (kind, enabled) in [
+                            .choices_for_rows();
+                        let positions =
+                            if key == "bonus" { matching_line_positions(db, name) } else { BTreeMap::new() };
+                        let chosen_sets =
+                            if key == "set" { set_slugs_by_member(db, NAMED_SET, name) } else { BTreeMap::new() };
+                        let tier_sets = if tiers {
+                            set_slugs_by_member(db, SET_WITH_A_TIER_GRANTING, name)
+                        } else {
+                            BTreeMap::new()
+                        };
+                        for item in &all {
+                            let id = item["id"].as_i64().unwrap();
+                            let effects = positions.get(&id).cloned().unwrap_or_default();
+                            let sets = chosen_sets.get(&id).cloned().unwrap_or_default();
+                            let tiers = tier_sets.get(&id).cloned().unwrap_or_default();
+                            let mut expected = json!({});
+                            for (slot_kind, enabled) in [
                                 (SlotTypeKind::AugmentSocket, color),
                                 (SlotTypeKind::CraftingSlot, crafting),
                                 (SlotTypeKind::RandomEffect, random),
                             ] {
-                                let slots = evidence[slot_collection_key(kind)].as_array().unwrap();
-                                assert!(enabled || slots.is_empty(), "disabled {}", kind.as_str());
-                                let mut expected = BTreeMap::<i64, Vec<&ChoiceRow>>::new();
-                                for choice in
-                                    choices.iter().filter(|choice| choice.item == id && choice.slot_kind == kind)
-                                {
-                                    expected.entry(choice.sort_order).or_default().push(choice);
-                                }
-                                assert_eq!(slots.len(), expected.len());
-                                for slot in slots {
-                                    let choices = &expected[&slot["sort_order"].as_i64().unwrap()];
-                                    let distinct = choices
+                                let slots = slot_choices.get(&(id, slot_kind)).filter(|_| enabled);
+                                let matched_slots = slots.into_iter().flatten().filter_map(|(sort_order, choices)| {
+                                    let matched = choices
                                         .iter()
-                                        .map(|choice| choice.first().to_string())
-                                        .collect::<BTreeSet<_>>();
-                                    assert_eq!(slot["count"], distinct.len());
-                                    assert_eq!(slot["first"], choices[0].first());
+                                        .filter(|(kind, id)| matching_choices.for_kind(*kind).contains_key(id))
+                                        .collect::<Vec<_>>();
+                                    let first = matched.iter().min_by_key(|(kind, id)| &details[kind][id].rank)?;
+                                    let mut served = details[&first.0][&first.1].served.clone();
+                                    served["matched"] = matching_choices.for_kind(first.0)[&first.1].as_json();
+                                    counted_several |= matched.len() > 1;
+                                    Some(json!({"sort_order":sort_order,"count":matched.len(),"first":served}))
+                                });
+                                expected[slot_collection_key(slot_kind)] = matched_slots.collect();
+                            }
+                            let has_slot =
+                                expected.as_object().unwrap().values().any(|slots| slots != &Value::Array(Vec::new()));
+                            let is_expected = has_slot || !effects.is_empty() || !sets.is_empty() || !tiers.is_empty();
+                            let context = format!("{}: {query}", item["slug"]);
+                            assert_eq!(listed.contains_key(&id), is_expected, "{context}");
+                            let Some(row) = listed.get(&id) else { continue };
+                            let evidence = &row["matched"];
+                            let slugs = |collection: &str, key: &str| {
+                                let rows = evidence[collection].as_array().unwrap().iter();
+                                rows.map(|set| set[key].as_str().unwrap().to_string()).collect::<BTreeSet<_>>()
+                            };
+                            assert_eq!(evidence["effects"], json!(effects), "{context}");
+                            assert_eq!(slugs("sets", "slug"), sets, "{context}");
+                            assert_eq!(slugs("set_tiers", "set_slug"), tiers, "{context}");
+                            for (collection, slots) in expected.as_object().unwrap() {
+                                assert_eq!(&evidence[collection], slots, "{collection} of {context}");
+                            }
+                            for (source, rows) in evidence.as_object().unwrap() {
+                                if !rows.as_array().unwrap().is_empty() {
+                                    listed_sources.insert(source.clone());
                                 }
                             }
                         }
                     }
                 }
             }
+        }
+        assert!(counted_several, "no fixture slot takes several matching choices");
+        assert_eq!(listed_sources.len(), 6, "a source no fixture item matches through: {listed_sources:?}");
+    }
+
+    #[tokio::test]
+    async fn the_first_choice_has_the_lowest_level_before_the_earliest_name() {
+        let fixture = crate::query_plans::ServedFixture::build();
+        let router = fixture.router();
+        let path = "/v1/items?slug=gravekeepers-docent&bonus=Healing%20Amplification&include_crafting=true";
+        for (heroic_level, first) in [
+            (Some(8), "melancholic-converter-heroic"),
+            (Some(35), "melancholic-converter-legendary"),
+            (None, "melancholic-converter-legendary"),
+        ] {
+            let edit = "UPDATE augments SET min_level=?1 WHERE slug='melancholic-converter-heroic'";
+            assert_eq!(fixture.db.execute(edit, [heroic_level]).unwrap(), 1);
+            let page = crate::request_paths::json_response(&router, path).await.unwrap();
+            let slot = &page["items"][0]["matched"]["crafting_slots"][0];
+            assert_eq!(slot["first"]["slug"], first, "heroic level {heroic_level:?}: {page}");
         }
     }
 }
