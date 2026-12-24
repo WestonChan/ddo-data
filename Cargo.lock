@@ -357,6 +357,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "ddo-browser"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "brotli",
+ "brotli-decompressor",
+ "ddo-api",
+ "ddo-etl",
+ "ddo-model",
+ "http-body-util",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml",
+ "tower",
+]
+
+[[package]]
 name = "ddo-etl"
 version = "0.1.0"
 dependencies = [
