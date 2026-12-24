@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/ddo-model", "crates/ddo-etl", "crates/ddo-api", "xtask"]
+members = ["crates/ddo-model", "crates/ddo-etl", "crates/ddo-api", "crates/ddo-browser", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
@@ -26,3 +26,10 @@ unreachable_pub = "warn"
 many_single_char_names = "warn"
 similar_names = "warn"
 disallowed_names = "warn"
+
+[profile.browser]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

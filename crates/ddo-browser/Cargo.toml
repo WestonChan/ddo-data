@@ -1,0 +1,38 @@
+[package]
+name = "ddo-browser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The game-data API compiled for a web browser"
+
+[dependencies]
+anyhow = { workspace = true }
+axum = { version = "0.8", default-features = false }
+brotli-decompressor = "5"
+ddo-api = { path = "../ddo-api", default-features = false }
+http-body-util = "0.1"
+rusqlite = { workspace = true, features = ["serialize"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tower = { version = "0.5", features = ["util"] }
+
+[dev-dependencies]
+brotli = "8"
+ddo-api = { path = "../ddo-api" }
+ddo-etl = { path = "../ddo-etl" }
+ddo-model = { path = "../ddo-model" }
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+toml = { workspace = true }
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+unreachable_pub = "warn"
+
+[lints.clippy]
+many_single_char_names = "warn"
+similar_names = "warn"
+disallowed_names = "warn"
+undocumented_unsafe_blocks = "deny"
