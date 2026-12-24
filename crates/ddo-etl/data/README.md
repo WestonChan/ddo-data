@@ -1,10 +1,9 @@
 # ETL data files
 
-The vocabularies the ETL maps Maetrim's DDOBuilderV2 files through. Each is embedded in the binary at compile time, so a change here needs a rebuild, and a value one of them cannot place fails the build on purpose.
+The vocabularies the ETL maps Maetrim's DDOBuilderV2 files through. Each is embedded in the binary at compile time, and so is one data file, `data/upstream/source-aliases.toml` (below), so a change to any of them needs a rebuild, and a value one of them cannot place fails the build on purpose.
 
 - `effect_map.toml`: his item buff families and effect types, as stats, bonus types and effects.
 - `legacy_drop_sources.toml`: the names in his drop text of quests that no longer exist, so the items only they dropped are flagged legacy (below).
-- `source_aliases.toml`: the station or place names his drop text uses for a source recorded under another name: a crafting system's station, the place a challenge pack's rewards are turned in, or the place a vendor takes a turn-in (below).
 - `xml_identity.toml`: the rows a build of his files cannot slug or annotate from the row alone: rows that share a name and take a variant, and rows that carry removed entries or citations (below).
 
 ## `effect_map.toml`
@@ -84,7 +83,9 @@ A name his text uses for a source that still exists under another name is not a 
 
 The build fails, naming the entry, when the file has a field other than these, `text` or `reason` is empty, `source` is not an `https://` URL, `read` is not a real date, or the same `text` appears twice ignoring case. The XML reader reports the flagged items as `legacy_source_flagged_count`.
 
-## `source_aliases.toml`
+## `data/upstream/source-aliases.toml`
+
+The station or place names his drop text uses for a source recorded under another name. It is one file with two readers: `build` reads it from the data directory it is given, and the import's builds of his XML use the copy embedded from the repository.
 
 His drop text often names the place an item is made rather than the crafting system that makes it: `Magma Forge, Crafted from various ingredients` is Thunder-Forged crafting, and `Lahar, Turn in Nebula Fragment` is Nebula Fragment Crafting. A segment that names a wiki crafting system (`crafting_systems.name`, as whole words, ignoring the case of every letter after the first, longest first) links the item or augment to it as a `crafting_system` source (`Catalyst Crafting, Turn in ...`, `Viktranium Experiment crafting, Turn in ...`); this file maps the other names to a system, matched against the segment's head, the text before its first comma, parenthesis or colon, ignoring case.
 
@@ -103,7 +104,7 @@ The build fails, naming the entry, when the file has a field or table other than
 
 Every crafting series his drop text names is a crafting system in the data files, so each such segment links its loot; the "Restored" Dragoncraft, Elfcraft and Giantcraft armours (`... Turn in 10 Restored Dragon Relics` and the Elven and Giant equivalents) link to their system by that head, though the wiki has no recipe page for them.
 
-A `[[challenge]]` entry (`text`, `pack`, `reason`) does the same for a challenge pack, an adventure pack of Maetrim's `Challenges.xml`: a segment whose head is its `text` links the item or augment as a `challenge` source of that pack, the reward its challenges' ingredients or commendations buy. His text names no challenge, only the place: `Vaults of the Artificers, Turn in various challenge ingredients` (the House Cannith challenges, whose pack in his files is Secrets of the Artificers; nine of them are in Free to Play, which the link does not name) and `Eveningstar, Turn in 5 Commendations: ...` (Eveningstar Challenge Pack). The build report counts `drop_text_challenge_source_count`, and lists in `unresolved_source_aliases` the texts of every alias whose system or pack the build lacks.
+A `[[challenge]]` entry (`text`, `pack`, `reason`) does the same for a challenge pack, an adventure pack of Maetrim's `Challenges.xml`: a segment whose head is its `text` links the item or augment as a `challenge` source of that pack, the reward its challenges' ingredients or commendations buy. His text names no challenge, only the place: `Eveningstar, Turn in 5 Commendations: ...` (Eveningstar Challenge Pack) and `Vaults of the Artificers, Turn in various challenge ingredients` (the House Cannith challenges, whose pack in his files is Secrets of the Artificers or Free to Play). An entry with a `url` and `read` also creates its pack in the builds of his XML. The Vaults entry needs that: his files never name the pack Vaults of the Artificers, and the quest corrections that move challenges into it stop the import when the pack is missing. It no longer decides a link in the canonical data, because a segment that names a crafting system, as `Vaults of the Artificers` does, links to that system and not to a challenge pack. The build report counts `drop_text_challenge_source_count`, and lists in `unresolved_source_aliases` the texts of every alias whose system or pack the build lacks.
 
 A `[[vendor]]` entry (`text`, an optional `contains`, `vendor`, `reason`) links the item or augment as a `vendor` source of a wiki vendor (a vendor file in the data files) when the segment's head is its `text` and, if `contains` is given, the segment holds that text too, ignoring case. `contains` tells apart two vendors at one place: `Blue Water Inn, Turn in 40 Vistani Talismans` is Raam Lukresh's and `Blue Water Inn, Turn in 60 Vistani Totems` Osah Lukresh's, and `Necropolis, Turn in Dark Scarab Powder` is Squire Rale's while other Necropolis heads are not. Two entries may share a `text` only with different `contains`. A segment that names a wiki vendor itself (`Necropolis, Turn in Eerie Scarab Powder to Squire Rale`) needs no alias. The build report counts `drop_text_vendor_source_count`, a test checks that every `vendor` names a wiki vendor, and `unresolved_source_aliases` lists the texts of the ones the build lacks.
 

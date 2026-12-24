@@ -2,8 +2,8 @@ use anyhow::{bail, Context, Result};
 use serde::Deserialize;
 use std::ops::RangeInclusive;
 
-const EMBEDDED_FILE_NAME: &str = "data/source_aliases.toml";
-const EMBEDDED_FILE: &str = include_str!("../../data/source_aliases.toml");
+const EMBEDDED_FILE_NAME: &str = "data/upstream/source-aliases.toml";
+const EMBEDDED_FILE: &str = include_str!("../../../../data/upstream/source-aliases.toml");
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -30,7 +30,7 @@ pub struct ChallengeAlias {
     pub text: String,
     pub pack: String,
     pub reason: String,
-    #[serde(alias = "url")]
+    #[serde(rename = "url")]
     pub source: Option<String>,
     pub read: Option<String>,
 }
@@ -52,7 +52,7 @@ pub struct AdventurePackAlias {
     #[serde(default)]
     pub placement_only: bool,
     pub reason: String,
-    #[serde(alias = "url")]
+    #[serde(rename = "url")]
     pub source: String,
     pub read: String,
 }
