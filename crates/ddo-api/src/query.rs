@@ -2,6 +2,7 @@ use crate::entity_slugs::resolve_entity_slug;
 use crate::error::ApiError;
 use crate::routes::v1::ValueVocabulary;
 use axum::extract::FromRequestParts;
+use ddo_model::search_words::TypedSearch;
 use rusqlite::Connection;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
@@ -343,6 +344,7 @@ pub(crate) trait QueryParameters: DeserializeOwned {
 
 const REPEATED_VALUE_SEPARATOR: char = '\u{1F}';
 const REPEATED_VALUE_LIMIT: usize = 100;
+const SEARCH_WORD_LIMIT: usize = 20;
 
 impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
     type Rejection = ApiError;
@@ -386,7 +388,9 @@ impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
                 )));
             }
         }
-        Ok(ApiQuery(query_from_pairs(list_pairs)?, Unvalidated { parameters: query_from_pairs(filter_pairs)? }))
+        let list_query = query_from_pairs::<ListQuery>(list_pairs)?;
+        reject_too_many_search_words(list_query.q.as_deref())?;
+        Ok(ApiQuery(list_query, Unvalidated { parameters: query_from_pairs(filter_pairs)? }))
     }
 }
 
@@ -444,9 +448,26 @@ fn reject_too_many_repeated_values(pairs: &[(String, String)], repeatable_keys: 
     Ok(())
 }
 
-fn common_list_parameters() -> Vec<Parameter> {
+fn reject_too_many_search_words(typed_text: Option<&str>) -> Result<(), ApiError> {
+    let word_count = typed_text.and_then(TypedSearch::from_text).map_or(0, |typed| typed.distinct_words().len());
+    if word_count > SEARCH_WORD_LIMIT {
+        return Err(ApiError::BadRequest(format!(
+            "too many q words: {word_count}; a search takes at most {SEARCH_WORD_LIMIT}"
+        )));
+    }
+    Ok(())
+}
+
+fn search_description(searched_text: &str) -> String {
+    format!(
+        "Words to find in {searched_text}, in any order, ignoring case and punctuation, at most {SEARCH_WORD_LIMIT}; \
+         without `sort`, exact names come first, then names starting with the text."
+    )
+}
+
+fn common_list_parameters(search_description: &str) -> Vec<Parameter> {
     vec![
-        query_parameter::<String>("q", "Case-insensitive name substring after trimming; blank applies no search."),
+        query_parameter::<String>("q", search_description),
         query_parameter::<i64>("limit", "Page size, 1 to 10000; defaults to 100; out-of-range values are clamped"),
         query_parameter::<i64>("offset", "Rows to skip; defaults to 0; negative values are clamped to 0"),
         repeatable_query_parameter("sort", SORT_DESCRIPTION),
@@ -479,41 +500,37 @@ const SORT_DESCRIPTION: &str =
     "Repeat `sort` in priority order; prefix `-` for descending; nulls sort last; an invalid field returns 400";
 
 pub(crate) struct SearchParameters {
+    searched_text: &'static str,
     description: Option<&'static str>,
     matches_effect_names: bool,
 }
 
-pub(crate) const EFFECT_NAME_SEARCH: SearchParameters =
-    SearchParameters { description: None, matches_effect_names: true };
+pub(crate) const NAME_SEARCH: SearchParameters =
+    SearchParameters { searched_text: "the name", description: None, matches_effect_names: false };
+pub(crate) const EFFECT_NAME_SEARCH: SearchParameters = SearchParameters { matches_effect_names: true, ..NAME_SEARCH };
 
 impl SearchParameters {
     pub(crate) fn with_description(mut self, description: &'static str) -> Self {
         self.description = Some(description);
         self
     }
-}
 
-impl From<Option<&'static str>> for SearchParameters {
-    fn from(description: Option<&'static str>) -> Self {
-        Self { description, matches_effect_names: false }
+    pub(crate) fn within(mut self, searched_text: &'static str) -> Self {
+        self.searched_text = searched_text;
+        self
     }
 }
 
 pub(crate) fn list_parameters(
     sortable_fields: &[(&str, &str)],
     sort_note: &str,
-    search: impl Into<SearchParameters>,
+    search: SearchParameters,
 ) -> Vec<Parameter> {
-    let search = search.into();
-    let mut parameters = common_list_parameters();
+    let description = search.description.map_or_else(|| search_description(search.searched_text), str::to_string);
+    let mut parameters = common_list_parameters(&description);
     for parameter in &mut parameters {
-        if parameter.name == "q" {
-            if let Some(description) = search.description {
-                parameter.description = Some(description.to_string());
-            }
-            if search.matches_effect_names {
-                parameter.extensions = Some([("x-effect-name", true)].into_iter().collect());
-            }
+        if parameter.name == "q" && search.matches_effect_names {
+            parameter.extensions = Some([("x-effect-name", true)].into_iter().collect());
         } else if parameter.name == "sort" {
             parameter.description = Some(
                 format!("{SORT_DESCRIPTION}; Allowed fields: {}. {sort_note}", allowed_sort_fields(sortable_fields))
@@ -527,16 +544,16 @@ pub(crate) fn list_parameters(
 
 macro_rules! declare_list_parameters {
     ($name:ident, $fields:expr, $note:literal) => {
-        crate::query::declare_list_parameters!($name, $fields, $note, None);
+        crate::query::declare_list_parameters!($name, $fields, $note, crate::query::NAME_SEARCH);
     };
-    ($name:ident, $fields:expr, $note:literal, $search_description:expr) => {
+    ($name:ident, $fields:expr, $note:literal, $search:expr) => {
         struct $name;
 
         impl utoipa::IntoParams for $name {
             fn into_params(
                 _parameter_in_provider: impl Fn() -> Option<utoipa::openapi::path::ParameterIn>,
             ) -> Vec<utoipa::openapi::path::Parameter> {
-                crate::query::list_parameters($fields, $note, $search_description)
+                crate::query::list_parameters($fields, $note, $search)
             }
         }
     };

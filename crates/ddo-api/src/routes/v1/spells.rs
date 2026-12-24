@@ -1,6 +1,6 @@
 use super::vocabularies::VocabularySource;
 use crate::db::{
-    convert_to_booleans, json_row, json_rows, modifiers_for, paged_query, paged_rows, stances_for, WhereClause,
+    convert_to_booleans, json_row, json_rows, modifiers_for, paged_rows, stances_for, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -80,7 +80,6 @@ async fn spells(
             let filters = filters.validated(db)?;
 
             let mut where_clause = WhereClause::default();
-            where_clause.add_name_search(query.q.as_deref(), "s.name");
             if let Some(school) = &filters.school {
                 where_clause.add_bound_condition(
                     "EXISTS (SELECT 1 FROM json_each(s.schools) j WHERE j.value = ?)",
@@ -92,15 +91,15 @@ async fn spells(
                     class.clone(),
                 );
             }
-            let page = paged_query(
-                db,
-                SPELL_COLUMNS,
-                "spells s",
-                &query,
-                "s.name",
-                SPELLS_SORT_FIELDS,
-                &where_clause,
-            )?;
+            let list = NamedRows {
+                columns: SPELL_COLUMNS,
+                tables: "spells s",
+                name_column: "s.name",
+                default_order: "s.name",
+                sortable_fields: SPELLS_SORT_FIELDS,
+                tie_order: None,
+            };
+            let page = list.page(db, &query, where_clause)?;
             Ok(Json(page.into_json("spells")))
         })
         .await

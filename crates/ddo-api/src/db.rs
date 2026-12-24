@@ -10,6 +10,8 @@ use rusqlite::{Connection, Params, Row};
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, HashMap};
 
+mod word_search;
+
 pub(crate) fn json_rows<P: Params>(db: &Connection, sql: &str, params: P) -> Result<Vec<Value>, ApiError> {
     let mut statement = db.prepare_cached(sql)?;
     let column_names: Vec<String> = statement.column_names().into_iter().map(str::to_string).collect();
@@ -193,10 +195,6 @@ pub(crate) fn convert_to_booleans(row: &mut Value, flag_columns: &[&str]) {
     }
 }
 
-pub(crate) fn substring_like_pattern(search_text: &str) -> String {
-    format!("%{}%", like_escaped_text(search_text.trim()))
-}
-
 pub(crate) fn like_escaped_text(text: &str) -> String {
     text.chars().flat_map(|c| if matches!(c, '%' | '_' | '\\') { vec!['\\', c] } else { vec![c] }).collect()
 }
@@ -241,10 +239,42 @@ pub(crate) fn paged_rows_with_filter(
     name_column: &str,
     default_order: &str,
     sortable_fields: &[(&str, &str)],
-    mut where_clause: WhereClause,
+    where_clause: WhereClause,
 ) -> Result<ListPage, ApiError> {
-    where_clause.add_name_search(query.q.as_deref(), name_column);
-    paged_query(db, "*", &format!("({select_sql}) listed"), query, default_order, sortable_fields, &where_clause)
+    let list = NamedRows {
+        columns: "*",
+        tables: &format!("({select_sql}) listed"),
+        name_column,
+        default_order,
+        sortable_fields,
+        tie_order: None,
+    };
+    list.page(db, query, where_clause)
+}
+
+pub(crate) struct NamedRows<'a> {
+    pub columns: &'a str,
+    pub tables: &'a str,
+    pub name_column: &'a str,
+    pub default_order: &'a str,
+    pub sortable_fields: &'a [(&'a str, &'a str)],
+    pub tie_order: Option<&'a str>,
+}
+
+impl NamedRows<'_> {
+    pub(crate) fn page(
+        &self,
+        db: &Connection,
+        query: &ListQuery,
+        mut where_clause: WhereClause,
+    ) -> Result<ListPage, ApiError> {
+        let search_order = where_clause.add_name_search(db, query.q.as_deref(), self.tables, self.name_column)?;
+        let mut order_sql = sort_order(&query.sort, self.sortable_fields, &search_order.then(self.default_order))?;
+        if let Some(tie_order) = self.tie_order {
+            order_sql = format!("{order_sql}, {tie_order}");
+        }
+        paged_query_ordered(db, self.columns, self.tables, query, &order_sql, &where_clause)
+    }
 }
 
 pub(crate) fn paged_query(
@@ -260,7 +290,7 @@ pub(crate) fn paged_query(
     paged_query_ordered(db, columns, tables, query, &order_sql, where_clause)
 }
 
-pub(crate) fn paged_query_ordered(
+fn paged_query_ordered(
     db: &Connection,
     columns: &str,
     tables: &str,
@@ -366,9 +396,15 @@ pub(crate) fn paged_stances_for(
     query: &ListQuery,
     sortable_fields: &[(&str, &str)],
 ) -> Result<ListPage, ApiError> {
-    let mut where_clause = stance_filter(owner_kind, owner_id);
-    where_clause.add_name_search(query.q.as_deref(), "name");
-    let mut page = paged_query(db, STANCE_COLUMNS, "stances", query, "sort_order", sortable_fields, &where_clause)?;
+    let list = NamedRows {
+        columns: STANCE_COLUMNS,
+        tables: "stances",
+        name_column: "name",
+        default_order: "sort_order",
+        sortable_fields,
+        tie_order: None,
+    };
+    let mut page = list.page(db, query, stance_filter(owner_kind, owner_id))?;
     for stance in &mut page.rows {
         attach_stance_children(db, stance)?;
     }
@@ -893,12 +929,6 @@ impl WhereClause {
             }
         } else {
             self.add_bound_list_condition(any_condition, values.iter().cloned());
-        }
-    }
-
-    pub(crate) fn add_name_search(&mut self, search_text: Option<&str>, name_column: &str) {
-        if let Some(search_text) = search_text.filter(|search_text| !search_text.trim().is_empty()) {
-            self.add_bound_condition(&format!("{name_column} LIKE ? ESCAPE '\\'"), substring_like_pattern(search_text));
         }
     }
 

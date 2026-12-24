@@ -322,15 +322,9 @@ impl ChoiceMatches {
 
 const CHOICE_ORDER: &[&str] = &["min_level", "name", "kind", "slug", "option_set_slug", "position"];
 
-pub(in crate::routes::v1) fn choice_list_order(
-    query: &crate::query::ListQuery,
-    kind: ChoiceKind,
-    fields: &[(&str, &str)],
-    default: &str,
-) -> Result<String, ApiError> {
-    let mut order = crate::query::sort_order(&query.sort, fields, default)?;
-    for field in CHOICE_ORDER {
-        let column = match (kind, *field) {
+pub(in crate::routes::v1) fn choice_tie_order(kind: ChoiceKind) -> String {
+    let columns = CHOICE_ORDER.iter().filter_map(|field| {
+        Some(match (kind, *field) {
             (ChoiceKind::Augment, "min_level") => "a.min_level",
             (ChoiceKind::Augment, "name") => "a.name",
             (ChoiceKind::Augment, "slug") => "a.slug",
@@ -338,11 +332,10 @@ pub(in crate::routes::v1) fn choice_list_order(
             (ChoiceKind::Option, "name") => "o.name",
             (ChoiceKind::Option, "option_set_slug") => "s.slug",
             (ChoiceKind::Option, "position") => "o.option_order",
-            _ => continue,
-        };
-        order.push_str(&format!(",({column}) IS NULL,{column}"));
-    }
-    Ok(order)
+            _ => return None,
+        })
+    });
+    columns.map(|column| format!("({column}) IS NULL,{column}")).collect::<Vec<_>>().join(",")
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

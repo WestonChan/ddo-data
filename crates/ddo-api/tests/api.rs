@@ -2,6 +2,7 @@ use common::{fixture_db_path_with_data_edits, input_file};
 
 mod common;
 mod costs;
+mod search;
 
 use axum::body::Body;
 use axum::http::{header, StatusCode};
@@ -5050,10 +5051,13 @@ async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() 
                 "Case-insensitive own-name, alias or granted-stat substring; without sort, own-name matches rank before alias and stat matches."
             }
             "/v1/augment-slot-types" => {
-                "Case-insensitive substring of the socket's display `label`; \
-                surrounding whitespace is trimmed and blank applies no search."
+                "Words to find in the socket's display `label`, in any order, ignoring case and punctuation, at most 20; \
+                 without `sort`, exact names come first, then names starting with the text."
             }
-            _ => "Case-insensitive name substring after trimming; blank applies no search.",
+            _ => {
+                "Words to find in the name, in any order, ignoring case and punctuation, at most 20; \
+                 without `sort`, exact names come first, then names starting with the text."
+            }
         };
         assert_eq!(search_description, expected_search_description, "{path}");
         let sort = params.iter().find(|param| param["name"] == "sort").unwrap();

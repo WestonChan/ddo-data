@@ -57,8 +57,10 @@ pub(crate) use vocabularies::ValueVocabulary;
                        `attack_ability_match`, `damage_ability_match`, `socket_match` and `crafting_system_match` accept \
                        `any` (default) or `all`; `slot_match`, `category_match` and `material_match` return 400 \
                        because an item has one slot, category and material. Filter vocabulary counts exclude legacy items \
-                       and are independent of active item filters. `q` matches a case-insensitive name substring unless \
-                       a route says otherwise. `limit` defaults to 100 and clamps to 1–10000, or 50 for full item, effect and set views; `offset` defaults to zero \
+                       and are independent of active item filters. `q` finds the rows whose name \
+                       holds every typed word, in any order and also inside a longer word, unless a route says otherwise. Case and \
+                       punctuation are ignored, and a text without a letter or digit applies no search. Without `sort`, an exact \
+                       name comes first, then names starting with the text, then the list's usual order. `q` takes at most 20 different words; more return 400. `limit` defaults to 100 and clamps to 1–10000, or 50 for full item, effect and set views; `offset` defaults to zero \
                        and clamps to nonnegative values; `total` counts before paging. Repeat `sort` keys in priority \
                        order and prefix `-` for descending; nulls sort last in either direction. Each route lists its \
                        sort fields, and invalid or unknown query keys return 400 naming the bad key and accepted keys. \

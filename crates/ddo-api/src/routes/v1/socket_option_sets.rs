@@ -1,8 +1,8 @@
 use super::crafting::crafting_entries;
 use super::items::matching::declare_choice_filters;
 use crate::db::{
-    effects_via, grouped_rows, json_row, json_rows, modifiers_for_owners, paged_query, paged_query_ordered,
-    sockets_by_id, sql_integer_list, WhereClause,
+    effects_via, grouped_rows, json_row, json_rows, modifiers_for_owners, sockets_by_id, sql_integer_list, NamedRows,
+    WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -59,9 +59,8 @@ pub(super) fn option_page(
     item_ids: &[i64],
     matches: &super::items::matching::ItemMatches,
 ) -> Result<crate::db::ListPage, ApiError> {
-    use super::items::slot_choices::{choice_list_order, ChoiceKind};
+    use super::items::slot_choices::{choice_tie_order, ChoiceKind};
     let mut conditions = WhereClause::default();
-    conditions.add_name_search(query.q.as_deref(), "o.name");
     conditions.add_condition(&format!("o.id IN ({choices})"));
     if !item_ids.is_empty() {
         conditions.add_condition(&format!(
@@ -73,20 +72,16 @@ pub(super) fn option_page(
     if matches.active() {
         conditions.add_condition(&row_matches.condition(ChoiceKind::Option, "o.id"));
     }
-    let order = choice_list_order(
-        query,
-        ChoiceKind::Option,
-        OPTIONS_SORT_FIELDS,
-        "o.min_level IS NULL,o.min_level,o.name,s.slug,o.option_order",
-    )?;
-    let mut page = paged_query_ordered(
-        db,
-        "o.id,o.option_order AS position,s.slug AS option_set_slug,s.name AS option_set_name,t.label AS slot",
-        "socket_options o JOIN socket_option_sets s ON s.id=o.set_id JOIN augment_slot_types t ON t.id=s.slot_id",
-        query,
-        &order,
-        &conditions,
-    )?;
+    let list = NamedRows {
+        columns: "o.id,o.option_order AS position,s.slug AS option_set_slug,s.name AS option_set_name,t.label AS slot",
+        tables:
+            "socket_options o JOIN socket_option_sets s ON s.id=o.set_id JOIN augment_slot_types t ON t.id=s.slot_id",
+        name_column: "o.name",
+        default_order: "o.min_level IS NULL,o.min_level,o.name,s.slug,o.option_order",
+        sortable_fields: OPTIONS_SORT_FIELDS,
+        tie_order: Some(&choice_tie_order(ChoiceKind::Option)),
+    };
+    let mut page = list.page(db, query, conditions)?;
     let ids = page.rows.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
     let prices = OptionPrices::from_db(db, &ids)?;
     let mut options = options_where(db, "o.id", &ids)?
@@ -257,22 +252,18 @@ async fn socket_option_sets(
             let filters = filters.validated(db)?;
 
             let mut conditions = WhereClause::default();
-            conditions.add_name_search(query.q.as_deref(), "s.name");
             if let Some(label) = filters.slot {
                 conditions.add_bound_condition("t.label=?", label);
             }
-            Ok(Json(
-                paged_query(
-                    db,
-                    SET_COLUMNS,
-                    "socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id",
-                    &query,
-                    "s.name,s.variant,s.slug",
-                    SET_SORT_FIELDS,
-                    &conditions,
-                )?
-                .into_json("socket_option_sets"),
-            ))
+            let list = NamedRows {
+                columns: SET_COLUMNS,
+                tables: "socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id",
+                name_column: "s.name",
+                default_order: "s.name,s.variant,s.slug",
+                sortable_fields: SET_SORT_FIELDS,
+                tie_order: None,
+            };
+            Ok(Json(list.page(db, &query, conditions)?.into_json("socket_option_sets")))
         })
         .await
 }

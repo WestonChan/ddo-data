@@ -1,7 +1,7 @@
 use super::vocabularies::VocabularySource;
 use crate::db::{
     attack_for, bonuses_via, convert_to_booleans, dcs_for, json_row, json_rows, modifiers_for, notes_for_owners,
-    paged_query, requirements_for, stances_for, WhereClause,
+    requirements_for, stances_for, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -92,7 +92,6 @@ async fn feats(
         .read_db(move |db| {
             let filters = filters.validated(db)?;
             let mut where_clause = WhereClause::default();
-            where_clause.add_name_search(query.q.as_deref(), "f.name");
             if let Some(source) = &filters.source {
                 where_clause.add_bound_condition("f.source_kind = ?", source.clone());
             }
@@ -105,15 +104,15 @@ async fn feats(
             if let Some(acquire) = &filters.acquire {
                 where_clause.add_bound_condition("f.acquire = ?", acquire.clone());
             }
-            let mut page = paged_query(
-                db,
-                FEAT_COLUMNS,
-                FEAT_TABLES,
-                &query,
-                "f.name, f.source_kind, f.slug",
-                FEATS_SORT_FIELDS,
-                &where_clause,
-            )?;
+            let list = NamedRows {
+                columns: FEAT_COLUMNS,
+                tables: FEAT_TABLES,
+                name_column: "f.name",
+                default_order: "f.name, f.source_kind, f.slug",
+                sortable_fields: FEATS_SORT_FIELDS,
+                tie_order: None,
+            };
+            let mut page = list.page(db, &query, where_clause)?;
             for feat in &mut page.rows {
                 convert_to_booleans(feat, &["auto_acquire_ignores_requirements"]);
                 let feat_id = feat["id"].as_i64().unwrap_or(0);

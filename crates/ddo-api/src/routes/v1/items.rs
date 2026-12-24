@@ -14,6 +14,7 @@ use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
 use crate::query::{
     declare_list_parameters, declare_query_parameters, repeated_key_values, ApiQuery, EntityFilter, EFFECT_NAME_SEARCH,
+    NAME_SEARCH,
 };
 use crate::state::AppState;
 use axum::extract::State;
@@ -633,10 +634,7 @@ declare_list_parameters!(
     AugmentSlotTypesParameters,
     AUGMENT_SLOT_TYPES_SORT_FIELDS,
     "`name` sorts by the display `label`.",
-    Some(
-        "Case-insensitive substring of the socket's display `label`; \
-         surrounding whitespace is trimmed and blank applies no search."
-    )
+    NAME_SEARCH.within("the socket's display `label`")
 );
 
 #[utoipa::path(

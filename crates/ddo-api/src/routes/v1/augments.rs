@@ -1,11 +1,11 @@
 use super::crafting::crafting_recipes_yielding_many;
 use super::items::matching::{declare_choice_filters, ItemMatches};
-use super::items::slot_choices::{augment_socket_choices, choice_list_order, slot_ids_for_labels, ChoiceKind};
+use super::items::slot_choices::{augment_socket_choices, choice_tie_order, slot_ids_for_labels, ChoiceKind};
 use super::quests::{adventure_packs_dropping_via, quests_dropping_via, sources_via};
 use super::vocabularies::VocabularySource;
 use crate::db::{
     convert_to_booleans, effects_via, grouped_rows, json_row, json_rows, modifiers_for, notes_for_owners,
-    paged_query_ordered, sockets_by_id, sql_integer_list, WhereClause,
+    sockets_by_id, sql_integer_list, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -165,13 +165,19 @@ pub(super) fn augment_page(
     mut conditions: WhereClause,
     matches: &ItemMatches,
 ) -> Result<Value, ApiError> {
-    conditions.add_name_search(query.q.as_deref(), "a.name");
     let row_matches = matches.choices_for_rows();
     if matches.active() {
         conditions.add_condition(&row_matches.condition(ChoiceKind::Augment, "a.id"));
     }
-    let order = choice_list_order(query, ChoiceKind::Augment, AUGMENTS_SORT_FIELDS, "a.name,a.min_level,a.slug")?;
-    let mut page = paged_query_ordered(db, AUGMENT_COLUMNS, "augments a", query, &order, &conditions)?;
+    let list = NamedRows {
+        columns: AUGMENT_COLUMNS,
+        tables: "augments a",
+        name_column: "a.name",
+        default_order: "a.name,a.min_level,a.slug",
+        sortable_fields: AUGMENTS_SORT_FIELDS,
+        tie_order: Some(&choice_tie_order(ChoiceKind::Augment)),
+    };
+    let mut page = list.page(db, query, conditions)?;
     attach_augment_collections(db, &mut page.rows)?;
     row_matches.attach(ChoiceKind::Augment, &mut page.rows, matches.active());
     Ok(page.into_json("augments"))
