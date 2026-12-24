@@ -14,13 +14,14 @@ same versioned API.
 
 ## Crates
 
-This is a Cargo workspace with three crates.
+This is a Cargo workspace with four crates.
 
 | Crate | Role |
 |---|---|
 | `ddo-model` | The DDO Tools database schema as Rust types: row structs, closed-vocabulary enums, DDL, and the dataset version. No I/O. |
 | `ddo-etl` | Parses DDOBuilderV2's XML data files into that schema and writes SQLite. Runs offline as a build step. |
 | `ddo-api` | Axum server exposing the SQLite read-only as a versioned public API with an OpenAPI spec. |
+| `ddo-browser` | The same API compiled for a web browser, answering from a downloaded database ([docs/browser-api.md](docs/browser-api.md)). |
 
 Every bonus carries a bonus type, from the buff or effect, its ItemBuffs.xml definition, or a
 correction: the ETL refuses to write an untyped one and the schema declares `bonuses.bonus_type_id`

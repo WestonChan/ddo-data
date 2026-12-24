@@ -33,3 +33,7 @@ The report and per-check logs are written under `target/verification/` by defaul
 This keeps the standard Cargo test harness and the full workspace suite. `cargo-nextest` uses one process per test, which would rebuild process-local `OnceLock` fixtures, so changing runners needs a separate representative benchmark. The batch runner already removes repeated fixture setup without that change.
 
 A local comparison of the same eight API guards on 2026-12-05 took 12.87 seconds in eight separate test processes and 3.46 seconds in one batch (73% less time). This measures fixture reuse in that sample, not the whole workspace suite; compile time and the selected guards affect the result.
+
+## The browser build
+
+`cargo xtask browser-api` compiles the API for a web browser, packs it with a trimmed database and compares every documented route with the server. What it publishes, what it needs and how to read a failure is in [`docs/browser-api.md`](browser-api.md).
