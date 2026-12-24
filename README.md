@@ -72,7 +72,7 @@ The [development guide](docs/development.md) covers a local API that rebuilds da
 `Cache-Control: public, max-age=0, must-revalidate`, and an `X-Dataset-Version` header naming the
 DDOBuilderV2 commit, so a browser checks its copy with `If-None-Match` on every use and gets a 304
 until a deploy changes the API or the data. Vercel's shared cache may keep the response for a day,
-then show it for up to seven more while it refreshes. Errors and
+then show it for up to seven more while it refreshes, and every deploy clears it. Errors and
 `/v1/version` are never stored there. Responses are gzip/brotli compressed, CORS allows any origin
 for `GET`, and requests are limited to a burst of 100 followed by five per second per IP. For bulk access
 download the whole database once from `/v1/dump.sqlite` rather than paging the list endpoints.
@@ -108,10 +108,15 @@ and the icon tree, checks row-count floors, keeps the database as a workflow art
 `flyctl deploy --remote-only` with the `Dockerfile` (a prebuilt binary, the database and the icons
 copied into a slim Debian image; nothing compiles on Fly). The database is baked into the image, so
 every deploy is an immutable dataset and Fly's release history doubles as the dataset history.
-`fly.toml` suspends the machine between requests and resumes it on the next one.
+`fly.toml` suspends the machine between requests and resumes it on the next one. A second job then
+runs whether the first one deployed, had nothing to deploy or failed, unless the run was cancelled.
+When the live API answers, it deletes the answers Vercel's shared cache holds. When the API does not
+answer, it keeps them, since they still serve the site. The run fails when the answers were kept or
+Vercel did not accept the deletion.
 
 Setup, once: create the Fly app named in `fly.toml`, then `fly tokens create deploy -x 999999h`
-and store the result as the `FLY_API_TOKEN` repository secret.
+and store the result as the `FLY_API_TOKEN` repository secret. Create a Vercel access token limited
+to the `ddo-tools` project and store it as the `VERCEL_CACHE_TOKEN` repository secret.
 
 ## Credits
 

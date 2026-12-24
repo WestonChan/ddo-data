@@ -1,8 +1,12 @@
 # Build the dataset from the data files and deploy the API image to Fly.io.
 #
 # Runs on every push to main and on demand. Skips the deploy when the live API already
-# serves both this commit and the data files' recorded dataset. Needs one repository secret:
-# FLY_API_TOKEN, a deploy token scoped to the app (`fly tokens create deploy -x 999999h`).
+# serves both this commit and the data files' recorded dataset. A second job runs
+# however the first one ended, unless the run was cancelled. It clears Vercel's shared cache when
+# the live API answers, and keeps the stored answers and fails when it does not. Needs two
+# repository secrets: FLY_API_TOKEN, a deploy token scoped to the app
+# (`fly tokens create deploy -x 999999h`), and VERCEL_CACHE_TOKEN, a Vercel access token scoped
+# to the ddo-tools project.
 name: Deploy
 
 on:
@@ -150,3 +154,44 @@ jobs:
             sleep 10
           done
           echo "live API still serves data $live_data at code $live_code" && exit 1
+
+  clear-shared-cache:
+    needs: build-and-deploy
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete every stored answer at Vercel
+        run: |
+          if [ -z "$VERCEL_CACHE_TOKEN" ]; then
+            echo "The VERCEL_CACHE_TOKEN secret is not set, so ddo-tools.com can keep showing the old data." >&2
+            exit 1
+          fi
+          final_answer() {
+            curl --silent --show-error --max-time 30 --retry 3 \
+              --write-out '\nstatus %{http_code}, curl exit code %{exitcode}' "$@" || true
+          }
+          is_successful() {
+            [ "${1##*$'\n'}" = "status 200, curl exit code 0" ]
+          }
+
+          live_answer=$(final_answer --retry-all-errors "$LIVE_API/v1/version")
+          echo "$live_answer"
+          if ! is_successful "$live_answer"; then
+            echo "The live API is not answering, so the answers stored at Vercel were kept and still serve ddo-tools.com." >&2
+            echo "Get the API answering first, with a rollback on Fly if a commit broke it. Then push the fix if a commit was the cause; otherwise re-run the failed jobs or run the Deploy workflow on main." >&2
+            exit 1
+          fi
+
+          clear_answer=$(final_answer \
+            --header "Authorization: Bearer $VERCEL_CACHE_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data '{"tags":["game-data"]}' \
+            "$VERCEL_API/v1/edge-cache/dangerously-delete-by-tags?projectIdOrName=ddo-tools")
+          echo "$clear_answer"
+          if ! is_successful "$clear_answer"; then
+            echo "Vercel did not accept the deletion, so ddo-tools.com can keep showing the old data." >&2
+            exit 1
+          fi
+        env:
+          VERCEL_API: https://api.vercel.com
+          VERCEL_CACHE_TOKEN: ${{ secrets.VERCEL_CACHE_TOKEN }}
