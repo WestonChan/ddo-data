@@ -1,5 +1,10 @@
 use crate::error::ApiError;
 use crate::query::{sort_order, ListQuery};
+pub use ddo_model::bonus_type_wording::{bonus_type_line_word, BonusTypeWording};
+use ddo_model::effect_line::{
+    effect_line_tables_sql, text_with_single_spaces, EffectLine, EffectLineAmounts, EFFECT_LINE_AMOUNTS_AND_TYPES_SQL,
+    EFFECT_LINE_NAMES_SQL,
+};
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, Params, Row};
 use serde_json::{Map, Value};
@@ -468,10 +473,6 @@ fn line_notes_for_owners(
     Ok(by_line)
 }
 
-const EFFECT_LINE_NAMES_SQL: &str = "COALESCE(a.name, e.name) AS name,
-    COALESCE(a.verbose_name_template, e.verbose_name_template, '%b1 ' || e.name || ' +{1}') AS verbose_name_template,
-    COALESCE(a.omits_bonus_type, e.omits_bonus_type) AS omits_bonus_type";
-
 pub(crate) fn bonuses_via(
     db: &Connection,
     junction_table: &str,
@@ -567,25 +568,14 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
         "SELECT j.{owner_column} AS owner_id, j.sort_order, e.id AS effect_id, e.slug AS effect_slug, {EFFECT_LINE_NAMES_SQL},
                 j.alias,
                 e.set_bonus_line_template, e.description_template, j.value, j.value2,
-                COALESCE(j.value, e.default_value,
-                    (SELECT MIN(eb.constant) FROM effect_bonuses eb
-                      WHERE eb.effect_id = e.id AND eb.amount_from = 0
-                     HAVING COUNT(*) > 0 AND COUNT(eb.constant) = COUNT(*)
-                        AND COUNT(DISTINCT eb.constant) = 1)) AS template_value,
-                COALESCE(j.value2, e.default_value2) AS template_value2,
+                {EFFECT_LINE_AMOUNTS_AND_TYPES_SQL},
                 link_type.name AS template_bonus_type,
-                home_type.name AS home_bonus_type,
-                COALESCE(link_type.name, home_type.name, fixed_type.name) AS bonus_type,
                 tg.name AS tier_group, e.tier AS tier_rank,
                 s.name AS stat, s.category AS stat_category,
                 stat_type.name AS stat_bonus_type, ob.amount AS stat_value,
                 ob.amount_source, ob.scale, g.id AS group_id, g.name AS group_name, g.slug AS group_slug
-           FROM {junction_table} j JOIN effects e ON e.id = j.effect_id
-           LEFT JOIN effect_aliases a ON a.effect_id = j.effect_id AND a.name = j.alias
+           FROM {effect_line_tables}
            LEFT JOIN effect_tier_groups tg ON tg.id = e.tier_group_id
-           LEFT JOIN bonus_types link_type ON link_type.id = j.bonus_type_id
-           LEFT JOIN bonus_types home_type ON home_type.id = e.home_bonus_type_id
-           LEFT JOIN ({fixed_types}) fixed_type ON fixed_type.effect_id = e.id
            LEFT JOIN (SELECT * FROM owner_bonuses filtered_bonus
                        WHERE filtered_bonus.owner_kind = '{owner_kind}' AND {bonus_owner_condition}) ob
                 ON ob.owner_id = j.{owner_column}
@@ -595,7 +585,7 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
            LEFT JOIN bonus_types stat_type ON stat_type.id = ob.bonus_type_id
           WHERE {owner_condition}
           ORDER BY j.{owner_column}, j.sort_order, ob.effect_bonus_order, ob.group_member_order",
-        fixed_types = ddo_model::bonus_type_wording::FIXED_EFFECT_BONUS_TYPES_SQL,
+        effect_line_tables = effect_line_tables_sql(junction_table),
     );
     let rows = json_rows(db, &sql, selector_params)?;
     let owner_ids = rows.iter().filter_map(|row| row["owner_id"].as_i64()).collect::<std::collections::BTreeSet<_>>();
@@ -668,21 +658,16 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
     Ok(by_owner)
 }
 
+fn effect_line_amounts(row: &Value) -> EffectLineAmounts {
+    EffectLineAmounts { first: row["template_value"].as_i64(), second: row["template_value2"].as_i64() }
+}
+
+fn linked_or_line_bonus_type(row: &Value) -> &str {
+    row["template_bonus_type"].as_str().or_else(|| row["bonus_type"].as_str()).unwrap_or("")
+}
+
 fn render_effect_template(template: &str, row: &Value) -> String {
-    let value = row["template_value"].as_i64();
-    let value2 = row["template_value2"].as_i64();
-    let signed_value = value.map(|number| format!("{number:+}")).unwrap_or_default();
-    let signed_value2 = value2.map(|number| format!("{number:+}")).unwrap_or_default();
-    let negative_value = value.map(|number| format!("-{}", number.unsigned_abs())).unwrap_or_default();
-    let negative_value2 = value2.map(|number| format!("-{}", number.unsigned_abs())).unwrap_or_default();
-    template
-        .replace("+{1}", &signed_value)
-        .replace("+{2}", &signed_value2)
-        .replace("-{1}", &negative_value)
-        .replace("-{2}", &negative_value2)
-        .replace("{1}", &value.map(|number| number.to_string()).unwrap_or_default())
-        .replace("{2}", &value2.map(|number| number.to_string()).unwrap_or_default())
-        .replace("%b1", row["template_bonus_type"].as_str().or_else(|| row["bonus_type"].as_str()).unwrap_or(""))
+    effect_line_amounts(row).fill_template(template, linked_or_line_bonus_type(row))
 }
 
 fn render_description_template(template: &str, row: &Value) -> String {
@@ -727,70 +712,16 @@ fn render_description_template(template: &str, row: &Value) -> String {
     render_effect_template(&signed_template, row)
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum BonusTypeWording {
-    Enchantment,
-    SetBonus,
-}
-
-pub fn bonus_type_line_word<'a>(
-    bonus_type: &'a str,
-    home_type: Option<&str>,
-    wording: BonusTypeWording,
-) -> Option<&'a str> {
-    if wording == BonusTypeWording::SetBonus {
-        Some(bonus_type)
-    } else if home_type == Some(bonus_type)
-        || ddo_model::enums::BonusType::parse(bonus_type).is_some_and(ddo_model::bonus_type_wording::is_always_unnamed)
-    {
-        None
-    } else if bonus_type == "Insight" {
-        Some("Insightful")
-    } else {
-        Some(bonus_type)
-    }
-}
-
 fn render_verbose_name(row: &Value) -> String {
-    let template = row["verbose_name_template"].as_str().unwrap_or("");
-    let mut rendered_row = row.clone();
-    let bonus_type = row["bonus_type"].as_str().unwrap_or("");
-    let visible_type =
-        bonus_type_line_word(bonus_type, row["home_bonus_type"].as_str(), BonusTypeWording::Enchantment).unwrap_or("");
-    rendered_row["template_bonus_type"] = Value::String(visible_type.to_string());
-    let name = row["name"].as_str().unwrap_or("");
-    let template = if !template.contains("{1}")
-        && !template.contains("{2}")
-        && !template.contains("%b1")
-        && row["template_value"].is_number()
-    {
-        name
-    } else {
-        template
-    };
-    let explicit_prefix = template
-        .trim_start()
-        .strip_prefix("%b1")
-        .filter(|suffix| suffix.is_empty() || suffix.starts_with(char::is_whitespace));
-    let template = explicit_prefix.map_or(template, str::trim_start);
-    let rendered = render_effect_template(template, &rendered_row).split_whitespace().collect::<Vec<_>>().join(" ");
-    if explicit_prefix.is_some() || (row["omits_bonus_type"] != 1 && !template.contains("%b1")) {
-        type_prefixed_line(rendered, visible_type)
-    } else {
-        rendered
+    EffectLine {
+        name: row["name"].as_str().unwrap_or(""),
+        verbose_name_template: row["verbose_name_template"].as_str().unwrap_or(""),
+        omits_bonus_type: row["omits_bonus_type"] == 1,
+        amounts: effect_line_amounts(row),
+        bonus_type: row["bonus_type"].as_str().unwrap_or(""),
+        home_bonus_type: row["home_bonus_type"].as_str(),
     }
-}
-
-fn type_prefixed_line(line: String, bonus_type: &str) -> String {
-    let starts_with_type = line.get(..bonus_type.len()).is_some_and(|prefix| prefix.eq_ignore_ascii_case(bonus_type))
-        && line[bonus_type.len()..].chars().next().is_none_or(|next| !next.is_alphanumeric() && next != '_');
-    if bonus_type.is_empty() || starts_with_type {
-        line
-    } else if line.is_empty() {
-        bonus_type.to_string()
-    } else {
-        format!("{bonus_type} {line}")
-    }
+    .verbose_name()
 }
 
 fn render_set_bonus_line(row: &Value) -> String {
@@ -805,14 +736,13 @@ fn render_set_bonus_line(row: &Value) -> String {
         };
         format!("+{{1}}{unit} %b1 Bonus to {}", row["name"].as_str().unwrap_or(""))
     });
-    let mut rendered_row = row.clone();
-    let bonus_type = row["template_bonus_type"].as_str().or_else(|| row["bonus_type"].as_str()).unwrap_or("");
-    rendered_row["template_bonus_type"] = Value::String(
-        bonus_type_line_word(bonus_type, row["home_bonus_type"].as_str(), BonusTypeWording::SetBonus)
-            .unwrap_or("")
-            .to_string(),
-    );
-    render_effect_template(&template, &rendered_row).split_whitespace().collect::<Vec<_>>().join(" ")
+    let bonus_type = bonus_type_line_word(
+        linked_or_line_bonus_type(row),
+        row["home_bonus_type"].as_str(),
+        BonusTypeWording::SetBonus,
+    )
+    .unwrap_or("");
+    text_with_single_spaces(&effect_line_amounts(row).fill_template(&template, bonus_type))
 }
 
 #[cfg(test)]

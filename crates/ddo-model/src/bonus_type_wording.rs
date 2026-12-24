@@ -70,6 +70,28 @@ pub fn home_declaration_error(bonus_type: BonusType) -> Option<String> {
         .then(|| format!("home_bonus_type {:?} is always unnamed and must not be declared", bonus_type.name()))
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum BonusTypeWording {
+    Enchantment,
+    SetBonus,
+}
+
+pub fn bonus_type_line_word<'a>(
+    bonus_type: &'a str,
+    home_type: Option<&str>,
+    wording: BonusTypeWording,
+) -> Option<&'a str> {
+    if wording == BonusTypeWording::SetBonus {
+        Some(bonus_type)
+    } else if home_type == Some(bonus_type) || BonusType::parse(bonus_type).is_some_and(is_always_unnamed) {
+        None
+    } else if bonus_type == "Insight" {
+        Some("Insightful")
+    } else {
+        Some(bonus_type)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
