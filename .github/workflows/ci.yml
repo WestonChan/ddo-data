@@ -26,6 +26,7 @@ jobs:
         package: [ddo-api, ddo-etl]
     env: &test-profile
       CARGO_PROFILE_DEV_OPT_LEVEL: 2
+      CARGO_PROFILE_DEV_DEBUG: 0
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
