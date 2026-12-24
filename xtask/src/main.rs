@@ -11,7 +11,7 @@ use std::process::{Command, Output, Stdio};
 use std::time::Instant;
 use walkdir::WalkDir;
 use xtask::api_validation::validate_api;
-use xtask::browser_api::write_trimmed_database;
+use xtask::browser_api::{write_proven_pair, write_trimmed_database};
 use xtask::golden_refresh::{golden_merge_changes, golden_sample, merge_golden, SampleRequest};
 use xtask::integrity::{integrity_report, IntegrityOptions};
 use xtask::response_examples::{write_response_examples, write_v1_detail_snapshot, EXAMPLE_REQUESTS};
@@ -137,6 +137,17 @@ enum Task {
         #[arg(help = "JSON file containing items, augments or sets in golden entry shape")]
         file: PathBuf,
     },
+    #[command(
+        about = "Build the browser's API and database, compare their answers with the server's, and describe the pair"
+    )]
+    BrowserApi {
+        #[arg(long)]
+        db: PathBuf,
+        #[arg(long)]
+        api_commit: String,
+        #[arg(long, help = "Directory for the two files and latest.json; earlier ones in it are removed first")]
+        out: PathBuf,
+    },
     #[command(about = "Write the database the browser downloads: the served tables, without build times")]
     TrimDb {
         #[arg(long)]
@@ -242,6 +253,10 @@ fn main() -> Result<()> {
             let merged = merge_golden(old.clone(), incoming)?;
             std::fs::write(&golden_path, format!("{}\n", serde_json::to_string_pretty(&merged)?))?;
             println!("merged {} into {}\n{}", file.display(), golden_path.display(), changes.join("\n"));
+            Ok(())
+        }
+        Task::BrowserApi { db, api_commit, out } => {
+            println!("{}", write_proven_pair(&db, &api_commit, &out)?);
             Ok(())
         }
         Task::TrimDb { db, out } => write_trimmed_database(&db, &out),
