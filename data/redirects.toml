@@ -3588,18 +3588,6 @@ since = "2026-11-24"
 
 [[redirect]]
 kind = "socket-option-sets"
-from = "upgrade-tier-2-epic-brawling-gloves-level-20"
-to = "upgrade-tier-2-crystal-cove-epic-brawling-gloves-level-20"
-since = "2026-11-24"
-
-[[redirect]]
-kind = "socket-option-sets"
-from = "upgrade-tier-2-epic-brawling-gloves-level-24"
-to = "upgrade-tier-2-crystal-cove-epic-brawling-gloves-level-24"
-since = "2026-11-24"
-
-[[redirect]]
-kind = "socket-option-sets"
 from = "upgrade-tier-2-epic-brigands-cutlass-legacy-level-20"
 to = "upgrade-tier-2-crystal-cove-epic-brigands-cutlass-legacy-level-20"
 since = "2026-11-24"
@@ -3666,12 +3654,6 @@ since = "2026-11-24"
 
 [[redirect]]
 kind = "socket-option-sets"
-from = "upgrade-tier-2-epic-cutthroats-smallblade-level-24"
-to = "upgrade-tier-2-crystal-cove-epic-cutthroats-smallblade-level-24"
-since = "2026-11-24"
-
-[[redirect]]
-kind = "socket-option-sets"
 from = "upgrade-tier-2-epic-doused-club"
 to = "upgrade-tier-2-toee-epic-doused-club"
 since = "2026-11-24"
@@ -3686,12 +3668,6 @@ since = "2026-11-24"
 kind = "socket-option-sets"
 from = "upgrade-tier-2-epic-duelists-leathers-legacy-level-24"
 to = "upgrade-tier-2-crystal-cove-epic-duelists-leathers-legacy-level-24"
-since = "2026-11-24"
-
-[[redirect]]
-kind = "socket-option-sets"
-from = "upgrade-tier-2-epic-duelists-leathers-level-24"
-to = "upgrade-tier-2-crystal-cove-epic-duelists-leathers-level-24"
 since = "2026-11-24"
 
 [[redirect]]
@@ -4326,12 +4302,6 @@ since = "2026-11-24"
 
 [[redirect]]
 kind = "socket-option-sets"
-from = "upgrade-tier-3-epic-brawling-gloves-level-24"
-to = "upgrade-tier-3-crystal-cove-epic-brawling-gloves-level-24"
-since = "2026-11-24"
-
-[[redirect]]
-kind = "socket-option-sets"
 from = "upgrade-tier-3-epic-brigands-cutlass-legacy-level-20"
 to = "upgrade-tier-3-crystal-cove-epic-brigands-cutlass-legacy-level-20"
 since = "2026-11-24"
@@ -4386,12 +4356,6 @@ since = "2026-11-24"
 
 [[redirect]]
 kind = "socket-option-sets"
-from = "upgrade-tier-3-epic-cutthroats-smallblade-level-24"
-to = "upgrade-tier-3-crystal-cove-epic-cutthroats-smallblade-level-24"
-since = "2026-11-24"
-
-[[redirect]]
-kind = "socket-option-sets"
 from = "upgrade-tier-3-epic-duelists-leathers-legacy-level-20"
 to = "upgrade-tier-3-crystal-cove-epic-duelists-leathers-legacy-level-20"
 since = "2026-11-24"
@@ -4400,12 +4364,6 @@ since = "2026-11-24"
 kind = "socket-option-sets"
 from = "upgrade-tier-3-epic-duelists-leathers-legacy-level-24"
 to = "upgrade-tier-3-crystal-cove-epic-duelists-leathers-legacy-level-24"
-since = "2026-11-24"
-
-[[redirect]]
-kind = "socket-option-sets"
-from = "upgrade-tier-3-epic-duelists-leathers-level-24"
-to = "upgrade-tier-3-crystal-cove-epic-duelists-leathers-level-24"
 since = "2026-11-24"
 
 [[redirect]]
@@ -4460,18 +4418,6 @@ since = "2026-11-24"
 kind = "socket-option-sets"
 from = "upgrade-tier-3-epic-ornamented-dagger-legacy-level-24"
 to = "upgrade-tier-3-crystal-cove-epic-ornamented-dagger-legacy-level-24"
-since = "2026-11-24"
-
-[[redirect]]
-kind = "socket-option-sets"
-from = "upgrade-tier-3-epic-ornamented-dagger-level-20"
-to = "upgrade-tier-3-crystal-cove-epic-ornamented-dagger-level-20"
-since = "2026-11-24"
-
-[[redirect]]
-kind = "socket-option-sets"
-from = "upgrade-tier-3-epic-ornamented-dagger-level-24"
-to = "upgrade-tier-3-crystal-cove-epic-ornamented-dagger-level-24"
 since = "2026-11-24"
 
 [[redirect]]

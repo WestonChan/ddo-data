@@ -1267,7 +1267,6 @@ fn committed_verification_requests_cover_the_initial_review_cases() {
         ("Cutthroat's Smallblade (level 8)", "", "", None, 0),
         ("Cutthroat's Smallblade (level 12)", "", "", None, 0),
         ("Cutthroat's Smallblade (level 16)", "", "", None, 0),
-        ("Epic Cutthroat's Smallblade (level 24)", "", "", None, 0),
     ] {
         let requests = db
             .prepare(

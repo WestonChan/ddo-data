@@ -4,19 +4,30 @@ When pirates who prefer light blades in battle need armor, this is the kind
 of item they will put their money on- a lightweight vest of leather or hide
 that allows plenty of stylish movement in combat."""
 drop_location = "Treasure of Crystal Cove, Turn in 1250 Silver Doubloon 500 Golden Doubloon 40 Stolen Opal 800 Green Dragonshard at Euphonia's Barter Box"
-enhancement_bonus = 6
+enhancement_bonus = 7
 icon = "LightArmor_1b"
 item_category = "Armor"
 item_type = "Light"
-material = "Leather"
+material = "Spiritcraft Leather"
 minimum_level = 24
 slot = "Body"
 
 [[armor]]
 arcane_spell_failure = 10
-armor_bonus = 9
+armor_bonus = 8
 armor_type = "Light"
 max_dex_bonus = 20
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Duelist%27s_Leathers_(level_24)"
+read = "2026-12-23"
+note = "Revision 717383. The screenshot https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png shows a +7 Enhancement Bonus, Armor Bonus +15 with the enhancement included, Mobility, Balance +18, Accuracy +17, Dodge +11%, a Blue Augment Slot and Spiritcraft Leather, with no Nimbleness and no Upgradeable line."
+
+[[citation]]
+field = "armor"
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+note = "The screenshot shows Armor Bonus +15, which includes the +7 enhancement, so the armor bonus is 8 (Maetrim has 9)."
 
 [[effect]]
 name = "Feat: Mobility"
@@ -24,48 +35,107 @@ name = "Feat: Mobility"
 [[effect]]
 name = "Balance"
 bonus_type = "Competence"
-value = 15
-
-[[effect]]
-name = "Epic Nimbleness"
-bonus_type = "Stacking"
+value = 18
 
 [[effect]]
 name = "Dodge"
 bonus_type = "Enhancement"
-value = 8
+value = 11
 
 [[effect]]
 name = "Accuracy"
-alias = "Attack Bonus"
 bonus_type = "Competence"
-value = 3
+value = 17
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "enhancement_bonus"
+upstream = 6
+reason = "The current version's screenshot shows a +7 Enhancement Bonus; the upstream value is the legacy version's."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "material"
+upstream = "Leather"
+reason = "The current version's screenshot shows Spiritcraft Leather and takes precedence over the typed Leather."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "value"
+upstream = 15
+reason = "The current version's screenshot shows Balance +18."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+qualifier = "Balance / Competence"
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "value"
+upstream = 8
+reason = "The current version's screenshot shows Dodge +11%."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+qualifier = "Dodge / Enhancement"
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "value"
+upstream = 3
+reason = "The current version's screenshot shows Accuracy +17."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+qualifier = "Accuracy / Competence"
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "alias"
+upstream = "Attack Bonus"
+reason = "The current version's screenshot names the line Accuracy."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+qualifier = "Accuracy / Competence"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The current version's screenshot shows no Nimbleness line."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+qualifier = 'effect "Epic Nimbleness"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"
-field = "label"
-upstream = "upgrade: tier 2"
-reason = "This socket belongs to Dusty Old Treasure of Crystal Cove; the shared upstream label does not identify its system."
-url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
-read = "2026-11-04"
-qualifier = 'option "+5 Enhancement Bonus"'
+field = "remove"
+upstream = 0
+reason = "The current version's screenshot has no Upgradeable line; only the legacy version takes tier upgrades."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+qualifier = 'socket "upgrade: tier 2"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"
-field = "label"
-upstream = "upgrade: tier 3"
-reason = "This socket belongs to Dusty Old Treasure of Crystal Cove; the shared upstream label does not identify its system."
-url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
-read = "2026-11-04"
-qualifier = 'option "Dodge 10% and Adds a Blue augment slot"'
+field = "remove"
+upstream = 0
+reason = "The current version's screenshot has no Upgradeable line; only the legacy version takes tier upgrades."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+qualifier = 'socket "upgrade: tier 3"'
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "add"
+reason = "The current version's screenshot shows a Blue Augment Slot."
+url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
+read = "2026-12-23"
+qualifier = "blue"
 
 [[socket]]
-slot = "upgrade: tier 2 (crystal cove)"
-set = "Epic Duelist's Leathers (level 24)"
-
-[[socket]]
-slot = "upgrade: tier 3 (crystal cove)"
-set = "Epic Duelist's Leathers (level 24)"
+slot = "blue"
 
 [[source]]
 kind = "event"

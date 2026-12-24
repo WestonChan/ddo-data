@@ -1,5 +1,19 @@
 # V9 data files served changes
 
+## Six current Crystal Cove items follow their own screenshots (2026-12-23)
+
+This closes WestonChan/ddo-data#135. These items held their "(legacy)" twins' stats and upgrades.
+
+**What a consumer has to handle:**
+
+- **Epic Brawling Gloves (level 20) and (level 24):** Strength goes from 6 to 9 and from 7 to 11. Sneak Attack Bonus becomes Deception, 7 to hit and 11 damage at level 20, 9 and 13 at level 24. Both gain a green augment slot.
+- **Epic Ornamented Dagger (level 20) and (level 24):** the enhancement bonus goes from 5 to 6 and from 6 to 7, Spellcasting Implement from 15 to 20 and from 18 to 24, Concentration from 15 to 17 and from 17 to 18, and Potency from 48 to 73 and from 72 to 84. Both lose Efficient Metamagic - Maximize II and gain an orange augment slot. Level 20 gains Spell Lore +8%; at level 24, Spell Lore +10% replaces Spell Lore VII.
+- **Epic Cutthroat's Smallblade (level 24):** the enhancement bonus goes from 6 to 7, Doublestrike from 6 to 12, and Hide and Move Silently from 17 to 18. Bleeding 5 replaces Slicing and Bleed. It gains a red augment slot.
+- **Epic Duelist's Leathers (level 24):** the enhancement bonus goes from 6 to 7, the armor bonus from 9 to 8, Balance from 15 to 18, Dodge from 8 to 11, and Accuracy from 3 to 17, now under its own name instead of Attack Bonus. It loses Epic Nimbleness, gains a blue augment slot, and its material is Spiritcraft Leather.
+- **None of the six has a tier 2 or tier 3 upgrade any more.** Dusty Old Treasure of Crystal Cove goes from 244 to 232 recipes and from 30 to 24 items, and the six no longer match its item filter. Nine option sets that only these items used are gone, and their addresses answer 404.
+
+The legacy versions keep their stats, upgrades and recipes. No schema or response shape change.
+
 ## Way of the Sun Soul, Repair Systems and Radiant Glory follow the wiki (2026-12-23)
 
 This closes WestonChan/ddo-data#133.

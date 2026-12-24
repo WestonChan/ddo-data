@@ -5,13 +5,18 @@ A dagger set with precious gems, each of which are enchanted with spell-enhancin
 magic. Most likely it was seized from nobles by a band of pirates as part of
 their pillaging."""
 drop_location = "Treasure of Crystal Cove, Turn in various ingredients at Euphonia's Barter Box"
-enhancement_bonus = 5
+enhancement_bonus = 6
 icon = "Dagger_2d"
 item_category = "Weapon"
 item_type = "Dagger"
 material = "Steel"
 minimum_level = 20
 slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Ornamented_Dagger_(level_20)"
+read = "2026-12-23"
+note = "Revision 742547. The screenshot https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png shows Spellcasting Implement +20, +6 Enhancement Bonus, Concentration +17, Potency +73, Spell Lore +8%, Lesser Maximize and an Orange Augment Slot, with no Efficient Metamagic and no Upgradeable line."
 
 [[clickie]]
 name = "Lesser Maximize"
@@ -26,21 +31,22 @@ bypass = "Pierce"
 [[effect]]
 name = "Spellcasting Implement"
 bonus_type = "Implement"
-value = 15
+value = 20
 
 [[effect]]
 name = "Concentration"
 bonus_type = "Competence"
-value = 15
+value = 17
 
 [[effect]]
 name = "Potency"
 bonus_type = "Equipment"
-value = 48
+value = 73
 
 [[effect]]
-name = "Efficient Metamagic - Maximize II"
+name = "Spell Lore"
 bonus_type = "Equipment"
+value = 8
 
 [[modifier]]
 amount_type = "SLA"
@@ -54,30 +60,85 @@ effect_type = "ItemClickie"
 targets = ["Lesser Maximize"]
 
 [[ddobuilder_correction]]
-kind = "item_socket"
-field = "label"
-upstream = "upgrade: tier 2"
-reason = "This socket belongs to Dusty Old Treasure of Crystal Cove; the shared upstream label does not identify its system."
-url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
-read = "2026-11-04"
-qualifier = 'option "Adds Spell Lore III"'
+kind = "item"
+field = "enhancement_bonus"
+upstream = 5
+reason = "The current version's screenshot shows a +6 Enhancement Bonus; the upstream value is the legacy version's."
+url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png"
+read = "2026-12-23"
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "value"
+upstream = 15
+reason = "The current version's screenshot shows Concentration +17."
+url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png"
+read = "2026-12-23"
+qualifier = "Concentration / Competence"
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "add"
+reason = "The current version's screenshot shows Spell Lore +8%, an Equipment bonus."
+url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png"
+read = "2026-12-23"
+qualifier = "Spell Lore / Equipment"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 15
+reason = "The current version's screenshot shows Spellcasting Implement +20."
+url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png"
+read = "2026-12-23"
+qualifier = 'effect "Spellcasting Implement"'
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 48
+reason = "The current version's screenshot shows Potency +73."
+url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png"
+read = "2026-12-23"
+qualifier = 'effect "Potency"'
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The current version's screenshot shows no Efficient Metamagic line."
+url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png"
+read = "2026-12-23"
+qualifier = 'effect "Efficient Metamagic - Maximize II"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"
-field = "label"
-upstream = "upgrade: tier 3"
-reason = "This socket belongs to Dusty Old Treasure of Crystal Cove; the shared upstream label does not identify its system."
-url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
-read = "2026-11-04"
-qualifier = 'option "Potency 52 and a Yellow Augment slot"'
+field = "remove"
+upstream = 0
+reason = "The current version's screenshot has no Upgradeable line; only the legacy version takes tier upgrades."
+url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png"
+read = "2026-12-23"
+qualifier = 'socket "upgrade: tier 2"'
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "The current version's screenshot has no Upgradeable line; only the legacy version takes tier upgrades."
+url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png"
+read = "2026-12-23"
+qualifier = 'socket "upgrade: tier 3"'
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "add"
+reason = "The current version's screenshot shows an Orange Augment Slot."
+url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_20%29.png"
+read = "2026-12-23"
+qualifier = "orange"
 
 [[socket]]
-slot = "upgrade: tier 2 (crystal cove)"
-set = "Epic Ornamented Dagger (legacy) (level 20)"
-
-[[socket]]
-slot = "upgrade: tier 3 (crystal cove)"
-set = "Epic Ornamented Dagger (level 20)"
+slot = "orange"
 
 [[source]]
 kind = "event"

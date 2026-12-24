@@ -503,7 +503,7 @@ fn crafting_system_item_facts_match_the_recorded_table() {
         ("dinosaur-bone-crafting", 1, 1, 1, 0, 123),
         ("dragonscale-armor", 1, 1, 1, 0, 30),
         ("dragontouched-armor", 1, 1, 1, 0, 6),
-        ("dusty-old-treasure-of-crystal-cove", 1, 1, 1, 0, 30),
+        ("dusty-old-treasure-of-crystal-cove", 1, 1, 1, 0, 24),
         ("epic-crafting", 1, 1, 1, 0, 218),
         ("esoteric-table", 1, 1, 1, 0, 10),
         ("essence-crafting", 1, 1, 1, 0, 64),
@@ -586,9 +586,9 @@ fn crafting_system_item_facts_match_the_recorded_table() {
 fn authored_cost_lines_replace_equipment_placeholders() {
     let db = Connection::open(authored_db_built_once()).unwrap();
     for (table, expected) in [
-        ("crafting_recipes", 3763),
+        ("crafting_recipes", 3751),
         ("crafting_ingredients", 417),
-        ("crafting_recipe_ingredients", 7263),
+        ("crafting_recipe_ingredients", 7223),
         ("vendor_offer_costs", 647),
         ("item_lists", 4),
         ("item_list_members", 104),
@@ -612,7 +612,7 @@ fn authored_cost_lines_replace_equipment_placeholders() {
             .unwrap(),
         3
     );
-    for (column, expected) in [("ingredient_id", 6496), ("item_id", 754), ("item_list_id", 2), ("item_rule_id", 11)] {
+    for (column, expected) in [("ingredient_id", 6460), ("item_id", 750), ("item_list_id", 2), ("item_rule_id", 11)] {
         let count: i64 = db
             .query_row(
                 &format!("SELECT COUNT(*) FROM crafting_recipe_ingredients WHERE {column} IS NOT NULL"),
@@ -3909,7 +3909,7 @@ fn authored_upgrade_links_cover_every_system_whose_recipes_share_a_step() {
         .collect::<rusqlite::Result<Vec<_>>>()
         .unwrap();
     let expected = [
-        ("Dusty Old Treasure of Crystal Cove", 132, 132),
+        ("Dusty Old Treasure of Crystal Cove", 120, 120),
         ("Fountain of Necrotic Might", 13, 13),
         ("Mikrom Sum", 63, 69),
         ("Nearly Finished", 183, 183),
@@ -3940,7 +3940,7 @@ fn authored_vaults_and_crystal_cove_upgrade_links_name_the_item_their_recipe_is_
         .unwrap()
         .collect::<rusqlite::Result<Vec<_>>>()
         .unwrap();
-    assert_eq!(links.len(), 356);
+    assert_eq!(links.len(), 344);
     for (recipe, item_and_tier) in links {
         assert_eq!(recipe, item_and_tier);
     }
@@ -4102,7 +4102,7 @@ fn full_data_without_its_recipe_links_or_without_its_reasons_fails() {
     for (emptied_tables, unanswered_choices, failed_checks) in [
         (
             vec!["crafting_recipe_upgrade_options", "crafting_recipe_upgrades"],
-            564,
+            552,
             vec![
                 "item_crafting_options_have_a_recipe_or_a_reason",
                 "recipe_cost_items_match_their_upgrades",

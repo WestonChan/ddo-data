@@ -9,48 +9,92 @@ material = "Leather"
 minimum_level = 24
 slot = "Hands"
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Brawling_Gloves_(level_24)"
+read = "2026-12-23"
+note = "Revision 718926. The screenshot https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png shows Strength +11, Spike-Studded, Glass Jaw Strike, Deception +9 and a Green Augment Slot, with no Upgradeable line."
+
 [[effect]]
 name = "Spike-Studded"
 
 [[effect]]
 name = "Strength"
 bonus_type = "Enhancement"
-value = 7
+value = 11
 
 [[effect]]
 name = "Glass Jaw Strike"
 
 [[effect]]
-name = "Sneak Attack Bonus"
+name = "Deception"
 bonus_type = "Enhancement"
-value = 4
-value2 = 6
+value = 9
+value2 = 13
+
+[[ddobuilder_correction]]
+kind = "item_bonus"
+field = "value"
+upstream = 7
+reason = "The current version's screenshot shows Strength +11; the upstream value is the legacy version's."
+url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
+read = "2026-12-23"
+qualifier = "Strength / Enhancement"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Sneak Attack Bonus"
+reason = "The current version's screenshot names Deception +9."
+url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
+read = "2026-12-23"
+qualifier = "Deception"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 4
+reason = "The current version's screenshot gives Deception a +9 Enhancement bonus to hit."
+url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
+read = "2026-12-23"
+qualifier = 'effect "Deception"'
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value2"
+upstream = 6
+reason = "The current version's screenshot gives Deception +13 to damage."
+url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
+read = "2026-12-23"
+qualifier = 'effect "Deception"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"
-field = "label"
-upstream = "upgrade: tier 2"
-reason = "This socket belongs to Dusty Old Treasure of Crystal Cove; the shared upstream label does not identify its system."
-url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
-read = "2026-11-04"
-qualifier = 'option "Strength +8"'
+field = "remove"
+upstream = 0
+reason = "The current version's screenshot has no Upgradeable line; only the legacy version takes tier upgrades."
+url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
+read = "2026-12-23"
+qualifier = 'socket "upgrade: tier 2"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"
-field = "label"
-upstream = "upgrade: tier 3"
-reason = "This socket belongs to Dusty Old Treasure of Crystal Cove; the shared upstream label does not identify its system."
-url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
-read = "2026-11-04"
-qualifier = 'option "Sneak Attack Bonus +5, Adds a Yellow augment slot"'
+field = "remove"
+upstream = 0
+reason = "The current version's screenshot has no Upgradeable line; only the legacy version takes tier upgrades."
+url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
+read = "2026-12-23"
+qualifier = 'socket "upgrade: tier 3"'
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "add"
+reason = "The current version's screenshot shows a Green Augment Slot."
+url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
+read = "2026-12-23"
+qualifier = "green"
 
 [[socket]]
-slot = "upgrade: tier 2 (crystal cove)"
-set = "Epic Brawling Gloves (level 24)"
-
-[[socket]]
-slot = "upgrade: tier 3 (crystal cove)"
-set = "Epic Brawling Gloves (level 24)"
+slot = "green"
 
 [[source]]
 kind = "event"
