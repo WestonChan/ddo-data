@@ -8,6 +8,8 @@ The views `item_rule_items` and `accepted_items` are the one answer to which ite
 
 `provenance` and the annotation tables (`citations`, `corrections`, `removed_entities`) are internal. The API never returns them; `/v1/version` counts the wiki rows as `wiki_items`, `wiki_quests` and `wiki_augments`.
 
+**Cache policy.** `cache_policy.rs` wraps the whole router, so a new route needs nothing. Every answer except an error, `/v1/version` and one whose handler sets its own `Cache-Control` tells browsers to revalidate on every use, tells Vercel's shared cache to keep it for a day and then show it for up to seven more while it refreshes, and carries the tag `game-data`. Only that branch writes the two Vercel headers, because `Vercel-CDN-Cache-Control` outranks `no-store`. `apply_etag` answers a matching `If-None-Match` before the handler runs, so a route that sets its own `Cache-Control` belongs outside that layer, as `/health` is. `tests/shared_cache.rs` checks every documented GET route and the answers that must never be stored.
+
 ## Item slots
 
 **One classification of an item's slots.** `slot_type_kinds` is the only classification: the standard family is an `augment_socket`; a type a recipe group fills, or its mirror from `crafting_socket_mirrors`, is a `crafting_slot` of that group's system; a type marked `is_rolled_on_drop` is a `random_effect`; a legacy-only type with `not_crafting_reason` is a `crafting_slot` with no system. `item_slot_kinds` applies this to each item's own slots. The item detail's three arrays, list filters, match evidence, choice routes and served grants read these views instead of deciding a kind from family, colour or the roll flag.

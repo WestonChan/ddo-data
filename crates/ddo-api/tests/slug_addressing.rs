@@ -96,7 +96,7 @@ async fn every_detail_route_accepts_slugs_ids_and_cached_query_preserving_redire
         let (status, headers, body) = response(&format!("{prefix}/former-{}-{slug}{query}", kind.as_str())).await;
         assert_eq!(status, StatusCode::PERMANENT_REDIRECT, "{current}");
         assert_eq!(headers[header::LOCATION], format!("{current}{query}"));
-        assert_eq!(headers[header::CACHE_CONTROL], "public, max-age=300, stale-while-revalidate=3600");
+        assert_eq!(headers[header::CACHE_CONTROL], "public, max-age=0, must-revalidate");
         assert!(!headers.contains_key(header::ETAG));
         assert_eq!(headers[header::ACCESS_CONTROL_ALLOW_ORIGIN], "*");
         assert_eq!(body, Value::Null);

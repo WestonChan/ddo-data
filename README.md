@@ -68,11 +68,13 @@ The [development guide](docs/development.md) covers a local API that rebuilds da
 
 ## API
 
-`ddo-api` serves the database read-only. Every response carries a strong `ETag`, a long
-`Cache-Control`, and an `X-Dataset-Version` header naming the DDOBuilderV2 commit, so browsers and
-CDNs can cache aggressively and revalidate with `If-None-Match`. Responses are gzip/brotli
-compressed, CORS allows any origin for `GET`, and requests are limited to a burst of 100 followed
-by five per second per IP. For bulk access
+`ddo-api` serves the database read-only. Every successful data response carries a strong `ETag`,
+`Cache-Control: public, max-age=0, must-revalidate`, and an `X-Dataset-Version` header naming the
+DDOBuilderV2 commit, so a browser checks its copy with `If-None-Match` on every use and gets a 304
+until a deploy changes the API or the data. Vercel's shared cache may keep the response for a day,
+then show it for up to seven more while it refreshes. Errors and
+`/v1/version` are never stored there. Responses are gzip/brotli compressed, CORS allows any origin
+for `GET`, and requests are limited to a burst of 100 followed by five per second per IP. For bulk access
 download the whole database once from `/v1/dump.sqlite` rather than paging the list endpoints.
 On every list route, a filter value outside its vocabulary is a 400 that lists the accepted
 values, never an empty page.

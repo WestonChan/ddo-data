@@ -8658,8 +8658,8 @@ async fn version_is_revalidated_on_every_use_and_answers_304_while_unchanged() {
 }
 
 #[tokio::test]
-async fn data_responses_are_fresh_for_five_minutes_then_revalidated() {
-    const DATA_CACHE_CONTROL: &str = "public, max-age=300, stale-while-revalidate=3600";
+async fn data_responses_are_revalidated_on_every_use() {
+    const DATA_CACHE_CONTROL: &str = "public, max-age=0, must-revalidate";
     let icons_dir = std::env::temp_dir().join(format!("ddo-api-cache-icons-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&icons_dir);
     common::copy_files(&fixture_data_dir().join("icons"), &icons_dir);
