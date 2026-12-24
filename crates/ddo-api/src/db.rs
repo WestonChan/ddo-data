@@ -195,10 +195,6 @@ pub(crate) fn convert_to_booleans(row: &mut Value, flag_columns: &[&str]) {
     }
 }
 
-pub(crate) fn like_escaped_text(text: &str) -> String {
-    text.chars().flat_map(|c| if matches!(c, '%' | '_' | '\\') { vec!['\\', c] } else { vec![c] }).collect()
-}
-
 pub(crate) fn clamped_page(limit: Option<i64>, offset: Option<i64>) -> (i64, i64) {
     (limit.unwrap_or(100).clamp(1, 10_000), offset.unwrap_or(0).max(0))
 }

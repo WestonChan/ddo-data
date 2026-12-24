@@ -6,10 +6,8 @@ use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 
 use crate::db::{
-    convert_to_booleans, like_escaped_text, paged_query, paged_rows_with_filter, paged_table_json, TableListSource,
-    WhereClause,
+    convert_to_booleans, paged_query, paged_rows_with_filter, paged_table_json, TableListSource, WhereClause,
 };
-use crate::effect_names::effect_name_search_sql;
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
 use crate::query::{
@@ -175,9 +173,7 @@ declare_list_parameters!(
     ItemsParameters,
     ITEMS_SORT_FIELDS,
     "",
-    EFFECT_NAME_SEARCH.with_description(
-        "Case-insensitive item or effect-name substring, including aliases, or exact slot, category or pack name; own names rank first without sort."
-    )
+    EFFECT_NAME_SEARCH.within("the name, slot, type, material, enchantments, sets or packs")
 );
 
 #[utoipa::path(
@@ -220,15 +216,7 @@ async fn items(
             if filters.include_legacy != Some(true) {
                 where_clause.add_condition("NOT i.is_legacy");
             }
-            let mut default_order = "i.name".to_string();
-            if let Some(search_text) = query.q.as_deref().map(str::trim).filter(|q| !q.is_empty()) {
-                let search_placeholder =
-                    where_clause.add_bound_condition(&items_matching_search_text_sql(), like_escaped_text(search_text));
-                default_order = format!(
-                    "CASE WHEN i.name LIKE {search_placeholder} ESCAPE '\\' THEN 0 \
-                          WHEN i.name LIKE {search_placeholder} || '%' ESCAPE '\\' THEN 1 ELSE 2 END, i.name"
-                );
-            }
+            let search_order = where_clause.add_item_search(db, query.q.as_deref(), "i.id")?;
             where_clause.add_repeated_filter("es.name IN (?)", "es.name = ?", &filters.slot, None);
             where_clause.add_repeated_filter("i.item_category IN (?)", "i.item_category = ?", &filters.category, None);
             for (role, abilities, mode) in [
@@ -295,7 +283,7 @@ async fn items(
                 ITEM_LIST_COLUMNS,
                 "items i JOIN equipment_slots es ON es.id = i.slot_id",
                 &query,
-                &default_order,
+                &search_order.then("i.name"),
                 ITEMS_SORT_FIELDS,
                 &where_clause,
             )?;
@@ -318,18 +306,6 @@ async fn items(
             Ok(Json(page.into_json("items")))
         })
         .await
-}
-
-fn items_matching_search_text_sql() -> String {
-    let effect_names = effect_name_search_sql("linked.effect_id", "?");
-    format!(
-        "(i.name LIKE '%' || ? || '%' ESCAPE '\\' \
-     OR es.name LIKE ? ESCAPE '\\' OR i.item_category LIKE ? ESCAPE '\\' \
-     OR EXISTS (SELECT 1 FROM item_effects linked \
-                WHERE linked.item_id = i.id AND {effect_names}) \
-     OR i.id IN (SELECT packs.item_id FROM loot_adventure_packs packs \
-                 JOIN adventure_packs ap ON ap.id = packs.pack_id WHERE ap.name LIKE ? ESCAPE '\\'))"
-    )
 }
 
 #[utoipa::path(

@@ -501,20 +501,14 @@ const SORT_DESCRIPTION: &str =
 
 pub(crate) struct SearchParameters {
     searched_text: &'static str,
-    description: Option<&'static str>,
     matches_effect_names: bool,
 }
 
 pub(crate) const NAME_SEARCH: SearchParameters =
-    SearchParameters { searched_text: "the name", description: None, matches_effect_names: false };
+    SearchParameters { searched_text: "the name", matches_effect_names: false };
 pub(crate) const EFFECT_NAME_SEARCH: SearchParameters = SearchParameters { matches_effect_names: true, ..NAME_SEARCH };
 
 impl SearchParameters {
-    pub(crate) fn with_description(mut self, description: &'static str) -> Self {
-        self.description = Some(description);
-        self
-    }
-
     pub(crate) fn within(mut self, searched_text: &'static str) -> Self {
         self.searched_text = searched_text;
         self
@@ -526,8 +520,7 @@ pub(crate) fn list_parameters(
     sort_note: &str,
     search: SearchParameters,
 ) -> Vec<Parameter> {
-    let description = search.description.map_or_else(|| search_description(search.searched_text), str::to_string);
-    let mut parameters = common_list_parameters(&description);
+    let mut parameters = common_list_parameters(&search_description(search.searched_text));
     for parameter in &mut parameters {
         if parameter.name == "q" && search.matches_effect_names {
             parameter.extensions = Some([("x-effect-name", true)].into_iter().collect());

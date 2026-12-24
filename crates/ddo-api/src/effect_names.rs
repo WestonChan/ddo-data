@@ -19,15 +19,6 @@ pub(crate) fn resolve_effect_name(db: &Connection, text: &str) -> rusqlite::Resu
     .optional()
 }
 
-const EFFECT_NAME_SEARCH_SQL: &str = "EXISTS (
-    SELECT 1 FROM effect_names searched WHERE searched.effect_id = {effect_id}
-       AND (searched.alias_name IS NULL OR searched.slug IS NOT NULL)
-       AND searched.name LIKE '%' || {query} || '%' ESCAPE '\\')";
-
-pub(crate) fn effect_name_search_sql(effect_id: &str, query: &str) -> String {
-    EFFECT_NAME_SEARCH_SQL.replace("{effect_id}", effect_id).replace("{query}", query)
-}
-
 pub(crate) struct SearchableEffect {
     pub(crate) id: i64,
     pub(crate) lines: SearchLines,

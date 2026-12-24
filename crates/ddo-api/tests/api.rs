@@ -3264,27 +3264,27 @@ async fn items_filter_by_the_quest_quest_chain_or_saga_that_drops_or_rewards_the
 }
 
 #[tokio::test]
-async fn item_search_text_also_matches_a_slot_category_or_pack_name_and_ranks_exact_then_prefix_names_first() {
+async fn item_search_text_also_matches_a_slot_category_or_pack_name_after_the_names() {
     let (_, _, ring) = get("/v1/items?q=ring").await;
     assert_eq!(
         item_names(&ring),
         [
             "Ring of the Kraken",
-            "A Memento of Mori",
             "Acrobat's Ring",
             "Celestial Emerald Ring",
             "Epic Ring of Master Artifice",
             "Epic Ring of the Stalker",
             "Five Rings",
-            "Lantern of the Abyss",
             "Legendary Ring of Unbridled Might",
             "Second Test Crafted Ring",
-            "Sightless",
-            "Test Cannith Crafted Ring"
+            "Test Cannith Crafted Ring",
+            "A Memento of Mori",
+            "Lantern of the Abyss",
+            "Sightless"
         ],
-        "a name starting with the text comes before names merely containing it"
+        "names starting with the text, names containing it, items worn as a ring, then Sheltering's inner ring"
     );
-    assert_eq!(ring["total"], 12, "Sightless carries Sheltering, whose canonical effect name contains ring");
+    assert_eq!(ring["total"], 12);
     let (_, _, boots) = get("/v1/items?q=Kundarak%20Delving%20Boots").await;
     assert_eq!(item_names(&boots), ["Kundarak Delving Boots", "Epic Kundarak Delving Boots"], "the exact name first");
 
@@ -3311,7 +3311,7 @@ async fn item_search_text_also_matches_a_slot_category_or_pack_name_and_ranks_ex
         "quest, chain and vendor packs all match, including packs after the first one the row shows"
     );
     let (_, _, slot_text_in_a_name) = get("/v1/items?q=fee").await;
-    assert_eq!(slot_text_in_a_name["total"], 0, "slot, category and pack names must equal the text, not contain it");
+    assert_eq!(item_names(&slot_text_in_a_name), item_names(&feet), "a part of the slot's name");
 }
 
 #[tokio::test]
@@ -5058,7 +5058,8 @@ async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() 
             params.iter().find(|param| param["name"] == "q").unwrap()["description"].as_str().unwrap();
         let expected_search_description = match path {
             "/v1/items" => {
-                "Case-insensitive item or effect-name substring, including aliases, or exact slot, category or pack name; own names rank first without sort."
+                "Words to find in the name, slot, type, material, enchantments, sets or packs, in any order, ignoring case \
+                 and punctuation, at most 20; without `sort`, exact names come first, then names starting with the text."
             }
             "/v1/effects" => {
                 "Words to find in the name, aliases or granted stats, in any order, ignoring case and punctuation, \
@@ -8465,7 +8466,7 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
         .unwrap();
     let mut cases = [
         ("", 0),
-        ("&q=free%20to%20play", 0),
+        ("&q=free%20to%20play", 1),
         ("&pack=Free%20to%20Play", 1),
         ("&pack=Free%20to%20Play&pack=Magic%20of%20Myth%20Drannor", 1),
         ("&slot=Ring", 1),
@@ -8474,7 +8475,7 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
         ("&quest=ghosts-of-perdition&quest=book-burning", 3),
     ]
     .into_iter()
-    .map(|(filter, validation_queries)| (filter.to_string(), validation_queries))
+    .map(|(filter, added_queries)| (filter.to_string(), added_queries))
     .collect::<Vec<_>>();
     for (address, resolution_queries) in
         [("ghosts-of-perdition", 1), ("former-counted-quest", 2), (&quest_id.to_string(), 3)]
@@ -8483,15 +8484,15 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
             cases.push((format!("&quest={address}").repeat(repetitions), resolution_queries + 1));
         }
     }
-    for (filter, validation_queries) in cases {
+    for (filter, added_queries) in cases {
         for limit in [1, 10000] {
             QUERY_COUNT.store(0, Ordering::SeqCst);
             let (status, _, page) = get_from(state.clone(), &format!("/v1/items?limit={limit}{filter}")).await;
             assert_eq!(status, StatusCode::OK, "{filter}: {page}");
             assert_eq!(
                 QUERY_COUNT.load(Ordering::SeqCst),
-                2 + validation_queries,
-                "two listing queries plus vocabulary membership and entity resolution: {filter}, limit {limit}"
+                2 + added_queries,
+                "two listing queries plus search, vocabulary membership and entity resolution: {filter}, limit {limit}"
             );
             assert!(page["total"].as_i64().unwrap() > 1);
             assert_eq!(

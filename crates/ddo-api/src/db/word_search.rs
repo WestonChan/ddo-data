@@ -48,6 +48,27 @@ impl WhereClause {
         Ok(self.add_ranked_matches(name_column, names_by_rank, ()).order)
     }
 
+    pub(crate) fn add_item_search(
+        &mut self,
+        db: &Connection,
+        typed_text: Option<&str>,
+        id_column: &str,
+    ) -> Result<SearchOrder, ApiError> {
+        let Some(typed) = typed_text.and_then(TypedSearch::from_text) else { return Ok(SearchOrder::default()) };
+        let words = typed.distinct_words();
+        let holds_every_word = vec!["instr(lines, ?) > 0"; words.len()].join(" AND ");
+        let mut statement =
+            db.prepare_cached(&format!("SELECT item_id, lines FROM item_search_lines WHERE {holds_every_word}"))?;
+        let mut rows = statement.query(rusqlite::params_from_iter(words))?;
+        let mut ids_by_rank = BTreeMap::<SearchRank, Vec<i64>>::new();
+        while let Some(row) = rows.next()? {
+            if let Some(rank) = typed.rank(&SearchLines::from_stored(row.get(1)?)) {
+                ids_by_rank.entry(rank).or_default().push(row.get(0)?);
+            }
+        }
+        Ok(self.add_ranked_matches(id_column, ids_by_rank, ()).order)
+    }
+
     pub(crate) fn add_effect_search(
         &mut self,
         db: &Connection,
