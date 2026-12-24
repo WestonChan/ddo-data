@@ -2,7 +2,7 @@ use crate::database_tables::table_columns;
 use crate::delta::{is_ours_only_column, is_rebuilt_column, TableMerge, TABLE_MERGES};
 use anyhow::Result;
 use rusqlite::{params, params_from_iter, types::Value as SqlValue, Connection};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 const EFFECT_RANK_COLUMNS: [&str; 2] = ["tier", "tier_group_id"];
 
@@ -101,15 +101,17 @@ fn effect_ranks(db: &Connection) -> Result<Vec<EffectRank>> {
     Ok(ranks)
 }
 
+fn unranked_effect_slugs(db: &Connection) -> Result<BTreeSet<String>> {
+    let mut statement = db.prepare("SELECT slug FROM effects WHERE slug IS NOT NULL AND tier_group_id IS NULL")?;
+    let slugs = statement.query_map([], |row| row.get(0))?.collect::<rusqlite::Result<_>>()?;
+    Ok(slugs)
+}
+
 fn fill_effect_ranks_from_ours(his: &Connection, ours: &Connection) -> Result<Vec<FilledCell>> {
+    let his_unranked_effect_slugs = unranked_effect_slugs(his)?;
     let mut filled = Vec::new();
     for rank in effect_ranks(ours)? {
-        let is_unranked_in_his: bool = his.query_row(
-            "SELECT EXISTS (SELECT 1 FROM effects WHERE slug = ?1 AND tier_group_id IS NULL)",
-            [&rank.effect_slug],
-            |row| row.get(0),
-        )?;
-        if !is_unranked_in_his {
+        if !his_unranked_effect_slugs.contains(&rank.effect_slug) {
             continue;
         }
         his.execute(
