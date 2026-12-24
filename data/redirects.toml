@@ -2898,6 +2898,12 @@ since = "2026-12-02"
 
 [[redirect]]
 kind = "items"
+from = "enchanted-chocolates-by-fabiano-amp-zelda"
+to = "enchanted-chocolates-by-fabiano-zelda"
+since = "2026-12-24"
+
+[[redirect]]
+kind = "items"
 from = "robe-of-shadow-level-32"
 to = "legendary-robe-of-shadow-level-32"
 since = "2026-12-02"

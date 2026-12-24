@@ -1,5 +1,13 @@
 # V9 data files served changes
 
+## Enchanted Chocolates by Fabiano & Zelda loses its HTML entity (2026-12-24)
+
+**What a consumer has to handle:**
+
+- **One item is renamed.** Its name held `&amp;` letter for letter and now reads "Enchanted Chocolates by Fabiano & Zelda", as in the game. Its slug goes from `enchanted-chocolates-by-fabiano-amp-zelda` to `enchanted-chocolates-by-fabiano-zelda`, and the old address redirects. Its `wiki_url` changes with the name.
+
+No schema or response shape change.
+
 ## Searches match words in any order, and items by the stats they give (2026-12-24)
 
 This closes WestonChan/ddo-data#152.

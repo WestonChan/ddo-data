@@ -1,4 +1,4 @@
-name = "Enchanted Chocolates by Fabiano &amp; Zelda"
+name = "Enchanted Chocolates by Fabiano & Zelda"
 description = """
 This small decorative box contains four types of delicious chocolate candies.
 Each type not only has its own unique flavor but also conveys a helpful enchantment."""
@@ -22,3 +22,11 @@ amounts = [
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Selection of Enchanted Chocolates"]
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "name"
+upstream = "Enchanted Chocolates by Fabiano &amp; Zelda"
+reason = "The in-game screenshot names it Enchanted Chocolates by Fabiano & Zelda; his file escapes the ampersand twice."
+url = "https://images.ddowiki.com/Enchanted_Chocolates.png"
+read = "2026-12-24"
