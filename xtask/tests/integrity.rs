@@ -5,6 +5,7 @@ use input_paths::input_file;
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::OnceLock;
 use xtask::integrity::{integrity_report, CheckStatus, IntegrityOptions, Severity, INTEGRITY_CHECKS};
 
@@ -3548,44 +3549,59 @@ fn recipe_group_costs_reach_only_recipes_that_inherit_their_tier() {
     assert_eq!(outcome.offenders.len(), 3, "{report}");
 }
 
+fn assert_violation_fails_or_warns_its_check(violation: &InjectedViolation) {
+    let work_dir = tempfile::tempdir().unwrap();
+    let (db_path, options) = if violation.uses_authored_data {
+        let path = work_dir.path().join("authored-copy.db");
+        std::fs::copy(authored_db_built_once(), &path).unwrap();
+        let db = Connection::open(&path).unwrap();
+        db.execute_batch(&violation.injected_sql).unwrap();
+        (
+            path,
+            IntegrityOptions {
+                allowed_empty_tables: ["vendors", "events", "crafting_recipe_group_effects"].map(str::to_string).into(),
+            },
+        )
+    } else {
+        (fixture_db_copy_with(work_dir.path(), &violation.injected_sql), fixture_options())
+    };
+    let db = Connection::open(&db_path).unwrap();
+    let report = integrity_report(&db, &options).unwrap();
+    let check = INTEGRITY_CHECKS.iter().find(|check| check.name == violation.check_name).unwrap();
+    let outcome = report.outcome(violation.check_name).unwrap();
+
+    let expected_status = match check.severity {
+        Severity::Hard => CheckStatus::Failed,
+        Severity::Warn => CheckStatus::Warned,
+    };
+    assert_eq!(outcome.status, expected_status, "{}:\n{report}", violation.check_name);
+    assert!(
+        outcome.offenders.iter().any(|offender| offender.name.contains(violation.offender_name)),
+        "{} lacks {:?}:\n{report}",
+        violation.check_name,
+        violation.offender_name
+    );
+    assert_eq!(
+        report.failed_hard_check_names().is_empty(),
+        check.severity == Severity::Warn,
+        "{}:\n{report}",
+        violation.check_name
+    );
+}
+
 #[test]
 fn each_injected_violation_fails_or_warns_its_own_check() {
-    for violation in injected_violations() {
-        let work_dir = tempfile::tempdir().unwrap();
-        let (db_path, options) = if violation.uses_authored_data {
-            let path = work_dir.path().join("authored-copy.db");
-            std::fs::copy(authored_db_built_once(), &path).unwrap();
-            let db = Connection::open(&path).unwrap();
-            db.execute_batch(&violation.injected_sql).unwrap();
-            (
-                path,
-                IntegrityOptions {
-                    allowed_empty_tables: ["vendors", "events", "crafting_recipe_group_effects"]
-                        .map(str::to_string)
-                        .into(),
-                },
-            )
-        } else {
-            (fixture_db_copy_with(work_dir.path(), &violation.injected_sql), fixture_options())
-        };
-        let db = Connection::open(&db_path).unwrap();
-        let report = integrity_report(&db, &options).unwrap();
-        let check = INTEGRITY_CHECKS.iter().find(|check| check.name == violation.check_name).unwrap();
-        let outcome = report.outcome(violation.check_name).unwrap();
-
-        let expected_status = match check.severity {
-            Severity::Hard => CheckStatus::Failed,
-            Severity::Warn => CheckStatus::Warned,
-        };
-        assert_eq!(outcome.status, expected_status, "{}:\n{report}", violation.check_name);
-        assert!(
-            outcome.offenders.iter().any(|offender| offender.name.contains(violation.offender_name)),
-            "{} lacks {:?}:\n{report}",
-            violation.check_name,
-            violation.offender_name
-        );
-        assert_eq!(report.failed_hard_check_names().is_empty(), check.severity == Severity::Warn, "{report}");
-    }
+    let violations = injected_violations();
+    let next_violation = AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..std::thread::available_parallelism().unwrap().get() {
+            scope.spawn(|| {
+                while let Some(violation) = violations.get(next_violation.fetch_add(1, Ordering::Relaxed)) {
+                    assert_violation_fails_or_warns_its_check(violation);
+                }
+            });
+        }
+    });
 }
 
 #[test]
