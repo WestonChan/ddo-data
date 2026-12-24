@@ -31,6 +31,7 @@ A citation means only "checked"; its `field` must not decide application behavio
 
 **The import's two builds of his XML.** `ddo-etl import-ddobuilder` builds A (his previous XML) and B (his new XML) through the XML mapping in `crates/ddo-etl/src/build/`. The wiki facts come from the data files (`WikiOverrides::from_database`) and so do the corrections (`Corrections::from_database`), so a wiki row is identical in A and B and never part of his delta. A wiki-only item carries its clickies and modifiers through both builds as the typed file records, and a test walks the item file's nested arrays so one the overlay drops fails. A clicky's spell is inferred by name only for his rows; a wiki item names its spell. In A, a wiki clicky naming a spell or clickie that only his new files hold is left out; in B it fails naming the file. A wiki weapon whose type is not in the seed list fails the build. Vendor prices reach both builds as structured lines, and item lists and item rules travel the same way: in A, a list member or a price line naming an item that only his new files hold is left out; in B it fails naming the file. The fill step (`import_ddobuilder/blanks.rs`) then:
 - fills every blank cell of a row both sides hold from ours, reporting `BLANKED UPSTREAM, OURS KEPT` where he blanked a value he had
+- fills an effect's rank and its tier group together, matching the group by name and adding it to his side when he has none of it
 - sets the ours-only columns unconditionally
 
 Wiki facts behave differently in each build:

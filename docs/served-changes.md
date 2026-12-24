@@ -2,15 +2,16 @@
 
 ## Way of the Sun Soul, Repair Systems and Radiant Glory follow the wiki (2026-12-23)
 
-Part of WestonChan/ddo-data#133, which stays open for the rank group of the two Radiant Glory effects.
+This closes WestonChan/ddo-data#133.
 
 **What a consumer has to handle:**
 
 - **Way of the Sun Soul:** the three-piece attack and damage bonus while centered is an Artifact bonus, not Stacking. The modifier's `bonus_type` changes, and the "Centered Attack and Damage" description names the type. That line's own `bonus_type` and `value` stay null: an effect line cannot say that its bonus holds only while centered.
 - **Repair Systems:** a new effect, `repair-systems`. The upgrade options of Gloves of Titan's Grip and Epic Ring of Master Artifice link it.
-- **Radiant Glory:** now two effects. The existing one is renamed "Radiant Glory 2" (2 to 12 Light damage), on Brightgaze and Lantern Ring; Its search alias "Radiant Glory" keeps the old name working: `/v1/effects/radiant-glory` and `bonus=Radiant Glory` still reach it, and only it. "Radiant Glory 3" (3 to 18) is new, on the Lantern Ring's upgrade option. `verbose_name` is "Radiant Glory" on both, as the tooltips print it.
+- **Radiant Glory:** now two effects, ranks 1 and 2 of the tier group "Radiant Glory". The existing one is renamed "Radiant Glory 2" (2 to 12 Light damage), on Brightgaze and Lantern Ring. Its search alias keeps `/v1/effects/radiant-glory` redirecting to it. `bonus=Radiant Glory` matches both effects through the group; `bonus=radiant-glory` matches only this one. "Radiant Glory 3" (3 to 18) is new, on the Lantern Ring's upgrade option. `verbose_name` is "Radiant Glory" on both, as the tooltips print it.
 
 No schema or response shape change.
+
 ## A crafting choice serves its own item's recipe, or a reason (2026-12-23)
 
 This is the data part of WestonChan/ddo-data#112. The schema goes from 52 to 53.

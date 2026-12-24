@@ -1,8 +1,10 @@
 use crate::database_tables::table_columns;
 use crate::delta::{is_ours_only_column, is_rebuilt_column, TableMerge, TABLE_MERGES};
 use anyhow::Result;
-use rusqlite::{params_from_iter, types::Value as SqlValue, Connection};
+use rusqlite::{params, params_from_iter, types::Value as SqlValue, Connection};
 use std::collections::BTreeMap;
+
+const EFFECT_RANK_COLUMNS: [&str; 2] = ["tier", "tier_group_id"];
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct FilledCell {
@@ -10,6 +12,10 @@ pub struct FilledCell {
     pub slug: String,
     pub column: String,
     pub ours_id: i64,
+}
+
+fn is_effect_rank_column(table: &str, column: &str) -> bool {
+    table == "effects" && EFFECT_RANK_COLUMNS.contains(&column)
 }
 
 fn is_blank(value: &SqlValue) -> bool {
@@ -70,8 +76,63 @@ fn load_reference_target(his: &Connection, ours: &Connection, table: &str) -> Re
     }))
 }
 
-pub fn fill_cells_from_ours(his: &Connection, ours: &Connection) -> Result<Vec<FilledCell>> {
+struct EffectRank {
+    effect_id: i64,
+    effect_slug: String,
+    group_name: String,
+    tier: i64,
+}
+
+fn effect_ranks(db: &Connection) -> Result<Vec<EffectRank>> {
+    let mut statement = db.prepare(
+        "SELECT e.id, e.slug, g.name, e.tier FROM effects e JOIN effect_tier_groups g ON g.id = e.tier_group_id
+          WHERE e.slug IS NOT NULL ORDER BY g.name, e.tier",
+    )?;
+    let ranks = statement
+        .query_map([], |row| {
+            Ok(EffectRank {
+                effect_id: row.get(0)?,
+                effect_slug: row.get(1)?,
+                group_name: row.get(2)?,
+                tier: row.get(3)?,
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(ranks)
+}
+
+fn fill_effect_ranks_from_ours(his: &Connection, ours: &Connection) -> Result<Vec<FilledCell>> {
     let mut filled = Vec::new();
+    for rank in effect_ranks(ours)? {
+        let is_unranked_in_his: bool = his.query_row(
+            "SELECT EXISTS (SELECT 1 FROM effects WHERE slug = ?1 AND tier_group_id IS NULL)",
+            [&rank.effect_slug],
+            |row| row.get(0),
+        )?;
+        if !is_unranked_in_his {
+            continue;
+        }
+        his.execute(
+            "INSERT INTO effect_tier_groups (name) VALUES (?1) ON CONFLICT (name) DO NOTHING",
+            [&rank.group_name],
+        )?;
+        his.execute(
+            "UPDATE effects SET tier = ?2, tier_group_id = (SELECT id FROM effect_tier_groups WHERE name = ?3)
+              WHERE slug = ?1",
+            params![rank.effect_slug, rank.tier, rank.group_name],
+        )?;
+        filled.extend(EFFECT_RANK_COLUMNS.map(|column| FilledCell {
+            table: "effects".to_string(),
+            slug: rank.effect_slug.clone(),
+            column: column.to_string(),
+            ours_id: rank.effect_id,
+        }));
+    }
+    Ok(filled)
+}
+
+pub fn fill_cells_from_ours(his: &Connection, ours: &Connection) -> Result<Vec<FilledCell>> {
+    let mut filled = fill_effect_ranks_from_ours(his, ours)?;
     let mut reference_targets: BTreeMap<String, Option<ReferenceTarget>> = BTreeMap::new();
     for (table, rule) in TABLE_MERGES {
         let authored_columns_only = matches!(rule, TableMerge::Array { .. } | TableMerge::ArrayOwnedByOneOf { .. });
@@ -96,6 +157,7 @@ pub fn fill_cells_from_ours(his: &Connection, ours: &Connection) -> Result<Vec<F
             .iter()
             .filter(|column| !authored_columns_only || is_ours_only_column(table, column))
             .filter(|column| !matches!(column.as_str(), "id" | "slug") && !is_rebuilt_column(table, column))
+            .filter(|column| !is_effect_rank_column(table, column))
             .filter(|column| references.get(*column).is_none_or(|target| reference_targets[target].is_some()))
             .collect();
         let our_rows = rows_by_slug(ours, table, row_key, &fillable)?;

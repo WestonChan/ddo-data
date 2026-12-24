@@ -5645,6 +5645,87 @@ fn his_blank_never_erases_ours_and_the_import_says_so() {
     assert_eq!(draconic_description(&world).as_deref(), Some(before.as_str()));
 }
 
+fn write_radiant_glory_carrier(source: &Path, buff_type: &str, title: &str) {
+    let path = input_file(source, "ItemBuffs.xml");
+    let definitions = std::fs::read_to_string(&path).unwrap();
+    let definition =
+        format!("<Buff><Type>{buff_type}</Type><DisplayText>{title}: Light damage on a harmful spell.</DisplayText></Buff>\n</Buffs>");
+    std::fs::write(path, definitions.replace("</Buffs>", &definition)).unwrap();
+    let item = include_str!("fixtures/effect-groups/AbjurationFocus.item")
+        .replace("Abjuration Focus Carrier", &format!("{title} Carrier"));
+    let buff_start = item.find("<Buff>").unwrap();
+    let buff_end = item.rfind("</Buff>").unwrap() + "</Buff>".len();
+    let carrier = format!("{}<Buff><Type>{buff_type}</Type></Buff>{}", &item[..buff_start], &item[buff_end..]);
+    std::fs::create_dir_all(source.join("Items")).unwrap();
+    std::fs::write(source.join(format!("Items/{buff_type}.item")), carrier).unwrap();
+}
+
+fn write_ranked_radiant_glory(world: &ImportWorld) {
+    let effects = world.options.data_dir.join("effects");
+    std::fs::create_dir_all(effects.join("tiers")).unwrap();
+    std::fs::write(effects.join("tiers/radiant-glory.toml"), "name = \"Radiant Glory\"\n").unwrap();
+    for (rank, name) in [(1, "Radiant Glory 2"), (2, "Radiant Glory 3")] {
+        let file_name = format!("{}.toml", name.to_lowercase().replace(' ', "-"));
+        std::fs::write(
+            effects.join(file_name),
+            format!(
+                "name = \"{name}\"\ntier = {rank}\ntier_group = \"Radiant Glory\"\nverbose_name_template = \"Radiant Glory\"\n\n[[citation]]\nurl = \"https://ddowiki.com/page/Radiant_Glory\"\nread = \"2026-12-23\"\n"
+            ),
+        )
+        .unwrap();
+    }
+}
+
+fn assert_radiant_glory_ranks(world: &ImportWorld) {
+    let ranks: Vec<(String, i64)> = world
+        .database()
+        .prepare(
+            "SELECT e.name, e.tier FROM effects e JOIN effect_tier_groups g ON g.id = e.tier_group_id
+             WHERE g.name = 'Radiant Glory' ORDER BY e.tier",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    assert_eq!(ranks, [("Radiant Glory 2".to_string(), 1), ("Radiant Glory 3".to_string(), 2)]);
+}
+
+#[test]
+fn an_import_keeps_a_rank_whose_group_holds_one_of_his_effects() {
+    let world =
+        ImportWorld::with_sources(fixture::groupings(), Corrections::default(), WikiOverrides::default(), |source| {
+            write_radiant_glory_carrier(source, "RadiantGlory", "Radiant Glory")
+        });
+    write_ranked_radiant_glory(&world);
+
+    let report = import_ddobuilder(&world.options).unwrap();
+
+    assert!(!report.has_conflicts(), "{report}");
+    assert!(!report.to_string().contains("BLANKED UPSTREAM"), "{report}");
+    assert_radiant_glory_ranks(&world);
+}
+
+#[test]
+fn an_import_keeps_and_reports_a_rank_when_he_drops_the_other_effect_of_its_group() {
+    let world =
+        ImportWorld::with_sources(fixture::groupings(), Corrections::default(), WikiOverrides::default(), |source| {
+            write_radiant_glory_carrier(source, "RadiantGlory", "Radiant Glory")
+        });
+    write_radiant_glory_carrier(&world.options.previous_dir, "RadiantGloryStronger", "Radiant Glory 3");
+    write_ranked_radiant_glory(&world);
+
+    let report = import_ddobuilder(&world.options).unwrap();
+
+    assert_radiant_glory_ranks(&world);
+    assert!(
+        report.to_string().lines().any(|line| line.contains("BLANKED UPSTREAM, OURS KEPT")
+            && line.contains("radiant-glory-2.toml")
+            && line.contains("tier")),
+        "{report}"
+    );
+}
+
 #[test]
 fn his_added_description_applies_where_ours_had_filled_a_blank() {
     let world = ImportWorld::new(Corrections::default());

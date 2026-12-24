@@ -1,5 +1,7 @@
 name = "Radiant Glory 3"
 description_template = "On Harmful Spellcast: Do an additional 3 to 18 Light damage. This effect scales with Light Spell Power. Cooldown: 1 second."
+tier = 2
+tier_group = "Radiant Glory"
 verbose_name_template = "Radiant Glory"
 
 [[citation]]
