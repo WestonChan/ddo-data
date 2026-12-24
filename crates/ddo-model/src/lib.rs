@@ -1,6 +1,7 @@
 pub mod bonus_type_wording;
 pub mod effect_amount;
 pub mod effect_line;
+pub mod effect_names;
 pub mod enums;
 pub mod identity;
 pub mod schema;

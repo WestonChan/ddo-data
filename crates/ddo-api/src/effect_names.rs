@@ -1,6 +1,6 @@
+use ddo_model::effect_names::{addressable_effect_names, EffectNames};
 use ddo_model::search_words::{SearchLines, TypedSearch};
 use rusqlite::{Connection, OptionalExtension};
-use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) struct ResolvedEffectName {
@@ -44,24 +44,17 @@ impl SearchableEffect {
     }
 }
 
-struct EffectNames {
-    own_name: String,
-    aliases: Vec<String>,
-}
-
-impl EffectNames {
-    fn lines(&self) -> SearchLines {
-        let mut lines = SearchLines::of_name(&self.own_name);
-        for alias in &self.aliases {
-            lines.add_line(alias);
-        }
-        lines
+fn lines_of(names: &EffectNames) -> SearchLines {
+    let mut lines = SearchLines::of_name(&names.own_name);
+    for alias in &names.aliases {
+        lines.add_line(alias);
     }
+    lines
 }
 
 pub(crate) fn searchable_effects(db: &Connection) -> rusqlite::Result<Vec<SearchableEffect>> {
-    let names_by_effect = names_by_effect(db)?;
-    let lines_by_effect = names_by_effect.iter().map(|(id, names)| (*id, names.lines())).collect::<BTreeMap<_, _>>();
+    let names_by_effect = addressable_effect_names(db)?;
+    let lines_by_effect = names_by_effect.iter().map(|(id, names)| (*id, lines_of(names))).collect::<BTreeMap<_, _>>();
     let targets_by_effect = targets_by_effect(db)?;
     let targets_of = |id: i64| targets_by_effect.get(&id).into_iter().flatten().copied();
     let effects = names_by_effect.into_iter().map(|(id, names)| {
@@ -75,25 +68,6 @@ pub(crate) fn searchable_effects(db: &Connection) -> rusqlite::Result<Vec<Search
         SearchableEffect { id, lines, names }
     });
     Ok(effects.collect())
-}
-
-fn names_by_effect(db: &Connection) -> rusqlite::Result<BTreeMap<i64, EffectNames>> {
-    let mut names_by_effect = BTreeMap::<i64, EffectNames>::new();
-    let mut statement = db.prepare_cached(
-        "SELECT effect_id, name FROM effect_names WHERE alias_name IS NULL OR slug IS NOT NULL
-          ORDER BY effect_id, alias_order",
-    )?;
-    let mut rows = statement.query([])?;
-    while let Some(row) = rows.next()? {
-        let name = row.get(1)?;
-        match names_by_effect.entry(row.get(0)?) {
-            Entry::Vacant(effect) => {
-                effect.insert(EffectNames { own_name: name, aliases: Vec::new() });
-            }
-            Entry::Occupied(mut effect) => effect.get_mut().aliases.push(name),
-        }
-    }
-    Ok(names_by_effect)
 }
 
 fn targets_by_effect(db: &Connection) -> rusqlite::Result<BTreeMap<i64, BTreeSet<i64>>> {
