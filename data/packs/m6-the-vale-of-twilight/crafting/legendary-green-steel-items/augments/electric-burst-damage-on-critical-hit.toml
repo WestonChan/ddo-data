@@ -3,6 +3,14 @@ description = "Dominion/Air: This weapon does additional Electric damage on any 
 family = "Greensteel_Legendary"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Green_Steel_Augment_(Weapon,_Tier_2,_Air_Dominion_Material)"
+read = "2026-12-24"
+note = "The finished item https://images.ddowiki.com/LGS_Legendary_Lightning_Shuriken.png prints Shocking Burst, and the augment's screenshot https://images.ddowiki.com/Green_Steel_Augment_%28Weapon%2C_Tier_2%2C_ADM%29.png prints the sentence."
+
+[[effect]]
+name = "Shocking Burst (Legendary Green Steel)"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

@@ -1,0 +1,8 @@
+name = "Evil Blast (Legendary Green Steel)"
+description_template = "Deals 12d120 Negative damage on vorpal hits."
+verbose_name_template = "Evil Blast"
+
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items"
+read = "2026-12-24"
+note = "The page's prose names it (Unholy/Evil Burst/Evil Blast for Negative weapons). The augment's screenshot https://images.ddowiki.com/Green_Steel_Augment_%28Weapon%2C_Tier_3%2C_NnDM%29.png prints the sentence without a name."

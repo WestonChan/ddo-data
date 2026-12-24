@@ -4,7 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod fixture;
 
-const LANDED_SYSTEMS: &[&str] = &["alchemical-crafting", "viktranium-experiment-crafting"];
+const LANDED_SYSTEMS: &[&str] =
+    &["alchemical-crafting", "viktranium-experiment-crafting", "legendary-green-steel-items"];
 
 struct ChoiceWithoutLine {
     choice: &'static str,
@@ -259,6 +260,10 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ("woeful-greater-marksmanship-legendary", &[("Greater Marksmanship", None, None)]),
         ("miserable-undead-bane-legendary", &[("Undead Bane 7", None, None)]),
         ("melancholic-flames-legendary", &[("Adamantine", None, None), ("Fiery 16", None, None)]),
+        ("fire-damage-on-hit-12d6", &[("Flaming (Legendary Green Steel)", None, None)]),
+        ("electric-blast-damage-on-vorpal-hit", &[("Shocking Blast", None, None)]),
+        ("legendary-ash-legendary-green-steel-items", &[("Legendary Ash", None, None)]),
+        ("legendary-water", &[("Legendary Water", None, None)]),
     ];
     for (slug, expected) in expected_lines {
         let expected = expected
@@ -442,4 +447,22 @@ fn an_augment_widens_the_unconsciousness_range_by_a_positive_amount() {
     assert!(!amounts.is_empty());
     let negative_amounts = amounts.into_iter().filter(|(_, amount)| *amount <= 0).collect::<Vec<_>>();
     assert_eq!(negative_amounts, []);
+}
+
+#[test]
+fn a_legendary_green_steel_strength_prints_the_name_the_game_gives_it() {
+    let db = read_only_authored_database();
+    let effects = db
+        .prepare(
+            "SELECT name, verbose_name_template FROM effects WHERE name LIKE '% (Legendary Green Steel)' ORDER BY name",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<(String, String)>>>()
+        .unwrap();
+    assert!(!effects.is_empty());
+    for (name, printed_line) in effects {
+        assert_eq!(name, format!("{printed_line} (Legendary Green Steel)"));
+    }
 }

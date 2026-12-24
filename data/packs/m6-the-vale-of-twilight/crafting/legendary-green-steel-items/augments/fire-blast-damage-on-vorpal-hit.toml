@@ -3,6 +3,14 @@ description = "Dominion/Fire: This weapon does an additional 11d120  Fire damage
 family = "Greensteel_Legendary"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Green_Steel_Augment_(Weapon,_Tier_3,_Fire_Dominion_Material)"
+read = "2026-12-24"
+note = "No source prints this name on a Legendary weapon. It follows the pattern of the pictured lines (Shocking, Shocking Burst, Shocking Blast, Holy, Good Blast) and of the heroic Green Steel names. The augment's screenshot https://images.ddowiki.com/Green_Steel_Augment_%28Weapon%2C_Tier_3%2C_FfDM%29.png prints the sentence."
+
+[[effect]]
+name = "Flaming Blast (Legendary Green Steel)"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

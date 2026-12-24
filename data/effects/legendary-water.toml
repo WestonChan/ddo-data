@@ -1,0 +1,8 @@
+name = "Legendary Water"
+description_template = "Attacks and offensive spells have a chance to inflict ten stacks of cold damage over time, adding one stack at a time. This effect has an internal cooldown."
+verbose_name_template = "Legendary Water"
+
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-12-24"
+note = "The Legendary Tier 3 table types the name and its description (typed, no screenshot)."

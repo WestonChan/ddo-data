@@ -1,0 +1,8 @@
+name = "Legendary Lightning"
+description_template = "Attacks and offensive spells have a chance to create Lightning traps."
+verbose_name_template = "Legendary Lightning"
+
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-12-24"
+note = "The screenshot https://images.ddowiki.com/LGS_Legendary_Lightning_Shuriken.png prints the name and its sentence, and the Legendary Tier 3 table types it."

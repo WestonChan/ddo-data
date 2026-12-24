@@ -1,0 +1,8 @@
+name = "Legendary Concordant Opposition"
+description_template = "Chance to gain HP and SP when hit. Offensive spells have a chance to briefly grant 100 temporary spell points (This has a one minute cooldown)."
+verbose_name_template = "Legendary Concordant Opposition"
+
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-12-24"
+note = "The Legendary Tier 3 table types the name and its description (typed, no screenshot)."

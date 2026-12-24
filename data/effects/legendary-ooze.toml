@@ -1,0 +1,8 @@
+name = "Legendary Ooze"
+description_template = "Attacks and offensive spells reduce enemy PRR and MRR by 10 each for 12 seconds. Attacks and offensive spells have a chance to summon a CR 32 Legendary Ooze."
+verbose_name_template = "Legendary Ooze"
+
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-12-24"
+note = "The Legendary Tier 3 table types the name and its description (typed, no screenshot)."

@@ -10,5 +10,13 @@ CR52 one has around 5,000 HP and does about 250+1d8? Acid melee damage]"""
 family = "Greensteel_Legendary"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-12-24"
+note = "The Legendary Tier 3 table types the name and its description (typed, no screenshot). In the game it follows from the foci of the three tiers (WestonChan/ddo-data#68)."
+
+[[effect]]
+name = "Legendary Ooze"
+
 [[slot]]
 slot = "crafting: greensteel weapon active"

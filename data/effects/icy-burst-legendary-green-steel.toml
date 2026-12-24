@@ -1,0 +1,20 @@
+name = "Icy Burst (Legendary Green Steel)"
+description_template = "Deals Burst Cold damage on critical hits, increasing with higher critical multipliers on the weapon."
+verbose_name_template = "Icy Burst"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Green_Steel_Augment_(Weapon,_Tier_2,_Water_Dominion_Material)"
+read = "2026-12-24"
+note = "No source prints this name on a Legendary weapon. It follows the pattern of the pictured lines (Shocking, Shocking Burst, Shocking Blast, Holy, Good Blast) and of the heroic Green Steel names. The augment's screenshot https://images.ddowiki.com/Green_Steel_Augment_%28Weapon%2C_Tier_2%2C_WDM%29.png prints the sentence. The augment's own page gives a burst 2d100 at a x2 critical multiplier, 3d100 at x3, 4d100 at x4, 5d100 at x5 and 7d100 at x6 or better."
+
+[[verification_request]]
+kind = "effect"
+field = "verbose_name_template"
+question = "Which name does a finished Legendary Green Steel weapon print for this line?"
+assumed = "Icy Burst"
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The page types no name for this line, only its damage, and its screenshot prints the sentence without a name. No finished weapon with this line is pictured."
+url = "https://ddowiki.com/page/Item:Green_Steel_Augment_(Weapon,_Tier_2,_Water_Dominion_Material)"
+read = "2026-12-24"

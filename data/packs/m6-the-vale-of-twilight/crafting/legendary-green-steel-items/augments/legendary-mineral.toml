@@ -7,5 +7,13 @@ gaining +150 maximum Durability."""
 family = "Greensteel_Legendary"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-12-24"
+note = "The screenshot https://images.ddowiki.com/Reflection_of_the_Warblade.png prints the name and its sentence, and the Legendary Tier 3 table types it. In the game it follows from the foci of the three tiers (WestonChan/ddo-data#68)."
+
+[[effect]]
+name = "Legendary Mineral"
+
 [[slot]]
 slot = "crafting: greensteel weapon active"

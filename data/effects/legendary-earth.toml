@@ -1,0 +1,8 @@
+name = "Legendary Earth"
+description_template = "Attacks and offensive spells deal stacking Acid damage over time."
+verbose_name_template = "Legendary Earth"
+
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-12-24"
+note = "The Legendary Tier 3 table types the name and its description (typed, no screenshot)."

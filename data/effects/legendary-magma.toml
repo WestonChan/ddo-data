@@ -1,0 +1,8 @@
+name = "Legendary Magma"
+description_template = "Attacks and offensive spells deals fire damage over time on hit or spellcast, and slow enemy movement."
+verbose_name_template = "Legendary Magma"
+
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-12-24"
+note = "The Legendary Tier 3 table types the name and its description (typed, no screenshot)."

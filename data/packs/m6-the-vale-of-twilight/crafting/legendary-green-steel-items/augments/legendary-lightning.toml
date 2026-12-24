@@ -7,5 +7,13 @@ Additional 12d6 lightning damage on hit."""
 family = "Greensteel_Legendary"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
+read = "2026-12-24"
+note = "The screenshot https://images.ddowiki.com/LGS_Legendary_Lightning_Shuriken.png prints the name and its sentence, and the Legendary Tier 3 table types it. In the game it follows from the foci of the three tiers (WestonChan/ddo-data#68)."
+
+[[effect]]
+name = "Legendary Lightning"
+
 [[slot]]
 slot = "crafting: greensteel weapon active"

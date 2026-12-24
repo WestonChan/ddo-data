@@ -1,0 +1,8 @@
+name = "Evil Burst (Legendary Green Steel)"
+description_template = "Deals Burst Negative damage on critical hits, increasing with higher critical multipliers on the weapon."
+verbose_name_template = "Evil Burst"
+
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items"
+read = "2026-12-24"
+note = "The page's prose names it (Unholy/Evil Burst/Evil Blast for Negative weapons). The augment's screenshot https://images.ddowiki.com/Green_Steel_Augment_%28Weapon%2C_Tier_2%2C_NDM%29.png prints the sentence without a name. The augment's own page gives a burst 2d100 at a x2 critical multiplier, 3d100 at x3, 4d100 at x4, 5d100 at x5 and 7d100 at x6 or better."

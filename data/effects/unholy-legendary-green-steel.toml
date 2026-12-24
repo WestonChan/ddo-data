@@ -1,0 +1,8 @@
+name = "Unholy (Legendary Green Steel)"
+description_template = "Deals 12d6 Negative damage on hit."
+verbose_name_template = "Unholy"
+
+[[citation]]
+url = "https://ddowiki.com/page/Legendary_Green_Steel_items"
+read = "2026-12-24"
+note = "The page's prose names it (Unholy/Evil Burst/Evil Blast for Negative weapons). The augment's screenshot https://images.ddowiki.com/Green_Steel_Augment_%28Weapon%2C_Tier_1%2C_NDM%29.png prints the sentence without a name."

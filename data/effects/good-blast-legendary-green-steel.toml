@@ -1,0 +1,8 @@
+name = "Good Blast (Legendary Green Steel)"
+description_template = "Makes the weapon good. Deals 12d120 Good damage on vorpal hits."
+verbose_name_template = "Good Blast"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Green_Steel_Augment_(Weapon,_Tier_3,_Positive_Dominion_Material)"
+read = "2026-12-24"
+note = "The finished item https://images.ddowiki.com/LGS_Legendary_Lightning_Shuriken.png prints Good Blast, and the augment's screenshot https://images.ddowiki.com/Green_Steel_Augment_%28Weapon%2C_Tier_3%2C_PpDM%29.png prints the sentence."

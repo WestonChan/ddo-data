@@ -1,0 +1,8 @@
+name = "Shocking Burst (Legendary Green Steel)"
+description_template = "Deals Burst Electric damage on critical hits, increasing with higher critical multipliers on the weapon."
+verbose_name_template = "Shocking Burst"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Green_Steel_Augment_(Weapon,_Tier_2,_Air_Dominion_Material)"
+read = "2026-12-24"
+note = "The finished item https://images.ddowiki.com/LGS_Legendary_Lightning_Shuriken.png prints Shocking Burst, and the augment's screenshot https://images.ddowiki.com/Green_Steel_Augment_%28Weapon%2C_Tier_2%2C_ADM%29.png prints the sentence. The augment's own page gives a burst 2d100 at a x2 critical multiplier, 3d100 at x3, 4d100 at x4, 5d100 at x5 and 7d100 at x6 or better."
