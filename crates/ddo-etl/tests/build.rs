@@ -2104,7 +2104,7 @@ fn declared_damage_targets_preserve_thunderforged_stats_and_requirements() {
 }
 
 #[test]
-fn blinding_fear_uses_its_cited_orb_line_in_data_and_the_xml_writer() {
+fn blinding_fear_leaves_the_tiers_orb_bonus_out_in_data_and_the_xml_writer() {
     let canonical = fixture::authored_database::read_only_authored_database();
     let grouping_cases = fixture::grouping_case_database(|root| {
         std::fs::write(
@@ -2132,13 +2132,13 @@ fn blinding_fear_uses_its_cited_orb_line_in_data_and_the_xml_writer() {
         &fixture_dataset_version(),
     )
     .unwrap();
-    for db in [&canonical, &upstream] {
-        let lines: Vec<(String,String,i64)> = db.prepare("SELECT e.name,bt.name,l.value FROM augment_effects l JOIN effects e ON e.id=l.effect_id JOIN augments a ON a.id=l.augment_id JOIN bonus_types bt ON bt.id=l.bonus_type_id WHERE a.name='Blinding Fear' ORDER BY l.sort_order").unwrap()
-            .query_map([], |row| Ok((row.get(0)?,row.get(1)?,row.get(2)?))).unwrap().collect::<rusqlite::Result<_>>().unwrap();
-        assert_eq!(lines, [("Orb Bonus".into(), "Orb".into(), 10)]);
+    for (db, expected_lines) in [(&canonical, &["Blinding Fear"][..]), (&upstream, &[][..])] {
+        let lines: Vec<String> = db.prepare("SELECT e.name FROM augment_effects l JOIN effects e ON e.id=l.effect_id JOIN augments a ON a.id=l.augment_id WHERE a.name='Blinding Fear' ORDER BY l.sort_order").unwrap()
+            .query_map([], |row| row.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap();
+        assert_eq!(lines, expected_lines);
         assert_eq!(count(db,"SELECT COUNT(*) FROM requirements r JOIN modifiers m ON r.owner_kind='modifier' AND r.owner_id=m.id JOIN augments a ON m.source_kind='augment' AND m.source_id=a.id WHERE a.name='Blinding Fear' AND r.items='[\"Blocking\"]'"),2);
     }
-    assert_eq!((report.correction_applied_count, report.correction_stale_count), (1, 0));
+    assert_eq!((report.correction_applied_count, report.correction_stale_count), (2, 0));
     let description: String = canonical
         .query_row("SELECT description_template FROM effects WHERE name='Blinding Fear'", [], |row| row.get(0))
         .unwrap();

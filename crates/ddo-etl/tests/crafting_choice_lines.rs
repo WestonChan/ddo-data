@@ -264,6 +264,7 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ("electric-blast-damage-on-vorpal-hit", &[("Shocking Blast", None, None)]),
         ("legendary-ash-legendary-green-steel-items", &[("Legendary Ash", None, None)]),
         ("legendary-water", &[("Legendary Water", None, None)]),
+        ("blinding-fear", &[("Blinding Fear", None, None)]),
     ];
     for (slug, expected) in expected_lines {
         let expected = expected
