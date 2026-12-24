@@ -1,5 +1,18 @@
 # V9 data files served changes
 
+## Legendary Green Steel choices serve the enchantments they give (2026-12-24)
+
+Part of WestonChan/ddo-data#70.
+
+**What a consumer has to handle:**
+
+- **38 choices that served no effect now serve one line each:** the 18 weapon damage choices and the 20 aspects ("Legendary Ash"). `value` and `bonus_type` are null.
+- **27 new effects.** Seventeen are a stronger version of a name we already had. Their `name` ends in "(Legendary Green Steel)" and their `verbose_name` is what the game prints: `flaming-legendary-green-steel` is "Flaming (Legendary Green Steel)", its line reads "Flaming", and it deals 12d6 where `flaming` deals 1d6. The other ten are aspects.
+- **The vorpal choices' lines say 12d120, as the screenshots do.** The choices' own descriptions and raw `modifiers` still say 11d120 (WestonChan/ddo-data#68).
+- **Ten of the names follow the pattern of the pictured ones,** and those effects carry a verification request.
+
+No schema or response shape change.
+
 ## Legendary Alchemical amounts follow the wiki (2026-12-24)
 
 Part of WestonChan/ddo-data#70.
