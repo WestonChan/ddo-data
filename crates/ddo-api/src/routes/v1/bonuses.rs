@@ -163,7 +163,7 @@ async fn effects(
             if let Some(kind) = &filters.kind {
                 where_clause.add_bound_condition("kind = ?", kind.clone());
             }
-            let search = where_clause.add_effect_search(db, query.q.as_deref(), "listed.id")?;
+            let search = where_clause.add_effect_search(db, &query.q, "listed.id")?;
             let mut page = paged_query(
                 db,
                 &format!("listed.*, {} AS matched_alias", search.matched_alias_sql),

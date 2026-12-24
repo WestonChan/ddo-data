@@ -1,8 +1,8 @@
+use crate::db::SearchText;
 use crate::entity_slugs::resolve_entity_slug;
 use crate::error::ApiError;
 use crate::routes::v1::ValueVocabulary;
 use axum::extract::FromRequestParts;
-use ddo_model::search_words::TypedSearch;
 use rusqlite::Connection;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
@@ -82,6 +82,7 @@ pub(crate) trait QueryParameterType {
 impl QueryParameterType for String {}
 impl QueryParameterType for i64 {}
 impl QueryParameterType for bool {}
+impl QueryParameterType for SearchText {}
 impl QueryParameterType for EffectName {
     const IS_EFFECT_NAME: bool = true;
 }
@@ -307,7 +308,8 @@ impl IntoParams for EffectSlugParameters {
 
 declare_query_parameters! {
     pub(crate) struct ListQuery {
-        pub q: Option<String>,
+        #[serde(default)]
+        pub q: SearchText,
         pub limit: Option<i64>,
         pub offset: Option<i64>,
         #[serde(default, deserialize_with = "repeated_sort_values")]
@@ -389,7 +391,7 @@ impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
             }
         }
         let list_query = query_from_pairs::<ListQuery>(list_pairs)?;
-        reject_too_many_search_words(list_query.q.as_deref())?;
+        reject_too_many_search_words(&list_query.q)?;
         Ok(ApiQuery(list_query, Unvalidated { parameters: query_from_pairs(filter_pairs)? }))
     }
 }
@@ -448,8 +450,8 @@ fn reject_too_many_repeated_values(pairs: &[(String, String)], repeatable_keys: 
     Ok(())
 }
 
-fn reject_too_many_search_words(typed_text: Option<&str>) -> Result<(), ApiError> {
-    let word_count = typed_text.and_then(TypedSearch::from_text).map_or(0, |typed| typed.distinct_words().len());
+fn reject_too_many_search_words(search: &SearchText) -> Result<(), ApiError> {
+    let word_count = search.different_word_count();
     if word_count > SEARCH_WORD_LIMIT {
         return Err(ApiError::BadRequest(format!(
             "too many q words: {word_count}; a search takes at most {SEARCH_WORD_LIMIT}"

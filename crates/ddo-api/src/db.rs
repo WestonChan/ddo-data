@@ -11,6 +11,7 @@ use serde_json::{Map, Value};
 use std::collections::{BTreeMap, HashMap};
 
 mod word_search;
+pub(crate) use word_search::SearchText;
 
 pub(crate) fn json_rows<P: Params>(db: &Connection, sql: &str, params: P) -> Result<Vec<Value>, ApiError> {
     let mut statement = db.prepare_cached(sql)?;
@@ -264,7 +265,7 @@ impl NamedRows<'_> {
         query: &ListQuery,
         mut where_clause: WhereClause,
     ) -> Result<ListPage, ApiError> {
-        let search_order = where_clause.add_name_search(db, query.q.as_deref(), self.tables, self.name_column)?;
+        let search_order = where_clause.add_name_search(db, &query.q, self.tables, self.name_column)?;
         let mut order_sql = sort_order(&query.sort, self.sortable_fields, &search_order.then(self.default_order))?;
         if let Some(tie_order) = self.tie_order {
             order_sql = format!("{order_sql}, {tie_order}");

@@ -216,7 +216,7 @@ async fn items(
             if filters.include_legacy != Some(true) {
                 where_clause.add_condition("NOT i.is_legacy");
             }
-            let search_order = where_clause.add_item_search(db, query.q.as_deref(), "i.id")?;
+            let search_order = where_clause.add_item_search(db, &query.q, "i.id")?;
             where_clause.add_repeated_filter("es.name IN (?)", "es.name = ?", &filters.slot, None);
             where_clause.add_repeated_filter("i.item_category IN (?)", "i.item_category = ?", &filters.category, None);
             for (role, abilities, mode) in [

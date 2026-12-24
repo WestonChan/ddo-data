@@ -3,8 +3,23 @@ use crate::effect_names::searchable_effects;
 use crate::error::ApiError;
 use ddo_model::search_words::{SearchLines, SearchRank, TypedSearch};
 use rusqlite::Connection;
-use serde::Serialize;
+use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
+
+#[derive(Default)]
+pub(crate) struct SearchText(Option<TypedSearch>);
+
+impl SearchText {
+    pub(crate) fn different_word_count(&self) -> usize {
+        self.0.as_ref().map_or(0, |typed| typed.distinct_words().len())
+    }
+}
+
+impl<'de> Deserialize<'de> for SearchText {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Ok(Self(TypedSearch::from_text(&String::deserialize(deserializer)?)))
+    }
+}
 
 #[derive(Default)]
 #[must_use]
@@ -31,11 +46,11 @@ impl WhereClause {
     pub(super) fn add_name_search(
         &mut self,
         db: &Connection,
-        typed_text: Option<&str>,
+        search: &SearchText,
         tables: &str,
         name_column: &str,
     ) -> Result<SearchOrder, ApiError> {
-        let Some(typed) = typed_text.and_then(TypedSearch::from_text) else { return Ok(SearchOrder::default()) };
+        let Some(typed) = &search.0 else { return Ok(SearchOrder::default()) };
         let mut names_by_rank = BTreeMap::<SearchRank, Vec<String>>::new();
         let mut statement = db.prepare_cached(&format!("SELECT DISTINCT {name_column} FROM {tables}"))?;
         let mut rows = statement.query([])?;
@@ -51,10 +66,10 @@ impl WhereClause {
     pub(crate) fn add_item_search(
         &mut self,
         db: &Connection,
-        typed_text: Option<&str>,
+        search: &SearchText,
         id_column: &str,
     ) -> Result<SearchOrder, ApiError> {
-        let Some(typed) = typed_text.and_then(TypedSearch::from_text) else { return Ok(SearchOrder::default()) };
+        let Some(typed) = &search.0 else { return Ok(SearchOrder::default()) };
         let words = typed.distinct_words();
         let holds_every_word = vec!["instr(lines, ?) > 0"; words.len()].join(" AND ");
         let mut statement =
@@ -72,10 +87,10 @@ impl WhereClause {
     pub(crate) fn add_effect_search(
         &mut self,
         db: &Connection,
-        typed_text: Option<&str>,
+        search: &SearchText,
         id_column: &str,
     ) -> Result<EffectSearch, ApiError> {
-        let Some(typed) = typed_text.and_then(TypedSearch::from_text) else {
+        let Some(typed) = &search.0 else {
             return Ok(EffectSearch { order: SearchOrder::default(), matched_alias_sql: "NULL".into() });
         };
         let mut ids_by_rank = BTreeMap::<SearchRank, Vec<i64>>::new();
@@ -83,7 +98,7 @@ impl WhereClause {
         for effect in searchable_effects(db)? {
             if let Some(rank) = typed.rank(&effect.lines) {
                 ids_by_rank.entry(rank).or_default().push(effect.id);
-                if let Some(alias) = effect.matched_alias(&typed) {
+                if let Some(alias) = effect.matched_alias(typed) {
                     matched_alias_by_id.insert(effect.id, alias.to_string());
                 }
             }
