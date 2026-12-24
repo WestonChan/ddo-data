@@ -1,4 +1,4 @@
-use super::slot_choices::{any_of, ChoiceMatches, SlotChoiceScope};
+use super::slot_choices::{any_of, ChoiceMatches, SlotChoiceScope, SlotTypeIds};
 use crate::db::sql_integer_list;
 use crate::effect_names::resolve_effect_name;
 use crate::error::ApiError;
@@ -35,8 +35,8 @@ macro_rules! declare_match_filters {
             single_value_match: [$($single),*]
         }
         impl $name {
-            fn resolved_matches(&self, db: &rusqlite::Connection) -> Result<crate::routes::v1::items::matching::ItemMatches, crate::error::ApiError> {
-                crate::routes::v1::items::matching::ItemMatches::resolve(
+            fn resolved_matches(&self, db: &rusqlite::Connection) -> Result<crate::routes::v1::items::matching::ItemListMatches, crate::error::ApiError> {
+                let filters = crate::routes::v1::items::matching::ItemMatches::resolve(
                     db, &self.bonus, &self.set, self.include_set_bonuses == Some(true),
                     crate::routes::v1::items::slot_choices::SlotChoiceScope {
                         includes_crafting_slots: self.include_crafting == Some(true),
@@ -45,7 +45,8 @@ macro_rules! declare_match_filters {
                     },
                     self.bonus_match.as_deref() == Some("all"),
                     self.set_match.as_deref() == Some("all"),
-                )
+                )?;
+                crate::routes::v1::items::matching::ItemListMatches::read(db, filters)
             }
         }
     };
@@ -246,8 +247,8 @@ struct FilterMatch {
 }
 
 impl FilterMatch {
-    fn condition(&self, scope: SlotChoiceScope) -> String {
-        let mut conditions = scope.items_whose_slots_take(&self.choices);
+    fn condition(&self, scope: SlotChoiceScope, slot_types: &SlotTypeIds) -> String {
+        let mut conditions = scope.items_whose_slots_take(&self.choices, slot_types);
         if let Some(effect) = &self.effect {
             conditions.push(format!(
                 "EXISTS (SELECT 1 FROM item_effects ie WHERE ie.item_id=i.id AND {})",
@@ -273,8 +274,8 @@ pub(in crate::routes::v1) struct ItemMatches {
     bonus_all: bool,
     set_all: bool,
     sets: Vec<FilterMatch>,
-    pub(super) scope: SlotChoiceScope,
-    pub(super) choices: ChoiceMatches,
+    scope: SlotChoiceScope,
+    choices: ChoiceMatches,
 }
 
 impl ItemMatches {
@@ -344,43 +345,59 @@ impl ItemMatches {
         Ok(result)
     }
 
+    pub(in crate::routes::v1) fn active(&self) -> bool {
+        !self.bonus.is_empty() || !self.sets.is_empty()
+    }
+}
+
+pub(super) struct ItemListMatches {
+    filters: ItemMatches,
+    slot_types: SlotTypeIds,
+}
+
+impl ItemListMatches {
+    pub(super) fn read(db: &Connection, filters: ItemMatches) -> Result<Self, ApiError> {
+        let slot_types = if filters.active() && filters.scope.is_enabled() {
+            SlotTypeIds::read(db)?
+        } else {
+            SlotTypeIds::default()
+        };
+        Ok(Self { filters, slot_types })
+    }
+
     pub(super) fn conditions(&self) -> Vec<String> {
-        [(&self.bonus, self.bonus_all), (&self.sets, self.set_all)]
+        [(&self.filters.bonus, self.filters.bonus_all), (&self.filters.sets, self.filters.set_all)]
             .into_iter()
             .filter(|(evidence, _)| !evidence.is_empty())
             .map(|(evidence, all)| {
                 format!(
                     "({})",
-                    evidence.iter().map(|entry| entry.condition(self.scope)).collect::<Vec<_>>().join(if all {
-                        " AND "
-                    } else {
-                        " OR "
-                    })
+                    evidence
+                        .iter()
+                        .map(|entry| entry.condition(self.filters.scope, &self.slot_types))
+                        .collect::<Vec<_>>()
+                        .join(if all { " AND " } else { " OR " })
                 )
             })
             .collect()
-    }
-
-    pub(in crate::routes::v1) fn active(&self) -> bool {
-        !self.bonus.is_empty() || !self.sets.is_empty()
     }
 
     pub(super) fn attach(&self, db: &Connection, rows: &mut [Value]) -> Result<(), ApiError> {
         for row in rows.iter_mut() {
             row["matched"] = Value::Null;
         }
-        if !self.active() || rows.is_empty() {
+        if !self.filters.active() || rows.is_empty() {
             return Ok(());
         }
         let ids = rows.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
         let mut evidence = BTreeMap::<i64, MatchEvidence>::new();
-        for entry in &self.bonus {
+        for entry in &self.filters.bonus {
             for (owner, positions) in entry.effect.as_ref().unwrap().positions(db, EffectOwner::Item, Some(&ids))? {
                 evidence.entry(owner).or_default().effects.extend(positions);
             }
         }
         let mut sets = BTreeMap::<i64, MatchEvidence>::new();
-        for entry in self.bonus.iter().chain(&self.sets) {
+        for entry in self.filters.bonus.iter().chain(&self.filters.sets) {
             for (&id, matched) in &entry.sets {
                 sets.entry(id).or_default().extend(matched);
             }
@@ -396,7 +413,7 @@ impl ItemMatches {
                 evidence.entry(item).or_default().extend(&sets[&set]);
             }
         }
-        let mut sockets = self.scope.matched_choices(db, &ids, &self.choices)?;
+        let mut sockets = self.filters.scope.matched_choices(db, &ids, &self.filters.choices, &self.slot_types)?;
         for row in rows {
             let id = row["id"].as_i64().unwrap();
             let mut slots = sockets.remove(&id).unwrap_or_default();

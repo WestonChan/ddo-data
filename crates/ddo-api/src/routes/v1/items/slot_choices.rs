@@ -120,6 +120,28 @@ fn slot_type_choices(
         .join(" UNION "))
 }
 
+#[derive(Default)]
+pub(super) struct SlotTypeIds {
+    by_kind: BTreeMap<SlotTypeKind, Vec<i64>>,
+}
+
+impl SlotTypeIds {
+    pub(super) fn read(db: &Connection) -> Result<Self, ApiError> {
+        let mut by_kind = BTreeMap::<SlotTypeKind, Vec<i64>>::new();
+        let mut statement = db.prepare_cached("SELECT slot_id,kind FROM slot_type_kinds ORDER BY slot_id")?;
+        for row in statement.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))? {
+            let (id, kind) = row?;
+            let kind = SlotTypeKind::parse(&kind).ok_or_else(|| anyhow::anyhow!("unknown slot type kind {kind:?}"))?;
+            by_kind.entry(kind).or_default().push(id);
+        }
+        Ok(Self { by_kind })
+    }
+
+    fn sql_list(&self, kind: SlotTypeKind) -> String {
+        sql_integer_list(self.by_kind.get(&kind).map_or(&[], Vec::as_slice))
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(in crate::routes::v1) struct SlotChoiceScope {
     pub(super) includes_crafting_slots: bool,
@@ -155,7 +177,7 @@ impl SlotChoiceScope {
         self.paths().next().is_some()
     }
 
-    pub(super) fn items_whose_slots_take(self, matches: &ChoiceMatches) -> Vec<String> {
+    pub(super) fn items_whose_slots_take(self, matches: &ChoiceMatches, slot_types: &SlotTypeIds) -> Vec<String> {
         self.paths()
             .filter_map(|(kind, path)| {
                 let ids = matches.for_kind(path.kind).keys().copied().collect::<Vec<_>>();
@@ -163,11 +185,9 @@ impl SlotChoiceScope {
                     return None;
                 }
                 Some(format!(
-                    "i.id IN (SELECT slot_kind.item_id FROM item_slot_kinds slot_kind WHERE slot_kind.kind='{}' \
-                     AND (slot_kind.item_id,slot_kind.sort_order) IN \
-                     (SELECT socket.item_id,socket.sort_order {} WHERE {} IN ({})))",
-                    kind.as_str(),
+                    "i.id IN (SELECT socket.item_id {} WHERE socket.slot_id IN ({}) AND {} IN ({}))",
                     path.source_sql(),
+                    slot_types.sql_list(kind),
                     path.id_column,
                     sql_integer_list(&ids)
                 ))
@@ -180,8 +200,9 @@ impl SlotChoiceScope {
         db: &Connection,
         ids: &[i64],
         matches: &ChoiceMatches,
+        slot_types: &SlotTypeIds,
     ) -> Result<BTreeMap<i64, BTreeMap<SlotTypeKind, Vec<Value>>>, ApiError> {
-        let choices = matching_choices(db, ids, self, matches)?;
+        let choices = matching_choices(db, ids, self, matches, slot_types)?;
         let mut groups = BTreeMap::<(i64, SlotTypeKind, i64), Vec<Value>>::new();
         for choice in choices {
             groups.entry((choice.item, choice.slot_kind, choice.sort_order)).or_default().push(choice.first());
@@ -351,6 +372,7 @@ fn matching_choices(
     ids: &[i64],
     scope: SlotChoiceScope,
     matches: &ChoiceMatches,
+    slot_types: &SlotTypeIds,
 ) -> Result<Vec<ChoiceRow>, ApiError> {
     let mut choices = BTreeMap::<(i64, i64, ChoiceKind, i64), ChoiceRow>::new();
     for (slot_kind, path) in scope.paths() {
@@ -373,12 +395,10 @@ fn matching_choices(
         };
         let sql = format!(
             "SELECT socket.item_id,socket.sort_order,{}, {columns} {} {metadata} \
-             WHERE (socket.item_id,socket.sort_order) IN \
-                 (SELECT slot_kind.item_id,slot_kind.sort_order FROM item_slot_kinds slot_kind WHERE slot_kind.kind='{}') \
-             AND socket.item_id IN ({}) AND {} IN ({})",
+             WHERE socket.slot_id IN ({}) AND socket.item_id IN ({}) AND {} IN ({})",
             path.id_column,
             path.source_sql(),
-            slot_kind.as_str(),
+            slot_types.sql_list(slot_kind),
             sql_integer_list(ids),
             path.id_column,
             sql_integer_list(&candidates.keys().copied().collect::<Vec<_>>())
