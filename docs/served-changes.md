@@ -1,5 +1,20 @@
 # V9 data files served changes
 
+## Thunder-Forged options and tiers serve what they give (2026-12-24)
+
+Part of WestonChan/ddo-data#70.
+
+**What a consumer has to handle:**
+
+- **The recipe groups Tier 1, 2 and 3 now serve `effects`,** the first groups that do. They are what every option of the tier gives: Enhancement Bonus 10, 11 and 12 on weapons, Orb Bonus 10, 11 and 12 on the orb, and a bane of dragons at Tiers 1 and 2. Each line's equipment slot says which of the two it applies to; the banes apply to both, so each is listed twice. A finished weapon has all three tiers, and lines of one name and type do not add up: only the highest counts.
+- **Blinding Fear serves its own enchantment** and no longer the Orb Bonus, which was the tier's.
+- **18 options that served no effect now serve one,** and Dragon's Blessing and Dragon's Edge gain their procs beside their bonus. Twenty effects are new, two of them the banes.
+- **Thunder-Forged Orb gains Orb Bonus 9.**
+- **The six Shadowscale upgrades go from minimum level 26 to 28.**
+- **Six options still serve no effect:** Acid, Fire, Ice and Lightning Storm are abilities with uses per rest, and the Green and Purple Augment Slot options add a socket.
+
+No schema or response shape change.
+
 ## Legendary Green Steel choices serve the enchantments they give (2026-12-24)
 
 Part of WestonChan/ddo-data#70.
