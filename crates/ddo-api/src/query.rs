@@ -6,6 +6,7 @@ use rusqlite::Connection;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer};
 use utoipa::openapi::path::{Parameter, ParameterBuilder, ParameterIn, ParameterStyle};
+use utoipa::openapi::schema::ArrayBuilder;
 use utoipa::openapi::Required;
 use utoipa::{IntoParams, PartialSchema};
 
@@ -238,10 +239,7 @@ pub(crate) fn vocabulary_parameter<T: VocabularyFilter>(
         "{name}: field and {vocabulary:?} must agree about entity resolution"
     );
     let parameter = if T::IS_REPEATABLE {
-        ParameterBuilder::from(query_parameter::<Vec<String>>(name, description))
-            .style(Some(ParameterStyle::Form))
-            .explode(Some(true))
-            .build()
+        repeatable_query_parameter(name, description)
     } else {
         query_parameter::<String>(name, description)
     };
@@ -257,14 +255,12 @@ pub(crate) fn declared_name_parameters<T: QueryParameters>() -> Vec<Parameter> {
     let mut parameters = Vec::new();
     for &(name, is_effect_name) in T::EFFECT_NAME_FIELDS {
         if is_effect_name {
-            let parameter = query_parameter::<Vec<String>>(
+            let parameter = repeatable_query_parameter(
                 name,
                 "Repeat effect, ladder, stat or alias names, or effect and alias slugs; `Constitution:Insight` narrows by type.",
             );
             parameters.push(
                 ParameterBuilder::from(parameter)
-                    .style(Some(ParameterStyle::Form))
-                    .explode(Some(true))
                     .extensions(Some([("x-effect-name", true)].into_iter().collect()))
                     .build(),
             );
@@ -346,6 +342,7 @@ pub(crate) trait QueryParameters: DeserializeOwned {
 }
 
 const REPEATED_VALUE_SEPARATOR: char = '\u{1F}';
+const REPEATED_VALUE_LIMIT: usize = 100;
 
 impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
     type Rejection = ApiError;
@@ -424,6 +421,7 @@ fn query_from_pairs<T: QueryParameters>(pairs: Vec<(String, String)>) -> Result<
         .iter()
         .filter_map(|(key, is_repeatable)| is_repeatable.then_some(*key))
         .collect::<Vec<_>>();
+    reject_too_many_repeated_values(&pairs, &repeatable_keys)?;
     let joined_query_string = serde_urlencoded::to_string(pairs_with_repeated_keys_joined(pairs, &repeatable_keys))
         .map_err(|e| ApiError::Internal(e.into()))?;
     let joined_uri: axum::http::Uri = format!("/?{joined_query_string}")
@@ -434,15 +432,24 @@ fn query_from_pairs<T: QueryParameters>(pairs: Vec<(String, String)>) -> Result<
     Ok(query)
 }
 
+fn reject_too_many_repeated_values(pairs: &[(String, String)], repeatable_keys: &[&str]) -> Result<(), ApiError> {
+    for repeatable_key in repeatable_keys {
+        let value_count = pairs.iter().filter(|(key, _)| key == repeatable_key).count();
+        if value_count > REPEATED_VALUE_LIMIT {
+            return Err(ApiError::BadRequest(format!(
+                "too many {repeatable_key} values: {value_count}; a repeated parameter takes at most {REPEATED_VALUE_LIMIT}"
+            )));
+        }
+    }
+    Ok(())
+}
+
 fn common_list_parameters() -> Vec<Parameter> {
     vec![
         query_parameter::<String>("q", "Case-insensitive name substring after trimming; blank applies no search."),
         query_parameter::<i64>("limit", "Page size, 1 to 10000; defaults to 100; out-of-range values are clamped"),
         query_parameter::<i64>("offset", "Rows to skip; defaults to 0; negative values are clamped to 0"),
-        ParameterBuilder::from(query_parameter::<Vec<String>>("sort", SORT_DESCRIPTION))
-            .style(Some(ParameterStyle::Form))
-            .explode(Some(true))
-            .build(),
+        repeatable_query_parameter("sort", SORT_DESCRIPTION),
     ]
 }
 
@@ -457,6 +464,14 @@ pub(crate) fn query_parameter<T: PartialSchema>(name: &str, description: &str) -
         .required(Required::False)
         .description(Some(description))
         .schema(Some(T::schema()))
+        .build()
+}
+
+fn repeatable_query_parameter(name: &str, description: &str) -> Parameter {
+    ParameterBuilder::from(query_parameter::<String>(name, description))
+        .schema(Some(ArrayBuilder::new().items(String::schema()).max_items(Some(REPEATED_VALUE_LIMIT))))
+        .style(Some(ParameterStyle::Form))
+        .explode(Some(true))
         .build()
 }
 
@@ -738,7 +753,7 @@ mod vocabulary_filter_tests {
             }),
         );
         for (address, resolution_queries) in [(slug.as_str(), 1), ("former-system", 2), (&id.to_string(), 3)] {
-            for repetitions in [1, 1000] {
+            for repetitions in [1, REPEATED_VALUE_LIMIT] {
                 let query = serde_urlencoded::to_string(vec![("crafting_system", address); repetitions]).unwrap();
                 QUERY_COUNT.store(0, Ordering::SeqCst);
                 let filters = extracted_filters(&query).await.validated(&db).unwrap();
