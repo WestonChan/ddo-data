@@ -64,7 +64,7 @@ pub(crate) use vocabularies::ValueVocabulary;
                        On `/v1/items`, `q` searches the words of the item's page: its name, slot, category, type, material, sets, packs, \
                        and its enchantments with the stats they give and their other names. The words may be on different lines; without \
                        `sort`, items with every word in the name follow the names starting with the text, then items where every word starts \
-                       a word, then items with all the words on one line. `limit` defaults to 100 and clamps to 1–10000, or 50 for full item, effect and set views; `offset` defaults to zero \
+                       a word, then items with all the words on one line. `/v1/effects` ranks its rows the same way, over their names, aliases and granted stats. `limit` defaults to 100 and clamps to 1–10000, or 50 for full item, effect and set views; `offset` defaults to zero \
                        and clamps to nonnegative values; `total` counts before paging. Repeat `sort` keys in priority \
                        order and prefix `-` for descending; nulls sort last in either direction. Each route lists its \
                        sort fields, and invalid or unknown query keys return 400 naming the bad key and accepted keys. \

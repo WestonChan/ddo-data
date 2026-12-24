@@ -1,5 +1,19 @@
 # V9 data files served changes
 
+## Searches match words in any order, and items by the stats they give (2026-12-24)
+
+This closes WestonChan/ddo-data#152.
+
+**What a consumer has to handle:**
+
+- **`q` is words, not a phrase, on every list.** A row matches when every typed word is somewhere in its text, in any order and also inside a longer word: "lore fire" finds what "fire lore" does. Case, punctuation and apostrophes are ignored ("titans grip" finds Titan's Grip), and a `+` before a digit stays with the number. A text with no letter or digit, such as "%", applies no search; it used to find nothing.
+- **`/v1/items?q=` searches the words of the item's page:** its name, slot, category, type, material, sets and packs, and its enchantments with their numbers, their other names and the stats they give. "fire spell power" went from no item to 463. Stats that only a set's tiers or a slot's choices give are not searched; the `bonus` filter has switches for them. Slot, category and pack names no longer have to be typed whole.
+- **`/v1/effects?q=`** also finds an effect whose words are split between its name, its aliases and the stats it grants. `matched_alias` is the first alias that holds every typed word, and null when the effect's own name does or no single alias does.
+- **Order without `sort`:** an exact name, then names starting with the text, then the list's usual order. This now holds on every list, the choice lists of an item's slots included. On items and effects, those with every word in the name follow, then those where every word starts a word, then those with all the words on one line, then the rest. A `sort` still wins.
+- **More than 20 different words is a 400,** `too many q words: 21; a search takes at most 20`.
+
+`schema_version` goes from 53 to 54: `/v1/dump.sqlite` gains the table `item_search_lines`, one row per item with the words it is searched by. No response shape changes.
+
 ## Alchemical and Viktranium crafting choices serve the enchantments they give (2026-12-24)
 
 Part of WestonChan/ddo-data#70.
