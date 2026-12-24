@@ -4,6 +4,7 @@ pub mod effect_line;
 pub mod enums;
 pub mod identity;
 pub mod schema;
+pub mod search_words;
 pub mod seeds;
 pub mod sources;
 pub mod stats;
