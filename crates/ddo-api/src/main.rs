@@ -5,6 +5,8 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 const QUERY_TIME_LIMIT: Duration = Duration::from_secs(10);
+const CONCURRENT_READ_LIMIT: usize = 2;
+const LONGEST_WAIT_TO_READ: Duration = Duration::from_secs(10);
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -19,7 +21,8 @@ async fn main() -> Result<()> {
     let mut state = AppState::open(&db_path)
         .with_context(|| format!("opening {}", db_path.display()))?
         .with_rate_limit()
-        .with_query_time_limit(QUERY_TIME_LIMIT);
+        .with_query_time_limit(QUERY_TIME_LIMIT)
+        .with_read_limit(CONCURRENT_READ_LIMIT, LONGEST_WAIT_TO_READ);
     if let Ok(icons_dir) = std::env::var("ICONS_DIR") {
         state = state.with_icons_dir(std::path::Path::new(&icons_dir));
     }

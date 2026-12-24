@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
 const POOL_CAPACITY: usize = 16;
 const SQLITE_STEPS_BETWEEN_TIME_CHECKS: i32 = 1_000;
@@ -22,6 +23,7 @@ struct SharedAppState {
     schema_version: i64,
     is_rate_limited: bool,
     query_time_limit: Option<Duration>,
+    read_limit: Option<ReadLimit>,
     icons_dir: Option<PathBuf>,
     api_commit: Option<String>,
 }
@@ -45,6 +47,7 @@ impl AppState {
                 schema_version,
                 is_rate_limited: false,
                 query_time_limit: None,
+                read_limit: None,
                 icons_dir: None,
                 api_commit: option_env!("DDO_API_COMMIT").map(str::to_string),
             }),
@@ -58,6 +61,12 @@ impl AppState {
 
     pub fn with_query_time_limit(mut self, query_time_limit: Duration) -> Self {
         Arc::get_mut(&mut self.shared).expect("state not yet shared").query_time_limit = Some(query_time_limit);
+        self
+    }
+
+    pub fn with_read_limit(mut self, concurrent_read_limit: usize, longest_wait: Duration) -> Self {
+        Arc::get_mut(&mut self.shared).expect("state not yet shared").read_limit =
+            Some(ReadLimit { free_places: Arc::new(Semaphore::new(concurrent_read_limit)), longest_wait });
         self
     }
 
@@ -102,7 +111,12 @@ impl AppState {
     {
         let shared = self.shared.clone();
         let request_span = tracing::Span::current();
+        let place = match &shared.read_limit {
+            Some(read_limit) => Some(read_limit.acquire_place().await?),
+            None => None,
+        };
         tokio::task::spawn_blocking(move || {
+            let _place_until_read_ends = place;
             let _entered_request_span = request_span.enter();
             let db = match shared.pool.lock().expect("pool lock").pop() {
                 Some(pooled_db) => pooled_db,
@@ -120,6 +134,23 @@ impl AppState {
         })
         .await
         .map_err(|e| ApiError::Internal(anyhow::anyhow!("query task failed: {e}")))?
+    }
+}
+
+struct ReadLimit {
+    free_places: Arc<Semaphore>,
+    longest_wait: Duration,
+}
+
+impl ReadLimit {
+    async fn acquire_place(&self) -> Result<OwnedSemaphorePermit, ApiError> {
+        match tokio::time::timeout(self.longest_wait, self.free_places.clone().acquire_owned()).await {
+            Ok(place) => Ok(place.expect("places are never closed")),
+            Err(_) => {
+                tracing::warn!(longest_wait = ?self.longest_wait, "refused a read that waited too long for a place");
+                Err(ApiError::ServerBusy(self.longest_wait))
+            }
+        }
     }
 }
 

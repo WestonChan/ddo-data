@@ -19,6 +19,7 @@ const ITEMS_PAST_SERVER_LIMIT: u64 = 1_000_000_000;
 const LONGEST_WAIT: Duration = Duration::from_secs(60);
 const LISTENING_MESSAGE: &str = "listening on http://";
 const STOPPED_QUERY_MESSAGE: &str = "stopped a query at its time limit";
+const REFUSED_READ_MESSAGE: &str = "refused a read that waited too long for a place";
 const COUNT_NUMBERED_ITEMS: &str = "SELECT COUNT(*) FROM items";
 const COUNT_TEN_THOUSAND_STEPS: &str = "WITH RECURSIVE counter(step) AS \
      (VALUES (1) UNION ALL SELECT step + 1 FROM counter WHERE step < 10000) SELECT COUNT(*) FROM counter";
@@ -200,9 +201,20 @@ impl RunningServer {
     }
 
     async fn request_with_running_query(&self) -> TcpStream {
+        let earlier_request_count = self.started_request_count();
         let request = self.sent_request("/v1/version").await;
-        self.awaited_log_line("started processing request").await;
+        tokio::time::timeout(LONGEST_WAIT, async {
+            while self.started_request_count() == earlier_request_count {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| panic!("the server never started the request; its log:\n{}", self.log()));
         request
+    }
+
+    fn started_request_count(&self) -> usize {
+        self.log().matches("started processing request").count()
     }
 }
 
@@ -236,4 +248,22 @@ async fn the_health_check_answers_while_a_query_is_running() {
     let _running_request = server.request_with_running_query().await;
     assert_eq!(server.status_line(&health_check_path()).await, "HTTP/1.1 200 OK");
     assert_eq!(server.log_line_with(STOPPED_QUERY_MESSAGE), None);
+}
+
+#[tokio::test]
+async fn the_server_makes_a_third_request_wait_while_two_queries_run() {
+    let directory = tempfile::tempdir().unwrap();
+    let server = RunningServer::start(directory.path()).await;
+    let _running_requests = [server.request_with_running_query().await, server.request_with_running_query().await];
+    server.status_line("/v1/races").await;
+    assert!(
+        server.log_line_with(STOPPED_QUERY_MESSAGE).is_some() || server.log_line_with(REFUSED_READ_MESSAGE).is_some(),
+        "the third request read the database beside two running queries; the server's log:\n{}",
+        server.log()
+    );
+}
+
+#[test]
+fn the_deployed_server_keeps_one_memory_pool() {
+    assert_eq!(fly_config_value("MALLOC_ARENA_MAX = \""), "1");
 }
