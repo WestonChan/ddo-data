@@ -1,9 +1,12 @@
 # Build the dataset from the data files and deploy the API image to Fly.io.
 #
 # Runs on every push to main and on demand. Skips the deploy when the live API already
-# serves both this commit and the data files' recorded dataset. A second job runs
+# serves both this commit and the data files' recorded dataset, and the copy of the API that
+# browsers download is published for this commit too. A second job runs
 # however the first one ended, unless the run was cancelled. It clears Vercel's shared cache when
-# the live API answers, and keeps the stored answers and fails when it does not. Needs two
+# the live API answers, and keeps the stored answers and fails when it does not. A third job runs
+# only after a deploy that succeeded. It publishes the browser's copy to GitHub Pages; when it
+# fails, the earlier copy stays up, and "Re-run failed jobs" or a new run repairs it. Needs two
 # repository secrets: FLY_API_TOKEN, a deploy token scoped to the app
 # (`fly tokens create deploy -x 999999h`), and VERCEL_CACHE_TOKEN, a Vercel access token scoped
 # to the ddo-tools project.
@@ -34,6 +37,11 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env: &browser-copy
+      BROWSER_API: https://westonchan.github.io/ddo-data/browser-api
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+      data_sha: ${{ steps.compare.outputs.data_sha }}
     steps:
       - uses: actions/checkout@v7
 
@@ -41,14 +49,18 @@ jobs:
         run: |
           echo "DATA_SHA=$(sed -n 's/^sha = "\(.*\)"/\1/p' data/upstream/commit.toml)" >> "$GITHUB_ENV"
 
-      - name: Compare with the live API
+      - name: Compare with the live API and the published browser copy
         id: compare
         run: |
           live=$(curl -sf -H 'Cache-Control: no-cache' "$LIVE_API/v1/version" || echo '{}')
           live_data=$(echo "$live" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("dataset",{}).get("upstream_sha","none"))')
           live_code=$(echo "$live" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("api_commit") or "none")')
-          echo "live data=$live_data recorded=$DATA_SHA; live code=$live_code this=$GITHUB_SHA"
-          if [ "$live_data" = "$DATA_SHA" ] && [ "$live_code" = "$GITHUB_SHA" ] && [ "${{ inputs.force }}" != "true" ]; then
+          browser_code=$(curl -sf --max-time 20 "$BROWSER_API/latest.json?unique=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            | python3 -c 'import sys,json;print(json.load(sys.stdin)["api_commit"])' 2>/dev/null || echo none)
+          echo "live data=$live_data recorded=$DATA_SHA; live code=$live_code browser code=$browser_code this=$GITHUB_SHA"
+          echo "data_sha=$DATA_SHA" >> "$GITHUB_OUTPUT"
+          if [ "$live_data" = "$DATA_SHA" ] && [ "$live_code" = "$GITHUB_SHA" ] \
+            && [ "$browser_code" = "$GITHUB_SHA" ] && [ "${{ inputs.force }}" != "true" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -197,3 +209,64 @@ jobs:
         env:
           VERCEL_API: https://api.vercel.com
           VERCEL_CACHE_TOKEN: ${{ secrets.VERCEL_CACHE_TOKEN }}
+
+  publish-browser-api:
+    needs: build-and-deploy
+    if: ${{ needs.build-and-deploy.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: *browser-copy
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ env.BROWSER_API }}/latest.json
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Require the live API to serve this commit
+        run: |
+          live_code=$(curl -sf --max-time 30 --retry 3 -H 'Cache-Control: no-cache' "$LIVE_API/v1/version" \
+            | python3 -c 'import sys,json;print(json.load(sys.stdin).get("api_commit") or "none")' || echo none)
+          if [ "$live_code" != "$GITHUB_SHA" ]; then
+            echo "The live API serves commit $live_code, not $GITHUB_SHA, so its browser copy was not replaced." >&2
+            echo "Run the Deploy workflow on main instead of re-running this one." >&2
+            exit 1
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: browser-api
+          save-if: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Fetch the deployed dataset
+        uses: actions/download-artifact@v8
+        with:
+          name: ddo-${{ needs.build-and-deploy.outputs.data_sha }}
+
+      - name: Build the browser copy and compare its answers with the server's
+        run: |
+          cargo run --release -p xtask -- browser-api \
+            --db ddo.db --api-commit "$GITHUB_SHA" --out target/site/browser-api
+
+      - name: Keep the files that were replaced recently
+        run: node crates/ddo-browser/js/published.mjs keep --site "$BROWSER_API" --out target/site/browser-api
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: target/site
+
+      - name: Publish to GitHub Pages
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Check the published copy
+        run: node crates/ddo-browser/js/published.mjs check --site "$BROWSER_API" --commit "$GITHUB_SHA"
