@@ -1,9 +1,7 @@
 name = "Cold I: Fire Shield (Cold) + Ice Shards Guard"
 adds_augment = "Legendary Alchemical Tier 2"
 description = "Combine T0 item with 50 threads and stabilizing compound."
-effect_description = """
-Fire Shield(Cold): When you are successfully attacked, there is a 10% chance that a Fire Shield(Cold) will be cast on you. If this effect activates while you have an active Fire Shield(Hot) from another source, they will nullify each other.
-Ice Shards Guard: No effects"""
+effect_description = "Fire Shield (Cold): A Fire Shield (Cold) is always active on you. If you also have a Fire Shield (Hot) from another source, they will nullify each other."
 family = "Alchemical"
 icon = "Diamond"
 min_level = 29
@@ -19,9 +17,19 @@ name = "Fire Shield (Cold)"
 [[effect]]
 name = "Legendary Ice Shards Guard"
 
+[[ddobuilder_correction]]
+kind = "augment"
+field = "effect_description"
+upstream = """
+Fire Shield(Cold): When you are successfully attacked, there is a 10% chance that a Fire Shield(Cold) will be cast on you. If this effect activates while you have an active Fire Shield(Hot) from another source, they will nullify each other.
+Ice Shards Guard: No effects"""
+reason = "The wiki types Fire Shield (Cold) as constantly on (typed, no screenshot), where his text gives the heroic 10% chance when hit. His text also says Ice Shards Guard has no effect; the wiki types Legendary Ice Shards Guard, which a line serves."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+
 [[verification_request]]
-question = "Is the Fire Shield (Cold) of this choice always on, or a 10% chance when hit?"
-assumed = "Fire Shield (Cold), whose description gives a 10% chance when hit, as DDOBuilder's text for this choice does."
+question = "Does this choice's Fire Shield (Cold) have an enchantment of its own, always on?"
+assumed = "The line links Fire Shield (Cold), whose description gives the heroic 10% chance when hit. The choice's own text says it is always on, as the page types it."
 raised = "2026-12-24"
 
 [[verification_request.source]]

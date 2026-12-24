@@ -1,7 +1,6 @@
 name = "Fire III: Fire Attunement"
 adds_augment = "Orange"
 description = "Combine T2 item with 250 threads and stabilizing compound. Weapon gains 0.5[W]."
-effect_description = "Fire Attunement: ???"
 family = "Alchemical"
 icon = "Diamond"
 min_level = 29
@@ -13,6 +12,14 @@ note = "Typed list, without tooltips."
 
 [[effect]]
 name = "Alchemical Fire Attunement"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "effect_description"
+upstream = "Fire Attunement: ???"
+reason = """His text leaves the effect open ("???"). The wiki types Alchemical Fire Attunement (typed, no screenshot), which the choice's line serves."""
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: legendary alchemical t3"

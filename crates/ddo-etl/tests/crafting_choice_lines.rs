@@ -1,6 +1,6 @@
 use fixture::authored_database::read_only_authored_database;
 use rusqlite::Connection;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 mod fixture;
 
@@ -375,4 +375,52 @@ fn a_legendary_alchemical_choice_has_the_amounts_the_wiki_types_on_its_recipe() 
     }
     assert!(compared_amount_count > 0);
     assert!(differences.is_empty(), "{} differences:\n{}", differences.len(), differences.join("\n"));
+}
+
+fn texts_disowning_a_line_beside_them(db: &Connection) -> Vec<String> {
+    let landed_choices = choices_by_system(db)
+        .into_iter()
+        .filter(|(system, _)| LANDED_SYSTEMS.contains(&system.as_str()))
+        .flat_map(|(_, choices)| choices.into_keys())
+        .collect::<BTreeSet<_>>();
+    db.prepare(
+        "SELECT 'augment ' || augment.slug, COALESCE(augment.description, '') || char(10)
+                || COALESCE(augment.effect_description, '')
+           FROM augments augment WHERE EXISTS (SELECT 1 FROM augment_effects WHERE augment_id = augment.id)
+         UNION ALL
+         SELECT 'socket option ' || options.slug || ' / ' || option.name, COALESCE(option.description, '')
+           FROM socket_options option JOIN socket_option_sets options ON options.id = option.set_id
+          WHERE EXISTS (SELECT 1 FROM socket_option_effects WHERE option_id = option.id)
+          ORDER BY 1",
+    )
+    .unwrap()
+    .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+    .unwrap()
+    .map(Result::unwrap)
+    .filter(|(choice, _)| landed_choices.contains(choice))
+    .filter_map(|(choice, text)| {
+        let lowercase_text = text.to_lowercase();
+        ["no effects", "???", "by ?", "guess"]
+            .iter()
+            .find(|placeholder| lowercase_text.contains(*placeholder))
+            .map(|placeholder| format!("{choice}: says {placeholder:?} beside its lines"))
+    })
+    .collect()
+}
+
+#[test]
+fn no_landed_choice_disowns_its_lines_in_its_text() {
+    let disowned_lines = texts_disowning_a_line_beside_them(&read_only_authored_database());
+    assert!(disowned_lines.is_empty(), "{} texts:\n{}", disowned_lines.len(), disowned_lines.join("\n"));
+
+    let (_folder, db) = writable_authored_database();
+    db.execute(
+        "UPDATE augments SET effect_description = 'Electric Strom: No effects' WHERE slug = 'air-ii--electric-storm'",
+        [],
+    )
+    .unwrap();
+    assert_eq!(
+        texts_disowning_a_line_beside_them(&db),
+        ["augment air-ii--electric-storm: says \"no effects\" beside its lines"]
+    );
 }
