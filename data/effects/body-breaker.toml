@@ -1,0 +1,8 @@
+name = "Body Breaker"
+description_template = "On Hit: 5% Chance Fortitude Save -5, Sunder Attempt."
+verbose_name_template = "Body Breaker"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

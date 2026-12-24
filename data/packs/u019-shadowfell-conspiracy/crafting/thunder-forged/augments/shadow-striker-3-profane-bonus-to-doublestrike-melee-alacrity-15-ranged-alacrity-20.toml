@@ -4,7 +4,7 @@ description = """
 Melee Alacrity 15%
 Ranged Alacrity 20%"""
 family = "Thunderforged"
-min_level = 26
+min_level = 28
 
 [[effect]]
 name = "Doublestrike"
@@ -43,6 +43,14 @@ bonus_type = "Enhancement"
 effect = "Ranged Alacrity"
 effect_type = "WeaponAlacrityClass"
 targets = ["Ranged"]
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "min_level"
+upstream = 26
+reason = "The wiki's Shadowscale flawless upgrade table types minimum level 28 for all six options (typed, no screenshot)."
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: shadow medium variant"

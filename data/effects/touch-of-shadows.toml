@@ -1,0 +1,8 @@
+name = "Touch of Shadows"
+description_template = "On Hit: 8 to 48 Negative Energy Damage."
+verbose_name_template = "Touch of Shadows"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

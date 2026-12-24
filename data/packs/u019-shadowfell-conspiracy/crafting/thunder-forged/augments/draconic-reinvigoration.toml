@@ -3,6 +3,14 @@ description = "Draconic Reinvigoration: Passive: +1 use/rest to Action Boost, Ra
 family = "Thunderforged"
 min_level = 28
 
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."
+
+[[effect]]
+name = "Draconic Reinvigoration"
+
 [[modifier]]
 amount_type = "Stacks"
 amounts = [

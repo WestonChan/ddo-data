@@ -3,6 +3,14 @@ description = "Mortal Fear: On Hit: 8 to 64 Force Damage. In addition, 5% chance
 family = "Thunderforged"
 min_level = 28
 
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."
+
+[[effect]]
+name = "Mortal Fear"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"

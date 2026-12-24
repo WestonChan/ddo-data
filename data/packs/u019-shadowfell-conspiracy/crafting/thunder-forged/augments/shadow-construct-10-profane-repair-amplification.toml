@@ -1,7 +1,7 @@
 name = "Shadow Construct - +10 Profane Repair Amplification"
 description = "+10 Profane Repair Amplification"
 family = "Thunderforged"
-min_level = 26
+min_level = 28
 
 [[effect]]
 name = "Repair Amplification"
@@ -31,6 +31,15 @@ upstream = "Shadow Construct - Repair Amplification 10%"
 reason = "The wiki's Shadow Construct is Profane Repair Amplification +10, a Profane bonus like its siblings, not a percentage."
 url = "https://ddowiki.com/page/Thunder-Forged"
 read = "2026-09-30"
+
+[[ddobuilder_correction]]
+kind = "augment"
+original_name = "Shadow Construct - Repair Amplification 10%"
+field = "min_level"
+upstream = 26
+reason = "The wiki's Shadowscale flawless upgrade table types minimum level 28 for all six options (typed, no screenshot)."
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
 
 [[ddobuilder_correction]]
 kind = "augment_bonus"

@@ -1,0 +1,8 @@
+name = "Paralyzing Fear"
+description_template = "On Hit: 5% chance to Paralyze for 5 sec. (No save)"
+verbose_name_template = "Paralyzing Fear"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

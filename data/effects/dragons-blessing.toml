@@ -1,0 +1,8 @@
+name = "Dragon's Blessing"
+description_template = "On Friend-Targeted Spell Cast: 5% chance of AOE Healing Effect (~100HP) centered on target (AOE is size of Mass Cure spells)."
+verbose_name_template = "Dragon's Blessing"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-11-04"
+note = "Typed name, no screenshot. The sentence is DDOBuilder's, which this option's description holds; the page's recipe table names the option."

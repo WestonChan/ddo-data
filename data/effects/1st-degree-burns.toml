@@ -1,0 +1,8 @@
+name = "1st Degree Burns"
+description_template = "On Hit: Applies a stack of Vulnerable (1% more damage for 3 seconds. This effect stacks up to 20 times, and loses one stack on expiration.) This effect may only occur on-hit once every two seconds. Also 5 to 30 Fire Damage."
+verbose_name_template = "1st Degree Burns"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

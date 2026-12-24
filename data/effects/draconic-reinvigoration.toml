@@ -1,0 +1,8 @@
+name = "Draconic Reinvigoration"
+description_template = "Passive: +1 use/rest to Action Boost, Rallying Cry, Smite Evil, Turn Undead and Bard Songs. On Damage or Spell Damage: 2% chance to generate 1 Action Boost, Rallying Cry, Smite Evil, Turn Undead, and Bard Songs (triggers once per 100 seconds)."
+verbose_name_template = "Draconic Reinvigoration"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

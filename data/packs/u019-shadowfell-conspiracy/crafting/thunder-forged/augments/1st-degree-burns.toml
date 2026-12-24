@@ -4,6 +4,14 @@ description = "1st Degree Burns: On Hit: Applies a stack of Vulnerable (1% more 
 family = "Thunderforged"
 min_level = 24
 
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."
+
+[[effect]]
+name = "1st Degree Burns"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

@@ -3,7 +3,15 @@ description = """
 DR 30/Epic
 DR 60/Epic while below 75% health"""
 family = "Thunderforged"
-min_level = 26
+min_level = 28
+
+[[citation]]
+url = "https://ddowiki.com/page/Shadow_Guardian"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot. The damage reduction doubles below 75% health, so the line has no typed amount."
+
+[[effect]]
+name = "Shadow Guardian"
 
 [[modifier]]
 amount_type = "Slider"
@@ -35,6 +43,14 @@ targets = ["Epic"]
 [[modifier.requirement]]
 items = ["-75% Hitpoints"]
 req_type = "Stance"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "min_level"
+upstream = 26
+reason = "The wiki's Shadowscale flawless upgrade table types minimum level 28 for all six options (typed, no screenshot)."
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: shadow heavy variant"

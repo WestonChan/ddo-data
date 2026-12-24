@@ -3,6 +3,14 @@ description = "3rd Degree Burns: On Vorpal: 85 to 195 Fire Damage every 2 second
 family = "Thunderforged"
 min_level = 28
 
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed here. The screenshot https://images.ddowiki.com/Kama_of_the_Undying_Age.png of a named item prints the name and the sentence."
+
+[[effect]]
+name = "3rd Degree Burns"
+
 [[modifier]]
 amount_type = "Stacks"
 amounts = [

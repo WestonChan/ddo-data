@@ -1,0 +1,8 @@
+name = "Touch of Flames"
+description_template = "On Hit: 10 to 60 Fire Damage."
+verbose_name_template = "Touch of Flames"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

@@ -1,0 +1,8 @@
+name = "Shadow Guardian"
+description_template = "DR 30/Epic. DR 60/Epic while below 75% health."
+verbose_name_template = "Shadow Guardian"
+
+[[citation]]
+url = "https://ddowiki.com/page/Shadow_Guardian"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

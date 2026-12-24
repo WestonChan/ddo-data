@@ -1391,7 +1391,7 @@ recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Caster - +3 Profane Concentration, +1 Profane Spell DCs"
-level = 26
+level = 28
 
 [[recipe.item]]
 name = "Flawless Shadow Dragonhide Armor"
@@ -1408,7 +1408,7 @@ recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Disciple - +3 Profane Concentration, +1 Profane tactics DCs"
-level = 26
+level = 28
 
 [[recipe.item]]
 name = "Flawless Shadow Dragonhide Armor"
@@ -1425,7 +1425,7 @@ recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Killer - +2d6 Profane Sneak Attack, +1 Profane Reflex save"
-level = 26
+level = 28
 
 [[recipe.item]]
 name = "Flawless Shadow Dragonhide Armor"
@@ -1442,7 +1442,7 @@ recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Striker - +3% Profane bonus to Doublestrike, Melee Alacrity 15%, Ranged Alacrity 20%"
-level = 26
+level = 28
 
 [[recipe.item]]
 name = "Flawless Shadow Dragonplate Armor"
@@ -1456,7 +1456,7 @@ recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Guardian - DR 30/Epic, DR 60/Epic while below 75% health"
-level = 26
+level = 28
 
 [[recipe.item]]
 name = "Flawless Shadow Dragonplate Armor"
@@ -1470,4 +1470,4 @@ recipe_group = "Shadowscale Armor flawless upgrade"
 
 [[recipe.augment]]
 name = "Shadow Construct - +10 Profane Repair Amplification"
-level = 26
+level = 28

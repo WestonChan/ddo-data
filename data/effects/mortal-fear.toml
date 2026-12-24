@@ -1,0 +1,8 @@
+name = "Mortal Fear"
+description_template = "On Hit: 8 to 64 Force Damage. In addition, 5% chance to cut non-boss foe's current health in half."
+verbose_name_template = "Mortal Fear"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

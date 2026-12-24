@@ -1,0 +1,8 @@
+name = "Leg Breaker"
+description_template = "On Hit: 5% Chance Reflex Save -5, Trip Attempt."
+verbose_name_template = "Leg Breaker"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

@@ -3,7 +3,7 @@ description = """
 +3 Profane bonus to Concentration
 +1 Profane bonus to Spell DCs"""
 family = "Thunderforged"
-min_level = 26
+min_level = 28
 
 [[effect]]
 name = "Concentration"
@@ -30,6 +30,14 @@ bonus_type = "Profane"
 effect = "Spell DCs"
 effect_type = "SpellDC"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "min_level"
+upstream = 26
+reason = "The wiki's Shadowscale flawless upgrade table types minimum level 28 for all six options (typed, no screenshot)."
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: shadow cloth variant"

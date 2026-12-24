@@ -1,0 +1,8 @@
+name = "2nd Degree Burns"
+description_template = "On Hit: 10% chance to slow 50% (No Save) for 10 sec (non-bosses only)."
+verbose_name_template = "2nd Degree Burns"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

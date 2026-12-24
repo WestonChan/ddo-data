@@ -3,6 +3,14 @@ description = "Crippling Flames: On Crit: 135 to 325 Fire Damage. On Hit: 5% cha
 family = "Thunderforged"
 min_level = 28
 
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."
+
+[[effect]]
+name = "Crippling Flames"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"

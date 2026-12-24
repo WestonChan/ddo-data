@@ -3,6 +3,14 @@ description = "Leg Breaker: On Hit: 5% Chance Reflex Save -5, Trip Attempt."
 family = "Thunderforged"
 min_level = 28
 
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."
+
+[[effect]]
+name = "Leg Breaker"
+
 [[modifier]]
 amount_type = "Stacks"
 amounts = [

@@ -1,0 +1,8 @@
+name = "Burning Emptiness"
+description_template = "On Vorpal: 55 to 110 Fire Damage every 2 seconds for 10 seconds. On Crit: 108 to 260 Negative Energy Damage."
+verbose_name_template = "Burning Emptiness"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

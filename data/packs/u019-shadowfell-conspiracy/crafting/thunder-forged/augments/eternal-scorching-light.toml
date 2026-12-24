@@ -3,6 +3,14 @@ description = "Eternal Scorching Light: On Light / Fire Spell Damage: +50 temp S
 family = "Thunderforged"
 min_level = 28
 
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."
+
+[[effect]]
+name = "Eternal Scorching Light"
+
 [[modifier]]
 amount_type = "Stacks"
 amounts = [

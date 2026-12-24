@@ -5,10 +5,18 @@ family = "Thunderforged"
 min_level = 26
 weapon_class = "Two Handed"
 
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name, no screenshot. The sentence is DDOBuilder's. Fortification Bypass 35 is its Armor-Piercing."
+
 [[effect]]
 name = "Fortification Bypass"
 bonus_type = "Enhancement"
 value = 35
+
+[[effect]]
+name = "Dragon's Edge"
 
 [[modifier]]
 amount_type = "Simple"

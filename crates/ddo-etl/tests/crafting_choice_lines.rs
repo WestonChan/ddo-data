@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 mod fixture;
 
 const LANDED_SYSTEMS: &[&str] =
-    &["alchemical-crafting", "viktranium-experiment-crafting", "legendary-green-steel-items"];
+    &["alchemical-crafting", "viktranium-experiment-crafting", "legendary-green-steel-items", "thunder-forged"];
 
 struct ChoiceWithoutLine {
     choice: &'static str,
@@ -53,6 +53,36 @@ const CHOICES_WITHOUT_LINE: &[ChoiceWithoutLine] = &[
     ChoiceWithoutLine {
         choice: "augment woeful-shadows-legendary",
         reason: "its tooltip prints a sentence and no enchantment name",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment acid-storm",
+        reason: "its breath attack is an ability with uses per rest, and a choice cannot hold a clickie",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment fire-storm",
+        reason: "its breath attack is an ability with uses per rest, and a choice cannot hold a clickie",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment ice-storm",
+        reason: "its breath attack is an ability with uses per rest, and a choice cannot hold a clickie",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment lightning-storm",
+        reason: "its breath attack is an ability with uses per rest, and a choice cannot hold a clickie",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment green-augment-slot",
+        reason: "it adds a socket and no enchantment",
+        issue: "WestonChan/ddo-data#70",
+    },
+    ChoiceWithoutLine {
+        choice: "augment purple-augment-slot",
+        reason: "it adds a socket and no enchantment",
         issue: "WestonChan/ddo-data#70",
     },
 ];
@@ -265,6 +295,10 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ("legendary-ash-legendary-green-steel-items", &[("Legendary Ash", None, None)]),
         ("legendary-water", &[("Legendary Water", None, None)]),
         ("blinding-fear", &[("Blinding Fear", None, None)]),
+        ("touch-of-flames", &[("Touch of Flames", None, None)]),
+        ("dragons-edge", &[("Fortification Bypass", Some("Enhancement"), Some(35)), ("Dragon's Edge", None, None)]),
+        ("3rd-degree-burns", &[("3rd Degree Burns", None, None)]),
+        ("shadow-guardian-dr-30-epic-dr-60-epic-while-below-75-health", &[("Shadow Guardian", None, None)]),
     ];
     for (slug, expected) in expected_lines {
         let expected = expected

@@ -1,0 +1,8 @@
+name = "Mind Breaker"
+description_template = "On Hit: 5% Chance Will Save -5, Hold Monster Attempt."
+verbose_name_template = "Mind Breaker"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."

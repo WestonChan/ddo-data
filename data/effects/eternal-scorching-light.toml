@@ -1,0 +1,8 @@
+name = "Eternal Scorching Light"
+description_template = "On Light / Fire Spell Damage: +50 temp SP 30 seconds (triggers once per 45 seconds)."
+verbose_name_template = "Eternal Scorching Light"
+
+[[citation]]
+url = "https://ddowiki.com/page/Thunder-Forged"
+read = "2026-12-24"
+note = "Typed name and sentence, no screenshot."
