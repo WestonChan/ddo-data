@@ -1,7 +1,7 @@
 name = "Air II: Doubleshot"
 adds_augment = "Legendary Alchemical T3"
 description = "Combine T1 item with 100 threads and stabilizing compound."
-effect_description = "Doubleshot +13%: +13% Enhancement bonus to Doubleshot chance."
+effect_description = "Doubleshot +8%: +8% Enhancement bonus to Doubleshot chance."
 family = "Alchemical"
 icon = "Diamond"
 min_level = 29
@@ -9,7 +9,7 @@ min_level = 29
 [[effect]]
 name = "Doubleshot"
 bonus_type = "Enhancement"
-value = 13
+value = 8
 
 [[modifier]]
 amount_type = "Simple"
@@ -17,6 +17,23 @@ amounts = [13]
 bonus_type = "Enhancement"
 effect = "Doubleshot"
 effect_type = "Doubleshot"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "effect_description"
+upstream = "Doubleshot +13%: +13% Enhancement bonus to Doubleshot chance."
+reason = "The wiki's Legendary Tier 2 table types Doubleshot +8% (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = 13
+reason = "The wiki's Legendary Tier 2 table types Doubleshot +8% (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+qualifier = "Doubleshot / Enhancement"
 
 [[slot]]
 slot = "crafting: legendary alchemical tier 2"

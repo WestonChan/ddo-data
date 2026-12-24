@@ -2,8 +2,8 @@ name = "Earth I: Fortification and PRR"
 adds_augment = "Legendary Alchemical Tier 2"
 description = "Combine T0 item with 50 threads and stabilizing compound."
 effect_description = """
-Physical Sheltering +33: This item provides a +33 Enhancement bonus to your Physical Resistance Rating.
-Fortification +152% (Guess at value): Passive: +152% Enhancement Bonus to Fortification."""
+Physical Sheltering +35: This item provides a +35 Enhancement bonus to your Physical Resistance Rating.
+Fortification +148%: Passive: +148% Enhancement Bonus to Fortification."""
 family = "Alchemical"
 icon = "Diamond"
 min_level = 29
@@ -11,12 +11,12 @@ min_level = 29
 [[effect]]
 name = "Physical Resistance Rating"
 bonus_type = "Enhancement"
-value = 33
+value = 35
 
 [[effect]]
 name = "Fortification"
 bonus_type = "Enhancement"
-value = 152
+value = 148
 
 [[modifier]]
 amount_type = "Simple"
@@ -31,6 +31,34 @@ amounts = [152]
 bonus_type = "Enhancement"
 effect = "Fortification"
 effect_type = "Fortification"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "effect_description"
+upstream = """
+Physical Sheltering +33: This item provides a +33 Enhancement bonus to your Physical Resistance Rating.
+Fortification +152% (Guess at value): Passive: +152% Enhancement Bonus to Fortification."""
+reason = "The wiki's Legendary Tier 1 table types Fortification +148% and Physical Sheltering +35 (typed, no screenshot). His text calls his Fortification a guess."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = 33
+reason = "The wiki's Legendary Tier 1 table types Physical Sheltering +35 (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+qualifier = "Physical Resistance Rating / Enhancement"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = 152
+reason = "The wiki's Legendary Tier 1 table types Fortification +148% (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+qualifier = "Fortification / Enhancement"
 
 [[slot]]
 slot = "crafting: legendary alchemical tier 1"

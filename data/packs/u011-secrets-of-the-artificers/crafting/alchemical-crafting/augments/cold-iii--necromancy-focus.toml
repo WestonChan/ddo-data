@@ -1,7 +1,7 @@
 name = "Cold III: Necromancy Focus"
 adds_augment = "Green"
 description = "Combine T2 item with 250 threads and stabilizing compound. Weapon gains 0.5[W]."
-effect_description = "Necromancy Focus 5: +5 Equipment bonus to the DC of Necromancy spells."
+effect_description = "Necromancy Focus 6: +6 Equipment bonus to the DC of Necromancy spells."
 family = "Alchemical"
 icon = "Diamond"
 min_level = 29
@@ -9,7 +9,7 @@ min_level = 29
 [[effect]]
 name = "Necromancy Focus"
 bonus_type = "Equipment"
-value = 5
+value = 6
 
 [[modifier]]
 amount_type = "Simple"
@@ -18,6 +18,23 @@ bonus_type = "Equipment"
 effect = "Necromancy Focus"
 effect_type = "SpellDC"
 targets = ["Necromancy"]
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "effect_description"
+upstream = "Necromancy Focus 5: +5 Equipment bonus to the DC of Necromancy spells."
+reason = "The wiki's Legendary Tier 3 table types Necromancy Focus +6 (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = 5
+reason = "The wiki's Legendary Tier 3 table types Necromancy Focus +6 (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+qualifier = "Necromancy Focus / Equipment"
 
 [[slot]]
 slot = "crafting: legendary alchemical t3"

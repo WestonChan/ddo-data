@@ -1,15 +1,27 @@
 name = "Fire I: Devotion"
 adds_augment = "Legendary Alchemical Tier 2"
 description = "Combine T0 item with 50 threads and stabilizing compound."
-effect_description = "Devotion 152: +152 Equipment Bonus to Positive Spell Power."
+effect_description = """
+Devotion 148: +148 Equipment Bonus to Positive Spell Power.
+Healing Lore +22%: Your Positive spells gain a +22% Equipment Bonus to their chance to Critical Hit."""
 family = "Alchemical"
 icon = "Diamond"
 min_level = 29
 
+[[citation]]
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+note = "The Legendary Tier 1 table types Healing Lore +22% beside Devotion +148 (typed, no screenshot). DDOBuilder's file has no lore on this choice."
+
 [[effect]]
 name = "Positive Spell Power"
 bonus_type = "Equipment"
-value = 152
+value = 148
+
+[[effect]]
+name = "Positive Spell Lore"
+bonus_type = "Equipment"
+value = 22
 
 [[modifier]]
 amount_type = "Simple"
@@ -18,6 +30,23 @@ bonus_type = "Equipment"
 effect = "Positive Spell Power"
 effect_type = "SpellPower"
 targets = ["Positive"]
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "effect_description"
+upstream = "Devotion 152: +152 Equipment Bonus to Positive Spell Power."
+reason = "The wiki's Legendary Tier 1 table types Devotion +148 and Healing Lore +22% (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = 152
+reason = "The wiki's Legendary Tier 1 table types Devotion +148 (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+qualifier = "Positive Spell Power / Equipment"
 
 [[slot]]
 slot = "crafting: legendary alchemical tier 1"

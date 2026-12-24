@@ -2,8 +2,8 @@ name = "Earth I: Nullification"
 adds_augment = "Legendary Alchemical Tier 2"
 description = "Combine T0 item with 50 threads and stabilizing compound."
 effect_description = """
-Nullification 152: +152 Equipment Bonus to Negative and Poison Spell Power.
-Void Lore +21%: Your Negative and Poison spells gain a +21% Equipment Bonus to their chance to Critical Hit."""
+Nullification 148: +148 Equipment Bonus to Negative and Poison Spell Power.
+Void Lore +22%: Your Negative and Poison spells gain a +22% Equipment Bonus to their chance to Critical Hit."""
 family = "Alchemical"
 icon = "Diamond"
 min_level = 29
@@ -16,12 +16,12 @@ note = 'R6-9 row 25: line structure checked. "Nullification +148, Void Lore +22%
 [[effect]]
 name = "Nullification"
 bonus_type = "Equipment"
-value = 152
+value = 148
 
 [[effect]]
 name = "Void Lore"
 bonus_type = "Equipment"
-value = 21
+value = 22
 
 [[modifier]]
 amount_type = "Simple"
@@ -45,15 +45,33 @@ targets = [
     "Poison",
 ]
 
-[[verification_request]]
-question = "Does Alchemical Earth I grant 152 spell power and 21% lore, or 148 and 22%?"
-assumed = "Nullification +152 and Void Lore +21%, Equipment."
-raised = "2026-10-29"
-
-[[verification_request.source]]
-says = "R6-9 row 26: the typed table gives 148 spell power and 22% lore; the current file and Maetrim give 152 and 21."
+[[ddobuilder_correction]]
+kind = "augment"
+field = "effect_description"
+upstream = """
+Nullification 152: +152 Equipment Bonus to Negative and Poison Spell Power.
+Void Lore +21%: Your Negative and Poison spells gain a +21% Equipment Bonus to their chance to Critical Hit."""
+reason = "The wiki's Legendary Tier 1 table types Nullification +148 and Void Lore +22% (typed, no screenshot)."
 url = "https://ddowiki.com/page/Alchemical_Crafting"
-read = "2026-10-23"
+read = "2026-12-24"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = 152
+reason = "The wiki's Legendary Tier 1 table types Nullification +148 (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+qualifier = "Nullification / Equipment"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = 21
+reason = "The wiki's Legendary Tier 1 table types Void Lore +22% (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+qualifier = "Void Lore / Equipment"
 
 [[slot]]
 slot = "crafting: legendary alchemical tier 1"

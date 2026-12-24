@@ -1,7 +1,7 @@
 name = "Fire II: Doublestrike"
 adds_augment = "Legendary Alchemical T3"
 description = "Combine T1 item with 100 threads and stabilizing compound."
-effect_description = "Doublestrike +13% (guessed value): +13% Enhancement bonus to Doublestrike chance."
+effect_description = "Doublestrike +15%: +15% Enhancement bonus to Doublestrike chance."
 family = "Alchemical"
 icon = "Diamond"
 min_level = 29
@@ -9,7 +9,7 @@ min_level = 29
 [[effect]]
 name = "Doublestrike"
 bonus_type = "Enhancement"
-value = 13
+value = 15
 
 [[modifier]]
 amount_type = "Simple"
@@ -17,6 +17,23 @@ amounts = [13]
 bonus_type = "Enhancement"
 effect = "Doublestrike"
 effect_type = "Doublestrike"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "effect_description"
+upstream = "Doublestrike +13% (guessed value): +13% Enhancement bonus to Doublestrike chance."
+reason = "The wiki's Legendary Tier 2 table types Doublestrike +15% (typed, no screenshot). His text calls his value a guess."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "value"
+upstream = 13
+reason = "The wiki's Legendary Tier 2 table types Doublestrike +15% (typed, no screenshot)."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
+qualifier = "Doublestrike / Enhancement"
 
 [[slot]]
 slot = "crafting: legendary alchemical tier 2"

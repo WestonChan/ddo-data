@@ -333,3 +333,46 @@ fn a_typed_line_follows_the_raw_amount_an_import_can_change() {
         [format!("{COMBUSTION}: Combustion is Some(90), its raw amount 100")]
     );
 }
+
+fn amounts_typed_with_a_plus(recipe_option: &str) -> Vec<i64> {
+    let mut amounts = recipe_option
+        .split('+')
+        .skip(1)
+        .map(|rest| rest.chars().take_while(char::is_ascii_digit).collect::<String>().parse().unwrap())
+        .collect::<Vec<_>>();
+    amounts.sort_unstable();
+    amounts
+}
+
+#[test]
+fn a_legendary_alchemical_choice_has_the_amounts_the_wiki_types_on_its_recipe() {
+    let db = read_only_authored_database();
+    let choices = db
+        .prepare(
+            "SELECT recipe.option, augment.slug
+               FROM crafting_recipes recipe JOIN crafting_systems system ON system.id = recipe.system_id
+               JOIN crafting_recipe_augments made ON made.recipe_id = recipe.id
+               JOIN augments augment ON augment.id = made.augment_id
+              WHERE system.slug = 'alchemical-crafting' AND recipe.tier = 'legendary'",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<(String, String)>>>()
+        .unwrap();
+    let mut differences = Vec::new();
+    let mut compared_amount_count = 0;
+    for (recipe_option, slug) in &choices {
+        let typed_amounts = amounts_typed_with_a_plus(recipe_option);
+        let lines = choice_lines(&db, slug);
+        let mut line_amounts =
+            lines.iter().filter_map(|(_, _, value)| *value).filter(|amount| *amount > 0).collect::<Vec<_>>();
+        line_amounts.sort_unstable();
+        compared_amount_count += typed_amounts.len();
+        if line_amounts != typed_amounts {
+            differences.push(format!("{slug}: {line_amounts:?}, but its recipe types {recipe_option:?}"));
+        }
+    }
+    assert!(compared_amount_count > 0);
+    assert!(differences.is_empty(), "{} differences:\n{}", differences.len(), differences.join("\n"));
+}
