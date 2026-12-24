@@ -73,6 +73,13 @@ impl EffectAlias {
     }
 
     pub(in crate::tree) fn validate_links(db: &Connection, locations: &BTreeMap<(&str, i64), &Path>) -> Result<()> {
+        let mut errors = Self::unusable_link_aliases(db, locations)?;
+        errors.extend(augment_links_missing_their_value(db, locations)?);
+        ensure!(errors.is_empty(), "data validation failed:\n{}", errors.join("\n"));
+        Ok(())
+    }
+
+    fn unusable_link_aliases(db: &Connection, locations: &BTreeMap<(&str, i64), &Path>) -> Result<Vec<String>> {
         let mut statement = db.prepare(
             "WITH links AS (
                  SELECT 'items' AS owner_kind, item_id AS owner_id, effect_id, alias FROM item_effects
@@ -109,8 +116,7 @@ impl EffectAlias {
                 format!("{}: effect {effect:?} has no alias {alias:?}", path.display())
             });
         }
-        ensure!(errors.is_empty(), "data validation failed:\n{}", errors.join("\n"));
-        Ok(())
+        Ok(errors)
     }
 
     pub(in crate::tree) fn write_validated_slugs(
@@ -196,6 +202,28 @@ impl EffectAlias {
         }
         Ok(by_effect)
     }
+}
+
+fn augment_links_missing_their_value(db: &Connection, locations: &BTreeMap<(&str, i64), &Path>) -> Result<Vec<String>> {
+    let mut statement = db.prepare(
+        "SELECT l.augment_id, e.name
+           FROM augment_effects l JOIN effects e ON e.id = l.effect_id
+          WHERE l.value IS NULL
+            AND (e.is_stat = 1
+                 OR (e.default_value IS NULL
+                     AND INSTR(e.verbose_name_template || COALESCE(e.description_template, ''), '{1}') > 0))
+          ORDER BY l.augment_id, l.sort_order",
+    )?;
+    let links = statement
+        .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    links
+        .into_iter()
+        .map(|(augment_id, effect)| {
+            let path = locations.get(&("augments", augment_id)).context("augment link owner has no file location")?;
+            Ok(format!("{}: effect {effect:?} needs a value", path.display()))
+        })
+        .collect()
 }
 
 database_record! {

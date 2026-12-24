@@ -22,7 +22,10 @@
         },
         "value": {
           "format": "int64",
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "value2": {
           "format": "int64",
@@ -33,8 +36,7 @@
         }
       },
       "required": [
-        "name",
-        "value"
+        "name"
       ],
       "type": "object",
       "x-columns": [
