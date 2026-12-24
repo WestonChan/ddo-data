@@ -1,14 +1,18 @@
 use super::{
-    baseline_response, json_differences, json_response, nested_requests, project_rows, shared_columns, table_columns,
-    table_names, DiffReport, PAGE_SIZE,
+    api_response, baseline_response, json_differences, json_response, nested_requests, project_rows, shared_columns,
+    table_columns, table_names, DiffReport, PAGE_SIZE,
 };
 use anyhow::{ensure, Context, Result};
 use ddo_api::{app, AppState};
 use ddo_etl::delta::{polymorphic_table, sql_text, IdentityIndex};
 use rusqlite::Connection;
 use serde_json::Value as JsonValue;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
+use tokio::runtime::Runtime;
+use tokio::task::JoinHandle;
+
+const RESPONSES_READ_AHEAD: usize = 16;
 
 type DetailPairs = BTreeMap<String, BTreeMap<String, (Option<i64>, Option<i64>)>>;
 
@@ -354,6 +358,33 @@ fn collect_detail_ids(
     Ok(())
 }
 
+struct ResponsesReadAhead<'a> {
+    router: &'a axum::Router,
+    runtime: &'a Runtime,
+    unsent_requests: std::vec::IntoIter<String>,
+    pending_responses: VecDeque<JoinHandle<Result<JsonValue>>>,
+}
+
+impl<'a> ResponsesReadAhead<'a> {
+    fn new(router: &'a axum::Router, runtime: &'a Runtime, requests: Vec<String>) -> Self {
+        Self { router, runtime, unsent_requests: requests.into_iter(), pending_responses: VecDeque::new() }
+    }
+}
+
+impl Iterator for ResponsesReadAhead<'_> {
+    type Item = Result<JsonValue>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let free_places = RESPONSES_READ_AHEAD - self.pending_responses.len();
+        for request in self.unsent_requests.by_ref().take(free_places) {
+            let router = self.router.clone();
+            self.pending_responses.push_back(self.runtime.spawn(async move { json_response(&router, &request).await }));
+        }
+        let response = self.pending_responses.pop_front()?;
+        Some(self.runtime.block_on(response).unwrap_or_else(|error| Err(error.into())))
+    }
+}
+
 fn compare_responses_by_slug(
     first_path: &Path,
     second_path: &Path,
@@ -364,7 +395,7 @@ fn compare_responses_by_slug(
 ) -> Result<()> {
     let first_router = app(AppState::open(first_path)?);
     let second_router = app(AppState::open(second_path)?);
-    let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
+    let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
     let specification = baseline_response(&first_router, "/v1/openapi.json", &runtime, against_api)?;
     let paths = specification["paths"].as_object().context("OpenAPI paths are absent")?;
     let detail_paths: BTreeSet<String> = paths
@@ -443,20 +474,29 @@ fn compare_responses_by_slug(
     for path in detail_paths {
         let pairs = detail_pairs.remove(&path).unwrap_or_default();
         let Some(table) = route_table(&path) else { continue };
+        let is_addressed_by_id = paths.contains_key(&format!("{path}/{{id}}"));
+        let mut baseline_requests = Vec::new();
+        let mut current_requests = Vec::new();
+        for (identity, pair) in &pairs {
+            let (Some(baseline_id), Some(_current_id)) = pair else { continue };
+            let slug = identity.strip_prefix(&format!("{table}/")).context("detail identity lacks its table")?;
+            let baseline_key = if is_addressed_by_id { baseline_id.to_string() } else { slug.to_string() };
+            baseline_requests.push(format!("{path}/{baseline_key}"));
+            current_requests.push(format!("{path}/{slug}"));
+        }
+        let mut baseline_responses: Box<dyn Iterator<Item = Result<JsonValue>>> = match against_api {
+            Some(base_url) => {
+                Box::new(baseline_requests.into_iter().map(move |request| api_response(base_url, &request)))
+            }
+            None => Box::new(ResponsesReadAhead::new(&first_router, &runtime, baseline_requests)),
+        };
+        let mut current_responses = ResponsesReadAhead::new(&second_router, &runtime, current_requests);
         for (identity, (first_id, second_id)) in pairs {
             let label = format!("{path}/{{{identity}}}");
             match (first_id, second_id) {
-                (Some(baseline_id), Some(_current_id)) => {
-                    let slug =
-                        identity.strip_prefix(&format!("{table}/")).context("detail identity lacks its table")?;
-                    let baseline_key = if paths.contains_key(&format!("{path}/{{id}}")) {
-                        baseline_id.to_string()
-                    } else {
-                        slug.to_string()
-                    };
-                    let first =
-                        baseline_response(&first_router, &format!("{path}/{baseline_key}"), &runtime, against_api);
-                    let second = runtime.block_on(json_response(&second_router, &format!("{path}/{slug}")));
+                (Some(_baseline_id), Some(_current_id)) => {
+                    let first = baseline_responses.next().context("detail pair has no baseline response")?;
+                    let second = current_responses.next().context("detail pair has no current response")?;
                     comparison.record_pair(&label, first, second, Some(table))?;
                     if !comparison.report.failed_details.contains(&label) {
                         comparison.report.paired_details += 1;

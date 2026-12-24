@@ -202,6 +202,43 @@ fn by_slug_still_reports_a_changed_served_field() {
 }
 
 #[test]
+fn by_slug_reports_each_changed_detail_in_slug_order_around_a_renamed_one() {
+    let work_dir = tempfile::tempdir().unwrap();
+    let first = work_dir.path().join("first.db");
+    let second = work_dir.path().join("second.db");
+    fixture_database(&first);
+    std::fs::copy(&first, &second).unwrap();
+    let db = Connection::open(&second).unwrap();
+    db.execute("UPDATE items SET description = 'Edited ' || slug || '.'", []).unwrap();
+    let mut changed_slugs = db
+        .prepare("SELECT slug FROM items WHERE is_legacy = 0 ORDER BY slug")
+        .unwrap()
+        .query_map([], |row| row.get::<_, String>(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert!(changed_slugs.len() > 40, "more items than are read ahead at once");
+    let renamed_slug = changed_slugs.remove(changed_slugs.len() / 2);
+    db.execute("UPDATE items SET slug = slug || '-renamed' WHERE slug = ?1", [&renamed_slug]).unwrap();
+
+    let report = diff_databases_by_slug(&first, &second).unwrap();
+    let detail_differences = report
+        .response_differences
+        .iter()
+        .filter(|difference| difference.starts_with("route /v1/items/{"))
+        .collect::<Vec<_>>();
+    assert_eq!((report.removed_details, report.added_details), (1, 1), "{report}");
+    assert_eq!(detail_differences.len(), changed_slugs.len(), "{report}");
+    for (difference, slug) in detail_differences.iter().zip(&changed_slugs) {
+        assert!(
+            difference.starts_with(&format!("route /v1/items/{{items/{slug}}}: "))
+                && difference.contains(&format!("Edited {slug}.")),
+            "{slug}: {difference}"
+        );
+    }
+}
+
+#[test]
 fn by_slug_distinguishes_costs_with_the_same_name_and_different_variants() {
     let scratch = tempfile::tempdir().unwrap();
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/ddo-etl/tests/fixtures");
