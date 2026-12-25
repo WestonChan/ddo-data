@@ -3,7 +3,7 @@ adds_augment = "Legendary Alchemical Tier 2"
 description = "Combine T0 item with 50 threads and stabilizing compound."
 effect_description = """
 Seeker 13: Passive: +13 Enhancement Bonus to Critical Hit Damage and to rolls to confirm a critical hit. (Bonus critical hit damage is applied before weapon multipliers.)
-Magma Surge Guard: This item stores the immeasurable heat of the planet's molten mantle. When the wearer of this item is struck in melee, superheated magma occasionally surges to the surface, slowing an enemy down and inflicting massive fire damage over time."""
+Legendary Magma Surge Guard: This item stores the immeasurable heat of the planet's molten mantle. When the wearer of this item is struck in melee, superheated magma occasionally surges to the surface, slowing an enemy down and inflicting massive fire damage over time."""
 family = "Alchemical"
 icon = "Diamond"
 min_level = 29
@@ -27,6 +27,16 @@ amounts = [13]
 bonus_type = "Enhancement"
 effect_type = "Weapon_DamageCritical"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "effect_description"
+upstream = """
+Seeker 13: Passive: +13 Enhancement Bonus to Critical Hit Damage and to rolls to confirm a critical hit. (Bonus critical hit damage is applied before weapon multipliers.)
+Magma Surge Guard: This item stores the immeasurable heat of the planet's molten mantle. When the wearer of this item is struck in melee, superheated magma occasionally surges to the surface, slowing an enemy down and inflicting massive fire damage over time."""
+reason = "The Legendary list types Legendary Magma Surge Guard, as the choice's own name does (typed, no screenshot). Magma Surge Guard is the heroic enchantment."
+url = "https://ddowiki.com/page/Alchemical_Crafting"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: legendary alchemical tier 1"

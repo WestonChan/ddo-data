@@ -632,6 +632,51 @@ fn no_landed_choice_disowns_its_lines_in_its_text() {
     );
 }
 
+fn texts_naming_another_choices_enchantment(db: &Connection) -> Vec<String> {
+    let landed_choices = choices_by_system(db)
+        .into_iter()
+        .filter(|(system, _)| LANDED_SYSTEMS.contains(&system.as_str()))
+        .flat_map(|(_, choices)| choices.into_keys())
+        .collect::<BTreeSet<_>>();
+    let mut names_by_choice = BTreeMap::<String, BTreeSet<String>>::new();
+    let mut texts_by_choice = BTreeMap::<String, String>::new();
+    for row in db
+        .prepare(
+            "SELECT 'augment ' || augment.slug, COALESCE(augment.description, '') || char(10)
+                    || COALESCE(augment.effect_description, ''), effect.name, COALESCE(link.alias, effect.name)
+               FROM augment_effects link JOIN augments augment ON augment.id = link.augment_id
+               JOIN effects effect ON effect.id = link.effect_id WHERE NOT effect.is_stat AND NOT effect.is_group",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, [row.get(2)?, row.get(3)?])))
+        .unwrap()
+    {
+        let (choice, text, names): (String, String, [String; 2]) = row.unwrap();
+        if landed_choices.contains(&choice) {
+            names_by_choice.entry(choice.clone()).or_default().extend(names);
+            texts_by_choice.insert(choice, text);
+        }
+    }
+    let names_of_every_choice = names_by_choice.values().flatten().collect::<BTreeSet<_>>();
+    texts_by_choice
+        .iter()
+        .flat_map(|(choice, text)| {
+            text.lines()
+                .flat_map(|line| [Some(line), line.split_once(':').map(|(heading, _)| heading)])
+                .flatten()
+                .map(move |named| (choice, named.trim().to_string()))
+        })
+        .filter(|(choice, named)| names_of_every_choice.contains(named) && !names_by_choice[*choice].contains(named))
+        .map(|(choice, named)| format!("{choice}: a line of its text names {named:?}, which it does not give"))
+        .collect()
+}
+
+#[test]
+fn no_line_of_a_landed_choices_text_names_an_enchantment_only_another_choice_gives() {
+    let misnamed_lines = texts_naming_another_choices_enchantment(&read_only_authored_database());
+    assert!(misnamed_lines.is_empty(), "{} lines:\n{}", misnamed_lines.len(), misnamed_lines.join("\n"));
+}
+
 #[test]
 fn an_item_with_the_planar_searing_socket_has_the_line_itself_and_no_choice_of_the_socket_gives_it() {
     let db = read_only_authored_database();
