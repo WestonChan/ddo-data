@@ -23,13 +23,22 @@ bypass = "Light"
 name = "Supreme Good"
 
 [[effect]]
-name = "Radiance Guard"
+name = "Radiance Attack"
 
 [[effect]]
 name = "Greater Sunburst"
 
 [[effect]]
 name = "Fiery Detonation"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Radiance Guard"
+reason = "The in-game screenshot at https://images.ddowiki.com/Celestia%2C_Brightest_Star_of_Day.png prints Radiance, 4 to 24 points of light damage that blinds on a critical hit; Radiance Guard answers melee attackers."
+url = "https://ddowiki.com/page/Item:Celestia,_Brightest_Star_of_Day"
+read = "2026-12-25"
+qualifier = "Radiance Attack"
 
 [[ddobuilder_correction]]
 kind = "item_socket"

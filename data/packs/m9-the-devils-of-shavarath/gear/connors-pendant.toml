@@ -50,8 +50,14 @@ display_name = "Deepwood Sniper - 2 Piece bonus"
 effect_type = "Weapon_Attack"
 targets = ["All"]
 
-[[socket]]
-slot = "crafting: incredible potential"
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "Incredible Potential upgrades a ring from the Tower of Despair raid (https://ddowiki.com/page/Incredible_Potential). This item is no ring, its Upgradeable? row is empty, and the in-game screenshot at https://images.ddowiki.com/Connor%27s_Pendant.png has no such line."
+url = "https://ddowiki.com/page/Item:Connor%27s_Pendant"
+read = "2026-12-25"
+qualifier = 'socket "crafting: incredible potential"'
 
 [[source]]
 chest = "any chest"

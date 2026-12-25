@@ -1,0 +1,66 @@
+label = "crafting: variant"
+name = "Rahl's Might"
+
+[[option]]
+name = "Axiomatic"
+description = """
+Axiomatic: An axiomatic weapon is lawfully aligned and infused with the power of
+law. It makes the weapon law-aligned and thus bypasses the corresponding damage
+reduction. It deals an extra 2 to 12 points of damage against all of chaotic
+alignment."""
+icon = "Variant"
+min_level = 18
+
+[[option.effect]]
+effect = "Axiomatic (2 to 12)"
+
+[[option]]
+name = "Bleed"
+description = """
+Bleed: This weapon is cruelly sharp and will do an additional 1 to 8 damage to targets
+that are vulnerable to bleeding."""
+icon = "Variant"
+min_level = 18
+
+[[option.effect]]
+effect = "Bleed"
+
+[[option]]
+name = "Force"
+description = """
+Force: This weapon is humming with magical force. It deals an additional 1 to 6 force
+damage on a successful hit."""
+icon = "Variant"
+min_level = 18
+
+[[option.effect]]
+effect = "Force"
+
+[[option]]
+name = "Impact"
+description = """
+Impact: Passive: The base critical threat range of this weapon is doubled. This does not
+stack with Improved Critical feat. Vorpal Strikes by this weapon also bypass all
+Fortification."""
+icon = "Variant"
+min_level = 18
+
+[[option.effect]]
+effect = "Impact"
+
+[[option]]
+name = "Shock"
+description = """
+Shock: This weapon is sheathed in crackling electricity. A shock weapon deals an extra
+1 to 6 points of electricity damage on a successful hit."""
+icon = "Variant"
+min_level = 18
+
+[[option.effect]]
+effect = "Shock"
+
+[[citation]]
+field = "option"
+url = "https://ddowiki.com/page/Item:Rahl%27s_Might"
+read = "2026-12-25"
+note = "The typed list gives one of the following: Axiomatic, Bleed, Force, Impact, Shock. The in-game screenshot at https://images.ddowiki.com/Rahl%27s_Might.png shows a copy with Axiomatic."

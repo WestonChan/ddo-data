@@ -1,0 +1,8 @@
+name = "Axiomatic (2 to 12)"
+description_template = "An axiomatic weapon is lawfully aligned and infused with the power of law. It makes the weapon law-aligned and thus bypasses the corresponding damage reduction. It deals an extra 2 to 12 points of damage against all of chaotic alignment."
+verbose_name_template = "Axiomatic"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Rahl%27s_Might"
+read = "2026-12-25"
+note = "The in-game screenshot at https://images.ddowiki.com/Rahl%27s_Might.png prints Axiomatic with this sentence, and the typed tooltip agrees. The effect Axiomatic deals 1d6 on every hit."

@@ -45,14 +45,32 @@ targets = [
     "None",
 ]
 
-[[socket]]
-slot = "crafting: cannith rune arm prefix"
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "The page says Not upgradeable, and the in-game screenshot at https://images.ddowiki.com/Epic_Coronach.png has no Craftable Rune Arm line, which only some heroic rune arms carry (https://ddowiki.com/page/Craftable_Rune_Arm)."
+url = "https://ddowiki.com/page/Item:Epic_Coronach"
+read = "2026-12-25"
+qualifier = 'socket "crafting: cannith rune arm prefix"'
 
-[[socket]]
-slot = "crafting: cannith rune arm suffix"
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "The page says Not upgradeable, and the in-game screenshot at https://images.ddowiki.com/Epic_Coronach.png has no Craftable Rune Arm line, which only some heroic rune arms carry (https://ddowiki.com/page/Craftable_Rune_Arm)."
+url = "https://ddowiki.com/page/Item:Epic_Coronach"
+read = "2026-12-25"
+qualifier = 'socket "crafting: cannith rune arm suffix"'
 
-[[socket]]
-slot = "crafting: cannith rune arm extra"
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "The page says Not upgradeable, and the in-game screenshot at https://images.ddowiki.com/Epic_Coronach.png has no Craftable Rune Arm line, which only some heroic rune arms carry (https://ddowiki.com/page/Craftable_Rune_Arm)."
+url = "https://ddowiki.com/page/Item:Epic_Coronach"
+read = "2026-12-25"
+qualifier = 'socket "crafting: cannith rune arm extra"'
 
 [[source]]
 chest = "end chest"

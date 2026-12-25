@@ -12,8 +12,8 @@
     "crafting_stations": 97,
     "crafting_system_sources": 1855,
     "crafting_systems": 53,
-    "effect_bonuses": 719,
-    "effects": 2299,
+    "effect_bonuses": 720,
+    "effects": 2301,
     "enhancement_trees": 114,
     "enhancements": 3233,
     "event_items": 572,
@@ -41,8 +41,8 @@
     "sentient_gems": 14,
     "set_bonus_tier_effects": 990,
     "set_bonuses": 328,
-    "socket_option_effects": 933,
-    "socket_option_sets": 527,
+    "socket_option_effects": 938,
+    "socket_option_sets": 528,
     "sources": 9517,
     "spells": 710,
     "starter_items": 172,
@@ -53,7 +53,7 @@
     "wiki_quests": 4
   },
   "dataset": {
-    "built_at": "2026-12-25T17:22:44Z",
+    "built_at": "2026-12-25T23:00:22Z",
     "upstream_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6"
   },
   "schema_version": 54

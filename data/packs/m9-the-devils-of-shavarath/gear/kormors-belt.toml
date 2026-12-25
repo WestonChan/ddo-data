@@ -49,8 +49,14 @@ effect_type = "SpellPenetrationBonus"
 extra_types = ["SpellPenetrationBonus"]
 targets = ["All"]
 
-[[socket]]
-slot = "crafting: incredible potential"
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "Incredible Potential upgrades a ring from the Tower of Despair raid (https://ddowiki.com/page/Incredible_Potential). This item is no ring, its Upgradeable? row is empty, and the in-game screenshot at https://images.ddowiki.com/Kormor%27s_Belt.png has no such line."
+url = "https://ddowiki.com/page/Item:Kormor%27s_Belt"
+read = "2026-12-25"
+qualifier = 'socket "crafting: incredible potential"'
 
 [[source]]
 chest = "any chest"

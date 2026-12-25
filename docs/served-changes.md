@@ -1,5 +1,21 @@
 # V9 data files served changes
 
+## Nine items follow what they drop with (2026-12-25)
+
+WestonChan/ddo-data#179. 80 wiki pages of items that can be upgraded were compared with what we serve.
+
+**What a consumer has to handle:**
+
+- **Rahl's Might** gains a `crafting: variant` slot with the five enchantments it can drop with (Axiomatic, Bleed, Force, Impact, Shock), and the effect Hidden Effect All Threat. Its Axiomatic is a new effect, `axiomatic-2-to-12`: the line reads "Axiomatic", and it deals 2 to 12 to chaotic targets where `axiomatic` deals 1d6.
+- **Celestia, Brightest Star of Day** serves Radiance Attack, whose line reads "Radiance", where it served Radiance Guard.
+- **The Prince of Demons** has Legendary Conditioning 10, not 5, and a Blue augment slot where it had a Colorless one.
+- **Recoyle** serves the new effect `anathema`, where it served `hidden-effect`. The ring Anathema keeps `hidden-effect`, because the game hides the line there.
+- **Rocard, Champion's Cuffs:** Improved Deception +22 is a Competence bonus, not Enhancement.
+- **Demise, the Beginning of the Fall** no longer lists Vulnerable, which its Fetters of Unreality inflicts.
+- **Three items lose crafting slots they never had:** Kormor's Belt and Connor's Pendant the Incredible Potential slot, which only Tower of Despair rings have, and Epic Coronach its three Cannith rune arm slots.
+
+No schema or response shape change.
+
 ## Maetrim's Build 2.0.0.88 and its wiki review (2026-12-25)
 
 This imports DDOBuilderV2 `61ae5900` (Build 2.0.0.88) and settles it against the wiki (WestonChan/ddo-data#169). The schema does not change. Against the previous dataset there are 1311 table differences and 387 response differences. Detail responses: 16,420 paired, 14 removed, 44 added, none failed.

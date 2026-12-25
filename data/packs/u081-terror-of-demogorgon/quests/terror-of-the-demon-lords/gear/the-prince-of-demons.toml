@@ -23,7 +23,7 @@ value = 6
 [[effect]]
 name = "Legendary Conditioning"
 bonus_type = "Legendary"
-value = 5
+value = 10
 
 [[effect]]
 name = "Seeker"
@@ -35,6 +35,32 @@ name = "Profane Well Rounded"
 bonus_type = "Profane"
 value = 3
 
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 5
+reason = "The in-game screenshot at https://images.ddowiki.com/The_Prince_of_Demons.png prints Legendary Conditioning +10%, and the typed list agrees."
+url = "https://ddowiki.com/page/Item:The_Prince_of_Demons"
+read = "2026-12-25"
+qualifier = 'effect "Legendary Conditioning"'
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "The in-game screenshot at https://images.ddowiki.com/The_Prince_of_Demons.png shows Green, Blue and Sun Augment Slots; the typed list says Colorless where the game shows Blue."
+url = "https://ddowiki.com/page/Item:The_Prince_of_Demons"
+read = "2026-12-25"
+qualifier = 'socket "colorless"'
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "add"
+reason = "The in-game screenshot at https://images.ddowiki.com/The_Prince_of_Demons.png shows a Blue Augment Slot."
+url = "https://ddowiki.com/page/Item:The_Prince_of_Demons"
+read = "2026-12-25"
+qualifier = "blue"
+
 [[socket]]
 slot = "crafting: nearly complete: ability score (legendary)"
 
@@ -42,7 +68,7 @@ slot = "crafting: nearly complete: ability score (legendary)"
 slot = "green"
 
 [[socket]]
-slot = "colorless"
+slot = "blue"
 
 [[socket]]
 slot = "sun"

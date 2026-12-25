@@ -20,9 +20,6 @@ bypass = "Slash"
 name = "Fetters of Unreality"
 
 [[effect]]
-name = "Vulnerable"
-
-[[effect]]
 name = "Keen"
 
 [[effect]]
@@ -41,6 +38,15 @@ reason = "The Esoteric Table removes Planar Searing from the raid weapons of Fir
 url = "https://ddowiki.com/page/Esoteric_Table"
 read = "2026-12-24"
 qualifier = "Planar Searing"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "Neither the in-game screenshot at https://images.ddowiki.com/Demise%2C_the_Beginning_of_the_Fall.png nor the typed list has a Vulnerable line. Fetters of Unreality, which both have, is what inflicts Vulnerable."
+url = "https://ddowiki.com/page/Item:Demise,_the_Beginning_of_the_Fall"
+read = "2026-12-25"
+qualifier = 'effect "Vulnerable"'
 
 [[socket]]
 slot = "crafting: planar searing"
