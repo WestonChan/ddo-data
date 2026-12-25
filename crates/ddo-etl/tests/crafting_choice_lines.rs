@@ -424,6 +424,7 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ("curse-of-minor-breath", &[("Breath Weapon Spell Focus", Some("Fortune"), Some(1))]),
         ("curse-of-the-depths", &[("Swim", Some("Fortune"), Some(2)), ("Water Breathing", None, None)]),
         ("hysteria", &[("Hysteria", None, None)]),
+        ("unleash-the-resistance", &[("Unleashed Resistance", None, None)]),
         ("warp-the-unholy", &[("Warp Souls", None, None)]),
         ("dismagicka", &[("Improved Shattermantle", None, None)]),
         ("unholy-burst", &[("Unholy Burst", None, None)]),
@@ -461,6 +462,29 @@ fn an_enhancement_bonus_line_adds_to_no_stat_total() {
         .unwrap();
     assert!(link_count > 0);
     assert_eq!(bonus_count, 0);
+}
+
+#[test]
+fn unleashed_resistance_grants_the_four_bonuses_its_table_types() {
+    let bonuses = read_only_authored_database()
+        .prepare(
+            "SELECT stat.name, bonus_type.name, granted.amount FROM owner_bonuses granted
+               JOIN augments augment ON augment.id = granted.owner_id JOIN effects stat ON stat.id = granted.stat_id
+               JOIN bonus_types bonus_type ON bonus_type.id = granted.bonus_type_id
+              WHERE granted.owner_kind = 'augment' AND augment.slug = 'unleash-the-resistance' ORDER BY stat.name",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<(String, String, i64)>>>()
+        .unwrap();
+    let expected = [
+        ("Electric Absorption", "Profane", 5),
+        ("Electric Resistance", "Competence", 20),
+        ("Fire Absorption", "Profane", 5),
+        ("Fire Resistance", "Competence", 20),
+    ];
+    assert_eq!(bonuses, expected.map(|(stat, bonus_type, amount)| (stat.to_string(), bonus_type.to_string(), amount)));
 }
 
 const LINES_TYPED_FROM_A_RAW_AMOUNT: &[(&str, &str, &str)] = &[

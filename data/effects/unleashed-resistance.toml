@@ -1,0 +1,25 @@
+name = "Unleashed Resistance"
+description_template = "+20 Competence bonus to Fire and Electric Resistance, and +5% Profane bonus to Fire and Electric Absorption."
+omits_bonus_type = true
+verbose_name_template = "Unleashed Resistance"
+
+[[bonus]]
+amount_from = 0
+bonus_type = "Competence"
+constant = 20
+rounding = "down"
+scale = 1.0
+target = "Fire and Electric Resistance"
+
+[[bonus]]
+amount_from = 0
+bonus_type = "Profane"
+constant = 5
+rounding = "down"
+scale = 1.0
+target = "Fire and Electric Absorption"
+
+[[citation]]
+url = "https://ddowiki.com/page/Esoteric_Table"
+read = "2026-12-24"
+note = "The table types one name for the four bonuses (typed, no screenshot)."
