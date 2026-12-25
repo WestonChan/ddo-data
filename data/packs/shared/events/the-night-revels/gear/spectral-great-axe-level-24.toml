@@ -1,0 +1,54 @@
+name = "Spectral Great Axe (level 24)"
+description = """
+The residual power left behind as thousands of Spectral Dragon Scales crumbled
+to dust formed this ethereal weapon."""
+drop_location = "The Night Revels, Turn in various ingredients to Joe Candymaker"
+enhancement_bonus = 7
+icon = "GreatAxe_3"
+item_category = "Weapon"
+item_type = "Great Axe"
+material = "Force"
+minimum_level = 24
+slot = "Main Hand"
+
+[[citation]]
+field = "name"
+url = "https://ddowiki.com/page/Item:Spectral_Great_Axe"
+read = "2026-12-25"
+note = "The wiki redirects the one-word Spectral Greataxe titles to Spectral Great Axe, and the level 32 and 36 screenshots (https://images.ddowiki.com/Spectral_Great_Axe_%28level_32%29.png, https://images.ddowiki.com/Spectral_Great_Axe_%28level_36%29.png) print Spectral Great Axe, Maetrim's own spelling. This level's own screenshot was not seen."
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[dr_bypass]]
+bypass = "Slash"
+
+[[effect]]
+name = "Ghostbane 5"
+
+[[effect]]
+name = "Ghost Touch"
+
+[[effect]]
+name = "Evil Outsider Bane 5"
+
+[[effect]]
+name = "Greater Vorpal"
+
+[[effect]]
+name = "Crushing 12"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"
+
+[[weapon]]
+attack_modifier = "Strength"
+base_dice_count = 1
+base_dice_sides = 12
+critical_multiplier = 3
+critical_threat_range = 1
+damage_modifier = "Strength"
+damage_multiplier = 4.3
+handedness = "Two-handed"
+weapon_type = "Great Axe"

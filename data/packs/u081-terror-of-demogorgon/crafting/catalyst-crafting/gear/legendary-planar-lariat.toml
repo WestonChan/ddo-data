@@ -5,7 +5,7 @@ Planes. Several pieces are bent and blistered from intense heat."""
 drop_location = "Catalyst Crafting, Turn in Planar Gird, its Legendary Abyssal Catalyst and 5 Legendary Abyssal Gems at the Strange Catalyst Forge"
 icon = "Belt_3"
 item_category = "Clothing"
-material = "Leather"
+material = "Steel"
 minimum_level = 35
 slot = "Waist"
 
@@ -44,6 +44,14 @@ amounts = [
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Greater Heroism"]
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "material"
+upstream = "Leather"
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Planar_Lariat.png prints Steel (Hardness: 55); the typed infobox says Leather."
+url = "https://ddowiki.com/page/Item:Legendary_Planar_Lariat"
+read = "2026-12-25"
 
 [[socket]]
 slot = "crafting: nearly complete: ability score (legendary)"

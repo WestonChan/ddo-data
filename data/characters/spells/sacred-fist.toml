@@ -2,7 +2,7 @@
 name = "Incinerating Wave"
 description = """
 Creates an incinerating wave of Ki Fire. This effect does 1d6+3 Fire
-and Force damage per caster level, scaling with 150% Melee power and 100% Force
+and Force damage per caster level, scaling with 150% Melee power and 25% Force
 spell power."""
 icon = "IncineratingWave"
 max_caster_level = 20
@@ -48,7 +48,7 @@ name = "Ki Explosion"
 description = """
 Wave of Fire emanate from your body, dealing 1d6 per Sacred Fist Dice in Fire,
 Light and Force damage to enemies in your vicinity, scaling with 150% Melee Power
-and 100% Fire Spell Power. For 20 seconds after you cast the spell, you benefit
+and 25% Fire Spell Power. For 20 seconds after you cast the spell, you benefit
 from Fire Shield: Hot, which prevents 50% of your incoming Fire Damage and deals
 a small amount of Fire damage to attackers that strike you in melee."""
 icon = "IncineratingWave"

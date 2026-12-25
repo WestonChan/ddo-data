@@ -1,0 +1,32 @@
+name = "The Book of Defense: Willpower"
+description = "+8 Resistance bonus to Will Saving Throws."
+family = "VecnaUnleashed"
+icon = "HistoryBookBlue"
+min_level = 18
+
+[[citation]]
+url = "https://ddowiki.com/page/Category:Minimum_level_18_augments"
+read = "2026-12-25"
+note = "The category table and the screenshot https://images.ddowiki.com/The_Book_of_Defense_Willpower.png: minimum level 18, Blue, +8 Resistance bonus to Will Saving Throws."
+
+[[effect]]
+name = "Will Save"
+bonus_type = "Resistance"
+value = 8
+
+[[modifier]]
+amount_type = "Simple"
+amounts = [8]
+bonus_type = "Resistance"
+effect = "Will Save"
+effect_type = "SaveBonus"
+targets = ["Will"]
+
+[[slot]]
+slot = "blue"
+
+[[slot]]
+slot = "green"
+
+[[slot]]
+slot = "purple"

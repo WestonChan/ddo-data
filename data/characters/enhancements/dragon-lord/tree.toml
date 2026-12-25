@@ -1572,7 +1572,7 @@ When fighting a Favored Enemy, you gain +2 Damage for each Favored Enemy feat
 you have. If you have more than one Favored Enemy feat that applies to a particular
 Enemy, the damage applies for each type that matches your Favored Enemy feat you
 have."""
-icon = "DragonLordDragonslayer"
+icon = "FavoredEnemyDragon"
 internal_name = "DragonLordDragonslayer"
 min_spent = 5
 ranks = 1

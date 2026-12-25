@@ -523,7 +523,7 @@ effect_type = "SpellPoints"
 name = "Musical Studies"
 cost_per_rank = [1]
 description = "+[1/2/3] Bard Songs per rest"
-icon = "SSMusicalStudies"
+icon = "SSStudies"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"
@@ -706,7 +706,7 @@ value = 2
 name = "Spellsinger: Flicker/Willful"
 cost_per_rank = [1]
 description = "Choose either Flicker or Willful to protect you"
-icon = "SSFlickerWillfull"
+icon = "SSFlicker"
 internal_name = "SSFlickerWillfull"
 min_spent = 5
 ranks = 3
@@ -747,7 +747,7 @@ cost_per_rank = [2]
 description = """
 Choose either Reverberate or Suggestion:
 Metamagic Feats can be used at no additional cost."""
-icon = "SSMultipleEnhancementSelector"
+icon = "SSSuggestion"
 internal_name = "SSMultipleEnhancementSelector"
 is_clickie = true
 min_spent = 5
@@ -974,7 +974,7 @@ value = 3
 name = "Spellsinger: Reviving Verse"
 cost_per_rank = [1]
 description = "Choose permanent bonuses for yourself, or improvements to Inspire Courage."
-icon = "SSMultipleEnhancementSelectorII"
+icon = "SSRevivingVerse"
 internal_name = "SSMultipleEnhancementSelectorII"
 min_spent = 10
 ranks = 3

@@ -3,7 +3,7 @@ description = """
 Tarnished by time and wear, the brass surface of this buckle is molded in the
 shape of a roaring lion."""
 drop_location = "Legendary version of Epic Lion-headed Belt Buckle"
-icon = "Belt_7d"
+icon = "Belt_7b"
 item_category = "Clothing"
 material = "Leather"
 minimum_level = 30

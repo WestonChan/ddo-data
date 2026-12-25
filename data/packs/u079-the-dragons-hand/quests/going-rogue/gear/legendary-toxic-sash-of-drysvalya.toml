@@ -6,6 +6,12 @@ item_category = "Clothing"
 material = "Cloth"
 minimum_level = 34
 slot = "Back"
+wiki_url = "https://ddowiki.com/page/Item:Legendary_Toxic_Sash_of_Drysvayla"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Toxic_Sash_of_Drysvayla"
+read = "2026-12-25"
+note = "The screenshot https://images.ddowiki.com/Legendary_Toxic_Sash_of_Drysvalya.png prints Drysvalya, as the infobox does; only the page title says Drysvayla. Minimum level 34, Poison Absorption +38%, Profane Lifeforce +51, Profane Well Rounded +3 and Constitution +15."
 
 [[effect]]
 name = "Poison Absorption"

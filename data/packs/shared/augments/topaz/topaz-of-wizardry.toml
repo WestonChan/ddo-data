@@ -13,7 +13,7 @@ level_values = [
     228,
     261,
     294,
-    337,
+    327,
 ]
 levels = [
     1,
@@ -27,6 +27,12 @@ levels = [
     32,
     36,
 ]
+
+[[citation]]
+field = "level_values"
+url = "https://ddowiki.com/page/Item:Topaz_of_Wizardry_%2B327"
+read = "2026-12-25"
+note = "The typed page gives +327 Enhancement at minimum level 36, and the wiki lists the same ten ranks; the page has no screenshot."
 
 [[effect]]
 name = "Spell Points"

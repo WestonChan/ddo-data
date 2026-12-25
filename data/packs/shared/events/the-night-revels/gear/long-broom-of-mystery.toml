@@ -3,7 +3,7 @@ description = """
 The carved handle of this broom is hot to the touch; a firey power lives deep
 inside it."""
 drop_location = "The Night Revels, Turn in Joe Candymaker,"
-icon = "Quarterstaff_16"
+icon = "Club_23"
 item_category = "Weapon"
 item_type = "Quarterstaff"
 material = "Wood"

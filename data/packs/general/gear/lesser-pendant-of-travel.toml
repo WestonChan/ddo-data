@@ -3,7 +3,7 @@ description = """
 This intricate pendant has semi-precious stones around the border that remind
 you of the face of a fine clock."""
 drop_location = "DDO Store, or end reward of the Cannith Crafting Tutorial"
-icon = "Necklace_40"
+icon = "Trinket_88"
 item_category = "Jewelry"
 material = "Steel"
 minimum_level = 1

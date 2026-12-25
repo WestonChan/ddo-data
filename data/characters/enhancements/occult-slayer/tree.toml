@@ -46,7 +46,7 @@ cost_per_rank = [1]
 description = """
 +1 to all saving throws.
 Improve your Barbarian damage reduction by +1%, +10 Hit Points"""
-icon = "OSResistance"
+icon = "HalfElfImprovedDamageReduction"
 internal_name = "OSCore2"
 min_spent = 5
 ranks = 1
@@ -587,14 +587,6 @@ ranks = 3
 x = 3
 y = 2
 
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "OSLessonsOfTravel"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image OSLEssonsOfTravel.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
-
 [[enhancement.modifier]]
 amount_type = "Stacks"
 amounts = [
@@ -727,7 +719,7 @@ description = """
 When enemies damage you with spells, there's a [10/20/30]% chance they'll be
 knocked down. (Does not affect bosses.)
 Enemies knocked down this way become helpless."""
-icon = "OSArcaneEncumbrance"
+icon = "WPMagicBacklash"
 internal_name = "OSArcaneEncumbrance"
 min_spent = 10
 ranks = 3
@@ -745,7 +737,7 @@ cost_per_rank = [1]
 description = """
 At weapon bond strength 45+, you deal 1d20 force damage with your attacks,
 scaling with 200% Melee Power. This damage can trigger up to once every [3/2/1] seconds."""
-icon = "OSKineticBond"
+icon = "AMSpellCriticalElementalAndForce"
 internal_name = "OSKineticBond"
 min_spent = 10
 ranks = 3

@@ -832,7 +832,7 @@ You gain bonuses to Attack and Damage rolls with all Favored Weapons you wield:
 Simple Favored Weapons gain +3 to Attack and Damage.
 Martial Favored Weapons gain +2 to Attack and Damage.
 Exotic Favored Weapons gain +1 to Attack and Damage."""
-icon = "BelovedOfTheDivine"
+icon = "ChildOfFaith"
 
 [[row.group]]
 group_name = "Standard"
@@ -3831,7 +3831,7 @@ description = """
 Your Single-Weapon Fighting bonus is increased to a +30% Combat Style bonus to attack
 speed and +2 additional Melee Power (for a total of 6) and 50% more of your
 appropriate ability score to your damage (similar to Two-Handed Fighting)."""
-icon = "GreaterSingleWeaponFighting"
+icon = "OffhandVersatility"
 
 [[row.effect]]
 bonus_type = "Combat Style"
@@ -9818,7 +9818,7 @@ description = """
 You recall more about your past life as a Warlock.
 You gain +3 to your Spellcraft skill. You can confuse an enemy for 12 seconds
 (no saving throw). This can be used ten times per rest."""
-icon = "DelverOfTheForbidden"
+icon = "PastLifeWarlock"
 source_name = "Warlock"
 
 [[row.effect]]
@@ -14580,12 +14580,13 @@ value = 18
 [[row]]
 name = "Weapon Finesse"
 acquire = "Train"
-description = """
-Provides a +2 bonus on attack rolls and +10% Fortification bypass.
-This feat applies to the following weapons: Dagger, Handaxe, Handwraps, Kama,
-Kukri, Light Hammer, Light Mace, Light Pick, Rapier, Scimitar, Short Sword,
-Sickle, or while unarmed or in a Druid animal form."""
+description = "Provides a +2 bonus on attack rolls and +10% Fortification bypass."
 icon = "WeaponFinesse"
+
+[[row.effect]]
+bonus_type = "Feat"
+effect = "Accuracy"
+value = 2
 
 [[row.effect]]
 bonus_type = "Feat"
@@ -14602,22 +14603,9 @@ group_name = "Epic Feat"
 amount_type = "Simple"
 amounts = [2]
 bonus_type = "Feat"
+effect = "Accuracy"
 effect_type = "Weapon_Attack"
-targets = [
-    "Dagger",
-    "Handaxe",
-    "Handwraps",
-    "Kama",
-    "Kukri",
-    "Light Hammer",
-    "Light Mace",
-    "Light Pick",
-    "Rapier",
-    "Scimitar",
-    "Shortsword",
-    "Sickle",
-    "Unarmed",
-]
+targets = ["All"]
 
 [[row.modifier]]
 amount_type = "Simple"

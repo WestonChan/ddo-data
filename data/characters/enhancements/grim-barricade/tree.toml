@@ -288,7 +288,7 @@ value = 4
 name = "Reflex Save"
 cost_per_rank = [1]
 description = "+[1/2/3] Reflex Save"
-icon = "ReapersReflex"
+icon = "ReapersSave"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"
@@ -550,7 +550,7 @@ value = 10
 name = "Reflex Save"
 cost_per_rank = [1]
 description = "+[1/2/3] Reflex Save"
-icon = "ReapersReflex"
+icon = "ReapersSave"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"
@@ -812,7 +812,7 @@ value = 17
 name = "Reflex Save"
 cost_per_rank = [1]
 description = "+[1/2/3] Reflex Save"
-icon = "ReapersReflex"
+icon = "ReapersSave"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"
@@ -1217,7 +1217,7 @@ value = 27
 name = "Reflex Save"
 cost_per_rank = [1]
 description = "+[1/2/3] Reflex Save"
-icon = "ReapersReflex"
+icon = "ReapersSave"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"

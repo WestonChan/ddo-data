@@ -39,6 +39,13 @@ name = "Light Bringer"
 [[effect]]
 name = "Greater Sunburst"
 
+[[removed]]
+kind = "item"
+name = "Wraps of Endless Light (level 36)"
+reason = "The wiki redirects this title to Legendary Wraps of Endless Light (level 36); his row repeats that item."
+url = "https://ddowiki.com/page/Item:Wraps_of_Endless_Light_(level_36)"
+read = "2026-12-25"
+
 [[ddobuilder_correction]]
 kind = "item"
 field = "drop_location"

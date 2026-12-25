@@ -1208,7 +1208,7 @@ description = """
 You take [5/10/15]% less extra damage when struck while helpless.
 (Additional damage while helpless varies by difficulty setting from 5% to 25%.)"""
 variant = "v1"
-icon = "ShintaoInstinctiveDefense"
+icon = "SDInstinctiveDefense"
 internal_name = "ShintaoInstinctiveDefense"
 min_spent = 20
 ranks = 3

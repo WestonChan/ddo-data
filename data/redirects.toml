@@ -11,6 +11,12 @@ to = "crafting-upgradeable-secondary-augment"
 since = "2026-11-15"
 
 [[redirect]]
+kind = "augments"
+from = "topaz-of-underwater-action"
+to = "topaz-of-water-breathing"
+since = "2026-12-25"
+
+[[redirect]]
 kind = "crafting-ingredients"
 from = "alchemical-crafting-cannith-power-cell-heroic"
 to = "cannith-power-cell"
@@ -2898,6 +2904,18 @@ since = "2026-12-02"
 
 [[redirect]]
 kind = "items"
+from = "dhampir-dark-bargainers-armor"
+to = "dark-bargainers-armor"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
+from = "dhampir-dark-bargainers-pactscroll"
+to = "dark-bargainers-pactscroll"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
 from = "enchanted-chocolates-by-fabiano-amp-zelda"
 to = "enchanted-chocolates-by-fabiano-zelda"
 since = "2026-12-24"
@@ -2925,6 +2943,48 @@ kind = "items"
 from = "robe-of-shadow-level-32"
 to = "legendary-robe-of-shadow-level-32"
 since = "2026-12-02"
+
+[[redirect]]
+kind = "items"
+from = "spectral-greataxe-level-12"
+to = "spectral-great-axe-level-12"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
+from = "spectral-greataxe-level-16"
+to = "spectral-great-axe-level-16"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
+from = "spectral-greataxe-level-20"
+to = "spectral-great-axe-level-20"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
+from = "spectral-greataxe-level-24"
+to = "spectral-great-axe-level-24"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
+from = "spectral-greataxe-level-28"
+to = "spectral-great-axe-level-28"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
+from = "spectral-greataxe-level-4"
+to = "spectral-great-axe-level-4"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
+from = "spectral-greataxe-level-8"
+to = "spectral-great-axe-level-8"
+since = "2026-12-25"
 
 [[redirect]]
 kind = "items"

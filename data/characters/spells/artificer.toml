@@ -341,7 +341,7 @@ name = "Elemental Prod"
 description = """
 Touch Range. Target enemy takes 1d6 per caster level in two of three elements
 (Fire, Force, or Electric) chosen randomly each time. Elementals are also Dazed."""
-icon = "ElementalProd"
+icon = "ShockingGrasp"
 max_caster_level = 20
 metamagics = [
     "Embolden",
@@ -578,7 +578,7 @@ spell_power = "Negative"
 [[row]]
 name = "Inflict Moderate Damage"
 description = "Deals 2d6+4 damage plus 1 per caster level (Maximum caster level 15.) to a construct."
-icon = "InflictModerateDamage"
+icon = "InflictSeriousDamage"
 max_caster_level = 15
 metamagics = [
     "Empower",
@@ -601,7 +601,7 @@ name = "Inflict Moderate Damage, Mass"
 description = """
 Deals 2d6+4 damage plus 1d4 per caster level (Maximum caster level 20.) to a group of
 constructs."""
-icon = "InflictModerateDamageMass"
+icon = "InflictLightDamageMass"
 max_caster_level = 20
 metamagics = [
     "Empower",
@@ -653,7 +653,7 @@ name = "Inflict Serious Damage, Mass"
 description = """
 Transmutes the structure of Construct enemies to deal 3d6+6 damage plus an additional
 1d4 for every caster level up to caster level 35."""
-icon = "InflictSeriousDamageMass"
+icon = "InflictLightDamageMass"
 max_caster_level = 35
 metamagics = [
     "Empower",
@@ -1128,7 +1128,7 @@ name = "Repair Moderate Damage, Mass"
 description = """
 Transmutes the structure of living Construct allies to repair 2d6+4 Hit Points plus
 1 per caster level. (Maximum caster level 30.)"""
-icon = "RepairModerateDamageMass"
+icon = "RepairModerateDamage"
 max_caster_level = 30
 metamagics = [
     "Empower",

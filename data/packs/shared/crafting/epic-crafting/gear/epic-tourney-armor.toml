@@ -4,7 +4,7 @@ Full Plate armor designed for wear in Tourneys. Some sturdiness and protection
 has been sacrificed for ease of movement."""
 drop_location = "Epic version of Tourney Armor"
 enhancement_bonus = 6
-icon = "LightArmor_19"
+icon = "HeavyArmor_1e"
 item_category = "Armor"
 item_type = "Light"
 material = "Mithral"

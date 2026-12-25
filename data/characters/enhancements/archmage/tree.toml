@@ -1417,7 +1417,7 @@ req_type = "Exclusive"
 name = "Archmage: Energy of the Scholar"
 cost_per_rank = [1]
 description = "Your studies have increased your maximum Spell Points by an additional [30/60/100]."
-icon = "AMEnergyOfTheScholar"
+icon = "AAEnergyOfTheWild"
 internal_name = "AMEnergyOfTheScholar"
 min_spent = 1
 ranks = 3
@@ -2418,7 +2418,7 @@ cost_per_rank = [2]
 description = """
 You have trained extensively in Evocation magic, granting a +1 bonus to
 your spell DCs of that school."""
-icon = "AMPrimarySpellFocusEvocation"
+icon = "HalfElfImprovedDilettanteWizard"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -2441,14 +2441,6 @@ description = """
 You have trained extensively in Illusion magic, granting a +1 bonus to
 your spell DCs of that school."""
 icon = "TSSpellFocusIllusion"
-
-[[enhancement.selection.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "AMPrimarySpellFocusIllusion"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image AMPrimarySpellFocusillusion.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -2742,7 +2734,7 @@ cost_per_rank = [2]
 description = """
 You have trained extensively in Evocation magic, granting a +2 bonus to
 your spell DCs of that school."""
-icon = "AMPrimarySpellFocusEvocation"
+icon = "HalfElfImprovedDilettanteWizard"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -2765,14 +2757,6 @@ description = """
 You have trained extensively in Illusion magic, granting a +2 bonus to
 your spell DCs of that school."""
 icon = "TSSpellFocusIllusion"
-
-[[enhancement.selection.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "AMPrimarySpellFocusIllusion"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image AMPrimarySpellFocusillusion.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"

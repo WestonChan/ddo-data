@@ -10,6 +10,11 @@ material = "Steel"
 minimum_level = 29
 slot = "Main Hand"
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Legendary_Alchemical_Battle_Axe"
+read = "2026-12-25"
+note = "The page and the screenshot https://images.ddowiki.com/Legendary_Alchemical_Battleaxe.png (only the file name says Battleaxe) name it Legendary Alchemical Battle Axe: minimum level 29, 4.80[1d8+3] + 15 Slash, Magic, 20 / x3, Red slot, Steel."
+
 [[dr_bypass]]
 bypass = "Magic"
 

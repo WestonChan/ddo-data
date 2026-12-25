@@ -1,7 +1,7 @@
 name = "Six-Blade Belt"
 description = "One blade for each hand."
 drop_location = "The Darklake, J'anara 's chest"
-icon = "Belt_8"
+icon = "Belt_4c"
 item_category = "Clothing"
 material = "Leather"
 minimum_level = 11

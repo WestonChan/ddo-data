@@ -1,0 +1,27 @@
+name = "Ruby of Slashing Strikes"
+description = "Your weapons now bypass Slashing damage reduction type"
+family = "Ruby"
+icon = "Ruby"
+min_level = 1
+
+[[citation]]
+url = "https://ddowiki.com/page/Category:Minimum_level_1_augments"
+read = "2026-12-25"
+note = "The category table and the screenshot https://images.ddowiki.com/Ruby_of_Slashing_Strikes.png: minimum level 1, Red, Orange or Purple, Slashing as an additional damage type."
+
+[[modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Enhancement"
+effect_type = "DRBypass"
+is_item_specific = true
+targets = ["All"]
+value = "Slash"
+
+[[slot]]
+slot = "red"
+
+[[slot]]
+slot = "purple"
+
+[[slot]]
+slot = "orange"

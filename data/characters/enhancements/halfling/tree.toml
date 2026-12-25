@@ -177,7 +177,7 @@ cost_per_rank = [1]
 description = """
 +[1/2/3] Hide and Move Silently.
 Rank 3: Thrown attacks you perform while sneaking deal +1[W] damage."""
-icon = "HalflingStealthy"
+icon = "SkillFocusStealthy"
 internal_name = "HalflingStealthy"
 min_spent = 1
 ranks = 3
@@ -220,7 +220,7 @@ name = "Halfling: Acrobatic"
 arrows = ["ArrowUp"]
 cost_per_rank = [1]
 description = "+[1/2/3] Balance, Jump, and Tumble. +[2/4/6] Armor Class while tumbling."
-icon = "HalflingAcrobatic"
+icon = "NSAcrobatic"
 internal_name = "HalflingAcrobatic"
 min_spent = 1
 ranks = 3
@@ -296,7 +296,7 @@ cost_per_rank = [1]
 description = """
 You overcome fear quickly
 Fear and shaken effects are removed from you after [12/6/3] seconds."""
-icon = "HalflingBold"
+icon = "Bold"
 internal_name = "HalflingBold"
 min_spent = 1
 ranks = 3
@@ -509,7 +509,7 @@ name = "Halfling: Improved Dodge"
 arrows = ["ArrowUp"]
 cost_per_rank = [1]
 description = "+[1/2/3]% Dodge when wearing light or no armor."
-icon = "HalflingImprovedDodge"
+icon = "DrowImprovedDodge"
 internal_name = "HalflingImprovedDodge"
 min_spent = 10
 ranks = 3

@@ -1,0 +1,52 @@
+name = "Globe of Imperial Blood"
+description = """
++3 Enhancement bonus to each Ability Score
+Drops in: Gianthold Tor, Black Dragon optional chest (Heroic Elite or higher)"""
+family = "Named"
+icon = "Diamond"
+min_level = 14
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Globe_of_Imperial_Blood"
+read = "2026-12-25"
+note = "The page and the screenshot https://images.ddowiki.com/Globe_of_Imperial_Blood.png: minimum level 14, any slot color, +3 Enhancement bonus to all six abilities; Gianthold Tor, Black Dragon optional chest."
+
+[[effect]]
+name = "All Ability Scores"
+bonus_type = "Enhancement"
+value = 3
+
+[[modifier]]
+amount_type = "Simple"
+amounts = [3]
+bonus_type = "Enhancement"
+effect = "All Ability Scores"
+effect_type = "AbilityBonus"
+targets = ["All"]
+
+[[slot]]
+slot = "colorless"
+
+[[slot]]
+slot = "blue"
+
+[[slot]]
+slot = "green"
+
+[[slot]]
+slot = "orange"
+
+[[slot]]
+slot = "purple"
+
+[[slot]]
+slot = "red"
+
+[[slot]]
+slot = "yellow"
+
+[[source]]
+chest = "black dragon optional chest"
+kind = "quest"
+loot_type = "chest"
+name = "Gianthold Tor"

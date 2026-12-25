@@ -1,0 +1,64 @@
+name = "Crystallized Eternity (level 36)"
+accepts_sentience = true
+description = "This Greatclub is a manifestation of Eternity's will, otherwise lost to time."
+drop_location = "The Night Revels, Turn in Crystallized Eternity (level 32) and 350 Piece of Darkest Chocolate, 160 Black Apple, 140 Shadowy Caramel at Joe Candymaker"
+enhancement_bonus = 15
+icon = "GreatClub_3"
+item_category = "Weapon"
+item_type = "Great Club"
+material = "Crystal"
+minimum_level = 36
+slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Crystallized_Eternity"
+read = "2026-12-25"
+note = "The family page and the screenshot https://images.ddowiki.com/Crystallized_Eternity_%28level_36%29.png: minimum level 36, Great Club, 6.20[1d12+4] + 15, 19-20 / x2, Tendon Slice 12, Electrifying 7, Freezing 16 and Armor-Piercing +24%. The level's own page was not opened."
+
+[[dr_bypass]]
+bypass = "Bludgeon"
+
+[[dr_bypass]]
+bypass = "Crystal"
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[effect]]
+name = "Tendon Slice"
+value = 12
+
+[[effect]]
+name = "Electrifying 7"
+
+[[effect]]
+name = "Freezing 16"
+
+[[effect]]
+name = "Armor-Piercing"
+bonus_type = "Enhancement"
+value = 24
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in Crystallized Eternity (level 28) \n and 300 Piece of Darkest Chocolate, obtained in the Crypt, in any challenge, and via Draught of Midnight 140 Shadowy Caramel, obtained in Getting Ahead in Lordsmarch Palace 160 Black Apple, obtained in Grave Work, Smashing Pumpkins at Joe Candymaker"
+reason = "The page's level 36 row is a Joe Candymaker turn-in of Crystallized Eternity (level 32) with 350 Piece of Darkest Chocolate, 160 Black Apple and 140 Shadowy Caramel."
+url = "https://ddowiki.com/page/Item:Crystallized_Eternity"
+read = "2026-12-25"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"
+
+[[weapon]]
+attack_modifier = "Strength"
+base_dice_bonus = 4
+base_dice_count = 1
+base_dice_sides = 12
+critical_multiplier = 2
+critical_threat_range = 2
+damage_modifier = "Strength"
+damage_multiplier = 6.2
+handedness = "Two-handed"
+weapon_type = "Great Club"

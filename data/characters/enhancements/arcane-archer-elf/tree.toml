@@ -12,7 +12,7 @@ description = """
 Equipped bows gain a +1 Enhancement bonus for each Arcane Archer core ability you possess.
 (This does not stack with the bow's existing Enhancement bonus.) All bows are
 treated as Implements in your hands, granting Spell Power."""
-icon = "AAArcaneArcher"
+icon = "ElfArcaneArcher"
 internal_name = "AAElfCore1"
 min_spent = 0
 ranks = 1
@@ -915,7 +915,7 @@ description = """
 Every time you strike an enemy with your bow, you have a 15% chance to gain 10
 temporary spell points that last for one minute.
 +10 Universal Spell Power."""
-icon = "AASoulMagic"
+icon = "AAMoonbow"
 internal_name = "AAElfSoulMagic"
 min_spent = 10
 ranks = 1
@@ -1604,7 +1604,7 @@ cost_per_rank = [2]
 description = """
 Bows you wield gain an additional +2 Enhancement bonus.
 This is considered a Magic Weapon effect."""
-icon = "AARunebow"
+icon = "Arcanum"
 internal_name = "AAElfRunebow"
 is_tier5 = true
 min_spent = 30

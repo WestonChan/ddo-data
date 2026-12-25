@@ -5,7 +5,7 @@ This weapon was designed to serve the Morninglord, and has been blessed with
 unimaginable power... and something else?"""
 drop_location = "Blue Water Inn, Turn in 60 Vistani Totems"
 enhancement_bonus = 15
-icon = "RepeatingLightCrossbow_1a"
+icon = "RepeatingHeavyCrossbow_1a"
 item_category = "Weapon"
 item_type = "Repeating Light Crossbow"
 material = "Steel"

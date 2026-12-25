@@ -1,0 +1,63 @@
+name = "Star of Endless Night (level 36)"
+accepts_sentience = true
+description = "This Morningstar holds an aspect of the Endless Night deep within it."
+drop_location = "The Night Revels, Turn in Star of Endless Night (level 32) and 350 Piece of Darkest Chocolate, 160 Black Apple, 140 Shadowy Caramel at Joe Candymaker"
+enhancement_bonus = 15
+icon = "Morningstar_4a"
+item_category = "Weapon"
+item_type = "Morningstar"
+material = "Steel"
+minimum_level = 36
+slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Star_of_Endless_Night"
+read = "2026-12-25"
+note = "The family page and the screenshot https://images.ddowiki.com/Star_of_Endless_Night_%28level_36%29.png: minimum level 36, Morningstar, 6.20[1d8+2] + 15, 20 / x2, Unholy 7, Smashing 16, Piercing 7 and Combat Mastery +12. The level's own page was not opened."
+
+[[dr_bypass]]
+bypass = "Bludgeon"
+
+[[dr_bypass]]
+bypass = "Evil"
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[effect]]
+name = "Unholy 7"
+
+[[effect]]
+name = "Smashing 16"
+
+[[effect]]
+name = "Piercing 7"
+
+[[effect]]
+name = "Combat Mastery"
+bonus_type = "Enhancement"
+value = 12
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "The Night Revels, Turn in various ingredients at Joe Candymaker"
+reason = "The page's level 36 row is a Joe Candymaker turn-in of Star of Endless Night (level 32) with 350 Piece of Darkest Chocolate, 160 Black Apple and 140 Shadowy Caramel."
+url = "https://ddowiki.com/page/Item:Star_of_Endless_Night"
+read = "2026-12-25"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"
+
+[[weapon]]
+attack_modifier = "Strength"
+base_dice_bonus = 2
+base_dice_count = 1
+base_dice_sides = 8
+critical_multiplier = 2
+critical_threat_range = 1
+damage_modifier = "Strength"
+damage_multiplier = 6.2
+handedness = "One-handed"
+weapon_type = "Morningstar"

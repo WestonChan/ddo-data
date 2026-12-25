@@ -110,7 +110,7 @@ You gain +1 to hit with heavy crossbows, and light crossbows.
 (The Exotic Weapon Mastery enhancement will add great crossbows and repeating
 crossbows to this list of weapons.) Many Kensei abilities require
 that you use one of these weapons. (These are labeled 'Focus' abilities.)"""
-icon = "KenseiFocusCrossbows"
+icon = "MechSharpshooter"
 
 [[enhancement.selection.modifier]]
 amount_type = "NotNeeded"
@@ -592,7 +592,7 @@ req_type = "Exclusive"
 name = "Kensei: Extra Action Boost"
 cost_per_rank = [2]
 description = "+[1/2/3] extra action boost"
-icon = "KenseiExtraActionBoost"
+icon = "BEExtraActionBoost"
 internal_name = "KenseiExtraActionBoost"
 min_spent = 1
 ranks = 3
@@ -682,7 +682,7 @@ description = """
 You focus your Kensei training in the use of crossbows.
 You gain +1 to hit and damage with non-repeating crossbows. If you possess Exotic
 Weapon Mastery, you gain +1 to hit with repeating crossbows."""
-icon = "KenseiFocusCrossbows"
+icon = "MechSharpshooter"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -808,7 +808,7 @@ Axes: Adds dwarven axe if you are not a dwarf. (This has no effect if you are a 
 Crossbows: Adds great crossbows, heavy repeating crossbows, and light repeating crossbows.
 Heavy Blades: Adds bastard swords and khopesh.
 Note: This enhancement does not grant exotic proficiency."""
-icon = "KenseiExoticWeaponMastery"
+icon = "BEWeaponTraining"
 internal_name = "KenseiExoticWeaponMastery"
 min_spent = 1
 ranks = 1
@@ -906,7 +906,7 @@ req_type = "Enhancement"
 name = "Kensei: Action Boost"
 cost_per_rank = [1]
 description = "Choose an action boost, cooldown 30 seconds."
-icon = "KenseiActionBoost"
+icon = "AAActionBoost"
 internal_name = "KenseiActionBoostI"
 is_clickie = true
 min_spent = 1
@@ -925,7 +925,7 @@ cooldown_seconds = 300
 cost_per_rank = [1]
 description = "Activate to gain +8 Action Boost bonus to hit and damage for 20 seconds."
 duration_seconds = 20
-icon = "KenseiAttackBoost"
+icon = "AAAttackBoost"
 is_clickie = true
 
 [[enhancement.selection.attack]]
@@ -933,7 +933,7 @@ name = "Kensei: Attack Boost"
 cooldown_seconds = 300
 description = "Activate to gain +8 Action Boost bonus to hit and damage for 20 seconds."
 duration_seconds = 20
-icon = "KenseiAttackBoost"
+icon = "AAAttackBoost"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1030,7 +1030,7 @@ value = 1
 name = "Kensei: Tactics"
 cost_per_rank = [1]
 description = "+[1/2/3] to the DC's of your Tactical abilities."
-icon = "KenseiTactics"
+icon = "WarforgedTactics"
 internal_name = "KenseiTactics"
 min_spent = 5
 ranks = 3
@@ -1214,7 +1214,7 @@ You focus your Kensei training in the use of crossbows.
 You gain +1 to hit and +3 to damage with non-repeating crossbows.
 If you possess Exotic Weapon Mastery, you gain +1 to hit and +2 damage
 with repeating crossbows."""
-icon = "KenseiFocusCrossbows"
+icon = "MechSharpshooter"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1632,7 +1632,7 @@ name = "Kensei: Improved Dodge"
 arrows = ["ArrowUp"]
 cost_per_rank = [1]
 description = "+[1/2/3]% Dodge when wearing light or no armor."
-icon = "KenseiImprovedDodge"
+icon = "DrowImprovedDodge"
 internal_name = "KenseiImprovedDodge"
 min_spent = 5
 ranks = 3
@@ -1733,7 +1733,7 @@ value = "Slash"
 name = "Kensei: Ascetic Training"
 cost_per_rank = [1]
 description = "Your rigorous training gives you various benefits."
-icon = "KenseiAsceticTraining"
+icon = "FightingStyle"
 internal_name = "KenseiAsceticTraining"
 min_spent = 5
 ranks = 3
@@ -1828,7 +1828,7 @@ cost_per_rank = [1]
 description = """
 +[1/2/3] Concentration and Will Saves.
 Rank 3: Your passive Ki regeneration is increased by 1."""
-icon = "KenseiContemplation"
+icon = "HMContemplation"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"
@@ -1863,7 +1863,7 @@ rank = 3
 name = "Kensei: Critical Mastery"
 cost_per_rank = [1]
 description = "+[1/2/3] to confirm critical hits and critical hit damage (before weapon multipliers)"
-icon = "KenseiCriticalMastery"
+icon = "EKCriticalMastery"
 internal_name = "KenseiCriticalMastery"
 min_spent = 10
 ranks = 3
@@ -2049,7 +2049,7 @@ You focus your Kensei training in the use of crossbows.
 You gain +1 to hit and +4 damage with non-repeating crossbows.
 If you possess Exotic Weapon Mastery, you gain +1 to hit and +2 damage with
 repeating crossbows."""
-icon = "KenseiFocusCrossbows"
+icon = "MechSharpshooter"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -2408,7 +2408,7 @@ req_type = "Feat"
 name = "Kensei: Athletic Mastery"
 cost_per_rank = [1]
 description = "+[1/2/3] Maximum Dexterity bonus and Dodge cap. -[1/2/3] Armor Check Penalty."
-icon = "KenseiAthleticMastery"
+icon = "GnomeNimbleReaction"
 internal_name = "KenseiAthleticMastery"
 min_spent = 10
 ranks = 3
@@ -2792,7 +2792,7 @@ You focus your Kensei training in the use of crossbows.
 You gain +1 to hit and +4 damage with non-repeating crossbows.
 If you possess Exotic Weapon Mastery, you gain +1 to hit and +2 damage with
 repeating crossbows."""
-icon = "KenseiFocusCrossbows"
+icon = "MechSharpshooter"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -3561,7 +3561,7 @@ phase = "this_attack"
 name = "Kensei: Keen Edge"
 cost_per_rank = [1]
 description = "You gain a +1 Competence bonus to Critical Threat Range with your Focus weapons."
-icon = "KenseiKeenEdge"
+icon = "SingleDagger"
 internal_name = "KenseiKeenEdge"
 is_tier5 = true
 min_spent = 30

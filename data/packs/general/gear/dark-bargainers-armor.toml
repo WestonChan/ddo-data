@@ -1,19 +1,18 @@
 name = "Dark Bargainer's Armor"
-is_wiki_only = true
 description = "This armor was fashionable in your homeland... where ever that was."
 drop_location = "Advance to level 15, End reward"
 enhancement_bonus = 4
+icon = "LightArmor_22"
 item_category = "Armor"
 item_type = "Light"
 material = "Spiritcraft Leather"
 minimum_level = 15
 race_required = "Dhampir Dark Bargainer"
 slot = "Body"
-wiki_url = "https://ddowiki.com/page/Item:Dark_Bargainer%27s_Armor"
 
 [[armor]]
 arcane_spell_failure = 10
-armor_bonus = 9
+armor_bonus = 5
 armor_type = "Light"
 max_dex_bonus = 11
 
@@ -28,6 +27,12 @@ url = "https://ddowiki.com/page/Item:Dark_Bargainer%27s_Armor"
 read = "2026-10-23"
 note = "The screenshot shows Physical Sheltering +15, granting only Physical Resistance Rating. The maintainer chose the screenshot over the undated typed list's Sheltering +15 pending an in-game check."
 
+[[citation]]
+field = "armor"
+url = "https://ddowiki.com/page/Item:Dark_Bargainer%27s_Armor"
+read = "2026-12-25"
+note = "The screenshot https://images.ddowiki.com/Dark_Bargainer%27s_Armor.png prints Armor Bonus +9 and, apart, a +4 Enhancement Bonus. armor_bonus is the bonus without the enhancement, so 5 stands: that it is part of the 9 is inferred, as our Dragontouched armors hold 6, 12 and 17 at +5 under a recorded +11, +17 and +22."
+
 [[effect]]
 name = "Physical Sheltering"
 bonus_type = "Enhancement"
@@ -37,6 +42,15 @@ value = 15
 name = "Parrying"
 bonus_type = "Insight"
 value = 2
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Sheltering"
+reason = 'The in-game screenshot at https://images.ddowiki.com/Dark_Bargainer%27s_Armor.png prints "Physical Sheltering +15: +15 Enhancement bonus to Physical Resistance Rating"; Sheltering also raises Magical Resistance Rating, as the undated typed list says.'
+url = "https://ddowiki.com/page/Item:Dark_Bargainer%27s_Armor"
+read = "2026-12-25"
+qualifier = "Physical Sheltering"
 
 [[verification_request]]
 kind = "item_bonus"

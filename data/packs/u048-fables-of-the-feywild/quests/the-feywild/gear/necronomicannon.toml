@@ -36,9 +36,6 @@ name = "Rune Arm Imbue - Evil Shot I"
 [[effect]]
 name = "Book Shot"
 
-[[effect]]
-name = "Mythic Weapon Boost +2 or +4 and/or Mythic Shield Boost +2 or +4"
-
 [[modifier]]
 amount_type = "SpellInfo"
 amounts = [
@@ -55,12 +52,12 @@ targets = [
 ]
 
 [[ddobuilder_correction]]
-kind = "item"
-field = "name"
-upstream = "Necronimicannon"
-reason = "The wiki spells the rune arm Necronomicannon; Necronimicannon is a misspelling."
+kind = "item_effect"
+field = "add"
+reason = "The wiki's Necronomicannon has the Book Shot effect; his item lists it only as a spell-like ability, not an effect."
 url = "https://ddowiki.com/page/Item:Necronomicannon"
 read = "2026-10-01"
+qualifier = "Book Shot"
 
 [[socket]]
 slot = "green"

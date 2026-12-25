@@ -164,7 +164,7 @@ targets = ["Fortitude"]
 name = "Construct Thinking"
 cost_per_rank = [1]
 description = "Grants +[1/2/3] to Will saving throws."
-icon = "WarforgedConstructThinking"
+icon = "WarforgedConstructNature"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"
@@ -257,7 +257,7 @@ name = "Warforged: Construct Toughness I"
 arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = "You gain 10 hit points."
-icon = "WarforgedConstructToughness"
+icon = "Toughness"
 internal_name = "WarforgedConstructToughnessI"
 min_spent = 1
 ranks = 1
@@ -339,7 +339,7 @@ targets = ["Fortitude"]
 name = "Construct Thinking"
 cost_per_rank = [1]
 description = "Grants +[1/2/3] to Will saving throws."
-icon = "WarforgedConstructThinking"
+icon = "WarforgedConstructNature"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"
@@ -419,7 +419,7 @@ name = "Warforged: Construct Toughness II"
 arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = "You gain 10 hit points."
-icon = "WarforgedConstructToughness"
+icon = "Toughness"
 internal_name = "WarforgedConstructToughnessII"
 min_spent = 5
 ranks = 1
@@ -576,7 +576,7 @@ cost_per_rank = [1]
 description = """
 Your Power Attack feat does [1/2/3] additional point(s) of bonus damage but also has
 an additional -[1/2/3] to your attack bonus."""
-icon = "WarforgedImprovedPowerAttack"
+icon = "RavBarbarianPowerAttack"
 internal_name = "WarforgedImprovedPowerAttack"
 is_clickie = true
 min_spent = 10
@@ -639,7 +639,7 @@ name = "Warforged: Construct Toughness III"
 arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = "You gain 10 hit points."
-icon = "WarforgedConstructToughness"
+icon = "Toughness"
 internal_name = "WarforgedConstructToughnessIII"
 min_spent = 10
 ranks = 1
@@ -781,7 +781,7 @@ y = 4
 name = "Warforged: Construct Toughness IV"
 cost_per_rank = [2]
 description = "You gain 10 hit points."
-icon = "WarforgedConstructToughness"
+icon = "Toughness"
 internal_name = "WarforgedConstructToughnessIV"
 min_spent = 15
 ranks = 1

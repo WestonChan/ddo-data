@@ -286,7 +286,7 @@ targets = [
 name = "Drow: Arcane Fluidity"
 cost_per_rank = [1]
 description = "Your arcane spell failure chance while wearing armor is decreased by [5/10/15]%."
-icon = "DrowArcaneFluidity"
+icon = "ElfArcaneFluidity"
 internal_name = "DrowArcaneFluidity"
 min_spent = 1
 ranks = 3
@@ -309,7 +309,7 @@ cost_per_rank = [1]
 description = """
 +[2/4/6] saves vs. Enchantments.
 Rank 3: You also gain +1 Enchantment spell DC"""
-icon = "DrowEnchantmentLore"
+icon = "ElfEnchantmentLore"
 internal_name = "DrowEnchantmentLore"
 min_spent = 5
 ranks = 3
@@ -435,7 +435,7 @@ description = """
 You gain +1 to hit when dual-wielding or fighting unarmed.
 Tier 2: Also gains +1% Dodge.
 Tier 3: Also gains +1 damage."""
-icon = "DrowAmbidexterity"
+icon = "Ambidexterity"
 internal_name = "DrowAmbidexterity"
 min_spent = 5
 ranks = 3
@@ -643,7 +643,7 @@ cost_per_rank = [2]
 description = """
 Poison Stance: On Hit: 1d8 Poison damage with weapon attacks.
 (This enhancement cannot be taken at the same time as Venomed Blades in the Assassin tree.)"""
-icon = "DrowVenomedBlades"
+icon = "AssVenomedBlades"
 internal_name = "DrowVenomedBlades"
 is_clickie = true
 min_spent = 15

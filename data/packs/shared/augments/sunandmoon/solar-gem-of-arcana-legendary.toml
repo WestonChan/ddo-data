@@ -1,0 +1,33 @@
+name = "Solar Gem of Arcana (Legendary)"
+description = """
++150 Artifact Bonus to Spell Points
+Drops in: Demon in the Rough, optional chest"""
+family = "SunAndMoon"
+icon = "HistoryBookWhite"
+min_level = 30
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Solar_Gem_of_Arcana_(Legendary)"
+read = "2026-12-25"
+note = "The page and the screenshot https://images.ddowiki.com/Solar_Gem_of_Arcana_%28Legendary%29.png: minimum level 30, Sun, +150 Artifact bonus to maximum Spell Points; Demon in the Rough, optional chest."
+
+[[effect]]
+name = "Spell Points"
+bonus_type = "Artifact"
+value = 150
+
+[[modifier]]
+amount_type = "Simple"
+amounts = [150]
+bonus_type = "Artifact"
+effect = "Spell Points"
+effect_type = "SpellPoints"
+
+[[slot]]
+slot = "sun"
+
+[[source]]
+chest = "optional chest"
+kind = "quest"
+loot_type = "chest"
+name = "Demon in the Rough"

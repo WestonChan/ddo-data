@@ -3,7 +3,7 @@ description = """
 Honor is everything. A knight does not bend his honor, for to do so would sully
 the memory of his fallen comrades."""
 drop_location = "Advance to level 15, End reward"
-icon = "Trinket_83"
+icon = "Dagger_24"
 item_category = "Jewelry"
 material = "Steel"
 minimum_level = 15

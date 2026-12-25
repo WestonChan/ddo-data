@@ -2,7 +2,7 @@
 name = "Purity of Spirit"
 acquire = "Train"
 description = "You gain 20 Spell Points per Favored Soul level and 30 Spell Points per Epic level."
-icon = "PurityOfHeart"
+icon = "StoutOfHeart"
 source_name = "Favored Soul"
 
 [[row.group]]

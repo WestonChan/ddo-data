@@ -1,7 +1,7 @@
 name = "Belt of the Black Sands"
 description = "The volcanic Black Sands of the Isle of Dread are rumored to have mystical properties."
 drop_location = "Isle of Dread (wilderness), rare encounter chest"
-icon = "Belt_8"
+icon = "Belt_4c"
 item_category = "Clothing"
 material = "Steel"
 minimum_level = 7

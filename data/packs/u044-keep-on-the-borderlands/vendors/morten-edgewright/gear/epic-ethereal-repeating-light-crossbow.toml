@@ -5,7 +5,7 @@ A subtle mist surrounds this weapon. It is likely quite useful against certain
 Undead foes that other weapons have a hard time connecting with."""
 drop_location = "Morten Edgewright, Turn in 1 Epic Ethereal Ingot"
 enhancement_bonus = 6
-icon = "RepeatingLightCrossbow_1h"
+icon = "RepeatingHeavyCrossbow_8"
 item_category = "Weapon"
 item_type = "Repeating Light Crossbow"
 material = "Adamantine"

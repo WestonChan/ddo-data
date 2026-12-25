@@ -1,7 +1,7 @@
 name = "Lizardfolk Tooth Necklace"
 description = "A warning to Lizardfolk to watch their mouths around you."
 drop_location = "Danger at Dunwater, end chest"
-icon = "Necklace_35b"
+icon = "Trinket_96"
 item_category = "Jewelry"
 material = "Leather"
 minimum_level = 3

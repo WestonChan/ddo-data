@@ -3,8 +3,19 @@ choose_level = true
 description = "Increases your Max Dex Bonus in Light/Medium and Heavy Armor"
 family = "Sapphire"
 icon = "Sapphire"
-level_values = [2]
-levels = [20]
+level_values = [
+    1,
+    2,
+]
+levels = [
+    12,
+    20,
+]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Sapphire_of_Armored_Agility_%2B1"
+read = "2026-12-25"
+note = "The screenshots https://images.ddowiki.com/Sapphire_of_Armored_Agility_%2B1.png and https://images.ddowiki.com/Sapphire_of_Armored_Agility_%2B2.png print +1 at minimum level 12 and +2 at minimum level 20, both Enhancement, for light, medium or heavy armor."
 
 [[effect]]
 name = "Max Dex Bonus (Armor)"

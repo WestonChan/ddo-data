@@ -403,7 +403,7 @@ name = "Assassin: Sneak Attack Training I"
 arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = "Grants +1 Sneak Attack die and +1 to hit when performing sneak attacks."
-icon = "AssSneakAttackTraining"
+icon = "NSSneakAttackTraining"
 internal_name = "AssSneakAttackTrainingI"
 min_spent = 1
 ranks = 1
@@ -428,7 +428,7 @@ cost_per_rank = [1]
 description = """
 +[1/2/3] Hide and Move Silently. +[25/50/75]%  enhancement bonus to movement speed
 while sneaking."""
-icon = "AssStealthy"
+icon = "SkillFocusStealthy"
 internal_name = "AssStealthy"
 min_spent = 1
 ranks = 3
@@ -628,7 +628,7 @@ name = "Assassin: Sneak Attack Training II"
 arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = "Grants +1 Sneak Attack die and +1 to hit when performing Sneak Attacks."
-icon = "AssSneakAttackTraining"
+icon = "NSSneakAttackTraining"
 internal_name = "AssSneakAttackTrainingII"
 min_spent = 5
 ranks = 1
@@ -657,7 +657,7 @@ cost_per_rank = [2]
 description = """
 Activate to gain a +30 Action Boost bonus to Melee Power and
 Ranged Power for 20 seconds. (Cooldown: 30 seconds)"""
-icon = "AssDamageBoost"
+icon = "RavActionBoostMeleePower"
 internal_name = "AssDamageBoost"
 is_clickie = true
 min_spent = 5
@@ -770,7 +770,7 @@ internal_name = "AssPoisonStrikesII"
 name = "Assassin: Critical Mastery"
 cost_per_rank = [1]
 description = "+[1/2/3] bonus to critical damage and to confirm critical hits."
-icon = "AssCriticalMastery"
+icon = "EKCriticalMastery"
 internal_name = "AssCriticalMastery"
 min_spent = 10
 ranks = 3
@@ -852,7 +852,7 @@ name = "Assassin: Sneak Attack Training III"
 arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = "Grants +1 Sneak Attack die and +1 to hit when performing sneak attacks"
-icon = "AssSneakAttackTraining"
+icon = "NSSneakAttackTraining"
 internal_name = "AssSneakAttackTrainingIII"
 min_spent = 10
 ranks = 1
@@ -950,7 +950,7 @@ Doublestrike: Your main hand melee attacks gain a percentage chance to strike tw
 Doubleshot: Your ranged attacks including thrown attacks, gain a percent chance
 to attack with an extra projectile. Repeating Crossbows have a reduced chance to
 produce extra shots."""
-icon = "AssKiller"
+icon = "DSKiller"
 internal_name = "AssKiller"
 min_spent = 20
 ranks = 3
@@ -1000,7 +1000,7 @@ value = 4
 name = "Assassin: Sneak Attack Training IV"
 cost_per_rank = [2]
 description = "Grants +1 Sneak Attack die and +1 to hit when performing sneak attacks"
-icon = "AssSneakAttackTraining"
+icon = "NSSneakAttackTraining"
 internal_name = "AssSneakAttackTrainingIV"
 min_spent = 20
 ranks = 1

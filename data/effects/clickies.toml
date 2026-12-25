@@ -968,7 +968,7 @@ Cooldown: 15 seconds.
 
 When you use Flight of Kings, you have a +20% Action Boost bonus to movement
 speed for 6 seconds."""
-icon = "FlightOfKings"
+icon = "DragonbornMemoryOfFlight"
 
 [[row]]
 name = "Fog Cloud"
@@ -1419,7 +1419,7 @@ take no actions for a maximum of 6 seconds per caster level. The enemy may make
 a new Will save every 3 seconds. Humanoids include Kobolds, Goblinoids, Player
 races except for Warforged, Troglodytes, and more, but do not include Monstrous
 Humanoids."""
-icon = "HoldPersonMass"
+icon = "HoldPerson"
 school = "Enchantment"
 
 [[row]]

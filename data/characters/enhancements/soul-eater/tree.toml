@@ -11,7 +11,7 @@ cost_per_rank = [1]
 description = """
 You gain +1 damage with melee and ranged attacks and +5 Universal Spell Power
 for each core ability you take in this tree."""
-icon = "SEInhumanUnderstanding"
+icon = "NSDeadlyExploits"
 internal_name = "SECore1"
 min_spent = 0
 ranks = 1
@@ -343,7 +343,7 @@ cost_per_rank = [1]
 description = """
 Your attacks and spells generate [20/30/40]% less hate, making enemies less
 likely to attack you."""
-icon = "SESubtleSpellcasting"
+icon = "AMSubtleSpellcasting"
 internal_name = "SESubtleSpellcasting"
 min_spent = 1
 ranks = 3
@@ -907,7 +907,7 @@ with 150% spell power. Cooldown: 20 seconds.
 It will always give you the self healing effect even if the target is blocked
 from taking damage. The projectile is unguided but quite fast, so it has a
 good chance of hitting long-range targets."""
-icon = "SEStealLifeForce"
+icon = "TSEnervatingShadow"
 internal_name = "SEStealLifeForce"
 is_clickie = true
 min_spent = 20
@@ -924,7 +924,7 @@ value = 4
 name = "Soul Eater: Immortal Will"
 cost_per_rank = [2]
 description = "+1 to the DC of Enchantment, Illusion, and Necromancy spells."
-icon = "SEImmortalWill"
+icon = "HMContemplation"
 internal_name = "SEImmortalWill"
 min_spent = 20
 ranks = 1
@@ -1020,7 +1020,7 @@ cost_per_rank = [1]
 description = """
 Supreme Hunger: Your Consume damage over time is increased by 2d10.
 Your Stricken damage is increased by 4d6."""
-icon = "SESupremeHunger"
+icon = "SEGreaterHunger"
 internal_name = "SESupremeHunger"
 is_tier5 = true
 min_spent = 30
@@ -1047,7 +1047,7 @@ cost_per_rank = [1]
 description = """
 Attacking with Melee, Ranged, and Eldritch Blast gives a 10% chance to gain 10
 temporary Spell Points +1 per Warlock level. Spell Points last 1 minute."""
-icon = "SEFeedOnMagic"
+icon = "AAEnergyOfTheWild"
 internal_name = "SEFeedOnMagic"
 is_tier5 = true
 min_spent = 30

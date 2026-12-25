@@ -1,0 +1,32 @@
+name = "The Book of Defense: Fortitude"
+description = "+8 Resistance bonus to Fortitude Saving Throws."
+family = "VecnaUnleashed"
+icon = "HistoryBookBlue"
+min_level = 18
+
+[[citation]]
+url = "https://ddowiki.com/page/Category:Minimum_level_18_augments"
+read = "2026-12-25"
+note = "The category table and the screenshot https://images.ddowiki.com/The_Book_of_Defense_Fortitude.png: minimum level 18, Blue, +8 Resistance bonus to Fortitude Saving Throws."
+
+[[effect]]
+name = "Fortitude Save"
+bonus_type = "Resistance"
+value = 8
+
+[[modifier]]
+amount_type = "Simple"
+amounts = [8]
+bonus_type = "Resistance"
+effect = "Fortitude Save"
+effect_type = "SaveBonus"
+targets = ["Fortitude"]
+
+[[slot]]
+slot = "blue"
+
+[[slot]]
+slot = "green"
+
+[[slot]]
+slot = "purple"

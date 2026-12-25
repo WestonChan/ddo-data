@@ -1624,7 +1624,7 @@ cost_per_rank = [2]
 description = """
 You have trained extensively in Conjuration magic, granting a +1 bonus to your spell
 DCs of that school."""
-icon = "ESConjurationFocus"
+icon = "ASEvocationFocus"
 internal_name = "ESConjurationFocus"
 is_tier5 = true
 min_spent = 30

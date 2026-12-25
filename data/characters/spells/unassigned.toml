@@ -491,7 +491,7 @@ description = """
 Spell-like ability: You may expend a use of Wild Empathy to produce a Lesser Vigor/Mass
 Lesser Vigor effect.
 Metamagic: Empower, Empower Heal, Maximize, Quicken, Enlarge, Intensify."""
-icon = "EmpathicHealing"
+icon = "LesserVigor"
 
 [[row]]
 name = "Enchant Weapon"
@@ -1098,7 +1098,7 @@ Charges the target with a massive amount of negative energy,
 dealing 15 points of damage per caster level (up to a maximum of 225 at caster level 15).
 A successful Will save reduces the damage by half.
 Against undead targets, this spell acts as Heal."""
-icon = "ImprovedHarm"
+icon = "Harm"
 max_caster_level = 15
 
 [[row.damage]]
@@ -1588,7 +1588,7 @@ icon = "RejuvinationOfDawn"
 [[row]]
 name = "Remove Exhaustion"
 description = "Removes Exhaustion and Fatigue effects."
-icon = "RemoveExhaustion"
+icon = "GreaterRestoration"
 
 [[row]]
 name = "Renewal"
@@ -1643,7 +1643,7 @@ spell_power = "Sonic"
 [[row]]
 name = "Roc's Strength"
 description = "You temporarily gain strength and power, giving a +6 Enhancement bonus to Strength."
-icon = "RocsStrength"
+icon = "BullsStrength"
 
 [[row]]
 name = "Ruin"

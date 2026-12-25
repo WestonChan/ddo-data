@@ -176,7 +176,7 @@ req_type = "Enhancement"
 
 [[enhancement]]
 name = "Morninglord: Rejuvenation of Dawn"
-cost_per_rank = [2]
+cost_per_rank = [1]
 description = """
 Activate: Heals yourself or target ally 10,000 hit point damage, and removes
 all ability damage, death penalty effects, negative levels, and the conditions
@@ -776,7 +776,7 @@ req_type = "Enhancement"
 name = "Morninglord: Skill"
 cost_per_rank = [1]
 description = "+3% Doublestrike, +3% Doubleshot, +3% dodge, and bypass 3% dodge."
-icon = "MorninglordSkill"
+icon = "ElfSkill"
 internal_name = "MorninglordSkill"
 min_spent = 15
 ranks = 1

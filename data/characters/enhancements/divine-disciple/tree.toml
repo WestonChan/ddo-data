@@ -153,7 +153,7 @@ cost_per_rank = [1]
 description = """
 You have chosen to follow the path of Light.
 For each Light Core Ability you take in this tree, you gain +5 Light, Alignment, and Universal Spell Power."""
-icon = "DDDivineEmissaryOfLight"
+icon = "DDEmissary"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1238,7 +1238,7 @@ value = 1
 name = "Divine Disciple: Energy of the Disciple"
 cost_per_rank = [1]
 description = "+[30/60/90] Spell Points"
-icon = "DDSpellPoints"
+icon = "AAEnergyOfTheWild"
 internal_name = "DDDASpellPoints"
 min_spent = 1
 ranks = 3
@@ -1624,7 +1624,7 @@ description = """
 Gain SLA: Searing Light
 Activation Cost: 6 spell points.
 Cooldown: 6 seconds."""
-icon = "DDSearingLight"
+icon = "SearingLight"
 is_clickie = true
 
 [[enhancement.selection.modifier]]

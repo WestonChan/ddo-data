@@ -4,7 +4,8 @@ description = """
 The sun does not shine upon this blade, though it retains its predecessor's
 ability to lash out at nearby foes."""
 drop_location = "Catalyst Crafting, Turn in Sun Blade, its Legendary Abyssal Catalyst and 5 Legendary Abyssal Gems at the Strange Catalyst Forge"
-enhancement_bonus = 5
+enhancement_bonus = 16
+icon = "Shortsword_18"
 item_category = "Weapon"
 item_type = "Shortsword"
 material = "Steel"
@@ -16,6 +17,12 @@ field = "source"
 url = "https://ddowiki.com/page/Catalyst_Crafting"
 read = "2026-11-04"
 note = "Named in the page's Heroic variant / Legendary variant columns; no drop shown."
+
+[[citation]]
+field = "enhancement_bonus"
+url = "https://ddowiki.com/page/Item:Legendary_Null_Blade"
+read = "2026-12-25"
+note = "The screenshot https://images.ddowiki.com/Legendary_Null_Blade.png prints a +16 Enhancement Bonus, minimum level 35 and 6[1d10+3] + 16."
 
 [[dr_bypass]]
 bypass = "Adamantine"
@@ -55,14 +62,6 @@ name = "Lawful Outsider Bane 7"
 
 [[effect]]
 name = "Taint of Evil"
-
-[[ddobuilder_correction]]
-kind = "item"
-field = "icon"
-upstream = "Shortsword_18"
-reason = "DDOBuilderV2's ItemImages folder has no Shortsword_18.png."
-url = "Output/DataFiles/ItemImages"
-read = "2026-10-07"
 
 [[socket]]
 slot = "orange"

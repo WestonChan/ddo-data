@@ -405,7 +405,7 @@ description = """
 +[20/35/50]% movement speed while sneaking.
 Rank 3: While centered and Sneaking, your passive Ki regeneration is increased by 1."""
 variant = "v1"
-icon = "NSStealthy"
+icon = "SkillFocusStealthy"
 internal_name = "NSStealthy"
 min_spent = 1
 ranks = 3
@@ -1661,7 +1661,7 @@ name = "Ninja Spy: No Mercy"
 cost_per_rank = [2]
 description = "You deal +[10/20/30]% additional damage to helpless opponents."
 variant = "v1"
-icon = "NSNoMercy"
+icon = "RavBully"
 internal_name = "NSNoMercy"
 min_spent = 20
 ranks = 3

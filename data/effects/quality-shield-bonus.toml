@@ -12,6 +12,12 @@ rounding = "down"
 scale = 1.0
 target = "Armor Class"
 
+[[citation]]
+field = "bonus"
+url = "https://ddowiki.com/page/Item:Legendary_Planar_Lariat"
+read = "2026-12-25"
+note = """The screenshot https://images.ddowiki.com/Legendary_Planar_Lariat.png prints "Quality Shield Bonus +3: +3 Quality bonus to Armor Class." with no condition. From Build 2.0.0.88 Maetrim's Quality Shield stops working in the Shield stance, which leaves his effect as text; the bonus here is ours. No correction kind can add a bonus to an effect."""
+
 [[ddobuilder_correction]]
 kind = "effect"
 field = "name"

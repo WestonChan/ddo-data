@@ -3,7 +3,7 @@ description = """
 One wonders where the items go when placed in the pockets... But they're always
 there when you go to retrieve them."""
 drop_location = "Swim at Your Own Risk, end chest"
-icon = "Belt_8"
+icon = "Belt_4c"
 item_category = "Clothing"
 material = "Steel"
 minimum_level = 3

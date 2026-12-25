@@ -1,5 +1,41 @@
 # V9 data files served changes
 
+## Maetrim's Build 2.0.0.88 and its wiki review (2026-12-25)
+
+This imports DDOBuilderV2 `61ae5900` (Build 2.0.0.88) and settles it against the wiki (WestonChan/ddo-data#169). The schema does not change. Against the previous dataset there are 1307 table differences and 387 response differences. Detail responses: 16,420 paired, 14 removed, 44 added, none failed.
+
+**What a consumer has to handle:**
+
+- **Fourteen slugs redirect for a year.** The names follow the game's screenshots, and `wiki_url` follows the wiki's page titles, which for the two sashes still say Drysvayla:
+  - `incandescent-band` → `incandescent-bead`
+  - `legendary-alchemical-battleaxe` → `legendary-alchemical-battle-axe`
+  - `toxic-sash-of-drysvayla` → `toxic-sash-of-drysvalya`, and the Legendary one alike. The axe keeps its spelling, Drysvayla's Axe: the game prints both.
+  - `spectral-greataxe-level-4`, `-8`, `-12`, `-16`, `-20`, `-24` and `-28` → `spectral-great-axe-level-…`
+  - `dhampir-dark-bargainers-armor` and `dhampir-dark-bargainers-pactscroll` → `dark-bargainers-armor` and `dark-bargainers-pactscroll`. Each was served twice, once under each name; now there is one of each.
+  - `topaz-of-underwater-action` (an augment) → `topaz-of-water-breathing`. It serves the effect Underwater Action.
+- **13 new items, all from The Night Revels.** At level 32: Spectral Great Axe, Great Crossbow, Longbow and Warhammer. At level 36: those four, Crystallized Eternity, Pick of Endless Light, Spectral Dagger, Spectral Throwing Dagger and Star of Endless Night. The screenshots correct his Pick (Coruscating 7), his level 36 Great Axe (Ghostbane 7, Evil Outsider Bane 7, Crushing 16) and his level 36 Longbow (minimum level 36).
+- **20 new augments:** the 12 level 18 books of Vecna Unleashed, Globe of Imperial Blood, Ruby of Bludgeoning Blows, of Piercing Precision, of Slashing Strikes and of the Quori, Solar Gem of Arcana (Heroic) and (Legendary), and Topaz of Water Breathing, which takes the place of Topaz of Underwater Action.
+- **Item values:**
+  - **Legendary Null Blade** has a +16 enhancement bonus, not +5.
+  - **15 Legendary Duergarcraft weapons** that came from the wiki alone now come from Maetrim's rows and gain an icon and attack and damage abilities. Scimitar, Shuriken, Sickle and Throwing Axe spell Gauntlygrym right in their description. They and Necronomicannon lose their Mythic Weapon Boost line, because Mythic boosts are random and belong to no item. The other 74 item lines that still carry one, 25 of them on this family, go with WestonChan/ddo-data#76.
+  - **Dark Bargainer's Armor** serves `armor_bonus` 5, the bonus without its +4 enhancement, where it said 9. **Dark Bargainer's Pactscroll** serves Vitality +20 where it said Hit Points +20: the same stat under the name the game prints.
+  - **Legendary Planar Lariat** is Steel, not Leather.
+  - **Quiver of Alacrity:** the Black Abbot upgrade's Striding 30% is an Enhancement bonus, not Equipment.
+- **Augment values:** Sapphire of Negative Healing Amplification is a Profane bonus, not Competence. Topaz of Wizardry ends at 327, not 337. Topaz of Proof Against Poison and Disease start at +3, not +2. Sapphire of Armored Agility gains its +1 at level 12.
+- **Sets:** Divinity's three-piece Fortification Bypass is Stacking, not Enhancement.
+- **Characters:**
+  - **Weapon Finesse** gives its +2 Accuracy and 10% Fortification Bypass with every weapon, and serves both as effects.
+  - **Master of Alignment, Decay, Fire and Light, Force and the Storm** cannot be taken with Magical Ambush. Each gains a `requirements` row with `group_kind` `none_of`.
+  - **Rejuvenation of Dawn** (Morninglord) costs 1 point, not 2. **Vicious Shield II** (Vanguard) changes one bonus type from Competence to Enhancement, which the wiki does not settle.
+  - **Ki texts:** the Henshin Mystic's Ki Bolt and Incinerating Wave scale with 150% Melee Power (they said 3x), and Cauldron of Flame and the Sacred Fist's Incinerating Wave and Ki Explosion with 25% Spell Power (they said 100%).
+  - **Death Ward:** the spell's 50% negative energy absorption is Untyped, not Enhancement, and the optional buff now gives it too and says so.
+  - **Two Handed Fighting** (stance) says it also covers Hand and a Half weapons.
+  - **Bard: Improved Inspire Excellence** is a new optional buff.
+- **Counts in `/v1/version`:** `items` goes from 8738 to 8749, `augments` from 2251 to 2270 and `wiki_items` from 154 to 137.
+- **Text and icons:** Banishing 117 gains a missing space, which 40 Legendary Duergarcraft weapons show. Null Blade, Khopesh of the Oozing Hunger, their Legendary versions, Legendary Martial Arts, Cantrip: Ray of Frost and two Deep Gnome abilities gain the icon they lacked. Maetrim renamed or merged about a thousand images, so an icon's file name is not a stable key.
+
+No schema or response shape change.
+
 ## Level 30 Jidz-Tet'ka serve their own stances (2026-12-25)
 
 WestonChan/ddo-data#177.

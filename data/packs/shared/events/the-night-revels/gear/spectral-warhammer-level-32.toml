@@ -1,0 +1,63 @@
+name = "Spectral Warhammer (level 32)"
+accepts_sentience = true
+description = """
+The residual power left behind as thousands of Spectral Dragon Scales crumbled
+to dust formed this ethereal weapon."""
+drop_location = "The Night Revels, Turn in Spectral Warhammer (level 28) and 300 Piece of Darkest Chocolate, 120 Spooky Almond, 120 Pinch of Sinister Cinnamon at Joe Candymaker"
+enhancement_bonus = 15
+icon = "Warhammer_1"
+item_category = "Weapon"
+item_type = "Warhammer"
+material = "Force"
+minimum_level = 32
+slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Spectral_Warhammer"
+read = "2026-12-25"
+note = "The family page and the screenshot https://images.ddowiki.com/Spectral_Warhammer_%28level_32%29.png: minimum level 32, 5.90[1d8+2] + 15, Ghostbane 6, Evil Outsider Bane 6, Superior Vorpal and Crushing 15. The level's own page was not opened."
+
+[[dr_bypass]]
+bypass = "Bludgeon"
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[effect]]
+name = "Ghostbane 6"
+
+[[effect]]
+name = "Ghost Touch"
+
+[[effect]]
+name = "Evil Outsider Bane 6"
+
+[[effect]]
+name = "Superior Vorpal"
+
+[[effect]]
+name = "Crushing 15"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "Joe Candymaker, Turn in Spectral Warhammer (level 28) \n and 300 Pieces of Darkest Chocolate, obtained in: The Graveyard <wbr /> â¢ Any Challenge <wbr /> â¢ Draught of Midnight 120 Spooky Almonds, obtained in: Hayweird Foundry <wbr /> â¢ The Snitch and the Lich 120 Pinches of Sinister Cinnamon, obtained in: Getting Ahead in Lordsmarch Palace <wbr /> â¢ Under New Ravagement at Joe Candymaker"
+reason = "The page's level 32 row is a Joe Candymaker turn-in of Spectral Warhammer (level 28) with 300 Piece of Darkest Chocolate, 120 Spooky Almond and 120 Pinch of Sinister Cinnamon."
+url = "https://ddowiki.com/page/Item:Spectral_Warhammer"
+read = "2026-12-25"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"
+
+[[weapon]]
+attack_modifier = "Strength"
+base_dice_bonus = 2
+base_dice_count = 1
+base_dice_sides = 8
+critical_multiplier = 3
+critical_threat_range = 1
+damage_modifier = "Strength"
+damage_multiplier = 5.9
+handedness = "One-handed"
+weapon_type = "Warhammer"

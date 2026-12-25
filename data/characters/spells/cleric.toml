@@ -1846,7 +1846,7 @@ schools = ["Necromancy"]
 [[row]]
 name = "True Resurrection"
 description = "Resurrects the target, restoring full Hit Points and preserves current spell points."
-icon = "TrueResurrection"
+icon = "Resurrection"
 metamagics = [
     "Enlarge",
     "Quicken",

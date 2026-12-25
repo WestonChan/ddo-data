@@ -1,7 +1,7 @@
 name = "Seaweed-woven Belt"
 description = "Seaweed, when dried and woven together, can form a relatively strong canvas."
 drop_location = "Whispers of Return, end chest"
-icon = "Belt_8"
+icon = "Belt_4c"
 item_category = "Clothing"
 material = "Steel"
 minimum_level = 7

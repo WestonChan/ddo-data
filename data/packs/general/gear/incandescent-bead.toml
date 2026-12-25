@@ -8,6 +8,11 @@ minimum_level = 15
 race_required = "Aasimar Scourge"
 slot = "Neck"
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Incandescent_Bead"
+read = "2026-12-25"
+note = "The page and the screenshot https://images.ddowiki.com/Incandescent_Bead.png name it Incandescent Bead: Necklace, minimum level 15, Deathblock and Wisdom +6 Enhancement."
+
 [[effect]]
 name = "Deathblock"
 

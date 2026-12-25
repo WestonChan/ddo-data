@@ -22,14 +22,6 @@ ranks = 1
 x = 0
 y = 0
 
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "RavFuriousrage"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image RavFuriousRage.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
-
 [[enhancement.requirement_group]]
 kind = "all"
 

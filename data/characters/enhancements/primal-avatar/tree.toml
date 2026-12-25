@@ -1431,7 +1431,7 @@ value = 20
 name = "Body"
 cost_per_rank = [1]
 description = "+[1/2] Primal bonus to Strength, Dexterity, and Constitution."
-icon = "SpiritBoonBody"
+icon = "U51SpiritBoon"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"

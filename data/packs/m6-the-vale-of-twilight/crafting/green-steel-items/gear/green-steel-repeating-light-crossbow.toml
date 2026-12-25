@@ -4,7 +4,7 @@ A complex weapon consisting of a light crossbow and a clip for bolts that is
 loaded by pulling the reloading lever."""
 drop_location = "Altar of Fecundity, Manufactured Ingredient Recipes"
 enhancement_bonus = 5
-icon = "RepeatingLightCrossbow_1c"
+icon = "RepeatingHeavyCrossbow_1c"
 item_category = "Weapon"
 item_type = "Repeating Light Crossbow"
 material = "Steel"

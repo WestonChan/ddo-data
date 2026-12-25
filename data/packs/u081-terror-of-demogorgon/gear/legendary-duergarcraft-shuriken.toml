@@ -1,9 +1,11 @@
 name = "Legendary Duergarcraft Shuriken"
-is_wiki_only = true
 accepts_sentience = true
-description = "Crafted long ago in Gauntlgrym, these weapons seem to have scattered far and wide."
+description = """
+Crafted long ago in Gauntlygrym, these weapons seem to have scattered far and
+wide."""
 drop_location = "Terror of Demogorgon, any end chest, most optional chests"
 enhancement_bonus = 16
+icon = "Shuriken_1"
 item_category = "Weapon"
 item_type = "Shuriken"
 material = "Steel"
@@ -15,10 +17,10 @@ url = "https://ddowiki.com/page/Item:Legendary_Duergarcraft_Shuriken"
 read = "2026-09-29"
 
 [[dr_bypass]]
-bypass = "Slash"
+bypass = "Magic"
 
 [[dr_bypass]]
-bypass = "Magic"
+bypass = "Slash"
 
 [[effect]]
 name = "Slashing 7"
@@ -35,8 +37,13 @@ name = "Improved Destruction"
 [[effect]]
 name = "Returning"
 
-[[effect]]
-name = "Mythic Weapon Boost +2 or +4"
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "Terror of Demogorgon, any chest; The Darklake, any chest"
+reason = "The item's page gives the pack's end chests and most of its optional chests, as our other Legendary Duergarcraft weapons and shields say; it names no quest of its own."
+url = "https://ddowiki.com/page/Item:Legendary_Duergarcraft_Shuriken"
+read = "2026-09-29"
 
 [[socket]]
 slot = "orange"
@@ -51,11 +58,13 @@ loot_type = "chest"
 name = "Terror of Demogorgon"
 
 [[weapon]]
+attack_modifier = "Dexterity"
 base_dice_bonus = 2
 base_dice_count = 1
 base_dice_sides = 2
 critical_multiplier = 2
 critical_threat_range = 1
+damage_modifier = "Strength"
 damage_multiplier = 6.0
 handedness = "Thrown"
 weapon_type = "Shuriken"

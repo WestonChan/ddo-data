@@ -3,6 +3,7 @@ accepts_sentience = true
 description = "An aspect of the Unspeakable."
 drop_location = "Sealed Altar, Turn in Legendary Duergarcraft Khopesh and 50 Legendary Abyssal Gems"
 enhancement_bonus = 16
+icon = "Khopesh_1q"
 item_category = "Weapon"
 item_type = "Khopesh"
 material = "Steel"
@@ -32,14 +33,6 @@ name = "Acidic 7"
 
 [[effect]]
 name = "Destructive Acid +7"
-
-[[ddobuilder_correction]]
-kind = "item"
-field = "icon"
-upstream = "Khopesh_1q"
-reason = "DDOBuilderV2's ItemImages folder has no Khopesh_1q.png."
-url = "Output/DataFiles/ItemImages"
-read = "2026-10-07"
 
 [[socket]]
 slot = "orange"

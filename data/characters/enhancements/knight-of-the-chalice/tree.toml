@@ -300,14 +300,6 @@ ranks = 1
 x = 5
 y = 0
 
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "KotCChampionOfGood"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image KoTCChampionOfGood.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
-
 [[enhancement.modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"
@@ -586,14 +578,6 @@ ranks = 1
 x = 1
 y = 2
 
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "KotCDivineMight"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image KoTCDivineMight.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
-
 [[enhancement.modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"
@@ -655,14 +639,6 @@ You gain an Insight bonus to Attack, Damage, and the DC of tactical feats equal 
 1/2 of your Charisma modifier for 120 seconds."""
 group_name = "Battle Trance"
 icon = "WPDivineMight"
-
-[[enhancement.stance.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "KotCDivineMight"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image KoTCDivineMight.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
 
 [[enhancement]]
 name = "Knight of the Chalice: Critical Mastery"
@@ -774,14 +750,6 @@ ranks = 1
 x = 4
 y = 2
 
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "KotCMeleeRangedPowerBoost"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image KoTCMeleeRangedPowerBoost.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
-
 [[enhancement.requirement]]
 items = ["Paladin"]
 req_type = "ClassMinLevel"
@@ -796,28 +764,12 @@ Melee and Ranged Power for 20 Seconds"""
 icon = "RavActionBoostMeleePower"
 is_clickie = true
 
-[[enhancement.selection.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "KotCMeleeRangedPowerBoost"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image KoTCMeleeRangedPowerBoost.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
-
 [[enhancement.selection]]
 name = "Attack Boost"
 cost_per_rank = [2]
 description = "Activate to gain a +8 Action Boost bonus to hit for 20 seconds"
 icon = "AAAttackBoost"
 is_clickie = true
-
-[[enhancement.selection.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "KotCAttackBoost"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image KoTCAttackBoost.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
 
 [[enhancement]]
 name = "Knight of the Chalice: Holy Combatant II"

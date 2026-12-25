@@ -212,7 +212,7 @@ cost_per_rank = [1]
 description = """
 You overcome fear quickly.
 Fear and shaken effects are removed from you after [12/6/3] seconds."""
-icon = "ShadarKaiBold"
+icon = "Bold"
 internal_name = "ShadarKaiBold"
 min_spent = 1
 ranks = 3
@@ -239,7 +239,7 @@ cost_per_rank = [1]
 description = """
 +[1/2/3] Hide and Move Silently.
 Tier 3: Throw attacks you perform while sneaking deal +1[W] damage."""
-icon = "ShadarKaiStealthy"
+icon = "SkillFocusStealthy"
 internal_name = "ShadarKaiStealthy"
 min_spent = 1
 ranks = 3
@@ -295,7 +295,7 @@ y = 2
 name = "Shadar-Kai: Improved Dodge"
 cost_per_rank = [1]
 description = "+[1/2/3]% Dodge when wearing light or no armor."
-icon = "ShadarKaiImprovedDodge"
+icon = "DrowImprovedDodge"
 internal_name = "ShadarKaiImprovedDodge"
 min_spent = 5
 ranks = 3
@@ -347,7 +347,7 @@ name = "Shadar-Kai: Guile I"
 arrows = ["ArrowUp"]
 cost_per_rank = [1]
 description = "+1 Sneak Attack die."
-icon = "ShadarKaiGuile"
+icon = "HalflingGuile"
 internal_name = "ShadarKaiGuileI"
 min_spent = 5
 ranks = 1
@@ -444,7 +444,7 @@ req_type = "Enhancement"
 name = "Shadar-Kai: Guile II"
 cost_per_rank = [1]
 description = "+1 Sneak Attack die."
-icon = "ShadarKaiGuile"
+icon = "HalflingGuile"
 internal_name = "ShadarKaiGuileII"
 min_spent = 10
 ranks = 1

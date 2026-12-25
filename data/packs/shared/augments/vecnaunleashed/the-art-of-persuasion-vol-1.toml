@@ -1,0 +1,32 @@
+name = "The Art of Persuasion, Vol. 1"
+description = "+10 Enhancement bonus to Assassinate DCs."
+family = "VecnaUnleashed"
+icon = "HistoryBookYellow"
+min_level = 18
+
+[[citation]]
+url = "https://ddowiki.com/page/Category:Minimum_level_18_augments"
+read = "2026-12-25"
+note = "The category table and the screenshot https://images.ddowiki.com/The_Art_of_Persuasion,_Vol._1.png: minimum level 18, Yellow, +10 Enhancement bonus to Assassinate DCs."
+
+[[effect]]
+name = "Assassinate"
+bonus_type = "Enhancement"
+value = 10
+
+[[modifier]]
+amount_type = "Simple"
+amounts = [10]
+bonus_type = "Enhancement"
+effect = "Assassinate"
+effect_type = "TacticalDC"
+targets = ["Assassinate"]
+
+[[slot]]
+slot = "yellow"
+
+[[slot]]
+slot = "green"
+
+[[slot]]
+slot = "orange"

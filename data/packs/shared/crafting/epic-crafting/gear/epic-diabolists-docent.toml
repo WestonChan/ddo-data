@@ -5,7 +5,7 @@ the exact nature of the link is unclear. It can summon evil creatures to the
 wearer's aid, and facilitates the casting of conjuration-based magic."""
 drop_location = "Epic version of Diabolist's Docent"
 enhancement_bonus = 6
-icon = "Docent_1g"
+icon = "Docent_1f"
 item_category = "Armor"
 item_type = "Docent"
 material = "Gem"

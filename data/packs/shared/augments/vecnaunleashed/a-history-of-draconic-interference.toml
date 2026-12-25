@@ -1,0 +1,49 @@
+name = "A History of Draconic Interference"
+description = "On Hit Effect: 4d10 Bane damage vs Dragons."
+family = "VecnaUnleashed"
+icon = "HistoryBookRed"
+min_level = 18
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:A_History_of_Draconic_Interference"
+read = "2026-12-25"
+note = "The page and the screenshot https://images.ddowiki.com/A_History_of_Draconic_Interference.png: minimum level 18, Red, 4d10 Bane damage vs Dragons."
+
+[[modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Stacking"
+dice_damage = "Bane"
+dice_number = [4]
+dice_sides = [10]
+display_name = "A History of Draconic Interference"
+effect_type = "WeaponOtherDamageBonus"
+is_item_specific = true
+targets = ["All"]
+
+[[modifier.requirement]]
+items = ["Dragon"]
+req_type = "EnemyType"
+
+[[modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Stacking"
+dice_damage = "Bane"
+dice_number = [4]
+dice_sides = [10]
+display_name = "A History of Draconic Interference"
+effect_type = "WeaponOtherDamageBonusCritical"
+is_item_specific = true
+targets = ["All"]
+
+[[modifier.requirement]]
+items = ["Dragon"]
+req_type = "EnemyType"
+
+[[slot]]
+slot = "red"
+
+[[slot]]
+slot = "orange"
+
+[[slot]]
+slot = "purple"

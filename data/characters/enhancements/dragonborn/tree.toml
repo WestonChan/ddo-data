@@ -216,7 +216,7 @@ effect_type = "NaturalArmor"
 name = "Dragonborn: Brutality"
 cost_per_rank = [2]
 description = "Choose one of..."
-icon = "DragonbornBruteFighting"
+icon = "WarforgedBruteFighting"
 internal_name = "DragonbornBrutality"
 is_clickie = true
 min_spent = 1
@@ -255,7 +255,7 @@ cost_per_rank = [2]
 description = """
 Your melee attacks generate 75% more hate than they normally would,
 making enemies more likely to attack you."""
-icon = "DragonbornBruteFighting"
+icon = "WarforgedBruteFighting"
 
 [[enhancement.selection.modifier]]
 amount_type = "Stacks"
@@ -304,7 +304,7 @@ targets = [
 name = "Dragonborn: Undaunted"
 cost_per_rank = [1]
 description = "+[1/2/3] Fortitude"
-icon = "DragonbornUndaunted"
+icon = "KenseiConditioning"
 internal_name = "DragonbornUndaunted"
 min_spent = 1
 ranks = 3
@@ -406,7 +406,7 @@ cost_per_rank = [2]
 description = """
 Dragonborn keep fighting long after other races tire.
 You can use each of your action boosts [1/2/3] additional time per rest."""
-icon = "DragonbornExtraActionBoost"
+icon = "BEExtraActionBoost"
 internal_name = "DragonbornExtraActionBoost"
 min_spent = 5
 ranks = 3
@@ -740,7 +740,7 @@ targets = [
 name = "Dragonborn: True Power"
 cost_per_rank = [1]
 description = "+[1/2/3] to Conjuration and Evocation DC's"
-icon = "DragonbornTruePower"
+icon = "ASEvocationFocus"
 internal_name = "DragonbornTruePower"
 min_spent = 15
 ranks = 3
@@ -769,7 +769,7 @@ req_type = "Enhancement"
 name = "Dragonborn: Augmented Breath"
 cost_per_rank = [2]
 description = "Select from"
-icon = "DragonbornAugmentedBreath"
+icon = "DragonbornPowerInBreath"
 internal_name = "DragonbornAugmentedBreath"
 min_spent = 15
 ranks = 1

@@ -685,7 +685,7 @@ You may cast the spell Niac's Cold Ray at will as a Spell-Like Ability. You may 
 Metamagic Feats with Spell-Like Abilities at no additional cost. Further points
 spent in this enhancement will reduce the cooldown and Spell Point Cost of this
 Spell-Like Ability."""
-icon = "WSColdRay"
+icon = "NiacsColdRay"
 internal_name = "WSColdRay"
 is_clickie = true
 min_spent = 1
@@ -1664,7 +1664,7 @@ req_type = "Enhancement"
 name = "Water Savant: Evocation Focus"
 cost_per_rank = [2]
 description = "You have trained extensively in Evocation magic, granting a +1 bonus to your spell DCs of that school."
-icon = "WSEvocationFocus"
+icon = "ASEvocationFocus"
 internal_name = "WSEvocationFocus"
 is_tier5 = true
 min_spent = 30
@@ -1692,7 +1692,7 @@ value = 12
 name = "Water Savant: Elemental Diversification"
 cost_per_rank = [2]
 description = "Choose one:"
-icon = "FSElementalDiversification"
+icon = "ASElementalDiversification"
 internal_name = "WSElementalDiversification"
 is_tier5 = true
 min_spent = 30

@@ -22,14 +22,14 @@ effect = "Smite Evil Charges"
 equipped_count = 3
 
 [[tier.effect]]
-bonus_type = "Enhancement"
+bonus_type = "Stacking"
 effect = "Fortification Bypass"
 value = 10
 
 [[tier.modifier]]
 amount_type = "Simple"
 amounts = [10]
-bonus_type = "Enhancement"
+bonus_type = "Stacking"
 effect = "Fortification Bypass"
 effect_type = "FortificationBypass"
 

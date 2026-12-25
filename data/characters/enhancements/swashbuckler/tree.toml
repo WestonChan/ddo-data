@@ -853,7 +853,7 @@ description = """
 Activate to reduce the Will saves of nearby enemies by 3.
 Costs: 8 SP
 Cooldown: 10 seconds"""
-icon = "SBCuttingJibes"
+icon = "SBInsults"
 is_clickie = true
 
 [[enhancement.selection]]
@@ -1103,7 +1103,7 @@ cost_per_rank = [2]
 description = """
 Activate to gain +30% Action Boost bonus to Doublestrike for 20 seconds.
 Usable 5 times per rest."""
-icon = "SBDoublestrikeBoost"
+icon = "SBActionBoost"
 is_clickie = true
 
 [[enhancement]]
@@ -1129,7 +1129,7 @@ name = "Swashbuckler: Swashbuckling Style"
 arrows = ["ArrowUp"]
 cost_per_rank = [1]
 description = "Select your Swashbuckling style: Open Hand, Buckler, Orb or Rune Arm."
-icon = "SBSwashbucklingStyle"
+icon = "SBDashingScoundrel"
 internal_name = "SBSwashbucklingStyle"
 min_spent = 10
 ranks = 1
@@ -1302,7 +1302,7 @@ cost_per_rank = [2]
 description = """
 Choose to use either Charisma, Dexterity or Intelligence modifier for damage
 with weapon attacks."""
-icon = "SBDifferentTack"
+icon = "SBSwiftStrikes"
 internal_name = "SBDifferentTack"
 min_spent = 10
 ranks = 1

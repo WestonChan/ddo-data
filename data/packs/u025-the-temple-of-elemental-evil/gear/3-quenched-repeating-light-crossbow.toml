@@ -1,7 +1,7 @@
 name = "+3 Quenched Repeating Light Crossbow"
 drop_location = "Temple of Elemental Evil Part One, and Temple of Elemental Evil Part Two any chest"
 enhancement_bonus = 3
-icon = "RepeatingLightCrossbow_6a"
+icon = "RepeatingHeavyCrossbow_6a"
 is_legacy = true
 item_category = "Weapon"
 item_type = "Repeating Light Crossbow"

@@ -4,7 +4,7 @@ description = "Enhancement bonus to saves versus disease"
 family = "Topaz"
 icon = "Topaz"
 level_values = [
-    2,
+    3,
     4,
     5,
     6,
@@ -17,6 +17,12 @@ levels = [
     16,
     20,
 ]
+
+[[citation]]
+field = "level_values"
+url = "https://ddowiki.com/page/Item:Topaz_of_Proof_Against_Disease_%2B3"
+read = "2026-12-25"
+note = "The screenshot https://images.ddowiki.com/Topaz_of_Proof_Against_Disease_%2B3.png names the +3 gem at minimum level 4, the typed text calls it an Enhancement bonus, and the wiki lists the same five ranks. The other four pages were not opened."
 
 [[effect]]
 name = "Disease Save"

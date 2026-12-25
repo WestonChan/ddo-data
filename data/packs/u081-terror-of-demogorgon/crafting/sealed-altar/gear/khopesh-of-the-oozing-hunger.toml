@@ -2,6 +2,7 @@ name = "Khopesh of the Oozing Hunger"
 description = "An aspect of the Unspeakable."
 drop_location = "Sealed Altar, Turn in Duergarcraft Khopesh and 50 Abyssal Gems"
 enhancement_bonus = 5
+icon = "Khopesh_1q"
 item_category = "Weapon"
 item_type = "Khopesh"
 material = "Steel"
@@ -31,14 +32,6 @@ name = "Acidic 3"
 
 [[effect]]
 name = "Destructive Acid +2"
-
-[[ddobuilder_correction]]
-kind = "item"
-field = "icon"
-upstream = "Khopesh_1q"
-reason = "DDOBuilderV2's ItemImages folder has no Khopesh_1q.png."
-url = "Output/DataFiles/ItemImages"
-read = "2026-10-07"
 
 [[socket]]
 slot = "red"

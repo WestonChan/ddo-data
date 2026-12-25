@@ -31,7 +31,7 @@ cost_per_rank = [2]
 description = """
 Select an ability score increase, choosing whether to be more elven or human.
 Your selection here will affect your selection at level 11."""
-icon = "HalfElfAbility"
+icon = "HMAbilityScore"
 internal_name = "HalfElfCore2"
 min_spent = 0
 ranks = 1
@@ -175,7 +175,7 @@ req_type = "Enhancement"
 name = "Elven Accuracy"
 cost_per_rank = [1]
 description = "You gain +2% to hit with all attacks"
-icon = "HalfElfElvenAccuracy"
+icon = "ElfElvenAccuracy"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -258,14 +258,6 @@ min_spent = 0
 ranks = 1
 x = 3
 y = 0
-
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "halfElfAbility"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image HalfElfAbility.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
 
 [[enhancement.requirement]]
 req_type = "Level"
@@ -513,7 +505,7 @@ req_type = "Enhancement"
 name = "Elven Accuracy"
 cost_per_rank = [1]
 description = "You gain +2% to hit with all attacks"
-icon = "HalfElfElvenAccuracy"
+icon = "ElfElvenAccuracy"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -937,7 +929,7 @@ description = """
 Your knowledge of magical items has improved, and now extends to potions.
 For item purposes you are now treated as a second level Artificer
 (or your character level, whichever is lower). +30 Spell Points."""
-icon = "HalfElfImprovedDilettanteArtificer"
+icon = "Arcanum"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1060,7 +1052,7 @@ cost_per_rank = [1]
 description = """
 Your defensive skills have improved, and at level 2 or higher you are
 able to add up to 3 points of your Wisdom bonus to your armor class."""
-icon = "HalfElfImprovedDilettanteMonk"
+icon = "KenseiFocusMartialArts"
 
 [[enhancement.selection.requirement]]
 items = ["Half-Elf Dilettante: Monk"]
@@ -1170,7 +1162,7 @@ cost_per_rank = [1]
 description = """
 Your arcane spell failure chance while wearing armor is decreased by [5/10/15]%.
 (This has no effect on arcane spell failure from shields.)"""
-icon = "HalfElfArcaneFluidity"
+icon = "ElfArcaneFluidity"
 internal_name = "HalfElfArcaneFluidity"
 min_spent = 1
 ranks = 3
@@ -1224,7 +1216,7 @@ name = "Half-Elf: Improved Recovery I"
 arrows = ["LongArrowUp"]
 cost_per_rank = [2]
 description = "+20 Positive Healing Amplification"
-icon = "HalfElfImprovedRecovery"
+icon = "HumanImprovedRecovery"
 internal_name = "HalfElfImprovedRecoveryI"
 min_spent = 5
 ranks = 1
@@ -1259,7 +1251,7 @@ description = """
 +2 Armor Class and +2 Maximum Dexterity Bonus when wearing Armor.
 This enhancement cannot be taken if you possess the Armor Mastery enhancement
 from the Stalwart Defender tree"""
-icon = "HalfElfArmorMastery"
+icon = "DwarfDwarvenArmorMastery"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1280,7 +1272,7 @@ Activate to create a stack of returning +1 arrows.
 These arrows are destroyed when you log out.
 This enhancement cannot be taken if you possess the Conjure Arrows enhancement
 from the Arcane Archer tree."""
-icon = "HalfElfConjureArrows"
+icon = "AAConjureArrows"
 is_clickie = true
 
 [[enhancement.selection.modifier]]
@@ -1341,7 +1333,7 @@ description = """
 +10% Positive Energy Healing.
 This enhancement cannot be taken if you possess the Bastion of Purity
 enhancement from the Shintao Monk tree."""
-icon = "HalfElfImprovedRecovery"
+icon = "HumanImprovedRecovery"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1368,14 +1360,6 @@ name = "Improved Spellcasting I"
 cost_per_rank = [2]
 description = "+5 Universal Spell Power"
 icon = "ASElementalDiversification"
-
-[[enhancement.selection.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "HalfElfImprovedSpellCasting"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image HalfElfImprovedSpellcasting.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1425,7 +1409,7 @@ description = """
 You are immune to Natural diseases, and gain +4 to saving throws against
 Magical disease and do not automatically fail saving throws against them on a
 roll of a natural 1."""
-icon = "HalfElfLesserDivineHealth"
+icon = "RSDivineHealth"
 
 [[enhancement.selection.modifier]]
 amount_type = "NotNeeded"
@@ -1461,7 +1445,7 @@ On Sneak Attack: Intelligent target also gains a -1 penalty to Balance, Reflex,
 and Will saves for 20 seconds. (Stack 5 times.)
 This enhancement cannot be taken if you possess the Sly Flourish enhancement
 from the Thief-Acrobat tree. (Cooldown: 12 seconds)"""
-icon = "HalfElfSlyFlourish"
+icon = "TASlyFlourish"
 is_clickie = true
 
 [[enhancement.selection.requirement_group]]
@@ -1522,7 +1506,7 @@ description = """
 Knowledge of magical items has improved, and now extends to wands.
 For item purposes you are now treated as a third level Artificer
 (or your total character level, whichever is lower.)"""
-icon = "HalfElfImprovedDilettanteArtificer"
+icon = "Arcanum"
 
 [[enhancement.selection.requirement]]
 items = ["Half-Elf Dilettante: Artificer"]
@@ -1615,7 +1599,7 @@ cost_per_rank = [1]
 description = """
 Your defensive skills have improved, and at level 3 or higher you are
 able to add up to 4 points of your Wisdom bonus to your armor class."""
-icon = "HalfElfImprovedDilettanteMonk"
+icon = "KenseiFocusMartialArts"
 
 [[enhancement.selection.requirement]]
 items = ["Half-Elf Dilettante: Monk"]
@@ -1783,7 +1767,7 @@ req_type = "Enhancement"
 name = "Half-Elf: Action Surge"
 cost_per_rank = [1]
 description = "Action Boosts also increase an ability score of your choice."
-icon = "HalfElfActionSurge"
+icon = "ActionSurge"
 internal_name = "HalfElfActionSurge"
 min_spent = 10
 ranks = 3
@@ -1921,7 +1905,7 @@ name = "Half-Elf: Dilettante Ability Score"
 arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = "+1 to an Ability based on your Dilettante feat."
-icon = "HalfElfAbility"
+icon = "HMAbilityScore"
 internal_name = "HalfElfDilettanteAbilityScore"
 min_spent = 10
 ranks = 1
@@ -2140,7 +2124,7 @@ You gain access to the Arcane Archer enhancement tree.
 (The Elf: Arcane Archer tree uses your total character level instead of Ranger
 level, but advances Core Abilities at a slower rate. You cannot spend action
 points in both the Ranger: Arcane Archer and Elf: Arcane Archer trees.)"""
-icon = "HalfElfArcaneArcher"
+icon = "ElfArcaneArcher"
 internal_name = "HalfElfArcaneArcher"
 min_spent = 10
 ranks = 1
@@ -2193,7 +2177,7 @@ req_type = "Enhancement"
 name = "Half-Elf: Improved Recovery II"
 cost_per_rank = [2]
 description = "+20 Positive Healing Amplification."
-icon = "HalfElfImprovedRecovery"
+icon = "HumanImprovedRecovery"
 internal_name = "HalfElfImprovedRecoveryII"
 min_spent = 15
 ranks = 1
@@ -2263,7 +2247,7 @@ description = """
 +10% Positive Energy Healing.
 This enhancement cannot be taken if you possess the Bastion of Purity
 enhancement from the Shintao Monk tree."""
-icon = "HalfElfImprovedRecovery"
+icon = "HumanImprovedRecovery"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -2290,14 +2274,6 @@ name = "Improved Spellcasting II"
 cost_per_rank = [2]
 description = "+5 Universal Spellpower"
 icon = "ASElementalDiversification"
-
-[[enhancement.selection.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "HalfElfImprovedSpellCasting"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image HalfElfImprovedSpellcasting.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -2350,7 +2326,7 @@ cost_per_rank = [2]
 description = """
 You gain +4 to saving throws against fear and do not automatically
 fail saving throws against fear on a roll of a natural 1."""
-icon = "HalfElfLesserCourage"
+icon = "KoTCCourageOfHeaven"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -2376,7 +2352,7 @@ cost_per_rank = [2]
 description = """
 +2 to the DC's of your Tactical abilities. This enhancement cannot be taken if you possess the
 Tactics enhancement from the Kensei tree."""
-icon = "HalfElfMasterTactics"
+icon = "WarforgedTactics"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -2415,7 +2391,7 @@ take 4d6 acid damage every 2 seconds and are slowed
 Cooldown: 30 seconds.
 This enhancement cannot be taken if you possess the Tanglefoot enhancement
 from the Mechanic tree."""
-icon = "HalfElfTanglefoot"
+icon = "MechTanglefoot"
 is_clickie = true
 
 [[enhancement.selection.dc]]
@@ -2451,7 +2427,7 @@ description = """
 You gain +10% chance to make off-hand attacks when dual wielding.
 This enhancement cannot be taken if you possess the Tempest enhancement from
 the Tempest tree."""
-icon = "HalfElfTempest"
+icon = "Tempest"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -2514,7 +2490,7 @@ description = """
 Your knowledge of magical items has improved, and now extends to magical arms and armor.
 For item purposes you are now treated as a fourth level Artificer (or your
 total character level, whichever is lower.)"""
-icon = "HalfElfImprovedDilettanteArtificer"
+icon = "Arcanum"
 
 [[enhancement.selection.requirement]]
 items = ["Half-Elf Dilettante: Artificer"]
@@ -2607,7 +2583,7 @@ cost_per_rank = [1]
 description = """
 Your defensive skills have improved, and at level 4 or higher you are able to add up to 5 points
 of your Wisdom bonus to your armor class."""
-icon = "HalfElfImprovedDilettanteMonk"
+icon = "KenseiFocusMartialArts"
 
 [[enhancement.selection.requirement]]
 items = ["Half-Elf Dilettante: Monk"]

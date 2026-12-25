@@ -608,7 +608,7 @@ targets = ["Level drain"]
 [[row.modifier]]
 amount_type = "Simple"
 amounts = [50]
-bonus_type = "Enhancement"
+bonus_type = "Untyped"
 effect_type = "EnergyAbsorbance"
 targets = ["Negative"]
 

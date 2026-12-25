@@ -5,7 +5,7 @@ blessed by Tira Miron, to protect themselves from weapon blows and harmful
 magic alike."""
 drop_location = "Legendary version of Epic Templar's Bastion"
 enhancement_bonus = 15
-icon = "MediumArmor_9d"
+icon = "LightArmor_19a"
 item_category = "Armor"
 item_type = "Medium"
 material = "Mithral"

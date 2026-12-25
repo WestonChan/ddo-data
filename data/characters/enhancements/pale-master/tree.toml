@@ -2658,7 +2658,7 @@ Spell Like Ability: Necrotic Bolt
 Accepts Metamagics. Scales with full Spell Power.
 Cost: 5 SP
 Cooldown: 5 seconds."""
-icon = "PMNecroticBolt"
+icon = "DDNecroticBolt"
 internal_name = "PaleNecroticBolt"
 is_clickie = true
 min_spent = 10
@@ -3311,7 +3311,7 @@ value = 12
 name = "Pale Master: Dark Discorporation"
 cost_per_rank = [1]
 description = "Select your Bat Form!"
-icon = "PMDarkDiscorporation"
+icon = "DarkDiscorporation"
 internal_name = "PaleDarkDiscorporation"
 is_clickie = true
 is_tier5 = true
@@ -3335,7 +3335,7 @@ cost_per_rank = [1]
 description = """
 (as per the Warlock spell... Because Pale Masters should get to turn into bats
 and float away)."""
-icon = "PMDarkDiscorporation"
+icon = "DarkDiscorporation"
 is_clickie = true
 
 [[enhancement.selection.modifier]]

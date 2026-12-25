@@ -452,7 +452,7 @@ value = 1
 name = "Enlightened Spirit: Brutality"
 cost_per_rank = [1]
 description = "Choose one"
-icon = "WESBrutality"
+icon = "WarforgedBruteFighting"
 internal_name = "WESBrutality"
 is_clickie = true
 min_spent = 1
@@ -471,7 +471,7 @@ cost_per_rank = [1]
 description = """
 Your damaging spells generate 75% more hate than they normally would,
 making enemies more likely to attack you."""
-icon = "WESBrutalSpellcasting"
+icon = "DragonbornBrutalSpellcasting"
 is_clickie = true
 
 [[enhancement.selection.modifier]]
@@ -486,7 +486,7 @@ cost_per_rank = [1]
 description = """
 Your melee attacks generate 75% more hate than they normally would,
 making enemies more likely to attack you."""
-icon = "WESBruteFighting"
+icon = "WarforgedBruteFighting"
 is_clickie = true
 
 [[enhancement.selection.modifier]]
@@ -707,7 +707,7 @@ description = """
 Activate to gain a +15 Action Boost Bonus to AC and Physical
 Resistance Rating for 20 seconds.
 Cooldown: 30 seconds."""
-icon = "WESActionBoostDefense"
+icon = "SDDefenseBoost"
 internal_name = "WESActionBoostDefense"
 is_clickie = true
 min_spent = 5
@@ -886,7 +886,7 @@ value = 3
 name = "Enlightened Spirit: Ability I"
 cost_per_rank = [2]
 description = "Choose either Constitution or Charisma"
-icon = "ConCha"
+icon = "ChaCon"
 internal_name = "WESAbilityScoreI"
 min_spent = 10
 ranks = 1
@@ -1050,7 +1050,7 @@ req_type = "Enhancement"
 name = "Enlightened Spirit: Ability II"
 cost_per_rank = [2]
 description = "Choose either Constitution or Charisma"
-icon = "ConCha"
+icon = "ChaCon"
 internal_name = "WESAbilityScoreII"
 min_spent = 20
 ranks = 1

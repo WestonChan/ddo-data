@@ -4,7 +4,7 @@ Though you are not certain what this device was originally utilized for, it
 seems to be able to absorb elemental energy and convert it into pure magical
 force."""
 drop_location = "The Lost Thread, End chest ; Menace of the Underdark: The Darkening, Quest chain end reward"
-icon = "RuneArm_3"
+icon = "RuneArm_3e"
 item_category = "Weapon"
 item_type = "Rune Arm"
 material = "Gem"

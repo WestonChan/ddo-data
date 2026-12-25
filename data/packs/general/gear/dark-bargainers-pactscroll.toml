@@ -1,17 +1,22 @@
 name = "Dark Bargainer's Pactscroll"
-is_wiki_only = true
 description = "A small scroll case that bears the terms of the deals you've made."
 drop_location = "Advance to level 15, End reward"
+icon = "Trinket_32a"
 item_category = "Jewelry"
 material = "Steel"
 minimum_level = 15
 race_required = "Dhampir Dark Bargainer"
 slot = "Trinket"
-wiki_url = "https://ddowiki.com/page/Item:Dark_Bargainer%27s_Pactscroll"
 
 [[citation]]
 url = "https://ddowiki.com/page/Item:Dark_Bargainer%27s_Pactscroll"
 read = "2026-09-30"
+
+[[citation]]
+field = "effect"
+url = "https://ddowiki.com/page/Item:Dark_Bargainer%27s_Pactscroll"
+read = "2026-12-25"
+note = "The screenshot https://images.ddowiki.com/Dark_Bargainer%27s_Pactscroll.png prints Vitality +20, a Vitality bonus to Hit Points, and Dodge +6%, an Enhancement bonus."
 
 [[effect]]
 name = "Dodge"
@@ -19,7 +24,7 @@ bonus_type = "Enhancement"
 value = 6
 
 [[effect]]
-name = "Hit Points"
+name = "Vitality"
 bonus_type = "Vitality"
 value = 20
 

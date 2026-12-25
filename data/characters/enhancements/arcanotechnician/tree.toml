@@ -380,7 +380,7 @@ value = 1
 name = "Arcanotechnician: Energy of the Creator"
 cost_per_rank = [1]
 description = "Your studies have increased your maximum Spell Points by +[30/60/90]."
-icon = "ATEnergyOfCreation"
+icon = "AAEnergyOfTheWild"
 internal_name = "ATEnergyOfCreation"
 min_spent = 1
 ranks = 3
@@ -468,7 +468,7 @@ cost_per_rank = [1]
 description = """
 +[25/50/75] to the effectiveness of your wands, scrolls, and other items that cast
 spells, and +[1/3/6] to the save DCs of your offensive wands."""
-icon = "ATWandAndScrollMastery"
+icon = "RSWandMastery"
 internal_name = "ATWandAndScrollMastery"
 min_spent = 1
 ranks = 3
@@ -1281,7 +1281,7 @@ cost_per_rank = [1]
 description = """
 You have trained extensively in Evocation magic, granting a +[1/2/3] bonus to
 your spell DCs of that school."""
-icon = "ATEvocationFocus"
+icon = "ASEvocationFocus"
 internal_name = "ATEvocationFocus"
 is_tier5 = true
 min_spent = 30

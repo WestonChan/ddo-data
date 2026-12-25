@@ -197,7 +197,7 @@ cost_per_rank = [1]
 description = """
 +[25/50/75]% effectiveness from your wands, scrolls, and other items
 that cast spells, and +[1/2/3] to the save DC of your offensive wands."""
-icon = "GnomeWandAndScrollMastery"
+icon = "TSWandAndScrollMastery"
 internal_name = "GnomeWandAndScrollMastery"
 min_spent = 1
 ranks = 3
@@ -312,7 +312,7 @@ cost_per_rank = [1]
 description = """
 +1 to hit and damage with Light Hammers, Light Maces, Light Picks, Shortswords,
 Shortbows, Light Crossbows, and Light Repeating Crossbows."""
-icon = "GnomeGnomishWeaponTrainingI"
+icon = "MechSharpshooter"
 internal_name = "GnomeGnomishWeaponTrainingI"
 min_spent = 1
 ranks = 1
@@ -415,7 +415,7 @@ targets = [
 name = "Gnome: Permanent Blur"
 cost_per_rank = [1]
 description = "You gain a permanent Blur effect."
-icon = "GnomePermanentBlur"
+icon = "WPWarDomainBlur"
 internal_name = "GnomePermanentBlur"
 min_spent = 5
 ranks = 1

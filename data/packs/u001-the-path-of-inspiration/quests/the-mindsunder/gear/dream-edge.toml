@@ -4,7 +4,7 @@ A curious weapon favored by monks of Sarlona. Each Dream Edge bears the psychic
 imprint of its creator, cause many variations in their final enchantments."""
 drop_location = "The Mindsunder, Disc locked optional end chest"
 enhancement_bonus = 5
-icon = "Kama_3"
+icon = "BattleAxe_1h"
 item_category = "Weapon"
 item_type = "Kama"
 material = "Steel"

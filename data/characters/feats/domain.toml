@@ -233,7 +233,7 @@ You gain +1 to Will saving throws for every 2 Cleric levels.
 When you use Turn Undead, your party gains 1d20 points of Universal
 Spell Power and 1d10 points (each rolled separately) of Melee Power,
 Ranged Power, Physical Resistance Rating and Magical Resistance Rating."""
-icon = "ChaosDomain"
+icon = "Chaotic"
 source_name = "Cleric"
 
 [[row.group]]
@@ -669,7 +669,7 @@ You gain +2 Light Spell Power (Radiance) per Cleric Level.
 You gain +1 to the Heal skill for every 2 Cleric levels. When you use
 Turn Undead, your party gains temporary Hit Points equal to five times your
 Cleric level for 20 seconds."""
-icon = "GoodDomain"
+icon = "Good"
 source_name = "Cleric"
 
 [[row.group]]
@@ -895,7 +895,7 @@ You gain +1 to the DC of your Enchantment spells.
 This increases by +1 at Cleric levels 6, 12 and 18. When you use your
 Turn Undead, your party gains a Sacred bonus to saving throws equal to
 half your Cleric level for 20 seconds."""
-icon = "LawDomain"
+icon = "Lawful"
 source_name = "Cleric"
 
 [[row.group]]

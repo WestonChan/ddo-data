@@ -72,7 +72,7 @@ name = "Purple Dragon Knight: Adaptability"
 arrows = ["ArrowRight"]
 cost_per_rank = [2]
 description = "Select +1 to an ability score of your choice."
-icon = "HumanAdaptabilityAbility"
+icon = "HMAbilityScore"
 internal_name = "PDKCore2"
 min_spent = 0
 ranks = 1
@@ -243,7 +243,7 @@ cost_per_rank = [2]
 description = """
 Select +1 to another ability score of your choice.
 (You may not select the same ability score as Purple Dragon Knight: Adaptability.)"""
-icon = "HumanAdaptabilityAbility"
+icon = "HMAbilityScore"
 internal_name = "PDKCore4"
 min_spent = 0
 ranks = 1
@@ -1206,7 +1206,7 @@ Action Boost: You and all allies within your aura gain +20% Action
 Boost bonus to movement speed and +3 Action Boost bonus to Saving Throws
 for twenty seconds. This ability can be used while feared, and dispels fear effects.
 Cooldown: 30 seconds"""
-icon = "PDKRallyingCry"
+icon = "WCRallyingCry"
 internal_name = "PDKRallyingCry"
 is_clickie = true
 min_spent = 10

@@ -1,0 +1,34 @@
+name = "Topaz of Water Breathing"
+description = "You can breathe water as if it were air"
+family = "Topaz"
+icon = "Topaz"
+min_level = 4
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Topaz_of_Water_Breathing"
+read = "2026-12-25"
+note = "The screenshot https://images.ddowiki.com/Topaz_of_Water_Breathing.png gives minimum level 4, Yellow, Green or Orange, and breathing underwater; the typed enchantment is named Underwater Action. The effect line is ours: his row maps none."
+
+[[citation]]
+field = "name"
+url = "https://ddowiki.com/page/Special:PrefixIndex/Item:Topaz_of_"
+read = "2026-12-25"
+note = "The wiki's list of Topaz of ... items has Topaz of Water Breathing and no Topaz of Underwater Action: one gem. Maetrim's files hold it under both names from Build 2.0.0.88; his Topaz of Underwater Action row is left out, and its immunity to drowning is kept here."
+
+[[effect]]
+name = "Underwater Action"
+
+[[modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Stacking"
+effect_type = "Immunity"
+targets = ["Drowning"]
+
+[[slot]]
+slot = "yellow"
+
+[[slot]]
+slot = "green"
+
+[[slot]]
+slot = "orange"

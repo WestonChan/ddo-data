@@ -1,0 +1,63 @@
+name = "Spectral Great Crossbow (level 36)"
+accepts_sentience = true
+description = """
+The residual power left behind as thousands of Spectral Dragon Scales crumbled
+to dust formed this ethereal weapon."""
+drop_location = "The Night Revels, Turn in Spectral Great Crossbow (level 32) and 350 Piece of Darkest Chocolate, 160 Black Apple, 140 Shadowy Caramel at Joe Candymaker"
+enhancement_bonus = 15
+icon = "GreatCrossbow_3"
+item_category = "Weapon"
+item_type = "Great Crossbow"
+material = "Force"
+minimum_level = 36
+slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Spectral_Great_Crossbow"
+read = "2026-12-25"
+note = "The family page and the screenshot https://images.ddowiki.com/Spectral_Great_Crossbow_%28level_36%29.png: minimum level 36, 6.70[2d8+2] + 15, Ghostbane 7, Evil Outsider Bane 7, Superior Vorpal and Crushing 16. The level's own page was not opened."
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[dr_bypass]]
+bypass = "Pierce"
+
+[[effect]]
+name = "Ghostbane 7"
+
+[[effect]]
+name = "Ghost Touch"
+
+[[effect]]
+name = "Evil Outsider Bane 7"
+
+[[effect]]
+name = "Superior Vorpal"
+
+[[effect]]
+name = "Crushing 16"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "Joe Candymaker, Turn in 350 Pieces of Darkest Chocolate, obtained in: The Graveyard <wbr /> â¢ Any Challenge <wbr /> â¢ Draught of Midnight 160 Black Apples, obtained in: Haverdashed <wbr /> â¢ The Kobolds' Newest Ringleader 140} Shadowy Caramels, obtained in: Grave Work <wbr /> â¢ Resurrection Chamber <wbr /> and Spectral Great Crossbow (level 32)"
+reason = "The page's level 36 row is a Joe Candymaker turn-in of Spectral Great Crossbow (level 32) with 350 Piece of Darkest Chocolate, 160 Black Apple and 140 Shadowy Caramel."
+url = "https://ddowiki.com/page/Item:Spectral_Great_Crossbow"
+read = "2026-12-25"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"
+
+[[weapon]]
+attack_modifier = "Dexterity"
+base_dice_bonus = 2
+base_dice_count = 2
+base_dice_sides = 8
+critical_multiplier = 2
+critical_threat_range = 3
+damage_modifier = "Dexterity"
+damage_multiplier = 6.7
+handedness = "Two-handed"
+weapon_type = "Great Crossbow"

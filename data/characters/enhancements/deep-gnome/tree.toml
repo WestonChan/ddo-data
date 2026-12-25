@@ -37,19 +37,12 @@ name = "Deep Gnome: Ability I"
 arrows = ["ArrowRight"]
 cost_per_rank = [2]
 description = "Select either Intelligence or Wisdom"
+icon = "IntWis"
 internal_name = "DeepGnomeCore2"
 min_spent = 0
 ranks = 1
 x = 1
 y = 0
-
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "IntWis"
-reason = "DDOBuilderV2's EnhancementImages folder has no IntWis.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-07"
 
 [[enhancement.requirement]]
 req_type = "Level"
@@ -122,19 +115,12 @@ name = "Deep Gnome: Ability II"
 arrows = ["ArrowRight"]
 cost_per_rank = [2]
 description = "Select either Intelligence or Wisdom"
+icon = "IntWis"
 internal_name = "DeepGnomeCore4"
 min_spent = 0
 ranks = 1
 x = 3
 y = 0
-
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "IntWis"
-reason = "DDOBuilderV2's EnhancementImages folder has no IntWis.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-07"
 
 [[enhancement.requirement]]
 req_type = "Level"
@@ -176,7 +162,7 @@ cost_per_rank = [1]
 description = """
 You gain a 15% Racial bonus to your odds of retaining a copy of a Scroll when using it.
 +2% Dodge, +2 Magical Resistance Rating"""
-icon = "DeepGnomeScrollsRetainEssence"
+icon = "GnomeScrollsRetainEssence"
 internal_name = "DeepGnomeCore5"
 min_spent = 0
 ranks = 1
@@ -222,7 +208,7 @@ cost_per_rank = [1]
 description = """
 +[25/50/75]% effectiveness from your wands, scrolls, and other items that
 cast spells, and +[1/2/3] to the save DC of your offensive wands."""
-icon = "DeepGnomeWandAndScrollMastery"
+icon = "TSWandAndScrollMastery"
 internal_name = "DeepGnomeWandAndScrollMastery"
 min_spent = 1
 ranks = 3
@@ -337,7 +323,7 @@ cost_per_rank = [1]
 description = """
 +1 to hit and damage with Light Hammers, Light Maces, Light Picks, Shortswords,
 Shortbows, Light Crossbows, and Light Repeating Crossbows."""
-icon = "GnomeGnomishWeaponTrainingI"
+icon = "MechSharpshooter"
 internal_name = "DeepGnomeGnomishWeaponTrainingI"
 min_spent = 1
 ranks = 1
@@ -427,7 +413,7 @@ Enemies are sprayed with illusions of color, and must make a Will save or be
 Dazed, Blinded, and/or Silenced. The target must make a saving throw for each effect.
 Activation Cost: 2 SP.
 Cooldown: 8 seconds"""
-icon = "DeepGnomeColorSpray"
+icon = "GnomeColorSpray"
 internal_name = "DeepGnomeGreaterColorSpray"
 is_clickie = true
 min_spent = 5
@@ -454,7 +440,7 @@ targets = [
 name = "Deep Gnome: Permanent Blur"
 cost_per_rank = [1]
 description = "You gain a permanent Blur effect."
-icon = "GnomePermanentBlur"
+icon = "WPWarDomainBlur"
 internal_name = "DeepGnomePermanentBlur"
 min_spent = 5
 ranks = 1
@@ -585,7 +571,7 @@ targets = [
 name = "Deep Gnome Spell Focus: Illusion"
 cost_per_rank = [1]
 description = "+[1/2/3] to Illusion DCs"
-icon = "DeepGnomeRacialSpellFocusIllusion"
+icon = "GnomeRacialSpellFocusIllusion"
 internal_name = "DeepGnomeRacialSpellFocusIllusion"
 min_spent = 10
 ranks = 3

@@ -1,0 +1,63 @@
+name = "Spectral Warhammer (level 36)"
+accepts_sentience = true
+description = """
+The residual power left behind as thousands of Spectral Dragon Scales crumbled
+to dust formed this ethereal weapon."""
+drop_location = "The Night Revels, Turn in Spectral Warhammer (level 32) and 350 Piece of Darkest Chocolate, 140 Shadowy Caramel, 160 Black Apple at Joe Candymaker"
+enhancement_bonus = 15
+icon = "Warhammer_1"
+item_category = "Weapon"
+item_type = "Warhammer"
+material = "Force"
+minimum_level = 36
+slot = "Main Hand"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Spectral_Warhammer"
+read = "2026-12-25"
+note = "The family page and the screenshot https://images.ddowiki.com/Spectral_Warhammer_%28level_36%29.png: minimum level 36, 6.70[1d8+2] + 15, Ghostbane 7, Evil Outsider Bane 7, Superior Vorpal and Crushing 16. The level's own page was not opened."
+
+[[dr_bypass]]
+bypass = "Bludgeon"
+
+[[dr_bypass]]
+bypass = "Magic"
+
+[[effect]]
+name = "Ghostbane 7"
+
+[[effect]]
+name = "Ghost Touch"
+
+[[effect]]
+name = "Evil Outsider Bane 7"
+
+[[effect]]
+name = "Superior Vorpal"
+
+[[effect]]
+name = "Crushing 16"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "drop_location"
+upstream = "Joe Candymaker, Turn in Spectral Warhammer (level 32) \n and 350 Pieces of Darkest Chocolate, obtained in: The Graveyard <wbr /> â¢ Any Challenge <wbr /> â¢ Draught of Midnight 140 Shadowy Caramels, obtained in: Grave Work <wbr /> â¢ Resurrection Chamber 160 Black Apples, obtained in: Haverdashed <wbr /> â¢ The Kobolds' Newest Ringleader at Joe Candymaker"
+reason = "The page's level 36 row is a Joe Candymaker turn-in of Spectral Warhammer (level 32) with 350 Piece of Darkest Chocolate, 140 Shadowy Caramel and 160 Black Apple."
+url = "https://ddowiki.com/page/Item:Spectral_Warhammer"
+read = "2026-12-25"
+
+[[source]]
+kind = "event"
+name = "The Night Revels"
+
+[[weapon]]
+attack_modifier = "Strength"
+base_dice_bonus = 2
+base_dice_count = 1
+base_dice_sides = 8
+critical_multiplier = 3
+critical_threat_range = 1
+damage_modifier = "Strength"
+damage_multiplier = 6.7
+handedness = "One-handed"
+weapon_type = "Warhammer"

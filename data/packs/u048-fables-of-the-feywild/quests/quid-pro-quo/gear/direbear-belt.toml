@@ -3,7 +3,7 @@ description = """
 This belt is made of Direbear hide, and can take quite a beating. Rumor has
 it that some of the incredible ferocity of a Direbear can still be found within."""
 drop_location = "Quid Pro Quo, End Chest"
-icon = "Belt_8"
+icon = "Belt_4c"
 item_category = "Clothing"
 material = "Leather"
 minimum_level = 5

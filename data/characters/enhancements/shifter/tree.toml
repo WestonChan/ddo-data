@@ -769,7 +769,7 @@ cost_per_rank = [2]
 description = """
 You receive the Favored Enemy: Fey feat: You receive a damage bonus when
 attacking fey creatures."""
-icon = "RazorclawFavoredEnemyFey"
+icon = "FavoredEnemyFey"
 
 [[enhancement.selection.modifier]]
 amount_type = "NotNeeded"

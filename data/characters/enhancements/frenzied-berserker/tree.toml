@@ -442,7 +442,7 @@ description = """
 +[1/2/3] Balance, Jump, Swim.
 Rank 3: When you activate Barbarian Rage, you gain +35% Action Boost bonus to movement
 speed for 20 seconds."""
-icon = "FBAthletics"
+icon = "SkillFocusAthletic"
 internal_name = "FBAthletics"
 min_spent = 1
 ranks = 3
@@ -548,7 +548,7 @@ value = 2
 name = "Frenzied Berserker: Extra Action Boost"
 cost_per_rank = [1]
 description = "+[1/2/3] additional Action Boost use per rest"
-icon = "FBExtraActionBoost"
+icon = "BEExtraActionBoost"
 internal_name = "FBExtraActionBoost"
 min_spent = 5
 ranks = 3
@@ -900,7 +900,7 @@ description = """
 While Barbarian raging, you gain 20 healing amplification and heal 3d6 hit
 points every 4 seconds. This healing scales with 100% Melee Power.
 +25% Competence bonus to Maximum Hit Points."""
-icon = "FBAcceleratedMetabolism"
+icon = "FBHealingOrHurt"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"

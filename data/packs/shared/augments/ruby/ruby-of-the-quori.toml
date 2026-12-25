@@ -1,0 +1,27 @@
+name = "Ruby of the Quori"
+description = "Your weapons now bypass Crystal damage reduction type. Spell failure chances for armors and shields made from crystal are also decreased by 10%"
+family = "Ruby"
+icon = "Ruby"
+min_level = 8
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Ruby_of_the_Quori"
+read = "2026-12-25"
+note = "The page and the screenshot https://images.ddowiki.com/Ruby_of_the_Quori.png: minimum level 8, Red, Orange or Purple, Crystal as an additional damage type. The page notes that the description's 10% lower spell failure does not reach a shield the gem is set in."
+
+[[modifier]]
+amount_type = "NotNeeded"
+bonus_type = "Enhancement"
+effect_type = "DRBypass"
+is_item_specific = true
+targets = ["All"]
+value = "Crystal"
+
+[[slot]]
+slot = "red"
+
+[[slot]]
+slot = "purple"
+
+[[slot]]
+slot = "orange"

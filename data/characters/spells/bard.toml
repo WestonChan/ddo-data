@@ -650,7 +650,7 @@ description = """
 Casts Suggestion on multiple enemies. The actions of affected enemies are influenced
 by you, allowing you to suggest that they fight as your allies for 6 seconds
 per caster level. A successful Will save negates this effect."""
-icon = "SuggestionMass"
+icon = "Suggestion"
 metamagics = [
     "Embolden",
     "Enlarge",

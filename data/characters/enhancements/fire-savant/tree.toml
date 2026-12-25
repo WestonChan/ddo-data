@@ -807,7 +807,7 @@ name = "Fire Savant: One with the Inferno"
 arrows = ["ArrowUp"]
 cost_per_rank = [1]
 description = "You gain a +[3/6/10] bonus to your Fire Resistance."
-icon = "FSOneWithTheInferno"
+icon = "HalfElfImprovedDilettanteSorcerer"
 internal_name = "FSOneWithTheInferno"
 min_spent = 1
 ranks = 3
@@ -1701,7 +1701,7 @@ cost_per_rank = [2]
 description = """
 You have trained extensively in Evocation magic, granting a +1 bonus to your spell
 DCs of that school."""
-icon = "FSEvocationFocus"
+icon = "ASEvocationFocus"
 internal_name = "FSEvocationFocus"
 is_tier5 = true
 min_spent = 30
@@ -1729,7 +1729,7 @@ value = 12
 name = "Fire Savant: Elemental Diversification"
 cost_per_rank = [2]
 description = "Choose one"
-icon = "FSElementalDiversification"
+icon = "ASElementalDiversification"
 internal_name = "FSElementalDiversification"
 is_tier5 = true
 min_spent = 30

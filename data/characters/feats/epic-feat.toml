@@ -2230,17 +2230,10 @@ icon = "IntensifySpell"
 name = "Legendary Martial Arts"
 acquire = "Train"
 description = "While centered, your weapons gain +1[W]."
+icon = "LegendaryMartialArts"
 
 [[row.group]]
 group_name = "Epic Feat"
-
-[[row.ddobuilder_correction]]
-kind = "feat"
-field = "icon"
-upstream = "LegendaryMartialArts"
-reason = "DDOBuilderV2's FeatImages folder has no LegendaryMartialArts.png."
-url = "Output/DataFiles/FeatImages"
-read = "2026-10-07"
 
 [[row.modifier]]
 amount_type = "Simple"
@@ -2426,9 +2419,19 @@ bonus_type = "Feat"
 effect = "Spell Points"
 effect_type = "SpellPoints"
 
-[[row.requirement]]
+[[row.requirement_group]]
+kind = "all"
+
+[[row.requirement_group.requirement]]
 req_type = "Level"
 value = 24
+
+[[row.requirement_group]]
+kind = "none_of"
+
+[[row.requirement_group.requirement]]
+items = ["Magical Ambush"]
+req_type = "Feat"
 
 [[row]]
 name = "Master of Decay"
@@ -2461,9 +2464,19 @@ bonus_type = "Feat"
 effect = "Spell Points"
 effect_type = "SpellPoints"
 
-[[row.requirement]]
+[[row.requirement_group]]
+kind = "all"
+
+[[row.requirement_group.requirement]]
 req_type = "Level"
 value = 24
+
+[[row.requirement_group]]
+kind = "none_of"
+
+[[row.requirement_group.requirement]]
+items = ["Magical Ambush"]
+req_type = "Feat"
 
 [[row]]
 name = "Master of Fire and Light"
@@ -2496,9 +2509,19 @@ bonus_type = "Feat"
 effect = "Spell Points"
 effect_type = "SpellPoints"
 
-[[row.requirement]]
+[[row.requirement_group]]
+kind = "all"
+
+[[row.requirement_group.requirement]]
 req_type = "Level"
 value = 24
+
+[[row.requirement_group]]
+kind = "none_of"
+
+[[row.requirement_group.requirement]]
+items = ["Magical Ambush"]
+req_type = "Feat"
 
 [[row]]
 name = "Master of Force"
@@ -2527,9 +2550,19 @@ bonus_type = "Feat"
 effect = "Spell Points"
 effect_type = "SpellPoints"
 
-[[row.requirement]]
+[[row.requirement_group]]
+kind = "all"
+
+[[row.requirement_group.requirement]]
 req_type = "Level"
 value = 24
+
+[[row.requirement_group]]
+kind = "none_of"
+
+[[row.requirement_group.requirement]]
+items = ["Magical Ambush"]
+req_type = "Feat"
 
 [[row]]
 name = "Master of Knowledge"
@@ -2620,9 +2653,19 @@ bonus_type = "Feat"
 effect = "Spell Points"
 effect_type = "SpellPoints"
 
-[[row.requirement]]
+[[row.requirement_group]]
+kind = "all"
+
+[[row.requirement_group.requirement]]
 req_type = "Level"
 value = 24
+
+[[row.requirement_group]]
+kind = "none_of"
+
+[[row.requirement_group.requirement]]
+items = ["Magical Ambush"]
+req_type = "Feat"
 
 [[row]]
 name = "Overwhelming Critical"

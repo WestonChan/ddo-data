@@ -394,7 +394,7 @@ req_type = "Exclusive"
 name = "Tempest: Item Defense"
 cost_per_rank = [1]
 description = "You have a [25/50/75]% chance to negate potential item wear."
-icon = "TempestItemDefense"
+icon = "EKItemDefense"
 internal_name = "TempestItemDefense"
 min_spent = 1
 ranks = 3
@@ -488,7 +488,7 @@ cost_per_rank = [1]
 description = """
 +[1/2/3] Balance, Jump, and Tumble.
 Rank 3: +1 to Reflex Saving Throws."""
-icon = "TempestAcrobatic"
+icon = "ASAcrobatic"
 internal_name = "TempestAcrobatic"
 min_spent = 1
 ranks = 3
@@ -553,7 +553,7 @@ name = "Tempest: Improved Dodge"
 arrows = ["ArrowUp"]
 cost_per_rank = [1]
 description = "+[1/2/3]% dodge when wearing light or no armor."
-icon = "TempestImprovedDodge"
+icon = "DrowImprovedDodge"
 internal_name = "TempestImprovedDodge"
 min_spent = 5
 ranks = 3
@@ -604,7 +604,7 @@ Melee attack: On successful damage causes your opponent to bleed. The bleed
 effect can stack up to 5 times.
 
 (Bleed deals 1d6 damage every 2 seconds for 14 seconds.)"""
-icon = "TempestBleedThemOut"
+icon = "AssBleedThemOut"
 internal_name = "TempestBleedThemOut"
 is_clickie = true
 min_spent = 5
@@ -653,7 +653,7 @@ req_type = "Enhancement"
 name = "Tempest: Action Boost"
 cost_per_rank = [2]
 description = "Select Haste or Sprint Boost"
-icon = "TempestActionBoost"
+icon = "AAActionBoost"
 internal_name = "TempestActionBoost"
 is_clickie = true
 min_spent = 5
@@ -675,14 +675,6 @@ duration_seconds = 20
 icon = "KenseiHasteBoost"
 is_clickie = true
 
-[[enhancement.selection.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "TempestHasteBoost"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image TempestHasteboost.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
-
 [[enhancement.selection.attack]]
 name = "Tempest: Haste Boost"
 cooldown_seconds = 30
@@ -700,7 +692,7 @@ phase = "follow_on"
 name = "Sprint Boost"
 cost_per_rank = [2]
 description = "Activate to gain a +50% Action Boost bonus to movement speed for 20 seconds."
-icon = "TempestSprintBoost"
+icon = "FBSprintBoost"
 is_clickie = true
 
 [[enhancement]]
@@ -813,7 +805,7 @@ cost_per_rank = [1]
 description = """
 +[1/2/3] to confirm critical hits and to critical hit damage
 (before weapon multipliers)"""
-icon = "TempestCriticalMastery"
+icon = "EKCriticalMastery"
 internal_name = "TempestCriticalMastery"
 min_spent = 10
 ranks = 3
@@ -1179,7 +1171,7 @@ description = """
 Deals +30% Damage
 Cooldown: 60 seconds.
 Melee Dual Wielding Attack: You gain +30 Melee Doublestrike and +30 Melee Power for 15 seconds."""
-icon = "TempestAThousandCuts"
+icon = "TempestCuts"
 is_clickie = true
 
 [[enhancement.selection]]

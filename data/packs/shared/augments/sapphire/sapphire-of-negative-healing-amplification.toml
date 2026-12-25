@@ -1,6 +1,6 @@
 name = "Sapphire of Negative Healing Amplification"
 choose_level = true
-description = "Competence bonus to Negative Healing Amplification"
+description = "Profane bonus to Negative Healing Amplification"
 family = "Sapphire"
 icon = "GolemsHeart"
 level_values = [
@@ -28,15 +28,21 @@ levels = [
     36,
 ]
 
+[[citation]]
+field = "effect"
+url = "https://ddowiki.com/page/Item:Sapphire_of_Negative_Amplification_%2B63"
+read = "2026-12-25"
+note = "The screenshot https://images.ddowiki.com/Sapphire_of_Negative_Amplification_%2B63.png prints a +63 Profane bonus at minimum level 36. The wiki names the augment Sapphire of Negative Amplification and lists the same ten ranks; only this one was opened."
+
 [[effect]]
 name = "Negative Healing Amplification"
-bonus_type = "Competence"
+bonus_type = "Profane"
 value = 8
 
 [[modifier]]
 amount_type = "Simple"
 amounts = [8]
-bonus_type = "Competence"
+bonus_type = "Profane"
 effect = "Negative Healing Amplification"
 effect_type = "NegativeHealingAmplification"
 

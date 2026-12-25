@@ -797,7 +797,7 @@ description = """
 As Hold Monster, but for multiple targets. Enemies that fail its Will save become
 paralyzed and can take no actions for a maximum of 6 seconds per caster level.
 The enemy may attempt to make a new Will save every 3 seconds."""
-icon = "HoldMonsterMass"
+icon = "HoldMonster"
 metamagics = [
     "Embolden",
     "Enlarge",
@@ -819,7 +819,7 @@ Casts Hold Person on multiple targets. Affected enemies that fail his Will save
 become paralyzed and can take no actions for a maximum of 6 seconds per caster
 level. The enemy may attempt to make a new Will save every 3 seconds. All attacks
 against a held opponent follow the rules of helpless opponents."""
-icon = "HoldPersonMass"
+icon = "HoldPerson"
 metamagics = [
     "Embolden",
     "Enlarge",
@@ -1154,7 +1154,7 @@ Stuns a target, according to its Hit Points. Creatures with 150 or fewer current
 Points are stunned for 4 to 32 seconds, creatures with 151 to 300 Hit Points
 are stunned for 2 to 16 seconds, and creatures with more than 301 hp are stunned
 for 8 seconds."""
-icon = "PowerWordStun"
+icon = "PowerWordKill"
 metamagics = [
     "Enlarge",
     "Quicken",

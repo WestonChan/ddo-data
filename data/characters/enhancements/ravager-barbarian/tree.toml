@@ -19,14 +19,6 @@ ranks = 1
 x = 0
 y = 0
 
-[[enhancement.ddobuilder_correction]]
-kind = "enhancement"
-field = "icon"
-upstream = "RavFuriousrage"
-reason = "DDOBuilderV2's EnhancementImages folder spells the image RavFuriousRage.png."
-url = "Output/DataFiles/EnhancementImages"
-read = "2026-10-08"
-
 [[enhancement.modifier]]
 amount_type = "Slider"
 amounts = [
@@ -393,7 +385,7 @@ name = "Ravager: Barbarian Power Attack"
 cost_per_rank = [1]
 description = """
 Your Power Attack feat does 3 additional points of bonus damage.
-Damage is doubled when Two Handed Fighting or fighting in an animal form.."""
+Damage is doubled when Two Handed Fighting or fighting in an animal form."""
 icon = "RavBarbarianPowerAttack"
 internal_name = "RavBarbarianPowerAttack"
 is_clickie = true

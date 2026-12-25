@@ -4,7 +4,7 @@ The Drow decided to use their signature Hand Crossbows to model a new, more
 efficient version. From those efforts, this light crossbow was created."""
 drop_location = "Strike Back, End Chest"
 enhancement_bonus = 5
-icon = "RepeatingLightCrossbow_6c"
+icon = "RepeatingHeavyCrossbow_6c"
 item_category = "Weapon"
 item_type = "Repeating Light Crossbow"
 material = "Steel"

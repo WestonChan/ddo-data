@@ -399,7 +399,7 @@ cost_per_rank = [1]
 description = """
 +[1/2/3] Hide and Move silently.
 Rank 3: You gain +1 additional Sneak Attack Die."""
-icon = "DSStealthy"
+icon = "SkillFocusStealthy"
 internal_name = "DSStealthy"
 min_spent = 1
 ranks = 3
@@ -664,7 +664,7 @@ value = 2
 name = "Deepwood Stalker: Action Boost"
 cost_per_rank = [2]
 description = "Select Damage or Skill Boost"
-icon = "DSActionBoost"
+icon = "AAActionBoost"
 internal_name = "DSActionBoost"
 is_clickie = true
 min_spent = 5
@@ -681,14 +681,14 @@ value = 2
 name = "Action Boost: Melee/Ranged Power Boost"
 cost_per_rank = [2]
 description = "Activate to gain a +30 Action Boost bonus to Melee/Ranged Power for 20 seconds."
-icon = "DSMeleeRangedPowerBoost"
+icon = "RavActionBoostMeleePower"
 is_clickie = true
 
 [[enhancement.selection]]
 name = "Action Boost: Skill Boost"
 cost_per_rank = [2]
 description = "Activate to gain a +6 Action Boost bonus to all skills for 20 seconds."
-icon = "DSSkillBoost"
+icon = "SkillBoost"
 is_clickie = true
 
 [[enhancement]]

@@ -571,7 +571,7 @@ cost_per_rank = [1]
 description = """
 +[1/2/3] Bluff, Diplomacy, and Intimidate.
 Rank 3: The cooldown for Bluff, Diplomacy, and Intimidate are reduced by 10%."""
-icon = "HMNegotiator"
+icon = "SkillFocusNegotiator"
 internal_name = "ShintaoNegotiator"
 min_spent = 1
 ranks = 3
@@ -1275,7 +1275,7 @@ description = """
 You take [5/10/15]% less extra damage when struck while helpless.
 (Additional damage while helpless varies by difficulty setting from 5% to 25%.)"""
 variant = "v2"
-icon = "ShintaoInstinctiveDefense"
+icon = "SDInstinctiveDefense"
 internal_name = "ShintaoInstinctiveDefense"
 min_spent = 20
 ranks = 3

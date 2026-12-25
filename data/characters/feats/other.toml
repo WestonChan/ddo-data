@@ -723,14 +723,6 @@ icon = "ArtificerKnowledge"
 max_times_acquire = 10
 source_name = "Artificer"
 
-[[row.ddobuilder_correction]]
-kind = "feat"
-field = "icon"
-upstream = "ArtificercraftMastery"
-reason = "DDOBuilderV2's FeatImages folder spells the image ArtificerCraftMastery.png."
-url = "Output/DataFiles/FeatImages"
-read = "2026-10-08"
-
 [[row]]
 name = "Artificer Knowledge: Arms and Armor"
 acquire = "Automatic"
@@ -1746,14 +1738,7 @@ description = """
 
 Cantrips caster level increases for every character level regardless of what
 classes you take, up to level 20, and scale with only 75% of spell power."""
-
-[[row.ddobuilder_correction]]
-kind = "feat"
-field = "icon"
-upstream = "RayOfFrost"
-reason = "DDOBuilderV2's FeatImages folder has no RayOfFrost.png."
-url = "Output/DataFiles/FeatImages"
-read = "2026-10-07"
+icon = "RayOfFrost"
 
 [[row]]
 name = "Cantrip: Sharp Whisper"
@@ -2015,7 +2000,7 @@ acquire = "Automatic"
 description = """
 You gain spell resistance equal to your Monk level + 10, protecting you from
 non-damaging spells."""
-icon = "DiamondSoul"
+icon = "DiamondBody"
 source_name = "Monk"
 
 [[row.modifier]]
@@ -4696,7 +4681,7 @@ acquire = "Automatic"
 description = """
 You are able to inscribe artificer spells from scrolls into your spell book.
 This action will destroy the scroll."""
-icon = "InscribeArtificerScroll"
+icon = "InscribeAlchemyRecipe"
 source_name = "Artificer"
 
 [[row]]
@@ -8361,7 +8346,7 @@ You were Drow in a previous life
 Tier1: +1 Search
 Tier2: +1 Intelligence
 Tier3: +1 Racial Tree Action point"""
-icon = "PastLifeDrowElf"
+icon = "PastLifeElf"
 max_times_acquire = 3
 source_name = "Drow"
 
@@ -11715,7 +11700,7 @@ description = """
 You have transcended your former race and are now considered a Lawful Outsider.
 You have gained damage reduction 10/Epic.
 Warforged retain most living construct traits."""
-icon = "PerfectSelf"
+icon = "KiStrikeAdamantine"
 source_name = "Monk"
 
 [[row.modifier]]
@@ -12230,7 +12215,7 @@ acquire = "Automatic"
 description = """
 When you use a rod, staff, or wand, you have a (Artificer Level + Intelligence
 Modifier)% chance not to expend a charge."""
-icon = "RetainEssence"
+icon = "ArtificerKnowledge"
 source_name = "Artificer"
 
 [[row]]
@@ -13073,7 +13058,7 @@ acquire = "Automatic"
 description = """
 Your soul is balanced. No corrupt influences can possess your body after
 death - you are immune to the spawn effect of most undead."""
-icon = "TimelessBody"
+icon = "KiStrikeAdamantine"
 
 [[row.modifier]]
 amount_type = "NotNeeded"
@@ -13364,7 +13349,7 @@ description = """
 While centered (unarmored, unencumbered and wielding Monk weapons),
 your fists and feet are lethal weapons. While Centered and wielding Handwraps,
 you gain +5 Melee Power for each copy of this feat you have."""
-icon = "UnarmedStrike"
+icon = "KiStrikeAdamantine"
 max_times_acquire = 6
 source_name = "Monk"
 

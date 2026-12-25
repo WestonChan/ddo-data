@@ -57,7 +57,7 @@ req_type = "Feat"
 name = "Greater Domain of Chaos"
 acquire = "Train"
 description = "Your spell critical chance is increased by 3%."
-icon = "ChaosDomain"
+icon = "Chaotic"
 source_name = "Cleric"
 
 [[row.effect]]
@@ -1417,7 +1417,7 @@ acquire = "Train"
 description = """
 You gain +3 to hit, damage and armor class against evil creatures
 in combat. You gain +3 to saving throws against spells cast by evil creatures."""
-icon = "GoodDomain"
+icon = "Good"
 source_name = "Cleric"
 
 [[row.group]]
@@ -1503,7 +1503,7 @@ description = """
 You gain +3 to hit, damage and Armor Class against Chaotic
 creatures in combat. You gain +3 to saving throws against spells cast by
 Chaotic creatures."""
-icon = "LawDomain"
+icon = "Lawful"
 source_name = "Cleric"
 
 [[row.group]]

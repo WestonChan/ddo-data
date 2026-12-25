@@ -4,6 +4,7 @@ The sun does not shine upon this blade, though it retains its predecessor's
 ability to lash out at nearby foes."""
 drop_location = "Catalyst Crafting, Turn in Sun Blade, its Abyssal Catalyst and 50 Abyssal Gems at the Strange Catalyst Forge"
 enhancement_bonus = 5
+icon = "Shortsword_18"
 item_category = "Weapon"
 item_type = "Shortsword"
 material = "Steel"
@@ -36,14 +37,6 @@ name = "Lawful Outsider Bane 3"
 
 [[effect]]
 name = "Taint of Evil"
-
-[[ddobuilder_correction]]
-kind = "item"
-field = "icon"
-upstream = "Shortsword_18"
-reason = "DDOBuilderV2's ItemImages folder has no Shortsword_18.png."
-url = "Output/DataFiles/ItemImages"
-read = "2026-10-07"
 
 [[socket]]
 slot = "red"

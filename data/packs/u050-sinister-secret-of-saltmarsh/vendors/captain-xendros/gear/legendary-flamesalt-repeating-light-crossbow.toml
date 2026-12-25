@@ -7,7 +7,7 @@ with a subtle magic, making it equivalent to Flametouched Iron, at the cost
 of some of the steel's natural durability."""
 drop_location = "Captain Xendros, Turn in 5 Legendary Quartermaster's Chits"
 enhancement_bonus = 15
-icon = "RepeatingLightCrossbow_6a"
+icon = "RepeatingHeavyCrossbow_6a"
 item_category = "Weapon"
 item_type = "Repeating Light Crossbow"
 material = "Flametouched Iron"

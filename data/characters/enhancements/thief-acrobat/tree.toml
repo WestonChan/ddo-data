@@ -78,7 +78,7 @@ cost_per_rank = [1]
 description = """
 +2% Maximum Dodge, and +2 Maximum Dexterity Bonus for light armor.
 You can pass through enemies when you tumble. +1 maximum Tumble charge."""
-icon = "TATumbler"
+icon = "TAKipUp"
 internal_name = "TACore3"
 min_spent = 10
 ranks = 1
@@ -177,7 +177,7 @@ description = """
 +2% Maximum Dodge, and +2 Maximum Dexterity Bonus for light armor.
 +20% Doublestrike while using staves. After tumbling, you gain a +2 Morale bonus
 to Strength and Dexterity for 12 seconds."""
-icon = "TACartwheelCharge"
+icon = "TAKipUp"
 internal_name = "TACore5"
 min_spent = 30
 ranks = 1
@@ -356,7 +356,7 @@ name = "Thief-Acrobat: Acrobat Staff Training I"
 arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = "+1 to hit and +2 damage with quarterstaves."
-icon = "TAAcrobatStaffTraining"
+icon = "HMHenshinStaffTraining"
 internal_name = "TAAcrobatStaffTrainingI"
 min_spent = 1
 ranks = 1
@@ -386,7 +386,7 @@ value = 1
 name = "Thief-Acrobat: Thief Acrobatics"
 cost_per_rank = [1]
 description = "+[1/2/3] Balance, Jump, and Tumble, +[5/10/15]% attack speed with quarterstaves."
-icon = "TAThiefAcrobatics"
+icon = "ASAcrobatic"
 internal_name = "TAThiefAcrobatics"
 min_spent = 1
 ranks = 3
@@ -519,7 +519,7 @@ req_type = "Enhancement"
 name = "Thief-Acrobat: Fast Movement"
 cost_per_rank = [2]
 description = "While wearing light or cloth armor you run 1% faster for each of your Rogue levels."
-icon = "TAFastMovement"
+icon = "SBFastMovement"
 internal_name = "TAFastMovement"
 min_spent = 1
 ranks = 1
@@ -747,7 +747,7 @@ description = """
 Activate to gain a 30% Action Boost bonus to attack speed for 20 seconds.
 (Cooldown: 30 seconds)"""
 duration_seconds = 20
-icon = "TAHasteBoost"
+icon = "KenseiHasteBoost"
 internal_name = "TAHasteBoost"
 is_clickie = true
 min_spent = 5
@@ -778,7 +778,7 @@ name = "Thief-Acrobat: Acrobat Staff Training III"
 arrows = ["ArrowUp"]
 cost_per_rank = [2]
 description = "+1 to hit and +2 damage with quarterstaves."
-icon = "TAAcrobatStaffTrainingIII"
+icon = "HMHenshinStaffTraining"
 internal_name = "TAAcrobatStaffTrainingIII"
 min_spent = 10
 ranks = 1

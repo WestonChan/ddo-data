@@ -1210,7 +1210,7 @@ req_type = "Enhancement"
 name = "Tainted Scholar: Spell Focus"
 cost_per_rank = [2]
 description = "Choose a spell focus."
-icon = "TSSpellFocus"
+icon = "AMPrimarySpellFocusEnchantment"
 internal_name = "TSSpellFocus"
 is_tier5 = true
 min_spent = 30
@@ -1231,7 +1231,7 @@ value = 12
 name = "Spell Focus: Conjuration"
 cost_per_rank = [2]
 description = "You gain +2 bonus to your spell DCs of the Conjuration spell school."
-icon = "TSSpellFocusConjuration"
+icon = "AMPrimarySpellFocusConjuration"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1244,7 +1244,7 @@ targets = ["Conjuration"]
 name = "Spell Focus: Enchantment"
 cost_per_rank = [2]
 description = "You gain +2 bonus to your spell DCs of the Enchantment spell school."
-icon = "TSSpellFocusEnchantment"
+icon = "AMPrimarySpellFocusEnchantment"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1257,7 +1257,7 @@ targets = ["Enchantment"]
 name = "Spell Focus: Evocation"
 cost_per_rank = [2]
 description = "You gain +2 bonus to your spell DCs of the Evocation spell school."
-icon = "TSSpellFocusEvocation"
+icon = "HalfElfImprovedDilettanteWizard"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1283,7 +1283,7 @@ targets = ["Illusion"]
 name = "Spell Focus: Transmutation"
 cost_per_rank = [2]
 description = "You gain +2 bonus to your spell DCs of the Transmutation spell school."
-icon = "TSSpellFocusTransmutation"
+icon = "AMPrimarySpellFocusTransmutation"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"

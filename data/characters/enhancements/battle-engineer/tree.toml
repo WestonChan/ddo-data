@@ -485,7 +485,7 @@ cost_per_rank = [2]
 description = """
 +1 to attack rolls with all crossbows. +1 to damage with all repeating crossbows,
 +2 to damage rolls with non-repeating crossbows when not dual shooting."""
-icon = "BECrossbowTraining"
+icon = "MechSharpshooter"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -679,7 +679,7 @@ value = 1
 name = "Battle Engineer: Item Defense"
 cost_per_rank = [1]
 description = "You have a [25/50/75]% chance to negate potential item wear."
-icon = "BEItemDefense"
+icon = "EKItemDefense"
 internal_name = "BEItemDefense"
 min_spent = 1
 ranks = 3
@@ -720,7 +720,7 @@ cost_per_rank = [2]
 description = """
 +1 to attack rolls with all crossbows. +1 to damage rolls with all repeating
 crossbows, +2 to damage rolls with non-repeating crossbows when not dual shooting."""
-icon = "BECrossbowTraining"
+icon = "MechSharpshooter"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -926,7 +926,7 @@ value = 2
 name = "Battle Engineer: Action Boost Selector"
 cost_per_rank = [2]
 description = "Choose between Action Boost: Attack and Action Boost: Power"
-icon = "BEDamageBoost"
+icon = "RavActionBoostMeleePower"
 internal_name = "BEActionBoostSelector"
 is_clickie = true
 min_spent = 5
@@ -963,7 +963,7 @@ cost_per_rank = [2]
 description = """
 Activate this ability to receive a 30% Action Boost attack speed bonus for 20 seconds.
 Cooldown: 30 seconds."""
-icon = "BEHasteBoost"
+icon = "KenseiHasteBoost"
 is_clickie = true
 
 [[enhancement]]
@@ -995,7 +995,7 @@ cost_per_rank = [2]
 description = """
 +1 to attack rolls with all crossbows. +1 to damage with all non-repeating
 crossbows when non dual shooting."""
-icon = "BECrossbowTraining"
+icon = "MechSharpshooter"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"
@@ -1295,7 +1295,7 @@ cost_per_rank = [2]
 description = """
 +1 to attack rolls with all crossbows. +1 to damage rolls with all repeating
 crossbows, +2 to damage rolls with non-repeating crossbows when not dual shooting."""
-icon = "BECrossbowTraining"
+icon = "MechSharpshooter"
 
 [[enhancement.selection.modifier]]
 amount_type = "Simple"

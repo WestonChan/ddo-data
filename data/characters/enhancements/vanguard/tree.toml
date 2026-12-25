@@ -241,7 +241,7 @@ y = 0
 amount_type = "Simple"
 amounts = [1]
 apply_as_item_effect = true
-bonus_type = "Competence"
+bonus_type = "Enhancement"
 effect_type = "Weapon_CriticalRange"
 extra_types = ["Weapon_CriticalMultiplier"]
 targets = [
@@ -805,7 +805,7 @@ cost_per_rank = [2]
 description = """
 +30 Action Boost bonus to Melee and Ranged Power for 20 seconds.
 Usable 5 times per rest. Cooldown: 30 seconds"""
-icon = "VanguardActionBoostMeleePower"
+icon = "RavActionBoostMeleePower"
 internal_name = "VanguardActionBoostMeleePower"
 is_clickie = true
 min_spent = 5
@@ -840,7 +840,7 @@ value = 2
 [[enhancement.stance]]
 name = "Vanguard: Power"
 description = "+30 Action Boost bonus to Melee and Ranged Power for 20 seconds"
-icon = "VanguardActionBoostMeleePower"
+icon = "RavActionBoostMeleePower"
 
 [[enhancement]]
 name = "Vanguard: Shield Specialization III"

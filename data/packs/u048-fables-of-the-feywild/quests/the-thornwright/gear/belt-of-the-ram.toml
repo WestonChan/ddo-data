@@ -1,7 +1,7 @@
 name = "Belt of the Ram"
 description = "No shepard is necessary to guide your path."
 drop_location = "The Thornwright, End chest"
-icon = "Belt_8"
+icon = "Belt_4c"
 item_category = "Clothing"
 material = "Leather"
 minimum_level = 5

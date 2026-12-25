@@ -54,7 +54,7 @@ req_type = "Stance"
 [[row]]
 name = "Two Handed Fighting"
 auto_controlled = true
-description = "You are fighting with a single weapon in both hands"
+description = "You are fighting with a single weapon in both hands or a Hand and a Half weapon."
 group_name = "Auto"
 icon = "TwoHandedFighting"
 

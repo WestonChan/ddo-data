@@ -1,0 +1,19 @@
+name = "Guide to Animal Handling"
+description = "+1 Enhancement bonus to Wild Empathy Charges."
+family = "VecnaUnleashed"
+icon = "HistoryBookYellow"
+min_level = 18
+
+[[citation]]
+url = "https://ddowiki.com/page/Category:Minimum_level_18_augments"
+read = "2026-12-25"
+note = "The category table and the screenshot https://images.ddowiki.com/Guide_to_Animal_Handling.png: minimum level 18, Yellow, +1 Enhancement bonus to Wild Empathy Charges."
+
+[[slot]]
+slot = "yellow"
+
+[[slot]]
+slot = "green"
+
+[[slot]]
+slot = "orange"

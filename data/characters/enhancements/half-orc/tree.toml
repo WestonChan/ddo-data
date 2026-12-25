@@ -165,7 +165,7 @@ name = "Half-Orc: Tharashk Dragonmark Focus"
 arrows = ["ArrowUp"]
 cost_per_rank = [1]
 description = "+[1/2/3] dragonmark use per day, +[1/2/3] Search"
-icon = "HalfOrcTharashkDragonmarkFocus"
+icon = "DragonmarkFocus1"
 internal_name = "HalfOrcTharashkDragonmarkFocus"
 min_spent = 1
 ranks = 3
@@ -223,7 +223,7 @@ targets = ["Sunder"]
 name = "Half-Orc: Brute Force"
 cost_per_rank = [2]
 description = "Your attacks or spells make enemies more likely to attack you."
-icon = "HalfOrcBruteForce"
+icon = "WarforgedBruteFighting"
 internal_name = "HalfOrcBruteForce"
 is_clickie = true
 min_spent = 1
@@ -237,7 +237,7 @@ cost_per_rank = [2]
 description = """
 Your damaging spells generate 75% more hate than they normally
 would, making enemies more likely to attack you."""
-icon = "HalfOrcBrutalSpellcasting"
+icon = "DragonbornBrutalSpellcasting"
 is_clickie = true
 
 [[enhancement.selection.modifier]]
@@ -255,7 +255,7 @@ name = "Brutal Spellcasting"
 description = """
 Activate this ability to cause your melee attacks to generate 75% more hate,
 making enemies more likely to attack you."""
-icon = "HalfOrcBrutalFighting"
+icon = "WarforgedBruteFighting"
 
 [[enhancement.selection]]
 name = "Brutal Fighting"
@@ -263,7 +263,7 @@ cost_per_rank = [2]
 description = """
 Activate this ability to cause your melee attacks to generate 75%
 more hate, making enemies more likely to attack you."""
-icon = "HalfOrcBrutalFighting"
+icon = "WarforgedBruteFighting"
 is_clickie = true
 
 [[enhancement.selection.modifier]]
@@ -281,7 +281,7 @@ name = "Brute Fighting"
 description = """
 Activate this ability to cause your melee attacks to generate 75% more hate,
 making enemies more likely to attack you."""
-icon = "HalfOrcBrutalFighting"
+icon = "WarforgedBruteFighting"
 
 [[enhancement]]
 name = "Half-Orc: Orcish Weapon Training I"
@@ -424,7 +424,7 @@ cost_per_rank = [2]
 description = """
 Half-Orcs keep fighting long after other races tire.
 You can use each of your action boosts [1/2/3] additional times per rest."""
-icon = "HalfOrcExtraActionBoost"
+icon = "BEExtraActionBoost"
 internal_name = "HalfOrcExtraActionBoost"
 min_spent = 5
 ranks = 3
@@ -606,7 +606,7 @@ cost_per_rank = [1]
 description = """
 Your Power Attack feat does [1/2/3] additional point(s) of bonus damage but
 also has an additional -[1/2/3] to your attack bonus."""
-icon = "HalfOrcImprovedPowerAttack"
+icon = "RavBarbarianPowerAttack"
 internal_name = "HalfOrcImprovedPowerAttack"
 is_clickie = true
 min_spent = 10

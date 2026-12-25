@@ -68,7 +68,7 @@ Your faith allows you to use your Wisdom bonus for to-hit and
 damage purposes with your deities' Favored Weapon if it is higher than your
 Strength bonus. This benefit only applies if your Favored Soul level is equal
 to or greater than half of your total Heroic Character level."""
-icon = "KnowledgeOfBattle"
+icon = "GraceOfBattle"
 source_name = "Favored Soul"
 
 [[row.group]]
