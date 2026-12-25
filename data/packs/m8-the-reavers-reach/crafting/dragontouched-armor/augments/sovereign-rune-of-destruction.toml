@@ -8,5 +8,13 @@ family = "Dragontouched_SovereignRune"
 icon = "DraconicRune"
 min_level = 16
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dragontouched_Armor"
+read = "2026-12-24"
+note = "The page types Destruction for melee weapon attacks only (typed, no screenshot of a finished armor). The screenshot https://images.ddowiki.com/Breastplate_of_Destruction.png prints our effect's name and sentence on another armor."
+
+[[effect]]
+name = "Destruction"
+
 [[slot]]
 slot = "crafting: sovereign rune"

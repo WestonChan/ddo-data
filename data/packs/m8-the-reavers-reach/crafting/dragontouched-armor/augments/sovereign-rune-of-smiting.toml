@@ -10,5 +10,23 @@ family = "Dragontouched_SovereignRune"
 icon = "DraconicRune"
 min_level = 16
 
+[[citation]]
+url = "https://ddowiki.com/page/Smiting"
+read = "2026-12-24"
+note = "The page says this rune and The Disciplinator share the older version of Smiting. The screenshot of The Disciplinator prints Smiting Weapons, for the melee and ranged weapons of the wearer."
+
+[[effect]]
+name = "Smiting Weapons"
+
+[[verification_request]]
+question = "Which name does a Dragontouched armor print for this rune, Smiting Weapons or Smiting?"
+assumed = "Smiting Weapons"
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The Dragontouched Armor page types Smiting, for melee or ranged attacks. The Disciplinator, which the Smiting page says has the same version, prints Smiting Weapons."
+url = "https://ddowiki.com/page/Item:Dragontouched_Armor"
+read = "2026-12-24"
+
 [[slot]]
 slot = "crafting: sovereign rune"

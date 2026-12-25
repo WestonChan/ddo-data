@@ -4,6 +4,14 @@ family = "Dragontouched_TempestRune"
 icon = "DraconicRune"
 min_level = 16
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dragontouched_Armor"
+read = "2026-12-24"
+note = "The page types the name and no tooltip (typed, no screenshot of a finished armor)."
+
+[[effect]]
+name = "True Seeing"
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [1]

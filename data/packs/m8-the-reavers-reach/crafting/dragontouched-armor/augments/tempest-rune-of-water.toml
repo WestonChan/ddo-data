@@ -8,5 +8,13 @@ family = "Dragontouched_TempestRune"
 icon = "DraconicRune"
 min_level = 16
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dragontouched_Armor"
+read = "2026-12-24"
+note = "The page types the enchantment and its tooltip (typed, no screenshot of a finished armor)."
+
+[[effect]]
+name = "Crushing Wave Guard"
+
 [[slot]]
 slot = "crafting: tempest rune"

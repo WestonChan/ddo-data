@@ -1,0 +1,8 @@
+name = "Lionheart"
+description_template = "The user of this item has a chance to gain the benefits of the Remove Fear spell when being hit in melee."
+verbose_name_template = "Lionheart"
+
+[[citation]]
+url = "https://ddowiki.com/page/Lionheart_(enchantment)"
+read = "2026-12-24"
+note = "The page prints this sentence, and the Dragontouched Armor page types the name (typed, no screenshot)."

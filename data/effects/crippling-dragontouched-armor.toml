@@ -1,0 +1,8 @@
+name = "Crippling (Dragontouched Armor)"
+description_template = "While wearing this item, any equipped melee weapon is infused with binding power so that when targets are critically hit their movement is slowed by half."
+verbose_name_template = "Crippling"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dragontouched_Armor"
+read = "2026-12-24"
+note = "The page types Crippling for melee weapon attacks only. The screenshot https://images.ddowiki.com/Chain_Shirt_of_Crippling.png prints the name on an armor, whose sentence speaks of the melee weapons of the wearer."

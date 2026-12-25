@@ -11,6 +11,7 @@ const LANDED_SYSTEMS: &[&str] = &[
     "thunder-forged",
     "green-steel-items",
     "dinosaur-bone-crafting",
+    "dragontouched-armor",
 ];
 
 enum MissingLine {
@@ -375,6 +376,10 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ("flamefang", &[("Good Aligned", None, None), ("Alchemical Fire Attunement", None, None)]),
         ("aspect-of-tar", &[("Legendary Ooze (Dinosaur Bone)", None, None)]),
         ("horn--relentless-fury", &[("Relentless Fury", None, None)]),
+        ("sovereign-rune-of-earth", &[("Earthgrab Guard", None, None)]),
+        ("sovereign-rune-of-crippling", &[("Crippling (Dragontouched Armor)", None, None)]),
+        ("sovereign-rune-of-destruction", &[("Destruction", None, None)]),
+        ("sovereign-rune-of-smiting", &[("Smiting Weapons", None, None)]),
         (
             "bronzescale",
             &[
@@ -571,7 +576,7 @@ fn an_augment_widens_the_unconsciousness_range_by_a_positive_amount() {
 #[test]
 fn a_systems_own_strength_prints_the_name_the_game_gives_it() {
     let db = read_only_authored_database();
-    for qualifier in ["Legendary Green Steel", "Dinosaur Bone"] {
+    for qualifier in ["Legendary Green Steel", "Dinosaur Bone", "Dragontouched Armor"] {
         let effects = db
             .prepare("SELECT name, verbose_name_template FROM effects WHERE name LIKE '% (' || ?1 || ')' ORDER BY name")
             .unwrap()
