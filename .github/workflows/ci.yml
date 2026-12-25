@@ -76,8 +76,7 @@ jobs:
         run: cargo run --release -p ddo-etl -- build --data data --out target/data-source.db
       - name: Validate the database and the served data
         run: |
-          cargo run --release -q -p xtask -- check-db target/data-source.db \
-            --allow-empty-table crafting_recipe_group_effects
+          cargo run --release -q -p xtask -- check-db target/data-source.db
           cargo run --release -q -p xtask -- trim-db --db target/data-source.db --out target/trimmed.db
           cargo run --release -q -p xtask -- validate-api --db target/trimmed.db --all-details
           cargo run --release -q -p xtask -- wiki-tooltips --db target/data-source.db
