@@ -224,7 +224,7 @@ fn compare_lines(
         if golden["tooltip_is_standard"].is_string() {
             bail!("{owner_name}: tooltip_is_standard must be a boolean, not {:?}", golden["tooltip_is_standard"]);
         }
-        if !matches!(golden["kind"].as_str(), Some("enchantment" | "set_tier_line"))
+        if !matches!(golden["kind"].as_str(), Some("enchantment" | "set_tier_line" | "sub_effect"))
             || golden["wiki_text"].is_null()
             || golden["ours_line"].is_null()
         {
@@ -516,6 +516,36 @@ mod tests {
             wiki_label("DR 30/Adamantine", &json!({"ours": "DR", "ours_line": {"type": null}})),
             "DR 30/Adamantine"
         );
+    }
+
+    #[test]
+    fn sub_effect_line_reports_a_planted_description_difference() {
+        let golden = json!([{
+            "kind": "sub_effect",
+            "wiki_text": "Kos-zik, The Air-Change",
+            "wiki_tooltip": "+10 Insight Bonus to Jump.",
+            "tooltip_is_standard": true,
+            "ours": "Kos-zik, The Air-Change",
+            "ours_line": {"index": 0}
+        }]);
+        let comparison_with = |description: &str| {
+            let served = json!([{
+                "name": "Kos-zik, The Air-Change",
+                "verbose_name": "Kos-zik, The Air-Change",
+                "description": description
+            }]);
+            let mut comparison = TooltipComparison::default();
+            compare_lines("Probe", &golden, &served, &mut comparison, false, None).unwrap();
+            comparison
+        };
+
+        let matching = comparison_with("+10 Insight Bonus to Jump.");
+        assert_eq!(matching.matched_lines, 1);
+        assert!(matching.unrecorded.is_empty(), "{:?}", matching.unrecorded);
+
+        let planted = comparison_with("+20 Insight Bonus to Jump.");
+        assert_eq!(planted.unrecorded.len(), 1);
+        assert!(planted.unrecorded[0].contains("description: expected"), "{:?}", planted.unrecorded);
     }
 
     #[test]
