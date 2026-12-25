@@ -2,7 +2,7 @@
 
 ## Maetrim's Build 2.0.0.88 and its wiki review (2026-12-25)
 
-This imports DDOBuilderV2 `61ae5900` (Build 2.0.0.88) and settles it against the wiki (WestonChan/ddo-data#169). The schema does not change. Against the previous dataset there are 1307 table differences and 387 response differences. Detail responses: 16,420 paired, 14 removed, 44 added, none failed.
+This imports DDOBuilderV2 `61ae5900` (Build 2.0.0.88) and settles it against the wiki (WestonChan/ddo-data#169). The schema does not change. Against the previous dataset there are 1311 table differences and 387 response differences. Detail responses: 16,420 paired, 14 removed, 44 added, none failed.
 
 **What a consumer has to handle:**
 
