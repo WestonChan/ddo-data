@@ -4,5 +4,13 @@ family = "Other"
 icon = "Mania"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Insanity"
+read = "2026-12-24"
+note = "The page types the name and the tooltip (typed, no screenshot)."
+
+[[effect]]
+name = "Melodic Guard"
+
 [[slot]]
 slot = "crafting: trace of madness"

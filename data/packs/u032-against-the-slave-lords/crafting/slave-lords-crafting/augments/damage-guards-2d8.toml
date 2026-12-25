@@ -4,5 +4,15 @@ family = "Slavelords_Heroic"
 icon = "SlavelordsSuffix"
 min_level = 8
 
+[[verification_request]]
+question = "Which guards does this choice stand for, and how does an item print each one?"
+assumed = "No line is served."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The table has one row for the group, Damage Guards (don't stack with each other) +2d8, and names no guard and no damage type."
+url = "https://ddowiki.com/page/Slave_Lords_Crafting"
+read = "2026-12-24"
+
 [[slot]]
 slot = "crafting: slavelords suffix"

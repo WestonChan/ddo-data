@@ -1,0 +1,8 @@
+name = "Hysteria"
+description_template = "When being hit there is a chance for the opponent to have Bestow Curse cast on them."
+verbose_name_template = "Hysteria"
+
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Insanity"
+read = "2026-12-24"
+note = 'The page types the name with "guard proc: Bestow Curse" (typed, no screenshot).'

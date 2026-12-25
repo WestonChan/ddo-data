@@ -4,12 +4,32 @@ family = "Slavelords_Heroic"
 icon = "SlavelordsSuffix"
 min_level = 8
 
+[[citation]]
+url = "https://ddowiki.com/page/Slave_Lords_Crafting"
+read = "2026-12-24"
+note = "The table types Seeker +5 and no bonus type (typed, no screenshot). The type is DDOBuilder's."
+
+[[effect]]
+name = "Seeker"
+bonus_type = "Competence"
+value = 5
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [5]
 bonus_type = "Competence"
 effect_type = "Weapon_DamageCritical"
 targets = ["All"]
+
+[[verification_request]]
+question = "Is Seeker +5 a Competence or an Enhancement bonus?"
+assumed = "Competence"
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The page says regular Seeker is an Enhancement bonus to confirming critical hits and to critical damage, and names Slave Lords Crafting as a source of +5."
+url = "https://ddowiki.com/page/Seeker"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: slavelords suffix"

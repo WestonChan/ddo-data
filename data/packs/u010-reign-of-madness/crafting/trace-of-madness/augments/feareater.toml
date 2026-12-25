@@ -1,13 +1,42 @@
 name = "Feareater"
 description = """
-Upgrade an item to provide a Sovereign Nightmares.
+Drag this augment into a slot to upgrade an item to provide a Sovereign Nightmares effect.
 On Vorpal Hit: If your target has below 5,000 Hit Points, a burst of pure terror
 emanates from this weapon, snuffing out its life as if it were the subject of a
 Phantasmal Killer spell. If your target has above 5,000 Hit Points, they instead
 take significant Force damage."""
 family = "Other"
 icon = "PurpleAugment"
-min_level = 30
+min_level = 28
+
+[[citation]]
+url = "https://images.ddowiki.com/Feareater.png"
+read = "2026-12-24"
+note = "The screenshot prints the enchantment and its sentence."
+
+[[effect]]
+name = "Sovereign Nightmares"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = """
+Upgrade an item to provide a Sovereign Nightmares.
+On Vorpal Hit: If your target has below 5,000 Hit Points, a burst of pure terror
+emanates from this weapon, snuffing out its life as if it were the subject of a
+Phantasmal Killer spell. If your target has above 5,000 Hit Points, they instead
+take significant Force damage."""
+reason = "The augment's screenshot prints this sentence for Sovereign Nightmares."
+url = "https://images.ddowiki.com/Feareater.png"
+read = "2026-12-24"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "min_level"
+upstream = 30
+reason = "The augment's screenshot prints minimum level 28."
+url = "https://images.ddowiki.com/Feareater.png"
+read = "2026-12-24"
 
 [[slot]]
 slot = "purple"

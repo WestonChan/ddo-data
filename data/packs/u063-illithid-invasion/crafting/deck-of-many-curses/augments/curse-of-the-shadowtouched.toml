@@ -4,6 +4,14 @@ family = "DeckOfManyCurses"
 icon = "DeckOfCurses"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-24"
+note = "The table types the name (typed, no screenshot of a cursed item)."
+
+[[effect]]
+name = "Deathblock"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

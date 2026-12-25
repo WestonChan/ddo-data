@@ -1,0 +1,8 @@
+name = "Solipsism"
+description_template = "On Hit: There is a chance for the target to be Dazed for 6 seconds."
+verbose_name_template = "Solipsism"
+
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Insanity"
+read = "2026-12-24"
+note = 'The page types the name with "attack proc: Dazed for 6 seconds" (typed, no screenshot).'

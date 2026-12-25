@@ -4,10 +4,19 @@ family = "DeckOfManyCurses"
 icon = "DeckOfCurses"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-24"
+note = "The table types Water Breathing (typed, no screenshot of a cursed item). It is matched to Underwater Action by what that effect says it does."
+
 [[effect]]
 name = "Swim"
 bonus_type = "Fortune"
 value = 2
+
+[[effect]]
+name = "Underwater Action"
+alias = "Water Breathing"
 
 [[modifier]]
 amount_type = "Simple"
@@ -22,6 +31,16 @@ amount_type = "NotNeeded"
 bonus_type = "Stacking"
 effect_type = "Immunity"
 targets = ["Drowning"]
+
+[[verification_request]]
+question = "Is the Water Breathing of a cursed item the enchantment items print as Underwater Action?"
+assumed = "Yes, under a second name."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The table types Water Breathing and no sentence. Our Underwater Action lets the wearer breathe water as if it were air. No source shows that the two are one enchantment."
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: deck curse"

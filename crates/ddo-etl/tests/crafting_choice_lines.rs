@@ -12,6 +12,11 @@ const LANDED_SYSTEMS: &[&str] = &[
     "green-steel-items",
     "dinosaur-bone-crafting",
     "dragontouched-armor",
+    "deck-of-many-curses",
+    "trace-of-madness",
+    "incredible-potential",
+    "slave-lords-crafting",
+    "lost-purpose",
 ];
 
 enum MissingLine {
@@ -27,6 +32,26 @@ struct ChoicesWithoutLine {
 }
 
 const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
+    ChoicesWithoutLine {
+        reason: "its page types a sentence and no enchantment name, and no cursed item is pictured",
+        missing_line: MissingLine::AwaitsVerificationRequest,
+        choices: &[
+            "augment curse-of-major-masterworks",
+            "augment curse-of-minor-masterworks",
+            "augment curse-of-the-sentients-meal",
+            "augment curse-of-the-unbreakable",
+        ],
+    },
+    ChoicesWithoutLine {
+        reason: "it stands for a group of guards, and its page names none of them",
+        missing_line: MissingLine::AwaitsVerificationRequest,
+        choices: &["augment damage-guards-2d8", "augment damage-guards-8d8"],
+    },
+    ChoicesWithoutLine {
+        reason: "it clears the pick",
+        missing_line: MissingLine::IsFinal,
+        choices: &["augment no-augment"],
+    },
     ChoicesWithoutLine {
         reason: "no source prints a line for the legendary metal, and the metal's own effect names no damage reduction",
         missing_line: MissingLine::AwaitsVerificationRequest,
@@ -380,6 +405,23 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ("sovereign-rune-of-crippling", &[("Crippling (Dragontouched Armor)", None, None)]),
         ("sovereign-rune-of-destruction", &[("Destruction", None, None)]),
         ("sovereign-rune-of-smiting", &[("Smiting Weapons", None, None)]),
+        ("curse-of-major-prowess", &[("Attack and Damage", Some("Fortune"), Some(2))]),
+        (
+            "curse-of-divine-fortune",
+            &[
+                ("Favored Weapon", None, None),
+                ("Physical Resistance Rating", Some("Fortune"), Some(4)),
+                ("Cold, Electric and Acid Absorption", Some("Fortune"), Some(1)),
+                ("Spell Save", Some("Fortune"), Some(1)),
+            ],
+        ),
+        ("curse-of-minor-breath", &[("Breath Weapon Spell Focus", Some("Fortune"), Some(1))]),
+        ("curse-of-the-depths", &[("Swim", Some("Fortune"), Some(2)), ("Water Breathing", None, None)]),
+        ("hysteria", &[("Hysteria", None, None)]),
+        ("dismagicka", &[("Improved Shattermantle", None, None)]),
+        ("unholy-burst", &[("Unholy Burst", None, None)]),
+        ("tendon-slice-4", &[("Tendon Slice", None, Some(4))]),
+        ("seeker-5", &[("Seeker", Some("Competence"), Some(5))]),
         (
             "bronzescale",
             &[
@@ -425,6 +467,11 @@ const LINES_TYPED_FROM_A_RAW_AMOUNT: &[(&str, &str, &str)] = &[
     ("martial--6-enhancement-bonus-acid-torrent-red-augment-slot", "Enhancement Bonus", "Weapon_Enchantment"),
     ("martial--6-enhancement-bonus-electric-storm-red-augment-slot", "Enhancement Bonus", "Weapon_Enchantment"),
     ("martial--6-enhancement-bonus-freezing-gale-red-augment-slot", "Enhancement Bonus", "Weapon_Enchantment"),
+    ("curse-of-minor-prowess", "Attack and Damage", "Weapon_AttackAndDamage"),
+    ("curse-of-major-prowess", "Attack and Damage", "Weapon_AttackAndDamage"),
+    ("curse-of-minor-breath", "Breath Weapon Spell Focus", "TacticalDC"),
+    ("curse-of-major-breath", "Breath Weapon Spell Focus", "TacticalDC"),
+    ("seeker-5", "Seeker", "Weapon_DamageCritical"),
 ];
 
 fn lines_differing_from_their_raw_amount(db: &Connection) -> Vec<String> {

@@ -4,6 +4,16 @@ family = "DeckOfManyCurses"
 icon = "DeckOfCurses"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-24"
+note = "The table types +1 Fortune Bonus to Attack and Damage (typed, no screenshot of a cursed item)."
+
+[[effect]]
+name = "Attack and Damage"
+bonus_type = "Fortune"
+value = 1
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [1]

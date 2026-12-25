@@ -1,0 +1,8 @@
+name = "Paranoia"
+description_template = "On Hit: There is a chance to generate half threat for 15 seconds."
+verbose_name_template = "Paranoia"
+
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Insanity"
+read = "2026-12-24"
+note = 'The page types the name with "attack proc: half threat for 15 seconds" (typed, no screenshot).'

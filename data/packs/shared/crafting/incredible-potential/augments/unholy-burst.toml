@@ -9,6 +9,14 @@ family = "IncrediblePotential"
 icon = "Upgrade"
 min_level = 18
 
+[[citation]]
+url = "https://ddowiki.com/page/Incredible_Potential"
+read = "2026-12-24"
+note = "The page types the name and the tooltip with these dice (typed, no screenshot of a finished ring)."
+
+[[effect]]
+name = "Unholy Burst"
+
 [[modifier]]
 amount_type = "Dice"
 bonus_type = "Equipment"

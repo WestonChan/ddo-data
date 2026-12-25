@@ -1,10 +1,29 @@
 name = "Tendon Slice +10"
 description = """
 Legendary enhancement bonus to Tendon Slice
-On Hit: 10% chance to slow target's movement speed by 50% for 10 seconds."""
+On Hit: 6% chance to slow target's movement by 50% for 10 seconds."""
 family = "Slavelords_Legendary"
 icon = "SlavelordsExtra"
 min_level = 28
+
+[[citation]]
+url = "https://ddowiki.com/page/Slave_Lords_Crafting"
+read = "2026-12-24"
+note = "The table types Tendon Slice +10 (typed, no screenshot)."
+
+[[effect]]
+name = "Tendon Slice"
+value = 10
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = """
+Legendary enhancement bonus to Tendon Slice
+On Hit: 10% chance to slow target's movement speed by 50% for 10 seconds."""
+reason = """The screenshot of Legendary Bottle o' Rum prints "Tendon Slice 11: On Hit: 6% chance to slow target's movement by 50% for 11 seconds", so the number is the seconds and the chance is fixed."""
+url = "https://images.ddowiki.com/Legendary_Bottle_o%27_Rum.png"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: legendary slavelords extra"

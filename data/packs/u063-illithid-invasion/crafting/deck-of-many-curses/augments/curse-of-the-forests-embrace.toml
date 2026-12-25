@@ -4,6 +4,15 @@ family = "DeckOfManyCurses"
 icon = "DeckOfCurses"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-24"
+note = "The table types Fear Immunity and Cosmetic Fireflies (typed, no screenshot of a cursed item). The fireflies are a look and no enchantment."
+
+[[effect]]
+name = "Immunity to Fear"
+alias = "Fear Immunity"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

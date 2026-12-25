@@ -1,3 +1,7 @@
 name = "Underwater Action"
 description_template = "This item grants the wearer the ability to breathe water as if it were air."
 verbose_name_template = "Underwater Action"
+
+[[alias]]
+name = "Water Breathing"
+verbose_name_template = "Water Breathing"

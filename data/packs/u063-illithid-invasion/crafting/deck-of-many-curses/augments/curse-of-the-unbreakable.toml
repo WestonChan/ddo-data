@@ -4,5 +4,15 @@ family = "DeckOfManyCurses"
 icon = "DeckOfCurses"
 min_level = 1
 
+[[verification_request]]
+question = "Which line does a cursed item print for this curse?"
+assumed = "No line is served."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The table types a sentence and no enchantment name: This item is now immune to item damage."
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-24"
+
 [[slot]]
 slot = "crafting: deck curse"

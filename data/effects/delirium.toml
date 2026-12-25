@@ -1,0 +1,8 @@
+name = "Delirium"
+description_template = "When being hit there is a chance to gain Displacement for 15 seconds."
+verbose_name_template = "Delirium"
+
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Insanity"
+read = "2026-12-24"
+note = 'The page types the name with "guard proc: Displacement for 15 seconds" (typed, no screenshot).'
