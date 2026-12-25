@@ -1,0 +1,20 @@
+name = "Greater Evil Guard"
+description_template = "When Hit in Melee: Deals 1 to 8 Evil damage to your attacker."
+verbose_name_template = "Greater Evil Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Evil_Guard"
+read = "2026-12-24"
+note = "The Devastation altar table types the name (typed, no screenshot). The Evil Guard page gives 1 to 8 evil damage to the plain name, made at this altar."
+
+[[verification_request]]
+kind = "effect"
+field = "verbose_name_template"
+question = "Which name does a finished Green Steel accessory print for this guard, Greater Evil Guard or Evil Guard?"
+assumed = "Greater Evil Guard"
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The page gives 1 to 8 evil damage to plain Evil Guard and says it is made at the Altar of Devastation, whose own table types Greater Evil Guard."
+url = "https://ddowiki.com/page/Evil_Guard"
+read = "2026-12-24"

@@ -3,11 +3,29 @@ adds_augment = """
 Accessory Aspect I
 Accessory Devastation"""
 description = """
-50% chance to do 1d4 Evil damage on being hit
+1d6 Evil damage on being hit
 Negative:Dominion:Material"""
 family = "Greensteel_Heroic"
 icon = "ShardOfGreatPower"
 min_level = 11
+
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Subjugation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types the guard (typed, no screenshot)."
+
+[[effect]]
+name = "Lesser Evil Guard"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = """
+50% chance to do 1d4 Evil damage on being hit
+Negative:Dominion:Material"""
+reason = "The Evil Guard page gives Lesser 1 to 6 evil damage with no chance (typed, no screenshot). His text repeats the Minor guard."
+url = "https://ddowiki.com/page/Evil_Guard"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: accessory subjugation"

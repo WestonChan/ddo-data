@@ -1,3 +1,7 @@
 name = "Immunity to Fear"
 description_template = "The wearer of this item is immune to all fear effects."
 verbose_name_template = "Immunity to Fear"
+
+[[alias]]
+name = "Fear Immunity"
+verbose_name_template = "Fear Immunity"

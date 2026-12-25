@@ -1,0 +1,20 @@
+name = "Greater Acid Guard"
+description_template = "When Hit in Melee: Deals 1 to 8 Acid damage to your attacker."
+verbose_name_template = "Greater Acid Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Elemental_guard"
+read = "2026-12-24"
+note = "The Devastation altar table types the name (typed, no screenshot). The Elemental guard page gives 1d8 to the name without a prefix."
+
+[[verification_request]]
+kind = "effect"
+field = "verbose_name_template"
+question = "Which name does a finished Green Steel accessory print for this guard, Greater Acid Guard or Acid Guard?"
+assumed = "Greater Acid Guard"
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The page gives 1d8 damage to a guard without a prefix and lists no Greater one. The Devastation altar table types Greater Acid Guard."
+url = "https://ddowiki.com/page/Elemental_guard"
+read = "2026-12-24"

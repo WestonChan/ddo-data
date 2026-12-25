@@ -1,0 +1,8 @@
+name = "Minor Fire Guard"
+description_template = "When Hit in Melee: 50% chance to deal 1 to 4 Fire damage to your attacker."
+verbose_name_template = "Minor Fire Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Elemental_guard"
+read = "2026-12-24"
+note = "The Invasion altar table types the name (typed, no screenshot). The Elemental guard page gives a 50% chance of 1d4."

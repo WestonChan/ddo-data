@@ -1,0 +1,8 @@
+name = "Lesser Evil Guard"
+description_template = "When Hit in Melee: Deals 1 to 6 Evil damage to your attacker."
+verbose_name_template = "Lesser Evil Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Evil_Guard"
+read = "2026-12-24"
+note = "The Subjugation altar table types the name (typed, no screenshot). The Evil Guard page gives Lesser 1 to 6 evil damage."

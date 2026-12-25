@@ -6,6 +6,14 @@ family = "Greensteel_Heroic"
 icon = "ShardOfSupremePower"
 min_level = 11
 
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types the name (typed, no screenshot). The Deathblock page says only the numbered versions also reduce negative energy damage."
+
+[[effect]]
+name = "Deathblock"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

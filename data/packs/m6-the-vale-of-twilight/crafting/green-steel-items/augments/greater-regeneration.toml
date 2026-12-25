@@ -1,11 +1,29 @@
 name = "Greater Regeneration"
 adds_augment = "Accessory Aspect II"
 description = """
-Improved Regeneration: Causes the wearer to regenerate 2 hit point every 30 seconds using positive energy.
+Greater Regeneration: Causes the wearer to regenerate 2 hit point every 30 seconds using positive energy.
 Positive:Opposition:Material"""
 family = "Greensteel_Heroic"
 icon = "ShardOfSupremePower"
 min_level = 11
+
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types the name, and the Regeneration page has our sentence for it (typed, no screenshot)."
+
+[[effect]]
+name = "Greater Regeneration"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = """
+Improved Regeneration: Causes the wearer to regenerate 2 hit point every 30 seconds using positive energy.
+Positive:Opposition:Material"""
+reason = "The Altar of Devastation table types this choice Greater Regeneration, and the Regeneration page gives that name 2 hit points every 30 seconds (typed, no screenshot). Improved Regeneration is the tier 2 choice."
+url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: accessory devastation"

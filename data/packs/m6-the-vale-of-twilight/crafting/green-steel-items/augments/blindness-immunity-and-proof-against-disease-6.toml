@@ -7,6 +7,14 @@ family = "Greensteel_Heroic"
 icon = "ShardOfPower"
 min_level = 11
 
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Invasion_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types Blindness Immunity (typed, no screenshot)."
+
+[[effect]]
+name = "Blindness Immunity"
+
 [[effect]]
 name = "Disease Save"
 bonus_type = "Resistance"

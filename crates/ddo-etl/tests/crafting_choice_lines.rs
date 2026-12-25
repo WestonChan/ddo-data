@@ -320,6 +320,14 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ("dragons-edge", &[("Fortification Bypass", Some("Enhancement"), Some(35)), ("Dragon's Edge", None, None)]),
         ("3rd-degree-burns", &[("3rd Degree Burns", None, None)]),
         ("shadow-guardian-dr-30-epic-dr-60-epic-while-below-75-health", &[("Shadow Guardian", None, None)]),
+        ("minor-fire-guard", &[("Minor Fire Guard", None, None)]),
+        ("lesser-fire-guard", &[("Lesser Fire Guard", None, None)]),
+        ("greater-fire-guard", &[("Greater Fire Guard", None, None)]),
+        ("lesser-regeneration", &[("Lesser Regeneration", None, None)]),
+        (
+            "fear-immunity-and-proof-against-poison-6",
+            &[("Fear Immunity", None, None), ("Poison Save", Some("Exceptional"), Some(6))],
+        ),
     ];
     for (slug, expected) in expected_lines {
         let expected = expected

@@ -1,0 +1,8 @@
+name = "Minor Evil Guard"
+description_template = "When Hit in Melee: 50% chance to deal 1 to 4 Evil damage to your attacker."
+verbose_name_template = "Minor Evil Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Invasion_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The Invasion altar table types the name (typed, no screenshot). The Evil Guard page has no Minor entry, so the strength is DDOBuilder's, a 50% chance of 1d4."

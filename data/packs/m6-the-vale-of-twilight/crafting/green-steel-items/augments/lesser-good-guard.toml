@@ -9,5 +9,13 @@ family = "Greensteel_Heroic"
 icon = "ShardOfGreatPower"
 min_level = 11
 
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Subjugation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types the guard (typed, no screenshot)."
+
+[[effect]]
+name = "Lesser Good Guard"
+
 [[slot]]
 slot = "crafting: accessory subjugation"

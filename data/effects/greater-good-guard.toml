@@ -1,0 +1,20 @@
+name = "Greater Good Guard"
+description_template = "When Hit in Melee: Deals 1 to 8 Good damage to your attacker."
+verbose_name_template = "Greater Good Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The Devastation altar table types the name (typed, no screenshot). The wiki has no page for Good Guard, so the strength is DDOBuilder's, 1d8."
+
+[[verification_request]]
+kind = "effect"
+field = "verbose_name_template"
+question = "Which name does a finished Green Steel accessory print for this guard, Greater Good Guard or Good Guard?"
+assumed = "Greater Good Guard"
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The altar table types Greater Good Guard. The wiki's Elemental guard page gives this strength to a guard without a prefix, and there is no page for Good Guard."
+url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"

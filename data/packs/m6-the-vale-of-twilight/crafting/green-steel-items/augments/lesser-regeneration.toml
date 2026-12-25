@@ -7,5 +7,23 @@ family = "Greensteel_Heroic"
 icon = "ShardOfPower"
 min_level = 11
 
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Invasion_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types the name (typed, no screenshot)."
+
+[[effect]]
+name = "Lesser Regeneration"
+
+[[verification_request]]
+question = "At what rate does Lesser Regeneration heal?"
+assumed = "1 hit point a minute"
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The page lists Greater, Improved and plain Regeneration, and gives 1 hit point a minute to the plain one. It has no Lesser entry."
+url = "https://ddowiki.com/page/Regeneration"
+read = "2026-12-24"
+
 [[slot]]
 slot = "crafting: accessory invasion"

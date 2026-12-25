@@ -3,11 +3,29 @@ adds_augment = """
 Accessory Aspect I
 Accessory Devastation"""
 description = """
-50% chance to do 1d4 Acid damage on being hit
+1d4 Acid damage on being hit
 Earth:Dominion:Material"""
 family = "Greensteel_Heroic"
 icon = "ShardOfGreatPower"
 min_level = 11
+
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Subjugation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types the guard (typed, no screenshot)."
+
+[[effect]]
+name = "Lesser Acid Guard"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = """
+50% chance to do 1d4 Acid damage on being hit
+Earth:Dominion:Material"""
+reason = "The Elemental guard page gives Lesser 1d4 damage with no chance (typed, no screenshot). His text repeats the Minor guard."
+url = "https://ddowiki.com/page/Elemental_guard"
+read = "2026-12-24"
 
 [[slot]]
 slot = "crafting: accessory subjugation"
