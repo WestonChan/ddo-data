@@ -3127,7 +3127,13 @@ fn cited_cannith_challenge_corrections_use_their_own_pack_and_patron() {
             "\"Secrets of the Artificers\"",
             "\"Vaults of the Artificers\"",
         );
-    let (db, report) = built_db_with(&[("cannith.toml", &corrections)]).unwrap();
+    let ours = fixture::database(|_| {});
+    let wiki = WikiOverrides {
+        adventure_packs: WikiOverrides::from_database(&ours).unwrap().adventure_packs,
+        ..WikiOverrides::default()
+    };
+    let (db, report) =
+        built_db_with_wiki(&wiki, &validated_corrections(&[("cannith.toml", &corrections)]).unwrap()).unwrap();
     assert_eq!(report.correction_applied_count, 4);
     for name in ["Extraplanar Mining - Epic The Dragon's Hoard", "Dr. Rushmore's Mansion - Moving Targets - EPIC"] {
         let (pack, patron): (String, String) = db

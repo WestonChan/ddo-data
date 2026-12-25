@@ -7,12 +7,12 @@ use super::items::{ArmorStatsRow, ItemRow, WeaponStatsRow};
 use super::{BuildReport, ProbableDuplicateWikiEntry, SupersededWikiEntry, TableWriter};
 use crate::problems::{record_owner_problems, record_problem, reject_problems};
 use crate::wiki::{
-    CraftingRecipe, CraftingSystem, ListedDrop, WikiAugment, WikiBonus, WikiItem, WikiItemEffect, WikiOverrides,
-    WikiQuest,
+    CraftingRecipe, CraftingSystem, ListedDrop, WikiAdventurePack, WikiAugment, WikiBonus, WikiItem, WikiItemEffect,
+    WikiOverrides, WikiQuest,
 };
 use anyhow::{bail, ensure, Context, Result};
 use ddo_model::enums::{CostLineKind, LootType, Provenance};
-use rusqlite::{params, Transaction};
+use rusqlite::{params, OptionalExtension, Transaction};
 use std::collections::{HashMap, HashSet};
 
 pub(super) const UNFIT_WIKI_FACTS: &str = "wiki facts that do not fit";
@@ -183,6 +183,42 @@ fn insert_wiki_item_rules(
     Ok(())
 }
 
+pub(super) fn write_wiki_adventure_packs(
+    transaction: &Transaction,
+    references: &OverlayReferences,
+    wiki_adventure_packs: &[WikiAdventurePack],
+    report: &mut BuildReport,
+) -> Result<()> {
+    let mut problems = Vec::new();
+    for WikiAdventurePack { name, file_name } in wiki_adventure_packs {
+        if references.id(transaction, "adventure_packs", name)?.is_some() {
+            report
+                .superseded_wiki_adventure_packs
+                .push(SupersededWikiEntry { name: name.clone(), file_name: file_name.clone() });
+            continue;
+        }
+        let inserted = insert_wiki_adventure_pack(transaction, name)
+            .with_context(|| format!("wiki {file_name} adventure pack {name:?}"));
+        record_problem(&mut problems, inserted);
+    }
+    reject_problems(UNFIT_WIKI_FACTS, &problems)
+}
+
+fn insert_wiki_adventure_pack(transaction: &Transaction, name: &str) -> Result<()> {
+    let slug = crate::tree::xml_entity_slug("adventure_packs", name, None);
+    let maetrim_name: Option<String> = transaction
+        .query_row("SELECT name FROM adventure_packs WHERE slug = ?1", [&slug], |row| row.get(0))
+        .optional()?;
+    if let Some(maetrim_name) = maetrim_name {
+        bail!("Maetrim's files hold this pack as {maetrim_name:?}, and both names give the slug {slug:?}; rename ours to his spelling");
+    }
+    transaction.execute(
+        "INSERT INTO adventure_packs (id, slug, name) VALUES (?1, ?2, ?3)",
+        params![crate::tree::xml_overlay_id("adventure_packs", &slug)?, slug, name],
+    )?;
+    Ok(())
+}
+
 pub(super) fn write_wiki_quests(
     transaction: &Transaction,
     references: &OverlayReferences,
@@ -231,11 +267,7 @@ pub(super) fn write_wiki_quests(
 
 fn insert_wiki_quest(transaction: &Transaction, references: &OverlayReferences, wiki_quest: &WikiQuest) -> Result<()> {
     let pack_name = wiki_quest.pack.as_deref().expect("validated pack");
-    let pack_id = references.id(transaction, "adventure_packs", pack_name)?.with_context(|| {
-        format!(
-            "pack {pack_name:?} is not an adventure pack in Maetrim's Quests.xml or Challenges.xml; use his spelling"
-        )
-    })?;
+    let pack_id = references.adventure_pack_id(transaction, pack_name)?;
     let patron_id = match &wiki_quest.patron {
         Some(patron_name) => Some(references.id(transaction, "patrons", patron_name)?.with_context(|| {
             format!("patron {patron_name:?} is not a patron in Maetrim's Patrons.xml; use his spelling")
@@ -304,14 +336,7 @@ fn insert_crafting_system_contents(
     problems: &mut Vec<String>,
 ) -> Result<()> {
     let pack_id = match &crafting_system.pack {
-        Some(pack_name) => {
-            let pack_id = references.id(transaction, "adventure_packs", pack_name)?.with_context(|| {
-            format!(
-                "pack {pack_name:?} is not an adventure pack in Maetrim's Quests.xml or Challenges.xml; use his spelling"
-            )
-        });
-            record_problem(problems, pack_id)
-        }
+        Some(pack_name) => record_problem(problems, references.adventure_pack_id(transaction, pack_name)),
         None => None,
     };
     for family in &crafting_system.families {
@@ -783,6 +808,12 @@ impl OverlayReferences {
 
     pub(super) fn id(&self, transaction: &Transaction, table: &str, name: &str) -> Result<Option<i64>> {
         Ok(self.ids(transaction, table, name, None)?.first().copied())
+    }
+
+    pub(super) fn adventure_pack_id(&self, transaction: &Transaction, name: &str) -> Result<i64> {
+        self.id(transaction, "adventure_packs", name)?.with_context(|| {
+            format!("pack {name:?} is not an adventure pack in Maetrim's Quests.xml or Challenges.xml, nor one only our data files have; use his spelling")
+        })
     }
 }
 

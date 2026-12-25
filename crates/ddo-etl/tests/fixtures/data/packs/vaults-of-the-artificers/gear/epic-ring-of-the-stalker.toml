@@ -53,5 +53,7 @@ slot = "upgrade: tier 3 (test upgrade altar)"
 set = "Epic Ring of the Stalker"
 
 [[source]]
-kind = "challenge"
+chest = "turn in various ingredients"
+kind = "adventure_pack"
+loot_type = "chest"
 name = "Vaults of the Artificers"

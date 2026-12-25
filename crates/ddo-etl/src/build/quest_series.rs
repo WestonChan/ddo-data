@@ -111,10 +111,7 @@ fn insert_quest_series<Reward>(
     let citation = citation(table, series);
     let pack_id = match &series.pack {
         Some(pack_name) => {
-            let pack_id = references.id(transaction, "adventure_packs", pack_name)?
-            .with_context(|| {
-                format!("{citation}: pack {pack_name:?} is not an adventure pack in Maetrim's Quests.xml or Challenges.xml; use his spelling")
-            });
+            let pack_id = references.adventure_pack_id(transaction, pack_name).with_context(|| citation.clone());
             record_problem(problems, pack_id)
         }
         None => None,

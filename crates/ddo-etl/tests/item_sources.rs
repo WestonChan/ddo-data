@@ -8,29 +8,37 @@ use ddo_etl::map::source_alias::SourceAliases;
 use ddo_etl::wiki::WikiOverrides;
 use ddo_model::DatasetVersion;
 use rusqlite::Connection;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
 }
 
 fn built_with(wiki: &WikiOverrides) -> (Connection, BuildReport) {
+    built_from(&fixtures_dir().join("DataFiles"), wiki)
+}
+
+fn built_from(data_files_dir: &Path, wiki: &WikiOverrides) -> (Connection, BuildReport) {
     let mut db = Connection::open_in_memory().unwrap();
     let dataset_version = DatasetVersion { upstream_sha: "31ef0201".into(), built_at: "2026-10-02T00:00:00Z".into() };
-    let report = build_database(
-        fixture::groupings(),
-        &fixtures_dir().join("DataFiles"),
-        wiki,
-        &Corrections::default(),
-        &mut db,
-        &dataset_version,
-    )
-    .unwrap();
+    let report =
+        build_database(fixture::groupings(), data_files_dir, wiki, &Corrections::default(), &mut db, &dataset_version)
+            .unwrap();
     (db, report)
 }
 
 fn built_with_fixture_wiki() -> (Connection, BuildReport) {
     built_with(&WikiOverrides::from_database(&fixture::database(|_| {})).unwrap())
+}
+
+fn xml_source_with_eveningstar_challenges() -> tempfile::TempDir {
+    let source = fixture::xml_source();
+    let path = input_file(source.path(), "Challenges.xml");
+    let original = std::fs::read_to_string(&path).unwrap();
+    let changed = original.replace("Secrets of the Artificers", "Eveningstar Challenge Pack");
+    assert_ne!(changed, original);
+    std::fs::write(path, changed).unwrap();
+    source
 }
 
 fn set_orb_crafting_source(root: &std::path::Path, system: &str) {
@@ -67,7 +75,7 @@ fn loot_adventure_packs_has_one_row_per_loot_pack_and_source() {
     wiki.crafting_systems.iter_mut().find(|system| system.name == "Thunder-Forged").unwrap().pack =
         Some("Free to Play".into());
     wiki.quest_chains[0].pack = Some("Masterminds of Sharn".into());
-    let (db, _) = built_with(&wiki);
+    let (db, _) = built_from(xml_source_with_eveningstar_challenges().path(), &wiki);
     let mut statement = db
         .prepare(
             "SELECT p.name, packs.source_kind FROM loot_adventure_packs packs
@@ -80,7 +88,7 @@ fn loot_adventure_packs_has_one_row_per_loot_pack_and_source() {
         ("Acrobat's Ring", vec![("Free to Play", "quest_chain")]),
         ("Thunder-Forged Orb", vec![("Free to Play", "crafting_system")]),
         ("Ethereal Great Crossbow", vec![("Free to Play", "vendor")]),
-        ("Epic Ring of the Stalker", vec![("Vaults of the Artificers", "challenge")]),
+        ("Alarphon's Staff", vec![("Eveningstar Challenge Pack", "challenge")]),
         ("Light Crossbow of the Golden Age", vec![("Magic of Myth Drannor", "adventure_pack")]),
         ("Lunar Gem of Magical Protection (Heroic)", vec![("Magic of Myth Drannor", "quest")]),
         ("Bold Trinket", vec![]),
@@ -194,6 +202,22 @@ fn every_crafting_station_and_vendor_alias_names_a_wiki_crafting_system_or_vendo
 }
 
 #[test]
+fn no_alias_repeats_the_name_of_a_wiki_crafting_system() {
+    let ours = fixture::authored_database::read_only_authored_database();
+    let wiki = WikiOverrides::from_database(&ours).unwrap();
+    let aliases = SourceAliases::embedded().unwrap();
+    let challenge_texts = aliases.challenges.iter().map(|alias| &alias.text);
+    let crafting_system_texts = aliases.crafting_systems.iter().map(|alias| &alias.text);
+    let vendor_texts = aliases.vendors.iter().map(|alias| &alias.text);
+    let repeated_names: Vec<&String> = challenge_texts
+        .chain(crafting_system_texts)
+        .chain(vendor_texts)
+        .filter(|text| wiki.crafting_systems.iter().any(|system| system.name.eq_ignore_ascii_case(text)))
+        .collect();
+    assert!(repeated_names.is_empty(), "a segment naming these systems needs no alias: {repeated_names:?}");
+}
+
+#[test]
 fn rejects_an_alias_file_with_an_unknown_field_a_blank_text_or_a_repeated_text() {
     let alias = |text: &str| {
         format!("[[crafting_system]]\ntext = {text:?}\nsystem = \"Thunder-Forged\"\nreason = \"Its station.\"\n")
@@ -208,15 +232,22 @@ fn rejects_an_alias_file_with_an_unknown_field_a_blank_text_or_a_repeated_text()
 }
 
 #[test]
-fn links_an_item_his_text_gives_for_challenge_ingredients_to_the_challenge_pack() {
-    let (db, report) = built_with(&WikiOverrides::default());
+fn links_an_item_his_text_gives_for_challenge_commendations_to_the_challenge_pack() {
+    let (db, report) = built_from(xml_source_with_eveningstar_challenges().path(), &WikiOverrides::default());
     assert_eq!(
-        source_rows(&db, "Epic Ring of the Stalker"),
-        ["challenge Vaults of the Artificers 0"],
-        "'Vaults of the Artificers, Turn in various ingredients' names the Cannith challenge pack"
+        source_rows(&db, "Alarphon's Staff"),
+        ["challenge Eveningstar Challenge Pack 0"],
+        "'Eveningstar, Turn in 15 Commendations: ...' names the Eveningstar challenges' pack"
     );
     assert_eq!(report.drop_text_challenge_source_count, 1);
-    assert!(!unlinked_heads(&db).iter().any(|head| head == "Vaults of the Artificers"));
+    assert!(!unlinked_heads(&db).iter().any(|head| head == "Eveningstar"));
+}
+
+#[test]
+fn reports_a_challenge_alias_whose_pack_the_build_lacks() {
+    let (db, report) = built_with(&WikiOverrides::default());
+    assert_eq!(source_rows(&db, "Alarphon's Staff"), Vec::<String>::new());
+    assert_eq!(report.drop_text_challenge_source_count, 0);
     assert!(
         report.unresolved_source_aliases.iter().any(|alias| alias == "Eveningstar"),
         "the fixtures carry no Eveningstar Challenge Pack: {:?}",
@@ -304,11 +335,37 @@ fn writes_the_wiki_vendors_and_events_with_the_items_they_list_and_his_text_name
 }
 
 #[test]
+fn a_vendor_may_stand_in_a_pack_only_our_data_has() {
+    let ours = fixture::database(|root| {
+        for (path, contents) in [
+            ("packs/our-own-pack/pack.toml", "name = \"Our Own Pack\"\n"),
+            (
+                "packs/our-own-pack/vendors/test-vendor/vendor.toml",
+                "name = \"Test Vendor\"\nlocation = \"Test location\"\npack = \"Our Own Pack\"\n[[citation]]\nurl = \"https://ddowiki.com/page/Test\"\nread = \"2026-10-02\"\n",
+            ),
+        ] {
+            let path = root.join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
+        }
+    });
+    let (db, _) = built_with(&WikiOverrides::from_database(&ours).unwrap());
+    let vendor_pack: String = db
+        .query_row(
+            "SELECT pack.name FROM vendors vendor JOIN adventure_packs pack ON pack.id = vendor.pack_id WHERE vendor.name = 'Test Vendor'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(vendor_pack, "Our Own Pack");
+}
+
+#[test]
 fn rejects_a_vendor_or_event_naming_an_item_or_pack_his_files_lack() {
     for (kind, missing_name) in [
         ("vendor", "No Such Item"),
         ("event", "No Such Item"),
-        ("vendor", "No Such Pack"),
+        ("vendor", "Devil Assault"),
         ("event", "Cosmetic Jackorb"),
     ] {
         let ours = fixture::database(|root| {
@@ -316,16 +373,9 @@ fn rejects_a_vendor_or_event_naming_an_item_or_pack_his_files_lack() {
             let path = root.join(format!("packs/shared/{kind}s/test-{kind}/{kind}.toml"));
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             let location = if kind == "vendor" { "location = \"Test location\"\n" } else { "" };
-            let pack = if missing_name == "No Such Pack" {
-                let pack_path = root.join("packs/no-such-pack/pack.toml");
-                std::fs::create_dir_all(pack_path.parent().unwrap()).unwrap();
-                std::fs::write(pack_path, "name = \"No Such Pack\"\n").unwrap();
-                "pack = \"No Such Pack\"\n"
-            } else {
-                ""
-            };
+            let pack = if missing_name == "Devil Assault" { "pack = \"Devil Assault\"\n" } else { "" };
             std::fs::write(path, format!("name = {owner:?}\n{location}{pack}[[citation]]\nurl = \"https://ddowiki.com/page/Test\"\nread = \"2026-10-02\"\n")).unwrap();
-            if missing_name != "No Such Pack" {
+            if missing_name != "Devil Assault" {
                 if missing_name == "Cosmetic Jackorb" {
                     std::fs::write(root.join("upstream/excluded-items.toml"), "row = []\n").unwrap();
                 }
@@ -339,12 +389,18 @@ fn rejects_a_vendor_or_event_naming_an_item_or_pack_his_files_lack() {
         } else {
             &wiki.events.iter().find(|event| event.name == "Test event").unwrap().file_name
         };
+        let source = fixture::xml_source();
+        if missing_name == "Devil Assault" {
+            let quests_path = input_file(source.path(), "Quests.xml");
+            let quests = std::fs::read_to_string(&quests_path).unwrap();
+            std::fs::write(quests_path, quests.replace(missing_name, "Vault of Night")).unwrap();
+        }
         let mut db = Connection::open_in_memory().unwrap();
         let dataset_version =
             DatasetVersion { upstream_sha: "31ef0201".into(), built_at: "2026-10-02T00:00:00Z".into() };
         let error = build_database(
             fixture::groupings(),
-            &fixtures_dir().join("DataFiles"),
+            source.path(),
             &wiki,
             &Corrections::default(),
             &mut db,
@@ -518,7 +574,7 @@ fn a_segment_a_crafting_system_alias_matches_links_no_pack_or_challenge() {
             .unwrap();
         }
     });
-    let source = fixture::xml_source();
+    let source = xml_source_with_eveningstar_challenges();
     let quests_path = input_file(source.path(), "Quests.xml");
     let mut quests = std::fs::read_to_string(&quests_path).unwrap();
     for pack in ["Magma Forge", "Altar of Fecundity"] {
@@ -526,6 +582,7 @@ fn a_segment_a_crafting_system_alias_matches_links_no_pack_or_challenge() {
     }
     std::fs::write(quests_path, quests).unwrap();
     for (item, original, replacement) in [
+        ("Alarphon's Staff", "Eveningstar, Turn in", "Eveningstar, Thunder-Forged, Turn in"),
         ("Thunder-Forged Orb", "Magma Forge, Crafted from various ingredients", "Magma Forge, Chest"),
         ("Green Steel Weave Boots", "Altar of Fecundity, Manufactured Ingredient Recipes", "Altar of Fecundity, Chest"),
         (
@@ -549,12 +606,18 @@ fn a_segment_a_crafting_system_alias_matches_links_no_pack_or_challenge() {
         &DatasetVersion { upstream_sha: "31ef0201".into(), built_at: "2026-10-02T00:00:00Z".into() },
     )
     .unwrap();
-    let actual =
-        ["Thunder-Forged Orb", "Epic Ring of the Stalker", "Green Steel Weave Boots", "Legendary Green Steel Belt"]
-            .map(|name| source_rows(&db, name));
+    let actual = [
+        "Alarphon's Staff",
+        "Thunder-Forged Orb",
+        "Epic Ring of the Stalker",
+        "Green Steel Weave Boots",
+        "Legendary Green Steel Belt",
+    ]
+    .map(|name| source_rows(&db, name));
     assert_eq!(
         actual,
         [
+            vec!["crafting_system Thunder-Forged 0"],
             vec!["crafting_system Thunder-Forged 0"],
             vec!["crafting_system Vaults of the Artificers 0"],
             vec!["crafting_system Green Steel items 0"],

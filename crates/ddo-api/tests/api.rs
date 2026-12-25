@@ -60,7 +60,7 @@ fn item_filter_fixture_path() -> &'static PathBuf {
     static PATH: OnceLock<PathBuf> = OnceLock::new();
     PATH.get_or_init(|| {
         fixture_db_path_with_data_edits("item-filters", |root| {
-            let staff_path = input_file(root, "packs/unsourced/gear/alarphons-staff.toml");
+            let staff_path = input_file(root, "packs/eveningstar-challenge-pack/gear/alarphons-staff.toml");
             let staff = std::fs::read_to_string(&staff_path).unwrap();
             assert!(staff.contains("attack_modifier = \"Strength\"\n"));
             assert!(staff.contains("damage_modifier = \"Strength\"\n"));
@@ -8153,22 +8153,22 @@ async fn item_detail_lists_the_crafting_systems_that_make_it() {
 
 #[tokio::test]
 async fn item_detail_lists_the_challenge_pack_whose_ingredients_buy_it() {
-    let (_, _, ring) = get(&format!("/v1/items/{}", id_of_item_named("Epic Ring of the Stalker").await)).await;
-    let pack_id = id_in_list_named("/v1/adventure-packs", "Vaults of the Artificers").await;
+    let (_, _, staff) = get(&format!("/v1/items/{}", id_of_item_named("Alarphon's Staff").await)).await;
+    let pack_id = id_in_list_named("/v1/adventure-packs", "Eveningstar Challenge Pack").await;
     assert_eq!(
-        ring["challenge_packs"],
+        staff["challenge_packs"],
         serde_json::json!([{
             "id": pack_id,
-            "name": "Vaults of the Artificers",
-            "slug": "vaults-of-the-artificers",
+            "name": "Eveningstar Challenge Pack",
+            "slug": "eveningstar-challenge-pack",
             "is_rare": false,
-            "wiki_url": "https://ddowiki.com/page/Vaults_of_the_Artificers"
+            "wiki_url": "https://ddowiki.com/page/Eveningstar_Challenge_Pack"
         }])
     );
-    assert_eq!(ring["adventure_packs"], serde_json::json!([]));
+    assert_eq!(staff["adventure_packs"], serde_json::json!([]));
     assert_eq!(
-        (&ring["sources"][0]["kind"], &ring["sources"][0]["name"]),
-        (&serde_json::json!("challenge"), &serde_json::json!("Vaults of the Artificers"))
+        (&staff["sources"][0]["kind"], &staff["sources"][0]["name"]),
+        (&serde_json::json!("challenge"), &serde_json::json!("Eveningstar Challenge Pack"))
     );
     let (_, _, pack) = get(&format!("/v1/adventure-packs/{pack_id}")).await;
     assert_eq!(pack["items"], serde_json::json!([]), "the pack detail lists pack-wide drops only");
@@ -8333,7 +8333,7 @@ async fn events_list_their_page_and_item_count_and_detail_their_items() {
 async fn version_counts_every_source_by_kind() {
     let (_, _, version) = get("/v1/version").await;
     let counts = &version["counts"];
-    assert_eq!((&counts["pack_loot"], &counts["pack_augment_loot"]), (&serde_json::json!(1), &serde_json::json!(1)));
+    assert_eq!((&counts["pack_loot"], &counts["pack_augment_loot"]), (&serde_json::json!(2), &serde_json::json!(1)));
     let source_count_by_kind: i64 = [
         "quest_loot",
         "quest_augment_loot",
@@ -8382,7 +8382,8 @@ async fn item_pack_surfaces_follow_every_source_kind() {
         ("Acrobat's Ring", "quest_chain", Some("Free to Play")),
         ("Thunder-Forged Orb", "crafting_system", Some("Free to Play")),
         ("Ethereal Great Crossbow", "vendor", Some("Free to Play")),
-        ("Epic Ring of the Stalker", "challenge", Some("Vaults of the Artificers")),
+        ("Alarphon's Staff", "challenge", Some("Eveningstar Challenge Pack")),
+        ("Epic Ring of the Stalker", "adventure_pack", Some("Vaults of the Artificers")),
         ("Light Crossbow of the Golden Age", "adventure_pack", Some("Magic of Myth Drannor")),
         ("Bold Trinket", "event", None),
         ("Blood-Red Lenses", "starter", None),
@@ -8406,7 +8407,9 @@ async fn item_pack_surfaces_follow_every_source_kind() {
             }
             assert_eq!(packs[0]["wiki_url"], format!("https://ddowiki.com/page/{}", pack_name.replace(' ', "_")));
         }
-        for searched_pack in ["Free to Play", "Vaults of the Artificers", "Magic of Myth Drannor"] {
+        for searched_pack in
+            ["Free to Play", "Eveningstar Challenge Pack", "Vaults of the Artificers", "Magic of Myth Drannor"]
+        {
             for parameter in ["pack", "q"] {
                 let encoded_pack = searched_pack.replace(' ', "%20");
                 let (status, _, matches) =

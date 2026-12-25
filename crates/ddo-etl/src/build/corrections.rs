@@ -612,8 +612,12 @@ fn write_correction(
             let referenced_id = match correction.to.as_text() {
                 Some(referenced_name) => {
                     SqlValue::Integer(id_named(transaction, referenced_table, referenced_name)?.with_context(|| {
+                        let accepted_name = match referenced_table {
+                            "adventure_packs" => "a name his files use or a pack only our data files have",
+                            _ => "a name his files use",
+                        };
                         format!(
-                            "to {referenced_name:?} is not in {referenced_table}; {} takes a name his files use",
+                            "to {referenced_name:?} is not in {referenced_table}; {} takes {accepted_name}",
                             field.name
                         )
                     })?)

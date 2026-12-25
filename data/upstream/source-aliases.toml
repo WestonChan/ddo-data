@@ -22,13 +22,6 @@ url = "https://ddowiki.com/page/The_Temple_of_Elemental_Evil"
 read = "2026-10-07"
 
 [[challenge]]
-text = "Vaults of the Artificers"
-pack = "Vaults of the Artificers"
-reason = "The Cannith challenges belong to the Vaults of the Artificers adventure pack."
-url = "https://ddowiki.com/page/Vaults_of_the_Artificers"
-read = "2026-10-05"
-
-[[challenge]]
 text = "Eveningstar"
 pack = "Eveningstar Challenge Pack"
 reason = "His Eveningstar segments turn in commendations, which the Eveningstar challenges award, to a Challenge Trader in Eveningstar."

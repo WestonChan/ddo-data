@@ -479,6 +479,24 @@ fn creates_a_wiki_quest_maetrims_files_lack() {
 }
 
 #[test]
+fn a_pack_is_ours_alone_when_only_our_corrections_put_his_quests_in_it() {
+    let pack_names = |wiki: WikiOverrides| wiki.adventure_packs.into_iter().map(|pack| pack.name).collect::<Vec<_>>();
+    let move_challenge = "UPDATE quests SET pack_id=(SELECT id FROM adventure_packs WHERE name='Vaults of the Artificers') WHERE name='Dr. Rushmore''s Mansion - Moving Targets - EPIC';";
+    let record_correction = "INSERT INTO corrections (kind,name,field,from_value,to_value,reason,source,read)
+         SELECT 'quest',quest.name,'pack',json_quote(pack.name),'\"Vaults of the Artificers\"','The Cannith challenges belong to this pack.','https://ddowiki.com/page/Vaults_of_the_Artificers','2026-10-05'
+         FROM quests quest JOIN adventure_packs pack ON pack.id=quest.pack_id WHERE quest.name='Dr. Rushmore''s Mansion - Moving Targets - EPIC';";
+    assert_eq!(
+        pack_names(authored_wiki(&format!("{record_correction}{move_challenge}"))),
+        ["Eveningstar Challenge Pack", "Vaults of the Artificers"],
+        "the pack the correction names as his stays his, though it holds no quest now"
+    );
+    assert!(
+        !pack_names(authored_wiki(move_challenge)).contains(&"Vaults of the Artificers".to_string()),
+        "a quest of his with no correction makes the pack his"
+    );
+}
+
+#[test]
 fn skips_creating_a_quest_maetrim_already_carries() {
     let wiki = authored_wiki("UPDATE quests SET provenance='wiki',level=99,favor=999 WHERE name='The Grotto';");
     let (db, report) = built_db_with(&wiki);
@@ -781,8 +799,11 @@ fn merges_a_family_less_system_whose_recipes_grant_sockets() {
 #[test]
 fn crafting_never_adds_innate_item_bonuses_or_augments() {
     let wiki = fixture_wiki();
-    let without_crafting =
-        WikiOverrides { per_item_slot_types: wiki.per_item_slot_types.clone(), ..WikiOverrides::default() };
+    let without_crafting = WikiOverrides {
+        adventure_packs: wiki.adventure_packs.clone(),
+        per_item_slot_types: wiki.per_item_slot_types.clone(),
+        ..WikiOverrides::default()
+    };
     let (without, _) = built_db_with(&without_crafting);
     let (with, _) = built_db_with(&wiki);
     for table in [

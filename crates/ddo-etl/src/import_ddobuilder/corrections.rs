@@ -26,6 +26,7 @@ pub(super) struct ReplacedWikiRow {
 
 fn replaced_wiki_rows(report: &crate::build::BuildReport) -> BTreeSet<ReplacedWikiRow> {
     [
+        ("adventure pack", &report.superseded_wiki_adventure_packs),
         ("quest", &report.superseded_wiki_quests),
         ("item", &report.superseded_wiki_items),
         ("augment", &report.superseded_wiki_augments),

@@ -28,6 +28,7 @@ impl WikiOverrides {
             socket_option_sets: crate::build::ExistingSocketOptionSets::from_database(db)?,
             per_item_slot_types,
             retired_socket_labels,
+            adventure_packs: adventure_packs(db, &paths)?,
             quests: quests(db, &paths)?,
             quest_loot: quest_loot(db, &paths)?,
             crafting_systems: crafting_systems(db, &paths)?,
@@ -144,6 +145,36 @@ fn socket_label_assignments(db: &Connection) -> Result<(Vec<PerItemSlotType>, st
         })
         .collect();
     Ok((per_item_types, retired))
+}
+
+fn adventure_packs(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiAdventurePack>> {
+    rows(
+        db,
+        "SELECT pack.id, pack.name FROM adventure_packs pack
+          WHERE NOT EXISTS (
+            SELECT 1 FROM quests his_quest
+             WHERE his_quest.pack_id = pack.id AND his_quest.provenance <> 'wiki'
+               AND NOT EXISTS (
+                 SELECT 1 FROM corrections moved
+                  WHERE moved.kind = 'quest' AND moved.field = 'pack'
+                    AND (moved.name = his_quest.name OR moved.name IN (
+                      SELECT renamed.name FROM corrections renamed
+                       WHERE renamed.kind = 'quest' AND renamed.field = 'name'
+                         AND json_extract(renamed.to_value, '$') = his_quest.name))))
+            AND NOT EXISTS (
+              SELECT 1 FROM corrections his_pack
+               WHERE (his_pack.kind = 'quest' AND his_pack.field = 'pack'
+                      AND json_extract(his_pack.from_value, '$') = pack.name)
+                  OR (his_pack.kind = 'adventure_pack' AND his_pack.field = 'name'
+                      AND json_extract(his_pack.to_value, '$') = pack.name))
+          ORDER BY pack.slug",
+        |row| Ok((row.get::<_, i64>(0)?, row.get(1)?)),
+    )?
+    .into_iter()
+    .map(|(id, name)| {
+        Ok(WikiAdventurePack { name, file_name: paths.path("adventure_packs", id)?.display().to_string() })
+    })
+    .collect()
 }
 
 fn quests(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiQuest>> {

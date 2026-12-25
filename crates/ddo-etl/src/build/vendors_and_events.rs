@@ -55,10 +55,7 @@ pub(super) fn write_wiki_vendor_and_event_items(
             .id(transaction, "vendors", &vendor.name)?
             .context("the vendor row is written before his items")?;
         if let Some(pack_name) = &vendor.pack {
-            let pack_id = references.id(transaction, "adventure_packs", pack_name)?
-                .with_context(|| {
-                    format!("{citation}: pack {pack_name:?} is not an adventure pack in Maetrim's Quests.xml or Challenges.xml; use his spelling")
-                });
+            let pack_id = references.adventure_pack_id(transaction, pack_name).with_context(|| citation.clone());
             if let Some(pack_id) = record_problem(&mut problems, pack_id) {
                 transaction.execute("UPDATE vendors SET pack_id = ?2 WHERE id = ?1", params![vendor_id, pack_id])?;
             }

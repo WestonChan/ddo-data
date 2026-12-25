@@ -7,7 +7,7 @@ use ddo_etl::corrections::Corrections;
 use ddo_etl::wiki::WikiOverrides;
 use ddo_model::DatasetVersion;
 use rusqlite::Connection;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
@@ -18,17 +18,15 @@ fn fixture_wiki() -> WikiOverrides {
 }
 
 fn built_with(wiki: &WikiOverrides) -> Result<(Connection, BuildReport), String> {
+    built_from(&fixtures_dir().join("DataFiles"), wiki)
+}
+
+fn built_from(data_files_dir: &Path, wiki: &WikiOverrides) -> Result<(Connection, BuildReport), String> {
     let mut db = Connection::open_in_memory().unwrap();
     let dataset_version = DatasetVersion { upstream_sha: "31ef0201".into(), built_at: "2026-10-02T00:00:00Z".into() };
-    let report = build_database(
-        fixture::groupings(),
-        &fixtures_dir().join("DataFiles"),
-        wiki,
-        &Corrections::default(),
-        &mut db,
-        &dataset_version,
-    )
-    .map_err(|e| format!("{e:#}"))?;
+    let report =
+        build_database(fixture::groupings(), data_files_dir, wiki, &Corrections::default(), &mut db, &dataset_version)
+            .map_err(|e| format!("{e:#}"))?;
     Ok((db, report))
 }
 
@@ -109,7 +107,7 @@ fn build_fails_naming_a_chain_quest_item_or_pack_his_files_lack() {
     for (kind, owner, missing_name) in [
         ("quest", "The Lost Seekers", "No Such Quest"),
         ("quest_chain", "The Lost Seekers", "No Such Ring"),
-        ("pack", "The Lost Seekers", "No Such Pack"),
+        ("pack", "The Lost Seekers", "Devil Assault"),
         ("saga", "Masterminds of Sharn", "No Such Ring"),
     ] {
         let ours = fixture::database(|root| {
@@ -123,9 +121,6 @@ fn build_fails_naming_a_chain_quest_item_or_pack_his_files_lack() {
                     chain.insert("quests".into(), toml::Value::Array(vec![toml::Value::String(missing_name.into())]));
                 }
                 "pack" => {
-                    let path = root.join("packs/no-such-pack/pack.toml");
-                    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-                    std::fs::write(path, "name = \"No Such Pack\"\n").unwrap();
                     chain.insert("pack".into(), toml::Value::String(missing_name.into()));
                 }
                 _ => {
@@ -145,7 +140,13 @@ fn build_fails_naming_a_chain_quest_item_or_pack_his_files_lack() {
         } else {
             &wiki.quest_chains.iter().find(|chain| chain.name == owner).unwrap().file_name
         };
-        let error = built_with(&wiki).map(|_| ()).unwrap_err();
+        let source = fixture::xml_source();
+        if kind == "pack" {
+            let quests_path = input_file(source.path(), "Quests.xml");
+            let quests = std::fs::read_to_string(&quests_path).unwrap();
+            std::fs::write(quests_path, quests.replace(missing_name, "Vault of Night")).unwrap();
+        }
+        let error = built_from(source.path(), &wiki).map(|_| ()).unwrap_err();
         assert!(error.contains(missing_name) && error.contains(owner) && error.contains(owner_file), "{error}");
     }
 }

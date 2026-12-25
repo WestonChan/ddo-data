@@ -99,6 +99,7 @@ pub struct BuildReport {
     pub wiki_rare_augment_drop_count: usize,
     pub wiki_added_quest_augment_loot_link_count: usize,
     pub wiki_loot_augment_drop_count: usize,
+    pub superseded_wiki_adventure_packs: Vec<SupersededWikiEntry>,
     pub wiki_quest_created_count: usize,
     pub wiki_quest_superseded_count: usize,
     pub wiki_quest_probable_duplicate_count: usize,
@@ -329,13 +330,11 @@ pub(crate) fn build_with_wiki_references(
             params![patron.name.trim(), crate::tree::xml_entity_slug("patrons", patron.name.trim(), None)],
         )?;
     }
-    for alias in source_aliases.challenges.iter().filter(|alias| alias.source.is_some()) {
-        ensure_adventure_pack(&transaction, Some(&alias.pack), &source_aliases)?;
-    }
     report.quest_count = write_quests(&transaction, &parsed_quests, &source_aliases)?;
     report.challenge_count = write_challenges(&transaction, &parsed_challenges, &source_aliases)?;
     let overlay_references = wiki::OverlayReferences::default();
     overlay_references.capture_renames(&transaction, corrections)?;
+    wiki::write_wiki_adventure_packs(&transaction, &overlay_references, &wiki_overrides.adventure_packs, &mut report)?;
     if is_previous {
         wiki_previous::omit_unresolved_previous_facts(&transaction, &overlay_references, &mut previous_wiki, true)?;
     }

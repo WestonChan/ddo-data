@@ -2435,6 +2435,103 @@ fn a_linked_item_and_its_set_survive_upstream_removal() {
     }
 }
 
+fn cannith_challenges_moved_into_our_pack() -> ImportWorld {
+    let world = socket_link_import();
+    world.edit(
+        "INSERT INTO corrections (kind,name,field,from_value,to_value,reason,source,read)
+         SELECT 'quest',quest.name,'pack',json_quote(pack.name),'\"Vaults of the Artificers\"','The Cannith challenges belong to this pack.','https://ddowiki.com/page/Vaults_of_the_Artificers','2026-10-05'
+         FROM quests quest JOIN adventure_packs pack ON pack.id=quest.pack_id WHERE quest.name LIKE 'Dr. Rushmore%';
+         UPDATE quests SET pack_id=(SELECT id FROM adventure_packs WHERE name='Vaults of the Artificers') WHERE name LIKE 'Dr. Rushmore%';
+         INSERT INTO corrections (kind,name,field,from_value,to_value,reason,source,read)
+         SELECT 'quest',name,'name',json_quote(name),'\"Dr. Rushmore''s Mansion: Behind the Door\"','The wiki writes a colon.','https://ddowiki.com/page/Vaults_of_the_Artificers','2026-10-05'
+         FROM quests WHERE name='Dr. Rushmore''s Mansion - Behind the Door';
+         UPDATE quests SET name='Dr. Rushmore''s Mansion: Behind the Door' WHERE name='Dr. Rushmore''s Mansion - Behind the Door';",
+    );
+    world
+}
+
+fn pack_names(db: &Connection) -> BTreeSet<String> {
+    db.prepare("SELECT name FROM adventure_packs")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap()
+}
+
+fn replace_in_new_file(world: &ImportWorld, file_name: &str, original: &str, replacement: &str) {
+    let path = input_file(&world.options.source_dir, file_name);
+    let contents = std::fs::read_to_string(&path).unwrap();
+    assert!(contents.contains(original), "{file_name} lacks {original:?}");
+    std::fs::write(path, contents.replace(original, replacement)).unwrap();
+}
+
+#[test]
+fn an_import_keeps_a_pack_only_our_corrections_name_and_writes_nothing() {
+    let mut world = cannith_challenges_moved_into_our_pack();
+    world.options.sha = world.options.previous_sha.clone();
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.has_conflicts() && !report.needs_settlement(), "{report}");
+    assert_eq!((report.files.written, report.files.removed), (0, 0), "{report}");
+    let challenge_count: i64 = world
+        .database()
+        .query_row(
+            "SELECT COUNT(*) FROM quests quest JOIN adventure_packs pack ON pack.id=quest.pack_id WHERE pack.name='Vaults of the Artificers'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(challenge_count, 2);
+}
+
+#[test]
+fn an_import_removes_a_pack_his_new_files_no_longer_name_and_keeps_ours() {
+    let world = cannith_challenges_moved_into_our_pack();
+    replace_in_new_file(&world, "Quests.xml", "Devil Assault", "Vault of Night");
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.has_conflicts(), "{report}");
+    let removed = report.entries.iter().filter(|entry| entry.category == "REMOVED");
+    assert_eq!(
+        removed.map(|entry| entry.path.to_str().unwrap()).collect::<Vec<_>>(),
+        ["packs/devil-assault/pack.toml"],
+        "{report}"
+    );
+    let packs = pack_names(&world.database());
+    assert!(!packs.contains("Devil Assault"), "{packs:?}");
+    assert!(packs.contains("Vaults of the Artificers"), "{packs:?}");
+}
+
+#[test]
+fn an_import_reports_our_pack_once_his_new_files_name_it() {
+    let world = cannith_challenges_moved_into_our_pack();
+    replace_in_new_file(&world, "Challenges.xml", "Secrets of the Artificers", "Vaults of the Artificers");
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.has_conflicts(), "{report}");
+    let replaced = report.entries.iter().filter(|entry| entry.category == "WIKI-ONLY ROW REPLACED");
+    assert_eq!(
+        replaced.map(|entry| (entry.path.to_str().unwrap(), entry.detail.as_str())).collect::<Vec<_>>(),
+        [("packs/vaults-of-the-artificers/pack.toml", "adventure pack \"Vaults of the Artificers\"")],
+        "{report}"
+    );
+    assert!(pack_names(&world.database()).contains("Vaults of the Artificers"));
+}
+
+#[test]
+fn an_import_reports_every_pack_of_ours_he_adds_under_another_spelling() {
+    let world = cannith_challenges_moved_into_our_pack();
+    world.edit("INSERT INTO adventure_packs (slug, name) VALUES ('our-own-pack', 'Our Own Pack')");
+    replace_in_new_file(&world, "Challenges.xml", "Secrets of the Artificers", "Vaults Of The Artificers");
+    replace_in_new_file(&world, "Quests.xml", "Devil Assault", "Our own Pack");
+    let error = format!("{:#}", import_ddobuilder(&world.options).unwrap_err());
+    for (ours, his) in [("Vaults of the Artificers", "Vaults Of The Artificers"), ("Our Own Pack", "Our own Pack")] {
+        assert!(
+            error.contains(&format!("adventure pack {ours:?}")) && error.contains(&format!("as {his:?}")),
+            "{error}"
+        );
+    }
+    assert!(error.contains("rename ours to his spelling"), "{error}");
+}
+
 #[test]
 fn canonical_wiki_rows_do_not_appear_in_an_unrelated_import_delta() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");

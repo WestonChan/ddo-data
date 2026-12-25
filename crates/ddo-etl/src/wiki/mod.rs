@@ -1,3 +1,4 @@
+mod adventure_packs;
 mod augments;
 mod bonuses;
 mod crafting;
@@ -10,6 +11,7 @@ mod quests;
 mod vendors;
 
 pub use crate::vendor_prices::VendorPrice;
+pub use adventure_packs::WikiAdventurePack;
 pub use augments::WikiAugment;
 pub use bonuses::WikiBonus;
 pub use crafting::{
@@ -33,6 +35,7 @@ pub struct WikiOverrides {
     pub per_item_slot_types: Vec<PerItemSlotType>,
     pub retired_socket_labels: std::collections::BTreeSet<String>,
     pub quest_loot: Vec<QuestLoot>,
+    pub adventure_packs: Vec<WikiAdventurePack>,
     pub quests: Vec<WikiQuest>,
     pub crafting_systems: Vec<CraftingSystem>,
     pub crafting_source_reasons: Vec<CraftingSourceReason>,

@@ -47,6 +47,10 @@ bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Alaphon's Staff: Spell Selection"]
 
+[[source]]
+kind = "challenge"
+name = "Eveningstar Challenge Pack"
+
 [[weapon]]
 attack_modifier = "Strength"
 base_dice_count = 1
