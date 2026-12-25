@@ -785,17 +785,6 @@ url = "https://ddowiki.com/page/Toil_and_Trouble"
 
 [[entity]]
 table = "items"
-upstream_id = 2854
-name = "Epic Unicorn's Remembrance"
-[[entity.removed]]
-kind = "item"
-name = "Epic Unicorn's Rememberance"
-read = "2026-09-30"
-reason = "A misspelled duplicate of his Epic Unicorn's Remembrance, identical in every field; the wiki spells it Remembrance."
-url = "https://ddowiki.com/page/Item:Epic_Unicorn%27s_Remembrance"
-
-[[entity]]
-table = "items"
 upstream_id = 3333
 name = "Glik's Bangle"
 description = "A faint whispering sound surrounds this glowing alabaster gem."
@@ -853,17 +842,6 @@ name = "Rahkat's Trifle"
 read = "2026-10-01"
 reason = "The wiki and his own drop text spell the witch doctor Rakhat; his Rahkat's Trifle repeats Rakhat's Trifle's bonuses, level and drop."
 url = "https://ddowiki.com/page/Durk%27s_Got_a_Secret"
-
-[[entity]]
-table = "items"
-upstream_id = 8379
-name = "Unicorn's Remembrance"
-[[entity.removed]]
-kind = "item"
-name = "Unicorn's Rememberance"
-read = "2026-09-30"
-reason = "A misspelled duplicate of his Unicorn's Remembrance, identical in every field; the wiki spells it Remembrance."
-url = "https://ddowiki.com/page/Item:Unicorn%27s_Remembrance"
 
 [[entity]]
 table = "quests"

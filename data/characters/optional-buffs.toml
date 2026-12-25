@@ -262,6 +262,26 @@ bonus_type = "Action Boost"
 effect_type = "MovementSpeed"
 
 [[row]]
+name = "Bard: Improved Inspire Excellence"
+description = "This song grants an additional +2 Competence bonus to all ability scores."
+icon = "spells/InspireExcellence"
+
+[[row.ddobuilder_correction]]
+kind = "optional_buff"
+field = "icon"
+upstream = "InspireExcellence"
+reason = "Optional buffs use qualified image references; this image is spells/InspireExcellence.png."
+url = "Output/DataFiles/SpellImages"
+read = "2026-12-25"
+
+[[row.modifier]]
+amount_type = "Simple"
+amounts = [4]
+bonus_type = "Competence"
+effect_type = "AbilityBonus"
+targets = ["All"]
+
+[[row]]
 name = "Bard: Inspire Competence"
 description = "You gain a +2 Competence bonus to your skill checks."
 icon = "spells/InspireCompetence"

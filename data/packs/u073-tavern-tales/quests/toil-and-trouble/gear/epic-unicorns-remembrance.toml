@@ -26,13 +26,6 @@ name = "Vitality"
 bonus_type = "Vitality"
 value = 41
 
-[[removed]]
-kind = "item"
-name = "Epic Unicorn's Rememberance"
-reason = "A misspelled duplicate of his Epic Unicorn's Remembrance, identical in every field; the wiki spells it Remembrance."
-url = "https://ddowiki.com/page/Item:Epic_Unicorn%27s_Remembrance"
-read = "2026-09-30"
-
 [[socket]]
 slot = "green"
 

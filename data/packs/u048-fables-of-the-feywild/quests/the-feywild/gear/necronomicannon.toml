@@ -62,25 +62,6 @@ reason = "The wiki spells the rune arm Necronomicannon; Necronimicannon is a mis
 url = "https://ddowiki.com/page/Item:Necronomicannon"
 read = "2026-10-01"
 
-[[ddobuilder_correction]]
-kind = "item_effect"
-original_name = "Necronimicannon"
-field = "add"
-reason = "The wiki's Necronomicannon has the Book Shot effect; his item lists it only as a spell-like ability, not an effect."
-url = "https://ddowiki.com/page/Item:Necronomicannon"
-read = "2026-10-01"
-qualifier = "Book Shot"
-
-[[ddobuilder_correction]]
-kind = "item_effect"
-original_name = "Necronimicannon"
-field = "add"
-added_as_name = true
-reason = "The wiki's Necronomicannon has the rare Mythic Weapon Boost or Mythic Shield Boost; his item lacks it."
-url = "https://ddowiki.com/page/Item:Necronomicannon"
-read = "2026-10-01"
-qualifier = "Mythic Weapon Boost +2 or +4 and/or Mythic Shield Boost +2 or +4"
-
 [[socket]]
 slot = "green"
 

@@ -2904,9 +2904,33 @@ since = "2026-12-24"
 
 [[redirect]]
 kind = "items"
+from = "incandescent-band"
+to = "incandescent-bead"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
+from = "legendary-alchemical-battleaxe"
+to = "legendary-alchemical-battle-axe"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
+from = "legendary-toxic-sash-of-drysvayla"
+to = "legendary-toxic-sash-of-drysvalya"
+since = "2026-12-25"
+
+[[redirect]]
+kind = "items"
 from = "robe-of-shadow-level-32"
 to = "legendary-robe-of-shadow-level-32"
 since = "2026-12-02"
+
+[[redirect]]
+kind = "items"
+from = "toxic-sash-of-drysvayla"
+to = "toxic-sash-of-drysvalya"
+since = "2026-12-25"
 
 [[redirect]]
 kind = "items"
