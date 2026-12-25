@@ -1,4 +1,4 @@
-use super::bonuses::WikiBonus;
+use super::bonuses::{WikiBonus, WikiNamedEffect};
 use ddo_model::enums::{ArmorType, EquipmentSlot, Handedness, ItemCategory};
 use ddo_model::seeds::WeaponType;
 
@@ -20,20 +20,12 @@ pub struct WikiItem {
     pub is_minor_artifact: bool,
     pub augment_slots: Vec<String>,
     pub bonuses: Vec<WikiBonus>,
-    pub effects: Vec<WikiItemEffect>,
+    pub effects: Vec<WikiNamedEffect>,
     pub(crate) clickies: Vec<crate::tree::ItemClickie>,
     pub(crate) modifiers: Vec<crate::tree::Modifier>,
     pub weapon: Option<WikiWeaponStats>,
     pub armor: Option<WikiArmorStats>,
     pub file_name: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct WikiItemEffect {
-    pub name: String,
-    pub description: Option<String>,
-    pub value: Option<i64>,
-    pub target: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

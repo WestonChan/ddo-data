@@ -5,7 +5,7 @@ mod fixture;
 use ddo_etl::build::{build_database, ProbableDuplicateWikiEntry, SupersededWikiEntry};
 use ddo_etl::corrections::Corrections;
 use ddo_etl::wiki::{
-    CraftingSystem, DescribedListedDrop, ListedDrop, QuestLoot, RareDrop, RareDropInChest, WikiItemEffect,
+    CraftingSystem, DescribedListedDrop, ListedDrop, QuestLoot, RareDrop, RareDropInChest, WikiNamedEffect,
     WikiOverrides,
 };
 use ddo_model::DatasetVersion;
@@ -823,7 +823,7 @@ fn edited_axe_wiki(sql: &str) -> WikiOverrides {
     authored_wiki(sql)
 }
 
-fn axe_effects_edited(edit: impl FnOnce(&mut Vec<WikiItemEffect>)) -> WikiOverrides {
+fn axe_effects_edited(edit: impl FnOnce(&mut Vec<WikiNamedEffect>)) -> WikiOverrides {
     let mut wiki = WikiOverrides::from_database(&fixture::database(|_| {})).unwrap();
     edit(&mut wiki.items.iter_mut().find(|item| item.name == WIKI_AXE).unwrap().effects);
     wiki
@@ -1109,7 +1109,7 @@ fn writes_a_new_wiki_item_with_its_stats_bonuses_effects_sockets_set_and_quests(
 fn a_wiki_item_effect_with_a_value_reuses_the_written_buff_family() {
     let wiki = axe_effects_edited(|effects| {
         let oozing = effects.iter_mut().find(|effect| effect.name == "Test Oozing Hunger").unwrap();
-        *oozing = WikiItemEffect {
+        *oozing = WikiNamedEffect {
             name: "Firestorm Lore".into(),
             description: Some("The wiki describes this spell lore bonus.".into()),
             value: Some(3),
@@ -1264,13 +1264,13 @@ fn writes_a_rune_arm_without_dice_as_maetrims_rune_arms_are_written() {
 #[test]
 fn reuses_maetrims_effect_whose_name_differs_only_by_case_spaces_and_hyphens() {
     let wiki = axe_effects_edited(|effects| {
-        effects.push(WikiItemEffect {
+        effects.push(WikiNamedEffect {
             name: "Feather Falling".into(),
             description: Some("Test description: not his.".into()),
             value: None,
             target: None,
         });
-        effects.push(WikiItemEffect {
+        effects.push(WikiNamedEffect {
             name: "rune arm imbue acid ii".into(),
             description: None,
             value: None,
@@ -1302,7 +1302,7 @@ fn reuses_maetrims_effect_whose_name_differs_only_by_case_spaces_and_hyphens() {
 fn reuses_maetrims_effect_whose_name_differs_only_by_colons_commas_periods_and_apostrophes() {
     let wiki = axe_effects_edited(|effects| {
         for name in ["Maximum Charge Tier: III", "Rune Arm Imbue: Acid II", "Rune Arm Imbue - 'Acid', II."] {
-            effects.push(WikiItemEffect { name: name.into(), description: None, value: None, target: None });
+            effects.push(WikiNamedEffect { name: name.into(), description: None, value: None, target: None });
         }
     });
     let (without, _) = built_db_with(&WikiOverrides::default());

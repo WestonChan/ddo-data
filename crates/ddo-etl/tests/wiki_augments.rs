@@ -287,6 +287,30 @@ fn writes_a_new_wiki_augment_with_its_slots_bonuses_and_set() {
 }
 
 #[test]
+fn a_wiki_augment_keeps_the_enchantment_it_names_beside_its_bonuses() {
+    let wiki = edited_augments(|root| {
+        replace_file_text(
+            root,
+            GEM_FILE,
+            "[[slot]]\nslot = \"green\"",
+            "[[effect]]\nname = \"Feather Falling\"\n\n[[slot]]\nslot = \"green\"",
+        );
+    });
+    let (db, _) = built_db_with(&wiki).unwrap();
+    assert_eq!(
+        string_column(
+            &db,
+            &format!(
+                "SELECT effect.name || COALESCE(' ' || link.value, '') FROM augment_effects link
+                   JOIN augments augment ON augment.id = link.augment_id JOIN effects effect ON effect.id = link.effect_id
+                  WHERE augment.name = '{WIKI_GEM}' ORDER BY link.sort_order"
+            )
+        ),
+        ["Strength 3", "Doublestrike 5", "Feather Falling"]
+    );
+}
+
+#[test]
 fn drops_a_wiki_augment_maetrim_carries_in_that_family_and_reports_it() {
     let (without, _) = built_db_with(&WikiOverrides::default()).unwrap();
     let (with, report) = built_db_with_fixture_augments();

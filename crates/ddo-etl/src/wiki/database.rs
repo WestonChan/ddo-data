@@ -366,7 +366,7 @@ fn crafting_recipe_groups(db: &Connection) -> Result<BTreeMap<i64, Vec<CraftingR
 #[derive(Default)]
 struct WikiEffects {
     bonuses: Vec<WikiBonus>,
-    effects: Vec<WikiItemEffect>,
+    effects: Vec<WikiNamedEffect>,
 }
 
 fn effects(db: &Connection, table: &str, owner: &str) -> Result<BTreeMap<i64, WikiEffects>> {
@@ -400,7 +400,7 @@ fn effects(db: &Connection, table: &str, owner: &str) -> Result<BTreeMap<i64, Wi
                 !is_stat && !is_group && value2.is_none(),
                 "wiki effect {name:?} cannot be reconstructed from its amounts and type"
             );
-            owner.effects.push(WikiItemEffect { name: title, description, value, target: None });
+            owner.effects.push(WikiNamedEffect { name: title, description, value, target: None });
         }
     }
     Ok(owners)
@@ -482,6 +482,7 @@ fn augments(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiAugment>> 
                 set: r.get("set_bonus")?,
                 slots: Vec::new(),
                 bonuses: Vec::new(),
+                effects: Vec::new(),
                 file_name: String::new(),
             },
         ))
@@ -490,12 +491,8 @@ fn augments(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiAugment>> 
     .map(|(id, mut augment)| {
         augment.file_name = paths.path("augments", id)?.display().to_string();
         let grants = effects.remove(&id).unwrap_or_default();
-        anyhow::ensure!(
-            grants.effects.is_empty(),
-            "{}: wiki augment contains non-bonus effect links",
-            augment.file_name
-        );
         augment.bonuses = grants.bonuses;
+        augment.effects = grants.effects;
         augment.slots = slots.remove(&id).unwrap_or_default();
         Ok(augment)
     })

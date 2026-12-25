@@ -13,14 +13,14 @@ mod vendors;
 pub use crate::vendor_prices::VendorPrice;
 pub use adventure_packs::WikiAdventurePack;
 pub use augments::WikiAugment;
-pub use bonuses::WikiBonus;
+pub use bonuses::{WikiBonus, WikiNamedEffect};
 pub use crafting::{
     CraftingIngredient, CraftingRecipe, CraftingSourceReason, CraftingStation, CraftingSystem, CraftingSystemStation,
     CraftingUnlock, IngredientCost,
 };
 pub use crafting::{CraftingRecipeGroup, CraftingRecipeGroupCost, CraftingRecipeGroupEffect};
 pub use events::WikiEvent;
-pub use items::{WikiArmorStats, WikiItem, WikiItemEffect, WikiWeaponStats};
+pub use items::{WikiArmorStats, WikiItem, WikiWeaponStats};
 pub use quest_loot::{DescribedListedDrop, ListedDrop, QuestLoot, RareDrop, RareDropInChest};
 pub use quest_series::{
     DescribedQuestChainReward, DescribedSagaReward, QuestChainReward, QuestSeriesReward, SagaReward, WikiQuestChain,

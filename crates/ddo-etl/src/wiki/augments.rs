@@ -1,4 +1,4 @@
-use super::bonuses::WikiBonus;
+use super::bonuses::{WikiBonus, WikiNamedEffect};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WikiAugment {
@@ -10,5 +10,6 @@ pub struct WikiAugment {
     pub effect_description: Option<String>,
     pub set: Option<String>,
     pub bonuses: Vec<WikiBonus>,
+    pub effects: Vec<WikiNamedEffect>,
     pub file_name: String,
 }

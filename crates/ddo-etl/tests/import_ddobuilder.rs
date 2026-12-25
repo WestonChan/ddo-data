@@ -3684,13 +3684,13 @@ fn database_overlay_preserves_authored_array_order_and_effect_titles() {
     let mut wiki = WikiOverrides::from_database(&base).unwrap();
     let item = wiki.items.iter_mut().find(|item| item.name == "Battle Axe of the Oozing Hunger").unwrap();
     item.weapon.as_mut().unwrap().dr_bypass = vec!["Slash".into(), "Magic".into()];
-    item.effects.push(ddo_etl::wiki::WikiItemEffect {
+    item.effects.push(ddo_etl::wiki::WikiNamedEffect {
         name: "Fixture Charge — 5 Charges".into(),
         description: Some("Caster level: 14".into()),
         value: None,
         target: None,
     });
-    item.effects.push(ddo_etl::wiki::WikiItemEffect {
+    item.effects.push(ddo_etl::wiki::WikiNamedEffect {
         name: "Major Anger".into(),
         description: base
             .query_row("SELECT description_template FROM effects WHERE name = ?1", ["Major Anger"], |row| row.get(0))

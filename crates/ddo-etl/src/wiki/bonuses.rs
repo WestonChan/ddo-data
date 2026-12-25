@@ -19,3 +19,11 @@ impl WikiBonus {
         BonusType::parse(&self.bonus_type).expect("validated bonus_type")
     }
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WikiNamedEffect {
+    pub name: String,
+    pub description: Option<String>,
+    pub value: Option<i64>,
+    pub target: Option<String>,
+}

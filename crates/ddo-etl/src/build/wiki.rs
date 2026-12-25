@@ -7,7 +7,7 @@ use super::items::{ArmorStatsRow, ItemRow, WeaponStatsRow};
 use super::{BuildReport, ProbableDuplicateWikiEntry, SupersededWikiEntry, TableWriter};
 use crate::problems::{record_owner_problems, record_problem, reject_problems};
 use crate::wiki::{
-    CraftingRecipe, CraftingSystem, ListedDrop, WikiAdventurePack, WikiAugment, WikiBonus, WikiItem, WikiItemEffect,
+    CraftingRecipe, CraftingSystem, ListedDrop, WikiAdventurePack, WikiAugment, WikiBonus, WikiItem, WikiNamedEffect,
     WikiOverrides, WikiQuest,
 };
 use anyhow::{bail, ensure, Context, Result};
@@ -832,15 +832,7 @@ impl TableWriter<'_> {
             .collect();
         let maetrim_item_names_by_unprefixed_name: HashMap<String, &str> =
             maetrim_item_names.iter().map(|name| (unprefixed_item_name(name), name.as_str())).collect();
-        let mut effect_ids_by_folded_name: HashMap<String, (i64, i64)> = HashMap::new();
-        let mut text_families: Vec<_> =
-            self.effects.families().filter(|family| !self.effects.has_stats(family.id)).collect();
-        text_families.sort_by_key(|family| family.id);
-        for family in text_families {
-            effect_ids_by_folded_name
-                .entry(folded_effect_name(&family.name))
-                .or_insert((family.id, family.amount_count));
-        }
+        let mut effect_ids_by_folded_name = self.text_effect_ids_by_folded_name();
         let mut problems = Vec::new();
         for wiki_item in wiki_items {
             if maetrim_item_name_set.contains(wiki_item.name.as_str()) {
@@ -965,37 +957,12 @@ impl TableWriter<'_> {
                 },
             )?;
         }
-        for (sort_order, bonus) in wiki_item.bonuses.iter().enumerate() {
-            let (effect_id, link_bonus_type) = self.ensure_wiki_effect(bonus)?;
-            self.effects.insert_link(
-                (EffectOwner::Item, item_id),
-                effect_id,
-                None,
-                link_bonus_type,
-                (Some(bonus.value), bonus.value2),
-                sort_order,
-            )?;
-        }
-        for (sort_order, effect) in wiki_item.effects.iter().enumerate() {
-            let (effect_id, count) = self.wiki_effect_id(effect, effect_ids_by_folded_name)?;
-            let bonus_type = self.effects.family(effect_id).and_then(|family| {
-                if family.is_stat {
-                    Some(ddo_model::enums::BonusType::Equipment)
-                } else if family.uses_link_type {
-                    self.effects.unique_link_bonus_type(effect_id)
-                } else {
-                    None
-                }
-            });
-            self.effects.insert_link(
-                (EffectOwner::Item, item_id),
-                effect_id,
-                None,
-                bonus_type,
-                (if count > 0 { effect.value } else { None }, None),
-                wiki_item.bonuses.len() + sort_order,
-            )?;
-        }
+        self.link_wiki_enchantments(
+            (EffectOwner::Item, item_id),
+            &wiki_item.bonuses,
+            &wiki_item.effects,
+            effect_ids_by_folded_name,
+        )?;
         for (sort_order, slot_type_id) in slot_type_ids.into_iter().enumerate() {
             self.insert_item_augment_slot(item_id, sort_order, slot_type_id)?;
         }
@@ -1086,6 +1053,7 @@ impl TableWriter<'_> {
             }
             names_by_family
         };
+        let mut effect_ids_by_folded_name = self.text_effect_ids_by_folded_name();
         let mut problems = Vec::new();
         for wiki_augment in wiki_augments {
             let citation = format!("wiki {} augment {:?}", wiki_augment.file_name, wiki_augment.name);
@@ -1104,7 +1072,9 @@ impl TableWriter<'_> {
                 report.wiki_augment_superseded_count += 1;
                 continue;
             }
-            let written = self.write_wiki_augment(wiki_augment, report).with_context(|| citation.clone());
+            let written = self
+                .write_wiki_augment(wiki_augment, &mut effect_ids_by_folded_name, report)
+                .with_context(|| citation.clone());
             if record_problem(&mut problems, written).is_none() {
                 continue;
             }
@@ -1122,7 +1092,12 @@ impl TableWriter<'_> {
         reject_problems(UNFIT_WIKI_FACTS, &problems)
     }
 
-    fn write_wiki_augment(&mut self, wiki_augment: &WikiAugment, report: &mut BuildReport) -> Result<()> {
+    fn write_wiki_augment(
+        &mut self,
+        wiki_augment: &WikiAugment,
+        effect_ids_by_folded_name: &mut HashMap<String, (i64, i64)>,
+        report: &mut BuildReport,
+    ) -> Result<()> {
         if let Some(set_name) = &wiki_augment.set {
             if !self
                 .written
@@ -1169,17 +1144,12 @@ impl TableWriter<'_> {
                 params![augment_id, slot_type_id],
             )?;
         }
-        for (sort_order, bonus) in wiki_augment.bonuses.iter().enumerate() {
-            let (effect_id, link_bonus_type) = self.ensure_wiki_effect(bonus)?;
-            self.effects.insert_link(
-                (EffectOwner::Augment, augment_id),
-                effect_id,
-                None,
-                link_bonus_type,
-                (Some(bonus.value), bonus.value2),
-                sort_order,
-            )?;
-        }
+        self.link_wiki_enchantments(
+            (EffectOwner::Augment, augment_id),
+            &wiki_augment.bonuses,
+            &wiki_augment.effects,
+            effect_ids_by_folded_name,
+        )?;
         if let Some(set_name) = &wiki_augment.set {
             self.pending_set_augment_links
                 .push((augment_id, self.overlay_references.upstream_name("set_bonuses", set_name)));
@@ -1187,9 +1157,63 @@ impl TableWriter<'_> {
         self.link_augment_to_quests(augment_id, &wiki_augment.description, report)
     }
 
+    fn text_effect_ids_by_folded_name(&self) -> HashMap<String, (i64, i64)> {
+        let mut text_families: Vec<_> =
+            self.effects.families().filter(|family| !self.effects.has_stats(family.id)).collect();
+        text_families.sort_by_key(|family| family.id);
+        let mut effect_ids_by_folded_name = HashMap::new();
+        for family in text_families {
+            effect_ids_by_folded_name
+                .entry(folded_effect_name(&family.name))
+                .or_insert((family.id, family.amount_count));
+        }
+        effect_ids_by_folded_name
+    }
+
+    fn link_wiki_enchantments(
+        &mut self,
+        owner: (EffectOwner, i64),
+        bonuses: &[WikiBonus],
+        effects: &[WikiNamedEffect],
+        effect_ids_by_folded_name: &mut HashMap<String, (i64, i64)>,
+    ) -> Result<()> {
+        for (sort_order, bonus) in bonuses.iter().enumerate() {
+            let (effect_id, link_bonus_type) = self.ensure_wiki_effect(bonus)?;
+            self.effects.insert_link(
+                owner,
+                effect_id,
+                None,
+                link_bonus_type,
+                (Some(bonus.value), bonus.value2),
+                sort_order,
+            )?;
+        }
+        for (sort_order, effect) in effects.iter().enumerate() {
+            let (effect_id, count) = self.wiki_effect_id(effect, effect_ids_by_folded_name)?;
+            let bonus_type = self.effects.family(effect_id).and_then(|family| {
+                if family.is_stat {
+                    Some(ddo_model::enums::BonusType::Equipment)
+                } else if family.uses_link_type {
+                    self.effects.unique_link_bonus_type(effect_id)
+                } else {
+                    None
+                }
+            });
+            self.effects.insert_link(
+                owner,
+                effect_id,
+                None,
+                bonus_type,
+                (if count > 0 { effect.value } else { None }, None),
+                bonuses.len() + sort_order,
+            )?;
+        }
+        Ok(())
+    }
+
     fn wiki_effect_id(
         &mut self,
-        effect: &WikiItemEffect,
+        effect: &WikiNamedEffect,
         effect_ids_by_folded_name: &mut HashMap<String, (i64, i64)>,
     ) -> Result<(i64, i64)> {
         let effect_name = self.overlay_references.upstream_name("effects", &effect.name);
