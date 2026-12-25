@@ -279,6 +279,52 @@ fn template_name_check_reads_search_aliases_without_hiding_unrelated_titles() {
 }
 
 #[test]
+fn a_name_with_a_qualifier_may_print_without_it_and_nothing_else() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_with(
+        scratch.path(),
+        "INSERT INTO effects (name, verbose_name_template, slug)
+         VALUES ('Flaming (Legendary Green Steel)', 'Flaming', 'flaming-legendary-green-steel');
+         INSERT INTO item_effects (item_id, effect_id, sort_order)
+         VALUES ((SELECT MIN(id) FROM items), last_insert_rowid(), 999);",
+    ))
+    .unwrap();
+    for (template, is_listed) in [
+        ("Flaming", false),
+        ("Flaming (Legendary Green Steel)", false),
+        ("Frost", true),
+        ("Legendary Green Steel", true),
+    ] {
+        db.execute(
+            "UPDATE effects SET verbose_name_template = ?1 WHERE slug = 'flaming-legendary-green-steel'",
+            [template],
+        )
+        .unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome = report.outcome("effect_templates_disagree_with_names").unwrap();
+        let listed = outcome.offenders.iter().any(|offender| offender.name == "Flaming (Legendary Green Steel)");
+        assert_eq!(listed, is_listed, "{template}: {outcome}");
+    }
+}
+
+#[test]
+fn an_amount_that_counts_toward_no_total_is_no_stat_mapping_candidate() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_with(
+        scratch.path(),
+        "INSERT INTO effects (name, verbose_name_template, slug)
+         VALUES ('Enhancement Bonus', '+{1} Enhancement Bonus', 'enhancement-bonus'),
+                ('Integrity Probe Bonus', '+{1} Integrity Probe Bonus', 'integrity-probe-bonus');",
+    ))
+    .unwrap();
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    let outcome = report.outcome("effects_text_only_with_item_values").unwrap();
+    let is_listed = |name| outcome.offenders.iter().any(|offender| offender.name == name);
+    assert!(is_listed("Integrity Probe Bonus"), "{outcome}");
+    assert!(!is_listed("Enhancement Bonus"), "{outcome}");
+}
+
+#[test]
 fn repeated_words_are_rejected_on_every_rendered_owner_kind() {
     for (table, owner_column) in [
         ("crafting_recipe_group_effects", "recipe_group_id"),

@@ -62,6 +62,8 @@ static EFFECT_OWNER_LINKS: std::sync::LazyLock<Vec<(&str, &str)>> =
 
 const REPEATED_LINE_WORD_ALLOWANCES: &[&str] = &[];
 
+const BONUSES_TO_ONE_WEAPON: &[&str] = &["Enhancement Bonus"];
+
 const READER_COMMENTARY_MARKERS: &[&str] = &[
     "the page",
     "page says",
@@ -978,7 +980,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     .showing_every_offender(),
     IntegrityCheck::warn(
         "effect_templates_disagree_with_names",
-        "in-use effect templates must include the effect name or a declared alias with matching numeric tokens",
+        "in-use effect templates must include the effect name, with or without a trailing qualifier in parentheses, \
+         or a declared alias with matching numeric tokens",
         OffenderQuery::Built(effect_templates_disagree_with_names),
     )
     .showing_every_offender(),
@@ -1105,14 +1108,9 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::warn(
         "effects_text_only_with_item_values",
-        "text-only families with amounts are candidates for a stat mapping",
-        OffenderQuery::Sql(
-            "SELECT e.name, e.id, 'text-only effect with amount slot(s)'
-             FROM effects e WHERE e.is_stat = 0
-               AND INSTR(COALESCE(e.verbose_name_template, '') || COALESCE(e.description_template, ''), '{1}') > 0
-               AND NOT EXISTS
-             (SELECT 1 FROM effect_bonuses s WHERE s.effect_id = e.id) ORDER BY e.name",
-        ),
+        "text-only families with amounts are candidates for a stat mapping, except a bonus to one weapon, \
+         which adds to no stat total",
+        OffenderQuery::Built(effects_text_only_with_item_values),
     ),
     IntegrityCheck::warn(
         "effect_families_sharing_stat_and_type",
@@ -2837,6 +2835,18 @@ fn effects_with_tied_home_bonus_types(db: &Connection, _options: &IntegrityOptio
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
 }
 
+fn effects_text_only_with_item_values(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    let mut offenders = offenders_from_sql(
+        db,
+        "SELECT e.name, e.id, 'text-only effect with amount slot(s)'
+           FROM effects e WHERE e.is_stat = 0
+            AND INSTR(COALESCE(e.verbose_name_template, '') || COALESCE(e.description_template, ''), '{1}') > 0
+            AND NOT EXISTS (SELECT 1 FROM effect_bonuses s WHERE s.effect_id = e.id) ORDER BY e.name",
+    )?;
+    offenders.retain(|offender| !BONUSES_TO_ONE_WEAPON.contains(&offender.name.as_str()));
+    Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
+}
+
 #[derive(PartialEq, Eq)]
 enum EffectTitleMismatch {
     Name,
@@ -2860,17 +2870,24 @@ fn effect_title_mismatch(name: &str, template: &str) -> Option<EffectTitleMismat
     (!matched_name || (!name_numbers.is_empty() && name_numbers != title_numbers)).then_some(EffectTitleMismatch::Name)
 }
 
+fn name_without_qualifier(name: &str) -> Option<&str> {
+    let (unqualified_name, _) = name.strip_suffix(')')?.rsplit_once(" (")?;
+    Some(unqualified_name)
+}
+
 fn effect_title_mismatches(db: &Connection, mismatch: EffectTitleMismatch) -> Result<Findings> {
     let offenders = in_use_effect_title_templates(db)?
         .into_iter()
         .filter_map(|EffectTitleTemplate { id, name, template, search_only_aliases }| {
             let title_mismatch = effect_title_mismatch(&name, &template);
-            let matches_alias = title_mismatch == Some(EffectTitleMismatch::Name)
-                && search_only_aliases.iter().any(|alias| {
-                    effect_identity_numbers(alias) == effect_identity_numbers(&name)
-                        && effect_title_mismatch(alias, &template).is_none()
-                });
-            (title_mismatch.as_ref() == Some(&mismatch) && !matches_alias).then_some(Offender {
+            let matches_another_name = title_mismatch == Some(EffectTitleMismatch::Name)
+                && search_only_aliases.iter().map(String::as_str).chain(name_without_qualifier(&name)).any(
+                    |other_name| {
+                        effect_identity_numbers(other_name) == effect_identity_numbers(&name)
+                            && effect_title_mismatch(other_name, &template).is_none()
+                    },
+                );
+            (title_mismatch.as_ref() == Some(&mismatch) && !matches_another_name).then_some(Offender {
                 name,
                 id: Some(id),
                 detail: format!("template {template:?}"),
