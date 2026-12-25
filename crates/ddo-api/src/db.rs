@@ -778,6 +778,99 @@ fn render_set_bonus_line(row: &Value) -> String {
     text_with_single_spaces(&effect_line_amounts(row).fill_template(&template, bonus_type))
 }
 
+#[derive(Default)]
+pub(crate) struct WhereClause {
+    conditions: Vec<String>,
+    bound_values: Vec<rusqlite::types::Value>,
+}
+
+impl WhereClause {
+    pub(crate) fn add_repeated_filter<V: Clone + Into<rusqlite::types::Value>>(
+        &mut self,
+        any_condition: &str,
+        all_condition: &str,
+        values: &[V],
+        match_mode: Option<&str>,
+    ) {
+        if values.is_empty() {
+            return;
+        }
+        if match_mode == Some("all") {
+            for value in values {
+                self.add_bound_condition(all_condition, value.clone());
+            }
+        } else {
+            self.add_bound_list_condition(any_condition, values.iter().cloned());
+        }
+    }
+
+    pub(crate) fn add_bound_condition(
+        &mut self,
+        condition: &str,
+        bound_value: impl Into<rusqlite::types::Value>,
+    ) -> String {
+        self.bound_values.push(bound_value.into());
+        let placeholder = format!("?{}", self.bound_values.len());
+        self.conditions.push(condition.replace('?', &placeholder));
+        placeholder
+    }
+
+    pub(crate) fn add_bound_list_condition(
+        &mut self,
+        condition: &str,
+        bound_values: impl IntoIterator<Item = impl Into<rusqlite::types::Value>>,
+    ) {
+        let first_placeholder_number = self.bound_values.len() + 1;
+        self.bound_values.extend(bound_values.into_iter().map(Into::into));
+        let placeholders: Vec<String> =
+            (first_placeholder_number..=self.bound_values.len()).map(|number| format!("?{number}")).collect();
+        self.conditions.push(condition.replace('?', &placeholders.join(", ")));
+    }
+
+    pub(crate) fn add_condition(&mut self, condition: &str) {
+        self.conditions.push(condition.to_string());
+    }
+
+    pub(crate) fn to_sql(&self) -> String {
+        if self.conditions.is_empty() {
+            String::new()
+        } else {
+            format!("WHERE {}", self.conditions.join(" AND "))
+        }
+    }
+
+    pub(crate) fn params(&self) -> impl Params + '_ {
+        rusqlite::params_from_iter(self.bound_values.iter())
+    }
+}
+
+pub(crate) struct TableListSource {
+    pub select_sql: &'static str,
+    pub rows_key: &'static str,
+    pub name_column: &'static str,
+    pub default_order: &'static str,
+    pub sortable_fields: &'static [(&'static str, &'static str)],
+    pub flag_columns: &'static [&'static str],
+}
+
+pub(crate) async fn paged_table_json(
+    state: crate::state::AppState,
+    query: ListQuery,
+    list: TableListSource,
+) -> Result<axum::Json<Value>, ApiError> {
+    let envelope = state
+        .read_db(move |db| {
+            let mut page =
+                paged_rows(db, list.select_sql, &query, list.name_column, list.default_order, list.sortable_fields)?;
+            for row in &mut page.rows {
+                convert_to_booleans(row, list.flag_columns);
+            }
+            Ok(page.into_json(list.rows_key))
+        })
+        .await?;
+    Ok(axum::Json(envelope))
+}
+
 #[cfg(test)]
 mod effect_template_tests {
     use super::{render_description_template, render_effect_template, render_set_bonus_line, render_verbose_name};
@@ -901,97 +994,4 @@ mod effect_template_tests {
             "-2 Penalty bonus to Dexterity."
         );
     }
-}
-
-#[derive(Default)]
-pub(crate) struct WhereClause {
-    conditions: Vec<String>,
-    bound_values: Vec<rusqlite::types::Value>,
-}
-
-impl WhereClause {
-    pub(crate) fn add_repeated_filter<V: Clone + Into<rusqlite::types::Value>>(
-        &mut self,
-        any_condition: &str,
-        all_condition: &str,
-        values: &[V],
-        match_mode: Option<&str>,
-    ) {
-        if values.is_empty() {
-            return;
-        }
-        if match_mode == Some("all") {
-            for value in values {
-                self.add_bound_condition(all_condition, value.clone());
-            }
-        } else {
-            self.add_bound_list_condition(any_condition, values.iter().cloned());
-        }
-    }
-
-    pub(crate) fn add_bound_condition(
-        &mut self,
-        condition: &str,
-        bound_value: impl Into<rusqlite::types::Value>,
-    ) -> String {
-        self.bound_values.push(bound_value.into());
-        let placeholder = format!("?{}", self.bound_values.len());
-        self.conditions.push(condition.replace('?', &placeholder));
-        placeholder
-    }
-
-    pub(crate) fn add_bound_list_condition(
-        &mut self,
-        condition: &str,
-        bound_values: impl IntoIterator<Item = impl Into<rusqlite::types::Value>>,
-    ) {
-        let first_placeholder_number = self.bound_values.len() + 1;
-        self.bound_values.extend(bound_values.into_iter().map(Into::into));
-        let placeholders: Vec<String> =
-            (first_placeholder_number..=self.bound_values.len()).map(|number| format!("?{number}")).collect();
-        self.conditions.push(condition.replace('?', &placeholders.join(", ")));
-    }
-
-    pub(crate) fn add_condition(&mut self, condition: &str) {
-        self.conditions.push(condition.to_string());
-    }
-
-    pub(crate) fn to_sql(&self) -> String {
-        if self.conditions.is_empty() {
-            String::new()
-        } else {
-            format!("WHERE {}", self.conditions.join(" AND "))
-        }
-    }
-
-    pub(crate) fn params(&self) -> impl Params + '_ {
-        rusqlite::params_from_iter(self.bound_values.iter())
-    }
-}
-
-pub(crate) struct TableListSource {
-    pub select_sql: &'static str,
-    pub rows_key: &'static str,
-    pub name_column: &'static str,
-    pub default_order: &'static str,
-    pub sortable_fields: &'static [(&'static str, &'static str)],
-    pub flag_columns: &'static [&'static str],
-}
-
-pub(crate) async fn paged_table_json(
-    state: crate::state::AppState,
-    query: ListQuery,
-    list: TableListSource,
-) -> Result<axum::Json<Value>, ApiError> {
-    let envelope = state
-        .read_db(move |db| {
-            let mut page =
-                paged_rows(db, list.select_sql, &query, list.name_column, list.default_order, list.sortable_fields)?;
-            for row in &mut page.rows {
-                convert_to_booleans(row, list.flag_columns);
-            }
-            Ok(page.into_json(list.rows_key))
-        })
-        .await?;
-    Ok(axum::Json(envelope))
 }
