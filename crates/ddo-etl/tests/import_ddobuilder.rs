@@ -2466,6 +2466,48 @@ fn replace_in_new_file(world: &ImportWorld, file_name: &str, original: &str, rep
     std::fs::write(path, contents.replace(original, replacement)).unwrap();
 }
 
+fn import_with_our_corrected_buff(name: &str) -> ImportWorld {
+    let world = socket_link_import();
+    world.edit(&format!(
+        "INSERT INTO optional_buffs (name, slug, description) VALUES ('{name}', 'our-corrected-buff', 'Grants +4 in total.');
+         INSERT INTO corrections (kind,name,field,from_value,to_value,reason,source,read)
+         VALUES ('optional_buff','{name}','description','\"Grants +2.\"','\"Grants +4 in total.\"','The song page gives the total.','https://ddowiki.com/page/Inspire_Excellence','2026-12-25');"
+    ));
+    world
+}
+
+#[test]
+fn a_correction_on_a_row_only_his_new_files_have_survives_the_import_that_adds_it() {
+    let world = import_with_our_corrected_buff("Improved Song");
+    replace_in_new_file(
+        &world,
+        "SelfAndPartyBuffs.xml",
+        "</SelfAndPartyBuffs>",
+        "<OptionalBuff><Name>Improved Song</Name><Description>Grants +2.</Description></OptionalBuff></SelfAndPartyBuffs>",
+    );
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.has_conflicts() && !report.needs_settlement(), "{report}");
+    let (description, upstream): (String, String) = world
+        .database()
+        .query_row(
+            "SELECT buff.description, correction.from_value FROM optional_buffs buff
+             JOIN corrections correction ON correction.kind='optional_buff' AND correction.name=buff.name
+             WHERE buff.name='Improved Song'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!((description.as_str(), upstream.as_str()), ("Grants +4 in total.", "\"Grants +2.\""));
+}
+
+#[test]
+fn a_correction_on_a_row_neither_of_his_files_has_stops_only_the_new_build() {
+    let world = import_with_our_corrected_buff("Misspelled Song");
+    let error = format!("{:#}", import_ddobuilder(&world.options).unwrap_err());
+    assert!(error.contains("building the new DataFiles") && !error.contains("previous DataFiles"), "{error}");
+    assert!(error.contains("no optional_buff in Maetrim's files is named \"Misspelled Song\""), "{error}");
+}
+
 #[test]
 fn an_import_keeps_a_pack_only_our_corrections_name_and_writes_nothing() {
     let mut world = cannith_challenges_moved_into_our_pack();
@@ -6389,20 +6431,22 @@ fn an_import_reports_two_unmatched_corrections_in_one_run_with_their_file() {
     }
 }
 
+fn remove_image(data_files: &Path, image: &str) {
+    std::fs::remove_file(input_file(data_files, image)).unwrap();
+}
+
 #[test]
 fn an_import_reports_problems_of_both_builds_in_one_run() {
     let world = ImportWorld::new(ravager_corrections());
-    rename_ravager_enhancement(&world.options.previous_dir, BARBARIAN);
-    rename_ravager_enhancement(&world.options.source_dir, DRACONIC);
+    remove_image(&world.options.previous_dir, "FeatImages/Alertness.png");
+    remove_image(&world.options.source_dir, "EnhancementImages/ATShockGauntlet.png");
     let error = stopped_import_message(&world);
     let lines = error.lines().collect::<Vec<_>>();
     assert_eq!(lines.len(), 3, "{error}");
     assert_eq!(lines[0], "2 failed builds of his files:");
-    for (line, side, name) in [(lines[1], "previous", BARBARIAN), (lines[2], "new", DRACONIC)] {
-        assert!(
-            line.starts_with(&format!("building the {side} DataFiles: {}", unmatched_ravager_line(name))),
-            "{error}"
-        );
+    for (line, side, image) in [(lines[1], "previous", "Alertness.png"), (lines[2], "new", "ATShockGauntlet.png")] {
+        assert!(line.starts_with(&format!("building the {side} DataFiles: missing image files")), "{error}");
+        assert!(line.contains(image), "{error}");
     }
 }
 
@@ -6410,27 +6454,22 @@ fn an_import_reports_problems_of_both_builds_in_one_run() {
 fn an_import_reports_a_problem_both_builds_share_once() {
     let world = ImportWorld::new(ravager_corrections());
     for root in [&world.options.previous_dir, &world.options.source_dir] {
-        rename_ravager_enhancement(root, DRACONIC);
+        remove_image(root, "FeatImages/Alertness.png");
     }
     let error = stopped_import_message(&world);
     assert_eq!(error.lines().count(), 1, "{error}");
-    assert!(
-        error.starts_with(&format!(
-            "building the previous DataFiles and the new DataFiles: {}",
-            unmatched_ravager_line(DRACONIC)
-        )),
-        "{error}"
-    );
+    assert!(error.starts_with("building the previous DataFiles and the new DataFiles: missing image files"), "{error}");
+    assert!(error.contains("Alertness.png"), "{error}");
 }
 
 #[test]
 fn an_import_reports_an_unmatched_correction_and_a_missing_image_in_one_run() {
     let world = ImportWorld::new(ravager_corrections());
-    rename_ravager_enhancement(&world.options.previous_dir, BARBARIAN);
-    std::fs::remove_file(input_file(&world.options.source_dir, "FeatImages/Alertness.png")).unwrap();
+    remove_image(&world.options.previous_dir, "FeatImages/Alertness.png");
+    rename_ravager_enhancement(&world.options.source_dir, BARBARIAN);
     let error = stopped_import_message(&world);
-    assert!(error.contains(&unmatched_ravager_line(BARBARIAN)), "{error}");
-    assert!(error.contains("building the new DataFiles: missing image files"), "{error}");
+    assert!(error.contains(&format!("building the new DataFiles: {}", unmatched_ravager_line(BARBARIAN))), "{error}");
+    assert!(error.contains("building the previous DataFiles: missing image files"), "{error}");
     assert!(error.contains("Alertness.png"), "{error}");
 }
 

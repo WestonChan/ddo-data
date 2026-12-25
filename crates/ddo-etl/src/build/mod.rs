@@ -339,7 +339,7 @@ pub(crate) fn build_with_wiki_references(
         wiki_previous::omit_unresolved_previous_facts(&transaction, &overlay_references, &mut previous_wiki, true)?;
     }
     let wiki_overrides = &previous_wiki;
-    corrections::apply_quest_corrections(&transaction, corrections, &mut report)?;
+    corrections::apply_quest_corrections(&transaction, corrections, options, &mut report)?;
     wiki::write_wiki_quests(&transaction, &overlay_references, &wiki_overrides.quests, &mut report)?;
     quest_series::write_wiki_quest_series(&transaction, &overlay_references, wiki_overrides, &mut report)?;
     crate::tree::insert_xml_vendor_currencies(&transaction)?;
@@ -587,6 +587,7 @@ pub(crate) fn build_with_wiki_references(
             grouping_answers: &writer.grouping_answers,
             socket_options: writer.socket_option_targets.as_ref(),
         },
+        options,
         &mut report,
     )?;
     writer.write_stat_type_effects(&stat_type_definitions)?;

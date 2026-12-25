@@ -1,7 +1,7 @@
 use super::effects::{EffectCache, EffectOwner};
 use super::items::item_wiki_url;
 use super::wiki::folded_effect_name;
-use super::{BuildReport, StaleCorrection, StaleCorrectionCause};
+use super::{BuildReport, StaleCorrection, StaleCorrectionCause, WikiBuildOptions};
 use crate::corrections::{
     BonusAddition, CorrectableField, Correction, CorrectionValue, Corrections, DamageRow, FieldShape, TierAddition,
     NULL_SPELLING, UNFIT_CORRECTIONS,
@@ -14,6 +14,17 @@ use rusqlite::types::Value as SqlValue;
 use rusqlite::{params, params_from_iter, OptionalExtension, Transaction};
 use std::collections::{HashMap, HashSet};
 
+#[derive(Debug)]
+struct OwnerNotInHisFiles(String);
+
+impl std::fmt::Display for OwnerNotInHisFiles {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for OwnerNotInHisFiles {}
+
 pub(super) struct CorrectionContext<'a> {
     pub set_tier_descriptions_by_id: &'a HashMap<i64, String>,
     pub buff_resolver: &'a BuffResolver,
@@ -25,9 +36,10 @@ pub(super) struct CorrectionContext<'a> {
 pub(super) fn apply_quest_corrections(
     transaction: &Transaction,
     corrections: &Corrections,
+    options: WikiBuildOptions,
     report: &mut BuildReport,
 ) -> Result<()> {
-    apply_corrections_where(transaction, None, corrections, None, report, |correction| {
+    apply_corrections_where(transaction, None, corrections, None, options, report, |correction| {
         correction.kind == CorrectionKind::Quest
     })
 }
@@ -38,9 +50,10 @@ pub(super) fn apply_non_quest_corrections(
     corrections: &Corrections,
     corrections_applied_while_writing: &[&Correction],
     context: &CorrectionContext<'_>,
+    options: WikiBuildOptions,
     report: &mut BuildReport,
 ) -> Result<()> {
-    apply_corrections_where(transaction, Some(effects), corrections, Some(context), report, |correction| {
+    apply_corrections_where(transaction, Some(effects), corrections, Some(context), options, report, |correction| {
         correction.kind != CorrectionKind::Quest
             && !corrections_applied_while_writing
                 .iter()
@@ -114,6 +127,7 @@ fn apply_corrections_where(
     mut effects: Option<&mut EffectCache<'_>>,
     corrections: &Corrections,
     context: Option<&CorrectionContext<'_>>,
+    options: WikiBuildOptions,
     report: &mut BuildReport,
     is_applied_in_this_pass: impl Fn(&Correction) -> bool,
 ) -> Result<()> {
@@ -124,11 +138,12 @@ fn apply_corrections_where(
     renames.sort_by_key(|correction| correction.selection.is_none());
     let mut problems = Vec::new();
     for correction in field_corrections.into_iter().chain(renames) {
-        record_problem(
-            &mut problems,
-            apply_correction(transaction, effects.as_deref_mut(), correction, context, report)
-                .with_context(|| correction.citation()),
-        );
+        let applied = apply_correction(transaction, effects.as_deref_mut(), correction, context, report);
+        let is_for_a_row_he_added_later =
+            options.is_previous && applied.as_ref().is_err_and(|error| error.is::<OwnerNotInHisFiles>());
+        if !is_for_a_row_he_added_later {
+            record_problem(&mut problems, applied.with_context(|| correction.citation()));
+        }
     }
     reject_problems(UNFIT_CORRECTIONS, &problems)
 }
@@ -176,10 +191,11 @@ fn apply_correction(
         }
         if matches!(correction.kind, CorrectionKind::SetTier | CorrectionKind::SetTierBonus) {
             if id_named(transaction, "set_bonuses", &correction.name)?.is_none() {
-                bail!(
+                return Err(OwnerNotInHisFiles(format!(
                     "no set in Maetrim's files is named {:?} (matched against set_bonuses.name); use his exact name",
                     correction.name
-                );
+                ))
+                .into());
             }
             bail!(
                 "set {:?} has no tier with equipped_count {} in Maetrim's files",
@@ -213,13 +229,14 @@ fn apply_correction(
             Some(new_name) => format!(", nor {new_name:?}, the name it renames to"),
             None => String::new(),
         };
-        bail!(
+        return Err(OwnerNotInHisFiles(format!(
             "no {} in Maetrim's files{family_text} is named {:?}{rename_text} (matched against {}.{}); use his exact name",
             correction.kind.as_str(),
             correction.upstream_names().join(" or "),
             correction.kind.table_name(),
             correction.kind.name_column()
-        );
+        ))
+        .into());
     }
     if let (CorrectionValue::Bonus(bonus), Some(context), Some(cache)) =
         (&correction.to, context, effects.as_deref_mut())
