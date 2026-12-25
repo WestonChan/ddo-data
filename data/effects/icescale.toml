@@ -1,0 +1,20 @@
+name = "Icescale"
+description_template = "Adds Cold Iron material type. On hit: 15d6 Cold Damage."
+verbose_name_template = "Icescale"
+
+[[citation]]
+url = "https://images.ddowiki.com/Icescale.png"
+read = "2026-12-24"
+note = "The augment's screenshot prints the sentence without a name. The name follows Flamescale, Sparkscale and Meltscale, which weapons print as one line each."
+
+[[verification_request]]
+kind = "effect"
+field = "verbose_name_template"
+question = "Which name does a finished item print for this line?"
+assumed = "Icescale"
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The augment's screenshot prints the sentence without a name, and its page types Cold Iron and Chilling 15. No finished item with this line is pictured."
+url = "https://ddowiki.com/page/Item:Icescale"
+read = "2026-12-24"

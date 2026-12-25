@@ -6,6 +6,14 @@ family = "DinosaurBone"
 icon = "ScaleGreen"
 min_level = 31
 
+[[citation]]
+url = "https://images.ddowiki.com/Acrida%2C_the_Caustic_Arbalest.png"
+read = "2026-12-24"
+note = "The screenshot of Acrida, the Caustic Arbalest prints Meltscale as one line with this augment's sentence, though the augment's page types the material and the damage as separate lines."
+
+[[effect]]
+name = "Meltscale"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

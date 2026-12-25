@@ -1,0 +1,8 @@
+name = "Legendary Ooze (Dinosaur Bone)"
+description_template = "Your attacks and offensive spells have a chance to reduce enemy Physical and Magical Resistance Rating and summon Tar oozes to your aid."
+verbose_name_template = "Legendary Ooze"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Aspect_of_Tar"
+read = "2026-12-24"
+note = "The page types Legendary Ooze (typed; the scales of this system print the augment's own name), and the augment's screenshot https://images.ddowiki.com/Aspect_of_Tar.png prints the sentence. This strength is its own: it has a chance to reduce the ratings and summons Tar oozes, where Legendary Ooze always reduces them by 10."

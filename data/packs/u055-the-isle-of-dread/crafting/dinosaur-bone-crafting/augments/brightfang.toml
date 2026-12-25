@@ -4,5 +4,13 @@ family = "DinosaurBone"
 icon = "Fang"
 min_level = 31
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Brightfang"
+read = "2026-12-24"
+note = "The page names Legendary Steam (typed; the scales of this system print the augment's own name)."
+
+[[effect]]
+name = "Legendary Steam"
+
 [[slot]]
 slot = "isle of dread: fang (weapon)"

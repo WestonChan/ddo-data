@@ -4,5 +4,13 @@ family = "DinosaurBone"
 icon = "Horn"
 min_level = 31
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Flamehorn"
+read = "2026-12-24"
+note = "The page names Legendary Ash (typed; the scales of this system print the augment's own name)."
+
+[[effect]]
+name = "Legendary Ash"
+
 [[slot]]
 slot = "isle of dread: horn (weapon)"

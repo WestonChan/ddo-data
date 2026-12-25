@@ -6,6 +6,14 @@ family = "DinosaurBone"
 icon = "ScaleOrange"
 min_level = 31
 
+[[citation]]
+url = "https://images.ddowiki.com/Flamefang%2C_the_Blazing_Bite.png"
+read = "2026-12-24"
+note = "The screenshot of Flamefang, the Blazing Bite prints Flamescale as one line with this augment's sentence, though the augment's page types the material and the damage as separate lines."
+
+[[effect]]
+name = "Flamescale"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

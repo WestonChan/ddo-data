@@ -8,6 +8,14 @@ family = "DinosaurBone"
 icon = "Horn"
 min_level = 31
 
+[[citation]]
+url = "https://images.ddowiki.com/Horn_Relentless_Fury.png"
+read = "2026-12-24"
+note = "The augment's screenshot prints the name and the sentence."
+
+[[effect]]
+name = "Relentless Fury"
+
 [[slot]]
 slot = "isle of dread: horn (accessory)"
 

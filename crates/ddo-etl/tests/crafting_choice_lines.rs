@@ -10,6 +10,7 @@ const LANDED_SYSTEMS: &[&str] = &[
     "legendary-green-steel-items",
     "thunder-forged",
     "green-steel-items",
+    "dinosaur-bone-crafting",
 ];
 
 enum MissingLine {
@@ -48,6 +49,8 @@ const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
             "augment citrene-of-greater-dragonmarks",
             "augment clearwater-diamond",
             "augment dolorous-shadows-legendary",
+            "augment shadowfang",
+            "augment shadowhorn",
             "augment woeful-shadows-legendary",
         ],
     },
@@ -368,6 +371,18 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ),
         ("aspect-of-ash-ii", &[("Enervation Guard", None, None)]),
         ("aspect-of-fire-ii", &[("Incineration Guard", None, None)]),
+        ("flamescale", &[("Flamescale", None, None)]),
+        ("flamefang", &[("Good Aligned", None, None), ("Alchemical Fire Attunement", None, None)]),
+        ("aspect-of-tar", &[("Legendary Ooze (Dinosaur Bone)", None, None)]),
+        ("horn--relentless-fury", &[("Relentless Fury", None, None)]),
+        (
+            "bronzescale",
+            &[
+                ("Deathblock", None, None),
+                ("Hide and Move Silently", Some("Enhancement"), Some(5)),
+                ("Incorporeality", Some("Enhancement"), Some(10)),
+            ],
+        ),
     ];
     for (slug, expected) in expected_lines {
         let expected = expected
@@ -554,20 +569,20 @@ fn an_augment_widens_the_unconsciousness_range_by_a_positive_amount() {
 }
 
 #[test]
-fn a_legendary_green_steel_strength_prints_the_name_the_game_gives_it() {
+fn a_systems_own_strength_prints_the_name_the_game_gives_it() {
     let db = read_only_authored_database();
-    let effects = db
-        .prepare(
-            "SELECT name, verbose_name_template FROM effects WHERE name LIKE '% (Legendary Green Steel)' ORDER BY name",
-        )
-        .unwrap()
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
-        .unwrap()
-        .collect::<rusqlite::Result<Vec<(String, String)>>>()
-        .unwrap();
-    assert!(!effects.is_empty());
-    for (name, printed_line) in effects {
-        assert_eq!(name, format!("{printed_line} (Legendary Green Steel)"));
+    for qualifier in ["Legendary Green Steel", "Dinosaur Bone"] {
+        let effects = db
+            .prepare("SELECT name, verbose_name_template FROM effects WHERE name LIKE '% (' || ?1 || ')' ORDER BY name")
+            .unwrap()
+            .query_map([qualifier], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<(String, String)>>>()
+            .unwrap();
+        assert!(!effects.is_empty(), "{qualifier}");
+        for (name, printed_line) in effects {
+            assert_eq!(name, format!("{printed_line} ({qualifier})"));
+        }
     }
 }
 

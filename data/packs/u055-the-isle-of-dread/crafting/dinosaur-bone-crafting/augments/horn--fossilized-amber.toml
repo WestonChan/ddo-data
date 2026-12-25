@@ -25,6 +25,16 @@ url = "https://github.com/Maetrim/DDOBuilderV2/blob/dfd96c44/Output/DataFiles/Au
 read = "2026-12-24"
 qualifier = "Unconsciousness Range / Enhancement"
 
+[[verification_request]]
+question = "Which line does a finished item print for the healing of this augment?"
+assumed = "No line is served for the healing."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The page types a sentence and no enchantment name: You heal 20 HP every minute from Positive Energy."
+url = "https://ddowiki.com/page/Dinosaur_Bone_crafting"
+read = "2026-12-24"
+
 [[slot]]
 slot = "isle of dread: horn (accessory)"
 

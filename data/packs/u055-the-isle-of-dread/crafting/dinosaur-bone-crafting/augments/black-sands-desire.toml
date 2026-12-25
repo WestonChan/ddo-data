@@ -4,5 +4,13 @@ family = "DinosaurBone"
 icon = "Horn"
 min_level = 31
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Black_Sands'_Desire"
+read = "2026-12-24"
+note = "The page names Legendary Salt (typed; the scales of this system print the augment's own name), at another strength than our effect of that name."
+
+[[effect]]
+name = "Legendary Salt (Dinosaur Bone)"
+
 [[slot]]
 slot = "isle of dread: horn (weapon)"

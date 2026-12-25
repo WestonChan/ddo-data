@@ -6,6 +6,17 @@ family = "DinosaurBone"
 icon = "Fang"
 min_level = 31
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Icefang"
+read = "2026-12-24"
+note = "The page names Chaotic Aligned and Alchemical Water Attunement (typed; the scales of this system print the augment's own name)."
+
+[[effect]]
+name = "Chaotic Aligned"
+
+[[effect]]
+name = "Alchemical Water Attunement"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"

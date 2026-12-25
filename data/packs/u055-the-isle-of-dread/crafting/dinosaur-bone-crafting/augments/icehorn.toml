@@ -1,8 +1,24 @@
 name = "Icehorn"
-description = "Freezing Ice"
+description = "Your attacks and offensive spells have a chance to freeze your target in a block of ice."
 family = "DinosaurBone"
 icon = "Horn"
 min_level = 31
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Icehorn"
+read = "2026-12-24"
+note = "The page names Legendary Ice (typed; the scales of this system print the augment's own name)."
+
+[[effect]]
+name = "Legendary Ice"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = "Freezing Ice"
+reason = "The augment's screenshot prints this sentence. Freezing Ice is another enchantment."
+url = "https://images.ddowiki.com/Icehorn.png"
+read = "2026-12-24"
 
 [[slot]]
 slot = "isle of dread: horn (weapon)"

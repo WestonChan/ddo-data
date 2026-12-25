@@ -6,6 +6,14 @@ family = "DinosaurBone"
 icon = "ScaleLightBlue"
 min_level = 31
 
+[[citation]]
+url = "https://images.ddowiki.com/Lash%2C_the_Arbalest_of_Arcs.png"
+read = "2026-12-24"
+note = "The screenshot of Lash, the Arbalest of Arcs prints Sparkscale as one line with this augment's sentence, though the augment's page types the material and the damage as separate lines."
+
+[[effect]]
+name = "Sparkscale"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

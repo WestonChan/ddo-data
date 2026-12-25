@@ -4,6 +4,17 @@ family = "DinosaurBone"
 icon = "Fang"
 min_level = 31
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Meltfang"
+read = "2026-12-24"
+note = "The page names Evil Aligned and Alchemical Earth Attunement (typed; the scales of this system print the augment's own name)."
+
+[[effect]]
+name = "Evil Aligned"
+
+[[effect]]
+name = "Alchemical Earth Attunement"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"

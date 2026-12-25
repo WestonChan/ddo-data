@@ -6,6 +6,14 @@ family = "DinosaurBone"
 icon = "ScaleLightBlue"
 min_level = 31
 
+[[citation]]
+url = "https://images.ddowiki.com/Icescale.png"
+read = "2026-12-24"
+note = "The screenshot prints the sentence. The name follows the three other scales."
+
+[[effect]]
+name = "Icescale"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

@@ -1,0 +1,8 @@
+name = "Legendary Salt (Dinosaur Bone)"
+description_template = "Your attacks and offensive spells have a chance to significantly slow your enemies."
+verbose_name_template = "Legendary Salt"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Black_Sands'_Desire"
+read = "2026-12-24"
+note = "The page types Legendary Salt (typed; the scales of this system print the augment's own name), and the augment's screenshot https://images.ddowiki.com/Black_Sands%27_Desire.png prints the sentence. This strength is its own: it inflicts 1 stack by the crafting page, where Legendary Salt inflicts 8."

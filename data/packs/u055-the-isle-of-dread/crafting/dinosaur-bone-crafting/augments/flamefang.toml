@@ -6,6 +6,17 @@ family = "DinosaurBone"
 icon = "Fang"
 min_level = 31
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Flamefang"
+read = "2026-12-24"
+note = "The page names Good Aligned and Alchemical Fire Attunement (typed; the scales of this system print the augment's own name)."
+
+[[effect]]
+name = "Good Aligned"
+
+[[effect]]
+name = "Alchemical Fire Attunement"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"

@@ -4,5 +4,15 @@ family = "DinosaurBone"
 icon = "Fang"
 min_level = 31
 
+[[verification_request]]
+question = "Which enchantment name does a finished item print for this augment?"
+assumed = "No line is served."
+raised = "2026-12-24"
+
+[[verification_request.source]]
+says = "The augment's screenshot prints its sentence and no enchantment name: Your attacks and offensive spells have a chance to apply a Curse that deals significant Untyped damage over time."
+url = "https://ddowiki.com/page/Item:Shadowfang"
+read = "2026-12-24"
+
 [[slot]]
 slot = "isle of dread: fang (weapon)"
