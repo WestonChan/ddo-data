@@ -7,83 +7,54 @@ mod fixture;
 const LANDED_SYSTEMS: &[&str] =
     &["alchemical-crafting", "viktranium-experiment-crafting", "legendary-green-steel-items", "thunder-forged"];
 
-struct ChoiceWithoutLine {
-    choice: &'static str,
-    reason: &'static str,
-    issue: &'static str,
+enum MissingLine {
+    IsFinal,
+    AwaitsVerificationRequest,
+    AwaitsIssue(&'static str),
 }
 
-const CHOICES_WITHOUT_LINE: &[ChoiceWithoutLine] = &[
-    ChoiceWithoutLine {
-        choice: "augment byeshk",
-        reason: "no source prints a line for the legendary metal, and the effect Byeshk names no damage reduction",
-        issue: "WestonChan/ddo-data#70",
+struct ChoicesWithoutLine {
+    reason: &'static str,
+    missing_line: MissingLine,
+    choices: &'static [&'static str],
+}
+
+const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
+    ChoicesWithoutLine {
+        reason: "no source prints a line for the legendary metal, and the metal's own effect names no damage reduction",
+        missing_line: MissingLine::AwaitsVerificationRequest,
+        choices: &["augment byeshk", "augment cold-iron"],
     },
-    ChoiceWithoutLine {
-        choice: "augment cold-iron",
-        reason: "no source prints a line for the legendary metal, and the effect Cold Iron names no damage reduction",
-        issue: "WestonChan/ddo-data#70",
-    },
-    ChoiceWithoutLine {
-        choice: "augment flametouched-iron",
+    ChoicesWithoutLine {
         reason:
             "no source prints a line for the legendary metal, and the effect Flametouched Iron grants saves instead",
-        issue: "WestonChan/ddo-data#70",
+        missing_line: MissingLine::AwaitsVerificationRequest,
+        choices: &["augment flametouched-iron"],
     },
-    ChoiceWithoutLine {
-        choice: "augment mithral",
+    ChoicesWithoutLine {
         reason: "no source prints a line for the legendary metal, and the effect Mithral describes armor only",
-        issue: "WestonChan/ddo-data#70",
+        missing_line: MissingLine::AwaitsVerificationRequest,
+        choices: &["augment mithral"],
     },
-    ChoiceWithoutLine {
-        choice: "augment citrene-of-greater-dragonmarks",
+    ChoicesWithoutLine {
         reason: "its tooltip prints a sentence and no enchantment name",
-        issue: "WestonChan/ddo-data#70",
+        missing_line: MissingLine::AwaitsVerificationRequest,
+        choices: &[
+            "augment citrene-of-greater-dragonmarks",
+            "augment clearwater-diamond",
+            "augment dolorous-shadows-legendary",
+            "augment woeful-shadows-legendary",
+        ],
     },
-    ChoiceWithoutLine {
-        choice: "augment clearwater-diamond",
-        reason: "its tooltip prints a sentence and no enchantment name",
-        issue: "WestonChan/ddo-data#70",
+    ChoicesWithoutLine {
+        reason: "it is an ability with uses, and a choice cannot hold a clickie",
+        missing_line: MissingLine::AwaitsIssue("WestonChan/ddo-data#166"),
+        choices: &["augment acid-storm", "augment fire-storm", "augment ice-storm", "augment lightning-storm"],
     },
-    ChoiceWithoutLine {
-        choice: "augment dolorous-shadows-legendary",
-        reason: "its tooltip prints a sentence and no enchantment name",
-        issue: "WestonChan/ddo-data#70",
-    },
-    ChoiceWithoutLine {
-        choice: "augment woeful-shadows-legendary",
-        reason: "its tooltip prints a sentence and no enchantment name",
-        issue: "WestonChan/ddo-data#70",
-    },
-    ChoiceWithoutLine {
-        choice: "augment acid-storm",
-        reason: "its breath attack is an ability with uses per rest, and a choice cannot hold a clickie",
-        issue: "WestonChan/ddo-data#70",
-    },
-    ChoiceWithoutLine {
-        choice: "augment fire-storm",
-        reason: "its breath attack is an ability with uses per rest, and a choice cannot hold a clickie",
-        issue: "WestonChan/ddo-data#70",
-    },
-    ChoiceWithoutLine {
-        choice: "augment ice-storm",
-        reason: "its breath attack is an ability with uses per rest, and a choice cannot hold a clickie",
-        issue: "WestonChan/ddo-data#70",
-    },
-    ChoiceWithoutLine {
-        choice: "augment lightning-storm",
-        reason: "its breath attack is an ability with uses per rest, and a choice cannot hold a clickie",
-        issue: "WestonChan/ddo-data#70",
-    },
-    ChoiceWithoutLine {
-        choice: "augment green-augment-slot",
+    ChoicesWithoutLine {
         reason: "it adds a socket and no enchantment",
-        issue: "WestonChan/ddo-data#70",
-    },
-    ChoiceWithoutLine {
-        choice: "augment purple-augment-slot",
-        reason: "it adds a socket and no enchantment",
-        issue: "WestonChan/ddo-data#70",
+        missing_line: MissingLine::IsFinal,
+        choices: &["augment green-augment-slot", "augment purple-augment-slot"],
     },
 ];
 
@@ -122,10 +93,22 @@ fn choices_by_system(db: &Connection) -> BTreeMap<String, BTreeMap<String, bool>
     by_system
 }
 
+fn choices_with_a_verification_request(db: &Connection) -> BTreeSet<String> {
+    db.prepare(
+        "SELECT 'augment ' || augment.slug FROM verification_requests request
+           JOIN augments augment ON augment.id = request.owner_id WHERE request.owner_kind = 'augments'",
+    )
+    .unwrap()
+    .query_map([], |row| row.get(0))
+    .unwrap()
+    .collect::<rusqlite::Result<_>>()
+    .unwrap()
+}
+
 fn choice_line_violations(
     db: &Connection,
     landed_systems: &[&str],
-    choices_without_line: &[ChoiceWithoutLine],
+    choices_without_line: &[ChoicesWithoutLine],
 ) -> Vec<String> {
     let choices_by_system = choices_by_system(db);
     let mut violations = Vec::new();
@@ -136,16 +119,35 @@ fn choice_line_violations(
             None => violations.push(format!("crafting system {system:?} has no choices")),
         }
     }
-    for (choice, gives_line_or_set) in &landed_choices {
-        if !**gives_line_or_set && !choices_without_line.iter().any(|listed| listed.choice == choice.as_str()) {
-            violations.push(format!("{choice}: gives no line and no set, and no reason is listed"));
+    let requested_choices = choices_with_a_verification_request(db);
+    let mut listed_choices = BTreeSet::new();
+    for ChoicesWithoutLine { reason, missing_line, choices } in choices_without_line {
+        let awaited = match missing_line {
+            MissingLine::IsFinal => "for good".to_string(),
+            MissingLine::AwaitsVerificationRequest => "until its verification request is answered".to_string(),
+            MissingLine::AwaitsIssue(issue) => format!("until {issue}"),
+        };
+        for choice in *choices {
+            if !listed_choices.insert(*choice) {
+                violations.push(format!("{choice}: is listed twice, once because {reason}"));
+            }
+            match landed_choices.get(&choice.to_string()) {
+                Some(false) => {}
+                Some(true) => {
+                    violations.push(format!(
+                        "{choice}: gives a line or a set, but is listed without one {awaited}: {reason}"
+                    ));
+                }
+                None => violations.push(format!("{choice}: is not a landed choice, but is listed {awaited}: {reason}")),
+            }
+            if matches!(missing_line, MissingLine::AwaitsVerificationRequest) && !requested_choices.contains(*choice) {
+                violations.push(format!("{choice}: is listed {awaited}, and has none"));
+            }
         }
     }
-    for ChoiceWithoutLine { choice, reason, issue } in choices_without_line {
-        match landed_choices.get(&choice.to_string()) {
-            Some(false) => {}
-            Some(true) => violations.push(format!("{choice}: gives a line or a set, but {issue} lists: {reason}")),
-            None => violations.push(format!("{choice}: is not a landed choice, but {issue} lists: {reason}")),
+    for (choice, gives_line_or_set) in &landed_choices {
+        if !**gives_line_or_set && !listed_choices.contains(choice.as_str()) {
+            violations.push(format!("{choice}: gives no line and no set, and no reason is listed"));
         }
     }
     violations
@@ -215,10 +217,10 @@ fn a_set_or_a_listed_reason_settles_a_choice_without_lines() {
     )
     .unwrap();
     assert!(mentions_seeker(choice_line_violations(&db, LANDED_SYSTEMS, &[])));
-    let listed = [ChoiceWithoutLine {
-        choice: "augment dolorous-seeker-legendary",
-        reason: "no source prints its line",
-        issue: "WestonChan/ddo-data#70",
+    let listed = [ChoicesWithoutLine {
+        reason: "it adds a socket and no enchantment",
+        missing_line: MissingLine::IsFinal,
+        choices: &["augment dolorous-seeker-legendary"],
     }];
     assert!(!mentions_seeker(choice_line_violations(&db, LANDED_SYSTEMS, &listed)));
 
@@ -231,21 +233,40 @@ fn a_set_or_a_listed_reason_settles_a_choice_without_lines() {
 }
 
 #[test]
-fn a_stale_reason_and_an_unknown_system_are_reported() {
-    let listed =
-        |choice| ChoiceWithoutLine { choice, reason: "no source prints its line", issue: "WestonChan/ddo-data#70" };
-    let violations = choice_line_violations(
-        &read_only_authored_database(),
-        &["viktranium-experiment-crafting", "viktranium-crafting"],
-        &[listed("augment dolorous-seeker-legendary"), listed("augment dolorous-seeker-mythic")],
+fn a_faulty_listing_and_an_unknown_system_are_reported() {
+    let listings = [
+        ChoicesWithoutLine {
+            reason: "it adds a socket and no enchantment",
+            missing_line: MissingLine::IsFinal,
+            choices: &["augment dolorous-seeker-legendary", "augment dolorous-shadows-legendary"],
+        },
+        ChoicesWithoutLine {
+            reason: "it is an ability with uses",
+            missing_line: MissingLine::AwaitsIssue("WestonChan/ddo-data#166"),
+            choices: &["augment dolorous-seeker-mythic", "augment dolorous-shadows-legendary"],
+        },
+        ChoicesWithoutLine {
+            reason: "no source prints its line",
+            missing_line: MissingLine::AwaitsVerificationRequest,
+            choices: &["augment woeful-shadows-legendary", "augment miserable-undead-bane-legendary"],
+        },
+    ];
+    let (_folder, db) = writable_authored_database();
+    db.execute_batch(
+        "DELETE FROM augment_effects WHERE augment_id =
+             (SELECT id FROM augments WHERE slug = 'miserable-undead-bane-legendary');",
+    )
+    .unwrap();
+    assert_eq!(
+        choice_line_violations(&db, &["viktranium-experiment-crafting", "viktranium-crafting"], &listings),
+        [
+            "crafting system \"viktranium-crafting\" has no choices",
+            "augment dolorous-seeker-legendary: gives a line or a set, but is listed without one for good: it adds a socket and no enchantment",
+            "augment dolorous-seeker-mythic: is not a landed choice, but is listed until WestonChan/ddo-data#166: it is an ability with uses",
+            "augment dolorous-shadows-legendary: is listed twice, once because it is an ability with uses",
+            "augment miserable-undead-bane-legendary: is listed until its verification request is answered, and has none",
+        ]
     );
-    for expected in [
-        "crafting system \"viktranium-crafting\" has no choices",
-        "augment dolorous-seeker-legendary: gives a line or a set, but WestonChan/ddo-data#70 lists: no source prints its line",
-        "augment dolorous-seeker-mythic: is not a landed choice, but WestonChan/ddo-data#70 lists: no source prints its line",
-    ] {
-        assert!(violations.iter().any(|violation| violation == expected), "{expected}\n{}", violations.join("\n"));
-    }
 }
 
 const FIERY_DETONATION: &str = "martial--6-enhancement-bonus-fiery-detonation-red-augment-slot";
