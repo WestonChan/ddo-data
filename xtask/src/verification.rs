@@ -5,6 +5,8 @@ use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Instant;
+use xtask::changed_checks::{commit_without_other_files, paths_changed_since, require_every_commit_of, Workspace};
+use xtask::repository_checks::runnable_checks;
 
 type CheckCommand<'a> = (&'a str, Vec<String>, Option<&'a str>);
 
@@ -160,7 +162,38 @@ pub(crate) fn verify_workspace(
     }
     eprintln!("Verification report: {}", out.join("report.json").display());
     let report = verify_commands(&root, &out, &checks)?;
+    require_passed(&report, &out)
+}
+
+fn require_passed(report: &Value, out: &Path) -> Result<()> {
     ensure!(report["status"] == "passed", "verification failed; see {}", out.join("report.json").display());
+    Ok(())
+}
+
+pub(crate) fn verify_changes(out: &Path, base: &str, only_list: bool) -> Result<()> {
+    let root = xtask::workspace_root();
+    let out = if out.is_absolute() { out.to_path_buf() } else { root.join(out) };
+    let out_folder = out.to_str().context("verification output path is not UTF-8")?;
+    let changes = paths_changed_since(&root, base)?;
+    let choice = Workspace::of_this_repository()?.checks_for(&changes.paths);
+    let comparison = format!("Compared with {base}, from {}.", changes.merge_base);
+    eprintln!("{comparison}\n{choice}");
+    if only_list {
+        return Ok(());
+    }
+    require_every_commit_of(&root, base)?;
+    let checked_commit = commit_without_other_files(&root)?;
+    fs::create_dir_all(&out)?;
+    fs::write(out.join("choice.txt"), format!("{comparison}\n{choice:#}"))?;
+    let checks = runnable_checks(&choice.chosen_checks(), &choice.skipped, out_folder);
+    let commands = checks.iter().map(|check| (check.name.as_str(), check.command.clone(), check.needs));
+    eprintln!("Verification report: {}", out.join("report.json").display());
+    let report = verify_commands(&root, &out, &commands.collect::<Vec<_>>())?;
+    require_passed(&report, &out)?;
+    ensure!(
+        commit_without_other_files(&root)? == checked_commit,
+        "the branch changed during the checks; run them again"
+    );
     Ok(())
 }
 

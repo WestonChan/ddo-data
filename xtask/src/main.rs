@@ -1,10 +1,13 @@
 mod comments;
 mod development;
+mod passed_tests;
+mod side_by_side_tests;
 mod verification;
 
 use anyhow::{bail, ensure, Context, Result};
 use clap::{Parser, Subcommand};
 use comments::{comments_in, without_comments};
+use passed_tests::PassedTests;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -27,7 +30,12 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Task {
-    Lint,
+    Lint {
+        #[arg(long, help = "What cargo test printed for this code; a guard it shows as passed is not run again")]
+        tests_log: Option<PathBuf>,
+        #[arg(long = "unaffected", help = "A crate the change cannot affect, whose guards need not run; repeatable")]
+        unaffected_crates: Vec<String>,
+    },
     #[command(about = "Build and serve a local API, rebuilding authored data after edits")]
     Dev {
         #[arg(long = "data", default_value = "data")]
@@ -39,12 +47,27 @@ enum Task {
     Verify {
         #[arg(long, default_value = "target/verification")]
         out: PathBuf,
+        #[arg(
+            long,
+            conflicts_with_all = ["full_data", "baseline", "allowed_empty_tables"],
+            help = "Run only the checks that the difference from --base can affect, and say why"
+        )]
+        changed: bool,
+        #[arg(long, requires = "changed", default_value = "origin/main")]
+        base: String,
+        #[arg(long, requires = "changed", help = "Print the choice without running it")]
+        list: bool,
         #[arg(long)]
         full_data: bool,
         #[arg(long, requires = "full_data")]
         baseline: Option<PathBuf>,
         #[arg(long = "allow-empty-table", requires = "full_data")]
         allowed_empty_tables: Vec<String>,
+    },
+    #[command(about = "Test packages compiled as CI compiles them, a few test programs side by side")]
+    Test {
+        #[arg(short, long = "package", required = true)]
+        packages: Vec<String>,
     },
     NoComments {
         #[arg(long)]
@@ -183,18 +206,24 @@ enum Task {
 
 fn main() -> Result<()> {
     match Cli::parse().command {
-        Task::Verify { out, full_data, baseline, allowed_empty_tables } => {
+        Task::Verify { out, changed: true, base, list, .. } => verification::verify_changes(&out, &base, list),
+        Task::Verify { out, full_data, baseline, allowed_empty_tables, .. } => {
             verification::verify_workspace(&out, full_data, baseline.as_deref(), &allowed_empty_tables)
         }
+        Task::Test { packages } => side_by_side_tests::test_packages(&packages),
         Task::Dev { data_dir, port } => development::develop_api(data_dir, port),
-        Task::Lint => {
+        Task::Lint { tests_log, unaffected_crates } => {
             xtask::data_file_lints::deny_retired_mapper_identifiers(&workspace_root().join("crates/ddo-etl/src/tree"))?;
             deny_clippy_warnings()?;
             ddo_etl::tree::schemas::validate_source_fields(&workspace_root().join("data"))?;
             ddo_etl::tree::schemas::validate_column_coverage()?;
             deny_invalid_data_files()?;
             deny_data_schema_drift()?;
-            deny_contract_or_scale_regressions()?;
+            let passed_tests = match tests_log {
+                Some(path) => PassedTests::in_log(&std::fs::read_to_string(&path)?),
+                None => PassedTests::default(),
+            };
+            deny_contract_or_scale_regressions(&passed_tests, &unaffected_crates)?;
             deny_comments()
         }
         Task::NoComments { fix: false } => deny_comments(),
@@ -395,7 +424,7 @@ fn deny_clippy_warnings() -> Result<()> {
     Ok(())
 }
 
-fn deny_contract_or_scale_regressions() -> Result<()> {
+fn deny_contract_or_scale_regressions(passed_tests: &PassedTests, unaffected_crates: &[String]) -> Result<()> {
     let mut failures = Vec::new();
     let mut guards_by_target: BTreeMap<(&str, &[&str]), Vec<&str>> = BTreeMap::new();
     for (crate_name, test_target, test_name) in [
@@ -699,7 +728,10 @@ fn deny_contract_or_scale_regressions() -> Result<()> {
         ),
         ("ddo-etl", &["--test", "corrections"][..], "a_socket_label_merge_renames_every_listed_spelling_into_one_row"),
     ] {
-        guards_by_target.entry((crate_name, test_target)).or_default().push(test_name);
+        let is_unaffected = unaffected_crates.iter().any(|unaffected| unaffected == crate_name);
+        if !is_unaffected && !passed_tests.contain(crate_name, test_target, test_name) {
+            guards_by_target.entry((crate_name, test_target)).or_default().push(test_name);
+        }
     }
     for ((crate_name, test_target), test_names) in guards_by_target {
         let started = Instant::now();
