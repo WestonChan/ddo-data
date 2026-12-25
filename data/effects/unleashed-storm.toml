@@ -1,0 +1,8 @@
+name = "Unleashed Storm"
+description_template = "There is a small chance to deal 10d440 Electric damage. The target must also succeed on a Fortitude save (DC 110) or be paralyzed."
+verbose_name_template = "Unleashed Storm"
+
+[[citation]]
+url = "https://ddowiki.com/page/Esoteric_Table"
+read = "2026-12-24"
+note = "The table types the name, the dice and the save (typed, no screenshot)."

@@ -28,6 +28,17 @@ name = "Legendary Slay Living"
 [[effect]]
 name = "Flaming Blast 7"
 
+[[effect]]
+name = "Planar Searing"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The Esoteric Table removes Planar Searing from the raid weapons of Fire Over Morgrave when it warps them (typed, no screenshot), so this one drops with it. Maetrim omits it."
+url = "https://ddowiki.com/page/Esoteric_Table"
+read = "2026-12-24"
+qualifier = "Planar Searing"
+
 [[socket]]
 slot = "crafting: planar searing"
 

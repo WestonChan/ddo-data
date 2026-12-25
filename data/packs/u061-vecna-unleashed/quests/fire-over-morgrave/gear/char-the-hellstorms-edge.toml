@@ -28,6 +28,17 @@ name = "3rd Degree Burns"
 [[effect]]
 name = "Cursed Maelstrom"
 
+[[effect]]
+name = "Planar Searing"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The weapon's screenshot prints Planar Searing, which Maetrim omits."
+url = "https://images.ddowiki.com/Char%2C_the_Hellstorm%27s_Edge.png"
+read = "2026-12-24"
+qualifier = "Planar Searing"
+
 [[socket]]
 slot = "crafting: planar searing"
 

@@ -17,6 +17,7 @@ const LANDED_SYSTEMS: &[&str] = &[
     "incredible-potential",
     "slave-lords-crafting",
     "lost-purpose",
+    "esoteric-table",
 ];
 
 enum MissingLine {
@@ -46,6 +47,11 @@ const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
         reason: "it stands for a group of guards, and its page names none of them",
         missing_line: MissingLine::AwaitsVerificationRequest,
         choices: &["augment damage-guards-2d8", "augment damage-guards-8d8"],
+    },
+    ChoicesWithoutLine {
+        reason: "it leaves the weapon as it drops, and the weapon has its own line",
+        missing_line: MissingLine::IsFinal,
+        choices: &["augment no-upgrade"],
     },
     ChoicesWithoutLine {
         reason: "it clears the pick",
@@ -418,6 +424,7 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ("curse-of-minor-breath", &[("Breath Weapon Spell Focus", Some("Fortune"), Some(1))]),
         ("curse-of-the-depths", &[("Swim", Some("Fortune"), Some(2)), ("Water Breathing", None, None)]),
         ("hysteria", &[("Hysteria", None, None)]),
+        ("warp-the-unholy", &[("Warp Souls", None, None)]),
         ("dismagicka", &[("Improved Shattermantle", None, None)]),
         ("unholy-burst", &[("Unholy Burst", None, None)]),
         ("tendon-slice-4", &[("Tendon Slice", None, Some(4))]),
@@ -599,6 +606,43 @@ fn no_landed_choice_disowns_its_lines_in_its_text() {
         texts_disowning_a_line_beside_them(&db),
         ["augment air-ii--electric-storm: says \"no effects\" beside its lines"]
     );
+}
+
+#[test]
+fn an_item_with_the_planar_searing_socket_has_the_line_itself_and_no_choice_of_the_socket_gives_it() {
+    let db = read_only_authored_database();
+    let line_counts_by_item = db
+        .prepare(
+            "SELECT item.name, (SELECT COUNT(*) FROM item_effects link JOIN effects effect ON effect.id = link.effect_id
+                                 WHERE link.item_id = item.id AND effect.name = 'Planar Searing')
+               FROM items item WHERE item.id IN (
+                 SELECT socket.item_id FROM item_augment_slots socket
+                   JOIN augment_slot_types slot ON slot.id = socket.slot_id WHERE slot.label = 'crafting: planar searing')
+              ORDER BY item.name",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<(String, i64)>>>()
+        .unwrap();
+    assert!(!line_counts_by_item.is_empty());
+    let items_without_exactly_one_line =
+        line_counts_by_item.into_iter().filter(|(_, line_count)| *line_count != 1).collect::<Vec<_>>();
+    assert_eq!(items_without_exactly_one_line, []);
+
+    let choices_giving_the_line = db
+        .prepare(
+            "SELECT augment.name FROM augment_slots fits JOIN augment_slot_types slot ON slot.id = fits.slot_id
+               JOIN augments augment ON augment.id = fits.augment_id
+               JOIN augment_effects link ON link.augment_id = augment.id JOIN effects effect ON effect.id = link.effect_id
+              WHERE slot.label = 'crafting: planar searing' AND effect.name = 'Planar Searing'",
+        )
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<String>>>()
+        .unwrap();
+    assert_eq!(choices_giving_the_line, Vec::<String>::new());
 }
 
 #[test]

@@ -10,6 +10,10 @@ min_level = 32
 [[citation]]
 url = "https://ddowiki.com/page/Esoteric_Table"
 read = "2026-10-02"
+note = "The table types Warp Souls and Leashed Power (Tier 2) as added (typed, no screenshot). Leashed Power is a state of the weapon that opens the next upgrade. The choice takes Taint of Evil off the weapon, which carries it as its own line; a choice cannot say that yet."
+
+[[effect]]
+name = "Warp Souls"
 
 [[slot]]
 slot = "crafting: planar searing"

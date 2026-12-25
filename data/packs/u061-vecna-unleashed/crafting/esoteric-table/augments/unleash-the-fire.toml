@@ -4,5 +4,13 @@ family = "PlanarSearing"
 icon = "Deconstructor"
 min_level = 32
 
+[[citation]]
+url = "https://ddowiki.com/page/Esoteric_Table"
+read = "2026-12-24"
+note = "The table types the name (typed, no screenshot)."
+
+[[effect]]
+name = "Unleashed Inferno"
+
 [[slot]]
 slot = "crafting: leashed power"
