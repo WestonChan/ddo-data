@@ -1,5 +1,22 @@
 # V9 data files served changes
 
+## The last eight crafting systems serve what their choices give (2026-12-24)
+
+Part of WestonChan/ddo-data#70.
+
+**What a consumer has to handle:**
+
+- **107 choices that served no effect now serve one or two:** Green Steel, Dinosaur Bone, Dragontouched, Deck of Many Curses, Trace of Madness, Incredible Potential, Esoteric Table and Slave Lords. Most are named procs and guards, so `value` and `bonus_type` are null. The two Prowess curses serve Attack and Damage, the two breath curses Breath Weapon Spell Focus, Seeker +5 serves Seeker and both Tendon Slices their amount.
+- **Six choices gain a line beside the ones they had:** the Fear and Blindness Immunity picks of Green Steel, Bronzescale (Deathblock), Curse of the Depths (Water Breathing), Curse of the Visionary (True Seeing) and Curse of Divine Fortune (Favored Weapon).
+- **Unleash the Resistance serves one effect, Unleashed Resistance,** where it served Fire and Electric Resistance and Fire and Electric Absorption. It still grants the same four bonuses.
+- **Nine raid weapons of Fire Over Morgrave gain Planar Searing,** the line they drop with, as Marro, the Bone of Demons already had. `/v1/items?q=planar searing` now finds all ten. The Esoteric Table takes the line off, but only the recipe's `note` says so yet, as text: the weapon keeps it whichever upgrade is picked.
+- **39 new effects.** Minor, Lesser and Greater guards are 18 of them, one per printed name. Three are a version of a name we already had: their `name` ends in "(Dinosaur Bone)" or "(Dragontouched Armor)", and their `verbose_name` is what the game prints.
+- **Two effects have a second name:** Immunity to Fear is also "Fear Immunity", and Underwater Action is also "Water Breathing". The choices print the second one, and `/v1/items?q=water breathing` now also finds the 33 listed items that carry Underwater Action, 35 in all with the Ring and the Brooch of Waterbreathing.
+- **Twelve choices change their text or level:** the five Lesser guards whose text repeated the Minor one, Greater Regeneration (its text named Improved Regeneration), Icehorn (its text named Freezing Ice), Legendary Alchemical's "Fire I: Seeker + Legendary Magma Surge Guard" (its text left out "Legendary"), both Tendon Slices (6% chance, for as many seconds as the number), and Dismagicka and Feareater, which are also minimum level 28 and no longer 30.
+- **32 choices still serve no effect.** The 18 "Aspect of X" picks of Green Steel are abilities with uses (WestonChan/ddo-data#166), and its four "NYI" picks stand for weapon choices the data does not hold (WestonChan/ddo-data#68). Shadowfang, Shadowhorn, four curses and the two Damage Guards have no enchantment name in any source. "No Augment" clears the pick, and "No Upgrade" leaves the weapon as it drops.
+
+No schema or response shape change.
+
 ## Fifteen stat templates write their percent sign (2026-12-24)
 
 **What a consumer has to handle:** Dodge, Universal Spell Lore, Sacred Ground Lore and the Acid, Chaos, Cold, Electric, Evil, Fire, Force, Good, Law, Light, Poison and Sonic Absorption stats say `+{1}%` in `description_template` where they said `{1}`. The descriptions served on items, augments and sets already had the sign and do not change.
