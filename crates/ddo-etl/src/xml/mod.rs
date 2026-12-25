@@ -18,14 +18,66 @@ pub mod spells;
 pub mod stances;
 pub mod trees;
 
-use anyhow::{Context, Result};
+use anyhow::{ensure, Context, Result};
 use serde::de::DeserializeOwned;
 use std::path::Path;
 
 pub(crate) fn parse_xml_file<T: DeserializeOwned>(path: &Path) -> Result<T> {
     let file_text = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
     let file_text = file_text.strip_prefix('\u{feff}').unwrap_or(&file_text);
-    quick_xml::de::from_str(file_text).with_context(|| format!("parsing {}", path.display()))
+    let uncoloured_text = text_without_colour_tags(file_text).with_context(|| format!("reading {}", path.display()))?;
+    quick_xml::de::from_str(&uncoloured_text).with_context(|| format!("parsing {}", path.display()))
+}
+
+fn text_without_colour_tags(text: &str) -> Result<String> {
+    let mut segments = text.split('{');
+    let mut uncoloured_text = segments.next().unwrap_or_default().to_string();
+    let mut unknown_tags = Vec::new();
+    for segment in segments {
+        if let Some(following_text) = text_after_colour_tag(segment) {
+            uncoloured_text.push_str(following_text);
+            continue;
+        }
+        if names_a_colour(segment) {
+            unknown_tags.push(format!("{{{}", tag_excerpt(segment)));
+        }
+        uncoloured_text.push('{');
+        uncoloured_text.push_str(segment);
+    }
+    ensure!(unknown_tags.is_empty(), "colour tags of an unknown form: {}", unknown_tags.join(", "));
+    Ok(uncoloured_text)
+}
+
+fn text_after_colour_tag(segment: &str) -> Option<&str> {
+    if let Some(following_text) = segment.strip_prefix("/colour}") {
+        return Some(following_text);
+    }
+    let (colour, following_text) = segment.strip_prefix("colour")?.split_once('}')?;
+    is_hex_colour(colour).then_some(following_text)
+}
+
+fn names_a_colour(segment: &str) -> bool {
+    let tag_name = segment.trim_start_matches(['/', ' ']);
+    ["colour", "color"]
+        .iter()
+        .any(|word| tag_name.get(..word.len()).is_some_and(|start| start.eq_ignore_ascii_case(word)))
+}
+
+fn is_hex_colour(colour: &str) -> bool {
+    colour
+        .strip_prefix("=#")
+        .is_some_and(|digits| matches!(digits.len(), 3 | 6) && digits.chars().all(|digit| digit.is_ascii_hexdigit()))
+}
+
+fn tag_excerpt(segment: &str) -> &str {
+    let excerpt_end = segment.find(['}', '<']).map_or(segment.len(), |position| {
+        if segment[position..].starts_with('}') {
+            position + 1
+        } else {
+            position
+        }
+    });
+    &segment[..excerpt_end]
 }
 
 #[derive(Debug, Default, Clone, serde::Deserialize)]
@@ -58,4 +110,66 @@ pub struct Dice {
     pub sides: Option<i64>,
     #[serde(rename = "Bonus")]
     pub bonus: Option<i64>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(serde::Deserialize)]
+    struct DescribedEntry {
+        #[serde(rename = "Description")]
+        description: String,
+    }
+
+    fn written_file(directory: &tempfile::TempDir, file_text: &str) -> std::path::PathBuf {
+        let path = directory.path().join("described.xml");
+        std::fs::write(&path, file_text).unwrap();
+        path
+    }
+
+    #[test]
+    fn colour_tags_are_dropped_and_their_words_kept() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = written_file(
+            &directory,
+            "\u{feff}<Entry><Description>Offensive {colour=#FFD700}Gildleaf{/colour} or {colour=#008}Ceruleite{/colour} Spells deal 0.5[W} damage</Description></Entry>",
+        );
+        let entry: DescribedEntry = parse_xml_file(&path).unwrap();
+        assert_eq!(entry.description, "Offensive Gildleaf or Ceruleite Spells deal 0.5[W} damage");
+    }
+
+    #[test]
+    fn every_colour_tag_of_an_unknown_form_is_reported() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = written_file(
+            &directory,
+            "<Entry><Description>{colour=gold}Gildleaf{/colour} {colour=#12345}Pyrite{/colour} {Colour=#FFD700}Topaz{/colour } {color=#FFD700}Ruby{/color} {colour Verdanite</Description></Entry>",
+        );
+        let error = parse_xml_file::<DescribedEntry>(&path).err().unwrap();
+        let message = format!("{error:#}");
+        for expected in [
+            "described.xml",
+            "{colour=gold}",
+            "{colour=#12345}",
+            "{Colour=#FFD700}",
+            "{/colour }",
+            "{color=#FFD700}",
+            "{/color}",
+            "{colour Verdanite",
+        ] {
+            assert!(message.contains(expected), "{expected} missing from {message}");
+        }
+    }
+
+    #[test]
+    fn item_buff_text_drops_colour_tags() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = written_file(
+            &directory,
+            "<Buffs><Buff><Type>Gilded</Type><DisplayText>Your {colour=#FFD700}Gildleaf{/colour} spells burn</DisplayText></Buff></Buffs>",
+        );
+        let definitions = item_buffs::parse(&path).unwrap();
+        assert_eq!(definitions["Gilded"].display_text, "Your Gildleaf spells burn");
+    }
 }

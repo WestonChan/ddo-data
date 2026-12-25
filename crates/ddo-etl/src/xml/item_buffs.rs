@@ -1,5 +1,5 @@
 use super::effect::Effect;
-use anyhow::{Context, Result};
+use anyhow::Result;
 use serde::de::IgnoredAny;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -65,10 +65,7 @@ fn trim_types_told_apart_without_padding(definitions: &mut [(String, ItemBuffDef
 }
 
 fn definitions_in_file_order(path: &Path) -> Result<Vec<(String, ItemBuffDefinition)>> {
-    let file_text = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-    let file_text = file_text.strip_prefix('\u{feff}').unwrap_or(&file_text);
-    let raw_item_buffs: RawItemBuffs =
-        quick_xml::de::from_str(file_text).with_context(|| format!("parsing {}", path.display()))?;
+    let raw_item_buffs: RawItemBuffs = super::parse_xml_file(path)?;
     let mut definitions = Vec::new();
     for raw_buff in raw_item_buffs.buffs {
         let mut buff_kind = None;
