@@ -9,5 +9,13 @@ family = "Greensteel_Heroic"
 icon = "ShardOfSupremePower"
 min_level = 11
 
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types Air Guard (typed, no screenshot). The Air Guard page gives the same strength."
+
+[[effect]]
+name = "Air Guard"
+
 [[slot]]
 slot = "crafting: accessory aspect ii"

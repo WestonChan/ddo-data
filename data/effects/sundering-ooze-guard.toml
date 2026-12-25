@@ -1,0 +1,8 @@
+name = "Sundering Ooze Guard"
+description_template = "This item stores the corrosive, voracious power of the ooze deep within. When the wearer of this item is successfully attacked in melee, this power can come to the surface, decreasing an opponent's AC, and occasionally summoning a wild ooze that will fight against your enemies."
+verbose_name_template = "Sundering Ooze Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Sundering_Ooze"
+read = "2026-12-24"
+note = "The page prints this sentence and gives a 15% chance of Ooze Sunder (the altar table says 20 to 30%) and a 1% chance to summon a Black Pudding (typed, no screenshot)."

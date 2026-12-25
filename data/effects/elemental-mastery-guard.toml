@@ -1,0 +1,8 @@
+name = "Elemental Mastery Guard"
+description_template = "This item is imbued with the energy of elemental mastery. Where the forces of the elements converge in harmony, each is equally potent. When the wearer of this item is successfully attacked in melee, there is a chance that the attacker will take 1d6 of any or all of the following elemental damage types: acid, electric, fire and cold."
+verbose_name_template = "Elemental Mastery Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Elemental_Mastery"
+read = "2026-12-24"
+note = "The page prints this sentence and gives 1d6 of each element that triggers (the altar table says a 10 to 20% chance for each) (typed, no screenshot)."

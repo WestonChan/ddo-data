@@ -1,0 +1,8 @@
+name = "Concordant Opposition"
+description_template = "This item is imbued with the energy of concordant opposition. Those who rest at the pinnacle of supreme balance can do nothing but gain. When the wearer of this item is successfully attacked in melee, there is a chance the item will bestow temporary hit points and grant spell points to the wearer."
+verbose_name_template = "Concordant Opposition"
+
+[[citation]]
+url = "https://ddowiki.com/page/Concordant_Opposition"
+read = "2026-12-24"
+note = "The page prints this sentence and gives a 4% chance of 30 temporary hit points and a separate 4% chance of spell points (typed, no screenshot)."

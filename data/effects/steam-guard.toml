@@ -1,0 +1,8 @@
+name = "Steam Guard"
+description_template = "This item is constantly building a magical steam within. When the wearer of this item is successfully attacked in melee, this pressure can be violently discharged, periodically damaging the enemy with an additional 2d8 plus 8 points of untyped damage."
+verbose_name_template = "Steam Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Steam"
+read = "2026-12-24"
+note = "The page prints this sentence and gives a 20% chance of 2d8 plus 8 damage (the altar table says 12 to 22) (typed, no screenshot)."

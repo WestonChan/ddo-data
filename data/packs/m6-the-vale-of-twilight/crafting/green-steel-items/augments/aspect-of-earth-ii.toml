@@ -9,5 +9,13 @@ family = "Greensteel_Heroic"
 icon = "ShardOfSupremePower"
 min_level = 11
 
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types Earthgrab Guard (typed, no screenshot). Matched to our effect by name and DDOBuilder's sentence. The guard's own page was not read."
+
+[[effect]]
+name = "Earthgrab Guard"
+
 [[slot]]
 slot = "crafting: accessory aspect ii"

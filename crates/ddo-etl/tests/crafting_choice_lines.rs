@@ -4,8 +4,13 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod fixture;
 
-const LANDED_SYSTEMS: &[&str] =
-    &["alchemical-crafting", "viktranium-experiment-crafting", "legendary-green-steel-items", "thunder-forged"];
+const LANDED_SYSTEMS: &[&str] = &[
+    "alchemical-crafting",
+    "viktranium-experiment-crafting",
+    "legendary-green-steel-items",
+    "thunder-forged",
+    "green-steel-items",
+];
 
 enum MissingLine {
     IsFinal,
@@ -49,7 +54,40 @@ const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
     ChoicesWithoutLine {
         reason: "it is an ability with uses, and a choice cannot hold a clickie",
         missing_line: MissingLine::AwaitsIssue("WestonChan/ddo-data#166"),
-        choices: &["augment acid-storm", "augment fire-storm", "augment ice-storm", "augment lightning-storm"],
+        choices: &[
+            "augment acid-storm",
+            "augment fire-storm",
+            "augment ice-storm",
+            "augment lightning-storm",
+            "augment aspect-of-air",
+            "augment aspect-of-ash",
+            "augment aspect-of-dust",
+            "augment aspect-of-earth",
+            "augment aspect-of-fire",
+            "augment aspect-of-ice",
+            "augment aspect-of-lightning",
+            "augment aspect-of-magma",
+            "augment aspect-of-mineral",
+            "augment aspect-of-negative-energy",
+            "augment aspect-of-ooze",
+            "augment aspect-of-positive-energy",
+            "augment aspect-of-radiance",
+            "augment aspect-of-salt",
+            "augment aspect-of-smoke",
+            "augment aspect-of-steam",
+            "augment aspect-of-vacuum",
+            "augment aspect-of-water",
+        ],
+    },
+    ChoicesWithoutLine {
+        reason: "it is a placeholder: this slot's weapon choices are not in the data yet",
+        missing_line: MissingLine::AwaitsIssue("WestonChan/ddo-data#68"),
+        choices: &[
+            "augment weapon-aspect-nyi",
+            "augment weapon-devastation-nyi",
+            "augment weapon-invasion-nyi",
+            "augment weapon-subjugation-nyi",
+        ],
     },
     ChoicesWithoutLine {
         reason: "it adds a socket and no enchantment",
@@ -328,6 +366,8 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
             "fear-immunity-and-proof-against-poison-6",
             &[("Fear Immunity", None, None), ("Poison Save", Some("Exceptional"), Some(6))],
         ),
+        ("aspect-of-ash-ii", &[("Enervation Guard", None, None)]),
+        ("aspect-of-fire-ii", &[("Incineration Guard", None, None)]),
     ];
     for (slug, expected) in expected_lines {
         let expected = expected

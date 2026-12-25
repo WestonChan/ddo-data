@@ -1,0 +1,8 @@
+name = "Slay Living Guard"
+description_template = "This item stores a dark and sinister power deep within. When the wearer of this item is successfully attacked in melee, this power occasionally comes to the surface, attempting to instantly snuff out the life force of the enemy."
+verbose_name_template = "Slay Living Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Slay_Living_(enchantment)"
+read = "2026-12-24"
+note = "The page prints this sentence and gives a small chance it marks as unverified (typed, no screenshot)."

@@ -10,5 +10,13 @@ family = "Greensteel_Heroic"
 icon = "ShardOfSupremePower"
 min_level = 11
 
+[[citation]]
+url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-24"
+note = "The table types the guard, the same as Balance of Land and Sky II (typed, no screenshot)."
+
+[[effect]]
+name = "Elemental Mastery Guard"
+
 [[slot]]
 slot = "crafting: accessory aspect ii"

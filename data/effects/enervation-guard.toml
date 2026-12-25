@@ -1,0 +1,8 @@
+name = "Enervation Guard"
+description_template = "This item stores a menacing, ravenous power deep within. When the wearer of this item is successfully attacked in melee, this power occasionally comes to the surface, draining the life force of the enemy and giving negative levels."
+verbose_name_template = "Enervation Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Enervation_(item_enhancement)"
+read = "2026-12-24"
+note = "The page prints this sentence and gives a 5% chance to drain 1d4 levels (typed, no screenshot)."
