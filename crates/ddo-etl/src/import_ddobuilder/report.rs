@@ -47,7 +47,8 @@ impl DdobuilderImportReport {
             || self.entries.iter().any(|entry| {
                 matches!(
                     entry.category,
-                    "DECLINED REMOVAL"
+                    "BUFF TYPE DEFINED TWICE"
+                        | "DECLINED REMOVAL"
                         | "ICON DECLINED"
                         | "NEEDS RESEARCH"
                         | "NEEDS SLOT TYPE"
@@ -373,6 +374,7 @@ mod tests {
         assert!(report.needs_settlement());
         report.conflict_count = 0;
         for (category, expected) in [
+            ("BUFF TYPE DEFINED TWICE", true),
             ("DECLINED REMOVAL", true),
             ("ICON DECLINED", true),
             ("NEEDS RESEARCH", true),

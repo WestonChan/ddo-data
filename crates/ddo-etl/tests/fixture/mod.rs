@@ -26,6 +26,17 @@ pub(crate) fn stable_table_rows(db: &rusqlite::Connection, table: &str) -> Vec<V
         .collect()
 }
 
+pub(crate) fn copy_directory(source: &std::path::Path, destination: &std::path::Path) {
+    for entry in walkdir::WalkDir::new(source) {
+        let entry = entry.unwrap();
+        if entry.file_type().is_file() {
+            let target = destination.join(entry.path().strip_prefix(source).unwrap());
+            std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+            std::fs::copy(entry.path(), target).unwrap();
+        }
+    }
+}
+
 pub(crate) fn append_to_file(path: impl AsRef<std::path::Path>, contents: impl AsRef<str>) {
     use std::io::Write;
     let mut file = std::fs::OpenOptions::new().append(true).open(path).unwrap();
@@ -60,15 +71,9 @@ pub(crate) fn grouping_case_database(edit: impl Fn(&std::path::Path)) -> rusqlit
 }
 
 pub(crate) fn xml_source() -> tempfile::TempDir {
-    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles");
     let scratch = tempfile::tempdir().unwrap();
-    for entry in
-        walkdir::WalkDir::new(&source).into_iter().map(Result::unwrap).filter(|entry| entry.file_type().is_file())
-    {
-        let destination = scratch.path().join(entry.path().strip_prefix(&source).unwrap());
-        std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
-        std::fs::copy(entry.path(), destination).unwrap();
-    }
+    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/DataFiles");
+    copy_directory(&source, scratch.path());
     scratch
 }
 

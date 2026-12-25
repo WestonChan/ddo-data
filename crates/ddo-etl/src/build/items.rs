@@ -206,11 +206,11 @@ impl<'a> TableWriter<'a> {
                         let bonus_type = self.bonus_type_of(
                             &BonusOrigin {
                                 owner: &item_owner,
-                                source_name: buff.kind.trim(),
+                                source_name: self.buff_resolver.defined_type(buff),
                                 target_name: crate::map::effect_map::EFFECT_MAP
                                     .family
                                     .groups
-                                    .get(buff.kind.trim())
+                                    .get(self.buff_resolver.defined_type(buff))
                                     .map(String::as_str)
                                     .unwrap_or(stat.name),
                                 value,
@@ -220,7 +220,7 @@ impl<'a> TableWriter<'a> {
                         typed_stats.push((resolved_stat, bonus_type));
                     }
                     let first_type = typed_stats.first().map(|(_, bonus_type)| *bonus_type);
-                    if buff.kind.trim() == "SkillBonusAbility" {
+                    if self.buff_resolver.defined_type(buff) == "SkillBonusAbility" {
                         ensure!(
                             typed_stats.iter().all(|(_, bonus_type)| Some(*bonus_type) == first_type),
                             "item {item_name:?} skill group has multiple bonus types"
@@ -317,7 +317,9 @@ impl<'a> TableWriter<'a> {
                             .collect();
                         self.effects.ensure_bonus_rules(effect_id, &rules)?;
                         let family = self.effects.family(effect_id).expect("effect cached");
-                        let defaults = self.buff_resolver.definition_defaults(buff.kind.trim(), family.amount_count);
+                        let defaults = self
+                            .buff_resolver
+                            .definition_defaults(self.buff_resolver.defined_type(buff), family.amount_count);
                         let (mut value, mut value2) = self.buff_resolver.link_amounts(buff, family.amount_count);
                         if family.is_group {
                             value = value.or(defaults.0);
@@ -349,7 +351,7 @@ impl<'a> TableWriter<'a> {
                         description_template.as_deref(),
                         count,
                     )?;
-                    let defaults = self.buff_resolver.definition_defaults(buff.kind.trim(), count);
+                    let defaults = self.buff_resolver.definition_defaults(self.buff_resolver.defined_type(buff), count);
                     if defaults != (None, None)
                         && self.written.written_effect_defaults.insert((effect_id, defaults.0, defaults.1))
                     {

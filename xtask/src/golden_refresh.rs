@@ -59,6 +59,7 @@ fn select_items(
 const REASON_CODES: &[&str] = &[
     "value_in_wiki_name",
     "value_in_source_name",
+    "version_in_name",
     "set_line_form",
     "source_wording",
     "source_line_style",

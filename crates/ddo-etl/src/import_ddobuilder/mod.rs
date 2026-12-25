@@ -218,6 +218,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     }
     let blanked_upstream = blanks::blanked_upstream(&previous.db, &previous.filled, &new.filled)?;
     let mut mapping_audits = audit::entries(&options.source_dir)?;
+    mapping_audits.extend(audit::conflicting_buff_definitions(&options.previous_dir, &options.source_dir)?);
     mapping_audits.extend(audit::unmapped_damage_targets(&new.db)?);
     mapping_audits.extend(audit::effect_homes(&ours, &new.db)?);
     mapping_audits

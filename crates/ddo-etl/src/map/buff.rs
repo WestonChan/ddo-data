@@ -103,6 +103,10 @@ impl BuffResolver {
         self
     }
 
+    pub fn defined_type<'buff>(&self, buff: &'buff Buff) -> &'buff str {
+        buff.kind.defined_in(&self.definitions_by_buff_kind)
+    }
+
     pub fn family_resolutions(&self) -> Result<BTreeMap<String, FamilyResolution>> {
         let mut family_names: BTreeSet<&str> = self.definitions_by_buff_kind.keys().map(String::as_str).collect();
         family_names.extend(self.vocabulary.family.enhancement.iter().map(String::as_str));
@@ -212,7 +216,7 @@ impl BuffResolver {
         if let Some(name) = self.item_named_effect(buff) {
             return Ok(ResolvedBuff::NamedEffect { name });
         }
-        let buff_kind = buff.kind.trim();
+        let buff_kind = self.defined_type(buff);
         let target = buff.target.as_deref().map(str::trim).filter(|target| !target.is_empty());
         match self.family_resolution(buff_kind)? {
             FamilyResolution::Enhancement => match buff.value {
@@ -356,19 +360,19 @@ impl BuffResolver {
 
     pub fn link_bonus_type(&self, buff: &Buff) -> Result<Option<BonusType>> {
         self.resolved_bonus_type(
-            buff.kind.trim(),
+            self.defined_type(buff),
             self.vocabulary.family_bonus_type(buff.bonus_type.as_deref().unwrap_or(""))?,
             None,
         )
     }
 
     pub fn link_amounts(&self, buff: &Buff, amount_count: i64) -> (Option<i64>, Option<i64>) {
-        let first = buff.value.or_else(|| self.vocabulary.fixed_buff_values.get(buff.kind.trim()).copied());
+        let first = buff.value.or_else(|| self.vocabulary.fixed_buff_values.get(self.defined_type(buff)).copied());
         ((amount_count >= 1).then_some(first).flatten(), (amount_count >= 2).then_some(buff.second_value).flatten())
     }
 
     pub fn family_name(&self, buff: &Buff, stat_name: Option<&str>) -> String {
-        let buff_kind = buff.kind.trim();
+        let buff_kind = self.defined_type(buff);
         if self.vocabulary.family.by_item.contains_key(buff_kind) {
             return stat_name
                 .map(str::to_string)
@@ -387,7 +391,7 @@ impl BuffResolver {
     }
 
     pub fn source_family_name(&self, buff: &Buff) -> String {
-        let buff_kind = buff.kind.trim();
+        let buff_kind = self.defined_type(buff);
         let title = self
             .definitions_by_buff_kind
             .get(buff_kind)
@@ -403,7 +407,7 @@ impl BuffResolver {
         if let Some(name) = self.item_named_effect(buff) {
             return name;
         }
-        let buff_kind = buff.kind.trim();
+        let buff_kind = self.defined_type(buff);
         let target_name = self
             .definitions_by_buff_kind
             .get(buff_kind)
@@ -419,7 +423,7 @@ impl BuffResolver {
     }
 
     fn item_named_effect(&self, buff: &Buff) -> Option<String> {
-        let template = self.vocabulary.family.item_named_effects.get(buff.kind.trim())?;
+        let template = self.vocabulary.family.item_named_effects.get(self.defined_type(buff))?;
         let target = buff.target.as_deref()?.trim();
         (!target.is_empty()).then(|| template.replace("{item}", target))
     }
@@ -438,7 +442,7 @@ impl BuffResolver {
         }
         self.family_name(
             &Buff {
-                kind: effect_type.to_string(),
+                kind: effect_type.into(),
                 target: target.map(str::to_string),
                 second_target: None,
                 value: None,
@@ -468,7 +472,7 @@ impl BuffResolver {
     }
 
     pub fn family_template(&self, buff: &Buff) -> String {
-        if let Some(definition) = self.definitions_by_buff_kind.get(buff.kind.trim()) {
+        if let Some(definition) = self.definitions_by_buff_kind.get(self.defined_type(buff)) {
             if let Some((effect_index, name)) =
                 definition.effects.iter().enumerate().find_map(|(index, effect)| {
                     self.vocabulary.qualified_targeted_name(effect).map(|name| (index, name))
@@ -481,7 +485,7 @@ impl BuffResolver {
                     .map_or(text.clone(), |(_, description)| format!("{text}: {description}"));
             }
         }
-        self.description_template(buff.kind.trim())
+        self.description_template(self.defined_type(buff))
             .replace("%i1", buff.target.as_deref().or(buff.description.as_deref()).unwrap_or(""))
             .replace("%i2", buff.second_target.as_deref().unwrap_or(""))
     }
@@ -589,7 +593,7 @@ mod tests {
     fn buff_type_amount_fills_only_an_unstated_owner_value() {
         let resolver = BuffResolver::from_definitions(&HashMap::new());
         let mut buff = Buff {
-            kind: "WindFrenzy122".to_string(),
+            kind: "WindFrenzy122".into(),
             target: None,
             second_target: None,
             value: None,

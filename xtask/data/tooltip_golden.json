@@ -415,7 +415,7 @@
           "wiki_tooltip": "+20 Insight Bonus to Jump and Tumble, +5 Insight Bonus to Sneak Attack and Damage",
           "tooltip_is_standard": true,
           "wiki_link": null,
-          "ours": "Kos-zik, The Air-Change",
+          "ours": "Kos-zik, The Air-Change (Legendary)",
           "ours_line": {
             "index": 6,
             "template": "Kos-zik, The Air-Change",
@@ -427,10 +427,15 @@
           "page": "https://ddowiki.com/page/Item:Perfected_Jidz-Tet%27ka",
           "read": "2026-10-05",
           "known_differences": {
+            "name": {
+              "code": "version_in_name",
+              "reason": "The wiki prints the same stance name on the heroic and Epic bracers for a weaker bonus, so our name for the level 30 version ends in (Legendary); the line itself prints as the wiki's does.",
+              "served": "Kos-zik, The Air-Change (Legendary)"
+            },
             "description": {
               "code": "value_disagreement",
-              "reason": "Our import serves the heroic and Epic stance text here: Maetrim's ItemBuffs.xml holds a stronger stance under the same name without a trailing space, which these bracers link and the wiki matches, and the import trims the space and keeps the weaker one.",
-              "served": "+10 Insight Bonus to Jump."
+              "reason": "The wiki gives Sneak Attack and Damage; Maetrim's text says dice and damage, while his own effect adds to attack and damage. No screenshot prints the line.",
+              "served": "+20 Insight Bonus to Jump and Tumble, +5 Insight Bonus to Sneak Attack dice and damage"
             }
           }
         },
@@ -441,7 +446,7 @@
           "wiki_tooltip": "Grants Superior Reinforced Fists",
           "tooltip_is_standard": true,
           "wiki_link": null,
-          "ours": "Riik-zik, The Fire-Change",
+          "ours": "Riik-zik, The Fire-Change (Legendary)",
           "ours_line": {
             "index": 8,
             "template": "Riik-zik, The Fire-Change",
@@ -453,10 +458,15 @@
           "page": "https://ddowiki.com/page/Item:Perfected_Jidz-Tet%27ka",
           "read": "2026-10-05",
           "known_differences": {
+            "name": {
+              "code": "version_in_name",
+              "reason": "The wiki prints the same stance name on the heroic and Epic bracers for a weaker bonus, so our name for the level 30 version ends in (Legendary); the line itself prints as the wiki's does.",
+              "served": "Riik-zik, The Fire-Change (Legendary)"
+            },
             "description": {
               "code": "value_disagreement",
-              "reason": "Our import serves the heroic and Epic stance text here: Maetrim's ItemBuffs.xml holds a stronger stance under the same name without a trailing space, which these bracers link and the wiki matches, and the import trims the space and keeps the weaker one.",
-              "served": "+50 Insight bonus to Healing Amplification."
+              "reason": "The wiki names the enchantment, Superior Reinforced Fists; Maetrim writes what it adds.",
+              "served": "+1.5[W] Unarmed damage (does not stack with reinforced fists)"
             }
           }
         },
@@ -467,7 +477,7 @@
           "wiki_tooltip": "+10 PRR, +5 to critical confirmation rolls",
           "tooltip_is_standard": true,
           "wiki_link": null,
-          "ours": "Thok-zik, The Earth-Change",
+          "ours": "Thok-zik, The Earth-Change (Legendary)",
           "ours_line": {
             "index": 7,
             "template": "Thok-zik, The Earth-Change",
@@ -479,10 +489,15 @@
           "page": "https://ddowiki.com/page/Item:Perfected_Jidz-Tet%27ka",
           "read": "2026-10-05",
           "known_differences": {
+            "name": {
+              "code": "version_in_name",
+              "reason": "The wiki prints the same stance name on the heroic and Epic bracers for a weaker bonus, so our name for the level 30 version ends in (Legendary); the line itself prints as the wiki's does.",
+              "served": "Thok-zik, The Earth-Change (Legendary)"
+            },
             "description": {
               "code": "value_disagreement",
-              "reason": "Our import serves the heroic and Epic stance text here: Maetrim's ItemBuffs.xml holds a stronger stance under the same name without a trailing space, which these bracers link and the wiki matches, and the import trims the space and keeps the weaker one.",
-              "served": "This item surrounds your fists with kinetic energy. Your unarmed damage is boosted by one half die."
+              "reason": "The wiki gives +5 to critical confirmation rolls only; Maetrim adds +5 critical hit damage. No screenshot prints the line.",
+              "served": "+5 Critical Hit and Critical Confirmation, +10 PRR"
             }
           }
         },
@@ -493,7 +508,7 @@
           "wiki_tooltip": "+10 MRR cap, +5 Luck bonus to Attacks and Saves",
           "tooltip_is_standard": true,
           "wiki_link": null,
-          "ours": "Sed-zik, The Water-Change",
+          "ours": "Sed-zik, The Water-Change (Legendary)",
           "ours_line": {
             "index": 9,
             "template": "Sed-zik, The Water-Change",
@@ -505,10 +520,15 @@
           "page": "https://ddowiki.com/page/Item:Perfected_Jidz-Tet%27ka",
           "read": "2026-10-05",
           "known_differences": {
+            "name": {
+              "code": "version_in_name",
+              "reason": "The wiki prints the same stance name on the heroic and Epic bracers for a weaker bonus, so our name for the level 30 version ends in (Legendary); the line itself prints as the wiki's does.",
+              "served": "Sed-zik, The Water-Change (Legendary)"
+            },
             "description": {
-              "code": "value_disagreement",
-              "reason": "Our import serves the heroic and Epic stance text here: Maetrim's ItemBuffs.xml holds a stronger stance under the same name without a trailing space, which these bracers link and the wiki matches, and the import trims the space and keeps the weaker one.",
-              "served": "On unarmed vorpal: helpless paralysis poison (DC 17 Fortitude save negates), then 1 to 6 DEX damage."
+              "code": "source_wording",
+              "reason": "Maetrim and the wiki give the same bonuses in different words.",
+              "served": "+5 Luck Bonus to Attack/Saves, +10 MRR Cap"
             }
           }
         },
@@ -6670,7 +6690,7 @@
           "wiki_tooltip": "+20 Insight Bonus to Jump and Tumble, +5 Insight Bonus to Sneak Attack and Damage",
           "tooltip_is_standard": true,
           "wiki_link": null,
-          "ours": "Kos-zik, The Air-Change",
+          "ours": "Kos-zik, The Air-Change (Legendary)",
           "ours_line": {
             "index": 5,
             "template": "Kos-zik, The Air-Change",
@@ -6682,10 +6702,15 @@
           "page": "https://ddowiki.com/page/Item:Legendary_Jidz-Tet%27ka",
           "read": "2026-10-05",
           "known_differences": {
+            "name": {
+              "code": "version_in_name",
+              "reason": "The wiki prints the same stance name on the heroic and Epic bracers for a weaker bonus, so our name for the level 30 version ends in (Legendary); the line itself prints as the wiki's does.",
+              "served": "Kos-zik, The Air-Change (Legendary)"
+            },
             "description": {
               "code": "value_disagreement",
-              "reason": "Our import serves the heroic and Epic stance text here: Maetrim's ItemBuffs.xml holds a stronger stance under the same name without a trailing space, which these bracers link and the wiki matches, and the import trims the space and keeps the weaker one.",
-              "served": "+10 Insight Bonus to Jump."
+              "reason": "The wiki gives Sneak Attack and Damage; Maetrim's text says dice and damage, while his own effect adds to attack and damage. No screenshot prints the line.",
+              "served": "+20 Insight Bonus to Jump and Tumble, +5 Insight Bonus to Sneak Attack dice and damage"
             }
           }
         },
@@ -6696,7 +6721,7 @@
           "wiki_tooltip": "Grants Superior Reinforced Fists",
           "tooltip_is_standard": true,
           "wiki_link": null,
-          "ours": "Riik-zik, The Fire-Change",
+          "ours": "Riik-zik, The Fire-Change (Legendary)",
           "ours_line": {
             "index": 6,
             "template": "Riik-zik, The Fire-Change",
@@ -6708,10 +6733,15 @@
           "page": "https://ddowiki.com/page/Item:Legendary_Jidz-Tet%27ka",
           "read": "2026-10-05",
           "known_differences": {
+            "name": {
+              "code": "version_in_name",
+              "reason": "The wiki prints the same stance name on the heroic and Epic bracers for a weaker bonus, so our name for the level 30 version ends in (Legendary); the line itself prints as the wiki's does.",
+              "served": "Riik-zik, The Fire-Change (Legendary)"
+            },
             "description": {
               "code": "value_disagreement",
-              "reason": "Our import serves the heroic and Epic stance text here: Maetrim's ItemBuffs.xml holds a stronger stance under the same name without a trailing space, which these bracers link and the wiki matches, and the import trims the space and keeps the weaker one.",
-              "served": "+50 Insight bonus to Healing Amplification."
+              "reason": "The wiki names the enchantment, Superior Reinforced Fists; Maetrim writes what it adds.",
+              "served": "+1.5[W] Unarmed damage (does not stack with reinforced fists)"
             }
           }
         },
@@ -6722,7 +6752,7 @@
           "wiki_tooltip": "+10 PRR, +5 to critical confirmation rolls",
           "tooltip_is_standard": true,
           "wiki_link": null,
-          "ours": "Thok-zik, The Earth-Change",
+          "ours": "Thok-zik, The Earth-Change (Legendary)",
           "ours_line": {
             "index": 7,
             "template": "Thok-zik, The Earth-Change",
@@ -6734,10 +6764,15 @@
           "page": "https://ddowiki.com/page/Item:Legendary_Jidz-Tet%27ka",
           "read": "2026-10-05",
           "known_differences": {
+            "name": {
+              "code": "version_in_name",
+              "reason": "The wiki prints the same stance name on the heroic and Epic bracers for a weaker bonus, so our name for the level 30 version ends in (Legendary); the line itself prints as the wiki's does.",
+              "served": "Thok-zik, The Earth-Change (Legendary)"
+            },
             "description": {
               "code": "value_disagreement",
-              "reason": "Our import serves the heroic and Epic stance text here: Maetrim's ItemBuffs.xml holds a stronger stance under the same name without a trailing space, which these bracers link and the wiki matches, and the import trims the space and keeps the weaker one.",
-              "served": "This item surrounds your fists with kinetic energy. Your unarmed damage is boosted by one half die."
+              "reason": "The wiki gives +5 to critical confirmation rolls only; Maetrim adds +5 critical hit damage. No screenshot prints the line.",
+              "served": "+5 Critical Hit and Critical Confirmation, +10 PRR"
             }
           }
         },
@@ -6748,7 +6783,7 @@
           "wiki_tooltip": "+10 MRR cap, +5 Luck bonus to Attacks and Saves",
           "tooltip_is_standard": true,
           "wiki_link": null,
-          "ours": "Sed-zik, The Water-Change",
+          "ours": "Sed-zik, The Water-Change (Legendary)",
           "ours_line": {
             "index": 8,
             "template": "Sed-zik, The Water-Change",
@@ -6760,10 +6795,15 @@
           "page": "https://ddowiki.com/page/Item:Legendary_Jidz-Tet%27ka",
           "read": "2026-10-05",
           "known_differences": {
+            "name": {
+              "code": "version_in_name",
+              "reason": "The wiki prints the same stance name on the heroic and Epic bracers for a weaker bonus, so our name for the level 30 version ends in (Legendary); the line itself prints as the wiki's does.",
+              "served": "Sed-zik, The Water-Change (Legendary)"
+            },
             "description": {
-              "code": "value_disagreement",
-              "reason": "Our import serves the heroic and Epic stance text here: Maetrim's ItemBuffs.xml holds a stronger stance under the same name without a trailing space, which these bracers link and the wiki matches, and the import trims the space and keeps the weaker one.",
-              "served": "On unarmed vorpal: helpless paralysis poison (DC 17 Fortitude save negates), then 1 to 6 DEX damage."
+              "code": "source_wording",
+              "reason": "Maetrim and the wiki give the same bonuses in different words.",
+              "served": "+5 Luck Bonus to Attack/Saves, +10 MRR Cap"
             }
           }
         },

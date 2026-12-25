@@ -34,6 +34,8 @@ A citation means only "checked"; its `field` must not decide application behavio
 - fills an effect's rank and its tier group together, matching the group by name and adding it to his side when he has none of it
 - sets the ours-only columns unconditionally
 
+**A buff type is his exact spelling.** Two of his types can differ only by a trailing space, and each item means the one it spells, so `item_buffs::parse` keeps the spelling dropping a space only where no other type of his needs it to stand apart. An item's type is a `BuffType`, which keeps its text private: the only way to read it is `defined_in`, which asks the definitions, so no lookup can trim it first. `item_buffs::conflicting_definitions` looks at every type he defines more than once, and the import reports the ones that differ and are new or changed as `BUFF TYPE DEFINED TWICE`. `tests/item_buff_types.rs` checks both.
+
 **Problems are collected, never returned one at a time.** A loop over his entries, our corrections or our wiki facts hands each failure to `record_problem` and ends in `reject_problems` (`src/problems.rs`), so a stop lists every instance in its stage. One problem prints as its own message; several print under a line that counts them. Both builds run before either failure is reported. No source scan claims that a new loop does this. The tests named `an_import_reports_…` in `tests/import_ddobuilder.rs`, with others in `tests/data_rejections.rs` and `delta/merge_tests.rs`, put two problems into one stage and expect both; add one with a new stop.
 
 Wiki facts behave differently in each build:

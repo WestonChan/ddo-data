@@ -1,9 +1,11 @@
 use super::effect::Effect;
+use super::item_buffs::ItemBuffDefinition;
 use super::requirements::Requirements;
 use super::{Dice, EmptyElement};
 use anyhow::{bail, Result};
 use serde::de::IgnoredAny;
 use serde::Deserialize;
+use std::collections::HashMap;
 use std::path::Path;
 
 pub fn parse_item_file(path: &Path) -> Result<ItemFile> {
@@ -198,10 +200,41 @@ impl EquipmentSlotTag {
     }
 }
 
+#[derive(Clone, Deserialize, PartialEq, Eq)]
+pub struct BuffType(String);
+
+impl BuffType {
+    pub fn defined_in(&self, definitions: &HashMap<String, ItemBuffDefinition>) -> &str {
+        if definitions.contains_key(&self.0) {
+            &self.0
+        } else {
+            self.0.trim()
+        }
+    }
+}
+
+impl From<&str> for BuffType {
+    fn from(spelling: &str) -> Self {
+        Self(spelling.to_string())
+    }
+}
+
+impl PartialEq<&str> for BuffType {
+    fn eq(&self, spelling: &&str) -> bool {
+        self.0 == *spelling
+    }
+}
+
+impl std::fmt::Debug for BuffType {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(formatter)
+    }
+}
+
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 pub struct Buff {
     #[serde(rename = "Type")]
-    pub kind: String,
+    pub kind: BuffType,
     #[serde(rename = "Item")]
     pub target: Option<String>,
     #[serde(rename = "Item2")]

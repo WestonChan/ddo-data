@@ -1,5 +1,16 @@
 # V9 data files served changes
 
+## Level 30 Jidz-Tet'ka serve their own stances (2026-12-25)
+
+WestonChan/ddo-data#177.
+
+**What a consumer has to handle:**
+
+- **Legendary and Perfected Jidz-Tet'ka link four new effects:** `kos-zik-the-air-change-legendary`, `riik-zik-the-fire-change-legendary`, `thok-zik-the-earth-change-legendary` and `sed-zik-the-water-change-legendary`. Their `name` ends in "(Legendary)"; their `verbose_name` stays the line the wiki's tooltips print, such as "Kos-zik, The Air-Change". The import had given these two bracers the weaker heroic stances.
+- **The four existing stance effects do not change,** and now belong to the heroic and Epic bracers alone.
+
+No schema or response shape change.
+
 ## The last eight crafting systems serve what their choices give (2026-12-24)
 
 Part of WestonChan/ddo-data#70.

@@ -320,6 +320,11 @@ fn compare_field(
             "value_in_source_name" => {
                 !context.wiki_owner && field == "name" && actual.chars().any(|character| character.is_ascii_digit())
             }
+            "version_in_name" => {
+                field == "name"
+                    && actual.contains(expected)
+                    && served["verbose_name"].as_str().is_some_and(|line| line == golden["wiki_text"])
+            }
             "set_line_form" => field == "name" && golden["kind"] == "set_tier_line",
             "source_wording" | "source_line_style" | "nonstandard_tooltip" | "value_disagreement" => {
                 field == "description" && !actual.is_empty()
@@ -617,5 +622,30 @@ mod tests {
             &mut comparison,
         );
         assert_eq!(comparison.unrecorded.len(), 1);
+    }
+
+    #[test]
+    fn version_in_name_needs_a_line_that_prints_as_the_tooltip() {
+        let golden = json!({"wiki_text": "Kos-zik, The Air-Change", "known_differences": {"name": {
+            "code": "version_in_name", "served": "Kos-zik, The Air-Change (Legendary)"
+        }}});
+        for (verbose_name, name, unrecorded_count) in [
+            ("Kos-zik, The Air-Change", "Kos-zik, The Air-Change (Legendary)", 0),
+            ("Kos-zik, The Air-Change (Legendary)", "Kos-zik, The Air-Change (Legendary)", 1),
+            ("Kos-zik, The Air-Change", "Riik-zik, The Fire-Change (Legendary)", 1),
+        ] {
+            let served = json!({"name": name, "verbose_name": verbose_name});
+            let mut comparison = TooltipComparison::default();
+            compare_field(
+                "Probe",
+                &golden,
+                &served,
+                "name",
+                "Kos-zik, The Air-Change",
+                GoldenLineContext { different_line_counts: false, wiki_owner: false },
+                &mut comparison,
+            );
+            assert_eq!(comparison.unrecorded.len(), unrecorded_count, "{served}: {:?}", comparison.unrecorded);
+        }
     }
 }

@@ -23,7 +23,7 @@ fn equipment_slots(tags: &[EquipmentSlotTag]) -> EquipmentSlots {
 
 fn buff(kind: &str, target: Option<&str>, value: Option<i64>, bonus_type: Option<&str>) -> Buff {
     Buff {
-        kind: kind.to_string(),
+        kind: kind.into(),
         target: target.map(str::to_string),
         second_target: None,
         value,
@@ -46,7 +46,7 @@ fn effect_item_buff_definitions() -> HashMap<String, ItemBuffDefinition> {
 fn resolved_bonus_type(map: &BuffResolver, buff: &Buff) -> Option<BonusType> {
     match map.resolved(buff).unwrap() {
         ResolvedBuff::Bonuses { stats, .. } if stats.len() == 1 => stats[0].bonus_type,
-        other => panic!("{}: {other:?}", buff.kind),
+        other => panic!("{:?}: {other:?}", buff.kind),
     }
 }
 
@@ -279,8 +279,8 @@ fn buffs_resolve_to_enhancement_bonus_stat_or_effect() {
     ];
     for (b, expected) in cases {
         match map.resolved(&b).unwrap() {
-            ResolvedBuff::Bonuses { stats, .. } => assert_eq!(stats[0].stat.name, expected, "{}", b.kind),
-            other => panic!("{}: {other:?}", b.kind),
+            ResolvedBuff::Bonuses { stats, .. } => assert_eq!(stats[0].stat.name, expected, "{:?}", b.kind),
+            other => panic!("{:?}: {other:?}", b.kind),
         }
     }
 
@@ -311,8 +311,8 @@ fn buffs_resolve_to_enhancement_bonus_stat_or_effect() {
         buff("NegativeEnergyAbsorption", None, None, None),
     ] {
         match map.resolved(&prose_only_buff).unwrap() {
-            ResolvedBuff::Effect { name, .. } => assert_eq!(name, prose_only_buff.kind),
-            other => panic!("{}: {other:?}", prose_only_buff.kind),
+            ResolvedBuff::Effect { name, .. } => assert_eq!(prose_only_buff.kind, name.as_str()),
+            other => panic!("{:?}: {other:?}", prose_only_buff.kind),
         }
     }
     assert!(

@@ -2,7 +2,7 @@ use super::effect::Effect;
 use anyhow::{Context, Result};
 use serde::de::IgnoredAny;
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -40,11 +40,36 @@ enum ItemBuffChild {
 }
 
 pub fn parse(path: &Path) -> Result<HashMap<String, ItemBuffDefinition>> {
+    Ok(definitions_in_file_order(path)?.into_iter().collect())
+}
+
+pub(crate) fn conflicting_definitions(path: &Path) -> Result<BTreeMap<String, Vec<ItemBuffDefinition>>> {
+    let mut definitions_by_type: BTreeMap<String, Vec<ItemBuffDefinition>> = BTreeMap::new();
+    for (buff_type, definition) in definitions_in_file_order(path)? {
+        definitions_by_type.entry(buff_type).or_default().push(definition);
+    }
+    definitions_by_type.retain(|_, definitions| definitions.iter().any(|definition| *definition != definitions[0]));
+    Ok(definitions_by_type)
+}
+
+fn trim_types_told_apart_without_padding(definitions: &mut [(String, ItemBuffDefinition)]) {
+    let mut spellings_by_trimmed_type: HashMap<String, BTreeSet<String>> = HashMap::new();
+    for (buff_type, _) in definitions.iter() {
+        spellings_by_trimmed_type.entry(buff_type.trim().to_string()).or_default().insert(buff_type.clone());
+    }
+    for (buff_type, _) in definitions {
+        if spellings_by_trimmed_type[buff_type.trim()].len() == 1 {
+            *buff_type = buff_type.trim().to_string();
+        }
+    }
+}
+
+fn definitions_in_file_order(path: &Path) -> Result<Vec<(String, ItemBuffDefinition)>> {
     let file_text = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
     let file_text = file_text.strip_prefix('\u{feff}').unwrap_or(&file_text);
     let raw_item_buffs: RawItemBuffs =
         quick_xml::de::from_str(file_text).with_context(|| format!("parsing {}", path.display()))?;
-    let mut definitions_by_buff_kind = HashMap::new();
+    let mut definitions = Vec::new();
     for raw_buff in raw_item_buffs.buffs {
         let mut buff_kind = None;
         let mut paragraphs = Vec::new();
@@ -52,7 +77,7 @@ pub fn parse(path: &Path) -> Result<HashMap<String, ItemBuffDefinition>> {
         let mut has_activation_condition = false;
         for child in raw_buff.children {
             match child {
-                ItemBuffChild::Type(kind) => buff_kind = Some(kind.trim().to_string()),
+                ItemBuffChild::Type(kind) => buff_kind = Some(kind),
                 ItemBuffChild::DisplayText(paragraph) if !paragraph.trim().is_empty() => {
                     paragraphs.push(paragraph.trim().to_string());
                 }
@@ -70,7 +95,7 @@ pub fn parse(path: &Path) -> Result<HashMap<String, ItemBuffDefinition>> {
                 _ => None,
             };
             let bonus_type_name = effects.first().and_then(|effect| effect.bonus.clone());
-            definitions_by_buff_kind.insert(
+            definitions.push((
                 buff_kind,
                 ItemBuffDefinition {
                     display_text: paragraphs.join("\n"),
@@ -79,8 +104,9 @@ pub fn parse(path: &Path) -> Result<HashMap<String, ItemBuffDefinition>> {
                     effects,
                     has_activation_condition,
                 },
-            );
+            ));
         }
     }
-    Ok(definitions_by_buff_kind)
+    trim_types_told_apart_without_padding(&mut definitions);
+    Ok(definitions)
 }

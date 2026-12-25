@@ -45,16 +45,16 @@ value = 2
 name = "Legendary Tet-zik, The Enlightened Change"
 
 [[effect]]
-name = "Kos-zik, The Air-Change"
+name = "Kos-zik, The Air-Change (Legendary)"
 
 [[effect]]
-name = "Thok-zik, The Earth-Change"
+name = "Thok-zik, The Earth-Change (Legendary)"
 
 [[effect]]
-name = "Riik-zik, The Fire-Change"
+name = "Riik-zik, The Fire-Change (Legendary)"
 
 [[effect]]
-name = "Sed-zik, The Water-Change"
+name = "Sed-zik, The Water-Change (Legendary)"
 
 [[socket]]
 slot = "yellow"

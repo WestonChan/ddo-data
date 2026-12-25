@@ -1,12 +1,14 @@
 use super::ImportReportEntry;
 use crate::map::buff::{BuffResolver, FamilyResolution};
 use crate::map::effect_map::{EffectTargetQualifiers, EFFECT_MAP};
+use crate::xml::effect::Effect;
 use crate::xml::item_buffs::{self, ItemBuffDefinition};
 use crate::xml::items::parse_item_file;
 use anyhow::Result;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
+const BUFF_DEFINITIONS_FILE: &str = "ItemBuffs.xml";
 const MAPPING_PATH: &str = "crates/ddo-etl/data/effect_map.toml";
 
 pub(super) fn is_stat_home(entry: &ImportReportEntry) -> bool {
@@ -101,11 +103,52 @@ pub(super) fn unmatched_set_tier_prose(
 }
 
 pub(super) fn entries(source: &Path) -> Result<Vec<ImportReportEntry>> {
-    let definitions = item_buffs::parse(&source.join("ItemBuffs.xml"))?;
+    let definitions = item_buffs::parse(&source.join(BUFF_DEFINITIONS_FILE))?;
     let mut entries = unclassified_buff_types(source, &definitions)?;
     entries.extend(partially_mapped_targets(&definitions));
     entries.sort_by(|left, right| (left.category, &left.detail).cmp(&(right.category, &right.detail)));
     Ok(entries)
+}
+
+pub(super) fn conflicting_buff_definitions(previous: &Path, new: &Path) -> Result<Vec<ImportReportEntry>> {
+    let known_conflicts = item_buffs::conflicting_definitions(&previous.join(BUFF_DEFINITIONS_FILE))?;
+    let mut conflicts = item_buffs::conflicting_definitions(&new.join(BUFF_DEFINITIONS_FILE))?;
+    conflicts.retain(|buff_type, definitions| known_conflicts.get(buff_type) != Some(definitions));
+    Ok(conflicts
+        .into_iter()
+        .map(|(buff_type, definitions)| {
+            let summaries = definitions.iter().map(definition_summary).collect::<Vec<_>>();
+            let unshown_difference = if summaries.iter().all(|summary| *summary == summaries[0]) {
+                " (the difference is in a condition, dice or another field not shown here)"
+            } else {
+                ""
+            };
+            ImportReportEntry {
+                path: BUFF_DEFINITIONS_FILE.into(),
+                category: "BUFF TYPE DEFINED TWICE",
+                detail: format!(
+                    "{buff_type:?} has {} definitions that differ, and the last is used: {}{unshown_difference}",
+                    definitions.len(),
+                    summaries.join("; ")
+                ),
+            }
+        })
+        .collect())
+}
+
+fn definition_summary(definition: &ItemBuffDefinition) -> String {
+    let effects = definition.effects.iter().map(effect_summary).collect::<Vec<_>>().join(", ");
+    format!("{:?} [{effects}]", definition.display_text)
+}
+
+fn effect_summary(effect: &Effect) -> String {
+    let amounts = effect.amounts.iter().map(f64::to_string).collect::<Vec<_>>().join(" ");
+    let targets = effect.targets.join("/");
+    [effect.types.join("/"), targets, effect.bonus.clone().unwrap_or_default(), amounts]
+        .into_iter()
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn partially_mapped_targets(definitions: &HashMap<String, ItemBuffDefinition>) -> Vec<ImportReportEntry> {
@@ -174,7 +217,7 @@ fn unclassified_buff_types(
             }
             for item in parse_item_file(entry.path())?.items {
                 for buff in &item.buffs {
-                    if let Some(effect_types) = types_by_family.get(buff.kind.trim()) {
+                    if let Some(effect_types) = types_by_family.get(buff.kind.defined_in(definitions)) {
                         for effect_type in effect_types {
                             items_by_type.entry(effect_type.clone()).or_default().insert(item.name.clone());
                         }
