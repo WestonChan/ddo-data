@@ -88,7 +88,7 @@ Any change goes in a git worktree, never in a checkout someone else may be using
 git worktree add -b <branch> /tmp/ddo-data-<branch> main
 ```
 
-The worktree compiles from scratch into its own `target/` (a few minutes the first time). When done: commit on the branch, fast-forward `main` from the main checkout, push, `git worktree remove` the directory and delete the branch. Never run a bare `git stash`; the stash is shared across worktrees.
+The worktree compiles from scratch into its own `target/` (a few minutes the first time). When done: commit on the branch, fast-forward `main` from the main checkout, push it once the maintainer has said yes (see [Commits](#commits)), `git worktree remove` the directory and delete the branch. Never run a bare `git stash`; the stash is shared across worktrees.
 
 ## Code Quality
 
@@ -128,6 +128,8 @@ Write the failing test first, confirm it fails for the right reason, then the mi
 
 Plain imperative subjects, no prefixes. One logical change per commit, passing `cargo lint` and the tests [Testing](#testing) asks of it, with `Closes #N` in the message of the commit that finishes an issue.
 
-**Never ignore lint or build output.** Before every commit, fix every error **and every warning** from `cargo lint`, `cargo build`, `cargo test` (as far as [Testing](#testing) asks) and `cargo fmt --all --check`, including ones that were already there before your change. The one exception is a warning a board issue already plans to fix: `check-db`'s WARN work lists are tracked by #17, and some are tied to #56. Name that issue in your report. If no issue covers a warning, fix it now, or file one and place it on the board (see Planning) before you commit. Push to `main` directly; CI runs on every push, and the deploy workflow runs on every push that changes more than Markdown and on dispatch.
+**Never ignore lint or build output.** Before every commit, fix every error **and every warning** from `cargo lint`, `cargo build`, `cargo test` (as far as [Testing](#testing) asks) and `cargo fmt --all --check`, including ones that were already there before your change. The one exception is a warning a board issue already plans to fix: `check-db`'s WARN work lists are tracked by #17, and some are tied to #56. Name that issue in your report. If no issue covers a warning, fix it now, or file one and place it on the board (see Planning) before you commit.
+
+**Only a push to `main` needs the maintainer's yes.** An agent may push its own task branch to GitHub without asking; open it as a draft pull request, so CI runs the full checks before the landing. Land by fast-forwarding `main`, never with GitHub's merge button, then close the draft and delete its branch on GitHub. Dependabot's branches follow their own rule, below. CI runs on every pull request and on every push to `main`; the deploy workflow runs on every push to `main` that changes more than Markdown, and on dispatch.
 
 `.github/dependabot.yml` opens weekly PRs (Mondays, after a 7-day cooldown) for Cargo and GitHub Actions, minor and patch bumps grouped into one PR per ecosystem, majors separate, `unicode-ident` with `unicode-properties` always together (see the pin above), and `utoipa` with `utoipa-axum` and `utoipa-scalar` always together because they share one `utoipa` type. The `utoipa` and `unicode` groups come before `cargo-minor-and-patch` in the file because a dependency joins the first group it matches. Merging one deploys, so merge only once CI passes, then pull `main`.
