@@ -92,7 +92,7 @@ exemplar!(EffectTierFile, concat!("name = \"Template Tier\"\n", whole_entity_cit
 exemplar!(
     EnhancementTreeFile,
     concat!(
-        "name = \"Template Tree\"\nbackground = \"ElfBackground\"\nicon = \"AAAbilityScore\"\nkind = \"racial\"\nversion = 1\n",
+        "name = \"Template Tree\"\nbackground = \"ElfBackground\"\nicon = \"HMAbilityScore\"\nkind = \"racial\"\nversion = 1\n",
         whole_entity_citation!("")
     )
 );

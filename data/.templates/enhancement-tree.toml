@@ -1,6 +1,6 @@
 name = "Template Tree"
 background = "ElfBackground"
-icon = "AAAbilityScore"
+icon = "HMAbilityScore"
 kind = "racial"
 version = 1
 
