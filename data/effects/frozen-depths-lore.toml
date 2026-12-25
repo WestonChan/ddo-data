@@ -1,5 +1,5 @@
 name = "Frozen Depths Lore"
-description_template = "Passive: Your Negative, Poison and Cold spells gain a {1} %b1 bonus to their chance to critical hit."
+description_template = "Passive: Your Negative, Poison and Cold spells gain a +{1}% %b1 bonus to their chance to critical hit."
 verbose_name_template = "%b1 Frozen Depths Lore +{1}%"
 
 [[bonus]]
@@ -13,3 +13,11 @@ amount_from = 1
 rounding = "down"
 scale = 1.0
 target = "Void Lore"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "Passive: Your Negative, Poison and Cold spells gain a {1} %b1 bonus to their chance to critical hit."
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Ring_of_the_Dread_Seas.jpg prints the bonus as +21%; his text has no percent sign."
+url = "https://ddowiki.com/page/Item:Legendary_Ring_of_the_Dread_Seas"
+read = "2026-12-24"

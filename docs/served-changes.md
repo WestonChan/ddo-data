@@ -1,5 +1,14 @@
 # V9 data files served changes
 
+## Storm's Harness and eight lore templates follow their screenshots (2026-12-24)
+
+**What a consumer has to handle:**
+
+- **Storm's Harness changes three lines.** "Shock" (1d6) is now "Shocking" (`shocking-legendary-green-steel`, 12d6). "Shocking Burst" is now `shocking-burst-legendary-green-steel`, whose damage grows with the critical multiplier. Quality Stunning goes from +5 to +3.
+- **Eight effects write their percent sign in `description_template`:** Sonic, Creeping Dust, Frozen Depths, Silver Flame, Purifying Flame, Blighted and Thunderstorm Lore, and Spell Lore (weapon) say `+{1}%` where they said `{1}`. The descriptions served on items, augments and sets already had the sign and do not change.
+
+No schema or response shape change.
+
 ## Thunder-Forged options and tiers serve what they give (2026-12-24)
 
 Part of WestonChan/ddo-data#70.

@@ -1,5 +1,5 @@
 name = "Creeping Dust Lore"
-description_template = "Passive: Your Cold and Acid spells gain a {1} %b1 bonus to their chance to critical hit."
+description_template = "Passive: Your Cold and Acid spells gain a +{1}% %b1 bonus to their chance to critical hit."
 verbose_name_template = "%b1 Creeping Dust Lore +{1}%"
 
 [[bonus]]
@@ -13,3 +13,11 @@ amount_from = 1
 rounding = "down"
 scale = 1.0
 target = "Cold Spell Lore"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "Passive: Your Cold and Acid spells gain a {1} %b1 bonus to their chance to critical hit."
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Creeping_Dust_Conduit.png prints the bonus as +21%; his text has no percent sign."
+url = "https://ddowiki.com/page/Item:Legendary_Creeping_Dust_Conduit"
+read = "2026-12-24"

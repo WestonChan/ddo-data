@@ -1814,7 +1814,15 @@ fn fixed_equipment_groupings_take_their_bonus_type_from_item_links() {
             .unwrap(),
         )
         .unwrap();
-        assert_eq!(canonical["description_template"].as_str(), Some(description.as_str()), "{name}");
+        let corrected_upstream_description = canonical
+            .get("ddobuilder_correction")
+            .and_then(toml::Value::as_array)
+            .into_iter()
+            .flatten()
+            .find(|correction| correction["field"].as_str() == Some("description_template"))
+            .map(|correction| &correction["upstream"]);
+        let upstream_description = corrected_upstream_description.unwrap_or(&canonical["description_template"]);
+        assert_eq!(upstream_description.as_str(), Some(description.as_str()), "{name}");
         assert_eq!(linked_type.as_deref(), Some("Equipment"), "{name}");
         assert_eq!(home_type, None, "{name}");
         assert_eq!(

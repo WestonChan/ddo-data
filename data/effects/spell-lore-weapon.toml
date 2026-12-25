@@ -1,5 +1,5 @@
 name = "Spell Lore (weapon)"
-description_template = "This weapon is designed to help spell casters of all types, granting a {1} %b1 bonus to their chance to critical hit."
+description_template = "This weapon is designed to help spell casters of all types, granting a +{1}% %b1 bonus to their chance to critical hit."
 verbose_name_template = "Spell Lore +{1}%"
 
 [[bonus]]
@@ -7,3 +7,11 @@ amount_from = 1
 rounding = "down"
 scale = 1.0
 target = "Universal Spell Lore"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "This weapon is designed to help spell casters of all types, granting a {1} %b1 bonus to their chance to critical hit."
+reason = "The in-game screenshot at https://images.ddowiki.com/Blessed_Longsword_of_the_Undying_Age.png prints the bonus as +13%; his text has no percent sign."
+url = "https://ddowiki.com/page/Item:Blessed_Longsword_of_the_Undying_Age"
+read = "2026-12-24"

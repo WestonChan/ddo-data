@@ -29,19 +29,46 @@ value = 10
 [[effect]]
 name = "Stunning"
 bonus_type = "Quality"
-value = 5
+value = 3
 
 [[effect]]
-name = "Shock"
+name = "Shocking (Legendary Green Steel)"
 
 [[effect]]
-name = "Shocking Burst"
+name = "Shocking Burst (Legendary Green Steel)"
 
 [[effect]]
 name = "Shocking Blast"
 
 [[effect]]
 name = "Greater Reinforced Fists"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Shock"
+reason = "The in-game screenshot at https://images.ddowiki.com/Storm%27s_Harness.png prints Shocking, 12d6 Electric damage on hit; Shock deals 1d6."
+url = "https://ddowiki.com/page/Item:Storm%27s_Harness"
+read = "2026-12-24"
+qualifier = "Shocking (Legendary Green Steel)"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Shocking Burst"
+reason = "The in-game screenshot at https://images.ddowiki.com/Storm%27s_Harness.png prints the Shocking Burst that grows with the critical multiplier, without the 1d6 on hit of the ordinary one."
+url = "https://ddowiki.com/page/Item:Storm%27s_Harness"
+read = "2026-12-24"
+qualifier = "Shocking Burst (Legendary Green Steel)"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+upstream = 5
+reason = "The in-game screenshot at https://images.ddowiki.com/Storm%27s_Harness.png prints Quality Stunning +3, and the typed list agrees."
+url = "https://ddowiki.com/page/Item:Storm%27s_Harness"
+read = "2026-12-24"
+qualifier = 'effect "Stunning"'
 
 [[socket]]
 slot = "red"
