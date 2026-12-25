@@ -196,14 +196,37 @@ test('the check gives up after twelve descriptions of another commit', async (t)
   assert.equal(descriptionRequests, 12)
 })
 
-test('a host that re-encodes a file fails the check', async (t) => {
-  const siteUrl = await siteHolding(t, pairOf('api 1', 'database 1'), (file, contents) =>
-    file.startsWith('database-')
-      ? { headers: { 'content-encoding': 'gzip' }, contents: gzipSync(contents) }
-      : undefined,
+const inGzip = (contents) => ({ headers: { 'content-encoding': 'gzip' }, contents: gzipSync(contents) })
+
+test('the check accepts files the host wraps in gzip and counts them as sent', async (t) => {
+  const pair = pairOf('api 1', 'database 1')
+  const siteUrl = await siteHolding(t, pair, (file, contents) => inGzip(contents))
+  const sentByteCount = await checkPublishedPair({ siteUrl, apiCommit: 'new-commit', pauseMs: 0 })
+  const everyFile = [JSON.stringify(pair.description), 'api 1', 'database 1']
+  assert.equal(
+    sentByteCount,
+    everyFile.reduce((total, contents) => total + gzipSync(contents).length, 0),
   )
-  const check = checkPublishedPair({ siteUrl, apiCommit: 'new-commit', pauseMs: 0 })
-  await assert.rejects(check, /database-.* was not sent with its described SHA-256 \(content-encoding: gzip\)/)
+})
+
+test('a file that holds other bytes fails the check, wrapped or not', async (t) => {
+  for (const otherBytes of [{ contents: 'other bytes' }, inGzip('other bytes')]) {
+    const siteUrl = await siteHolding(t, pairOf('api 1', 'database 1'), (file) =>
+      file.startsWith('database-') ? otherBytes : undefined,
+    )
+    const check = checkPublishedPair({ siteUrl, apiCommit: 'new-commit', pauseMs: 0 })
+    await assert.rejects(check, /database-.* does not hold the bytes its description promises/)
+  }
+})
+
+test('a replaced file the host wraps in gzip is kept as it was published', async (t) => {
+  const live = pairOf('api 1', 'database 1')
+  const siteUrl = await siteHolding(t, live, (file, contents) => inGzip(contents))
+  const outputDirectory = await outputHolding(t, pairOf('api 2', 'database 2'))
+  await keepReplacedFiles({ siteUrl, outputDirectory, now: NOW })
+  for (const { file, contents } of live.files) {
+    assert.deepEqual(await readFile(join(outputDirectory, file)), contents)
+  }
 })
 
 test('a file other sites cannot read fails the check', async (t) => {

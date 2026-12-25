@@ -12,7 +12,7 @@ Under `https://westonchan.github.io/ddo-data/browser-api/`:
 | `api-<hash>.bin` | The compiled API and its JavaScript as one module, in gzip |
 | `database-<hash>.bin` | The trimmed database, in Brotli |
 
-The hash in a name is the start of the file's SHA-256, so a changed file has a new address and a name never means two things. GitHub Pages replaces the whole site at every publish, so `published.mjs keep` carries over the pair just replaced and any file replaced within the last hour. Pages clears its own cache at every publish, and both `keep` and `check` rely on that to read the current `latest.json`. Pages lets a browser reuse `latest.json` for ten minutes. **A reader that gets a 404 for a file must fetch `latest.json` again.**
+The hash in a name is the start of the file's SHA-256, so a changed file has a new address and a name never means two things. GitHub Pages replaces the whole site at every publish, so `published.mjs keep` carries over the pair just replaced and any file replaced within the last hour. Pages clears its own cache at every publish, and both `keep` and `check` rely on that to read the current `latest.json`. Pages lets a browser reuse `latest.json` for ten minutes. **A reader that gets a 404 for a file must fetch `latest.json` again.** Pages also wraps every file in gzip on its way (`Content-Encoding: gzip`), packed ones included. `fetch` removes that wrapper, so a reader gets the described bytes, but `Content-Length` counts the wrapped ones: measure a download against `bytes` in the description.
 
 `latest.json` holds, for `api` and `database`, the `file`, `sha256`, `bytes` and `unpacked_bytes`, and beside them:
 
@@ -62,7 +62,7 @@ To move to another Emscripten, change the version and commit in `crates/ddo-brow
 1. `compare` asks the live API and `latest.json` for their commit, build time and dataset. When they agree the run ends there, which is what happens after a Deploy that found nothing to do.
 2. `build` checks out the live API's commit and takes the `ddo.db` of the Deploy run that put it there, recognised by its build time, so `/v1/version` agrees on both sides. It builds and compares the pair and gathers the files to keep. It cannot publish.
 3. `publish` asks the live API again. When a newer one has gone live it publishes nothing, ends green, and leaves the copy to the run that follows that deploy. Only this job may write to Pages, and it runs none of this repository's code.
-4. `check` reads the three files back as a browser would.
+4. `check` reads the three files back as a browser would, and counts the bytes that were sent.
 
 The workflow has a queue of its own, so publishes never run over each other and a deploy never waits for one. When several wait, GitHub keeps only the latest, which publishes the live API as the others would have.
 

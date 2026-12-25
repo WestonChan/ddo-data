@@ -4,12 +4,19 @@ import https from 'node:https'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
+import { brotliDecompressSync, gunzipSync, inflateSync, zstdDecompressSync } from 'node:zlib'
 import { DESCRIPTION_FILE, FIRST_VISIT_BYTE_LIMIT, hashInFileName, isRunAsCommand, sha256Hex } from './pair-files.mjs'
 
 const REPLACED_FILE_LIFETIME_MS = 60 * 60 * 1000
 const DESCRIPTION_TRIES = 12
 const PAUSE_BETWEEN_TRIES_MS = 10_000
 const LONGEST_DOWNLOAD_MS = 60_000
+const UNWRAP_BY_CONTENT_ENCODING = {
+  gzip: gunzipSync,
+  deflate: inflateSync,
+  br: brotliDecompressSync,
+  zstd: zstdDecompressSync,
+}
 
 export async function keepReplacedFiles({ siteUrl, outputDirectory, now }) {
   const descriptionPath = join(outputDirectory, DESCRIPTION_FILE)
@@ -42,7 +49,7 @@ function replacementTime({ file, replaced_at }) {
 
 async function replacedFile(siteUrl, file) {
   const expectedHash = hashInFileName(file)
-  const { status, contents } = await responseAsSent(`${siteUrl}/${file}`)
+  const { status, contents } = await publishedFile(siteUrl, file)
   if (status !== 200) throw new Error(`${file} is described as published but answered ${status}`)
   if (!sha256Hex(contents).startsWith(expectedHash)) throw new Error(`${file} does not hold the bytes its name promises`)
   return contents
@@ -51,9 +58,9 @@ async function replacedFile(siteUrl, file) {
 export async function checkPublishedPair({ siteUrl, apiCommit, pauseMs = PAUSE_BETWEEN_TRIES_MS }) {
   const description = await descriptionOfCommit(siteUrl, apiCommit, pauseMs)
   const files = [{ file: DESCRIPTION_FILE }, ...pairParts(description)]
-  const responses = await Promise.all(files.map(({ file }) => responseAsSent(`${siteUrl}/${file}`)))
+  const responses = await Promise.all(files.map(({ file }) => publishedFile(siteUrl, file)))
   const problems = files.flatMap((expected, index) => publishingProblems(expected, responses[index]))
-  const sentByteCount = responses.reduce((total, { contents }) => total + contents.length, 0)
+  const sentByteCount = responses.reduce((total, response) => total + response.sentByteCount, 0)
   if (sentByteCount > FIRST_VISIT_BYTE_LIMIT) {
     problems.push(`a first visit downloads ${sentByteCount} bytes, over the limit of ${FIRST_VISIT_BYTE_LIMIT}`)
   }
@@ -66,8 +73,7 @@ function publishingProblems({ file, sha256 }, { status, headers, contents }) {
   const problems = []
   if (headers['access-control-allow-origin'] !== '*') problems.push(`${file} cannot be read by another site`)
   if (sha256 !== undefined && sha256Hex(contents) !== sha256) {
-    const encoding = headers['content-encoding'] ?? 'none'
-    problems.push(`${file} was not sent with its described SHA-256 (content-encoding: ${encoding})`)
+    problems.push(`${file} does not hold the bytes its description promises`)
   }
   return problems
 }
@@ -100,17 +106,28 @@ async function liveDescription(siteUrl) {
   return response.json()
 }
 
+async function publishedFile(siteUrl, file) {
+  const { status, headers, sentBytes } = await responseAsSent(`${siteUrl}/${file}`)
+  return { status, headers, sentByteCount: sentBytes.length, contents: contentsReadByFetch(headers, sentBytes) }
+}
+
+function contentsReadByFetch(headers, sentBytes) {
+  const contentEncoding = headers['content-encoding']
+  if (contentEncoding === undefined) return sentBytes
+  return UNWRAP_BY_CONTENT_ENCODING[contentEncoding](sentBytes)
+}
+
 function responseAsSent(url) {
   const { get } = url.startsWith('https:') ? https : http
   const requestOptions = {
-    headers: { 'accept-encoding': 'gzip, deflate, br, zstd' },
+    headers: { 'accept-encoding': Object.keys(UNWRAP_BY_CONTENT_ENCODING).join(', ') },
     signal: AbortSignal.timeout(LONGEST_DOWNLOAD_MS),
   }
   return new Promise((resolve, reject) => {
     get(url, requestOptions, async (response) => {
       try {
-        const contents = Buffer.concat(await response.toArray())
-        resolve({ status: response.statusCode, headers: response.headers, contents })
+        const sentBytes = Buffer.concat(await response.toArray())
+        resolve({ status: response.statusCode, headers: response.headers, sentBytes })
       } catch (error) {
         reject(error)
       }
