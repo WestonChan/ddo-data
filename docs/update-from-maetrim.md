@@ -2,6 +2,19 @@
 
 When Maetrim pushes to [DDOBuilderV2](https://github.com/Maetrim/DDOBuilderV2), his changes come into `data/` through `ddo-etl import-ddobuilder`, a three-way merge done in the database: his previous files (A), his new files (B) and our data files (C) are each built, his delta A→B is applied to C row by row, and the export writes C back as TOML. Nothing we changed is lost; every place both sides changed is a conflict for a person to settle. This page is the step list. The `maetrim-update` agent in ddo-tools follows it; a maintainer can follow it by hand.
 
+## 0. The issue that says he published
+
+`.github/workflows/maetrim-notice.yml` compares his repository with the commit in `data/upstream/commit.toml` every day. When his `Output/DataFiles` differ, it opens an issue here, "Maetrim published new data files", with his commit, the build number in his `BuildInfo.h`, and which files changed (images are counted, not named). It imports nothing and opens no pull request.
+
+- **What to do with the issue:** place it on the board like any other, then follow this page from step 1. His commit in the issue is `NEW`. Put `Closes #<issue>` in the import's commit, which also records his commit, so the next check finds nothing new.
+- **When he publishes again before the import,** the check rewrites the title and text of the open issue instead of opening a second one. Write notes in comments, which it leaves alone.
+- **When you close the issue without importing,** the check stays quiet about that commit. It opens a new issue for his next one, and for anything of his that is still missing after an import of an earlier commit.
+- **When his files match ours again while the issue is open** (he took a change back, or the import's commit had no `Closes`), the check writes nothing. Close the issue by hand.
+- **Only issues the check wrote count.** An issue written by hand for the same commit does not stop it from opening its own.
+- **To run it by hand,** choose "Run workflow" on the workflow's page. With `dry_run`, it shows the issue in the run's summary and writes nothing. When the check itself fails, its run is red and there is no issue. GitHub turns a schedule off after 60 days without activity in the repository.
+
+`cargo xtask maetrim-notice` makes the decision, and `xtask/tests/maetrim_notice.rs` tests it on a captured list of his changes. The workflow lists the files from a clone without file contents, because GitHub's compare page and API stop at 300 files.
+
 ## 1. Check out his two commits
 
 The previous commit is recorded in `data/upstream/commit.toml`. The new one is his `HEAD`, or whichever commit you are importing.
@@ -79,7 +92,7 @@ It finishes the import, writes `data/` and prints the whole report before choosi
 
 ## 4. Read the report
 
-The report is the pull-request body of the future automation, so it is complete on its own: a header with both shas, a counts table (one row per table: added, removed, changed, conflicts, declined removals, resolved corrections), then one line per item that needs a person, each starting with the data-relative file:
+The report is complete on its own: a header with both shas, a counts table (one row per table: added, removed, changed, conflicts, declined removals, resolved corrections), then one line per item that needs a person, each starting with the data-relative file:
 
 - `CONFLICT`: he and we both changed the field (or the array, or the correction). Ours stays. The line shows his previous value, his new value and ours. Decide: keep ours (nothing to do), or take his (edit the file to his value and drop the `[[ddobuilder_correction]]` if one carried ours).
 - `DECLINED REMOVAL` (exit 2): he removed a row we annotated, edited or still reference. The row stays and the line says why. An upgrade or reason keeps the item it names, so the item's socket remains a carrier of its set. A recipe link alone does not keep an option or set that his changes remove; its placement is reported separately. Other references, including socket-option corrections, can keep a set, and the HARD `socket_option_sets_have_a_carrier` check then requires restoring a carrier or removing or repointing those references before removing the set.

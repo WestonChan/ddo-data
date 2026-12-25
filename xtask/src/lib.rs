@@ -8,6 +8,7 @@ pub mod diff_db;
 pub mod golden_refresh;
 pub mod home_types;
 pub mod integrity;
+pub mod maetrim_notice;
 pub mod redirect_checks;
 pub mod response_examples;
 pub mod round_trip;

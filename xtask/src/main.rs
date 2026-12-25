@@ -14,6 +14,7 @@ use xtask::api_validation::validate_api;
 use xtask::browser_api::{write_proven_pair, write_trimmed_database};
 use xtask::golden_refresh::{golden_merge_changes, golden_sample, merge_golden, SampleRequest};
 use xtask::integrity::{integrity_report, IntegrityOptions};
+use xtask::maetrim_notice::{notice_action, PublishedFiles};
 use xtask::response_examples::{write_response_examples, write_v1_detail_snapshot, EXAMPLE_REQUESTS};
 use xtask::wiki_tooltips::check_wiki_tooltips;
 use xtask::workspace_root;
@@ -155,6 +156,23 @@ enum Task {
         #[arg(long)]
         out: PathBuf,
     },
+    #[command(about = "Decide whether Maetrim's new data files need an issue, and write its title and text")]
+    MaetrimNotice {
+        #[arg(long, help = "The commit in data/upstream/commit.toml")]
+        imported: String,
+        #[arg(long, help = "His newest commit that changes Output/DataFiles")]
+        published: String,
+        #[arg(long)]
+        published_on: String,
+        #[arg(long, help = "His BuildInfo.h at the published commit; may be empty")]
+        build_info: PathBuf,
+        #[arg(long, help = "git diff --name-status --no-renames between the two commits")]
+        changed_files: PathBuf,
+        #[arg(long, help = "Every issue of this repository, as pages from gh api --paginate --slurp")]
+        issues: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
     #[command(about = "Check database integrity")]
     CheckDb {
         db: PathBuf,
@@ -260,6 +278,20 @@ fn main() -> Result<()> {
             Ok(())
         }
         Task::TrimDb { db, out } => write_trimmed_database(&db, &out),
+        Task::MaetrimNotice { imported, published, published_on, build_info, changed_files, issues, out } => {
+            let action = notice_action(
+                &PublishedFiles {
+                    imported_commit: &imported,
+                    published_commit: &published,
+                    published_on: &published_on,
+                    build_info: &std::fs::read(build_info)?,
+                    changed_file_listing: &std::fs::read_to_string(changed_files)?,
+                },
+                &serde_json::from_slice(&std::fs::read(issues)?)?,
+            )?;
+            std::fs::write(out, action.to_json().to_string())?;
+            Ok(())
+        }
         Task::CheckDb { db: db_path, allowed_empty_tables } => check_database_integrity(&db_path, allowed_empty_tables),
     }
 }

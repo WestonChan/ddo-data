@@ -1,0 +1,95 @@
+name: Notice Maetrim's new data files
+
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Show the issue in the run's summary without writing it
+        type: boolean
+        default: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: maetrim-notice
+  cancel-in-progress: false
+
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: List the data files he changed since the imported commit
+        id: list
+        run: |
+          imported=$(sed -n 's/^sha = "\(.*\)"/\1/p' data/upstream/commit.toml)
+          mkdir -p target/maetrim-notice
+          git clone --quiet --filter=blob:none --no-checkout --single-branch \
+            https://github.com/Maetrim/DDOBuilderV2 target/maetrim-notice/repository
+          cd target/maetrim-notice/repository
+          published=$(git log -1 --first-parent --format=%H -- Output/DataFiles)
+          git -c core.quotePath=false diff --name-status --no-renames "$imported" "$published" -- Output/DataFiles \
+            > ../changed-files.txt
+          touch ../BuildInfo.h
+          if [ -n "$(git ls-tree --name-only "$published" BuildInfo.h)" ]; then
+            git show "$published:BuildInfo.h" > ../BuildInfo.h
+          fi
+          {
+            echo "imported=$imported"
+            echo "published=$published"
+            echo "published_on=$(git log -1 --format=%cs "$published")"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - name: List our issues
+        run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=all&per_page=100" > target/maetrim-notice/issues.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: browser-api
+          save-if: false
+
+      - name: Decide what to report
+        id: decide
+        run: |
+          cargo run --release -p xtask -- maetrim-notice \
+            --imported "$IMPORTED" --published "$PUBLISHED" --published-on "$PUBLISHED_ON" \
+            --build-info target/maetrim-notice/BuildInfo.h \
+            --changed-files target/maetrim-notice/changed-files.txt \
+            --issues target/maetrim-notice/issues.json \
+            --out target/maetrim-notice/notice.json
+          echo "action=$(jq -r .action target/maetrim-notice/notice.json)" >> "$GITHUB_OUTPUT"
+          jq -r '"Decision: \(.action) \(.issue // "")\n", (.content // empty | "# \(.title)\n\n\(.body)")' \
+            target/maetrim-notice/notice.json >> "$GITHUB_STEP_SUMMARY"
+        env:
+          IMPORTED: ${{ steps.list.outputs.imported }}
+          PUBLISHED: ${{ steps.list.outputs.published }}
+          PUBLISHED_ON: ${{ steps.list.outputs.published_on }}
+
+      - name: Write the issue
+        if: ${{ !inputs.dry_run && contains(fromJSON('["open", "revise"]'), steps.decide.outputs.action) }}
+        run: |
+          case "$ACTION" in
+            open) request=(--method POST "repos/$GITHUB_REPOSITORY/issues") ;;
+            revise) request=(--method PATCH "repos/$GITHUB_REPOSITORY/issues/$(jq .issue target/maetrim-notice/notice.json)") ;;
+          esac
+          jq .content target/maetrim-notice/notice.json | gh api "${request[@]}" --input - --jq .html_url \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ steps.decide.outputs.action }}
