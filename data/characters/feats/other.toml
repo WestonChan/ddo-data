@@ -719,7 +719,7 @@ acquire = "Automatic"
 description = """
 Artificers are the most skilled crafters in Eberron.
 Each copy of this feat grants a +1 bonus to crafting level."""
-icon = "ArtificerCraftMastery"
+icon = "ArtificerKnowledge"
 max_times_acquire = 10
 source_name = "Artificer"
 

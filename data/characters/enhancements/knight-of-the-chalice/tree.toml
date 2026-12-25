@@ -293,7 +293,7 @@ bypassing damage reduction. +1 bonus Imbue Dice.
 In addition, your Aura of Courage now grants allies a +3% Sacred Bonus to Melee
 and Ranged damage, and if you have Ascendancy your Blessed Purpose now stacks
 up to 25 times."""
-icon = "KoTCChampionOfGood"
+icon = "ShintaoBastionOfPurity"
 internal_name = "KotCCore6"
 min_spent = 40
 ranks = 1
@@ -578,7 +578,7 @@ Anti-requisite: This ability can not be trained if you have any other Battle Tra
 abilities.
 Spell Point Cost: 15
 Cooldown: 20 seconds"""
-icon = "KoTCDivineMight"
+icon = "WPDivineMight"
 internal_name = "KotCDivineMight"
 is_clickie = true
 min_spent = 5
@@ -654,7 +654,7 @@ description = """
 You gain an Insight bonus to Attack, Damage, and the DC of tactical feats equal to
 1/2 of your Charisma modifier for 120 seconds."""
 group_name = "Battle Trance"
-icon = "KoTCDivineMight"
+icon = "WPDivineMight"
 
 [[enhancement.stance.ddobuilder_correction]]
 kind = "enhancement"
@@ -766,7 +766,7 @@ read = "2026-10-08"
 name = "Knight of the Chalice: Action Boost"
 cost_per_rank = [2]
 description = "Choose between Action Boost: Attack and Damage"
-icon = "KoTCMeleeRangedPowerBoost"
+icon = "RavActionBoostMeleePower"
 internal_name = "KotCMeleeRangedPowerBoost"
 is_clickie = true
 min_spent = 5
@@ -793,7 +793,7 @@ cost_per_rank = [2]
 description = """
 Activate to gain a +30 Action Boost bonus to
 Melee and Ranged Power for 20 Seconds"""
-icon = "KoTCMeleeRangedPowerBoost"
+icon = "RavActionBoostMeleePower"
 is_clickie = true
 
 [[enhancement.selection.ddobuilder_correction]]
@@ -808,7 +808,7 @@ read = "2026-10-08"
 name = "Attack Boost"
 cost_per_rank = [2]
 description = "Activate to gain a +8 Action Boost bonus to hit for 20 seconds"
-icon = "KoTCAttackBoost"
+icon = "AAAttackBoost"
 is_clickie = true
 
 [[enhancement.selection.ddobuilder_correction]]

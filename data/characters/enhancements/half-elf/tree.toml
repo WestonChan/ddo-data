@@ -252,7 +252,7 @@ description = """
 Choose an ability score.
 Your elven or human decisions at level 4 will restrict this choice.
 (As if you were an Elf or an Human)"""
-icon = "HalfElfAbility"
+icon = "HMAbilityScore"
 internal_name = "HalfElfCore4"
 min_spent = 0
 ranks = 1
@@ -1367,7 +1367,7 @@ req_type = "Enhancement"
 name = "Improved Spellcasting I"
 cost_per_rank = [2]
 description = "+5 Universal Spell Power"
-icon = "HalfElfImprovedSpellcasting"
+icon = "ASElementalDiversification"
 
 [[enhancement.selection.ddobuilder_correction]]
 kind = "enhancement"
@@ -2289,7 +2289,7 @@ req_type = "Enhancement"
 name = "Improved Spellcasting II"
 cost_per_rank = [2]
 description = "+5 Universal Spellpower"
-icon = "HalfElfImprovedSpellcasting"
+icon = "ASElementalDiversification"
 
 [[enhancement.selection.ddobuilder_correction]]
 kind = "enhancement"

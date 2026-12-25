@@ -672,7 +672,7 @@ cooldown_seconds = 30
 cost_per_rank = [2]
 description = "Activate to gain a +30% Action Boost bonus to attack speed for 20 seconds."
 duration_seconds = 20
-icon = "TempestHasteboost"
+icon = "KenseiHasteBoost"
 is_clickie = true
 
 [[enhancement.selection.ddobuilder_correction]]

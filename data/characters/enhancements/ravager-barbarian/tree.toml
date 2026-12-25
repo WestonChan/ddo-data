@@ -12,7 +12,7 @@ description = """
 When you are raging and miss your attack by rolling 1, you gain Fury for six seconds.
 Fury: +1 Rage bonus to attack and damage.
 This effect stacks and one stack fades every six seconds."""
-icon = "RavFuriousRage"
+icon = "HalfElfImprovedDilettanteBarbarian"
 internal_name = "RavCore1"
 min_spent = 0
 ranks = 1

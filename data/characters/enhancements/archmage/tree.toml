@@ -2440,7 +2440,7 @@ cost_per_rank = [2]
 description = """
 You have trained extensively in Illusion magic, granting a +1 bonus to
 your spell DCs of that school."""
-icon = "AMPrimarySpellFocusillusion"
+icon = "TSSpellFocusIllusion"
 
 [[enhancement.selection.ddobuilder_correction]]
 kind = "enhancement"
@@ -2764,7 +2764,7 @@ cost_per_rank = [2]
 description = """
 You have trained extensively in Illusion magic, granting a +2 bonus to
 your spell DCs of that school."""
-icon = "AMPrimarySpellFocusillusion"
+icon = "TSSpellFocusIllusion"
 
 [[enhancement.selection.ddobuilder_correction]]
 kind = "enhancement"

@@ -15,7 +15,7 @@ and one stack fades every six seconds.
 
 You cannot take this enhancement if you have any points in the Barbarian's
 version of this tree."""
-icon = "RavFuriousRage"
+icon = "HalfElfImprovedDilettanteBarbarian"
 internal_name = "DLRavCore1"
 min_spent = 0
 ranks = 1
