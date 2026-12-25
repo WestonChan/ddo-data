@@ -52,15 +52,16 @@ A file one crate reads from another also runs the reader's tests, and those of t
 - `cargo xtask test -p CRATE [-p CRATE]` runs the tests, here and by itself. It compiles the crates once, together, with the optimization CI's test jobs use and without incremental compilation, which made the same compile take 584 seconds instead of 314 (one after the other on a busy Mac, 2026-12-25). Then it runs four `cargo test` commands side by side, each with one test program, all libraries or their doc tests, because most of a program's time goes to a few long tests that leave the other cores idle.
 - The tests run first, and `cargo lint` reads their log (`--tests-log`): a contract or scale guard that the log shows as passed in its own test program is not run again, and neither is one of a crate whose tests the choice left out (`--unaffected`). Any other guard runs as usual, so a renamed or ignored one still fails.
 
-**How long it takes.** Measured end to end on the maintainer's 10-core Mac on 2026-12-25, one run each, while other sessions also worked on it (the load reached 15 to 60). "Compiled before" means the folder had already run the command once:
+**How long it takes.** Measured end to end on the maintainer's 10-core Mac on 2026-12-25, one run each, while other sessions also worked on it. So take these as rough; the load is the one-minute average at the start and the end. "Compiled before" means the folder had already run the command once:
 
-| Change | Compiled before | New worktree |
-|---|---|---|
-| Documentation | 42 s | |
-| `crates/ddo-browser` | 3 min | |
-| `data/` | 11 min | 20 min |
-| `crates/ddo-model`, which every crate uses | 19 min | |
-| For comparison: `cargo xtask verify`, which runs every test and no check of the built data | | 40 min |
+| Change | Compiled before | New worktree | Load |
+|---|---|---|---|
+| Documentation | 42 s | | 7 to 9 |
+| `crates/ddo-browser` | 3 min | | 23 to 31 |
+| `data/` | 11 min | | 9 to 53 |
+| `data/` | | 20 min | 7 to 27 |
+| `crates/ddo-model`, which every crate uses | 19 min | | 7 to 45 |
+| For comparison: `cargo xtask verify`, which runs every test and no check of the built data | | 40 min | about 11 to 26, once 133 |
 
 A data change is quicker because of how the tests run, not because of what is left out: the crates whose tests read `data/` hold nearly all the tests. CI takes 8 to 12 minutes for everything, side by side on its own machines.
 
