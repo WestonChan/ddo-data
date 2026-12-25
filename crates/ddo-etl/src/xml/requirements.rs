@@ -94,14 +94,18 @@ impl<'de> Deserialize<'de> for Requirements {
                 }
             }
         }
-        if groups.iter().any(|g| g.requirements.iter().any(|r| r.kind.is_empty())) {
-            return Err(D::Error::custom("<Requirement> without a <Type>"));
-        }
-        Ok(Requirements { groups })
+        Requirements::from_groups(groups).map_err(D::Error::custom)
     }
 }
 
 impl Requirements {
+    pub(super) fn from_groups(groups: Vec<RequirementGroup>) -> Result<Self, &'static str> {
+        if groups.iter().any(|g| g.requirements.iter().any(|r| r.kind.is_empty())) {
+            return Err("<Requirement> without a <Type>");
+        }
+        Ok(Requirements { groups })
+    }
+
     pub fn requirements_to_meet(&self) -> impl Iterator<Item = &Requirement> {
         self.groups.iter().filter(|g| g.kind != RequirementGroupKind::NoneOf).flat_map(|g| g.requirements.iter())
     }

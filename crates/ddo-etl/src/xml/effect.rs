@@ -1,6 +1,7 @@
-use super::requirements::Requirements;
+use super::requirements::{RawRequirementGroup, RequirementGroup, Requirements};
 use super::{EmptyElement, NumberList};
 use anyhow::Result;
+use ddo_model::enums::RequirementGroupKind;
 use serde::de::{Error as _, IgnoredAny};
 use serde::{Deserialize, Deserializer};
 
@@ -77,6 +78,8 @@ enum EffectChild {
     Rare(EmptyElement),
     UpdateAutomaticEffects(EmptyElement),
     Requirements(Requirements),
+    RequiresOneOf(RawRequirementGroup),
+    RequiresNoneOf(RawRequirementGroup),
     Requirement(IgnoredAny),
 }
 
@@ -88,6 +91,7 @@ impl<'de> Deserialize<'de> for Effect {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let raw_effect = RawEffect::deserialize(deserializer)?;
         let mut effect = Effect::default();
+        let mut requirement_groups = Vec::new();
         let trimmed = |s: String| s.trim().to_string();
         for child in raw_effect.children {
             match child {
@@ -115,9 +119,18 @@ impl<'de> Deserialize<'de> for Effect {
                 EffectChild::IsItemSpecific(_) => effect.is_item_specific = true,
                 EffectChild::Rare(_) => effect.is_rare = true,
                 EffectChild::UpdateAutomaticEffects(_) => effect.updates_automatic_effects = true,
-                EffectChild::Requirements(v) => effect.requirements = Some(v),
+                EffectChild::Requirements(v) => requirement_groups.extend(v.groups),
+                EffectChild::RequiresOneOf(group) => {
+                    requirement_groups.push(RequirementGroup::from_raw(RequirementGroupKind::OneOf, group))
+                }
+                EffectChild::RequiresNoneOf(group) => {
+                    requirement_groups.push(RequirementGroup::from_raw(RequirementGroupKind::NoneOf, group))
+                }
                 EffectChild::Requirement(_) => effect.has_single_requirement = true,
             }
+        }
+        if !requirement_groups.is_empty() {
+            effect.requirements = Some(Requirements::from_groups(requirement_groups).map_err(D::Error::custom)?);
         }
         if effect.types.is_empty() {
             return Err(D::Error::custom("<Effect> without a <Type>"));

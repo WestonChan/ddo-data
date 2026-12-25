@@ -327,6 +327,31 @@ fn parses_requirement_blocks_in_order() {
     assert_eq!(requirements.groups[3].requirements[0].value.as_deref(), Some("4"));
 }
 
+#[test]
+fn requirement_groups_beside_the_other_fields_read_as_if_wrapped_in_requirements() {
+    for group in ["RequiresOneOf", "RequiresNoneOf"] {
+        let condition = format!(
+            "<{group}><Requirement><Type>Stance</Type><Item>Winter Wolf</Item></Requirement><Requirement><Type>Stance</Type><Item>Fire Elemental</Item></Requirement></{group}>"
+        );
+        let effect_with = |condition: &str| {
+            parsed_effect(&format!(
+                "<Effect><Type>Weapon_BaseDamage</Type><Bonus>Stacking</Bonus><AType>Simple</AType><Amount size=\"1\">1</Amount><Item>All</Item>{condition}</Effect>"
+            ))
+        };
+        let unwrapped = effect_with(&condition);
+        assert_eq!(unwrapped.requirements.as_ref().unwrap().groups[0].requirements.len(), 2);
+        assert_eq!(unwrapped, effect_with(&format!("<Requirements>{condition}</Requirements>")));
+        assert_eq!(unwrapped.plain_integer_amount(), None);
+    }
+}
+
+#[test]
+fn an_unwrapped_requirement_group_still_needs_requirement_types() {
+    let effect = "<Effect><Type>Weapon_BaseDamage</Type><RequiresOneOf><Requirement><Type> </Type></Requirement></RequiresOneOf></Effect>";
+    let error = parse_effect(effect).unwrap_err().to_string();
+    assert!(error.contains("<Requirement> without a <Type>"), "{error}");
+}
+
 fn simple_effect(effect_type: &str, bonus: &str, amount: f64, targets: &[&str]) -> Effect {
     let target_elements = targets.iter().map(|t| format!("<Item>{t}</Item>")).collect::<String>();
     parsed_effect(&format!(
