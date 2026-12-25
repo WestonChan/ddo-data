@@ -1,4 +1,12 @@
 name = "Poison Absorption"
 category = "defensive"
-description_template = "Passive: {1} %b1 Bonus to Poison Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)"
+description_template = "Passive: +{1}% %b1 Bonus to Poison Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)"
 verbose_name_template = "%b1 Poison Absorption +{1}%"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "Passive: {1} %b1 Bonus to Poison Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)"
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Pendant_of_the_Green_Abishai.png prints 'Poison Absorption +36%: 36% Enhancement bonus to Poison absorption'; his text has no percent sign."
+url = "https://ddowiki.com/page/Item:Legendary_Pendant_of_the_Green_Abishai"
+read = "2026-12-24"

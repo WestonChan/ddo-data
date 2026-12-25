@@ -1,5 +1,11 @@
 # V9 data files served changes
 
+## Fifteen stat templates write their percent sign (2026-12-24)
+
+**What a consumer has to handle:** Dodge, Universal Spell Lore, Sacred Ground Lore and the Acid, Chaos, Cold, Electric, Evil, Fire, Force, Good, Law, Light, Poison and Sonic Absorption stats say `+{1}%` in `description_template` where they said `{1}`. The descriptions served on items, augments and sets already had the sign and do not change.
+
+No schema or response shape change.
+
 ## Storm's Harness and eight lore templates follow their screenshots (2026-12-24)
 
 **What a consumer has to handle:**

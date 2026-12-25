@@ -1,4 +1,12 @@
 name = "Dodge"
 category = "defensive"
-description_template = "{1} %b1 bonus to Dodge."
+description_template = "+{1}% %b1 bonus to Dodge."
 verbose_name_template = "%b1 Dodge +{1}%"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "{1} %b1 bonus to Dodge."
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Cowl_of_the_Drow_Devotee.png prints '+16% Enhancement bonus to Dodge'; his text has no percent sign."
+url = "https://ddowiki.com/page/Item:Legendary_Cowl_of_the_Drow_Devotee"
+read = "2026-12-24"

@@ -1,5 +1,13 @@
 name = "Universal Spell Lore"
 category = "magical"
-description_template = "{1} %b1 bonus to Universal Spell Lore."
+description_template = "+{1}% %b1 bonus to Universal Spell Lore."
 set_bonus_line_template = "+{1}% %b1 Bonus to Spell Critical Chance"
 verbose_name_template = "%b1 Universal Spell Lore +{1}%"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "{1} %b1 bonus to Universal Spell Lore."
+reason = "The in-game screenshot at https://images.ddowiki.com/Robe_of_the_Artblade%27s_Reflection.png prints '+5% Exceptional bonus to Universal Spell Lore'; his text has no percent sign."
+url = "https://ddowiki.com/page/Item:Robe_of_the_Artblade%27s_Reflection"
+read = "2026-12-24"

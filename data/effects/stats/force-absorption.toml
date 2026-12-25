@@ -1,4 +1,12 @@
 name = "Force Absorption"
 category = "defensive"
-description_template = "Passive: {1} %b1 Bonus to Force Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)"
+description_template = "Passive: +{1}% %b1 Bonus to Force Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)"
 verbose_name_template = "%b1 Force Absorption +{1}%"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "Passive: {1} %b1 Bonus to Force Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)"
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Helm_of_Workplace_Safety.png prints 'Force Absorption +16%: 16% Enhancement bonus to Force absorption'; his text has no percent sign."
+url = "https://ddowiki.com/page/Item:Legendary_Helm_of_Workplace_Safety"
+read = "2026-12-24"

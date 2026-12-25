@@ -1,8 +1,16 @@
 name = "Electric Absorption"
 category = "defensive"
-description_template = "Passive: {1} %b1 Bonus to Electric Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)"
+description_template = "Passive: +{1}% %b1 Bonus to Electric Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)"
 verbose_name_template = "%b1 Electric Absorption +{1}%"
 
 [[alias]]
 name = "Electricity Absorption"
 verbose_name_template = "%b1 Electricity Absorption +{1}%"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "Passive: {1} %b1 Bonus to Electric Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)"
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Greaves_of_Seasons%27_Warding.png prints 'Electricity Absorption +37%: 37% Enhancement bonus to Electricity absorption'; his text has no percent sign."
+url = "https://ddowiki.com/page/Item:Legendary_Greaves_of_Seasons%27_Warding"
+read = "2026-12-24"
