@@ -725,16 +725,19 @@ fn the_level_15_cloak_of_flames_has_the_fire_shield_its_tier_1_picture_prints() 
 
 type ExpectedBonus = (&'static str, &'static str, i64);
 
-fn granted_bonuses(db: &Connection, set_slug: &str) -> Vec<(String, String, i64)> {
+fn granted_bonuses(db: &Connection, choice_slug: &str) -> Vec<(String, String, i64)> {
     db.prepare(
-        "SELECT stat.name, bonus_type.name, granted.amount FROM owner_bonuses granted
-           JOIN socket_options option ON option.id = granted.owner_id
-           JOIN socket_option_sets options ON options.id = option.set_id
+        "WITH choices AS (
+             SELECT 'socket_option' AS owner_kind, option.id AS owner_id, options.slug
+               FROM socket_options option JOIN socket_option_sets options ON options.id = option.set_id
+             UNION ALL SELECT 'augment', id, slug FROM augments)
+         SELECT stat.name, bonus_type.name, granted.amount
+           FROM owner_bonuses granted JOIN choices USING (owner_kind, owner_id)
            JOIN effects stat ON stat.id = granted.stat_id JOIN bonus_types bonus_type ON bonus_type.id = granted.bonus_type_id
-          WHERE granted.owner_kind = 'socket_option' AND options.slug = ?1 ORDER BY stat.name",
+          WHERE choices.slug = ?1 ORDER BY stat.name",
     )
     .unwrap()
-    .query_map([set_slug], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+    .query_map([choice_slug], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
     .unwrap()
     .collect::<rusqlite::Result<_>>()
     .unwrap()
@@ -1127,6 +1130,21 @@ fn an_armor_or_shield_choice_gives_its_enhancement_bonus() {
         ("cannith-armor-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
         ("cannith-shield-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
     ]);
+}
+
+#[test]
+fn an_orb_augment_prints_one_line_that_grants_its_six_bonuses() {
+    assert_choice_lines(&[("cannith-orb-enhancement", &[("Orb Bonus", Some("Orb"), Some(13))])]);
+    let expected_bonuses = [
+        "Acid Resistance",
+        "Cold Resistance",
+        "Electric Resistance",
+        "Fire Resistance",
+        "Saving Throws",
+        "Sonic Resistance",
+    ]
+    .map(|stat| (stat.to_string(), "Orb".to_string(), 13));
+    assert_eq!(granted_bonuses(&read_only_authored_database(), "cannith-orb-enhancement"), expected_bonuses);
 }
 
 #[test]
