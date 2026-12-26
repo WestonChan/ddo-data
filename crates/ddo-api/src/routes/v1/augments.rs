@@ -49,6 +49,13 @@ pub(super) fn attach_augment_collections(db: &rusqlite::Connection, augments: &m
     let ids = augments.iter().filter_map(|augment| augment["id"].as_i64()).collect::<Vec<_>>();
     let mut effects =
         effects_via(db, "augment_effects", "augment_id", &format!("j.augment_id IN ({})", sql_integer_list(&ids)), [])?;
+    let mut sets_by_augment = grouped_rows(
+        db,
+        &ids,
+        "SELECT link.augment_id AS owner_id, s.id, s.slug, s.name
+         FROM set_bonus_augments link JOIN set_bonuses s ON s.id = link.set_id
+         WHERE link.augment_id IN ({ids}) ORDER BY link.augment_id, s.name",
+    )?;
     let mut slots = grouped_rows(db,&ids,"SELECT link.augment_id AS owner_id,t.label FROM augment_slots link JOIN augment_slot_types t ON t.id=link.slot_id WHERE link.augment_id IN ({ids}) ORDER BY link.augment_id,t.label")?;
     let mut crafting = crafting_recipes_yielding_many(db, &ids)?;
     let mut grants = grouped_rows(db,&ids,"SELECT augment_id AS owner_id,slot_id FROM augment_socket_grants WHERE augment_id IN ({ids}) ORDER BY augment_id,sort_order")?;
@@ -57,6 +64,7 @@ pub(super) fn attach_augment_collections(db: &rusqlite::Connection, augments: &m
         let id = augment["id"].as_i64().unwrap();
         convert_to_booleans(augment, AUGMENT_FLAG_COLUMNS);
         augment["effects"] = Value::Array(effects.remove(&id).unwrap_or_default());
+        augment["sets"] = Value::Array(sets_by_augment.remove(&id).unwrap_or_default());
         augment["slots"] =
             Value::Array(slots.remove(&id).unwrap_or_default().into_iter().map(|row| row["label"].clone()).collect());
         augment["crafting"] = Value::Array(crafting.remove(&id).unwrap_or_default());
@@ -87,7 +95,7 @@ pub(super) fn augments_fitting_socket(db: &rusqlite::Connection, slot_id: i64) -
 
 const AUGMENT_COLUMNS: &str =
     "a.id, a.name, a.family, a.description, a.effect_description, a.min_level, a.icon, a.choose_level, a.levels,
-                       a.level_values, a.level_values2, a.dual_values, a.enter_value, a.suppress_set_bonus, a.set_bonus,
+                       a.level_values, a.level_values2, a.dual_values, a.enter_value, a.suppress_set_bonus,
                        a.adds_augment, a.grants_augment, a.weapon_class";
 
 pub(super) const AUGMENTS_SORT_FIELDS: &[(&str, &str)] =
@@ -103,7 +111,6 @@ pub(super) const AUGMENTS_SORT_FIELDS: &[(&str, &str)] =
     ("level_values", "level_values"),
     ("level_values2", "level_values2"),
     ("levels", "levels"),
-    ("set_bonus", "set_bonus"),
     ("suppress_set_bonus", "suppress_set_bonus"),
     ("weapon_class", "weapon_class"),
     ("slot", "(SELECT MIN(t.label) FROM augment_slots s JOIN augment_slot_types t ON t.id = s.slot_id WHERE s.augment_id = a.id)"),
@@ -120,7 +127,7 @@ declare_list_parameters!(AugmentsParameters, AUGMENTS_SORT_FIELDS, "");
     path = "/v1/augments",
     tag = "augments",
     summary = "List augments",
-    description = "Lists augments with sockets, rendered effects and crafting recipes.",
+    description = "Lists augments with sockets, rendered effects, the sets they count toward and crafting recipes.",
     params(
         AugmentsParameters,
         AugmentFilters,
@@ -188,7 +195,7 @@ pub(super) fn augment_page(
     path = "/v1/augments/{slug}",
     tag = "augments",
     summary = "Get an augment",
-    description = "Returns an augment with effects, crafting recipes, modifiers and drop sources.",
+    description = "Returns an augment with its effects, the sets it counts toward, crafting recipes, modifiers and drop sources.",
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The augment with its child collections", body = crate::routes::v1::response_schemas::AugmentsDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No augment has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn augment_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {

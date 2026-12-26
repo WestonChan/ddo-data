@@ -338,10 +338,18 @@ pub(crate) struct AugmentFields {
     pub(crate) levels: Option<Vec<i64>>,
     pub(crate) min_level: Option<i64>,
     pub(crate) name: String,
-    pub(crate) set_bonus: Option<String>,
+    #[schema(schema_with = schema_augment_sets)]
+    pub(crate) sets: Vec<EntityReference>,
     pub(crate) slots: Vec<String>,
     pub(crate) suppress_set_bonus: bool,
     pub(crate) weapon_class: Option<String>,
+}
+
+fn schema_augment_sets() -> RefOr<Schema> {
+    utoipa::openapi::ArrayBuilder::new()
+        .items(utoipa::schema!(EntityReference))
+        .description(Some("Sets this augment counts toward, ordered by name. Empty if it counts toward none."))
+        .into()
 }
 
 #[derive(utoipa::ToSchema)]
@@ -753,7 +761,8 @@ pub(crate) struct AugmentsDetailResponse {
     pub(crate) modifiers: Vec<AugmentsDetailResponseModifiersEntry>,
     pub(crate) name: String,
     pub(crate) quests: Vec<AugmentsDetailResponseQuestsEntry>,
-    pub(crate) set_bonus: Option<String>,
+    #[schema(schema_with = schema_augment_sets)]
+    pub(crate) sets: Vec<EntityReference>,
     pub(crate) slots: Vec<String>,
     pub(crate) sources: Vec<LootSource>,
     pub(crate) suppress_set_bonus: bool,

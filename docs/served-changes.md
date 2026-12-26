@@ -1,5 +1,13 @@
 # V9 data files served changes
 
+## Augments link to their sets (2026-12-26)
+
+On `/v1/augments`, `/v1/augments/{slug}`, `/v1/crafting-systems/{slug}/augments` and `/v1/augment-slot-types/{slug}`, each augment's `sets` replaces the `set_bonus` text. It lists the sets the augment counts toward, each with `id`, `slug` and `name`, ordered by name. Of the 140 augments that count toward a set, 81 count toward two. Augments without a set serve `[]`.
+
+Both lists now answer 400 for `sort=set_bonus`. Use `sort=set` to order by the first set name. `suppress_set_bonus` stays.
+
+The response shape changes. The database schema stays the same.
+
 ## Sapphire of Negative Amplification (2026-12-26)
 
 The augment now uses its in-game name, **Sapphire of Negative Amplification**, and the slug `sapphire-of-negative-amplification`. The old slug `sapphire-of-negative-healing-amplification` redirects for a year.
