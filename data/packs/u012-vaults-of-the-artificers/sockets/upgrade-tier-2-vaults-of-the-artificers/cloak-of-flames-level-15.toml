@@ -17,6 +17,11 @@ effect = "Fire Spell Power"
 value = 102
 
 [[option.effect]]
+bonus_type = "Equipment"
+effect = "Fire Lore"
+value = 15
+
+[[option.effect]]
 bonus_type = "Enhancement"
 effect = "Fire Absorption"
 value = 25

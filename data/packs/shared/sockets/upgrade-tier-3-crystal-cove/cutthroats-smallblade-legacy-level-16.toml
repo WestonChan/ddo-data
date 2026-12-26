@@ -13,6 +13,9 @@ icon = "Upgrade"
 min_level = 16
 
 [[option.effect]]
+effect = "Corrosive Salt"
+
+[[option.effect]]
 bonus_type = "Enhancement"
 effect = "Doublestrike"
 value = 6
@@ -23,3 +26,8 @@ amounts = [6]
 bonus_type = "Enhancement"
 effect = "Doublestrike"
 effect_type = "Doublestrike"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Cutthroat's_Smallblade_(legacy)_(level_16)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Cutthroat%27s_Smallblade_%28level_16%29%28tier_3%29.png: Corrosive Salt and Doublestrike 6%. In place of Doublestrike 3%."

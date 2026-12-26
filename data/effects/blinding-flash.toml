@@ -1,0 +1,8 @@
+name = "Blinding Flash"
+description_template = "This weapon glows with a white radiance. If you roll a 20 when attacking and confirm the critical hit, the target will become blinded by a burst of high-intensity light."
+verbose_name_template = "Blinding Flash"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Mournlode_Warhammer"
+read = "2026-12-25"
+note = "The page and the system table (https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Weapons) type the name and the sentence (typed, no screenshot of tier 3). The enchantment page adds a DC 35 Fortitude save and 9 seconds, as a note and not as tooltip text."
