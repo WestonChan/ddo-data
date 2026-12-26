@@ -1,6 +1,6 @@
 use super::WhereClause;
-use crate::effect_names::searchable_effects;
 use crate::error::ApiError;
+use ddo_model::effect_names::addressable_effect_names;
 use ddo_model::enums::SearchedKind;
 use ddo_model::search_words::{MatchRank, SearchLines, SearchRank, SearchableText, TypedSearch};
 use rusqlite::Connection;
@@ -167,20 +167,22 @@ impl WhereClause {
         search: &SearchText,
         id_column: &str,
     ) -> Result<EffectSearch, ApiError> {
-        let Some(typed) = &search.typed else {
+        let (Some(typed), Some(matches)) = (&search.typed, search.read_matches(db, SearchedKind::Effect, &[])?) else {
             return Ok(EffectSearch { order: SearchOrder::default(), matched_alias_sql: "NULL".into() });
         };
-        let mut ids_by_rank = BTreeMap::<SearchRank, Vec<i64>>::new();
+        let names = addressable_effect_names(db)?;
+        let whole_match = |name: &str| typed.card_rank(&SearchableText::of_name(name)).is_some();
         let mut matched_alias_by_id = BTreeMap::new();
-        for effect in searchable_effects(db)? {
-            if let Some(rank) = typed.rank(&effect.lines) {
-                ids_by_rank.entry(rank).or_default().push(effect.id);
-                if let Some(alias) = effect.matched_alias(typed) {
-                    matched_alias_by_id.insert(effect.id, alias.to_string());
+        for id in matches.ranked.values().flatten() {
+            let effect = &names[id];
+            if !whole_match(&effect.own_name) {
+                if let Some(alias) = effect.aliases.iter().find(|alias| whole_match(alias)) {
+                    matched_alias_by_id.insert(*id, alias);
                 }
             }
         }
-        let BoundMatches { placeholder, order } = self.add_ranked_matches(id_column, ids_by_rank, matched_alias_by_id);
+        let BoundMatches { placeholder, order } =
+            self.add_ranked_matches(id_column, matches.ranked, matched_alias_by_id);
         let matched_alias_sql = format!("json_extract({placeholder}, '$.attached.\"' || {id_column} || '\"')");
         Ok(EffectSearch { order, matched_alias_sql })
     }

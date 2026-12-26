@@ -8,16 +8,13 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 
 pub struct SearchNames {
-    effects: BTreeMap<i64, String>,
+    effects: BTreeMap<i64, Vec<String>>,
     packs: BTreeMap<i64, Vec<String>>,
 }
 
 impl SearchNames {
     pub fn new(db: &Connection) -> Result<Self> {
-        let effects = crate::effect_names::searchable_effects(db)?
-            .into_iter()
-            .map(|effect| (effect.id, effect.lines.as_stored().to_owned()))
-            .collect();
+        let effects = crate::effect_names::expanded_effect_names(db)?;
         let mut packs = BTreeMap::<i64, Vec<String>>::new();
         let mut statement=db.prepare("SELECT DISTINCT loot.item_id, pack.name FROM loot_adventure_packs loot
             JOIN adventure_packs pack ON pack.id=loot.pack_id WHERE loot.item_id IS NOT NULL ORDER BY loot.item_id,pack.name")?;
@@ -102,13 +99,22 @@ impl Card<'_> {
                 Rule::EffectNames => {
                     let id = field.as_i64().context("missing effect id")?;
                     let names = self.names.effects.get(&id).with_context(|| format!("unknown effect {id}"))?;
-                    self.add(Section::Gives, names);
+                    for name in names {
+                        self.add(Section::Gives, name);
+                    }
                 }
-                Rule::BonusType => {
+                Rule::Template => {
+                    let template = field.as_str().context("missing template")?;
+                    self.add(
+                        Section::Details,
+                        &ddo_model::effect_line::EffectLineAmounts::default().fill_template(template, ""),
+                    );
+                }
+                Rule::BonusType(section) => {
                     let name = field.as_str().context("missing bonus type")?;
-                    self.add(Section::Gives, name);
+                    self.add(section, name);
                     if let Some(word) = bonus_type_line_word(name, None, BonusTypeWording::Enchantment) {
-                        self.add(Section::Gives, word);
+                        self.add(section, word);
                     }
                 }
                 Rule::DropWithoutSources if !self.has_sources => {

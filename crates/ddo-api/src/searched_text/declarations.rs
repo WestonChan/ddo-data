@@ -24,7 +24,8 @@ pub(super) enum Rule {
     Flag(Section, &'static str),
     Figure(&'static str),
     EffectNames,
-    BonusType,
+    BonusType(Section),
+    Template,
     DropWithoutSources,
     Children(Fields),
     Enchantment(Fields),
@@ -49,6 +50,7 @@ impl Rule {
 
 pub(super) fn fields(kind: SearchedKind) -> Fields {
     match kind {
+        SearchedKind::Effect => EFFECT_CARD,
         SearchedKind::Item => ITEM,
         SearchedKind::Set => SET,
         SearchedKind::Augment => AUGMENT,
@@ -98,25 +100,24 @@ const MODIFIER: Fields = &[
 const REFERENCE: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Details))];
 const GIVEN_SET: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Gives))];
 
+const LINE_BONUS: Fields = &[
+    (&["stat"], Text(Gives)),
+    (&["bonus_type"], BonusType(Gives)),
+    (&["group"], Children(GIVEN_SET)),
+    (&["stat_category"], Omit(AboutAnotherThing)),
+    (&["amount_source", "value", "scale"], Omit(CalculatorForm)),
+];
+
 const EFFECT: Fields = &[
     (&["effect_id"], EffectNames),
     (&["effect_slug"], Omit(Address)),
     (&["name", "verbose_name"], Text(Gives)),
-    (&["bonus_type"], BonusType),
+    (&["bonus_type"], BonusType(Gives)),
     (&["notes"], Children(NOTE)),
     (&["description"], Omit(AboutAnotherThing)),
     (&["value", "value2"], Omit(CalculatorForm)),
     (&["tier"], Children(&[(&["group", "rank"], Omit(AboutAnotherThing))])),
-    (
-        &["bonuses"],
-        Children(&[
-            (&["stat"], Text(Gives)),
-            (&["bonus_type"], BonusType),
-            (&["group"], Children(GIVEN_SET)),
-            (&["stat_category"], Omit(AboutAnotherThing)),
-            (&["amount_source", "value", "scale"], Omit(CalculatorForm)),
-        ]),
-    ),
+    (&["bonuses"], Children(LINE_BONUS)),
     (
         &["damage"],
         Children(&[
@@ -389,3 +390,80 @@ const OPTION_CONTEXT: Fields = &[
 ];
 static OPTION: std::sync::LazyLock<Vec<(&'static [&'static str], Rule)>> =
     std::sync::LazyLock::new(|| [SOCKET_OPTION, OPTION_CONTEXT].concat());
+
+const CARRIER_LINE: [(&'static [&'static str], Rule); 3] = [
+    (
+        &["amount_source", "bonus_type", "effect", "effect_id", "effect_slug", "scale", "value", "value2"],
+        Omit(CountOnly),
+    ),
+    (&["bonuses"], Children(LINE_BONUS)),
+    (&["line"], Children(EFFECT)),
+];
+const fn carrier(extra: &'static [&'static str]) -> [(&'static [&'static str], Rule); 6] {
+    let [values, bonuses, line] = CARRIER_LINE;
+    [
+        values,
+        bonuses,
+        line,
+        (&["name"], Omit(CountOnly)),
+        (&["lines"], Children(&CARRIER_LINE)),
+        (extra, Omit(CountOnly)),
+    ]
+}
+const PIECE: Fields = &carrier(&["id", "slug"]);
+const TIER: Fields = &carrier(&["set_id", "set_name", "set_slug", "equipped_count"]);
+const EFFECT_CARD: Fields = &[
+    (&["name"], Name),
+    (&["id"], EffectNames),
+    (&["slug", "wiki_url"], Omit(Address)),
+    (&["kind", "category"], Text(Details)),
+    (&["description_template", "verbose_name_template"], Template),
+    (&["default_value", "default_value2"], Omit(CalculatorForm)),
+    (&["notes"], Children(NOTE)),
+    (
+        &["aliases"],
+        Children(&[(&["name"], Omit(Repeats)), (&["slug"], Omit(Address)), (&["verbose_name_template"], Template)]),
+    ),
+    (
+        &["bonuses"],
+        Children(&[
+            (&["target"], Omit(Repeats)),
+            (&["bonus_type"], BonusType(Details)),
+            (&["target_kind", "constant", "amount_from", "rounding", "scale"], Omit(CalculatorForm)),
+        ]),
+    ),
+    (
+        &["damage"],
+        Children(&[
+            (&["damage_type", "trigger"], Text(Details)),
+            (&["dice_number", "dice_sides", "dice_bonus", "amount_from", "scale"], Omit(CalculatorForm)),
+        ]),
+    ),
+    (
+        &["tier"],
+        Children(&[
+            (&["group"], Text(Sought)),
+            (&["rank"], Figure("tier")),
+            (
+                &["steps"],
+                Children(&[
+                    (&["name"], Text(Members)),
+                    (&["id", "slug"], Omit(Address)),
+                    (&["rank"], Omit(AboutAnotherThing)),
+                ]),
+            ),
+        ]),
+    ),
+    (
+        &["items"],
+        OmitChildren(CountOnly, &[(&["limit", "offset", "total"], Omit(CountOnly)), (&["items"], Children(PIECE))]),
+    ),
+    (
+        &["augments"],
+        OmitChildren(CountOnly, &[(&["limit", "offset", "total"], Omit(CountOnly)), (&["augments"], Children(PIECE))]),
+    ),
+    (
+        &["set_tiers"],
+        OmitChildren(CountOnly, &[(&["limit", "offset", "total"], Omit(CountOnly)), (&["set_tiers"], Children(TIER))]),
+    ),
+];

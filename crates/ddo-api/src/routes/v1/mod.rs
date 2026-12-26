@@ -1,5 +1,5 @@
 pub(crate) mod augments;
-mod bonuses;
+pub(crate) mod bonuses;
 mod buffs;
 mod classes;
 mod cost_lines;
