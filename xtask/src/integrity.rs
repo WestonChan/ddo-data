@@ -1895,11 +1895,12 @@ fn served_effect_lines_repeat_words(db: &Connection, _options: &IntegrityOptions
 fn effect_descriptions_without_their_amounts(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
     let mut skips = description_check_skips(db)?;
     let mut statement = db.prepare(
-        "SELECT e.id, e.name, e.is_stat, e.verbose_name_template, bt.name
+        "SELECT e.id, e.name, e.is_stat, e.verbose_name_template, bt.name, NOT (e.is_stat OR e.is_group)
         FROM effects e LEFT JOIN bonus_types bt ON bt.id = e.home_bonus_type_id",
     )?;
     let mut percent_stats = BTreeSet::new();
     let mut home_types = BTreeMap::new();
+    let mut enchantments = BTreeSet::new();
     for row in statement.query_map([], |row| {
         Ok((
             row.get::<_, i64>(0)?,
@@ -1907,9 +1908,13 @@ fn effect_descriptions_without_their_amounts(db: &Connection, _options: &Integri
             row.get::<_, bool>(2)?,
             row.get::<_, Option<String>>(3)?,
             row.get::<_, Option<String>>(4)?,
+            row.get::<_, bool>(5)?,
         ))
     })? {
-        let (id, name, is_stat, template, home_type) = row?;
+        let (id, name, is_stat, template, home_type, is_enchantment) = row?;
+        if is_enchantment {
+            enchantments.insert(id);
+        }
         if is_stat
             && template
                 .as_deref()
@@ -1926,7 +1931,8 @@ fn effect_descriptions_without_their_amounts(db: &Connection, _options: &Integri
             .map_err(|error| anyhow::anyhow!("rendering {table}: {error:?}"))?
         {
             for (sort_order, line) in lines {
-                let mut amount_findings = served_amount_findings(&line, &percent_stats);
+                let is_enchantment = line["effect_id"].as_i64().is_some_and(|id| enchantments.contains(&id));
+                let mut amount_findings = served_amount_findings(&line, &percent_stats, is_enchantment);
                 let home_type =
                     line["effect_id"].as_i64().and_then(|id| home_types.get(&id)).and_then(Option::as_deref);
                 let description = line["description"].as_str();
@@ -2320,17 +2326,33 @@ fn template_causes(
     if line_claims_unmodelled_amount(effect.line.as_deref(), !bonuses.is_empty()) {
         causes.insert("T7: line claims an amount without a bonus definition");
     }
+    let description_tokens = effect.description.as_deref().map(amount_tokens).unwrap_or_default();
+    let title_leaves_its_unit_to_the_description = |token: &AmountToken| {
+        !effect.is_stat
+            && !effect.is_group
+            && constants
+                .iter()
+                .any(|(amount, _)| token.matches_amount(*amount) && states_percent_amount(&description_tokens, *amount))
+    };
+    let has_unmatched_literal = |template: Option<&str>, is_accepted: &dyn Fn(&AmountToken) -> bool| {
+        template.is_some_and(|template| {
+            amount_tokens(template).iter().any(|token| token.is_amount_literal() && !is_accepted(token))
+        })
+    };
     if !constants.is_empty()
-        && [effect.description.as_deref(), effect.line.as_deref(), effect.set_line.as_deref()]
-            .into_iter()
-            .flatten()
-            .any(|template| {
-                amount_tokens(template).iter().any(|token| token.is_amount_literal() && !constant_matches(token))
-            })
+        && (has_unmatched_literal(effect.description.as_deref(), &constant_matches)
+            || has_unmatched_literal(effect.set_line.as_deref(), &constant_matches)
+            || has_unmatched_literal(effect.line.as_deref(), &|token| {
+                constant_matches(token) || title_leaves_its_unit_to_the_description(token)
+            }))
     {
         causes.insert("T6: amount literal does not match a granted constant");
     }
     causes
+}
+
+fn states_percent_amount(tokens: &[AmountToken], amount: i64) -> bool {
+    tokens.iter().any(|token| token.percent && token.matches_amount(amount))
 }
 
 fn line_claims_unmodelled_amount(line: Option<&str>, has_bonuses: bool) -> bool {
@@ -2619,6 +2641,7 @@ fn explicit_bonus_type_is_stated(
 fn served_amount_findings(
     line: &serde_json::Value,
     percent_stats: &BTreeSet<String>,
+    is_enchantment: bool,
 ) -> BTreeSet<(Option<String>, &'static str)> {
     let mut findings = BTreeSet::new();
     let Some(bonuses) = line["bonuses"].as_array().filter(|bonuses| !bonuses.is_empty()) else { return findings };
@@ -2663,8 +2686,11 @@ fn served_amount_findings(
         if matching.is_empty() {
             findings.insert((None, "line claim that is not a granted amount"));
         } else {
-            for (stat, _, _, _) in matching {
-                findings.insert((stat.clone(), "unit missing"));
+            for (stat, amount, _, _) in matching {
+                let description_states_unit = description.is_some() && states_percent_amount(&text_tokens, *amount);
+                if !(is_enchantment && description_states_unit) {
+                    findings.insert((stat.clone(), "unit missing"));
+                }
             }
         }
     }
@@ -3677,19 +3703,31 @@ mod served_amount_tests {
         ];
         for (description, line, amounts, percent, passes) in examples {
             let percent_stats = if percent { BTreeSet::from(["Doublestrike".to_string()]) } else { BTreeSet::new() };
-            let causes = served_amount_findings(&line_with_bonuses(description, line, &amounts, 1.0), &percent_stats);
+            let causes =
+                served_amount_findings(&line_with_bonuses(description, line, &amounts, 1.0), &percent_stats, false);
+            assert_eq!(causes.is_empty(), passes, "{description:?}, {line}: {causes:?}");
+        }
+        let percent_stats = BTreeSet::from(["Doublestrike".to_string()]);
+        for (description, line, passes) in [
+            (Some("+40% bonus"), "Lifesealed +40", true),
+            (Some("+40 bonus"), "Lifesealed +40", false),
+            (Some("+40% bonus"), "Lifesealed +41", false),
+            (None, "Lifesealed +40", false),
+        ] {
+            let causes =
+                served_amount_findings(&line_with_bonuses(description, line, &[40], 1.0), &percent_stats, true);
             assert_eq!(causes.is_empty(), passes, "{description:?}, {line}: {causes:?}");
         }
         let riposte = line_with_bonuses(Some("+10 bonus to AC and to Saves"), "Riposte +10", &[5], 0.5);
-        assert!(served_amount_findings(&riposte, &BTreeSet::new())
+        assert!(served_amount_findings(&riposte, &BTreeSet::new(), false)
             .iter()
             .any(|(_, cause)| *cause == "scaled or rounded amount"));
         let missing = line_with_bonuses(None, "Doublestrike", &[3], 1.0);
-        assert!(served_amount_findings(&missing, &BTreeSet::new())
+        assert!(served_amount_findings(&missing, &BTreeSet::new(), false)
             .iter()
             .any(|(_, cause)| *cause == "description missing, and the line short as well"));
         let empty = line_with_bonuses(None, "Flavor +99", &[], 1.0);
-        assert!(served_amount_findings(&empty, &BTreeSet::new()).is_empty());
+        assert!(served_amount_findings(&empty, &BTreeSet::new(), false).is_empty());
     }
 
     #[test]
