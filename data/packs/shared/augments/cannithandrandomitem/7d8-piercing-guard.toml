@@ -12,6 +12,16 @@ dice_number = [7]
 dice_sides = [8]
 effect_type = "Guard"
 
+[[verification_request]]
+question = "Which line does an item with this guard print?"
+assumed = "No line is served."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The page ranks its guards in d4 (Guard V is 5d4) and has none of 7d8. No other page or picture read prints one, and the crafting tables hold no guard. The printed name for Piercing is Thorn Guard, for example Thorn Guard +6 for 6d8."
+url = "https://ddowiki.com/page/Elemental_guard"
+read = "2026-12-25"
+
 [[slot]]
 slot = "crafting: cannith armor suffix"
 

@@ -3,20 +3,6 @@ use crate::fixture::authored_database::read_only_authored_database;
 use rusqlite::Connection;
 use std::collections::BTreeSet;
 
-const SYSTEMS_WITH_UNSETTLED_CHOICES: &[&str] = &[
-    "augmentation-altar",
-    "cauldron-of-cadence",
-    "essence-crafting",
-    "fountain-of-necrotic-might",
-    "mikrom-sum",
-    "nearly-finished",
-    "ritual-table",
-    "soulforge",
-    "treasure-of-crystal-cove-hat-upgrades",
-    "vaults-of-the-artificers",
-    "zhentarim-attuned",
-];
-
 enum MissingLine {
     IsFinal,
     AwaitsVerificationRequest,
@@ -77,10 +63,40 @@ const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
         choices: &[
             "augment citrene-of-greater-dragonmarks",
             "augment clearwater-diamond",
+            "augment crystallized-unicorn-tear",
             "augment dolorous-shadows-legendary",
+            "augment golems-heart",
             "augment shadowfang",
             "augment shadowhorn",
+            "augment storms-bulwark",
             "augment woeful-shadows-legendary",
+        ],
+    },
+    ChoicesWithoutLine {
+        reason: "no page or picture prints a guard of 7d8, and a guessed rank is no name",
+        missing_line: MissingLine::AwaitsVerificationRequest,
+        choices: &[
+            "augment 7d8-acid-guard",
+            "augment 7d8-evil-guard",
+            "augment 7d8-fire-guard",
+            "augment 7d8-good-guard",
+            "augment 7d8-ice-guard",
+            "augment 7d8-lightning-guard",
+            "augment 7d8-piercing-guard",
+            "augment 7d8-solar-guard",
+            "augment 7d8-sonic-guard",
+            "augment 7d8-undead-guard",
+        ],
+    },
+    ChoicesWithoutLine {
+        reason: "no picture shows whether the upgraded weapon prints a line for its extra weapon dice",
+        missing_line: MissingLine::AwaitsVerificationRequest,
+        choices: &[
+            "socket option crafting-attuned-by-heroism-tier-3-antipode-fist-of-the-horizon / Adds 0.5[W] Base Damage",
+            "socket option crafting-attuned-by-heroism-tier-3-mornh-hammer-of-the-mountains / Adds +0.5[W]",
+            "socket option crafting-attuned-by-heroism-tier-3-nightmare-the-fallen-moon / Adds +0.5[W] Dice Multiplier",
+            "socket option crafting-attuned-by-heroism-tier-3-sireth-spear-of-the-sky / Adds 0.5[W] Weapon dice multiplier",
+            "socket option crafting-attuned-by-heroism-tier-3-tinah-sword-of-the-sea / +0.5[W] Weapon Dice",
         ],
     },
     ChoicesWithoutLine {
@@ -109,6 +125,46 @@ const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
             "augment aspect-of-steam",
             "augment aspect-of-vacuum",
             "augment aspect-of-water",
+            "socket option crafting-almost-there-the-hallowed-splinters / Conjure Radiant Bolt",
+            "socket option crafting-zhentarim-attuned-magestar / Magestar Absorption increases to 10 charges and adds a Green augment slot",
+        ],
+    },
+    ChoicesWithoutLine {
+        reason: "it marks the slot, which the item prints before any pick",
+        missing_line: MissingLine::AwaitsIssue("WestonChan/ddo-data#181"),
+        choices: &[
+            "augment sealed-in-fire",
+            "augment sealed-in-gloom",
+            "augment sealed-in-mist",
+            "augment sealed-in-undeath",
+        ],
+    },
+    ChoicesWithoutLine {
+        reason: "it takes a line off the item, and a choice cannot hold that",
+        missing_line: MissingLine::AwaitsIssue("WestonChan/ddo-data#178"),
+        choices: &[
+            "socket option crafting-upgradeable-item-black-abbot-litany-of-the-dead / Removes Taint of Evil",
+        ],
+    },
+    ChoicesWithoutLine {
+        reason: "it is a base property of the shield, and no enchantment",
+        missing_line: MissingLine::AwaitsIssue("WestonChan/ddo-data#72"),
+        choices: &["augment shield-base-weapon-damage"],
+    },
+    ChoicesWithoutLine {
+        reason: "it is a placeholder: the hat's choices are not in the data yet",
+        missing_line: MissingLine::AwaitsIssue("WestonChan/ddo-data#119"),
+        choices: &[
+            "socket option crafting-enchantable-adventuring-bonus-admirals-tricorne / No Info in the Wiki",
+            "socket option crafting-enchantable-crystal-rush-admirals-tricorne / No Info in the Wiki",
+            "socket option crafting-enchantable-skilled-seaman-admirals-tricorne / No Info in the Wiki",
+        ],
+    },
+    ChoicesWithoutLine {
+        reason: "it changes nothing on the item",
+        missing_line: MissingLine::IsFinal,
+        choices: &[
+            "socket option upgrade-tier-2-vaults-of-the-artificers-ring-of-the-stalker-level-15 / No change to item",
         ],
     },
     ChoicesWithoutLine {
@@ -123,23 +179,11 @@ const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
     },
 ];
 
-fn choice_line_violations(
-    db: &Connection,
-    systems_with_unsettled_choices: &[&str],
-    choices_without_line: &[ChoicesWithoutLine],
-) -> Vec<String> {
+fn choice_line_violations(db: &Connection, choices_without_line: &[ChoicesWithoutLine]) -> Vec<String> {
     let socket_colors = socket_colors(db);
     let mut crafting_choices = choices(db);
     crafting_choices.retain(Choice::is_made_by_crafting);
     let mut violations = Vec::new();
-    for system in systems_with_unsettled_choices {
-        if !crafting_choices.iter().any(|choice| choice.crafting_systems.contains(*system)) {
-            violations.push(format!("crafting system {system:?} has no choices"));
-        }
-    }
-    crafting_choices.retain(|choice| {
-        choice.crafting_systems.iter().any(|system| !systems_with_unsettled_choices.contains(&system.as_str()))
-    });
     let mut listed_labels = BTreeSet::new();
     for ChoicesWithoutLine { reason, missing_line, choices } in choices_without_line {
         let awaited = match missing_line {
@@ -157,7 +201,8 @@ fn choice_line_violations(
                     "{label}: gives a line, a set or a socket, but is listed without one {awaited}: {reason}"
                 )),
                 Some(_) => {}
-                None => violations.push(format!("{label}: is not a checked choice, but is listed {awaited}: {reason}")),
+                None => violations
+                    .push(format!("{label}: is no choice of a crafting system, but is listed {awaited}: {reason}")),
             }
             if matches!(missing_line, MissingLine::AwaitsVerificationRequest)
                 && !listed_choice.is_some_and(|choice| choice.has_verification_request)
@@ -187,8 +232,7 @@ fn delete_lines(db: &Connection, choice: &Choice) {
 
 #[test]
 fn every_crafting_choice_gives_a_line_a_set_or_a_socket_or_has_a_listed_reason() {
-    let violations =
-        choice_line_violations(&read_only_authored_database(), SYSTEMS_WITH_UNSETTLED_CHOICES, CHOICES_WITHOUT_LINE);
+    let violations = choice_line_violations(&read_only_authored_database(), CHOICES_WITHOUT_LINE);
     assert!(violations.is_empty(), "{} violations:\n{}", violations.len(), violations.join("\n"));
 }
 
@@ -205,10 +249,10 @@ fn a_choice_stripped_of_its_lines_is_reported() {
     ] {
         let choice = choice(&choices, slug);
         let expected = unlisted(&choice.label);
-        assert!(!choice_line_violations(&db, &[], &[]).contains(&expected), "{slug}");
+        assert!(!choice_line_violations(&db, &[]).contains(&expected), "{slug}");
         let transaction = db.transaction().unwrap();
         delete_lines(&transaction, choice);
-        assert!(choice_line_violations(&transaction, &[], &[]).contains(&expected), "{slug}");
+        assert!(choice_line_violations(&transaction, &[]).contains(&expected), "{slug}");
     }
 }
 
@@ -220,17 +264,17 @@ fn a_set_or_a_listed_reason_settles_a_choice_without_lines() {
     let mentions_seeker =
         |violations: Vec<String>| violations.iter().any(|violation| violation.contains(&seeker.label));
     delete_lines(&db, seeker);
-    assert!(mentions_seeker(choice_line_violations(&db, &[], &[])));
+    assert!(mentions_seeker(choice_line_violations(&db, &[])));
     let listed = [ChoicesWithoutLine {
         reason: "it adds a socket and no enchantment",
         missing_line: MissingLine::IsFinal,
         choices: &["augment dolorous-seeker-legendary"],
     }];
-    assert!(!mentions_seeker(choice_line_violations(&db, &[], &listed)));
+    assert!(!mentions_seeker(choice_line_violations(&db, &listed)));
 
     db.execute("INSERT INTO set_bonus_augments (set_id, augment_id) SELECT MIN(id), ?1 FROM set_bonuses", [seeker.id])
         .unwrap();
-    assert!(!mentions_seeker(choice_line_violations(&db, &[], &[])));
+    assert!(!mentions_seeker(choice_line_violations(&db, &[])));
 }
 
 #[test]
@@ -238,14 +282,14 @@ fn a_socket_settles_a_choice_only_when_its_name_says_nothing_else() {
     const SLUG: &str = "upgrade-tier-3-crystal-cove-epic-cavalry-plate-legacy-level-24";
     let (_folder, db) = writable_authored_database();
     let is_reported = |db: &Connection, option_name: &str| {
-        choice_line_violations(db, &[], &[]).contains(&unlisted(&format!("socket option {SLUG} / {option_name}")))
+        choice_line_violations(db, &[]).contains(&unlisted(&format!("socket option {SLUG} / {option_name}")))
     };
     let choices = authored_choices();
     let option = choice(&choices, SLUG);
     assert_eq!(option.name, "Adds a Blue augment slot");
     assert!(option.is_made_by_crafting());
     assert!(!is_reported(&db, &option.name));
-    assert!(!choice_line_violations(&db, &[], &[]).contains(&unlisted("augment purple-augment-slot")));
+    assert!(!choice_line_violations(&db, &[]).contains(&unlisted("augment purple-augment-slot")));
 
     let rename = "UPDATE socket_options SET name = ?2 WHERE id = ?1";
     db.execute(rename, (option.id, "Adds DR 5/Chaotic and a Blue augment slot")).unwrap();
@@ -271,7 +315,7 @@ fn a_request_on_a_set_of_one_option_is_that_options_request() {
     let mentions_option =
         |violations: Vec<String>| violations.into_iter().filter(|text| text.contains(OPTION)).collect::<Vec<_>>();
     assert_eq!(
-        mentions_option(choice_line_violations(&db, &[], &listed)),
+        mentions_option(choice_line_violations(&db, &listed)),
         [format!("{OPTION}: is listed until its verification request is answered, and has none")]
     );
     db.execute(
@@ -281,11 +325,11 @@ fn a_request_on_a_set_of_one_option_is_that_options_request() {
         [&option.slug],
     )
     .unwrap();
-    assert_eq!(mentions_option(choice_line_violations(&db, &[], &listed)), Vec::<String>::new());
+    assert_eq!(mentions_option(choice_line_violations(&db, &listed)), Vec::<String>::new());
 }
 
 #[test]
-fn a_faulty_listing_and_an_unknown_system_are_reported() {
+fn a_faulty_listing_is_reported() {
     let listings = [
         ChoicesWithoutLine {
             reason: "it adds a socket and no enchantment",
@@ -306,14 +350,13 @@ fn a_faulty_listing_and_an_unknown_system_are_reported() {
     let (_folder, db) = writable_authored_database();
     delete_lines(&db, choice(&authored_choices(), "miserable-undead-bane-legendary"));
     assert_eq!(
-        choice_line_violations(&db, &["viktranium-crafting"], &listings)
+        choice_line_violations(&db, &listings)
             .into_iter()
             .filter(|violation| !violation.ends_with("and no reason is listed"))
             .collect::<Vec<_>>(),
         [
-            "crafting system \"viktranium-crafting\" has no choices",
             "augment dolorous-seeker-legendary: gives a line, a set or a socket, but is listed without one for good: it adds a socket and no enchantment",
-            "augment dolorous-seeker-mythic: is not a checked choice, but is listed until WestonChan/ddo-data#166: it is an ability with uses",
+            "augment dolorous-seeker-mythic: is no choice of a crafting system, but is listed until WestonChan/ddo-data#166: it is an ability with uses",
             "augment dolorous-shadows-legendary: is listed twice, once because it is an ability with uses",
             "augment miserable-undead-bane-legendary: is listed until its verification request is answered, and has none",
         ]
