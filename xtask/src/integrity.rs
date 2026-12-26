@@ -198,7 +198,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::warn(
         "effect_templates_without_their_placeholders",
-        "templates use the granted slots, types and units, and amount literals match granted constants",
+        "templates use the granted slots, types and units, and amount literals match granted constants (ddo-data#54, ddo-data#56)",
         OffenderQuery::Built(effect_templates_without_their_placeholders),
     ),
     IntegrityCheck::warn(
@@ -976,7 +976,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     .showing_every_offender(),
     IntegrityCheck::warn(
         "effects_named_like_identifiers",
-        "effect names with identifier casing, trailing digits, number markers, doubled words, Feat prefixes or buff-type suffixes need display names",
+        "effect names with identifier casing, number markers, doubled words, Feat prefixes, buff-type suffixes, or a last \
+         digit their line does not print need display names (ddo-data#170)",
         OffenderQuery::Built(effects_named_like_identifiers),
     )
     .showing_every_offender(),
@@ -1028,7 +1029,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::warn(
         "effects_with_values_in_names",
-        "family names containing + followed by a number may embed an owner value; wiki prose stays here until its family and amount fields are read",
+        "family names containing + followed by a number may embed an owner value; wiki prose stays here until its family and amount fields are read (ddo-data#57)",
         OffenderQuery::Sql(
             "SELECT name, id, 'value-looking text in family name' FROM effects
              WHERE name GLOB '*+[0-9]*' ORDER BY name",
@@ -1117,7 +1118,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     IntegrityCheck::warn(
         "effects_text_only_with_item_values",
         "text-only families with amounts are candidates for a stat mapping, except a bonus to the item \
-         that carries it, which adds to no stat total",
+         that carries it, which adds to no stat total (ddo-data#170)",
         OffenderQuery::Built(effects_text_only_with_item_values),
     ),
     IntegrityCheck::warn(
@@ -1744,11 +1745,13 @@ fn packs_with_several_patrons(db: &Connection, _options: &IntegrityOptions) -> R
 }
 
 fn effects_named_like_identifiers(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
-    let mut statement = db.prepare("SELECT name, id FROM effects ORDER BY name")?;
-    let rows = statement.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)))?;
+    let mut statement = db.prepare("SELECT name, id, verbose_name_template FROM effects ORDER BY name")?;
+    let rows = statement
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, Option<String>>(2)?)))?;
     let mut offenders = Vec::new();
     for row in rows {
-        let (name, id) = row?;
+        let (name, id, line_template) = row?;
+        let line_prints_the_name = line_template.is_some_and(|template| template.replace("%b1", "").trim() == name);
         let words = name.split_whitespace().collect::<Vec<_>>();
         let has_camel_case = name
             .chars()
@@ -1759,7 +1762,7 @@ fn effects_named_like_identifiers(db: &Connection, _options: &IntegrityOptions) 
         let has_buff_type_suffix = words.len() > 1
             && words.last().is_some_and(|word| matches!(*word, "Good" | "Lawful" | "Evil" | "Negative"));
         if has_camel_case
-            || name.ends_with(|character: char| character.is_ascii_digit())
+            || (name.ends_with(|character: char| character.is_ascii_digit()) && !line_prints_the_name)
             || has_number_marker
             || has_repeated_word
             || words.first() == Some(&"Feat")

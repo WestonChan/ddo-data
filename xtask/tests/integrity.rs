@@ -2155,6 +2155,8 @@ fn identifier_like_effect_names_are_warned() {
          INSERT INTO effects (name, verbose_name_template, slug) VALUES ('Telekinetic117', 'Telekinetic 117', 'telekinetic117');
          INSERT INTO item_effects (item_id, effect_id, sort_order)
          VALUES ((SELECT MIN(id) FROM items), last_insert_rowid(), 998);
+         INSERT INTO effects (name, verbose_name_template, slug) VALUES ('Probe Guard +3', '%b1 Probe Guard +3', 'probe-guard-3');
+         INSERT INTO effects (name, verbose_name_template, slug) VALUES ('Probe Spikes 4 D 6', 'Probe Spikes', 'probe-spikes-4-d-6');
          INSERT INTO effects (name, verbose_name_template, slug) VALUES ('Parrying Number', 'Parrying', 'parrying-number');
          INSERT INTO effects (name, verbose_name_template, slug) VALUES ('Riposte Riposte', 'Riposte', 'riposte-riposte');
          INSERT INTO effects (name, verbose_name_template, slug) VALUES ('Feat Elusive Target', 'Elusive Target', 'feat-elusive-target');
@@ -2166,9 +2168,15 @@ fn identifier_like_effect_names_are_warned() {
     let outcome = report.outcome("effects_named_like_identifiers").unwrap();
     assert!(outcome.offenders.iter().any(|offender| offender.name == "CamelCase"));
     assert!(outcome.offenders.iter().any(|offender| offender.name == "Telekinetic117"));
-    for name in
-        ["Parrying Number", "Riposte Riposte", "Feat Elusive Target", "Penalty Good", "Energy Absorption Negative"]
-    {
+    assert!(!outcome.offenders.iter().any(|offender| offender.name == "Probe Guard +3"), "{outcome}");
+    for name in [
+        "Probe Spikes 4 D 6",
+        "Parrying Number",
+        "Riposte Riposte",
+        "Feat Elusive Target",
+        "Penalty Good",
+        "Energy Absorption Negative",
+    ] {
         assert!(outcome.offenders.iter().any(|offender| offender.name == name), "{name}");
     }
 }
