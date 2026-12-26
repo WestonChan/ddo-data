@@ -621,6 +621,7 @@ async fn strength_aliases_preserve_tooltip_names_and_share_search() {
         &ddo_model::DatasetVersion { upstream_sha: "31ef0201".into(), built_at: "2026-10-23T00:00:00Z".into() },
     )
     .unwrap();
+    ddo_etl::tree::rederive_data_build_tables(&db).unwrap();
     let state = AppState::open(&database_path).unwrap();
     for query in ["q=mighty", "q=strength", "bonus=Mighty%20Skills%20Bonus"] {
         let (status, _, response) = get_from(state.clone(), &format!("/v1/items?{query}&limit=200")).await;
@@ -3280,19 +3281,30 @@ async fn item_search_text_also_matches_a_slot_category_or_pack_name_after_the_na
             "Test Cannith Crafted Ring",
             "A Memento of Mori",
             "Lantern of the Abyss",
-            "Sightless"
+            "Visor of Fraz-Urb'luu",
+            "Epic Kundarak Delving Boots",
+            "Kundarak Delving Boots",
+            "Sightless",
+            "Sireth, Spear of the Sky",
+            "Gravekeeper's Docent"
         ],
-        "names starting with the text, names containing it, items worn as a ring, then Sheltering's inner ring"
+        "names starting with ring, other names, the Ring slot, a recipe, inside words, then a choice"
     );
-    assert_eq!(ring["total"], 12);
+    assert_eq!(ring["total"], 17);
     let (_, _, boots) = get("/v1/items?q=Kundarak%20Delving%20Boots").await;
     assert_eq!(item_names(&boots), ["Kundarak Delving Boots", "Epic Kundarak Delving Boots"], "the exact name first");
 
     let (_, _, feet) = get("/v1/items?q=FEET").await;
     assert_eq!(
         item_names(&feet),
-        ["Epic Kundarak Delving Boots", "Green Steel Weave Boots", "Kundarak Delving Boots", "Ship Kickers"],
-        "the Feet slot"
+        [
+            "Epic Kundarak Delving Boots",
+            "Green Steel Weave Boots",
+            "Kundarak Delving Boots",
+            "Ship Kickers",
+            "Gravekeeper's Docent"
+        ],
+        "the Feet slot before six feet down in a description"
     );
     let (_, _, jewelry) = get("/v1/items?q=jewelry").await;
     assert!(jewelry["items"].as_array().unwrap().iter().all(|item| item["category"] == "Jewelry"), "{jewelry}");
@@ -8469,7 +8481,7 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
         .unwrap();
     let mut cases = [
         ("", 0),
-        ("&q=free%20to%20play", 1),
+        ("&q=free%20to%20play", 4),
         ("&pack=Free%20to%20Play", 1),
         ("&pack=Free%20to%20Play&pack=Magic%20of%20Myth%20Drannor", 1),
         ("&slot=Ring", 1),

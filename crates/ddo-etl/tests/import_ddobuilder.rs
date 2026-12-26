@@ -2803,16 +2803,19 @@ fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
     ours.execute("VACUUM INTO ?1", [copied_path.to_str().unwrap()]).unwrap();
     let ours_without_socket_links = Connection::open(copied_path).unwrap();
     ours_without_socket_links.pragma_update(None, "foreign_keys", false).unwrap();
+    let mut removed_links = 0;
     for (table, rule) in ddo_etl::delta::TABLE_MERGES {
         if matches!(rule, ddo_etl::delta::TableMerge::SocketLink { .. }) {
             assert!(
                 ddo_etl::database_tables::table_rows(normalized, table).unwrap().is_empty(),
                 "XML build wrote merge-owned table {table}"
             );
-            ours_without_socket_links.execute(&format!("DELETE FROM {table}"), []).unwrap();
+            removed_links += ours_without_socket_links.execute(&format!("DELETE FROM {table}"), []).unwrap();
         }
     }
-    tree::rederive_data_build_tables(&ours_without_socket_links).unwrap();
+    if removed_links > 0 {
+        tree::rederive_data_build_tables(&ours_without_socket_links).unwrap();
+    }
     let mut delta = ddo_etl::delta::database_delta(normalized, &ours_without_socket_links).unwrap();
     delta.arrays.retain(|key, change| {
         if key.array != "citation" {
