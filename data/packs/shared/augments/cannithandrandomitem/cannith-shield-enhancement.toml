@@ -47,7 +47,7 @@ level_values = [
 ]
 
 [[effect]]
-name = "Armor Class"
+name = "Enhancement Bonus"
 bonus_type = "Enhancement"
 value = 15
 
@@ -57,6 +57,15 @@ amounts = [15]
 bonus_type = "Enhancement"
 effect = "Armor Class"
 effect_type = "ACBonus"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "remove"
+upstream = 15
+reason = "The game prints +15 Enhancement Bonus, with one sentence for armor and shields and for weapons, and an armor's own +N is no Armor Class line of ours. So the choice links that line, and the Armor Class bonus goes. No page shows the window of a crafted item; the sentence is read from other items."
+url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
+read = "2026-12-25"
+qualifier = "Armor Class / Enhancement"
 
 [[slot]]
 slot = "crafting: cannith shield enhancement"
