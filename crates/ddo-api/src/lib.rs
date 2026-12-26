@@ -18,6 +18,8 @@ mod query_plans;
 pub mod reference_slugs;
 pub mod request_paths;
 mod routes;
+mod searched_text;
+pub use searched_text::SearchNames;
 pub mod schema_validation;
 #[cfg(feature = "server")]
 mod server;
