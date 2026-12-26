@@ -797,42 +797,57 @@ pub fn pack_exceptions(root: &Path) -> Result<kinds::ExceptionsFile> {
     Ok(exceptions)
 }
 
-pub(super) fn write_pack_exceptions(db: &Connection, root: &Path, report: &mut DatasetFileReport) -> Result<()> {
-    let folders = pack_folders(db)?;
-    for (pack, file) in kinds::ExceptionsFile::all_from_rows(db)? {
-        let path = root.join(&folders[&pack]).join("exceptions.toml");
-        write_data_file(&path, &toml::to_string_pretty(&file)?)?;
-        bump_file_count(report, &path, root);
-    }
-    Ok(())
-}
-
 pub(super) fn bump_file_count(report: &mut DatasetFileReport, path: &Path, root: &Path) {
     report.written_files.insert(path.to_path_buf());
     let folder = path.strip_prefix(root).unwrap().components().next().unwrap().as_os_str().to_string_lossy();
     *report.file_count_by_folder.entry(folder.into_owned()).or_default() += 1;
 }
 
-pub(super) fn remove_unwritten_data_files(root: &Path, report: &DatasetFileReport) -> Result<()> {
-    for entry in WalkDir::new(root) {
+#[derive(Default)]
+pub(super) struct ObsoleteExportPaths {
+    files: Vec<PathBuf>,
+    folders: Vec<PathBuf>,
+}
+
+impl ObsoleteExportPaths {
+    pub(super) fn remove(self) -> Result<()> {
+        for path in self.files {
+            std::fs::remove_file(&path).with_context(|| format!("removing stale data file {}", path.display()))?;
+        }
+        for path in self.folders {
+            std::fs::remove_dir(&path).with_context(|| format!("removing empty data folder {}", path.display()))?;
+        }
+        Ok(())
+    }
+}
+
+pub(super) fn obsolete_export_paths(
+    root: &Path,
+    contents_by_path: &BTreeMap<PathBuf, String>,
+) -> Result<ObsoleteExportPaths> {
+    let mut obsolete = ObsoleteExportPaths::default();
+    if !root.try_exists()? {
+        return Ok(obsolete);
+    }
+    let mut retained_folders =
+        contents_by_path.keys().flat_map(|path| path.ancestors().skip(1).map(Path::to_owned)).collect::<BTreeSet<_>>();
+    for entry in WalkDir::new(root).min_depth(1).contents_first(true) {
         let entry = entry?;
         let path = entry.path();
-        if entry.file_type().is_file()
-            && path.extension().is_some_and(|extension| extension == "toml")
-            && !schemas::in_generated_folder(path)
-            && !report.written_files.contains(path)
-        {
-            std::fs::remove_file(path).with_context(|| format!("removing stale data file {}", path.display()))?;
+        let relative = path.strip_prefix(root)?;
+        let parent = relative.parent().context("export path has no parent")?;
+        let generated = schemas::GENERATED_FOLDERS.iter().any(|folder| parent == Path::new(folder));
+        let authored = relative.extension().is_some_and(|extension| extension == "toml")
+            && !schemas::in_generated_folder(relative);
+        if entry.file_type().is_dir() && !retained_folders.contains(relative) {
+            obsolete.folders.push(path.to_owned());
+        } else if entry.file_type().is_file() && (authored || generated) && !contents_by_path.contains_key(relative) {
+            obsolete.files.push(path.to_owned());
+        } else {
+            retained_folders.insert(parent.to_owned());
         }
     }
-    for entry in WalkDir::new(root).contents_first(true) {
-        let entry = entry?;
-        let path = entry.path();
-        if entry.file_type().is_dir() && path != root && std::fs::read_dir(path)?.next().is_none() {
-            std::fs::remove_dir(path).with_context(|| format!("removing empty data folder {}", path.display()))?;
-        }
-    }
-    Ok(())
+    Ok(obsolete)
 }
 
 pub(super) fn folder_quest_name(root: &Path, item_path: &Path) -> Result<Option<String>> {
