@@ -30,7 +30,7 @@ const BONUS_TYPES_SORT_FIELDS: &[(&str, &str)] = &[
     ("stacks_with_self", "listed.stacks_with_self"),
 ];
 
-declare_list_parameters!(BonusTypesParameters, BONUS_TYPES_SORT_FIELDS, "");
+declare_list_parameters!(BonusTypesParameters, BONUS_TYPES_SORT_FIELDS, "", crate::query::NAME_SEARCH);
 
 #[utoipa::path(
     get,
@@ -133,7 +133,7 @@ declare_list_parameters!(
     EffectsParameters,
     EFFECTS_SORT_FIELDS,
     "",
-    EFFECT_NAME_SEARCH.within("the name, aliases or granted stats")
+    EFFECT_NAME_SEARCH.within("the effect's card text, including aliases and granted stats")
 );
 
 #[utoipa::path(

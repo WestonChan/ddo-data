@@ -5,7 +5,7 @@ use super::{
 use axum::Router;
 use ddo_api::request_paths::NestedCollection;
 use ddo_model::enums::SearchedKind;
-use ddo_model::search_words::{SearchLines, SearchRank, TypedSearch};
+use ddo_model::search_words::{MatchRank, SearchableText, TypedSearch};
 use rusqlite::trace::TraceEventCodes;
 use rusqlite::Connection;
 use serde_json::Value;
@@ -13,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const SEARCH_WORD_LIMIT: usize = 20;
-fn card_lists(kind: SearchedKind) -> &'static [&'static str] {
+pub(super) fn card_lists(kind: SearchedKind) -> &'static [&'static str] {
     match kind {
         SearchedKind::AdventurePack => &["/v1/adventure-packs"],
         SearchedKind::Augment => &["/v1/augments", "/v1/crafting-systems/{slug}/augments"],
@@ -217,6 +217,9 @@ async fn too_many_words_are_rejected_before_the_database_is_read() {
 async fn the_introduction_states_the_word_limit() {
     let (_, _, document) = get_from_router(&app(fixture_state()), "/v1/openapi.json").await;
     let introduction = document["info"]["description"].as_str().unwrap();
+    for phrase in ["card text", "one set", "one compatible augment", "weakest word"] {
+        assert!(introduction.contains(phrase), "missing {phrase} in the introduction");
+    }
     assert!(introduction.contains(&format!("takes at most {SEARCH_WORD_LIMIT} different words")), "{introduction}");
 }
 
@@ -242,19 +245,19 @@ fn rows_expected_for(typed: &str, list: &ServedList) -> Vec<Value> {
     let mut ranked_rows = list
         .rows
         .iter()
-        .filter_map(|row| Some((typed.rank(&SearchLines::of_name(served_name(row)))?, row.clone())))
+        .filter_map(|row| Some((typed.rank(&SearchableText::of_name(served_name(row)))?, row.clone())))
         .collect::<Vec<_>>();
-    ranked_rows.sort_by_key(|(rank, _)| (*rank).min(SearchRank::WordsInName));
+    ranked_rows.sort_by_key(|(rank, _)| *rank);
     ranked_rows.into_iter().map(|(_, row)| row).collect()
 }
 
 fn name_whose_search_changes_the_usual_order(list: &ServedList) -> Option<&str> {
-    let lines = list.names().map(SearchLines::of_name).collect::<Vec<_>>();
+    let lines = list.names().map(SearchableText::of_name).collect::<Vec<_>>();
     list.names().enumerate().find_map(|(position, name)| {
         let typed = TypedSearch::from_text(name)?;
         lines[..position]
             .iter()
-            .any(|earlier| typed.rank(earlier).is_some_and(|rank| rank > SearchRank::NameStart))
+            .any(|earlier| typed.rank(earlier).is_some_and(|rank| rank > MatchRank::NameStart))
             .then_some(name)
     })
 }
@@ -280,7 +283,7 @@ async fn an_exact_name_then_names_starting_with_the_text_come_before_a_lists_usu
             assert!(
                 found.rows[name_matches.len()..]
                     .iter()
-                    .all(|row| typed.rank(&SearchLines::of_name(served_name(row))).is_none()),
+                    .all(|row| typed.rank(&SearchableText::of_name(served_name(row))).is_none()),
                 "{path} {name:?}"
             );
             assert_eq!(served_name(&found.rows[0]), name, "{path}");
@@ -362,7 +365,7 @@ async fn effects_with_every_word_in_their_own_name_come_first() {
     for typed in ["strength", "strength skills", "lore spell", "resistance"] {
         let typed_words = TypedSearch::from_text(typed).unwrap();
         let found = effects.searched(&router, typed, &[]).await;
-        let ranks = found.names().map(|name| typed_words.rank(&SearchLines::of_name(name))).collect::<Vec<_>>();
+        let ranks = found.names().map(|name| typed_words.rank(&SearchableText::of_name(name))).collect::<Vec<_>>();
         let own_name_count = ranks.iter().flatten().count();
         assert!(own_name_count > 0, "{typed:?}");
         assert!(ranks[..own_name_count].is_sorted(), "{typed:?}: {ranks:?}");
@@ -370,7 +373,7 @@ async fn effects_with_every_word_in_their_own_name_come_first() {
         let own_name_is_missing = effects
             .rows
             .iter()
-            .filter(|row| typed_words.rank(&SearchLines::of_name(served_name(row))).is_some())
+            .filter(|row| typed_words.rank(&SearchableText::of_name(served_name(row))).is_some())
             .any(|row| !found.names().any(|name| name == served_name(row)));
         assert!(!own_name_is_missing, "{typed:?}");
     }
@@ -738,7 +741,7 @@ async fn card_search_ranks_all_own_words_before_related_hits() {
         .iter()
         .filter_map(|(&id, text)| {
             let card = ddo_model::search_words::SearchableText::from_stored(text).unwrap();
-            typed.card_rank(&card).map(|rank| (id, rank))
+            typed.rank(&card).map(|rank| (id, rank))
         })
         .collect::<BTreeMap<_, _>>();
     let found =

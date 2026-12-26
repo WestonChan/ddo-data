@@ -2,7 +2,7 @@ use super::WhereClause;
 use crate::error::ApiError;
 use ddo_model::effect_names::addressable_effect_names;
 use ddo_model::enums::SearchedKind;
-use ddo_model::search_words::{MatchRank, SearchLines, SearchRank, SearchableText, TypedSearch};
+use ddo_model::search_words::{MatchRank, SearchableText, TypedSearch};
 use rusqlite::Connection;
 use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::{BTreeMap, HashMap};
@@ -102,7 +102,7 @@ impl SearchText {
             let missing = all_words & !typed.word_bits(stored);
             if missing == 0 {
                 let rank = SearchableText::from_stored(stored)
-                    .and_then(|card| typed.card_rank(&card))
+                    .and_then(|card| typed.rank(&card))
                     .ok_or_else(|| anyhow::anyhow!("invalid search text for {owner} {id}"))?;
                 matches.ranked.entry(rank).or_default().push(id);
             } else if !related.is_empty() {
@@ -133,12 +133,12 @@ impl WhereClause {
         name_column: &str,
     ) -> Result<SearchOrder, ApiError> {
         let Some(typed) = &search.typed else { return Ok(SearchOrder::default()) };
-        let mut names_by_rank = BTreeMap::<SearchRank, Vec<String>>::new();
+        let mut names_by_rank = BTreeMap::<MatchRank, Vec<String>>::new();
         let mut statement = db.prepare_cached(&format!("SELECT DISTINCT {name_column} FROM {tables}"))?;
         let mut rows = statement.query([])?;
         while let Some(row) = rows.next()? {
             let name = row.get::<_, String>(0)?;
-            if let Some(rank) = typed.rank(&SearchLines::of_name(&name)) {
+            if let Some(rank) = typed.rank(&SearchableText::of_name(&name)) {
                 names_by_rank.entry(rank).or_default().push(name);
             }
         }
@@ -171,7 +171,7 @@ impl WhereClause {
             return Ok(EffectSearch { order: SearchOrder::default(), matched_alias_sql: "NULL".into() });
         };
         let names = addressable_effect_names(db)?;
-        let whole_match = |name: &str| typed.card_rank(&SearchableText::of_name(name)).is_some();
+        let whole_match = |name: &str| typed.rank(&SearchableText::of_name(name)).is_some();
         let mut matched_alias_by_id = BTreeMap::new();
         for id in matches.ranked.values().flatten() {
             let effect = &names[id];
