@@ -6,7 +6,7 @@ name = "Seeker 11, Deception 8 and a Green augment slot"
 description = """
 Seeker +11: Provides a +11 Enhancement bonus to confirm critical hits, and a
 +11 Enhancement bonus to critical hit damage (before multipliers are applied).
-Deception +8: +8 Enhancement bonus to hit and +12 to damage for any hit that
+Deception +8: +8 Enhancement bonus to hit and +13 to damage for any hit that
 would qualify as a sneak attack.
 Adds a Green augment slot."""
 icon = "Upgrade"
@@ -14,13 +14,9 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Sneak Attack Hit"
-value = 12
-
-[[option.effect]]
-bonus_type = "Enhancement"
-effect = "Sneak Attack Damage"
-value = 12
+effect = "Deception"
+value = 8
+value2 = 13
 
 [[option.effect]]
 bonus_type = "Enhancement"
@@ -51,3 +47,40 @@ bonus_type = "Enhancement"
 effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "value"
+upstream = 12
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_the_Stalker_%28Tier_3%29.png prints Deception +8: +8 to hit and +13 to damage. The typed tooltip says +12 damage, as his text does; the screenshot was read at full size."
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Stalker"
+read = "2026-12-25"
+qualifier = 'option "Seeker 11, Deception 8 and a Green augment slot", Sneak Attack Hit / Enhancement'
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "value"
+upstream = 12
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_the_Stalker_%28Tier_3%29.png prints Deception +8: +8 to hit and +13 to damage. The typed tooltip says +12 damage, as his text does; the screenshot was read at full size."
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Stalker"
+read = "2026-12-25"
+qualifier = 'option "Seeker 11, Deception 8 and a Green augment slot", Sneak Attack Damage / Enhancement'
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
+Seeker +11: Provides a +11 Enhancement bonus to confirm critical hits, and a
++11 Enhancement bonus to critical hit damage (before multipliers are applied).
+Deception +8: +8 Enhancement bonus to hit and +12 to damage for any hit that
+would qualify as a sneak attack.
+Adds a Green augment slot."""
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_the_Stalker_%28Tier_3%29.png prints +13 to damage."
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Stalker"
+read = "2026-12-25"
+qualifier = 'option "Seeker 11, Deception 8 and a Green augment slot"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Stalker"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_the_Stalker_%28Tier_3%29.png: Deception +8 and Seeker +11."

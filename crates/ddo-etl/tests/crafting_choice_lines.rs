@@ -322,6 +322,35 @@ fn a_choice_grants_the_bonuses_its_source_gives() {
                 ("Cold Spell Power", "Equipment", 116),
             ],
         ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-epic-ring-of-the-stalker",
+            &[
+                ("Seeker", "Enhancement", 11),
+                ("Sneak Attack Damage", "Enhancement", 13),
+                ("Sneak Attack Hit", "Enhancement", 8),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-cloak-of-flames",
+            &[
+                ("Fire Absorption", "Enhancement", 28),
+                ("Fire Spell Lore", "Equipment", 17),
+                ("Fire Spell Power", "Equipment", 116),
+            ],
+        ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-elemental-greataxe-of-fire-level-12",
+            &[("Cold Resistance", "Enhancement", 29)],
+        ),
+        (
+            "upgrade-tier-2-crystal-cove-epic-ring-of-the-buccaneer-legacy-level-24",
+            &[("Armor Class", "Deflection", 7), ("Dexterity", "Enhancement", 8), ("Saving Throws", "Luck", 2)],
+        ),
+        ("upgrade-tier-2-crystal-cove-epic-ratkiller-legacy-level-20", &[("Stun DC", "Enhancement", 10)]),
+        (
+            "upgrade-tier-3-crystal-cove-epic-brawling-gloves-legacy-level-24",
+            &[("Sneak Attack Damage", "Enhancement", 8), ("Sneak Attack Hit", "Enhancement", 5)],
+        ),
     ];
     for (slug, expected) in expected_bonuses {
         let mut granted = choice(&choices, slug)
@@ -621,6 +650,12 @@ fn an_item_with_the_planar_searing_socket_has_the_line_itself_and_no_choice_of_t
     let mut crafting_lines =
         choices.iter().filter(|choice| choice.is_made_by_crafting()).flat_map(|choice| &choice.lines);
     assert!(!crafting_lines.any(|line| line.effect_name == "Planar Searing"));
+}
+
+#[test]
+fn the_level_15_cloak_of_flames_has_the_fire_shield_its_tier_1_picture_prints() {
+    let owners = items_giving(&read_only_authored_database(), "Fire Shield (Hot)");
+    assert_eq!(owners.iter().filter(|(slug, _)| slug == "cloak-of-flames-level-15").count(), 1);
 }
 
 #[test]

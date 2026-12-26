@@ -2,10 +2,10 @@ label = "upgrade: tier 2 (vaults of the artificers)"
 name = "Elemental Greataxe of Fire (level 12)"
 
 [[option]]
-name = "+4 Enhancement Bonus and Cold Resistance 24"
+name = "+4 Enhancement Bonus and Cold Resistance 26"
 description = """
 +4 Enhancement Bonus: +4 Enhancement bonus to attack and damage rolls.
-Cold Resistance +24: Passive: +24 Enhancement bonus to your Cold Resistance."""
+Cold Resistance +26: Passive: +26 Enhancement bonus to your Cold Resistance."""
 min_level = 12
 
 [[option.effect]]
@@ -16,7 +16,7 @@ value = 4
 [[option.effect]]
 bonus_type = "Enhancement"
 effect = "Cold Resistance"
-value = 24
+value = 26
 
 [[option.modifier]]
 amount_type = "Simple"
@@ -31,3 +31,37 @@ bonus_type = "Enhancement"
 effect = "Cold Resistance"
 effect_type = "EnergyResistance"
 targets = ["Cold"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "value"
+upstream = 24
+reason = "The page types Cold Resistance +26 for tier 2, in place of +24, which the tier 1 screenshot already prints."
+url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
+read = "2026-12-25"
+qualifier = 'option "+4 Enhancement Bonus and Cold Resistance 26", Cold Resistance / Enhancement'
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
++4 Enhancement Bonus: +4 Enhancement bonus to attack and damage rolls.
+Cold Resistance +24: Passive: +24 Enhancement bonus to your Cold Resistance."""
+reason = "The page types +26."
+url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
+read = "2026-12-25"
+qualifier = 'option "+4 Enhancement Bonus and Cold Resistance 26"'
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "+4 Enhancement Bonus and Cold Resistance 24"
+reason = "The name says 24; the page types +26."
+url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
+read = "2026-12-25"
+qualifier = 'option "+4 Enhancement Bonus and Cold Resistance 26"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
+read = "2026-12-25"
+note = "The page types +4 Enhancement Bonus and Cold Resistance +26; no upgraded item is pictured. +4 Enhancement Bonus is pictured on https://images.ddowiki.com/Brigand%27s_Cutlass_%28level_12%29%28tier_2%29.png. In place of +3 Enhancement Bonus and Cold Resistance +24."

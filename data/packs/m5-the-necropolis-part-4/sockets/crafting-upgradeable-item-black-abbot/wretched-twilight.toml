@@ -15,6 +15,11 @@ effect = "Sneak Attack Hit"
 value = 5
 
 [[option.effect]]
+bonus_type = "Enhancement"
+effect = "Sneak Attack Damage"
+value = 8
+
+[[option.effect]]
 bonus_type = "Equipment"
 effect = "Void Lore"
 value = 15
@@ -41,3 +46,8 @@ targets = [
     "Negative",
     "Poison",
 ]
+
+[[citation]]
+url = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
+read = "2026-11-04"
+note = "The table types Sneak Attack Bonus +5 in place of +4. The bonus is to the attack and to the damage: his own text raises it from 4/6 to 5/8, and his row for the damage has the 8 but no amount type, so the import maps no line for it."

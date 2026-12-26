@@ -46,7 +46,7 @@ upstream = "upgrade: tier 2"
 reason = "This socket belongs to Dusty Old Treasure of Crystal Cove; the shared upstream label does not identify its system."
 url = "https://ddowiki.com/page/Dusty_Old_Treasure_of_Crystal_Cove"
 read = "2026-11-04"
-qualifier = 'option "Good Luck +2 and Protection +7"'
+qualifier = 'option "Dexterity +8, Good Luck +2 and Protection +7"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"

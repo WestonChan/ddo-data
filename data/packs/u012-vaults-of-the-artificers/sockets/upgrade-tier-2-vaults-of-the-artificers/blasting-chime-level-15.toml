@@ -2,7 +2,7 @@ label = "upgrade: tier 2 (vaults of the artificers)"
 name = "Blasting Chime (Level 15)"
 
 [[option]]
-name = "Resonance +102, Sonic Lore +15% and Anthem"
+name = "Resonance +102 and Sonic Lore +15%"
 description = """
 Resonance +102: Passive: +102 Equipment bonus to Sonic Spell Power.
 Sonic Lore +15: Passive: Your Sonic spells gain a 15% Equipment bonus to their chance to critical hit."""
@@ -33,3 +33,17 @@ bonus_type = "Equipment"
 effect = "Sonic Spell Lore"
 effect_type = "SpellLore"
 targets = ["Sonic"]
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "Resonance +102, Sonic Lore +15% and Anthem"
+reason = "The name lists Anthem, which the item already has: the tier 1 screenshot prints it."
+url = "https://ddowiki.com/page/Item:Blasting_Chime_(level_15)"
+read = "2026-12-25"
+qualifier = 'option "Resonance +102 and Sonic Lore +15%"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Blasting_Chime_(level_15)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Blasting_Chime_%28level_15%29%28tier_2%29.png: Resonance +102 and Sonic Lore +15%. Anthem is on the tier 1 screenshot already and stays."
