@@ -1,9 +1,22 @@
 name = "Sneak Attack Bonus"
 description_template = "Provides a {1} %b1 modifier to your attack bonus and a {2} %b1 bonus to damage for any attack that would qualify as a Sneak Attack, even if the wielder is not a Rogue."
+stat_set_verdict = "distinct"
+stat_set_reason = "the game prints another name and sentence for these two bonuses than for Deception"
 verbose_name_template = "%b1 Sneak Attack Bonus +{1}"
 
 [[bonus]]
 amount_from = 1
 rounding = "down"
 scale = 1.0
-target = "Sneak Attack"
+target = "Sneak Attack Hit"
+
+[[bonus]]
+amount_from = 2
+rounding = "down"
+scale = 1.0
+target = "Sneak Attack Damage"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Slaver's_Hand_Crossbow"
+read = "2026-12-25"
+note = "The screenshot https://images.ddowiki.com/Slaver%27s_Hand_Crossbow.png prints Insightful Sneak Attack Bonus +3 with this sentence, +3 to the attack and +5 to the damage."

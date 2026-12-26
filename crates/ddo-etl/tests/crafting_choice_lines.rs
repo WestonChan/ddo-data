@@ -356,6 +356,14 @@ fn an_upgrade_prints_the_enchantment_and_not_the_stat_behind_it() {
             &[("Spell Penetration III", Some("Equipment"), Some(3))],
         ),
         (
+            "upgrade-tier-2-crystal-cove-brawling-gloves-legacy-level-12",
+            &[("Sneak Attack Bonus", Some("Enhancement"), Some(3))],
+        ),
+        (
+            "crafting-upgradeable-item-stormreaver-treason",
+            &[("Sneak Attack Bonus", Some("Enhancement"), Some(4)), ("Armor-Piercing", Some("Enhancement"), Some(15))],
+        ),
+        (
             "crafting-attuned-by-heroism-tier-2-stormreaver-rebellion",
             &[("Armor-Piercing", Some("Enhancement"), Some(20))],
         ),
@@ -482,6 +490,10 @@ fn a_choice_grants_the_bonuses_its_source_gives() {
                 ("Saving Throws", "Orb", 13),
                 ("Sonic Resistance", "Orb", 13),
             ],
+        ),
+        (
+            "upgrade-tier-2-crystal-cove-brawling-gloves-legacy-level-12",
+            &[("Sneak Attack Damage", "Enhancement", 5), ("Sneak Attack Hit", "Enhancement", 3)],
         ),
     ];
     for (slug, expected) in expected_bonuses {

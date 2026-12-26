@@ -28,10 +28,19 @@ value = 20
 name = "Sneak Attack Bonus"
 bonus_type = "Insight"
 value = 6
-value2 = 6
+value2 = 9
 
 [[effect]]
 name = "Sovereign Vorpal"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value2"
+upstream = 6
+reason = "The in-game screenshot https://images.ddowiki.com/Epic_Dice.png prints +6 to the attack and +9 to the damage."
+url = "https://ddowiki.com/page/Item:Epic_Dice"
+read = "2026-12-25"
+qualifier = 'effect "Sneak Attack Bonus"'
 
 [[socket]]
 slot = "purple"

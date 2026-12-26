@@ -12,13 +12,9 @@ min_level = 26
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Sneak Attack Hit"
+effect = "Sneak Attack Bonus"
 value = 4
-
-[[option.effect]]
-bonus_type = "Enhancement"
-effect = "Sneak Attack Damage"
-value = 6
+value2 = 6
 
 [[option.effect]]
 bonus_type = "Enhancement"
