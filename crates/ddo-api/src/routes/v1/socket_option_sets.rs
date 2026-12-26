@@ -1,5 +1,6 @@
 use super::crafting::crafting_entries;
 use super::items::matching::declare_choice_filters;
+use crate::db::RowSearch;
 use crate::db::{
     effects_via, grouped_rows, json_row, json_rows, modifiers_for_owners, sockets_by_id, sql_integer_list, NamedRows,
     WhereClause,
@@ -9,6 +10,7 @@ use crate::error::ApiError;
 use crate::query::{declare_list_parameters, declare_query_parameters, ApiFilterQuery, ApiQuery, ListQuery};
 use crate::state::AppState;
 use axum::{extract::State, Json};
+use ddo_model::enums::SearchedKind;
 use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -75,7 +77,7 @@ pub(super) fn option_page(
     let list = NamedRows {
         columns: "o.id",
         tables: OPTION_TABLES,
-        name_column: "o.name",
+        search: RowSearch::Card(SearchedKind::SocketOption, "o.id"),
         default_order: "o.min_level IS NULL,o.min_level,o.name,s.slug,o.option_order",
         sortable_fields: OPTIONS_SORT_FIELDS,
         tie_order: Some(&choice_tie_order(ChoiceKind::Option)),
@@ -286,7 +288,7 @@ async fn socket_option_sets(
             let list = NamedRows {
                 columns: SET_COLUMNS,
                 tables: "socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id",
-                name_column: "s.name",
+                search: RowSearch::Name("s.name"),
                 default_order: "s.name,s.variant,s.slug",
                 sortable_fields: SET_SORT_FIELDS,
                 tie_order: None,

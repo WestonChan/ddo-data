@@ -3,6 +3,7 @@ use super::items::matching::{declare_choice_filters, ItemMatches};
 use super::items::slot_choices::{augment_socket_choices, choice_tie_order, slot_ids_for_labels, ChoiceKind};
 use super::quests::{adventure_packs_dropping_via_many, quests_dropping_via_many, sources_via_many};
 use super::vocabularies::VocabularySource;
+use crate::db::RowSearch;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
     sockets_by_id, sql_integer_list, NamedRows, WhereClause,
@@ -13,6 +14,7 @@ use crate::query::{declare_list_parameters, ApiQuery, EntityFilter, ListQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use ddo_model::enums::SlotTypeKind;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
@@ -172,7 +174,7 @@ pub(super) fn augment_page(
     let list = NamedRows {
         columns: AUGMENT_COLUMNS,
         tables: "augments a",
-        name_column: "a.name",
+        search: RowSearch::Card(SearchedKind::Augment, "a.id"),
         default_order: "a.name,a.min_level,a.slug",
         sortable_fields: AUGMENTS_SORT_FIELDS,
         tie_order: Some(&choice_tie_order(ChoiceKind::Augment)),
