@@ -84,7 +84,7 @@ fn a_change_to_the_api_tests_the_crates_that_use_it_and_checks_the_served_data()
     let choice = choice_after_editing(&["crates/ddo-api/src/lib.rs"]);
     let mut more_checks = DATA_CHECKS.to_vec();
     more_checks.push("browser-scripts");
-    assert_eq!(chosen_names(&choice), names(&["ddo-api", "ddo-browser", "xtask"], &more_checks), "{choice}");
+    assert_eq!(chosen_names(&choice), names(&["ddo-api", "ddo-browser", "ddo-etl", "xtask"], &more_checks), "{choice}");
 }
 
 #[test]
@@ -287,13 +287,12 @@ fn commands_after_editing(path: &str) -> Vec<String> {
     runnable.iter().map(|check| check.command.join(" ")).collect()
 }
 
-const LINT_FOR_THE_API: &str =
-    "cargo lint --tests-log /somewhere/tests.log --unaffected ddo-etl --unaffected ddo-model";
+const LINT_FOR_THE_API: &str = "cargo lint --tests-log /somewhere/tests.log --unaffected ddo-model";
 
 #[test]
 fn the_chosen_crates_are_tested_in_one_command_before_lint_reads_what_passed() {
     let commands = commands_after_editing("crates/ddo-api/src/lib.rs");
-    assert_eq!(commands[0], "cargo xtask test -p ddo-api -p ddo-browser -p xtask");
+    assert_eq!(commands[0], "cargo xtask test -p ddo-api -p ddo-browser -p ddo-etl -p xtask");
     assert_eq!(commands.iter().filter(|command| command.contains("test -p")).count(), 1, "{commands:?}");
     assert!(commands.iter().any(|command| command == LINT_FOR_THE_API), "{commands:?}");
     assert!(commands.iter().all(|command| !command.contains("{out}")), "{commands:?}");

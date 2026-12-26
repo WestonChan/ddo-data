@@ -862,6 +862,36 @@ fn item_id(db: &Connection, name: &str) -> i64 {
         .unwrap_or_else(|e| panic!("{name}: {e}"))
 }
 
+#[test]
+fn every_search_owner_has_one_current_text() {
+    let db = fixture::database(|_| {});
+    for kind in ddo_model::enums::SearchedKind::ALL {
+        let table = kind.table_name();
+        let ids = |sql: &str| {
+            db.prepare(sql)
+                .unwrap()
+                .query_map([], |row| row.get::<_, i64>(0))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap()
+        };
+        assert_eq!(
+            ids(&format!("SELECT id FROM {table} ORDER BY id")),
+            ids(&format!("SELECT owner_id FROM search_texts WHERE owner_kind='{table}' ORDER BY owner_id")),
+            "{table}"
+        );
+    }
+    let id = item_id(&db, "Battle Axe of the Oozing Hunger");
+    db.execute("UPDATE items SET name='Titan’s Two-Handed Grip' WHERE id=?1", [id]).unwrap();
+    ddo_etl::tree::rederive_data_build_tables(&db).unwrap();
+    let stored: String = db
+        .query_row("SELECT text FROM search_texts WHERE owner_kind='items' AND owner_id=?1", [id], |row| row.get(0))
+        .unwrap();
+    let card = ddo_model::search_words::SearchableText::from_stored(&stored).unwrap();
+    let typed = ddo_model::search_words::TypedSearch::from_text("titans two handed grip").unwrap();
+    assert_eq!(typed.card_rank(&card), Some(ddo_model::search_words::MatchRank::ExactName));
+}
+
 fn search_lines_of(db: &Connection, item_name: &str) -> String {
     db.query_row(
         "SELECT lines FROM item_search_lines WHERE item_id = (SELECT id FROM items WHERE name = ?1)",

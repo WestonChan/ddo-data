@@ -18,15 +18,15 @@ mod query_plans;
 pub mod reference_slugs;
 pub mod request_paths;
 mod routes;
-mod searched_text;
-pub use searched_text::SearchNames;
 pub mod schema_validation;
+mod searched_text;
 #[cfg(feature = "server")]
 mod server;
 pub mod state;
 
 pub use db::{bonus_type_line_word, served_effect_lines, BonusTypeWording};
 pub use docs::ResponseExample;
+pub use searched_text::{write_search_texts, SearchNames};
 #[cfg(feature = "server")]
 pub use server::{app, server_only_paths};
 pub use state::AppState;

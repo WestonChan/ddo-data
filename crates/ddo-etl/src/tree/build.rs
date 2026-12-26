@@ -469,6 +469,7 @@ pub fn rederive_data_build_tables(db: &Connection) -> Result<()> {
     crate::build::insert_item_search_lines(db)?;
     insert_entity_identities(db)?;
     correction_notes::rederive_note_lines(db)?;
+    ddo_api::write_search_texts(db)?;
     let violations = super::redirects::redirect_violations(db)?;
     ensure!(violations.is_empty(), "redirects.toml: {}", violations.join("\n"));
     Ok(())

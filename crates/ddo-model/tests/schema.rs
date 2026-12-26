@@ -282,6 +282,7 @@ fn ddl_creates_effect_tables_without_legacy_bonus_tables() {
         "items",
         "excluded_items",
         "item_search_lines",
+        "search_texts",
         "item_weapon_stats",
         "item_dr_bypass",
         "item_armor_stats",
