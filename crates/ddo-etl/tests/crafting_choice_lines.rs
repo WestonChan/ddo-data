@@ -7,15 +7,12 @@ mod fixture;
 const SYSTEMS_WITH_UNSETTLED_CHOICES: &[&str] = &[
     "augmentation-altar",
     "cauldron-of-cadence",
-    "dragonscale-armor",
     "essence-crafting",
     "fountain-of-necrotic-might",
     "mikrom-sum",
     "nearly-finished",
     "ritual-table",
     "soulforge",
-    "stormreaver-monument",
-    "suppressed-power",
     "treasure-of-crystal-cove-hat-upgrades",
     "vaults-of-the-artificers",
     "zhentarim-attuned",
@@ -513,6 +510,114 @@ fn a_vaults_or_crystal_cove_upgrade_gives_the_enchantments_it_prints() {
         ),
         ("upgrade-tier-3-vaults-of-the-artificers-epic-mournlode-greataxe", &[("Blinding Flash", None, None)]),
     ]);
+}
+
+#[test]
+fn a_raid_upgrade_gives_the_enchantments_it_prints() {
+    assert_choice_lines(&[
+        (
+            "crafting-upgradeable-item-black-abbot-breeze",
+            &[("Greater Sirocco", None, None), ("Greater Telekinetic", None, None)],
+        ),
+        (
+            "crafting-upgradeable-item-black-abbot-shroud-of-the-abbot",
+            &[("Greater Light Resistance", Some("Enhancement"), None), ("Lesser Arcane Augmentation IX", None, None)],
+        ),
+        ("crafting-attuned-by-heroism-tier-3-celestia-brightest-star-of-day", &[("Banishing", None, None)]),
+        ("crafting-finishing-touch-bazmorath-the-curator-of-decay", &[("Completed Weapon", None, None)]),
+        (
+            "crafting-attuned-by-heroism-tier-1-stormreaver-skybreaker-hand-of-the-stormreaver",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(8)), ("The Reaver's Quest", None, None)],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-2-stormreaver-skybreaker-hand-of-the-stormreaver",
+            &[("The Reaver's Fate", None, None)],
+        ),
+        (
+            "crafting-upgradeable-item-stormreaver-madstone-shield",
+            &[("Improved Bashing", None, None), ("Shield Bashing", Some("Enhancement"), Some(10))],
+        ),
+        ("crafting-upgradeable-item-stormreaver-tenderizer", &[("Bone Breaking", None, None), ("Spikes", None, None)]),
+        ("crafting-suppressed-power-light-and-darkness", &[("DR 5/Epic", None, None), ("Bashing", None, None)]),
+        (
+            "crafting-suppressed-power-deaths-touch",
+            &[("Unholy Burst", None, None), ("Necromancy Focus", Some("Equipment"), Some(2))],
+        ),
+        (
+            "crafting-zhentarim-attuned-necklace-of-mystic-eidolons",
+            &[
+                ("Dexterity", Some("Insight"), Some(4)),
+                ("Constitution", Some("Insight"), Some(4)),
+                ("Eidolon Summons (Zhentarim Attuned)", None, None),
+                ("Augment Summoning", None, None),
+            ],
+        ),
+    ]);
+}
+
+#[test]
+fn an_upgrade_that_adds_charges_gives_its_other_lines() {
+    assert_choice_lines(&[
+        ("crafting-upgradeable-item-black-abbot-noxious-embers", &[("Spell Lore VI", Some("Equipment"), Some(6))]),
+        ("crafting-upgradeable-item-black-abbot-vile-blasphemy", &[("Greater Dispelling Guard", None, None)]),
+        ("everbright", &[("Everbright", None, None)]),
+    ]);
+}
+
+#[test]
+fn a_ritual_soulforge_or_crafted_choice_gives_the_enchantment_an_item_prints() {
+    assert_choice_lines(&[
+        ("legendary-ooze-sealedinfire", &[("Legendary Ooze (Sealed in Fire)", None, None)]),
+        ("legendary-salt-sealedinfire", &[("Legendary Salt", None, None)]),
+        ("essence-of-ultimatum", &[("Petrification Immunity", None, None)]),
+        ("crystallized-drop-of-tea", &[("Efficient Metamagic - Empower IV", Some("Equipment"), None)]),
+        ("deconstructor", &[("Adamantine", None, None), ("Destruction", None, None)]),
+        ("scourge-of-the-outsiders", &[("Banishing", None, None)]),
+        ("topaz-of-quick-movements", &[("Feat: Quick Draw", None, None)]),
+        ("true-sight", &[("True Seeing", None, None)]),
+        ("feather-fall", &[("Feather Falling", None, None)]),
+        ("tendon-slice", &[("Tendon Slice", None, Some(12))]),
+        ("insightful-tendon-slice", &[("Insightful Tendon Slice", None, Some(5))]),
+        ("shield-bash", &[("Shield Bashing", Some("Enhancement"), Some(24))]),
+    ]);
+}
+
+#[test]
+fn an_enchantment_no_source_gives_a_sentence_for_serves_none() {
+    let description: Option<String> = read_only_authored_database()
+        .query_row("SELECT description_template FROM effects WHERE name = 'Insightful Tendon Slice'", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(description, None);
+}
+
+#[test]
+fn a_set_line_grants_its_sets_and_no_line_of_its_own() {
+    let db = read_only_authored_database();
+    for (slug, expected) in [
+        (
+            "crafting-attuned-by-heroism-tier-1-mikrom-sum-agony-the-knife-in-the-dark",
+            &["Planar Focus: Erudition", "Planar Focus: Prowess", "Planar Focus: Subterfuge"][..],
+        ),
+        ("crafting-nearly-finished-magewrights-cloak", &["Magewright's Expertise"][..]),
+    ] {
+        let sets = db
+            .prepare(
+                "SELECT set_bonus.name FROM socket_option_set_bonuses granted
+                   JOIN set_bonuses set_bonus ON set_bonus.id = granted.set_bonus_id
+                   JOIN socket_options option ON option.id = granted.option_id
+                   JOIN socket_option_sets options ON options.id = option.set_id
+                  WHERE options.slug = ?1 ORDER BY set_bonus.name",
+            )
+            .unwrap()
+            .query_map([slug], |row| row.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<String>>>()
+            .unwrap();
+        assert_eq!(sets, expected, "{slug}");
+        assert_eq!(choice_lines(&db, slug), [], "{slug}");
+    }
 }
 
 type ExpectedLine = (&'static str, Option<&'static str>, Option<i64>);
@@ -1110,7 +1215,9 @@ fn an_augment_widens_the_unconsciousness_range_by_a_positive_amount() {
 #[test]
 fn a_systems_own_strength_prints_the_name_the_game_gives_it() {
     let db = read_only_authored_database();
-    for qualifier in ["Legendary Green Steel", "Dinosaur Bone", "Dragontouched Armor"] {
+    for qualifier in
+        ["Legendary Green Steel", "Dinosaur Bone", "Dragontouched Armor", "Sealed in Fire", "Zhentarim Attuned"]
+    {
         let effects = db
             .prepare("SELECT name, verbose_name_template FROM effects WHERE name LIKE '% (' || ?1 || ')' ORDER BY name")
             .unwrap()

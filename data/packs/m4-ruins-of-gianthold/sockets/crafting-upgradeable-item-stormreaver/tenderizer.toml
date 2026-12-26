@@ -11,6 +11,12 @@ when used to strike an enemy."""
 icon = "Stormreaver"
 min_level = 14
 
+[[option.effect]]
+effect = "Bone Breaking"
+
+[[option.effect]]
+effect = "Spikes"
+
 [[option.modifier]]
 bonus_type = "Equipment"
 dice_damage = "Dexterity"
@@ -27,3 +33,8 @@ dice_sides = [6]
 effect_type = "WeaponOtherDamageBonus"
 extra_types = ["WeaponOtherDamageBonusCritical"]
 targets = ["All"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Tenderizer"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Tenderizer_%28upgraded%29.png: Bone Breaking and Spikes."

@@ -9,11 +9,6 @@ Magewright's Quick Wits: Chance to gain a 10 second buff of +12 Alchemical bonus
 to Universal Spell Power each time the wearer is hit by a physical attack."""
 min_level = 18
 
-[[option.effect]]
-bonus_type = "Equipment"
-effect = "Spell DCs"
-value = 1
-
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [1]
@@ -21,3 +16,20 @@ bonus_type = "Equipment"
 effect = "Spell DCs"
 effect_type = "SpellDC"
 targets = ["All"]
+
+[[option.set]]
+set = "Magewright's Expertise"
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "remove"
+upstream = 1
+reason = "The upgraded screenshot https://images.ddowiki.com/Magewright%27s_%28upgraded%29.png prints Magewright's Expertise, a set of two pieces that gives +1 to all spell DCs once both are worn."
+url = "https://ddowiki.com/page/Item:Magewright's_Cloak"
+read = "2026-12-25"
+qualifier = """option "Adds Magewrite's Expertise", Spell DCs / Equipment"""
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Magewright's_Cloak"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Magewright%27s_%28upgraded%29.png: Magewright's Expertise, one of two pieces of the set, which gives the spell DCs and Magewright's Quick Wits."

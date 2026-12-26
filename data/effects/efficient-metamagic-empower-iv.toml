@@ -1,0 +1,15 @@
+name = "Efficient Metamagic - Empower IV"
+description_template = "The additional spell point cost for using the Empower Metamagic feat is reduced by 4 SP."
+verbose_name_template = "Efficient Metamagic - Empower IV"
+
+[[bonus]]
+amount_from = 0
+constant = -4
+rounding = "down"
+scale = 1.0
+target = "Empower Cost Reduction"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Crystallized_Drop_of_Tea"
+read = "2026-12-25"
+note = "The page types the name and the sentence; the augment's window https://images.ddowiki.com/Crystallized_Drop_of_Tea.png gives the 4 SP without a name."

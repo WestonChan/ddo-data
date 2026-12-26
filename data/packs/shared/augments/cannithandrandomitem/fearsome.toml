@@ -6,5 +6,13 @@ family = "CannithAndRandomItem"
 icon = "Cannith"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
+read = "2026-12-25"
+note = "The table types Fearsome for a crafted item, whose window no page shows. The same line is pictured on https://images.ddowiki.com/Legendary_Mummy_Wrappings.png."
+
+[[effect]]
+name = "Fearsome"
+
 [[slot]]
 slot = "crafting: cannith armor prefix"

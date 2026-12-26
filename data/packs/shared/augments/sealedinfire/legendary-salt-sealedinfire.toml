@@ -10,6 +10,29 @@ family = "SealedInFire"
 icon = "GreenAugment"
 min_level = 32
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Aeon,_the_Blazing_Reign"
+read = "2026-12-25"
+note = "The page types Legendary Salt among the effects of the Ritual Table (typed, no screenshot of a weapon with it). The Augmentation Altar offers it too."
+
+[[effect]]
+name = "Legendary Salt"
+
+[[verification_request]]
+question = "Which Legendary Salt does the Ritual Table give, the one with 8 stacks or the one of Dinosaur Bone?"
+assumed = "Legendary Salt, with 8 stacks."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The tooltip typed on the weapon is the sentence of Dinosaur Bone's version: a chance to significantly slow enemies."
+url = "https://ddowiki.com/page/Item:Aeon,_the_Blazing_Reign"
+read = "2026-12-25"
+
+[[verification_request.source]]
+says = "The enchantment page lists these weapons under the version with 8 stacks, as Maetrim's text does."
+url = "https://ddowiki.com/page/Legendary_Salt"
+read = "2026-12-25"
+
 [[slot]]
 slot = "crafting: sealed in fire"
 

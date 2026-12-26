@@ -4540,14 +4540,7 @@ fn placeholder_augment_correction() -> Corrections {
 
 #[test]
 fn importing_an_augment_keeps_a_catalogued_wiki_augments_identity() {
-    let ours = fixture::database(|root| {
-        let relative = "packs/shared/augments/named/essence-of-the-masque-named.toml";
-        std::fs::copy(
-            input_file(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"), relative),
-            root.join(relative),
-        )
-        .unwrap();
-    });
+    let ours = fixture::database(fixture::copy_masque_augment_with_its_effect);
     let mut wiki = WikiOverrides::from_database(&ours).unwrap();
     wiki.augments.retain(|augment| augment.name == "Essence of The Masque");
     let world = ImportWorld::with_sources(

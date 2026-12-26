@@ -1,0 +1,8 @@
+name = "The Reaver's Quest"
+description_template = "The Stormreaver slipped from The Celestial One's care, and set out across Xen'drik for the components to craft a new sword. Purest Mithral was gathered from the Bluespine Peaks, and diamonds from the Burning Mountain, ground to dust under his heel. He forged his blade in the heart of Mount Reysalon's volcano, and quenched it in the fury of a hurricane that was battering itself against Shargon's Teeth."
+verbose_name_template = "The Reaver's Quest"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Skybreaker,_Hand_of_the_Stormreaver"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Skybreaker%2C_Hand_of_the_Stormreaver_%28Tier_1%29.png prints the name and the text. The page adds that the enchantment has no effect, a note of its editors."

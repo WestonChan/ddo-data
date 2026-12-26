@@ -11,9 +11,11 @@ icon = "BlackAbbot"
 min_level = 14
 
 [[option.effect]]
-bonus_type = "Equipment"
-effect = "Light Resistance"
-value = 30
+bonus_type = "Enhancement"
+effect = "Greater Light Resistance"
+
+[[option.effect]]
+effect = "Lesser Arcane Augmentation IX"
 
 [[option.modifier]]
 amount_type = "Simple"
@@ -22,3 +24,17 @@ bonus_type = "Equipment"
 effect = "Light Resistance"
 effect_type = "EnergyResistance"
 targets = ["Light"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "bonus_type"
+upstream = "Equipment"
+reason = "The page types +30 Enhancement bonus to your Light Resistance, as his own text for this choice does; the +20 it replaces is an Enhancement bonus too."
+url = "https://ddowiki.com/page/Item:Shroud_of_the_Abbot"
+read = "2026-12-25"
+qualifier = 'option "Light resistance +30 and adds Lesser Arcane Augmentation IX", Light Resistance / Equipment'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Shroud_of_the_Abbot"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Shroud_of_the_Abbot_%28upgraded%29.png: Greater Light Resistance (30 points) in place of Improved Light Resistance (20 points), and Lesser Arcane Augmentation IX. The page types the first as Light Resistance +30, an Enhancement bonus."

@@ -13,6 +13,9 @@ Necromancy Focus II: +2 Equipment bonus to the DC of Necromancy spells."""
 min_level = 18
 
 [[option.effect]]
+effect = "Unholy Burst"
+
+[[option.effect]]
 bonus_type = "Equipment"
 effect = "Necromancy Focus"
 value = 2
@@ -90,3 +93,8 @@ bonus_type = "Equipment"
 effect = "Necromancy Focus"
 effect_type = "SpellDC"
 targets = ["Necromancy"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Death's_Touch"
+read = "2026-12-25"
+note = "The page types Unholy Burst and Necromancy Focus II (typed, no unsuppressed screenshot)."

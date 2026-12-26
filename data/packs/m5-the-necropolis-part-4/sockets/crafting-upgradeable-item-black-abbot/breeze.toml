@@ -11,3 +11,14 @@ Greater Telekinetic: Targets that suffer a critical hit from a Telekinetic weapo
 must make a DC 28 Strength or Dexterity check or be knocked down. The target will
 then be forced to make DC 16 Balance checks to recover from this effect."""
 min_level = 14
+
+[[option.effect]]
+effect = "Greater Sirocco"
+
+[[option.effect]]
+effect = "Greater Telekinetic"
+
+[[citation]]
+url = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
+read = "2026-12-25"
+note = "The table types Greater Sirocco, and Greater Telekinetic in place of Telekinetic (typed, no upgraded screenshot)."
