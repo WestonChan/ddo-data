@@ -3,14 +3,17 @@ use rusqlite::{Connection, Params, Row};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) struct GrantedBonus {
+    pub(crate) stat_id: i64,
     pub(crate) stat: String,
     pub(crate) bonus_type: String,
     pub(crate) amount: i64,
 }
 
 pub(crate) struct ServedLine {
+    pub(crate) effect_id: i64,
     pub(crate) effect_name: String,
     pub(crate) name: String,
+    pub(crate) templates: Vec<String>,
     pub(crate) is_enchantment: bool,
     pub(crate) bonus_type: Option<String>,
     pub(crate) value: Option<i64>,
@@ -145,8 +148,12 @@ pub(crate) fn choices(db: &Connection) -> Vec<Choice> {
           WHERE granted.owner_kind IN ('augment', 'socket_option')",
         [],
         |row| {
-            let bonus =
-                GrantedBonus { stat: row.get("stat")?, bonus_type: row.get("bonus_type")?, amount: row.get("amount")? };
+            let bonus = GrantedBonus {
+                stat_id: row.get("stat_id")?,
+                stat: row.get("stat")?,
+                bonus_type: row.get("bonus_type")?,
+                amount: row.get("amount")?,
+            };
             Ok(((owner_key(row)?, row.get("effect_link_order")?), bonus))
         },
     ) {
@@ -172,8 +179,13 @@ pub(crate) fn choices(db: &Connection) -> Vec<Choice> {
           ORDER BY link.owner_kind, link.owner_id, link.sort_order",
         [], |row| {
             let line = ServedLine {
+                effect_id: row.get("effect_id")?,
                 effect_name: row.get("effect_name")?,
                 name: row.get("name")?,
+                templates: ["effect_template", "alias_template"]
+                    .into_iter()
+                    .filter_map(|column| row.get::<_, Option<String>>(column).transpose())
+                    .collect::<rusqlite::Result<_>>()?,
                 is_enchantment: row.get("is_enchantment")?,
                 bonus_type: row.get("bonus_type")?,
                 value: row.get("value")?,

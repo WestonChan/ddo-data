@@ -8,6 +8,8 @@ mod choices;
 #[path = "crafting_choice_lines/choices_without_line.rs"]
 mod choices_without_line;
 mod fixture;
+#[path = "crafting_choice_lines/printed_names.rs"]
+mod printed_names;
 
 const FIERY_DETONATION: &str = "martial--6-enhancement-bonus-fiery-detonation-red-augment-slot";
 const COMBUSTION: &str = "mystical--combustion-90-metal-type-effect-magma-surge-guard";
@@ -377,6 +379,55 @@ fn an_upgrade_prints_the_enchantment_and_not_the_stat_behind_it() {
             "crafting-suppressed-power-terror",
             &[("Intimidate", Some("Competence"), Some(15)), ("Deception +3", Some("Enhancement"), None)],
         ),
+    ]);
+}
+
+#[test]
+fn an_upgrade_gives_the_lines_its_name_shortens_or_leaves_out() {
+    assert_choice_lines(&[
+        (
+            "crafting-zhentarim-attuned-manual-of-stealthy-pilfering",
+            &[
+                ("Good Luck", Some("Luck"), Some(3)),
+                ("Dexterity Skills", Some("Exceptional"), Some(6)),
+                ("Intelligence Skills", Some("Exceptional"), Some(6)),
+                ("Use Magic Device", Some("Competence"), Some(5)),
+            ],
+        ),
+        (
+            "upgrade-tier-3-crystal-cove-epic-treasure-hunters-spyglass-legacy-level-24",
+            &[
+                ("Intelligence", Some("Insight"), Some(3)),
+                ("Open Lock", Some("Competence"), Some(20)),
+                ("Use Magic Device", Some("Enhancement"), Some(4)),
+            ],
+        ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-epic-spare-hand",
+            &[
+                ("Riposte", Some("Insight"), Some(5)),
+                ("Combat Mastery", Some("Insight"), Some(5)),
+                ("Use Magic Device", Some("Competence"), Some(4)),
+                ("Doublestrike", Some("Enhancement"), Some(12)),
+            ],
+        ),
+        (
+            "upgrade-tier-2-crystal-cove-epic-brigands-cutlass-legacy-level-24",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(7)), ("Incite", Some("Enhancement"), Some(30))],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-rock-boots-level-11",
+            &[
+                ("Corrosion", Some("Equipment"), Some(88)),
+                ("Acid Lore", Some("Equipment"), Some(13)),
+                ("Immunity to Slippery Surfaces", None, None),
+            ],
+        ),
+        (
+            "upgrade-tier-3-crystal-cove-epic-brawling-gloves-legacy-level-24",
+            &[("Sneak Attack Bonus", Some("Enhancement"), Some(5))],
+        ),
+        ("crafting-alchemical-crafting-tier-2-tovens-hammer", &[("Transform Kinetic Energy", None, None)]),
     ]);
 }
 
