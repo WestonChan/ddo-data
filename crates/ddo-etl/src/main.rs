@@ -83,12 +83,15 @@ fn main() -> Result<ExitCode> {
             return Ok(if report.needs_settlement() { ExitCode::from(2) } else { ExitCode::SUCCESS });
         }
         CliCommand::Build { data_dir, out: database_path } => {
-            if database_path.exists() {
-                std::fs::remove_file(&database_path)
-                    .with_context(|| format!("removing {}", database_path.display()))?;
-            }
-            let mut db = Connection::open(&database_path)?;
+            let parent = database_path.parent().context("database output path has no parent")?;
+            let build_dir = tempfile::tempdir_in(parent)
+                .with_context(|| format!("creating a build directory beside {}", database_path.display()))?;
+            let pending_database = build_dir.path().join("dataset.db");
+            let mut db = Connection::open(&pending_database)?;
             let report = ddo_etl::tree::build_from_data(&data_dir, &mut db)?;
+            db.close().map_err(|(_, error)| error)?;
+            std::fs::rename(&pending_database, &database_path)
+                .with_context(|| format!("moving the completed database to {}", database_path.display()))?;
             println!("{report}");
             println!("dataset written to {}", database_path.display());
         }
