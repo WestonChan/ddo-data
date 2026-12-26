@@ -46,6 +46,12 @@ impl Grouping {
         self.stat_ids.len() >= 2 && self.is_link_valued() && self.stat_set_verdict.is_none()
     }
 
+    pub fn is_settled_against(&self, other: &Self) -> bool {
+        self.stat_ids == other.stat_ids
+            && ((self.stat_set_verdict.is_some() && other.is_grouping_candidate())
+                || (other.stat_set_verdict.is_some() && self.is_grouping_candidate()))
+    }
+
     fn is_link_valued(&self) -> bool {
         !self.bonuses.is_empty()
             && self.bonuses.iter().all(|bonus| {

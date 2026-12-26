@@ -1853,6 +1853,72 @@ fn shared_stat_set_report_lists_a_duplicate_but_not_a_constant_twin() {
     assert_eq!(outcome.status, CheckStatus::Failed);
 }
 
+#[test]
+fn a_recorded_verdict_settles_an_effect_against_the_default_of_its_stat_set_only() {
+    let link_probe = |name: &str, verdict: &str, stats: &[&str]| {
+        let slug = name.to_lowercase().replace(' ', "-");
+        let bonuses = stats.iter().zip(1..).map(|(stat, slot)| {
+            format!(
+                "INSERT INTO effect_bonuses (effect_id, target_effect_id, amount_from, sort_order)
+                 SELECT probe.id, stat.id, {slot}, {slot} FROM effects probe, effects stat
+                  WHERE probe.slug = '{slug}' AND stat.name = '{stat}';"
+            )
+        });
+        format!(
+            "INSERT INTO effects (name, slug, verbose_name_template, description_template, stat_set_verdict, stat_set_reason)
+             VALUES ('{name}', '{slug}', '%b1 {name} +{{1}}', '{{1}} and {{2}} %b1 bonus.', {verdict});
+             {}
+             INSERT INTO item_effects (item_id, effect_id, bonus_type_id, value, value2, sort_order)
+             SELECT (SELECT MIN(id) FROM items), id, (SELECT id FROM bonus_types WHERE name = 'Exceptional'), 3, 5,
+                    (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM item_effects)
+               FROM effects WHERE slug = '{slug}';",
+            bonuses.collect::<String>()
+        )
+    };
+    const BOTH_STATS: &[&str] = &["Sneak Attack Hit", "Sneak Attack Damage"];
+    const DISTINCT: &str = "'distinct', 'the game prints another name'";
+    let default_grouping = "INSERT INTO item_effects (item_id, effect_id, bonus_type_id, value, value2, sort_order)
+         SELECT (SELECT MIN(id) FROM items), id, (SELECT id FROM bonus_types WHERE name = 'Exceptional'), 3, 5,
+                (SELECT MAX(sort_order) + 1 FROM item_effects) FROM effects WHERE name = 'Deception';";
+    let declared = link_probe("Declared Probe", DISTINCT, BOTH_STATS);
+    let undeclared = link_probe("Undeclared Probe", "NULL, NULL", BOTH_STATS);
+    let second_declared = link_probe("Second Declared Probe", DISTINCT, BOTH_STATS);
+    let partly_sharing = link_probe("Partial Probe", "NULL, NULL", &["Sneak Attack Hit"]);
+    for (injected_sql, expected_lines) in [
+        (format!("{default_grouping}{declared}"), vec![]),
+        (
+            format!("{default_grouping}{undeclared}"),
+            vec![
+                ("Sneak Attack Damage / Exceptional", "Deception,Undeclared Probe"),
+                ("Sneak Attack Hit / Exceptional", "Deception,Undeclared Probe"),
+            ],
+        ),
+        (
+            format!("{default_grouping}{declared}{partly_sharing}"),
+            vec![("Sneak Attack Hit / Exceptional", "Deception,Declared Probe,Partial Probe")],
+        ),
+        (
+            format!("{default_grouping}{declared}{second_declared}"),
+            vec![
+                ("Sneak Attack Damage / Exceptional", "Declared Probe,Second Declared Probe"),
+                ("Sneak Attack Hit / Exceptional", "Declared Probe,Second Declared Probe"),
+            ],
+        ),
+    ] {
+        let scratch = tempfile::tempdir().unwrap();
+        let db = Connection::open(fixture_db_copy_with(scratch.path(), &injected_sql)).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome = report.outcome("effect_families_sharing_stat_and_type").unwrap();
+        let listed_lines = outcome
+            .offenders
+            .iter()
+            .filter(|offender| offender.name.ends_with(" / Exceptional"))
+            .map(|offender| (offender.name.as_str(), offender.detail.as_str()))
+            .collect::<Vec<_>>();
+        assert_eq!(listed_lines, expected_lines, "{injected_sql}");
+    }
+}
+
 fn check_db_output(db_path: &Path) -> Output {
     let mut command = Command::new(env!("CARGO_BIN_EXE_xtask"));
     command.arg("check-db").arg(db_path);
