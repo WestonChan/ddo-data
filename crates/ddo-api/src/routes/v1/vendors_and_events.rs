@@ -1,5 +1,6 @@
 use super::cost_lines::{attach_cost_definitions, vendor_prices, CostDefinitionOwner};
 use crate::db::paged_rows;
+use crate::db::RowSearch;
 use crate::db::{convert_to_booleans, json_row, json_rows};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -7,6 +8,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use rusqlite::Connection;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
@@ -56,7 +58,14 @@ async fn vendors(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
     state
         .read_db(move |db| {
             let select_sql = VENDOR_SELECT;
-            let page = paged_rows(db, select_sql, &query, "listed.name", "listed.name", VENDORS_SORT_FIELDS)?;
+            let page = paged_rows(
+                db,
+                select_sql,
+                &query,
+                RowSearch::Card(SearchedKind::Vendor, "listed.id"),
+                "listed.name",
+                VENDORS_SORT_FIELDS,
+            )?;
 
             Ok(Json(page.into_json("vendors")))
         })
@@ -126,7 +135,14 @@ async fn events(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> 
     state
         .read_db(move |db| {
             let select_sql = EVENT_SELECT;
-            let page = paged_rows(db, select_sql, &query, "listed.name", "listed.name", EVENTS_SORT_FIELDS)?;
+            let page = paged_rows(
+                db,
+                select_sql,
+                &query,
+                RowSearch::Card(SearchedKind::Event, "listed.id"),
+                "listed.name",
+                EVENTS_SORT_FIELDS,
+            )?;
 
             Ok(Json(page.into_json("events")))
         })

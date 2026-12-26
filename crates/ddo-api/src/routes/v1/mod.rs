@@ -3,14 +3,14 @@ pub(crate) mod bonuses;
 mod buffs;
 mod classes;
 mod cost_lines;
-mod crafting;
+pub(crate) mod crafting;
 #[cfg(feature = "server")]
 pub(crate) mod dump;
 mod enhancement_trees;
 mod feats;
 pub(crate) mod items;
-mod quest_series;
-mod quests;
+pub(crate) mod quest_series;
+pub(crate) mod quests;
 mod races;
 mod random_effects;
 mod response_schemas;
@@ -18,7 +18,7 @@ pub(crate) mod sets;
 pub(crate) mod socket_option_sets;
 mod spells;
 mod stances;
-mod vendors_and_events;
+pub(crate) mod vendors_and_events;
 mod version;
 mod vocabularies;
 

@@ -288,7 +288,7 @@ async fn socket_option_sets(
             let list = NamedRows {
                 columns: SET_COLUMNS,
                 tables: "socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id",
-                search: RowSearch::Name("s.name"),
+                search: RowSearch::Card(SearchedKind::SocketOptionSet, "s.id"),
                 default_order: "s.name,s.variant,s.slug",
                 sortable_fields: SET_SORT_FIELDS,
                 tie_order: None,

@@ -1,6 +1,8 @@
 mod declarations;
 mod walker;
-use crate::routes::v1::{augments, bonuses, items, sets, socket_option_sets};
+use crate::routes::v1::{
+    augments, bonuses, crafting, items, quest_series, quests, sets, socket_option_sets, vendors_and_events,
+};
 use anyhow::{Context, Result};
 use ddo_model::enums::SearchedKind;
 use rusqlite::Connection;
@@ -14,6 +16,16 @@ pub fn write_search_texts(db: &Connection) -> Result<()> {
         let mut owners = db.prepare(&format!("SELECT id FROM {table} ORDER BY id"))?;
         let ids = owners.query_map([], |row| row.get(0))?.collect::<rusqlite::Result<Vec<i64>>>()?;
         let mut records = match kind {
+            SearchedKind::SocketOptionSet => socket_option_sets::socket_option_set_records(db, &ids, &[]),
+            SearchedKind::CraftingSystem => crafting::crafting_system_records(db, &ids),
+            SearchedKind::Event => vendors_and_events::event_records(db, &ids),
+            SearchedKind::Vendor => vendors_and_events::vendor_records(db, &ids),
+            SearchedKind::Saga => quest_series::quest_series_records(db, &ids, quest_series::QuestSeriesTable::Sagas),
+            SearchedKind::QuestChain => {
+                quest_series::quest_series_records(db, &ids, quest_series::QuestSeriesTable::QuestChains)
+            }
+            SearchedKind::AdventurePack => quests::adventure_pack_records(db, &ids),
+            SearchedKind::Quest => quests::quest_records(db, &ids),
             SearchedKind::Effect => bonuses::effect_records(db, &ids),
             SearchedKind::Item => items::records::item_records(db, &ids),
             SearchedKind::Set => sets::set_records(db, &ids),
@@ -77,6 +89,14 @@ mod tests {
         let mut declared = BTreeSet::new();
         for kind in SearchedKind::ALL {
             let name = match kind {
+                SearchedKind::SocketOptionSet => "SocketOptionSetResponse",
+                SearchedKind::CraftingSystem => "CraftingSystemsDetailResponse",
+                SearchedKind::Event => "EventsDetailResponse",
+                SearchedKind::Vendor => "VendorsDetailResponse",
+                SearchedKind::Saga => "SagasDetailResponse",
+                SearchedKind::QuestChain => "QuestChainsDetailResponse",
+                SearchedKind::AdventurePack => "AdventurePacksDetailResponse",
+                SearchedKind::Quest => "QuestsDetailResponse",
                 SearchedKind::Effect => "EffectsDetailResponse",
                 SearchedKind::Item => "ItemsDetailResponse",
                 SearchedKind::Augment => "AugmentsDetailResponse",

@@ -1,6 +1,7 @@
 use super::quest_series::{quest_chains_including, sagas_including};
 use super::vocabularies::VocabularySource;
 use crate::db::paged_rows;
+use crate::db::RowSearch;
 use crate::db::{convert_to_booleans, grouped_rows, json_row, json_rows, paged_table_json, TableListSource};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -8,6 +9,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use utoipa_axum::router::OpenApiRouter;
@@ -66,7 +68,7 @@ async fn adventure_packs(State(state): State<AppState>, ApiQuery(query, _): ApiQ
         TableListSource {
             select_sql: ADVENTURE_PACKS_SELECT,
             rows_key: "adventure_packs",
-            name_column: "listed.name",
+            search: RowSearch::Card(SearchedKind::AdventurePack, "listed.id"),
             default_order: "listed.name",
             sortable_fields: ADVENTURE_PACKS_SORT_FIELDS,
             flag_columns: &["is_free_to_play"],
@@ -140,7 +142,7 @@ async fn patrons(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
         TableListSource {
             select_sql: "SELECT id, name FROM patrons",
             rows_key: "patrons",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.name",
             sortable_fields: PATRONS_SORT_FIELDS,
             flag_columns: &[],
@@ -193,7 +195,14 @@ async fn quests(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> 
     state
         .read_db(move |db| {
             let select_sql = QUEST_SELECT;
-            let mut page = paged_rows(db, select_sql, &query, "listed.name", "listed.name", QUESTS_SORT_FIELDS)?;
+            let mut page = paged_rows(
+                db,
+                select_sql,
+                &query,
+                RowSearch::Card(SearchedKind::Quest, "listed.id"),
+                "listed.name",
+                QUESTS_SORT_FIELDS,
+            )?;
             for row in &mut page.rows {
                 convert_to_booleans(row, QUEST_FLAG_COLUMNS);
             }

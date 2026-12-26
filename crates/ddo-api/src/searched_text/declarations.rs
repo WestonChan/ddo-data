@@ -3,6 +3,7 @@ use ddo_model::search_words::Section::{self, *};
 use LeftOut::*;
 use Rule::*;
 
+type ExtendedFields = std::sync::LazyLock<Vec<(&'static [&'static str], Rule)>>;
 pub(super) type Fields = &'static [(&'static [&'static str], Rule)];
 
 #[derive(Clone, Copy)]
@@ -30,19 +31,20 @@ pub(super) enum Rule {
     Children(Fields),
     Enchantment(Fields),
     Omit(LeftOut),
+    Member(LeftOut, Fields),
     OmitChildren(LeftOut, Fields),
 }
 
 impl Rule {
     pub(super) fn omission(self) -> Option<LeftOut> {
         match self {
-            Self::Omit(reason) | Self::OmitChildren(reason, _) => Some(reason),
+            Self::Member(reason, _) | Self::Omit(reason) | Self::OmitChildren(reason, _) => Some(reason),
             _ => None,
         }
     }
     pub(super) fn children(self) -> Option<Fields> {
         match self {
-            Children(fields) | Enchantment(fields) | OmitChildren(_, fields) => Some(fields),
+            Member(_, fields) | Children(fields) | Enchantment(fields) | OmitChildren(_, fields) => Some(fields),
             _ => None,
         }
     }
@@ -50,6 +52,14 @@ impl Rule {
 
 pub(super) fn fields(kind: SearchedKind) -> Fields {
     match kind {
+        SearchedKind::SocketOptionSet => OPTION_SET,
+        SearchedKind::CraftingSystem => &SYSTEM,
+        SearchedKind::Event => EVENT,
+        SearchedKind::Vendor => VENDOR,
+        SearchedKind::Saga => &SAGA,
+        SearchedKind::QuestChain => &CHAIN,
+        SearchedKind::AdventurePack => PACK_CARD,
+        SearchedKind::Quest => QUEST_CARD,
         SearchedKind::Effect => EFFECT_CARD,
         SearchedKind::Item => ITEM,
         SearchedKind::Set => SET,
@@ -388,8 +398,7 @@ const OPTION_CONTEXT: Fields = &[
         ),
     ),
 ];
-static OPTION: std::sync::LazyLock<Vec<(&'static [&'static str], Rule)>> =
-    std::sync::LazyLock::new(|| [SOCKET_OPTION, OPTION_CONTEXT].concat());
+static OPTION: ExtendedFields = std::sync::LazyLock::new(|| [SOCKET_OPTION, OPTION_CONTEXT].concat());
 
 const CARRIER_LINE: [(&'static [&'static str], Rule); 3] = [
     (
@@ -466,4 +475,199 @@ const EFFECT_CARD: Fields = &[
         &["set_tiers"],
         OmitChildren(CountOnly, &[(&["limit", "offset", "total"], Omit(CountOnly)), (&["set_tiers"], Children(TIER))]),
     ),
+];
+
+const MEMBER: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Members))];
+const LOOT_ITEM: Fields = &[
+    (&["id", "slug"], Omit(Address)),
+    (&["name"], Text(Members)),
+    (&["chest", "is_rare", "loot_type", "minimum_level", "slot"], Omit(AboutAnotherThing)),
+];
+const LOOT_AUGMENT: Fields = &[
+    (&["id", "slug"], Omit(Address)),
+    (&["name"], Text(Members)),
+    (&["chest", "is_rare", "loot_type", "min_level", "family"], Omit(AboutAnotherThing)),
+];
+const PACK_CARD: Fields = &[
+    (&["id", "slug"], Omit(Address)),
+    (&["name"], Name),
+    (&["is_free_to_play"], Flag(Details, "free to play")),
+    (&["update"], Text(Details)),
+    (&["released"], Figure("released")),
+    (&["items"], Children(LOOT_ITEM)),
+    (&["augments"], Children(LOOT_AUGMENT)),
+];
+const QUEST_CARD: Fields = &[
+    (&["id", "slug"], Omit(Address)),
+    (&["name"], Name),
+    (&["epic_name", "pack"], Text(Sought)),
+    (&["quest_chains", "sagas"], Children(&[(&["id", "slug", "wiki_url"], Omit(Address)), (&["name"], Text(Sought))])),
+    (&["is_raid"], Flag(Sought, "raid")),
+    (&["is_challenge"], Flag(Sought, "challenge")),
+    (&["is_free_to_play"], Flag(Details, "free to play")),
+    (&["bestowed_by", "difficulties", "flagging", "patron", "zone"], Text(Details)),
+    (&["level"], Figure("level")),
+    (&["max_level"], Figure("maximum level")),
+    (&["epic_level"], Figure("epic level")),
+    (&["legendary_level"], Figure("legendary level")),
+    (&["favor"], Figure("favor")),
+    (&["items"], Children(LOOT_ITEM)),
+    (&["augments"], Children(LOOT_AUGMENT)),
+];
+const REWARD: Fields = &[
+    (&["id", "slug"], Omit(Address)),
+    (&["name"], Text(Members)),
+    (&["is_rare", "minimum_level", "slot"], Omit(AboutAnotherThing)),
+];
+const SERIES: Fields = &[
+    (&["id", "slug", "wiki_url"], Omit(Address)),
+    (&["name"], Name),
+    (&["pack"], Text(Sought)),
+    (&["quest_count", "reward_count"], Omit(CountOnly)),
+    (
+        &["quests"],
+        Children(&[
+            (&["id", "slug"], Omit(Address)),
+            (&["name"], Text(Members)),
+            (&["level"], Omit(AboutAnotherThing)),
+        ]),
+    ),
+];
+static CHAIN: ExtendedFields = std::sync::LazyLock::new(|| [SERIES, &[(&["rewards"], Children(REWARD))]].concat());
+static SAGA_REWARD: ExtendedFields =
+    std::sync::LazyLock::new(|| [REWARD, &[(&["tier"], Omit(AboutAnotherThing))]].concat());
+static SAGA: ExtendedFields = std::sync::LazyLock::new(|| [SERIES, &[(&["rewards"], Children(&SAGA_REWARD))]].concat());
+const EVENT: Fields = &[
+    (&["id", "slug", "wiki_url"], Omit(Address)),
+    (&["name"], Name),
+    (&["item_count"], Omit(CountOnly)),
+    (&["items"], Children(REWARD)),
+];
+const ITEM_LIST: Fields =
+    &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Members)), (&["items"], OmitChildren(TwoStepsAway, MEMBER))];
+const ITEM_RULE: Fields = &[
+    (&["id", "slug"], Omit(Address)),
+    (&["name", "requirement"], Text(Members)),
+    (&["item_count"], Omit(CountOnly)),
+    (
+        &["alternatives"],
+        OmitChildren(CalculatorForm, &[(&["conditions"], Children(&[(&["fact", "values"], Omit(CalculatorForm))]))]),
+    ),
+];
+const VENDOR: Fields = &[
+    (&["id", "slug", "wiki_url"], Omit(Address)),
+    (&["name"], Name),
+    (&["location", "pack"], Text(Sought)),
+    (&["item_count"], Omit(CountOnly)),
+    (
+        &["items"],
+        Children(&[
+            (&["id", "slug"], Omit(Address)),
+            (&["name"], Text(Members)),
+            (&["minimum_level", "is_rare", "slot"], Omit(AboutAnotherThing)),
+            (&["price"], OmitChildren(TwoStepsAway, PRICE)),
+        ]),
+    ),
+    (&["item_lists"], Children(ITEM_LIST)),
+    (&["item_rules"], Children(ITEM_RULE)),
+];
+const UNLOCK: Fields = &[
+    (
+        &[
+            "crafting_ingredient_id",
+            "crafting_ingredient_slug",
+            "feat_id",
+            "feat_slug",
+            "item_id",
+            "item_slug",
+            "pack_id",
+            "pack_slug",
+            "patron_id",
+            "patron_slug",
+            "quest_id",
+            "quest_slug",
+        ],
+        Omit(Address),
+    ),
+    (&["text", "crafting_ingredient", "feat", "item", "pack", "patron", "quest"], Text(Details)),
+    (&["kind", "value"], Omit(CalculatorForm)),
+];
+const STATION: Fields = &[
+    (&["id", "slug", "quest_id", "quest_slug"], Omit(Address)),
+    (&["name", "place", "quest"], Text(Sought)),
+    (&["note", "variant", "kind"], Text(Details)),
+    (&["unlocks"], Children(UNLOCK)),
+];
+const SYSTEM_RECIPE: Fields = &[
+    (&["yields_ingredient_id", "yields_ingredient_slug"], Omit(Address)),
+    (&["option", "yields_ingredient", "slot", "grants_slot"], Text(Members)),
+    (&["recipe_group"], Omit(Repeats)),
+    (&["note", "tier"], Text(Details)),
+    (&["cost"], OmitChildren(Repeats, COST)),
+    (&["consumed_outputs"], Omit(CountOnly)),
+    (&["unlocks"], Children(UNLOCK)),
+    (&["items", "upgrades_items"], Children(MEMBER)),
+    (
+        &["augments"],
+        Children(&[
+            (&["id", "slug"], Omit(Address)),
+            (&["name"], Text(Members)),
+            (&["min_level"], Omit(AboutAnotherThing)),
+        ]),
+    ),
+    (&["set_options"], Children(&[(&["name"], Text(Members)), (&["set"], Children(MEMBER))])),
+    (&["grants_sockets"], Children(SOCKET)),
+];
+static GROUP_EFFECT: ExtendedFields =
+    std::sync::LazyLock::new(|| [EFFECT, &[(&["equipment_slot"], Omit(TwoStepsAway))]].concat());
+static RECIPE_GROUP: ExtendedFields = std::sync::LazyLock::new(|| {
+    vec![
+        (&["name"], Text(Details)),
+        (&["is_random"], Flag(Details, "random")),
+        (&["consumed_outputs"], Omit(CountOnly)),
+        (&["modifiers"], Children(MODIFIER)),
+        (&["effects"], OmitChildren(TwoStepsAway, &GROUP_EFFECT)),
+        (&["socket"], Children(SOCKET)),
+    ]
+});
+static SYSTEM: ExtendedFields = std::sync::LazyLock::new(|| {
+    vec![
+        (&["id", "slug", "page"], Omit(Address)),
+        (&["name"], Name),
+        (&["pack"], Text(Sought)),
+        (&["npc"], Omit(Repeats)),
+        (&["can_apply_to_any_item"], Flag(Details, "any item")),
+        (&["has_items", "has_item_input", "has_item_output"], Omit(Repeats)),
+        (&["ingredient_count", "item_count", "recipe_count"], Omit(CountOnly)),
+        (&["slot_order"], Text(Details)),
+        (&["families"], Text(Details)),
+        (&["unlocks"], Children(UNLOCK)),
+        (&["stations"], Children(STATION)),
+        (
+            &["ingredients"],
+            Children(&[
+                (&["name"], Text(Members)),
+                (&["id", "slug"], Omit(Address)),
+                (&["bind", "source", "tier"], Omit(AboutAnotherThing)),
+            ]),
+        ),
+        (&["item_lists"], Children(ITEM_LIST)),
+        (&["item_rules"], Children(ITEM_RULE)),
+        (&["recipes"], Children(SYSTEM_RECIPE)),
+        (&["recipe_groups"], Children(&RECIPE_GROUP)),
+    ]
+});
+const OPTION_SET: Fields = &[
+    (&["id", "slug"], Omit(Address)),
+    (&["name"], Name),
+    (&["label", "variant"], Text(Sought)),
+    (
+        &["items"],
+        Children(&[
+            (&["id", "slug"], Omit(Address)),
+            (&["name"], Text(Members)),
+            (&["minimum_level"], Omit(AboutAnotherThing)),
+        ]),
+    ),
+    (&["options"], Member(TwoStepsAway, SOCKET_OPTION)),
 ];

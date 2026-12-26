@@ -218,8 +218,14 @@ declare_list_parameters!(FiligreesParameters, FILIGREES_SORT_FIELDS, "");
 async fn filigrees(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> Result<Json<Value>, ApiError> {
     state
         .read_db(move |db| {
-            let mut page =
-                paged_rows(db, FILIGREE_SELECT, &query, "listed.name", "listed.name", FILIGREES_SORT_FIELDS)?;
+            let mut page = paged_rows(
+                db,
+                FILIGREE_SELECT,
+                &query,
+                RowSearch::Name("listed.name"),
+                "listed.name",
+                FILIGREES_SORT_FIELDS,
+            )?;
             crate::db::attach_modifiers(db, "filigree", &mut page.rows)?;
             Ok(Json(page.into_json("filigrees")))
         })
@@ -255,7 +261,7 @@ async fn sentient_gems(State(state): State<AppState>, ApiQuery(query, _): ApiQue
         TableListSource {
             select_sql: "SELECT id, name, icon, description FROM sentient_gems",
             rows_key: "sentient_gems",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.name",
             sortable_fields: SENTIENT_GEMS_SORT_FIELDS,
             flag_columns: &[],
