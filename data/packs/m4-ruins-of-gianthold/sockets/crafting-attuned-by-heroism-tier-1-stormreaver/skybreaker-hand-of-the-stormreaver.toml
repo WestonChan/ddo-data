@@ -15,6 +15,11 @@ against Shargon's Teeth.
 icon = "Heroism"
 min_level = 25
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 8
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [8]

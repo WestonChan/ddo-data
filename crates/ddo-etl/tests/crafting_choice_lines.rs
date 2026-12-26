@@ -101,6 +101,24 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
     ]);
 }
 
+const CALOMEL_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-calomel-banded-heavy-repeater-level-12";
+const KHOPESH_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-epic-elemental-khopesh-of-water";
+
+#[test]
+fn a_weapon_upgrade_gives_its_enhancement_bonus() {
+    assert_choice_lines(&[
+        (CALOMEL_TIER_2, &[("Enhancement Bonus", Some("Enhancement"), Some(4))]),
+        (
+            KHOPESH_TIER_2,
+            &[("Enhancement Bonus", Some("Enhancement"), Some(6)), ("Fire Resistance", Some("Enhancement"), Some(38))],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-1-stormreaver-braisingstar",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(8))],
+        ),
+    ]);
+}
+
 #[test]
 fn a_choice_grants_the_bonuses_its_source_gives() {
     let choices = authored_choices();
