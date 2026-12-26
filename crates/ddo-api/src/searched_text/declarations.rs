@@ -385,7 +385,8 @@ const SOCKET_OPTION: Fields = &[
         &["crafting"],
         Children(&[
             (&["cost"], Children(COST)),
-            (&["system", "option", "recipe_group", "tier"], Omit(AboutAnotherThing)),
+            (&["system"], Text(Details)),
+            (&["option", "recipe_group", "tier"], Omit(AboutAnotherThing)),
             (&["consumed_outputs"], Omit(CountOnly)),
             (&["upgrades_items"], Children(MEMBER)),
         ]),
