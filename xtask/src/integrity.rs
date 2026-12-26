@@ -1122,14 +1122,10 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::warn(
         "effect_families_sharing_stat_and_type",
-        "distinct buff families affecting one stat with one bonus type; review identity before consolidating",
-        OffenderQuery::Sql(
-            "SELECT s.name || ' / ' || bt.name, s.id, GROUP_CONCAT(DISTINCT e.name)
-             FROM owner_bonuses ob JOIN effects e ON e.id = ob.via_effect_id
-             JOIN effects s ON s.id = ob.stat_id
-             JOIN bonus_types bt ON bt.id = ob.bonus_type_id
-             GROUP BY s.id, bt.id HAVING COUNT(DISTINCT e.id) > 1",
-        ),
+        "effects that give one stat the same bonus type, with no recorded relation between them: check at the source \
+         whether they are one enchantment. If so, merge them; if not, and one is the default grouping of the same \
+         stats, record a stat_set_verdict with its reason on the other",
+        OffenderQuery::Built(effect_families_sharing_stat_and_type),
     ),
     IntegrityCheck::warn(
         "items_without_effects",
@@ -3186,6 +3182,39 @@ fn effects_sharing_a_stat_set(db: &Connection, _options: &IntegrityOptions) -> R
             }
         })
         .collect();
+    Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
+}
+
+fn effect_families_sharing_stat_and_type(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    let groupings = ddo_etl::groupings::Groupings::from_database(db)?;
+    let mut statement = db.prepare(
+        "SELECT DISTINCT stat.name || ' / ' || bonus_type.name, stat.id, granted.via_effect_id
+           FROM owner_bonuses granted JOIN effects stat ON stat.id = granted.stat_id
+           JOIN bonus_types bonus_type ON bonus_type.id = granted.bonus_type_id
+          WHERE granted.via_effect_id IS NOT NULL",
+    )?;
+    let mut effects_by_stat_and_type = BTreeMap::<(String, i64), Vec<&ddo_etl::groupings::Grouping>>::new();
+    for row in
+        statement.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, i64>(2)?)))?
+    {
+        let (stat_and_type, stat_id, effect_id) = row?;
+        effects_by_stat_and_type.entry((stat_and_type, stat_id)).or_default().push(&groupings.by_id[&effect_id]);
+    }
+    let mut offenders = Vec::new();
+    for ((stat_and_type, stat_id), effects) in effects_by_stat_and_type {
+        let unsettled_names = effects
+            .iter()
+            .filter(|effect| effects.iter().any(|other| other.id != effect.id && !effect.is_settled_against(other)))
+            .map(|effect| effect.name.as_str())
+            .collect::<BTreeSet<_>>();
+        if !unsettled_names.is_empty() {
+            offenders.push(Offender {
+                name: stat_and_type,
+                id: Some(stat_id),
+                detail: unsettled_names.into_iter().collect::<Vec<_>>().join(","),
+            });
+        }
+    }
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
 }
 
