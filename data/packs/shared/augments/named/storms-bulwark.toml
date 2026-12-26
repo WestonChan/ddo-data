@@ -12,6 +12,16 @@ bonus_type = "Stacking"
 effect_type = "Immunity"
 targets = ["Air Elemental Knockdown and Slow"]
 
+[[verification_request]]
+question = "What is the name of the enchantment this augment gives?"
+assumed = "No line is served."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The augment's window https://images.ddowiki.com/Storm%27s_Bulwark.png prints the sentence only (a ward against the Knockdowns and Slows of an Air Elemental), and the page types no name for it. Whirlwind Ward is the nearest effect, and it wards against the knockdown only."
+url = "https://ddowiki.com/page/Item:Storm's_Bulwark"
+read = "2026-12-25"
+
 [[slot]]
 slot = "green"
 

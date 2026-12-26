@@ -7,6 +7,16 @@ family = "Named"
 icon = "GolemsHeart"
 min_level = 28
 
+[[verification_request]]
+question = "What is the name of the enchantment this augment gives?"
+assumed = "No line is served."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The augment's window https://images.ddowiki.com/Crystallized_Unicorn_Tear.png prints the sentence only (a 5% chance of 150 temporary hit points when hit), and the page types no name for it."
+url = "https://ddowiki.com/page/Item:Crystallized_Unicorn_Tear"
+read = "2026-12-25"
+
 [[slot]]
 slot = "blue"
 
