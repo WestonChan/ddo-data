@@ -48,6 +48,22 @@ impl Section {
     }
 }
 
+fn normalized_line(text: &str) -> String {
+    distinct_words(&normalized_text(text)).join(" ")
+}
+
+#[derive(Default)]
+pub struct SearchLineCache {
+    lines: std::collections::HashMap<String, String>,
+}
+
+impl SearchLineCache {
+    pub fn add_to(&mut self, card: &mut SearchableText<'_>, section: Section, text: &str) {
+        let line = self.lines.entry(text.to_owned()).or_insert_with(|| normalized_line(text));
+        card.append_line(section, line);
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SearchableText<'a> {
     name: std::borrow::Cow<'a, str>,
@@ -60,13 +76,16 @@ impl<'a> SearchableText<'a> {
     }
 
     pub fn add_line(&mut self, section: Section, text: &str) {
-        let line = distinct_words(&normalized_text(text)).join(" ");
+        self.append_line(section, &normalized_line(text));
+    }
+
+    fn append_line(&mut self, section: Section, line: &str) {
         if !line.is_empty() {
             let lines = self.sections[section as usize].to_mut();
             if !lines.is_empty() {
                 lines.push('\n');
             }
-            lines.push_str(&line);
+            lines.push_str(line);
         }
     }
 
@@ -262,6 +281,20 @@ mod tests {
             }
             assert_eq!(typed.rank(&SearchableText::of_name(text)), Some(MatchRank::ExactName), "{text}");
         }
+    }
+
+    #[test]
+    fn a_line_shared_by_cards_and_sections_is_normalized_once() {
+        let mut cache = SearchLineCache::default();
+        let mut first = SearchableText::of_name("First");
+        let mut second = SearchableText::of_name("Second");
+        let line = "Insightful Wisdom +7 Wisdom";
+        cache.add_to(&mut first, Section::Gives, line);
+        cache.add_to(&mut second, Section::Details, line);
+        cache.add_to(&mut second, Section::Details, line);
+        assert_eq!(cache.lines.len(), 1);
+        assert_eq!(first.as_stored(), "first\tinsightful wisdom +7\t\t\t\t");
+        assert_eq!(second.as_stored(), "second\t\t\tinsightful wisdom +7\ninsightful wisdom +7\t\t");
     }
 
     #[test]
