@@ -123,6 +123,20 @@ fn a_choice_grants_the_bonuses_its_source_gives() {
     }
 }
 
+fn served_sentence(effect_name: &str) -> Option<String> {
+    read_only_authored_database()
+        .query_row("SELECT description_template FROM effects WHERE name = ?1", [effect_name], |row| row.get(0))
+        .unwrap()
+}
+
+#[test]
+fn an_enchantment_has_the_sentence_a_source_gives_it_or_none() {
+    assert_eq!(
+        served_sentence("Enhancement Bonus").as_deref(),
+        Some("Weapons and shields: +{1} %b1 bonus to attack and damage rolls. Armor and shields: +{1} %b1 bonus to Armor Class.")
+    );
+}
+
 #[test]
 fn an_enhancement_bonus_line_adds_to_no_stat_total() {
     let choices = authored_choices();
