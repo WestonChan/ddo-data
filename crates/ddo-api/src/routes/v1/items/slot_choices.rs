@@ -1,11 +1,12 @@
 use super::matching::{EffectMatch, MatchEvidence};
 use crate::db::{json_rows, sql_integer_list, WhereClause};
 use crate::error::ApiError;
-use ddo_model::enums::{EffectOwner, SlotTypeKind};
+use ddo_model::enums::{EffectOwner, SearchedKind, SlotTypeKind};
+use ddo_model::search_words::MatchRank;
 use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::collections::btree_map::Entry;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(in crate::routes::v1) enum ChoiceKind {
@@ -342,6 +343,68 @@ pub(in crate::routes::v1) fn choice_tie_order(kind: ChoiceKind) -> String {
 struct SlotAddress {
     slot_id: i64,
     option_set_id: Option<i64>,
+}
+
+pub(super) fn matching_words(
+    db: &Connection,
+    missing: &HashMap<i64, u32>,
+    related: &BTreeMap<SearchedKind, HashMap<i64, u32>>,
+) -> Result<HashMap<i64, MatchRank>, ApiError> {
+    let scope = SlotChoiceScope {
+        includes_crafting_slots: true,
+        includes_augment_sockets: true,
+        includes_random_effects: true,
+    };
+    let paths = scope
+        .paths()
+        .map(|(kind, path)| {
+            let augment_socket = kind == SlotTypeKind::AugmentSocket;
+            let option = path.kind == ChoiceKind::Option;
+            format!(
+                "SELECT socket.slot_id,socket.option_set_id,{augment_socket},{option},{}
+             FROM sockets socket {} WHERE socket.kind='{}'",
+                path.id_column,
+                path.joins,
+                kind.as_str()
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(" UNION ALL ");
+    let mut statement = db.prepare_cached(&format!(
+        "WITH addresses AS MATERIALIZED (SELECT DISTINCT slot_id,option_set_id FROM item_augment_slots),
+              sockets AS MATERIALIZED (
+                  SELECT a.slot_id,a.option_set_id,k.kind FROM addresses a JOIN slot_type_kinds k USING(slot_id)
+              )
+         {paths}"
+    ))?;
+    let mut by_address = BTreeMap::<SlotAddress, (MatchRank, Vec<u32>)>::new();
+    let mut rows = statement.query([])?;
+    while let Some(row) = rows.next()? {
+        let kind = if row.get::<_, bool>(3)? { SearchedKind::SocketOption } else { SearchedKind::Augment };
+        let id = row.get::<_, i64>(4)?;
+        let Some(&bits) = related.get(&kind).and_then(|words| words.get(&id)) else { continue };
+        let address = SlotAddress { slot_id: row.get(0)?, option_set_id: row.get(1)? };
+        let rank = if row.get::<_, bool>(2)? { MatchRank::Augment } else { MatchRank::Choice };
+        let (_, choices) = by_address.entry(address).or_insert_with(|| (rank, Vec::new()));
+        choices.push(bits);
+    }
+    for (_, choices) in by_address.values_mut() {
+        choices.sort_unstable();
+        choices.dedup();
+    }
+    let mut found = HashMap::<i64, MatchRank>::new();
+    let mut sockets = db.prepare_cached("SELECT item_id,slot_id,option_set_id FROM item_augment_slots")?;
+    let mut rows = sockets.query([])?;
+    while let Some(row) = rows.next()? {
+        let item = row.get(0)?;
+        let Some(&needed) = missing.get(&item) else { continue };
+        let address = SlotAddress { slot_id: row.get(1)?, option_set_id: row.get(2)? };
+        let Some((rank, choices)) = by_address.get(&address) else { continue };
+        if choices.iter().any(|bits| bits & needed == needed) {
+            found.entry(item).and_modify(|best| *best = (*best).min(*rank)).or_insert(*rank);
+        }
+    }
+    Ok(found)
 }
 
 struct RankedChoice {

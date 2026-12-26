@@ -10,7 +10,7 @@ use ddo_etl::{
 };
 use ddo_model::DatasetVersion;
 use rusqlite::Connection;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::path::Path;
 
 #[test]
@@ -2812,6 +2812,7 @@ fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
             ours_without_socket_links.execute(&format!("DELETE FROM {table}"), []).unwrap();
         }
     }
+    tree::rederive_data_build_tables(&ours_without_socket_links).unwrap();
     let mut delta = ddo_etl::delta::database_delta(normalized, &ours_without_socket_links).unwrap();
     delta.arrays.retain(|key, change| {
         if key.array != "citation" {
@@ -4179,16 +4180,6 @@ fn overlay_references_follow_only_renames_active_in_each_xml_build() {
     assert!(format!("{error:#}").contains(&owner_file), "{error:#}");
 }
 
-fn search_words_by_item(db: &Connection) -> HashMap<String, BTreeSet<String>> {
-    db.prepare("SELECT i.name, stored.lines FROM items i JOIN item_search_lines stored ON stored.item_id = i.id")
-        .unwrap()
-        .query_map([], |row| Ok((row.get(0)?, row.get::<_, String>(1)?)))
-        .unwrap()
-        .map(|row| row.map(|(name, lines)| (name, lines.split_whitespace().map(str::to_string).collect())))
-        .collect::<rusqlite::Result<_>>()
-        .unwrap()
-}
-
 #[test]
 fn canonical_fixture_reproduces_all_tables_with_xml_citations_a_subset_of_ours() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
@@ -4224,7 +4215,7 @@ fn canonical_fixture_reproduces_all_tables_with_xml_citations_a_subset_of_ours()
         ordered_corrections(Corrections::from_database(&upstream).unwrap()),
         ordered_corrections(corrections.clone())
     );
-    assert_eq!(search_words_by_item(&upstream), search_words_by_item(&ours));
+    assert!(ddo_etl::database_tables::table_rows(&upstream, "search_texts").unwrap().is_empty());
     ddo_etl::import_ddobuilder::fill_cells_from_ours(&upstream, &ours).unwrap();
     let scratch = tempfile::tempdir().unwrap();
     export_fixture_with_icons(&upstream, &fixtures.join("DataFiles"), scratch.path());
