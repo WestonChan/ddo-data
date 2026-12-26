@@ -1,3 +1,4 @@
+use ddo_model::enums::SourceKind;
 use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
 use rusqlite::trace::{TraceEvent, TraceEventCodes};
 use rusqlite::{Connection, Params, StatementStatus};
@@ -308,6 +309,8 @@ fn copy_every_item(db: &Connection, copies: i64) {
         db.execute_batch(&format!(
             "INSERT INTO items(id,slug,name,{item_columns})
              SELECT id+{id_offset},slug||'-copy-{copy}',name||' {copy}',{item_columns} FROM items WHERE id<={highest_id};
+             INSERT INTO set_bonus_items(set_id,item_id)
+             SELECT set_id,item_id+{id_offset} FROM set_bonus_items WHERE item_id<={highest_id};
              INSERT INTO item_effects(item_id,alias,effect_id,bonus_type_id,value,value2,sort_order)
              SELECT item_id+{id_offset},alias,effect_id,bonus_type_id,value,value2,sort_order
              FROM item_effects WHERE item_id<={highest_id};
@@ -315,6 +318,26 @@ fn copy_every_item(db: &Connection, copies: i64) {
              SELECT item_id+{id_offset},sort_order,slot_id,option_set_id FROM item_augment_slots WHERE item_id<={highest_id};"
         ))
         .unwrap();
+        for &source in SourceKind::ALL {
+            let table = source.table_name();
+            let (owner, condition) =
+                if source == SourceKind::Vendor { ("item_id", "TRUE") } else { ("owner_id", "owner_kind='item'") };
+            let columns: String = db
+                .query_row(
+                    "SELECT group_concat(name) FROM pragma_table_info(?1) WHERE name NOT IN ('id',?2)",
+                    [table, owner],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            db.execute(
+                &format!(
+                    "INSERT INTO {table}({owner},{columns})
+                          SELECT {owner}+?1,{columns} FROM {table} WHERE {condition} AND {owner}<=?2"
+                ),
+                [id_offset, highest_id],
+            )
+            .unwrap();
+        }
     }
     ddo_etl::tree::rederive_data_build_tables(db).unwrap();
 }
