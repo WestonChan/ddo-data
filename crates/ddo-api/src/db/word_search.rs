@@ -1,23 +1,37 @@
 use super::WhereClause;
 use crate::effect_names::searchable_effects;
 use crate::error::ApiError;
-use ddo_model::search_words::{SearchLines, SearchRank, TypedSearch};
+use ddo_model::enums::SearchedKind;
+use ddo_model::search_words::{MatchRank, SearchLines, SearchRank, SearchableText, TypedSearch};
 use rusqlite::Connection;
 use serde::{Deserialize, Deserializer, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 #[derive(Default)]
-pub(crate) struct SearchText(Option<TypedSearch>);
+pub(crate) struct SearchText {
+    typed: Option<TypedSearch>,
+    #[cfg(test)]
+    scanned: std::cell::Cell<(i64, i64)>,
+}
 
 impl SearchText {
+    #[cfg(test)]
+    pub(crate) fn texts_scanned(&self) -> (i64, i64) {
+        self.scanned.get()
+    }
+
     pub(crate) fn different_word_count(&self) -> usize {
-        self.0.as_ref().map_or(0, |typed| typed.distinct_words().len())
+        self.typed.as_ref().map_or(0, |typed| typed.distinct_words().len())
     }
 }
 
 impl<'de> Deserialize<'de> for SearchText {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        Ok(Self(TypedSearch::from_text(&String::deserialize(deserializer)?)))
+        Ok(Self {
+            typed: TypedSearch::from_text(&String::deserialize(deserializer)?),
+            #[cfg(test)]
+            scanned: Default::default(),
+        })
     }
 }
 
@@ -42,6 +56,63 @@ struct BoundMatches {
     order: SearchOrder,
 }
 
+#[derive(Default)]
+struct TextMatches {
+    ranked: BTreeMap<MatchRank, Vec<i64>>,
+    missing: HashMap<i64, u32>,
+    related: BTreeMap<SearchedKind, HashMap<i64, u32>>,
+}
+
+impl SearchText {
+    fn read_matches(
+        &self,
+        db: &Connection,
+        primary: SearchedKind,
+        related: &[SearchedKind],
+    ) -> Result<Option<TextMatches>, ApiError> {
+        let Some(typed) = &self.typed else { return Ok(None) };
+        let mut matches = TextMatches::default();
+        let all_words = u32::MAX >> (u32::BITS as usize - typed.distinct_words().len());
+        let kinds = std::iter::once(primary).chain(related.iter().copied());
+        let names = kinds.clone().map(|kind| format!("'{}'", kind.table_name())).collect::<Vec<_>>().join(",");
+        let mut statement = db.prepare_cached(&format!(
+            "SELECT owner_kind,owner_id,text FROM search_texts WHERE owner_kind IN ({names})"
+        ))?;
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            let owner = row.get_ref(0)?.as_str().map_err(anyhow::Error::from)?;
+            let id: i64 = row.get(1)?;
+            let stored = row.get_ref(2)?.as_str().map_err(anyhow::Error::from)?;
+            let kind = kinds
+                .clone()
+                .find(|kind| kind.table_name() == owner)
+                .ok_or_else(|| anyhow::anyhow!("unknown search owner {owner}"))?;
+            #[cfg(test)]
+            {
+                let (own, other) = self.scanned.get();
+                self.scanned.set(if kind == primary { (own + 1, other) } else { (own, other + 1) });
+            }
+            if kind != primary {
+                let bits = typed.given_word_bits(stored);
+                if bits != 0 {
+                    matches.related.entry(kind).or_default().insert(id, bits);
+                }
+                continue;
+            }
+            let missing = all_words & !typed.word_bits(stored);
+            if missing == 0 {
+                let rank = SearchableText::from_stored(stored)
+                    .and_then(|card| typed.card_rank(&card))
+                    .ok_or_else(|| anyhow::anyhow!("invalid search text for {owner} {id}"))?;
+                matches.ranked.entry(rank).or_default().push(id);
+            } else if !related.is_empty() {
+                matches.missing.insert(id, missing);
+            }
+        }
+        Ok(Some(matches))
+    }
+}
+
 impl WhereClause {
     pub(super) fn add_name_search(
         &mut self,
@@ -50,7 +121,7 @@ impl WhereClause {
         tables: &str,
         name_column: &str,
     ) -> Result<SearchOrder, ApiError> {
-        let Some(typed) = &search.0 else { return Ok(SearchOrder::default()) };
+        let Some(typed) = &search.typed else { return Ok(SearchOrder::default()) };
         let mut names_by_rank = BTreeMap::<SearchRank, Vec<String>>::new();
         let mut statement = db.prepare_cached(&format!("SELECT DISTINCT {name_column} FROM {tables}"))?;
         let mut rows = statement.query([])?;
@@ -69,19 +140,14 @@ impl WhereClause {
         search: &SearchText,
         id_column: &str,
     ) -> Result<SearchOrder, ApiError> {
-        let Some(typed) = &search.0 else { return Ok(SearchOrder::default()) };
-        let words = typed.distinct_words();
-        let holds_every_word = vec!["instr(lines, ?) > 0"; words.len()].join(" AND ");
-        let mut statement =
-            db.prepare_cached(&format!("SELECT item_id, lines FROM item_search_lines WHERE {holds_every_word}"))?;
-        let mut rows = statement.query(rusqlite::params_from_iter(words))?;
-        let mut ids_by_rank = BTreeMap::<SearchRank, Vec<i64>>::new();
-        while let Some(row) = rows.next()? {
-            if let Some(rank) = typed.rank(&SearchLines::from_stored(row.get(1)?)) {
-                ids_by_rank.entry(rank).or_default().push(row.get(0)?);
-            }
+        let related = [SearchedKind::Set, SearchedKind::Augment, SearchedKind::SocketOption];
+        let Some(mut matches) = search.read_matches(db, SearchedKind::Item, &related)? else {
+            return Ok(SearchOrder::default());
+        };
+        if !matches.missing.is_empty() {
+            crate::routes::v1::items::match_related_words(db, matches.missing, &matches.related, &mut matches.ranked)?;
         }
-        Ok(self.add_ranked_matches(id_column, ids_by_rank, ()).order)
+        Ok(self.add_ranked_matches(id_column, matches.ranked, ()).order)
     }
 
     pub(crate) fn add_effect_search(
@@ -90,7 +156,7 @@ impl WhereClause {
         search: &SearchText,
         id_column: &str,
     ) -> Result<EffectSearch, ApiError> {
-        let Some(typed) = &search.0 else {
+        let Some(typed) = &search.typed else {
             return Ok(EffectSearch { order: SearchOrder::default(), matched_alias_sql: "NULL".into() });
         };
         let mut ids_by_rank = BTreeMap::<SearchRank, Vec<i64>>::new();
@@ -111,7 +177,7 @@ impl WhereClause {
     fn add_ranked_matches<K: Serialize>(
         &mut self,
         key_column: &str,
-        keys_by_rank: BTreeMap<SearchRank, Vec<K>>,
+        keys_by_rank: BTreeMap<impl Ord, Vec<K>>,
         attached: impl Serialize,
     ) -> BoundMatches {
         let key_groups = keys_by_rank.into_values().collect::<Vec<_>>();

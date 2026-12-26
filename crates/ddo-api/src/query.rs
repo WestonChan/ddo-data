@@ -347,6 +347,7 @@ pub(crate) trait QueryParameters: DeserializeOwned {
 const REPEATED_VALUE_SEPARATOR: char = '\u{1F}';
 const REPEATED_VALUE_LIMIT: usize = 100;
 const SEARCH_WORD_LIMIT: usize = 20;
+const _: () = assert!(SEARCH_WORD_LIMIT <= u32::BITS as usize);
 
 impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
     type Rejection = ApiError;

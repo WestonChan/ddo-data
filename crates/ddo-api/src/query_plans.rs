@@ -258,7 +258,7 @@ fn typed_texts() -> [String; 3] {
 }
 
 #[tokio::test]
-async fn an_item_search_reads_the_stored_lines_once_whatever_is_typed() {
+async fn an_item_search_reads_the_stored_texts_once_whatever_is_typed() {
     static STATEMENTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
     let fixture = ServedFixture::build();
     trace(&fixture.state, TraceEventCodes::SQLITE_TRACE_STMT, |event| {
@@ -272,9 +272,9 @@ async fn an_item_search_reads_the_stored_lines_once_whatever_is_typed() {
         crate::request_paths::json_response(&router, &item_list_path(&[("q", &typed)])).await.unwrap();
         let statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
         let reads = statements.iter().map(|sql| relations_read(&fixture.db, sql)).collect::<Vec<_>>();
-        let line_reads = reads.iter().filter(|relations| relations.contains("item_search_lines")).collect::<Vec<_>>();
-        assert_eq!(line_reads, [&BTreeSet::from(["item_search_lines".to_string()])], "{} letters", typed.len());
-        assert_eq!(statements.len(), 3, "the lines, the count and the page: {statements:#?}");
+        let line_reads = reads.iter().filter(|relations| relations.contains("search_texts")).collect::<Vec<_>>();
+        assert_eq!(line_reads, [&BTreeSet::from(["search_texts".to_string()])], "{} letters", typed.len());
+        assert!(statements.len() <= 6, "{statements:#?}");
     }
 }
 
@@ -360,11 +360,18 @@ async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
     const GROWTH: i64 = 8;
     let (fixture, grown_fixture) = (ServedFixture::build(), ServedFixture::build());
     copy_every_item(&grown_fixture.db, GROWTH);
-    let item_search_line_counts = [&fixture, &grown_fixture].map(|served| {
-        let count_sql = "SELECT COUNT(*) FROM item_search_lines";
-        served.db.query_row(count_sql, [], |row| row.get::<_, i64>(0)).unwrap()
-    });
-    assert_eq!(item_search_line_counts[1], item_search_line_counts[0] * GROWTH);
+    for served in [&fixture, &grown_fixture] {
+        let owners = |kind: &str| {
+            served.db.query_row(&format!("SELECT COUNT(*) FROM {kind}"), [], |row| row.get::<_, i64>(0)).unwrap()
+        };
+        let items = owners("items");
+        let choices = owners("augments") + owners("socket_options") + owners("set_bonuses");
+        for typed in typed_texts() {
+            let search: crate::db::SearchText = serde_json::from_value(serde_json::json!(typed)).unwrap();
+            let _order = crate::db::WhereClause::default().add_item_search(&served.db, &search, "i.id").unwrap();
+            assert_eq!(search.texts_scanned(), (items, choices));
+        }
+    }
     let most_carried_effect: String = fixture
         .db
         .query_row(
