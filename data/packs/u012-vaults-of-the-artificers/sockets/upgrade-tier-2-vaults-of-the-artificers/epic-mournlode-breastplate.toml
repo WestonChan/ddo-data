@@ -15,6 +15,9 @@ bonus_type = "Enhancement"
 effect = "Enhancement Bonus"
 value = 6
 
+[[option.effect]]
+effect = "Undead Guard +5"
+
 [[option.grant]]
 slot = "colorless"
 
@@ -33,3 +36,8 @@ reason = "The game prints +6 Enhancement Bonus, with one sentence for armor and 
 url = "https://ddowiki.com/page/Item:Epic_Mournlode_Fullplate"
 read = "2026-12-25"
 qualifier = 'option "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot", Armor Class / Enhancement'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Mournlode_Fullplate"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Mournlode_Fullplate_%28tier_2%29.png: +6 Enhancement Bonus and Undead Guard +5. In place of +5 Enhancement Bonus and Undead Guard +4. The typed tier 2 list gives Undead Guard +4 twice, a typo."

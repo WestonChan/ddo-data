@@ -12,5 +12,28 @@ wielder and dealing 25 to 45 damage to the target. Creatures with the Fire
 trait take double this damage instead."""
 min_level = 20
 
+[[option.effect]]
+effect = "Lifedrinker"
+
 [[option.grant]]
 slot = "purple"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Calomel_Rapier"
+read = "2026-12-25"
+note = "The page types Lifedrinker; no upgraded item is pictured. Lifedrinker is pictured on https://images.ddowiki.com/Epic_Crocodile_Maw.png."
+
+[[verification_request]]
+question = "Does a ranged Epic Calomel weapon print Lifedrinker or Lifedrinker Guard at tier 3?"
+assumed = "Lifedrinker, as the melee weapons print."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The page types Lifedrinker for every Epic Calomel weapon, melee and ranged. The line is pictured on another weapon only (https://images.ddowiki.com/Epic_Crocodile_Maw.png)."
+url = "https://ddowiki.com/page/Item:Epic_Calomel_Rapier"
+read = "2026-12-25"
+
+[[verification_request.source]]
+says = "The system page notes that tier 3 ranged Calomel weapons have Lifedrinker Guard instead of Lifedrinker. No page or picture shows a Lifedrinker Guard."
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
+read = "2026-12-25"

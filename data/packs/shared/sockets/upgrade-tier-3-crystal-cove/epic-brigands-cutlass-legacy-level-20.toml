@@ -11,6 +11,9 @@ Adds a Red augment slot to this item"""
 icon = "Upgrade"
 min_level = 20
 
+[[option.effect]]
+effect = "Absolute Chaos"
+
 [[option.grant]]
 slot = "red"
 
@@ -26,3 +29,8 @@ targets = ["All"]
 [[option.modifier.requirement]]
 items = ["Non-Chaotic"]
 req_type = "EnemyType"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_20)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Brigand%27s_Cutlass_%28level_20%29%28tier_3%29.png: Absolute Chaos."

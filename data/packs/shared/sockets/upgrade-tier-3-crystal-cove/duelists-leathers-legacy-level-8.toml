@@ -9,3 +9,12 @@ its type. A suit of armor that has this property has a maximum Dexterity bonus
 4 higher than normal, and its armor check penalty is reduced by 4."""
 icon = "Upgrade"
 min_level = 8
+
+[[option.effect]]
+bonus_type = "Stacking"
+effect = "Superior Nimbleness"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Duelist's_Leathers_(legacy)_(level_8)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Duelist%27s_Leathers_%28level_8%29%28tier_3%29.png: Superior Nimbleness. In place of Greater Nimbleness."

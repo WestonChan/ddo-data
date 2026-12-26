@@ -6,7 +6,6 @@ name = "Resonance +79, Sonic Lore +12% and Sonic Guard +3"
 description = """
 Resonance +79: Passive: +79 Equipment bonus to Sonic Spell Power.
 Sonic Lore +12: Passive: Your Sonic spells gain a 12% Equipment bonus to their chance to critical hit.
-Sonic Guard +3: Chance to deal 3d8 Sonic damage when hit.
 Adds a Green augment slot."""
 min_level = 7
 
@@ -38,3 +37,16 @@ bonus_type = "Equipment"
 effect = "Sonic Spell Lore"
 effect_type = "SpellLore"
 targets = ["Sonic"]
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
+Resonance +79: Passive: +79 Equipment bonus to Sonic Spell Power.
+Sonic Lore +12: Passive: Your Sonic spells gain a 12% Equipment bonus to their chance to critical hit.
+Sonic Guard +3: Chance to deal 3d8 Sonic damage when hit.
+Adds a Green augment slot."""
+reason = "Sonic Guard +3 came at tier 2 and stays: the screenshots of both tiers print it. The tier 3 one is https://images.ddowiki.com/Blasting_Chime_%28level_7%29%28tier_3%29.png."
+url = "https://ddowiki.com/page/Item:Blasting_Chime_(Level_7)"
+read = "2026-12-25"
+qualifier = 'option "Resonance +79, Sonic Lore +12% and Sonic Guard +3"'
