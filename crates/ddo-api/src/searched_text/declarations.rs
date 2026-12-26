@@ -155,12 +155,16 @@ const PRICE: Fields = &[
     (&["quantity"], Omit(CountOnly)),
     (&["kind"], Omit(RecordKeeping)),
 ];
-const COST: Fields = &[
-    (&["name"], Text(Details)),
-    (&["id", "slug"], Omit(Address)),
-    (&["quantity"], Omit(CountOnly)),
-    (&["kind", "tier"], Omit(RecordKeeping)),
-];
+const fn cost_fields(section: Section) -> [Entry; 5] {
+    [
+        (&["name"], Text(section)),
+        (&["id", "slug"], Omit(Address)),
+        (&["quantity"], Omit(CountOnly)),
+        (&["kind"], Omit(RecordKeeping)),
+        (&["tier"], Omit(RecordKeeping)),
+    ]
+}
+const COST: Fields = &cost_fields(Details);
 const RECIPE: Fields = &[
     (&["system", "recipe_group", "option"], Text(Details)),
     (&["cost"], Children(COST)),
@@ -382,7 +386,7 @@ const SOCKET_OPTION: Fields = &[
             (&["cost"], Children(COST)),
             (&["system", "option", "recipe_group", "tier"], Omit(AboutAnotherThing)),
             (&["consumed_outputs"], Omit(CountOnly)),
-            (&["upgrades_items"], OmitChildren(Repeats, REFERENCE)),
+            (&["upgrades_items"], Children(MEMBER)),
         ]),
     ),
     (
@@ -615,7 +619,7 @@ const SYSTEM_RECIPE: Fields = &[
     (&["option", "yields_ingredient", "slot", "grants_slot"], Text(Members)),
     (&["recipe_group"], Omit(Repeats)),
     (&["note", "tier"], Text(Details)),
-    (&["cost"], OmitChildren(Repeats, COST)),
+    (&["cost"], Children(&cost_fields(Members))),
     (&["consumed_outputs"], Omit(CountOnly)),
     (&["unlocks"], Children(UNLOCK)),
     (&["items", "upgrades_items"], Children(MEMBER)),
