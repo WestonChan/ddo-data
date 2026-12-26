@@ -11,13 +11,9 @@ min_level = 4
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Sneak Attack Hit"
+effect = "Sneak Attack Bonus"
 value = 1
-
-[[option.effect]]
-bonus_type = "Enhancement"
-effect = "Sneak Attack Damage"
-value = 2
+value2 = 2
 
 [[option.modifier]]
 amount_type = "Simple"
@@ -32,3 +28,8 @@ amounts = [2]
 bonus_type = "Enhancement"
 effect = "Sneak Attack Damage"
 effect_type = "SneakAttackDamage"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Brawling_Gloves_(legacy)_(level_4)"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Brawling_Gloves_%28Level_4%29_%28Tier_2%29.png: Sneak Attack Bonus +1, +2 to damage. It prints no bonus type; the typed text says Enhancement."

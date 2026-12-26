@@ -35,6 +35,15 @@ name = "Constitution Poison, Virulent"
 name = "Sneak Attack Bonus"
 bonus_type = "Insight"
 value = 3
+value2 = 5
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value2"
+reason = "The in-game screenshot https://images.ddowiki.com/Slaver%27s_Hand_Crossbow.png prints +3 to the attack and +5 to the damage; his file has no second amount."
+url = "https://ddowiki.com/page/Item:Slaver's_Hand_Crossbow"
+read = "2026-12-25"
+qualifier = 'effect "Sneak Attack Bonus"'
 
 [[source]]
 chest = "<sup>1</sup>end chest"

@@ -179,7 +179,6 @@ pub const STATS: &[Stat] = &[
     Stat { id: 207, name: "Sneak Attack Hit", category: StatCategory::Martial },
     Stat { id: 209, name: "Spell DCs", category: StatCategory::Magical },
     Stat { id: 212, name: "Universal Spell Critical Damage", category: StatCategory::Magical },
-    Stat { id: 213, name: "Sneak Attack", category: StatCategory::Martial },
     Stat { id: 216, name: "Poison Spell Lore", category: StatCategory::Magical },
     Stat { id: 217, name: "Poison Absorption", category: StatCategory::Defensive },
     Stat { id: 218, name: "Chaos Spell Power", category: StatCategory::Magical },

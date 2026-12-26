@@ -773,6 +773,10 @@ fn a_corrected_upgrade_grants_the_amounts_and_types_of_its_page() {
         ),
         ("upgrade-tier-2-crystal-cove-epic-ratkiller-legacy-level-20", &[("Stun DC", "Enhancement", 10)]),
         (
+            "upgrade-tier-2-crystal-cove-brawling-gloves-legacy-level-12",
+            &[("Sneak Attack Damage", "Enhancement", 5), ("Sneak Attack Hit", "Enhancement", 3)],
+        ),
+        (
             "upgrade-tier-3-crystal-cove-epic-brawling-gloves-legacy-level-24",
             &[("Sneak Attack Damage", "Enhancement", 8), ("Sneak Attack Hit", "Enhancement", 5)],
         ),
@@ -870,6 +874,14 @@ fn an_upgrade_prints_the_enchantment_and_not_the_stat_behind_it() {
         (
             "crafting-attuned-by-heroism-tier-2-stormreaver-stormreavers-tablecloth",
             &[("Spell Penetration III", Some("Equipment"), Some(3))],
+        ),
+        (
+            "upgrade-tier-2-crystal-cove-brawling-gloves-legacy-level-12",
+            &[("Sneak Attack Bonus", Some("Enhancement"), Some(3))],
+        ),
+        (
+            "crafting-upgradeable-item-stormreaver-treason",
+            &[("Sneak Attack Bonus", Some("Enhancement"), Some(4)), ("Armor-Piercing", Some("Enhancement"), Some(15))],
         ),
         (
             "crafting-attuned-by-heroism-tier-2-stormreaver-rebellion",
