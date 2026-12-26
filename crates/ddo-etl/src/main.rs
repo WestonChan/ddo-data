@@ -1,6 +1,6 @@
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use rusqlite::Connection;
+use rusqlite::{Connection, OpenFlags};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -64,6 +64,11 @@ enum CliCommand {
     },
 }
 
+fn read_only_database(path: &Path) -> Result<Connection> {
+    Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .with_context(|| format!("opening {}", path.display()))
+}
+
 fn replace_database(pending_database: &Path, database_path: &Path) -> Result<()> {
     let build_dir = pending_database.parent().context("pending database has no parent")?;
     let mut displaced_files = Vec::new();
@@ -119,8 +124,8 @@ fn main() -> Result<ExitCode> {
             println!("{report}");
             println!("dataset written to {}", database_path.display());
         }
-        CliCommand::Export { db: baseline_db, out: data_dir } => {
-            let db = Connection::open(&baseline_db)?;
+        CliCommand::Export { db: database_path, out: data_dir } => {
+            let db = read_only_database(&database_path)?;
             let report = ddo_etl::tree::export_database(&db, &data_dir)?;
             println!("{report}");
             anyhow::ensure!(report.icon_actions.is_empty(), "export has HARD image layout failures");
@@ -131,8 +136,12 @@ fn main() -> Result<ExitCode> {
             println!("{report:#?}");
         }
         CliCommand::Diff { db: built_db_path, legacy: legacy_db_path, verbose: lists_every_name } => {
-            let built_db = Connection::open(&built_db_path)?;
-            let legacy_db = Connection::open(&legacy_db_path)?;
+            let (built_db, legacy_db) = match (read_only_database(&built_db_path), read_only_database(&legacy_db_path))
+            {
+                (Ok(built), Ok(legacy)) => (built, legacy),
+                (Err(built), Err(legacy)) => anyhow::bail!("2 database open failures:\n{built:#}\n{legacy:#}"),
+                (Err(error), _) | (_, Err(error)) => return Err(error),
+            };
             let coverage = ddo_etl::diff::item_coverage(&built_db, &legacy_db)?;
             println!(
                 "matched {}  only in new {}  only in legacy {}  excluded by design {}  coverage {:.1}%",
