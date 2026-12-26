@@ -1,5 +1,11 @@
 # V9 data files served changes
 
+## Sapphire of Negative Amplification (2026-12-26)
+
+The augment now uses its in-game name, **Sapphire of Negative Amplification**, and the slug `sapphire-of-negative-amplification`. The old slug `sapphire-of-negative-healing-amplification` redirects for a year.
+
+No schema or response shape change.
+
 ## Nine items follow what they drop with (2026-12-25)
 
 WestonChan/ddo-data#179. 80 wiki pages of items that can be upgraded were compared with what we serve.
