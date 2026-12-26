@@ -1,0 +1,8 @@
+name = "DR 5/Chaotic"
+description_template = "Reduces physical damage by 5, except from Chaotic attacks."
+verbose_name_template = "DR 5/Chaotic"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Cavalry_Plate_(legacy)_(level_20)"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Cavalry_Plate_%28level_20%29%28tier_3%29.png: DR 5/Chaotic in place of DR 3/Chaotic."

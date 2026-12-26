@@ -14,6 +14,9 @@ bonus_type = "Enhancement"
 effect = "Enhancement Bonus"
 value = 6
 
+[[option.effect]]
+effect = "Dragon Bane 5"
+
 [[option.grant]]
 slot = "colorless"
 
@@ -35,3 +38,8 @@ targets = ["All"]
 [[option.modifier.requirement]]
 items = ["Dragon"]
 req_type = "EnemyType"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Calomel_Rapier"
+read = "2026-12-25"
+note = "The page types +6 Enhancement Bonus and Dragon Bane 5; no upgraded item is pictured. +6 Enhancement Bonus is pictured on https://images.ddowiki.com/Epic_Crocodile_Maw.png. In place of +5 Enhancement Bonus and Dragon Bane 4."

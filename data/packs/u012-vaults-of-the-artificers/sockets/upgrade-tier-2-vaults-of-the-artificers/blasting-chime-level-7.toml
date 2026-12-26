@@ -19,6 +19,9 @@ bonus_type = "Equipment"
 effect = "Sonic Spell Lore"
 value = 11
 
+[[option.effect]]
+effect = "Sonic Guard +3"
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [74]

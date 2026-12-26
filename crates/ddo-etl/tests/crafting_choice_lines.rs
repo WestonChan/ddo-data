@@ -144,6 +144,62 @@ fn an_armor_or_shield_choice_gives_its_enhancement_bonus() {
 }
 
 #[test]
+fn a_vaults_or_crystal_cove_upgrade_gives_the_enchantments_it_prints() {
+    assert_choice_lines(&[
+        ("upgrade-tier-3-crystal-cove-brigands-cutlass-legacy-level-12", &[("True Chaos", None, None)]),
+        ("upgrade-tier-3-crystal-cove-epic-brigands-cutlass-level-24-pre-u39", &[("Absolute Chaos", None, None)]),
+        (
+            "upgrade-tier-2-crystal-cove-epic-brigands-cutlass-legacy-level-20",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(6)), ("Incite", Some("Enhancement"), Some(20))],
+        ),
+        (
+            "upgrade-tier-2-crystal-cove-epic-cavalry-plate-legacy-level-24",
+            &[
+                ("Enhancement Bonus", Some("Enhancement"), Some(7)),
+                ("DR 14/Chaotic", None, None),
+                ("False Life", Some("Enhancement"), Some(40)),
+            ],
+        ),
+        ("upgrade-tier-3-crystal-cove-epic-cavalry-plate-legacy-level-20", &[("DR 5/Chaotic", None, None)]),
+        (
+            "upgrade-tier-3-crystal-cove-cutthroats-smallblade-legacy-level-16",
+            &[("Corrosive Salt", None, None), ("Doublestrike", Some("Enhancement"), Some(6))],
+        ),
+        (
+            "upgrade-tier-2-crystal-cove-epic-duelists-leathers-legacy-level-20",
+            &[("Epic Nimbleness", Some("Stacking"), None)],
+        ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-blasting-chime-level-11",
+            &[
+                ("Sonic Spell Power", Some("Equipment"), Some(94)),
+                ("Sonic Spell Lore", Some("Equipment"), Some(14)),
+                ("Sonic Guard +4", None, None),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-calomel-banded-heavy-repeater",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(6)), ("Dragon Bane 5", None, None)],
+        ),
+        ("upgrade-tier-3-vaults-of-the-artificers-epic-calomel-banded-heavy-repeater", &[("Lifedrinker", None, None)]),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-mournlode-breastplate-level-8",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(3)), ("Undead Guard +3", None, None)],
+        ),
+        ("upgrade-tier-3-vaults-of-the-artificers-mournlode-breastplate-level-12", &[("Undead Guard +4", None, None)]),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-mournlode-breastplate",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(6)), ("Undead Guard +5", None, None)],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-mournlode-greataxe-level-8",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(3)), ("Undead Bane 3", None, None)],
+        ),
+        ("upgrade-tier-3-vaults-of-the-artificers-epic-mournlode-greataxe", &[("Blinding Flash", None, None)]),
+    ]);
+}
+
+#[test]
 fn a_choice_grants_the_bonuses_its_source_gives() {
     let choices = authored_choices();
     let expected_bonuses: &[(&str, &[ExpectedBonus])] = &[
