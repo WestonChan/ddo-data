@@ -16,7 +16,7 @@ fn bytes_by_relative_path(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
         .collect()
 }
 
-fn assert_failed_export_preserves_files(db: &Connection) {
+fn assert_failed_export_preserves_files(db: &Connection, expected_error: &str) {
     let output = tempfile::tempdir().unwrap();
     let root = output.path();
     for (relative, contents) in [
@@ -35,6 +35,7 @@ fn assert_failed_export_preserves_files(db: &Connection) {
     std::fs::copy(fixture::input_file(&fixtures, "AugmentImages/Lamordia.png"), root.join("icons/keep.png")).unwrap();
     let before = bytes_by_relative_path(root);
     let error = ddo_etl::tree::export_database(db, root).unwrap_err();
+    assert!(format!("{error:#}").contains(expected_error), "expected {expected_error:?}, got {error:#}");
     let after = bytes_by_relative_path(root);
     let changed: Vec<_> = before.keys().filter(|path| after.get(*path) != before.get(*path)).collect();
     assert!(changed.is_empty(), "export changed {changed:?} before failing: {error:#}");
@@ -45,12 +46,15 @@ fn assert_failed_export_preserves_files(db: &Connection) {
 fn export_from_an_unfinished_database_preserves_every_file() {
     let db = Connection::open_in_memory().unwrap();
     db.execute_batch(ddo_model::ddl()).unwrap();
-    assert_failed_export_preserves_files(&db);
+    assert_failed_export_preserves_files(
+        &db,
+        "export requires a dataset version from a completed build: Query returned no rows",
+    );
 }
 
 #[test]
 fn export_preserves_every_file_when_a_late_query_fails() {
     let db = fixture::database(|_| {});
     db.execute_batch("ALTER TABLE crafting_stations RENAME COLUMN place TO missing_place").unwrap();
-    assert_failed_export_preserves_files(&db);
+    assert_failed_export_preserves_files(&db, "no such column: place");
 }

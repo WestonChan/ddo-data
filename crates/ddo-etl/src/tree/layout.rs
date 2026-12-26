@@ -836,12 +836,15 @@ pub(super) fn obsolete_export_paths(
         let path = entry.path();
         let relative = path.strip_prefix(root)?;
         let parent = relative.parent().context("export path has no parent")?;
-        let generated = schemas::GENERATED_FOLDERS.iter().any(|folder| parent == Path::new(folder));
-        let authored = relative.extension().is_some_and(|extension| extension == "toml")
+        let is_generated = schemas::GENERATED_FOLDERS.iter().any(|folder| parent == Path::new(folder));
+        let is_authored = relative.extension().is_some_and(|extension| extension == "toml")
             && !schemas::in_generated_folder(relative);
         if entry.file_type().is_dir() && !retained_folders.contains(relative) {
             obsolete.folders.push(path.to_owned());
-        } else if entry.file_type().is_file() && (authored || generated) && !contents_by_path.contains_key(relative) {
+        } else if entry.file_type().is_file()
+            && (is_authored || is_generated)
+            && !contents_by_path.contains_key(relative)
+        {
             obsolete.files.push(path.to_owned());
         } else {
             retained_folders.insert(parent.to_owned());
