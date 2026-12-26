@@ -2,10 +2,10 @@ label = "upgrade: tier 2 (crystal cove)"
 name = "Epic Brigand's Cutlass (level 20)(pre-U39)"
 
 [[option]]
-name = "+6 Enhancement Bonus and Incite 30"
+name = "+6 Enhancement Bonus and Incite 20"
 description = """
 +6 Enhancement Bonus: +6 enhancement bonus to attack and damage rolls.
-Incite +30: +30% Enhancement bonus to increased threat generation from melee damage"""
+Incite +20: +20% Enhancement bonus to increased threat generation from melee damage"""
 icon = "Upgrade"
 min_level = 20
 
@@ -31,3 +31,28 @@ amounts = [20]
 bonus_type = "Enhancement"
 effect = "Melee Threat Generation"
 effect_type = "ThreatBonusMelee"
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
++6 Enhancement Bonus: +6 enhancement bonus to attack and damage rolls.
+Incite +30: +30% Enhancement bonus to increased threat generation from melee damage"""
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Brigand%27s_Cutlass_%28level_20%29%28tier_2%29.png prints Incite +20%, as his bonus says."
+url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_20)"
+read = "2026-12-25"
+qualifier = 'option "+6 Enhancement Bonus and Incite 20"'
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "+6 Enhancement Bonus and Incite 30"
+reason = "The name says Incite 30; the upgraded screenshot prints Incite +20%, as his bonus says."
+url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_20)"
+read = "2026-12-25"
+qualifier = 'option "+6 Enhancement Bonus and Incite 20"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_20)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Brigand%27s_Cutlass_%28level_20%29%28tier_2%29.png: +6 Enhancement Bonus and Incite +20%. In place of +5 Enhancement Bonus and Incite +15%. The page of the legacy item covers the item from before Update 39 too: its address leads there."

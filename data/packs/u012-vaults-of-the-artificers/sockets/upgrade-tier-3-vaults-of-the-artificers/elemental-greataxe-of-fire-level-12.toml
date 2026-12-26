@@ -2,16 +2,16 @@ label = "upgrade: tier 3 (vaults of the artificers)"
 name = "Elemental Greataxe of Fire (level 12)"
 
 [[option]]
-name = "Adds a Purple augment slot and Cold Resistance 26"
+name = "Adds a Purple augment slot and Cold Resistance 29"
 description = """
 Adds a Purple augment slot to this item
-Cold Resistance +26: Passive: +26 Enhancement bonus to your Cold Resistance."""
+Cold Resistance +29: Passive: +29 Enhancement bonus to your Cold Resistance."""
 min_level = 12
 
 [[option.effect]]
 bonus_type = "Enhancement"
 effect = "Cold Resistance"
-value = 22
+value = 29
 
 [[option.grant]]
 slot = "purple"
@@ -23,3 +23,37 @@ bonus_type = "Enhancement"
 effect = "Cold Resistance"
 effect_type = "EnergyResistance"
 targets = ["Cold"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "value"
+upstream = 22
+reason = "The page and the system table type Cold Resistance +29 for tier 3. His bonus says 22, the tier 3 amount of level 8, and his text 26, the tier 2 amount."
+url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
+read = "2026-12-25"
+qualifier = 'option "Adds a Purple augment slot and Cold Resistance 29", Cold Resistance / Enhancement'
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
+Adds a Purple augment slot to this item
+Cold Resistance +26: Passive: +26 Enhancement bonus to your Cold Resistance."""
+reason = "The page types +29."
+url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
+read = "2026-12-25"
+qualifier = 'option "Adds a Purple augment slot and Cold Resistance 29"'
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "Adds a Purple augment slot and Cold Resistance 26"
+reason = "The name says 26; the page types +29."
+url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
+read = "2026-12-25"
+qualifier = 'option "Adds a Purple augment slot and Cold Resistance 29"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
+read = "2026-12-25"
+note = "The page types Cold Resistance +29; no upgraded item is pictured."

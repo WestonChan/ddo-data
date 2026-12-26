@@ -25,7 +25,7 @@ value = 20
 [[option.effect]]
 bonus_type = "Enhancement"
 effect = "Use Magic Device"
-value = 3
+value = 4
 
 [[option.grant]]
 slot = "green"
@@ -54,3 +54,17 @@ bonus_type = "Enhancement"
 effect = "Use Magic Device"
 effect_type = "SkillBonus"
 targets = ["Use Magic Device"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "value"
+upstream = 3
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Treasure_Hunter%27s_Spyglass_%28level_24%29%28tier_3%29.png prints Enhanced Use Magic Device +4, as his own name and text for this choice do."
+url = "https://ddowiki.com/page/Item:Epic_Treasure_Hunter's_Spyglass_(legacy)_(level_24)"
+read = "2026-12-26"
+qualifier = 'option "Insightful Intelligence +3, open Lock +20, Enhanced UMD +4 and a Green Augment Slot", Use Magic Device / Enhancement'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Treasure_Hunter's_Spyglass_(legacy)_(level_24)"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Treasure_Hunter%27s_Spyglass_%28level_24%29%28tier_3%29.png: Insightful Intelligence +3, Open Lock +20, Enhanced Use Magic Device +4 and a Green slot."

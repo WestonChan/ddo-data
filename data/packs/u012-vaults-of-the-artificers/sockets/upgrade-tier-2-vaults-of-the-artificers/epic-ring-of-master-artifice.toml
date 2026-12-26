@@ -13,7 +13,7 @@ icon = "Upgrade"
 min_level = 20
 
 [[option.effect]]
-bonus_type = "Equipment"
+bonus_type = "Enhancement"
 effect = "Spell Points"
 value = 206
 
@@ -52,3 +52,17 @@ bonus_type = "Equipment"
 effect = "Repair Spell Lore"
 effect_type = "SpellLore"
 targets = ["Repair"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "bonus_type"
+upstream = "Equipment"
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_Master_Artifice_%28Tier_2%29.png prints Wizardry as an Enhancement bonus, as his own text does."
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_Master_Artifice"
+read = "2026-12-25"
+qualifier = 'option "Wizardry 206, Reconstruction 116, Repair Lore 17% and a Colorless augment slot", Spell Points / Equipment'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_Master_Artifice"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_Master_Artifice_%28Tier_2%29.png: Wizardry +206, Reconstruction +116 and Repair Lore +17%."

@@ -46,7 +46,7 @@ upstream = "upgrade: tier 2"
 reason = "This socket belongs to Vaults of the Artificers; the shared upstream label does not identify its system."
 url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
 read = "2026-11-04"
-qualifier = 'option "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"'
+qualifier = 'option "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"
