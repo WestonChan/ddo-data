@@ -7,8 +7,18 @@ description = "+8 Enhancement Bonus: +8 enhancement bonus to attack and damage r
 icon = "Heroism"
 min_level = 25
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 8
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [8]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Flawless_Black_Dragonhide_Armor"
+read = "2026-12-25"
+note = "The page types +8 Enhancement Bonus in place of +7. The screenshot https://images.ddowiki.com/Flawless_Black_Dragonhide_Armor.png of the armor before the pick prints +7 with the sentence that names Armor Class for armor and shields; the typed tooltip of +8 copies the weapon half."
