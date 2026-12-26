@@ -31,7 +31,7 @@ pub(super) enum Rule {
     Template,
     DropWithoutSources,
     Children(Fields),
-    Enchantment(Fields),
+    Enchantment(Section, Fields),
     Omit(LeftOut),
     Member(LeftOut, Fields),
     OmitChildren(LeftOut, Fields),
@@ -46,7 +46,7 @@ impl Rule {
     }
     pub(super) fn children(self) -> Option<Fields> {
         match self {
-            Member(_, fields) | Children(fields) | Enchantment(fields) | OmitChildren(_, fields) => Some(fields),
+            Member(_, fields) | Children(fields) | Enchantment(_, fields) | OmitChildren(_, fields) => Some(fields),
             _ => None,
         }
     }
@@ -201,7 +201,7 @@ const ITEM: Fields = &[
     (&["name"], Name),
     (&["id", "slug", "wiki_url", "icon"], Omit(Address)),
     (&["slot", "category", "item_type"], Text(Sought)),
-    (&["effects"], Enchantment(EFFECT)),
+    (&["effects"], Enchantment(Gives, EFFECT)),
     (&["sets"], Children(&[(&["id", "slug", "icon"], Omit(Address)), (&["name"], Text(Gives))])),
     (&["set"], OmitChildren(Repeats, &[(&["id", "slug", "icon"], Omit(Address)), (&["name"], Omit(Repeats))])),
     (&["set_name"], Omit(Repeats)),
@@ -304,7 +304,7 @@ const ITEM: Fields = &[
 const AUGMENT: Fields = &[
     (&["name"], Name),
     (&["id", "slug", "icon"], Omit(Address)),
-    (&["effects"], Enchantment(EFFECT)),
+    (&["effects"], Enchantment(Gives, EFFECT)),
     (&["effect_description", "set_bonus"], Text(Gives)),
     (&["slots"], Text(Sought)),
     (&["description", "family", "weapon_class"], Text(Details)),
@@ -340,7 +340,7 @@ const SET: Fields = &[
         &["tiers"],
         Children(&[
             (&["equipped_count"], Figure("equipped count")),
-            (&["effects"], Enchantment(EFFECT)),
+            (&["effects"], Enchantment(Gives, EFFECT)),
             (&["modifiers"], Children(MODIFIER)),
         ]),
     ),
@@ -376,7 +376,7 @@ const SOCKET_OPTION: Fields = &[
     (&["name"], Name),
     (&["icon"], Omit(Address)),
     (&["description"], Text(Gives)),
-    (&["effects"], Enchantment(EFFECT)),
+    (&["effects"], Enchantment(Gives, EFFECT)),
     (&["sets"], Children(GIVEN_SET)),
     (&["min_level"], Figure("minimum level")),
     (&["modifiers"], Children(MODIFIER)),
@@ -636,14 +636,14 @@ const SYSTEM_RECIPE: Fields = &[
     (&["grants_sockets"], Children(SOCKET)),
 ];
 static GROUP_EFFECT: ExtendedFields =
-    std::sync::LazyLock::new(|| [EFFECT, &[(&["equipment_slot"], Omit(TwoStepsAway))]].concat());
+    std::sync::LazyLock::new(|| [EFFECT, &[(&["equipment_slot"], Omit(AboutAnotherThing))]].concat());
 static RECIPE_GROUP: ExtendedFields = std::sync::LazyLock::new(|| {
     vec![
         (&["name"], Text(Details)),
         (&["is_random"], Flag(Details, "random")),
         (&["consumed_outputs"], Omit(CountOnly)),
         (&["modifiers"], Children(MODIFIER)),
-        (&["effects"], OmitChildren(TwoStepsAway, &GROUP_EFFECT)),
+        (&["effects"], Enchantment(Members, &GROUP_EFFECT)),
         (&["socket"], Children(SOCKET)),
     ]
 });
