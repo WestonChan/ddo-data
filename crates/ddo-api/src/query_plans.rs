@@ -380,12 +380,12 @@ fn copy_every_item(db: &Connection, copies: i64) {
     ddo_etl::tree::rederive_data_build_tables(db).unwrap();
 }
 
-async fn steps_to_serve(
+async fn steps_to_serve<T: Default>(
     served: &ServedFixture,
     path: &str,
-    counted_steps: &Mutex<i64>,
+    counted_steps: &Mutex<T>,
     recorder: fn(TraceEvent<'_>),
-) -> i64 {
+) -> T {
     let state = crate::AppState::open(served.state.db_path()).unwrap();
     trace(&state, TraceEventCodes::SQLITE_TRACE_PROFILE, recorder).await;
     crate::request_paths::json_response(&crate::app(state), path).await.unwrap();
@@ -394,7 +394,7 @@ async fn steps_to_serve(
 
 #[tokio::test]
 async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
-    static STEPS: Mutex<i64> = Mutex::new(0);
+    static STEPS: Mutex<BTreeMap<String, i64>> = Mutex::new(BTreeMap::new());
     const GROWTH: i64 = 8;
     let (fixture, grown_fixture) = (ServedFixture::build(), ServedFixture::build());
     copy_every_item(&grown_fixture.db, GROWTH);
@@ -427,9 +427,10 @@ async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
                 .map(|switches| item_list_path(&[&[("bonus", bonus), ("limit", "1")], &switches[..]].concat())),
         );
     }
+    let mut searches = Vec::new();
     for typed in typed_texts() {
         for sort in [&[][..], &[("sort", "-minimum_level")]] {
-            paths.push(item_list_path(&[&[("q", typed.as_str()), ("limit", "1")], sort].concat()));
+            searches.push(item_list_path(&[&[("q", typed.as_str()), ("limit", "1")], sort].concat()));
         }
     }
     let mut disproportionate = Vec::new();
@@ -437,19 +438,29 @@ async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
         for served in [&fixture, &grown_fixture] {
             served.db.execute_batch(statistics).unwrap();
         }
-        for path in &paths {
-            let mut steps = Vec::new();
-            for served in [&fixture, &grown_fixture] {
-                let served_steps = steps_to_serve(served, path, &STEPS, |event| {
+        for path in paths.iter().chain(&searches) {
+            let measure = |served| {
+                steps_to_serve(served, path, &STEPS, |event| {
                     if let TraceEvent::Profile(statement, _) = event {
-                        *STEPS.lock().unwrap() += i64::from(statement.get_status(StatementStatus::VmStep));
+                        let steps = i64::from(statement.get_status(StatementStatus::VmStep));
+                        *STEPS.lock().unwrap().entry(statement.sql().into_owned()).or_default() += steps;
                     }
-                });
-                steps.push(served_steps.await);
-            }
-            if steps[1] > steps[0] * GROWTH {
-                let shown_path = path.chars().take(100).collect::<String>();
-                disproportionate.push(format!("{statistics} {shown_path}: {} steps became {}", steps[0], steps[1]));
+                })
+            };
+            let base = measure(&fixture).await;
+            let grown = measure(&grown_fixture).await;
+            let mut check = |statement: &str, before: i64, after: i64| {
+                if after > before * GROWTH {
+                    let shown_path = path.chars().take(100).collect::<String>();
+                    disproportionate
+                        .push(format!("{statistics} {shown_path}: {before} steps became {after} for {statement}"));
+                }
+            };
+            check("all statements", base.values().sum(), grown.values().sum());
+            if searches.contains(path) {
+                for (sql, after) in grown {
+                    check(&sql, base.get(&sql).copied().unwrap_or_default(), after);
+                }
             }
         }
     }
