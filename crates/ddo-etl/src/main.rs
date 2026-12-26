@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use rusqlite::Connection;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 #[derive(Parser)]
@@ -64,6 +64,31 @@ enum CliCommand {
     },
 }
 
+fn replace_database(pending_database: &Path, database_path: &Path) -> Result<()> {
+    let build_dir = pending_database.parent().context("pending database has no parent")?;
+    let mut displaced_files = Vec::new();
+    let replacement = (|| {
+        for suffix in ["-journal", "-wal", "-shm"] {
+            let mut side_file = database_path.to_owned();
+            side_file.as_mut_os_string().push(suffix);
+            let backup = tempfile::NamedTempFile::new_in(build_dir)?.into_temp_path();
+            match std::fs::rename(&side_file, &backup) {
+                Ok(()) => displaced_files.push((side_file, backup)),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                Err(error) => return Err(error).with_context(|| format!("removing {}", side_file.display())),
+            }
+        }
+        std::fs::rename(pending_database, database_path)
+            .with_context(|| format!("moving the completed database to {}", database_path.display()))
+    })();
+    if replacement.is_err() {
+        for (side_file, backup) in displaced_files {
+            std::fs::rename(&backup, &side_file).with_context(|| format!("restoring {}", side_file.display()))?;
+        }
+    }
+    replacement
+}
+
 fn main() -> Result<ExitCode> {
     match Cli::parse().command {
         CliCommand::PruneRedirects { data_dir, today } => {
@@ -83,12 +108,14 @@ fn main() -> Result<ExitCode> {
             return Ok(if report.needs_settlement() { ExitCode::from(2) } else { ExitCode::SUCCESS });
         }
         CliCommand::Build { data_dir, out: database_path } => {
-            if database_path.exists() {
-                std::fs::remove_file(&database_path)
-                    .with_context(|| format!("removing {}", database_path.display()))?;
-            }
-            let mut db = Connection::open(&database_path)?;
+            let parent = database_path.parent().context("database output path has no parent")?;
+            let build_dir = tempfile::tempdir_in(parent)
+                .with_context(|| format!("creating a build directory beside {}", database_path.display()))?;
+            let pending_database = build_dir.path().join("dataset.db");
+            let mut db = Connection::open(&pending_database)?;
             let report = ddo_etl::tree::build_from_data(&data_dir, &mut db)?;
+            db.close().map_err(|(_, error)| error)?;
+            replace_database(&pending_database, &database_path)?;
             println!("{report}");
             println!("dataset written to {}", database_path.display());
         }

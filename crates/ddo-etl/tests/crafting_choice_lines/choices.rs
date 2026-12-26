@@ -1,4 +1,7 @@
 use crate::fixture::authored_database::read_only_authored_database;
+use ddo_model::effect_line::{
+    effect_line_tables_sql, EffectLine, EffectLineAmounts, EFFECT_LINE_AMOUNTS_AND_TYPES_SQL, EFFECT_LINE_NAMES_SQL,
+};
 use rusqlite::{Connection, Params, Row};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -13,7 +16,7 @@ pub(crate) struct ServedLine {
     pub(crate) effect_id: i64,
     pub(crate) effect_name: String,
     pub(crate) name: String,
-    pub(crate) templates: Vec<String>,
+    pub(crate) printed_line: String,
     pub(crate) is_enchantment: bool,
     pub(crate) bonus_type: Option<String>,
     pub(crate) value: Option<i64>,
@@ -75,6 +78,29 @@ type OwnerKey = (String, i64);
 
 fn owner_key(row: &Row<'_>) -> rusqlite::Result<OwnerKey> {
     Ok((row.get("owner_kind")?, row.get("owner_id")?))
+}
+
+fn served_line(row: &Row<'_>) -> rusqlite::Result<ServedLine> {
+    let name: String = row.get("name")?;
+    let printed_line = EffectLine {
+        name: &name,
+        verbose_name_template: &row.get::<_, String>("verbose_name_template")?,
+        omits_bonus_type: row.get::<_, Option<bool>>("omits_bonus_type")?.unwrap_or_default(),
+        amounts: EffectLineAmounts { first: row.get("template_value")?, second: row.get("template_value2")? },
+        bonus_type: &row.get::<_, Option<String>>("bonus_type")?.unwrap_or_default(),
+        home_bonus_type: row.get::<_, Option<String>>("home_bonus_type")?.as_deref(),
+    }
+    .verbose_name();
+    Ok(ServedLine {
+        effect_id: row.get("effect_id")?,
+        effect_name: row.get("effect_name")?,
+        name,
+        printed_line,
+        is_enchantment: row.get("is_enchantment")?,
+        bonus_type: row.get("link_bonus_type")?,
+        value: row.get("value")?,
+        bonuses: Vec::new(),
+    })
 }
 
 pub(crate) fn choices(db: &Connection) -> Vec<Choice> {
@@ -160,42 +186,24 @@ pub(crate) fn choices(db: &Connection) -> Vec<Choice> {
         bonuses_by_line.entry(line).or_default().push(bonus);
     }
 
-    for (owner, order, mut line) in rows(
-        db,
-        "WITH links AS (
-             SELECT 'augment' AS owner_kind, augment_id AS owner_id, sort_order, alias, effect_id, bonus_type_id, value
-               FROM augment_effects
-             UNION ALL
-             SELECT 'socket_option', option_id, sort_order, alias, effect_id, bonus_type_id, value
-               FROM socket_option_effects
-         )
-         SELECT link.owner_kind, link.owner_id, link.sort_order, effect.id AS effect_id, effect.name AS effect_name,
-                COALESCE(link.alias, effect.name) AS name, effect.verbose_name_template AS effect_template,
-                alias.verbose_name_template AS alias_template, NOT (effect.is_stat OR effect.is_group) AS is_enchantment,
-                bonus_type.name AS bonus_type, link.value
-           FROM links link JOIN effects effect ON effect.id = link.effect_id
-           LEFT JOIN effect_aliases alias ON alias.effect_id = effect.id AND alias.name = link.alias
-           LEFT JOIN bonus_types bonus_type ON bonus_type.id = link.bonus_type_id
-          ORDER BY link.owner_kind, link.owner_id, link.sort_order",
-        [], |row| {
-            let line = ServedLine {
-                effect_id: row.get("effect_id")?,
-                effect_name: row.get("effect_name")?,
-                name: row.get("name")?,
-                templates: ["effect_template", "alias_template"]
-                    .into_iter()
-                    .filter_map(|column| row.get::<_, Option<String>>(column).transpose())
-                    .collect::<rusqlite::Result<_>>()?,
-                is_enchantment: row.get("is_enchantment")?,
-                bonus_type: row.get("bonus_type")?,
-                value: row.get("value")?,
-                bonuses: Vec::new(),
-            };
-            Ok((owner_key(row)?, row.get::<_, i64>("sort_order")?, line))
-        },
-    ) {
-        line.bonuses = bonuses_by_line.remove(&(owner.clone(), order)).unwrap_or_default();
-        choice_by_owner.get_mut(&owner).unwrap().lines.push(line);
+    for (owner_kind, link_table, owner_column) in
+        [("augment", "augment_effects", "augment_id"), ("socket_option", "socket_option_effects", "option_id")]
+    {
+        let link_tables = effect_line_tables_sql(link_table);
+        for (owner, order, mut line) in rows(
+            db,
+            &format!(
+                "SELECT '{owner_kind}' AS owner_kind, j.{owner_column} AS owner_id, j.sort_order, e.id AS effect_id,
+                        e.name AS effect_name, NOT (e.is_stat OR e.is_group) AS is_enchantment,
+                        link_type.name AS link_bonus_type, j.value, {EFFECT_LINE_NAMES_SQL}, {EFFECT_LINE_AMOUNTS_AND_TYPES_SQL}
+                   FROM {link_tables} ORDER BY j.{owner_column}, j.sort_order"
+            ),
+            [],
+            |row| Ok((owner_key(row)?, row.get::<_, i64>("sort_order")?, served_line(row)?)),
+        ) {
+            line.bonuses = bonuses_by_line.remove(&(owner.clone(), order)).unwrap_or_default();
+            choice_by_owner.get_mut(&owner).unwrap().lines.push(line);
+        }
     }
 
     for (owner, set) in rows(

@@ -241,23 +241,6 @@ pub(super) fn correction_notes(db: &Connection, table: &str, name: &str) -> Resu
     Ok(CorrectionNoteIndex::from_database(db)?.for_entity(table, name))
 }
 
-fn write_generated_files(root: &Path, folder: &str, files: BTreeMap<String, String>) -> Result<()> {
-    let folder_root = root.join(folder);
-    if folder_root.exists() {
-        for entry in std::fs::read_dir(&folder_root)? {
-            let path = entry?.path();
-            if path.file_name().and_then(|name| name.to_str()).is_some_and(|name| !files.contains_key(name)) {
-                std::fs::remove_file(&path)
-                    .with_context(|| format!("removing stale generated file {}", path.display()))?;
-            }
-        }
-    }
-    for (file_name, contents) in files {
-        write_data_file(&folder_root.join(file_name), &contents)?;
-    }
-    Ok(())
-}
-
 pub(super) fn write_data_file(path: &Path, text: &str) -> Result<()> {
     std::fs::create_dir_all(path.parent().context("data file has no parent")?)?;
     std::fs::write(path, text).with_context(|| format!("writing {}", path.display()))
@@ -317,19 +300,6 @@ pub(super) fn escape_trailing_space_multiline_literals(contents: &str) -> Result
     Ok(result)
 }
 
-pub(super) fn write_export_file(
-    root: &Path,
-    relative: &Path,
-    contents: &str,
-    report: &mut DatasetFileReport,
-) -> Result<()> {
-    let path = root.join(relative);
-    ensure!(!report.written_files.contains(&path), "duplicate export path {}", relative.display());
-    write_data_file(&path, &escape_trailing_space_multiline_literals(contents)?)?;
-    bump_file_count(report, &path, root);
-    Ok(())
-}
-
 pub fn export_ddobuilder_tree(db: &Connection, data_files_dir: &Path, root: &Path) -> Result<DatasetFileReport> {
     let report = export_database(db, root)?;
     crate::icons::export_icons(data_files_dir, &root.join("icons"))?;
@@ -351,7 +321,42 @@ pub fn export_ddobuilder_tree(db: &Connection, data_files_dir: &Path, root: &Pat
 }
 
 pub fn export_database(db: &Connection, root: &Path) -> Result<DatasetFileReport> {
+    rendered_export(db)?.write_to(root)
+}
+
+struct RenderedExport {
+    contents_by_path: BTreeMap<PathBuf, String>,
+    report: DatasetFileReport,
+}
+
+impl RenderedExport {
+    fn write_to(mut self, root: &Path) -> Result<DatasetFileReport> {
+        let obsolete = obsolete_export_paths(root, &self.contents_by_path)?;
+        for (relative, contents) in self.contents_by_path {
+            let path = root.join(&relative);
+            write_data_file(&path, &contents)?;
+            if !schemas::in_generated_folder(&relative) {
+                bump_file_count(&mut self.report, &path, root);
+            }
+        }
+        obsolete.remove()?;
+        self.report.icon_actions = crate::icons::enhancement_icon_actions(root)?;
+        Ok(self.report)
+    }
+}
+
+fn rendered_export(db: &Connection) -> Result<RenderedExport> {
+    let upstream =
+        UpstreamCommitFile::from_rows(db).context("export requires a dataset version from a completed build")?;
     let mut report = DatasetFileReport::default();
+    let mut contents_by_path = BTreeMap::new();
+    let mut add_file = |relative: &Path, contents: String| -> Result<()> {
+        let previous = contents_by_path.insert(relative.to_path_buf(), contents);
+        ensure!(previous.is_none(), "duplicate export path {}", relative.display());
+        Ok(())
+    };
+    let mut add_toml =
+        |relative: &Path, contents: &str| add_file(relative, escape_trailing_space_multiline_literals(contents)?);
     let annotations = annotations::EntityAnnotations::from_database(db)?;
     let notes = CorrectionNoteIndex::from_database(db)?;
     let layout = ExportLayout::from_database(db)?;
@@ -360,89 +365,89 @@ pub fn export_database(db: &Connection, root: &Path) -> Result<DatasetFileReport
     let mut modifiers = modifier_rows_by_owner(db)?;
     for (id, file) in kinds::ItemFile::all_from_rows(db, &annotations, &notes, &mut sources, &mut modifiers)? {
         let relative = layout.path("items", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::AugmentFile::all_from_rows(db, &annotations, &notes, &mut sources, &mut modifiers)? {
         let relative = layout.path("augments", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::SetFile::all_from_rows(db, &annotations, &notes, &mut modifiers)? {
         let relative = layout.path("set_bonuses", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::QuestFile::all_from_rows(db, &annotations, &notes)? {
         let relative = layout.path("quests", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::EffectFile::all_from_rows(db, &annotations, &notes)? {
         let relative = layout.path("effects", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::StatFile::all_from_rows(db, &annotations, &notes)? {
         let relative = layout.path("effects", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::StatGroupFile::all_from_rows(db, &annotations)? {
         let relative = layout.path("effects", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in
         kinds::QuestSeriesFile::all_from_rows(db, &annotations, "quest_chains", "quest_chain_quests", "chain_id")?
     {
         let relative = layout.path("quest_chains", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::QuestSeriesFile::all_from_rows(db, &annotations, "sagas", "saga_quests", "saga_id")? {
         let relative = layout.path("sagas", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::PackFile::all_from_rows(db, &annotations, &notes)? {
         let relative = layout.path("adventure_packs", id)?;
-        write_export_file(root, relative, &toml::to_string_pretty(&file)?, &mut report)?;
+        add_toml(relative, &toml::to_string_pretty(&file)?)?;
     }
     for (id, file) in kinds::PatronFile::all_from_rows(db, &annotations, &notes)? {
         let relative = layout.path("patrons", id)?;
-        write_export_file(root, relative, &toml::to_string_pretty(&file)?, &mut report)?;
+        add_toml(relative, &toml::to_string_pretty(&file)?)?;
     }
     for (id, file) in kinds::EffectTierFile::all_from_rows(db, &annotations)? {
         let relative = layout.path("effect_tier_groups", id)?;
-        write_export_file(root, relative, &toml::to_string_pretty(&file)?, &mut report)?;
+        add_toml(relative, &toml::to_string_pretty(&file)?)?;
     }
     for (id, file) in kinds::EventFile::all_from_rows(db, &annotations)? {
         let relative = layout.path("events", id)?;
-        write_export_file(root, relative, &toml::to_string_pretty(&file)?, &mut report)?;
+        add_toml(relative, &toml::to_string_pretty(&file)?)?;
     }
     for (id, file) in kinds::VendorFile::all_from_rows(db, &annotations)? {
         let relative = layout.path("vendors", id)?;
-        write_export_file(root, relative, &toml::to_string_pretty(&file)?, &mut report)?;
+        add_toml(relative, &toml::to_string_pretty(&file)?)?;
     }
     for (id, file) in kinds::RaceFile::all_from_rows(db, &annotations)? {
         let relative = layout.path("races", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::ClassFile::all_from_rows(db, &annotations)? {
         let relative = layout.path("classes", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::CraftingSystemFile::all_from_rows(db, &annotations, &mut modifiers)? {
         let relative = layout.path("crafting_systems", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     for (id, file) in kinds::SocketOptionSetFile::all_from_rows(db, &annotations, &notes, &mut modifiers)? {
-        write_export_file(root, layout.path("socket_option_sets", id)?, &typed_file_text(&file)?, &mut report)?;
+        add_toml(layout.path("socket_option_sets", id)?, &typed_file_text(&file)?)?;
     }
     for (id, file) in kinds::ItemListFile::all_from_rows(db, &annotations)? {
-        write_export_file(root, layout.path("item_lists", id)?, &typed_file_text(&file)?, &mut report)?;
+        add_toml(layout.path("item_lists", id)?, &typed_file_text(&file)?)?;
     }
     for (id, file) in kinds::ItemRuleFile::all_from_rows(db, &annotations)? {
-        write_export_file(root, layout.path("item_rules", id)?, &typed_file_text(&file)?, &mut report)?;
+        add_toml(layout.path("item_rules", id)?, &typed_file_text(&file)?)?;
     }
     for (id, file) in kinds::CraftingIngredientFile::all_from_rows(db, &annotations)? {
-        write_export_file(root, layout.path("crafting_ingredients", id)?, &typed_file_text(&file)?, &mut report)?;
+        add_toml(layout.path("crafting_ingredients", id)?, &typed_file_text(&file)?)?;
     }
     for (id, file) in kinds::EnhancementTreeFile::all_from_rows(db, &annotations, &notes, &mut modifiers)? {
         let relative = layout.path("enhancement_trees", id)?;
-        write_export_file(root, relative, &file.file_text()?, &mut report)?;
+        add_toml(relative, &file.file_text()?)?;
     }
     let mut groups = BTreeMap::<PathBuf, kinds::SpellListFile>::new();
     for (id, file) in kinds::SpellListFile::all_from_rows(db, &annotations, &notes, &mut modifiers)? {
@@ -454,7 +459,7 @@ pub fn export_database(db: &Connection, root: &Path) -> Result<DatasetFileReport
     }
     for (relative, mut file) in groups {
         file.row.sort_by_key(|row| row.name.clone());
-        write_export_file(root, &relative, &typed_file_text(&file)?, &mut report)?;
+        add_toml(&relative, &typed_file_text(&file)?)?;
     }
     let mut groups = BTreeMap::<PathBuf, kinds::FeatCategoryFile>::new();
     for (id, file) in kinds::FeatCategoryFile::all_from_rows(db, &annotations, &notes, &mut modifiers)? {
@@ -466,7 +471,7 @@ pub fn export_database(db: &Connection, root: &Path) -> Result<DatasetFileReport
     }
     for (relative, mut file) in groups {
         file.row.sort_by_key(|row| (row.name.clone(), row.variant.clone()));
-        write_export_file(root, &relative, &typed_file_text(&file)?, &mut report)?;
+        add_toml(&relative, &typed_file_text(&file)?)?;
     }
     let mut groups = BTreeMap::<PathBuf, kinds::FiligreeSetFile>::new();
     for (id, file) in kinds::FiligreeSetFile::all_from_rows(db, &annotations, &mut modifiers, &notes)? {
@@ -478,72 +483,64 @@ pub fn export_database(db: &Connection, root: &Path) -> Result<DatasetFileReport
     }
     for (relative, mut file) in groups {
         file.row.sort_by_key(|row| row.name.clone());
-        write_export_file(root, &relative, &typed_file_text(&file)?, &mut report)?;
+        add_toml(&relative, &typed_file_text(&file)?)?;
     }
     let file = kinds::StancesFile::from_rows(db, &annotations)?;
-    write_export_file(root, fixed_data_file("stances")?, &toml::to_string_pretty(&file)?, &mut report)?;
+    add_toml(fixed_data_file("stances")?, &toml::to_string_pretty(&file)?)?;
     let file = kinds::ClickiesFile::from_rows(db, &annotations, &mut modifiers, &notes)?;
-    write_export_file(root, fixed_data_file("clickies")?, &typed_file_text(&file)?, &mut report)?;
+    add_toml(fixed_data_file("clickies")?, &typed_file_text(&file)?)?;
     let file = kinds::GuildBuffsFile::from_rows(db, &annotations, &mut modifiers)?;
-    write_export_file(root, fixed_data_file("guild_buffs")?, &typed_file_text(&file)?, &mut report)?;
+    add_toml(fixed_data_file("guild_buffs")?, &typed_file_text(&file)?)?;
     let file = kinds::OptionalBuffsFile::from_rows(db, &annotations, &mut modifiers, &notes)?;
-    write_export_file(root, fixed_data_file("optional_buffs")?, &typed_file_text(&file)?, &mut report)?;
+    add_toml(fixed_data_file("optional_buffs")?, &typed_file_text(&file)?)?;
     let file = kinds::BonusTypesFile::from_rows(db, &annotations)?;
-    write_export_file(root, fixed_data_file("bonus_types")?, &toml::to_string_pretty(&file)?, &mut report)?;
+    add_toml(fixed_data_file("bonus_types")?, &toml::to_string_pretty(&file)?)?;
     let file = kinds::ItemMaterialsFile::from_rows(db, &annotations)?;
-    write_export_file(root, fixed_data_file("item_materials")?, &toml::to_string_pretty(&file)?, &mut report)?;
+    add_toml(fixed_data_file("item_materials")?, &toml::to_string_pretty(&file)?)?;
     let file = kinds::TriggersFile::from_rows(db, &annotations)?;
-    write_export_file(root, fixed_data_file("triggers")?, &toml::to_string_pretty(&file)?, &mut report)?;
+    add_toml(fixed_data_file("triggers")?, &toml::to_string_pretty(&file)?)?;
     let file = kinds::WeaponProficienciesFile::from_rows(db, &annotations)?;
-    write_export_file(root, fixed_data_file("weapon_proficiencies")?, &toml::to_string_pretty(&file)?, &mut report)?;
+    add_toml(fixed_data_file("weapon_proficiencies")?, &toml::to_string_pretty(&file)?)?;
     let file = kinds::EquipmentSlotsFile::from_rows(db, &annotations)?;
-    write_export_file(root, fixed_data_file("equipment_slots")?, &toml::to_string_pretty(&file)?, &mut report)?;
+    add_toml(fixed_data_file("equipment_slots")?, &toml::to_string_pretty(&file)?)?;
     let file = kinds::DamageTypesFile::from_rows(db, &annotations)?;
-    write_export_file(root, fixed_data_file("damage_types")?, &toml::to_string_pretty(&file)?, &mut report)?;
+    add_toml(fixed_data_file("damage_types")?, &toml::to_string_pretty(&file)?)?;
     let file = kinds::WeaponTypesFile::from_rows(db, &annotations)?;
-    write_export_file(root, fixed_data_file("weapon_types")?, &toml::to_string_pretty(&file)?, &mut report)?;
+    add_toml(fixed_data_file("weapon_types")?, &toml::to_string_pretty(&file)?)?;
     let redirects = kinds::RedirectsFile::from_rows(db)?;
-    write_export_file(root, fixed_data_file("redirects")?, &toml::to_string_pretty(&redirects)?, &mut report)?;
+    add_toml(fixed_data_file("redirects")?, &toml::to_string_pretty(&redirects)?)?;
     let file = kinds::ExcludedItemsFile::from_rows(db)?;
-    write_export_file(root, fixed_data_file("excluded_items")?, &toml::to_string_pretty(&file)?, &mut report)?;
+    add_toml(fixed_data_file("excluded_items")?, &toml::to_string_pretty(&file)?)?;
     for (id, file) in kinds::SentientGemFile::all_from_rows(db, &annotations)? {
-        write_export_file(root, layout.path("sentient_gems", id)?, &typed_file_text(&file)?, &mut report)?;
+        add_toml(layout.path("sentient_gems", id)?, &typed_file_text(&file)?)?;
     }
     let file = kinds::AugmentSlotTypesFile::from_rows(db, &annotations)?;
-    write_export_file(root, fixed_data_file("augment_slot_types")?, &typed_file_text(&file)?, &mut report)?;
+    add_toml(fixed_data_file("augment_slot_types")?, &typed_file_text(&file)?)?;
     ensure!(sources.items.is_empty() && sources.augments.is_empty(), "sources remain without an item or augment file");
     ensure!(modifiers.is_empty(), "modifiers remain without an owner file: {:?}", modifiers.keys().collect::<Vec<_>>());
     for table in table_names(db)? {
         report.row_count +=
             db.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| row.get::<_, i64>(0))? as usize;
     }
-    for (folder, files) in schemas::generated_folder_contents()? {
-        write_generated_files(root, folder, files)?;
-    }
     let currencies = kinds::VendorCurrenciesFile::from_rows(db, &annotations)?;
     let stations = kinds::CraftingStationsFile::from_rows(db, &annotations)?;
     if !stations.row.is_empty() {
-        write_export_file(
-            root,
-            Path::new("packs/shared/crafting/stations.toml"),
-            &typed_file_text(&stations)?,
-            &mut report,
-        )?;
+        add_toml(fixed_data_file("crafting_stations")?, &typed_file_text(&stations)?)?;
     }
-    write_export_file(root, fixed_data_file("vendor_currencies")?, &toml::to_string_pretty(&currencies)?, &mut report)?;
-    write_pack_exceptions(db, root, &mut report)?;
-    let alias_path = root.join(fixed_data_file("source_aliases")?);
-    let alias_contents =
-        annotations.files.get("upstream/source-aliases.toml").context("database has no source aliases")?;
-    write_data_file(&alias_path, alias_contents)?;
-    bump_file_count(&mut report, &alias_path, root);
-    let upstream = UpstreamCommitFile::from_rows(db)?;
-    let upstream_path = root.join(fixed_data_file("dataset_version")?);
-    write_data_file(&upstream_path, &toml::to_string(&upstream)?)?;
-    bump_file_count(&mut report, &upstream_path, root);
-    remove_unwritten_data_files(root, &report)?;
-    report.icon_actions = crate::icons::enhancement_icon_actions(root)?;
-    Ok(report)
+    add_toml(fixed_data_file("vendor_currencies")?, &toml::to_string_pretty(&currencies)?)?;
+    let folders = pack_folders(db)?;
+    for (pack, file) in kinds::ExceptionsFile::all_from_rows(db)? {
+        add_file(&folders[&pack].join("exceptions.toml"), toml::to_string_pretty(&file)?)?;
+    }
+    let aliases = annotations.files.get("upstream/source-aliases.toml").context("database has no source aliases")?;
+    add_file(fixed_data_file("source_aliases")?, aliases.clone())?;
+    add_file(fixed_data_file("dataset_version")?, toml::to_string(&upstream)?)?;
+    for (folder, files) in schemas::generated_folder_contents()? {
+        for (name, contents) in files {
+            add_file(&Path::new(folder).join(name), contents)?;
+        }
+    }
+    Ok(RenderedExport { contents_by_path, report })
 }
 
 #[derive(Debug, Default)]

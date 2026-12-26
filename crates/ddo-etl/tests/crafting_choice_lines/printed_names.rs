@@ -1,6 +1,6 @@
 use crate::choices::{
     authored_choices, choice, choices, rows, socket_colors, words_of, words_without_sockets,
-    writable_authored_database, Choice, GrantedBonus,
+    writable_authored_database, Choice, GrantedBonus, ServedLine,
 };
 use crate::fixture::authored_database::read_only_authored_database;
 use ddo_model::bonus_type_wording::{bonus_type_line_word, BonusTypeWording};
@@ -151,49 +151,54 @@ struct ServedName {
     numbers: BTreeSet<i64>,
 }
 
-impl ServedName {
-    fn add_bonuses<'a>(&mut self, bonuses: impl Iterator<Item = &'a GrantedBonus>) {
-        for bonus in bonuses {
-            self.entities.insert(NamedEntity::Stat(bonus.stat_id));
-            self.bonus_types.insert(bonus.bonus_type.clone());
-            self.numbers.insert(bonus.amount);
-        }
+fn served_line_name(line: &ServedLine) -> ServedName {
+    let mut served = ServedName {
+        entities: BTreeSet::from([
+            NamedEntity::Enchantment(line.effect_id),
+            NamedEntity::Stat(line.effect_id),
+            NamedEntity::StatGroup(line.effect_id),
+        ]),
+        bonus_types: line.bonuses.iter().map(|bonus| &bonus.bonus_type).chain(&line.bonus_type).cloned().collect(),
+        numbers: words_of(&line.printed_line).iter().filter_map(|word| number_in(Some(word))).collect(),
+        ..ServedName::default()
+    };
+    for printed in [&line.effect_name, &line.name, &line.printed_line] {
+        let words = words_of(printed);
+        let name_length = words.len() - words.iter().rev().take_while(|word| number_in(Some(word)).is_some()).count();
+        served.names.extend([words[..name_length].to_vec(), words]);
+    }
+    served
+}
+
+fn served_stat_name(entity: NamedEntity, members: &BTreeSet<i64>, bonuses: &[&GrantedBonus]) -> ServedName {
+    let is_given_to_every_member = |amount: &i64| {
+        members.iter().all(|stat| bonuses.iter().any(|bonus| bonus.stat_id == *stat && bonus.amount == *amount))
+    };
+    let member_bonuses = bonuses.iter().filter(|bonus| members.contains(&bonus.stat_id));
+    ServedName {
+        entities: BTreeSet::from([entity]),
+        bonus_types: member_bonuses.clone().map(|bonus| bonus.bonus_type.clone()).collect(),
+        numbers: member_bonuses.map(|bonus| bonus.amount).filter(is_given_to_every_member).collect(),
+        ..ServedName::default()
     }
 }
 
 fn served_names(choice: &Choice, vocabulary: &Vocabulary) -> Vec<ServedName> {
-    let lines = choice.lines.iter().map(|line| {
-        let mut served = ServedName::default();
-        for printed in line.templates.iter().chain([&line.effect_name, &line.name]) {
-            let words = printed_words(printed);
-            let name_length =
-                words.len() - words.iter().rev().take_while(|word| number_in(Some(word)).is_some()).count();
-            served.numbers.extend(words.iter().filter_map(|word| number_in(Some(word))));
-            served.names.extend([words[..name_length].to_vec(), words]);
-        }
-        served.numbers.extend(line.value);
-        served.bonus_types.extend(line.bonus_type.clone());
-        served.entities.extend([
-            NamedEntity::Enchantment(line.effect_id),
-            NamedEntity::Stat(line.effect_id),
-            NamedEntity::StatGroup(line.effect_id),
-        ]);
-        served.add_bonuses(line.bonuses.iter());
-        served
-    });
-    let stats = choice.bonuses().map(|bonus| bonus.stat_id).collect::<BTreeSet<_>>();
-    let groups =
-        vocabulary.stats_by_group.iter().filter(|(_, members)| members.is_subset(&stats)).map(|(group, members)| {
-            let mut served =
-                ServedName { entities: BTreeSet::from([NamedEntity::StatGroup(*group)]), ..ServedName::default() };
-            served.add_bonuses(choice.bonuses().filter(|bonus| members.contains(&bonus.stat_id)));
-            served
-        });
-    let sets = choice
+    let bonuses = choice.bonuses().collect::<Vec<_>>();
+    let stats = bonuses.iter().map(|bonus| bonus.stat_id).collect::<BTreeSet<_>>();
+    let stat_names = bonuses
+        .iter()
+        .map(|bonus| served_stat_name(NamedEntity::Stat(bonus.stat_id), &BTreeSet::from([bonus.stat_id]), &[bonus]));
+    let group_names = vocabulary
+        .stats_by_group
+        .iter()
+        .filter(|(_, members)| members.is_subset(&stats))
+        .map(|(group, members)| served_stat_name(NamedEntity::StatGroup(*group), members, &bonuses));
+    let set_names = choice
         .sets
         .iter()
         .map(|set| ServedName { entities: BTreeSet::from([NamedEntity::Set(set.clone())]), ..ServedName::default() });
-    lines.chain(groups).chain(sets).collect()
+    choice.lines.iter().map(served_line_name).chain(stat_names).chain(group_names).chain(set_names).collect()
 }
 
 fn names_printed_and_not_served(
@@ -289,6 +294,7 @@ fn a_name_an_option_prints_and_does_not_serve_is_reported() {
     const SPARE_HAND: &str = "upgrade-tier-2-vaults-of-the-artificers-spare-hand-level-11";
     const BREASTPLATE: &str = "upgrade-tier-2-vaults-of-the-artificers-mournlode-breastplate-level-8";
     const CHIME: &str = "upgrade-tier-3-vaults-of-the-artificers-blasting-chime-level-11";
+    const TREASON: &str = "crafting-upgradeable-item-stormreaver-treason";
     const CROSSBOW: &str = "upgrade-tier-1-epic-energized-light-crossbow";
     const RENAME: &str = "UPDATE socket_options SET name = ?2 WHERE id = ?1";
     const RELINK: &str =
@@ -305,6 +311,7 @@ fn a_name_an_option_prints_and_does_not_serve_is_reported() {
         (CHIME, RENAME, "Resonance +94, Sonic Lore +14% and Sonic Guard +6", "sonic guard 6"),
         (EPIC_CLOAK, RENAME, "Insightful Combustion 122", "insightful combustion 122"),
         (CHIME, RENAME, "Resonance +93, Sonic Lore +14% and Sonic Guard +4", "resonance 93"),
+        (TREASON, RENAME, "Sneak Attack Bonus +6 and Armor-Piercing 15%", "sneak attack bonus 6"),
         (CROSSBOW, RENAME, "Exceptional Seeker +6 and Crippling", "exceptional seeker 6"),
     ] {
         let transaction = db.transaction().unwrap();
