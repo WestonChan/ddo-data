@@ -17,3 +17,8 @@ amounts = [40]
 bonus_type = "Enhancement"
 effect = "False Life"
 effect_type = "FalseLife"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Cavalry_Plate_(legacy)_(level_20)"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Cavalry_Plate_%28level_20%29%28tier_2%29.png: Superior False Life, +40 maximum health, in place of Greater False Life. Neither it nor the typed text gives a bonus type; Enhancement is that of his file."

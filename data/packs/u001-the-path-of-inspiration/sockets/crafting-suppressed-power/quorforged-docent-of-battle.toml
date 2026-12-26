@@ -31,3 +31,8 @@ amounts = [20]
 bonus_type = "Vitality"
 effect = "Hit Points"
 effect_type = "Hitpoints"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Quorforged_Docent_of_Battle"
+read = "2026-12-25"
+note = "The page types Superior False Life in place of Improved False Life, and Vitality +20, and the screenshot https://images.ddowiki.com/Quorforged_Docent_of_Battle_%28unsuppressed%29.png lists both."

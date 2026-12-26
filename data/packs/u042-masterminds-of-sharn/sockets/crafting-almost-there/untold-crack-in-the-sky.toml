@@ -16,3 +16,8 @@ amounts = [21]
 bonus_type = "Enhancement"
 effect = "Fortification Bypass"
 effect_type = "FortificationBypass"
+
+[[citation]]
+url = "https://ddowiki.com/page/Nearly_Finished"
+read = "2026-11-04"
+note = "The table types Armor-Piercing 21% for this upgrade (typed)."

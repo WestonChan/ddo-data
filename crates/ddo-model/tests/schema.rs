@@ -1716,7 +1716,6 @@ fn stats_carry_no_second_name_for_a_stat_the_maps_already_target() {
         ("Negative Energy Absorption", "Negative Absorption"),
         ("Negative Energy Resistance", "Negative Resistance"),
         ("Saving Throws vs Traps", "Trap Save"),
-        ("Sneak Attack Bonus", "Sneak Attack"),
         ("Critical Damage Multiplier", "Critical Multiplier"),
         ("Critical Confirmation", "Seeker"),
         ("Critical Damage", "Seeker"),

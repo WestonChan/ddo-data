@@ -254,7 +254,6 @@ fn buffs_resolve_to_enhancement_bonus_stat_or_effect() {
         (buff("WizardryNumber", None, Some(200), Some("Enhancement")), "Spell Points"),
         (buff("Shatter", None, Some(7), Some("Insightful")), "Sunder DC"),
         (buff("Vertigo", None, Some(15), Some("Enhancement")), "Trip DC"),
-        (buff("Sneak Attack", None, Some(5), Some("Enhancement")), "Sneak Attack"),
         (buff("Damage Bonus", None, Some(1), Some("Competence")), "Damage Bonus"),
         (buff("Alignment Absorption", None, Some(22), Some("Enhancement")), "Alignment Absorption"),
         (buff("Elemental Absorption", None, Some(19), None), "Elemental Absorption"),
@@ -284,6 +283,16 @@ fn buffs_resolve_to_enhancement_bonus_stat_or_effect() {
         }
     }
 
+    for kind in ["Sneak Attack", "Deception"] {
+        match map.resolved(&buff(kind, None, Some(5), Some("Enhancement"))).unwrap() {
+            ResolvedBuff::Bonuses { stats, .. } => assert_eq!(
+                stats.iter().map(|granted| (granted.stat.name, granted.amount_from)).collect::<Vec<_>>(),
+                [("Sneak Attack Hit", AmountFrom::ItemValue1), ("Sneak Attack Damage", AmountFrom::ItemValue2)],
+                "{kind}"
+            ),
+            other => panic!("{kind}: {other:?}"),
+        }
+    }
     match map.resolved(&buff("Sovereign Vorpal", Some("All"), None, None)).unwrap() {
         ResolvedBuff::Effect { name, value, target } => {
             assert_eq!(name, "Sovereign Vorpal");

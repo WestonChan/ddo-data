@@ -4977,7 +4977,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Ring of the Buccaneer (legacy) (level 24)"
-option = "Good Luck +2 and Protection +7"
+option = "Dexterity +8, Good Luck +2 and Protection +7"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"

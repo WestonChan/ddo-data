@@ -53,12 +53,12 @@ targets = ["Cold"]
 kind = "socket_option_bonus"
 field = "bonus_type"
 upstream = "Enhancement"
-reason = "The page types Armor Bonus +7, an armor bonus to AC, as his own text for this choice does."
+reason = "The upgraded screenshot https://images.ddowiki.com/Frozen_Tunic_%28Level_16%29%28Tier_2%29.png prints Armor Bonus +7, an armor bonus to AC, as his own text for this choice does."
 url = "https://ddowiki.com/page/Item:Frozen_Tunic_(level_16)"
-read = "2026-12-25"
+read = "2026-12-26"
 qualifier = 'option "Armor Bonus +7, Glaciation 102 and Ice Lore 15%", Armor Class / Enhancement'
 
 [[citation]]
 url = "https://ddowiki.com/page/Item:Frozen_Tunic_(level_16)"
-read = "2026-12-25"
-note = "The page types Armor Bonus +7, Glaciation +102 and Ice Lore +15%; no upgraded item is pictured."
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Frozen_Tunic_%28Level_16%29%28Tier_2%29.png: Armor Bonus +7, Glaciation +102 and Ice Lore +15%."

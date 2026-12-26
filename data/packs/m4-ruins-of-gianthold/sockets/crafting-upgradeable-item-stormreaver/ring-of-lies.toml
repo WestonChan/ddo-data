@@ -54,3 +54,8 @@ reason = 'The upgraded-ring screenshot names the line "Charisma Skills - Excepti
 url = "https://ddowiki.com/page/Item:Ring_of_Lies"
 read = "2026-10-23"
 qualifier = 'option "Adds +2 Exceptional Charisma Skills and Improved Deception", Charisma Skills / Exceptional'
+
+[[citation]]
+url = "https://ddowiki.com/page/Stormreaver_Monument"
+read = "2026-11-04"
+note = "The table types Improved Deception in place of Deception, and Exceptional Charisma Skills +2 (typed)."

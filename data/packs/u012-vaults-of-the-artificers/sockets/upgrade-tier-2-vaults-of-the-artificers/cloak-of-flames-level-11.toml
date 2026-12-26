@@ -55,12 +55,12 @@ upstream = """
 Combustion +88: Passive: +88 Equipment bonus to Fire Spell Power.
 Fire Lore +13: Passive: Your Fire spells gain a 13% Equipment bonus to their chance to critical hit.
 Fire Absorption +21%: Passive: 21% Enhancement Bonus to Fire Absorption."""
-reason = "The page types +22% for tier 2, as his name and bonus do; +21% is the tier 1 amount."
+reason = "The upgraded screenshot https://images.ddowiki.com/Cloak_of_Flames_%28level_11%29%28tier_2%29.png prints +22% for tier 2, as his name and bonus do; +21% is the tier 1 amount."
 url = "https://ddowiki.com/page/Item:Cloak_of_Flames_(level_11)"
-read = "2026-12-25"
+read = "2026-12-26"
 qualifier = 'option "Combustion +88, Fire Lore +13%, Fire Absorption +22%"'
 
 [[citation]]
 url = "https://ddowiki.com/page/Item:Cloak_of_Flames_(level_11)"
-read = "2026-12-25"
-note = "The page types Combustion +88, Fire Lore +13% and Fire Absorption +22%; no upgraded item is pictured."
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Cloak_of_Flames_%28level_11%29%28tier_2%29.png: Combustion +88, Fire Lore +13% and Fire Absorption +22%."

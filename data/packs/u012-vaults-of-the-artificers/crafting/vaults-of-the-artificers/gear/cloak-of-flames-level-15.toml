@@ -35,6 +35,17 @@ name = "Fire Absorption"
 bonus_type = "Enhancement"
 value = 24
 
+[[effect]]
+name = "Fire Shield (Hot)"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The tier 1 screenshot https://images.ddowiki.com/Cloak_of_Flames_%28level_15%29%28tier_1%29.png prints Fire Shield (Hot). Maetrim names it on the tier 2 upgrade only."
+url = "https://ddowiki.com/page/Item:Cloak_of_Flames_(level_15)"
+read = "2026-12-26"
+qualifier = "Fire Shield (Hot)"
+
 [[ddobuilder_correction]]
 kind = "item_socket"
 field = "label"

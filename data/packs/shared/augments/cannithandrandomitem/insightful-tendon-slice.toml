@@ -56,8 +56,8 @@ name = "Insightful Tendon Slice"
 value = 5
 
 [[verification_request]]
-question = "What does an item with Insightful Tendon Slice print?"
-assumed = "Insightful Tendon Slice +5, with the sentence of Tendon Slice."
+question = "Which sentence does an item with Insightful Tendon Slice print?"
+assumed = "The name and the amount are served, and no sentence."
 raised = "2026-12-25"
 
 [[verification_request.source]]

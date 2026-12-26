@@ -142,3 +142,8 @@ targets = [
     "Lawful",
     "Light/Alignment",
 ]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Twilight,_Element_of_Magic"
+read = "2026-12-25"
+note = "The page types the seven choices of tier 3 by these names, each with +120 (typed)."

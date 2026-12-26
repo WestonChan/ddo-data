@@ -19,3 +19,8 @@ bonus_type = "Enhancement"
 effect = "Stun DC"
 effect_type = "TacticalDC"
 targets = ["Stun"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Ratkiller"
+read = "2026-12-25"
+note = "The line page and its table of legacy versions were read; the game prints this line as Stunning +N, an Enhancement bonus. The +6 is that of his own name and text."

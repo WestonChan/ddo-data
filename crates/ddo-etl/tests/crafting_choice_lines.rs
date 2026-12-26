@@ -180,17 +180,20 @@ const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
     },
 ];
 
+fn socket_colors(db: &Connection) -> BTreeSet<String> {
+    db.prepare(
+        "SELECT slot.label FROM slot_type_kinds slot_kind JOIN augment_slot_types slot ON slot.id = slot_kind.slot_id
+          WHERE slot_kind.kind = 'augment_socket'",
+    )
+    .unwrap()
+    .query_map([], |row| row.get(0))
+    .unwrap()
+    .collect::<rusqlite::Result<_>>()
+    .unwrap()
+}
+
 fn crafting_choices(db: &Connection) -> BTreeMap<String, bool> {
-    let socket_colors = db
-        .prepare(
-            "SELECT slot.label FROM slot_type_kinds slot_kind JOIN augment_slot_types slot ON slot.id = slot_kind.slot_id
-              WHERE slot_kind.kind = 'augment_socket'",
-        )
-        .unwrap()
-        .query_map([], |row| row.get(0))
-        .unwrap()
-        .collect::<rusqlite::Result<BTreeSet<String>>>()
-        .unwrap();
+    let socket_colors = socket_colors(db);
     db.prepare(
         "WITH crafting_slots AS (
              SELECT DISTINCT slot_id FROM slot_type_kinds WHERE crafting_system_id IS NOT NULL
@@ -616,6 +619,16 @@ fn a_ritual_soulforge_or_crafted_choice_gives_the_enchantment_an_item_prints() {
 }
 
 #[test]
+fn an_enchantment_no_source_gives_a_sentence_for_serves_none() {
+    let description: Option<String> = read_only_authored_database()
+        .query_row("SELECT description_template FROM effects WHERE name = 'Insightful Tendon Slice'", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(description, None);
+}
+
+#[test]
 fn a_set_line_grants_its_sets_and_no_line_of_its_own() {
     let db = read_only_authored_database();
     for (slug, expected) in [
@@ -699,16 +712,35 @@ fn an_amount_in_an_options_name_is_the_amount_its_line_gives() {
     assert!(differences.is_empty(), "{} differences:\n{}", differences.len(), differences.join("\n"));
 }
 
-fn granted_bonuses(db: &Connection, set_slug: &str) -> Vec<(String, String, i64)> {
+#[test]
+fn the_level_15_cloak_of_flames_has_the_fire_shield_its_tier_1_picture_prints() {
+    let owners_of_the_line: i64 = read_only_authored_database()
+        .query_row(
+            "SELECT COUNT(*) FROM item_effects link JOIN items item ON item.id = link.item_id
+               JOIN effects effect ON effect.id = link.effect_id
+              WHERE item.slug = 'cloak-of-flames-level-15' AND effect.name = 'Fire Shield (Hot)'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(owners_of_the_line, 1);
+}
+
+type ExpectedBonus = (&'static str, &'static str, i64);
+
+fn granted_bonuses(db: &Connection, choice_slug: &str) -> Vec<(String, String, i64)> {
     db.prepare(
-        "SELECT stat.name, bonus_type.name, granted.amount FROM owner_bonuses granted
-           JOIN socket_options option ON option.id = granted.owner_id
-           JOIN socket_option_sets options ON options.id = option.set_id
+        "WITH choices AS (
+             SELECT 'socket_option' AS owner_kind, option.id AS owner_id, options.slug
+               FROM socket_options option JOIN socket_option_sets options ON options.id = option.set_id
+             UNION ALL SELECT 'augment', id, slug FROM augments)
+         SELECT stat.name, bonus_type.name, granted.amount
+           FROM owner_bonuses granted JOIN choices USING (owner_kind, owner_id)
            JOIN effects stat ON stat.id = granted.stat_id JOIN bonus_types bonus_type ON bonus_type.id = granted.bonus_type_id
-          WHERE granted.owner_kind = 'socket_option' AND options.slug = ?1 ORDER BY stat.name",
+          WHERE choices.slug = ?1 ORDER BY stat.name",
     )
     .unwrap()
-    .query_map([set_slug], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+    .query_map([choice_slug], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
     .unwrap()
     .collect::<rusqlite::Result<_>>()
     .unwrap()
@@ -717,7 +749,7 @@ fn granted_bonuses(db: &Connection, set_slug: &str) -> Vec<(String, String, i64)
 #[test]
 fn a_corrected_upgrade_grants_the_amounts_and_types_of_its_page() {
     let db = read_only_authored_database();
-    let expected_bonuses: &[(&str, &[(&str, &str, i64)])] = &[
+    let expected_bonuses: &[(&str, &[ExpectedBonus])] = &[
         (
             "upgrade-tier-3-vaults-of-the-artificers-epic-ring-of-the-stalker",
             &[
@@ -738,7 +770,15 @@ fn a_corrected_upgrade_grants_the_amounts_and_types_of_its_page() {
             "upgrade-tier-3-vaults-of-the-artificers-elemental-greataxe-of-fire-level-12",
             &[("Cold Resistance", "Enhancement", 29)],
         ),
+        (
+            "upgrade-tier-2-crystal-cove-epic-ring-of-the-buccaneer-legacy-level-24",
+            &[("Armor Class", "Deflection", 7), ("Dexterity", "Enhancement", 8), ("Saving Throws", "Luck", 2)],
+        ),
         ("upgrade-tier-2-crystal-cove-epic-ratkiller-legacy-level-20", &[("Stun DC", "Enhancement", 10)]),
+        (
+            "upgrade-tier-2-crystal-cove-brawling-gloves-legacy-level-12",
+            &[("Sneak Attack Damage", "Enhancement", 5), ("Sneak Attack Hit", "Enhancement", 3)],
+        ),
         (
             "upgrade-tier-3-crystal-cove-epic-brawling-gloves-legacy-level-24",
             &[("Sneak Attack Damage", "Enhancement", 8), ("Sneak Attack Hit", "Enhancement", 5)],
@@ -819,6 +859,10 @@ fn an_upgrade_prints_the_enchantment_and_not_the_stat_behind_it() {
             &[("Spell Lore IX", Some("Equipment"), Some(9))],
         ),
         (
+            "upgrade-tier-2-crystal-cove-epic-ornamented-dagger-legacy-level-24",
+            &[("Spell Lore VIII", Some("Equipment"), Some(8))],
+        ),
+        (
             "crafting-upgradeable-item-stormreaver-madstone-boots",
             &[
                 ("Dexterity", Some("Enhancement"), Some(6)),
@@ -833,6 +877,14 @@ fn an_upgrade_prints_the_enchantment_and_not_the_stat_behind_it() {
         (
             "crafting-attuned-by-heroism-tier-2-stormreaver-stormreavers-tablecloth",
             &[("Spell Penetration III", Some("Equipment"), Some(3))],
+        ),
+        (
+            "upgrade-tier-2-crystal-cove-brawling-gloves-legacy-level-12",
+            &[("Sneak Attack Bonus", Some("Enhancement"), Some(3))],
+        ),
+        (
+            "crafting-upgradeable-item-stormreaver-treason",
+            &[("Sneak Attack Bonus", Some("Enhancement"), Some(4)), ("Armor-Piercing", Some("Enhancement"), Some(15))],
         ),
         (
             "crafting-attuned-by-heroism-tier-2-stormreaver-rebellion",
@@ -851,37 +903,355 @@ fn an_upgrade_prints_the_enchantment_and_not_the_stat_behind_it() {
     ]);
 }
 
-fn options_serving_the_stat_behind_an_enchantment_they_print(db: &Connection) -> Vec<String> {
-    db.prepare(
-        "SELECT DISTINCT options.slug || ' / ' || option.name || ': prints ' || named.name || ', and serves ' || stat.name
-           FROM socket_option_effects link JOIN effects stat ON stat.id = link.effect_id AND stat.is_stat
-           JOIN socket_options option ON option.id = link.option_id
-           JOIN socket_option_sets options ON options.id = option.set_id
-           JOIN slot_type_kinds slot_kind ON slot_kind.slot_id = options.slot_id AND slot_kind.crafting_system_id IS NOT NULL
-           JOIN effect_bonuses granted ON granted.target_effect_id = stat.id AND granted.amount_from = 1
-                AND granted.scale = 1 AND granted.trigger_id IS NULL
-                AND COALESCE(granted.bonus_type_id, link.bonus_type_id) = link.bonus_type_id
-           JOIN effects named ON named.id = granted.effect_id AND NOT named.is_group
-          WHERE (SELECT COUNT(*) FROM effect_bonuses WHERE effect_id = named.id) = 1
-            AND ' ' || REPLACE(REPLACE(option.name, ',', ' '), char(10), ' ') || ' ' LIKE '% ' || named.name || ' %'
-          ORDER BY 1",
-    )
-    .unwrap()
-    .query_map([], |row| row.get(0))
-    .unwrap()
-    .collect::<rusqlite::Result<_>>()
-    .unwrap()
+struct NameNotServed {
+    reason: &'static str,
+    awaited_issue: &'static str,
+    choice: &'static str,
+    name: &'static str,
+}
+
+const NAMES_NOT_SERVED: &[NameNotServed] = &[NameNotServed {
+    reason: "it adds uses to an ability, and a choice cannot hold a clickie",
+    awaited_issue: "WestonChan/ddo-data#166",
+    choice: "crafting-upgradeable-item-black-abbot-vile-blasphemy / Power Drain is now 3 charges and adds Greater Dispelling Guard",
+    name: "power drain",
+}];
+
+type Words = Vec<String>;
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum NamedEntity {
+    Enchantment(i64),
+    Stat(i64),
+    StatGroup(i64),
+    Set(i64),
+}
+
+#[derive(Default)]
+struct ServedByOption {
+    entities: BTreeSet<NamedEntity>,
+    line_names: BTreeSet<Words>,
+    amounts_by_line_name: BTreeSet<(Words, i64)>,
+}
+
+fn words_of(text: &str) -> Words {
+    text.to_lowercase()
+        .replace('\'', "")
+        .split(|character: char| !character.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn printed_words(line_template: &str) -> Words {
+    words_of(&line_template.replace("%b1", " ").replace("{1}", " ").replace("{2}", " "))
+}
+
+fn without_trailing_amount(name: &Words) -> Words {
+    let amount_length = name.iter().rev().take_while(|word| word.parse::<i64>().is_ok()).count();
+    name[..name.len() - amount_length].to_vec()
+}
+
+fn without_sockets(name: Words, socket_colors: &BTreeSet<String>) -> Words {
+    let mut kept = Words::new();
+    let mut position = 0;
+    while position < name.len() {
+        let is_socket = socket_colors.contains(&name[position])
+            && name.get(position + 1).is_some_and(|word| word == "augment")
+            && name.get(position + 2).is_some_and(|word| word == "slot" || word == "slots");
+        if is_socket {
+            position += 3;
+        } else {
+            kept.push(name[position].clone());
+            position += 1;
+        }
+    }
+    kept
+}
+
+fn rows<T>(db: &Connection, sql: &str, read: impl Fn(&rusqlite::Row<'_>) -> rusqlite::Result<T>) -> Vec<T> {
+    db.prepare(sql).unwrap().query_map([], read).unwrap().collect::<rusqlite::Result<_>>().unwrap()
+}
+
+fn entities_by_name(db: &Connection) -> BTreeMap<Words, BTreeSet<NamedEntity>> {
+    let mut entities = BTreeMap::<Words, BTreeSet<NamedEntity>>::new();
+    for (id, is_stat, is_group, name, printed_line) in rows(
+        db,
+        "SELECT id, is_stat, is_group, name, verbose_name_template FROM effects
+         UNION ALL
+         SELECT effect.id, effect.is_stat, effect.is_group, alias.name, alias.verbose_name_template
+           FROM effect_aliases alias JOIN effects effect ON effect.id = alias.effect_id",
+        |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, bool>(1)?,
+                row.get::<_, bool>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, Option<String>>(4)?,
+            ))
+        },
+    ) {
+        let entity = match (is_stat, is_group) {
+            (true, _) => NamedEntity::Stat(id),
+            (_, true) => NamedEntity::StatGroup(id),
+            _ => NamedEntity::Enchantment(id),
+        };
+        for words in [words_of(&name), printed_words(&printed_line.unwrap_or_default())] {
+            if !words.is_empty() {
+                entities.entry(words).or_default().insert(entity);
+            }
+        }
+    }
+    for (id, name) in rows(db, "SELECT id, name FROM set_bonuses", |row| Ok((row.get(0)?, row.get::<_, String>(1)?))) {
+        for name in [words_of(&name), words_of(&format!("{name} Set bonus"))] {
+            entities.entry(name).or_default().insert(NamedEntity::Set(id));
+        }
+    }
+    entities
+}
+
+fn served_by_option(db: &Connection) -> BTreeMap<i64, ServedByOption> {
+    let mut served = BTreeMap::<i64, ServedByOption>::new();
+    for (option, set) in
+        rows(db, "SELECT option_id, set_bonus_id FROM socket_option_set_bonuses", |row| Ok((row.get(0)?, row.get(1)?)))
+    {
+        served.entry(option).or_default().entities.insert(NamedEntity::Set(set));
+    }
+    for (option, stat) in
+        rows(db, "SELECT owner_id, stat_id FROM owner_bonuses WHERE owner_kind = 'socket_option'", |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })
+    {
+        served.entry(option).or_default().entities.insert(NamedEntity::Stat(stat));
+    }
+    for (option, effect, value, names) in rows(
+        db,
+        "SELECT link.option_id, effect.id, link.value,
+                json_array(effect.name, link.alias, effect.verbose_name_template,
+                           (SELECT verbose_name_template FROM effect_aliases
+                             WHERE effect_id = effect.id AND name = link.alias))
+           FROM socket_option_effects link JOIN effects effect ON effect.id = link.effect_id",
+        |row| {
+            Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?, row.get::<_, Option<i64>>(2)?, row.get::<_, String>(3)?))
+        },
+    ) {
+        let option = served.entry(option).or_default();
+        option.entities.extend([
+            NamedEntity::Enchantment(effect),
+            NamedEntity::Stat(effect),
+            NamedEntity::StatGroup(effect),
+        ]);
+        for name in serde_json::from_str::<Vec<Option<String>>>(&names).unwrap().into_iter().flatten() {
+            let words = printed_words(&name);
+            for line_name in [without_trailing_amount(&words), words] {
+                if let Some(value) = value {
+                    option.amounts_by_line_name.insert((line_name.clone(), value));
+                }
+                option.line_names.insert(line_name);
+            }
+        }
+    }
+    let mut stats_by_group = BTreeMap::<i64, BTreeSet<NamedEntity>>::new();
+    for (group, stat) in rows(
+        db,
+        "SELECT member.effect_id, member.target_effect_id FROM effect_bonuses member
+           JOIN effects stat_group ON stat_group.id = member.effect_id WHERE stat_group.is_group",
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    ) {
+        stats_by_group.entry(group).or_default().insert(NamedEntity::Stat(stat));
+    }
+    for option in served.values_mut() {
+        let granted_groups = stats_by_group
+            .iter()
+            .filter(|(_, stats)| stats.is_subset(&option.entities))
+            .map(|(group, _)| NamedEntity::StatGroup(*group))
+            .collect::<Vec<_>>();
+        option.entities.extend(granted_groups);
+    }
+    served
+}
+
+fn names_an_option_prints_and_does_not_serve(
+    name: &Words,
+    entities_by_name: &BTreeMap<Words, BTreeSet<NamedEntity>>,
+    served: &ServedByOption,
+) -> Vec<Words> {
+    let is_served = |printed: &[String]| {
+        served.line_names.contains(printed)
+            || entities_by_name.get(printed).is_some_and(|entities| !entities.is_disjoint(&served.entities))
+    };
+    let mut unserved_names = Vec::new();
+    let mut position = 0;
+    while position < name.len() {
+        let known_ends =
+            (position + 1..=name.len()).rev().filter(|end| entities_by_name.contains_key(&name[position..*end]));
+        let known_ends = known_ends.collect::<Vec<_>>();
+        let Some(longest_end) = known_ends.first().copied() else {
+            position += 1;
+            continue;
+        };
+        let shorter_name_with_its_amount = known_ends[1..].iter().any(|end| {
+            let amount = name[*end..longest_end].join(" ").parse::<i64>();
+            is_served(&name[position..*end])
+                && amount
+                    .is_ok_and(|amount| served.amounts_by_line_name.contains(&(name[position..*end].to_vec(), amount)))
+        });
+        if !is_served(&name[position..longest_end]) && !shorter_name_with_its_amount {
+            unserved_names.push(name[position..longest_end].to_vec());
+        }
+        position = longest_end;
+    }
+    unserved_names
+}
+
+fn options_printing_a_name_they_do_not_serve(db: &Connection, exceptions: &[NameNotServed]) -> Vec<String> {
+    let socket_colors = socket_colors(db);
+    let entities_by_name = entities_by_name(db);
+    let served_by_option = served_by_option(db);
+    let mut unserved_names = BTreeSet::new();
+    for (option, choice, name) in rows(
+        db,
+        "SELECT DISTINCT option.id, options.slug || ' / ' || option.name, option.name
+           FROM socket_options option JOIN socket_option_sets options ON options.id = option.set_id
+           JOIN slot_type_kinds slot_kind ON slot_kind.slot_id = options.slot_id
+          WHERE slot_kind.crafting_system_id IS NOT NULL",
+        |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, String>(2)?)),
+    ) {
+        let Some(served) = served_by_option.get(&option) else { continue };
+        let name = without_sockets(words_of(&name), &socket_colors);
+        unserved_names.extend(
+            names_an_option_prints_and_does_not_serve(&name, &entities_by_name, served)
+                .into_iter()
+                .map(|unserved_name| (choice.clone(), unserved_name.join(" "))),
+        );
+    }
+    let mut violations = Vec::new();
+    for NameNotServed { reason, awaited_issue, choice, name } in exceptions {
+        if !unserved_names.remove(&(choice.to_string(), name.to_string())) {
+            violations.push(format!(
+                "{choice}: is listed for {name:?} until {awaited_issue} because {reason}, and needs no listing"
+            ));
+        }
+    }
+    violations.extend(
+        unserved_names.into_iter().map(|(choice, name)| format!("{choice}: prints {name:?}, and serves no such line")),
+    );
+    violations
 }
 
 #[test]
-fn no_option_serves_the_stat_behind_an_enchantment_its_name_prints() {
-    let hidden_enchantments = options_serving_the_stat_behind_an_enchantment_they_print(&read_only_authored_database());
-    assert!(
-        hidden_enchantments.is_empty(),
-        "{} options:\n{}",
-        hidden_enchantments.len(),
-        hidden_enchantments.join("\n")
+fn an_option_serves_every_enchantment_stat_and_set_its_name_prints() {
+    let violations = options_printing_a_name_they_do_not_serve(&read_only_authored_database(), NAMES_NOT_SERVED);
+    assert!(violations.is_empty(), "{} options:\n{}", violations.len(), violations.join("\n"));
+}
+
+#[test]
+fn an_option_that_prints_a_name_it_does_not_serve_is_reported() {
+    const EPIC_CLOAK: &str = "upgrade-tier-3-vaults-of-the-artificers-epic-cloak-of-flames";
+    const SPARE_HAND: &str = "upgrade-tier-2-vaults-of-the-artificers-spare-hand-level-11";
+    const BREASTPLATE: &str = "upgrade-tier-2-vaults-of-the-artificers-mournlode-breastplate-level-8";
+    let option_of = |slug: &str| {
+        format!(
+            "(SELECT option.id FROM socket_options option JOIN socket_option_sets options ON options.id = option.set_id
+                   WHERE options.slug = '{slug}')"
+        )
+    };
+    let drop_fire_lore = format!(
+        "DELETE FROM socket_option_effects WHERE option_id = {}
+            AND effect_id = (SELECT id FROM effects WHERE name = 'Fire Lore');",
+        option_of(EPIC_CLOAK)
     );
+    let split_riposte = format!(
+        "UPDATE socket_option_effects SET effect_id = (SELECT id FROM effects WHERE name = 'Armor Class')
+          WHERE option_id = {option} AND effect_id = (SELECT id FROM effects WHERE name = 'Riposte');
+         INSERT INTO socket_option_effects (option_id, effect_id, bonus_type_id, value, sort_order)
+         VALUES ({option}, (SELECT id FROM effects WHERE name = 'Saving Throws'),
+                 (SELECT id FROM bonus_types WHERE name = 'Insight'), 3, 99);",
+        option = option_of(SPARE_HAND)
+    );
+    let rename_guard =
+        format!("UPDATE socket_options SET name = 'Undead Guard 5' WHERE id = {};", option_of(BREASTPLATE));
+    for (injected_sql, expected) in [
+        (
+            drop_fire_lore,
+            format!("{EPIC_CLOAK} / Combustion 122, Fire Lore 18%, Fire Absorption 30% and a Green augment slot: prints \"fire lore\", and serves no such line"),
+        ),
+        (
+            split_riposte,
+            format!("{SPARE_HAND} / Riposte +3, Disable Device +15 and Open Lock +15: prints \"riposte\", and serves no such line"),
+        ),
+        (rename_guard, format!("{BREASTPLATE} / Undead Guard 5: prints \"undead guard 5\", and serves no such line")),
+    ] {
+        let (_folder, db) = writable_authored_database();
+        db.execute_batch(&injected_sql).unwrap();
+        assert_eq!(options_printing_a_name_they_do_not_serve(&db, NAMES_NOT_SERVED), [expected]);
+    }
+}
+
+#[test]
+fn a_listed_name_that_needs_no_listing_is_reported() {
+    let listed = [
+        NameNotServed { ..NAMES_NOT_SERVED[0] },
+        NameNotServed {
+            reason: "no source prints it",
+            awaited_issue: "WestonChan/ddo-data#166",
+            choice: "crafting-attuned-by-heroism-tier-2-stormreaver-idol-of-fortune / Good Luck +3",
+            name: "good luck",
+        },
+    ];
+    assert_eq!(
+        options_printing_a_name_they_do_not_serve(&read_only_authored_database(), &listed),
+        ["crafting-attuned-by-heroism-tier-2-stormreaver-idol-of-fortune / Good Luck +3: is listed for \"good luck\" until WestonChan/ddo-data#166 because no source prints it, and needs no listing"]
+    );
+}
+
+#[test]
+fn an_upgrade_gives_the_lines_its_name_shortens_or_leaves_out() {
+    assert_choice_lines(&[
+        (
+            "crafting-zhentarim-attuned-manual-of-stealthy-pilfering",
+            &[
+                ("Good Luck", Some("Luck"), Some(3)),
+                ("Dexterity Skills", Some("Exceptional"), Some(6)),
+                ("Intelligence Skills", Some("Exceptional"), Some(6)),
+                ("Use Magic Device", Some("Competence"), Some(5)),
+            ],
+        ),
+        (
+            "upgrade-tier-3-crystal-cove-epic-treasure-hunters-spyglass-legacy-level-24",
+            &[
+                ("Intelligence", Some("Insight"), Some(3)),
+                ("Open Lock", Some("Competence"), Some(20)),
+                ("Use Magic Device", Some("Enhancement"), Some(4)),
+            ],
+        ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-epic-spare-hand",
+            &[
+                ("Riposte", Some("Insight"), Some(5)),
+                ("Combat Mastery", Some("Insight"), Some(5)),
+                ("Use Magic Device", Some("Competence"), Some(4)),
+                ("Doublestrike", Some("Enhancement"), Some(12)),
+            ],
+        ),
+        (
+            "upgrade-tier-2-crystal-cove-epic-brigands-cutlass-legacy-level-24",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(7)), ("Incite", Some("Enhancement"), Some(30))],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-rock-boots-level-11",
+            &[
+                ("Corrosion", Some("Equipment"), Some(88)),
+                ("Acid Lore", Some("Equipment"), Some(13)),
+                ("Immunity to Slippery Surfaces", None, None),
+            ],
+        ),
+        (
+            "upgrade-tier-3-crystal-cove-epic-brawling-gloves-legacy-level-24",
+            &[("Sneak Attack Bonus", Some("Enhancement"), Some(5))],
+        ),
+        ("crafting-alchemical-crafting-tier-2-tovens-hammer", &[("Transform Kinetic Energy", None, None)]),
+    ]);
 }
 
 #[test]
@@ -1093,6 +1463,21 @@ fn an_armor_or_shield_choice_gives_its_enhancement_bonus() {
         ("cannith-armor-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
         ("cannith-shield-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
     ]);
+}
+
+#[test]
+fn an_orb_augment_prints_one_line_that_grants_its_six_bonuses() {
+    assert_choice_lines(&[("cannith-orb-enhancement", &[("Orb Bonus", Some("Orb"), Some(13))])]);
+    let expected_bonuses = [
+        "Acid Resistance",
+        "Cold Resistance",
+        "Electric Resistance",
+        "Fire Resistance",
+        "Saving Throws",
+        "Sonic Resistance",
+    ]
+    .map(|stat| (stat.to_string(), "Orb".to_string(), 13));
+    assert_eq!(granted_bonuses(&read_only_authored_database(), "cannith-orb-enhancement"), expected_bonuses);
 }
 
 #[test]

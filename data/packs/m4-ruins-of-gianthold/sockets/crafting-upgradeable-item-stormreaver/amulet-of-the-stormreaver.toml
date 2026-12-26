@@ -17,3 +17,8 @@ bonus_type = "Enhancement"
 effect = "Electric Resistance"
 effect_type = "EnergyResistance"
 targets = ["Electric"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Stormreaver_Monument"
+read = "2026-11-04"
+note = "The table types the amount, Electric Resistance +40 in place of +30. The name Superior Lightning Resistance is that of his own name and text for this choice, and of the line items print for 40 points."

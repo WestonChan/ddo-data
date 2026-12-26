@@ -17,3 +17,8 @@ amounts = [30]
 bonus_type = "Enhancement"
 effect = "False Life"
 effect_type = "FalseLife"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Cavalry_Plate_(legacy)_(level_12)"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Cavalry_Plate_%28level_12%29%28tier_3%29.png: Greater False Life, +30 maximum health, in place of Improved False Life. Neither it nor the typed text gives a bonus type; Enhancement is that of his file."

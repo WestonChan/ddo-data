@@ -19,3 +19,8 @@ bonus_type = "Equipment"
 effect = "Cold Spell Lore"
 effect_type = "SpellLore"
 targets = ["Cold"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Ornamented_Dagger_(legacy)_(level_16)"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Ornamented_Dagger_%28Level_16%29_%28Tier_2%29.png: Ice Lore V, a +15% Equipment bonus."

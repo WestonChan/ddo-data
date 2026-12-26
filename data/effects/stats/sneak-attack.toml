@@ -1,3 +1,0 @@
-name = "Sneak Attack"
-category = "martial"
-verbose_name_template = "%b1 Sneak Attack +{1}"

@@ -18,3 +18,8 @@ amounts = [20]
 bonus_type = "Enhancement"
 effect = "Fortification Bypass"
 effect_type = "FortificationBypass"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Flawless_Black_Dragonscale_Armor"
+read = "2026-11-04"
+note = "The page types Armor-Piercing 20% in place of Armor-Piercing 15% (typed)."

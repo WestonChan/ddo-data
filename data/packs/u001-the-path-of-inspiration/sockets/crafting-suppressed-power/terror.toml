@@ -50,3 +50,8 @@ reason = "This is the older Deception, +3 to Bluff checks. The Deception that la
 url = "https://ddowiki.com/page/Deception"
 read = "2026-10-23"
 qualifier = 'option "Adds intimidate +15 and Deception"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Terror"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Terror_%28unsuppressed%29.png: Intimidate +15, and Deception with this sentence, a +3 enhancement bonus to Bluff checks. The game prints the name without its number."

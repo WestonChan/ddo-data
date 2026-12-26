@@ -12,13 +12,9 @@ min_level = 24
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Sneak Attack Hit"
+effect = "Sneak Attack Bonus"
 value = 5
-
-[[option.effect]]
-bonus_type = "Enhancement"
-effect = "Sneak Attack Damage"
-value = 8
+value2 = 8
 
 [[option.grant]]
 slot = "yellow"
@@ -37,5 +33,5 @@ effect_type = "SneakAttackDamage"
 
 [[citation]]
 url = "https://ddowiki.com/page/Item:Epic_Brawling_Gloves_(legacy)_(level_24)"
-read = "2026-12-25"
-note = "The page types Sneak Attack Bonus +5 in place of +4 (typed, no screenshot of tier 3). The bonus is to the attack and to the damage; the +8 damage is that of Maetrim's text and of every other Sneak Attack Bonus +5."
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Brawling_Gloves_%28Level_24%29_%28Tier_3%29.png: Sneak Attack Bonus +5, +8 to damage, in place of +4, and a Yellow slot."

@@ -20,3 +20,8 @@ amounts = [20]
 bonus_type = "Enhancement"
 effect = "Fortification Bypass"
 effect_type = "FortificationBypass"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Rebellion"
+read = "2026-12-02"
+note = "The page types Armor-Piercing 20% in place of Armor-Piercing 15% (typed)."
