@@ -610,6 +610,116 @@ fn a_set_line_grants_its_sets_and_no_line_of_its_own() {
     }
 }
 
+fn amounts_named_beside(line: &str, choice_name: &str) -> Vec<i64> {
+    let (line, choice_name) = (line.to_lowercase(), choice_name.to_lowercase());
+    let leading_amount =
+        |text: &str| text.chars().take_while(char::is_ascii_digit).collect::<String>().parse::<i64>().ok();
+    choice_name
+        .match_indices(&line)
+        .filter_map(|(start, _)| {
+            let after = choice_name[start + line.len()..].trim_start();
+            let amount_after = leading_amount(after.strip_prefix("to ").unwrap_or(after).trim_start_matches('+'));
+            let word_before = choice_name[..start].split_whitespace().last().unwrap_or_default();
+            amount_after.or_else(|| word_before.strip_prefix('+')?.parse().ok())
+        })
+        .collect()
+}
+
+#[test]
+fn the_amount_beside_a_line_is_read_from_either_side() {
+    for (line, choice_name, amounts) in [
+        ("Enhancement Bonus", "+6 Enhancement Bonus and Incite 30", vec![6]),
+        ("Incite", "+6 Enhancement Bonus and Incite 30", vec![30]),
+        ("Sonic Lore", "Upgrades Sonic Lore to 17% and Resonance to 116 and a Colorless augment slot", vec![17]),
+        ("Doublestrike", "Adds Corrosive Salt and Doublestrike 6%", vec![6]),
+        ("Corrosive Salt", "Adds Corrosive Salt and Doublestrike 6%", vec![]),
+    ] {
+        assert_eq!(amounts_named_beside(line, choice_name), amounts, "{line} in {choice_name}");
+    }
+}
+
+#[test]
+fn an_amount_in_an_options_name_is_the_amount_its_line_gives() {
+    let db = read_only_authored_database();
+    let mut compared_amount_count = 0;
+    let mut differences = Vec::new();
+    for row in db
+        .prepare(
+            "SELECT options.slug || ' / ' || option.name, option.name, COALESCE(link.alias, effect.name), link.value
+               FROM socket_option_effects link JOIN socket_options option ON option.id = link.option_id
+               JOIN socket_option_sets options ON options.id = option.set_id JOIN effects effect ON effect.id = link.effect_id
+              WHERE link.value IS NOT NULL ORDER BY 1, link.sort_order",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)))
+        .unwrap()
+    {
+        let (choice, option_name, line, value): (String, String, String, i64) = row.unwrap();
+        for named_amount in amounts_named_beside(&line, &option_name) {
+            compared_amount_count += 1;
+            if named_amount != value {
+                differences.push(format!("{choice}: names {line} {named_amount}, and gives {value}"));
+            }
+        }
+    }
+    assert!(compared_amount_count > 0);
+    assert!(differences.is_empty(), "{} differences:\n{}", differences.len(), differences.join("\n"));
+}
+
+fn granted_bonuses(db: &Connection, set_slug: &str) -> Vec<(String, String, i64)> {
+    db.prepare(
+        "SELECT stat.name, bonus_type.name, granted.amount FROM owner_bonuses granted
+           JOIN socket_options option ON option.id = granted.owner_id
+           JOIN socket_option_sets options ON options.id = option.set_id
+           JOIN effects stat ON stat.id = granted.stat_id JOIN bonus_types bonus_type ON bonus_type.id = granted.bonus_type_id
+          WHERE granted.owner_kind = 'socket_option' AND options.slug = ?1 ORDER BY stat.name",
+    )
+    .unwrap()
+    .query_map([set_slug], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+    .unwrap()
+    .collect::<rusqlite::Result<_>>()
+    .unwrap()
+}
+
+#[test]
+fn a_corrected_upgrade_grants_the_amounts_and_types_of_its_page() {
+    let db = read_only_authored_database();
+    let expected_bonuses: &[(&str, &[(&str, &str, i64)])] = &[
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-epic-ring-of-the-stalker",
+            &[
+                ("Seeker", "Enhancement", 11),
+                ("Sneak Attack Damage", "Enhancement", 13),
+                ("Sneak Attack Hit", "Enhancement", 8),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-cloak-of-flames",
+            &[
+                ("Fire Absorption", "Enhancement", 28),
+                ("Fire Spell Lore", "Equipment", 17),
+                ("Fire Spell Power", "Equipment", 116),
+            ],
+        ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-elemental-greataxe-of-fire-level-12",
+            &[("Cold Resistance", "Enhancement", 29)],
+        ),
+        ("upgrade-tier-2-crystal-cove-epic-ratkiller-legacy-level-20", &[("Stun DC", "Enhancement", 10)]),
+        (
+            "upgrade-tier-3-crystal-cove-epic-brawling-gloves-legacy-level-24",
+            &[("Sneak Attack Damage", "Enhancement", 8), ("Sneak Attack Hit", "Enhancement", 5)],
+        ),
+    ];
+    for (set_slug, expected) in expected_bonuses {
+        let expected = expected
+            .iter()
+            .map(|(stat, bonus_type, amount)| (stat.to_string(), bonus_type.to_string(), *amount))
+            .collect::<Vec<_>>();
+        assert_eq!(granted_bonuses(&db, set_slug), expected, "{set_slug}");
+    }
+}
+
 type ExpectedLine = (&'static str, Option<&'static str>, Option<i64>);
 
 fn assert_choice_lines(expected_lines: &[(&str, &[ExpectedLine])]) {

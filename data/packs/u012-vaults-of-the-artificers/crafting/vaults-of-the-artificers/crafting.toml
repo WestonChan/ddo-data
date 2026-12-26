@@ -751,7 +751,7 @@ recipe_group = "Tier 3"
 
 [[recipe.upgrade]]
 item = "Blasting Chime (Level 11)"
-option = "Resonance +94, Sonic Lore +14%, Sonic Guard +4, Anthem and a Green augment slot"
+option = "Resonance +94, Sonic Lore +14%, Sonic Guard +4 and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -794,7 +794,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Blasting Chime (Level 15)"
-option = "Resonance +102, Sonic Lore +15% and Anthem"
+option = "Resonance +102 and Sonic Lore +15%"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -898,7 +898,7 @@ recipe_group = "Tier 3"
 
 [[recipe.upgrade]]
 item = "Blasting Chime (Level 7)"
-option = "Resonance +79, Sonic Lore +12% and Sonic Guard +3"
+option = "Resonance +79, Sonic Lore +12% and a Green augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -1698,7 +1698,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Cloak of Flames (level 15)"
-option = "Combustion +102, Fire Absorption +25%, Fire Shield (Hot)"
+option = "Combustion +102, Fire Lore +15% and Fire Absorption +25%"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -1845,7 +1845,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Elemental Greataxe of Fire (level 12)"
-option = "+4 Enhancement Bonus and Cold Resistance 24"
+option = "+4 Enhancement Bonus and Cold Resistance 26"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -1867,7 +1867,7 @@ recipe_group = "Tier 3"
 
 [[recipe.upgrade]]
 item = "Elemental Greataxe of Fire (level 12)"
-option = "Adds a Purple augment slot and Cold Resistance 26"
+option = "Adds a Purple augment slot and Cold Resistance 29"
 
 [[recipe.ingredient]]
 ingredient = "Orthon Metal Scrap"
@@ -2057,7 +2057,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Elemental Khopesh of Water (level 12)"
-option = "+4 Enhancement Bonus and Fire Resistance 20"
+option = "+4 Enhancement Bonus and Fire Resistance 26"
 
 [[recipe.ingredient]]
 ingredient = "Jade Scorpion"
@@ -2269,7 +2269,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Elemental Longbow of Earth (level 12)"
-option = "+4 Enhancement Bonus and Acid Resistance 24"
+option = "+4 Enhancement Bonus and Acid Resistance 26"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -2628,7 +2628,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Elemental Rapier of Air (level 8)"
-option = "+3 Enhancement Bonus and Electric Resistance 24"
+option = "+3 Enhancement Bonus and Electric Resistance 20"
 
 [[recipe.ingredient]]
 ingredient = "Mephit Wing"
@@ -3731,7 +3731,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Mournlode Shortsword"
-option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
+option = "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -4309,7 +4309,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Breastplate (level 12)"
-option = "+4 Enhancement Bonus and Undead Guard 3"
+option = "+4 Enhancement Bonus, Protection +6 and Resistance +6"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4374,7 +4374,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Breastplate (level 16)"
-option = "+5 Enhancement Bonus and Undead Guard 3"
+option = "+5 Enhancement Bonus, Protection +7 and Resistance +7"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4521,7 +4521,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Chain (level 12)"
-option = "+4 Enhancement Bonus and Undead Guard 3"
+option = "+4 Enhancement Bonus, Protection +6 and Resistance +6"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4586,7 +4586,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Chain (level 16)"
-option = "+5 Enhancement Bonus and Undead Guard 3"
+option = "+5 Enhancement Bonus, Protection +7 and Resistance +7"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4733,7 +4733,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Docent (Level 12)"
-option = "+4 Enhancement Bonus and Undead Guard 3"
+option = "+4 Enhancement Bonus, Protection +6 and Resistance +6"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4798,7 +4798,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Docent (Level 16)"
-option = "+5 Enhancement Bonus and Undead Guard 3"
+option = "+5 Enhancement Bonus, Protection +7 and Resistance +7"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -4945,7 +4945,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Fullplate (level 12)"
-option = "+4 Enhancement Bonus and Undead Guard 3"
+option = "+4 Enhancement Bonus, Protection +6 and Resistance +6"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5010,7 +5010,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Fullplate (level 16)"
-option = "+5 Enhancement Bonus and Undead Guard 3"
+option = "+5 Enhancement Bonus, Protection +7 and Resistance +7"
 
 [[recipe.ingredient]]
 ingredient = "Crystallized Magma Shard"
@@ -5624,7 +5624,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Shortsword (level 8)"
-option = "+3 Enhancement Bonus and Undead Guard 3"
+option = "+3 Enhancement Bonus and Undead Bane 3"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -6600,7 +6600,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Longsword (level 8)"
-option = "+3 Enhancement Bonus and Undead Guard 3"
+option = "+3 Enhancement Bonus and Undead Bane 3"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -6732,7 +6732,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Mournlode Longsword"
-option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
+option = "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -6780,7 +6780,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Greataxe (level 8)"
-option = "+3 Enhancement Bonus and Undead Guard 3"
+option = "+3 Enhancement Bonus and Undead Bane 3"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -6912,7 +6912,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Mournlode Greataxe"
-option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
+option = "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -6960,7 +6960,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Light Mace (level 8)"
-option = "+3 Enhancement Bonus and Undead Guard 3"
+option = "+3 Enhancement Bonus and Undead Bane 3"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7092,7 +7092,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Mournlode Light Mace"
-option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
+option = "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -7140,7 +7140,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Warhammer (level 8)"
-option = "+3 Enhancement Bonus and Undead Guard 3"
+option = "+3 Enhancement Bonus and Undead Bane 3"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7272,7 +7272,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Mournlode Warhammer"
-option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
+option = "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"
@@ -7320,7 +7320,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Mournlode Maul (level 8)"
-option = "+3 Enhancement Bonus and Undead Guard 3"
+option = "+3 Enhancement Bonus and Undead Bane 3"
 
 [[recipe.ingredient]]
 ingredient = "Jeweled Goblet"
@@ -7452,7 +7452,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Mournlode Maul"
-option = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
+option = "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"
 
 [[recipe.ingredient]]
 ingredient = "Epic Jeweled Goblet"

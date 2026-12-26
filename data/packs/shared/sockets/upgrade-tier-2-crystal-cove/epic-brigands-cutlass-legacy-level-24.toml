@@ -2,7 +2,7 @@ label = "upgrade: tier 2 (crystal cove)"
 name = "Epic Brigand's Cutlass (legacy) (level 24)"
 
 [[option]]
-name = "+6 Enhancement Bonus"
+name = "+7 Enhancement Bonus"
 description = "+7 Enhancement Bonus: +7 Enhancement bonus to attack and damage rolls."
 icon = "Upgrade"
 min_level = 24
@@ -22,6 +22,15 @@ amount_type = "Simple"
 amounts = [7]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "+6 Enhancement Bonus"
+reason = "The name says +6; the upgraded screenshot and his own text say +7, and +6 is the line it replaces."
+url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_24)"
+read = "2026-12-25"
+qualifier = 'option "+7 Enhancement Bonus"'
 
 [[citation]]
 url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_24)"

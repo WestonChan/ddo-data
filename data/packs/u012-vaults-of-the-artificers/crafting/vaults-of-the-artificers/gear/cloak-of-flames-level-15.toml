@@ -42,7 +42,7 @@ upstream = "upgrade: tier 2"
 reason = "This socket belongs to Vaults of the Artificers; the shared upstream label does not identify its system."
 url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
 read = "2026-11-04"
-qualifier = 'option "Combustion +102, Fire Absorption +25%, Fire Shield (Hot)"'
+qualifier = 'option "Combustion +102, Fire Lore +15% and Fire Absorption +25%"'
 
 [[ddobuilder_correction]]
 kind = "item_socket"

@@ -1,4 +1,20 @@
 name = "Repair Spell Lore"
 category = "magical"
-description_template = "Passive: All of your spells gain a {1}% %b1 bonus to their chance to critical hit."
-verbose_name_template = "%b1 Spell Lore +{1}%"
+description_template = "Passive: Your Repair and Rust spells gain a {1}% %b1 bonus to their chance to critical hit."
+verbose_name_template = "%b1 Repair Spell Lore +{1}%"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "Passive: All of your spells gain a {1}% %b1 bonus to their chance to critical hit."
+reason = "The in-game screenshot https://images.ddowiki.com/Epic_Ring_of_Master_Artifice_%28Tier_2%29.png prints 'Repair Lore +17%' and says that Repair and Rust spells gain the bonus; his text is that of a lore for all spells."
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_Master_Artifice"
+read = "2026-12-25"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "verbose_name_template"
+upstream = "%b1 Spell Lore +{1}%"
+reason = "The in-game screenshot https://images.ddowiki.com/Epic_Ring_of_Master_Artifice_%28Tier_2%29.png prints 'Repair Lore +17%' and says that Repair and Rust spells gain the bonus; his text is that of a lore for all spells."
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_Master_Artifice"
+read = "2026-12-25"

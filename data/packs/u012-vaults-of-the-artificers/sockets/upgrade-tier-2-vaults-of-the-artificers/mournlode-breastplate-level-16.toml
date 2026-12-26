@@ -2,7 +2,7 @@ label = "upgrade: tier 2 (vaults of the artificers)"
 name = "Mournlode Breastplate (level 16)"
 
 [[option]]
-name = "+5 Enhancement Bonus and Undead Guard 3"
+name = "+5 Enhancement Bonus, Protection +7 and Resistance +7"
 description = """
 +5 Enhancement Bonus: +5 Enhancement bonus to Armor Class.
 Protection +7: Passive: +7 Deflection bonus to Armor Class.
@@ -45,6 +45,15 @@ bonus_type = "Resistance"
 effect = "Saving Throws"
 effect_type = "SaveBonus"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "+5 Enhancement Bonus and Undead Guard 3"
+reason = "The name lists Undead Guard 3, which the item already has: the tier 1 screenshot prints Undead Guard +4, and it stays. His text gives Protection +7 and Resistance +7, as the page does."
+url = "https://ddowiki.com/page/Item:Mournlode_Fullplate_(level_16)"
+read = "2026-12-25"
+qualifier = 'option "+5 Enhancement Bonus, Protection +7 and Resistance +7"'
 
 [[citation]]
 url = "https://ddowiki.com/page/Item:Mournlode_Fullplate_(level_16)"

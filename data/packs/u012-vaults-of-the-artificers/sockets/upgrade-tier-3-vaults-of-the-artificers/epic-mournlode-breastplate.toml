@@ -53,3 +53,8 @@ field = "option"
 url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
 read = "2026-12-02"
 note = "The typed level-20 Tier 3 Mournlode armor row, shared by all four armor types, lists Colorless and Green augment slots and no Purple slot; the description is corrected from Purple to Green to agree with the option's grant."
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Mournlode_Fullplate"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Mournlode_Fullplate_%28tier_3%29.png: Protection +9, Resistance +9 and Negative Energy Absorption +30%."

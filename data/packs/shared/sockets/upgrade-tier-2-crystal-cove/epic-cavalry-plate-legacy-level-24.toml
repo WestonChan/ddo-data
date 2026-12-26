@@ -52,3 +52,8 @@ reason = "The game prints +7 Enhancement Bonus, with one sentence for armor and 
 url = "https://ddowiki.com/page/Item:Epic_Cavalry_Plate_(legacy)_(level_24)"
 read = "2026-12-25"
 qualifier = 'option "+7 Enhancement bonus, Superior False Life and DR 14/Chaotic", Armor Class / Enhancement'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Cavalry_Plate_(legacy)_(level_24)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Cavalry_Plate_%28level_24%29%28tier_2%29.png: +7 Enhancement Bonus, DR 14/Chaotic and Superior False Life. In place of +6 Enhancement Bonus, DR 13/Chaotic and Greater False Life (+30)."

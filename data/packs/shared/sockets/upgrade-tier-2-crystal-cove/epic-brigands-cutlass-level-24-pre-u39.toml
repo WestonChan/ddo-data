@@ -17,7 +17,7 @@ value = 7
 [[option.effect]]
 bonus_type = "Enhancement"
 effect = "Melee Threat Generation"
-value = 20
+value = 30
 
 [[option.modifier]]
 amount_type = "Simple"
@@ -31,3 +31,17 @@ amounts = [20]
 bonus_type = "Enhancement"
 effect = "Melee Threat Generation"
 effect_type = "ThreatBonusMelee"
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "value"
+upstream = 20
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Brigand%27s_Cutlass_%28level_24%29%28tier_2%29.png prints Incite +30%, as his own text does."
+url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_24)"
+read = "2026-12-25"
+qualifier = 'option "+7 Enhancement Bonus and Incite 30", Melee Threat Generation / Enhancement'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_24)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Brigand%27s_Cutlass_%28level_24%29%28tier_2%29.png: +7 Enhancement Bonus and Incite +30%. In place of +6 Enhancement Bonus and Incite +20%. The page of the legacy item covers the item from before Update 39 too: its address leads there."

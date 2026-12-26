@@ -1,3 +1,11 @@
 name = "Negative Absorption"
 category = "defensive"
-verbose_name_template = "%b1 Negative Absorption +{1}"
+verbose_name_template = "%b1 Negative Absorption +{1}%"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "verbose_name_template"
+upstream = "%b1 Negative Absorption +{1}"
+reason = "The in-game screenshot https://images.ddowiki.com/Epic_Mournlode_Fullplate_%28tier_3%29.png prints 'Negative Energy Absorption +30%'; this line has no percent sign, unlike the other absorptions."
+url = "https://ddowiki.com/page/Item:Epic_Mournlode_Fullplate"
+read = "2026-12-25"
