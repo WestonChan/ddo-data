@@ -59,7 +59,7 @@
       },
       "min_level": null,
       "name": "Sapphire of False Life",
-      "set_bonus": null,
+      "sets": [],
       "slots": [
         "blue",
         "green",

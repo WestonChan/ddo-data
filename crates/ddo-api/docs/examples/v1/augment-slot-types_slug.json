@@ -44,7 +44,7 @@
       "levels": null,
       "min_level": 1,
       "name": "Solar Gem of Abjuration (Heroic)",
-      "set_bonus": null,
+      "sets": [],
       "slots": [
         "sun"
       ],
@@ -96,7 +96,7 @@
       "levels": null,
       "min_level": 30,
       "name": "Solar Gem of Abjuration (Legendary)",
-      "set_bonus": null,
+      "sets": [],
       "slots": [
         "sun"
       ],
@@ -178,7 +178,7 @@
       "levels": null,
       "min_level": 1,
       "name": "Solar Gem of Alignment Absorption (Heroic)",
-      "set_bonus": null,
+      "sets": [],
       "slots": [
         "sun"
       ],
