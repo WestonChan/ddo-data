@@ -1415,6 +1415,19 @@ fn source_kinds_identify_the_entities_read_by_the_sources_view() {
 }
 
 #[test]
+fn set_membership_uses_an_index_in_both_directions() {
+    let db = fresh_db();
+    for key in ["item_id", "set_id"] {
+        let plan: String = db
+            .query_row(&format!("EXPLAIN QUERY PLAN SELECT * FROM set_bonus_items WHERE {key} = 1"), [], |row| {
+                row.get(3)
+            })
+            .unwrap();
+        assert!(plan.starts_with("SEARCH ") && plan.contains(&format!("({key}=?")), "{plan}");
+    }
+}
+
+#[test]
 fn source_owner_reads_use_indexes_in_every_union_branch() {
     let db = fresh_db();
     let mut query = db.prepare("EXPLAIN QUERY PLAN SELECT * FROM sources WHERE item_id = 1").unwrap();
