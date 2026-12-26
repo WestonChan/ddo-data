@@ -5075,7 +5075,7 @@ async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() 
         };
         let mut expected = reference_q.clone();
         expected["description"] =
-            format!("Match up to 20 distinct words in {scope}, in any order and regardless of case or punctuation.")
+            format!("Every word (up to 20 distinct) must match in {scope}, ignoring order, case and punctuation.")
                 .into();
         if matches!(path.as_str(), "/v1/items" | "/v1/effects") {
             expected["x-effect-name"] = true.into();
