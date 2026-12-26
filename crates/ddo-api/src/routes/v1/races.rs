@@ -7,6 +7,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -50,8 +51,14 @@ async fn races(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> R
     state
         .read_db(move |db| {
             let select_sql = format!("SELECT {RACE_COLUMNS} FROM races");
-            let mut page =
-                paged_rows(db, &select_sql, &query, RowSearch::Name("listed.name"), "listed.name", RACES_SORT_FIELDS)?;
+            let mut page = paged_rows(
+                db,
+                &select_sql,
+                &query,
+                RowSearch::Card(SearchedKind::Race, "listed.id"),
+                "listed.name",
+                RACES_SORT_FIELDS,
+            )?;
             for row in &mut page.rows {
                 convert_to_booleans(row, RACE_FLAG_COLUMNS);
             }

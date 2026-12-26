@@ -1,14 +1,13 @@
 use super::vocabularies::VocabularySource;
 use crate::db::RowSearch;
-use crate::db::{
-    convert_to_booleans, json_row, json_rows, modifiers_for, paged_rows, stances_for, NamedRows, WhereClause,
-};
+use crate::db::{convert_to_booleans, json_row, json_rows, modifiers_for, stances_for, NamedRows, WhereClause};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
 use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::{ModifierSource, SearchedKind};
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -95,7 +94,7 @@ async fn spells(
             let list = NamedRows {
                 columns: SPELL_COLUMNS,
                 tables: "spells s",
-                search: RowSearch::Name("s.name"),
+                search: RowSearch::Card(SearchedKind::Spell,"s.id"),
                 default_order: "s.name",
                 sortable_fields: SPELLS_SORT_FIELDS,
                 tie_order: None,
@@ -148,6 +147,12 @@ pub(crate) fn spell_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<cr
     })
 }
 
+pub(crate) static CLICKIES: crate::db::CardList = crate::db::CardList {
+    kind: SearchedKind::Clickie,
+    select_sql: "SELECT id, name, description, icon, school FROM clickies",
+    modifiers: Some(ModifierSource::Clickie),
+};
+
 const CLICKIES_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
     ("slug", "listed.name"),
@@ -172,19 +177,5 @@ declare_list_parameters!(ClickiesParameters, CLICKIES_SORT_FIELDS, "");
         (status = 400, description = "Invalid sort field or malformed query parameter", body = crate::error::ErrorBody))
 )]
 async fn clickies(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let select_sql = "SELECT id, name, description, icon, school FROM clickies";
-            let mut page = paged_rows(
-                db,
-                select_sql,
-                &query,
-                RowSearch::Name("listed.name"),
-                "listed.name",
-                CLICKIES_SORT_FIELDS,
-            )?;
-            crate::db::attach_modifiers(db, "clickie", &mut page.rows)?;
-            Ok(Json(page.into_json("clickies")))
-        })
-        .await
+    CLICKIES.page(state, query, "listed.name", CLICKIES_SORT_FIELDS).await
 }

@@ -3,8 +3,9 @@ use ddo_model::search_words::Section::{self, *};
 use LeftOut::*;
 use Rule::*;
 
-type ExtendedFields = std::sync::LazyLock<Vec<(&'static [&'static str], Rule)>>;
-pub(super) type Fields = &'static [(&'static [&'static str], Rule)];
+type Entry = (&'static [&'static str], Rule);
+type ExtendedFields = std::sync::LazyLock<Vec<Entry>>;
+pub(super) type Fields = &'static [Entry];
 
 #[derive(Clone, Copy)]
 pub(super) enum LeftOut {
@@ -52,6 +53,17 @@ impl Rule {
 
 pub(super) fn fields(kind: SearchedKind) -> Fields {
     match kind {
+        SearchedKind::Stance => &STANCE,
+        SearchedKind::OptionalBuff => OPTIONAL_BUFF,
+        SearchedKind::GuildBuff => GUILD_BUFF,
+        SearchedKind::SentientGem => GEM,
+        SearchedKind::Filigree => FILIGREE,
+        SearchedKind::Clickie => CLICKIE,
+        SearchedKind::EnhancementTree => &TREE,
+        SearchedKind::Class => CLASS,
+        SearchedKind::Race => RACE,
+        SearchedKind::Spell => SPELL,
+        SearchedKind::Feat => FEAT,
         SearchedKind::SocketOptionSet => OPTION_SET,
         SearchedKind::CraftingSystem => &SYSTEM,
         SearchedKind::Event => EVENT,
@@ -400,7 +412,7 @@ const OPTION_CONTEXT: Fields = &[
 ];
 static OPTION: ExtendedFields = std::sync::LazyLock::new(|| [SOCKET_OPTION, OPTION_CONTEXT].concat());
 
-const CARRIER_LINE: [(&'static [&'static str], Rule); 3] = [
+const CARRIER_LINE: [Entry; 3] = [
     (
         &["amount_source", "bonus_type", "effect", "effect_id", "effect_slug", "scale", "value", "value2"],
         Omit(CountOnly),
@@ -408,7 +420,7 @@ const CARRIER_LINE: [(&'static [&'static str], Rule); 3] = [
     (&["bonuses"], Children(LINE_BONUS)),
     (&["line"], Children(EFFECT)),
 ];
-const fn carrier(extra: &'static [&'static str]) -> [(&'static [&'static str], Rule); 6] {
+const fn carrier(extra: &'static [&'static str]) -> [Entry; 6] {
     let [values, bonuses, line] = CARRIER_LINE;
     [
         values,
@@ -670,4 +682,246 @@ const OPTION_SET: Fields = &[
         ]),
     ),
     (&["options"], Member(TwoStepsAway, SOCKET_OPTION)),
+];
+
+const REQUIREMENT: Fields =
+    &[(&["items"], Text(Details)), (&["req_type", "value", "group_index", "group_kind"], Omit(CalculatorForm))];
+
+const fn stance_fields(name: Rule, group: Section, section: Section) -> [Entry; 7] {
+    [
+        (&["name"], name),
+        (&["description", "incompatible"], Text(section)),
+        (&["group_name"], Text(group)),
+        (&["icon"], Omit(Address)),
+        (&["auto_controlled"], Flag(section, "auto controlled")),
+        (&["requirements"], Children(REQUIREMENT)),
+        (&["modifiers"], Children(MODIFIER)),
+    ]
+}
+const OWN_STANCE: Fields = &stance_fields(Name, Sought, Sought);
+static STANCE: ExtendedFields = std::sync::LazyLock::new(|| [OWN_STANCE, &[(&["id", "slug"], Omit(Address))]].concat());
+const ABILITY_STANCE: Fields = &stance_fields(Text(Details), Details, Details);
+const fn dc_fields(section: Section) -> [Entry; 3] {
+    [
+        (
+            &[
+                "name",
+                "description",
+                "dc_type",
+                "dc_versus",
+                "base_class_level",
+                "class_level",
+                "mod_ability",
+                "other",
+                "skill",
+                "tactical",
+            ],
+            Text(section),
+        ),
+        (&["icon"], Omit(Address)),
+        (&["amount"], Omit(CalculatorForm)),
+    ]
+}
+const fn attack_fields(section: Section) -> [Entry; 4] {
+    [
+        (&["name", "description"], Text(section)),
+        (&["icon"], Omit(Address)),
+        (&["cooldown_seconds"], Figure("cooldown seconds")),
+        (&["duration_seconds"], Figure("duration seconds")),
+    ]
+}
+const FEAT: Fields = &[
+    (&["id", "slug", "icon", "source_id", "source_slug"], Omit(Address)),
+    (&["name"], Name),
+    (&["description", "source_name", "groups"], Text(Sought)),
+    (&["acquire", "sphere", "source_kind"], Text(Details)),
+    (&["notes"], Children(NOTE)),
+    (&["attack"], Children(&attack_fields(Details))),
+    (&["stances"], Children(ABILITY_STANCE)),
+    (&["dcs"], Children(&dc_fields(Details))),
+    (&["max_times_acquire"], Figure("maximum times acquired")),
+    (&["auto_acquire_ignores_requirements"], Omit(CalculatorForm)),
+    (&["requirements", "auto_acquire_requirements"], Children(REQUIREMENT)),
+    (&["conditional_groups"], Children(&[(&["groups"], Text(Sought)), (&["requirements"], Children(REQUIREMENT))])),
+    (&["sub_items"], Children(&[(&["name", "description"], Text(Details)), (&["icon"], Omit(Address))])),
+    (
+        &["bonuses"],
+        Children(&[
+            (&["id", "slug"], Omit(Address)),
+            (&["name", "stat"], Text(Sought)),
+            (&["bonus_type"], BonusType(Sought)),
+            (&["notes"], Children(NOTE)),
+            (&["value", "value2"], Figure("bonus")),
+            (&["description", "stat_category"], Omit(AboutAnotherThing)),
+        ]),
+    ),
+    (&["modifiers", "follow_on_modifiers", "this_attack_modifiers"], Children(MODIFIER)),
+];
+const SPELL: Fields = &[
+    (&["id", "slug", "icon"], Omit(Address)),
+    (&["name"], Name),
+    (&["description", "schools"], Text(Sought)),
+    (&["metamagics"], Text(Details)),
+    (&["cost"], Figure("cost")),
+    (&["max_caster_level"], Figure("maximum caster level")),
+    (&["stances"], Children(ABILITY_STANCE)),
+    (&["modifiers"], Children(MODIFIER)),
+    (
+        &["classes"],
+        Children(&[
+            (&["class"], Text(Sought)),
+            (&["class_id", "class_slug"], Omit(Address)),
+            (&["cost"], Figure("cost")),
+            (&["spell_level"], Figure("spell level")),
+            (&["max_caster_level"], Figure("maximum caster level")),
+        ]),
+    ),
+    (
+        &["damage"],
+        Children(&[
+            (&["damage", "spell_power"], Text(Details)),
+            (
+                &[
+                    "base_dice_bonus",
+                    "base_dice_number",
+                    "base_dice_sides",
+                    "bonus_dice_bonus",
+                    "bonus_dice_number",
+                    "bonus_dice_sides",
+                    "per_caster_levels",
+                ],
+                Omit(CalculatorForm),
+            ),
+        ]),
+    ),
+    (
+        &["dcs"],
+        Children(&[
+            (&["dc_type", "dc_versus", "mod_abilities", "schools"], Text(Details)),
+            (&["casting_stat_mod", "amount"], Omit(CalculatorForm)),
+        ]),
+    ),
+];
+const FEAT_MEMBER: Fields = &[
+    (&["id", "slug", "icon"], Omit(Address)),
+    (&["name"], Text(Members)),
+    (&["description", "acquire", "max_times_acquire"], Omit(AboutAnotherThing)),
+];
+const RACE: Fields = &[
+    (&["id", "slug"], Omit(Address)),
+    (&["name"], Name),
+    (&["description", "iconic_class", "short_name"], Text(Sought)),
+    (&["starting_world", "auto_buy_skills"], Text(Details)),
+    (&["is_construct"], Flag(Details, "construct")),
+    (&["no_past_life"], Flag(Details, "no past life")),
+    (&["build_points"], Figure("build points")),
+    (&["skill_points"], Figure("skill points")),
+    (&["ability_modifiers"], Children(&[(&["stat"], Text(Details)), (&["modifier"], Figure("ability modifier"))])),
+    (&["feat_slots"], Children(&[(&["feat_type", "update_list"], Text(Details)), (&["level"], Figure("feat level"))])),
+    (&["feats"], Children(FEAT_MEMBER)),
+    (&["granted_feats"], Children(&[(&["name"], Text(Members)), (&["feat_id", "feat_slug"], Omit(Address))])),
+];
+const CLASS: Fields = &[
+    (&["id", "slug", "large_icon", "small_icon", "base_class_id", "base_class_slug"], Omit(Address)),
+    (&["name"], Name),
+    (&["description", "base_class"], Text(Sought)),
+    (&["alignments", "auto_buy_skills", "casting_stats", "class_skills", "class_specific_feat_types"], Text(Details)),
+    (&["hit_points"], Figure("hit points")),
+    (&["skill_points"], Figure("skill points")),
+    (
+        &["bab", "spell_points_per_level", "spell_slots", "fortitude", "reflex", "will", "not_heroic"],
+        Omit(CalculatorForm),
+    ),
+    (&["feats"], Children(FEAT_MEMBER)),
+    (
+        &["automatic_feats"],
+        Children(&[
+            (&["name"], Text(Members)),
+            (&["feat_id", "feat_slug"], Omit(Address)),
+            (&["level"], Omit(AboutAnotherThing)),
+        ]),
+    ),
+    (
+        &["feat_slots"],
+        Children(&[
+            (&["feat_type", "update_list"], Text(Details)),
+            (&["level"], Figure("feat level")),
+            (&["auto_populate", "singular"], Omit(CalculatorForm)),
+        ]),
+    ),
+    (
+        &["spells"],
+        Children(&[
+            (&["name"], Text(Members)),
+            (&["spell_id", "spell_slug"], Omit(Address)),
+            (&["cost", "max_caster_level", "spell_level"], Omit(AboutAnotherThing)),
+        ]),
+    ),
+];
+const SELECTION: Fields = &[
+    (&["id", "slug", "icon"], Omit(Address)),
+    (&["name", "description"], Text(Members)),
+    (&["is_clickie"], Flag(Members, "clickie")),
+    (&["attack"], Children(&attack_fields(Members))),
+    (&["stances"], Children(&stance_fields(Text(Members), Members, Members))),
+    (&["dcs"], Children(&dc_fields(Members))),
+    (&["modifiers", "follow_on_modifiers", "this_attack_modifiers"], Children(MODIFIER)),
+    (&["requirements"], OmitChildren(TwoStepsAway, REQUIREMENT)),
+    (&["cost_per_rank", "ranks", "min_spent", "cooldown_seconds", "duration_seconds"], Omit(AboutAnotherThing)),
+];
+static ENHANCEMENT: ExtendedFields = std::sync::LazyLock::new(|| {
+    [
+        SELECTION,
+        &[
+            (&["x", "y", "arrows", "internal_name", "exclusions"], Omit(CalculatorForm)),
+            (&["is_tier5"], Flag(Members, "tier 5")),
+            (&["selections"], Children(SELECTION)),
+        ],
+    ]
+    .concat()
+});
+static TREE: ExtendedFields = std::sync::LazyLock::new(|| {
+    vec![
+        (&["id", "slug", "icon", "background"], Omit(Address)),
+        (&["name"], Name),
+        (&["kind"], Text(Sought)),
+        (&["version"], Figure("version")),
+        (&["is_legacy"], Flag(Details, "legacy")),
+        (&["enhancement_count"], Omit(CountOnly)),
+        (
+            &["requirements"],
+            Children(&[
+                (&["items"], Text(Sought)),
+                (&["req_type", "value", "group_kind", "group_index"], Omit(CalculatorForm)),
+            ]),
+        ),
+        (&["enhancements"], Children(&ENHANCEMENT)),
+    ]
+});
+const GEM: Fields = &[(&["id", "slug", "icon"], Omit(Address)), (&["name"], Name), (&["description"], Text(Sought))];
+const OPTIONAL_BUFF: Fields = &[
+    (&["id", "slug", "icon"], Omit(Address)),
+    (&["name"], Name),
+    (&["description"], Text(Sought)),
+    (&["modifiers"], Children(MODIFIER)),
+];
+const GUILD_BUFF: Fields = &[
+    (&["id", "slug"], Omit(Address)),
+    (&["name"], Name),
+    (&["description"], Text(Sought)),
+    (&["guild_level"], Figure("guild level")),
+    (&["modifiers"], Children(MODIFIER)),
+];
+const CLICKIE: Fields = &[
+    (&["id", "slug", "icon"], Omit(Address)),
+    (&["name"], Name),
+    (&["description", "school"], Text(Sought)),
+    (&["modifiers"], Children(MODIFIER)),
+];
+const FILIGREE: Fields = &[
+    (&["id", "slug", "icon", "set_id", "set_slug"], Omit(Address)),
+    (&["name"], Name),
+    (&["description", "set_name"], Text(Sought)),
+    (&["menu"], Text(Details)),
+    (&["modifiers"], Children(MODIFIER)),
 ];

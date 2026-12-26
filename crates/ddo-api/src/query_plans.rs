@@ -258,7 +258,7 @@ fn typed_texts() -> [String; 3] {
 }
 
 #[tokio::test]
-async fn an_item_search_reads_the_stored_texts_once_whatever_is_typed() {
+async fn each_card_search_reads_the_stored_texts_once_whatever_is_typed() {
     static STATEMENTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
     let fixture = ServedFixture::build();
     trace(&fixture.state, TraceEventCodes::SQLITE_TRACE_STMT, |event| {
@@ -268,14 +268,52 @@ async fn an_item_search_reads_the_stored_texts_once_whatever_is_typed() {
     })
     .await;
     let router = fixture.router();
-    for typed in typed_texts() {
-        crate::request_paths::json_response(&router, &item_list_path(&[("q", &typed)])).await.unwrap();
-        let statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
-        let reads = statements.iter().map(|sql| relations_read(&fixture.db, sql)).collect::<Vec<_>>();
-        let line_reads = reads.iter().filter(|relations| relations.contains("search_texts")).collect::<Vec<_>>();
-        assert_eq!(line_reads, [&BTreeSet::from(["search_texts".to_string()])], "{} letters", typed.len());
-        assert!(statements.len() <= 6, "{statements:#?}");
+    let document = crate::request_paths::json_response(&router, "/v1/openapi.json").await.unwrap();
+    let mut name_only = BTreeSet::new();
+    for (route, operations) in document["paths"].as_object().unwrap() {
+        if !operations["get"]["parameters"].as_array().into_iter().flatten().any(|parameter| parameter["name"] == "q") {
+            continue;
+        }
+        let path = crate::request_paths::example_request_path(&router, route).await.unwrap();
+        STATEMENTS.lock().unwrap().clear();
+        let mut read_counts = BTreeSet::new();
+        for typed in typed_texts() {
+            let query = serde_urlencoded::to_string([("q", &typed)]).unwrap();
+            crate::request_paths::json_response(&router, &format!("{path}?{query}")).await.unwrap();
+            let statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
+            let reads = statements.iter().map(|sql| relations_read(&fixture.db, sql)).collect::<Vec<_>>();
+            let line_reads = reads.iter().filter(|relations| relations.contains("search_texts")).collect::<Vec<_>>();
+            read_counts.insert(line_reads.len());
+            if !line_reads.is_empty() {
+                assert_eq!(
+                    line_reads,
+                    [&BTreeSet::from(["search_texts".to_string()])],
+                    "{path} {} letters",
+                    typed.len()
+                );
+            }
+            if route == "/v1/items" {
+                assert!(statements.len() <= 6, "{statements:#?}");
+            }
+        }
+        assert_eq!(read_counts.len(), 1, "{path}");
+        if read_counts.contains(&0) {
+            name_only.insert(route.as_str());
+        }
     }
+    assert_eq!(
+        name_only,
+        BTreeSet::from([
+            "/v1/equipment-slots",
+            "/v1/weapon-types",
+            "/v1/weapon-abilities",
+            "/v1/item-materials",
+            "/v1/damage-types",
+            "/v1/augment-slot-types",
+            "/v1/bonus-types",
+            "/v1/patrons"
+        ])
+    );
 }
 
 #[tokio::test]
