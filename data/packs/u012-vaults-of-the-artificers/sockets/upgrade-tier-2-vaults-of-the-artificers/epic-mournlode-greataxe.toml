@@ -4,11 +4,16 @@ name = "Epic Mournlode Greataxe"
 [[option]]
 name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
 description = """
-+5 Enhancement Bonus: +6 enhancement bonus to attack and damage rolls.
++6 Enhancement Bonus: +6 enhancement bonus to attack and damage rolls.
 Undead Guard +5: Chance to deal 5d8 Good damage to undead when hit.
 Colorless Augment slot"""
 icon = "Upgrade"
 min_level = 20
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 6
 
 [[option.grant]]
 slot = "colorless"
@@ -18,3 +23,15 @@ amount_type = "Simple"
 amounts = [6]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
++5 Enhancement Bonus: +6 enhancement bonus to attack and damage rolls.
+Undead Guard +5: Chance to deal 5d8 Good damage to undead when hit.
+Colorless Augment slot"""
+reason = "The page types +6 Enhancement Bonus, as the sentence after his heading does."
+url = "https://ddowiki.com/page/Item:Epic_Mournlode_Warhammer"
+read = "2026-12-25"
+qualifier = 'option "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"'

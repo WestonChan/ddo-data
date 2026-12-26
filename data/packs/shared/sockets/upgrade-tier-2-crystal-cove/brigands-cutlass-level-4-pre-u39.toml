@@ -7,8 +7,18 @@ description = "+2 Enhancement Bonus: +2 enhancement bonus to attack and damage r
 icon = "Heroism"
 min_level = 4
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 2
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [2]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Brigand's_Cutlass_(legacy)_(level_4)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Brigand%27s_Cutlass_%28level_4%29%28tier_2%29.png: +2 Enhancement Bonus. In place of +1 Enhancement Bonus. The page of the legacy item covers the item from before Update 39 too: its address leads there."

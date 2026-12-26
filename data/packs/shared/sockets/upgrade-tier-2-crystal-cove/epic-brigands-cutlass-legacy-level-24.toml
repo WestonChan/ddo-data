@@ -7,6 +7,11 @@ description = "+7 Enhancement Bonus: +7 Enhancement bonus to attack and damage r
 icon = "Upgrade"
 min_level = 24
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 7
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [7]

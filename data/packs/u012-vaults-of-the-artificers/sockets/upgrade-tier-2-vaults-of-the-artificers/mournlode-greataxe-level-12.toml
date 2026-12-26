@@ -7,8 +7,18 @@ description = "+4 Enhancement Bonus: +4 Enhancement bonus to attack and damage r
 icon = "Upgrade"
 min_level = 12
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 4
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [4]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Mournlode_Light_Mace_(level_12)"
+read = "2026-12-25"
+note = "The page types +4 Enhancement Bonus; no upgraded item is pictured. +4 Enhancement Bonus is pictured on https://images.ddowiki.com/Brigand%27s_Cutlass_%28level_12%29%28tier_2%29.png. In place of +3 Enhancement Bonus."

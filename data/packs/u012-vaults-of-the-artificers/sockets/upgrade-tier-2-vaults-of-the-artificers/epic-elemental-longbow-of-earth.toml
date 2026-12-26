@@ -12,6 +12,11 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 6
+
+[[option.effect]]
+bonus_type = "Enhancement"
 effect = "Acid Resistance"
 value = 38
 
@@ -31,3 +36,8 @@ bonus_type = "Enhancement"
 effect = "Acid Resistance"
 effect_type = "EnergyResistance"
 targets = ["Acid"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Elemental_Longbow_of_Earth"
+read = "2026-12-25"
+note = "The page types +6 Enhancement Bonus and Acid Resistance +38; no upgraded item is pictured. +6 Enhancement Bonus is pictured on https://images.ddowiki.com/Epic_Crocodile_Maw.png. In place of +5 Enhancement Bonus and Acid Resistance +36."

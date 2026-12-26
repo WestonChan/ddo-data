@@ -12,6 +12,11 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 7
+
+[[option.effect]]
+bonus_type = "Enhancement"
 effect = "Doublestrike"
 value = 7
 
@@ -27,3 +32,8 @@ amounts = [7]
 bonus_type = "Enhancement"
 effect = "Doublestrike"
 effect_type = "Doublestrike"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Cutthroat's_Smallblade_(legacy)_(level_24)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Cutthroat%27s_Smallblade_%28level_24%29%28tier_2%29.png: +7 Enhancement Bonus and Doublestrike 7%. In place of +6 Enhancement Bonus and Doublestrike 6%."
