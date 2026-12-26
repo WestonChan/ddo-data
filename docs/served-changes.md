@@ -1,6 +1,6 @@
 # V9 data files served changes
 
-## Every crafting choice serves what it gives (2026-12-25)
+## Every crafting choice serves what it gives (2026-12-26)
 
 WestonChan/ddo-data#165, the last part of what WestonChan/ddo-data#70 began: Vaults of the Artificers, Crystal Cove, Nearly Finished, Mikrom Sum, Stormreaver Monument, Fountain of Necrotic Might, Suppressed Power, Dragonscale, Zhentarim Attuned, the Ritual Table and Augmentation Altar, the Soulforge and Cauldron of Cadence, and Essence Crafting.
 

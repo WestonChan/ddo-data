@@ -1,7 +1,7 @@
 {
   "api_commit": "9dd551f2c0b1e8c4a7d6f5e4b3a2c1d0e9f8a7b6",
   "counts": {
-    "augment_effects": 2304,
+    "augment_effects": 2345,
     "augments": 2270,
     "challenge_rewards": 20,
     "classes": 28,
@@ -12,8 +12,8 @@
     "crafting_stations": 97,
     "crafting_system_sources": 1855,
     "crafting_systems": 53,
-    "effect_bonuses": 720,
-    "effects": 2301,
+    "effect_bonuses": 723,
+    "effects": 2320,
     "enhancement_trees": 114,
     "enhancements": 3233,
     "event_items": 572,
@@ -22,7 +22,7 @@
     "feats": 1021,
     "filigrees": 445,
     "guild_buffs": 37,
-    "item_effects": 28660,
+    "item_effects": 28661,
     "items": 8749,
     "legacy_items": 686,
     "modifiers": 15059,
@@ -41,7 +41,7 @@
     "sentient_gems": 14,
     "set_bonus_tier_effects": 990,
     "set_bonuses": 328,
-    "socket_option_effects": 938,
+    "socket_option_effects": 1057,
     "socket_option_sets": 528,
     "sources": 9517,
     "spells": 710,
@@ -53,7 +53,7 @@
     "wiki_quests": 4
   },
   "dataset": {
-    "built_at": "2026-12-26T01:54:21Z",
+    "built_at": "2026-12-26T23:20:25Z",
     "upstream_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6"
   },
   "schema_version": 54
