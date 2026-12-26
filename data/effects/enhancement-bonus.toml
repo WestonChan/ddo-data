@@ -1,5 +1,5 @@
 name = "Enhancement Bonus"
-description_template = "+{1} %b1 bonus to attack and damage rolls with this weapon."
+description_template = "Weapons and shields: +{1} %b1 bonus to attack and damage rolls. Armor and shields: +{1} %b1 bonus to Armor Class."
 omits_bonus_type = true
 verbose_name_template = "+{1} Enhancement Bonus"
 
@@ -7,3 +7,9 @@ verbose_name_template = "+{1} Enhancement Bonus"
 url = "https://ddowiki.com/page/Alchemical_Crafting"
 read = "2026-12-24"
 note = "The page types +6 Enhancement Bonus on the Martial Tier 3 effects. Screenshots of weapons print the same line first, for example https://images.ddowiki.com/Legendary_Alchemical_Longsword.png with +15 Enhancement Bonus."
+
+[[citation]]
+field = "description_template"
+url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_24)"
+read = "2026-12-25"
+note = "The game prints one sentence on weapons, shields and armor. The screenshot https://images.ddowiki.com/Epic_Brigand%27s_Cutlass_%28level_24%29%28tier_2%29.png of a weapon and https://images.ddowiki.com/Epic_Cavalry_Plate_%28level_24%29%28tier_2%29.png of an armor both say: Weapons and Shields: +7 Enhancement Bonus to Attack and Damage rolls. Armor and Shields: +7 enhancement bonus to Armor Class."

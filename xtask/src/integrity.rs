@@ -62,7 +62,7 @@ static EFFECT_OWNER_LINKS: std::sync::LazyLock<Vec<(&str, &str)>> =
 
 const REPEATED_LINE_WORD_ALLOWANCES: &[&str] = &[];
 
-const BONUSES_TO_ONE_WEAPON: &[&str] = &["Enhancement Bonus"];
+const BONUSES_TO_THE_ITEM_ITSELF: &[&str] = &["Enhancement Bonus"];
 
 const READER_COMMENTARY_MARKERS: &[&str] = &[
     "the page",
@@ -1116,8 +1116,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::warn(
         "effects_text_only_with_item_values",
-        "text-only families with amounts are candidates for a stat mapping, except a bonus to one weapon, \
-         which adds to no stat total",
+        "text-only families with amounts are candidates for a stat mapping, except a bonus to the item \
+         that carries it, which adds to no stat total",
         OffenderQuery::Built(effects_text_only_with_item_values),
     ),
     IntegrityCheck::warn(
@@ -2851,7 +2851,7 @@ fn effects_text_only_with_item_values(db: &Connection, _options: &IntegrityOptio
             AND INSTR(COALESCE(e.verbose_name_template, '') || COALESCE(e.description_template, ''), '{1}') > 0
             AND NOT EXISTS (SELECT 1 FROM effect_bonuses s WHERE s.effect_id = e.id) ORDER BY e.name",
     )?;
-    offenders.retain(|offender| !BONUSES_TO_ONE_WEAPON.contains(&offender.name.as_str()));
+    offenders.retain(|offender| !BONUSES_TO_THE_ITEM_ITSELF.contains(&offender.name.as_str()));
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
 }
 

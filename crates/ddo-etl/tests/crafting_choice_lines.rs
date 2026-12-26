@@ -543,6 +543,17 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
 }
 
 #[test]
+fn an_enhancement_bonus_line_says_what_weapons_shields_and_armor_gain() {
+    let description: String = read_only_authored_database()
+        .query_row("SELECT description_template FROM effects WHERE name = 'Enhancement Bonus'", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(
+        description,
+        "Weapons and shields: +{1} %b1 bonus to attack and damage rolls. Armor and shields: +{1} %b1 bonus to Armor Class."
+    );
+}
+
+#[test]
 fn an_enhancement_bonus_line_adds_to_no_stat_total() {
     let db = read_only_authored_database();
     let (link_count, bonus_count): (i64, i64) = db
