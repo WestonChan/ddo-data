@@ -2,8 +2,8 @@ use super::crafting::crafting_entries;
 use super::items::matching::declare_choice_filters;
 use crate::db::RowSearch;
 use crate::db::{
-    effects_via, grouped_rows, json_row, json_rows, modifiers_for_owners, sockets_by_id, sql_integer_list, NamedRows,
-    WhereClause,
+    attach_rows, effects_via, grouped_rows, json_rows, modifiers_for_owners, records_by_row_id, sockets_by_id,
+    sql_integer_list, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -333,12 +333,31 @@ pub(crate) fn socket_option_set_records(
     ids: &[i64],
     item_ids: &[i64],
 ) -> Result<crate::db::Records, ApiError> {
-    crate::db::records_by_id(ids, |id| {
-        let mut set = json_row(db,&format!("SELECT {SET_COLUMNS} FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id WHERE s.id=?1"),[id])?;
-        set["options"] = Value::Array(options_for_sets(db, &[id])?.for_set(id, item_ids));
-        set["items"] = Value::Array(json_rows(db,"SELECT DISTINCT i.id,i.slug,i.name,i.minimum_level FROM item_augment_slots socket JOIN items i ON i.id=socket.item_id WHERE socket.option_set_id=?1 ORDER BY i.name,i.slug",[id])?);
-        Ok(set)
-    })
+    let mut sets = records_by_row_id(json_rows(
+        db,
+        &format!(
+            "SELECT {SET_COLUMNS} FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id
+             WHERE s.id IN ({})",
+            sql_integer_list(ids)
+        ),
+        [],
+    )?);
+    if sets.is_empty() {
+        return Ok(sets);
+    }
+    let options = options_for_sets(db, ids)?;
+    for (&id, set) in &mut sets {
+        set["options"] = Value::Array(options.for_set(id, item_ids));
+    }
+    let items = grouped_rows(
+        db,
+        ids,
+        "SELECT DISTINCT socket.option_set_id AS owner_id,i.id,i.slug,i.name,i.minimum_level
+         FROM item_augment_slots socket JOIN items i ON i.id=socket.item_id
+         WHERE socket.option_set_id IN ({ids}) ORDER BY owner_id,i.name,i.slug",
+    )?;
+    attach_rows(&mut sets, "items", items);
+    Ok(sets)
 }
 
 #[cfg(test)]

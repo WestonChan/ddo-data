@@ -561,7 +561,19 @@ fn stored_texts(db: &Connection, kind: SearchedKind) -> BTreeMap<i64, String> {
         .unwrap()
 }
 
+async fn first_list_row(router: &Router, route: &str) -> Value {
+    for path in served_paths(router, route).await {
+        let (status, _, page) = get_from_router(router, &format!("{path}?limit=1")).await;
+        assert_eq!(status, StatusCode::OK, "{path}");
+        if let Some(row) = page.as_object().unwrap().values().find_map(Value::as_array).unwrap().first() {
+            return row.clone();
+        }
+    }
+    panic!("no record to compare for {route}")
+}
+
 struct CardCheck<'a> {
+    option_examples: BTreeMap<(String, i64), Value>,
     db: &'a Connection,
     names: ddo_api::SearchNames,
     required: required_words::RequiredWords,
@@ -574,7 +586,7 @@ impl CardCheck<'_> {
         self.required.check(kind, id, record, &self.stored[&kind][&id]);
         let text = self.names.text(kind, id, record).unwrap();
         assert_eq!(self.stored[&kind].get(&id), Some(&text.as_stored()), "{kind:?} {id} {}", record["name"]);
-        self.unseen.remove(&(kind, id));
+        assert!(self.unseen.remove(&(kind, id)), "duplicate {kind:?} {id}");
     }
 
     fn stances(&mut self, owner: &str, record: &Value) {
@@ -595,30 +607,32 @@ impl CardCheck<'_> {
     }
 
     fn options(&mut self, set: &Value) {
-        let mut statement =
-            self.db.prepare_cached("SELECT id FROM socket_options WHERE set_id=?1 ORDER BY option_order").unwrap();
+        let mut statement = self
+            .db
+            .prepare_cached("SELECT id, option_order FROM socket_options WHERE set_id=?1 ORDER BY option_order")
+            .unwrap();
         let ids = statement
-            .query_map([set["id"].as_i64().unwrap()], |row| row.get::<_, i64>(0))
+            .query_map([set["id"].as_i64().unwrap()], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)))
             .unwrap()
             .collect::<rusqlite::Result<Vec<_>>>()
             .unwrap();
         let options = set["options"].as_array().unwrap();
         assert_eq!(ids.len(), options.len());
-        for (id, option) in ids.into_iter().zip(options) {
+        for ((id, position), option) in ids.into_iter().zip(options) {
             let mut row = option.clone();
             row["slot"] = set["label"].clone();
             row["option_set"] = serde_json::json!({"name": set["name"], "slug":set["slug"]});
+            if let Some(example) = self.option_examples.remove(&(set["slug"].as_str().unwrap().to_owned(), position)) {
+                row["position"] = position.into();
+                row["matched"] = Value::Null;
+                assert_eq!(row, example);
+            }
             self.check(SearchedKind::SocketOption, id, &row);
         }
     }
 
     fn record(&mut self, kind: SearchedKind, record: &Value) {
-        let id = if kind == SearchedKind::SocketOption {
-            self.db.query_row("SELECT o.id FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id WHERE s.slug=?1 AND o.option_order=?2",
-            (record["option_set"]["slug"].as_str().unwrap(),record["position"].as_i64().unwrap()),|row|row.get(0)).unwrap()
-        } else {
-            record["id"].as_i64().unwrap()
-        };
+        let id = record["id"].as_i64().unwrap();
         self.check(kind, id, record);
         match kind {
             SearchedKind::SocketOptionSet => self.options(record),
@@ -658,43 +672,66 @@ impl CardCheck<'_> {
 }
 
 #[tokio::test]
-async fn card_text_agrees_with_every_served_record_in_both_directions() {
-    for database in [fixture_db_path, authored_db_path] {
-        let path = database();
-        let router = app(AppState::open(path).unwrap());
-        let db = Connection::open(path).unwrap();
-        let names = ddo_api::SearchNames::new(&db).unwrap();
-        let stored =
-            SearchedKind::ALL.into_iter().map(|kind| (kind, stored_texts(&db, kind))).collect::<BTreeMap<_, _>>();
-        let unseen = stored.iter().flat_map(|(&kind, rows)| rows.keys().map(move |&id| (kind, id))).collect();
-        let mut check = CardCheck { db: &db, names, required: required_words::RequiredWords::new(&db), stored, unseen };
-        let (_, _, doc) = get_from_router(&router, "/v1/openapi.json").await;
-        for kind in SearchedKind::ALL {
-            if kind == SearchedKind::Item {
+async fn fixture_card_text_agrees_with_every_served_record_in_both_directions() {
+    check_card_text(fixture_db_path()).await;
+}
+
+#[tokio::test]
+async fn authored_card_text_agrees_with_every_served_record_in_both_directions() {
+    check_card_text(authored_db_path()).await;
+}
+
+async fn check_card_text(path: &std::path::Path) {
+    let router = app(AppState::open(path).unwrap());
+    let db = Connection::open(path).unwrap();
+    let names = ddo_api::SearchNames::new(&db).unwrap();
+    let stored = SearchedKind::ALL.into_iter().map(|kind| (kind, stored_texts(&db, kind))).collect::<BTreeMap<_, _>>();
+    let unseen = stored.iter().flat_map(|(&kind, rows)| rows.keys().map(move |&id| (kind, id))).collect();
+    let mut option_examples = BTreeMap::new();
+    for route in card_lists(SearchedKind::SocketOption) {
+        let row = first_list_row(&router, route).await;
+        let key = (row["option_set"]["slug"].as_str().unwrap().to_owned(), row["position"].as_i64().unwrap());
+        assert!(option_examples.insert(key, row).is_none(), "{route}");
+    }
+    let mut check = CardCheck {
+        db: &db,
+        names,
+        required: required_words::RequiredWords::new(&db),
+        stored,
+        unseen,
+        option_examples,
+    };
+    let (_, _, doc) = get_from_router(&router, "/v1/openapi.json").await;
+    for kind in SearchedKind::ALL {
+        match kind {
+            SearchedKind::Item => {
                 check.items(&router).await;
                 continue;
             }
-            let list_route = card_lists(kind)[0];
-            let has_details = doc["paths"].get(format!("{list_route}/{{slug}}")).is_some();
-            for &route in card_lists(kind) {
-                for path in served_paths(&router, route).await {
-                    let list = ServedList::from_path(&router, &path, &[]).await;
-                    for summary in list.rows {
-                        if has_details {
-                            let path = format!("{list_route}/{}", summary["slug"].as_str().unwrap());
-                            let (status, _, record) = get_from_router(&router, &path).await;
-                            assert_eq!(status, StatusCode::OK, "{path}");
-                            assert_eq!(record["id"], summary["id"], "{path}");
-                            check.record(kind, &record);
-                        } else {
-                            check.record(kind, &summary);
-                        }
-                    }
-                }
+            SearchedKind::SocketOption => continue,
+            _ => {}
+        }
+        let (route, shared) = card_lists(kind).split_first().unwrap();
+        let list = ServedList::from_path(&router, route, &[]).await;
+        for other in shared {
+            let example = first_list_row(&router, other).await;
+            assert!(list.rows.contains(&example), "{other} differs from {route}: {example}");
+        }
+        let has_details = doc["paths"].get(format!("{route}/{{slug}}")).is_some();
+        for summary in list.rows {
+            if has_details {
+                let path = format!("{route}/{}", summary["slug"].as_str().unwrap());
+                let (status, _, record) = get_from_router(&router, &path).await;
+                assert_eq!(status, StatusCode::OK, "{path}");
+                assert_eq!(record["id"], summary["id"], "{path}");
+                check.record(kind, &record);
+            } else {
+                check.record(kind, &summary);
             }
         }
-        assert!(check.unseen.is_empty(), "{:?}", check.unseen);
     }
+    assert!(check.option_examples.is_empty(), "{:?}", check.option_examples);
+    assert!(check.unseen.is_empty(), "{:?}", check.unseen);
 }
 #[tokio::test]
 async fn card_search_finds_every_two_handed_weapon_and_minor_artifact() {
@@ -808,6 +845,53 @@ async fn card_search_uses_the_best_relation_even_when_a_choice_and_set_both_matc
     let found = ServedList::from_path(&router, "/v1/items", &[("q", "natural armor")]).await;
     let order = ["Prismatic Cloak, Grey (Level 27)", "Fabricator's Gauntlets", "Ship Kickers"];
     assert_eq!(found.names().filter(|name| order.contains(name)).collect::<Vec<_>>(), order);
+}
+
+#[tokio::test]
+async fn real_card_fields_rank_in_relevance_order() {
+    let router = authored_router();
+    let cases: &[(&str, &str, &[&str])] = &[
+        ("items", "transmutation", &["zuggtmoys-reign", "legendary-scarlet-scale-bracers"]),
+        ("items", "plundering", &["walking-ancestors-helmet", "legendary-wreckage-of-the-drowned-rat"]),
+        ("items", "unbreakable", &["mythic-seraphim", "black-earth-guardians-lenses"]),
+        ("items", "critical", &["tiefling-assassins-blade", "1-ember-repeating-light-crossbow"]),
+        ("items", "dex", &["yogg-ratha-plate", "legendary-green-steel-bastard-sword"]),
+        (
+            "items",
+            "constitution",
+            &["ward-inscribed-pendant", "vulkoorim-pendant", "celestial-sapphire-ring", "a-garbage-can-lid"],
+        ),
+        ("quests", "stormreaver", &["the-fall-of-truth", "gianthold-tor"]),
+        ("adventure-packs", "mo", &["vault-of-night", "the-isle-of-dread"]),
+        ("sets", "fortification", &["wallwatch", "shards-of-mechanus"]),
+        ("classes", "spellcasting", &["wizard", "alchemist"]),
+        ("augments", "positive", &["the-eye-of-lamannia", "9-quality-bonus-to-mrr"]),
+        (
+            "crafting-systems/nearly-finished/options",
+            "power",
+            &["crafting-almost-there-the-eclipse-itself:1", "crafting-nearly-finished-fabricators-bracers:0"],
+        ),
+    ];
+    let mut failures = Vec::new();
+    for &(route, typed, expected) in cases {
+        let found = ServedList::from_path(&router, &format!("/v1/{route}"), &[("q", typed)]).await;
+        let order = found
+            .rows
+            .iter()
+            .map(|row| {
+                if let Some(slug) = row["slug"].as_str() {
+                    slug.to_owned()
+                } else {
+                    format!("{}:{}", row["option_set"]["slug"].as_str().unwrap(), row["position"])
+                }
+            })
+            .filter(|key| expected.contains(&key.as_str()))
+            .collect::<Vec<_>>();
+        if order != expected {
+            failures.push(format!("{route}?q={typed} expected {expected:?}, got {order:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[tokio::test]

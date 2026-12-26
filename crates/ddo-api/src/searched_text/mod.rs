@@ -10,7 +10,7 @@ use rusqlite::Connection;
 pub use walker::SearchNames;
 
 pub fn write_search_texts(db: &Connection) -> Result<()> {
-    let names = SearchNames::new(db)?;
+    let mut names = SearchNames::new(db)?;
     let mut insert = db.prepare("INSERT INTO search_texts(owner_kind,owner_id,text) VALUES (?1,?2,?3)")?;
     for kind in SearchedKind::ALL {
         let table = kind.table_name();
@@ -61,6 +61,60 @@ mod tests {
     use declarations::Fields;
     use serde_json::{json, Value};
     use std::collections::BTreeSet;
+
+    #[test]
+    fn card_batches_use_the_same_queries_as_one_detail() {
+        use rusqlite::trace::{TraceEvent, TraceEventCodes};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        static QUERIES: AtomicUsize = AtomicUsize::new(0);
+        type Reader = fn(&Connection, &[i64]) -> Result<crate::db::Records, crate::error::ApiError>;
+        let mut db = Connection::open_in_memory().unwrap();
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
+        ddo_etl::tree::build_from_data(&fixtures, &mut db).unwrap();
+        db.trace_v2(
+            TraceEventCodes::SQLITE_TRACE_STMT,
+            Some(|event| {
+                if matches!(event, TraceEvent::Stmt(_, _)) {
+                    QUERIES.fetch_add(1, Ordering::Relaxed);
+                }
+            }),
+        );
+        let mut counts = Vec::new();
+        for (kind, read) in [
+            (SearchedKind::Feat, feats::feat_records as Reader),
+            (SearchedKind::Spell, spells::spell_records),
+            (SearchedKind::EnhancementTree, enhancement_trees::enhancement_tree_records),
+            (SearchedKind::SocketOptionSet, |db, ids| socket_option_sets::socket_option_set_records(db, ids, &[])),
+        ] {
+            let ids = db
+                .prepare(&format!("SELECT id FROM {}", kind.table_name()))
+                .unwrap()
+                .query_map([], |row| row.get(0))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<i64>>>()
+                .unwrap();
+            assert!(ids.len() > 1, "{kind:?}");
+            let load = |ids: &[i64]| {
+                QUERIES.store(0, Ordering::Relaxed);
+                let records = read(&db, ids).unwrap();
+                assert_eq!(records.len(), ids.len());
+                (records, QUERIES.load(Ordering::Relaxed))
+            };
+            let (all, count) = load(&ids);
+            let mut most = 0;
+            for id in ids {
+                let (one, queries) = load(&[id]);
+                assert_eq!(all[&id], one[&id], "{kind:?} {id}");
+                most = most.max(queries);
+            }
+            if count != most {
+                counts.push((kind, count, most));
+            }
+            assert!(load(&[]).0.is_empty());
+        }
+        assert!(counts.is_empty(), "kind, batch and largest single detail: {counts:?}");
+    }
 
     fn schema_paths(document: &Value, schema: &Value, path: &str, paths: &mut BTreeSet<String>) {
         if let Some(reference) = schema["$ref"].as_str() {
@@ -139,7 +193,7 @@ mod tests {
     fn unreadable_search_values_name_their_kind_and_path() {
         let db = rusqlite::Connection::open_in_memory().unwrap();
         db.execute_batch(ddo_model::ddl()).unwrap();
-        let names = SearchNames::new(&db).unwrap();
+        let mut names = SearchNames::new(&db).unwrap();
         for (record, path) in [
             (json!({"name": 5}), "items.name"),
             (json!({"name": ["ring"]}), "items.name"),
@@ -159,7 +213,7 @@ mod tests {
     fn an_undeclared_nested_field_names_its_kind_and_path() {
         let db = rusqlite::Connection::open_in_memory().unwrap();
         db.execute_batch(ddo_model::ddl()).unwrap();
-        let names = SearchNames::new(&db).unwrap();
+        let mut names = SearchNames::new(&db).unwrap();
         let item = json!({"name":"Ring","crafting_slots":[{"options":[{"new_field":null}]}]});
         let error = names.text(SearchedKind::Item, 1, &item).unwrap_err();
         assert!(error.to_string().contains("items.crafting_slots.options.new_field"), "{error}");
