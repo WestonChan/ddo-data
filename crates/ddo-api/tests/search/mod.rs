@@ -1,3 +1,5 @@
+mod required_words;
+
 use super::{
     app, authored_db_path, effect_name_fixture_state, fixture_db_path, fixture_state, fixture_state_with_data_edits,
     get_from_router, AppState, StatusCode,
@@ -562,12 +564,14 @@ fn stored_texts(db: &Connection, kind: SearchedKind) -> BTreeMap<i64, String> {
 struct CardCheck<'a> {
     db: &'a Connection,
     names: ddo_api::SearchNames,
+    required: required_words::RequiredWords,
     stored: BTreeMap<SearchedKind, BTreeMap<i64, String>>,
     unseen: BTreeSet<(SearchedKind, i64)>,
 }
 
 impl CardCheck<'_> {
     fn check(&mut self, kind: SearchedKind, id: i64, record: &Value) {
+        self.required.check(kind, id, record, &self.stored[&kind][&id]);
         let text = self.names.text(kind, id, record).unwrap();
         assert_eq!(self.stored[&kind].get(&id), Some(&text.as_stored()), "{kind:?} {id} {}", record["name"]);
         self.unseen.remove(&(kind, id));
@@ -663,7 +667,7 @@ async fn card_text_agrees_with_every_served_record_in_both_directions() {
         let stored =
             SearchedKind::ALL.into_iter().map(|kind| (kind, stored_texts(&db, kind))).collect::<BTreeMap<_, _>>();
         let unseen = stored.iter().flat_map(|(&kind, rows)| rows.keys().map(move |&id| (kind, id))).collect();
-        let mut check = CardCheck { db: &db, names, stored, unseen };
+        let mut check = CardCheck { db: &db, names, required: required_words::RequiredWords::new(&db), stored, unseen };
         let (_, _, doc) = get_from_router(&router, "/v1/openapi.json").await;
         for kind in SearchedKind::ALL {
             if kind == SearchedKind::Item {
