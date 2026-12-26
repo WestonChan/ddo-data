@@ -12,6 +12,11 @@ bonus_type = "Shield"
 effect = "Shield Bonus"
 value = 21
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 8
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [21]
@@ -24,3 +29,8 @@ amount_type = "Simple"
 amounts = [8]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[citation]]
+url = "https://ddowiki.com/page/Stormreaver_Monument"
+read = "2026-11-04"
+note = "The tier table types Shield Bonus +20 to +21, DR 15/- to DR 16/- and +7 Enhancement Bonus to +8. The damage reduction is that of the shield itself and no enchantment, so only the name says it."

@@ -120,6 +120,30 @@ fn a_weapon_upgrade_gives_its_enhancement_bonus() {
 }
 
 #[test]
+fn an_armor_or_shield_choice_gives_its_enhancement_bonus() {
+    assert_choice_lines(&[
+        (
+            "upgrade-tier-2-crystal-cove-duelists-leathers-legacy-level-16",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(5))],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-mournlode-breastplate-level-12",
+            &[
+                ("Enhancement Bonus", Some("Enhancement"), Some(4)),
+                ("Protection", Some("Deflection"), Some(6)),
+                ("Resistance", Some("Resistance"), Some(6)),
+            ],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-1-stormreaver-madstone-aegis",
+            &[("Shield Bonus", Some("Shield"), Some(21)), ("Enhancement Bonus", Some("Enhancement"), Some(8))],
+        ),
+        ("cannith-armor-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
+        ("cannith-shield-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
+    ]);
+}
+
+#[test]
 fn a_choice_grants_the_bonuses_its_source_gives() {
     let choices = authored_choices();
     let expected_bonuses: &[(&str, &[ExpectedBonus])] = &[(
@@ -162,6 +186,75 @@ fn an_enhancement_bonus_line_adds_to_no_stat_total() {
         choices.iter().flat_map(|choice| &choice.lines).filter(|line| line.name == "Enhancement Bonus").peekable();
     assert!(enhancement_bonuses.peek().is_some());
     assert!(enhancement_bonuses.all(|line| line.bonuses.is_empty()));
+}
+
+#[test]
+fn no_choice_counts_its_enhancement_bonus_as_armor_class() {
+    let counting_choices = authored_choices()
+        .into_iter()
+        .filter(|choice| format!("{}\n{}", choice.name, choice.text).to_lowercase().contains("enhancement bonus"))
+        .filter(|choice| choice.bonuses().any(|bonus| bonus.stat == "Armor Class" && bonus.bonus_type == "Enhancement"))
+        .map(|choice| choice.slug)
+        .collect::<Vec<_>>();
+    assert_eq!(counting_choices, Vec::<String>::new());
+}
+
+fn enhancement_bonus_headings(text: &str) -> impl Iterator<Item = i64> + '_ {
+    text.lines().filter_map(|line| {
+        let (heading, _) = line.split_once(':')?;
+        heading.trim().strip_prefix('+')?.strip_suffix(" Enhancement Bonus")?.parse().ok()
+    })
+}
+
+fn printed_enhancement_bonuses(choice: &Choice) -> BTreeSet<i64> {
+    let raw_amounts = choice
+        .raw_amounts
+        .iter()
+        .filter(|raw| choice.owner_kind == "socket_option" && raw.effect_type == "Weapon_Enchantment")
+        .map(|raw| raw.amount);
+    enhancement_bonus_headings(&choice.text).chain(raw_amounts).collect()
+}
+
+fn unserved_enhancement_bonuses(choices: &[Choice]) -> Vec<String> {
+    choices
+        .iter()
+        .flat_map(|choice| {
+            let served_amounts = choice
+                .lines
+                .iter()
+                .filter(|line| {
+                    line.effect_name == "Enhancement Bonus" && line.bonus_type.as_deref() == Some("Enhancement")
+                })
+                .filter_map(|line| line.value)
+                .collect::<BTreeSet<_>>();
+            printed_enhancement_bonuses(choice)
+                .difference(&served_amounts)
+                .copied()
+                .collect::<Vec<_>>()
+                .into_iter()
+                .map(|amount| {
+                    format!("{}: prints +{amount} Enhancement Bonus, but serves no such amount", choice.label)
+                })
+        })
+        .collect()
+}
+
+#[test]
+fn every_choice_that_prints_an_enhancement_bonus_serves_its_amount() {
+    let choices = authored_choices();
+    assert!(choices.iter().any(|choice| !printed_enhancement_bonuses(choice).is_empty()));
+    assert_eq!(unserved_enhancement_bonuses(&choices), Vec::<String>::new());
+
+    let (_folder, db) = writable_authored_database();
+    db.execute(
+        "UPDATE socket_option_effects SET value = NULL WHERE option_id = ?1",
+        [choice(&choices, "upgrade-tier-2-crystal-cove-duelists-leathers-legacy-level-16").id],
+    )
+    .unwrap();
+    assert_eq!(
+        unserved_enhancement_bonuses(&self::choices(&db)),
+        ["socket option upgrade-tier-2-crystal-cove-duelists-leathers-legacy-level-16 / +5 Enhancement Bonus: prints +5 Enhancement Bonus, but serves no such amount"]
+    );
 }
 
 const LINES_TYPED_FROM_A_RAW_AMOUNT: &[(&str, &str, &str)] = &[
