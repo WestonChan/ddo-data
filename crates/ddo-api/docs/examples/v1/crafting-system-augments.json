@@ -79,7 +79,7 @@
       "matched": null,
       "min_level": 31,
       "name": "Claw: +10 Spell Penetration",
-      "set_bonus": null,
+      "sets": [],
       "slots": [
         "isle of dread: artifact claw (accessory)"
       ],
@@ -166,7 +166,7 @@
       "matched": null,
       "min_level": 31,
       "name": "Claw: +17 Assassinate",
-      "set_bonus": null,
+      "sets": [],
       "slots": [
         "isle of dread: artifact claw (accessory)"
       ],
