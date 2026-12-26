@@ -1,7 +1,8 @@
 mod declarations;
 mod walker;
 use crate::routes::v1::{
-    augments, bonuses, crafting, items, quest_series, quests, sets, socket_option_sets, vendors_and_events,
+    augments, bonuses, buffs, classes, crafting, enhancement_trees, feats, items, quest_series, quests, races, sets,
+    socket_option_sets, spells, vendors_and_events,
 };
 use anyhow::{Context, Result};
 use ddo_model::enums::SearchedKind;
@@ -16,6 +17,17 @@ pub fn write_search_texts(db: &Connection) -> Result<()> {
         let mut owners = db.prepare(&format!("SELECT id FROM {table} ORDER BY id"))?;
         let ids = owners.query_map([], |row| row.get(0))?.collect::<rusqlite::Result<Vec<i64>>>()?;
         let mut records = match kind {
+            SearchedKind::Stance => crate::db::stance_records(db),
+            SearchedKind::OptionalBuff => buffs::OPTIONAL_BUFFS.records(db),
+            SearchedKind::GuildBuff => buffs::GUILD_BUFFS.records(db),
+            SearchedKind::SentientGem => sets::GEMS.records(db),
+            SearchedKind::Filigree => sets::FILIGREES.records(db),
+            SearchedKind::Clickie => spells::CLICKIES.records(db),
+            SearchedKind::EnhancementTree => enhancement_trees::enhancement_tree_records(db, &ids),
+            SearchedKind::Class => classes::class_records(db, &ids),
+            SearchedKind::Race => races::race_records(db, &ids),
+            SearchedKind::Spell => spells::spell_records(db, &ids),
+            SearchedKind::Feat => feats::feat_records(db, &ids),
             SearchedKind::SocketOptionSet => socket_option_sets::socket_option_set_records(db, &ids, &[]),
             SearchedKind::CraftingSystem => crafting::crafting_system_records(db, &ids),
             SearchedKind::Event => vendors_and_events::event_records(db, &ids),
@@ -89,6 +101,17 @@ mod tests {
         let mut declared = BTreeSet::new();
         for kind in SearchedKind::ALL {
             let name = match kind {
+                SearchedKind::Stance => "StancesPageResponseStancesEntry",
+                SearchedKind::OptionalBuff => "OptionalBuffsPageResponseOptionalBuffsEntry",
+                SearchedKind::GuildBuff => "GuildBuffsPageResponseGuildBuffsEntry",
+                SearchedKind::SentientGem => "SentientGemsPageResponseSentientGemsEntry",
+                SearchedKind::Filigree => "FiligreesPageResponseFiligreesEntry",
+                SearchedKind::Clickie => "ClickiesPageResponseClickiesEntry",
+                SearchedKind::EnhancementTree => "EnhancementTreesDetailResponse",
+                SearchedKind::Class => "ClassesDetailResponse",
+                SearchedKind::Race => "RacesDetailResponse",
+                SearchedKind::Spell => "SpellsDetailResponse",
+                SearchedKind::Feat => "FeatsDetailResponse",
                 SearchedKind::SocketOptionSet => "SocketOptionSetResponse",
                 SearchedKind::CraftingSystem => "CraftingSystemsDetailResponse",
                 SearchedKind::Event => "EventsDetailResponse",
