@@ -4,20 +4,22 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod fixture;
 
-const LANDED_SYSTEMS: &[&str] = &[
-    "alchemical-crafting",
-    "viktranium-experiment-crafting",
-    "legendary-green-steel-items",
-    "thunder-forged",
-    "green-steel-items",
-    "dinosaur-bone-crafting",
-    "dragontouched-armor",
-    "deck-of-many-curses",
-    "trace-of-madness",
-    "incredible-potential",
-    "slave-lords-crafting",
-    "lost-purpose",
-    "esoteric-table",
+const SYSTEMS_WITH_UNSETTLED_CHOICES: &[&str] = &[
+    "augmentation-altar",
+    "cauldron-of-cadence",
+    "dragonscale-armor",
+    "dusty-old-treasure-of-crystal-cove",
+    "essence-crafting",
+    "fountain-of-necrotic-might",
+    "mikrom-sum",
+    "nearly-finished",
+    "ritual-table",
+    "soulforge",
+    "stormreaver-monument",
+    "suppressed-power",
+    "treasure-of-crystal-cove-hat-upgrades",
+    "vaults-of-the-artificers",
+    "zhentarim-attuned",
 ];
 
 enum MissingLine {
@@ -124,14 +126,19 @@ const CHOICES_WITHOUT_LINE: &[ChoicesWithoutLine] = &[
             "augment weapon-subjugation-nyi",
         ],
     },
-    ChoicesWithoutLine {
-        reason: "it adds a socket and no enchantment",
-        missing_line: MissingLine::IsFinal,
-        choices: &["augment green-augment-slot", "augment purple-augment-slot"],
-    },
 ];
 
 fn choices_by_system(db: &Connection) -> BTreeMap<String, BTreeMap<String, bool>> {
+    let socket_colors = db
+        .prepare(
+            "SELECT slot.label FROM slot_type_kinds slot_kind JOIN augment_slot_types slot ON slot.id = slot_kind.slot_id
+              WHERE slot_kind.kind = 'augment_socket'",
+        )
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<BTreeSet<String>>>()
+        .unwrap();
     let mut statement = db
         .prepare(
             "WITH crafting_slots AS (
@@ -144,32 +151,54 @@ fn choices_by_system(db: &Connection) -> BTreeMap<String, BTreeMap<String, bool>
                  SELECT belongs.system_id, augment.id
                    FROM crafting_system_families belongs JOIN augments augment ON augment.family = belongs.family
              )
-             SELECT system.slug, 'augment ' || augment.slug,
+             SELECT system.slug, 'augment ' || augment.slug, augment.name,
                     EXISTS (SELECT 1 FROM augment_effects WHERE augment_id = augment.id)
-                      OR EXISTS (SELECT 1 FROM set_bonus_augments WHERE augment_id = augment.id)
+                      OR EXISTS (SELECT 1 FROM set_bonus_augments WHERE augment_id = augment.id),
+                    EXISTS (SELECT 1 FROM augment_socket_grants WHERE augment_id = augment.id)
                FROM augment_choices choice JOIN crafting_systems system ON system.id = choice.system_id
                JOIN augments augment ON augment.id = choice.augment_id
              UNION ALL
-             SELECT system.slug, 'socket option ' || options.slug || ' / ' || option.name,
+             SELECT system.slug, 'socket option ' || options.slug || ' / ' || option.name, option.name,
                     EXISTS (SELECT 1 FROM socket_option_effects WHERE option_id = option.id)
-                      OR EXISTS (SELECT 1 FROM socket_option_set_bonuses WHERE option_id = option.id)
+                      OR EXISTS (SELECT 1 FROM socket_option_set_bonuses WHERE option_id = option.id),
+                    EXISTS (SELECT 1 FROM socket_option_grants WHERE option_id = option.id)
                FROM crafting_slots crafting JOIN crafting_systems system ON system.id = crafting.system_id
                JOIN socket_option_sets options ON options.slot_id = crafting.slot_id
                JOIN socket_options option ON option.set_id = options.id",
         )
         .unwrap();
     let mut by_system = BTreeMap::<String, BTreeMap<String, bool>>::new();
-    for row in statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?))).unwrap() {
-        let (system, choice, gives_line_or_set): (String, String, bool) = row.unwrap();
-        by_system.entry(system).or_default().insert(choice, gives_line_or_set);
+    for row in
+        statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?))).unwrap()
+    {
+        let (system, choice, name, gives_line_or_set, grants_socket): (String, String, String, bool, bool) =
+            row.unwrap();
+        let is_settled = gives_line_or_set || (grants_socket && names_only_sockets(&name, &socket_colors));
+        by_system.entry(system).or_default().insert(choice, is_settled);
     }
     by_system
+}
+
+fn crafting_choices(db: &Connection) -> BTreeSet<String> {
+    choices_by_system(db).into_values().flat_map(BTreeMap::into_keys).collect()
+}
+
+fn names_only_sockets(choice_name: &str, socket_colors: &BTreeSet<String>) -> bool {
+    choice_name.to_lowercase().split_whitespace().all(|word| {
+        ["adds", "a", "an", "and", "augment", "slot", "slots"].contains(&word) || socket_colors.contains(word)
+    })
 }
 
 fn choices_with_a_verification_request(db: &Connection) -> BTreeSet<String> {
     db.prepare(
         "SELECT 'augment ' || augment.slug FROM verification_requests request
-           JOIN augments augment ON augment.id = request.owner_id WHERE request.owner_kind = 'augments'",
+           JOIN augments augment ON augment.id = request.owner_id WHERE request.owner_kind = 'augments'
+         UNION ALL
+         SELECT 'socket option ' || options.slug || ' / ' || MIN(option.name) FROM verification_requests request
+           JOIN socket_option_sets options ON options.id = request.owner_id
+           JOIN socket_options option ON option.set_id = options.id
+          WHERE request.owner_kind = 'socket_option_sets' AND request.kind IS NULL
+          GROUP BY options.id HAVING COUNT(*) = 1",
     )
     .unwrap()
     .query_map([], |row| row.get(0))
@@ -180,18 +209,17 @@ fn choices_with_a_verification_request(db: &Connection) -> BTreeSet<String> {
 
 fn choice_line_violations(
     db: &Connection,
-    landed_systems: &[&str],
+    systems_with_unsettled_choices: &[&str],
     choices_without_line: &[ChoicesWithoutLine],
 ) -> Vec<String> {
-    let choices_by_system = choices_by_system(db);
+    let mut choices_by_system = choices_by_system(db);
     let mut violations = Vec::new();
-    let mut landed_choices = BTreeMap::new();
-    for system in landed_systems {
-        match choices_by_system.get(*system) {
-            Some(choices) => landed_choices.extend(choices),
-            None => violations.push(format!("crafting system {system:?} has no choices")),
+    for system in systems_with_unsettled_choices {
+        if choices_by_system.remove(*system).is_none() {
+            violations.push(format!("crafting system {system:?} has no choices"));
         }
     }
+    let checked_choices = choices_by_system.into_values().flatten().collect::<BTreeMap<_, _>>();
     let requested_choices = choices_with_a_verification_request(db);
     let mut listed_choices = BTreeSet::new();
     for ChoicesWithoutLine { reason, missing_line, choices } in choices_without_line {
@@ -204,23 +232,25 @@ fn choice_line_violations(
             if !listed_choices.insert(*choice) {
                 violations.push(format!("{choice}: is listed twice, once because {reason}"));
             }
-            match landed_choices.get(&choice.to_string()) {
+            match checked_choices.get(*choice) {
                 Some(false) => {}
                 Some(true) => {
                     violations.push(format!(
-                        "{choice}: gives a line or a set, but is listed without one {awaited}: {reason}"
+                        "{choice}: gives a line, a set or a socket, but is listed without one {awaited}: {reason}"
                     ));
                 }
-                None => violations.push(format!("{choice}: is not a landed choice, but is listed {awaited}: {reason}")),
+                None => {
+                    violations.push(format!("{choice}: is not a checked choice, but is listed {awaited}: {reason}"));
+                }
             }
             if matches!(missing_line, MissingLine::AwaitsVerificationRequest) && !requested_choices.contains(*choice) {
                 violations.push(format!("{choice}: is listed {awaited}, and has none"));
             }
         }
     }
-    for (choice, gives_line_or_set) in &landed_choices {
-        if !**gives_line_or_set && !listed_choices.contains(choice.as_str()) {
-            violations.push(format!("{choice}: gives no line and no set, and no reason is listed"));
+    for (choice, is_settled) in &checked_choices {
+        if !is_settled && !listed_choices.contains(choice.as_str()) {
+            violations.push(format!("{choice}: gives no line, set or socket, and no reason is listed"));
         }
     }
     violations
@@ -235,13 +265,14 @@ fn writable_authored_database() -> (tempfile::TempDir, Connection) {
 }
 
 #[test]
-fn every_choice_of_a_landed_system_gives_a_line_or_a_set_or_has_a_listed_reason() {
-    let violations = choice_line_violations(&read_only_authored_database(), LANDED_SYSTEMS, CHOICES_WITHOUT_LINE);
+fn every_crafting_choice_gives_a_line_a_set_or_a_socket_or_has_a_listed_reason() {
+    let violations =
+        choice_line_violations(&read_only_authored_database(), SYSTEMS_WITH_UNSETTLED_CHOICES, CHOICES_WITHOUT_LINE);
     assert!(violations.is_empty(), "{} violations:\n{}", violations.len(), violations.join("\n"));
 }
 
 #[test]
-fn a_landed_choice_stripped_of_its_lines_is_reported() {
+fn a_choice_stripped_of_its_lines_is_reported() {
     const STRIP_SEEKER: &str = "DELETE FROM augment_effects WHERE augment_id =
         (SELECT id FROM augments WHERE slug = 'dolorous-seeker-legendary');";
     const STRIP_COMBUSTION: &str =
@@ -270,11 +301,11 @@ fn a_landed_choice_stripped_of_its_lines_is_reported() {
             "socket option crafting-alchemical-crafting-tier-1-tovens-hammer / Adds Insightful Intelligence +2",
         ),
     ] {
-        let expected = format!("{choice}: gives no line and no set, and no reason is listed");
-        assert!(!choice_line_violations(&db, LANDED_SYSTEMS, &[]).contains(&expected), "{choice}");
+        let expected = format!("{choice}: gives no line, set or socket, and no reason is listed");
+        assert!(!choice_line_violations(&db, &[], &[]).contains(&expected), "{choice}");
         let transaction = db.transaction().unwrap();
         transaction.execute_batch(strip_lines).unwrap();
-        assert!(choice_line_violations(&transaction, LANDED_SYSTEMS, &[]).contains(&expected), "{choice}");
+        assert!(choice_line_violations(&transaction, &[], &[]).contains(&expected), "{choice}");
     }
 }
 
@@ -289,20 +320,80 @@ fn a_set_or_a_listed_reason_settles_a_choice_without_lines() {
              (SELECT id FROM augments WHERE slug = 'dolorous-seeker-legendary');",
     )
     .unwrap();
-    assert!(mentions_seeker(choice_line_violations(&db, LANDED_SYSTEMS, &[])));
+    assert!(mentions_seeker(choice_line_violations(&db, &[], &[])));
     let listed = [ChoicesWithoutLine {
         reason: "it adds a socket and no enchantment",
         missing_line: MissingLine::IsFinal,
         choices: &["augment dolorous-seeker-legendary"],
     }];
-    assert!(!mentions_seeker(choice_line_violations(&db, LANDED_SYSTEMS, &listed)));
+    assert!(!mentions_seeker(choice_line_violations(&db, &[], &listed)));
 
     db.execute_batch(
         "INSERT INTO set_bonus_augments (set_id, augment_id)
          SELECT (SELECT MIN(id) FROM set_bonuses), id FROM augments WHERE slug = 'dolorous-seeker-legendary';",
     )
     .unwrap();
-    assert!(!mentions_seeker(choice_line_violations(&db, LANDED_SYSTEMS, &[])));
+    assert!(!mentions_seeker(choice_line_violations(&db, &[], &[])));
+}
+
+#[test]
+fn a_socket_settles_a_choice_only_when_its_name_says_nothing_else() {
+    const SOCKET_ONLY: &str =
+        "socket option upgrade-tier-3-crystal-cove-epic-cavalry-plate-legacy-level-24 / Adds a Blue augment slot";
+    const SOCKET_AND_MORE: &str = "socket option upgrade-tier-3-crystal-cove-epic-cavalry-plate-legacy-level-24 / Adds DR 5/Chaotic and a Blue augment slot";
+    let (_folder, db) = writable_authored_database();
+    let is_reported = |db: &Connection, choice: &str| {
+        choice_line_violations(db, &[], &[])
+            .contains(&format!("{choice}: gives no line, set or socket, and no reason is listed"))
+    };
+    assert!(crafting_choices(&db).contains(SOCKET_ONLY));
+    assert!(!is_reported(&db, SOCKET_ONLY));
+    assert!(!is_reported(&db, "augment purple-augment-slot"));
+
+    db.execute_batch(
+        "UPDATE socket_options SET name = 'Adds DR 5/Chaotic and a Blue augment slot' WHERE set_id =
+             (SELECT id FROM socket_option_sets WHERE slug = 'upgrade-tier-3-crystal-cove-epic-cavalry-plate-legacy-level-24');",
+    )
+    .unwrap();
+    assert!(is_reported(&db, SOCKET_AND_MORE));
+
+    db.execute_batch(
+        "UPDATE socket_options SET name = 'Adds a Blue augment slot' WHERE set_id =
+             (SELECT id FROM socket_option_sets WHERE slug = 'upgrade-tier-3-crystal-cove-epic-cavalry-plate-legacy-level-24');
+         DELETE FROM socket_option_grants WHERE option_id IN (SELECT option.id FROM socket_options option
+             JOIN socket_option_sets options ON options.id = option.set_id
+            WHERE options.slug = 'upgrade-tier-3-crystal-cove-epic-cavalry-plate-legacy-level-24');",
+    )
+    .unwrap();
+    assert!(is_reported(&db, SOCKET_ONLY));
+}
+
+#[test]
+fn a_request_on_a_set_of_one_option_is_that_options_request() {
+    const OPTION: &str = "socket option upgrade-tier-2-crystal-cove-ornamented-dagger-legacy-level-12 / Potency +36";
+    let listed = [ChoicesWithoutLine {
+        reason: "no source prints its line",
+        missing_line: MissingLine::AwaitsVerificationRequest,
+        choices: &[OPTION],
+    }];
+    let unanswered = format!("{OPTION}: is listed until its verification request is answered, and has none");
+    let (_folder, db) = writable_authored_database();
+    db.execute_batch(
+        "DELETE FROM socket_option_effects WHERE option_id IN (SELECT option.id FROM socket_options option
+             JOIN socket_option_sets options ON options.id = option.set_id
+            WHERE options.slug = 'upgrade-tier-2-crystal-cove-ornamented-dagger-legacy-level-12');",
+    )
+    .unwrap();
+    let mentions_option =
+        |violations: Vec<String>| violations.into_iter().filter(|text| text.contains(OPTION)).collect::<Vec<_>>();
+    assert_eq!(mentions_option(choice_line_violations(&db, &[], &listed)), [unanswered]);
+    db.execute_batch(
+        "INSERT INTO verification_requests (owner_kind, owner_id, question, assumed_value, raised)
+         SELECT 'socket_option_sets', id, 'Which line does it print?', '\"No line is served.\"', '2026-12-25'
+           FROM socket_option_sets WHERE slug = 'upgrade-tier-2-crystal-cove-ornamented-dagger-legacy-level-12';",
+    )
+    .unwrap();
+    assert_eq!(mentions_option(choice_line_violations(&db, &[], &listed)), Vec::<String>::new());
 }
 
 #[test]
@@ -331,11 +422,14 @@ fn a_faulty_listing_and_an_unknown_system_are_reported() {
     )
     .unwrap();
     assert_eq!(
-        choice_line_violations(&db, &["viktranium-experiment-crafting", "viktranium-crafting"], &listings),
+        choice_line_violations(&db, &["viktranium-crafting"], &listings)
+            .into_iter()
+            .filter(|violation| !violation.ends_with("and no reason is listed"))
+            .collect::<Vec<_>>(),
         [
             "crafting system \"viktranium-crafting\" has no choices",
-            "augment dolorous-seeker-legendary: gives a line or a set, but is listed without one for good: it adds a socket and no enchantment",
-            "augment dolorous-seeker-mythic: is not a landed choice, but is listed until WestonChan/ddo-data#166: it is an ability with uses",
+            "augment dolorous-seeker-legendary: gives a line, a set or a socket, but is listed without one for good: it adds a socket and no enchantment",
+            "augment dolorous-seeker-mythic: is not a checked choice, but is listed until WestonChan/ddo-data#166: it is an ability with uses",
             "augment dolorous-shadows-legendary: is listed twice, once because it is an ability with uses",
             "augment miserable-undead-bane-legendary: is listed until its verification request is answered, and has none",
         ]
@@ -585,11 +679,7 @@ fn a_legendary_alchemical_choice_has_the_amounts_the_wiki_types_on_its_recipe() 
 }
 
 fn texts_disowning_a_line_beside_them(db: &Connection) -> Vec<String> {
-    let landed_choices = choices_by_system(db)
-        .into_iter()
-        .filter(|(system, _)| LANDED_SYSTEMS.contains(&system.as_str()))
-        .flat_map(|(_, choices)| choices.into_keys())
-        .collect::<BTreeSet<_>>();
+    let crafting_choices = crafting_choices(db);
     db.prepare(
         "SELECT 'augment ' || augment.slug, COALESCE(augment.description, '') || char(10)
                 || COALESCE(augment.effect_description, '')
@@ -604,7 +694,7 @@ fn texts_disowning_a_line_beside_them(db: &Connection) -> Vec<String> {
     .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
     .unwrap()
     .map(Result::unwrap)
-    .filter(|(choice, _)| landed_choices.contains(choice))
+    .filter(|(choice, _)| crafting_choices.contains(choice))
     .filter_map(|(choice, text)| {
         let lowercase_text = text.to_lowercase();
         ["no effects", "???", "by ?", "guess"]
@@ -616,7 +706,7 @@ fn texts_disowning_a_line_beside_them(db: &Connection) -> Vec<String> {
 }
 
 #[test]
-fn no_landed_choice_disowns_its_lines_in_its_text() {
+fn no_crafting_choice_disowns_its_lines_in_its_text() {
     let disowned_lines = texts_disowning_a_line_beside_them(&read_only_authored_database());
     assert!(disowned_lines.is_empty(), "{} texts:\n{}", disowned_lines.len(), disowned_lines.join("\n"));
 
@@ -626,18 +716,23 @@ fn no_landed_choice_disowns_its_lines_in_its_text() {
         [],
     )
     .unwrap();
+    db.execute(
+        "UPDATE socket_options SET description = 'Repair Lore V: ???'
+          WHERE name = 'Adds Reconstruction +84, Repair Lore V and Repair Systems'",
+        [],
+    )
+    .unwrap();
     assert_eq!(
         texts_disowning_a_line_beside_them(&db),
-        ["augment air-ii--electric-storm: says \"no effects\" beside its lines"]
+        [
+            "augment air-ii--electric-storm: says \"no effects\" beside its lines",
+            "socket option crafting-suppressed-power-gloves-of-titans-grip / Adds Reconstruction +84, Repair Lore V and Repair Systems: says \"???\" beside its lines",
+        ]
     );
 }
 
 fn texts_naming_another_choices_enchantment(db: &Connection) -> Vec<String> {
-    let landed_choices = choices_by_system(db)
-        .into_iter()
-        .filter(|(system, _)| LANDED_SYSTEMS.contains(&system.as_str()))
-        .flat_map(|(_, choices)| choices.into_keys())
-        .collect::<BTreeSet<_>>();
+    let crafting_choices = crafting_choices(db);
     let mut names_by_choice = BTreeMap::<String, BTreeSet<String>>::new();
     let mut texts_by_choice = BTreeMap::<String, String>::new();
     for row in db
@@ -645,6 +740,12 @@ fn texts_naming_another_choices_enchantment(db: &Connection) -> Vec<String> {
             "SELECT 'augment ' || augment.slug, COALESCE(augment.description, '') || char(10)
                     || COALESCE(augment.effect_description, ''), effect.name, COALESCE(link.alias, effect.name)
                FROM augment_effects link JOIN augments augment ON augment.id = link.augment_id
+               JOIN effects effect ON effect.id = link.effect_id WHERE NOT effect.is_stat AND NOT effect.is_group
+             UNION ALL
+             SELECT 'socket option ' || options.slug || ' / ' || option.name, COALESCE(option.description, ''),
+                    effect.name, COALESCE(link.alias, effect.name)
+               FROM socket_option_effects link JOIN socket_options option ON option.id = link.option_id
+               JOIN socket_option_sets options ON options.id = option.set_id
                JOIN effects effect ON effect.id = link.effect_id WHERE NOT effect.is_stat AND NOT effect.is_group",
         )
         .unwrap()
@@ -652,7 +753,7 @@ fn texts_naming_another_choices_enchantment(db: &Connection) -> Vec<String> {
         .unwrap()
     {
         let (choice, text, names): (String, String, [String; 2]) = row.unwrap();
-        if landed_choices.contains(&choice) {
+        if crafting_choices.contains(&choice) {
             names_by_choice.entry(choice.clone()).or_default().extend(names);
             texts_by_choice.insert(choice, text);
         }
@@ -672,9 +773,21 @@ fn texts_naming_another_choices_enchantment(db: &Connection) -> Vec<String> {
 }
 
 #[test]
-fn no_line_of_a_landed_choices_text_names_an_enchantment_only_another_choice_gives() {
+fn no_line_of_a_crafting_choices_text_names_an_enchantment_only_another_choice_gives() {
     let misnamed_lines = texts_naming_another_choices_enchantment(&read_only_authored_database());
     assert!(misnamed_lines.is_empty(), "{} lines:\n{}", misnamed_lines.len(), misnamed_lines.join("\n"));
+
+    let (_folder, db) = writable_authored_database();
+    db.execute(
+        "UPDATE socket_options SET description = 'Flaming Blast 6: 6d6 fire damage'
+          WHERE name = 'Adds Reconstruction +84, Repair Lore V and Repair Systems'",
+        [],
+    )
+    .unwrap();
+    assert_eq!(
+        texts_naming_another_choices_enchantment(&db),
+        ["socket option crafting-suppressed-power-gloves-of-titans-grip / Adds Reconstruction +84, Repair Lore V and Repair Systems: a line of its text names \"Flaming Blast 6\", which it does not give"]
+    );
 }
 
 #[test]
