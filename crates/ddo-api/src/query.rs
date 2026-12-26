@@ -463,8 +463,7 @@ fn reject_too_many_search_words(search: &SearchText) -> Result<(), ApiError> {
 
 fn search_description(searched_text: &str) -> String {
     format!(
-        "Find up to {SEARCH_WORD_LIMIT} different words in {searched_text}. All words must match, in any order. \
-         Case and punctuation are ignored. Without `sort`, exact names come first, followed by names starting with the text."
+        "Match up to {SEARCH_WORD_LIMIT} distinct words in {searched_text}, in any order and regardless of case or punctuation."
     )
 }
 
