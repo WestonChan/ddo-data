@@ -9,9 +9,20 @@ Bashing: This shield does an additional 1 to 6 damage when used to shield bash."
 icon = "Upgrade"
 min_level = 18
 
+[[option.effect]]
+effect = "DR 5/Epic"
+
+[[option.effect]]
+effect = "Bashing"
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [5]
 bonus = "Not Set"
 effect_type = "DR"
 targets = ["Epic"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Light_and_Darkness"
+read = "2026-12-25"
+note = "Unsuppressed screenshot https://images.ddowiki.com/Light_and_Darkness_%28unsuppressed%29.png: DR 5/Epic and Bashing (1 to 6 damage)."

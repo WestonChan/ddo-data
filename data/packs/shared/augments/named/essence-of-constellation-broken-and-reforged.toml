@@ -10,5 +10,13 @@ family = "Named"
 icon = "OrangeRaidItemEssence"
 min_level = 30
 
+[[citation]]
+url = "https://ddowiki.com/page/Soulforge"
+read = "2026-12-25"
+note = "The Soulforge table types Improved Destruction as the Slotted Effect, with its tooltip (typed; the window of the augment was not read)."
+
+[[effect]]
+name = "Improved Destruction"
+
 [[slot]]
 slot = "orange"

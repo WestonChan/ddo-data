@@ -74,10 +74,7 @@ fn augment_count(db: &Connection, sql_condition: &str) -> i64 {
 }
 
 fn masque_database() -> Connection {
-    fixture::database(|root| {
-        let relative = "packs/shared/augments/named/essence-of-the-masque-named.toml";
-        std::fs::copy(input_file(&fixtures_dir().join("../../../../data"), relative), root.join(relative)).unwrap();
-    })
+    fixture::database(fixture::copy_masque_augment_with_its_effect)
 }
 
 fn masque_identity(db: &Connection) -> (i64, String, String) {

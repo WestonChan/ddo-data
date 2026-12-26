@@ -8,3 +8,11 @@ Lesser Vampirism: This weapon drains a tiny portion of the target's life force
 whenever it does damage. Note: provides 1 hp of healing per hit."""
 icon = "Upgrade"
 min_level = 18
+
+[[option.effect]]
+effect = "Lesser Vampirism"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dream_Edge"
+read = "2026-12-25"
+note = "The page types Lesser Vampirism (typed, no unsuppressed screenshot)."

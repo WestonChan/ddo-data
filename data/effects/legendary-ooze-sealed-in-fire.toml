@@ -1,0 +1,8 @@
+name = "Legendary Ooze (Sealed in Fire)"
+description_template = "Your attacks and offensive spells have a chance to reduce enemy Physical and Magical Resistance Rating and summon oozes to your aid."
+verbose_name_template = "Legendary Ooze"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Aeon,_the_Blazing_Reign"
+read = "2026-12-25"
+note = "The page types Legendary Ooze and this sentence among the effects of the Ritual Table (typed, no screenshot of a weapon with it). Here the reduction is a chance, where Legendary Ooze always reduces, and Legendary Ooze (Dinosaur Bone) summons Tar oozes."

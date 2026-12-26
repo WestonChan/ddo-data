@@ -7,6 +7,9 @@ description = "Greater Evil Outsider Bane: A bane weapon excels at attacking one
 icon = "Upgrade"
 min_level = 14
 
+[[option.effect]]
+effect = "Greater Evil Outsider Bane"
+
 [[option.modifier]]
 bonus_type = "Equipment"
 dice_damage = "Bane"
@@ -19,3 +22,8 @@ targets = ["All"]
 [[option.modifier.requirement]]
 items = ["Evil Outsider"]
 req_type = "EnemyType"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Enduring_Conviction"
+read = "2026-12-25"
+note = "The page types Greater Evil Outsider Bane in place of Evil Outsider Bane (typed, no upgraded screenshot); the line is pictured on https://images.ddowiki.com/Dreampiercer_%28Tier_1%29.png."

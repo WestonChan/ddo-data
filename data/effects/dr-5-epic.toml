@@ -1,0 +1,8 @@
+name = "DR 5/Epic"
+description_template = "Reduces physical damage by 5, except from Epic attacks."
+verbose_name_template = "DR 5/Epic"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Light_and_Darkness"
+read = "2026-12-25"
+note = "Unsuppressed screenshot https://images.ddowiki.com/Light_and_Darkness_%28unsuppressed%29.png prints DR 5/Epic, except from the attacks of some epic creatures or weapons."

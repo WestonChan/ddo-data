@@ -8,3 +8,11 @@ Lightning Strike: This weapon stores the power of a volatile thunderstorm deep
 within. Occasionally, this dynamic power comes to the surface, devastating
 enemies with a massive lightning strike."""
 min_level = 14
+
+[[option.effect]]
+effect = "Lightning Strike"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Cloudburst"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Cloudburst_%28upgraded%29.png: Lightning Strike."

@@ -1,0 +1,15 @@
+name = "Greater Light Resistance"
+description_template = "This property absorbs the first 30 points of light damage per attack that the wearer would normally take."
+verbose_name_template = "Greater Light Resistance +30"
+
+[[bonus]]
+amount_from = 0
+constant = 30
+rounding = "down"
+scale = 1.0
+target = "Light Resistance"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Shroud_of_the_Abbot"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Shroud_of_the_Abbot_%28upgraded%29.png prints the name and the sentence. The page types the same amount as Light Resistance +30."

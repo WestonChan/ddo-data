@@ -9,6 +9,14 @@ family = "SealedInFire"
 icon = "GreenAugment"
 min_level = 32
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Aeon,_the_Blazing_Reign"
+read = "2026-12-25"
+note = "The page types Legendary Dust among the effects of the Ritual Table (typed, no screenshot of a weapon with it). The Augmentation Altar offers it too. The same line is pictured on https://images.ddowiki.com/Echo_of_Heartcleaver.png."
+
+[[effect]]
+name = "Legendary Dust"
+
 [[slot]]
 slot = "crafting: sealed in fire"
 
