@@ -120,7 +120,7 @@ fn a_weapon_upgrade_gives_its_enhancement_bonus() {
 }
 
 #[test]
-fn an_armor_or_shield_choice_gives_its_enhancement_bonus() {
+fn an_armor_shield_or_orb_choice_gives_its_bonus() {
     assert_choice_lines(&[
         (
             "upgrade-tier-2-crystal-cove-duelists-leathers-legacy-level-16",
@@ -140,6 +140,7 @@ fn an_armor_or_shield_choice_gives_its_enhancement_bonus() {
         ),
         ("cannith-armor-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
         ("cannith-shield-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
+        ("cannith-orb-enhancement", &[("Orb Bonus", Some("Orb"), Some(13))]),
     ]);
 }
 
@@ -470,6 +471,17 @@ fn a_choice_grants_the_bonuses_its_source_gives() {
         (
             "upgrade-tier-3-crystal-cove-epic-brawling-gloves-legacy-level-24",
             &[("Sneak Attack Damage", "Enhancement", 8), ("Sneak Attack Hit", "Enhancement", 5)],
+        ),
+        (
+            "cannith-orb-enhancement",
+            &[
+                ("Acid Resistance", "Orb", 13),
+                ("Cold Resistance", "Orb", 13),
+                ("Electric Resistance", "Orb", 13),
+                ("Fire Resistance", "Orb", 13),
+                ("Saving Throws", "Orb", 13),
+                ("Sonic Resistance", "Orb", 13),
+            ],
         ),
     ];
     for (slug, expected) in expected_bonuses {
