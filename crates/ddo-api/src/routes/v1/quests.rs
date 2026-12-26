@@ -121,7 +121,7 @@ pub(crate) fn adventure_pack_records(db: &rusqlite::Connection, ids: &[i64]) -> 
 
 const PATRONS_SORT_FIELDS: &[(&str, &str)] = &[("name", "listed.name"), ("slug", "listed.name"), ("id", "listed.id")];
 
-declare_list_parameters!(PatronsParameters, PATRONS_SORT_FIELDS, "");
+declare_list_parameters!(PatronsParameters, PATRONS_SORT_FIELDS, "", crate::query::NAME_SEARCH);
 
 #[utoipa::path(
     get,

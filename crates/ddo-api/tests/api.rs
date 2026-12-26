@@ -5057,36 +5057,36 @@ async fn boolean_sort_fields_put_false_before_true_and_keep_null_last() {
 async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     let reference_params = spec["paths"]["/v1/patrons"]["get"]["parameters"].as_array().unwrap();
+    let reference_q = reference_params.iter().find(|param| param["name"] == "q").unwrap();
+    for (path, operations) in spec["paths"].as_object().unwrap() {
+        let Some(parameter) =
+            operations["get"]["parameters"].as_array().into_iter().flatten().find(|p| p["name"] == "q")
+        else {
+            continue;
+        };
+        let card =
+            ddo_model::enums::SearchedKind::ALL.into_iter().flat_map(search::card_lists).any(|&route| route == path);
+        let scope = match path.as_str() {
+            "/v1/items" => "the item's card text and the names and bonuses of its sets and compatible choices",
+            "/v1/effects" => "the effect's card text, including aliases and granted stats",
+            "/v1/augment-slot-types" => "the socket's display `label`",
+            _ if card => "card text and directly related names",
+            _ => "the name",
+        };
+        let mut expected = reference_q.clone();
+        expected["description"]=format!("Find up to 20 different words in {scope}. All words must match, in any order. Case and punctuation are ignored. Without `sort`, exact names come first, followed by names starting with the text.").into();
+        if matches!(path.as_str(), "/v1/items" | "/v1/effects") {
+            expected["x-effect-name"] = true.into();
+        }
+        assert_eq!(parameter, &expected, "{path} q");
+    }
     for &(path, _) in ALL_LIST_PATHS {
         let params = spec["paths"][path]["get"]["parameters"].as_array().unwrap();
-        for name in ["q", "limit", "offset"] {
+        for name in ["limit", "offset"] {
             let reference = reference_params.iter().find(|param| param["name"] == name).unwrap();
             let parameter = params.iter().find(|param| param["name"] == name).unwrap();
-            if name != "q" || !matches!(path, "/v1/items" | "/v1/augment-slot-types" | "/v1/effects") {
-                assert_eq!(parameter, reference, "{path}: {name} must use the common parameter contract");
-            }
+            assert_eq!(parameter, reference, "{path}: {name} must use the common parameter contract");
         }
-        let search_description =
-            params.iter().find(|param| param["name"] == "q").unwrap()["description"].as_str().unwrap();
-        let expected_search_description = match path {
-            "/v1/items" => {
-                "Words to find in the name, slot, type, material, enchantments, sets or packs, in any order, ignoring case \
-                 and punctuation, at most 20; without `sort`, exact names come first, then names starting with the text."
-            }
-            "/v1/effects" => {
-                "Words to find in the name, aliases or granted stats, in any order, ignoring case and punctuation, \
-                 at most 20; without `sort`, exact names come first, then names starting with the text."
-            }
-            "/v1/augment-slot-types" => {
-                "Words to find in the socket's display `label`, in any order, ignoring case and punctuation, at most 20; \
-                 without `sort`, exact names come first, then names starting with the text."
-            }
-            _ => {
-                "Words to find in the name, in any order, ignoring case and punctuation, at most 20; \
-                 without `sort`, exact names come first, then names starting with the text."
-            }
-        };
-        assert_eq!(search_description, expected_search_description, "{path}");
         let sort = params.iter().find(|param| param["name"] == "sort").unwrap();
         assert_eq!(sort["style"], "form", "{path}");
         assert_eq!(sort["explode"], true, "{path}");

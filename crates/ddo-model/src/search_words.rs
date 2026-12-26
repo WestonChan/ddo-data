@@ -26,40 +26,6 @@ fn distinct_words(normalized: &str) -> Vec<&str> {
     normalized.split_whitespace().filter(|word| seen.insert(*word)).collect()
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SearchLines(String);
-
-impl SearchLines {
-    pub fn of_name(name: &str) -> Self {
-        Self(normalized_text(name))
-    }
-
-    pub fn add_line(&mut self, text: &str) {
-        let line = distinct_words(&normalized_text(text)).join(" ");
-        if !line.is_empty() {
-            self.0.push('\n');
-            self.0.push_str(&line);
-        }
-    }
-
-    pub fn add_lines_of(&mut self, other: &Self) {
-        self.0.push('\n');
-        self.0.push_str(&other.0);
-    }
-
-    pub fn from_stored(stored: String) -> Self {
-        Self(stored)
-    }
-
-    pub fn as_stored(&self) -> &str {
-        &self.0
-    }
-
-    fn name(&self) -> &str {
-        self.0.split('\n').next().unwrap_or_default()
-    }
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Section {
     Gives,
@@ -160,7 +126,23 @@ pub enum MatchRank {
     Augment,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TypedSearch {
+    text: String,
+    words: Vec<String>,
+}
+
 impl TypedSearch {
+    pub fn from_text(typed: &str) -> Option<Self> {
+        let text = normalized_text(typed);
+        let words = distinct_words(&text).into_iter().map(str::to_string).collect::<Vec<_>>();
+        (!words.is_empty()).then_some(Self { text, words })
+    }
+
+    pub fn distinct_words(&self) -> &[String] {
+        &self.words
+    }
+
     pub fn word_bits(&self, stored: &str) -> u32 {
         self.words.iter().enumerate().fold(0, |bits, (index, word)| bits | (u32::from(stored.contains(word)) << index))
     }
@@ -170,7 +152,7 @@ impl TypedSearch {
         self.word_bits(&stored[..end])
     }
 
-    pub fn card_rank(&self, card: &SearchableText<'_>) -> Option<MatchRank> {
+    pub fn rank(&self, card: &SearchableText<'_>) -> Option<MatchRank> {
         if card.name == self.text {
             return Some(MatchRank::ExactName);
         }
@@ -192,58 +174,6 @@ impl TypedSearch {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum SearchRank {
-    ExactName,
-    NameStart,
-    WordsInName,
-    WordStarts,
-    WordsOnOneLine,
-    WordsAcrossLines,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct TypedSearch {
-    text: String,
-    words: Vec<String>,
-}
-
-impl TypedSearch {
-    pub fn from_text(typed: &str) -> Option<Self> {
-        let text = normalized_text(typed);
-        let words = distinct_words(&text).into_iter().map(str::to_string).collect::<Vec<_>>();
-        (!words.is_empty()).then_some(Self { text, words })
-    }
-
-    pub fn distinct_words(&self) -> &[String] {
-        &self.words
-    }
-
-    pub fn rank(&self, lines: &SearchLines) -> Option<SearchRank> {
-        let name = lines.name();
-        let has_every_word = |text: &str| self.words.iter().all(|word| text.contains(word.as_str()));
-        if !has_every_word(&lines.0) {
-            None
-        } else if name == self.text {
-            Some(SearchRank::ExactName)
-        } else if name.starts_with(&self.text) {
-            Some(SearchRank::NameStart)
-        } else if has_every_word(name) {
-            Some(SearchRank::WordsInName)
-        } else if self.words.iter().all(|word| starts_a_word(word, &lines.0)) {
-            Some(SearchRank::WordStarts)
-        } else if lines.0.split('\n').any(has_every_word) {
-            Some(SearchRank::WordsOnOneLine)
-        } else {
-            Some(SearchRank::WordsAcrossLines)
-        }
-    }
-}
-
-fn starts_a_word(typed_word: &str, normalized: &str) -> bool {
-    normalized.match_indices(typed_word).any(|(position, _)| is_word_start(normalized, position))
-}
-
 fn is_word_start(normalized: &str, position: usize) -> bool {
     position == 0 || matches!(normalized.as_bytes()[position - 1], b' ' | b'\n' | b'+')
 }
@@ -251,11 +181,12 @@ fn is_word_start(normalized: &str, position: usize) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use Section::*;
 
-    fn rank(typed: &str, name: &str, other_lines: &[&str]) -> Option<SearchRank> {
-        let mut lines = SearchLines::of_name(name);
+    fn rank(typed: &str, name: &str, other_lines: &[&str]) -> Option<MatchRank> {
+        let mut lines = SearchableText::of_name(name);
         for line in other_lines {
-            lines.add_line(line);
+            lines.add_line(Section::Gives, line);
         }
         TypedSearch::from_text(typed).expect("typed text has a word").rank(&lines)
     }
@@ -297,7 +228,7 @@ mod tests {
     #[test]
     fn case_is_ignored_beyond_ascii() {
         assert_eq!(normalized_text("ÉLAN Vital"), "élan vital");
-        assert_eq!(rank("ÉLAN", "Élan Vital", &[]), Some(SearchRank::NameStart));
+        assert_eq!(rank("ÉLAN", "Élan Vital", &[]), Some(MatchRank::NameStart));
         assert_eq!(rank("Кольцо", "Ring", &[]), None);
         assert_eq!(TypedSearch::from_text("Кольцо").unwrap().distinct_words().len(), 1);
     }
@@ -306,8 +237,11 @@ mod tests {
     fn a_repeated_word_counts_once() {
         let typed = TypedSearch::from_text("Fire fire FIRE spell").unwrap();
         assert_eq!(typed.distinct_words(), ["fire", "spell"]);
-        assert_eq!(rank("boom boom", "Boom Boom", &[]), Some(SearchRank::ExactName));
-        assert_eq!(rank("boom boom", "Boom", &[]), Some(SearchRank::WordsInName));
+        assert_eq!(rank("boom boom", "Boom Boom", &[]), Some(MatchRank::ExactName));
+        assert_eq!(
+            rank("boom boom", "Boom", &[]),
+            Some(MatchRank::Own { weakest: WordStrength::Name, across_lines: false })
+        );
     }
 
     #[test]
@@ -326,72 +260,73 @@ mod tests {
             for word in typed.distinct_words() {
                 assert!(normalized.contains(word.as_str()), "{word:?} of {text:?}");
             }
-            assert_eq!(typed.rank(&SearchLines::of_name(text)), Some(SearchRank::ExactName), "{text}");
+            assert_eq!(typed.rank(&SearchableText::of_name(text)), Some(MatchRank::ExactName), "{text}");
         }
     }
 
     #[test]
     fn lines_after_the_name_hold_each_word_once() {
-        let mut lines = SearchLines::of_name("Boom Boom");
-        lines.add_line("Insightful Wisdom +7 Wisdom Insight");
-        lines.add_line(" - ");
-        lines.add_line("Ring");
-        assert_eq!(lines.as_stored(), "boom boom\ninsightful wisdom +7 insight\nring");
-        assert_eq!(SearchLines::from_stored(lines.as_stored().to_string()), lines);
-    }
-
-    #[test]
-    fn the_lines_of_another_text_follow_the_name() {
-        let mut lines = SearchLines::of_name("Mighty Group");
-        lines.add_lines_of(&SearchLines::of_name("Jump"));
-        assert_eq!(lines.as_stored(), "mighty group\njump");
-        assert_eq!(TypedSearch::from_text("jump").unwrap().rank(&lines), Some(SearchRank::WordStarts));
+        let mut lines = SearchableText::of_name("Boom Boom");
+        lines.add_line(Section::Gives, "Insightful Wisdom +7 Wisdom Insight");
+        lines.add_line(Section::Gives, " - ");
+        lines.add_line(Section::Gives, "Ring");
+        assert_eq!(lines.as_stored(), "boom boom\tinsightful wisdom +7 insight\nring\t\t\t\t");
+        let stored = lines.as_stored();
+        assert_eq!(SearchableText::from_stored(&stored).unwrap(), lines);
     }
 
     #[test]
     fn names_rank_by_how_closely_they_match() {
-        assert_eq!(rank("cold ring", "Cold Ring", &["cold ring"]), Some(SearchRank::ExactName));
-        assert_eq!(rank("cold ri", "Cold Ring", &[]), Some(SearchRank::NameStart));
-        assert_eq!(rank("ring cold", "Cold Ring", &[]), Some(SearchRank::WordsInName));
-        assert_eq!(rank("ing ol", "Cold Ring", &[]), Some(SearchRank::WordsInName));
+        assert_eq!(rank("cold ring", "Cold Ring", &["cold ring"]), Some(MatchRank::ExactName));
+        assert_eq!(rank("cold ri", "Cold Ring", &[]), Some(MatchRank::NameStart));
+        assert_eq!(
+            rank("ring cold", "Cold Ring", &[]),
+            Some(MatchRank::Own { weakest: WordStrength::Name, across_lines: false })
+        );
+        assert_eq!(
+            rank("ing ol", "Cold Ring", &[]),
+            Some(MatchRank::Own { weakest: WordStrength::Name, across_lines: false })
+        );
     }
 
     #[test]
     fn matches_outside_the_name_rank_by_word_starts_then_shared_line() {
         let lines = ["Ring", "Fire Spell Power +15"];
-        assert_eq!(rank("spell ring", "Band", &lines), Some(SearchRank::WordStarts));
-        assert_eq!(rank("band pow", "Band", &lines), Some(SearchRank::WordStarts));
-        assert_eq!(rank("ower fire", "Band", &lines), Some(SearchRank::WordsOnOneLine));
-        assert_eq!(rank("ower ring", "Band", &lines), Some(SearchRank::WordsAcrossLines));
+        assert_eq!(
+            rank("spell ring", "Band", &lines),
+            Some(MatchRank::Own { weakest: WordStrength::Sought, across_lines: true })
+        );
+        assert_eq!(
+            rank("band pow", "Band", &lines),
+            Some(MatchRank::Own { weakest: WordStrength::Sought, across_lines: true })
+        );
+        assert_eq!(
+            rank("ower fire", "Band", &lines),
+            Some(MatchRank::Own { weakest: WordStrength::Inside, across_lines: false })
+        );
+        assert_eq!(
+            rank("ower ring", "Band", &lines),
+            Some(MatchRank::Own { weakest: WordStrength::Inside, across_lines: true })
+        );
         assert_eq!(rank("power cold", "Band", &lines), None);
     }
 
     #[test]
     fn a_number_starts_its_signed_form() {
-        assert_eq!(rank("15", "Band", &["Constitution +15"]), Some(SearchRank::WordStarts));
-        assert_eq!(rank("+15", "Band", &["Constitution +15"]), Some(SearchRank::WordStarts));
-        assert_eq!(rank("5", "Band", &["Constitution +15"]), Some(SearchRank::WordsOnOneLine));
+        assert_eq!(
+            rank("15", "Band", &["Constitution +15"]),
+            Some(MatchRank::Own { weakest: WordStrength::Sought, across_lines: false })
+        );
+        assert_eq!(
+            rank("+15", "Band", &["Constitution +15"]),
+            Some(MatchRank::Own { weakest: WordStrength::Sought, across_lines: false })
+        );
+        assert_eq!(
+            rank("5", "Band", &["Constitution +15"]),
+            Some(MatchRank::Own { weakest: WordStrength::Inside, across_lines: false })
+        );
         assert_eq!(rank("+15", "Band", &["15 charges"]), None);
     }
-
-    #[test]
-    fn ranks_order_from_best_to_worst() {
-        let ranks = [
-            SearchRank::ExactName,
-            SearchRank::NameStart,
-            SearchRank::WordsInName,
-            SearchRank::WordStarts,
-            SearchRank::WordsOnOneLine,
-            SearchRank::WordsAcrossLines,
-        ];
-        assert!(ranks.is_sorted());
-    }
-}
-
-#[cfg(test)]
-mod card_tests {
-    use super::*;
-    use Section::*;
 
     fn card_rank(name: &str, lines: &[(Section, &str)]) -> Option<MatchRank> {
         let mut card = SearchableText::of_name(name);
@@ -400,7 +335,7 @@ mod card_tests {
         }
         let stored = card.as_stored();
         assert_eq!(SearchableText::from_stored(&stored).unwrap(), card);
-        TypedSearch::from_text("ice ring").unwrap().card_rank(&card)
+        TypedSearch::from_text("ice ring").unwrap().rank(&card)
     }
 
     #[test]
