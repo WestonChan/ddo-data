@@ -9,7 +9,7 @@ min_level = 4
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Cold Spell Power"
+effect = "Glaciation"
 value = 48
 
 [[option.modifier]]
@@ -19,3 +19,8 @@ bonus_type = "Equipment"
 effect = "Cold Spell Power"
 effect_type = "SpellPower"
 targets = ["Cold"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Ornamented_Dagger_(legacy)_(level_4)"
+read = "2026-12-26"
+note = "The page types Glaciation +48 for tier 2, in place of +36 (typed; the page pictures tier 1 only)."

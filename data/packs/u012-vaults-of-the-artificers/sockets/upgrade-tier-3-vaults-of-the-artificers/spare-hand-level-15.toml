@@ -13,12 +13,7 @@ min_level = 15
 
 [[option.effect]]
 bonus_type = "Insight"
-effect = "Armor Class"
-value = 4
-
-[[option.effect]]
-bonus_type = "Insight"
-effect = "Saving Throws"
+effect = "Riposte"
 value = 4
 
 [[option.effect]]
@@ -90,3 +85,8 @@ reason = 'The page lists these enchantments as separate lines. screenshot: "Disa
 url = "https://ddowiki.com/page/Item:Spare_Hand"
 read = "2026-10-23"
 qualifier = 'option "Riposte +4, Disable Device +17, Open Lock +17 and a Green Augment Slot", Disable Device, Open Lock / Competence'
+
+[[citation]]
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Other"
+read = "2026-12-25"
+note = "The table types these lines, and every amount agrees: Riposte +4, Disable Device +17, Open Lock +17. An item prints the enchantment by this name, not the stat behind it."

@@ -9,7 +9,7 @@ min_level = 25
 
 [[option.effect]]
 bonus_type = "Luck"
-effect = "Saving Throws"
+effect = "Good Luck"
 value = 3
 
 [[option.modifier]]
@@ -20,3 +20,8 @@ effect = "Saving Throws"
 effect_type = "SkillBonus"
 extra_types = ["SaveBonus"]
 targets = ["All"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Stormreaver_Monument"
+read = "2026-11-04"
+note = "The tier table types Good Luck +3 for tier 2 (typed)."

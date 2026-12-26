@@ -11,12 +11,12 @@ min_level = 15
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Fire Spell Power"
+effect = "Combustion"
 value = 108
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Fire Spell Lore"
+effect = "Fire Lore"
 value = 16
 
 [[option.effect]]
@@ -50,3 +50,8 @@ bonus_type = "Enhancement"
 effect = "Fire Absorption"
 effect_type = "EnergyAbsorbance"
 targets = ["Fire"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Other"
+read = "2026-12-25"
+note = "The table types these lines, and every amount agrees: Combustion +108, Fire Lore +16, Fire Absorption +27. An item prints the enchantment by this name, not the stat behind it."

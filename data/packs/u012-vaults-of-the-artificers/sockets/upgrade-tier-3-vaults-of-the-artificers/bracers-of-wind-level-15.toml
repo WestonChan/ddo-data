@@ -12,12 +12,12 @@ min_level = 11
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Electric Spell Power"
+effect = "Magnetism"
 value = 108
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Electric Spell Lore"
+effect = "Lightning Lore"
 value = 16
 
 [[option.effect]]
@@ -51,3 +51,8 @@ bonus_type = "Enhancement"
 effect = "Dodge"
 effect_type = "DodgeBonus"
 targets = ["Electric"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Other"
+read = "2026-12-25"
+note = "The table types these lines, and every amount agrees: Magnetism +108, Lightning Lore +16, Dodge +9. An item prints the enchantment by this name, not the stat behind it."

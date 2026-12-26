@@ -13,12 +13,12 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Electric Spell Power"
+effect = "Magnetism"
 value = 122
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Electric Spell Lore"
+effect = "Lightning Lore"
 value = 18
 
 [[option.effect]]
@@ -59,3 +59,8 @@ reason = "The wiki's Tier 3 upgrade raises the bracers' Lightning Lore +17% to +
 url = "https://ddowiki.com/page/Item:Epic_Bracers_of_Wind"
 read = "2026-10-02"
 qualifier = 'option "Magnetism 122, Lightning Lore 18%, Dodge 11% and a Green Augment slot", Electric Spell Lore / null'
+
+[[citation]]
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Other"
+read = "2026-12-25"
+note = "The table types these lines, and every amount agrees: Magnetism +122, Lightning Lore +18, Dodge +11. An item prints the enchantment by this name, not the stat behind it."

@@ -12,12 +12,12 @@ min_level = 8
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Cold Spell Power"
+effect = "Glaciation"
 value = 79
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Cold Spell Lore"
+effect = "Ice Lore"
 value = 12
 
 [[option.grant]]
@@ -38,3 +38,8 @@ bonus_type = "Equipment"
 effect = "Cold Spell Lore"
 effect_type = "SpellLore"
 targets = ["Cold"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Armor"
+read = "2026-12-25"
+note = "The table types these lines, and every amount agrees: Glaciation +79, Ice Lore +12. An item prints the enchantment by this name, not the stat behind it."

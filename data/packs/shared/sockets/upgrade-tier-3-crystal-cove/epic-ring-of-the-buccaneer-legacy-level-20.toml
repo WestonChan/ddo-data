@@ -11,7 +11,7 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Luck"
-effect = "Saving Throws"
+effect = "Good Luck"
 value = 2
 
 [[option.grant]]
@@ -25,3 +25,8 @@ effect = "Saving Throws"
 effect_type = "SaveBonus"
 extra_types = ["SkillBonus"]
 targets = ["All"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Buccaneer_(legacy)_(level_20)"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_the_Buccaneer_%28Tier_3%29.png: Good Luck +2 in place of Good Luck +1, and a Green slot."

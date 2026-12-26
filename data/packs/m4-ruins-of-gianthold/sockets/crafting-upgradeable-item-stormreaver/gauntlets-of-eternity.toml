@@ -22,7 +22,7 @@ value = 15
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Positive Spell Power"
+effect = "Devotion"
 value = 72
 
 [[option.modifier]]
@@ -54,3 +54,8 @@ reason = "R5-2: the upgraded screenshot names Heal +15 and Repair +15 as separat
 url = "https://ddowiki.com/page/Item:Gauntlets_of_Eternity"
 read = "2026-10-23"
 qualifier = 'option "Heal +15, Repair +15, Devotion +72", Heal, Repair / Competence'
+
+[[citation]]
+url = "https://ddowiki.com/page/Stormreaver_Monument"
+read = "2026-11-04"
+note = "The table types Devotion +72 in place of Devotion +60, beside Heal +15 and Repair +15 (typed)."
