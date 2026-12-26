@@ -52,13 +52,7 @@ read = "2026-10-23"
 note = 'Line structure checked: "Equipping an orb is like using a shield, however when you block with it, a magical barrier of force provides an Orb Bonus to your saving throws and energy resistances."'
 
 [[effect]]
-name = "Saving Throws"
-bonus_type = "Orb"
-value = 13
-
-[[effect]]
-name = "Elemental Resistance"
-alias = "Fire, Cold, Electric, Acid and Sonic Resistance"
+name = "Orb Bonus"
 bonus_type = "Orb"
 value = 13
 
@@ -94,11 +88,21 @@ req_type = "Stance"
 
 [[ddobuilder_correction]]
 kind = "augment_bonus"
-field = "alias"
-reason = "Keep the existing five-element line wording when its grouping merges into Elemental Resistance. The upstream Effect names the same five resistances."
-url = "https://github.com/Maetrim/DDOBuilderV2/blob/d1350a0c/Output/DataFiles/Augments/CannithAndRandomItem.Augments.xml"
-read = "2026-10-30"
-qualifier = "Elemental Resistance / Orb"
+field = "lines"
+upstream = [
+    ["Saving Throws"],
+    [
+    "Fire Resistance",
+    "Cold Resistance",
+    "Electric Resistance",
+    "Acid Resistance",
+    "Sonic Resistance",
+],
+]
+reason = "An orb prints one line, +N Orb Bonus, for all saving throws and these five resistances: the screenshot of Orb of Acid prints +6 Orb Bonus with that sentence."
+url = "https://ddowiki.com/page/Item:Orb_of_Acid"
+read = "2026-10-23"
+qualifier = "Fire Resistance, Cold Resistance, Electric Resistance, Acid Resistance, Sonic Resistance, Saving Throws / Orb"
 
 [[slot]]
 slot = "crafting: cannith orb enhancement"
