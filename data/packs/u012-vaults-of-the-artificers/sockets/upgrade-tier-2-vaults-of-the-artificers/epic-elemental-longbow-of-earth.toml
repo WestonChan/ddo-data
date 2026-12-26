@@ -12,6 +12,11 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 6
+
+[[option.effect]]
+bonus_type = "Enhancement"
 effect = "Acid Resistance"
 value = 38
 
@@ -31,3 +36,8 @@ bonus_type = "Enhancement"
 effect = "Acid Resistance"
 effect_type = "EnergyResistance"
 targets = ["Acid"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Elemental_Longbow_of_Earth"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Elemental_Longbow_of_Earth_%28Tier_2%29.png: +6 Enhancement Bonus and Acid Resistance +38. In place of +5 Enhancement Bonus and Acid Resistance +36."

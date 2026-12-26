@@ -10,6 +10,11 @@ min_level = 12
 
 [[option.effect]]
 bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 4
+
+[[option.effect]]
+bonus_type = "Enhancement"
 effect = "Cold Resistance"
 value = 24
 

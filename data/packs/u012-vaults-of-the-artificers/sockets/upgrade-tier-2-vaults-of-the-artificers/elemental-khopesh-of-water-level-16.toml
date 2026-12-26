@@ -10,6 +10,11 @@ min_level = 16
 
 [[option.effect]]
 bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 5
+
+[[option.effect]]
+bonus_type = "Enhancement"
 effect = "Fire Resistance"
 value = 32
 
@@ -26,3 +31,8 @@ bonus_type = "Enhancement"
 effect = "Fire Resistance"
 effect_type = "EnergyResistance"
 targets = ["Fire"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Elemental_Khopesh_of_Water_(level_16)"
+read = "2026-12-25"
+note = "The page types +5 Enhancement Bonus and Fire Resistance +32; no upgraded item is pictured. +5 Enhancement Bonus is pictured on https://images.ddowiki.com/Brigand%27s_Cutlass_%28level_16%29%28tier_2%29.png. In place of +4 Enhancement Bonus and Fire Resistance +30."
