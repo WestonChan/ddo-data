@@ -652,6 +652,41 @@ fn an_armor_or_shield_choice_gives_its_enhancement_bonus() {
     ]);
 }
 
+#[test]
+fn a_frozen_tunic_upgrade_gives_an_armor_bonus_to_armor_class() {
+    let db = read_only_authored_database();
+    let armor_bonuses = db
+        .prepare(
+            "SELECT options.slug, line.name, bonus_type.name, granted.amount FROM owner_bonuses granted
+               JOIN socket_options option ON option.id = granted.owner_id
+               JOIN socket_option_sets options ON options.id = option.set_id
+               JOIN effects stat ON stat.id = granted.stat_id JOIN effects line ON line.id = granted.via_effect_id
+               JOIN bonus_types bonus_type ON bonus_type.id = granted.bonus_type_id
+              WHERE granted.owner_kind = 'socket_option' AND options.slug LIKE '%frozen-tunic%' AND stat.name = 'Armor Class'
+              ORDER BY granted.amount",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<(String, String, String, i64)>>>()
+        .unwrap();
+    let expected = [
+        ("frozen-tunic-level-8", 5),
+        ("frozen-tunic-level-12", 6),
+        ("frozen-tunic-level-16", 7),
+        ("epic-frozen-tunic", 8),
+    ];
+    assert_eq!(
+        armor_bonuses,
+        expected.map(|(set, amount)| (
+            format!("upgrade-tier-2-vaults-of-the-artificers-{set}"),
+            "Armor Bonus".to_string(),
+            "Armor".to_string(),
+            amount
+        ))
+    );
+}
+
 fn enhancement_bonus_headings(text: &str) -> impl Iterator<Item = i64> + '_ {
     text.lines().filter_map(|line| {
         let (heading, _) = line.split_once(':')?;

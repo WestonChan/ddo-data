@@ -12,8 +12,8 @@ icon = "Upgrade"
 min_level = 16
 
 [[option.effect]]
-bonus_type = "Enhancement"
-effect = "Armor Class"
+bonus_type = "Armor"
+effect = "Armor Bonus"
 value = 7
 
 [[option.effect]]
@@ -48,3 +48,12 @@ bonus_type = "Equipment"
 effect = "Cold Spell Lore"
 effect_type = "SpellLore"
 targets = ["Cold"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "bonus_type"
+upstream = "Enhancement"
+reason = "The page types Armor Bonus +7, an armor bonus to AC, as his own text for this choice does."
+url = "https://ddowiki.com/page/Item:Frozen_Tunic_(level_16)"
+read = "2026-12-25"
+qualifier = 'option "Armor Bonus +7, Glaciation 102 and Ice Lore 15%", Armor Class / Enhancement'

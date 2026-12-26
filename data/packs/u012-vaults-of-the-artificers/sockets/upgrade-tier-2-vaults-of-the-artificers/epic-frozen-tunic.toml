@@ -14,8 +14,8 @@ icon = "Upgrade"
 min_level = 20
 
 [[option.effect]]
-bonus_type = "Enhancement"
-effect = "Armor Class"
+bonus_type = "Armor"
+effect = "Armor Bonus"
 value = 8
 
 [[option.effect]]
@@ -53,3 +53,12 @@ bonus_type = "Equipment"
 effect = "Cold Spell Lore"
 effect_type = "SpellLore"
 targets = ["Cold"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "bonus_type"
+upstream = "Enhancement"
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Frozen_Tunic_%28tier_2%29.png prints Armor Bonus +8, an armor bonus to AC, as his own text for this choice does."
+url = "https://ddowiki.com/page/Item:Epic_Frozen_Tunic"
+read = "2026-12-25"
+qualifier = 'option "+8 Armor Bonus, Glaciation 116, Ice Lore 17% and Colorless Augment slot", Armor Class / Enhancement'
