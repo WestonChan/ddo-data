@@ -848,6 +848,53 @@ async fn card_search_uses_the_best_relation_even_when_a_choice_and_set_both_matc
 }
 
 #[tokio::test]
+async fn real_card_fields_rank_in_relevance_order() {
+    let router = authored_router();
+    let cases: &[(&str, &str, &[&str])] = &[
+        ("items", "transmutation", &["zuggtmoys-reign", "legendary-scarlet-scale-bracers"]),
+        ("items", "plundering", &["walking-ancestors-helmet", "legendary-wreckage-of-the-drowned-rat"]),
+        ("items", "unbreakable", &["mythic-seraphim", "black-earth-guardians-lenses"]),
+        ("items", "critical", &["tiefling-assassins-blade", "1-ember-repeating-light-crossbow"]),
+        ("items", "dex", &["yogg-ratha-plate", "legendary-green-steel-bastard-sword"]),
+        (
+            "items",
+            "constitution",
+            &["ward-inscribed-pendant", "vulkoorim-pendant", "celestial-sapphire-ring", "a-garbage-can-lid"],
+        ),
+        ("quests", "stormreaver", &["the-fall-of-truth", "gianthold-tor"]),
+        ("adventure-packs", "mo", &["vault-of-night", "the-isle-of-dread"]),
+        ("sets", "fortification", &["wallwatch", "shards-of-mechanus"]),
+        ("classes", "spellcasting", &["wizard", "alchemist"]),
+        ("augments", "positive", &["the-eye-of-lamannia", "9-quality-bonus-to-mrr"]),
+        (
+            "crafting-systems/nearly-finished/options",
+            "power",
+            &["crafting-almost-there-the-eclipse-itself:1", "crafting-nearly-finished-fabricators-bracers:0"],
+        ),
+    ];
+    let mut failures = Vec::new();
+    for &(route, typed, expected) in cases {
+        let found = ServedList::from_path(&router, &format!("/v1/{route}"), &[("q", typed)]).await;
+        let order = found
+            .rows
+            .iter()
+            .map(|row| {
+                if let Some(slug) = row["slug"].as_str() {
+                    slug.to_owned()
+                } else {
+                    format!("{}:{}", row["option_set"]["slug"].as_str().unwrap(), row["position"])
+                }
+            })
+            .filter(|key| expected.contains(&key.as_str()))
+            .collect::<Vec<_>>();
+        if order != expected {
+            failures.push(format!("{route}?q={typed} expected {expected:?}, got {order:?}"));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[tokio::test]
 async fn card_search_ranks_all_own_words_before_related_hits() {
     let stored = stored_texts(&Connection::open(authored_db_path()).unwrap(), SearchedKind::Item);
     let typed = TypedSearch::from_text("constitution").unwrap();
