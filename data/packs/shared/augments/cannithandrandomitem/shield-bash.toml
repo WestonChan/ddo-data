@@ -1,6 +1,6 @@
 name = "Shield Bash"
 choose_level = true
-description = "You gain a chance to perform an automatic shield bash when hit in combat"
+description = "You gain a chance of a Secondary Shield Bash"
 family = "CannithAndRandomItem"
 icon = "Cannith"
 level_values = [
@@ -55,6 +55,14 @@ note = "The table types Shield Bashing for a crafted item, whose window no page 
 name = "Shield Bashing"
 bonus_type = "Enhancement"
 value = 24
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = "You gain a chance to perform an automatic shield bash when hit in combat"
+reason = "The printed line is Shield Bashing: a bonus to the chance of a Secondary Shield Bash, on the wearer's own attacks (https://images.ddowiki.com/Legendary_Fiendish_Requisition.png)."
+url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
+read = "2026-12-25"
 
 [[slot]]
 slot = "crafting: cannith gloves suffix"
