@@ -1,0 +1,8 @@
+name = "Absolute Chaos"
+description_template = "This weapon is infused with the ultimate power of Chaos. It does an additional 2 to 12 damage to non-chaotic targets and can only be wielded by Chaotic-aligned characters."
+verbose_name_template = "Absolute Chaos"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Brigand's_Cutlass_(legacy)_(level_16)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Brigand%27s_Cutlass_%28level_16%29%28tier_3%29.png prints the name and the sentence. True Chaos is the weaker one, 1 to 6."

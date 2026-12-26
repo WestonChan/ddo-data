@@ -7,6 +7,9 @@ description = "Adds a Blue augment slot to this item"
 icon = "Upgrade"
 min_level = 20
 
+[[option.effect]]
+effect = "DR 5/Chaotic"
+
 [[option.grant]]
 slot = "blue"
 
@@ -16,3 +19,8 @@ amounts = [5]
 bonus_type = "Enhancement"
 effect_type = "DR"
 targets = ["Chaotic"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Cavalry_Plate_(legacy)_(level_20)"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Cavalry_Plate_%28level_20%29%28tier_3%29.png: DR 5/Chaotic in place of DR 3/Chaotic, and a Blue slot."

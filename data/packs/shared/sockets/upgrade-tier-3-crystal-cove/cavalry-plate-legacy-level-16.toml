@@ -9,9 +9,17 @@ aligned attacks."""
 icon = "Upgrade"
 min_level = 16
 
+[[option.effect]]
+effect = "DR 3/Chaotic"
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [3]
 bonus_type = "Enhancement"
 effect_type = "DR"
 targets = ["Chaotic"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Cavalry_Plate_(legacy)_(level_16)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Cavalry_Plate_%28level_16%29%28tier_3%29.png: DR 3/Chaotic. In place of DR 2/Chaotic."

@@ -7,7 +7,6 @@ const SYSTEMS_WITH_UNSETTLED_CHOICES: &[&str] = &[
     "augmentation-altar",
     "cauldron-of-cadence",
     "dragonscale-armor",
-    "dusty-old-treasure-of-crystal-cove",
     "essence-crafting",
     "fountain-of-necrotic-might",
     "mikrom-sum",

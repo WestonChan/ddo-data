@@ -16,6 +16,9 @@ effect = "Enhancement Bonus"
 value = 7
 
 [[option.effect]]
+effect = "DR 14/Chaotic"
+
+[[option.effect]]
 bonus_type = "Enhancement"
 effect = "False Life"
 value = 40

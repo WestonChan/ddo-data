@@ -11,5 +11,13 @@ Adds a Red augment slot to this item"""
 icon = "Upgrade"
 min_level = 20
 
+[[option.effect]]
+effect = "Earthgrab"
+
 [[option.grant]]
 slot = "red"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Ratkiller_(legacy)_(level_20)"
+read = "2026-12-25"
+note = "The page types Earthgrab; no upgraded item is pictured. Earthgrab is pictured on https://images.ddowiki.com/Epic_Ratkiller_%28level_24%29.png."

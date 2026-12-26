@@ -20,6 +20,9 @@ bonus_type = "Equipment"
 effect = "Sonic Spell Lore"
 value = 14
 
+[[option.effect]]
+effect = "Sonic Guard +4"
+
 [[option.grant]]
 slot = "green"
 
