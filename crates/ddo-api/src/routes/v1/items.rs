@@ -1,3 +1,4 @@
+use crate::db::RowSearch;
 pub(super) mod matching;
 pub(crate) mod records;
 pub(super) mod slot_choices;
@@ -667,7 +668,7 @@ async fn augment_slot_types(
                 db,
                 ValueVocabulary::AugmentSlotTypes.select_sql(),
                 &query,
-                "listed.label",
+                RowSearch::Name("listed.label"),
                 ValueVocabulary::AugmentSlotTypes.default_order(),
                 AUGMENT_SLOT_TYPES_SORT_FIELDS,
                 where_clause,

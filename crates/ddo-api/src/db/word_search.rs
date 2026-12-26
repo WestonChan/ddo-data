@@ -114,6 +114,17 @@ impl SearchText {
 }
 
 impl WhereClause {
+    pub(super) fn add_card_search(
+        &mut self,
+        db: &Connection,
+        search: &SearchText,
+        kind: SearchedKind,
+        id_column: &str,
+    ) -> Result<SearchOrder, ApiError> {
+        let Some(matches) = search.read_matches(db, kind, &[])? else { return Ok(SearchOrder::default()) };
+        Ok(self.add_ranked_matches(id_column, matches.ranked, ()).order)
+    }
+
     pub(super) fn add_name_search(
         &mut self,
         db: &Connection,

@@ -1,4 +1,5 @@
 use super::vocabularies::VocabularySource;
+use crate::db::RowSearch;
 use crate::db::{
     attack_for, bonuses_via, convert_to_booleans, dcs_for, json_row, json_rows, modifiers_for, notes_for_owners,
     requirements_for, stances_for, NamedRows, WhereClause,
@@ -107,7 +108,7 @@ async fn feats(
             let list = NamedRows {
                 columns: FEAT_COLUMNS,
                 tables: FEAT_TABLES,
-                name_column: "f.name",
+                search: RowSearch::Name("f.name"),
                 default_order: "f.name, f.source_kind, f.slug",
                 sortable_fields: FEATS_SORT_FIELDS,
                 tie_order: None,
