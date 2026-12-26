@@ -10,6 +10,7 @@ pub(super) type Fields = &'static [Entry];
 #[derive(Clone, Copy)]
 pub(super) enum LeftOut {
     Address,
+    NotOnCard,
     Repeats,
     AboutAnotherThing,
     TwoStepsAway,
@@ -161,7 +162,7 @@ const fn cost_fields(section: Section) -> [Entry; 5] {
         (&["id", "slug"], Omit(Address)),
         (&["quantity"], Omit(CountOnly)),
         (&["kind"], Omit(RecordKeeping)),
-        (&["tier"], Omit(RecordKeeping)),
+        (&["tier"], Omit(AboutAnotherThing)),
     ]
 }
 const COST: Fields = &cost_fields(Details);
@@ -169,7 +170,7 @@ const RECIPE: Fields = &[
     (&["system", "recipe_group", "option"], Text(Details)),
     (&["cost"], Children(COST)),
     (&["consumed_outputs"], Omit(CountOnly)),
-    (&["tier"], Omit(RecordKeeping)),
+    (&["tier"], Omit(AboutAnotherThing)),
 ];
 const SOURCE: Fields = &[
     (&["id", "slug", "wiki_url"], Omit(Address)),
@@ -202,14 +203,14 @@ const ITEM: Fields = &[
     (&["slot", "category", "item_type"], Text(Sought)),
     (&["effects"], Enchantment(EFFECT)),
     (&["sets"], Children(&[(&["id", "slug", "icon"], Omit(Address)), (&["name"], Text(Gives))])),
-    (&["set"], OmitChildren(Repeats, &[(&["id", "slug", "name", "icon"], Omit(Repeats))])),
+    (&["set"], OmitChildren(Repeats, &[(&["id", "slug", "icon"], Omit(Address)), (&["name"], Omit(Repeats))])),
     (&["set_name"], Omit(Repeats)),
     (&["description", "material", "race_required"], Text(Details)),
     (&["is_minor_artifact"], Flag(Details, "minor artifact")),
     (&["is_legacy"], Flag(Details, "legacy")),
     (&["minimum_level"], Figure("minimum level")),
     (&["enhancement_bonus"], Figure("enhancement bonus")),
-    (&["accepts_sentience"], Omit(CalculatorForm)),
+    (&["accepts_sentience"], Omit(NotOnCard)),
     (&["notes"], Children(NOTE)),
     (&["modifiers"], Children(MODIFIER)),
     (
@@ -334,7 +335,7 @@ const SET: Fields = &[
     (&["name"], Name),
     (&["id", "slug", "icon"], Omit(Address)),
     (&["notes"], Children(NOTE)),
-    (&["is_filigree_set"], Omit(CalculatorForm)),
+    (&["is_filigree_set"], Omit(NotOnCard)),
     (
         &["tiers"],
         Children(&[
@@ -653,7 +654,7 @@ static SYSTEM: ExtendedFields = std::sync::LazyLock::new(|| {
         (&["pack"], Text(Sought)),
         (&["npc"], Omit(Repeats)),
         (&["can_apply_to_any_item"], Flag(Details, "any item")),
-        (&["has_items", "has_item_input", "has_item_output"], Omit(Repeats)),
+        (&["has_items", "has_item_input", "has_item_output"], Omit(NotOnCard)),
         (&["ingredient_count", "item_count", "recipe_count"], Omit(CountOnly)),
         (&["slot_order"], Text(Details)),
         (&["families"], Text(Details)),
