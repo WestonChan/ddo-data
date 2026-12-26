@@ -12,6 +12,12 @@ since = "2026-11-15"
 
 [[redirect]]
 kind = "augments"
+from = "sapphire-of-negative-healing-amplification"
+to = "sapphire-of-negative-amplification"
+since = "2026-12-26"
+
+[[redirect]]
+kind = "augments"
 from = "topaz-of-underwater-action"
 to = "topaz-of-water-breathing"
 since = "2026-12-25"

@@ -1125,7 +1125,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         "effect_families_sharing_stat_and_type",
         "effects that give one stat the same bonus type, with no recorded relation between them: check at the source \
          whether they are one enchantment. If so, merge them; if not, and one is the default grouping of the same \
-         stats, record a stat_set_verdict with its reason on the other",
+         stats, record a stat_set_verdict with its reason on the other (ddo-data#170)",
         OffenderQuery::Built(effect_families_sharing_stat_and_type),
     ),
     IntegrityCheck::warn(
