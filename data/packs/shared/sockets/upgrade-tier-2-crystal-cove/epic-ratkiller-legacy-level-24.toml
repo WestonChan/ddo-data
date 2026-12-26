@@ -2,13 +2,32 @@ label = "upgrade: tier 2 (crystal cove)"
 name = "Epic Ratkiller (legacy) (level 24)"
 
 [[option]]
-name = "+7 Enhancement Bonus and Stunning +10"
+name = "+7 Enhancement Bonus"
 description = "+7 Enhancement Bonus: +7 Enhancement bonus to attack and damage rolls."
 icon = "Upgrade"
 min_level = 24
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 7
 
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [7]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "+7 Enhancement Bonus and Stunning +10"
+reason = "The name lists Stunning +10, which the item already has: the tier 1 screenshot prints Stunning +12, and it stays."
+url = "https://ddowiki.com/page/Item:Epic_Ratkiller_(legacy)_(level_24)"
+read = "2026-12-25"
+qualifier = 'option "+7 Enhancement Bonus"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Ratkiller_(legacy)_(level_24)"
+read = "2026-12-25"
+note = "The page types +7 Enhancement Bonus; no upgraded item is pictured. +7 Enhancement Bonus is pictured on https://images.ddowiki.com/Epic_Ratkiller_%28level_24%29.png. In place of +6 Enhancement Bonus. Stunning +12 is on the tier 1 screenshot already and stays."

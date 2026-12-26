@@ -9,16 +9,16 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Fire Spell Power"
+effect = "Combustion"
 value = 122
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Fire Spell Lore"
+effect = "Fire Lore"
 value = 18
 
 [[option.effect]]
-bonus_type = "Equipment"
+bonus_type = "Enhancement"
 effect = "Fire Absorption"
 value = 30
 
@@ -49,8 +49,22 @@ effect = "Fire Absorption"
 effect_type = "EnergyAbsorbance"
 targets = ["Fire"]
 
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "bonus_type"
+upstream = "Equipment"
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Cloak_of_Flames_%28tier_3%29.png prints an Enhancement bonus to Fire absorption."
+url = "https://ddowiki.com/page/Item:Epic_Cloak_of_Flames"
+read = "2026-12-25"
+qualifier = 'option "Combustion 122, Fire Lore 18%, Fire Absorption 30% and a Green augment slot", Fire Absorption / Equipment'
+
 [[citation]]
 field = "option"
 url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"
 read = "2026-12-02"
 note = "The typed level-20 Tier 3 Cloak of Flames row lists Colorless and Green augment slots and no Purple slot; the description is corrected from Purple to Green to agree with the option's grant."
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Cloak_of_Flames"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Cloak_of_Flames_%28tier_3%29.png: Combustion +122, Fire Lore +18% and Fire Absorption +30%."

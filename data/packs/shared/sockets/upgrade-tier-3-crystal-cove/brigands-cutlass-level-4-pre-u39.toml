@@ -7,6 +7,9 @@ description = "True Chaos: This weapon is infused with the power of True Chaos. 
 icon = "Heroism"
 min_level = 4
 
+[[option.effect]]
+effect = "True Chaos"
+
 [[option.modifier]]
 bonus_type = "Equipment"
 dice_damage = "Untyped"
@@ -19,3 +22,8 @@ targets = ["All"]
 [[option.modifier.requirement]]
 items = ["Non-Chaotic"]
 req_type = "EnemyType"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Brigand's_Cutlass_(legacy)_(level_4)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Brigand%27s_Cutlass_%28level_4%29%28tier_3%29.png: True Chaos. The page of the legacy item covers the item from before Update 39 too: its address leads there."

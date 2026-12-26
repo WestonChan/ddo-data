@@ -22,7 +22,7 @@ value = 52
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Movement Speed"
+effect = "Striding"
 value = 30
 
 [[option.modifier]]
@@ -46,3 +46,8 @@ amounts = [30]
 bonus_type = "Enhancement"
 effect = "Movement Speed"
 effect_type = "MovementSpeed"
+
+[[citation]]
+url = "https://ddowiki.com/page/Stormreaver_Monument"
+read = "2026-11-04"
+note = "The table types Striding +30% in place of Striding +20%, beside Dexterity +6 and Potency +52 (typed)."

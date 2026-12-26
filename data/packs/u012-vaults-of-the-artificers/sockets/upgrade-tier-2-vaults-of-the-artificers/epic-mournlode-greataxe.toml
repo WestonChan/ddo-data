@@ -2,13 +2,22 @@ label = "upgrade: tier 2 (vaults of the artificers)"
 name = "Epic Mournlode Greataxe"
 
 [[option]]
-name = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
+name = "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"
 description = """
-+5 Enhancement Bonus: +6 enhancement bonus to attack and damage rolls.
-Undead Guard +5: Chance to deal 5d8 Good damage to undead when hit.
++6 Enhancement Bonus: +6 enhancement bonus to attack and damage rolls.
+Undead Bane 5: Those that have died must return, and this weapon is attuned
+specifically to lay them to rest. This weapon deals an additional 5d10 bane damage vs. Undead.
 Colorless Augment slot"""
 icon = "Upgrade"
 min_level = 20
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 6
+
+[[option.effect]]
+effect = "Undead Bane 5"
 
 [[option.grant]]
 slot = "colorless"
@@ -18,3 +27,29 @@ amount_type = "Simple"
 amounts = [6]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
++5 Enhancement Bonus: +6 enhancement bonus to attack and damage rolls.
+Undead Guard +5: Chance to deal 5d8 Good damage to undead when hit.
+Colorless Augment slot"""
+reason = "The weapons carry Undead Bane: the page types Undead Bane 5, in place of Undead Bane 4. Undead Guard is the line of the armors. The heading of the enhancement bonus says +5 where its sentence and the page say +6."
+url = "https://ddowiki.com/page/Item:Epic_Mournlode_Warhammer"
+read = "2026-12-25"
+qualifier = 'option "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"'
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot"
+reason = "The name says Undead Guard 5; the page types Undead Bane 5, and Undead Guard is the line of the armors."
+url = "https://ddowiki.com/page/Item:Epic_Mournlode_Warhammer"
+read = "2026-12-25"
+qualifier = 'option "+6 Enhancement Bonus, Undead Bane 5, Colorless Augment slot"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Mournlode_Warhammer"
+read = "2026-12-25"
+note = "The page types +6 Enhancement Bonus and Undead Bane 5; no upgraded item is pictured. +6 Enhancement Bonus is pictured on https://images.ddowiki.com/Epic_Crocodile_Maw.png. In place of +5 Enhancement Bonus and Undead Bane 4. The weapons carry Undead Bane; Undead Guard is the armor line."

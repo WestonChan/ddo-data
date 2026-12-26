@@ -7,8 +7,18 @@ description = "+8 Enhancement Bonus: +8 enhancement bonus to attack and damage r
 icon = "Heroism"
 min_level = 23
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 8
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [8]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[citation]]
+url = "https://ddowiki.com/page/Mikrom_Sum"
+read = "2026-12-25"
+note = "The page types +8 Enhancement Bonus in place of +7 (typed, no upgraded weapon of this system is pictured); +8 Enhancement Bonus is pictured on https://images.ddowiki.com/Skybreaker%2C_Hand_of_the_Stormreaver_%28Tier_1%29.png."

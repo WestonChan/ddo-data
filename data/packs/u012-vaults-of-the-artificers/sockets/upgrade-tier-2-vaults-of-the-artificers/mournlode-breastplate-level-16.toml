@@ -2,13 +2,18 @@ label = "upgrade: tier 2 (vaults of the artificers)"
 name = "Mournlode Breastplate (level 16)"
 
 [[option]]
-name = "+5 Enhancement Bonus and Undead Guard 3"
+name = "+5 Enhancement Bonus, Protection +7 and Resistance +7"
 description = """
 +5 Enhancement Bonus: +5 Enhancement bonus to Armor Class.
 Protection +7: Passive: +7 Deflection bonus to Armor Class.
 Resistance +7: Passive: +7 Resistance bonus to Fortitude, Reflex, and Will Saving Throws."""
 icon = "Upgrade"
 min_level = 16
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 5
 
 [[option.effect]]
 bonus_type = "Deflection"
@@ -40,3 +45,17 @@ bonus_type = "Resistance"
 effect = "Saving Throws"
 effect_type = "SaveBonus"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "+5 Enhancement Bonus and Undead Guard 3"
+reason = "The name lists Undead Guard 3, which the item already has: the tier 1 screenshot prints Undead Guard +4, and it stays. His text gives Protection +7 and Resistance +7, as the page does."
+url = "https://ddowiki.com/page/Item:Mournlode_Fullplate_(level_16)"
+read = "2026-12-25"
+qualifier = 'option "+5 Enhancement Bonus, Protection +7 and Resistance +7"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Mournlode_Fullplate_(level_16)"
+read = "2026-12-25"
+note = "The page types +5 Enhancement Bonus, Protection +7 and Resistance +7; no upgraded item is pictured. +5 Enhancement Bonus is pictured on https://images.ddowiki.com/Cavalry_Plate_%28level_16%29%28tier_2%29.png. Resistance +7 is pictured on https://images.ddowiki.com/Epic_Cavalry_Plate_%28level_24%29%28tier_1%29.png. In place of +4 Enhancement Bonus, Protection +6 and Resistance +6. Undead Guard +4 is on the tier 1 screenshot already and stays."

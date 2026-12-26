@@ -11,8 +11,13 @@ icon = "Upgrade"
 min_level = 20
 
 [[option.effect]]
-bonus_type = "Equipment"
-effect = "Stun DC"
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 6
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Stunning"
 value = 10
 
 [[option.modifier]]
@@ -28,3 +33,17 @@ bonus_type = "Equipment"
 effect = "Stun DC"
 effect_type = "TacticalDC"
 targets = ["Stun"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "bonus_type"
+upstream = "Equipment"
+reason = "The page types Stunning +10 as an Enhancement bonus, like the Stunning +8 it replaces."
+url = "https://ddowiki.com/page/Item:Epic_Ratkiller_(legacy)_(level_20)"
+read = "2026-12-25"
+qualifier = 'option "+6 Enhancement Bonus and Stunning +10", Stun DC / Equipment'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Ratkiller_(legacy)_(level_20)"
+read = "2026-12-25"
+note = "The page types +6 Enhancement Bonus and Stunning +10; no upgraded item is pictured. +6 Enhancement Bonus is pictured on https://images.ddowiki.com/Epic_Brigand%27s_Cutlass_%28level_20%29%28tier_2%29.png. In place of +5 Enhancement Bonus and Stunning +8."

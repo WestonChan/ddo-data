@@ -9,3 +9,11 @@ This weapon has a chance to inflict multiple stacks of Vulnerable.
 Vulnerable: You take 1% more damage for 3 seconds.
 This effect stacks up to 20 times, and loses one stack on expiration."""
 min_level = 1
+
+[[option.effect]]
+effect = "Fetters of Unreality"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Baz'Morath,_the_Curator_of_Decay"
+read = "2026-12-25"
+note = "Screenshot of the completed weapon https://images.ddowiki.com/Baz%27Morath_the_Curator_of_Decay_%28Completed%29.png: Fetters of Unreality. One craft gives it with Completed Weapon and a Purple slot, which are the other choice here."

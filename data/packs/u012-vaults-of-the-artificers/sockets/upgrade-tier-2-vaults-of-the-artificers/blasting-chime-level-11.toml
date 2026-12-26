@@ -12,13 +12,16 @@ min_level = 7
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Sonic Spell Power"
+effect = "Resonance"
 value = 88
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Sonic Spell Lore"
+effect = "Sonic Lore"
 value = 13
+
+[[option.effect]]
+effect = "Anthem"
 
 [[option.modifier]]
 amount_type = "Simple"
@@ -35,3 +38,8 @@ bonus_type = "Equipment"
 effect = "Sonic Spell Lore"
 effect_type = "SpellLore"
 targets = ["Sonic"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Blasting_Chime_(Level_11)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Blasting_Chime_%28level_11%29%28tier_2%29.png: Resonance +88, Sonic Lore +13% and Anthem. In place of Resonance +82 and Sonic Lore +12%."

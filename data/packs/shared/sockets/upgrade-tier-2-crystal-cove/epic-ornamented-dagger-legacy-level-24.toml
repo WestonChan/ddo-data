@@ -9,7 +9,7 @@ min_level = 24
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Universal Spell Lore"
+effect = "Spell Lore VIII"
 value = 8
 
 [[option.modifier]]
@@ -19,3 +19,17 @@ bonus_type = "Equipment"
 effect = "Universal Spell Lore"
 effect_type = "SpellLore"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "remove"
+upstream = 8
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Ornamented_Dagger_%28Level_24%29%28Tier_2%29.png prints Spell Lore VIII in place of Spell Lore VII, the line the dagger has, and that line grants the bonus. Nothing on the dagger prints Universal Spell Lore."
+url = "https://ddowiki.com/page/Item:Epic_Ornamented_Dagger_(legacy)_(level_24)"
+read = "2026-12-25"
+qualifier = 'option "Adds Spell Lore VIII", Universal Spell Lore / Equipment'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Ornamented_Dagger_(legacy)_(level_24)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Ornamented_Dagger_%28Level_24%29%28Tier_2%29.png: Spell Lore VIII, +8% Equipment in place of Spell Lore VII, the line the dagger has."

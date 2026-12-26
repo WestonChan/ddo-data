@@ -7,6 +7,15 @@ family = "Named"
 icon = "DraconicSoulGem"
 min_level = 28
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Crystallized_Drop_of_Tea"
+read = "2026-12-25"
+note = "The page types Efficient Metamagic - Empower IV and no bonus type; Equipment is the type of the ranks I and II on every item. The +8 Psionic bonus to Universal Spell Power in the augment's window has no name on the page, so it stays in the text."
+
+[[effect]]
+name = "Efficient Metamagic - Empower IV"
+bonus_type = "Equipment"
+
 [[modifier]]
 amount_type = "Slider"
 amounts = [
@@ -30,6 +39,16 @@ amount_type = "Stacks"
 amounts = [-4]
 bonus_type = "Enhancement"
 effect_type = "MetamagicCostEmpower"
+
+[[verification_request]]
+question = "What is the name of the line for the +8 Psionic bonus to Universal Spell Power when hit?"
+assumed = "Only Efficient Metamagic - Empower IV is served."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The augment's window https://images.ddowiki.com/Crystallized_Drop_of_Tea.png prints the sentence only, and the page types no name for it."
+url = "https://ddowiki.com/page/Item:Crystallized_Drop_of_Tea"
+read = "2026-12-25"
 
 [[slot]]
 slot = "yellow"

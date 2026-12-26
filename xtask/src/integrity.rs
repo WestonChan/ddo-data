@@ -62,7 +62,7 @@ static EFFECT_OWNER_LINKS: std::sync::LazyLock<Vec<(&str, &str)>> =
 
 const REPEATED_LINE_WORD_ALLOWANCES: &[&str] = &[];
 
-const BONUSES_TO_ONE_WEAPON: &[&str] = &["Enhancement Bonus"];
+const BONUSES_TO_THE_ITEM_ITSELF: &[&str] = &["Enhancement Bonus"];
 
 const READER_COMMENTARY_MARKERS: &[&str] = &[
     "the page",
@@ -198,7 +198,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::warn(
         "effect_templates_without_their_placeholders",
-        "templates use the granted slots, types and units, and amount literals match granted constants",
+        "templates use the granted slots, types and units, and amount literals match granted constants (ddo-data#54, ddo-data#56)",
         OffenderQuery::Built(effect_templates_without_their_placeholders),
     ),
     IntegrityCheck::warn(
@@ -976,7 +976,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     .showing_every_offender(),
     IntegrityCheck::warn(
         "effects_named_like_identifiers",
-        "effect names with identifier casing, trailing digits, number markers, doubled words, Feat prefixes or buff-type suffixes need display names",
+        "effect names with identifier casing, number markers, doubled words, Feat prefixes, buff-type suffixes, or a last \
+         digit their line does not print need display names (ddo-data#170)",
         OffenderQuery::Built(effects_named_like_identifiers),
     )
     .showing_every_offender(),
@@ -1028,7 +1029,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::warn(
         "effects_with_values_in_names",
-        "family names containing + followed by a number may embed an owner value; wiki prose stays here until its family and amount fields are read",
+        "family names containing + followed by a number may embed an owner value; wiki prose stays here until its family and amount fields are read (ddo-data#57)",
         OffenderQuery::Sql(
             "SELECT name, id, 'value-looking text in family name' FROM effects
              WHERE name GLOB '*+[0-9]*' ORDER BY name",
@@ -1116,20 +1117,16 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::warn(
         "effects_text_only_with_item_values",
-        "text-only families with amounts are candidates for a stat mapping, except a bonus to one weapon, \
-         which adds to no stat total",
+        "text-only families with amounts are candidates for a stat mapping, except a bonus to the item \
+         that carries it, which adds to no stat total (ddo-data#170)",
         OffenderQuery::Built(effects_text_only_with_item_values),
     ),
     IntegrityCheck::warn(
         "effect_families_sharing_stat_and_type",
-        "distinct buff families affecting one stat with one bonus type; review identity before consolidating",
-        OffenderQuery::Sql(
-            "SELECT s.name || ' / ' || bt.name, s.id, GROUP_CONCAT(DISTINCT e.name)
-             FROM owner_bonuses ob JOIN effects e ON e.id = ob.via_effect_id
-             JOIN effects s ON s.id = ob.stat_id
-             JOIN bonus_types bt ON bt.id = ob.bonus_type_id
-             GROUP BY s.id, bt.id HAVING COUNT(DISTINCT e.id) > 1",
-        ),
+        "effects that give one stat the same bonus type, with no recorded relation between them: check at the source \
+         whether they are one enchantment. If so, merge them; if not, and one is the default grouping of the same \
+         stats, record a stat_set_verdict with its reason on the other (ddo-data#170)",
+        OffenderQuery::Built(effect_families_sharing_stat_and_type),
     ),
     IntegrityCheck::warn(
         "items_without_effects",
@@ -1214,10 +1211,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     .showing_every_offender(),
     IntegrityCheck::warn(
         "sets_without_members",
-        "set bonuses no item, augment, filigree or item augment slot option belongs to. Two stay on a full upstream \
-         build: Anthem Melody, which no item names in Maetrim's files or on ddowiki (his dead data), and Magewright's \
-         Expertise, which the Nearly Finished upgrade of Magewright's Cloak grants on the wiki while his option names \
-         no set and no correction kind adds one to an option",
+        "set bonuses no item, augment, filigree or item augment slot option belongs to. One stays on a full \
+         upstream build: Anthem Melody, which no item names in Maetrim's files or on ddowiki (his dead data)",
         OffenderQuery::Sql(
             "SELECT s.name, s.id, CASE WHEN s.is_filigree_set = 1 THEN 'filigree set' ELSE 'set' END \
              FROM set_bonuses s \
@@ -1750,11 +1745,13 @@ fn packs_with_several_patrons(db: &Connection, _options: &IntegrityOptions) -> R
 }
 
 fn effects_named_like_identifiers(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
-    let mut statement = db.prepare("SELECT name, id FROM effects ORDER BY name")?;
-    let rows = statement.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)))?;
+    let mut statement = db.prepare("SELECT name, id, verbose_name_template FROM effects ORDER BY name")?;
+    let rows = statement
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, Option<String>>(2)?)))?;
     let mut offenders = Vec::new();
     for row in rows {
-        let (name, id) = row?;
+        let (name, id, line_template) = row?;
+        let line_prints_the_name = line_template.is_some_and(|template| template.replace("%b1", "").trim() == name);
         let words = name.split_whitespace().collect::<Vec<_>>();
         let has_camel_case = name
             .chars()
@@ -1765,7 +1762,7 @@ fn effects_named_like_identifiers(db: &Connection, _options: &IntegrityOptions) 
         let has_buff_type_suffix = words.len() > 1
             && words.last().is_some_and(|word| matches!(*word, "Good" | "Lawful" | "Evil" | "Negative"));
         if has_camel_case
-            || name.ends_with(|character: char| character.is_ascii_digit())
+            || (name.ends_with(|character: char| character.is_ascii_digit()) && !line_prints_the_name)
             || has_number_marker
             || has_repeated_word
             || words.first() == Some(&"Feat")
@@ -1897,11 +1894,12 @@ fn served_effect_lines_repeat_words(db: &Connection, _options: &IntegrityOptions
 fn effect_descriptions_without_their_amounts(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
     let mut skips = description_check_skips(db)?;
     let mut statement = db.prepare(
-        "SELECT e.id, e.name, e.is_stat, e.verbose_name_template, bt.name
+        "SELECT e.id, e.name, e.is_stat, e.verbose_name_template, bt.name, NOT (e.is_stat OR e.is_group)
         FROM effects e LEFT JOIN bonus_types bt ON bt.id = e.home_bonus_type_id",
     )?;
     let mut percent_stats = BTreeSet::new();
     let mut home_types = BTreeMap::new();
+    let mut enchantments = BTreeSet::new();
     for row in statement.query_map([], |row| {
         Ok((
             row.get::<_, i64>(0)?,
@@ -1909,9 +1907,13 @@ fn effect_descriptions_without_their_amounts(db: &Connection, _options: &Integri
             row.get::<_, bool>(2)?,
             row.get::<_, Option<String>>(3)?,
             row.get::<_, Option<String>>(4)?,
+            row.get::<_, bool>(5)?,
         ))
     })? {
-        let (id, name, is_stat, template, home_type) = row?;
+        let (id, name, is_stat, template, home_type, is_enchantment) = row?;
+        if is_enchantment {
+            enchantments.insert(id);
+        }
         if is_stat
             && template
                 .as_deref()
@@ -1928,7 +1930,8 @@ fn effect_descriptions_without_their_amounts(db: &Connection, _options: &Integri
             .map_err(|error| anyhow::anyhow!("rendering {table}: {error:?}"))?
         {
             for (sort_order, line) in lines {
-                let mut amount_findings = served_amount_findings(&line, &percent_stats);
+                let is_enchantment = line["effect_id"].as_i64().is_some_and(|id| enchantments.contains(&id));
+                let mut amount_findings = served_amount_findings(&line, &percent_stats, is_enchantment);
                 let home_type =
                     line["effect_id"].as_i64().and_then(|id| home_types.get(&id)).and_then(Option::as_deref);
                 let description = line["description"].as_str();
@@ -2322,17 +2325,33 @@ fn template_causes(
     if line_claims_unmodelled_amount(effect.line.as_deref(), !bonuses.is_empty()) {
         causes.insert("T7: line claims an amount without a bonus definition");
     }
+    let description_tokens = effect.description.as_deref().map(amount_tokens).unwrap_or_default();
+    let title_leaves_its_unit_to_the_description = |token: &AmountToken| {
+        !effect.is_stat
+            && !effect.is_group
+            && constants
+                .iter()
+                .any(|(amount, _)| token.matches_amount(*amount) && states_percent_amount(&description_tokens, *amount))
+    };
+    let has_unmatched_literal = |template: Option<&str>, is_accepted: &dyn Fn(&AmountToken) -> bool| {
+        template.is_some_and(|template| {
+            amount_tokens(template).iter().any(|token| token.is_amount_literal() && !is_accepted(token))
+        })
+    };
     if !constants.is_empty()
-        && [effect.description.as_deref(), effect.line.as_deref(), effect.set_line.as_deref()]
-            .into_iter()
-            .flatten()
-            .any(|template| {
-                amount_tokens(template).iter().any(|token| token.is_amount_literal() && !constant_matches(token))
-            })
+        && (has_unmatched_literal(effect.description.as_deref(), &constant_matches)
+            || has_unmatched_literal(effect.set_line.as_deref(), &constant_matches)
+            || has_unmatched_literal(effect.line.as_deref(), &|token| {
+                constant_matches(token) || title_leaves_its_unit_to_the_description(token)
+            }))
     {
         causes.insert("T6: amount literal does not match a granted constant");
     }
     causes
+}
+
+fn states_percent_amount(tokens: &[AmountToken], amount: i64) -> bool {
+    tokens.iter().any(|token| token.percent && token.matches_amount(amount))
 }
 
 fn line_claims_unmodelled_amount(line: Option<&str>, has_bonuses: bool) -> bool {
@@ -2621,6 +2640,7 @@ fn explicit_bonus_type_is_stated(
 fn served_amount_findings(
     line: &serde_json::Value,
     percent_stats: &BTreeSet<String>,
+    is_enchantment: bool,
 ) -> BTreeSet<(Option<String>, &'static str)> {
     let mut findings = BTreeSet::new();
     let Some(bonuses) = line["bonuses"].as_array().filter(|bonuses| !bonuses.is_empty()) else { return findings };
@@ -2665,8 +2685,11 @@ fn served_amount_findings(
         if matching.is_empty() {
             findings.insert((None, "line claim that is not a granted amount"));
         } else {
-            for (stat, _, _, _) in matching {
-                findings.insert((stat.clone(), "unit missing"));
+            for (stat, amount, _, _) in matching {
+                let description_states_unit = description.is_some() && states_percent_amount(&text_tokens, *amount);
+                if !(is_enchantment && description_states_unit) {
+                    findings.insert((stat.clone(), "unit missing"));
+                }
             }
         }
     }
@@ -2851,7 +2874,7 @@ fn effects_text_only_with_item_values(db: &Connection, _options: &IntegrityOptio
             AND INSTR(COALESCE(e.verbose_name_template, '') || COALESCE(e.description_template, ''), '{1}') > 0
             AND NOT EXISTS (SELECT 1 FROM effect_bonuses s WHERE s.effect_id = e.id) ORDER BY e.name",
     )?;
-    offenders.retain(|offender| !BONUSES_TO_ONE_WEAPON.contains(&offender.name.as_str()));
+    offenders.retain(|offender| !BONUSES_TO_THE_ITEM_ITSELF.contains(&offender.name.as_str()));
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
 }
 
@@ -3162,6 +3185,39 @@ fn effects_sharing_a_stat_set(db: &Connection, _options: &IntegrityOptions) -> R
             }
         })
         .collect();
+    Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
+}
+
+fn effect_families_sharing_stat_and_type(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    let groupings = ddo_etl::groupings::Groupings::from_database(db)?;
+    let mut statement = db.prepare(
+        "SELECT DISTINCT stat.name || ' / ' || bonus_type.name, stat.id, granted.via_effect_id
+           FROM owner_bonuses granted JOIN effects stat ON stat.id = granted.stat_id
+           JOIN bonus_types bonus_type ON bonus_type.id = granted.bonus_type_id
+          WHERE granted.via_effect_id IS NOT NULL",
+    )?;
+    let mut effects_by_stat_and_type = BTreeMap::<(String, i64), Vec<&ddo_etl::groupings::Grouping>>::new();
+    for row in
+        statement.query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, i64>(2)?)))?
+    {
+        let (stat_and_type, stat_id, effect_id) = row?;
+        effects_by_stat_and_type.entry((stat_and_type, stat_id)).or_default().push(&groupings.by_id[&effect_id]);
+    }
+    let mut offenders = Vec::new();
+    for ((stat_and_type, stat_id), effects) in effects_by_stat_and_type {
+        let unsettled_names = effects
+            .iter()
+            .filter(|effect| effects.iter().any(|other| other.id != effect.id && !effect.is_settled_against(other)))
+            .map(|effect| effect.name.as_str())
+            .collect::<BTreeSet<_>>();
+        if !unsettled_names.is_empty() {
+            offenders.push(Offender {
+                name: stat_and_type,
+                id: Some(stat_id),
+                detail: unsettled_names.into_iter().collect::<Vec<_>>().join(","),
+            });
+        }
+    }
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
 }
 
@@ -3679,19 +3735,31 @@ mod served_amount_tests {
         ];
         for (description, line, amounts, percent, passes) in examples {
             let percent_stats = if percent { BTreeSet::from(["Doublestrike".to_string()]) } else { BTreeSet::new() };
-            let causes = served_amount_findings(&line_with_bonuses(description, line, &amounts, 1.0), &percent_stats);
+            let causes =
+                served_amount_findings(&line_with_bonuses(description, line, &amounts, 1.0), &percent_stats, false);
+            assert_eq!(causes.is_empty(), passes, "{description:?}, {line}: {causes:?}");
+        }
+        let percent_stats = BTreeSet::from(["Doublestrike".to_string()]);
+        for (description, line, passes) in [
+            (Some("+40% bonus"), "Lifesealed +40", true),
+            (Some("+40 bonus"), "Lifesealed +40", false),
+            (Some("+40% bonus"), "Lifesealed +41", false),
+            (None, "Lifesealed +40", false),
+        ] {
+            let causes =
+                served_amount_findings(&line_with_bonuses(description, line, &[40], 1.0), &percent_stats, true);
             assert_eq!(causes.is_empty(), passes, "{description:?}, {line}: {causes:?}");
         }
         let riposte = line_with_bonuses(Some("+10 bonus to AC and to Saves"), "Riposte +10", &[5], 0.5);
-        assert!(served_amount_findings(&riposte, &BTreeSet::new())
+        assert!(served_amount_findings(&riposte, &BTreeSet::new(), false)
             .iter()
             .any(|(_, cause)| *cause == "scaled or rounded amount"));
         let missing = line_with_bonuses(None, "Doublestrike", &[3], 1.0);
-        assert!(served_amount_findings(&missing, &BTreeSet::new())
+        assert!(served_amount_findings(&missing, &BTreeSet::new(), false)
             .iter()
             .any(|(_, cause)| *cause == "description missing, and the line short as well"));
         let empty = line_with_bonuses(None, "Flavor +99", &[], 1.0);
-        assert!(served_amount_findings(&empty, &BTreeSet::new()).is_empty());
+        assert!(served_amount_findings(&empty, &BTreeSet::new(), false).is_empty());
     }
 
     #[test]

@@ -1,0 +1,8 @@
+name = "Sonic Guard +4"
+description_template = "Chance to deal 4d8 Sonic damage when hit."
+verbose_name_template = "Sonic Guard +4"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Blasting_Chime_(level_11)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Blasting_Chime_%28level_11%29%28tier_3%29.png prints the name and the sentence."

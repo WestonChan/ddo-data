@@ -1,0 +1,8 @@
+name = "Completed Weapon"
+description_template = "This item is fully completed, and as a result deals an additional .5W damage."
+verbose_name_template = "Completed Weapon"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Baz'Morath,_the_Curator_of_Decay"
+read = "2026-12-25"
+note = "Screenshot of the completed weapon https://images.ddowiki.com/Baz%27Morath_the_Curator_of_Decay_%28Completed%29.png prints the name and the sentence. The same screenshot's damage row already holds the .5W."

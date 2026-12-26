@@ -46,6 +46,25 @@ level_values = [
     5,
 ]
 
+[[citation]]
+url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
+read = "2026-12-25"
+note = "The table types Insightful Tendon Slice for a crafted item, whose window no page shows. The amount is that of the highest level; the numbers by level agree with the page, 1 from level 4 to 5 from level 30."
+
+[[effect]]
+name = "Insightful Tendon Slice"
+value = 5
+
+[[verification_request]]
+question = "Which sentence does an item with Insightful Tendon Slice print?"
+assumed = "The name and the amount are served, and no sentence."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The table types the name and the numbers by level, and no sentence. No item with the line was found."
+url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
+read = "2026-12-25"
+
 [[slot]]
 slot = "crafting: cannith melee suffix"
 

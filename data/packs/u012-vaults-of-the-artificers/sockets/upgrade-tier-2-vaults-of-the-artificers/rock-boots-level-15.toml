@@ -12,12 +12,12 @@ min_level = 15
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Acid Spell Power"
+effect = "Corrosion"
 value = 102
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Acid Spell Lore"
+effect = "Acid Lore"
 value = 15
 
 [[option.modifier]]
@@ -35,3 +35,8 @@ bonus_type = "Equipment"
 effect = "Acid Spell Lore"
 effect_type = "SpellLore"
 targets = ["Acid"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Other"
+read = "2026-12-25"
+note = "The table types these lines, and every amount agrees: Corrosion +102, Acid Lore +15. An item prints the enchantment by this name, not the stat behind it."

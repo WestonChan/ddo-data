@@ -2,11 +2,16 @@ label = "upgrade: tier 2 (vaults of the artificers)"
 name = "Elemental Rapier of Air (level 8)"
 
 [[option]]
-name = "+3 Enhancement Bonus and Electric Resistance 24"
+name = "+3 Enhancement Bonus and Electric Resistance 20"
 description = """
 +3 Enhancement Bonus: +3 Enhancement bonus to attack and damage rolls.
 Electric Resistance +20: Passive: +20 Enhancement bonus to your Electric Resistance."""
 min_level = 8
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 3
 
 [[option.effect]]
 bonus_type = "Enhancement"
@@ -26,3 +31,17 @@ bonus_type = "Enhancement"
 effect = "Electric Resistance"
 effect_type = "EnergyResistance"
 targets = ["Electric"]
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "+3 Enhancement Bonus and Electric Resistance 24"
+reason = "The name says 24; the page types +20, as his bonus and text do."
+url = "https://ddowiki.com/page/Item:Elemental_Rapier_of_Air_(level_8)"
+read = "2026-12-25"
+qualifier = 'option "+3 Enhancement Bonus and Electric Resistance 20"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Elemental_Rapier_of_Air_(level_8)"
+read = "2026-12-25"
+note = "The page types +3 Enhancement Bonus and Electric Resistance +20; no upgraded item is pictured. +3 Enhancement Bonus is pictured on https://images.ddowiki.com/Brigand%27s_Cutlass_%28level_8%29%28tier_2%29.png. In place of +2 Enhancement Bonus and Electric Resistance +18."

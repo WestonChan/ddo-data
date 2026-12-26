@@ -1,0 +1,8 @@
+name = "Undead Guard +3"
+description_template = "Chance to deal 3d8 Good damage to Undead when hit."
+verbose_name_template = "Undead Guard +3"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Mournlode_Fullplate_(level_8)"
+read = "2026-12-25"
+note = "The page and the system table (https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Armor) type Undead Guard +3 for tier 2 (level 8); the screenshot https://images.ddowiki.com/Mournlode_Fullplate_%28level_12%29.png prints the line and the sentence."

@@ -8,6 +8,9 @@ Dragon Bane 4: This weapon is attuned specifically to disrupt those with draconi
 Adds a Purple augment slot to this item"""
 min_level = 12
 
+[[option.effect]]
+effect = "Dragon Bane 4"
+
 [[option.grant]]
 slot = "purple"
 
@@ -23,3 +26,8 @@ targets = ["All"]
 [[option.modifier.requirement]]
 items = ["Dragon"]
 req_type = "EnemyType"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Calomel_Rapier_(level_12)"
+read = "2026-12-25"
+note = "The page types Dragon Bane 4; no upgraded item is pictured. Dragon Bane 4 is pictured on https://images.ddowiki.com/Calomel_Rapier_%28level_16%29.png. In place of Dragon Bane 3."

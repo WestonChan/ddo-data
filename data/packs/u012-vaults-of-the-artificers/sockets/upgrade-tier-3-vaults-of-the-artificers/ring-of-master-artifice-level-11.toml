@@ -13,17 +13,17 @@ min_level = 11
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Spell Points"
+effect = "Wizardry"
 value = 154
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Repair Spell Power"
+effect = "Reconstruction"
 value = 94
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Repair Spell Lore"
+effect = "Repair Lore"
 value = 14
 
 [[option.grant]]
@@ -57,3 +57,8 @@ targets = [
     "Repair",
     "Rust",
 ]
+
+[[citation]]
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Other"
+read = "2026-12-25"
+note = "The table types Wizardry +154, Reconstruction +94 and Repair Lore +14%; the item's own page was not read."

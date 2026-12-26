@@ -2,11 +2,16 @@ label = "upgrade: tier 2 (vaults of the artificers)"
 name = "Elemental Khopesh of Water (level 12)"
 
 [[option]]
-name = "+4 Enhancement Bonus and Fire Resistance 20"
+name = "+4 Enhancement Bonus and Fire Resistance 26"
 description = """
 +4 Enhancement Bonus: +4 Enhancement bonus to attack and damage rolls.
 Fire Resistance +26: Passive: +26 Enhancement bonus to your Fire Resistance."""
 min_level = 12
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 4
 
 [[option.effect]]
 bonus_type = "Enhancement"
@@ -26,3 +31,17 @@ bonus_type = "Enhancement"
 effect = "Fire Resistance"
 effect_type = "EnergyResistance"
 targets = ["Fire"]
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "+4 Enhancement Bonus and Fire Resistance 20"
+reason = "The name says 20; the page types +26, as his bonus and text do."
+url = "https://ddowiki.com/page/Item:Elemental_Khopesh_of_Water_(level_12)"
+read = "2026-12-25"
+qualifier = 'option "+4 Enhancement Bonus and Fire Resistance 26"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Elemental_Khopesh_of_Water_(level_12)"
+read = "2026-12-25"
+note = "The page types +4 Enhancement Bonus and Fire Resistance +26; no upgraded item is pictured. +4 Enhancement Bonus is pictured on https://images.ddowiki.com/Brigand%27s_Cutlass_%28level_12%29%28tier_2%29.png. In place of +3 Enhancement Bonus and Fire Resistance +24."

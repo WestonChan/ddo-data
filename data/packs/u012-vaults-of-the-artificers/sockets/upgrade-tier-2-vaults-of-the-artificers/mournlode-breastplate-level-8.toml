@@ -9,8 +9,21 @@ Undead Guard +3: Chance to deal 3d8 Good damage to undead when hit."""
 icon = "Upgrade"
 min_level = 8
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 3
+
+[[option.effect]]
+effect = "Undead Guard +3"
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [3]
 bonus_type = "Enhancement"
 effect_type = "Weapon_Enchantment"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Mournlode_Fullplate_(level_8)"
+read = "2026-12-25"
+note = "The page types +3 Enhancement Bonus and Undead Guard +3; no upgraded item is pictured. +3 Enhancement Bonus is pictured on https://images.ddowiki.com/Cavalry_Plate_%28level_8%29%28tier_2%29.png. Undead Guard +3 is pictured on https://images.ddowiki.com/Mournlode_Fullplate_%28level_12%29.png. In place of +2 Enhancement Bonus and Undead Guard +2."

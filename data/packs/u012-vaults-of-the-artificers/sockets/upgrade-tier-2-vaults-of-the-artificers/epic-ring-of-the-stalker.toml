@@ -17,24 +17,13 @@ icon = "Upgrade"
 min_level = 20
 
 [[option.effect]]
-bonus_type = "Equipment"
-effect = "Incorporeality"
-value = 10
-
-[[option.effect]]
-bonus_type = "Enhancement"
-effect = "Hide and Move Silently"
-value = 5
+effect = "Ghostly"
 
 [[option.effect]]
 bonus_type = "Insight"
-effect = "Sneak Attack Hit"
+effect = "Deception"
 value = 4
-
-[[option.effect]]
-bonus_type = "Insight"
-effect = "Sneak Attack Damage"
-value = 6
+value2 = 6
 
 [[option.effect]]
 bonus_type = "Enhancement"
@@ -93,3 +82,8 @@ bonus_type = "Enhancement"
 effect = "Seeker"
 effect_type = "Weapon_AttackAndDamageCritical"
 targets = ["All"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Other"
+read = "2026-12-25"
+note = "The table types these lines, and every amount agrees: Ghostly, Insightful Deception +4, Seeker +10. An item prints the enchantment by this name, not the stat behind it."

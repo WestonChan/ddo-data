@@ -2,9 +2,9 @@ label = "upgrade: tier 3 (vaults of the artificers)"
 name = "Blasting Chime (Level 11)"
 
 [[option]]
-name = "Resonance +94, Sonic Lore +14%, Sonic Guard +4, Anthem and a Green augment slot"
+name = "Resonance +94, Sonic Lore +14%, Sonic Guard +4 and a Green augment slot"
 description = """
-Resonance +79: Passive: +79 Equipment bonus to Sonic Spell Power.
+Resonance +94: Passive: +94 Equipment bonus to Sonic Spell Power.
 Sonic Lore +14: Passive: Your Sonic spells gain a 14% Equipment bonus to their chance to critical hit.
 Sonic Guard +4: Chance to deal 4d8 Sonic damage when hit.
 Adds a Green augment slot."""
@@ -12,13 +12,16 @@ min_level = 7
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Sonic Spell Power"
+effect = "Resonance"
 value = 94
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Sonic Spell Lore"
+effect = "Sonic Lore"
 value = 14
+
+[[option.effect]]
+effect = "Sonic Guard +4"
 
 [[option.grant]]
 slot = "green"
@@ -38,3 +41,30 @@ bonus_type = "Equipment"
 effect = "Sonic Spell Lore"
 effect_type = "SpellLore"
 targets = ["Sonic"]
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
+Resonance +79: Passive: +79 Equipment bonus to Sonic Spell Power.
+Sonic Lore +14: Passive: Your Sonic spells gain a 14% Equipment bonus to their chance to critical hit.
+Sonic Guard +4: Chance to deal 4d8 Sonic damage when hit.
+Adds a Green augment slot."""
+reason = "The upgraded screenshot https://images.ddowiki.com/Blasting_Chime_%28level_11%29%28tier_3%29.png prints Resonance +94, as his name and bonus do."
+url = "https://ddowiki.com/page/Item:Blasting_Chime_(Level_11)"
+read = "2026-12-25"
+qualifier = 'option "Resonance +94, Sonic Lore +14%, Sonic Guard +4 and a Green augment slot"'
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "Resonance +94, Sonic Lore +14%, Sonic Guard +4, Anthem and a Green augment slot"
+reason = "The name lists Anthem, which the item already has: it came at tier 2."
+url = "https://ddowiki.com/page/Item:Blasting_Chime_(Level_11)"
+read = "2026-12-25"
+qualifier = 'option "Resonance +94, Sonic Lore +14%, Sonic Guard +4 and a Green augment slot"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Blasting_Chime_(Level_11)"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Blasting_Chime_%28level_11%29%28tier_3%29.png: Resonance +94, Sonic Lore +14% and Sonic Guard +4. In place of Resonance +88, Sonic Lore +13% and Sonic Guard +3. Anthem came at tier 2 and stays."

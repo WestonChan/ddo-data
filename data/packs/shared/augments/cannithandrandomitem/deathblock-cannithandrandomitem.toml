@@ -5,6 +5,14 @@ family = "CannithAndRandomItem"
 icon = "Cannith"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
+read = "2026-12-25"
+note = "The table types Deathblock for a crafted item, whose window no page shows. The same line is pictured on https://images.ddowiki.com/Necklace_of_Mystic_Eidolons_%28Upgraded%29.png."
+
+[[effect]]
+name = "Deathblock"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

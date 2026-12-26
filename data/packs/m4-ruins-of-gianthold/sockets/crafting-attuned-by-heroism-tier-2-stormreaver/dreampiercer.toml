@@ -7,6 +7,9 @@ description = "Supreme Good: This weapon is infused with the supreme Power of Go
 icon = "Heroism"
 min_level = 25
 
+[[option.effect]]
+effect = "Supreme Good"
+
 [[option.modifier]]
 bonus_type = "Stacking"
 dice_damage = "Good"
@@ -34,3 +37,8 @@ field = "option"
 url = "https://ddowiki.com/page/Item:Dreampiercer"
 read = "2026-12-02"
 note = "Typed enchantments: 'Attuned by Heroism: Tier 2 / Greater Good -> Supreme Good'; the typed Supreme Good tooltip gives the same sentence with '3d6' for the screenshot's '3 to 18', matching the option's 3d6 Good damage against non-good enemies."
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dreampiercer"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Dreampiercer_%28Tier_2%29.png: Supreme Good in place of Greater Good."

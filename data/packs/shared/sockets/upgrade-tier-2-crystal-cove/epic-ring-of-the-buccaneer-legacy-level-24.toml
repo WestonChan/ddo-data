@@ -2,16 +2,22 @@ label = "upgrade: tier 2 (crystal cove)"
 name = "Epic Ring of the Buccaneer (legacy) (level 24)"
 
 [[option]]
-name = "Good Luck +2 and Protection +7"
+name = "Dexterity +8, Good Luck +2 and Protection +7"
 description = """
+Dexterity +8: Passive: +8 Enhancement bonus to Dexterity.
 Good Luck +2: This item gives a +2 Luck bonus to all saves and skill checks.
 Protection +7: Passive: +7 Deflection bonus to Armor Class."""
 icon = "Upgrade"
 min_level = 24
 
 [[option.effect]]
+bonus_type = "Enhancement"
+effect = "Dexterity"
+value = 8
+
+[[option.effect]]
 bonus_type = "Luck"
-effect = "Saving Throws"
+effect = "Good Luck"
 value = 2
 
 [[option.effect]]
@@ -34,3 +40,28 @@ amounts = [7]
 bonus_type = "Deflection"
 effect = "Armor Class"
 effect_type = "ACBonus"
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "description"
+upstream = """
+Good Luck +2: This item gives a +2 Luck bonus to all saves and skill checks.
+Protection +7: Passive: +7 Deflection bonus to Armor Class."""
+reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_the_Buccaneer_%28level_24%29%28tier_2%29.png prints Dexterity +8 too."
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Buccaneer_(legacy)_(level_24)"
+read = "2026-12-26"
+qualifier = 'option "Dexterity +8, Good Luck +2 and Protection +7"'
+
+[[ddobuilder_correction]]
+kind = "socket_option"
+field = "name"
+upstream = "Good Luck +2 and Protection +7"
+reason = "The name leaves out Dexterity +8, which the upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_the_Buccaneer_%28level_24%29%28tier_2%29.png prints."
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Buccaneer_(legacy)_(level_24)"
+read = "2026-12-26"
+qualifier = 'option "Dexterity +8, Good Luck +2 and Protection +7"'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Buccaneer_(legacy)_(level_24)"
+read = "2026-12-26"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_the_Buccaneer_%28level_24%29%28tier_2%29.png: Dexterity +8, Good Luck +2 and Protection +7, in place of Dexterity +7, Good Luck +1 and Protection +6."

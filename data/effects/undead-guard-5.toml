@@ -1,0 +1,8 @@
+name = "Undead Guard +5"
+description_template = "Chance to deal 5d8 Good damage to Undead when hit."
+verbose_name_template = "Undead Guard +5"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Mournlode_Fullplate"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Epic_Mournlode_Fullplate_%28tier_2%29.png prints the name and the sentence. The typed tier 2 list says +4, a typo."

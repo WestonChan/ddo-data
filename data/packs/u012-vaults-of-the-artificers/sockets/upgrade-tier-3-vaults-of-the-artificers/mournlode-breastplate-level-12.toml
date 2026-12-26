@@ -9,5 +9,13 @@ Adds a Green augment slot to this item"""
 icon = "Upgrade"
 min_level = 12
 
+[[option.effect]]
+effect = "Undead Guard +4"
+
 [[option.grant]]
 slot = "green"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Mournlode_Fullplate_(level_12)"
+read = "2026-12-25"
+note = "The page types Undead Guard +4; no upgraded item is pictured. Undead Guard +4 is pictured on https://images.ddowiki.com/Mournlode_Fullplate_%28level_16%29.png. In place of Undead Guard +3."

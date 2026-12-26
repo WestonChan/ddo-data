@@ -9,8 +9,21 @@ Shield Bashing +10%: +10% Enhancement bonus to your chance of a Secondary Shield
 Bash. This stacks with bonuses granted by any relevant feats."""
 min_level = 14
 
+[[option.effect]]
+effect = "Improved Bashing"
+
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Shield Bashing"
+value = 10
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [10]
 bonus_type = "Shield"
 effect_type = "SecondaryShieldBash"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Madstone_Shield"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Madstone_Shield_%28Upgradeable%29.png (named for the shield before the pick, but it shows the one after it): Improved Bashing and Shield Bashing 10%. The page types the second as an Enhancement bonus."

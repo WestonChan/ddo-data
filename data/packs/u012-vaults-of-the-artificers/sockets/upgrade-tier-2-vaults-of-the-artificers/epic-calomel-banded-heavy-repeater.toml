@@ -9,6 +9,14 @@ Dragon Bane 5: This weapon is attuned specifically to disrupt those with
 draconic blood, dealing an additional 5d10 bane damage vs. Dragons."""
 min_level = 20
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 6
+
+[[option.effect]]
+effect = "Dragon Bane 5"
+
 [[option.grant]]
 slot = "colorless"
 
@@ -30,3 +38,8 @@ targets = ["All"]
 [[option.modifier.requirement]]
 items = ["Dragon"]
 req_type = "EnemyType"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Epic_Calomel_Rapier"
+read = "2026-12-25"
+note = "The page types +6 Enhancement Bonus and Dragon Bane 5; no upgraded item is pictured. +6 Enhancement Bonus is pictured on https://images.ddowiki.com/Epic_Crocodile_Maw.png. In place of +5 Enhancement Bonus and Dragon Bane 4."

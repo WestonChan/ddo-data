@@ -9,7 +9,7 @@ min_level = 16
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Armor Class"
+effect = "Enhancement Bonus"
 value = 5
 
 [[option.modifier]]
@@ -18,3 +18,12 @@ amounts = [5]
 bonus_type = "Enhancement"
 effect = "Armor Class"
 effect_type = "ACBonus"
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "remove"
+upstream = 5
+reason = "The game prints +5 Enhancement Bonus, with one sentence for armor and shields and for weapons, and an armor's own +N is no Armor Class line of ours. So the choice links that line, and the Armor Class bonus goes. The screenshot https://images.ddowiki.com/Cavalry_Plate_%28level_16%29%28tier_2%29.png prints it on Cavalry Plate; the page of this item was not read."
+url = "https://ddowiki.com/page/Item:Cavalry_Plate_(legacy)_(level_16)"
+read = "2026-12-25"
+qualifier = 'option "+5 Enhancement Bonus", Armor Class / Enhancement'

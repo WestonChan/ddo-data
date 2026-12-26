@@ -7,6 +7,9 @@ description = "Conflagrating: This weapon is sheathed in furious flame. A confla
 icon = "Heroism"
 min_level = 23
 
+[[option.effect]]
+effect = "Conflagrating"
+
 [[option.modifier]]
 bonus = "Not Set"
 dice_damage = "Fire"
@@ -15,3 +18,8 @@ dice_sides = [6]
 effect_type = "WeaponOtherDamageBonus"
 extra_types = ["WeaponOtherDamageBonusCritical"]
 targets = ["All"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Braisingstar"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Braisingstar_%28Tier_2%29.png: Conflagrating in place of Blazing."

@@ -10,5 +10,13 @@ Adds a Purple augment slot to this item"""
 icon = "Upgrade"
 min_level = 12
 
+[[option.effect]]
+effect = "Undead Bane 4"
+
 [[option.grant]]
 slot = "purple"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Mournlode_Light_Mace_(level_12)"
+read = "2026-12-25"
+note = "The page types Undead Bane 4; no upgraded item is pictured. Undead Bane 4 is pictured on https://images.ddowiki.com/Mournlode_Light_Mace_%28level_16%29.png. In place of Undead Bane 3."

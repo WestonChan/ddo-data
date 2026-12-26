@@ -2094,7 +2094,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Brigand's Cutlass (legacy) (level 24)"
-option = "+6 Enhancement Bonus"
+option = "+7 Enhancement Bonus"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -2142,7 +2142,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Brigand's Cutlass (level 20)(pre-U39)"
-option = "+6 Enhancement Bonus and Incite 30"
+option = "+6 Enhancement Bonus and Incite 20"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -3397,7 +3397,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Ratkiller (legacy) (level 24)"
-option = "+7 Enhancement Bonus and Stunning +10"
+option = "+7 Enhancement Bonus"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"
@@ -4977,7 +4977,7 @@ recipe_group = "Tier 2"
 
 [[recipe.upgrade]]
 item = "Epic Ring of the Buccaneer (legacy) (level 24)"
-option = "Good Luck +2 and Protection +7"
+option = "Dexterity +8, Good Luck +2 and Protection +7"
 
 [[recipe.ingredient]]
 ingredient = "Green Dragonshard"

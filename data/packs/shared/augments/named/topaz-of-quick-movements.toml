@@ -6,6 +6,14 @@ family = "Named"
 icon = "Topaz"
 min_level = 6
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Topaz_of_Quick_Movements"
+read = "2026-12-25"
+note = "The page types Feat: Quick Draw, and the augment's window https://images.ddowiki.com/Topaz_of_Quick_Movements.png says it grants the feat."
+
+[[effect]]
+name = "Feat: Quick Draw"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"
