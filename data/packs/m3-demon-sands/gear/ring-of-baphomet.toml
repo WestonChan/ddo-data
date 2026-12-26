@@ -9,6 +9,12 @@ material = "Gold"
 minimum_level = 11
 slot = "Ring"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Ring_of_Baphomet"
+read = "2026-12-26"
+note = "Location reads: Chains of Flame, Valgrim Forge-Bound's Chest; Zawabi's Revenge, Raid Warded chest."
+
 [[clickie]]
 name = "Bestow Curse"
 clickie = "Bestow Curse"
@@ -64,5 +70,5 @@ name = "Chains of Flame"
 
 [[source]]
 kind = "quest"
-loot_type = "chest"
+loot_type = "raid"
 name = "Zawabi's Revenge"
