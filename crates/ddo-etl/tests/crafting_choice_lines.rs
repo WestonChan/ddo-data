@@ -146,15 +146,41 @@ fn an_armor_or_shield_choice_gives_its_enhancement_bonus() {
 #[test]
 fn a_choice_grants_the_bonuses_its_source_gives() {
     let choices = authored_choices();
-    let expected_bonuses: &[(&str, &[ExpectedBonus])] = &[(
-        "unleash-the-resistance",
-        &[
-            ("Electric Absorption", "Profane", 5),
-            ("Electric Resistance", "Competence", 20),
-            ("Fire Absorption", "Profane", 5),
-            ("Fire Resistance", "Competence", 20),
-        ],
-    )];
+    let expected_bonuses: &[(&str, &[ExpectedBonus])] = &[
+        (
+            "unleash-the-resistance",
+            &[
+                ("Electric Absorption", "Profane", 5),
+                ("Electric Resistance", "Competence", 20),
+                ("Fire Absorption", "Profane", 5),
+                ("Fire Resistance", "Competence", 20),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-frozen-tunic-level-8",
+            &[("Armor Class", "Armor", 5), ("Cold Spell Lore", "Equipment", 11), ("Cold Spell Power", "Equipment", 74)],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-frozen-tunic-level-12",
+            &[("Armor Class", "Armor", 6), ("Cold Spell Lore", "Equipment", 13), ("Cold Spell Power", "Equipment", 88)],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-frozen-tunic-level-16",
+            &[
+                ("Armor Class", "Armor", 7),
+                ("Cold Spell Lore", "Equipment", 15),
+                ("Cold Spell Power", "Equipment", 102),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-frozen-tunic",
+            &[
+                ("Armor Class", "Armor", 8),
+                ("Cold Spell Lore", "Equipment", 17),
+                ("Cold Spell Power", "Equipment", 116),
+            ],
+        ),
+    ];
     for (slug, expected) in expected_bonuses {
         let mut granted = choice(&choices, slug)
             .bonuses()
