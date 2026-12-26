@@ -508,6 +508,15 @@ async fn options_match_their_own_crafting_system() {
 }
 
 #[tokio::test]
+async fn classification_labels_do_not_find_stances_or_effects() {
+    let router = app(fixture_state());
+    let stances = ServedList::from_path(&router, "/v1/stances", &[("q", "auto controlled")]).await;
+    let effects = ServedList::from_path(&router, "/v1/effects", &[("q", "effect")]).await;
+    assert!(!effects.names().any(|name| name == "Lightning Strike"));
+    assert!(stances.rows.is_empty(), "{:?}", stances.names().collect::<Vec<_>>());
+}
+
+#[tokio::test]
 async fn costs_find_the_system_using_the_input_but_never_the_vendor_charging_it() {
     let router = app(fixture_state());
     for (typed, system) in
