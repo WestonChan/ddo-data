@@ -1,5 +1,11 @@
 # V9 data files served changes
 
+## Ring of Baphomet is raid loot from Zawabi's Revenge (2026-12-26)
+
+**Ring of Baphomet** drops from the raid chest of Zawabi's Revenge, as [its wiki page](https://ddowiki.com/page/Item:Ring_of_Baphomet) says. It serves `is_raid` true, and that source's `loot_type` is `raid` where it said `chest`, on the item and on the quest.
+
+No schema or response shape change.
+
 ## Augments link to their sets (2026-12-26)
 
 On `/v1/augments`, `/v1/augments/{slug}`, `/v1/crafting-systems/{slug}/augments` and `/v1/augment-slot-types/{slug}`, each augment's `sets` replaces the `set_bonus` text. It lists the sets the augment counts toward, each with `id`, `slug` and `name`, ordered by name. Of the 140 augments that count toward a set, 81 count toward two. Augments without a set serve `[]`.
