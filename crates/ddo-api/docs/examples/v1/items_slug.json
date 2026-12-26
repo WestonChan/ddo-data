@@ -88,7 +88,7 @@
   "random_effects": [
     {
       "label": "crafting: variant",
-      "not_crafting_reason": "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76.",
+      "not_crafting_reason": "A random roll of one effect per drop, not a crafting choice.",
       "option_set_slug": "crafting-variant-stolen-necklace-level-25",
       "options": [
         {

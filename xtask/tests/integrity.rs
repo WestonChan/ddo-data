@@ -43,6 +43,10 @@ fn commentary_markers_match_words_without_rejecting_game_names() {
         ("crafting_unlocks", "text", "The wiki does not say which.", CheckStatus::Failed),
         ("crafting_unlocks", "text", "Presumably makes a Sovereign Rune.", CheckStatus::Failed),
         ("crafting_unlocks", "text", "The reader saw no screenshot.", CheckStatus::Failed),
+        ("augment_slot_types", "not_crafting_reason", "A random roll; modelled by ddo-data#76.", CheckStatus::Failed),
+        ("crafting_unlocks", "text", "Opens with ddo-tools#7.", CheckStatus::Failed),
+        ("crafting_unlocks", "text", "Waits for #81.", CheckStatus::Failed),
+        ("crafting_ingredients", "source", "Wondrous Balm #1", CheckStatus::Passed),
         ("item_option_no_recipe_reasons", "no_recipe_reason", "The page gives no recipe.", CheckStatus::Failed),
         ("item_option_no_recipe_reasons", "no_recipe_reason", "Not known to any crafter.", CheckStatus::Passed),
     ] {

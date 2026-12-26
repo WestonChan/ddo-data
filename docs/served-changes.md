@@ -13,6 +13,7 @@ WestonChan/ddo-data#179. 80 wiki pages of items that can be upgraded were compar
 - **Rocard, Champion's Cuffs:** Improved Deception +22 is a Competence bonus, not Enhancement.
 - **Demise, the Beginning of the Fall** no longer lists Vulnerable, which its Fetters of Unreality inflicts.
 - **Three items lose crafting slots they never had:** Kormor's Belt and Connor's Pendant the Incredible Potential slot, which only Tower of Despair rings have, and Epic Coronach its three Cannith rune arm slots.
+- **`not_crafting_reason` no longer names an issue:** the 14 random-roll slot types end at "not a crafting choice."
 
 No schema or response shape change.
 

@@ -8938,10 +8938,7 @@ async fn slots_by_kind_explain_random_effects() {
     assert_eq!(slots[0]["sort_order"], 0);
     assert_eq!(slots[0]["option_set_slug"], "crafting-variant-prismatic-cloak-blue-level-26");
     assert!(!slots[0]["options"].as_array().unwrap().is_empty());
-    assert_eq!(
-        slots[0]["not_crafting_reason"],
-        "A random roll of one effect per drop, not a crafting choice; modelled by ddo-data#76."
-    );
+    assert_eq!(slots[0]["not_crafting_reason"], "A random roll of one effect per drop, not a crafting choice.");
 }
 
 #[tokio::test]

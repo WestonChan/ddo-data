@@ -121,6 +121,14 @@ const CRAFTING_SERVED_TEXT: &str = "
     WHERE value IS NOT NULL
     ORDER BY name, id, field";
 
+fn names_an_issue(text: &str) -> bool {
+    text.match_indices('#').any(|(start, _)| {
+        let digit_count = text[start + 1..].bytes().take_while(u8::is_ascii_digit).count();
+        let follows_repository_name = ["ddo-data", "ddo-tools"].iter().any(|name| text[..start].ends_with(name));
+        digit_count > 1 || (digit_count == 1 && follows_repository_name)
+    })
+}
+
 fn has_reader_commentary(text: &str) -> bool {
     let folded = text.to_ascii_lowercase();
     READER_COMMENTARY_MARKERS.iter().any(|marker| {
@@ -150,7 +158,7 @@ fn crafting_text_has_no_reader_commentary(db: &Connection, _options: &IntegrityO
     let mut offenders = Vec::new();
     for row in rows {
         let (offender, text) = row?;
-        if has_reader_commentary(&text) {
+        if has_reader_commentary(&text) || names_an_issue(&text) {
             offenders.push(offender);
         }
     }
@@ -490,7 +498,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     IntegrityCheck::hard(
         "crafting_text_has_no_reader_commentary",
         "unlock text, station-link notes, label reasons, station places, recipe group names, ingredient sources, item rule requirements, crafted item source reasons and choice no-recipe reasons \
-         contain no reader commentary; put source quotations and research notes in citations",
+         contain no reader commentary and no issue number; put source quotations and research notes in citations",
         OffenderQuery::Built(crafting_text_has_no_reader_commentary),
     ).showing_every_offender(),
     IntegrityCheck::hard(

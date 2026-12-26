@@ -142,7 +142,7 @@ variant = "upgradeable - secondary augment"
 family = "crafting"
 label = "crafting: variant"
 variant = "variant"
-not_crafting_reason = "Item base-property variants; Reaper Forge slot modelling is tracked by #76."
+not_crafting_reason = "A random roll of one effect per drop, not a crafting choice."
 is_rolled_on_drop = true
 
 [[row]]
