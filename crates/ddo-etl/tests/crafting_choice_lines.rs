@@ -441,11 +441,17 @@ const COMBUSTION: &str = "mystical--combustion-90-metal-type-effect-magma-surge-
 
 fn choice_lines(db: &Connection, slug: &str) -> Vec<(String, Option<String>, Option<i64>)> {
     db.prepare(
-        "SELECT COALESCE(link.alias, effect.name), bonus_type.name, link.value
-           FROM augment_effects link JOIN augments augment ON augment.id = link.augment_id
-           JOIN effects effect ON effect.id = link.effect_id
-           LEFT JOIN bonus_types bonus_type ON bonus_type.id = link.bonus_type_id
-          WHERE augment.slug = ?1 ORDER BY link.sort_order",
+        "WITH links AS (
+             SELECT link.sort_order, link.alias, link.effect_id, link.bonus_type_id, link.value
+               FROM augment_effects link JOIN augments augment ON augment.id = link.augment_id WHERE augment.slug = ?1
+             UNION ALL
+             SELECT link.sort_order, link.alias, link.effect_id, link.bonus_type_id, link.value
+               FROM socket_option_effects link JOIN socket_options option ON option.id = link.option_id
+               JOIN socket_option_sets options ON options.id = option.set_id WHERE options.slug = ?1
+         )
+         SELECT COALESCE(link.alias, effect.name), bonus_type.name, link.value
+           FROM links link JOIN effects effect ON effect.id = link.effect_id
+           LEFT JOIN bonus_types bonus_type ON bonus_type.id = link.bonus_type_id ORDER BY link.sort_order",
     )
     .unwrap()
     .query_map([slug], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
@@ -454,11 +460,22 @@ fn choice_lines(db: &Connection, slug: &str) -> Vec<(String, Option<String>, Opt
     .unwrap()
 }
 
+type ExpectedLine = (&'static str, Option<&'static str>, Option<i64>);
+
+fn assert_choice_lines(expected_lines: &[(&str, &[ExpectedLine])]) {
+    let db = read_only_authored_database();
+    for (slug, expected) in expected_lines {
+        let expected = expected
+            .iter()
+            .map(|(name, bonus_type, value)| (name.to_string(), bonus_type.map(str::to_string), *value))
+            .collect::<Vec<_>>();
+        assert_eq!(choice_lines(&db, slug), expected, "{slug}");
+    }
+}
+
 #[test]
 fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
-    type Line = (&'static str, Option<&'static str>, Option<i64>);
-    let db = read_only_authored_database();
-    let expected_lines: &[(&str, &[Line])] = &[
+    assert_choice_lines(&[
         (FIERY_DETONATION, &[("Enhancement Bonus", Some("Enhancement"), Some(6)), ("Fiery Detonation", None, None)]),
         (COMBUSTION, &[("Combustion", Some("Equipment"), Some(90)), ("Magma Surge Guard", None, None)]),
         (
@@ -532,14 +549,25 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
                 ("Incorporeality", Some("Enhancement"), Some(10)),
             ],
         ),
-    ];
-    for (slug, expected) in expected_lines {
-        let expected = expected
-            .iter()
-            .map(|(name, bonus_type, value)| (name.to_string(), bonus_type.map(str::to_string), *value))
-            .collect::<Vec<_>>();
-        assert_eq!(choice_lines(&db, slug), expected, "{slug}");
-    }
+    ]);
+}
+
+const CALOMEL_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-calomel-banded-heavy-repeater-level-12";
+const KHOPESH_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-epic-elemental-khopesh-of-water";
+
+#[test]
+fn a_weapon_upgrade_gives_its_enhancement_bonus() {
+    assert_choice_lines(&[
+        (CALOMEL_TIER_2, &[("Enhancement Bonus", Some("Enhancement"), Some(4))]),
+        (
+            KHOPESH_TIER_2,
+            &[("Enhancement Bonus", Some("Enhancement"), Some(6)), ("Fire Resistance", Some("Enhancement"), Some(38))],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-1-stormreaver-braisingstar",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(8))],
+        ),
+    ]);
 }
 
 #[test]

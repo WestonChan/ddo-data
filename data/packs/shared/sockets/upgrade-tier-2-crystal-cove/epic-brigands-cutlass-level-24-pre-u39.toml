@@ -11,6 +11,11 @@ min_level = 24
 
 [[option.effect]]
 bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 7
+
+[[option.effect]]
+bonus_type = "Enhancement"
 effect = "Melee Threat Generation"
 value = 20
 

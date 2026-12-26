@@ -9,6 +9,11 @@ Dragon Bane 5: This weapon is attuned specifically to disrupt those with
 draconic blood, dealing an additional 5d10 bane damage vs. Dragons."""
 min_level = 20
 
+[[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 6
+
 [[option.grant]]
 slot = "colorless"
 

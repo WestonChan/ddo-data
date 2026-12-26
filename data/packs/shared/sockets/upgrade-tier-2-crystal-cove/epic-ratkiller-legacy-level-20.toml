@@ -11,6 +11,11 @@ icon = "Upgrade"
 min_level = 20
 
 [[option.effect]]
+bonus_type = "Enhancement"
+effect = "Enhancement Bonus"
+value = 6
+
+[[option.effect]]
 bonus_type = "Equipment"
 effect = "Stun DC"
 value = 10
