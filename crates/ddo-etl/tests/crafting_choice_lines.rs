@@ -157,7 +157,7 @@ fn a_vaults_or_crystal_cove_upgrade_gives_the_enchantments_it_prints() {
             &[
                 ("Enhancement Bonus", Some("Enhancement"), Some(7)),
                 ("DR 14/Chaotic", None, None),
-                ("False Life", Some("Enhancement"), Some(40)),
+                ("Superior False Life", Some("Enhancement"), None),
             ],
         ),
         ("upgrade-tier-3-crystal-cove-epic-cavalry-plate-legacy-level-20", &[("DR 5/Chaotic", None, None)]),
@@ -172,8 +172,8 @@ fn a_vaults_or_crystal_cove_upgrade_gives_the_enchantments_it_prints() {
         (
             "upgrade-tier-3-vaults-of-the-artificers-blasting-chime-level-11",
             &[
-                ("Sonic Spell Power", Some("Equipment"), Some(94)),
-                ("Sonic Spell Lore", Some("Equipment"), Some(14)),
+                ("Resonance", Some("Equipment"), Some(94)),
+                ("Sonic Lore", Some("Equipment"), Some(14)),
                 ("Sonic Guard +4", None, None),
             ],
         ),
@@ -270,6 +270,108 @@ fn a_ritual_soulforge_or_crafted_choice_gives_the_enchantment_an_item_prints() {
 }
 
 #[test]
+fn an_upgrade_prints_the_enchantment_and_not_the_stat_behind_it() {
+    assert_choice_lines(&[
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-cloak-of-flames",
+            &[
+                ("Combustion", Some("Equipment"), Some(116)),
+                ("Fire Lore", Some("Equipment"), Some(17)),
+                ("Fire Absorption", Some("Enhancement"), Some(28)),
+            ],
+        ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-epic-ring-of-master-artifice",
+            &[
+                ("Wizardry", Some("Enhancement"), Some(220)),
+                ("Reconstruction", Some("Equipment"), Some(122)),
+                ("Repair Lore", Some("Equipment"), Some(18)),
+                ("Repair Systems", None, None),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-ring-of-the-stalker",
+            &[
+                ("Ghostly", None, None),
+                ("Deception", Some("Insight"), Some(4)),
+                ("Seeker", Some("Enhancement"), Some(10)),
+            ],
+        ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-spare-hand-level-15",
+            &[
+                ("Riposte", Some("Insight"), Some(4)),
+                ("Disable Device", Some("Competence"), Some(17)),
+                ("Open Lock", Some("Competence"), Some(17)),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-bracers-of-wind",
+            &[
+                ("Magnetism", Some("Equipment"), Some(116)),
+                ("Lightning Lore", Some("Equipment"), Some(17)),
+                ("Dodge", Some("Enhancement"), Some(10)),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-rock-boots",
+            &[("Corrosion", Some("Equipment"), Some(116)), ("Acid Lore", Some("Equipment"), Some(17))],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-frozen-tunic",
+            &[
+                ("Armor Bonus", Some("Armor"), Some(8)),
+                ("Glaciation", Some("Equipment"), Some(116)),
+                ("Ice Lore", Some("Equipment"), Some(17)),
+            ],
+        ),
+        ("upgrade-tier-3-crystal-cove-ratkiller-legacy-level-4", &[("Stunning", Some("Enhancement"), Some(4))]),
+        (
+            "upgrade-tier-3-crystal-cove-cavalry-plate-legacy-level-12",
+            &[("Greater False Life", Some("Enhancement"), None)],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-2-dragonscale-flawless-blue-dragonhide-armor",
+            &[("Spell Lore IX", Some("Equipment"), Some(9))],
+        ),
+        (
+            "upgrade-tier-2-crystal-cove-epic-ornamented-dagger-legacy-level-24",
+            &[("Spell Lore VIII", Some("Equipment"), Some(8))],
+        ),
+        (
+            "crafting-upgradeable-item-stormreaver-madstone-boots",
+            &[
+                ("Dexterity", Some("Enhancement"), Some(6)),
+                ("Potency", Some("Equipment"), Some(52)),
+                ("Striding", Some("Enhancement"), Some(30)),
+            ],
+        ),
+        (
+            "crafting-upgradeable-item-stormreaver-amulet-of-the-stormreaver",
+            &[("Superior Lightning Resistance", Some("Enhancement"), None)],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-2-stormreaver-stormreavers-tablecloth",
+            &[("Spell Penetration III", Some("Equipment"), Some(3))],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-2-stormreaver-rebellion",
+            &[("Armor-Piercing", Some("Enhancement"), Some(20))],
+        ),
+        ("crafting-attuned-by-heroism-tier-2-stormreaver-idol-of-fortune", &[("Good Luck", Some("Luck"), Some(3))]),
+        (
+            "crafting-suppressed-power-quorforged-docent-of-battle",
+            &[("Superior False Life", Some("Enhancement"), None), ("Vitality", Some("Vitality"), Some(20))],
+        ),
+        ("crafting-suppressed-power-elocators-habiliment", &[("Greater Nimbleness", Some("Stacking"), None)]),
+        (
+            "crafting-suppressed-power-terror",
+            &[("Intimidate", Some("Competence"), Some(15)), ("Deception +3", Some("Enhancement"), None)],
+        ),
+    ]);
+}
+
+#[test]
 fn a_set_line_grants_its_sets_and_no_line_of_its_own() {
     let choices = authored_choices();
     for (slug, sets) in [
@@ -282,6 +384,24 @@ fn a_set_line_grants_its_sets_and_no_line_of_its_own() {
         let choice = choice(&choices, slug);
         assert_eq!(choice.sets, sets, "{slug}");
         assert!(choice.lines.is_empty(), "{slug}");
+    }
+}
+
+#[test]
+fn an_item_from_before_update_39_gives_the_lines_of_its_legacy_twin() {
+    let choices = authored_choices();
+    let choices_before_update_39 =
+        choices.iter().filter(|choice| choice.slug.ends_with("-pre-u39")).collect::<Vec<_>>();
+    assert!(!choices_before_update_39.is_empty());
+    for choice_before in choices_before_update_39 {
+        let legacy_twin = choice_before.slug.trim_end_matches("-pre-u39").replace("-level-", "-legacy-level-");
+        assert!(!choice_before.lines.is_empty(), "{}", choice_before.slug);
+        assert_eq!(
+            choice_before.printed_lines(),
+            choice(&choices, &legacy_twin).printed_lines(),
+            "{}",
+            choice_before.slug
+        );
     }
 }
 

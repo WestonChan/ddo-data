@@ -16,12 +16,7 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Insight"
-effect = "Armor Class"
-value = 5
-
-[[option.effect]]
-bonus_type = "Insight"
-effect = "Saving Throws"
+effect = "Riposte"
 value = 5
 
 [[option.effect]]
@@ -88,3 +83,8 @@ amounts = [12]
 bonus_type = "Enhancement"
 effect = "Doublestrike"
 effect_type = "Doublestrike"
+
+[[citation]]
+url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Other"
+read = "2026-12-25"
+note = "The table types these lines, and every amount agrees: Riposte +5, Combat Mastery +5, Use Magic Device +4, Doublestrike +12. An item prints the enchantment by this name, not the stat behind it."

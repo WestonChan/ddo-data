@@ -16,7 +16,7 @@ value = 6
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Melee Threat Generation"
+effect = "Incite"
 value = 20
 
 [[option.modifier]]

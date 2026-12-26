@@ -14,7 +14,7 @@ min_level = 26
 
 [[option.effect]]
 bonus_type = "Luck"
-effect = "Saving Throws"
+effect = "Good Luck"
 value = 3
 
 [[option.effect]]
@@ -78,3 +78,8 @@ bonus_type = "Competence"
 effect = "Use Magic Device"
 effect_type = "SkillBonus"
 targets = ["Use Magic Device"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Zhentarim_Attuned"
+read = "2026-11-04"
+note = "The table types Good Luck +3 in place of Good Luck +2 (typed)."

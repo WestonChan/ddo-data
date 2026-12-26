@@ -9,7 +9,7 @@ min_level = 1
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Movement Speed"
+effect = "Striding"
 value = 30
 
 [[option.modifier]]

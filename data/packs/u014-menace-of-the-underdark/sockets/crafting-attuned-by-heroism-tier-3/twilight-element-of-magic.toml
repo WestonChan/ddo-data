@@ -9,7 +9,7 @@ min_level = 23
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Fire Spell Power"
+effect = "Combustion"
 value = 120
 
 [[option.modifier]]
@@ -28,7 +28,7 @@ min_level = 23
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Cold Spell Power"
+effect = "Glaciation"
 value = 120
 
 [[option.modifier]]
@@ -47,7 +47,7 @@ min_level = 23
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Acid Spell Power"
+effect = "Corrosion"
 value = 120
 
 [[option.modifier]]
@@ -66,7 +66,7 @@ min_level = 23
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Electric Spell Power"
+effect = "Magnetism"
 value = 120
 
 [[option.modifier]]
@@ -107,7 +107,7 @@ min_level = 23
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Positive Spell Power"
+effect = "Devotion"
 value = 120
 
 [[option.modifier]]
@@ -142,3 +142,8 @@ targets = [
     "Lawful",
     "Light/Alignment",
 ]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Twilight,_Element_of_Magic"
+read = "2026-12-25"
+note = "The page types the seven choices of tier 3 by these names, each with +120 (typed)."

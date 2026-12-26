@@ -22,7 +22,7 @@ value = 6
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Fortification Bypass"
+effect = "Armor-Piercing"
 value = 15
 
 [[option.modifier]]
@@ -45,3 +45,8 @@ amounts = [15]
 bonus_type = "Enhancement"
 effect = "Fortification Bypass"
 effect_type = "FortificationBypass"
+
+[[citation]]
+url = "https://ddowiki.com/page/Stormreaver_Monument"
+read = "2026-11-04"
+note = "The table types Sneak Attack Bonus +4 in place of +3 and Armor-Piercing 15% in place of 10% (typed)."
