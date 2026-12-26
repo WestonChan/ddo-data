@@ -1,5 +1,11 @@
 # V9 data files served changes
 
+## Ring of Baphomet is raid loot from Zawabi's Revenge (2026-12-26)
+
+**Ring of Baphomet** drops from the raid chest of Zawabi's Revenge, as [its wiki page](https://ddowiki.com/page/Item:Ring_of_Baphomet) says. It serves `is_raid` true, and that source's `loot_type` is `raid` where it said `chest`, on the item and on the quest.
+
+No schema or response shape change.
+
 ## Every crafting choice serves what it gives (2026-12-26)
 
 WestonChan/ddo-data#165, the last part of what WestonChan/ddo-data#70 began: Vaults of the Artificers, Crystal Cove, Nearly Finished, Mikrom Sum, Stormreaver Monument, Fountain of Necrotic Might, Suppressed Power, Dragonscale, Zhentarim Attuned, the Ritual Table and Augmentation Altar, the Soulforge and Cauldron of Cadence, and Essence Crafting.
