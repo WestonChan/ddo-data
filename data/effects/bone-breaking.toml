@@ -1,0 +1,8 @@
+name = "Bone Breaking"
+description_template = "Critical hits by this weapon deal an extra 1 to 6 points of Dexterity damage by shattering the bones of its target."
+verbose_name_template = "Bone Breaking"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Tenderizer"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Tenderizer_%28upgraded%29.png prints the name and the sentence."

@@ -7,6 +7,9 @@ description = "Banishing: On Hit: 4 to 24 Bane damage to Outsiders. On Vorpal Hi
 icon = "Heroism"
 min_level = 23
 
+[[option.effect]]
+effect = "Banishing"
+
 [[option.modifier]]
 bonus_type = "Equipment"
 dice_damage = "Bane"
@@ -19,3 +22,8 @@ targets = ["All"]
 [[option.modifier.requirement]]
 items = ["Outsider"]
 req_type = "EnemyType"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Celestia,_Brightest_Star_of_Day"
+read = "2026-12-25"
+note = "The page types the bare word Banishing, with no tooltip or number (typed, no upgraded weapon of this system is pictured). The strength rests on the name alone; Improved and Sovereign Banishing are others."

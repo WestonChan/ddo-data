@@ -10,6 +10,29 @@ family = "SealedInFire"
 icon = "GreenAugment"
 min_level = 32
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Aeon,_the_Blazing_Reign"
+read = "2026-12-25"
+note = "The page types Legendary Ooze among the effects of the Ritual Table (typed, no screenshot of a weapon with it). The Augmentation Altar offers it too."
+
+[[effect]]
+name = "Legendary Ooze (Sealed in Fire)"
+
+[[verification_request]]
+question = "Is the Legendary Ooze of the Ritual Table a chance to reduce the ratings, or does it always reduce them by 10?"
+assumed = "A chance, as the typed tooltip says."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The tooltip typed on the weapon says it has a chance to reduce Physical and Magical Resistance Rating and summons oozes."
+url = "https://ddowiki.com/page/Item:Aeon,_the_Blazing_Reign"
+read = "2026-12-25"
+
+[[verification_request.source]]
+says = "The enchantment page lists these weapons under the version that always reduces by 10 each for 12 seconds and summons a CR 32 Legendary Ooze."
+url = "https://ddowiki.com/page/Legendary_Ooze"
+read = "2026-12-25"
+
 [[slot]]
 slot = "crafting: sealed in fire"
 

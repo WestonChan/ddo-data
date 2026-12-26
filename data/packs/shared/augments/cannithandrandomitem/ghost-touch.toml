@@ -6,6 +6,14 @@ family = "CannithAndRandomItem"
 icon = "Cannith"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
+read = "2026-12-25"
+note = "The table types Ghost Touch for a crafted item, whose window no page shows. The sentence is on https://ddowiki.com/page/Ghost_Touch; no picture of the plain line was found."
+
+[[effect]]
+name = "Ghost Touch"
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [1]

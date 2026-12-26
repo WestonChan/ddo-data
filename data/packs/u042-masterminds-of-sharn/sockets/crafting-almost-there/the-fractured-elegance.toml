@@ -5,9 +5,17 @@ name = "The Fractured Elegance"
 name = "Sovereign Vorpal"
 description = "Sovereign Vorpal: Passive: +0.5[W] damage dice. On Vorpal Hit: If your target has fewer than 3000 Hit Points, they are instantly slain. If your target has above 3000 Hit Points, they take 300 damage."
 
+[[option.effect]]
+effect = "Sovereign Vorpal"
+
 [[option.modifier]]
 amount_type = "Simple"
 amounts = [0.5]
 bonus_type = "Enhancement"
 effect_type = "Weapon_BaseDamage"
 targets = ["All"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:The_Fractured_Elegance"
+read = "2026-12-25"
+note = "Screenshot of the completed weapon https://images.ddowiki.com/The_Fractured_Elegance_%28Completed%29.png: Sovereign Vorpal. One craft gives it with Completed Weapon and a Purple slot, which are the other choice here."

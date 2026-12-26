@@ -4,6 +4,14 @@ family = "CannithAndRandomItem"
 icon = "Cannith"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
+read = "2026-12-25"
+note = "The table types Feather Fall for a crafted item, whose window no page shows. It links the Feather Falling page, and items print Feather Falling, for example https://images.ddowiki.com/Sireth%2C_Spear_of_the_Sky.png."
+
+[[effect]]
+name = "Feather Falling"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"

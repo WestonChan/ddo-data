@@ -8,3 +8,11 @@ Utter Disintegration: This weapon has a dark, insidious power deep within.
 Occasionally, this power lashes out violently at enemies and attempts to
 disintegrate them. This disintegrate is incredibly powerful, and will utterly
 destroy weaker foes."""
+
+[[option.effect]]
+effect = "Utter Disintegration"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:The_Everstorm,_Maelstrom_Courser"
+read = "2026-12-25"
+note = "Screenshot of the completed weapon https://images.ddowiki.com/The_Everstorm%2C_Maelstrom_Courser_%28Completed%29.png: Utter Disintegration. One craft gives it with Completed Weapon and a Purple slot, which are the other choice here."

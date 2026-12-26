@@ -9,3 +9,11 @@ If you roll a 20 when attacking and confirm the critical hit, the target will
 become blinded by a burst of fiery sparks."""
 icon = "BlackAbbot"
 min_level = 14
+
+[[option.effect]]
+effect = "Blinding Embers"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Unwavering_Ardency"
+read = "2026-12-25"
+note = "The page types Blinding Embers (typed, no upgraded screenshot)."

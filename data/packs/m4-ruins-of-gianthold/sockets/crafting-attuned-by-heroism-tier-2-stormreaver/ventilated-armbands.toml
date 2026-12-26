@@ -10,6 +10,9 @@ or away from touching an Air Elemental."""
 icon = "Heroism"
 min_level = 25
 
+[[option.effect]]
+effect = "Whirlwind Ward"
+
 [[option.modifier]]
 amount_type = "NotNeeded"
 bonus = "Not Set"
@@ -33,3 +36,8 @@ field = "option"
 url = "https://ddowiki.com/page/Item:Ventilated_Armbands"
 read = "2026-12-02"
 note = "Typed enchantments: 'Attuned by Heroism: Tier 2 / Adds Whirlwind Ward'. The in-game effect is named Whirlwind Ward (screenshot), which the option name keeps; the Stormreaver Monument page's 'Adds Immunity to Air Elemental Knockdown' is that page's paraphrase and appears nowhere on the item page or its screenshot."
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Ventilated_Armbands"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Ventilated_Armbands_%28Tier_2%29.png: Whirlwind Ward."

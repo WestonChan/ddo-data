@@ -7,6 +7,14 @@ family = "CannithAndRandomItem"
 icon = "Cannith"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
+read = "2026-12-25"
+note = "The table types Metalline for a crafted item, whose window no page shows. The same line is pictured on https://images.ddowiki.com/Folly%2C_the_Thorn_of_Cormanthyr.png."
+
+[[effect]]
+name = "Metalline"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Equipment"

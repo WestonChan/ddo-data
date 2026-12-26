@@ -200,6 +200,92 @@ fn a_vaults_or_crystal_cove_upgrade_gives_the_enchantments_it_prints() {
 }
 
 #[test]
+fn a_raid_upgrade_gives_the_enchantments_it_prints() {
+    assert_choice_lines(&[
+        (
+            "crafting-upgradeable-item-black-abbot-breeze",
+            &[("Greater Sirocco", None, None), ("Greater Telekinetic", None, None)],
+        ),
+        (
+            "crafting-upgradeable-item-black-abbot-shroud-of-the-abbot",
+            &[("Greater Light Resistance", Some("Enhancement"), None), ("Lesser Arcane Augmentation IX", None, None)],
+        ),
+        ("crafting-attuned-by-heroism-tier-3-celestia-brightest-star-of-day", &[("Banishing", None, None)]),
+        ("crafting-finishing-touch-bazmorath-the-curator-of-decay", &[("Completed Weapon", None, None)]),
+        (
+            "crafting-attuned-by-heroism-tier-1-stormreaver-skybreaker-hand-of-the-stormreaver",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(8)), ("The Reaver's Quest", None, None)],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-2-stormreaver-skybreaker-hand-of-the-stormreaver",
+            &[("The Reaver's Fate", None, None)],
+        ),
+        (
+            "crafting-upgradeable-item-stormreaver-madstone-shield",
+            &[("Improved Bashing", None, None), ("Shield Bashing", Some("Enhancement"), Some(10))],
+        ),
+        ("crafting-upgradeable-item-stormreaver-tenderizer", &[("Bone Breaking", None, None), ("Spikes", None, None)]),
+        ("crafting-suppressed-power-light-and-darkness", &[("DR 5/Epic", None, None), ("Bashing", None, None)]),
+        (
+            "crafting-suppressed-power-deaths-touch",
+            &[("Unholy Burst", None, None), ("Necromancy Focus", Some("Equipment"), Some(2))],
+        ),
+        (
+            "crafting-zhentarim-attuned-necklace-of-mystic-eidolons",
+            &[
+                ("Dexterity", Some("Insight"), Some(4)),
+                ("Constitution", Some("Insight"), Some(4)),
+                ("Eidolon Summons (Zhentarim Attuned)", None, None),
+                ("Augment Summoning", None, None),
+            ],
+        ),
+    ]);
+}
+
+#[test]
+fn an_upgrade_that_adds_charges_gives_its_other_lines() {
+    assert_choice_lines(&[
+        ("crafting-upgradeable-item-black-abbot-noxious-embers", &[("Spell Lore VI", Some("Equipment"), Some(6))]),
+        ("crafting-upgradeable-item-black-abbot-vile-blasphemy", &[("Greater Dispelling Guard", None, None)]),
+        ("everbright", &[("Everbright", None, None)]),
+    ]);
+}
+
+#[test]
+fn a_ritual_soulforge_or_crafted_choice_gives_the_enchantment_an_item_prints() {
+    assert_choice_lines(&[
+        ("legendary-ooze-sealedinfire", &[("Legendary Ooze (Sealed in Fire)", None, None)]),
+        ("legendary-salt-sealedinfire", &[("Legendary Salt", None, None)]),
+        ("essence-of-ultimatum", &[("Petrification Immunity", None, None)]),
+        ("crystallized-drop-of-tea", &[("Efficient Metamagic - Empower IV", Some("Equipment"), None)]),
+        ("deconstructor", &[("Adamantine", None, None), ("Destruction", None, None)]),
+        ("scourge-of-the-outsiders", &[("Banishing", None, None)]),
+        ("topaz-of-quick-movements", &[("Feat: Quick Draw", None, None)]),
+        ("true-sight", &[("True Seeing", None, None)]),
+        ("feather-fall", &[("Feather Falling", None, None)]),
+        ("tendon-slice", &[("Tendon Slice", None, Some(12))]),
+        ("insightful-tendon-slice", &[("Insightful Tendon Slice", None, Some(5))]),
+        ("shield-bash", &[("Shield Bashing", Some("Enhancement"), Some(24))]),
+    ]);
+}
+
+#[test]
+fn a_set_line_grants_its_sets_and_no_line_of_its_own() {
+    let choices = authored_choices();
+    for (slug, sets) in [
+        (
+            "crafting-attuned-by-heroism-tier-1-mikrom-sum-agony-the-knife-in-the-dark",
+            &["Planar Focus: Erudition", "Planar Focus: Prowess", "Planar Focus: Subterfuge"][..],
+        ),
+        ("crafting-nearly-finished-magewrights-cloak", &["Magewright's Expertise"][..]),
+    ] {
+        let choice = choice(&choices, slug);
+        assert_eq!(choice.sets, sets, "{slug}");
+        assert!(choice.lines.is_empty(), "{slug}");
+    }
+}
+
+#[test]
 fn a_choice_grants_the_bonuses_its_source_gives() {
     let choices = authored_choices();
     let expected_bonuses: &[(&str, &[ExpectedBonus])] = &[
@@ -259,6 +345,7 @@ fn an_enchantment_has_the_sentence_a_source_gives_it_or_none() {
         served_sentence("Enhancement Bonus").as_deref(),
         Some("Weapons and shields: +{1} %b1 bonus to attack and damage rolls. Armor and shields: +{1} %b1 bonus to Armor Class.")
     );
+    assert_eq!(served_sentence("Insightful Tendon Slice"), None);
 }
 
 #[test]
@@ -555,7 +642,9 @@ fn a_systems_own_strength_prints_the_name_the_game_gives_it() {
         rows(&read_only_authored_database(), "SELECT name, verbose_name_template FROM effects", [], |row| {
             Ok((row.get(0)?, row.get(1)?))
         });
-    for qualifier in ["Legendary Green Steel", "Dinosaur Bone", "Dragontouched Armor"] {
+    for qualifier in
+        ["Legendary Green Steel", "Dinosaur Bone", "Dragontouched Armor", "Sealed in Fire", "Zhentarim Attuned"]
+    {
         let suffix = format!(" ({qualifier})");
         let mut qualified = effects.iter().filter(|(name, _)| name.ends_with(&suffix)).peekable();
         assert!(qualified.peek().is_some(), "{qualifier}");

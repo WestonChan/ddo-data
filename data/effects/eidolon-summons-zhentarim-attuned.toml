@@ -1,0 +1,8 @@
+name = "Eidolon Summons (Zhentarim Attuned)"
+description_template = "On Being Damaged: Animates a portion of the wearer's shadow to support them in battle. The shadow remains animate for 30 seconds and can be created once every 80 seconds."
+verbose_name_template = "Eidolon Summons"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Necklace_of_Mystic_Eidolons"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Necklace_of_Mystic_Eidolons_%28Upgraded%29.png prints Eidolon Summons with 80 seconds. The necklace drops with 120 seconds, which is Eidolon Summons."

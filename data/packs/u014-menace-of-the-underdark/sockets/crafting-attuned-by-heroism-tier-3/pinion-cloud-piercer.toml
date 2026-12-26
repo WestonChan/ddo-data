@@ -7,6 +7,9 @@ description = "Wailing: Shrieking weapons emit a haunting wail whenever they are
 icon = "Heroism"
 min_level = 23
 
+[[option.effect]]
+effect = "Wailing"
+
 [[option.modifier]]
 bonus_type = "Equipment"
 dice_damage = "Sonic"
@@ -15,3 +18,8 @@ dice_sides = [6]
 effect_type = "WeaponOtherDamageBonus"
 extra_types = ["WeaponOtherDamageBonusCritical"]
 targets = ["All"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Mikrom_Sum"
+read = "2026-12-25"
+note = "The page types Wailing in place of Shrieking (typed, no upgraded weapon of this system is pictured)."

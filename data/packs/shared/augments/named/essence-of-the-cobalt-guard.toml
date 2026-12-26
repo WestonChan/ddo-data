@@ -9,5 +9,13 @@ family = "Named"
 icon = "PurpleRaidItemEssence"
 min_level = 30
 
+[[citation]]
+url = "https://ddowiki.com/page/Soulforge"
+read = "2026-12-25"
+note = "The Soulforge table types Improved Quelling Strikes as the Slotted Effect, with its tooltip (typed; the window of the augment was not read)."
+
+[[effect]]
+name = "Improved Quelling Strikes"
+
 [[slot]]
 slot = "purple"

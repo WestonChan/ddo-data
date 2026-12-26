@@ -4,6 +4,14 @@ family = "Named"
 icon = "TheMastersGift"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:The_Master's_Gift"
+read = "2026-12-25"
+note = "The page types Heroic Inspiration with its tooltip, +5% experience for quests. The augment's window was not read."
+
+[[effect]]
+name = "Heroic Inspiration"
+
 [[slot]]
 slot = "colorless"
 

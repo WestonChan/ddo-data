@@ -6,6 +6,27 @@ family = "Named"
 icon = "Deconstructor"
 min_level = 28
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Deconstructor"
+read = "2026-12-25"
+note = "The page types Adamantine and Destruction. The 6 to 36 Rust damage against Constructs in the augment's window has no name on the page, so it stays in the text."
+
+[[effect]]
+name = "Adamantine"
+
+[[effect]]
+name = "Destruction"
+
+[[verification_request]]
+question = "What is the name of the line for the 6 to 36 Rust damage against Constructs?"
+assumed = "Only Adamantine and Destruction are served."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The augment's window https://images.ddowiki.com/Deconstructor.png prints the sentence only, and the page types no name for it."
+url = "https://ddowiki.com/page/Item:Deconstructor"
+read = "2026-12-25"
+
 [[slot]]
 slot = "red"
 

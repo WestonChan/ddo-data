@@ -12,7 +12,7 @@ min_level = 13
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Universal Spell Lore"
+effect = "Spell Lore VI"
 value = 6
 
 [[option.modifier]]
@@ -22,3 +22,17 @@ bonus_type = "Equipment"
 effect = "Universal Spell Lore"
 effect_type = "SpellLore"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "remove"
+upstream = 6
+reason = "The page types Spell Lore VI in place of the Spell Lore III the item drops with, and that line grants the bonus."
+url = "https://ddowiki.com/page/Item:Noxious_Embers"
+read = "2026-12-25"
+qualifier = 'option "Lesser maximize get 5 charges and Spell Lore VI", Universal Spell Lore / Equipment'
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Noxious_Embers"
+read = "2026-12-25"
+note = "The page types Spell Lore VI in place of Spell Lore III (typed, no upgraded screenshot). The two more charges of Lesser Maximize are an ability with uses and stay in the text (WestonChan/ddo-data#166)."
