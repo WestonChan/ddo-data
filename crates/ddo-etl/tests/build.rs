@@ -4181,7 +4181,7 @@ fn implement_spell_power_remains_universal() {
 #[test]
 fn writes_improved_deception_from_its_definition_as_a_typed_bluff_bonus() {
     let (db, report) = built_fixture_db();
-    assert_eq!(report.effect_fallback_buff_count, 25);
+    assert_eq!(report.effect_fallback_buff_count, 27);
     assert!(report.family_buff_count > 0);
     assert!(report.effect_buff_count > 0);
     let gloves = item_id(&db, "Backstabber's Gloves (Level 25)");
@@ -4708,8 +4708,12 @@ fn writes_buffs_named_after_a_stat_as_bonuses() {
     let insight = Some("Insight".to_string());
     let enhancement = Some("Enhancement".to_string());
     assert_eq!(
-        stat_bonuses_by_item("Backstabber's Gloves (Level 25)", "Sneak Attack"),
+        stat_bonuses_by_item("Backstabber's Gloves (Level 25)", "Sneak Attack Hit"),
         vec![(enhancement.clone(), Some(5), Some(8)), (insight.clone(), Some(3), Some(5))]
+    );
+    assert_eq!(
+        stat_bonuses_by_item("Backstabber's Gloves (Level 25)", "Sneak Attack Damage"),
+        vec![(enhancement.clone(), Some(8), Some(8)), (insight.clone(), Some(5), Some(5))]
     );
     assert_eq!(
         stat_bonuses_by_item("Grudgebearer's Plate", "Bluff"),
