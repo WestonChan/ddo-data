@@ -9,7 +9,7 @@ min_level = 8
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Stun DC"
+effect = "Stunning"
 value = 6
 
 [[option.modifier]]

@@ -9,8 +9,7 @@ min_level = 12
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "False Life"
-value = 30
+effect = "Greater False Life"
 
 [[option.modifier]]
 amount_type = "Simple"

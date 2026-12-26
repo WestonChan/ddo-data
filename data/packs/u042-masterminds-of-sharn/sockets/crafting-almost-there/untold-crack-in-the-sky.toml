@@ -7,7 +7,7 @@ description = "Armor-Piercing - 21%: Passive: +21% Enhancement bonus to Fortific
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Fortification Bypass"
+effect = "Armor-Piercing"
 value = 21
 
 [[option.modifier]]

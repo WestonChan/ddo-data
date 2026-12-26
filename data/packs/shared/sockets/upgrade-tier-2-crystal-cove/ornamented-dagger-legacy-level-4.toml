@@ -9,7 +9,7 @@ min_level = 4
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Cold Spell Power"
+effect = "Glaciation"
 value = 48
 
 [[option.modifier]]

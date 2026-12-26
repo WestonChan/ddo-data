@@ -22,7 +22,7 @@ value = 6
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Fortification Bypass"
+effect = "Armor-Piercing"
 value = 15
 
 [[option.modifier]]

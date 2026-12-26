@@ -22,7 +22,7 @@ value = 15
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Positive Spell Power"
+effect = "Devotion"
 value = 72
 
 [[option.modifier]]

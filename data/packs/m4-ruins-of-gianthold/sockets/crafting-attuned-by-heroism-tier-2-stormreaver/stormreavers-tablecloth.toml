@@ -9,7 +9,7 @@ min_level = 25
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Spell Penetration"
+effect = "Spell Penetration III"
 value = 3
 
 [[option.modifier]]

@@ -11,7 +11,7 @@ min_level = 24
 
 [[option.effect]]
 bonus_type = "Luck"
-effect = "Saving Throws"
+effect = "Good Luck"
 value = 2
 
 [[option.effect]]

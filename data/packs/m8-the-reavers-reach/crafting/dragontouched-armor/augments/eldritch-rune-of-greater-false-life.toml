@@ -5,9 +5,8 @@ icon = "DraconicRune"
 min_level = 16
 
 [[effect]]
-name = "False Life"
+name = "Greater False Life"
 bonus_type = "Enhancement"
-value = 30
 
 [[modifier]]
 amount_type = "Simple"

@@ -13,12 +13,12 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Acid Spell Power"
+effect = "Corrosion"
 value = 122
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Acid Spell Lore"
+effect = "Acid Lore"
 value = 18
 
 [[option.grant]]

@@ -21,7 +21,7 @@ value = 2
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Bluff"
+effect = "Improved Deception"
 value = 5
 
 [[option.modifier]]

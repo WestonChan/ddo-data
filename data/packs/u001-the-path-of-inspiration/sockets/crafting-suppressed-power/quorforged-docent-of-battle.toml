@@ -11,12 +11,11 @@ min_level = 18
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Hit Points"
-value = 40
+effect = "Superior False Life"
 
 [[option.effect]]
 bonus_type = "Vitality"
-effect = "Hit Points"
+effect = "Vitality"
 value = 20
 
 [[option.modifier]]

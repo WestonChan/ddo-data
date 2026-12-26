@@ -8,8 +8,7 @@ min_level = 13
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Electric Resistance"
-value = 40
+effect = "Superior Lightning Resistance"
 
 [[option.modifier]]
 amount_type = "Simple"

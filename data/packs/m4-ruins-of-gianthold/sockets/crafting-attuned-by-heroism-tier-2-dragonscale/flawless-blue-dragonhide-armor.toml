@@ -9,7 +9,7 @@ min_level = 25
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Universal Spell Lore"
+effect = "Spell Lore IX"
 value = 9
 
 [[option.modifier]]
@@ -19,3 +19,12 @@ bonus_type = "Equipment"
 effect = "Universal Spell Lore"
 effect_type = "SpellLore"
 targets = ["All"]
+
+[[ddobuilder_correction]]
+kind = "socket_option_bonus"
+field = "remove"
+upstream = 9
+reason = "The page types Spell Lore IX in place of the Spell Lore VI the armor has, and that line grants the bonus."
+url = "https://ddowiki.com/page/Item:Flawless_Blue_Dragonscale_Armor"
+read = "2026-11-04"
+qualifier = 'option "Spell Lore IX", Universal Spell Lore / Equipment'

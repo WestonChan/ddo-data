@@ -9,7 +9,7 @@ min_level = 4
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Fire Spell Power"
+effect = "Combustion"
 value = 48
 
 [[option.modifier]]

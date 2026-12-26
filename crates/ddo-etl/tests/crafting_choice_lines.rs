@@ -470,7 +470,7 @@ fn a_vaults_or_crystal_cove_upgrade_gives_the_enchantments_it_prints() {
             &[
                 ("Enhancement Bonus", Some("Enhancement"), Some(7)),
                 ("DR 14/Chaotic", None, None),
-                ("False Life", Some("Enhancement"), Some(40)),
+                ("Superior False Life", Some("Enhancement"), None),
             ],
         ),
         ("upgrade-tier-3-crystal-cove-epic-cavalry-plate-legacy-level-20", &[("DR 5/Chaotic", None, None)]),
@@ -485,8 +485,8 @@ fn a_vaults_or_crystal_cove_upgrade_gives_the_enchantments_it_prints() {
         (
             "upgrade-tier-3-vaults-of-the-artificers-blasting-chime-level-11",
             &[
-                ("Sonic Spell Power", Some("Equipment"), Some(94)),
-                ("Sonic Spell Lore", Some("Equipment"), Some(14)),
+                ("Resonance", Some("Equipment"), Some(94)),
+                ("Sonic Lore", Some("Equipment"), Some(14)),
                 ("Sonic Guard +4", None, None),
             ],
         ),
@@ -717,6 +717,156 @@ fn a_corrected_upgrade_grants_the_amounts_and_types_of_its_page() {
             .map(|(stat, bonus_type, amount)| (stat.to_string(), bonus_type.to_string(), *amount))
             .collect::<Vec<_>>();
         assert_eq!(granted_bonuses(&db, set_slug), expected, "{set_slug}");
+    }
+}
+
+#[test]
+fn an_upgrade_prints_the_enchantment_and_not_the_stat_behind_it() {
+    assert_choice_lines(&[
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-cloak-of-flames",
+            &[
+                ("Combustion", Some("Equipment"), Some(116)),
+                ("Fire Lore", Some("Equipment"), Some(17)),
+                ("Fire Absorption", Some("Enhancement"), Some(28)),
+            ],
+        ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-epic-ring-of-master-artifice",
+            &[
+                ("Wizardry", Some("Enhancement"), Some(220)),
+                ("Reconstruction", Some("Equipment"), Some(122)),
+                ("Repair Lore", Some("Equipment"), Some(18)),
+                ("Repair Systems", None, None),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-ring-of-the-stalker",
+            &[
+                ("Ghostly", None, None),
+                ("Deception", Some("Insight"), Some(4)),
+                ("Seeker", Some("Enhancement"), Some(10)),
+            ],
+        ),
+        (
+            "upgrade-tier-3-vaults-of-the-artificers-spare-hand-level-15",
+            &[
+                ("Riposte", Some("Insight"), Some(4)),
+                ("Disable Device", Some("Competence"), Some(17)),
+                ("Open Lock", Some("Competence"), Some(17)),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-bracers-of-wind",
+            &[
+                ("Magnetism", Some("Equipment"), Some(116)),
+                ("Lightning Lore", Some("Equipment"), Some(17)),
+                ("Dodge", Some("Enhancement"), Some(10)),
+            ],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-rock-boots",
+            &[("Corrosion", Some("Equipment"), Some(116)), ("Acid Lore", Some("Equipment"), Some(17))],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-epic-frozen-tunic",
+            &[
+                ("Armor Bonus", Some("Armor"), Some(8)),
+                ("Glaciation", Some("Equipment"), Some(116)),
+                ("Ice Lore", Some("Equipment"), Some(17)),
+            ],
+        ),
+        ("upgrade-tier-3-crystal-cove-ratkiller-legacy-level-4", &[("Stunning", Some("Enhancement"), Some(4))]),
+        (
+            "upgrade-tier-3-crystal-cove-cavalry-plate-legacy-level-12",
+            &[("Greater False Life", Some("Enhancement"), None)],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-2-dragonscale-flawless-blue-dragonhide-armor",
+            &[("Spell Lore IX", Some("Equipment"), Some(9))],
+        ),
+        (
+            "crafting-upgradeable-item-stormreaver-madstone-boots",
+            &[
+                ("Dexterity", Some("Enhancement"), Some(6)),
+                ("Potency", Some("Equipment"), Some(52)),
+                ("Striding", Some("Enhancement"), Some(30)),
+            ],
+        ),
+        (
+            "crafting-upgradeable-item-stormreaver-amulet-of-the-stormreaver",
+            &[("Superior Lightning Resistance", Some("Enhancement"), None)],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-2-stormreaver-stormreavers-tablecloth",
+            &[("Spell Penetration III", Some("Equipment"), Some(3))],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-2-stormreaver-rebellion",
+            &[("Armor-Piercing", Some("Enhancement"), Some(20))],
+        ),
+        ("crafting-attuned-by-heroism-tier-2-stormreaver-idol-of-fortune", &[("Good Luck", Some("Luck"), Some(3))]),
+        (
+            "crafting-suppressed-power-quorforged-docent-of-battle",
+            &[("Superior False Life", Some("Enhancement"), None), ("Vitality", Some("Vitality"), Some(20))],
+        ),
+        ("crafting-suppressed-power-elocators-habiliment", &[("Greater Nimbleness", Some("Stacking"), None)]),
+        (
+            "crafting-suppressed-power-terror",
+            &[("Intimidate", Some("Competence"), Some(15)), ("Deception +3", Some("Enhancement"), None)],
+        ),
+    ]);
+}
+
+fn options_serving_the_stat_behind_an_enchantment_they_print(db: &Connection) -> Vec<String> {
+    db.prepare(
+        "SELECT DISTINCT options.slug || ' / ' || option.name || ': prints ' || named.name || ', and serves ' || stat.name
+           FROM socket_option_effects link JOIN effects stat ON stat.id = link.effect_id AND stat.is_stat
+           JOIN socket_options option ON option.id = link.option_id
+           JOIN socket_option_sets options ON options.id = option.set_id
+           JOIN slot_type_kinds slot_kind ON slot_kind.slot_id = options.slot_id AND slot_kind.crafting_system_id IS NOT NULL
+           JOIN effect_bonuses granted ON granted.target_effect_id = stat.id AND granted.amount_from = 1
+                AND granted.scale = 1 AND granted.trigger_id IS NULL
+                AND COALESCE(granted.bonus_type_id, link.bonus_type_id) = link.bonus_type_id
+           JOIN effects named ON named.id = granted.effect_id AND NOT named.is_group
+          WHERE (SELECT COUNT(*) FROM effect_bonuses WHERE effect_id = named.id) = 1
+            AND ' ' || REPLACE(REPLACE(option.name, ',', ' '), char(10), ' ') || ' ' LIKE '% ' || named.name || ' %'
+          ORDER BY 1",
+    )
+    .unwrap()
+    .query_map([], |row| row.get(0))
+    .unwrap()
+    .collect::<rusqlite::Result<_>>()
+    .unwrap()
+}
+
+#[test]
+fn no_option_serves_the_stat_behind_an_enchantment_its_name_prints() {
+    let hidden_enchantments = options_serving_the_stat_behind_an_enchantment_they_print(&read_only_authored_database());
+    assert!(
+        hidden_enchantments.is_empty(),
+        "{} options:\n{}",
+        hidden_enchantments.len(),
+        hidden_enchantments.join("\n")
+    );
+}
+
+#[test]
+fn an_item_from_before_update_39_gives_the_lines_of_its_legacy_twin() {
+    let db = read_only_authored_database();
+    let sets_before_update_39 = db
+        .prepare("SELECT slug FROM socket_option_sets WHERE slug LIKE '%-pre-u39' ORDER BY slug")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<String>>>()
+        .unwrap();
+    assert!(!sets_before_update_39.is_empty());
+    for slug in sets_before_update_39 {
+        let legacy_twin = slug.trim_end_matches("-pre-u39").replace("-level-", "-legacy-level-");
+        let lines = choice_lines(&db, &slug);
+        assert!(!lines.is_empty(), "{slug}");
+        assert_eq!(lines, choice_lines(&db, &legacy_twin), "{slug}");
     }
 }
 
