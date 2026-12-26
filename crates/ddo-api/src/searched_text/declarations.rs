@@ -568,8 +568,8 @@ const VENDOR: Fields = &[
             (&["price"], OmitChildren(TwoStepsAway, PRICE)),
         ]),
     ),
-    (&["item_lists"], Children(ITEM_LIST)),
-    (&["item_rules"], Children(ITEM_RULE)),
+    (&["item_lists"], OmitChildren(TwoStepsAway, ITEM_LIST)),
+    (&["item_rules"], OmitChildren(TwoStepsAway, ITEM_RULE)),
 ];
 const UNLOCK: Fields = &[
     (
@@ -651,8 +651,8 @@ static SYSTEM: ExtendedFields = std::sync::LazyLock::new(|| {
                 (&["bind", "source", "tier"], Omit(AboutAnotherThing)),
             ]),
         ),
-        (&["item_lists"], Children(ITEM_LIST)),
-        (&["item_rules"], Children(ITEM_RULE)),
+        (&["item_lists"], OmitChildren(TwoStepsAway, ITEM_LIST)),
+        (&["item_rules"], OmitChildren(TwoStepsAway, ITEM_RULE)),
         (&["recipes"], Children(SYSTEM_RECIPE)),
         (&["recipe_groups"], Children(&RECIPE_GROUP)),
     ]

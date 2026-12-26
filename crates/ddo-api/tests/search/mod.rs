@@ -403,6 +403,17 @@ async fn choice_search_finds_every_row_granting_a_stat() {
 }
 
 #[tokio::test]
+async fn cost_definitions_do_not_match_the_vendor_or_system_offering_the_recipe() {
+    let router = app(fixture_state());
+    for route in ["/v1/vendors", "/v1/crafting-systems"] {
+        for typed in ["fixture attuned weapons", "fixture trade items"] {
+            let found = ServedList::from_path(&router, route, &[("q", typed)]).await;
+            assert!(found.rows.is_empty(), "{route} {typed}: {:?}", found.names().collect::<Vec<_>>());
+        }
+    }
+}
+
+#[tokio::test]
 async fn quests_match_loot_names_after_quest_names_but_never_loot_descriptions() {
     let router = app(fixture_state());
     let quests = ServedList::from_path(&router, "/v1/quests", &[]).await;
