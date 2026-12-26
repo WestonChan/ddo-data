@@ -74,9 +74,11 @@ impl SearchText {
         let mut matches = TextMatches::default();
         let all_words = u32::MAX >> (u32::BITS as usize - typed.distinct_words().len());
         let kinds = std::iter::once(primary).chain(related.iter().copied());
-        let names = kinds.clone().map(|kind| format!("'{}'", kind.table_name())).collect::<Vec<_>>().join(",");
+        let requested = kinds.clone().map(|kind| format!("('{}')", kind.table_name())).collect::<Vec<_>>().join(",");
         let mut statement = db.prepare_cached(&format!(
-            "SELECT owner_kind,owner_id,text FROM search_texts WHERE owner_kind IN ({names})"
+            "SELECT owner_kind,owner_id,text
+             FROM (VALUES {requested}) AS requested CROSS JOIN search_texts
+             WHERE owner_kind = requested.column1"
         ))?;
         let mut rows = statement.query([])?;
         while let Some(row) = rows.next()? {
