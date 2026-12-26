@@ -67,30 +67,39 @@ async fn races(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> R
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The race with its child collections", body = crate::routes::v1::response_schemas::RacesDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No race has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn race_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut race = json_row(db, &format!("SELECT {RACE_COLUMNS} FROM races WHERE id = ?1"), [id])?;
-            convert_to_booleans(&mut race, RACE_FLAG_COLUMNS);
-            race["ability_modifiers"] = Value::Array(json_rows(
+    state.read_db(move |db| crate::db::detail(db, id, race_records).map(Json)).await
+}
+
+pub(crate) fn race_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut race = json_row(db, &format!("SELECT {RACE_COLUMNS} FROM races WHERE id = ?1"), [id])?;
+        convert_to_booleans(&mut race, RACE_FLAG_COLUMNS);
+        race["ability_modifiers"] = Value::Array(json_rows(
                 db,
                 "SELECT s.name AS stat, m.modifier FROM race_ability_modifiers m JOIN effects s ON s.id = m.stat_id WHERE m.race_id = ?1 ORDER BY m.sort_order",
                 [id],
             )?);
-            race["granted_feats"] = Value::Array(json_rows(
+        race["granted_feats"] = Value::Array(json_rows(
                 db,
                 "SELECT g.feat_name AS name, g.feat_id, f.slug AS feat_slug FROM race_granted_feats g LEFT JOIN feats f ON f.id = g.feat_id WHERE g.race_id = ?1 ORDER BY g.sort_order",
                 [id],
             )?);
-            race["feats"] = Value::Array(json_rows(
+        race["feats"] = Value::Array(json_rows(
                 db,
                 "SELECT id, name, description, icon, acquire, max_times_acquire FROM feats WHERE source_kind = 'race' AND source_id = ?1 ORDER BY name, slug",
                 [id],
             )?);
-            race["feat_slots"] = Value::Array(json_rows(db, "SELECT level, feat_type, update_list FROM race_feat_slots WHERE race_id = ?1 ORDER BY level", [id])?);
-            race["auto_buy_skills"] = Value::Array(
-                json_rows(db, "SELECT skill FROM race_auto_buy_skills WHERE race_id = ?1 ORDER BY skill", [id])?.into_iter().map(|row| row["skill"].clone()).collect(),
-            );
-            Ok(Json(race))
-        })
-        .await
+        race["feat_slots"] = Value::Array(json_rows(
+            db,
+            "SELECT level, feat_type, update_list FROM race_feat_slots WHERE race_id = ?1 ORDER BY level",
+            [id],
+        )?);
+        race["auto_buy_skills"] = Value::Array(
+            json_rows(db, "SELECT skill FROM race_auto_buy_skills WHERE race_id = ?1 ORDER BY skill", [id])?
+                .into_iter()
+                .map(|row| row["skill"].clone())
+                .collect(),
+        );
+        Ok(race)
+    })
 }

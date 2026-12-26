@@ -79,49 +79,52 @@ async fn classes(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The class with its child collections", body = crate::routes::v1::response_schemas::ClassesDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No class has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn class_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut class = json_row(db, &format!("SELECT {CLASS_COLUMNS} FROM {CLASS_TABLES} WHERE classes.id = ?1"), [id])?;
-            convert_to_booleans(&mut class, &["not_heroic"]);
-            let skills_in = |skill_table: &str| -> Result<Vec<Value>, ApiError> {
-                Ok(json_rows(db, &format!("SELECT skill FROM {skill_table} WHERE class_id = ?1 ORDER BY skill"), [id])?
-                    .into_iter()
-                    .map(|row| row["skill"].clone())
-                    .collect())
-            };
-            class["class_skills"] = Value::Array(skills_in("class_skills")?);
-            class["auto_buy_skills"] = Value::Array(skills_in("class_auto_buy_skills")?);
+    state.read_db(move |db| crate::db::detail(db, id, class_records).map(Json)).await
+}
 
-            let mut spell_slots_by_class_level: Map<String, Value> = Map::new();
-            for row in json_rows(db, "SELECT class_level, spell_level, slots FROM class_spell_slots WHERE class_id = ?1 ORDER BY class_level, spell_level", [id])? {
+pub(crate) fn class_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut class =
+            json_row(db, &format!("SELECT {CLASS_COLUMNS} FROM {CLASS_TABLES} WHERE classes.id = ?1"), [id])?;
+        convert_to_booleans(&mut class, &["not_heroic"]);
+        let skills_in = |skill_table: &str| -> Result<Vec<Value>, ApiError> {
+            Ok(json_rows(db, &format!("SELECT skill FROM {skill_table} WHERE class_id = ?1 ORDER BY skill"), [id])?
+                .into_iter()
+                .map(|row| row["skill"].clone())
+                .collect())
+        };
+        class["class_skills"] = Value::Array(skills_in("class_skills")?);
+        class["auto_buy_skills"] = Value::Array(skills_in("class_auto_buy_skills")?);
+
+        let mut spell_slots_by_class_level: Map<String, Value> = Map::new();
+        for row in json_rows(db, "SELECT class_level, spell_level, slots FROM class_spell_slots WHERE class_id = ?1 ORDER BY class_level, spell_level", [id])? {
                 let class_level = row["class_level"].as_i64().unwrap_or(0).to_string();
                 let slots_at_level = spell_slots_by_class_level.entry(class_level).or_insert_with(|| Value::Array(Vec::new()));
                 if let Value::Array(slot_counts) = slots_at_level {
                     slot_counts.push(row["slots"].clone());
                 }
             }
-            class["spell_slots"] = Value::Object(spell_slots_by_class_level);
-            class["spells"] = Value::Array(json_rows(
+        class["spell_slots"] = Value::Object(spell_slots_by_class_level);
+        class["spells"] = Value::Array(json_rows(
                 db,
                 "SELECT class_spells.spell_name AS name, class_spells.spell_level, class_spells.cost, class_spells.max_caster_level, class_spells.spell_id, spells.slug AS spell_slug FROM class_spells LEFT JOIN spells ON spells.id = class_spells.spell_id WHERE class_id = ?1 ORDER BY spell_level, spell_name",
                 [id],
             )?);
-            let mut feat_slots = json_rows(db, "SELECT level, feat_type, auto_populate, singular, update_list FROM class_feat_slots WHERE class_id = ?1 ORDER BY level, sort_order", [id])?;
-            for feat_slot in &mut feat_slots {
-                convert_to_booleans(feat_slot, &["auto_populate", "singular"]);
-            }
-            class["feat_slots"] = Value::Array(feat_slots);
-            class["automatic_feats"] = Value::Array(json_rows(
+        let mut feat_slots = json_rows(db, "SELECT level, feat_type, auto_populate, singular, update_list FROM class_feat_slots WHERE class_id = ?1 ORDER BY level, sort_order", [id])?;
+        for feat_slot in &mut feat_slots {
+            convert_to_booleans(feat_slot, &["auto_populate", "singular"]);
+        }
+        class["feat_slots"] = Value::Array(feat_slots);
+        class["automatic_feats"] = Value::Array(json_rows(
                 db,
                 "SELECT level, feat_name AS name, feat_id, feats.slug AS feat_slug FROM class_auto_feats LEFT JOIN feats ON feats.id = class_auto_feats.feat_id WHERE class_id = ?1 ORDER BY level, feat_name",
                 [id],
             )?);
-            class["feats"] = Value::Array(json_rows(
+        class["feats"] = Value::Array(json_rows(
                 db,
                 "SELECT id, name, description, icon, acquire, max_times_acquire FROM feats WHERE source_kind = 'class' AND source_id = ?1 ORDER BY name, description, slug",
                 [id],
             )?);
-            Ok(Json(class))
-        })
-        .await
+        Ok(class)
+    })
 }

@@ -1,7 +1,7 @@
 use super::vocabularies::VocabularySource;
 use crate::db::{
-    convert_to_booleans, effects_via, json_row, json_rows, modifiers_for, notes_for_owners, paged_rows,
-    paged_rows_with_filter, paged_table_json, TableListSource, WhereClause,
+    attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
+    paged_rows, paged_rows_with_filter, paged_table_json, sql_integer_list, TableListSource, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -102,11 +102,14 @@ async fn sets(
                 SETS_SORT_FIELDS,
                 where_clause,
             )?;
-            for set in &mut page.rows {
-                if full_view {
-                    let id = set["id"].as_i64().ok_or_else(|| anyhow::anyhow!("listed set has no numeric id"))?;
-                    *set = set_record(db, id)?;
-                } else {
+            if full_view {
+                let ids = page.rows.iter().map(|set| set["id"].as_i64().unwrap()).collect::<Vec<_>>();
+                let mut records = set_records(db, &ids)?;
+                for (id, set) in ids.into_iter().zip(&mut page.rows) {
+                    *set = records.remove(&id).ok_or(ApiError::NotFound)?;
+                }
+            } else {
+                for set in &mut page.rows {
                     convert_to_booleans(set, &["is_filigree_set"]);
                 }
             }
@@ -124,57 +127,64 @@ async fn sets(
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The set with its child collections", body = crate::routes::v1::response_schemas::SetsDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No set has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn set_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state.read_db(move |db| Ok(Json(set_record(db, id)?))).await
+    state.read_db(move |db| crate::db::detail(db, id, set_records).map(Json)).await
 }
 
-fn set_record(db: &rusqlite::Connection, id: i64) -> Result<Value, ApiError> {
-    let mut set = json_row(db, "SELECT id, name, icon, is_filigree_set FROM set_bonuses WHERE id = ?1", [id])?;
-    set["notes"] = Value::Array(notes_for_owners(db, "set_bonuses", &[id])?.remove(&id).unwrap_or_default());
-    convert_to_booleans(&mut set, &["is_filigree_set"]);
-    let mut tiers = json_rows(
+pub(crate) fn set_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    let mut sets = crate::db::Records::new();
+    for mut set in json_rows(
         db,
-        "SELECT id, equipped_count FROM set_bonus_tiers WHERE set_id = ?1 ORDER BY equipped_count",
-        [id],
+        &format!("SELECT id,name,icon,is_filigree_set FROM set_bonuses WHERE id IN ({})", sql_integer_list(ids)),
+        [],
+    )? {
+        convert_to_booleans(&mut set, &["is_filigree_set"]);
+        sets.insert(set["id"].as_i64().unwrap(), set);
+    }
+    attach_rows(&mut sets, "notes", notes_for_owners(db, "set_bonuses", ids)?);
+    let mut tiers = grouped_rows(
+        db,
+        ids,
+        "SELECT set_id AS owner_id,id,equipped_count
+         FROM set_bonus_tiers WHERE set_id IN ({ids}) ORDER BY set_id,equipped_count",
     )?;
-    let mut effects_by_tier = effects_via(
+    let tier_ids = tiers.values().flatten().map(|tier| tier["id"].as_i64().unwrap()).collect::<Vec<_>>();
+    let mut effects = effects_via(
         db,
         "set_bonus_tier_effects",
         "tier_id",
-        "j.tier_id IN (SELECT id FROM set_bonus_tiers WHERE set_id = ?1)",
-        [id],
+        &format!("j.tier_id IN ({})", sql_integer_list(&tier_ids)),
+        [],
     )?;
-    for tier in &mut tiers {
-        let tier_id = tier["id"].as_i64().unwrap_or(0);
-        tier["effects"] = Value::Array(effects_by_tier.remove(&tier_id).unwrap_or_default());
-        tier["modifiers"] = Value::Array(modifiers_for(db, "set_bonus_tier", tier_id)?);
-        tier.as_object_mut().expect("set tier").remove("id");
+    let mut modifiers = modifiers_for_owners(db, "set_bonus_tier", &tier_ids)?;
+    for tier in tiers.values_mut().flatten() {
+        let id = tier.as_object_mut().unwrap().remove("id").unwrap().as_i64().unwrap();
+        tier["effects"] = Value::Array(effects.remove(&id).unwrap_or_default());
+        tier["modifiers"] = Value::Array(modifiers.remove(&id).unwrap_or_default());
     }
-    set["tiers"] = Value::Array(tiers);
-    set["items"] = Value::Array(json_rows(
-        db,
-        "SELECT i.id, i.name, es.name AS slot, i.minimum_level
-           FROM set_bonus_items sbi JOIN items i ON i.id = sbi.item_id
-           JOIN equipment_slots es ON es.id = i.slot_id WHERE sbi.set_id = ?1 ORDER BY i.name",
-        [id],
-    )?);
-    set["augments"] = Value::Array(json_rows(
-        db,
-        "SELECT a.id, a.name, a.min_level FROM set_bonus_augments sba JOIN augments a ON a.id = sba.augment_id
-          WHERE sba.set_id = ?1 ORDER BY a.name, a.id",
-        [id],
-    )?);
-    set["filigrees"] = Value::Array(filigrees_matching_set(db, Some(id))?);
-    Ok(set)
-}
-
-fn filigrees_matching_set(db: &rusqlite::Connection, set_id: Option<i64>) -> Result<Vec<Value>, ApiError> {
-    let sql = format!("{FILIGREE_SELECT} WHERE (?1 IS NULL OR f.set_id = ?1) ORDER BY f.name");
-    let mut filigrees = json_rows(db, &sql, [set_id])?;
-    for filigree in &mut filigrees {
-        let filigree_id = filigree["id"].as_i64().unwrap_or(0);
-        filigree["modifiers"] = Value::Array(modifiers_for(db, "filigree", filigree_id)?);
+    attach_rows(&mut sets, "tiers", tiers);
+    attach_rows(
+        &mut sets,
+        "items",
+        grouped_rows(
+            db,
+            ids,
+            "SELECT sbi.set_id AS owner_id,i.id,i.name,es.name AS slot,i.minimum_level
+         FROM set_bonus_items sbi JOIN items i ON i.id=sbi.item_id
+         JOIN equipment_slots es ON es.id=i.slot_id WHERE sbi.set_id IN ({ids}) ORDER BY sbi.set_id,i.name",
+        )?,
+    );
+    attach_rows(&mut sets,"augments",grouped_rows(db,ids,
+        "SELECT sba.set_id AS owner_id,a.id,a.name,a.min_level FROM set_bonus_augments sba JOIN augments a ON a.id=sba.augment_id
+         WHERE sba.set_id IN ({ids}) ORDER BY sba.set_id,a.name,a.id")?);
+    let mut filigrees =
+        json_rows(db, &format!("{FILIGREE_SELECT} WHERE f.set_id IN ({}) ORDER BY f.name", sql_integer_list(ids)), [])?;
+    crate::db::attach_modifiers(db, "filigree", &mut filigrees)?;
+    let mut pieces = std::collections::BTreeMap::<i64, Vec<Value>>::new();
+    for piece in filigrees {
+        pieces.entry(piece["set_id"].as_i64().unwrap()).or_default().push(piece);
     }
-    Ok(filigrees)
+    attach_rows(&mut sets, "filigrees", pieces);
+    Ok(sets)
 }
 
 const FILIGREES_SORT_FIELDS: &[(&str, &str)] = &[
@@ -208,10 +218,7 @@ async fn filigrees(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) 
         .read_db(move |db| {
             let mut page =
                 paged_rows(db, FILIGREE_SELECT, &query, "listed.name", "listed.name", FILIGREES_SORT_FIELDS)?;
-            for filigree in &mut page.rows {
-                let filigree_id = filigree["id"].as_i64().unwrap_or(0);
-                filigree["modifiers"] = Value::Array(modifiers_for(db, "filigree", filigree_id)?);
-            }
+            crate::db::attach_modifiers(db, "filigree", &mut page.rows)?;
             Ok(Json(page.into_json("filigrees")))
         })
         .await

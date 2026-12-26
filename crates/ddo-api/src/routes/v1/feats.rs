@@ -139,36 +139,38 @@ fn feat_group_names(db: &rusqlite::Connection, feat_id: i64) -> Result<Vec<Value
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The feat with its child collections", body = crate::routes::v1::response_schemas::FeatsDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No feat has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn feat_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut feat = json_row(db, &format!("SELECT {FEAT_COLUMNS} FROM {FEAT_TABLES} WHERE f.id = ?1"), [id])?;
-            feat["notes"] = Value::Array(notes_for_owners(db, "feats", &[id])?.remove(&id).unwrap_or_default());
-            convert_to_booleans(&mut feat, &["auto_acquire_ignores_requirements"]);
-            feat["groups"] = Value::Array(feat_group_names(db, id)?);
-            feat["requirements"] = Value::Array(requirements_for(db, "feat", id)?);
-            feat["auto_acquire_requirements"] = Value::Array(requirements_for(db, "feat_auto_acquire", id)?);
-            let mut conditional_groups =
-                json_rows(db, "SELECT id, groups FROM feat_conditional_groups WHERE feat_id = ?1", [id])?;
-            for conditional_group in &mut conditional_groups {
-                let conditional_group_id = conditional_group["id"].as_i64().unwrap_or(0);
-                conditional_group["requirements"] =
-                    Value::Array(requirements_for(db, "feat_conditional_group", conditional_group_id)?);
-                conditional_group.as_object_mut().expect("conditional group").remove("id");
-            }
-            feat["conditional_groups"] = Value::Array(conditional_groups);
-            feat["sub_items"] = Value::Array(json_rows(
-                db,
-                "SELECT name, icon, description FROM feat_sub_items WHERE feat_id = ?1 ORDER BY sort_order",
-                [id],
-            )?);
-            feat["stances"] = Value::Array(stances_for(db, "feat", id)?);
-            feat["dcs"] = Value::Array(dcs_for(db, "feat", id)?);
-            feat["attack"] = attack_for(db, "feat", id)?;
-            feat["this_attack_modifiers"] = Value::Array(modifiers_for(db, "feat_this_attack", id)?);
-            feat["follow_on_modifiers"] = Value::Array(modifiers_for(db, "feat_follow_on", id)?);
-            feat["bonuses"] = Value::Array(bonuses_via(db, "feat_effects", "feat_id", id)?);
-            feat["modifiers"] = Value::Array(modifiers_for(db, "feat", id)?);
-            Ok(Json(feat))
-        })
-        .await
+    state.read_db(move |db| crate::db::detail(db, id, feat_records).map(Json)).await
+}
+
+pub(crate) fn feat_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut feat = json_row(db, &format!("SELECT {FEAT_COLUMNS} FROM {FEAT_TABLES} WHERE f.id = ?1"), [id])?;
+        feat["notes"] = Value::Array(notes_for_owners(db, "feats", &[id])?.remove(&id).unwrap_or_default());
+        convert_to_booleans(&mut feat, &["auto_acquire_ignores_requirements"]);
+        feat["groups"] = Value::Array(feat_group_names(db, id)?);
+        feat["requirements"] = Value::Array(requirements_for(db, "feat", id)?);
+        feat["auto_acquire_requirements"] = Value::Array(requirements_for(db, "feat_auto_acquire", id)?);
+        let mut conditional_groups =
+            json_rows(db, "SELECT id, groups FROM feat_conditional_groups WHERE feat_id = ?1", [id])?;
+        for conditional_group in &mut conditional_groups {
+            let conditional_group_id = conditional_group["id"].as_i64().unwrap_or(0);
+            conditional_group["requirements"] =
+                Value::Array(requirements_for(db, "feat_conditional_group", conditional_group_id)?);
+            conditional_group.as_object_mut().expect("conditional group").remove("id");
+        }
+        feat["conditional_groups"] = Value::Array(conditional_groups);
+        feat["sub_items"] = Value::Array(json_rows(
+            db,
+            "SELECT name, icon, description FROM feat_sub_items WHERE feat_id = ?1 ORDER BY sort_order",
+            [id],
+        )?);
+        feat["stances"] = Value::Array(stances_for(db, "feat", id)?);
+        feat["dcs"] = Value::Array(dcs_for(db, "feat", id)?);
+        feat["attack"] = attack_for(db, "feat", id)?;
+        feat["this_attack_modifiers"] = Value::Array(modifiers_for(db, "feat_this_attack", id)?);
+        feat["follow_on_modifiers"] = Value::Array(modifiers_for(db, "feat_follow_on", id)?);
+        feat["bonuses"] = Value::Array(bonuses_via(db, "feat_effects", "feat_id", id)?);
+        feat["modifiers"] = Value::Array(modifiers_for(db, "feat", id)?);
+        Ok(feat)
+    })
 }

@@ -1,10 +1,10 @@
 use super::crafting::crafting_recipes_yielding_many;
 use super::items::matching::{declare_choice_filters, ItemMatches};
 use super::items::slot_choices::{augment_socket_choices, choice_tie_order, slot_ids_for_labels, ChoiceKind};
-use super::quests::{adventure_packs_dropping_via, quests_dropping_via, sources_via};
+use super::quests::{adventure_packs_dropping_via_many, quests_dropping_via_many, sources_via_many};
 use super::vocabularies::VocabularySource;
 use crate::db::{
-    convert_to_booleans, effects_via, grouped_rows, json_row, json_rows, modifiers_for, notes_for_owners,
+    attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
     sockets_by_id, sql_integer_list, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
@@ -192,16 +192,21 @@ pub(super) fn augment_page(
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The augment with its child collections", body = crate::routes::v1::response_schemas::AugmentsDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No augment has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn augment_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut augment = json_row(db, &format!("SELECT {AUGMENT_COLUMNS} FROM augments a WHERE a.id = ?1"), [id])?;
-            attach_augment_collections(db, std::slice::from_mut(&mut augment))?;
-            augment["notes"] = Value::Array(notes_for_owners(db, "augments", &[id])?.remove(&id).unwrap_or_default());
-            augment["quests"] = Value::Array(quests_dropping_via(db, "augment_id", id)?);
-            augment["adventure_packs"] = Value::Array(adventure_packs_dropping_via(db, "augment_id", id)?);
-            augment["sources"] = Value::Array(sources_via(db, "augment_id", id)?);
-            augment["modifiers"] = Value::Array(modifiers_for(db, "augment", id)?);
-            Ok(Json(augment))
-        })
-        .await
+    state.read_db(move |db| crate::db::detail(db, id, augment_records).map(Json)).await
+}
+
+pub(crate) fn augment_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    let mut augments = json_rows(
+        db,
+        &format!("SELECT {AUGMENT_COLUMNS} FROM augments a WHERE a.id IN ({})", sql_integer_list(ids)),
+        [],
+    )?;
+    attach_augment_collections(db, &mut augments)?;
+    let mut records = augments.into_iter().map(|augment| (augment["id"].as_i64().unwrap(), augment)).collect();
+    attach_rows(&mut records, "notes", notes_for_owners(db, "augments", ids)?);
+    attach_rows(&mut records, "quests", quests_dropping_via_many(db, "augment_id", ids)?);
+    attach_rows(&mut records, "adventure_packs", adventure_packs_dropping_via_many(db, "augment_id", ids)?);
+    attach_rows(&mut records, "sources", sources_via_many(db, "augment_id", ids)?);
+    attach_rows(&mut records, "modifiers", modifiers_for_owners(db, "augment", ids)?);
+    Ok(records)
 }
