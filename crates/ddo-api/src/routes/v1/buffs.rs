@@ -1,4 +1,4 @@
-use crate::db::{modifiers_for, paged_rows};
+use crate::db::{attach_modifiers, paged_rows};
 use crate::error::ApiError;
 use crate::query::{declare_list_parameters, ApiQuery, ListQuery};
 use crate::state::AppState;
@@ -23,10 +23,7 @@ fn buffs_with_modifiers(
     modifier_source: ModifierSource,
 ) -> Result<Json<Value>, ApiError> {
     let mut page = paged_rows(db, select_sql, query, "listed.name", default_order, sortable_fields)?;
-    for buff in &mut page.rows {
-        let buff_id = buff["id"].as_i64().unwrap_or(0);
-        buff["modifiers"] = Value::Array(modifiers_for(db, modifier_source.as_str(), buff_id)?);
-    }
+    attach_modifiers(db, modifier_source.as_str(), &mut page.rows)?;
     Ok(Json(page.into_json(rows_key)))
 }
 

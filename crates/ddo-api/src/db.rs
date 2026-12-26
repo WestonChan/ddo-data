@@ -13,6 +13,26 @@ use std::collections::{BTreeMap, HashMap};
 mod word_search;
 pub(crate) use word_search::SearchText;
 
+pub(crate) type Records = BTreeMap<i64, Value>;
+
+pub(crate) fn detail(
+    db: &Connection,
+    id: i64,
+    records: impl FnOnce(&Connection, &[i64]) -> Result<Records, ApiError>,
+) -> Result<Value, ApiError> {
+    records(db, &[id])?.remove(&id).ok_or(ApiError::NotFound)
+}
+
+pub(crate) fn records_by_id(ids: &[i64], record: impl Fn(i64) -> Result<Value, ApiError>) -> Result<Records, ApiError> {
+    ids.iter().map(|&id| Ok((id, record(id)?))).collect()
+}
+
+pub(crate) fn attach_rows(records: &mut Records, name: &str, mut rows: BTreeMap<i64, Vec<Value>>) {
+    for (id, record) in records {
+        record[name] = Value::Array(rows.remove(id).unwrap_or_default());
+    }
+}
+
 pub(crate) fn json_rows<P: Params>(db: &Connection, sql: &str, params: P) -> Result<Vec<Value>, ApiError> {
     let mut statement = db.prepare_cached(sql)?;
     let column_names: Vec<String> = statement.column_names().into_iter().map(str::to_string).collect();
@@ -319,6 +339,15 @@ pub(crate) fn modifiers_for(db: &Connection, source_kind: &str, source_id: i64) 
     Ok(modifiers_for_owners(db, source_kind, &[source_id])?.remove(&source_id).unwrap_or_default())
 }
 
+pub(crate) fn attach_modifiers(db: &Connection, source_kind: &str, owners: &mut [Value]) -> Result<(), ApiError> {
+    let ids = owners.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
+    let mut modifiers = modifiers_for_owners(db, source_kind, &ids)?;
+    for (id, owner) in ids.into_iter().zip(owners) {
+        owner["modifiers"] = Value::Array(modifiers.remove(&id).unwrap_or_default());
+    }
+    Ok(())
+}
+
 pub(crate) fn modifiers_for_owners(
     db: &Connection,
     source_kind: &str,
@@ -377,8 +406,8 @@ pub(crate) fn stances_for(db: &Connection, owner_kind: &str, owner_id: i64) -> R
         &format!("SELECT {STANCE_COLUMNS} FROM stances {} ORDER BY sort_order", where_clause.to_sql()),
         where_clause.params(),
     )?;
+    attach_stance_children(db, &mut stances)?;
     for stance in &mut stances {
-        attach_stance_children(db, stance)?;
         let fields = stance.as_object_mut().expect("stance row");
         fields.remove("id");
         fields.remove("slug");
@@ -402,17 +431,23 @@ pub(crate) fn paged_stances_for(
         tie_order: None,
     };
     let mut page = list.page(db, query, stance_filter(owner_kind, owner_id))?;
-    for stance in &mut page.rows {
-        attach_stance_children(db, stance)?;
-    }
+    attach_stance_children(db, &mut page.rows)?;
     Ok(page)
 }
 
-fn attach_stance_children(db: &Connection, stance: &mut Value) -> Result<(), ApiError> {
-    convert_to_booleans(stance, &["auto_controlled"]);
-    let stance_id = stance["id"].as_i64().unwrap_or(0);
-    stance["requirements"] = Value::Array(requirements_for(db, "stance", stance_id)?);
-    stance["modifiers"] = Value::Array(modifiers_for(db, "stance", stance_id)?);
+fn attach_stance_children(db: &Connection, stances: &mut [Value]) -> Result<(), ApiError> {
+    let ids = stances.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
+    let mut requirements = grouped_rows(
+        db,
+        &ids,
+        "SELECT owner_id,group_kind,group_index,req_type,items,value FROM requirements
+        WHERE owner_kind='stance' AND owner_id IN ({ids}) ORDER BY owner_id,group_index,sort_order",
+    )?;
+    attach_modifiers(db, "stance", stances)?;
+    for (id, stance) in ids.into_iter().zip(stances) {
+        convert_to_booleans(stance, &["auto_controlled"]);
+        stance["requirements"] = Value::Array(requirements.remove(&id).unwrap_or_default());
+    }
     Ok(())
 }
 
