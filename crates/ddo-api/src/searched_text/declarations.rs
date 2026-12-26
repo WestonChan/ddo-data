@@ -728,11 +728,15 @@ const fn dc_fields(section: Section) -> [Entry; 3] {
     ]
 }
 const fn attack_fields(section: Section) -> [Entry; 4] {
+    let (cooldown, duration) = match section {
+        Members => (Omit(AboutAnotherThing), Omit(AboutAnotherThing)),
+        _ => (Figure("cooldown seconds"), Figure("duration seconds")),
+    };
     [
         (&["name", "description"], Text(section)),
         (&["icon"], Omit(Address)),
-        (&["cooldown_seconds"], Figure("cooldown seconds")),
-        (&["duration_seconds"], Figure("duration seconds")),
+        (&["cooldown_seconds"], cooldown),
+        (&["duration_seconds"], duration),
     ]
 }
 const FEAT: Fields = &[
