@@ -586,7 +586,8 @@ fn an_enhancement_bonus_line_adds_to_no_stat_total() {
     let db = read_only_authored_database();
     let (link_count, bonus_count): (i64, i64) = db
         .query_row(
-            "SELECT (SELECT COUNT(*) FROM augment_effects WHERE effect_id = effect.id),
+            "SELECT (SELECT COUNT(*) FROM augment_effects WHERE effect_id = effect.id)
+                      + (SELECT COUNT(*) FROM socket_option_effects WHERE effect_id = effect.id),
                     (SELECT COUNT(*) FROM owner_bonuses WHERE via_effect_id = effect.id OR stat_id = effect.id)
                FROM effects effect WHERE effect.name = 'Enhancement Bonus'",
             [],
@@ -595,6 +596,137 @@ fn an_enhancement_bonus_line_adds_to_no_stat_total() {
         .unwrap();
     assert!(link_count > 0);
     assert_eq!(bonus_count, 0);
+}
+
+fn choices_counting_an_enhancement_bonus_as_armor_class(db: &Connection) -> Vec<String> {
+    db.prepare(
+        "WITH choices AS (
+             SELECT 'augment' AS owner_kind, id, slug AS choice, name || char(10) || COALESCE(description, '') AS text
+               FROM augments
+             UNION ALL
+             SELECT 'socket_option', option.id, options.slug, option.name || char(10) || COALESCE(option.description, '')
+               FROM socket_options option JOIN socket_option_sets options ON options.id = option.set_id
+         )
+         SELECT choices.choice FROM owner_bonuses granted JOIN choices
+             ON choices.owner_kind = granted.owner_kind AND choices.id = granted.owner_id
+           JOIN effects stat ON stat.id = granted.stat_id JOIN bonus_types bonus_type ON bonus_type.id = granted.bonus_type_id
+          WHERE stat.name = 'Armor Class' AND bonus_type.name = 'Enhancement' AND choices.text LIKE '%enhancement bonus%'
+          ORDER BY choices.choice",
+    )
+    .unwrap()
+    .query_map([], |row| row.get(0))
+    .unwrap()
+    .collect::<rusqlite::Result<_>>()
+    .unwrap()
+}
+
+#[test]
+fn no_choice_counts_its_enhancement_bonus_as_armor_class() {
+    assert_eq!(
+        choices_counting_an_enhancement_bonus_as_armor_class(&read_only_authored_database()),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn an_armor_or_shield_choice_gives_its_enhancement_bonus() {
+    assert_choice_lines(&[
+        (
+            "upgrade-tier-2-crystal-cove-duelists-leathers-legacy-level-16",
+            &[("Enhancement Bonus", Some("Enhancement"), Some(5))],
+        ),
+        (
+            "upgrade-tier-2-vaults-of-the-artificers-mournlode-breastplate-level-12",
+            &[
+                ("Enhancement Bonus", Some("Enhancement"), Some(4)),
+                ("Protection", Some("Deflection"), Some(6)),
+                ("Resistance", Some("Resistance"), Some(6)),
+            ],
+        ),
+        (
+            "crafting-attuned-by-heroism-tier-1-stormreaver-madstone-aegis",
+            &[("Shield Bonus", Some("Shield"), Some(21)), ("Enhancement Bonus", Some("Enhancement"), Some(8))],
+        ),
+        ("cannith-armor-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
+        ("cannith-shield-enhancement", &[("Enhancement Bonus", Some("Enhancement"), Some(15))]),
+    ]);
+}
+
+fn enhancement_bonus_headings(text: &str) -> impl Iterator<Item = i64> + '_ {
+    text.lines().filter_map(|line| {
+        let (heading, _) = line.split_once(':')?;
+        heading.trim().strip_prefix('+')?.strip_suffix(" Enhancement Bonus")?.parse().ok()
+    })
+}
+
+fn choices_whose_printed_enhancement_bonus_is_no_readable_amount(db: &Connection) -> (usize, Vec<String>) {
+    let mut printed_amounts = BTreeSet::<(String, i64)>::new();
+    for row in db
+        .prepare(
+            "SELECT 'augment ' || augment.slug, COALESCE(augment.description, '') || char(10)
+                    || COALESCE(augment.effect_description, ''), NULL FROM augments augment
+             UNION ALL
+             SELECT 'socket option ' || options.slug || ' / ' || option.name, COALESCE(option.description, ''),
+                    (SELECT modifier.amounts ->> '$[0]' FROM modifiers modifier
+                      WHERE modifier.source_kind = 'socket_option' AND modifier.source_id = option.id
+                        AND modifier.effect_type = 'Weapon_Enchantment')
+               FROM socket_options option JOIN socket_option_sets options ON options.id = option.set_id",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .unwrap()
+    {
+        let (choice, text, raw_amount): (String, String, Option<i64>) = row.unwrap();
+        printed_amounts
+            .extend(enhancement_bonus_headings(&text).chain(raw_amount).map(|amount| (choice.clone(), amount)));
+    }
+    let served_amounts = db
+        .prepare(
+            "WITH links AS (
+                 SELECT 'augment ' || augment.slug AS choice, link.effect_id, link.bonus_type_id, link.value
+                   FROM augment_effects link JOIN augments augment ON augment.id = link.augment_id
+                 UNION ALL
+                 SELECT 'socket option ' || options.slug || ' / ' || option.name, link.effect_id, link.bonus_type_id,
+                        link.value
+                   FROM socket_option_effects link JOIN socket_options option ON option.id = link.option_id
+                   JOIN socket_option_sets options ON options.id = option.set_id
+             )
+             SELECT link.choice, link.value FROM links link JOIN effects effect ON effect.id = link.effect_id
+               JOIN bonus_types bonus_type ON bonus_type.id = link.bonus_type_id
+              WHERE effect.name = 'Enhancement Bonus' AND bonus_type.name = 'Enhancement'
+                AND link.value IS NOT NULL",
+        )
+        .unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<BTreeSet<(String, i64)>>>()
+        .unwrap();
+    let unreadable_amounts = printed_amounts
+        .difference(&served_amounts)
+        .map(|(choice, amount)| format!("{choice}: prints +{amount} Enhancement Bonus, but serves no such amount"))
+        .collect();
+    (printed_amounts.len(), unreadable_amounts)
+}
+
+#[test]
+fn every_choice_that_prints_an_enhancement_bonus_serves_its_amount() {
+    let (printed_amount_count, unreadable_amounts) =
+        choices_whose_printed_enhancement_bonus_is_no_readable_amount(&read_only_authored_database());
+    assert!(printed_amount_count > 0);
+    assert!(unreadable_amounts.is_empty(), "{} amounts:\n{}", unreadable_amounts.len(), unreadable_amounts.join("\n"));
+
+    let (_folder, db) = writable_authored_database();
+    db.execute_batch(
+        "UPDATE socket_option_effects SET value = NULL
+          WHERE effect_id = (SELECT id FROM effects WHERE name = 'Enhancement Bonus') AND option_id IN (
+                SELECT option.id FROM socket_options option JOIN socket_option_sets options ON options.id = option.set_id
+                 WHERE options.slug = 'upgrade-tier-2-crystal-cove-duelists-leathers-legacy-level-16');",
+    )
+    .unwrap();
+    assert_eq!(
+        choices_whose_printed_enhancement_bonus_is_no_readable_amount(&db).1,
+        ["socket option upgrade-tier-2-crystal-cove-duelists-leathers-legacy-level-16 / +5 Enhancement Bonus: prints +5 Enhancement Bonus, but serves no such amount"]
+    );
 }
 
 #[test]
