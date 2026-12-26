@@ -1822,6 +1822,47 @@ fn socket_option_name_corrections_keep_the_set_identity() {
 }
 
 #[test]
+fn options_of_two_sets_can_be_corrected_to_one_name() {
+    let source = fixture::xml_source();
+    fixture::write_spyglass_options(source.path());
+    let renames = [
+        (
+            "upgrade-tier-2-epic-treasure-hunters-spyglass-legacy-level-20",
+            "Spot +20, Search +20, Insightful Intelligence +2",
+        ),
+        (
+            "upgrade-tier-3-epic-treasure-hunters-spyglass-legacy-level-20",
+            "Enhanced Use Magic Device +3 and a Green Augment Slot",
+        ),
+    ]
+    .map(|(set_slug, his_name)| {
+        let mut rename =
+            fixture::spyglass_option_correction("description", serde_json::json!(""), CorrectionValue::Text("".into()));
+        let correction = &mut rename.0[0];
+        correction.kind = ddo_model::enums::CorrectionKind::SocketOption;
+        correction.name = set_slug.into();
+        correction.stat = None;
+        correction.bonus_type = None;
+        correction.field = "name".into();
+        correction.from = CorrectionValue::Text(his_name.into());
+        correction.to = CorrectionValue::Text("Reviewed Choice".into());
+        correction.option = Some("Reviewed Choice".into());
+        rename
+    });
+    let (db, report) = built_db_from_index(
+        fixture::grouping_cases(),
+        source.path(),
+        &[("tier-2.toml", &renames[0]), ("tier-3.toml", &renames[1])],
+    )
+    .unwrap();
+    assert_eq!(report.correction_stale_count, 0, "{report:?}");
+    let renamed_options: i64 = db
+        .query_row("SELECT COUNT(*) FROM socket_options WHERE name = 'Reviewed Choice'", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(renamed_options, 2);
+}
+
+#[test]
 fn a_set_correction_names_the_missing_option_and_nearest_choices() {
     let root = tempfile::tempdir().unwrap();
     ddo_etl::tree::export_database(&fixture::database(|_| {}), root.path()).unwrap();

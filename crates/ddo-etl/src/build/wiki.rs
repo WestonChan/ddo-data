@@ -11,7 +11,7 @@ use crate::wiki::{
     WikiOverrides, WikiQuest,
 };
 use anyhow::{bail, ensure, Context, Result};
-use ddo_model::enums::{CostLineKind, LootType, Provenance};
+use ddo_model::enums::{CorrectionKind, CostLineKind, LootType, Provenance};
 use rusqlite::{params, OptionalExtension, Transaction};
 use std::collections::{HashMap, HashSet};
 
@@ -711,7 +711,11 @@ impl OverlayReferences {
         let renames = corrections
             .entries
             .iter()
-            .filter(|correction| correction.field == "name" && correction.selection.is_none())
+            .filter(|correction| {
+                correction.field == "name"
+                    && correction.selection.is_none()
+                    && correction.kind != CorrectionKind::SocketOption
+            })
             .collect::<Vec<_>>();
         let mut rows_by_table = std::collections::BTreeMap::new();
         for correction in &renames {
