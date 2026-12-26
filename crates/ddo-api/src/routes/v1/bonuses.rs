@@ -1,4 +1,5 @@
 use super::vocabularies::VocabularySource;
+use crate::db::RowSearch;
 use crate::db::{
     effects_via_with_link_order, json_row, json_rows, notes_for_owners, paged_query, paged_table_json, ListPage,
     TableListSource, WhereClause,
@@ -48,7 +49,7 @@ async fn bonus_types(State(state): State<AppState>, ApiQuery(query, _): ApiQuery
         TableListSource {
             select_sql: "SELECT id, name, stacks_with_self FROM bonus_types",
             rows_key: "bonus_types",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.name",
             sortable_fields: BONUS_TYPES_SORT_FIELDS,
             flag_columns: &["stacks_with_self"],

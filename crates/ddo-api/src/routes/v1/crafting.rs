@@ -15,6 +15,7 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use ddo_model::enums::SlotTypeKind;
 use rusqlite::Connection;
 use serde_json::Value;
@@ -378,7 +379,7 @@ async fn crafting_systems(
                 db,
                 ValueVocabulary::CraftingSystems.select_sql(),
                 &query,
-                RowSearch::Name("listed.name"),
+                RowSearch::Card(SearchedKind::CraftingSystem, "listed.id"),
                 ValueVocabulary::CraftingSystems.default_order(),
                 CRAFTING_SYSTEMS_SORT_FIELDS,
                 where_clause,

@@ -4,16 +4,24 @@ use super::{
 };
 use axum::Router;
 use ddo_api::request_paths::NestedCollection;
+use ddo_model::enums::SearchedKind;
 use ddo_model::search_words::{SearchLines, SearchRank, TypedSearch};
 use rusqlite::trace::TraceEventCodes;
 use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const SEARCH_WORD_LIMIT: usize = 20;
 const LISTS_SEARCHING_MORE_THAN_NAMES: &[&str] = &[
+    "/v1/quests",
+    "/v1/quest-chains",
+    "/v1/sagas",
+    "/v1/adventure-packs",
+    "/v1/vendors",
+    "/v1/events",
+    "/v1/crafting-systems",
+    "/v1/socket-option-sets",
     "/v1/effects",
     "/v1/items",
     "/v1/sets",
@@ -395,6 +403,17 @@ async fn choice_search_finds_every_row_granting_a_stat() {
 }
 
 #[tokio::test]
+async fn quests_match_loot_names_after_quest_names_but_never_loot_descriptions() {
+    let router = app(fixture_state());
+    let quests = ServedList::from_path(&router, "/v1/quests", &[]).await;
+    let found = quests.searched(&router, "win", &[]).await;
+    let windmill = found.names().position(|name| name == "The Knight Who Cried Windmill").unwrap();
+    let winter = found.names().position(|name| name == "Combatting Corruption").expect("Legendary Cloak of Winter");
+    assert!(windmill < winter);
+    assert!(quests.searched(&router, "once-living foliage", &[]).await.rows.is_empty());
+}
+
+#[tokio::test]
 async fn set_search_finds_a_tier_and_a_member_but_not_a_members_description() {
     let router = app(fixture_state());
     let sets = ServedList::from_path(&router, "/v1/sets", &[]).await;
@@ -404,16 +423,52 @@ async fn set_search_finds_a_tier_and_a_member_but_not_a_members_description() {
     assert!(sets.searched(&router, "pretty fishy", &[]).await.rows.is_empty());
 }
 
-fn stored_items(database_path: &Path) -> BTreeMap<i64, String> {
-    let db = Connection::open(database_path).unwrap();
-    let mut statement = db.prepare("SELECT owner_id, text FROM search_texts WHERE owner_kind='items'").unwrap();
-    statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?))).unwrap().collect::<rusqlite::Result<_>>().unwrap()
+fn stored_texts(db: &Connection, kind: SearchedKind) -> BTreeMap<i64, String> {
+    let mut statement = db.prepare("SELECT owner_id, text FROM search_texts WHERE owner_kind=?1").unwrap();
+    statement
+        .query_map([kind.table_name()], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap()
+}
+
+#[tokio::test]
+async fn stored_text_agrees_with_served_details_in_both_directions() {
+    for path in [fixture_db_path(), authored_db_path()] {
+        let router = app(AppState::open(path).unwrap());
+        let db = Connection::open(path).unwrap();
+        let names = ddo_api::SearchNames::new(&db).unwrap();
+        for (kind, route) in [
+            (SearchedKind::Quest, "/v1/quests"),
+            (SearchedKind::QuestChain, "/v1/quest-chains"),
+            (SearchedKind::Saga, "/v1/sagas"),
+            (SearchedKind::AdventurePack, "/v1/adventure-packs"),
+            (SearchedKind::Vendor, "/v1/vendors"),
+            (SearchedKind::Event, "/v1/events"),
+            (SearchedKind::CraftingSystem, "/v1/crafting-systems"),
+            (SearchedKind::SocketOptionSet, "/v1/socket-option-sets"),
+        ] {
+            let mut stored = stored_texts(&db, kind);
+            let list = ServedList::from_path(&router, route, &[]).await;
+            assert_eq!(stored.len(), list.rows.len(), "{route}");
+            for summary in list.rows {
+                let id = summary["id"].as_i64().unwrap();
+                let path = format!("{route}/{}", summary["slug"].as_str().unwrap());
+                let (status, _, record) = get_from_router(&router, &path).await;
+                assert_eq!(status, StatusCode::OK, "{path}");
+                assert_eq!(record["id"], id, "{path}");
+                let text = names.text(kind, id, &record).unwrap();
+                assert_eq!(stored.remove(&id), Some(text.as_stored()), "{path}");
+            }
+            assert!(stored.is_empty(), "{route}");
+        }
+    }
 }
 
 #[tokio::test]
 async fn card_text_agrees_with_every_served_item_in_both_directions() {
     for (path, router) in [(fixture_db_path(), app(fixture_state())), (authored_db_path(), authored_router())] {
-        let mut stored = stored_items(path);
+        let mut stored = stored_texts(&Connection::open(path).unwrap(), SearchedKind::Item);
         let names = ddo_api::SearchNames::new(&Connection::open(path).unwrap()).unwrap();
         let total = stored.len();
         let mut offset = 0;
@@ -551,7 +606,7 @@ async fn card_search_uses_the_best_relation_even_when_a_choice_and_set_both_matc
 
 #[tokio::test]
 async fn card_search_ranks_all_own_words_before_related_hits() {
-    let stored = stored_items(authored_db_path());
+    let stored = stored_texts(&Connection::open(authored_db_path()).unwrap(), SearchedKind::Item);
     let typed = TypedSearch::from_text("constitution").unwrap();
     let mut own = stored
         .iter()

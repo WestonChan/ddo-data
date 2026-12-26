@@ -387,7 +387,7 @@ async fn equipment_slots(State(state): State<AppState>, ApiQuery(query, _): ApiQ
         TableListSource {
             select_sql: "SELECT id, name, sort_order, category FROM equipment_slots",
             rows_key: "equipment_slots",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.sort_order",
             sortable_fields: EQUIPMENT_SLOTS_SORT_FIELDS,
             flag_columns: &[],
@@ -426,7 +426,7 @@ async fn weapon_types(State(state): State<AppState>, ApiQuery(query, _): ApiQuer
             select_sql: "SELECT wt.id, wt.name, p.name AS proficiency, wt.is_shield FROM weapon_types wt
                          LEFT JOIN weapon_proficiencies p ON p.id = wt.proficiency_id",
             rows_key: "weapon_types",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.name",
             sortable_fields: WEAPON_TYPES_SORT_FIELDS,
             flag_columns: &["is_shield"],
@@ -496,7 +496,7 @@ async fn weapon_abilities(
         TableListSource {
             select_sql: ValueVocabulary::WeaponAbilities.select_sql(),
             rows_key: "weapon_abilities",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: ValueVocabulary::WeaponAbilities.default_order(),
             sortable_fields: WEAPON_ABILITIES_SORT_FIELDS,
             flag_columns: &[],
@@ -542,7 +542,7 @@ async fn item_materials(State(state): State<AppState>, ApiQuery(query, _): ApiQu
         TableListSource {
             select_sql: ValueVocabulary::ItemMaterials.select_sql(),
             rows_key: "item_materials",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: ValueVocabulary::ItemMaterials.default_order(),
             sortable_fields: ITEM_MATERIALS_SORT_FIELDS,
             flag_columns: &[],
@@ -575,7 +575,7 @@ async fn damage_types(State(state): State<AppState>, ApiQuery(query, _): ApiQuer
         TableListSource {
             select_sql: "SELECT id, name, category FROM damage_types",
             rows_key: "damage_types",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.name",
             sortable_fields: DAMAGE_TYPES_SORT_FIELDS,
             flag_columns: &[],
