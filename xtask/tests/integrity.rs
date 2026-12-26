@@ -1771,6 +1771,55 @@ fn served_amount_check_distinguishes_restored_units_from_missing_units() {
 }
 
 #[test]
+fn a_named_line_may_leave_its_unit_to_its_description_and_a_stat_line_may_not() {
+    const NAMED_LINE: &str = "INSERT INTO effects (name, slug, verbose_name_template, description_template)
+         VALUES ('Unit Probe', 'unit-probe', 'Unit Probe +{1}', '+{1}% %b1 bonus.');
+         INSERT INTO effect_bonuses (effect_id, target_effect_id, amount_from, sort_order)
+         SELECT probe.id, stat.id, 1, 0 FROM effects probe, effects stat
+          WHERE probe.name = 'Unit Probe' AND stat.name = 'Doublestrike';
+         INSERT INTO item_effects (item_id, effect_id, bonus_type_id, value, value2, sort_order)
+         SELECT (SELECT MIN(id) FROM items), probe.id, (SELECT id FROM bonus_types WHERE name = 'Enhancement'), 40, 41, 9999
+           FROM effects probe WHERE probe.name = 'Unit Probe';";
+    const STAT_LINE: &str = "INSERT INTO effect_aliases (effect_id, name, slug, verbose_name_template, sort_order)
+         SELECT id, 'Unit Probe', 'unit-probe', 'Unit Probe +{1}', 99 FROM effects WHERE name = 'Doublestrike';
+         INSERT INTO item_effects (item_id, alias, effect_id, bonus_type_id, value, sort_order)
+         SELECT (SELECT MIN(id) FROM items), 'Unit Probe', stat.id, (SELECT id FROM bonus_types WHERE name = 'Enhancement'), 40, 9999
+           FROM effects stat WHERE stat.name = 'Doublestrike';";
+    let without_a_unit = NAMED_LINE.replace("{1}%", "{1}");
+    let with_another_amount = NAMED_LINE.replace("'Unit Probe +{1}'", "'Unit Probe +{2}'");
+    for (injected_sql, is_listed) in
+        [(NAMED_LINE, false), (&without_a_unit, true), (&with_another_amount, true), (STAT_LINE, true)]
+    {
+        let scratch = tempfile::tempdir().unwrap();
+        let db = Connection::open(fixture_db_copy_with(scratch.path(), injected_sql)).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome = report.outcome("effect_descriptions_without_their_amounts").unwrap();
+        let probe_is_listed = outcome.offenders.iter().any(|offender| offender.detail.contains("Unit Probe"));
+        assert_eq!(probe_is_listed, is_listed, "{injected_sql}: {outcome}");
+    }
+}
+
+#[test]
+fn a_named_template_may_leave_its_constants_unit_to_its_description() {
+    for (description, is_listed) in [("6% bonus.", false), ("6 bonus.", true), ("7% bonus.", true)] {
+        let scratch = tempfile::tempdir().unwrap();
+        let injected_sql = format!(
+            "INSERT INTO effects (name, slug, verbose_name_template, description_template)
+             VALUES ('Unit Probe II', 'unit-probe-ii', 'Unit Probe II +6', '{description}');
+             INSERT INTO effect_bonuses (effect_id, target_effect_id, amount_from, constant, bonus_type_id, sort_order)
+             SELECT probe.id, stat.id, 0, 6, (SELECT id FROM bonus_types WHERE name = 'Enhancement'), 0
+               FROM effects probe, effects stat WHERE probe.name = 'Unit Probe II' AND stat.name = 'Doublestrike';"
+        );
+        let db = Connection::open(fixture_db_copy_with(scratch.path(), &injected_sql)).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome = report.outcome("effect_templates_without_their_placeholders").unwrap();
+        let title_is_listed =
+            outcome.offenders.iter().any(|offender| offender.name == "Unit Probe II" && offender.detail.contains("T6"));
+        assert_eq!(title_is_listed, is_listed, "{description}: {outcome}");
+    }
+}
+
+#[test]
 fn shared_stat_set_report_lists_a_duplicate_but_not_a_constant_twin() {
     let scratch = tempfile::tempdir().unwrap();
     let exported = scratch.path().join("data");
