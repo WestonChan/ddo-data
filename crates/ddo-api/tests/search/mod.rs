@@ -658,43 +658,49 @@ impl CardCheck<'_> {
 }
 
 #[tokio::test]
-async fn card_text_agrees_with_every_served_record_in_both_directions() {
-    for database in [fixture_db_path, authored_db_path] {
-        let path = database();
-        let router = app(AppState::open(path).unwrap());
-        let db = Connection::open(path).unwrap();
-        let names = ddo_api::SearchNames::new(&db).unwrap();
-        let stored =
-            SearchedKind::ALL.into_iter().map(|kind| (kind, stored_texts(&db, kind))).collect::<BTreeMap<_, _>>();
-        let unseen = stored.iter().flat_map(|(&kind, rows)| rows.keys().map(move |&id| (kind, id))).collect();
-        let mut check = CardCheck { db: &db, names, required: required_words::RequiredWords::new(&db), stored, unseen };
-        let (_, _, doc) = get_from_router(&router, "/v1/openapi.json").await;
-        for kind in SearchedKind::ALL {
-            if kind == SearchedKind::Item {
-                check.items(&router).await;
-                continue;
-            }
-            let list_route = card_lists(kind)[0];
-            let has_details = doc["paths"].get(format!("{list_route}/{{slug}}")).is_some();
-            for &route in card_lists(kind) {
-                for path in served_paths(&router, route).await {
-                    let list = ServedList::from_path(&router, &path, &[]).await;
-                    for summary in list.rows {
-                        if has_details {
-                            let path = format!("{list_route}/{}", summary["slug"].as_str().unwrap());
-                            let (status, _, record) = get_from_router(&router, &path).await;
-                            assert_eq!(status, StatusCode::OK, "{path}");
-                            assert_eq!(record["id"], summary["id"], "{path}");
-                            check.record(kind, &record);
-                        } else {
-                            check.record(kind, &summary);
-                        }
+async fn fixture_card_text_agrees_with_every_served_record_in_both_directions() {
+    check_card_text(fixture_db_path()).await;
+}
+
+#[tokio::test]
+async fn authored_card_text_agrees_with_every_served_record_in_both_directions() {
+    check_card_text(authored_db_path()).await;
+}
+
+async fn check_card_text(path: &std::path::Path) {
+    let router = app(AppState::open(path).unwrap());
+    let db = Connection::open(path).unwrap();
+    let names = ddo_api::SearchNames::new(&db).unwrap();
+    let stored =
+        SearchedKind::ALL.into_iter().map(|kind| (kind, stored_texts(&db, kind))).collect::<BTreeMap<_, _>>();
+    let unseen = stored.iter().flat_map(|(&kind, rows)| rows.keys().map(move |&id| (kind, id))).collect();
+    let mut check = CardCheck { db: &db, names, required: required_words::RequiredWords::new(&db), stored, unseen };
+    let (_, _, doc) = get_from_router(&router, "/v1/openapi.json").await;
+    for kind in SearchedKind::ALL {
+        if kind == SearchedKind::Item {
+            check.items(&router).await;
+            continue;
+        }
+        let list_route = card_lists(kind)[0];
+        let has_details = doc["paths"].get(format!("{list_route}/{{slug}}")).is_some();
+        for &route in card_lists(kind) {
+            for path in served_paths(&router, route).await {
+                let list = ServedList::from_path(&router, &path, &[]).await;
+                for summary in list.rows {
+                    if has_details {
+                        let path = format!("{list_route}/{}", summary["slug"].as_str().unwrap());
+                        let (status, _, record) = get_from_router(&router, &path).await;
+                        assert_eq!(status, StatusCode::OK, "{path}");
+                        assert_eq!(record["id"], summary["id"], "{path}");
+                        check.record(kind, &record);
+                    } else {
+                        check.record(kind, &summary);
                     }
                 }
             }
         }
-        assert!(check.unseen.is_empty(), "{:?}", check.unseen);
     }
+    assert!(check.unseen.is_empty(), "{:?}", check.unseen);
 }
 #[tokio::test]
 async fn card_search_finds_every_two_handed_weapon_and_minor_artifact() {
