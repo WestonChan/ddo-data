@@ -1,6 +1,8 @@
 use super::vocabularies::VocabularySource;
+use crate::db::RowSearch;
 use crate::db::{
-    convert_to_booleans, json_row, json_rows, modifiers_for, paged_rows, stances_for, NamedRows, WhereClause,
+    attach_modifiers, attach_rows, attach_stances, convert_to_booleans, grouped_rows, json_rows, records_by_row_id,
+    sql_integer_list, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -8,6 +10,7 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::{ModifierSource, SearchedKind};
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -94,7 +97,7 @@ async fn spells(
             let list = NamedRows {
                 columns: SPELL_COLUMNS,
                 tables: "spells s",
-                name_column: "s.name",
+                search: RowSearch::Card(SearchedKind::Spell,"s.id"),
                 default_order: "s.name",
                 sortable_fields: SPELLS_SORT_FIELDS,
                 tie_order: None,
@@ -114,36 +117,37 @@ async fn spells(
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The spell with its child collections", body = crate::routes::v1::response_schemas::SpellsDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No spell has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn spell_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut spell = json_row(db, &format!("SELECT {SPELL_COLUMNS} FROM spells s WHERE s.id = ?1"), [id])?;
-            spell["damage"] = Value::Array(json_rows(
-                db,
-                "SELECT base_dice_number, base_dice_sides, base_dice_bonus, per_caster_levels, bonus_dice_number, bonus_dice_sides, bonus_dice_bonus, damage, spell_power
-                   FROM spell_damage WHERE spell_id = ?1 ORDER BY sort_order",
-                [id],
-            )?);
-            let mut dcs = json_rows(
-                db,
-                "SELECT dc_type, dc_versus, schools, casting_stat_mod, amount, mod_abilities FROM spell_dcs WHERE spell_id = ?1 ORDER BY sort_order",
-                [id],
-            )?;
-            for dc in &mut dcs {
-                convert_to_booleans(dc, &["casting_stat_mod"]);
-            }
-            spell["dcs"] = Value::Array(dcs);
-            spell["classes"] = Value::Array(json_rows(
-                db,
-                "SELECT c.id AS class_id, c.slug AS class_slug, c.name AS class, cs.spell_level, cs.cost, cs.max_caster_level FROM class_spells cs JOIN classes c ON c.id = cs.class_id
-                  WHERE cs.spell_id = ?1 ORDER BY c.name",
-                [id],
-            )?);
-            spell["stances"] = Value::Array(stances_for(db, "spell", id)?);
-            spell["modifiers"] = Value::Array(modifiers_for(db, "spell", id)?);
-            Ok(Json(spell))
-        })
-        .await
+    state.read_db(move |db| crate::db::detail(db, id, spell_records).map(Json)).await
 }
+
+pub(crate) fn spell_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    let mut spells =
+        json_rows(db, &format!("SELECT {SPELL_COLUMNS} FROM spells s WHERE s.id IN ({})", sql_integer_list(ids)), [])?;
+    attach_stances(db, "spell", &mut spells)?;
+    attach_modifiers(db, "spell", &mut spells)?;
+    let mut spells = records_by_row_id(spells);
+    let damage = grouped_rows(db, ids,
+        "SELECT spell_id AS owner_id, base_dice_number, base_dice_sides, base_dice_bonus, per_caster_levels, bonus_dice_number, bonus_dice_sides, bonus_dice_bonus, damage, spell_power
+         FROM spell_damage WHERE spell_id IN ({ids}) ORDER BY spell_id, sort_order")?;
+    let mut dcs = grouped_rows(db, ids,
+        "SELECT spell_id AS owner_id, dc_type, dc_versus, schools, casting_stat_mod, amount, mod_abilities FROM spell_dcs WHERE spell_id IN ({ids}) ORDER BY spell_id, sort_order")?;
+    for dc in dcs.values_mut().flatten() {
+        convert_to_booleans(dc, &["casting_stat_mod"]);
+    }
+    let classes = grouped_rows(db, ids,
+        "SELECT cs.spell_id AS owner_id, c.id AS class_id, c.slug AS class_slug, c.name AS class, cs.spell_level, cs.cost, cs.max_caster_level FROM class_spells cs JOIN classes c ON c.id = cs.class_id
+         WHERE cs.spell_id IN ({ids}) ORDER BY cs.spell_id, c.name")?;
+    attach_rows(&mut spells, "damage", damage);
+    attach_rows(&mut spells, "dcs", dcs);
+    attach_rows(&mut spells, "classes", classes);
+    Ok(spells)
+}
+
+pub(crate) static CLICKIES: crate::db::CardList = crate::db::CardList {
+    kind: SearchedKind::Clickie,
+    select_sql: "SELECT id, name, description, icon, school FROM clickies",
+    modifiers: Some(ModifierSource::Clickie),
+};
 
 const CLICKIES_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
@@ -169,15 +173,5 @@ declare_list_parameters!(ClickiesParameters, CLICKIES_SORT_FIELDS, "");
         (status = 400, description = "Invalid sort field or malformed query parameter", body = crate::error::ErrorBody))
 )]
 async fn clickies(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let select_sql = "SELECT id, name, description, icon, school FROM clickies";
-            let mut page = paged_rows(db, select_sql, &query, "listed.name", "listed.name", CLICKIES_SORT_FIELDS)?;
-            for row in &mut page.rows {
-                let clickie_id = row["id"].as_i64().unwrap_or(0);
-                row["modifiers"] = Value::Array(modifiers_for(db, "clickie", clickie_id)?);
-            }
-            Ok(Json(page.into_json("clickies")))
-        })
-        .await
+    CLICKIES.page(state, query, "listed.name", CLICKIES_SORT_FIELDS).await
 }

@@ -5,7 +5,7 @@ use crate::enums::{
 };
 use std::sync::LazyLock;
 
-pub const SCHEMA_VERSION: i64 = 54;
+pub const SCHEMA_VERSION: i64 = 55;
 
 pub const CRAFTING_INGREDIENT_USES: &str = "SELECT cost.ingredient_id,recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE cost.ingredient_id IS NOT NULL
             UNION SELECT cost.ingredient_id,recipe_group.system_id FROM crafting_recipe_group_costs cost JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id WHERE cost.ingredient_id IS NOT NULL
@@ -65,6 +65,7 @@ fn cost_reference_schema(kinds: impl Iterator<Item = CostLineKind>) -> String {
 }
 
 static DDL: LazyLock<String> = LazyLock::new(|| {
+    let searched_kind = sql_in_clause(crate::enums::SearchedKind::ALL.iter().map(|kind| kind.table_name()));
     let entity_kind = sql_in_clause(crate::enums::EntityKind::ALL.iter().map(|kind| kind.as_str()));
     let item_category = sql_in_clause(ItemCategory::ALL.iter().map(|c| c.as_str()));
     let item_fact = sql_in_clause(ItemFact::ALL.iter().map(|fact| fact.as_str()));
@@ -457,9 +458,11 @@ CREATE INDEX IF NOT EXISTS idx_items_slot ON items(slot_id);
 CREATE INDEX IF NOT EXISTS idx_items_minimum_level ON items(minimum_level);
 CREATE INDEX IF NOT EXISTS idx_items_category ON items(item_category);
 
-CREATE TABLE IF NOT EXISTS item_search_lines (
-    item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
-    lines   TEXT NOT NULL CHECK (TRIM(lines) <> '')
+CREATE TABLE IF NOT EXISTS search_texts (
+    owner_kind TEXT NOT NULL CHECK (owner_kind {searched_kind}),
+    owner_id INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    PRIMARY KEY (owner_kind,owner_id)
 );
 
 CREATE TABLE IF NOT EXISTS item_weapon_stats (
@@ -2029,6 +2032,7 @@ CREATE TABLE IF NOT EXISTS set_bonus_items (
     item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
     PRIMARY KEY (set_id, item_id)
 );
+CREATE INDEX IF NOT EXISTS idx_set_bonus_items_item ON set_bonus_items(item_id);
 
 -- Augments whose <SetBonus> names the set: slotting one counts towards it (crafting systems, named augments).
 CREATE TABLE IF NOT EXISTS set_bonus_augments (

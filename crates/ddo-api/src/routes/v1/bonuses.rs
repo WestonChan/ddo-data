@@ -1,4 +1,5 @@
 use super::vocabularies::VocabularySource;
+use crate::db::RowSearch;
 use crate::db::{
     effects_via_with_link_order, json_row, json_rows, notes_for_owners, paged_query, paged_table_json, ListPage,
     TableListSource, WhereClause,
@@ -29,7 +30,7 @@ const BONUS_TYPES_SORT_FIELDS: &[(&str, &str)] = &[
     ("stacks_with_self", "listed.stacks_with_self"),
 ];
 
-declare_list_parameters!(BonusTypesParameters, BONUS_TYPES_SORT_FIELDS, "");
+declare_list_parameters!(BonusTypesParameters, BONUS_TYPES_SORT_FIELDS, "", crate::query::NAME_SEARCH);
 
 #[utoipa::path(
     get,
@@ -48,7 +49,7 @@ async fn bonus_types(State(state): State<AppState>, ApiQuery(query, _): ApiQuery
         TableListSource {
             select_sql: "SELECT id, name, stacks_with_self FROM bonus_types",
             rows_key: "bonus_types",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.name",
             sortable_fields: BONUS_TYPES_SORT_FIELDS,
             flag_columns: &["stacks_with_self"],
@@ -132,7 +133,7 @@ declare_list_parameters!(
     EffectsParameters,
     EFFECTS_SORT_FIELDS,
     "",
-    EFFECT_NAME_SEARCH.within("the name, aliases or granted stats")
+    EFFECT_NAME_SEARCH.within("the effect's card text, including aliases and granted stats")
 );
 
 #[utoipa::path(
@@ -473,66 +474,74 @@ async fn effect_detail(
 }
 
 fn effect_record(db: &Connection, id: i64, pages: &BacklinkPages) -> Result<Value, ApiError> {
-    let mut effect = json_row(
-        db,
-        "SELECT id, name, is_stat, is_group, category, verbose_name_template, description_template, wiki_url,
-            default_value, default_value2, tier_group_id, tier FROM effects WHERE id = ?1",
-        [id],
-    )?;
-    effect["notes"] = Value::Array(notes_for_owners(db, "effects", &[id])?.remove(&id).unwrap_or_default());
-    effect["aliases"] = Value::Array(json_rows(
-        db,
-        "SELECT name, slug, verbose_name_template FROM effect_aliases WHERE effect_id = ?1 ORDER BY sort_order",
-        [id],
-    )?);
-    effect["kind"] = Value::String(
-        if effect["is_stat"] == 1 {
-            "stat"
-        } else if effect["is_group"] == 1 {
-            "group"
-        } else {
-            "effect"
-        }
-        .to_string(),
-    );
-    effect.as_object_mut().expect("effect object").remove("is_stat");
-    effect.as_object_mut().expect("effect object").remove("is_group");
-    effect["bonuses"] = Value::Array(json_rows(
-        db,
-        "SELECT s.name AS target, CASE WHEN s.is_group = 1 THEN 'group' ELSE 'stat' END AS target_kind,
-            bt.name AS bonus_type, es.amount_from, es.constant, es.scale, es.rounding
-           FROM effect_bonuses es JOIN effects s ON s.id = es.target_effect_id
-           LEFT JOIN bonus_types bt ON bt.id = es.bonus_type_id
-          WHERE es.effect_id = ?1 ORDER BY es.sort_order",
-        [id],
-    )?);
-    effect["damage"] = Value::Array(json_rows(
-        db,
-        "SELECT t.name AS trigger, dt.name AS damage_type, ed.dice_number, ed.dice_sides,
-            ed.dice_bonus, ed.amount_from, ed.scale FROM effect_damage ed
-          JOIN triggers t ON t.id = ed.trigger_id JOIN damage_types dt ON dt.id = ed.damage_type_id
-         WHERE ed.effect_id = ?1 ORDER BY ed.sort_order",
-        [id],
-    )?);
-    let tier_group_id = effect["tier_group_id"].as_i64();
-    let tier_rank = effect["tier"].clone();
-    effect.as_object_mut().expect("effect object").remove("tier_group_id");
-    effect["tier"] = if let Some(tier_group_id) = tier_group_id {
-        let mut tier = json_row(db, "SELECT name AS `group` FROM effect_tier_groups WHERE id = ?1", [tier_group_id])?;
-        tier["steps"] = Value::Array(json_rows(
-            db,
-            "SELECT id, name, tier AS rank FROM effects WHERE tier_group_id = ?1 ORDER BY tier",
-            [tier_group_id],
-        )?);
-        tier["rank"] = tier_rank;
-        tier
-    } else {
-        Value::Null
-    };
+    let mut effect = crate::db::detail(db, id, effect_records)?;
     let kind = effect["kind"].as_str().unwrap_or("effect");
     let (items, augments, set_tiers) = carrier_pages(db, kind, id, pages)?;
     effect["items"] = items;
     effect["augments"] = augments;
     effect["set_tiers"] = set_tiers;
     Ok(effect)
+}
+
+pub(crate) fn effect_records(db: &Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut effect = json_row(
+            db,
+            "SELECT id, name, is_stat, is_group, category, verbose_name_template, description_template, wiki_url,
+            default_value, default_value2, tier_group_id, tier FROM effects WHERE id = ?1",
+            [id],
+        )?;
+        effect["notes"] = Value::Array(notes_for_owners(db, "effects", &[id])?.remove(&id).unwrap_or_default());
+        effect["aliases"] = Value::Array(json_rows(
+            db,
+            "SELECT name, slug, verbose_name_template FROM effect_aliases WHERE effect_id = ?1 ORDER BY sort_order",
+            [id],
+        )?);
+        effect["kind"] = Value::String(
+            if effect["is_stat"] == 1 {
+                "stat"
+            } else if effect["is_group"] == 1 {
+                "group"
+            } else {
+                "effect"
+            }
+            .to_string(),
+        );
+        effect.as_object_mut().expect("effect object").remove("is_stat");
+        effect.as_object_mut().expect("effect object").remove("is_group");
+        effect["bonuses"] = Value::Array(json_rows(
+            db,
+            "SELECT s.name AS target, CASE WHEN s.is_group = 1 THEN 'group' ELSE 'stat' END AS target_kind,
+            bt.name AS bonus_type, es.amount_from, es.constant, es.scale, es.rounding
+           FROM effect_bonuses es JOIN effects s ON s.id = es.target_effect_id
+           LEFT JOIN bonus_types bt ON bt.id = es.bonus_type_id
+          WHERE es.effect_id = ?1 ORDER BY es.sort_order",
+            [id],
+        )?);
+        effect["damage"] = Value::Array(json_rows(
+            db,
+            "SELECT t.name AS trigger, dt.name AS damage_type, ed.dice_number, ed.dice_sides,
+            ed.dice_bonus, ed.amount_from, ed.scale FROM effect_damage ed
+          JOIN triggers t ON t.id = ed.trigger_id JOIN damage_types dt ON dt.id = ed.damage_type_id
+         WHERE ed.effect_id = ?1 ORDER BY ed.sort_order",
+            [id],
+        )?);
+        let tier_group_id = effect["tier_group_id"].as_i64();
+        let tier_rank = effect["tier"].clone();
+        effect.as_object_mut().expect("effect object").remove("tier_group_id");
+        effect["tier"] = if let Some(tier_group_id) = tier_group_id {
+            let mut tier =
+                json_row(db, "SELECT name AS `group` FROM effect_tier_groups WHERE id = ?1", [tier_group_id])?;
+            tier["steps"] = Value::Array(json_rows(
+                db,
+                "SELECT id, name, tier AS rank FROM effects WHERE tier_group_id = ?1 ORDER BY tier",
+                [tier_group_id],
+            )?);
+            tier["rank"] = tier_rank;
+            tier
+        } else {
+            Value::Null
+        };
+        Ok(effect)
+    })
 }

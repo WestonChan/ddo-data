@@ -1641,6 +1641,92 @@ impl CorrectionKind {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SearchedKind {
+    Item,
+    Set,
+    Augment,
+    SocketOption,
+    Effect,
+    Quest,
+    AdventurePack,
+    QuestChain,
+    Saga,
+    Vendor,
+    Event,
+    CraftingSystem,
+    SocketOptionSet,
+    Feat,
+    Spell,
+    Race,
+    Class,
+    EnhancementTree,
+    Clickie,
+    Filigree,
+    SentientGem,
+    GuildBuff,
+    OptionalBuff,
+    Stance,
+}
+
+impl SearchedKind {
+    pub const ALL: [Self; 24] = [
+        Self::Item,
+        Self::Set,
+        Self::Augment,
+        Self::SocketOption,
+        Self::Effect,
+        Self::Quest,
+        Self::AdventurePack,
+        Self::QuestChain,
+        Self::Saga,
+        Self::Vendor,
+        Self::Event,
+        Self::CraftingSystem,
+        Self::SocketOptionSet,
+        Self::Feat,
+        Self::Spell,
+        Self::Race,
+        Self::Class,
+        Self::EnhancementTree,
+        Self::Clickie,
+        Self::Filigree,
+        Self::SentientGem,
+        Self::GuildBuff,
+        Self::OptionalBuff,
+        Self::Stance,
+    ];
+
+    pub const fn table_name(self) -> &'static str {
+        match self {
+            Self::Item => EntityKind::Item.table_name(),
+            Self::Set => EntityKind::Set.table_name(),
+            Self::Augment => EntityKind::Augment.table_name(),
+            Self::SocketOption => "socket_options",
+            Self::Effect => EntityKind::Effect.table_name(),
+            Self::Quest => EntityKind::Quest.table_name(),
+            Self::AdventurePack => EntityKind::AdventurePack.table_name(),
+            Self::QuestChain => EntityKind::QuestChain.table_name(),
+            Self::Saga => EntityKind::Saga.table_name(),
+            Self::Vendor => EntityKind::Vendor.table_name(),
+            Self::Event => EntityKind::Event.table_name(),
+            Self::CraftingSystem => EntityKind::CraftingSystem.table_name(),
+            Self::SocketOptionSet => EntityKind::SocketOptionSet.table_name(),
+            Self::Feat => EntityKind::Feat.table_name(),
+            Self::Spell => EntityKind::Spell.table_name(),
+            Self::Race => EntityKind::Race.table_name(),
+            Self::Class => EntityKind::Class.table_name(),
+            Self::EnhancementTree => EntityKind::EnhancementTree.table_name(),
+            Self::Clickie => EntityKind::Clickie.table_name(),
+            Self::Filigree => EntityKind::Filigree.table_name(),
+            Self::SentientGem => EntityKind::SentientGem.table_name(),
+            Self::GuildBuff => EntityKind::GuildBuff.table_name(),
+            Self::OptionalBuff => EntityKind::OptionalBuff.table_name(),
+            Self::Stance => EntityKind::Stance.table_name(),
+        }
+    }
+}
+
 #[cfg(test)]
 mod entity_kind_tests {
     use super::EntityKind;

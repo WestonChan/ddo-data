@@ -347,6 +347,7 @@ pub(crate) trait QueryParameters: DeserializeOwned {
 const REPEATED_VALUE_SEPARATOR: char = '\u{1F}';
 const REPEATED_VALUE_LIMIT: usize = 100;
 const SEARCH_WORD_LIMIT: usize = 20;
+const _: () = assert!(SEARCH_WORD_LIMIT <= u32::BITS as usize);
 
 impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
     type Rejection = ApiError;
@@ -462,8 +463,7 @@ fn reject_too_many_search_words(search: &SearchText) -> Result<(), ApiError> {
 
 fn search_description(searched_text: &str) -> String {
     format!(
-        "Words to find in {searched_text}, in any order, ignoring case and punctuation, at most {SEARCH_WORD_LIMIT}; \
-         without `sort`, exact names come first, then names starting with the text."
+        "Every word (up to {SEARCH_WORD_LIMIT} distinct) must match in {searched_text}, ignoring order, case and punctuation."
     )
 }
 
@@ -508,6 +508,8 @@ pub(crate) struct SearchParameters {
 
 pub(crate) const NAME_SEARCH: SearchParameters =
     SearchParameters { searched_text: "the name", matches_effect_names: false };
+pub(crate) const CARD_SEARCH: SearchParameters =
+    SearchParameters { searched_text: "card text and directly related names", matches_effect_names: false };
 pub(crate) const EFFECT_NAME_SEARCH: SearchParameters = SearchParameters { matches_effect_names: true, ..NAME_SEARCH };
 
 impl SearchParameters {
@@ -539,7 +541,7 @@ pub(crate) fn list_parameters(
 
 macro_rules! declare_list_parameters {
     ($name:ident, $fields:expr, $note:literal) => {
-        crate::query::declare_list_parameters!($name, $fields, $note, crate::query::NAME_SEARCH);
+        crate::query::declare_list_parameters!($name, $fields, $note, crate::query::CARD_SEARCH);
     };
     ($name:ident, $fields:expr, $note:literal, $search:expr) => {
         struct $name;

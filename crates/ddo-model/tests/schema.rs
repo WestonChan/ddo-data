@@ -281,7 +281,7 @@ fn ddl_creates_effect_tables_without_legacy_bonus_tables() {
         "quests",
         "items",
         "excluded_items",
-        "item_search_lines",
+        "search_texts",
         "item_weapon_stats",
         "item_dr_bypass",
         "item_armor_stats",
@@ -1411,6 +1411,19 @@ fn source_kinds_identify_the_entities_read_by_the_sources_view() {
                 .unwrap();
             assert_eq!(actual, (column == target).then_some(1), "{kind:?}.{column}");
         }
+    }
+}
+
+#[test]
+fn set_membership_uses_an_index_in_both_directions() {
+    let db = fresh_db();
+    for key in ["item_id", "set_id"] {
+        let plan: String = db
+            .query_row(&format!("EXPLAIN QUERY PLAN SELECT * FROM set_bonus_items WHERE {key} = 1"), [], |row| {
+                row.get(3)
+            })
+            .unwrap();
+        assert!(plan.starts_with("SEARCH ") && plan.contains(&format!("({key}=?")), "{plan}");
     }
 }
 

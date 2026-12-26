@@ -1,24 +1,24 @@
-mod augments;
-mod bonuses;
-mod buffs;
-mod classes;
+pub(crate) mod augments;
+pub(crate) mod bonuses;
+pub(crate) mod buffs;
+pub(crate) mod classes;
 mod cost_lines;
-mod crafting;
+pub(crate) mod crafting;
 #[cfg(feature = "server")]
 pub(crate) mod dump;
-mod enhancement_trees;
-mod feats;
-mod items;
-mod quest_series;
-mod quests;
-mod races;
+pub(crate) mod enhancement_trees;
+pub(crate) mod feats;
+pub(crate) mod items;
+pub(crate) mod quest_series;
+pub(crate) mod quests;
+pub(crate) mod races;
 mod random_effects;
 mod response_schemas;
-mod sets;
-mod socket_option_sets;
-mod spells;
+pub(crate) mod sets;
+pub(crate) mod socket_option_sets;
+pub(crate) mod spells;
 mod stances;
-mod vendors_and_events;
+pub(crate) mod vendors_and_events;
 mod version;
 mod vocabularies;
 
@@ -58,14 +58,17 @@ pub(crate) use vocabularies::ValueVocabulary;
                        `attack_ability_match`, `damage_ability_match`, `socket_match` and `crafting_system_match` accept \
                        `any` (default) or `all`; `slot_match`, `category_match` and `material_match` return 400 \
                        because an item has one slot, category and material. Filter vocabulary counts exclude legacy items \
-                       and are independent of active item filters. `q` finds the rows whose name \
-                       holds every typed word, in any order and also inside a longer word, unless a route says otherwise. Case and \
-                       punctuation are ignored, and a text without a letter or digit applies no search. Without `sort`, an exact \
-                       name comes first, then names starting with the text, then the list's usual order. `q` takes at most 20 different words; more return 400. \
-                       On `/v1/items`, `q` searches the words of the item's page: its name, slot, category, type, material, sets, packs, \
-                       and its enchantments with the stats they give and their other names. The words may be on different lines; without \
-                       `sort`, items with every word in the name follow the names starting with the text, then items where every word starts \
-                       a word, then items with all the words on one line. `/v1/effects` ranks its rows the same way, over their names, aliases and granted stats. `limit` defaults to 100 and clamps to 1–10000, or 50 for full item, effect and set views; `offset` defaults to zero \
+                       and are independent of active item filters. `q` searches card text and directly related names. Lists of equipment slots, \
+                       weapon types, weapon abilities, item materials, damage types, augment slot types, bonus types and patrons search only names or labels. \
+                       Every typed word must match, in any order, even within a longer word. Search ignores case and punctuation. \
+                       Text without letters or digits applies no search. `q` takes at most 20 different words. More return 400. \
+                       Without `sort`, the strongest matches come first. Exact names lead, followed by names starting with the text and other names containing every word. \
+                       For other matches, the weakest word decides the rank. A word start in an enchantment, source or type ranks above \
+                       a word start in other details, then figures, then member names. Matches only inside words come next. \
+                       At equal strength, matches on one line come first, followed by the usual list order. \
+                       Items matching their own card come before items that need a related bonus or name. All missing words must come from \
+                       one set, one crafting or random choice, or one compatible augment, in that order. Choosing `sort` replaces relevance. \
+                       `limit` defaults to 100 and clamps to 1–10000, or 50 for full item, effect and set views; `offset` defaults to zero \
                        and clamps to nonnegative values; `total` counts before paging. Repeat `sort` keys in priority \
                        order and prefix `-` for descending; nulls sort last in either direction. Each route lists its \
                        sort fields, and invalid or unknown query keys return 400 naming the bad key and accepted keys. \

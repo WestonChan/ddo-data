@@ -1,7 +1,8 @@
 use super::vocabularies::VocabularySource;
+use crate::db::RowSearch;
 use crate::db::{
-    attack_for, bonuses_via, convert_to_booleans, dcs_for, json_row, json_rows, modifiers_for, notes_for_owners,
-    requirements_for, stances_for, NamedRows, WhereClause,
+    attach_ability_children, attach_requirements, attach_rows, convert_to_booleans, feat_bonuses, group_by_owner,
+    grouped_rows, json_rows, notes_for_owners, records_by_row_id, row_ids, sql_integer_list, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -9,7 +10,8 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::FeatSource;
+use ddo_model::enums::SearchedKind;
+use ddo_model::enums::{AbilityOwner, FeatSource};
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -107,27 +109,32 @@ async fn feats(
             let list = NamedRows {
                 columns: FEAT_COLUMNS,
                 tables: FEAT_TABLES,
-                name_column: "f.name",
+                search: RowSearch::Card(SearchedKind::Feat, "f.id"),
                 default_order: "f.name, f.source_kind, f.slug",
                 sortable_fields: FEATS_SORT_FIELDS,
                 tie_order: None,
             };
             let mut page = list.page(db, &query, where_clause)?;
-            for feat in &mut page.rows {
-                convert_to_booleans(feat, &["auto_acquire_ignores_requirements"]);
-                let feat_id = feat["id"].as_i64().unwrap_or(0);
-                feat["groups"] = Value::Array(feat_group_names(db, feat_id)?);
-            }
+            attach_feat_groups(db, &mut page.rows)?;
             Ok(Json(page.into_json("feats")))
         })
         .await
 }
 
-fn feat_group_names(db: &rusqlite::Connection, feat_id: i64) -> Result<Vec<Value>, ApiError> {
-    Ok(json_rows(db, "SELECT group_name FROM feat_groups WHERE feat_id = ?1 ORDER BY rowid", [feat_id])?
-        .into_iter()
-        .map(|row| row["group_name"].clone())
-        .collect())
+fn attach_feat_groups(db: &rusqlite::Connection, feats: &mut [Value]) -> Result<(), ApiError> {
+    let ids = row_ids(feats);
+    let mut groups = grouped_rows(
+        db,
+        &ids,
+        "SELECT feat_id AS owner_id, group_name FROM feat_groups WHERE feat_id IN ({ids}) ORDER BY feat_id, rowid",
+    )?;
+    for (id, feat) in ids.into_iter().zip(feats) {
+        convert_to_booleans(feat, &["auto_acquire_ignores_requirements"]);
+        feat["groups"] = Value::Array(
+            groups.remove(&id).unwrap_or_default().into_iter().map(|mut row| row["group_name"].take()).collect(),
+        );
+    }
+    Ok(())
 }
 
 #[utoipa::path(
@@ -139,36 +146,25 @@ fn feat_group_names(db: &rusqlite::Connection, feat_id: i64) -> Result<Vec<Value
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The feat with its child collections", body = crate::routes::v1::response_schemas::FeatsDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No feat has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn feat_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut feat = json_row(db, &format!("SELECT {FEAT_COLUMNS} FROM {FEAT_TABLES} WHERE f.id = ?1"), [id])?;
-            feat["notes"] = Value::Array(notes_for_owners(db, "feats", &[id])?.remove(&id).unwrap_or_default());
-            convert_to_booleans(&mut feat, &["auto_acquire_ignores_requirements"]);
-            feat["groups"] = Value::Array(feat_group_names(db, id)?);
-            feat["requirements"] = Value::Array(requirements_for(db, "feat", id)?);
-            feat["auto_acquire_requirements"] = Value::Array(requirements_for(db, "feat_auto_acquire", id)?);
-            let mut conditional_groups =
-                json_rows(db, "SELECT id, groups FROM feat_conditional_groups WHERE feat_id = ?1", [id])?;
-            for conditional_group in &mut conditional_groups {
-                let conditional_group_id = conditional_group["id"].as_i64().unwrap_or(0);
-                conditional_group["requirements"] =
-                    Value::Array(requirements_for(db, "feat_conditional_group", conditional_group_id)?);
-                conditional_group.as_object_mut().expect("conditional group").remove("id");
-            }
-            feat["conditional_groups"] = Value::Array(conditional_groups);
-            feat["sub_items"] = Value::Array(json_rows(
-                db,
-                "SELECT name, icon, description FROM feat_sub_items WHERE feat_id = ?1 ORDER BY sort_order",
-                [id],
-            )?);
-            feat["stances"] = Value::Array(stances_for(db, "feat", id)?);
-            feat["dcs"] = Value::Array(dcs_for(db, "feat", id)?);
-            feat["attack"] = attack_for(db, "feat", id)?;
-            feat["this_attack_modifiers"] = Value::Array(modifiers_for(db, "feat_this_attack", id)?);
-            feat["follow_on_modifiers"] = Value::Array(modifiers_for(db, "feat_follow_on", id)?);
-            feat["bonuses"] = Value::Array(bonuses_via(db, "feat_effects", "feat_id", id)?);
-            feat["modifiers"] = Value::Array(modifiers_for(db, "feat", id)?);
-            Ok(Json(feat))
-        })
-        .await
+    state.read_db(move |db| crate::db::detail(db, id, feat_records).map(Json)).await
+}
+
+pub(crate) fn feat_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    let ids_sql = sql_integer_list(ids);
+    let mut feats = json_rows(db, &format!("SELECT {FEAT_COLUMNS} FROM {FEAT_TABLES} WHERE f.id IN ({ids_sql})"), [])?;
+    attach_feat_groups(db, &mut feats)?;
+    attach_ability_children(db, AbilityOwner::Feat, &mut feats)?;
+    attach_requirements(db, "feat_auto_acquire", &mut feats, "auto_acquire_requirements")?;
+    let mut feats = records_by_row_id(feats);
+    let mut groups = json_rows(db, &format!("SELECT feat_id AS owner_id, id, groups FROM feat_conditional_groups WHERE feat_id IN ({ids_sql}) ORDER BY feat_id, id"), [])?;
+    attach_requirements(db, "feat_conditional_group", &mut groups, "requirements")?;
+    for group in &mut groups {
+        group.as_object_mut().unwrap().remove("id");
+    }
+    attach_rows(&mut feats, "conditional_groups", group_by_owner(groups)?);
+    let sub_items = grouped_rows(db, ids, "SELECT feat_id AS owner_id, name, icon, description FROM feat_sub_items WHERE feat_id IN ({ids}) ORDER BY feat_id, sort_order")?;
+    attach_rows(&mut feats, "sub_items", sub_items);
+    attach_rows(&mut feats, "notes", notes_for_owners(db, "feats", ids)?);
+    attach_rows(&mut feats, "bonuses", feat_bonuses(db, ids)?);
+    Ok(feats)
 }

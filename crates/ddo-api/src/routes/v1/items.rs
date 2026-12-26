@@ -1,5 +1,6 @@
+use crate::db::RowSearch;
 pub(super) mod matching;
-mod records;
+pub(crate) mod records;
 pub(super) mod slot_choices;
 
 use super::vocabularies::VocabularySource;
@@ -17,11 +18,43 @@ use crate::query::{
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::ItemCategory;
+use ddo_model::enums::{ItemCategory, SearchedKind};
+use ddo_model::search_words::MatchRank;
 use matching::{declare_match_filters, MatchSourceParameters};
 use serde_json::Value;
+use std::collections::{BTreeMap, HashMap};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
+
+pub(crate) fn match_related_words(
+    db: &rusqlite::Connection,
+    mut missing: HashMap<i64, u32>,
+    related: &BTreeMap<SearchedKind, HashMap<i64, u32>>,
+    ranked: &mut BTreeMap<MatchRank, Vec<i64>>,
+) -> Result<(), ApiError> {
+    if let Some(sets) = related.get(&SearchedKind::Set) {
+        let mut statement = db.prepare_cached("SELECT item_id,set_id FROM set_bonus_items")?;
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            let item = row.get(0)?;
+            let set = row.get::<_, i64>(1)?;
+            if let (Some(&needed), Some(&bits)) = (missing.get(&item), sets.get(&set)) {
+                if needed & bits == needed {
+                    ranked.entry(MatchRank::Set).or_default().push(item);
+                    missing.remove(&item);
+                }
+            }
+        }
+    }
+    if !missing.is_empty()
+        && (related.contains_key(&SearchedKind::Augment) || related.contains_key(&SearchedKind::SocketOption))
+    {
+        for (item, rank) in slot_choices::matching_words(db, &missing, related)? {
+            ranked.entry(rank).or_default().push(item);
+        }
+    }
+    Ok(())
+}
 
 fn slot_collection_key(kind: ddo_model::enums::SlotTypeKind) -> &'static str {
     match kind {
@@ -173,7 +206,7 @@ declare_list_parameters!(
     ItemsParameters,
     ITEMS_SORT_FIELDS,
     "",
-    EFFECT_NAME_SEARCH.within("the name, slot, type, material, enchantments, sets or packs")
+    EFFECT_NAME_SEARCH.within("the item's card text and the names and bonuses of its sets and compatible choices")
 );
 
 #[utoipa::path(
@@ -317,12 +350,7 @@ async fn items(
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The item with its child collections", body = crate::routes::v1::response_schemas::ItemsDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No item has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn item_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut records = records::item_records(db, &[id])?;
-            Ok(Json(records.remove(&id).ok_or(ApiError::NotFound)?))
-        })
-        .await
+    state.read_db(move |db| crate::db::detail(db, id, records::item_records).map(Json)).await
 }
 
 pub(super) fn equipment_slots_vocabulary() -> VocabularySource {
@@ -338,7 +366,7 @@ const EQUIPMENT_SLOTS_SORT_FIELDS: &[(&str, &str)] = &[
     ("category", "listed.category"),
 ];
 
-declare_list_parameters!(EquipmentSlotsParameters, EQUIPMENT_SLOTS_SORT_FIELDS, "");
+declare_list_parameters!(EquipmentSlotsParameters, EQUIPMENT_SLOTS_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get,
@@ -359,7 +387,7 @@ async fn equipment_slots(State(state): State<AppState>, ApiQuery(query, _): ApiQ
         TableListSource {
             select_sql: "SELECT id, name, sort_order, category FROM equipment_slots",
             rows_key: "equipment_slots",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.sort_order",
             sortable_fields: EQUIPMENT_SLOTS_SORT_FIELDS,
             flag_columns: &[],
@@ -376,7 +404,7 @@ const WEAPON_TYPES_SORT_FIELDS: &[(&str, &str)] = &[
     ("is_shield", "is_shield"),
 ];
 
-declare_list_parameters!(WeaponTypesParameters, WEAPON_TYPES_SORT_FIELDS, "");
+declare_list_parameters!(WeaponTypesParameters, WEAPON_TYPES_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get,
@@ -398,7 +426,7 @@ async fn weapon_types(State(state): State<AppState>, ApiQuery(query, _): ApiQuer
             select_sql: "SELECT wt.id, wt.name, p.name AS proficiency, wt.is_shield FROM weapon_types wt
                          LEFT JOIN weapon_proficiencies p ON p.id = wt.proficiency_id",
             rows_key: "weapon_types",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.name",
             sortable_fields: WEAPON_TYPES_SORT_FIELDS,
             flag_columns: &["is_shield"],
@@ -448,7 +476,7 @@ const WEAPON_ABILITIES_SORT_FIELDS: &[(&str, &str)] = &[
     ("damage_item_count", "listed.damage_item_count"),
 ];
 
-declare_list_parameters!(WeaponAbilitiesParameters, WEAPON_ABILITIES_SORT_FIELDS, "");
+declare_list_parameters!(WeaponAbilitiesParameters, WEAPON_ABILITIES_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get, path = "/v1/weapon-abilities", tag = "items", summary = "List weapon abilities",
@@ -468,7 +496,7 @@ async fn weapon_abilities(
         TableListSource {
             select_sql: ValueVocabulary::WeaponAbilities.select_sql(),
             rows_key: "weapon_abilities",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: ValueVocabulary::WeaponAbilities.default_order(),
             sortable_fields: WEAPON_ABILITIES_SORT_FIELDS,
             flag_columns: &[],
@@ -497,7 +525,7 @@ pub(super) fn item_materials_vocabulary() -> VocabularySource {
 const ITEM_MATERIALS_SORT_FIELDS: &[(&str, &str)] =
     &[("name", "listed.name"), ("sort_order", "listed.sort_order"), ("item_count", "listed.item_count")];
 
-declare_list_parameters!(ItemMaterialsParameters, ITEM_MATERIALS_SORT_FIELDS, "");
+declare_list_parameters!(ItemMaterialsParameters, ITEM_MATERIALS_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get, path = "/v1/item-materials", tag = "items", summary = "List item materials",
@@ -514,7 +542,7 @@ async fn item_materials(State(state): State<AppState>, ApiQuery(query, _): ApiQu
         TableListSource {
             select_sql: ValueVocabulary::ItemMaterials.select_sql(),
             rows_key: "item_materials",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: ValueVocabulary::ItemMaterials.default_order(),
             sortable_fields: ITEM_MATERIALS_SORT_FIELDS,
             flag_columns: &[],
@@ -526,7 +554,7 @@ async fn item_materials(State(state): State<AppState>, ApiQuery(query, _): ApiQu
 const DAMAGE_TYPES_SORT_FIELDS: &[(&str, &str)] =
     &[("name", "listed.name"), ("slug", "listed.name"), ("id", "listed.id"), ("category", "listed.category")];
 
-declare_list_parameters!(DamageTypesParameters, DAMAGE_TYPES_SORT_FIELDS, "");
+declare_list_parameters!(DamageTypesParameters, DAMAGE_TYPES_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get,
@@ -547,7 +575,7 @@ async fn damage_types(State(state): State<AppState>, ApiQuery(query, _): ApiQuer
         TableListSource {
             select_sql: "SELECT id, name, category FROM damage_types",
             rows_key: "damage_types",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.name",
             sortable_fields: DAMAGE_TYPES_SORT_FIELDS,
             flag_columns: &[],
@@ -640,7 +668,7 @@ async fn augment_slot_types(
                 db,
                 ValueVocabulary::AugmentSlotTypes.select_sql(),
                 &query,
-                "listed.label",
+                RowSearch::Name("listed.label"),
                 ValueVocabulary::AugmentSlotTypes.default_order(),
                 AUGMENT_SLOT_TYPES_SORT_FIELDS,
                 where_clause,

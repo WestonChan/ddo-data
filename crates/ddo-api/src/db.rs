@@ -5,6 +5,7 @@ use ddo_model::effect_line::{
     effect_line_tables_sql, text_with_single_spaces, EffectLine, EffectLineAmounts, EFFECT_LINE_AMOUNTS_AND_TYPES_SQL,
     EFFECT_LINE_NAMES_SQL,
 };
+use ddo_model::enums::{ModifierSource, SearchedKind};
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, Params, Row};
 use serde_json::{Map, Value};
@@ -13,13 +14,37 @@ use std::collections::{BTreeMap, HashMap};
 mod word_search;
 pub(crate) use word_search::SearchText;
 
+pub(crate) type Records = BTreeMap<i64, Value>;
+
+pub(crate) fn detail(
+    db: &Connection,
+    id: i64,
+    records: impl FnOnce(&Connection, &[i64]) -> Result<Records, ApiError>,
+) -> Result<Value, ApiError> {
+    records(db, &[id])?.remove(&id).ok_or(ApiError::NotFound)
+}
+
+pub(crate) fn records_by_id(ids: &[i64], record: impl Fn(i64) -> Result<Value, ApiError>) -> Result<Records, ApiError> {
+    ids.iter().map(|&id| Ok((id, record(id)?))).collect()
+}
+
+pub(crate) fn attach_rows(records: &mut Records, name: &str, mut rows: BTreeMap<i64, Vec<Value>>) {
+    for (id, record) in records {
+        record[name] = Value::Array(rows.remove(id).unwrap_or_default());
+    }
+}
+
 pub(crate) fn json_rows<P: Params>(db: &Connection, sql: &str, params: P) -> Result<Vec<Value>, ApiError> {
+    let mut rows = json_rows_without_slugs(db, sql, params)?;
+    attach_stored_entity_slugs(db, &mut rows)?;
+    Ok(rows)
+}
+
+fn json_rows_without_slugs<P: Params>(db: &Connection, sql: &str, params: P) -> Result<Vec<Value>, ApiError> {
     let mut statement = db.prepare_cached(sql)?;
     let column_names: Vec<String> = statement.column_names().into_iter().map(str::to_string).collect();
     let rows = statement.query_map(params, |row| Ok(json_object_from_row(row, &column_names)))?;
-    let mut rows = rows.collect::<Result<Vec<_>, _>>()?;
-    attach_stored_entity_slugs(db, &mut rows)?;
-    Ok(rows)
+    Ok(rows.collect::<Result<Vec<_>, _>>()?)
 }
 
 pub(crate) fn json_row<P: Params>(db: &Connection, sql: &str, params: P) -> Result<Value, ApiError> {
@@ -147,8 +172,12 @@ pub(crate) fn sockets_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, Api
 }
 
 pub(crate) fn grouped_rows(db: &Connection, ids: &[i64], sql: &str) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
+    group_by_owner(json_rows(db, &sql.replace("{ids}", &sql_integer_list(ids)), [])?)
+}
+
+pub(crate) fn group_by_owner(rows: Vec<Value>) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
     let mut grouped = BTreeMap::new();
-    for mut row in json_rows(db, &sql.replace("{ids}", &sql_integer_list(ids)), [])? {
+    for mut row in rows {
         let owner_id =
             row["owner_id"].as_i64().ok_or_else(|| anyhow::anyhow!("grouped row has no numeric owner_id"))?;
         row.as_object_mut().ok_or_else(|| anyhow::anyhow!("grouped row is not an object"))?.remove("owner_id");
@@ -218,22 +247,27 @@ impl ListPage {
     }
 }
 
+pub(crate) enum RowSearch<'a> {
+    Name(&'a str),
+    Card(ddo_model::enums::SearchedKind, &'a str),
+}
+
 pub(crate) fn paged_rows(
     db: &Connection,
     select_sql: &str,
     query: &ListQuery,
-    name_column: &str,
+    search: RowSearch<'_>,
     default_order: &str,
     sortable_fields: &[(&str, &str)],
 ) -> Result<ListPage, ApiError> {
-    paged_rows_with_filter(db, select_sql, query, name_column, default_order, sortable_fields, WhereClause::default())
+    paged_rows_with_filter(db, select_sql, query, search, default_order, sortable_fields, WhereClause::default())
 }
 
 pub(crate) fn paged_rows_with_filter(
     db: &Connection,
     select_sql: &str,
     query: &ListQuery,
-    name_column: &str,
+    search: RowSearch<'_>,
     default_order: &str,
     sortable_fields: &[(&str, &str)],
     where_clause: WhereClause,
@@ -241,7 +275,7 @@ pub(crate) fn paged_rows_with_filter(
     let list = NamedRows {
         columns: "*",
         tables: &format!("({select_sql}) listed"),
-        name_column,
+        search,
         default_order,
         sortable_fields,
         tie_order: None,
@@ -252,7 +286,7 @@ pub(crate) fn paged_rows_with_filter(
 pub(crate) struct NamedRows<'a> {
     pub columns: &'a str,
     pub tables: &'a str,
-    pub name_column: &'a str,
+    pub search: RowSearch<'a>,
     pub default_order: &'a str,
     pub sortable_fields: &'a [(&'a str, &'a str)],
     pub tie_order: Option<&'a str>,
@@ -265,7 +299,10 @@ impl NamedRows<'_> {
         query: &ListQuery,
         mut where_clause: WhereClause,
     ) -> Result<ListPage, ApiError> {
-        let search_order = where_clause.add_name_search(db, &query.q, self.tables, self.name_column)?;
+        let search_order = match self.search {
+            RowSearch::Name(column) => where_clause.add_name_search(db, &query.q, self.tables, column)?,
+            RowSearch::Card(kind, column) => where_clause.add_card_search(db, &query.q, kind, column)?,
+        };
         let mut order_sql = sort_order(&query.sort, self.sortable_fields, &search_order.then(self.default_order))?;
         if let Some(tie_order) = self.tie_order {
             order_sql = format!("{order_sql}, {tie_order}");
@@ -306,17 +343,39 @@ fn paged_query_ordered(
     Ok(ListPage { total, limit, offset, rows })
 }
 
-pub(crate) fn requirements_for(db: &Connection, owner_kind: &str, owner_id: i64) -> Result<Vec<Value>, ApiError> {
-    json_rows(
-        db,
-        "SELECT group_kind, group_index, req_type, items, value FROM requirements
-          WHERE owner_kind = ?1 AND owner_id = ?2 ORDER BY group_index, sort_order",
-        (owner_kind, owner_id),
-    )
+pub(crate) fn row_ids(rows: &[Value]) -> Vec<i64> {
+    rows.iter().map(|row| row["id"].as_i64().expect("record id")).collect()
 }
 
-pub(crate) fn modifiers_for(db: &Connection, source_kind: &str, source_id: i64) -> Result<Vec<Value>, ApiError> {
-    Ok(modifiers_for_owners(db, source_kind, &[source_id])?.remove(&source_id).unwrap_or_default())
+pub(crate) fn attach_requirements(
+    db: &Connection,
+    owner_kind: &str,
+    owners: &mut [Value],
+    field: &str,
+) -> Result<(), ApiError> {
+    let ids = row_ids(owners);
+    let mut requirements = group_by_owner(json_rows(
+        db,
+        &format!(
+            "SELECT owner_id, group_kind, group_index, req_type, items, value FROM requirements
+          WHERE owner_kind = ?1 AND owner_id IN ({}) ORDER BY owner_id, group_index, sort_order",
+            sql_integer_list(&ids)
+        ),
+        [owner_kind],
+    )?)?;
+    for (id, owner) in ids.into_iter().zip(owners) {
+        owner[field] = Value::Array(requirements.remove(&id).unwrap_or_default());
+    }
+    Ok(())
+}
+
+pub(crate) fn attach_modifiers(db: &Connection, source_kind: &str, owners: &mut [Value]) -> Result<(), ApiError> {
+    let ids = row_ids(owners);
+    let mut modifiers = modifiers_for_owners(db, source_kind, &ids)?;
+    for (id, owner) in ids.into_iter().zip(owners) {
+        owner["modifiers"] = Value::Array(modifiers.remove(&id).unwrap_or_default());
+    }
+    Ok(())
 }
 
 pub(crate) fn modifiers_for_owners(
@@ -370,20 +429,23 @@ fn stance_filter(owner_kind: &str, owner_id: i64) -> WhereClause {
     where_clause
 }
 
-pub(crate) fn stances_for(db: &Connection, owner_kind: &str, owner_id: i64) -> Result<Vec<Value>, ApiError> {
-    let where_clause = stance_filter(owner_kind, owner_id);
-    let mut stances = json_rows(
+pub(crate) fn attach_stances(db: &Connection, owner_kind: &str, owners: &mut [Value]) -> Result<(), ApiError> {
+    let ids = row_ids(owners);
+    let mut stances = json_rows_without_slugs(
         db,
-        &format!("SELECT {STANCE_COLUMNS} FROM stances {} ORDER BY sort_order", where_clause.to_sql()),
-        where_clause.params(),
+        &format!("SELECT owner_id, {STANCE_COLUMNS} FROM stances WHERE owner_kind=?1 AND owner_id IN ({}) ORDER BY owner_id, sort_order",sql_integer_list(&ids)),
+        [owner_kind],
     )?;
+    attach_stance_children(db, &mut stances)?;
     for stance in &mut stances {
-        attach_stance_children(db, stance)?;
         let fields = stance.as_object_mut().expect("stance row");
         fields.remove("id");
-        fields.remove("slug");
     }
-    Ok(stances)
+    let mut grouped = group_by_owner(stances)?;
+    for (id, owner) in ids.into_iter().zip(owners) {
+        owner["stances"] = Value::Array(grouped.remove(&id).unwrap_or_default());
+    }
+    Ok(())
 }
 
 pub(crate) fn paged_stances_for(
@@ -396,44 +458,62 @@ pub(crate) fn paged_stances_for(
     let list = NamedRows {
         columns: STANCE_COLUMNS,
         tables: "stances",
-        name_column: "name",
+        search: RowSearch::Card(SearchedKind::Stance, "id"),
         default_order: "sort_order",
         sortable_fields,
         tie_order: None,
     };
     let mut page = list.page(db, query, stance_filter(owner_kind, owner_id))?;
-    for stance in &mut page.rows {
-        attach_stance_children(db, stance)?;
-    }
+    attach_stance_children(db, &mut page.rows)?;
     Ok(page)
 }
 
-fn attach_stance_children(db: &Connection, stance: &mut Value) -> Result<(), ApiError> {
-    convert_to_booleans(stance, &["auto_controlled"]);
-    let stance_id = stance["id"].as_i64().unwrap_or(0);
-    stance["requirements"] = Value::Array(requirements_for(db, "stance", stance_id)?);
-    stance["modifiers"] = Value::Array(modifiers_for(db, "stance", stance_id)?);
+pub(crate) fn stance_records(db: &Connection) -> Result<Records, ApiError> {
+    let mut stances = json_rows(db, &format!("SELECT {STANCE_COLUMNS} FROM stances"), [])?;
+    attach_stance_children(db, &mut stances)?;
+    Ok(records_by_row_id(stances))
+}
+
+fn attach_stance_children(db: &Connection, stances: &mut [Value]) -> Result<(), ApiError> {
+    attach_requirements(db, "stance", stances, "requirements")?;
+    attach_modifiers(db, "stance", stances)?;
+    for stance in stances {
+        convert_to_booleans(stance, &["auto_controlled"]);
+    }
     Ok(())
 }
 
-pub(crate) fn attack_for(db: &Connection, owner_kind: &str, owner_id: i64) -> Result<Value, ApiError> {
-    Ok(json_rows(
+pub(crate) fn attach_ability_children(
+    db: &Connection,
+    owner: ddo_model::enums::AbilityOwner,
+    abilities: &mut [Value],
+) -> Result<(), ApiError> {
+    let kind = owner.as_str();
+    attach_requirements(db, kind, abilities, "requirements")?;
+    attach_modifiers(db, kind, abilities)?;
+    attach_stances(db, kind, abilities)?;
+    let ids = row_ids(abilities);
+    let mut follow_on = modifiers_for_owners(db, &format!("{kind}_follow_on"), &ids)?;
+    let mut this_attack = modifiers_for_owners(db, &format!("{kind}_this_attack"), &ids)?;
+    let mut attacks = grouped_rows(
         db,
-        "SELECT name, description, icon, cooldown_seconds, duration_seconds FROM attacks
-          WHERE owner_kind = ?1 AND owner_id = ?2",
-        (owner_kind, owner_id),
-    )?
-    .pop()
-    .unwrap_or(Value::Null))
-}
-
-pub(crate) fn dcs_for(db: &Connection, owner_kind: &str, owner_id: i64) -> Result<Vec<Value>, ApiError> {
-    json_rows(
-        db,
-        "SELECT name, description, icon, dc_type, dc_versus, mod_ability, amount, tactical, other, skill, class_level, base_class_level
-           FROM dcs WHERE owner_kind = ?1 AND owner_id = ?2 ORDER BY sort_order",
-        (owner_kind, owner_id),
-    )
+        &ids,
+        &format!(
+            "SELECT owner_id, name, description, icon, cooldown_seconds, duration_seconds FROM attacks
+          WHERE owner_kind = '{kind}' AND owner_id IN ({{ids}})"
+        ),
+    )?;
+    let mut dcs = grouped_rows(db, &ids, &format!(
+        "SELECT owner_id, name, description, icon, dc_type, dc_versus, mod_ability, amount, tactical, other, skill, class_level, base_class_level
+           FROM dcs WHERE owner_kind = '{kind}' AND owner_id IN ({{ids}}) ORDER BY owner_id, sort_order"
+    ))?;
+    for (id, ability) in ids.into_iter().zip(abilities) {
+        ability["follow_on_modifiers"] = Value::Array(follow_on.remove(&id).unwrap_or_default());
+        ability["this_attack_modifiers"] = Value::Array(this_attack.remove(&id).unwrap_or_default());
+        ability["attack"] = attacks.remove(&id).and_then(|mut rows| rows.pop()).unwrap_or(Value::Null);
+        ability["dcs"] = Value::Array(dcs.remove(&id).unwrap_or_default());
+    }
+    Ok(())
 }
 
 const NOTES_SQL: &str = "SELECT 'game_bug' AS kind, id AS note_id, owner_kind AS annotation_owner_kind,
@@ -506,37 +586,29 @@ fn line_notes_for_owners(
     Ok(by_line)
 }
 
-pub(crate) fn bonuses_via(
-    db: &Connection,
-    junction_table: &str,
-    owner_column: &str,
-    owner_id: i64,
-) -> Result<Vec<Value>, ApiError> {
-    let owner_kind = match junction_table {
-        "feat_effects" => "feat",
-        _ => unreachable!("bonus rendering is only used for feats"),
-    };
+pub(crate) fn feat_bonuses(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
+    let ids_sql = sql_integer_list(ids);
     let sql = format!(
-        "SELECT e.id, e.slug, {EFFECT_LINE_NAMES_SQL}, home_bt.name AS home_bonus_type, j.sort_order AS link_sort_order, e.description_template, s.name AS stat, s.category AS stat_category,
+        "SELECT j.feat_id AS owner_id, e.id, e.slug, {EFFECT_LINE_NAMES_SQL}, home_bt.name AS home_bonus_type, j.sort_order AS link_sort_order, e.description_template, s.name AS stat, s.category AS stat_category,
                 bt.name AS bonus_type,
                 ob.amount AS value,
                 CASE WHEN es.amount_from = 2 THEN ob.amount END AS value2,
                 COALESCE(j.value, e.default_value) AS template_value,
                 COALESCE(j.value2, e.default_value2) AS template_value2
-           FROM {junction_table} j JOIN effects e ON e.id = j.effect_id
+           FROM feat_effects j JOIN effects e ON e.id = j.effect_id
            LEFT JOIN effect_aliases a ON a.effect_id = j.effect_id AND a.name = j.alias
-           JOIN owner_bonuses ob ON ob.owner_kind = '{owner_kind}' AND ob.owner_id = j.{owner_column}
+           JOIN owner_bonuses ob ON ob.owner_kind = 'feat' AND ob.owner_id = j.feat_id
                 AND ob.effect_link_order = j.sort_order
            JOIN effects s ON s.id = ob.stat_id
            LEFT JOIN effect_bonuses es ON es.effect_id = e.id AND es.target_effect_id = COALESCE(ob.group_effect_id, ob.stat_id)
                 AND (es.bonus_type_id IS ob.bonus_type_id OR es.bonus_type_id IS NULL)
            LEFT JOIN bonus_types bt ON bt.id = ob.bonus_type_id
            LEFT JOIN bonus_types home_bt ON home_bt.id = e.home_bonus_type_id
-          WHERE j.{owner_column} = ?1
-          ORDER BY j.sort_order, ob.effect_bonus_order, ob.group_member_order"
+          WHERE j.feat_id IN ({ids_sql})
+          ORDER BY j.feat_id, j.sort_order, ob.effect_bonus_order, ob.group_member_order"
     );
-    let mut bonuses = json_rows(db, &sql, [owner_id])?;
-    let notes = line_notes_for_owners(db, owner_kind, &[owner_id])?;
+    let mut bonuses = json_rows(db, &sql, [])?;
+    let notes = line_notes_for_owners(db, "feat", ids)?;
     for bonus in &mut bonuses {
         let stat_name = bonus["stat"].as_str().unwrap_or("");
         let value = bonus["value"].as_i64();
@@ -550,6 +622,7 @@ pub(crate) fn bonuses_via(
             format!("{rendered_title}: {}", render_description_template(template, bonus))
         });
         let object = bonus.as_object_mut().expect("query returns objects");
+        let owner_id = object["owner_id"].as_i64().unwrap();
         let order = object.remove("link_sort_order").unwrap().as_i64().unwrap();
         object.insert("notes".into(), Value::Array(notes.get(&(owner_id, order)).cloned().unwrap_or_default()));
         object.remove("verbose_name_template");
@@ -561,7 +634,7 @@ pub(crate) fn bonuses_via(
         object.insert("name".to_string(), Value::String(name));
         object.insert("description".to_string(), description.map_or(Value::Null, Value::String));
     }
-    Ok(bonuses)
+    group_by_owner(bonuses)
 }
 
 pub(crate) fn effects_via<P: Params>(
@@ -844,10 +917,58 @@ impl WhereClause {
     }
 }
 
+pub(crate) struct CardList {
+    pub kind: SearchedKind,
+    pub select_sql: &'static str,
+    pub modifiers: Option<ModifierSource>,
+}
+
+pub(crate) fn records_by_row_id(rows: Vec<Value>) -> Records {
+    rows.into_iter().map(|row| (row["id"].as_i64().expect("record id"), row)).collect()
+}
+
+impl CardList {
+    fn attach(&self, db: &Connection, rows: &mut [Value]) -> Result<(), ApiError> {
+        if let Some(source) = self.modifiers {
+            attach_modifiers(db, source.as_str(), rows)?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn records(&self, db: &Connection) -> Result<Records, ApiError> {
+        let mut rows = json_rows(db, self.select_sql, [])?;
+        self.attach(db, &mut rows)?;
+        Ok(records_by_row_id(rows))
+    }
+
+    pub(crate) async fn page(
+        &'static self,
+        state: crate::AppState,
+        query: ListQuery,
+        order: &'static str,
+        sortable_fields: &'static [(&'static str, &'static str)],
+    ) -> Result<axum::Json<Value>, ApiError> {
+        state
+            .read_db(move |db| {
+                let mut page = paged_rows(
+                    db,
+                    self.select_sql,
+                    &query,
+                    RowSearch::Card(self.kind, "listed.id"),
+                    order,
+                    sortable_fields,
+                )?;
+                self.attach(db, &mut page.rows)?;
+                Ok(axum::Json(page.into_json(self.kind.table_name())))
+            })
+            .await
+    }
+}
+
 pub(crate) struct TableListSource {
     pub select_sql: &'static str,
     pub rows_key: &'static str,
-    pub name_column: &'static str,
+    pub search: RowSearch<'static>,
     pub default_order: &'static str,
     pub sortable_fields: &'static [(&'static str, &'static str)],
     pub flag_columns: &'static [&'static str],
@@ -861,7 +982,7 @@ pub(crate) async fn paged_table_json(
     let envelope = state
         .read_db(move |db| {
             let mut page =
-                paged_rows(db, list.select_sql, &query, list.name_column, list.default_order, list.sortable_fields)?;
+                paged_rows(db, list.select_sql, &query, list.search, list.default_order, list.sortable_fields)?;
             for row in &mut page.rows {
                 convert_to_booleans(row, list.flag_columns);
             }

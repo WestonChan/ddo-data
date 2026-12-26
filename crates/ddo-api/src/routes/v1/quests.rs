@@ -1,6 +1,7 @@
 use super::quest_series::{quest_chains_including, sagas_including};
 use super::vocabularies::VocabularySource;
 use crate::db::paged_rows;
+use crate::db::RowSearch;
 use crate::db::{convert_to_booleans, grouped_rows, json_row, json_rows, paged_table_json, TableListSource};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -8,6 +9,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use utoipa_axum::router::OpenApiRouter;
@@ -66,7 +68,7 @@ async fn adventure_packs(State(state): State<AppState>, ApiQuery(query, _): ApiQ
         TableListSource {
             select_sql: ADVENTURE_PACKS_SELECT,
             rows_key: "adventure_packs",
-            name_column: "listed.name",
+            search: RowSearch::Card(SearchedKind::AdventurePack, "listed.id"),
             default_order: "listed.name",
             sortable_fields: ADVENTURE_PACKS_SORT_FIELDS,
             flag_columns: &["is_free_to_play"],
@@ -91,33 +93,35 @@ async fn adventure_pack_detail(
     State(state): State<AppState>,
     EntityPath(id): EntityPath,
 ) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut pack = json_row(db, &format!("{ADVENTURE_PACKS_SELECT} WHERE id = ?1"), [id])?;
-            convert_to_booleans(&mut pack, &["is_free_to_play"]);
-            pack["items"] = Value::Array(loot_rows(
-                db,
-                "SELECT i.id, i.name, loot.loot_type, loot.is_rare, loot.chest, i.minimum_level, es.name AS slot
+    state.read_db(move |db| crate::db::detail(db, id, adventure_pack_records).map(Json)).await
+}
+
+pub(crate) fn adventure_pack_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut pack = json_row(db, &format!("{ADVENTURE_PACKS_SELECT} WHERE id = ?1"), [id])?;
+        convert_to_booleans(&mut pack, &["is_free_to_play"]);
+        pack["items"] = Value::Array(loot_rows(
+            db,
+            "SELECT i.id, i.name, loot.loot_type, loot.is_rare, loot.chest, i.minimum_level, es.name AS slot
                    FROM sources loot JOIN items i ON i.id = loot.item_id
                    LEFT JOIN equipment_slots es ON es.id = i.slot_id
                   WHERE loot.kind = 'adventure_pack' AND loot.pack_id = ?1 ORDER BY i.name, i.id, loot.loot_type",
-                id,
-            )?);
-            pack["augments"] = Value::Array(loot_rows(
-                db,
-                "SELECT a.id, a.name, loot.loot_type, loot.is_rare, loot.chest, a.family, a.min_level
+            id,
+        )?);
+        pack["augments"] = Value::Array(loot_rows(
+            db,
+            "SELECT a.id, a.name, loot.loot_type, loot.is_rare, loot.chest, a.family, a.min_level
                    FROM sources loot JOIN augments a ON a.id = loot.augment_id
                   WHERE loot.kind = 'adventure_pack' AND loot.pack_id = ?1 ORDER BY a.name, a.id, loot.loot_type",
-                id,
-            )?);
-            Ok(Json(pack))
-        })
-        .await
+            id,
+        )?);
+        Ok(pack)
+    })
 }
 
 const PATRONS_SORT_FIELDS: &[(&str, &str)] = &[("name", "listed.name"), ("slug", "listed.name"), ("id", "listed.id")];
 
-declare_list_parameters!(PatronsParameters, PATRONS_SORT_FIELDS, "");
+declare_list_parameters!(PatronsParameters, PATRONS_SORT_FIELDS, "", crate::query::NAME_SEARCH);
 
 #[utoipa::path(
     get,
@@ -138,7 +142,7 @@ async fn patrons(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
         TableListSource {
             select_sql: "SELECT id, name FROM patrons",
             rows_key: "patrons",
-            name_column: "listed.name",
+            search: RowSearch::Name("listed.name"),
             default_order: "listed.name",
             sortable_fields: PATRONS_SORT_FIELDS,
             flag_columns: &[],
@@ -191,7 +195,14 @@ async fn quests(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> 
     state
         .read_db(move |db| {
             let select_sql = QUEST_SELECT;
-            let mut page = paged_rows(db, select_sql, &query, "listed.name", "listed.name", QUESTS_SORT_FIELDS)?;
+            let mut page = paged_rows(
+                db,
+                select_sql,
+                &query,
+                RowSearch::Card(SearchedKind::Quest, "listed.id"),
+                "listed.name",
+                QUESTS_SORT_FIELDS,
+            )?;
             for row in &mut page.rows {
                 convert_to_booleans(row, QUEST_FLAG_COLUMNS);
             }
@@ -213,30 +224,32 @@ async fn quests(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> 
     )
 )]
 async fn quest_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut quest = json_row(db, &format!("{QUEST_SELECT} WHERE q.id = ?1"), [id])?;
-            convert_to_booleans(&mut quest, QUEST_FLAG_COLUMNS);
-            quest["items"] = Value::Array(loot_rows(
-                db,
-                "SELECT i.id, i.name, loot.loot_type, loot.is_rare, loot.chest, i.minimum_level, es.name AS slot
+    state.read_db(move |db| crate::db::detail(db, id, quest_records).map(Json)).await
+}
+
+pub(crate) fn quest_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut quest = json_row(db, &format!("{QUEST_SELECT} WHERE q.id = ?1"), [id])?;
+        convert_to_booleans(&mut quest, QUEST_FLAG_COLUMNS);
+        quest["items"] = Value::Array(loot_rows(
+            db,
+            "SELECT i.id, i.name, loot.loot_type, loot.is_rare, loot.chest, i.minimum_level, es.name AS slot
                    FROM sources loot JOIN items i ON i.id = loot.item_id
                    LEFT JOIN equipment_slots es ON es.id = i.slot_id
                   WHERE loot.quest_id = ?1 ORDER BY i.name, i.id, loot.loot_type",
-                id,
-            )?);
-            quest["quest_chains"] = Value::Array(quest_chains_including(db, id)?);
-            quest["sagas"] = Value::Array(sagas_including(db, id)?);
-            quest["augments"] = Value::Array(loot_rows(
-                db,
-                "SELECT a.id, a.name, loot.loot_type, loot.is_rare, loot.chest, a.family, a.min_level
+            id,
+        )?);
+        quest["quest_chains"] = Value::Array(quest_chains_including(db, id)?);
+        quest["sagas"] = Value::Array(sagas_including(db, id)?);
+        quest["augments"] = Value::Array(loot_rows(
+            db,
+            "SELECT a.id, a.name, loot.loot_type, loot.is_rare, loot.chest, a.family, a.min_level
                    FROM sources loot JOIN augments a ON a.id = loot.augment_id
                   WHERE loot.quest_id = ?1 ORDER BY a.name, a.id, loot.loot_type",
-                id,
-            )?);
-            Ok(Json(quest))
-        })
-        .await
+            id,
+        )?);
+        Ok(quest)
+    })
 }
 
 fn loot_rows(db: &rusqlite::Connection, sql: &str, source_id: i64) -> Result<Vec<Value>, ApiError> {
@@ -245,14 +258,6 @@ fn loot_rows(db: &rusqlite::Connection, sql: &str, source_id: i64) -> Result<Vec
         convert_to_booleans(loot_row, &["is_rare"]);
     }
     Ok(loot_rows)
-}
-
-pub(super) fn quests_dropping_via(
-    db: &rusqlite::Connection,
-    loot_id_column: &str,
-    loot_id: i64,
-) -> Result<Vec<Value>, ApiError> {
-    Ok(quests_dropping_via_many(db, loot_id_column, &[loot_id])?.remove(&loot_id).unwrap_or_default())
 }
 
 pub(super) fn quests_dropping_via_many(
@@ -280,14 +285,6 @@ pub(super) fn quests_dropping_via_many(
     Ok(quests)
 }
 
-pub(super) fn adventure_packs_dropping_via(
-    db: &rusqlite::Connection,
-    loot_id_column: &str,
-    loot_id: i64,
-) -> Result<Vec<Value>, ApiError> {
-    Ok(adventure_packs_dropping_via_many(db, loot_id_column, &[loot_id])?.remove(&loot_id).unwrap_or_default())
-}
-
 pub(super) fn adventure_packs_dropping_via_many(
     db: &rusqlite::Connection,
     loot_id_column: &str,
@@ -312,14 +309,6 @@ pub(super) fn adventure_packs_dropping_via_many(
         }
     }
     Ok(adventure_packs)
-}
-
-pub(super) fn sources_via(
-    db: &rusqlite::Connection,
-    loot_id_column: &str,
-    loot_id: i64,
-) -> Result<Vec<Value>, ApiError> {
-    Ok(sources_via_many(db, loot_id_column, &[loot_id])?.remove(&loot_id).unwrap_or_default())
 }
 
 pub(super) fn sources_via_many(

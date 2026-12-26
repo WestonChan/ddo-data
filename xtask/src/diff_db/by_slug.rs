@@ -42,23 +42,21 @@ fn compare_tables_by_slug(
         first_rows.sort();
         second_rows.sort();
         if first_rows != second_rows {
-            let key_column = if table == "item_search_lines" { "item_id" } else { "id" };
-            let key_index = columns.iter().position(|column| column == key_column);
+            let key_columns: &[&str] = match table.as_str() {
+                "search_texts" => &["owner_kind", "owner_id"],
+                "effect_vocabulary_bonus_types" => &["kind", "id", "bonus_type_id"],
+                _ => &["id"],
+            };
+            let positions =
+                key_columns.iter().map(|key| columns.iter().position(|name| name == key)).collect::<Option<Vec<_>>>();
             let rows_by_key = |rows: Vec<Vec<String>>| {
                 let mut counts = BTreeMap::<String, usize>::new();
                 rows.into_iter()
                     .map(|row| {
-                        let identity = if table == "effect_vocabulary_bonus_types" {
-                            ["kind", "id", "bonus_type_id"]
-                                .iter()
-                                .filter_map(|column| {
-                                    columns.iter().position(|name| name == column).map(|position| row[position].clone())
-                                })
-                                .collect::<Vec<_>>()
-                                .join("/")
-                        } else {
-                            key_index.map_or_else(|| row.join("/"), |index| row[index].clone())
-                        };
+                        let identity = positions.as_ref().map_or_else(
+                            || row.join("/"),
+                            |indices| indices.iter().map(|&index| row[index].as_str()).collect::<Vec<_>>().join("/"),
+                        );
                         let count = counts.entry(identity.clone()).or_default();
                         let key = format!("{identity} occurrence {count}");
                         *count += 1;
@@ -830,14 +828,14 @@ mod tests {
     }
 
     #[test]
-    fn a_changed_items_search_lines_are_one_difference() {
+    fn a_changed_items_search_text_is_one_difference() {
         let first = fixture_database();
         let second = fixture_database();
         let slug: String =
             second.query_row("SELECT slug FROM items ORDER BY slug LIMIT 1", [], |row| row.get(0)).unwrap();
         second
             .execute(
-                "UPDATE item_search_lines SET lines = 'edited' WHERE item_id = (SELECT id FROM items WHERE slug = ?1)",
+                "UPDATE search_texts SET text = 'edited' WHERE owner_kind = 'items' AND owner_id = (SELECT id FROM items WHERE slug = ?1)",
                 [&slug],
             )
             .unwrap();
@@ -851,7 +849,7 @@ mod tests {
         )
         .unwrap();
         let [difference] = report.table_differences.as_slice() else { panic!("{report}") };
-        assert!(difference.contains("table item_search_lines:") && difference.contains("column lines:"), "{report}");
+        assert!(difference.contains("table search_texts:") && difference.contains("column text:"), "{report}");
         assert!(difference.contains(&slug) && difference.contains("edited"), "{report}");
     }
 

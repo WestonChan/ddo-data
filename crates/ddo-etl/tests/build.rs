@@ -862,44 +862,81 @@ fn item_id(db: &Connection, name: &str) -> i64 {
         .unwrap_or_else(|e| panic!("{name}: {e}"))
 }
 
-fn search_lines_of(db: &Connection, item_name: &str) -> String {
-    db.query_row(
-        "SELECT lines FROM item_search_lines WHERE item_id = (SELECT id FROM items WHERE name = ?1)",
-        [item_name],
-        |row| row.get(0),
-    )
-    .unwrap_or_else(|error| panic!("{item_name}: {error}"))
+#[test]
+fn every_search_owner_has_one_current_text() {
+    let db = fixture::database(|_| {});
+    for kind in ddo_model::enums::SearchedKind::ALL {
+        let table = kind.table_name();
+        let ids = |sql: &str| {
+            db.prepare(sql)
+                .unwrap()
+                .query_map([], |row| row.get::<_, i64>(0))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap()
+        };
+        assert_eq!(
+            ids(&format!("SELECT id FROM {table} ORDER BY id")),
+            ids(&format!("SELECT owner_id FROM search_texts WHERE owner_kind='{table}' ORDER BY owner_id")),
+            "{table}"
+        );
+    }
+    let id = item_id(&db, "Battle Axe of the Oozing Hunger");
+    db.execute("UPDATE items SET name='Titan’s Two-Handed Grip' WHERE id=?1", [id]).unwrap();
+    ddo_etl::tree::rederive_data_build_tables(&db).unwrap();
+    let stored: String = db
+        .query_row("SELECT text FROM search_texts WHERE owner_kind='items' AND owner_id=?1", [id], |row| row.get(0))
+        .unwrap();
+    let card = ddo_model::search_words::SearchableText::from_stored(&stored).unwrap();
+    let typed = ddo_model::search_words::TypedSearch::from_text("titans two handed grip").unwrap();
+    assert_eq!(typed.rank(&card), Some(ddo_model::search_words::MatchRank::ExactName));
+}
+
+fn item_search_text(db: &Connection, name: &str) -> String {
+    db.query_row("SELECT text FROM search_texts WHERE owner_kind='items' AND owner_id=?1", [item_id(db, name)], |row| {
+        row.get(0)
+    })
+    .unwrap()
 }
 
 #[test]
 fn every_item_stores_the_words_of_its_page() {
     let db = fixture::database(|_| {});
-    assert_eq!(count(&db, "SELECT COUNT(*) FROM items"), count(&db, "SELECT COUNT(*) FROM item_search_lines"));
-    assert_eq!(
-        search_lines_of(&db, "Battle Axe of the Oozing Hunger").lines().collect::<Vec<_>>(),
-        [
-            "battle axe of the oozing hunger",
-            "main hand",
-            "weapon battle axe",
-            "steel",
-            "strength +15 enhancement",
-            "insightful doublestrike 5 insight",
-            "potency +49 equipment fire spell power cold electric acid sonic light force negative positive repair \
-             poison chaos good evil law",
-            "test oozing hunger",
-            "ethereal",
-            "inevitable balance",
-            "chill of ravenloft",
-            "free to play",
-        ]
-    );
+    let stored = item_search_text(&db, "Battle Axe of the Oozing Hunger");
+    let words = stored.split_whitespace().collect::<std::collections::BTreeSet<_>>();
+    for text in [
+        "battle axe of the oozing hunger",
+        "main hand",
+        "weapon battle axe",
+        "steel",
+        "strength +15 enhancement",
+        "insightful doublestrike 5 insight",
+        "potency +49 equipment fire spell power cold electric acid sonic light force negative positive repair \
+        poison chaos good evil law",
+        "test oozing hunger",
+        "ethereal",
+        "inevitable balance",
+        "chill of ravenloft",
+        "free to play",
+        "test description drips",
+        "red colorless",
+        "one handed",
+        "minimum level 29",
+        "ghosts of perdition",
+        "the grotto",
+    ] {
+        assert!(text.split_whitespace().all(|word| words.contains(word)), "{text}: {stored}");
+    }
 }
 
 #[test]
 fn an_enchantment_line_names_the_group_it_grants_and_each_member() {
     let db = fixture::database(|_| {});
-    let lines = search_lines_of(&db, "Grudgebearer's Plate");
-    let command = lines.lines().find(|line| line.starts_with("command")).unwrap_or_else(|| panic!("{lines}"));
+    let lines = item_search_text(&db, "Grudgebearer's Plate");
+    let command = lines
+        .split(['\n', '\t'])
+        .find(|line| line.split_whitespace().any(|word| word == "command"))
+        .unwrap_or_else(|| panic!("{lines}"));
     for word in ["charisma", "skills", "haggle", "bluff", "use", "magic", "device"] {
         assert!(command.split(' ').any(|stored| stored == word), "{word:?} is not in {command:?}");
     }
@@ -908,31 +945,22 @@ fn an_enchantment_line_names_the_group_it_grants_and_each_member() {
 #[test]
 fn an_item_without_enchantments_sets_or_packs_stores_its_name_and_kind() {
     let db = fixture::database(|_| {});
-    let bare_item: String = db
+    let (name, slot, category): (String, String, String) = db
         .query_row(
-            "SELECT i.name FROM items i
+            "SELECT i.name,s.name,i.item_category FROM items i JOIN equipment_slots s ON s.id=i.slot_id
               WHERE i.material_id IS NULL AND i.item_type IS NULL
                 AND i.id NOT IN (SELECT item_id FROM item_effects)
                 AND i.id NOT IN (SELECT item_id FROM set_bonus_items)
                 AND i.id NOT IN (SELECT item_id FROM loot_adventure_packs WHERE item_id IS NOT NULL)
               ORDER BY i.name LIMIT 1",
             [],
-            |row| row.get(0),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .unwrap();
-    assert_eq!(search_lines_of(&db, &bare_item).lines().count(), 3, "{bare_item}: name, slot and category");
-}
-
-#[test]
-fn deriving_the_tables_again_stores_a_renamed_items_words() {
-    let db = fixture::database(|_| {});
-    db.execute("UPDATE items SET name = 'Titan’s Two-Handed Grip' WHERE name = 'Battle Axe of the Oozing Hunger'", [])
-        .unwrap();
-    ddo_etl::tree::rederive_data_build_tables(&db).unwrap();
-    let lines = search_lines_of(&db, "Titan’s Two-Handed Grip");
-    assert_eq!(lines.lines().next(), Some("titans two handed grip"));
-    assert_eq!(lines.lines().count(), 12);
-    assert_eq!(count(&db, "SELECT COUNT(*) FROM items"), count(&db, "SELECT COUNT(*) FROM item_search_lines"));
+    let text = item_search_text(&db, &name);
+    let card = ddo_model::search_words::SearchableText::from_stored(&text).unwrap();
+    let typed = ddo_model::search_words::TypedSearch::from_text(&format!("{name} {slot} {category}")).unwrap();
+    assert!(typed.rank(&card).is_some(), "{text}");
 }
 
 #[test]

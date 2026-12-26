@@ -1,3 +1,4 @@
+use ddo_model::enums::SourceKind;
 use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
 use rusqlite::trace::{TraceEvent, TraceEventCodes};
 use rusqlite::{Connection, Params, StatementStatus};
@@ -257,7 +258,7 @@ fn typed_texts() -> [String; 3] {
 }
 
 #[tokio::test]
-async fn an_item_search_reads_the_stored_lines_once_whatever_is_typed() {
+async fn each_card_search_reads_the_stored_texts_once_whatever_is_typed() {
     static STATEMENTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
     let fixture = ServedFixture::build();
     trace(&fixture.state, TraceEventCodes::SQLITE_TRACE_STMT, |event| {
@@ -267,14 +268,52 @@ async fn an_item_search_reads_the_stored_lines_once_whatever_is_typed() {
     })
     .await;
     let router = fixture.router();
-    for typed in typed_texts() {
-        crate::request_paths::json_response(&router, &item_list_path(&[("q", &typed)])).await.unwrap();
-        let statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
-        let reads = statements.iter().map(|sql| relations_read(&fixture.db, sql)).collect::<Vec<_>>();
-        let line_reads = reads.iter().filter(|relations| relations.contains("item_search_lines")).collect::<Vec<_>>();
-        assert_eq!(line_reads, [&BTreeSet::from(["item_search_lines".to_string()])], "{} letters", typed.len());
-        assert_eq!(statements.len(), 3, "the lines, the count and the page: {statements:#?}");
+    let document = crate::request_paths::json_response(&router, "/v1/openapi.json").await.unwrap();
+    let mut name_only = BTreeSet::new();
+    for (route, operations) in document["paths"].as_object().unwrap() {
+        if !operations["get"]["parameters"].as_array().into_iter().flatten().any(|parameter| parameter["name"] == "q") {
+            continue;
+        }
+        let path = crate::request_paths::example_request_path(&router, route).await.unwrap();
+        STATEMENTS.lock().unwrap().clear();
+        let mut read_counts = BTreeSet::new();
+        for typed in typed_texts() {
+            let query = serde_urlencoded::to_string([("q", &typed)]).unwrap();
+            crate::request_paths::json_response(&router, &format!("{path}?{query}")).await.unwrap();
+            let statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
+            let reads = statements.iter().map(|sql| relations_read(&fixture.db, sql)).collect::<Vec<_>>();
+            let line_reads = reads.iter().filter(|relations| relations.contains("search_texts")).collect::<Vec<_>>();
+            read_counts.insert(line_reads.len());
+            if !line_reads.is_empty() {
+                assert_eq!(
+                    line_reads,
+                    [&BTreeSet::from(["search_texts".to_string()])],
+                    "{path} {} letters",
+                    typed.len()
+                );
+            }
+            if route == "/v1/items" {
+                assert!(statements.len() <= 6, "{statements:#?}");
+            }
+        }
+        assert_eq!(read_counts.len(), 1, "{path}");
+        if read_counts.contains(&0) {
+            name_only.insert(route.as_str());
+        }
     }
+    assert_eq!(
+        name_only,
+        BTreeSet::from([
+            "/v1/equipment-slots",
+            "/v1/weapon-types",
+            "/v1/weapon-abilities",
+            "/v1/item-materials",
+            "/v1/damage-types",
+            "/v1/augment-slot-types",
+            "/v1/bonus-types",
+            "/v1/patrons"
+        ])
+    );
 }
 
 #[tokio::test]
@@ -308,6 +347,8 @@ fn copy_every_item(db: &Connection, copies: i64) {
         db.execute_batch(&format!(
             "INSERT INTO items(id,slug,name,{item_columns})
              SELECT id+{id_offset},slug||'-copy-{copy}',name||' {copy}',{item_columns} FROM items WHERE id<={highest_id};
+             INSERT INTO set_bonus_items(set_id,item_id)
+             SELECT set_id,item_id+{id_offset} FROM set_bonus_items WHERE item_id<={highest_id};
              INSERT INTO item_effects(item_id,alias,effect_id,bonus_type_id,value,value2,sort_order)
              SELECT item_id+{id_offset},alias,effect_id,bonus_type_id,value,value2,sort_order
              FROM item_effects WHERE item_id<={highest_id};
@@ -315,16 +356,36 @@ fn copy_every_item(db: &Connection, copies: i64) {
              SELECT item_id+{id_offset},sort_order,slot_id,option_set_id FROM item_augment_slots WHERE item_id<={highest_id};"
         ))
         .unwrap();
+        for &source in SourceKind::ALL {
+            let table = source.table_name();
+            let (owner, condition) =
+                if source == SourceKind::Vendor { ("item_id", "TRUE") } else { ("owner_id", "owner_kind='item'") };
+            let columns: String = db
+                .query_row(
+                    "SELECT group_concat(name) FROM pragma_table_info(?1) WHERE name NOT IN ('id',?2)",
+                    [table, owner],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            db.execute(
+                &format!(
+                    "INSERT INTO {table}({owner},{columns})
+                          SELECT {owner}+?1,{columns} FROM {table} WHERE {condition} AND {owner}<=?2"
+                ),
+                [id_offset, highest_id],
+            )
+            .unwrap();
+        }
     }
     ddo_etl::tree::rederive_data_build_tables(db).unwrap();
 }
 
-async fn steps_to_serve(
+async fn steps_to_serve<T: Default>(
     served: &ServedFixture,
     path: &str,
-    counted_steps: &Mutex<i64>,
+    counted_steps: &Mutex<T>,
     recorder: fn(TraceEvent<'_>),
-) -> i64 {
+) -> T {
     let state = crate::AppState::open(served.state.db_path()).unwrap();
     trace(&state, TraceEventCodes::SQLITE_TRACE_PROFILE, recorder).await;
     crate::request_paths::json_response(&crate::app(state), path).await.unwrap();
@@ -333,15 +394,22 @@ async fn steps_to_serve(
 
 #[tokio::test]
 async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
-    static STEPS: Mutex<i64> = Mutex::new(0);
+    static STEPS: Mutex<BTreeMap<String, i64>> = Mutex::new(BTreeMap::new());
     const GROWTH: i64 = 8;
     let (fixture, grown_fixture) = (ServedFixture::build(), ServedFixture::build());
     copy_every_item(&grown_fixture.db, GROWTH);
-    let item_search_line_counts = [&fixture, &grown_fixture].map(|served| {
-        let count_sql = "SELECT COUNT(*) FROM item_search_lines";
-        served.db.query_row(count_sql, [], |row| row.get::<_, i64>(0)).unwrap()
-    });
-    assert_eq!(item_search_line_counts[1], item_search_line_counts[0] * GROWTH);
+    for served in [&fixture, &grown_fixture] {
+        let owners = |kind: &str| {
+            served.db.query_row(&format!("SELECT COUNT(*) FROM {kind}"), [], |row| row.get::<_, i64>(0)).unwrap()
+        };
+        let items = owners("items");
+        let choices = owners("augments") + owners("socket_options") + owners("set_bonuses");
+        for typed in typed_texts() {
+            let search: crate::db::SearchText = serde_json::from_value(serde_json::json!(typed)).unwrap();
+            let _order = crate::db::WhereClause::default().add_item_search(&served.db, &search, "i.id").unwrap();
+            assert_eq!(search.texts_scanned(), (items, choices));
+        }
+    }
     let most_carried_effect: String = fixture
         .db
         .query_row(
@@ -359,9 +427,10 @@ async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
                 .map(|switches| item_list_path(&[&[("bonus", bonus), ("limit", "1")], &switches[..]].concat())),
         );
     }
+    let mut searches = Vec::new();
     for typed in typed_texts() {
         for sort in [&[][..], &[("sort", "-minimum_level")]] {
-            paths.push(item_list_path(&[&[("q", typed.as_str()), ("limit", "1")], sort].concat()));
+            searches.push(item_list_path(&[&[("q", typed.as_str()), ("limit", "1")], sort].concat()));
         }
     }
     let mut disproportionate = Vec::new();
@@ -369,19 +438,29 @@ async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
         for served in [&fixture, &grown_fixture] {
             served.db.execute_batch(statistics).unwrap();
         }
-        for path in &paths {
-            let mut steps = Vec::new();
-            for served in [&fixture, &grown_fixture] {
-                let served_steps = steps_to_serve(served, path, &STEPS, |event| {
+        for path in paths.iter().chain(&searches) {
+            let measure = |served| {
+                steps_to_serve(served, path, &STEPS, |event| {
                     if let TraceEvent::Profile(statement, _) = event {
-                        *STEPS.lock().unwrap() += i64::from(statement.get_status(StatementStatus::VmStep));
+                        let steps = i64::from(statement.get_status(StatementStatus::VmStep));
+                        *STEPS.lock().unwrap().entry(statement.sql().into_owned()).or_default() += steps;
                     }
-                });
-                steps.push(served_steps.await);
-            }
-            if steps[1] > steps[0] * GROWTH {
-                let shown_path = path.chars().take(100).collect::<String>();
-                disproportionate.push(format!("{statistics} {shown_path}: {} steps became {}", steps[0], steps[1]));
+                })
+            };
+            let base = measure(&fixture).await;
+            let grown = measure(&grown_fixture).await;
+            let mut check = |statement: &str, before: i64, after: i64| {
+                if after > before * GROWTH {
+                    let shown_path = path.chars().take(100).collect::<String>();
+                    disproportionate
+                        .push(format!("{statistics} {shown_path}: {before} steps became {after} for {statement}"));
+                }
+            };
+            check("all statements", base.values().sum(), grown.values().sum());
+            if searches.contains(path) {
+                for (sql, after) in grown {
+                    check(&sql, base.get(&sql).copied().unwrap_or_default(), after);
+                }
             }
         }
     }
