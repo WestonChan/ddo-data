@@ -900,7 +900,7 @@ pub(crate) struct CardList {
     pub modifiers: Option<ModifierSource>,
 }
 
-fn records_by_row_id(rows: Vec<Value>) -> Records {
+pub(crate) fn records_by_row_id(rows: Vec<Value>) -> Records {
     rows.into_iter().map(|row| (row["id"].as_i64().expect("record id"), row)).collect()
 }
 

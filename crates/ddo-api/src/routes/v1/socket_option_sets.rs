@@ -2,8 +2,8 @@ use super::crafting::crafting_entries;
 use super::items::matching::declare_choice_filters;
 use crate::db::RowSearch;
 use crate::db::{
-    effects_via, grouped_rows, json_row, json_rows, modifiers_for_owners, sockets_by_id, sql_integer_list, NamedRows,
-    WhereClause,
+    attach_rows, effects_via, grouped_rows, json_rows, modifiers_for_owners, records_by_row_id, sockets_by_id,
+    sql_integer_list, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -333,17 +333,76 @@ pub(crate) fn socket_option_set_records(
     ids: &[i64],
     item_ids: &[i64],
 ) -> Result<crate::db::Records, ApiError> {
-    crate::db::records_by_id(ids, |id| {
-        let mut set = json_row(db,&format!("SELECT {SET_COLUMNS} FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id WHERE s.id=?1"),[id])?;
-        set["options"] = Value::Array(options_for_sets(db, &[id])?.for_set(id, item_ids));
-        set["items"] = Value::Array(json_rows(db,"SELECT DISTINCT i.id,i.slug,i.name,i.minimum_level FROM item_augment_slots socket JOIN items i ON i.id=socket.item_id WHERE socket.option_set_id=?1 ORDER BY i.name,i.slug",[id])?);
-        Ok(set)
-    })
+    let mut sets = records_by_row_id(json_rows(
+        db,
+        &format!(
+            "SELECT {SET_COLUMNS} FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id
+             WHERE s.id IN ({})",
+            sql_integer_list(ids)
+        ),
+        [],
+    )?);
+    if sets.is_empty() {
+        return Ok(sets);
+    }
+    let options = options_for_sets(db, ids)?;
+    for (&id, set) in &mut sets {
+        set["options"] = Value::Array(options.for_set(id, item_ids));
+    }
+    let items = grouped_rows(
+        db,
+        ids,
+        "SELECT DISTINCT socket.option_set_id AS owner_id,i.id,i.slug,i.name,i.minimum_level
+         FROM item_augment_slots socket JOIN items i ON i.id=socket.item_id
+         WHERE socket.option_set_id IN ({ids}) ORDER BY owner_id,i.name,i.slug",
+    )?;
+    attach_rows(&mut sets, "items", items);
+    Ok(sets)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn option_sets_load_their_cards_in_a_fixed_number_of_queries() {
+        use rusqlite::trace::{TraceEvent, TraceEventCodes};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        static QUERIES: AtomicUsize = AtomicUsize::new(0);
+        let mut db = Connection::open_in_memory().unwrap();
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
+        ddo_etl::tree::build_from_data(&fixtures, &mut db).unwrap();
+        let ids = db
+            .prepare("SELECT id FROM socket_option_sets ORDER BY id")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<i64>>>()
+            .unwrap();
+        assert!(ids.len() > 1);
+        db.trace_v2(
+            TraceEventCodes::SQLITE_TRACE_STMT,
+            Some(|event| {
+                if matches!(event, TraceEvent::Stmt(_, _)) {
+                    QUERIES.fetch_add(1, Ordering::Relaxed);
+                }
+            }),
+        );
+        let load = |ids: &[i64]| {
+            QUERIES.store(0, Ordering::Relaxed);
+            let records = socket_option_set_records(&db, ids, &[]).unwrap();
+            assert_eq!(records.len(), ids.len());
+            (records, QUERIES.load(Ordering::Relaxed))
+        };
+        let (all, count) = load(&ids);
+        for id in ids {
+            let (one, queries) = load(&[id]);
+            assert_eq!(all[&id], one[&id]);
+            assert_eq!(count, queries);
+        }
+        assert!(load(&[]).0.is_empty());
+    }
 
     #[test]
     fn option_sort_keys_scan_no_table_for_each_option() {
