@@ -136,6 +136,26 @@ mod tests {
     }
 
     #[test]
+    fn unreadable_search_values_name_their_kind_and_path() {
+        let db = rusqlite::Connection::open_in_memory().unwrap();
+        db.execute_batch(ddo_model::ddl()).unwrap();
+        let names = SearchNames::new(&db).unwrap();
+        for (record, path) in [
+            (json!({"name": 5}), "items.name"),
+            (json!({"name": ["ring"]}), "items.name"),
+            (json!({"weapon": {"handedness": 3}}), "items.weapon.handedness"),
+            (json!({"is_legacy": "no"}), "items.is_legacy"),
+            (json!({"minimum_level": true}), "items.minimum_level"),
+            (json!({"drop_location": false}), "items.drop_location"),
+            (json!({"effects":[{"bonus_type": 4}]}), "items.effects.bonus_type"),
+        ] {
+            let error = names.text(SearchedKind::Item, 1, &record).unwrap_err();
+            assert!(error.to_string().contains(path), "{error}");
+        }
+        names.text(SearchedKind::Item, 1, &json!({"is_legacy":null,"weapon":{"handedness":null}})).unwrap();
+    }
+
+    #[test]
     fn an_undeclared_nested_field_names_its_kind_and_path() {
         let db = rusqlite::Connection::open_in_memory().unwrap();
         db.execute_batch(ddo_model::ddl()).unwrap();
