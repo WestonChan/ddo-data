@@ -8,3 +8,17 @@ Planar Conflux: When this item is equipped at the same time as a Planar Focus,
 you will gain set bonuses based on the Planar Focus that you have equipped."""
 icon = "Heroism"
 min_level = 23
+
+[[option.set]]
+set = "Planar Focus: Erudition"
+
+[[option.set]]
+set = "Planar Focus: Prowess"
+
+[[option.set]]
+set = "Planar Focus: Subterfuge"
+
+[[citation]]
+url = "https://ddowiki.com/page/Planar_Conflux"
+read = "2026-12-25"
+note = "Planar Conflux is a set line: with it a weapon counts as a piece of each Planar Focus set, so with one trinket the wearer completes the set of that trinket. The system page types it (no upgraded weapon is pictured)."

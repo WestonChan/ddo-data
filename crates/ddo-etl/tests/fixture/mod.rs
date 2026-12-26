@@ -716,6 +716,13 @@ pub(crate) fn database(edit: impl FnOnce(&std::path::Path)) -> rusqlite::Connect
     db
 }
 
+pub(crate) fn copy_masque_augment_with_its_effect(root: &std::path::Path) {
+    let authored = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+    for relative in ["packs/shared/augments/named/essence-of-the-masque-named.toml", "effects/soundproof.toml"] {
+        std::fs::copy(input_file(&authored, relative), root.join(relative)).unwrap();
+    }
+}
+
 pub(crate) fn verification_note_database(edit: impl FnOnce(&std::path::Path)) -> rusqlite::Connection {
     database(|root| {
         let captured = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/verification-notes/data");

@@ -13,5 +13,13 @@ min_level = 30
 url = "https://ddowiki.com/page/Item:Essence_of_the_Champion_of_the_Twins"
 read = "2026-10-02"
 
+[[citation]]
+url = "https://ddowiki.com/page/Soulforge"
+read = "2026-12-25"
+note = "The Soulforge table types Healers Bounty as the Slotted Effect, with its tooltip (typed; the window of the augment was not read)."
+
+[[effect]]
+name = "Healers Bounty"
+
 [[slot]]
 slot = "blue"

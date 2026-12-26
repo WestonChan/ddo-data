@@ -10,3 +10,11 @@ it will apply a Greater Dispel Magic effect to the attacker, stripping away its
 protective spells."""
 icon = "BlackAbbot"
 min_level = 13
+
+[[option.effect]]
+effect = "Greater Dispelling Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Vile_Blasphemy"
+read = "2026-12-25"
+note = "The page types Greater Dispelling Guard (typed, no upgraded screenshot). The two more charges of Power Drain are an ability with uses and stay in the text (WestonChan/ddo-data#166)."

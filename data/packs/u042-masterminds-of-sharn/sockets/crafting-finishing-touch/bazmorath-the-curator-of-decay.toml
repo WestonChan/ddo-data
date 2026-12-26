@@ -6,9 +6,17 @@ name = "Completed Weapon"
 description = "This item is fully completed, and as a result deals an additional 0.5[W] damage."
 min_level = 1
 
+[[option.effect]]
+effect = "Completed Weapon"
+
 [[option.modifier]]
 amounts = [0.5]
 bonus_type = "Stacking"
 effect_type = "Weapon_BaseDamage"
 is_item_specific = true
 targets = ["All"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Baz'Morath,_the_Curator_of_Decay"
+read = "2026-12-25"
+note = "Screenshot of the completed weapon https://images.ddowiki.com/Baz%27Morath_the_Curator_of_Decay_%28Completed%29.png: Completed Weapon and a Purple slot. One craft gives them with the weapon's special line, which is the other choice here. The damage row of the screenshot already holds the .5W the line names."

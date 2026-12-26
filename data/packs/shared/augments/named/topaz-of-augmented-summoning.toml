@@ -6,6 +6,14 @@ family = "Named"
 icon = "Topaz"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Topaz_of_Augmented_Summoning"
+read = "2026-12-25"
+note = "The page types Augment Summoning, and the augment's window https://images.ddowiki.com/Topaz_of_Augmented_Summoning.png says it grants the feat."
+
+[[effect]]
+name = "Augment Summoning"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"

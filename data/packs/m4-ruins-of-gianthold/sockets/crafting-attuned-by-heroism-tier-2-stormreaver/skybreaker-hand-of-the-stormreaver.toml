@@ -11,5 +11,13 @@ Adds a Red augment slot to this weapon."""
 icon = "Heroism"
 min_level = 25
 
+[[option.effect]]
+effect = "The Reaver's Fate"
+
 [[option.grant]]
 slot = "red"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Skybreaker,_Hand_of_the_Stormreaver"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Skybreaker%2C_Hand_of_the_Stormreaver_%28Tier_2%29.png: The Reaver's Fate and a Red slot."

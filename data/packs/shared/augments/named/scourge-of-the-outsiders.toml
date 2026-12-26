@@ -8,6 +8,14 @@ family = "Named"
 icon = "OrangeGem"
 min_level = 1
 
+[[citation]]
+url = "https://ddowiki.com/page/Item:Scourge_of_the_Outsiders"
+read = "2026-12-25"
+note = "The augment's window https://images.ddowiki.com/Scourge_of_the_Outsiders.png names no line. Its trigger and amounts (4 to 24, 1000 hit points, 100 damage) are those of Banishing alone; Improved and Sovereign Banishing are stronger."
+
+[[effect]]
+name = "Banishing"
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Enhancement"
@@ -35,6 +43,16 @@ targets = ["All"]
 [[modifier.requirement]]
 items = ["Outsider"]
 req_type = "Stance"
+
+[[verification_request]]
+question = "Which line does an item holding Scourge of the Outsiders print?"
+assumed = "Banishing."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = "The augment's window https://images.ddowiki.com/Scourge_of_the_Outsiders.png prints the trigger and the amounts of Banishing, and no name."
+url = "https://ddowiki.com/page/Item:Scourge_of_the_Outsiders"
+read = "2026-12-25"
 
 [[slot]]
 slot = "orange"

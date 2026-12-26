@@ -11,6 +11,9 @@ for a x4 multiplier."""
 icon = "Stormreaver"
 min_level = 14
 
+[[option.effect]]
+effect = "Force Burst"
+
 [[option.modifier]]
 bonus = "Not Set"
 dice_damage = "Force"
@@ -41,3 +44,8 @@ dice_sides = [
 ]
 effect_type = "WeaponOtherDamageBonusCritical"
 targets = ["All"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dreamspitter"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Dreamspitter_%28upgraded%29.png: Force Burst, with our amounts on a critical hit. Its sentence leaves out the 1 to 6 on each hit that the page types."

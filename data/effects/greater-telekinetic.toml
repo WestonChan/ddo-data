@@ -1,0 +1,8 @@
+name = "Greater Telekinetic"
+description_template = "Targets that suffer a critical hit from a Telekinetic weapon must make a DC 28 Strength or Dexterity check or be knocked down. The target will then be forced to make DC 16 Balance checks to recover from this effect."
+verbose_name_template = "Greater Telekinetic"
+
+[[citation]]
+url = "https://ddowiki.com/page/Fountain_of_Necrotic_Might"
+read = "2026-12-25"
+note = "The table types the name and the sentence for Breeze (typed, no screenshot of the upgraded item). Epic Telekinetic prints the same sentence with DC 35."

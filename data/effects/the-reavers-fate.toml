@@ -1,0 +1,8 @@
+name = "The Reaver's Fate"
+description_template = "With Skybreaker in hand, The Stormreaver returned to Gianthold to fight the menace to his people, and to seek triumph where he had once found only failure."
+verbose_name_template = "The Reaver's Fate"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Skybreaker,_Hand_of_the_Stormreaver"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Skybreaker%2C_Hand_of_the_Stormreaver_%28Tier_2%29.png prints the name and the text. The page adds that the enchantment has no effect, a note of its editors."

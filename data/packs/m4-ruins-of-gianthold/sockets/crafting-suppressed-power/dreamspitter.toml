@@ -10,6 +10,9 @@ The weapon deals an extra 2 to 12 damage against all targets of evil alignment."
 icon = "Upgrade"
 min_level = 14
 
+[[option.effect]]
+effect = "Holy"
+
 [[option.modifier]]
 bonus = "Not Set"
 dice_damage = "Good"
@@ -38,3 +41,8 @@ effect_type = "NegativeLevel"
 [[option.modifier.requirement]]
 items = ["Evil"]
 req_type = "AlignmentType"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Dreamspitter"
+read = "2026-12-25"
+note = "Upgraded screenshot https://images.ddowiki.com/Dreamspitter_%28upgraded%29.png: Holy, 2 to 12 Good damage, our 2d6 in other words."
