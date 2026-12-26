@@ -13,3 +13,13 @@ amounts = [0.5]
 bonus_type = "Equipment"
 effect_type = "Weapon_BaseDamage"
 targets = ["All"]
+
+[[verification_request]]
+question = "Does the weapon print a line for its extra +0.5[W] at tier 3?"
+assumed = "No line is served."
+raised = "2026-12-25"
+
+[[verification_request.source]]
+says = 'The page types "Adds +0.5 weapon dice multiplier", with no name and no tooltip, and no tier 3 weapon is pictured. Weapons of Nearly Finished print Completed Weapon for the same amount, which is the line of that system.'
+url = "https://ddowiki.com/page/Mikrom_Sum"
+read = "2026-12-25"
