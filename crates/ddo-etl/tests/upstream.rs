@@ -10,6 +10,43 @@ fn fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
 }
 
+fn assert_build_fails_without_upstream_commit(output_dir: &Path) {
+    let incomplete = tempfile::tempdir().unwrap();
+    fixture::copy_directory(&fixtures_dir().join("data"), incomplete.path());
+    std::fs::remove_file(input_file(incomplete.path(), "upstream/commit.toml")).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_ddo-etl"))
+        .current_dir(output_dir)
+        .args(["build", "--out", "ddo.db", "--data"])
+        .arg(incomplete.path())
+        .output()
+        .unwrap();
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{error}");
+    assert!(error.contains("data directory has no upstream/commit.toml"), "{error}");
+}
+
+#[test]
+fn failed_build_leaves_no_database_or_temporary_files() {
+    let output = tempfile::tempdir().unwrap();
+    assert_build_fails_without_upstream_commit(output.path());
+    assert!(!output.path().join("ddo.db").exists(), "failed build left ddo.db at --out");
+    let leftovers: Vec<_> = std::fs::read_dir(output.path()).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+    assert!(leftovers.is_empty(), "failed build left {leftovers:?} beside --out");
+}
+
+#[test]
+fn failed_build_preserves_the_previous_database() {
+    let output = tempfile::tempdir().unwrap();
+    let database = output.path().join("ddo.db");
+    let mut db = rusqlite::Connection::open(&database).unwrap();
+    ddo_etl::tree::build_from_data(&fixtures_dir().join("data"), &mut db).unwrap();
+    drop(db);
+    let before = std::fs::read(&database).unwrap();
+    assert_build_fails_without_upstream_commit(output.path());
+    assert!(std::fs::read(&database).unwrap() == before, "failed build changed the previous database");
+    assert_eq!(std::fs::read_dir(output.path()).unwrap().count(), 1);
+}
+
 #[test]
 fn data_files_dir_comes_from_ddo_upstream_when_set() {
     let checkout_root = Path::new("/work/ddo-data");
