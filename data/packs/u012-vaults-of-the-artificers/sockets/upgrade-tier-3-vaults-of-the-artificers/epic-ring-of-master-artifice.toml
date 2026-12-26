@@ -15,17 +15,17 @@ min_level = 20
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Spell Points"
+effect = "Wizardry"
 value = 220
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Repair Spell Power"
+effect = "Reconstruction"
 value = 122
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Repair Spell Lore"
+effect = "Repair Lore"
 value = 18
 
 [[option.effect]]

@@ -11,7 +11,7 @@ min_level = 15
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Fire Spell Power"
+effect = "Combustion"
 value = 102
 
 [[option.effect]]

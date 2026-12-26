@@ -20,12 +20,12 @@ value = 8
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Cold Spell Power"
+effect = "Glaciation"
 value = 116
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Cold Spell Lore"
+effect = "Ice Lore"
 value = 17
 
 [[option.grant]]

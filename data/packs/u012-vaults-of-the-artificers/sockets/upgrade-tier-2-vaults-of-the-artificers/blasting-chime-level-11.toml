@@ -12,12 +12,12 @@ min_level = 7
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Sonic Spell Power"
+effect = "Resonance"
 value = 88
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Sonic Spell Lore"
+effect = "Sonic Lore"
 value = 13
 
 [[option.effect]]

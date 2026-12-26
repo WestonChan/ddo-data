@@ -9,7 +9,7 @@ min_level = 25
 
 [[option.effect]]
 bonus_type = "Equipment"
-effect = "Spell Penetration"
+effect = "Spell Penetration III"
 value = 3
 
 [[option.modifier]]
@@ -18,3 +18,8 @@ amounts = [3]
 bonus_type = "Equipment"
 effect = "Spell Penetration"
 effect_type = "SpellPenetrationBonus"
+
+[[citation]]
+url = "https://ddowiki.com/page/Stormreaver_Monument"
+read = "2026-11-04"
+note = "The tier table types Spell Penetration III for tier 2 (typed)."

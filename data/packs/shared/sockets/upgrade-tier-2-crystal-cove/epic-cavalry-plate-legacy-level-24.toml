@@ -20,8 +20,7 @@ effect = "DR 14/Chaotic"
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "False Life"
-value = 40
+effect = "Superior False Life"
 
 [[option.modifier]]
 amount_type = "Simple"

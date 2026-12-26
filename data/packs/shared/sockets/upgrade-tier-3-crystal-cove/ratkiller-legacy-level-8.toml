@@ -9,7 +9,7 @@ min_level = 8
 
 [[option.effect]]
 bonus_type = "Enhancement"
-effect = "Stun DC"
+effect = "Stunning"
 value = 6
 
 [[option.modifier]]
@@ -19,3 +19,8 @@ bonus_type = "Enhancement"
 effect = "Stun DC"
 effect_type = "TacticalDC"
 targets = ["Stun"]
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Ratkiller"
+read = "2026-12-25"
+note = "The page has a table of its legacy versions. The line prints as Stunning +N, an Enhancement bonus, for example on https://images.ddowiki.com/Epic_Ratkiller_%28level_24%29.png. The +6 is that of his own name and text."
