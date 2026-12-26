@@ -1949,7 +1949,8 @@ async fn item_effect_rendering_uses_one_query_at_small_and_large_link_counts() {
 }
 
 #[tokio::test]
-async fn augment_page_effects_use_one_query_for_one_or_many_rows() {
+async fn augment_page_query_count_does_not_grow_with_rows() {
+    static QUERY_COUNT: AtomicUsize = AtomicUsize::new(0);
     static EFFECT_QUERY_COUNT: AtomicUsize = AtomicUsize::new(0);
     let state = fixture_state();
     state
@@ -1958,6 +1959,7 @@ async fn augment_page_effects_use_one_query_for_one_or_many_rows() {
                 TraceEventCodes::SQLITE_TRACE_STMT,
                 Some(|event| {
                     if let TraceEvent::Stmt(statement, _) = event {
+                        QUERY_COUNT.fetch_add(1, Ordering::SeqCst);
                         if statement.sql().contains("FROM augment_effects j JOIN effects e") {
                             EFFECT_QUERY_COUNT.fetch_add(1, Ordering::SeqCst);
                         }
@@ -1968,12 +1970,18 @@ async fn augment_page_effects_use_one_query_for_one_or_many_rows() {
         })
         .await
         .unwrap();
-    for limit in [1, 100] {
+    let mut counts = Vec::new();
+    for limit in [1_usize, 4, 100] {
+        QUERY_COUNT.store(0, Ordering::SeqCst);
         EFFECT_QUERY_COUNT.store(0, Ordering::SeqCst);
         let (status, _, page) = get_from(state.clone(), &format!("/v1/augments?limit={limit}")).await;
         assert_eq!(status, StatusCode::OK, "{page}");
+        assert!(page["total"].as_u64().unwrap() >= 4);
+        assert_eq!(page["augments"].as_array().unwrap().len(), limit.min(page["total"].as_u64().unwrap() as usize));
         assert_eq!(EFFECT_QUERY_COUNT.load(Ordering::SeqCst), 1, "limit {limit}");
+        counts.push(QUERY_COUNT.load(Ordering::SeqCst));
     }
+    assert_eq!(counts, [counts[0]; 3]);
 }
 
 #[tokio::test]
@@ -3353,6 +3361,48 @@ async fn wiki_only_effects_render_shared_family_templates() {
 }
 
 #[tokio::test]
+async fn augment_sets_are_ordered_references_on_every_route() {
+    let router = app(fixture_state_with_sql(
+        "INSERT INTO set_bonus_augments (set_id, augment_id)
+         SELECT s.id, a.id FROM set_bonuses s CROSS JOIN augments a
+         WHERE a.slug = 'blinding-fear' AND s.slug IN ('perfect-silence', 'eminence-of-winter')
+         ORDER BY s.name DESC",
+        "augment-sets",
+    ));
+    let mut expected = Vec::new();
+    for slug in ["eminence-of-winter", "perfect-silence"] {
+        let (status, _, set) = get_from_router(&router, &format!("/v1/sets/{slug}")).await;
+        assert_eq!(status, StatusCode::OK, "{set}");
+        expected.push(serde_json::json!({"id": set["id"], "slug": slug, "name": set["name"]}));
+    }
+    let expected = Value::Array(expected);
+    for path in [
+        "/v1/augments?q=blinding",
+        "/v1/augments/blinding-fear",
+        "/v1/crafting-systems/thunder-forged/augments?sort=set",
+        "/v1/augment-slot-types/crafting-thunderforged-tier-1",
+    ] {
+        let (status, _, response) = get_from_router(&router, path).await;
+        assert_eq!(status, StatusCode::OK, "{path}: {response}");
+        let augment = match response["augments"].as_array() {
+            Some(rows) => rows.iter().find(|row| row["slug"] == "blinding-fear").unwrap(),
+            None => &response,
+        };
+        assert_eq!(augment["sets"], expected, "{path}");
+        assert!(augment.get("set_bonus").is_none(), "{path}");
+        assert_eq!(augment["suppress_set_bonus"], false, "{path}");
+    }
+}
+
+#[tokio::test]
+async fn augment_sets_are_empty_without_links() {
+    let (status, _, augment) = get("/v1/augments/dwarvencraft-focus").await;
+    assert_eq!(status, StatusCode::OK, "{augment}");
+    assert_eq!(augment["sets"], serde_json::json!([]));
+    assert!(augment.get("set_bonus").is_none());
+}
+
+#[tokio::test]
 async fn augments_hide_whether_maetrim_or_the_wiki_supplied_them() {
     let (_, _, gem_matches) = get("/v1/augments?q=oozing").await;
     let gem_row = &gem_matches["augments"][0];
@@ -3365,7 +3415,7 @@ async fn augments_hide_whether_maetrim_or_the_wiki_supplied_them() {
 
     let (_, _, gem) = get(&format!("/v1/augments/{}", gem_row["id"])).await;
     assert_no_provenance(&gem);
-    assert_eq!(gem["set_bonus"], "Eminence of Winter");
+    assert_eq!(gem["sets"][0]["name"], "Eminence of Winter");
     let (_, _, bulwark) = get(&format!("/v1/augments/{}", bulwark_matches["augments"][0]["id"])).await;
     assert_no_provenance(&bulwark);
 
@@ -4301,6 +4351,11 @@ async fn crafting_references_share_the_entity_reference_schema() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     let schemas = spec["components"]["schemas"].as_object().unwrap();
     let reference = serde_json::json!({"$ref":"#/components/schemas/EntityReference"});
+    for owner in ["AugmentFields", "AugmentsDetailResponse"] {
+        let sets = schema_property(&schemas[owner], "sets", schemas).expect("augment sets");
+        assert_eq!(sets["items"], reference, "{owner}.sets");
+        assert!(schema_property(&schemas[owner], "set_bonus", schemas).is_none(), "{owner}");
+    }
     let items = schema_property(&schemas["CraftingSystemsDetailResponseRecipesEntry"], "items", schemas).unwrap();
     assert_eq!(items["items"], reference, "recipes[].items[] must use EntityReference");
     for (owner, field, nullable) in [
@@ -6935,6 +6990,14 @@ async fn augment_sort_slug_orders_the_served_slug() {
     let reverse =
         reverse["augments"].as_array().unwrap().iter().map(|row| row["slug"].as_str().unwrap()).collect::<Vec<_>>();
     assert_eq!(reverse, slugs.into_iter().rev().collect::<Vec<_>>());
+}
+
+#[tokio::test]
+async fn augment_set_bonus_sort_is_rejected_on_both_lists() {
+    for path in ["/v1/augments", "/v1/crafting-systems/thunder-forged/augments"] {
+        let (status, _, _) = get(&format!("{path}?sort=set_bonus")).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{path}");
+    }
 }
 
 #[tokio::test]
