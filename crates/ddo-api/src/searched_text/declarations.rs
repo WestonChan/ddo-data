@@ -11,6 +11,7 @@ pub(super) type Fields = &'static [Entry];
 pub(super) enum LeftOut {
     Address,
     NotOnCard,
+    Classification,
     Repeats,
     AboutAnotherThing,
     TwoStepsAway,
@@ -443,7 +444,8 @@ const EFFECT_CARD: Fields = &[
     (&["name"], Name),
     (&["id"], EffectNames),
     (&["slug", "wiki_url"], Omit(Address)),
-    (&["kind", "category"], Text(Details)),
+    (&["kind"], Omit(Classification)),
+    (&["category"], Text(Details)),
     (&["description_template", "verbose_name_template"], Template),
     (&["default_value", "default_value2"], Omit(CalculatorForm)),
     (&["notes"], Children(NOTE)),
@@ -699,7 +701,7 @@ const fn stance_fields(name: Rule, group: Section, section: Section) -> [Entry; 
         (&["description", "incompatible"], Text(section)),
         (&["group_name"], Text(group)),
         (&["icon"], Omit(Address)),
-        (&["auto_controlled"], Flag(section, "auto controlled")),
+        (&["auto_controlled"], Omit(NotOnCard)),
         (&["requirements"], Children(REQUIREMENT)),
         (&["modifiers"], Children(MODIFIER)),
     ]
