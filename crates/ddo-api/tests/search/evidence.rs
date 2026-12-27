@@ -110,6 +110,71 @@ async fn reasons_name_hidden_stats_in_their_original_spelling() {
 }
 
 #[tokio::test]
+async fn equally_strong_words_share_the_fewest_sources_in_either_order() {
+    let router = authored_router();
+    let db = Connection::open(authored_db_path()).unwrap();
+    let mut names = ddo_api::SearchNames::new(&db).unwrap();
+    for (typed, expected_count) in [("insightful wisdom", 1), ("wisdom insightful", 1), ("wisdom", 1), ("wisdom m", 2)]
+    {
+        let query = serde_urlencoded::to_string([("q", typed)]).unwrap();
+        let path = format!("/v1/items?view=full&slug=blood-of-blossoms&slug=circlet-of-shar&{query}");
+        let (status, _, mut page) = get_from_router(&router, &path).await;
+        assert_eq!(status, StatusCode::OK);
+        let items = page["items"].as_array_mut().unwrap();
+        assert_eq!(items.len(), 2);
+        for item in items {
+            let matched = item.as_object_mut().unwrap().remove("matched").unwrap();
+            let (card, lines) =
+                names.text_with_sources(SearchedKind::Item, item["id"].as_i64().unwrap(), item).unwrap();
+            let reasons = matched["reasons"].as_array().unwrap();
+            assert_eq!(reasons.len(), expected_count, "{typed} {} {reasons:?}", item["slug"]);
+            let words = TypedSearch::from_text(typed).unwrap();
+            assert_eq!(
+                reasons
+                    .iter()
+                    .flat_map(|reason| reason["words"].as_array().unwrap())
+                    .map(|word| word.as_str().unwrap())
+                    .collect::<Vec<_>>(),
+                words.distinct_words()
+            );
+            let section = ddo_model::search_words::Section::Gives;
+            for reason in reasons {
+                if reason["source"]["path"] == "/name" {
+                    for word in reason["words"].as_array().unwrap() {
+                        assert!(card.ranked_word(word.as_str().unwrap()).unwrap().line().is_none());
+                    }
+                    continue;
+                }
+                let position = reason["source"]["position"].as_u64().unwrap() as usize;
+                assert_eq!(reason["text"], item["effects"][position]["verbose_name"]);
+                let index = lines
+                    .iter()
+                    .filter(|line| line.section == section)
+                    .position(|line| line.path == format!("/effects/{position}"))
+                    .unwrap();
+                let mut single = SearchableText::of_name("");
+                single.add_line(section, card.lines(section).nth(index).unwrap());
+                for word in reason["words"].as_array().unwrap() {
+                    let word = word.as_str().unwrap();
+                    let strongest = card.ranked_word(word).unwrap();
+                    assert_eq!(single.ranked_word(word).unwrap().strength, strongest.strength);
+                    if words.distinct_words().len() == 1 {
+                        assert_eq!(strongest.line(), Some((section, index)));
+                    }
+                }
+            }
+        }
+    }
+    let path = "/v1/items?slug=legendary-maenyas-iron-fists&q=wrath+dexterity";
+    let (status, _, page) = get_from_router(&router, path).await;
+    assert_eq!(status, StatusCode::OK);
+    let reasons = page["items"][0]["matched"]["reasons"].as_array().unwrap();
+    assert_eq!(reasons.len(), 1);
+    assert_eq!(reasons[0]["words"], json!(["wrath", "dexterity"]));
+    assert_eq!(reasons[0]["source"]["slug"], "legendary-perfected-wrath");
+}
+
+#[tokio::test]
 async fn timed_searches_explain_their_words_against_the_served_cards() {
     let router = authored_router();
     let db = Connection::open(authored_db_path()).unwrap();
@@ -185,8 +250,36 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                     let reason = reasons[word.as_str()];
                     let source = &reason["source"];
                     if let Some(hit) = card.ranked_word(word) {
-                        if let Some((section, index)) = hit.line() {
-                            let line = lines.iter().filter(|line| line.section == section).nth(index).unwrap();
+                        if hit.line().is_some() {
+                            let path = match source["kind"].as_str().unwrap() {
+                                "effect" => format!("/effects/{}", source["position"]),
+                                "set" => {
+                                    let index = item["sets"]
+                                        .as_array()
+                                        .unwrap()
+                                        .iter()
+                                        .position(|set| set["slug"] == source["slug"])
+                                        .unwrap();
+                                    format!("/sets/{index}/name")
+                                }
+                                _ => source["path"].as_str().unwrap().to_owned(),
+                            };
+                            let line = lines
+                                .iter()
+                                .find(|line| line.path == path)
+                                .unwrap_or_else(|| panic!("{typed} {path} {source}"));
+                            let section = line.section;
+                            let index = lines
+                                .iter()
+                                .filter(|line| line.section == section)
+                                .position(|line| line.path == path)
+                                .unwrap();
+                            let mut single = SearchableText::of_name("");
+                            single.add_line(section, card.lines(section).nth(index).unwrap());
+                            assert_eq!(single.ranked_word(word).unwrap().strength, hit.strength);
+                            if words.len() == 1 {
+                                assert_eq!(hit.line(), Some((section, index)));
+                            }
                             let owner = item.pointer(&line.path);
                             if let Some(effect) = owner.filter(|field| field.get("verbose_name").is_some()) {
                                 assert_eq!(reason["text"], effect["verbose_name"]);
