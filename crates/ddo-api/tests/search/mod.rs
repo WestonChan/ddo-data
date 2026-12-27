@@ -491,6 +491,23 @@ async fn recipe_group_effects_find_their_system_as_members() {
 }
 
 #[tokio::test]
+async fn options_match_their_own_crafting_system() {
+    let router = authored_router();
+    let options = ServedList::from_path(&router, "/v1/crafting-systems/fountain-of-necrotic-might/options", &[]).await;
+    let name = "Fountain of Necrotic Might";
+    let found = options.searched(&router, name, &[]).await;
+    let expected = options
+        .rows
+        .iter()
+        .filter(|row| row["crafting"].as_array().unwrap().iter().any(|recipe| recipe["system"] == name))
+        .collect::<Vec<_>>();
+    assert!(!expected.is_empty());
+    for row in expected {
+        assert!(found.rows.contains(row), "{}", row["name"]);
+    }
+}
+
+#[tokio::test]
 async fn costs_find_the_system_using_the_input_but_never_the_vendor_charging_it() {
     let router = app(fixture_state());
     for (typed, system) in
