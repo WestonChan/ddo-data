@@ -478,6 +478,19 @@ async fn only_the_trees_own_version_ranks_as_a_figure() {
 }
 
 #[tokio::test]
+async fn recipe_group_effects_find_their_system_as_members() {
+    let found = ServedList::from_path(&authored_router(), "/v1/crafting-systems", &[("q", "bane of dragons")]).await;
+    let system = found.rows.iter().find(|row| row["name"] == "Thunder-Forged").expect("Thunder-Forged");
+    let db = Connection::open(authored_db_path()).unwrap();
+    let texts = stored_texts(&db, SearchedKind::CraftingSystem);
+    let card = SearchableText::from_stored(&texts[&system["id"].as_i64().unwrap()]).unwrap();
+    assert!(matches!(
+        TypedSearch::from_text("bane of dragons").unwrap().rank(&card),
+        Some(MatchRank::Own { weakest: ddo_model::search_words::WordStrength::Member, .. })
+    ));
+}
+
+#[tokio::test]
 async fn costs_find_the_system_using_the_input_but_never_the_vendor_charging_it() {
     let router = app(fixture_state());
     for (typed, system) in

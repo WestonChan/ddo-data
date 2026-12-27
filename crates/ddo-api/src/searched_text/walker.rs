@@ -93,13 +93,12 @@ impl Card<'_> {
                     field["name"].as_str().with_context(|| format!("expected text at {}.name", self.path))?,
                 );
             }
-            let combines = matches!(rule, Rule::Enchantment(_)) && !omitted;
-            if combines {
+            if let (false, Rule::Enchantment(section, _)) = (omitted, rule) {
                 self.enchantment = Some(String::new());
-            }
-            self.walk(field, children, omitted || rule.omission().is_some())?;
-            if combines {
-                self.text.add_line(Section::Gives, &self.enchantment.take().unwrap());
+                self.walk(field, children, false)?;
+                self.text.add_line(section, &self.enchantment.take().unwrap());
+            } else {
+                self.walk(field, children, omitted || rule.omission().is_some())?;
             }
         } else if !omitted {
             let text = || field.as_str().with_context(|| format!("expected text at {}", self.path));
