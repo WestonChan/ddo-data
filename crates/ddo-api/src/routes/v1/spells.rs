@@ -175,7 +175,14 @@ async fn clickies(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -
     state
         .read_db(move |db| {
             let select_sql = "SELECT id, name, description, icon, school FROM clickies";
-            let mut page = paged_rows(db, select_sql, &query, "listed.name", "listed.name", CLICKIES_SORT_FIELDS)?;
+            let mut page = paged_rows(
+                db,
+                select_sql,
+                &query,
+                RowSearch::Name("listed.name"),
+                "listed.name",
+                CLICKIES_SORT_FIELDS,
+            )?;
             crate::db::attach_modifiers(db, "clickie", &mut page.rows)?;
             Ok(Json(page.into_json("clickies")))
         })

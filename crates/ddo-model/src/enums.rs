@@ -1648,10 +1648,32 @@ pub enum SearchedKind {
     Augment,
     SocketOption,
     Effect,
+    Quest,
+    AdventurePack,
+    QuestChain,
+    Saga,
+    Vendor,
+    Event,
+    CraftingSystem,
+    SocketOptionSet,
 }
 
 impl SearchedKind {
-    pub const ALL: [Self; 5] = [Self::Item, Self::Set, Self::Augment, Self::SocketOption, Self::Effect];
+    pub const ALL: [Self; 13] = [
+        Self::Item,
+        Self::Set,
+        Self::Augment,
+        Self::SocketOption,
+        Self::Effect,
+        Self::Quest,
+        Self::AdventurePack,
+        Self::QuestChain,
+        Self::Saga,
+        Self::Vendor,
+        Self::Event,
+        Self::CraftingSystem,
+        Self::SocketOptionSet,
+    ];
 
     pub const fn table_name(self) -> &'static str {
         match self {
@@ -1660,6 +1682,14 @@ impl SearchedKind {
             Self::Augment => EntityKind::Augment.table_name(),
             Self::SocketOption => "socket_options",
             Self::Effect => EntityKind::Effect.table_name(),
+            Self::Quest => EntityKind::Quest.table_name(),
+            Self::AdventurePack => EntityKind::AdventurePack.table_name(),
+            Self::QuestChain => EntityKind::QuestChain.table_name(),
+            Self::Saga => EntityKind::Saga.table_name(),
+            Self::Vendor => EntityKind::Vendor.table_name(),
+            Self::Event => EntityKind::Event.table_name(),
+            Self::CraftingSystem => EntityKind::CraftingSystem.table_name(),
+            Self::SocketOptionSet => EntityKind::SocketOptionSet.table_name(),
         }
     }
 }

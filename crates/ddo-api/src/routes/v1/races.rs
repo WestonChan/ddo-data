@@ -1,4 +1,5 @@
 use crate::db::paged_rows;
+use crate::db::RowSearch;
 use crate::db::{convert_to_booleans, json_row, json_rows};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -49,7 +50,8 @@ async fn races(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> R
     state
         .read_db(move |db| {
             let select_sql = format!("SELECT {RACE_COLUMNS} FROM races");
-            let mut page = paged_rows(db, &select_sql, &query, "listed.name", "listed.name", RACES_SORT_FIELDS)?;
+            let mut page =
+                paged_rows(db, &select_sql, &query, RowSearch::Name("listed.name"), "listed.name", RACES_SORT_FIELDS)?;
             for row in &mut page.rows {
                 convert_to_booleans(row, RACE_FLAG_COLUMNS);
             }

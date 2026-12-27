@@ -1,4 +1,5 @@
 use crate::db::paged_rows;
+use crate::db::RowSearch;
 use crate::db::{
     attack_for, convert_to_booleans, dcs_for, json_row, json_rows, modifiers_for, requirements_for, stances_for,
 };
@@ -52,8 +53,14 @@ async fn enhancement_trees(
     state
         .read_db(move |db| {
             let select_sql = format!("SELECT {ENHANCEMENT_TREE_COLUMNS} FROM enhancement_trees t");
-            let mut page =
-                paged_rows(db, &select_sql, &query, "listed.name", "listed.kind, name", ENHANCEMENT_TREES_SORT_FIELDS)?;
+            let mut page = paged_rows(
+                db,
+                &select_sql,
+                &query,
+                RowSearch::Name("listed.name"),
+                "listed.kind, name",
+                ENHANCEMENT_TREES_SORT_FIELDS,
+            )?;
             for row in &mut page.rows {
                 convert_to_booleans(row, &["is_legacy"]);
                 let tree_id = row["id"].as_i64().unwrap_or(0);

@@ -83,6 +83,9 @@ impl Card<'_> {
             return Ok(());
         }
         if let Some(children) = rule.children() {
+            if !omitted && matches!(rule, Rule::Member(_, _)) {
+                self.add(Section::Members, field["name"].as_str().context("missing member name")?);
+            }
             let combines = matches!(rule, Rule::Enchantment(_)) && !omitted;
             if combines {
                 self.enchantment = Some(String::new());

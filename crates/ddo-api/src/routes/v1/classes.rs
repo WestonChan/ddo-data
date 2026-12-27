@@ -1,5 +1,6 @@
 use super::vocabularies::VocabularySource;
 use crate::db::paged_rows;
+use crate::db::RowSearch;
 use crate::db::{convert_to_booleans, json_row, json_rows};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -61,7 +62,14 @@ async fn classes(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
     state
         .read_db(move |db| {
             let select_sql = format!("SELECT {CLASS_COLUMNS} FROM {CLASS_TABLES}");
-            let mut page = paged_rows(db, &select_sql, &query, "listed.name", "listed.name", CLASSES_SORT_FIELDS)?;
+            let mut page = paged_rows(
+                db,
+                &select_sql,
+                &query,
+                RowSearch::Name("listed.name"),
+                "listed.name",
+                CLASSES_SORT_FIELDS,
+            )?;
             for row in &mut page.rows {
                 convert_to_booleans(row, &["not_heroic"]);
             }

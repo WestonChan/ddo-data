@@ -1,4 +1,5 @@
 use super::vocabularies::VocabularySource;
+use crate::db::RowSearch;
 use crate::db::{convert_to_booleans, json_row, json_rows, paged_rows, ListPage};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -6,6 +7,7 @@ use crate::query::{declare_list_parameters, ApiQuery, ListQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use rusqlite::Connection;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
@@ -116,8 +118,12 @@ const QUEST_SERIES_SORT_FIELDS: &[(&str, &str)] = &[
 ];
 
 fn quest_series_page(db: &Connection, table: QuestSeriesTable, query: &ListQuery) -> Result<ListPage, ApiError> {
+    let kind = match table {
+        QuestSeriesTable::QuestChains => SearchedKind::QuestChain,
+        QuestSeriesTable::Sagas => SearchedKind::Saga,
+    };
     let select_sql = format!("SELECT {}", table.columns_and_joins());
-    paged_rows(db, &select_sql, query, "listed.name", "listed.name", QUEST_SERIES_SORT_FIELDS)
+    paged_rows(db, &select_sql, query, RowSearch::Card(kind, "listed.id"), "listed.name", QUEST_SERIES_SORT_FIELDS)
 }
 
 pub(super) fn quest_chains_including(db: &Connection, quest_id: i64) -> Result<Vec<Value>, ApiError> {

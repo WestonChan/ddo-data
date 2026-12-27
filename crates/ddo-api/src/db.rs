@@ -247,19 +247,11 @@ pub(crate) fn paged_rows(
     db: &Connection,
     select_sql: &str,
     query: &ListQuery,
-    name_column: &str,
+    search: RowSearch<'_>,
     default_order: &str,
     sortable_fields: &[(&str, &str)],
 ) -> Result<ListPage, ApiError> {
-    paged_rows_with_filter(
-        db,
-        select_sql,
-        query,
-        RowSearch::Name(name_column),
-        default_order,
-        sortable_fields,
-        WhereClause::default(),
-    )
+    paged_rows_with_filter(db, select_sql, query, search, default_order, sortable_fields, WhereClause::default())
 }
 
 pub(crate) fn paged_rows_with_filter(
@@ -898,7 +890,7 @@ impl WhereClause {
 pub(crate) struct TableListSource {
     pub select_sql: &'static str,
     pub rows_key: &'static str,
-    pub name_column: &'static str,
+    pub search: RowSearch<'static>,
     pub default_order: &'static str,
     pub sortable_fields: &'static [(&'static str, &'static str)],
     pub flag_columns: &'static [&'static str],
@@ -912,7 +904,7 @@ pub(crate) async fn paged_table_json(
     let envelope = state
         .read_db(move |db| {
             let mut page =
-                paged_rows(db, list.select_sql, &query, list.name_column, list.default_order, list.sortable_fields)?;
+                paged_rows(db, list.select_sql, &query, list.search, list.default_order, list.sortable_fields)?;
             for row in &mut page.rows {
                 convert_to_booleans(row, list.flag_columns);
             }
