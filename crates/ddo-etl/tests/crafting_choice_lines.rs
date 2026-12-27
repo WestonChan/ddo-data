@@ -148,6 +148,13 @@ fn legendary_green_steel_prints_the_immunity_beside_the_bonus() {
     ]);
 }
 
+#[test]
+fn dragontouched_runes_describe_the_worn_versions() {
+    let choices = authored_choices();
+    assert_eq!(choice(&choices, "sovereign-rune-of-smiting").text.trim(), served_sentence("Smiting Weapons").unwrap());
+    assert!(choice(&choices, "eldritch-rune-of-fear").text.trim().ends_with("from the Fear spell"));
+}
+
 const CALOMEL_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-calomel-banded-heavy-repeater-level-12";
 const KHOPESH_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-epic-elemental-khopesh-of-water";
 
