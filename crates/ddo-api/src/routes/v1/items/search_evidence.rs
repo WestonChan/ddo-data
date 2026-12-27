@@ -72,6 +72,33 @@ pub(crate) struct ItemSearch<'a> {
     slots: MatchingSockets,
 }
 
+fn fewest_lines(masks: &[u32], needed: u32, solutions: &mut HashMap<u32, Vec<usize>>) -> Vec<usize> {
+    if needed == 0 {
+        return Vec::new();
+    }
+    if let Some(solution) = solutions.get(&needed) {
+        return solution.clone();
+    }
+    if let Some(index) = masks.iter().position(|mask| mask & needed == needed) {
+        return vec![index];
+    }
+    let first = 1 << needed.trailing_zeros();
+    let best = masks
+        .iter()
+        .enumerate()
+        .filter(|(_, mask)| *mask & first != 0)
+        .map(|(index, mask)| {
+            let mut selected = fewest_lines(masks, needed & !mask, solutions);
+            selected.push(index);
+            selected.sort_unstable();
+            selected
+        })
+        .min_by(|a, b| a.len().cmp(&b.len()).then_with(|| a.cmp(b)))
+        .unwrap();
+    solutions.insert(needed, best.clone());
+    best
+}
+
 impl<'a> ItemSearch<'a> {
     pub(crate) fn rank_relations(
         db: &Connection,
@@ -194,9 +221,12 @@ impl<'a> ItemSearch<'a> {
         let mut winners = vec![None; words.len()];
         if let Some(card) = self.texts.card(SearchedKind::Item, id) {
             let mut origins = page.lines[&id].iter();
-            let hits = words.iter().map(|word| card.ranked_word(word).map(|hit| hit.line())).collect::<Vec<_>>();
+            let hits = words.iter().map(|word| card.ranked_word(word).map(|hit| hit.strength)).collect::<Vec<_>>();
+            let mut candidates = Vec::new();
+            let mut masks = Vec::new();
+            let mut covered = 0;
             for (index, hit) in hits.iter().enumerate() {
-                if *hit == Some(None) {
+                if *hit == Some(ddo_model::search_words::WordStrength::Name) {
                     winners[index] = Some((Source::field("/name", item["name"].as_str().unwrap()), &[][..]));
                     if fields.is_empty() {
                         fields.push("/name".to_owned());
@@ -204,7 +234,7 @@ impl<'a> ItemSearch<'a> {
                 }
             }
             for section in Section::ALL {
-                for (line_index, line) in card.lines(section).enumerate() {
+                for line in card.lines(section) {
                     let (path, text, names) =
                         origins.next().with_context(|| format!("missing {section:?} source on item {id}"))?;
                     if !self.matches_line(line) {
@@ -226,10 +256,25 @@ impl<'a> ItemSearch<'a> {
                         fields.push(path.clone());
                         Source::field(path, text)
                     };
-                    for (index, hit) in hits.iter().enumerate() {
-                        if *hit == Some(Some((section, line_index))) {
-                            winners[index] = Some((source.clone(), names.as_slice()));
+                    let mut mask = 0;
+                    for (index, word) in words.iter().enumerate() {
+                        if section.ranked_word(line, word).is_some_and(|hit| Some(hit.strength) == hits[index]) {
+                            mask |= 1 << index;
                         }
+                    }
+                    if related.as_ref().is_some_and(|(winner, _)| winner.identity == source.identity) {
+                        covered |= mask;
+                    } else if mask != 0 && !masks.contains(&mask) {
+                        masks.push(mask);
+                        candidates.push((source, names.as_slice()));
+                    }
+                }
+            }
+            let needed = masks.iter().fold(0, |all, mask| all | mask) & !covered;
+            for index in fewest_lines(&masks, needed, &mut HashMap::new()) {
+                for (bit, winner) in winners.iter_mut().enumerate() {
+                    if masks[index] & needed & (1 << bit) != 0 {
+                        winner.get_or_insert_with(|| candidates[index].clone());
                     }
                 }
             }

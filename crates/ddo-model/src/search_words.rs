@@ -38,6 +38,21 @@ pub enum Section {
 impl Section {
     pub const ALL: [Self; 5] = [Self::Gives, Self::Sought, Self::Details, Self::Figures, Self::Members];
 
+    pub fn ranked_word<'a>(self, normalized: &'a str, word: &str) -> Option<RankedWord<'a>> {
+        if word.is_empty() {
+            return None;
+        }
+        let mut inside = None;
+        for (position, _) in normalized.match_indices(word) {
+            let before_hit = Some((self, &normalized[..position]));
+            if is_word_start(normalized, position) {
+                return Some(RankedWord { strength: self.strength(), before_hit });
+            }
+            inside.get_or_insert(RankedWord { strength: WordStrength::Inside, before_hit });
+        }
+        inside
+    }
+
     fn strength(self) -> WordStrength {
         match self {
             Self::Gives | Self::Sought => WordStrength::Sought,
@@ -121,13 +136,11 @@ impl<'a> SearchableText<'a> {
         }
         let mut inside = None;
         for section in Section::ALL {
-            let lines = &self.sections[section as usize];
-            for (position, _) in lines.match_indices(word) {
-                let before_hit = Some((section, &lines[..position]));
-                if is_word_start(lines, position) {
-                    return Some(RankedWord { strength: section.strength(), before_hit });
+            if let Some(hit) = section.ranked_word(&self.sections[section as usize], word) {
+                if hit.strength != WordStrength::Inside {
+                    return Some(hit);
                 }
-                inside.get_or_insert(RankedWord { strength: WordStrength::Inside, before_hit });
+                inside.get_or_insert(hit);
             }
         }
         inside
