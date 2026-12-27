@@ -42,8 +42,19 @@ impl Section {
         if word.is_empty() {
             return None;
         }
+        if let [byte] = word.as_bytes() {
+            return self.strongest_hit(normalized, normalized.match_indices(char::from(*byte)));
+        }
+        self.strongest_hit(normalized, normalized.match_indices(word))
+    }
+
+    fn strongest_hit<'a>(
+        self,
+        normalized: &'a str,
+        hits: impl Iterator<Item = (usize, &'a str)>,
+    ) -> Option<RankedWord<'a>> {
         let mut inside = None;
-        for (position, _) in normalized.match_indices(word) {
+        for (position, _) in hits {
             let before_hit = Some((self, &normalized[..position]));
             if is_word_start(normalized, position) {
                 return Some(RankedWord { strength: self.strength(), before_hit });

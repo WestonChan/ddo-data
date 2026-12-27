@@ -55,11 +55,8 @@ impl SlotChoicePath {
                 "target.min_level,target.name,target.slug,NULL",
             ),
             ChoiceKind::Option => (
-                format!(
-                    "JOIN socket_options target ON target.id={} JOIN socket_option_sets owner ON owner.id=target.set_id",
-                    self.id_column
-                ),
-                "target.min_level,target.name,owner.slug,target.option_order",
+                "JOIN socket_option_sets owner ON owner.id=choice.set_id".to_owned(),
+                "choice.min_level,choice.name,owner.slug,choice.option_order",
             ),
         }
     }
@@ -449,7 +446,7 @@ pub(super) fn matching_words(
     let matches = MatchingSockets::from_addresses(db, by_address)?;
     let defaults = matches.addresses.iter().map(|a| a.word_group(0, words, texts)).collect::<Vec<_>>();
     let groups = matches.sockets.iter().map(|socket| defaults[socket.address_index]).collect();
-    Ok(SearchSlots { matches, groups })
+    Ok(SearchSlots { matches, groups, constrained: HashMap::new() })
 }
 
 #[derive(Clone, Copy)]
@@ -461,6 +458,7 @@ struct WordGroup {
 pub(super) struct SearchSlots {
     matches: MatchingSockets,
     groups: Vec<WordGroup>,
+    constrained: HashMap<(usize, u32), WordGroup>,
 }
 
 struct PickerChoice {
@@ -731,7 +729,8 @@ impl SearchSlots {
         let (index, address, _) = self.matches.first_matching(item_id, |choice| choice.words & needed == needed)?;
         let group = &mut self.groups[index];
         if address.choices[group.first].words & needed != needed {
-            *group = address.word_group(needed, words, texts);
+            let key = (self.matches.sockets[index].address_index, needed);
+            *group = *self.constrained.entry(key).or_insert_with(|| address.word_group(needed, words, texts));
         }
         Some(WinningChoice {
             kind: address.slot_kind,
@@ -751,24 +750,38 @@ impl SearchSlots {
         self.slots(id).map(|(_, _, _, choice)| choice.owner())
     }
 
+    pub(super) fn first_choices(
+        &self,
+        ids: &[i64],
+        words: &[String],
+        sources: &crate::searched_text::sources::Sources,
+    ) -> anyhow::Result<HashMap<(SearchedKind, i64), Value>> {
+        let mut choices = HashMap::new();
+        for (_, _, _, choice) in ids.iter().flat_map(|&id| self.slots(id)) {
+            if let std::collections::hash_map::Entry::Vacant(entry) = choices.entry(choice.owner()) {
+                let mut first = choice.as_json(None);
+                let held = words_in(words, choice.words).collect::<Vec<_>>();
+                first["matching_names"] =
+                    json!(matching_names(&choice.identity.name, &sources.choices[entry.key()], held.iter().copied())?);
+                entry.insert(json!({"words":held,"first":first}));
+            }
+        }
+        Ok(choices)
+    }
+
     pub(super) fn search_evidence(
         &self,
         id: i64,
         kind: SlotTypeKind,
-        words: &[String],
-        sources: &crate::searched_text::sources::Sources,
-    ) -> anyhow::Result<Value> {
+        choices: &HashMap<(SearchedKind, i64), Value>,
+    ) -> Value {
         self.slots(id)
             .filter(|(slot, ..)| *slot == kind)
             .map(|(_, sort_order, count, choice)| {
-                let mut first = choice.as_json(None);
-                let held = words_in(words, choice.words).collect::<Vec<_>>();
-                first["matching_names"] = json!(matching_names(
-                    &choice.identity.name,
-                    &sources.choices[&choice.owner()],
-                    held.iter().copied()
-                )?);
-                Ok(json!({"sort_order":sort_order,"words":held,"count":count,"first":first}))
+                let mut slot = choices[&choice.owner()].clone();
+                slot["sort_order"] = sort_order.into();
+                slot["count"] = count.into();
+                slot
             })
             .collect()
     }

@@ -170,6 +170,7 @@ impl<'a> ItemSearch<'a> {
         }
         let sources = Sources::read(db, ids, set_ids, augments, options)?;
         let mut page = Page::from_sources(sources);
+        page.choices = self.slots.first_choices(ids, self.typed.distinct_words(), &page.sources)?;
         let mut matches = BTreeMap::new();
         for (&id, tiers) in &page.sources.sets {
             if !self.sets.contains_key(&id) {
@@ -307,7 +308,7 @@ impl<'a> ItemSearch<'a> {
         effect_names.extend(tier_names);
         let mut search = json!({"words":words,"effects":effects.keys().collect::<Vec<_>>(),"effect_names":effect_names,"sets":sets,"set_tiers":tiers,"fields":fields});
         for kind in SlotTypeKind::ALL {
-            search[slot_collection_key(kind)] = self.slots.search_evidence(id, kind, words, &page.sources)?;
+            search[slot_collection_key(kind)] = self.slots.search_evidence(id, kind, &page.choices);
         }
         Ok(search)
     }
@@ -318,11 +319,12 @@ type TierHits = BTreeMap<i64, BTreeMap<usize, Vec<String>>>;
 struct Page {
     sources: Sources,
     tiers: BTreeMap<i64, TierHits>,
+    choices: HashMap<(SearchedKind, i64), Value>,
 }
 
 impl Page {
     fn from_sources(sources: Sources) -> Self {
-        Self { sources, tiers: BTreeMap::new() }
+        Self { sources, tiers: BTreeMap::new(), choices: HashMap::new() }
     }
 }
 
