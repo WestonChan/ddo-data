@@ -3,7 +3,7 @@ use super::search_evidence::{matching_names, words_in, ChoiceWords, SearchTexts}
 use crate::db::{json_rows, sql_integer_list, WhereClause};
 use crate::error::ApiError;
 use ddo_model::enums::{EffectOwner, SearchedKind, SlotTypeKind};
-use ddo_model::search_words::{MatchRank, WordStrength};
+use ddo_model::search_words::{MatchRank, TypedSearch, WordStrength};
 use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::collections::btree_map::Entry;
@@ -560,7 +560,22 @@ impl AddressMatches {
         } else {
             largest.max_by_key(|choice| choice.group_strength(words, texts)).unwrap().words.given
         };
-        let first = self.choices.iter().position(|choice| choice.words.given == selected).unwrap();
+        let query = TypedSearch::from_text(&words_in(words, selected).collect::<Vec<_>>().join(" ")).unwrap();
+        let (first, _) = self
+            .choices
+            .iter()
+            .enumerate()
+            .filter(|(_, choice)| choice.words.given == selected)
+            .min_by_key(|(_, choice)| {
+                let (kind, id) = choice.owner();
+                let card = texts.card(kind, id).expect("matching choice text");
+                let rank = query.rank(&card).expect("all slot words in choice");
+                let identity = &choice.identity;
+                let augment_order =
+                    (choice.kind == ChoiceKind::Augment).then_some((&identity.name, identity.level, &identity.slug));
+                (rank, augment_order)
+            })
+            .unwrap();
         let count = self.choices.iter().filter(|choice| choice.words.card & selected == selected).count();
         WordGroup { first, count }
     }
@@ -1314,7 +1329,7 @@ mod tests {
                             let kind =
                                 if owner == SearchedKind::Augment { ChoiceKind::Augment } else { ChoiceKind::Option };
                             let card = search.word_bits(text);
-                            cards.insert((kind, id), card);
+                            cards.insert((kind, id), (card, text.to_owned()));
                             related.choices.insert((owner, id), ChoiceWords { given: mask, card });
                         } else if mask != 0 {
                             related.sets.insert(id, mask);
@@ -1381,14 +1396,24 @@ mod tests {
                             choices.retain(|c| c.1 & needed == needed);
                         }
                         if let Some(best) = choices.iter().map(|c| &orders[&(c.2, c.3)]).min() {
-                            let words = best.2.iter().map(|&i| &search.distinct_words()[i]).collect::<Vec<_>>();
+                            let words = best.2.iter().map(|&i| search.distinct_words()[i].as_str()).collect::<Vec<_>>();
                             assert!(!words.is_empty());
                             choices.retain(|c| orders[&(c.2, c.3)].2 == best.2);
                             let slot = &matched["search"][slot_collection_key(kind)][expected.len()];
-                            let &(first, mask, owner, choice_id) = choices.iter().min_by_key(|c| &c.0.rank).unwrap();
+                            let query = ddo_model::search_words::TypedSearch::from_text(&words.join(" ")).unwrap();
+                            let &(first, mask, owner, choice_id) = choices
+                                .iter()
+                                .min_by_key(|(choice, _, _, id)| {
+                                    let (null, level, name, kind, slug, position) = &choice.rank;
+                                    let card = SearchableText::from_stored(&cards[&(*kind, *id)].1).unwrap();
+                                    let rank = query.rank(&card).unwrap();
+                                    let by_level = (*kind == ChoiceKind::Option).then_some((null, level));
+                                    (rank, by_level, name, level, slug, position)
+                                })
+                                .unwrap();
                             let counted = allowed
                                 .iter()
-                                .filter(|key| cards[key] & mask == mask)
+                                .filter(|key| cards[key].0 & mask == mask)
                                 .map(|(kind, id)| picker_key(&details[kind][id].served))
                                 .collect::<BTreeSet<_>>();
                             let count = counted.len();

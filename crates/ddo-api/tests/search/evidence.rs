@@ -92,8 +92,13 @@ async fn reasons_name_hidden_stats_in_their_original_spelling() {
         ("epic-ring-of-baphomet", "q=wis&bonus=Wisdom", "Curse of Foolishness", json!(["Wisdom"])),
         ("epic-ring-of-baphomet", "q=foolish", "Curse of Foolishness", json!([])),
         ("bittersnow", "q=wisdom+fortification", "set Seasons of the Feywild", json!(["Wisdom"])),
-        ("a-garbage-can-lid", "q=const", "can take Globe of Imperial Blood", json!(["Constitution"])),
-        ("a-garbage-can-lid", "q=wis+const", "can take Globe of Imperial Blood", json!(["Wisdom", "Constitution"])),
+        ("a-garbage-can-lid", "q=const", "can take +2 Festive Constitution", json!([])),
+        (
+            "a-garbage-can-lid",
+            "q=wis+const",
+            "can take Essence of the Epic Litany of the Dead",
+            json!(["Wisdom", "Constitution"]),
+        ),
     ] {
         let path = format!("/v1/items?slug={slug}&{query}");
         let (status, _, page) = get_from_router(&router, &path).await;
@@ -144,8 +149,14 @@ async fn every_card_row_names_its_hidden_matches() {
         );
     }
     for slot in matched["search"]["augment_sockets"].as_array().unwrap() {
-        assert_eq!(slot["first"]["matching_names"], json!(["Wisdom"]));
+        assert_eq!(slot["first"]["matching_names"], json!([]));
     }
+    let (status, _, page) = get_from_router(&router, "/v1/items?slug=a-garbage-can-lid&q=wis+const").await;
+    assert_eq!(status, StatusCode::OK);
+    let matched = &page["items"][0]["matched"];
+    let slot = &matched["search"]["augment_sockets"][0];
+    assert_eq!(slot["first"]["slug"], matched["reasons"][0]["source"]["choice"]["slug"]);
+    assert_eq!(slot["first"]["matching_names"], json!(["Wisdom", "Constitution"]));
 }
 
 #[tokio::test]
@@ -157,8 +168,11 @@ async fn a_word_start_in_a_bonus_beats_an_interior_match_in_a_choice_name() {
         let slot = &page["items"][0]["matched"]["search"]["augment_sockets"][0];
         assert_eq!(slot["words"], json!(["wisdom"]));
         assert_eq!(slot["count"], 9);
-        assert_eq!(slot["first"]["slug"], "globe-of-imperial-blood");
-        assert_eq!(slot["first"]["matching_names"], json!(["Wisdom"]));
+        let (status, _, choices) = get_from_router(&router, "/v1/augments?slot=blue&q=wisdom").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(slot["count"], choices["total"]);
+        assert_eq!(slot["first"]["slug"], choices["augments"][0]["slug"]);
+        assert_eq!(slot["first"]["matching_names"], json!([]));
     }
 }
 

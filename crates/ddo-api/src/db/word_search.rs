@@ -98,18 +98,17 @@ impl SearchText {
             }
             if kind != primary {
                 let given = typed.given_word_bits(stored);
+                if given != 0 {
+                    matches.texts.retain(kind, id, stored);
+                }
                 if kind == SearchedKind::Set {
                     if given != 0 {
-                        matches.texts.retain(kind, id, stored);
                         matches.related.sets.insert(id, given);
                     }
                 } else {
                     let card = if given == all_words { given } else { typed.word_bits(stored) };
                     if card != 0 {
                         matches.related.choices.insert((kind, id), ChoiceWords { given, card });
-                    }
-                    if given != 0 && typed.distinct_words().len() > 1 {
-                        matches.texts.retain(kind, id, stored);
                     }
                 }
                 continue;
