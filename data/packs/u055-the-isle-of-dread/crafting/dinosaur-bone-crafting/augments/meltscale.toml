@@ -1,4 +1,4 @@
-name = "MeltScale"
+name = "Meltscale"
 description = """
 Adds Crystal and Byeshk material types.
 On Hit: +15d6 Acid Damage"""
@@ -40,6 +40,15 @@ effect_type = "DRBypass"
 is_item_specific = true
 targets = ["All"]
 value = "Byeshk"
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "name"
+upstream = "MeltScale"
+reason = "The screenshot spells the name Meltscale."
+url = "https://images.ddowiki.com/Meltscale.png"
+read = "2026-12-26"
+qualifier = 'family "DinosaurBone"'
 
 [[slot]]
 slot = "isle of dread: scale (weapon)"

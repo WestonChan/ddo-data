@@ -1,7 +1,5 @@
 name = "Iridiscent Fang"
-description = """
-Spell Focus Mastery +5.
-On quarterstaff also +5 Exceptional bonus to Spell Critical Chance."""
+description = "+7 Equipment bonus to all Spell DCs. If this is slotted in a Quarterstaff, also grants a +5% Exceptional bonus to Spell Critical Chance and makes the Quarterstaff an Implement."
 family = "DinosaurBone"
 icon = "Fang"
 min_level = 31
@@ -9,7 +7,7 @@ min_level = 31
 [[effect]]
 name = "Spell DCs"
 bonus_type = "Equipment"
-value = 5
+value = 7
 
 [[effect]]
 name = "Universal Spell Lore"
@@ -41,12 +39,33 @@ req_type = "ItemTypeInSlot"
 
 [[ddobuilder_correction]]
 kind = "augment"
+original_name = "Iridescent Fang"
+field = "description"
+upstream = """
+Spell Focus Mastery +5.
+On quarterstaff also +5 Exceptional bonus to Spell Critical Chance."""
+reason = "The screenshot gives +7 Equipment to all Spell DCs and says the Quarterstaff becomes an Implement."
+url = "https://images.ddowiki.com/Iridiscent_Fang.png"
+read = "2026-12-26"
+
+[[ddobuilder_correction]]
+kind = "augment"
 field = "name"
 upstream = "Iridescent Fang"
 reason = "The wiki spells it Iridiscent Fang, where Maetrim spells it Iridescent."
 url = "https://ddowiki.com/page/Dinosaur_Bone_crafting"
 read = "2026-10-02"
 qualifier = 'family "DinosaurBone"'
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+original_name = "Iridescent Fang"
+field = "value"
+upstream = 5
+reason = "The screenshot prints a +7 Equipment bonus to all Spell DCs."
+url = "https://images.ddowiki.com/Iridiscent_Fang.png"
+read = "2026-12-26"
+qualifier = "Spell DCs / Equipment"
 
 [[slot]]
 slot = "isle of dread: fang (weapon)"

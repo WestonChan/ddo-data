@@ -103,6 +103,18 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
     ]);
 }
 
+#[test]
+fn dinosaur_bone_augments_match_their_pictures() {
+    let choices = authored_choices();
+    assert_eq!(choice(&choices, "meltscale").name, "Meltscale");
+    let fang = choice(&choices, "iridiscent-fang");
+    assert_eq!(
+        fang.printed_lines(),
+        [("Spell DCs", Some("Equipment"), Some(7)), ("Universal Spell Lore", Some("Exceptional"), Some(5))]
+    );
+    assert_eq!(fang.text.trim(), "+7 Equipment bonus to all Spell DCs. If this is slotted in a Quarterstaff, also grants a +5% Exceptional bonus to Spell Critical Chance and makes the Quarterstaff an Implement.");
+}
+
 const CALOMEL_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-calomel-banded-heavy-repeater-level-12";
 const KHOPESH_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-epic-elemental-khopesh-of-water";
 
