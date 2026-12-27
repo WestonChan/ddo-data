@@ -8,6 +8,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use serde_json::{Map, Value};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -66,7 +67,7 @@ async fn classes(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
                 db,
                 &select_sql,
                 &query,
-                RowSearch::Name("listed.name"),
+                RowSearch::Card(SearchedKind::Class, "listed.id"),
                 "listed.name",
                 CLASSES_SORT_FIELDS,
             )?;

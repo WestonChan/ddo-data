@@ -1,22 +1,22 @@
 pub(crate) mod augments;
 pub(crate) mod bonuses;
-mod buffs;
-mod classes;
+pub(crate) mod buffs;
+pub(crate) mod classes;
 mod cost_lines;
 pub(crate) mod crafting;
 #[cfg(feature = "server")]
 pub(crate) mod dump;
-mod enhancement_trees;
-mod feats;
+pub(crate) mod enhancement_trees;
+pub(crate) mod feats;
 pub(crate) mod items;
 pub(crate) mod quest_series;
 pub(crate) mod quests;
-mod races;
+pub(crate) mod races;
 mod random_effects;
 mod response_schemas;
 pub(crate) mod sets;
 pub(crate) mod socket_option_sets;
-mod spells;
+pub(crate) mod spells;
 mod stances;
 pub(crate) mod vendors_and_events;
 mod version;

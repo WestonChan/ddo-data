@@ -1656,10 +1656,21 @@ pub enum SearchedKind {
     Event,
     CraftingSystem,
     SocketOptionSet,
+    Feat,
+    Spell,
+    Race,
+    Class,
+    EnhancementTree,
+    Clickie,
+    Filigree,
+    SentientGem,
+    GuildBuff,
+    OptionalBuff,
+    Stance,
 }
 
 impl SearchedKind {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 24] = [
         Self::Item,
         Self::Set,
         Self::Augment,
@@ -1673,6 +1684,17 @@ impl SearchedKind {
         Self::Event,
         Self::CraftingSystem,
         Self::SocketOptionSet,
+        Self::Feat,
+        Self::Spell,
+        Self::Race,
+        Self::Class,
+        Self::EnhancementTree,
+        Self::Clickie,
+        Self::Filigree,
+        Self::SentientGem,
+        Self::GuildBuff,
+        Self::OptionalBuff,
+        Self::Stance,
     ];
 
     pub const fn table_name(self) -> &'static str {
@@ -1690,6 +1712,17 @@ impl SearchedKind {
             Self::Event => EntityKind::Event.table_name(),
             Self::CraftingSystem => EntityKind::CraftingSystem.table_name(),
             Self::SocketOptionSet => EntityKind::SocketOptionSet.table_name(),
+            Self::Feat => EntityKind::Feat.table_name(),
+            Self::Spell => EntityKind::Spell.table_name(),
+            Self::Race => EntityKind::Race.table_name(),
+            Self::Class => EntityKind::Class.table_name(),
+            Self::EnhancementTree => EntityKind::EnhancementTree.table_name(),
+            Self::Clickie => EntityKind::Clickie.table_name(),
+            Self::Filigree => EntityKind::Filigree.table_name(),
+            Self::SentientGem => EntityKind::SentientGem.table_name(),
+            Self::GuildBuff => EntityKind::GuildBuff.table_name(),
+            Self::OptionalBuff => EntityKind::OptionalBuff.table_name(),
+            Self::Stance => EntityKind::Stance.table_name(),
         }
     }
 }

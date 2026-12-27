@@ -9,6 +9,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -57,7 +58,7 @@ async fn enhancement_trees(
                 db,
                 &select_sql,
                 &query,
-                RowSearch::Name("listed.name"),
+                RowSearch::Card(SearchedKind::EnhancementTree, "listed.id"),
                 "listed.kind, name",
                 ENHANCEMENT_TREES_SORT_FIELDS,
             )?;

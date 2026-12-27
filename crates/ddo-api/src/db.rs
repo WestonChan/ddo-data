@@ -5,6 +5,7 @@ use ddo_model::effect_line::{
     effect_line_tables_sql, text_with_single_spaces, EffectLine, EffectLineAmounts, EFFECT_LINE_AMOUNTS_AND_TYPES_SQL,
     EFFECT_LINE_NAMES_SQL,
 };
+use ddo_model::enums::{ModifierSource, SearchedKind};
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, Params, Row};
 use serde_json::{Map, Value};
@@ -433,7 +434,7 @@ pub(crate) fn paged_stances_for(
     let list = NamedRows {
         columns: STANCE_COLUMNS,
         tables: "stances",
-        search: RowSearch::Name("name"),
+        search: RowSearch::Card(SearchedKind::Stance, "id"),
         default_order: "sort_order",
         sortable_fields,
         tie_order: None,
@@ -441,6 +442,12 @@ pub(crate) fn paged_stances_for(
     let mut page = list.page(db, query, stance_filter(owner_kind, owner_id))?;
     attach_stance_children(db, &mut page.rows)?;
     Ok(page)
+}
+
+pub(crate) fn stance_records(db: &Connection) -> Result<Records, ApiError> {
+    let mut stances = json_rows(db, &format!("SELECT {STANCE_COLUMNS} FROM stances"), [])?;
+    attach_stance_children(db, &mut stances)?;
+    Ok(records_by_row_id(stances))
 }
 
 fn attach_stance_children(db: &Connection, stances: &mut [Value]) -> Result<(), ApiError> {
@@ -884,6 +891,54 @@ impl WhereClause {
 
     pub(crate) fn params(&self) -> impl Params + '_ {
         rusqlite::params_from_iter(self.bound_values.iter())
+    }
+}
+
+pub(crate) struct CardList {
+    pub kind: SearchedKind,
+    pub select_sql: &'static str,
+    pub modifiers: Option<ModifierSource>,
+}
+
+fn records_by_row_id(rows: Vec<Value>) -> Records {
+    rows.into_iter().map(|row| (row["id"].as_i64().expect("record id"), row)).collect()
+}
+
+impl CardList {
+    fn attach(&self, db: &Connection, rows: &mut [Value]) -> Result<(), ApiError> {
+        if let Some(source) = self.modifiers {
+            attach_modifiers(db, source.as_str(), rows)?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn records(&self, db: &Connection) -> Result<Records, ApiError> {
+        let mut rows = json_rows(db, self.select_sql, [])?;
+        self.attach(db, &mut rows)?;
+        Ok(records_by_row_id(rows))
+    }
+
+    pub(crate) async fn page(
+        &'static self,
+        state: crate::AppState,
+        query: ListQuery,
+        order: &'static str,
+        sortable_fields: &'static [(&'static str, &'static str)],
+    ) -> Result<axum::Json<Value>, ApiError> {
+        state
+            .read_db(move |db| {
+                let mut page = paged_rows(
+                    db,
+                    self.select_sql,
+                    &query,
+                    RowSearch::Card(self.kind, "listed.id"),
+                    order,
+                    sortable_fields,
+                )?;
+                self.attach(db, &mut page.rows)?;
+                Ok(axum::Json(page.into_json(self.kind.table_name())))
+            })
+            .await
     }
 }
 

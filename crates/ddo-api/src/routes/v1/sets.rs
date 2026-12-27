@@ -2,7 +2,7 @@ use super::vocabularies::VocabularySource;
 use crate::db::RowSearch;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
-    paged_rows, paged_rows_with_filter, paged_table_json, sql_integer_list, TableListSource, WhereClause,
+    paged_rows_with_filter, sql_integer_list, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -10,7 +10,7 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery, 
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::SearchedKind;
+use ddo_model::enums::{ModifierSource, SearchedKind};
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -189,6 +189,12 @@ pub(crate) fn set_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crat
     Ok(sets)
 }
 
+pub(crate) static FILIGREES: crate::db::CardList = crate::db::CardList {
+    kind: SearchedKind::Filigree,
+    select_sql: FILIGREE_SELECT,
+    modifiers: Some(ModifierSource::Filigree),
+};
+
 const FILIGREES_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
     ("slug", "listed.name"),
@@ -216,21 +222,14 @@ declare_list_parameters!(FiligreesParameters, FILIGREES_SORT_FIELDS, "");
         (status = 400, description = "Invalid sort field or malformed query parameter", body = crate::error::ErrorBody))
 )]
 async fn filigrees(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut page = paged_rows(
-                db,
-                FILIGREE_SELECT,
-                &query,
-                RowSearch::Name("listed.name"),
-                "listed.name",
-                FILIGREES_SORT_FIELDS,
-            )?;
-            crate::db::attach_modifiers(db, "filigree", &mut page.rows)?;
-            Ok(Json(page.into_json("filigrees")))
-        })
-        .await
+    FILIGREES.page(state, query, "listed.name", FILIGREES_SORT_FIELDS).await
 }
+
+pub(crate) static GEMS: crate::db::CardList = crate::db::CardList {
+    kind: SearchedKind::SentientGem,
+    select_sql: "SELECT id, name, icon, description FROM sentient_gems",
+    modifiers: None,
+};
 
 const SENTIENT_GEMS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
@@ -255,17 +254,5 @@ declare_list_parameters!(SentientGemsParameters, SENTIENT_GEMS_SORT_FIELDS, "");
         (status = 400, description = "Invalid sort field or malformed query parameter", body = crate::error::ErrorBody))
 )]
 async fn sentient_gems(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> Result<Json<Value>, ApiError> {
-    paged_table_json(
-        state,
-        query,
-        TableListSource {
-            select_sql: "SELECT id, name, icon, description FROM sentient_gems",
-            rows_key: "sentient_gems",
-            search: RowSearch::Name("listed.name"),
-            default_order: "listed.name",
-            sortable_fields: SENTIENT_GEMS_SORT_FIELDS,
-            flag_columns: &[],
-        },
-    )
-    .await
+    GEMS.page(state, query, "listed.name", SENTIENT_GEMS_SORT_FIELDS).await
 }

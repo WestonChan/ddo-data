@@ -11,6 +11,7 @@ use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
 use ddo_model::enums::FeatSource;
+use ddo_model::enums::SearchedKind;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -108,7 +109,7 @@ async fn feats(
             let list = NamedRows {
                 columns: FEAT_COLUMNS,
                 tables: FEAT_TABLES,
-                search: RowSearch::Name("f.name"),
+                search: RowSearch::Card(SearchedKind::Feat, "f.id"),
                 default_order: "f.name, f.source_kind, f.slug",
                 sortable_fields: FEATS_SORT_FIELDS,
                 tie_order: None,

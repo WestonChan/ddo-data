@@ -1,11 +1,9 @@
-use crate::db::RowSearch;
-use crate::db::{attach_modifiers, paged_rows};
 use crate::error::ApiError;
-use crate::query::{declare_list_parameters, ApiQuery, ListQuery};
+use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::ModifierSource;
+use ddo_model::enums::{ModifierSource, SearchedKind};
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -14,19 +12,11 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new().routes(routes!(guild_buffs)).routes(routes!(optional_buffs))
 }
 
-fn buffs_with_modifiers(
-    db: &rusqlite::Connection,
-    select_sql: &str,
-    query: &ListQuery,
-    rows_key: &str,
-    default_order: &str,
-    sortable_fields: &[(&str, &str)],
-    modifier_source: ModifierSource,
-) -> Result<Json<Value>, ApiError> {
-    let mut page = paged_rows(db, select_sql, query, RowSearch::Name("listed.name"), default_order, sortable_fields)?;
-    attach_modifiers(db, modifier_source.as_str(), &mut page.rows)?;
-    Ok(Json(page.into_json(rows_key)))
-}
+pub(crate) static GUILD_BUFFS: crate::db::CardList = crate::db::CardList {
+    kind: SearchedKind::GuildBuff,
+    select_sql: "SELECT id, name, description, guild_level FROM guild_buffs",
+    modifiers: Some(ModifierSource::GuildBuff),
+};
 
 const GUILD_BUFFS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
@@ -51,20 +41,14 @@ declare_list_parameters!(GuildBuffsParameters, GUILD_BUFFS_SORT_FIELDS, "");
         (status = 400, description = "Invalid sort field or malformed query parameter", body = crate::error::ErrorBody))
 )]
 async fn guild_buffs(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            buffs_with_modifiers(
-                db,
-                "SELECT id, name, description, guild_level FROM guild_buffs",
-                &query,
-                "guild_buffs",
-                "listed.guild_level, listed.name",
-                GUILD_BUFFS_SORT_FIELDS,
-                ModifierSource::GuildBuff,
-            )
-        })
-        .await
+    GUILD_BUFFS.page(state, query, "listed.guild_level, listed.name", GUILD_BUFFS_SORT_FIELDS).await
 }
+
+pub(crate) static OPTIONAL_BUFFS: crate::db::CardList = crate::db::CardList {
+    kind: SearchedKind::OptionalBuff,
+    select_sql: "SELECT id, name, icon, description FROM optional_buffs",
+    modifiers: Some(ModifierSource::OptionalBuff),
+};
 
 const OPTIONAL_BUFFS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
@@ -89,17 +73,5 @@ declare_list_parameters!(OptionalBuffsParameters, OPTIONAL_BUFFS_SORT_FIELDS, ""
         (status = 400, description = "Invalid sort field or malformed query parameter", body = crate::error::ErrorBody))
 )]
 async fn optional_buffs(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            buffs_with_modifiers(
-                db,
-                "SELECT id, name, icon, description FROM optional_buffs",
-                &query,
-                "optional_buffs",
-                "listed.name",
-                OPTIONAL_BUFFS_SORT_FIELDS,
-                ModifierSource::OptionalBuff,
-            )
-        })
-        .await
+    OPTIONAL_BUFFS.page(state, query, "listed.name", OPTIONAL_BUFFS_SORT_FIELDS).await
 }
