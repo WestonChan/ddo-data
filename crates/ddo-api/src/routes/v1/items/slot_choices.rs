@@ -382,11 +382,7 @@ impl WinningChoice {
     }
 
     pub(super) fn owner(&self) -> (SearchedKind, i64) {
-        let owner = match self.choice.kind {
-            ChoiceKind::Augment => SearchedKind::Augment,
-            ChoiceKind::Option => SearchedKind::SocketOption,
-        };
-        (owner, self.choice.id)
+        self.choice.owner()
     }
 
     pub(super) fn source(&self) -> super::search_evidence::Source {
@@ -474,6 +470,14 @@ impl RankedChoice {
             position: row.get(start + 4)?,
         };
         Ok(Self { kind, id: row.get(start)?, identity: identity.into(), words: 0 })
+    }
+
+    fn owner(&self) -> (SearchedKind, i64) {
+        let owner = match self.kind {
+            ChoiceKind::Augment => SearchedKind::Augment,
+            ChoiceKind::Option => SearchedKind::SocketOption,
+        };
+        (owner, self.id)
     }
 
     fn picker_order(&self, other: &Self) -> std::cmp::Ordering {
@@ -659,6 +663,37 @@ impl MatchingSockets {
 
     pub(super) fn covering(&self, item_id: i64, needed: u32) -> Option<WinningChoice> {
         self.first_matching(item_id, |choice| choice.words & needed == needed)
+    }
+
+    pub(super) fn first_owners(&self, id: i64) -> impl Iterator<Item = (SearchedKind, i64)> + '_ {
+        self.slots(id).map(|(_, address)| address.choices[0].owner())
+    }
+
+    pub(super) fn search_evidence(
+        &self,
+        id: i64,
+        kind: SlotTypeKind,
+        words: &[String],
+        sources: &crate::searched_text::sources::Sources,
+    ) -> anyhow::Result<Value> {
+        self.slots(id)
+            .filter(|(_, a)| a.slot_kind == kind)
+            .map(|(sort_order, address)| {
+                let choice = &address.choices[0];
+                let mut first = choice.as_json(None);
+                let held = words
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| choice.words & (1 << index) != 0)
+                    .map(|(_, word)| word.as_str());
+                first["matching_names"] = json!(super::search_evidence::matching_names(
+                    &choice.identity.name,
+                    &sources.choices[&choice.owner()],
+                    held
+                )?);
+                Ok(json!({"sort_order":sort_order,"count":address.choices.len(),"first":first}))
+            })
+            .collect()
     }
 
     pub(super) fn evidence_for(&self, item_id: i64, slot_kind: SlotTypeKind, matches: Option<&ChoiceMatches>) -> Value {
@@ -1020,6 +1055,15 @@ mod tests {
         let details = BTreeMap::from(
             [ChoiceKind::Augment, ChoiceKind::Option].map(|kind| (kind, choice_details_by_id(db, kind))),
         );
+        let mut fragments = BTreeMap::new();
+        for kind in [SearchedKind::Augment, SearchedKind::SocketOption] {
+            let mut stmt = db.prepare("SELECT owner_id,text FROM search_sources WHERE owner_kind=?1").unwrap();
+            let mut rows = stmt.query([kind.table_name()]).unwrap();
+            while let Some(row) = rows.next().unwrap() {
+                let names: Vec<String> = serde_json::from_str(row.get_ref(1).unwrap().as_str().unwrap()).unwrap();
+                fragments.insert((kind.table_name(), row.get::<_, i64>(0).unwrap()), names);
+            }
+        }
         let mut sets_by_item = BTreeMap::<i64, Vec<(i64, String)>>::new();
         let mut members = db.prepare("SELECT item_id,set_id,s.slug FROM set_bonus_items m JOIN set_bonuses s ON s.id=m.set_id JOIN items i ON i.id=m.item_id ORDER BY item_id,(s.name<>i.set_bonus),s.name").unwrap();
         let mut rows = members.query([]).unwrap();
@@ -1093,7 +1137,7 @@ mod tests {
                                 continue;
                             }
                             let choice = &details[&key.0][&key.1];
-                            choices.push(choice);
+                            choices.push((choice, mask, owner, key.1));
                             if needed & mask != 0 && mask & needed != needed {
                                 competition.partial_choice = true;
                             }
@@ -1107,8 +1151,22 @@ mod tests {
                                 ));
                             }
                         }
-                        if let Some(first) = choices.iter().min_by_key(|c| &c.rank) {
-                            expected.push(json!({"sort_order":order,"count":choices.len(),"first":first.served}));
+                        if let Some(&(first, mask, owner, choice_id)) = choices.iter().min_by_key(|c| &c.0.rank) {
+                            use ddo_model::search_words::SearchableText;
+                            let mut served = first.served.clone();
+                            let shown = SearchableText::of_name(served["name"].as_str().unwrap());
+                            let mut names = Vec::new();
+                            for (i, word) in search.distinct_words().iter().enumerate() {
+                                if mask & (1 << i) != 0 && shown.ranked_word(word).is_none() {
+                                    let name = fragments[&(owner.table_name(), choice_id)]
+                                        .iter()
+                                        .find(|n| SearchableText::of_name(n).ranked_word(word).is_some())
+                                        .unwrap();
+                                    names.push(name);
+                                }
+                            }
+                            served["matching_names"] = json!(names);
+                            expected.push(json!({"sort_order":order,"count":choices.len(),"first":served}));
                         }
                     }
                     assert_eq!(matched["search"][slot_collection_key(kind)], json!(expected), "{typed} {id}");

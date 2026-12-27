@@ -117,6 +117,20 @@
       "matched": {
         "augment_sockets": [],
         "crafting_slots": [],
+        "effect_names": [
+          {
+            "kind": "effect",
+            "matching_names": [],
+            "position": 0
+          },
+          {
+            "kind": "effect",
+            "matching_names": [
+              "Charisma"
+            ],
+            "position": 5
+          }
+        ],
         "effects": [
           0,
           5
@@ -174,6 +188,7 @@
               "count": 2,
               "first": {
                 "kind": "augment",
+                "matching_names": [],
                 "name": "Alluring Elocution",
                 "slug": "alluring-elocution"
               },
@@ -183,6 +198,7 @@
               "count": 1,
               "first": {
                 "kind": "augment",
+                "matching_names": [],
                 "name": "Alluring Elocution",
                 "slug": "alluring-elocution"
               },
@@ -190,6 +206,13 @@
             }
           ],
           "crafting_slots": [],
+          "effect_names": [
+            {
+              "kind": "effect",
+              "matching_names": [],
+              "position": 1
+            }
+          ],
           "effects": [
             1
           ],
@@ -445,6 +468,13 @@
       "matched": {
         "augment_sockets": [],
         "crafting_slots": [],
+        "effect_names": [
+          {
+            "kind": "effect",
+            "matching_names": [],
+            "position": 0
+          }
+        ],
         "effects": [
           0
         ],
@@ -484,6 +514,7 @@
               "count": 2,
               "first": {
                 "kind": "augment",
+                "matching_names": [],
                 "name": "Alluring Elocution",
                 "slug": "alluring-elocution"
               },
@@ -491,6 +522,7 @@
             }
           ],
           "crafting_slots": [],
+          "effect_names": [],
           "effects": [],
           "fields": [
             "/name",

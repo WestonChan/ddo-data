@@ -110,6 +110,45 @@ async fn reasons_name_hidden_stats_in_their_original_spelling() {
 }
 
 #[tokio::test]
+async fn every_card_row_names_its_hidden_matches() {
+    let router = authored_router();
+    for (slug, query, position, name) in [
+        ("absolute-judgement", "q=diplomacy&bonus=Diplomacy", 3, "Diplomacy"),
+        ("absolute-judgement", "q=charisma&bonus=Charisma+Skills", 3, "Charisma Skills"),
+        ("absolute-judgement", "q=command&bonus=Command", 3, ""),
+        ("breakers-bauble", "q=attac&bonus=Attack+Bonus", 2, "Attack Bonus"),
+    ] {
+        let path = format!("/v1/items?slug={slug}&{query}");
+        let (status, _, page) = get_from_router(&router, &path).await;
+        assert_eq!(status, StatusCode::OK);
+        let matched = &page["items"][0]["matched"];
+        let expected = if name.is_empty() { json!([]) } else { json!([name]) };
+        for evidence in [matched, &matched["search"]] {
+            let row = evidence["effect_names"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{path} {evidence}"))
+                .iter()
+                .find(|e| e["kind"] == "effect" && e["position"] == position)
+                .unwrap();
+            assert_eq!(row["matching_names"], expected, "{path}");
+        }
+    }
+    let path = "/v1/items?slug=bittersnow&q=wisdom&include_set_bonuses=true&bonus=Wisdom";
+    let (status, _, page) = get_from_router(&router, path).await;
+    assert_eq!(status, StatusCode::OK);
+    let matched = &page["items"][0]["matched"];
+    for evidence in [matched, &matched["search"]] {
+        assert_eq!(
+            evidence["effect_names"],
+            json!([{"kind":"set_tier","set_slug":"seasons-of-the-feywild","tier":4,"position":0,"matching_names":["Wisdom"]}])
+        );
+    }
+    for slot in matched["search"]["augment_sockets"].as_array().unwrap() {
+        assert_eq!(slot["first"]["matching_names"], json!(["Wisdom"]));
+    }
+}
+
+#[tokio::test]
 async fn equally_strong_words_share_the_fewest_sources_in_either_order() {
     let router = authored_router();
     let db = Connection::open(authored_db_path()).unwrap();
@@ -216,6 +255,21 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                 let words = search.distinct_words();
                 let evidence = &matched["search"];
                 assert_eq!(evidence["words"], json!(words));
+                let expected_names = |line: &str, text: &str, names: &[String]| {
+                    let shown = SearchableText::of_name(text);
+                    words
+                        .iter()
+                        .filter(|word| line.contains(*word) && shown.ranked_word(word).is_none())
+                        .map(|word| {
+                            names
+                                .iter()
+                                .find(|name| SearchableText::of_name(name).ranked_word(word).is_some())
+                                .unwrap()
+                                .clone()
+                        })
+                        .collect::<Vec<_>>()
+                };
+                let mut own_names = BTreeMap::new();
                 let mut positions = BTreeSet::new();
                 let mut fields = BTreeSet::new();
                 let mut reasons = BTreeMap::new();
@@ -326,8 +380,11 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                             continue;
                         }
                         if let Some(suffix) = line.path.strip_prefix("/effects/") {
-                            positions.insert(suffix.split('/').next().unwrap().parse::<usize>().unwrap());
+                            let position = suffix.split('/').next().unwrap().parse::<usize>().unwrap();
+                            positions.insert(position);
+                            let entry = own_names.entry(position).or_insert_with(Vec::new);
                             if !suffix.contains('/') {
+                                *entry = expected_names(text, &line.text, &line.names);
                                 continue;
                             }
                         }
@@ -346,6 +403,10 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         .map(|path| path.as_str().unwrap().to_owned())
                         .collect()
                 );
+                let mut effect_names = own_names
+                    .into_iter()
+                    .map(|(position, names)| json!({"kind":"effect","position":position,"matching_names":names}))
+                    .collect::<Vec<_>>();
                 let mut expected_tiers = Vec::new();
                 let mut members = item["sets"].as_array().unwrap().iter().collect::<Vec<_>>();
                 members.sort_by_key(|set| (set["name"].as_str(), set["slug"].as_str()));
@@ -373,6 +434,7 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         }
                         let path = source.path.split('/').collect::<Vec<_>>();
                         let tier = &set["tiers"][path[2].parse::<usize>().unwrap()];
+                        effect_names.push(json!({"kind":"set_tier","set_slug":set["slug"],"tier":tier["equipped_count"],"position":path[4].parse::<usize>().unwrap(),"matching_names":expected_names(line,&source.text,&source.names)}));
                         tiers
                             .entry(tier["equipped_count"].as_i64().unwrap())
                             .or_default()
@@ -382,6 +444,7 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         expected_tiers.push(json!({"set_slug":set["slug"],"tier":tier,"effects":effects}));
                     }
                 }
+                assert_eq!(evidence["effect_names"], json!(effect_names), "{typed} {}", item["slug"]);
                 assert_eq!(evidence["sets"], json!(expected_sets));
                 assert_eq!(evidence["set_tiers"], json!(expected_tiers), "{typed}: {}", item["slug"]);
             }
