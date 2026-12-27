@@ -340,7 +340,7 @@ pub(super) fn sources_via_many(
                 COALESCE(q.id, c.id, s.id, p.id, cs.id, v.id, e.id) AS id,
                 COALESCE(q.slug, c.slug, s.slug, p.slug, cs.slug, v.slug, e.slug) AS slug,
                 COALESCE(q.name, c.name, s.name, p.name, cs.name, v.name, e.name,
-                         'Advance to level ' || loot.character_level) AS name,
+                         'Starter gear at level ' || loot.character_level) AS name,
                 loot.loot_type, loot.chest, loot.is_rare, loot.tier, loot.character_level,
                 CASE WHEN loot.item_id IS NOT NULL THEN loot.no_recipe_reason END AS no_recipe_reason,
                 COALESCE(c.wiki_url, s.wiki_url, cs.page, v.wiki_url, e.wiki_url) AS wiki_url

@@ -8334,7 +8334,7 @@ async fn item_detail_lists_the_starter_level_that_earns_an_iconic_item() {
             "kind": "starter",
             "id": null,
             "slug": null,
-            "name": "Advance to level 15",
+            "name": "Starter gear at level 15",
             "loot_label": null,
             "loot_type": null,
             "chest": null,
@@ -8347,6 +8347,11 @@ async fn item_detail_lists_the_starter_level_that_earns_an_iconic_item() {
             "wiki_url": null
         }])
     );
+    for (typed, found) in [("starter gear", true), ("advance", false)] {
+        let (_, _, page) = get(&format!("/v1/items?q={}", typed.replace(' ', "%20"))).await;
+        let names = page["items"].as_array().unwrap().iter().map(|item| &item["name"]).collect::<Vec<_>>();
+        assert_eq!(names.contains(&&lenses["name"]), found, "{typed}");
+    }
     let (_, _, version) = get("/v1/version").await;
     assert_eq!(version["counts"]["starter_items"], 1);
 }

@@ -65,6 +65,7 @@ This closes WestonChan/ddo-data#164 and WestonChan/ddo-data#200.
 - **`search`** is null without `q`. Otherwise it holds every match on the item: effects, set tiers, field paths, and the slots with a matching choice. A slot has `words`, the typed words its choices answer together, and `count` and `first`, which are the number of rows and the first row of the slot's choice list asked with those words.
 - **`effect_names`** beside `effects` and `set_tiers` names the words an effect's printed line lacks. A filter's slot `first` has `matching_names` too, in the filter's spelling.
 - **Sources serve `loot_label`,** the words a card prints for how a thing drops ("End reward", "Chain end reward", "Raid"), null where it prints none. A client prints it instead of words of its own, and a search reads it. `loot_type` stays for filters.
+- **Starter gear is named "Starter gear at level 15"** in `sources`, as a card prints it, instead of "Advance to level 15".
 - **A search finds only what a card prints.** Loot types, recipe groups, the label of a named crafting slot and the weapon abilities of a shield are not searched.
 - **A choice list asked for one slot** puts choices that hold every word in their name or in what they give first. Other lists keep their order.
 - **The document carries `x-search-word-cases`,** the word rule by example, with the ranges to mark in UTF-16 offsets. A client that marks words tests itself against them.
