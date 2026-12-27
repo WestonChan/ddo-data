@@ -22,5 +22,23 @@ effect = "Cold Resistance"
 effect_type = "EnergyResistance"
 targets = ["Cold"]
 
+[[verification_request]]
+kind = "augment_bonus"
+field = "bonus_type"
+qualifier = "Cold Resistance / Exceptional"
+question = "Which bonus type does a finished item print for the +5 resistance?"
+assumed = "Exceptional"
+raised = "2026-12-26"
+
+[[verification_request.source]]
+says = "The altar lists an Exceptional bonus."
+url = "https://ddowiki.com/page/Altar_of_Subjugation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-26"
+
+[[verification_request.source]]
+says = "Update 14 changed the +5 resistance to a competence bonus."
+url = "https://ddowiki.com/page/Inherent_bonus"
+read = "2026-12-26"
+
 [[slot]]
 slot = "crafting: accessory subjugation"

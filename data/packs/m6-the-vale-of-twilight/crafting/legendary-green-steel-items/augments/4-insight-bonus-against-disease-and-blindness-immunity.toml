@@ -6,6 +6,14 @@ set_bonus = """
 Material
 Opposition"""
 
+[[citation]]
+url = "https://images.ddowiki.com/Green_Steel_Augment_%28Equipment%2C_Tier_1%2C_negative_opposition_material%29.png"
+read = "2026-12-26"
+note = 'The screenshot prints "Blindness Immunity" and "(4 Insight)" for the save against Disease.'
+
+[[effect]]
+name = "Blindness Immunity"
+
 [[effect]]
 name = "Disease Save"
 bonus_type = "Insight"

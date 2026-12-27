@@ -6,6 +6,14 @@ set_bonus = """
 Material
 Opposition"""
 
+[[citation]]
+url = "https://images.ddowiki.com/Green_Steel_Augment_%28Equipment%2C_Tier_3%2C_negative_opposition_material%29.png"
+read = "2026-12-26"
+note = 'The screenshot prints "Deathblock / Negative Resistance (25 Enhancement)". The page text says Competence.'
+
+[[effect]]
+name = "Deathblock"
+
 [[effect]]
 name = "Negative Resistance"
 bonus_type = "Enhancement"

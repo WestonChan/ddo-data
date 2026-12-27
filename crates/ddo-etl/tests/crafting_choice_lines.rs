@@ -115,6 +115,39 @@ fn dinosaur_bone_augments_match_their_pictures() {
     assert_eq!(fang.text.trim(), "+7 Equipment bonus to all Spell DCs. If this is slotted in a Quarterstaff, also grants a +5% Exceptional bonus to Spell Critical Chance and makes the Quarterstaff an Implement.");
 }
 
+#[test]
+fn heroic_green_steel_resistances_keep_their_names_and_give_the_bonus_for_their_tier() {
+    let choices = authored_choices();
+    for (element, stat) in [
+        ("acid", "Acid Resistance"),
+        ("cold", "Cold Resistance"),
+        ("fire", "Fire Resistance"),
+        ("lightning", "Electric Resistance"),
+    ] {
+        let ten = choice(&choices, &format!("10-inherent-{element}-resistance"));
+        assert!(ten.name.starts_with("+10 Inherent "));
+        assert_eq!(ten.printed_lines(), [(stat, Some("Insight"), Some(10))]);
+        assert!(ten.text.contains("+10 Insight bonus to resist"));
+        let five = choice(&choices, &format!("5-{element}-resistance"));
+        assert_eq!(five.printed_lines(), [(stat, Some("Exceptional"), Some(5))]);
+        assert!(five.has_verification_request, "{}", five.slug);
+    }
+}
+
+#[test]
+fn legendary_green_steel_prints_the_immunity_beside_the_bonus() {
+    assert_choice_lines(&[
+        (
+            "25-negative-resistance-enhancement-and-deathblock",
+            &[("Deathblock", None, None), ("Negative Resistance", Some("Enhancement"), Some(25))],
+        ),
+        (
+            "4-insight-bonus-against-disease-and-blindness-immunity",
+            &[("Blindness Immunity", None, None), ("Disease Save", Some("Insight"), Some(4))],
+        ),
+    ]);
+}
+
 const CALOMEL_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-calomel-banded-heavy-repeater-level-12";
 const KHOPESH_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-epic-elemental-khopesh-of-water";
 
