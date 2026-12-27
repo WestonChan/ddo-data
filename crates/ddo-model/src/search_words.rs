@@ -36,7 +36,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Self; 5] = [Self::Gives, Self::Sought, Self::Details, Self::Figures, Self::Members];
+    pub const ALL: [Self; 5] = [Self::Gives, Self::Sought, Self::Details, Self::Figures, Self::Members];
 
     fn strength(self) -> WordStrength {
         match self {
@@ -107,21 +107,40 @@ impl<'a> SearchableText<'a> {
         fields.next().is_none().then_some(card)
     }
 
-    fn strength(&self, word: &str) -> Option<WordStrength> {
+    pub fn lines(&self, section: Section) -> std::str::Lines<'_> {
+        self.sections[section as usize].lines()
+    }
+
+    pub fn ranked_word(&self, word: &str) -> Option<RankedWord<'_>> {
+        if word.is_empty() {
+            return None;
+        }
         if self.name.contains(word) {
-            return Some(WordStrength::Name);
+            return Some(RankedWord { strength: WordStrength::Name, before_hit: None });
         }
         let mut inside = None;
         for section in Section::ALL {
             let lines = &self.sections[section as usize];
             for (position, _) in lines.match_indices(word) {
+                let before_hit = Some((section, &lines[..position]));
                 if is_word_start(lines, position) {
-                    return Some(section.strength());
+                    return Some(RankedWord { strength: section.strength(), before_hit });
                 }
-                inside = Some(WordStrength::Inside);
+                inside.get_or_insert(RankedWord { strength: WordStrength::Inside, before_hit });
             }
         }
         inside
+    }
+}
+
+pub struct RankedWord<'a> {
+    pub strength: WordStrength,
+    before_hit: Option<(Section, &'a str)>,
+}
+
+impl RankedWord<'_> {
+    pub fn line(&self) -> Option<(Section, usize)> {
+        self.before_hit.map(|(section, prefix)| (section, prefix.bytes().filter(|&byte| byte == b'\n').count()))
     }
 }
 
@@ -180,7 +199,7 @@ impl TypedSearch {
         }
         let mut weakest = WordStrength::Name;
         for word in &self.words {
-            weakest = weakest.max(card.strength(word)?);
+            weakest = weakest.max(card.ranked_word(word)?.strength);
         }
         let across_lines = weakest != WordStrength::Name
             && self.words.len() > 1
@@ -208,6 +227,35 @@ mod tests {
             lines.add_line(Section::Gives, line);
         }
         TypedSearch::from_text(typed).expect("typed text has a word").rank(&lines)
+    }
+
+    #[test]
+    fn ranked_words_keep_the_first_line_at_the_winning_strength() {
+        let mut card = SearchableText::of_name("Winterring");
+        card.add_line(Sought, "ring wisdom");
+        card.add_line(Gives, "...");
+        card.add_line(Gives, "unwise unwise");
+        card.add_line(Gives, "wisdom +6");
+        card.add_line(Gives, "wisdom +8");
+        card.add_line(Details, "wise");
+        let stored = card.as_stored();
+        let card = SearchableText::from_stored(&stored).unwrap();
+        for (word, strength, line) in [
+            ("ring", WordStrength::Name, None),
+            ("wis", WordStrength::Sought, Some((Gives, 1))),
+            ("wise", WordStrength::Details, Some((Details, 0))),
+            ("ise", WordStrength::Inside, Some((Gives, 0))),
+            ("6", WordStrength::Sought, Some((Gives, 1))),
+        ] {
+            let hit = card.ranked_word(word).unwrap();
+            assert_eq!((hit.strength, hit.line()), (strength, line));
+            assert_eq!(
+                TypedSearch::from_text(word).unwrap().rank(&card),
+                Some(MatchRank::Own { weakest: strength, across_lines: false })
+            );
+        }
+        assert!(card.ranked_word("absent").is_none());
+        assert!(card.ranked_word("").is_none());
     }
 
     #[test]
