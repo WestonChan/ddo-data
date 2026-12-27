@@ -162,10 +162,13 @@ pub(super) fn attach_sets(db: &Connection, ids: &[i64], items: &mut crate::db::R
     let mut sets = grouped_rows(
         db,
         ids,
-        "SELECT sbi.item_id AS owner_id, s.id, s.slug, s.name, s.icon
+        &format!(
+            "SELECT sbi.item_id AS owner_id, s.id, s.slug, s.name, s.icon
         FROM set_bonus_items sbi JOIN set_bonuses s ON s.id = sbi.set_id
-        JOIN items i ON i.id = sbi.item_id WHERE sbi.item_id IN ({ids})
-        ORDER BY sbi.item_id, (s.name <> i.set_bonus), s.name",
+        JOIN items i ON i.id = sbi.item_id WHERE sbi.item_id IN ({{ids}})
+        ORDER BY sbi.item_id, {}",
+            super::MEMBER_SET_ORDER
+        ),
     )?;
     for (item_id, item) in items {
         let item_sets = sets.remove(item_id).unwrap_or_default();
