@@ -642,6 +642,16 @@ impl CardCheck<'_> {
                 } else {
                     let field = record.pointer(&source.path).unwrap_or_else(|| panic!("{kind:?} {id} {}", source.path));
                     assert!(!field.is_null(), "{kind:?} {id} {}", source.path);
+                    if kind == SearchedKind::Item {
+                        if let Some(original) = field.as_str() {
+                            let expected = if section == ddo_model::search_words::Section::Figures {
+                                format!("{} {original}", source.path.rsplit('/').next().unwrap().replace('_', " "))
+                            } else {
+                                original.to_owned()
+                            };
+                            assert_eq!(source.text, expected, "{id} {}", source.path);
+                        }
+                    }
                     if let Some(name) = field["verbose_name"].as_str() {
                         assert_eq!(source.text, name, "{kind:?} {id} {}", source.path);
                     }
