@@ -396,7 +396,12 @@ declare_response_examples! { "v1":
 }
 
 pub(crate) fn openapi() -> utoipa::openapi::OpenApi {
-    ApiDoc::openapi()
+    let mut document = ApiDoc::openapi();
+    document
+        .extensions
+        .get_or_insert_default()
+        .insert("x-search-word-cases".to_owned(), serde_json::json!(ddo_model::search_words::WORD_CASES));
+    document
 }
 
 pub(crate) fn router() -> OpenApiRouter<AppState> {

@@ -217,6 +217,66 @@ fn is_word_start(normalized: &str, position: usize) -> bool {
     position == 0 || matches!(normalized.as_bytes()[position - 1], b' ' | b'\n' | b'+')
 }
 
+#[derive(serde::Serialize)]
+pub struct WordCase {
+    pub text: &'static str,
+    pub normalized: &'static str,
+    pub words: &'static [&'static str],
+    pub query: &'static str,
+    pub ranges: &'static [[usize; 2]],
+}
+
+pub const WORD_CASES: &[WordCase] = &[
+    WordCase { text: "! — + '’", normalized: "", words: &[], query: "...", ranges: &[] },
+    WordCase {
+        text: " Ring RING ring ",
+        normalized: "ring ring ring",
+        words: &["ring"],
+        query: "ring",
+        ranges: &[[1, 5], [6, 10], [11, 15]],
+    },
+    WordCase {
+        text: "Titan's—Titan’s",
+        normalized: "titans titans",
+        words: &["titans"],
+        query: "an's",
+        ranges: &[[3, 7], [11, 15]],
+    },
+    WordCase {
+        text: "Fire+Ice, Cold!",
+        normalized: "fire ice cold",
+        words: &["fire", "ice", "cold"],
+        query: "fire cold",
+        ranges: &[[0, 4], [10, 14]],
+    },
+    WordCase {
+        text: "Wisdom+15% -3",
+        normalized: "wisdom +15 3",
+        words: &["wisdom", "+15", "3"],
+        query: "+15 3",
+        ranges: &[[6, 9], [12, 13]],
+    },
+    WordCase {
+        text: "+’7 +٣ Ⅷ",
+        normalized: "+7 ٣ ⅷ",
+        words: &["+7", "٣", "ⅷ"],
+        query: "+7 ٣",
+        ranges: &[[0, 3], [5, 6]],
+    },
+    WordCase { text: "İΣ Σς", normalized: "iσ σς", words: &["iσ", "σς"], query: "iσ", ranges: &[[0, 2]] },
+    WordCase {
+        text: "🛡𐐀é 𐐨É", normalized: "𐐨é 𐐨é", words: &["𐐨é"], query: "𐐨é", ranges: &[[2, 5], [6, 9]]
+    },
+    WordCase {
+        text: "Banana, ananas",
+        normalized: "banana ananas",
+        words: &["banana", "ananas"],
+        query: "ana",
+        ranges: &[[1, 6], [8, 13]],
+    },
+    WordCase { text: "A+B++3", normalized: "a b +3", words: &["a", "b", "+3"], query: "3", ranges: &[[5, 6]] },
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -228,6 +288,15 @@ mod tests {
             lines.add_line(Section::Gives, line);
         }
         TypedSearch::from_text(typed).expect("typed text has a word").rank(&lines)
+    }
+
+    #[test]
+    fn published_word_cases_follow_the_search_reader() {
+        for case in WORD_CASES {
+            let normalized = normalized_text(case.text);
+            assert_eq!(normalized, case.normalized, "{}", case.text);
+            assert_eq!(distinct_words(&normalized), case.words, "{}", case.text);
+        }
     }
 
     #[test]

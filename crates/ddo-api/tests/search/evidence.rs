@@ -48,3 +48,29 @@ async fn search_and_filter_evidence_have_independent_presence() {
         }
     }
 }
+
+#[tokio::test]
+async fn openapi_carries_word_cases_and_utf16_marks() {
+    let (_, _, document) = get_from_router(&app(fixture_state()), "/v1/openapi.json").await;
+    let cases = document["x-search-word-cases"].as_array().expect("word cases");
+    assert!(!cases.is_empty());
+    for case in cases {
+        let text = case["text"].as_str().unwrap();
+        let typed = TypedSearch::from_text(text);
+        assert_eq!(case["words"], json!(typed.as_ref().map_or(&[][..], TypedSearch::distinct_words)));
+        let units = text.encode_utf16().collect::<Vec<_>>();
+        let mut end = 0;
+        for range in case["ranges"].as_array().unwrap() {
+            let start = range[0].as_u64().unwrap() as usize;
+            assert!(start >= end);
+            end = range[1].as_u64().unwrap() as usize;
+            let marked = String::from_utf16(&units[start..end]).unwrap();
+            assert_eq!(marked, marked.trim());
+            let query = TypedSearch::from_text(case["query"].as_str().unwrap()).unwrap();
+            assert!(
+                query.distinct_words().iter().any(|word| SearchableText::of_name(&marked).ranked_word(word).is_some()),
+                "{case}"
+            );
+        }
+    }
+}
