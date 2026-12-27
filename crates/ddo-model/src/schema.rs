@@ -65,6 +65,7 @@ fn cost_reference_schema(kinds: impl Iterator<Item = CostLineKind>) -> String {
 }
 
 static DDL: LazyLock<String> = LazyLock::new(|| {
+    let searched_kind = sql_in_clause(crate::enums::SearchedKind::ALL.iter().map(|kind| kind.table_name()));
     let entity_kind = sql_in_clause(crate::enums::EntityKind::ALL.iter().map(|kind| kind.as_str()));
     let item_category = sql_in_clause(ItemCategory::ALL.iter().map(|c| c.as_str()));
     let item_fact = sql_in_clause(ItemFact::ALL.iter().map(|fact| fact.as_str()));
@@ -456,6 +457,13 @@ CREATE TABLE IF NOT EXISTS items (
 CREATE INDEX IF NOT EXISTS idx_items_slot ON items(slot_id);
 CREATE INDEX IF NOT EXISTS idx_items_minimum_level ON items(minimum_level);
 CREATE INDEX IF NOT EXISTS idx_items_category ON items(item_category);
+
+CREATE TABLE IF NOT EXISTS search_texts (
+    owner_kind TEXT NOT NULL CHECK (owner_kind {searched_kind}),
+    owner_id INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    PRIMARY KEY (owner_kind,owner_id)
+);
 
 CREATE TABLE IF NOT EXISTS item_search_lines (
     item_id INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,

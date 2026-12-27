@@ -139,6 +139,7 @@ pub const TABLE_MERGES: &[(&str, TableMerge)] = &[
     ("saga_rewards", TableMerge::Array { owner_column: "owner_id", array: "source" }),
     ("sagas", TableMerge::Entity { owner_column: None, position_column: None }),
     ("schema_version", TableMerge::DatasetVersion),
+    ("search_texts", TableMerge::Rederived),
     ("sentient_gems", TableMerge::Entity { owner_column: None, position_column: None }),
     ("set_bonus_augments", TableMerge::Array { owner_column: "set_id", array: "augment" }),
     ("set_bonus_items", TableMerge::Array { owner_column: "set_id", array: "item" }),

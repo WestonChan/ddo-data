@@ -1,6 +1,34 @@
 mod declarations;
 mod walker;
+use crate::routes::v1::{augments, items, sets, socket_option_sets};
+use anyhow::{Context, Result};
+use ddo_model::enums::SearchedKind;
+use rusqlite::Connection;
 pub use walker::SearchNames;
+
+pub fn write_search_texts(db: &Connection) -> Result<()> {
+    let names = SearchNames::new(db)?;
+    let mut insert = db.prepare("INSERT INTO search_texts(owner_kind,owner_id,text) VALUES (?1,?2,?3)")?;
+    for kind in SearchedKind::ALL {
+        let table = kind.table_name();
+        let mut owners = db.prepare(&format!("SELECT id FROM {table} ORDER BY id"))?;
+        let ids = owners.query_map([], |row| row.get(0))?.collect::<rusqlite::Result<Vec<i64>>>()?;
+        let mut records = match kind {
+            SearchedKind::Item => items::records::item_records(db, &ids),
+            SearchedKind::Set => sets::set_records(db, &ids),
+            SearchedKind::Augment => augments::augment_records(db, &ids),
+            SearchedKind::SocketOption => socket_option_sets::option_records(db, &ids, &[]),
+        }
+        .map_err(|error| anyhow::anyhow!("reading {table} for search: {error:?}"))?;
+        for id in ids {
+            let record = records.remove(&id).with_context(|| format!("missing {table} record {id}"))?;
+            let text = names.text(kind, id, &record)?;
+            insert.execute((table, id, text.as_stored()))?;
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
