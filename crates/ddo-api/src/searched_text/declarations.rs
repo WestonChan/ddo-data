@@ -1,4 +1,4 @@
-use ddo_model::enums::{ItemCategory, LootType, SearchedKind, SourceKind};
+use ddo_model::enums::{ItemCategory, SearchedKind};
 use ddo_model::search_words::Section::{self, *};
 use serde_json::Value;
 use LeftOut::*;
@@ -47,7 +47,6 @@ impl Shown {
 pub(super) enum Rule {
     Name,
     Text(Section),
-    QuestLoot,
     Flag(Section, &'static str),
     Figure(&'static str),
     EffectNames,
@@ -205,19 +204,10 @@ const RECIPE: Fields = &[
     (&["consumed_outputs"], Omit(CountOnly)),
     (&["tier"], Omit(AboutAnotherThing)),
 ];
-pub(super) fn quest_loot_label(source: &Value, loot: &str) -> Option<&'static str> {
-    if source["kind"] != SourceKind::Quest.as_str() {
-        return None;
-    }
-    [(LootType::Raid, "Raid"), (LootType::Reward, "End reward")]
-        .into_iter()
-        .find_map(|(kind, label)| (kind.as_str() == loot).then_some(label))
-}
-
 const SOURCE: Fields = &[
     (&["id", "slug", "wiki_url"], Omit(Address)),
-    (&["name"], Text(Sought)),
-    (&["loot_type"], QuestLoot),
+    (&["name", "loot_label"], Text(Sought)),
+    (&["loot_type"], Omit(NotOnCard)),
     (&["is_rare"], Flag(Sought, "rare")),
     (&["chest", "tier"], Text(Details)),
     (&["character_level"], Omit(Repeats)),

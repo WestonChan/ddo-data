@@ -9,7 +9,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::SearchedKind;
+use ddo_model::enums::{LootType, SearchedKind, SourceKind};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use utoipa_axum::router::OpenApiRouter;
@@ -311,6 +311,22 @@ pub(super) fn adventure_packs_dropping_via_many(
     Ok(adventure_packs)
 }
 
+fn loot_label(source: &Value) -> Option<&'static str> {
+    let kind = SourceKind::ALL.iter().find(|kind| source["kind"] == kind.as_str())?;
+    match kind {
+        SourceKind::Quest if source["loot_type"] == LootType::Raid.as_str() => Some("Raid"),
+        SourceKind::Quest if source["loot_type"] == LootType::Reward.as_str() => Some("End reward"),
+        SourceKind::Quest | SourceKind::Starter => None,
+        SourceKind::QuestChain => Some("Chain end reward"),
+        SourceKind::Saga => Some("Saga reward"),
+        SourceKind::AdventurePack => Some("Anywhere in the pack"),
+        SourceKind::Challenge => Some("Challenge rewards"),
+        SourceKind::CraftingSystem => Some("Crafted at"),
+        SourceKind::Vendor => Some("Sold by"),
+        SourceKind::Event => Some("Event reward"),
+    }
+}
+
 pub(super) fn sources_via_many(
     db: &rusqlite::Connection,
     loot_id_column: &str,
@@ -348,6 +364,7 @@ pub(super) fn sources_via_many(
         if loot_id_column == "item_id" { super::cost_lines::vendor_prices(db, loot_ids)? } else { BTreeMap::new() };
     for (owner_id, rows) in &mut sources {
         for source in rows {
+            source["loot_label"] = Value::from(loot_label(source));
             source["recipes"] = Value::Array(if source["kind"] == "crafting_system" {
                 recipes
                     .get(owner_id)

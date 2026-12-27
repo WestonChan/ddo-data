@@ -4465,7 +4465,7 @@ async fn loot_source_schemas_share_required_nullable_references() {
     }
     let source_schema = &schemas["LootSource"];
     assert!(source_schema["description"].as_str().unwrap().contains("no identity of its own"));
-    for field in ["id", "slug"] {
+    for field in ["id", "slug", "loot_label"] {
         assert!(source_schema["required"].as_array().unwrap().iter().any(|required| required == field));
         assert!(source_schema["properties"][field]["type"].as_array().unwrap().iter().any(|kind| kind == "null"));
     }
@@ -8161,6 +8161,7 @@ async fn item_and_augment_detail_list_every_source_in_one_array() {
             "id",
             "is_rare",
             "kind",
+            "loot_label",
             "loot_type",
             "name",
             "no_recipe_reason",
@@ -8334,6 +8335,7 @@ async fn item_detail_lists_the_starter_level_that_earns_an_iconic_item() {
             "id": null,
             "slug": null,
             "name": "Advance to level 15",
+            "loot_label": null,
             "loot_type": null,
             "chest": null,
             "is_rare": false,

@@ -632,10 +632,18 @@ struct CardCheck<'a> {
 }
 
 fn printed_loot(source: &Value) -> Option<&'static str> {
-    match (source["kind"].as_str()?, source["loot_type"].as_str()?) {
-        ("quest", "raid") => Some("Raid"),
-        ("quest", "reward") => Some("End reward"),
-        _ => None,
+    match (source["kind"].as_str().unwrap(), source["loot_type"].as_str()) {
+        ("quest", Some("raid")) => Some("Raid"),
+        ("quest", Some("reward")) => Some("End reward"),
+        ("quest_chain", _) => Some("Chain end reward"),
+        ("saga", _) => Some("Saga reward"),
+        ("adventure_pack", _) => Some("Anywhere in the pack"),
+        ("crafting_system", _) => Some("Crafted at"),
+        ("challenge", _) => Some("Challenge rewards"),
+        ("vendor", _) => Some("Sold by"),
+        ("event", _) => Some("Event reward"),
+        ("quest", Some("chest")) | ("starter", _) => None,
+        _ => panic!("unexpected source {source}"),
     }
 }
 
@@ -646,7 +654,13 @@ impl CardCheck<'_> {
         if matches!(kind, SearchedKind::Item | SearchedKind::Augment) {
             let paths = sources.iter().map(|source| source.path.as_str()).collect::<BTreeSet<_>>();
             for (i, source) in record["sources"].as_array().into_iter().flatten().enumerate() {
-                let path = format!("/sources/{i}/loot_type");
+                assert_eq!(
+                    source.get("loot_label"),
+                    Some(&serde_json::json!(printed_loot(source))),
+                    "{kind:?} {id} {source}"
+                );
+                assert!(!paths.contains(format!("/sources/{i}/loot_type").as_str()));
+                let path = format!("/sources/{i}/loot_label");
                 let printed =
                     sources.iter().filter(|line| line.path == path).map(|line| line.text.as_str()).collect::<Vec<_>>();
                 assert_eq!(printed, printed_loot(source).as_slice(), "{kind:?} {id} {path}");
@@ -746,9 +760,7 @@ impl CardCheck<'_> {
                     assert!(!field.is_null(), "{kind:?} {id} {}", source.path);
                     if kind == SearchedKind::Item {
                         if let Some(original) = field.as_str() {
-                            let expected = if let Some(parent) = source.path.strip_suffix("/loot_type") {
-                                printed_loot(record.pointer(parent).unwrap()).unwrap().to_owned()
-                            } else if section == ddo_model::search_words::Section::Figures {
+                            let expected = if section == ddo_model::search_words::Section::Figures {
                                 format!("{} {original}", source.path.rsplit('/').next().unwrap().replace('_', " "))
                             } else {
                                 original.to_owned()
@@ -948,6 +960,36 @@ async fn card_search_finds_every_two_handed_weapon_minor_artifact_and_quest_rewa
 }
 
 #[tokio::test]
+async fn reward_searches_find_the_items_with_each_printed_label() {
+    let router = app(fixture_state());
+    let slugs = ["rusted-crown", "kundarak-delving-boots", "buckler-of-the-golden-age", "blood-red-lenses"];
+    let mut parameters = slugs.map(|slug| ("slug", slug)).to_vec();
+    parameters.push(("view", "full"));
+    let items = ServedList::from_path(&router, "/v1/items", &parameters).await;
+    assert_eq!(items.rows.len(), slugs.len());
+    for typed in ["end reward", "chain end reward"] {
+        let mut expected = BTreeSet::new();
+        for item in &items.rows {
+            for source in item["sources"].as_array().unwrap() {
+                if source["loot_label"].as_str().is_some_and(|label| label.to_lowercase().contains(typed)) {
+                    expected.insert(item["id"].as_i64().unwrap());
+                }
+            }
+        }
+        let found = items.searched(&router, typed, &parameters).await;
+        assert_eq!(item_ids(&found), expected, "{typed}");
+        assert!(!expected.is_empty());
+        for item in found.rows {
+            let reasons = item["matched"]["reasons"].as_array().unwrap();
+            assert_eq!(reasons.len(), 1, "{typed} {reasons:?}");
+            let path = reasons[0]["source"]["path"].as_str().unwrap();
+            assert!(path.ends_with("/loot_label"));
+            assert_eq!(item.pointer(path).unwrap(), &reasons[0]["text"]);
+        }
+    }
+}
+
+#[tokio::test]
 async fn end_reward_points_to_the_quest_loot() {
     let router = app(fixture_state());
     for typed in ["end reward", "reward"] {
@@ -966,7 +1008,7 @@ async fn end_reward_points_to_the_quest_loot() {
             .iter()
             .position(|s| s["kind"] == "quest" && s["loot_type"] == "reward")
             .unwrap();
-        assert_eq!(reason["source"], serde_json::json!({"kind":"field","path":format!("/sources/{index}/loot_type")}));
+        assert_eq!(reason["source"], serde_json::json!({"kind":"field","path":format!("/sources/{index}/loot_label")}));
     }
 }
 

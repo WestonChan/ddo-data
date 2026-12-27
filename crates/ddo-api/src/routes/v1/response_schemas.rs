@@ -198,7 +198,7 @@ fn schema_line_damage() -> RefOr<Schema> {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "A source row has no identity of its own: id and slug identify the referenced source entity. Both are null for starter gear, which has no source entity. Challenge sources reference an adventure pack."
+    description = "A source row has no identity of its own: id and slug identify the referenced source entity. Both are null for starter gear, which has no source entity. Challenge sources reference an adventure pack. loot_label is the searchable card label for how the item or augment is obtained. It is null where the card shows no label. Filters use loot_type."
 )]
 pub(crate) struct LootSource {
     #[schema(schema_with = schema_source_recipes)]
@@ -214,6 +214,8 @@ pub(crate) struct LootSource {
     pub(crate) slug: Option<String>,
     pub(crate) is_rare: bool,
     pub(crate) kind: String,
+    #[schema(required = true)]
+    pub(crate) loot_label: Option<String>,
     pub(crate) loot_type: Option<String>,
     pub(crate) name: String,
     pub(crate) tier: Option<String>,

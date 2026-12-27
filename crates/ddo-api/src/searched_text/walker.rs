@@ -1,4 +1,4 @@
-use super::declarations::{fields, quest_loot_label, Fields, Rule};
+use super::declarations::{fields, Fields, Rule};
 use crate::{bonus_type_line_word, BonusTypeWording};
 use anyhow::{Context, Result};
 use ddo_model::enums::SearchedKind;
@@ -155,11 +155,6 @@ impl Card<'_> {
             let text = || field.as_str().with_context(|| format!("expected text at {}", self.path));
             match rule {
                 Rule::Text(section) => self.add(section, text()?),
-                Rule::QuestLoot => {
-                    if let Some(label) = quest_loot_label(record, text()?) {
-                        self.add(Section::Sought, label);
-                    }
-                }
                 Rule::Flag(section, label) => {
                     if field.as_bool().with_context(|| format!("expected boolean at {}", self.path))? {
                         self.add(section, label);
