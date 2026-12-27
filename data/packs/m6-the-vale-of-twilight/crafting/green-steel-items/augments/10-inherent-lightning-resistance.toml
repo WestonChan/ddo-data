@@ -1,7 +1,7 @@
 name = "+10 Inherent Lightning Resistance"
 adds_augment = "Accessory Aspect II"
 description = """
-Inherent Lightning Resistance +10: +10 Inherent bonus to resist Electrical damage.
+Inherent Lightning Resistance +10: +10 Insight bonus to resist Electrical damage.
 Air:Opposition:Material"""
 family = "Greensteel_Heroic"
 icon = "ShardOfSupremePower"
@@ -9,7 +9,7 @@ min_level = 11
 
 [[effect]]
 name = "Electric Resistance"
-bonus_type = "Inherent"
+bonus_type = "Insight"
 value = 10
 
 [[modifier]]
@@ -19,6 +19,25 @@ bonus_type = "Inherent"
 effect = "Electric Resistance"
 effect_type = "EnergyResistance"
 targets = ["Electric"]
+
+[[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = """
+Inherent Lightning Resistance +10: +10 Inherent bonus to resist Electrical damage.
+Air:Opposition:Material"""
+reason = "The altar lists the +10 resistance as an Insight bonus while keeping Inherent in the name."
+url = "https://ddowiki.com/page/Altar_of_Devastation_-_Manufactured_Ingredient_Recipes"
+read = "2026-12-26"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "bonus_type"
+upstream = "Inherent"
+reason = "Update 14 changed the +10 resistance to an Insight bonus."
+url = "https://ddowiki.com/page/Inherent_bonus"
+read = "2026-12-26"
+qualifier = "Electric Resistance / Inherent"
 
 [[slot]]
 slot = "crafting: accessory devastation"
