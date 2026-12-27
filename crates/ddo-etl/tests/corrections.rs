@@ -910,6 +910,51 @@ fn lines_corrections_reject_legacy_effect_name_upstreams() {
 }
 
 #[test]
+fn intangibility_removes_the_rating_cap_before_splitting_the_other_two_bonuses() {
+    let source = fixture::xml_source();
+    fixture::write_stat_set_split_augments(source.path());
+    let mut corrections = committed_corrections().clone();
+    corrections.entries.retain(|correction| correction.name == "Curse of Intangibility");
+    corrections.entries.extend(fixture::dolorous_stat_set_corrections().0);
+    let mut db = Connection::open_in_memory().unwrap();
+    let report = build_database(
+        fixture::grouping_cases(),
+        source.path(),
+        &WikiOverrides::default(),
+        &corrections,
+        &mut db,
+        &fixture_dataset_version(),
+    )
+    .unwrap();
+    assert_eq!(report.correction_stale_count, 0);
+    let mut links = db
+        .prepare(
+            "SELECT e.name, t.name, l.value FROM augment_effects l
+               JOIN augments a ON a.id = l.augment_id JOIN effects e ON e.id = l.effect_id
+               JOIN bonus_types t ON t.id = l.bonus_type_id
+              WHERE a.slug = 'curse-of-intangibility' ORDER BY l.sort_order",
+        )
+        .unwrap();
+    let bonuses = links
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(
+        bonuses,
+        [("Dodge Cap".into(), "Fortune".into(), 2), ("Max Dex Bonus (Armor)".into(), "Fortune".into(), 2)]
+    );
+    assert_eq!(report.correction_applied_count, corrections.entries.len());
+    let description: String = db
+        .query_row("SELECT description FROM augments WHERE slug = 'curse-of-intangibility'", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(
+        description,
+        "+2% Fortune Bonus to Dodge Cap\n+2 Fortune Bonus to Maximum Dexterity Bonus of equipped armor"
+    );
+}
+
+#[test]
 fn stat_set_splits_need_no_upstream_effect_definition() {
     let source = fixture::xml_source();
     fixture::write_stat_set_split_augments(source.path());
