@@ -159,7 +159,8 @@ impl Card<'_> {
                 }
                 Rule::Figure(label) => {
                     anyhow::ensure!(field.is_number() || field.is_string(), "expected figure at {}", self.path);
-                    self.add(Section::Figures, &format!("{label} {field}"));
+                    let figure = field.as_str().map_or_else(|| field.to_string(), str::to_owned);
+                    self.add(Section::Figures, &format!("{label} {figure}"));
                 }
                 Rule::EffectNames => {
                     let id = field.as_i64().with_context(|| format!("expected effect id at {}", self.path))?;
