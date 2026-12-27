@@ -1942,7 +1942,7 @@ pub(crate) struct FirstSearchChoice {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Words in typed order shared by one compatible choice, using its name and what it gives. The slot explaining missing words must include them all. Prefer the largest group, then fewer interior matches (including inside names), then more name starts, then earlier typed words. Count includes every choice the picker finds with these words anywhere on its card. First is the first row in that slot’s picker with these words as q and no explicit sort. Its matching_names lists each hidden name once in word order."
+    description = "Words in typed order shared by one compatible choice, using its name and what it gives. The slot explaining missing words must include them all. Prefer the largest group, then fewer interior matches (including inside names), then more name starts, then earlier typed words. Count includes every choice the picker finds with these words anywhere on its card. First is the first row in that slot’s picker with these words as q and no explicit sort. Its matching_names gives the fewest names covering words absent from the choice name, widest coverage first, then word order."
 )]
 pub(crate) struct SearchSlot {
     #[schema(min_items = 1)]
@@ -1954,7 +1954,7 @@ pub(crate) struct SearchSlot {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Each effect_names entry identifies an own effect or a set tier effect by position and supplies distinct matching_names in word order for words absent from the printed line. All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Each matching slot supplies its own nonempty words for the choice list."
+    description = "Each effect_names entry identifies an own effect or a set tier effect by position and supplies the fewest matching_names covering words absent from the printed line, widest coverage first, then word order. All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Each matching slot supplies its own nonempty words for the choice list."
 )]
 pub(crate) struct ItemSearchEvidence {
     pub(crate) effect_names: Vec<EffectNames>,
@@ -1993,7 +1993,7 @@ pub(crate) enum ItemReasonFilter {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "matching_names lists original stat names, aliases or lines for words absent from text, each name once in order of the first word it explains, followed by any additional hidden filter names. It is empty when text explains every match."
+    description = "matching_names lists the fewest original stat names, aliases or lines covering words absent from text. Names covering more missing words come first, then typed word order and declaration order. Additional hidden filter names follow in request spelling. It is empty when text explains every match."
 )]
 pub(crate) struct ItemReason {
     pub(crate) source: ItemReasonSource,

@@ -835,6 +835,7 @@ mod tests {
     use super::*;
     use crate::query::EffectName;
     use crate::routes::v1::items::{matching::ItemMatches, slot_collection_key};
+    use ddo_model::search_words::SearchableText;
 
     fn fixture_db() -> Connection {
         let mut db = Connection::open_in_memory().unwrap();
@@ -1296,6 +1297,33 @@ mod tests {
         (std::cmp::Reverse(indices.len()), strengths, indices)
     }
 
+    fn expected_choice_names<'a>(query: &TypedSearch, printed: &str, fragments: &'a [String]) -> Vec<&'a str> {
+        let held = |text: &str| query.word_bits(&SearchableText::of_name(text).as_stored());
+        let missing = ((1u32 << query.distinct_words().len()) - 1) & !held(printed);
+        if missing == 0 {
+            return Vec::new();
+        }
+        let mut best = HashMap::from([(0, Vec::new())]);
+        for (index, fragment) in fragments.iter().enumerate() {
+            let words = held(fragment) & missing;
+            if words == 0 {
+                continue;
+            }
+            for (covered, mut selection) in best.clone() {
+                let combined = covered | words;
+                if combined == covered {
+                    continue;
+                }
+                selection.push((std::cmp::Reverse(words.count_ones()), words.trailing_zeros(), index));
+                selection.sort_unstable();
+                if best.get(&combined).is_none_or(|known| (selection.len(), &selection) < (known.len(), known)) {
+                    best.insert(combined, selection);
+                }
+            }
+        }
+        best[&missing].iter().map(|&(_, _, index)| fragments[index].as_str()).collect()
+    }
+
     async fn assert_search_choices(
         fixture: &crate::query_plans::ServedFixture,
         texts: &[&str],
@@ -1442,22 +1470,12 @@ mod tests {
                             if explains {
                                 winner = Some(&first.served);
                             }
-                            use ddo_model::search_words::SearchableText;
                             let mut served = first.served.clone();
-                            let shown = SearchableText::of_name(served["name"].as_str().unwrap());
-                            let mut names = Vec::new();
-                            for (i, word) in search.distinct_words().iter().enumerate() {
-                                if mask & (1 << i) != 0 && shown.ranked_word(word).is_none() {
-                                    let name = fragments[&(owner.table_name(), choice_id)]
-                                        .iter()
-                                        .find(|n| SearchableText::of_name(n).ranked_word(word).is_some())
-                                        .unwrap();
-                                    if !names.contains(&name) {
-                                        names.push(name);
-                                    }
-                                }
-                            }
-                            served["matching_names"] = json!(names);
+                            served["matching_names"] = json!(expected_choice_names(
+                                &query,
+                                served["name"].as_str().unwrap(),
+                                &fragments[&(owner.table_name(), choice_id)],
+                            ));
                             expected.push(json!({"sort_order":order,"words":words,"count":count,"first":served}));
                         }
                     }

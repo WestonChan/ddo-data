@@ -241,20 +241,24 @@ impl<'a> ItemSearch<'a> {
             .collect::<Vec<_>>();
         let mut effects = BTreeMap::new();
         let mut fields = Vec::new();
-        let mut winners = vec![None; words.len()];
+        let mut winners = Vec::new();
+        let mut remaining = (1u32 << words.len()) - 1;
         if let Some(card) = self.texts.card(SearchedKind::Item, id) {
             let mut origins = page.sources.items[&id].iter();
             let hits = words.iter().map(|word| card.ranked_word(word).map(|hit| hit.strength)).collect::<Vec<_>>();
             let mut candidates = Vec::new();
             let mut masks = Vec::new();
             let mut covered = 0;
+            let mut in_name = 0;
             for (index, hit) in hits.iter().enumerate() {
                 if *hit == Some(ddo_model::search_words::WordStrength::Name) {
-                    winners[index] = Some((Source::field("/name", item["name"].as_str().unwrap()), &[][..]));
-                    if fields.is_empty() {
-                        fields.push("/name".to_owned());
-                    }
+                    in_name |= 1 << index;
                 }
+            }
+            if in_name != 0 {
+                fields.push("/name".to_owned());
+                winners.push((in_name, Source::field("/name", item["name"].as_str().unwrap()), &[][..]));
+                remaining &= !in_name;
             }
             for section in Section::ALL {
                 for line in card.lines(section) {
@@ -300,18 +304,24 @@ impl<'a> ItemSearch<'a> {
             }
             let needed = masks.iter().fold(0, |all, mask| all | mask) & !covered;
             for index in fewest_lines(&masks, needed, &mut HashMap::new()) {
-                for (bit, winner) in winners.iter_mut().enumerate() {
-                    if masks[index] & needed & (1 << bit) != 0 {
-                        winner.get_or_insert_with(|| candidates[index].clone());
-                    }
-                }
+                let assigned = masks[index] & needed & remaining;
+                let (source, names) = candidates[index].clone();
+                winners.push((assigned, source, names));
+                remaining &= !assigned;
             }
             ensure!(origins.next().is_none(), "extra source on item {id}");
         }
-        for (word, winner) in words.iter().zip(winners) {
-            let (source, names) =
-                winner.or_else(|| related.clone()).with_context(|| format!("no source for {word} on item {id}"))?;
-            reasons.add_word(source, word, names)?;
+        if remaining != 0 {
+            let (source, names) = related.with_context(|| format!("missing source on item {id}"))?;
+            winners.push((remaining, source, names));
+        }
+        winners.sort_by_key(|(mask, _, _)| mask.trailing_zeros());
+        for (mask, source, names) in winners {
+            let held = words_in(words, mask).collect::<Vec<_>>();
+            let hidden = matching_names(&source.text, names, held.iter().copied())?;
+            let reason = reasons.reason(source);
+            reason["words"] = json!(held);
+            reason["matching_names"] = json!(hidden);
         }
         let mut effect_names = effects
             .iter()
@@ -359,15 +369,33 @@ pub(super) fn matching_names<'a>(
         return Ok(Vec::new());
     }
     let shown = SearchableText::of_name(text);
-    let mut matching = Vec::new();
-    for word in words.filter(|word| shown.ranked_word(word).is_none()) {
-        let name = names
-            .iter()
-            .find(|name| SearchableText::of_name(name).ranked_word(word).is_some())
-            .with_context(|| format!("missing name for {word} on {text}"))?;
-        push_once(&mut matching, name.clone());
+    let missing = words.filter(|word| shown.ranked_word(word).is_none()).collect::<Vec<_>>();
+    if missing.is_empty() {
+        return Ok(Vec::new());
     }
-    Ok(matching)
+    let needed = (1u32 << missing.len()) - 1;
+    let mut candidates = Vec::new();
+    let mut covered = 0;
+    for name in names {
+        let searchable = SearchableText::of_name(name);
+        let mut mask = 0;
+        for (index, word) in missing.iter().enumerate() {
+            if searchable.ranked_word(word).is_some() {
+                mask |= 1 << index;
+            }
+        }
+        if mask == needed {
+            return Ok(vec![name.clone()]);
+        }
+        if mask != 0 {
+            candidates.push((mask, name));
+            covered |= mask;
+        }
+    }
+    ensure!(covered == needed, "names do not explain {missing:?} on {text}");
+    candidates.sort_by_key(|(mask, _)| (std::cmp::Reverse(mask.count_ones()), mask.trailing_zeros()));
+    let masks = candidates.iter().map(|(mask, _)| *mask).collect::<Vec<_>>();
+    Ok(fewest_lines(&masks, needed, &mut HashMap::new()).into_iter().map(|index| candidates[index].1.clone()).collect())
 }
 
 pub(super) fn hidden_filter(text: &str, name: &str) -> bool {
@@ -423,15 +451,6 @@ impl Reasons {
         }
         self.0.push(json!({"source":source.identity,"text":source.text,"matching_names":[],"words":[],"filters":[]}));
         self.0.last_mut().unwrap()
-    }
-    fn add_word(&mut self, source: Source, word: &str, names: &[String]) -> anyhow::Result<()> {
-        let reason = self.reason(source);
-        reason["words"].as_array_mut().unwrap().push(word.into());
-        let hidden = matching_names(reason["text"].as_str().unwrap(), names, std::iter::once(word))?;
-        for name in hidden {
-            push_once(reason["matching_names"].as_array_mut().unwrap(), Value::String(name));
-        }
-        Ok(())
     }
     pub(super) fn add_filter(&mut self, source: Source, filter: &str, value: &str) {
         let reason = self.reason(source);
