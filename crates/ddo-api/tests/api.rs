@@ -355,7 +355,8 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
                 let searched_effect =
                     if path == "/v1/effects" { "slug=strength-skills" } else { "bonus=Strength%20Skills" };
                 let mut responses = Vec::new();
-                for text in ["Strength Skills", "Mighty Skills Bonus", "Mighty Athletics"] {
+                let names = ["Strength Skills", "Mighty Skills Bonus", "Mighty Athletics"];
+                for text in names {
                     let query = serde_urlencoded::to_string([(name, text), ("limit", "10000")]).unwrap();
                     let (status, _, mut response) = get_from(state.clone(), &format!("{address}?{query}")).await;
                     assert_eq!(status, StatusCode::OK, "{path}: {response}");
@@ -366,6 +367,15 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
                         assert!(!slugs(&carriers).is_empty(), "{path}");
                         assert!(slugs(&response).is_superset(&slugs(&carriers)), "{path}: {text}");
                         continue;
+                    }
+                    if path == "/v1/items" && name == "bonus" {
+                        for row in response["items"].as_array_mut().unwrap() {
+                            let reasons = row["matched"]["reasons"].as_array_mut().unwrap();
+                            assert_eq!(reasons.len(), 1);
+                            let filters = &mut reasons[0]["filters"];
+                            assert_eq!(*filters, serde_json::json!([{"filter":name,"value":text}]));
+                            filters[0]["value"] = names[0].into();
+                        }
                     }
                     remove_matched_alias(&mut response);
                     responses.push(response);
@@ -8560,7 +8570,8 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
         .unwrap();
     let mut cases = [
         ("", 0),
-        ("&q=free%20to%20play", 4),
+        ("&q=free%20to%20play", 7),
+        ("&q=free%20to%20play&sort=name", 6),
         ("&pack=Free%20to%20Play", 1),
         ("&pack=Free%20to%20Play&pack=Magic%20of%20Myth%20Drannor", 1),
         ("&slot=Ring", 1),
