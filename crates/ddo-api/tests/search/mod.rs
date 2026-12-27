@@ -446,13 +446,30 @@ async fn character_and_ability_lists_find_the_text_of_their_own_cards() {
 }
 
 #[tokio::test]
-async fn cost_definitions_do_not_match_the_vendor_or_system_offering_the_recipe() {
+async fn recipe_inputs_find_the_system_and_the_upgrade_but_do_not_travel_through_a_choice() {
+    let router = authored_router();
+    for (typed, system) in [("the invisible cloak of strahd", "Soulforge"), ("battered phiarlan", "Stone of Change")] {
+        let found = ServedList::from_path(&router, "/v1/crafting-systems", &[("q", typed)]).await;
+        assert!(found.names().any(|name| name == system), "{typed}: {system}");
+    }
+    let queries = [("q", "Toven's Hammer (Craftable)")];
+    let found = ServedList::from_path(&router, "/v1/crafting-systems/alchemical-crafting/options", &queries).await;
+    assert!(found.names().any(|name| name == "Adds Insightful Intelligence +2"));
+    let items = ServedList::from_path(&router, "/v1/items", &queries).await;
+    assert!(items.names().any(|name| name == queries[0].1));
+    assert!(!items.names().any(|name| name == "Toven's Hammer"));
+}
+
+#[tokio::test]
+async fn costs_find_the_system_using_the_input_but_never_the_vendor_charging_it() {
     let router = app(fixture_state());
-    for route in ["/v1/vendors", "/v1/crafting-systems"] {
-        for typed in ["fixture attuned weapons", "fixture trade items"] {
-            let found = ServedList::from_path(&router, route, &[("q", typed)]).await;
-            assert!(found.rows.is_empty(), "{route} {typed}: {:?}", found.names().collect::<Vec<_>>());
-        }
+    for (typed, system) in
+        [("fixture attuned weapons", "Test Upgrade Altar"), ("fixture trade items", "Thunder-Forged")]
+    {
+        let vendors = ServedList::from_path(&router, "/v1/vendors", &[("q", typed)]).await;
+        assert!(vendors.rows.is_empty(), "{typed}: {:?}", vendors.names().collect::<Vec<_>>());
+        let systems = ServedList::from_path(&router, "/v1/crafting-systems", &[("q", typed)]).await;
+        assert_eq!(systems.names().collect::<Vec<_>>(), [system]);
     }
 }
 
