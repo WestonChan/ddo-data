@@ -810,27 +810,12 @@ mod tests {
         assert_reachable_slots_agree(&fixture_with_a_foreign_option_grant());
     }
 
-    #[tokio::test]
-    async fn reachable_slot_types_agree_with_choice_paths_for_every_authored_item() {
+    #[test]
+    fn reachable_slot_types_agree_with_choice_paths_for_every_authored_item() {
+        let mut db = Connection::open_in_memory().unwrap();
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
-        let authored = crate::query_plans::ServedFixture::from_data(&data);
-        assert_reachable_slots_agree(&authored.db);
-        assert_search_choices(
-            &authored,
-            &[
-                "constitution",
-                "ring wisdom",
-                "fortification",
-                "29",
-                "e",
-                "temple of elemental evil",
-                "a b c d e f g h i j k l m n o p q r s t",
-                "zzz",
-                "wisdom fortification",
-            ],
-            &[("limit", "200")],
-        )
-        .await;
+        ddo_etl::tree::build_from_data(&data, &mut db).unwrap();
+        assert_reachable_slots_agree(&db);
     }
 
     fn assert_reachable_slots_agree(db: &Connection) {
@@ -1030,6 +1015,28 @@ mod tests {
             &fixture,
             &["e", "constitution", "amplification", "accuracy", "wisdom", "cold spell"],
             &[("include_legacy", "true"), ("limit", "10000")],
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    async fn authored_search_choices_agree_with_the_picker_on_each_timed_page() {
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        let authored = crate::query_plans::ServedFixture::from_data(&data);
+        assert_search_choices(
+            &authored,
+            &[
+                "constitution",
+                "ring wisdom",
+                "fortification",
+                "29",
+                "e",
+                "temple of elemental evil",
+                "a b c d e f g h i j k l m n o p q r s t",
+                "zzz",
+                "wisdom fortification",
+            ],
+            &[("limit", "200")],
         )
         .await;
     }
