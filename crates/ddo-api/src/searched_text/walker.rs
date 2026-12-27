@@ -2,7 +2,7 @@ use super::declarations::{fields, Fields, Rule};
 use crate::{bonus_type_line_word, BonusTypeWording};
 use anyhow::{Context, Result};
 use ddo_model::enums::SearchedKind;
-use ddo_model::search_words::{SearchLineCache, SearchableText, Section};
+use ddo_model::search_words::{SearchLineCache, SearchableText, Section, TypedSearch};
 use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -11,6 +11,7 @@ pub struct LineSource {
     pub section: Section,
     pub path: String,
     pub text: String,
+    pub names: Vec<String>,
 }
 
 pub struct SearchNames {
@@ -88,7 +89,7 @@ struct Card<'a> {
     lines: &'a mut SearchLineCache,
     effects: &'a BTreeMap<i64, Vec<String>>,
     text: SearchableText<'static>,
-    enchantment: Option<String>,
+    enchantment: Option<Vec<String>>,
     has_sources: bool,
     path: String,
     pointer: String,
@@ -141,10 +142,11 @@ impl Card<'_> {
                 );
             }
             if let (false, Rule::Enchantment(section, _)) = (omitted, rule) {
-                self.enchantment = Some(String::new());
+                self.enchantment = Some(Vec::new());
                 self.walk(field, children, false)?;
-                let line = self.enchantment.take().unwrap();
-                self.emit(section, &line, field["verbose_name"].as_str().unwrap_or(&line));
+                let names = self.enchantment.take().unwrap();
+                let line = names.join(" ");
+                self.emit(section, &line, field["verbose_name"].as_str().unwrap_or(&line), names);
             } else {
                 self.walk(field, children, omitted || rule.omission().is_some())?;
             }
@@ -198,17 +200,29 @@ impl Card<'_> {
 
     fn add(&mut self, section: Section, line: &str) {
         if let (Section::Gives, Some(enchantment)) = (section, &mut self.enchantment) {
-            enchantment.push(' ');
-            enchantment.push_str(line);
+            enchantment.push(line.to_owned());
         } else {
-            self.emit(section, line, line);
+            self.emit(section, line, line, Vec::new());
         }
     }
 
-    fn emit(&mut self, section: Section, line: &str, display: &str) {
+    fn emit(&mut self, section: Section, line: &str, display: &str, names: Vec<String>) {
         if self.lines.add_to(&mut self.text, section, line) {
             if let Some(sources) = &mut self.sources {
-                sources.push(LineSource { section, path: self.pointer.clone(), text: display.into() });
+                let mut hidden = Vec::new();
+                if !names.is_empty() {
+                    let shown = SearchableText::of_name(display);
+                    for name in names {
+                        if !hidden.contains(&name)
+                            && TypedSearch::from_text(&name).is_some_and(|typed| {
+                                typed.distinct_words().iter().any(|word| shown.ranked_word(word).is_none())
+                            })
+                        {
+                            hidden.push(name);
+                        }
+                    }
+                }
+                sources.push(LineSource { section, path: self.pointer.clone(), text: display.into(), names: hidden });
             }
         }
     }

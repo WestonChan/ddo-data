@@ -607,21 +607,31 @@ impl CardCheck<'_> {
                 let ordered = ddo_model::search_words::Section::ALL
                     .into_iter()
                     .flat_map(|section| sources.iter().filter(move |source| source.section == section));
-                Some(serde_json::json!(ordered.map(|source| (&source.path, &source.text)).collect::<Vec<_>>()))
+                Some(serde_json::json!(ordered
+                    .map(|source| (&source.path, &source.text, &source.names))
+                    .collect::<Vec<_>>()))
             }
             SearchedKind::Set => {
-                let tiers = record["tiers"].as_array().unwrap().iter().flat_map(|tier| {
-                    (0..tier["effects"].as_array().unwrap().len())
-                        .map(move |position| (&tier["equipped_count"], position))
-                });
-                Some(serde_json::json!(tiers.collect::<Vec<_>>()))
+                let mut tiers = Vec::new();
+                for (tier_index, tier) in record["tiers"].as_array().unwrap().iter().enumerate() {
+                    for (position, effect) in tier["effects"].as_array().unwrap().iter().enumerate() {
+                        let path = format!("/tiers/{tier_index}/effects/{position}");
+                        let source = sources.iter().find(|source| source.path == path).unwrap();
+                        let mut names = source.names.clone();
+                        names.push(effect["verbose_name"].as_str().unwrap().to_owned());
+                        tiers.push((&tier["equipped_count"], position, names));
+                    }
+                }
+                Some(serde_json::json!(tiers))
             }
-            SearchedKind::Augment => Some(
-                serde_json::json!({"kind":"augment","name":record["name"],"slug":record["slug"],"min_level":record["min_level"]}),
-            ),
-            SearchedKind::SocketOption => Some(
-                serde_json::json!({"kind":"option","name":record["name"],"option_set_slug":record["option_set"]["slug"],"position":record["position"],"min_level":record["min_level"]}),
-            ),
+            SearchedKind::Augment | SearchedKind::SocketOption => {
+                let names = sources
+                    .iter()
+                    .filter(|source| source.section == ddo_model::search_words::Section::Gives)
+                    .flat_map(|source| source.names.iter().chain([&source.text]))
+                    .collect::<Vec<_>>();
+                Some(serde_json::json!(names))
+            }
             _ => None,
         };
         if let Some(expected) = expected {
@@ -636,7 +646,21 @@ impl CardCheck<'_> {
         for section in ddo_model::search_words::Section::ALL {
             let origins = sources.iter().filter(|source| source.section == section).collect::<Vec<_>>();
             assert_eq!(text.lines(section).count(), origins.len(), "{kind:?} {id} {section:?}");
-            for source in origins {
+            for (source, line) in origins.into_iter().zip(text.lines(section)) {
+                if section == ddo_model::search_words::Section::Gives {
+                    let display = SearchableText::of_name(&source.text);
+                    for word in line.split_whitespace() {
+                        assert!(
+                            display.ranked_word(word).is_some()
+                                || source
+                                    .names
+                                    .iter()
+                                    .any(|name| SearchableText::of_name(name).ranked_word(word).is_some()),
+                            "{kind:?} {id} {} {word}",
+                            source.path
+                        );
+                    }
+                }
                 if let Some(pack) = source.path.strip_prefix("/packs/") {
                     assert_eq!(source.text, self.packs[&id][pack.parse::<usize>().unwrap()]);
                 } else {

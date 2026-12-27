@@ -10,16 +10,17 @@ pub(super) fn projects(kind: SearchedKind) -> bool {
 }
 
 pub(super) fn encode(kind: SearchedKind, record: &Value, lines: &[LineSource]) -> Result<String> {
+    let given = lines.iter().filter(|line| line.section == Section::Gives);
     let encoded = match kind {
         SearchedKind::Item => {
             let ordered =
                 Section::ALL.into_iter().flat_map(|section| lines.iter().filter(move |line| line.section == section));
-            let sources = ordered.map(|line| (&line.path, &line.text)).collect::<Vec<_>>();
+            let sources = ordered.map(|line| (&line.path, &line.text, &line.names)).collect::<Vec<_>>();
             serde_json::to_string(&sources)?
         }
         SearchedKind::Set => {
             let mut effects = Vec::new();
-            for line in lines.iter().filter(|line| line.section == Section::Gives) {
+            for line in given {
                 let (tier, position) = line
                     .path
                     .strip_prefix("/tiers/")
@@ -27,31 +28,31 @@ pub(super) fn encode(kind: SearchedKind, record: &Value, lines: &[LineSource]) -
                     .context("expected a set tier effect")?;
                 let count =
                     record["tiers"][tier.parse::<usize>()?]["equipped_count"].as_i64().context("missing tier count")?;
-                effects.push((count, position.parse::<usize>()?));
+                effects.push((
+                    count,
+                    position.parse::<usize>()?,
+                    line.names.iter().chain([&line.text]).collect::<Vec<_>>(),
+                ));
             }
             serde_json::to_string(&effects)?
         }
-        SearchedKind::Augment => json!({
-            "kind":"augment", "slug":record["slug"], "name":record["name"], "min_level":record["min_level"]
-        })
-        .to_string(),
-        SearchedKind::SocketOption => json!({
-            "kind":"option", "option_set_slug":record["option_set"]["slug"], "position":record["position"],
-            "name":record["name"], "min_level":record["min_level"]
-        })
-        .to_string(),
+        SearchedKind::Augment | SearchedKind::SocketOption => {
+            let names = given.flat_map(|line| line.names.iter().chain([&line.text])).collect::<Vec<_>>();
+            serde_json::to_string(&names)?
+        }
         _ => unreachable!(),
     };
     Ok(encoded)
 }
 
-pub(crate) type ItemLines = Vec<(String, String)>;
+pub(crate) type ItemLines = Vec<(String, String, Vec<String>)>;
+type TierLines = Vec<(i64, usize, Vec<String>)>;
 
 #[derive(Default)]
 pub(crate) struct Sources {
     pub(crate) items: HashMap<i64, ItemLines>,
-    pub(crate) sets: HashMap<i64, Vec<(i64, usize)>>,
-    pub(crate) choices: HashMap<(SearchedKind, i64), Value>,
+    pub(crate) sets: HashMap<i64, TierLines>,
+    pub(crate) choices: HashMap<(SearchedKind, i64), Vec<String>>,
 }
 
 impl Sources {

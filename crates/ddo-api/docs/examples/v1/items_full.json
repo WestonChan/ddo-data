@@ -125,6 +125,7 @@
         "reasons": [
           {
             "filters": [],
+            "matching_names": [],
             "source": {
               "kind": "field",
               "path": "/name"
@@ -141,6 +142,7 @@
                 "value": "Strength"
               }
             ],
+            "matching_names": [],
             "source": {
               "kind": "effect",
               "position": 0
@@ -154,6 +156,9 @@
                 "filter": "bonus",
                 "value": "Charisma"
               }
+            ],
+            "matching_names": [
+              "Charisma"
             ],
             "source": {
               "kind": "effect",
@@ -274,7 +279,7 @@
           "is_raid": true,
           "is_rare": false,
           "level": 12,
-          "loot_type": "chest",
+          "loot_type": "raid",
           "name": "Zawabi's Revenge",
           "pack": "Demon Sands",
           "patron": "The Free Agents",
@@ -323,7 +328,7 @@
           "id": 7386339488196715,
           "is_rare": false,
           "kind": "quest",
-          "loot_type": "chest",
+          "loot_type": "raid",
           "name": "Zawabi's Revenge",
           "no_recipe_reason": null,
           "price": [],
@@ -447,6 +452,7 @@
         "reasons": [
           {
             "filters": [],
+            "matching_names": [],
             "source": {
               "kind": "field",
               "path": "/name"
@@ -463,6 +469,7 @@
                 "value": "Strength"
               }
             ],
+            "matching_names": [],
             "source": {
               "kind": "effect",
               "position": 0

@@ -114,6 +114,7 @@ impl utoipa::IntoParams for MatchSourceParameters {
 }
 
 pub(super) struct EffectMatch {
+    name: String,
     stat_id: Option<i64>,
     group_id: Option<i64>,
     type_id: Option<i64>,
@@ -141,13 +142,13 @@ impl EffectMatch {
             let (stat_name, type_name) = name.split_once(':').ok_or_else(unknown_bonus)?;
             (resolve_effect_name(db, stat_name)?, Some(type_name), Vec::new())
         };
-        let (stat_id, group_id) = match &resolved {
+        let (stat_id, group_id, canonical_name) = match &resolved {
             Some(effect) => db.query_row(
-                "SELECT CASE WHEN is_stat THEN id END, CASE WHEN is_group THEN id END FROM effects WHERE id = ?1",
+                "SELECT CASE WHEN is_stat THEN id END, CASE WHEN is_group THEN id END,name FROM effects WHERE id = ?1",
                 [effect.effect_id],
-                |row| Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, Option<i64>>(1)?)),
+                |row| Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, Option<i64>>(1)?, row.get::<_, String>(2)?)),
             )?,
-            None => (None, None),
+            None => (None, None, name.to_owned()),
         };
         let type_id = match type_name {
             Some(type_name) => {
@@ -162,7 +163,7 @@ impl EffectMatch {
             }
             None => None,
         };
-        Ok(Self { stat_id, group_id, type_id, family_ids })
+        Ok(Self { name: canonical_name, stat_id, group_id, type_id, family_ids })
     }
 
     fn line_condition(&self, owner: EffectOwner) -> String {
@@ -428,13 +429,14 @@ impl ItemListMatches {
     ) {
         let bonuses = self.filters.bonuses.iter().enumerate().map(|(index, bonus)| {
             let position = self.effects_by_item.get(&item_id).and_then(|effects| effects[index].first()).copied();
-            ("bonus", &bonus.reached, position)
+            ("bonus", &bonus.reached, position, &bonus.effect.name)
         });
-        let sets = self.filters.sets.iter().map(|set| ("set", set, None));
-        for (filter, matched, position) in bonuses.chain(sets) {
+        let sets = self.filters.sets.iter().map(|set| ("set", set, None, &set.value));
+        for (filter, matched, position, name) in bonuses.chain(sets) {
             let source = if let Some(position) = position {
                 let path = format!("/effects/{position}");
-                let (_, text) = lines.iter().find(|(key, _)| *key == path).expect("matched effect must have a source");
+                let (_, text, _) =
+                    lines.iter().find(|(key, _, _)| *key == path).expect("matched effect must have a source");
                 Some(super::search_evidence::Source::effect(text, position as usize))
             } else if let Some(set) = item["sets"]
                 .as_array()
@@ -447,7 +449,7 @@ impl ItemListMatches {
                 self.sockets.first_for(item_id, &matched.choices)
             };
             if let Some(source) = source {
-                reasons.add_filter(source, filter, &matched.value);
+                reasons.add_filter(source, filter, &matched.value, name);
             }
         }
     }

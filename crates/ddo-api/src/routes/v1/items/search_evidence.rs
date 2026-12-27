@@ -47,6 +47,13 @@ impl WinningRelation {
         }
     }
 
+    fn owner(&self) -> (SearchedKind, i64) {
+        match self {
+            Self::Set(id) => (SearchedKind::Set, *id),
+            Self::Choice(choice) => choice.owner(),
+        }
+    }
+
     fn source(&self, item: &Value) -> Source {
         match self {
             Self::Set(id) => Source::set(
@@ -116,28 +123,46 @@ impl<'a> ItemSearch<'a> {
                 }
             }
         }
-        let sources = Sources::read(db, ids, set_ids, BTreeSet::new(), BTreeSet::new())?;
+        let mut augments = BTreeSet::new();
+        let mut options = BTreeSet::new();
+        for winner in ids.iter().filter_map(|id| self.winners.get(id)) {
+            match winner.owner() {
+                (SearchedKind::Augment, id) => {
+                    augments.insert(id);
+                }
+                (SearchedKind::SocketOption, id) => {
+                    options.insert(id);
+                }
+                _ => {}
+            }
+        }
+        let sources = Sources::read(db, ids, set_ids, augments, options)?;
+        let mut related_names = sources.choices;
         let mut matches = BTreeMap::new();
-        for (&id, tiers) in &sources.sets {
+        for (id, tiers) in sources.sets {
             let card = self.texts.card(SearchedKind::Set, id).context("missing set search text")?;
             let mut hits = BTreeMap::<i64, Vec<usize>>::new();
 
             if tiers.len() != card.lines(Section::Gives).count() {
                 return Err(anyhow::anyhow!("wrong tier line count for set {id}").into());
             }
-            for (&(tier, position), line) in tiers.iter().zip(card.lines(Section::Gives)) {
+            let mut names = Vec::new();
+            for ((tier, position, fragments), line) in tiers.into_iter().zip(card.lines(Section::Gives)) {
                 if self.typed.word_bits(line) != 0 {
                     hits.entry(tier).or_default().push(position);
+                    names.extend(fragments);
                 }
             }
+            related_names.insert((SearchedKind::Set, id), names);
             matches.insert(id, hits);
         }
-        Ok(Page { lines: sources.items, tiers: matches })
+        Ok(Page { lines: sources.items, related_names, tiers: matches })
     }
 
     fn evidence(&self, id: i64, item: &Value, page: &Page, reasons: &mut Reasons) -> anyhow::Result<Value> {
         let words = self.typed.distinct_words();
-        let related = self.winners.get(&id).map(|winner| winner.source(item));
+        let related =
+            self.winners.get(&id).map(|winner| (winner.source(item), page.related_names[&winner.owner()].as_slice()));
         let mut sets = Vec::new();
         let mut tiers = Vec::new();
         for set in item["sets"].as_array().unwrap() {
@@ -166,7 +191,7 @@ impl<'a> ItemSearch<'a> {
             let hits = words.iter().map(|word| card.ranked_word(word).map(|hit| hit.line())).collect::<Vec<_>>();
             for (index, hit) in hits.iter().enumerate() {
                 if *hit == Some(None) {
-                    winners[index] = Some(Source::field("/name", item["name"].as_str().unwrap()));
+                    winners[index] = Some((Source::field("/name", item["name"].as_str().unwrap()), &[][..]));
                     if fields.is_empty() {
                         fields.push("/name".to_owned());
                     }
@@ -174,7 +199,7 @@ impl<'a> ItemSearch<'a> {
             }
             for section in Section::ALL {
                 for (line_index, line) in card.lines(section).enumerate() {
-                    let (path, text) =
+                    let (path, text, names) =
                         origins.next().with_context(|| format!("missing {section:?} source on item {id}"))?;
                     if self.typed.word_bits(line) == 0 {
                         continue;
@@ -197,7 +222,7 @@ impl<'a> ItemSearch<'a> {
                     };
                     for (index, hit) in hits.iter().enumerate() {
                         if *hit == Some(Some((section, line_index))) {
-                            winners[index] = Some(source.clone());
+                            winners[index] = Some((source.clone(), names.as_slice()));
                         }
                     }
                 }
@@ -205,8 +230,9 @@ impl<'a> ItemSearch<'a> {
             ensure!(origins.next().is_none(), "extra source on item {id}");
         }
         for (word, winner) in words.iter().zip(winners) {
-            let source = winner.or_else(|| related.clone());
-            reasons.add_word(source.with_context(|| format!("no source for {word} on item {id}"))?, word);
+            let (source, names) =
+                winner.or_else(|| related.clone()).with_context(|| format!("no source for {word} on item {id}"))?;
+            reasons.add_word(source, word, names)?;
         }
         let mut search = json!({"words":words,"effects":effects,"sets":sets,"set_tiers":tiers,"fields":fields});
         for kind in SlotTypeKind::ALL {
@@ -218,6 +244,7 @@ impl<'a> ItemSearch<'a> {
 
 struct Page {
     lines: HashMap<i64, ItemLines>,
+    related_names: HashMap<(SearchedKind, i64), Vec<String>>,
     tiers: BTreeMap<i64, BTreeMap<i64, Vec<usize>>>,
 }
 
@@ -266,14 +293,33 @@ impl Reasons {
         if let Some(index) = self.0.iter().position(same_source) {
             return &mut self.0[index];
         }
-        self.0.push(json!({"source":source.identity,"text":source.text,"words":[],"filters":[]}));
+        self.0.push(json!({"source":source.identity,"text":source.text,"matching_names":[],"words":[],"filters":[]}));
         self.0.last_mut().unwrap()
     }
-    fn add_word(&mut self, source: Source, word: &str) {
-        self.reason(source)["words"].as_array_mut().unwrap().push(word.into());
+    fn add_word(&mut self, source: Source, word: &str, names: &[String]) -> anyhow::Result<()> {
+        let reason = self.reason(source);
+        reason["words"].as_array_mut().unwrap().push(word.into());
+        if SearchableText::of_name(reason["text"].as_str().unwrap()).ranked_word(word).is_none() {
+            let name = names
+                .iter()
+                .find(|name| SearchableText::of_name(name).ranked_word(word).is_some())
+                .with_context(|| format!("missing name for {word} on {}", reason["source"]))?;
+            reason["matching_names"].as_array_mut().unwrap().push(name.as_str().into());
+        }
+        Ok(())
     }
-    pub(super) fn add_filter(&mut self, source: Source, filter: &str, value: &str) {
-        let filters = self.reason(source)["filters"].as_array_mut().unwrap();
+    pub(super) fn add_filter(&mut self, source: Source, filter: &str, value: &str, name: &str) {
+        let reason = self.reason(source);
+        let display = SearchableText::of_name(reason["text"].as_str().unwrap());
+        if TypedSearch::from_text(name)
+            .is_some_and(|typed| typed.distinct_words().iter().any(|word| display.ranked_word(word).is_none()))
+        {
+            let names = reason["matching_names"].as_array_mut().unwrap();
+            if !names.iter().any(|existing| existing == name) {
+                names.push(name.into());
+            }
+        }
+        let filters = reason["filters"].as_array_mut().unwrap();
         let contributor = json!({"filter":filter,"value":value});
         if !filters.contains(&contributor) {
             filters.push(contributor);
@@ -306,7 +352,7 @@ pub(super) fn attach(
         query.page(db, &ids, &items)?
     } else {
         let sources = Sources::read(db, &ids, BTreeSet::new(), BTreeSet::new(), BTreeSet::new())?;
-        Page { lines: sources.items, tiers: BTreeMap::new() }
+        Page { lines: sources.items, related_names: HashMap::new(), tiers: BTreeMap::new() }
     };
     for row in rows {
         let id = row["id"].as_i64().unwrap();
