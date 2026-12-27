@@ -3,7 +3,6 @@ use super::items::matching::{declare_choice_filters, ItemMatches};
 use super::items::slot_choices::{augment_socket_choices, choice_tie_order, slot_ids_for_labels, ChoiceKind};
 use super::quests::{adventure_packs_dropping_via_many, quests_dropping_via_many, sources_via_many};
 use super::vocabularies::VocabularySource;
-use crate::db::RowSearch;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
     sockets_by_id, sql_integer_list, NamedRows, WhereClause,
@@ -14,7 +13,6 @@ use crate::query::{declare_list_parameters, ApiQuery, EntityFilter, ListQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::SearchedKind;
 use ddo_model::enums::SlotTypeKind;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
@@ -163,7 +161,7 @@ async fn augments(
                 where_clause.add_bound_condition("(a.min_level IS NULL OR a.min_level <= ?)", max_level);
             }
             let matches = filters.resolved_matches(db, SlotTypeKind::AugmentSocket)?;
-            Ok(Json(augment_page(db, &query, where_clause, &matches)?))
+            Ok(Json(augment_page(db, &query, where_clause, &filters.slot, &matches)?))
         })
         .await
 }
@@ -172,6 +170,7 @@ pub(super) fn augment_page(
     db: &rusqlite::Connection,
     query: &ListQuery,
     mut conditions: WhereClause,
+    slots: &[String],
     matches: &ItemMatches,
 ) -> Result<Value, ApiError> {
     let row_matches = matches.choices_for_rows();
@@ -181,7 +180,7 @@ pub(super) fn augment_page(
     let list = NamedRows {
         columns: AUGMENT_COLUMNS,
         tables: "augments a",
-        search: RowSearch::Card(SearchedKind::Augment, "a.id"),
+        search: ChoiceKind::Augment.search(slots, &[]),
         default_order: "a.name,a.min_level,a.slug",
         sortable_fields: AUGMENTS_SORT_FIELDS,
         tie_order: Some(&choice_tie_order(ChoiceKind::Augment)),

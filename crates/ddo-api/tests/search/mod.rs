@@ -408,6 +408,39 @@ async fn a_stat_is_never_found_through_the_effects_that_grant_it() {
 }
 
 #[tokio::test]
+async fn only_one_slot_prioritizes_what_the_choice_gives() {
+    let router = app(fixture_state());
+    for (word, parameters, direct_first) in [
+        ("tem", &[][..], false),
+        ("tem", &[("slot", "red"), ("slot", "orange")], false),
+        ("tem", &[("slot", "red"), ("sort", "-name")], false),
+        ("tem", &[("slot", "red")], true),
+        ("tem", &[("slot", "red"), ("slot", "RED")], true),
+        ("tem e", &[("slot", "red")], true),
+        ("tem red", &[("slot", "red")], false),
+    ] {
+        let query = [&[("q", word)][..], parameters].concat();
+        let rows = ServedList::from_path(&router, "/v1/augments", &query).await.rows;
+        let position = |slug: &str| rows.iter().position(|row| row["slug"] == slug).unwrap();
+        assert_eq!(position("perfect-silence") < position("ruby-of-acid-blast"), direct_first, "{query:?}");
+    }
+
+    let set = "crafting-variant-prismatic-cloak-grey-level-27";
+    for (parameters, expected) in [
+        (&[][..], [4, 0, 1]),
+        (&[("option_set", set), ("sort", "name")], [0, 1, 2]),
+        (&[("slot", "crafting: variant")], [4, 9, 13]),
+        (&[("option_set", set)], [4, 9, 13]),
+        (&[("option_set", set), ("option_set", set)], [4, 9, 13]),
+    ] {
+        let query = [&[("q", "le")][..], parameters].concat();
+        let rows = ServedList::from_path(&router, "/v1/random-effects", &query).await.rows;
+        let first = rows.iter().take(3).map(|row| row["position"].as_i64().unwrap()).collect::<Vec<_>>();
+        assert_eq!(first, expected, "{query:?}");
+    }
+}
+
+#[tokio::test]
 async fn choice_search_finds_every_row_granting_a_stat() {
     let router = app(fixture_state());
     let mut missing = Vec::new();

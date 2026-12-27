@@ -66,6 +66,7 @@ pub(crate) use vocabularies::ValueVocabulary;
                        For other matches, the weakest word decides the rank. A word start in an enchantment, source or type ranks above \
                        a word start in other details, then figures, then member names. Matches only inside words come next. \
                        At equal strength, matches on one line come first, followed by the usual list order. \
+                       On augment and option lists, including random effects, filtering to one `slot` or `option_set` puts choices matching every word in their name or what they give first. Both groups keep relevance order. \
                        Items matching their own card come before items that need a related bonus or name. All missing words must come from \
                        one set, one crafting or random choice, or one compatible augment, in that order. Choosing `sort` replaces relevance. \
                        `limit` defaults to 100 and clamps to 1–10000, or 50 for full item, effect and set views; `offset` defaults to zero \

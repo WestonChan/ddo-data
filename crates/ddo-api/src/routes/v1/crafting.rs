@@ -63,8 +63,7 @@ async fn crafting_options(
                 crafting_slot_choices(db, system, ChoiceKind::Option, &filters.slot, filters.option_set.ids())?;
             let matches = filters.resolved_matches(db, SlotTypeKind::CraftingSlot)?;
             Ok(Json(
-                super::socket_option_sets::option_page(db, &query, &choices, filters.item.ids(), &matches)?
-                    .into_json("options"),
+                super::socket_option_sets::option_page(db, &query, &choices, &filters, &matches)?.into_json("options"),
             ))
         })
         .await
@@ -89,7 +88,7 @@ async fn crafting_augments(
             let matches = filters.resolved_matches(db, SlotTypeKind::CraftingSlot)?;
             let mut conditions = WhereClause::default();
             conditions.add_condition(&format!("a.id IN ({choices})"));
-            Ok(Json(super::augments::augment_page(db, &query, conditions, &matches)?))
+            Ok(Json(super::augments::augment_page(db, &query, conditions, &filters.slot, &matches)?))
         })
         .await
 }

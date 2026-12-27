@@ -28,7 +28,7 @@ async fn random_effects(
             let filters = filters.validated(db)?;
             let choices = random_effect_choices(db, &filters.slot, filters.option_set.ids())?;
             let matches = filters.resolved_matches(db, SlotTypeKind::RandomEffect)?;
-            Ok(Json(option_page(db, &query, &choices, filters.item.ids(), &matches)?.into_json("random_effects")))
+            Ok(Json(option_page(db, &query, &choices, &filters, &matches)?.into_json("random_effects")))
         })
         .await
 }

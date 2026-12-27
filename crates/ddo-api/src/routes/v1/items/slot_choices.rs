@@ -1,6 +1,6 @@
 use super::matching::{EffectMatch, MatchEvidence};
 use super::search_evidence::{matching_names, words_in, ChoiceWords, SearchTexts};
-use crate::db::{json_rows, sql_integer_list, WhereClause};
+use crate::db::{json_rows, sql_integer_list, RowSearch, WhereClause};
 use crate::error::ApiError;
 use ddo_model::enums::{EffectOwner, SearchedKind, SlotTypeKind};
 use ddo_model::search_words::{MatchRank, TypedSearch, WordStrength};
@@ -13,6 +13,30 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 pub(in crate::routes::v1) enum ChoiceKind {
     Augment,
     Option,
+}
+
+impl ChoiceKind {
+    fn searched_kind(self) -> SearchedKind {
+        match self {
+            Self::Augment => SearchedKind::Augment,
+            Self::Option => SearchedKind::SocketOption,
+        }
+    }
+
+    pub(in crate::routes::v1) fn search(self, labels: &[String], option_sets: &[i64]) -> RowSearch<'static> {
+        let column = match self {
+            Self::Augment => "a.id",
+            Self::Option => "o.id",
+        };
+        let one_label =
+            labels.first().is_some_and(|first| labels.iter().all(|label| label.eq_ignore_ascii_case(first)));
+        let one_set = option_sets.first().is_some_and(|first| option_sets.iter().all(|id| id == first));
+        if one_label || one_set {
+            RowSearch::SlotChoice(self.searched_kind(), column)
+        } else {
+            RowSearch::Card(self.searched_kind(), column)
+        }
+    }
 }
 
 struct SlotChoicePath {
@@ -433,13 +457,12 @@ pub(super) fn matching_words(
     let has_choices = related.values().any(|words| words.given != 0);
     let mut rows = statement.query([if has_choices { -1 } else { 0 }])?;
     while let Some(row) = rows.next()? {
-        let kind = if row.get::<_, bool>(3)? { SearchedKind::SocketOption } else { SearchedKind::Augment };
+        let kind = if row.get::<_, bool>(3)? { ChoiceKind::Option } else { ChoiceKind::Augment };
         let id = row.get::<_, i64>(4)?;
-        let Some(&bits) = related.get(&(kind, id)) else { continue };
+        let Some(&bits) = related.get(&(kind.searched_kind(), id)) else { continue };
         let address = SlotAddress { slot_id: row.get(0)?, option_set_id: row.get(1)? };
         let slot_kind = SlotTypeKind::parse(row.get_ref(2).unwrap().as_str().unwrap()).unwrap();
-        let choice_kind = if kind == SearchedKind::Augment { ChoiceKind::Augment } else { ChoiceKind::Option };
-        let mut choice = RankedChoice::from_row(choice_kind, row, 4)?;
+        let mut choice = RankedChoice::from_row(kind, row, 4)?;
         choice.words = bits;
         AddressMatches::insert(&mut by_address, address, slot_kind, choice);
     }
@@ -489,11 +512,7 @@ impl RankedChoice {
     }
 
     fn owner(&self) -> (SearchedKind, i64) {
-        let owner = match self.kind {
-            ChoiceKind::Augment => SearchedKind::Augment,
-            ChoiceKind::Option => SearchedKind::SocketOption,
-        };
-        (owner, self.id)
+        (self.kind.searched_kind(), self.id)
     }
 
     fn group_strength(&self, words: &[String], texts: &SearchTexts) -> (usize, usize, u32) {

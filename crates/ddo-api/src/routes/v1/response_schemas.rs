@@ -1940,7 +1940,7 @@ pub(crate) struct FirstSearchChoice {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Words in typed order shared by one compatible choice, using its name and what it gives. The slot explaining missing words must include them all. Prefer the largest group, then fewer interior matches (including inside names), then more name starts, then earlier typed words. Count includes every choice the picker finds with these words anywhere on its card. First follows the picker’s default search order among choices that hold the words in their name or what they give."
+    description = "Words in typed order shared by one compatible choice, using its name and what it gives. The slot explaining missing words must include them all. Prefer the largest group, then fewer interior matches (including inside names), then more name starts, then earlier typed words. Count includes every choice the picker finds with these words anywhere on its card. First is the first row in that slot’s picker with these words as q and no explicit sort."
 )]
 pub(crate) struct SearchSlot {
     #[schema(min_items = 1)]
