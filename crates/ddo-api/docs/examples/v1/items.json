@@ -87,7 +87,10 @@
                 "name": "Alluring Elocution",
                 "slug": "alluring-elocution"
               },
-              "sort_order": 0
+              "sort_order": 0,
+              "words": [
+                "ring"
+              ]
             },
             {
               "count": 1,
@@ -97,7 +100,10 @@
                 "name": "Alluring Elocution",
                 "slug": "alluring-elocution"
               },
-              "sort_order": 1
+              "sort_order": 1,
+              "words": [
+                "ring"
+              ]
             }
           ],
           "crafting_slots": [],
@@ -198,7 +204,10 @@
                 "name": "Alluring Elocution",
                 "slug": "alluring-elocution"
               },
-              "sort_order": 0
+              "sort_order": 0,
+              "words": [
+                "ring"
+              ]
             }
           ],
           "crafting_slots": [],
@@ -288,7 +297,10 @@
                 "name": "Alluring Elocution",
                 "slug": "alluring-elocution"
               },
-              "sort_order": 0
+              "sort_order": 0,
+              "words": [
+                "ring"
+              ]
             }
           ],
           "crafting_slots": [],

@@ -149,6 +149,20 @@ async fn every_card_row_names_its_hidden_matches() {
 }
 
 #[tokio::test]
+async fn a_word_start_in_a_bonus_beats_an_interior_match_in_a_choice_name() {
+    let router = authored_router();
+    for q in ["ring+wisdom", "wisdom+ring"] {
+        let (status, _, page) = get_from_router(&router, &format!("/v1/items?slug=chieftain&q={q}")).await;
+        assert_eq!(status, StatusCode::OK);
+        let slot = &page["items"][0]["matched"]["search"]["augment_sockets"][0];
+        assert_eq!(slot["words"], json!(["wisdom"]));
+        assert_eq!(slot["count"], 8);
+        assert_eq!(slot["first"]["slug"], "globe-of-imperial-blood");
+        assert_eq!(slot["first"]["matching_names"], json!(["Wisdom"]));
+    }
+}
+
+#[tokio::test]
 async fn equally_strong_words_share_the_fewest_sources_in_either_order() {
     let router = authored_router();
     let db = Connection::open(authored_db_path()).unwrap();
