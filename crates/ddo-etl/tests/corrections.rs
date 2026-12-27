@@ -955,6 +955,88 @@ fn intangibility_removes_the_rating_cap_before_splitting_the_other_two_bonuses()
 }
 
 #[test]
+fn song_attack_and_damage_split_on_the_winding_dirge_and_inspire_courage_feats() {
+    let source = fixture::xml_source();
+    let append_xml = |file: &str, closing_tag: &str, additions: &str| {
+        let path = input_file(source.path(), file);
+        let original = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, original.replace(closing_tag, &format!("{additions}{closing_tag}"))).unwrap();
+    };
+    let song_bonus = |bonus_type: &str, amount: i64, target: &str| {
+        format!(
+            r#"<Effect>
+                <Type>SongAttackBonus</Type><Type>SongDamageBonus</Type>
+                <Bonus>{bonus_type}</Bonus>{target}
+                <AType>Simple</AType><Amount size="1">{amount}</Amount>
+            </Effect>"#
+        )
+    };
+    let curse = "Curse of the Winding Dirge";
+    let dirge = format!(
+        "<Augment><Name>{curse}</Name><Description>Inspire Courage</Description>
+         <MinLevel>1</MinLevel><Type>Deck Curse</Type>{}</Augment>",
+        song_bonus("Fortune", 1, "")
+    );
+    append_xml("Augments/DeckOfManyCurses.Augments.xml", "</Augments>", &dirge);
+    let feats = [
+        ("Bardic Ballad", 1, "<Item>All</Item>"),
+        ("Improved Inspire Courage", 2, ""),
+        ("Soothing Song", 1, "<Item>All</Item>"),
+    ];
+    let mut song_feats = String::new();
+    for (name, amount, target) in feats {
+        song_feats.push_str(&format!(
+            "<Feat><Name>{name}</Name><Description>Inspire Courage</Description>
+             <Acquire>Automatic</Acquire>{}</Feat>",
+            song_bonus("Music", amount, target)
+        ));
+    }
+    append_xml("Feats.xml", "</Feats>", &song_feats);
+
+    let mut corrections = committed_corrections().clone();
+    corrections.entries.retain(|correction| {
+        correction.field == "lines"
+            && (correction.name == curse || feats.iter().any(|(name, _, _)| correction.name == *name))
+    });
+    let mut db = Connection::open_in_memory().unwrap();
+    let report = build_database(
+        fixture::grouping_cases(),
+        source.path(),
+        &WikiOverrides::default(),
+        &corrections,
+        &mut db,
+        &fixture_dataset_version(),
+    )
+    .unwrap();
+
+    let assert_song_links = |kind: &str, owner: &str, bonus_type: &str, amount: i64| {
+        let mut links = db
+            .prepare(&format!(
+                "SELECT e.name, t.name, l.value FROM {kind}_effects l
+                   JOIN {kind}s o ON o.id = l.{kind}_id JOIN effects e ON e.id = l.effect_id
+                   LEFT JOIN bonus_types t ON t.id = l.bonus_type_id
+                  WHERE o.name = ?1 ORDER BY l.sort_order"
+            ))
+            .unwrap();
+        let bonuses = links
+            .query_map([owner], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(
+            bonuses,
+            ["Song Attack", "Song Damage"].map(|stat| (stat.into(), bonus_type.into(), amount)),
+            "{owner}"
+        );
+    };
+    assert_song_links("augment", curse, "Fortune", 1);
+    for (name, amount, _) in feats {
+        assert_song_links("feat", name, "Music", amount);
+    }
+    assert_eq!((report.correction_applied_count, report.correction_stale_count), (4, 0));
+}
+
+#[test]
 fn stat_set_splits_need_no_upstream_effect_definition() {
     let source = fixture::xml_source();
     fixture::write_stat_set_split_augments(source.path());
