@@ -46,6 +46,20 @@ WestonChan/ddo-data#165, the last part of what WestonChan/ddo-data#70 began: Vau
 - **Two stat lines:** Negative Absorption prints its percent sign, and Repair Spell Lore says "Repair Spell Lore" and "Your Repair and Rust spells", where it said "Spell Lore" and "All of your spells". The second also shows on Epic Flamekeep Docent and Epic Ring of Master Artifice.
 - **30 of these choices still serve none.** The four "Sealed in" markers name a slot (WestonChan/ddo-data#181), three hat choices are placeholders (WestonChan/ddo-data#119), two give uses of an ability (WestonChan/ddo-data#166), one takes a line off (WestonChan/ddo-data#178), Shield Base Weapon Damage is a base property (WestonChan/ddo-data#72), and "No change to item" changes nothing. For the other 18, ten guards of 7d8, five "+0.5[W]" upgrades of Mikrom Sum, Crystallized Unicorn Tear, Golem's Heart and Storm's Bulwark, no source prints a name, and each has a verification request.
 
+## Every list finds a thing by what its card says (2026-12-26)
+
+This closes WestonChan/ddo-data#164.
+
+**What a consumer has to handle:**
+
+- **`q` searches the card's text on 26 lists,** not only the name: items, augments, socket options and their sets, random effects, sets, effects, quests, chains, sagas, packs, vendors, events, crafting systems, feats, spells, races, classes, enhancement trees, clickies, filigrees, sentient gems, buffs and stances. "two-handed" went from no item to 1,246, and the quest "killing time" from none to the 19 items it drops. Eight lists that are only names stay so: `equipment-slots`, `weapon-types`, `weapon-abilities`, `item-materials`, `damage-types`, `augment-slot-types`, `bonus-types` and `patrons`.
+- **One step, no further.** A thing is found by its own text and by the names of what it is tied to: its sources, set, packs, ingredients and prices, or the things it holds. A fact about one of those is not its text: a quest's patron or level does not find the quest's items.
+- **An item is also found through what it can hold.** The words it lacks may come from one of its sets, one choice of its crafting or random slots, or one augment that fits a socket. "constitution" went from 325 to 6,434 items, those that have it themselves first.
+- **Order without `sort`:** an exact name, names starting with the text, then by the weakest typed word: in the name; in enchantments, sets, sources, slot and type; in the rest of the text; in figures; in the names of the many things it holds; only inside a word. On items, matches through a set, a choice and an augment follow, in that order. A `sort` still wins.
+- **Figures are searched with their label:** "minimum level 29" lists the items of that level first.
+
+`schema_version` goes from 54 to 55: in `/v1/dump.sqlite` the table `search_texts` (`owner_kind`, `owner_id`, `text`) replaces `item_search_lines`, and `set_bonus_items` gains an index on `item_id`. No parameter and no response shape changes. The browser's copy grows by about 0.9 MB.
+
 ## Sapphire of Negative Amplification (2026-12-26)
 
 The augment now uses its in-game name, **Sapphire of Negative Amplification**, and the slug `sapphire-of-negative-amplification`. The old slug `sapphire-of-negative-healing-amplification` redirects for a year.
