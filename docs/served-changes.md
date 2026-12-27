@@ -4,7 +4,7 @@
 
 WestonChan/ddo-data#176. The response shape and schema version are unchanged. Consumers that cache effect IDs or group bonuses by type should refresh their data.
 
-- **Crippling (Worn)** is the effect on both Chain Shirt of Crippling and Sovereign Rune of Crippling. The old effect slug `crippling-dragontouched-armor` redirects to `crippling-worn`. The line still reads "Crippling". The weapon effect keeps `crippling`.
+- **Crippling (Worn)** is the effect on both Chain Shirt of Crippling and Sovereign Rune of Crippling. The line still reads "Crippling". The old effect slug `crippling-dragontouched-armor` redirects to `crippling-worn`. Saved `bonus` filters using `Crippling (Dragontouched Armor)` or `crippling-dragontouched-armor` now return HTTP 400 (unknown bonus). Use `Crippling (Worn)` or `crippling-worn` instead. The weapon effect remains valid as `Crippling` or `crippling`.
 - **Relentless Fury** describes an Enhancement damage bonus. **Tendon Slice** drops the plus sign in `verbose_name` on items and crafting choices. The Slave Lords option names and Insightful Tendon Slice are unchanged.
 - **Iridiscent Fang** now gives a +7 Equipment bonus to all Spell DCs. Its description explains the Quarterstaff benefits. MeltScale becomes Meltscale at the same slug.
 - **Green Steel** keeps Inherent in the four +10 resistance names. The bonuses to Acid, Cold, Fire and Electric Resistance are now Insight. The +5 bonuses remain Exceptional pending verification. Legendary Green Steel gains Deathblock alongside +25 Enhancement to Negative Resistance and Blindness Immunity alongside +4 Insight to Disease Save.
