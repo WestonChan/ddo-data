@@ -1641,6 +1641,27 @@ impl CorrectionKind {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SearchedKind {
+    Item,
+    Set,
+    Augment,
+    SocketOption,
+}
+
+impl SearchedKind {
+    pub const ALL: [Self; 4] = [Self::Item, Self::Set, Self::Augment, Self::SocketOption];
+
+    pub const fn table_name(self) -> &'static str {
+        match self {
+            Self::Item => EntityKind::Item.table_name(),
+            Self::Set => EntityKind::Set.table_name(),
+            Self::Augment => EntityKind::Augment.table_name(),
+            Self::SocketOption => "socket_options",
+        }
+    }
+}
+
 #[cfg(test)]
 mod entity_kind_tests {
     use super::EntityKind;
