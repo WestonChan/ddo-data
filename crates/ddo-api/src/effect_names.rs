@@ -1,5 +1,4 @@
-use ddo_model::effect_names::{addressable_effect_names, EffectNames};
-use ddo_model::search_words::{SearchLines, TypedSearch};
+use ddo_model::effect_names::addressable_effect_names;
 use rusqlite::{Connection, OptionalExtension};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -19,46 +18,23 @@ pub(crate) fn resolve_effect_name(db: &Connection, text: &str) -> rusqlite::Resu
     .optional()
 }
 
-pub(crate) struct SearchableEffect {
-    pub(crate) id: i64,
-    pub(crate) lines: SearchLines,
-    names: EffectNames,
-}
-
-impl SearchableEffect {
-    pub(crate) fn matched_alias(&self, typed: &TypedSearch) -> Option<&str> {
-        let is_whole_match = |name: &String| typed.rank(&SearchLines::of_name(name)).is_some();
-        if is_whole_match(&self.names.own_name) {
-            return None;
-        }
-        self.names.aliases.iter().find(|alias| is_whole_match(alias)).map(String::as_str)
-    }
-}
-
-fn lines_of(names: &EffectNames) -> SearchLines {
-    let mut lines = SearchLines::of_name(&names.own_name);
-    for alias in &names.aliases {
-        lines.add_line(alias);
-    }
-    lines
-}
-
-pub(crate) fn searchable_effects(db: &Connection) -> rusqlite::Result<Vec<SearchableEffect>> {
+pub(crate) fn expanded_effect_names(db: &Connection) -> rusqlite::Result<BTreeMap<i64, Vec<String>>> {
     let names_by_effect = addressable_effect_names(db)?;
-    let lines_by_effect = names_by_effect.iter().map(|(id, names)| (*id, lines_of(names))).collect::<BTreeMap<_, _>>();
     let targets_by_effect = targets_by_effect(db)?;
     let targets_of = |id: i64| targets_by_effect.get(&id).into_iter().flatten().copied();
-    let effects = names_by_effect.into_iter().map(|(id, names)| {
-        let granted_ids = targets_of(id)
-            .flat_map(|target| std::iter::once(target).chain(targets_of(target)))
-            .collect::<BTreeSet<_>>();
-        let mut lines = lines_by_effect[&id].clone();
-        for granted_id in granted_ids {
-            lines.add_lines_of(&lines_by_effect[&granted_id]);
-        }
-        SearchableEffect { id, lines, names }
-    });
-    Ok(effects.collect())
+    Ok(names_by_effect
+        .keys()
+        .map(|&id| {
+            let granted_ids = targets_of(id)
+                .flat_map(|target| std::iter::once(target).chain(targets_of(target)))
+                .collect::<BTreeSet<_>>();
+            let names = std::iter::once(id)
+                .chain(granted_ids)
+                .flat_map(|effect| names_by_effect[&effect].all().map(str::to_owned))
+                .collect();
+            (id, names)
+        })
+        .collect())
 }
 
 fn targets_by_effect(db: &Connection) -> rusqlite::Result<BTreeMap<i64, BTreeSet<i64>>> {

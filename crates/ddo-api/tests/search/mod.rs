@@ -276,6 +276,21 @@ async fn an_exact_name_then_names_starting_with_the_text_come_before_a_lists_usu
 }
 
 #[tokio::test]
+async fn effect_descriptions_follow_names_and_skip_placeholders() {
+    let router = app(fixture_state());
+    let effects = ServedList::from_path(&router, "/v1/effects", &[]).await;
+    let fire = effects.searched(&router, "fire", &[]).await;
+    let barrier =
+        fire.rows.iter().position(|row| row["name"] == "Legendary Ice Barrier").expect("Fire in the description");
+    assert!(barrier > 0);
+    assert!(fire.names().skip(barrier).all(|name| !name.to_lowercase().contains("fire")));
+    assert_eq!(fire.rows[barrier]["matched_alias"], Value::Null);
+    for typed in ["dexterity b1", "dexterity 1", "linguistics negotiator bluff fire"] {
+        assert!(effects.searched(&router, typed, &[]).await.rows.is_empty(), "{typed}");
+    }
+}
+
+#[tokio::test]
 async fn effect_words_may_be_split_over_its_name_aliases_and_granted_stats() {
     let router = app(effect_name_fixture_state());
     let effects = ServedList::from_path(&router, "/v1/effects", &[]).await;

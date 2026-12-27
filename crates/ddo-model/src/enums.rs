@@ -1647,10 +1647,11 @@ pub enum SearchedKind {
     Set,
     Augment,
     SocketOption,
+    Effect,
 }
 
 impl SearchedKind {
-    pub const ALL: [Self; 4] = [Self::Item, Self::Set, Self::Augment, Self::SocketOption];
+    pub const ALL: [Self; 5] = [Self::Item, Self::Set, Self::Augment, Self::SocketOption, Self::Effect];
 
     pub const fn table_name(self) -> &'static str {
         match self {
@@ -1658,6 +1659,7 @@ impl SearchedKind {
             Self::Set => EntityKind::Set.table_name(),
             Self::Augment => EntityKind::Augment.table_name(),
             Self::SocketOption => "socket_options",
+            Self::Effect => EntityKind::Effect.table_name(),
         }
     }
 }
