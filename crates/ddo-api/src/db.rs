@@ -238,6 +238,11 @@ impl ListPage {
     }
 }
 
+pub(crate) enum RowSearch<'a> {
+    Name(&'a str),
+    Card(ddo_model::enums::SearchedKind, &'a str),
+}
+
 pub(crate) fn paged_rows(
     db: &Connection,
     select_sql: &str,
@@ -246,14 +251,22 @@ pub(crate) fn paged_rows(
     default_order: &str,
     sortable_fields: &[(&str, &str)],
 ) -> Result<ListPage, ApiError> {
-    paged_rows_with_filter(db, select_sql, query, name_column, default_order, sortable_fields, WhereClause::default())
+    paged_rows_with_filter(
+        db,
+        select_sql,
+        query,
+        RowSearch::Name(name_column),
+        default_order,
+        sortable_fields,
+        WhereClause::default(),
+    )
 }
 
 pub(crate) fn paged_rows_with_filter(
     db: &Connection,
     select_sql: &str,
     query: &ListQuery,
-    name_column: &str,
+    search: RowSearch<'_>,
     default_order: &str,
     sortable_fields: &[(&str, &str)],
     where_clause: WhereClause,
@@ -261,7 +274,7 @@ pub(crate) fn paged_rows_with_filter(
     let list = NamedRows {
         columns: "*",
         tables: &format!("({select_sql}) listed"),
-        name_column,
+        search,
         default_order,
         sortable_fields,
         tie_order: None,
@@ -272,7 +285,7 @@ pub(crate) fn paged_rows_with_filter(
 pub(crate) struct NamedRows<'a> {
     pub columns: &'a str,
     pub tables: &'a str,
-    pub name_column: &'a str,
+    pub search: RowSearch<'a>,
     pub default_order: &'a str,
     pub sortable_fields: &'a [(&'a str, &'a str)],
     pub tie_order: Option<&'a str>,
@@ -285,7 +298,10 @@ impl NamedRows<'_> {
         query: &ListQuery,
         mut where_clause: WhereClause,
     ) -> Result<ListPage, ApiError> {
-        let search_order = where_clause.add_name_search(db, &query.q, self.tables, self.name_column)?;
+        let search_order = match self.search {
+            RowSearch::Name(column) => where_clause.add_name_search(db, &query.q, self.tables, column)?,
+            RowSearch::Card(kind, column) => where_clause.add_card_search(db, &query.q, kind, column)?,
+        };
         let mut order_sql = sort_order(&query.sort, self.sortable_fields, &search_order.then(self.default_order))?;
         if let Some(tie_order) = self.tie_order {
             order_sql = format!("{order_sql}, {tie_order}");
@@ -425,7 +441,7 @@ pub(crate) fn paged_stances_for(
     let list = NamedRows {
         columns: STANCE_COLUMNS,
         tables: "stances",
-        name_column: "name",
+        search: RowSearch::Name("name"),
         default_order: "sort_order",
         sortable_fields,
         tie_order: None,

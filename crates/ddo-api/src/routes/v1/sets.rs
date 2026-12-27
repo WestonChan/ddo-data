@@ -1,4 +1,5 @@
 use super::vocabularies::VocabularySource;
+use crate::db::RowSearch;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
     paged_rows, paged_rows_with_filter, paged_table_json, sql_integer_list, TableListSource, WhereClause,
@@ -9,6 +10,7 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery, 
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::SearchedKind;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -97,7 +99,7 @@ async fn sets(
                 db,
                 SET_LIST_SELECT,
                 &query,
-                "listed.name",
+                RowSearch::Card(SearchedKind::Set, "listed.id"),
                 "listed.name",
                 SETS_SORT_FIELDS,
                 where_clause,

@@ -1,4 +1,5 @@
 use super::vocabularies::VocabularySource;
+use crate::db::RowSearch;
 use crate::db::{
     convert_to_booleans, json_row, json_rows, modifiers_for, paged_rows, stances_for, NamedRows, WhereClause,
 };
@@ -94,7 +95,7 @@ async fn spells(
             let list = NamedRows {
                 columns: SPELL_COLUMNS,
                 tables: "spells s",
-                name_column: "s.name",
+                search: RowSearch::Name("s.name"),
                 default_order: "s.name",
                 sortable_fields: SPELLS_SORT_FIELDS,
                 tie_order: None,

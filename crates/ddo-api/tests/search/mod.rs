@@ -13,7 +13,15 @@ use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const SEARCH_WORD_LIMIT: usize = 20;
-const LISTS_SEARCHING_MORE_THAN_NAMES: [&str; 2] = ["/v1/effects", "/v1/items"];
+const LISTS_SEARCHING_MORE_THAN_NAMES: &[&str] = &[
+    "/v1/effects",
+    "/v1/items",
+    "/v1/sets",
+    "/v1/augments",
+    "/v1/random-effects",
+    "/v1/crafting-systems/{slug}/augments",
+    "/v1/crafting-systems/{slug}/options",
+];
 const FIXTURE_LISTS_WITHOUT_A_NAME_OF_SEVERAL_WORDS: [&str; 4] =
     ["/v1/damage-types", "/v1/item-materials", "/v1/races", "/v1/weapon-abilities"];
 
@@ -233,24 +241,32 @@ async fn an_exact_name_then_names_starting_with_the_text_come_before_a_lists_usu
     let router = authored_router();
     let mut reordered_routes = BTreeSet::new();
     for route in searchable_routes(&router).await {
-        if LISTS_SEARCHING_MORE_THAN_NAMES.contains(&route.as_str()) {
+        if matches!(route.as_str(), "/v1/items" | "/v1/effects") {
             continue;
         }
         for path in served_paths(&router, &route).await {
             let list = ServedList::from_path(&router, &path, &[]).await;
             let Some(name) = name_whose_search_changes_the_usual_order(&list) else { continue };
             let found = list.searched(&router, name, &[]).await;
-            assert_eq!(found.rows, rows_expected_for(name, &list), "{path} {name:?}");
+            let name_matches = rows_expected_for(name, &list);
+            if !LISTS_SEARCHING_MORE_THAN_NAMES.contains(&route.as_str()) {
+                assert_eq!(found.rows, name_matches, "{path} {name:?}");
+            }
+            assert!(found.rows.starts_with(&name_matches), "{path} {name:?}");
+            let typed = TypedSearch::from_text(name).unwrap();
+            assert!(
+                found.rows[name_matches.len()..]
+                    .iter()
+                    .all(|row| typed.rank(&SearchLines::of_name(served_name(row))).is_none()),
+                "{path} {name:?}"
+            );
             assert_eq!(served_name(&found.rows[0]), name, "{path}");
             let sort = [("sort", "-name")];
             let sorted_list = ServedList::from_path(&router, &path, &sort).await;
-            let typed = TypedSearch::from_text(name).unwrap();
-            let expected_names = sorted_list
-                .names()
-                .filter(|name| typed.rank(&SearchLines::of_name(name)).is_some())
-                .collect::<Vec<_>>();
+            let expected_rows =
+                sorted_list.rows.iter().filter(|row| found.rows.contains(row)).cloned().collect::<Vec<_>>();
             let sorted_search = list.searched(&router, name, &sort).await;
-            assert_eq!(sorted_search.names().collect::<Vec<_>>(), expected_names, "{path} {name:?}");
+            assert_eq!(sorted_search.rows, expected_rows, "{path} {name:?}");
             reordered_routes.insert(route.clone());
         }
     }
@@ -330,6 +346,47 @@ async fn a_stat_is_never_found_through_the_effects_that_grant_it() {
         assert!(stats.searched(&router, typed, &[("kind", "stat")]).await.rows.is_empty(), "{typed:?}");
     }
     assert_eq!(stats.searched(&router, "jump", &[("kind", "stat")]).await.names().collect::<Vec<_>>(), ["Jump"]);
+}
+
+#[tokio::test]
+async fn choice_search_finds_every_row_granting_a_stat() {
+    let router = app(fixture_state());
+    let mut missing = Vec::new();
+    for (path, stat) in [
+        ("/v1/augments", "Healing Amplification"),
+        ("/v1/crafting-systems/dinosaur-bone-crafting/augments", "Healing Amplification"),
+        ("/v1/crafting-systems/test-upgrade-altar/options", "Stun DC"),
+        ("/v1/random-effects", "Spell Points"),
+    ] {
+        let list = ServedList::from_path(&router, path, &[]).await;
+        let grants = |row: &&Value| {
+            row["effects"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .flat_map(|line| line["bonuses"].as_array().unwrap())
+                .any(|bonus| bonus["stat"] == stat)
+        };
+        let expected = list.rows.iter().filter(grants).collect::<Vec<_>>();
+        assert!(expected.iter().any(|row| !served_name(row).contains(stat)), "{path} {stat}");
+        let found = list.searched(&router, stat, &[]).await;
+        for row in expected {
+            if !found.rows.contains(row) {
+                missing.push(format!("{path} {stat}: {}", served_name(row)));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "{missing:?}");
+}
+
+#[tokio::test]
+async fn set_search_finds_a_tier_and_a_member_but_not_a_members_description() {
+    let router = app(fixture_state());
+    let sets = ServedList::from_path(&router, "/v1/sets", &[]).await;
+    for typed in ["universal spell power", "fried sword fish"] {
+        assert!(sets.searched(&router, typed, &[]).await.names().any(|name| name == "Cooking By the Book"), "{typed}");
+    }
+    assert!(sets.searched(&router, "pretty fishy", &[]).await.rows.is_empty());
 }
 
 fn stored_items(database_path: &Path) -> BTreeMap<i64, String> {
