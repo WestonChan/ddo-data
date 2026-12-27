@@ -1,0 +1,131 @@
+use super::declarations::{fields, Fields, Rule};
+use crate::{bonus_type_line_word, BonusTypeWording};
+use anyhow::{Context, Result};
+use ddo_model::enums::SearchedKind;
+use ddo_model::search_words::{SearchableText, Section};
+use rusqlite::Connection;
+use serde_json::Value;
+use std::collections::BTreeMap;
+
+pub struct SearchNames {
+    effects: BTreeMap<i64, String>,
+    packs: BTreeMap<i64, Vec<String>>,
+}
+
+impl SearchNames {
+    pub fn new(db: &Connection) -> Result<Self> {
+        let effects = crate::effect_names::searchable_effects(db)?
+            .into_iter()
+            .map(|effect| (effect.id, effect.lines.as_stored().to_owned()))
+            .collect();
+        let mut packs = BTreeMap::<i64, Vec<String>>::new();
+        let mut statement=db.prepare("SELECT DISTINCT loot.item_id, pack.name FROM loot_adventure_packs loot
+            JOIN adventure_packs pack ON pack.id=loot.pack_id WHERE loot.item_id IS NOT NULL ORDER BY loot.item_id,pack.name")?;
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            packs.entry(row.get(0)?).or_default().push(row.get(1)?);
+        }
+        Ok(Self { effects, packs })
+    }
+
+    pub fn text(&self, kind: SearchedKind, id: i64, record: &Value) -> Result<SearchableText<'static>> {
+        let declaration = fields(kind);
+        let name = declaration
+            .iter()
+            .find_map(|(keys, rule)| matches!(rule, Rule::Name).then_some(keys[0]))
+            .context("missing name declaration")?;
+        let mut card = Card {
+            names: self,
+            text: SearchableText::of_name(record[name].as_str().unwrap_or_default()),
+            enchantment: None,
+            has_sources: record["sources"].as_array().is_some_and(|rows| !rows.is_empty()),
+            path: kind.table_name().to_owned(),
+        };
+        card.walk(record, declaration, false)?;
+        if kind == SearchedKind::Item {
+            for pack in self.packs.get(&id).into_iter().flatten() {
+                card.text.add_line(Section::Sought, pack);
+            }
+        }
+        Ok(card.text)
+    }
+}
+
+struct Card<'a> {
+    names: &'a SearchNames,
+    text: SearchableText<'static>,
+    enchantment: Option<String>,
+    has_sources: bool,
+    path: String,
+}
+
+impl Card<'_> {
+    fn walk(&mut self, record: &Value, declaration: Fields, omitted: bool) -> Result<()> {
+        for (key, field) in record.as_object().with_context(|| format!("expected object at {}", self.path))? {
+            let parent = self.path.len();
+            self.path.push('.');
+            self.path.push_str(key);
+            let rule = declaration
+                .iter()
+                .find_map(|(keys, rule)| keys.contains(&key.as_str()).then_some(*rule))
+                .with_context(|| format!("undeclared field {}", self.path))?;
+            if let Some(entries) = field.as_array() {
+                for entry in entries {
+                    self.visit(entry, rule, omitted)?;
+                }
+            } else {
+                self.visit(field, rule, omitted)?;
+            }
+            self.path.truncate(parent);
+        }
+        Ok(())
+    }
+
+    fn visit(&mut self, field: &Value, rule: Rule, omitted: bool) -> Result<()> {
+        if field.is_null() {
+            return Ok(());
+        }
+        if let Some(children) = rule.children() {
+            let combines = matches!(rule, Rule::Enchantment(_)) && !omitted;
+            if combines {
+                self.enchantment = Some(String::new());
+            }
+            self.walk(field, children, omitted || rule.omission().is_some())?;
+            if combines {
+                self.text.add_line(Section::Gives, &self.enchantment.take().unwrap());
+            }
+        } else if !omitted {
+            match rule {
+                Rule::Text(section) => self.add(section, field.as_str().unwrap_or_default()),
+                Rule::Flag(section, label) if field == true => self.add(section, label),
+                Rule::Figure(label) => self.add(Section::Figures, &format!("{label} {field}")),
+                Rule::EffectNames => {
+                    let id = field.as_i64().context("missing effect id")?;
+                    let names = self.names.effects.get(&id).with_context(|| format!("unknown effect {id}"))?;
+                    self.add(Section::Gives, names);
+                }
+                Rule::BonusType => {
+                    let name = field.as_str().context("missing bonus type")?;
+                    self.add(Section::Gives, name);
+                    if let Some(word) = bonus_type_line_word(name, None, BonusTypeWording::Enchantment) {
+                        self.add(Section::Gives, word);
+                    }
+                }
+                Rule::DropWithoutSources if !self.has_sources => {
+                    self.add(Section::Details, field.as_str().unwrap_or_default())
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    fn add(&mut self, section: Section, line: &str) {
+        if let (Section::Gives, Some(enchantment)) = (section, &mut self.enchantment) {
+            enchantment.push(' ');
+            enchantment.push_str(line);
+        } else {
+            self.text.add_line(section, line);
+        }
+    }
+}
