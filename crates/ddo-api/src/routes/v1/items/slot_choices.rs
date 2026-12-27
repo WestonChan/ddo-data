@@ -1083,7 +1083,7 @@ mod tests {
     async fn authored_search_choices_agree_with_the_picker_on_each_timed_page() {
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
         let authored = crate::query_plans::ServedFixture::from_data(&data);
-        let competition = assert_search_choices(
+        let (competition, slots) = assert_search_choices(
             &authored,
             &[
                 "constitution",
@@ -1104,6 +1104,18 @@ mod tests {
         assert!(competition.set_over_choice);
         assert!(competition.crafting_over_augment);
         assert!(competition.partial_choice);
+        let router = authored.router();
+        let mut pickers = PickerLists::new(&authored.db);
+        assert!(!slots.is_empty());
+        for PickerCheck { id, kind, slot, counted } in slots {
+            let offered = pickers.offered(&router, id, kind, &slot).await;
+            assert!(
+                counted.is_subset(&offered),
+                "{id} {slot} missing {:?}",
+                counted.difference(&offered).collect::<Vec<_>>()
+            );
+            assert!(offered.contains(&picker_key(&slot["first"])), "{id} {slot}");
+        }
     }
 
     #[derive(Default)]
@@ -1111,6 +1123,96 @@ mod tests {
         set_over_choice: bool,
         crafting_over_augment: bool,
         partial_choice: bool,
+    }
+
+    type PickerKey = (String, Option<i64>);
+
+    fn picker_key(choice: &Value) -> PickerKey {
+        if let Some(slug) = choice["slug"].as_str() {
+            (slug.to_owned(), None)
+        } else {
+            let slug = choice["option_set_slug"].as_str().or_else(|| choice["option_set"]["slug"].as_str()).unwrap();
+            (slug.to_owned(), Some(choice["position"].as_i64().unwrap()))
+        }
+    }
+
+    struct PickerCheck {
+        id: i64,
+        kind: SlotTypeKind,
+        slot: Value,
+        counted: BTreeSet<PickerKey>,
+    }
+
+    struct PickerLists {
+        slots: HashMap<(i64, i64), Value>,
+        lists: HashMap<String, BTreeSet<PickerKey>>,
+    }
+
+    impl PickerLists {
+        fn new(db: &Connection) -> Self {
+            let rows = json_rows(
+                db,
+                "SELECT a.item_id,a.sort_order,s.label,c.slug AS system,o.slug AS option_set
+                FROM item_augment_slots a JOIN augment_slot_types s ON s.id=a.slot_id
+                JOIN slot_type_kinds k ON k.slot_id=a.slot_id
+                LEFT JOIN crafting_systems c ON c.id=k.crafting_system_id
+                LEFT JOIN socket_option_sets o ON o.id=a.option_set_id",
+                [],
+            )
+            .unwrap();
+            let slots = rows
+                .into_iter()
+                .map(|row| ((row["item_id"].as_i64().unwrap(), row["sort_order"].as_i64().unwrap()), row))
+                .collect();
+            Self { slots, lists: HashMap::new() }
+        }
+
+        async fn offered(
+            &mut self,
+            router: &axum::Router,
+            id: i64,
+            kind: SlotTypeKind,
+            slot: &Value,
+        ) -> BTreeSet<PickerKey> {
+            let address = &self.slots[&(id, slot["sort_order"].as_i64().unwrap())];
+            let q = slot["words"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|word| word.as_str().unwrap())
+                .collect::<Vec<_>>()
+                .join(" ");
+            let base =
+                address["system"].as_str().map_or_else(|| "/v1".to_owned(), |s| format!("/v1/crafting-systems/{s}"));
+            let mut params = vec![("slot", address["label"].as_str().unwrap()), ("limit", "10000"), ("q", q.as_str())];
+            let mut paths = Vec::new();
+            if kind != SlotTypeKind::RandomEffect {
+                paths.push((format!("{base}/augments?{}", serde_urlencoded::to_string(&params).unwrap()), "augments"));
+            }
+            if let Some(set) = address["option_set"].as_str() {
+                params.push(("option_set", set));
+                let (route, key) = if kind == SlotTypeKind::RandomEffect {
+                    ("random-effects", "random_effects")
+                } else {
+                    ("options", "options")
+                };
+                paths.push((format!("{base}/{route}?{}", serde_urlencoded::to_string(&params).unwrap()), key));
+            }
+            let mut offered = BTreeSet::new();
+            for (path, key) in paths {
+                let list = match self.lists.entry(path) {
+                    std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
+                    std::collections::hash_map::Entry::Vacant(entry) => {
+                        let page = crate::request_paths::json_response(router, entry.key()).await.unwrap();
+                        let rows = page[key].as_array().unwrap();
+                        assert_eq!(page["total"], rows.len(), "{}", entry.key());
+                        entry.insert(rows.iter().map(picker_key).collect())
+                    }
+                };
+                offered.extend(list.iter().cloned());
+            }
+            offered
+        }
     }
 
     fn choice_group_order(text: &str, words: &[String]) -> (std::cmp::Reverse<usize>, Vec<u8>, Vec<usize>) {
@@ -1145,9 +1247,10 @@ mod tests {
         fixture: &crate::query_plans::ServedFixture,
         texts: &[&str],
         parameters: &[(&str, &str)],
-    ) -> CompetingRelations {
+    ) -> (CompetingRelations, Vec<PickerCheck>) {
         let (db, router) = (&fixture.db, fixture.router());
         let paths = every_choice_by_slot(db);
+        let mut checks = Vec::new();
         let details = BTreeMap::from(
             [ChoiceKind::Augment, ChoiceKind::Option].map(|kind| (kind, choice_details_by_id(db, kind))),
         );
@@ -1254,6 +1357,10 @@ mod tests {
                             let words = best.2.iter().map(|&i| &search.distinct_words()[i]).collect::<Vec<_>>();
                             assert!(!words.is_empty());
                             choices.retain(|c| orders[&(c.2, c.3)].2 == best.2);
+                            let slot = &matched["search"][slot_collection_key(kind)][expected.len()];
+                            let counted = choices.iter().map(|c| picker_key(&c.0.served)).collect::<BTreeSet<_>>();
+                            assert_eq!(slot["count"], counted.len(), "{typed} {id} {order}");
+                            checks.push(PickerCheck { id, kind, slot: slot.clone(), counted });
                             let &(first, mask, owner, choice_id) = choices.iter().min_by_key(|c| &c.0.rank).unwrap();
                             if explains {
                                 winner = Some(&first.served);
@@ -1311,7 +1418,7 @@ mod tests {
             }
         }
         assert!(explained);
-        competition
+        (competition, checks)
     }
 
     #[tokio::test]
