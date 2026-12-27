@@ -28,9 +28,6 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         let item_id = item["id"].as_i64().ok_or_else(|| anyhow::anyhow!("item record has no numeric id"))?;
         items.insert(item_id, item);
     }
-    if items.is_empty() {
-        return Ok(items);
-    }
 
     let mut weapons = grouped_rows(
         db,
@@ -152,6 +149,16 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         LEFT JOIN clickies c ON c.id = ic.clickie_id LEFT JOIN spells sp ON sp.id = ic.spell_id WHERE ic.item_id IN ({ids}) ORDER BY ic.item_id, ic.sort_order",
         )?,
     );
+    attach_sets(db, ids, &mut items)?;
+    attach_sources(db, ids, &mut items)?;
+    let mut modifiers = modifiers_for_owners(db, "item", ids)?;
+    for (item_id, item) in &mut items {
+        item["modifiers"] = Value::Array(modifiers.remove(item_id).unwrap_or_default());
+    }
+    Ok(items)
+}
+
+pub(super) fn attach_sets(db: &Connection, ids: &[i64], items: &mut crate::db::Records) -> Result<(), ApiError> {
     let mut sets = grouped_rows(
         db,
         ids,
@@ -160,18 +167,13 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         JOIN items i ON i.id = sbi.item_id WHERE sbi.item_id IN ({ids})
         ORDER BY sbi.item_id, (s.name <> i.set_bonus), s.name",
     )?;
-    for (item_id, item) in &mut items {
+    for (item_id, item) in items {
         let item_sets = sets.remove(item_id).unwrap_or_default();
         item["set"] = item_sets.first().cloned().unwrap_or(Value::Null);
         item["sets"] = Value::Array(item_sets);
     }
 
-    attach_sources(db, ids, &mut items)?;
-    let mut modifiers = modifiers_for_owners(db, "item", ids)?;
-    for (item_id, item) in &mut items {
-        item["modifiers"] = Value::Array(modifiers.remove(item_id).unwrap_or_default());
-    }
-    Ok(items)
+    Ok(())
 }
 
 fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>) -> Result<(), ApiError> {

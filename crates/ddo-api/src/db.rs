@@ -172,7 +172,11 @@ pub(crate) fn sockets_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, Api
 }
 
 pub(crate) fn grouped_rows(db: &Connection, ids: &[i64], sql: &str) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
-    group_by_owner(json_rows(db, &sql.replace("{ids}", &sql_integer_list(ids)), [])?)
+    group_by_owner(json_rows(
+        db,
+        &sql.replace("{ids}", "SELECT value FROM json_each(?1)"),
+        [serde_json::to_string(ids).unwrap()],
+    )?)
 }
 
 pub(crate) fn group_by_owner(rows: Vec<Value>) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
@@ -877,13 +881,17 @@ impl WhereClause {
         }
     }
 
+    fn bind(&mut self, bound_value: impl Into<rusqlite::types::Value>) -> String {
+        self.bound_values.push(bound_value.into());
+        format!("?{}", self.bound_values.len())
+    }
+
     pub(crate) fn add_bound_condition(
         &mut self,
         condition: &str,
         bound_value: impl Into<rusqlite::types::Value>,
     ) -> String {
-        self.bound_values.push(bound_value.into());
-        let placeholder = format!("?{}", self.bound_values.len());
+        let placeholder = self.bind(bound_value);
         self.conditions.push(condition.replace('?', &placeholder));
         placeholder
     }

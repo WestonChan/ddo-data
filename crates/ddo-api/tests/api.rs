@@ -355,7 +355,8 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
                 let searched_effect =
                     if path == "/v1/effects" { "slug=strength-skills" } else { "bonus=Strength%20Skills" };
                 let mut responses = Vec::new();
-                for text in ["Strength Skills", "Mighty Skills Bonus", "Mighty Athletics"] {
+                let names = ["Strength Skills", "Mighty Skills Bonus", "Mighty Athletics"];
+                for text in names {
                     let query = serde_urlencoded::to_string([(name, text), ("limit", "10000")]).unwrap();
                     let (status, _, mut response) = get_from(state.clone(), &format!("{address}?{query}")).await;
                     assert_eq!(status, StatusCode::OK, "{path}: {response}");
@@ -367,6 +368,9 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
                         assert!(slugs(&response).is_superset(&slugs(&carriers)), "{path}: {text}");
                         continue;
                     }
+                    if path == "/v1/items" && name == "bonus" {
+                        rename_requested_bonus(&mut response, text, names[0]);
+                    }
                     remove_matched_alias(&mut response);
                     responses.push(response);
                 }
@@ -375,6 +379,16 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
         }
     }
     assert!(!checked.is_empty());
+}
+
+fn rename_requested_bonus(page: &mut Value, requested: &str, name: &str) {
+    for item in page["items"].as_array_mut().unwrap() {
+        let reasons = item["matched"]["reasons"].as_array_mut().unwrap();
+        assert_eq!(reasons.len(), 1);
+        let filters = &mut reasons[0]["filters"];
+        assert_eq!(*filters, serde_json::json!([{"filter":"bonus","value":requested}]));
+        filters[0]["value"] = name.into();
+    }
 }
 
 #[tokio::test]
@@ -415,9 +429,10 @@ async fn attack_bonus_alias_resolves_to_the_single_accuracy_stat() {
     let mut filtered = Vec::new();
     for name in ["Accuracy", "Attack Bonus"] {
         let query = serde_urlencoded::to_string([("bonus", name)]).unwrap();
-        let (status, _, response) = get(&format!("/v1/items?{query}")).await;
+        let (status, _, mut response) = get(&format!("/v1/items?{query}")).await;
         assert_eq!(status, StatusCode::OK);
         assert!(response["total"].as_u64().unwrap() > 0);
+        rename_requested_bonus(&mut response, name, "Accuracy");
         filtered.push(response);
     }
     assert_eq!(filtered[0], filtered[1]);
@@ -2337,7 +2352,7 @@ async fn crafting_source_recipes_use_one_query_for_a_detail_or_full_page() {
     assert_eq!(full_counts[0], full_counts[1]);
     let (_, _, page) = get_from(state.clone(), "/v1/items?view=full&q=Test%20Cannith%20Crafted%20Ring").await;
     let (_, _, mut detail) = get_from(state, "/v1/items/test-cannith-crafted-ring").await;
-    detail["matched"] = Value::Null;
+    detail["matched"] = page["items"][0]["matched"].clone();
     assert_eq!(page["items"][0], detail);
 }
 
@@ -2430,15 +2445,34 @@ async fn item_match_query_count_is_fixed_for_summary_and_full_pages() {
         .await
         .unwrap();
     for view in ["summary", "full"] {
-        let mut counts = Vec::new();
-        for limit in [1, 4] {
-            QUERIES.store(0, Ordering::SeqCst);
-            let (status, _, page) = get_from(state.clone(), &format!("/v1/items?bonus=Strength&include_crafting=true&include_color_augments=true&view={view}&limit={limit}")).await;
-            assert_eq!(status, StatusCode::OK, "{page}");
-            assert_eq!(page["items"].as_array().unwrap().len(), limit);
-            counts.push(QUERIES.load(Ordering::SeqCst));
+        for filter in ["", "bonus=Strength&include_crafting=true&include_color_augments=true&"] {
+            for sort in ["", "&sort=-minimum_level"] {
+                let mut searched = std::collections::BTreeSet::new();
+                for typed in ["", "q=e&", "q=a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p+q+r+s+t&", "q=zzzzzzzzzzzzzzzzzzzzzzzz&"] {
+                    let mut counts = Vec::new();
+                    for limit in [1, 4, 50] {
+                        let path = format!("/v1/items?{filter}{typed}view={view}&limit={limit}{sort}");
+                        QUERIES.store(0, Ordering::SeqCst);
+                        let (status, _, page) = get_from(state.clone(), &path).await;
+                        assert_eq!(status, StatusCode::OK, "{path}: {page}");
+                        let expected = page["total"].as_u64().unwrap().min(limit);
+                        assert_eq!(page["items"].as_array().unwrap().len() as u64, expected);
+                        if typed.is_empty() && limit <= 4 {
+                            assert_eq!(expected, limit);
+                        }
+                        counts.push(QUERIES.load(Ordering::SeqCst));
+                    }
+                    assert!(
+                        counts.iter().all(|count| *count == counts[0]),
+                        "{view} {filter} {typed} {sort}: {counts:?}"
+                    );
+                    if !typed.is_empty() {
+                        searched.extend(counts);
+                    }
+                }
+                assert_eq!(searched.len(), 1, "{view} {filter} {sort}: {searched:?}");
+            }
         }
-        assert_eq!(counts[0], counts[1], "{view}: {counts:?}");
     }
 }
 
@@ -2546,8 +2580,9 @@ async fn items_filter_by_effect_effects_alone_or_beside_stats() {
         "other filters still narrow the match"
     );
 
-    let (status, _, slug) = get("/v1/items?bonus=vorpal").await;
+    let (status, _, mut slug) = get("/v1/items?bonus=vorpal").await;
     assert_eq!(status, StatusCode::OK);
+    rename_requested_bonus(&mut slug, "vorpal", "Vorpal");
     assert_eq!(slug, vorpal, "the resolver accepts canonical slugs as well as names");
     let (status, _, mixed_case) = get("/v1/items?bonus=vOrPaL").await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "exact names and slugs remain case-sensitive: {mixed_case}");
@@ -7132,7 +7167,7 @@ async fn every_match_surface_uses_the_shared_evidence_schema() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     let schemas = &spec["components"]["schemas"];
     let reference = "#/components/schemas/MatchEvidence";
-    for owner in ["MatchedAugment", "MatchedOption", "ItemMatch", "MatchedSlotChoice"] {
+    for owner in ["MatchedAugment", "MatchedOption", "ItemMatch", "ItemSearchEvidence", "MatchedSlotChoice"] {
         assert!(has_reference(&schemas[owner], reference), "{owner} must reference MatchEvidence");
     }
     for variant in schemas["MatchedSlotChoice"]["oneOf"].as_array().unwrap() {
@@ -8546,7 +8581,8 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
         .unwrap();
     let mut cases = [
         ("", 0),
-        ("&q=free%20to%20play", 4),
+        ("&q=free%20to%20play", 7),
+        ("&q=free%20to%20play&sort=name", 6),
         ("&pack=Free%20to%20Play", 1),
         ("&pack=Free%20to%20Play&pack=Magic%20of%20Myth%20Drannor", 1),
         ("&slot=Ring", 1),

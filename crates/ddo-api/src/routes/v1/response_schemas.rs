@@ -354,7 +354,7 @@ fn schema_augment_sets() -> RefOr<Schema> {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Evidence for bonus and set filters. Own matching effect positions, selected sets as identity references, and bonus-matching set tiers are separate lists. Sets and tiers are ordered by set name, slug and tier; duplicate identities are merged. The parent matched field is null without bonus or set filters."
+    description = "Evidence for bonus and set filters. Own matching effect positions, selected sets as identity references, and bonus-matching set tiers are separate lists. Sets and tiers are ordered by set name, slug and tier; duplicate identities are merged. Search evidence uses the same positions for every matching word."
 )]
 pub(crate) struct MatchEvidence {
     #[schema(schema_with = choice_match_positions)]
@@ -1915,10 +1915,73 @@ pub(crate) struct MatchedSetTier {
 }
 
 #[derive(utoipa::ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(crate) enum SearchChoice {
+    Augment { slug: String, name: String },
+    Option { option_set_slug: String, position: i64, name: String },
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct SearchSlot {
+    pub(crate) sort_order: i64,
+    pub(crate) count: usize,
+    pub(crate) first: SearchChoice,
+}
+
+#[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Evidence for the active bonus and set filters, independent of other filters and paging. Effects are zero-based positions in the owner's effects array; slot choices are distinct and ordered by minimum level, then name."
+    description = "All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Slots list compatible choices matching any word."
+)]
+pub(crate) struct ItemSearchEvidence {
+    pub(crate) words: Vec<String>,
+    pub(crate) fields: Vec<String>,
+    #[serde(flatten)]
+    pub(crate) evidence: MatchEvidence,
+    pub(crate) augment_sockets: Vec<SearchSlot>,
+    pub(crate) crafting_slots: Vec<SearchSlot>,
+    pub(crate) random_effects: Vec<SearchSlot>,
+}
+
+#[derive(utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum ItemSlotKind {
+    AugmentSocket,
+    CraftingSlot,
+    RandomEffect,
+}
+
+#[derive(utoipa::ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(crate) enum ItemReasonSource {
+    Field { path: String },
+    Effect { position: usize },
+    Set { slug: String },
+    Choice { slot: ItemSlotKind, sort_order: i64, choice: SearchChoice },
+}
+
+#[derive(utoipa::ToSchema)]
+#[serde(tag = "filter", rename_all = "snake_case")]
+pub(crate) enum ItemReasonFilter {
+    Bonus { value: String },
+    Set { value: String },
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct ItemReason {
+    pub(crate) source: ItemReasonSource,
+    pub(crate) text: String,
+    pub(crate) words: Vec<String>,
+    pub(crate) filters: Vec<ItemReasonFilter>,
+}
+
+#[derive(utoipa::ToSchema)]
+#[schema(
+    description = "Reasons group the winning source of each distinct typed word in order, then each matching bonus and set value. Search is null without effective words. The six filter arrays remain independent of search. Effects are zero-based positions in the owner's effects array; slot choices are distinct and ordered by minimum level, then name."
 )]
 pub(crate) struct ItemMatch {
+    pub(crate) reasons: Vec<ItemReason>,
+    #[schema(required = true)]
+    pub(crate) search: Option<ItemSearchEvidence>,
     #[serde(flatten)]
     pub(crate) evidence: MatchEvidence,
     pub(crate) augment_sockets: Vec<MatchedSlot>,
@@ -1958,7 +2021,7 @@ pub(crate) struct ItemsPageResponseItemsEntry {
 
 fn choice_match_positions() -> RefOr<Schema> {
     described_schema::<Vec<i64>>(
-        "Zero-based positions of this row's matching effects; empty when only a selected set or a set tier matches.",
+        "Zero-based positions of this row's matching effects; empty when only a set, tier or other field matches.",
     )
 }
 
@@ -1966,7 +2029,7 @@ fn matched_tier_count() -> RefOr<Schema> {
     described_schema::<i64>("The tier's equipped_count, which identifies it within the set.")
 }
 fn item_match_evidence() -> RefOr<Schema> {
-    described_schema::<Option<ItemMatch>>("Filter evidence when bonus or set is present; null otherwise. Slot evidence unions contributors across requested bonuses and sets: query choices once per bonus or set and union by identity, or use bonus_match=any for bonuses alone.")
+    described_schema::<Option<ItemMatch>>("Evidence when q has words or bonus or set is present; null otherwise. Slot evidence unions contributors across requested bonuses and sets: query choices once per bonus or set and union by identity, or use bonus_match=any for bonuses alone.")
 }
 
 fn schema_item_first_set() -> RefOr<Schema> {

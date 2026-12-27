@@ -7,6 +7,12 @@ use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
+pub struct LineSource {
+    pub section: Section,
+    pub path: String,
+    pub text: String,
+}
+
 pub struct SearchNames {
     lines: SearchLineCache,
     effects: BTreeMap<i64, Vec<String>>,
@@ -27,6 +33,27 @@ impl SearchNames {
     }
 
     pub fn text(&mut self, kind: SearchedKind, id: i64, record: &Value) -> Result<SearchableText<'static>> {
+        self.walk(kind, id, record, None)
+    }
+
+    pub fn text_with_sources(
+        &mut self,
+        kind: SearchedKind,
+        id: i64,
+        record: &Value,
+    ) -> Result<(SearchableText<'static>, Vec<LineSource>)> {
+        let mut sources = Vec::new();
+        let text = self.walk(kind, id, record, Some(&mut sources))?;
+        Ok((text, sources))
+    }
+
+    fn walk(
+        &mut self,
+        kind: SearchedKind,
+        id: i64,
+        record: &Value,
+        sources: Option<&mut Vec<LineSource>>,
+    ) -> Result<SearchableText<'static>> {
         let declaration = fields(kind);
         let name = declaration
             .iter()
@@ -43,10 +70,13 @@ impl SearchNames {
             enchantment: None,
             has_sources: record["sources"].as_array().is_some_and(|rows| !rows.is_empty()),
             path: kind.table_name().to_owned(),
+            pointer: String::new(),
+            sources,
         };
         card.walk(record, declaration, false)?;
         if kind == SearchedKind::Item {
-            for pack in self.packs.get(&id).into_iter().flatten() {
+            for (index, pack) in self.packs.get(&id).into_iter().flatten().enumerate() {
+                card.pointer = format!("/packs/{index}");
                 card.add(Section::Sought, pack);
             }
         }
@@ -61,6 +91,8 @@ struct Card<'a> {
     enchantment: Option<String>,
     has_sources: bool,
     path: String,
+    pointer: String,
+    sources: Option<&'a mut Vec<LineSource>>,
 }
 
 impl Card<'_> {
@@ -73,14 +105,26 @@ impl Card<'_> {
                 .iter()
                 .find_map(|(keys, rule)| keys.contains(&key.as_str()).then_some(*rule))
                 .with_context(|| format!("undeclared field {}", self.path))?;
+            let parent_pointer = self.pointer.len();
+            if self.sources.is_some() {
+                self.pointer.push('/');
+                self.pointer.push_str(key);
+            }
             if let Some(entries) = field.as_array() {
-                for entry in entries {
+                let collection = self.pointer.len();
+                for (index, entry) in entries.iter().enumerate() {
+                    if self.sources.is_some() {
+                        self.pointer.truncate(collection);
+                        self.pointer.push('/');
+                        self.pointer.push_str(&index.to_string());
+                    }
                     self.visit(entry, rule, omitted)?;
                 }
             } else {
                 self.visit(field, rule, omitted)?;
             }
             self.path.truncate(parent);
+            self.pointer.truncate(parent_pointer);
         }
         Ok(())
     }
@@ -99,7 +143,8 @@ impl Card<'_> {
             if let (false, Rule::Enchantment(section, _)) = (omitted, rule) {
                 self.enchantment = Some(String::new());
                 self.walk(field, children, false)?;
-                self.lines.add_to(&mut self.text, section, &self.enchantment.take().unwrap());
+                let line = self.enchantment.take().unwrap();
+                self.emit(section, &line, field["verbose_name"].as_str().unwrap_or(&line));
             } else {
                 self.walk(field, children, omitted || rule.omission().is_some())?;
             }
@@ -155,7 +200,15 @@ impl Card<'_> {
             enchantment.push(' ');
             enchantment.push_str(line);
         } else {
-            self.lines.add_to(&mut self.text, section, line);
+            self.emit(section, line, line);
+        }
+    }
+
+    fn emit(&mut self, section: Section, line: &str, display: &str) {
+        if self.lines.add_to(&mut self.text, section, line) {
+            if let Some(sources) = &mut self.sources {
+                sources.push(LineSource { section, path: self.pointer.clone(), text: display.into() });
+            }
         }
     }
 }

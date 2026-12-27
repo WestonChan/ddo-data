@@ -1,4 +1,5 @@
 mod declarations;
+pub(crate) mod sources;
 mod walker;
 use crate::routes::v1::{
     augments, bonuses, buffs, classes, crafting, enhancement_trees, feats, items, quest_series, quests, races, sets,
@@ -11,6 +12,7 @@ pub use walker::SearchNames;
 
 pub fn write_search_texts(db: &Connection) -> Result<()> {
     let mut names = SearchNames::new(db)?;
+    let mut projection = db.prepare("INSERT INTO search_sources(owner_kind,owner_id,text) VALUES (?1,?2,?3)")?;
     let mut insert = db.prepare("INSERT INTO search_texts(owner_kind,owner_id,text) VALUES (?1,?2,?3)")?;
     for kind in SearchedKind::ALL {
         let table = kind.table_name();
@@ -47,7 +49,13 @@ pub fn write_search_texts(db: &Connection) -> Result<()> {
         .map_err(|error| anyhow::anyhow!("reading {table} for search: {error:?}"))?;
         for id in ids {
             let record = records.remove(&id).with_context(|| format!("missing {table} record {id}"))?;
-            let text = names.text(kind, id, &record)?;
+            let text = if sources::projects(kind) {
+                let (text, lines) = names.text_with_sources(kind, id, &record)?;
+                projection.execute((table, id, sources::encode(kind, &record, &lines)?))?;
+                text
+            } else {
+                names.text(kind, id, &record)?
+            };
             insert.execute((table, id, text.as_stored()))?;
         }
     }

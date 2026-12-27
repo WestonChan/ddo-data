@@ -465,6 +465,13 @@ CREATE TABLE IF NOT EXISTS search_texts (
     PRIMARY KEY (owner_kind,owner_id)
 );
 
+CREATE TABLE IF NOT EXISTS search_sources (
+    owner_kind TEXT NOT NULL CHECK (owner_kind {searched_kind}),
+    owner_id INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    PRIMARY KEY (owner_kind,owner_id)
+);
+
 CREATE TABLE IF NOT EXISTS item_weapon_stats (
     item_id               INTEGER PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE,
     weapon_type_id        INTEGER NOT NULL REFERENCES weapon_types(id),  -- <Weapon>

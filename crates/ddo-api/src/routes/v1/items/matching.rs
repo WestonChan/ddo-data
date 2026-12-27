@@ -242,13 +242,14 @@ impl MatchEvidence {
 }
 
 struct FilterMatch {
+    value: String,
     set_ids: BTreeSet<i64>,
     choices: ChoiceIds,
 }
 
 impl FilterMatch {
-    fn of(sets: &BTreeMap<i64, MatchEvidence>, choices: &ChoiceMatches) -> Self {
-        Self { set_ids: sets.keys().copied().collect(), choices: choices.ids() }
+    fn of(value: &str, sets: &BTreeMap<i64, MatchEvidence>, choices: &ChoiceMatches) -> Self {
+        Self { value: value.to_owned(), set_ids: sets.keys().copied().collect(), choices: choices.ids() }
     }
 
     fn item_condition(&self, scope: SlotChoiceScope, slot_types: &SlotTypeIds) -> String {
@@ -314,7 +315,7 @@ impl ItemMatches {
             )]);
             let choices = ChoiceMatches::in_sets(db, &sets, scope)?;
             result.add_evidence(&sets, &choices);
-            result.sets.push(FilterMatch::of(&sets, &choices));
+            result.sets.push(FilterMatch::of(name, &sets, &choices));
         }
         for name in bonuses {
             let effect = EffectMatch::resolve(db, &name.0)?;
@@ -343,7 +344,7 @@ impl ItemMatches {
                 choices.add_effects(db, &effect, scope)?;
             }
             result.add_evidence(&sets, &choices);
-            result.bonuses.push(BonusMatch { effect, reached: FilterMatch::of(&sets, &choices) });
+            result.bonuses.push(BonusMatch { effect, reached: FilterMatch::of(&name.0, &sets, &choices) });
         }
         Ok(result)
     }
@@ -365,7 +366,7 @@ pub(super) struct ItemListMatches {
     slot_types: SlotTypeIds,
     sockets: MatchingSockets,
     set_ids_by_member: BTreeMap<i64, BTreeSet<i64>>,
-    effect_positions_by_item: BTreeMap<i64, BTreeSet<i64>>,
+    effects_by_item: BTreeMap<i64, Vec<BTreeSet<i64>>>,
     item_ids_matching_bonuses: BTreeSet<i64>,
 }
 
@@ -378,7 +379,7 @@ impl ItemListMatches {
         };
         let sockets = MatchingSockets::read(db, filters.scope, &slot_types, &filters.choices)?;
         let set_ids_by_member = set_ids_by_member(db, filters.set_evidence.keys())?;
-        let mut effect_positions_by_item = BTreeMap::<i64, BTreeSet<i64>>::new();
+        let mut effects_by_item = BTreeMap::new();
         let mut item_ids_matching_bonuses = BTreeSet::new();
         for (index, bonus) in filters.bonuses.iter().enumerate() {
             let mut item_ids = sockets.items_taking(&bonus.reached.choices).collect::<BTreeSet<_>>();
@@ -387,7 +388,8 @@ impl ItemListMatches {
             item_ids.extend(members.map(|(&item_id, _)| item_id));
             for (item_id, positions) in bonus.effect.positions(db, EffectOwner::Item)? {
                 item_ids.insert(item_id);
-                effect_positions_by_item.entry(item_id).or_default().extend(positions);
+                effects_by_item.entry(item_id).or_insert_with(|| vec![BTreeSet::new(); filters.bonuses.len()])[index] =
+                    positions;
             }
             if index > 0 && filters.bonus_all {
                 item_ids_matching_bonuses.retain(|item_id| item_ids.contains(item_id));
@@ -395,14 +397,7 @@ impl ItemListMatches {
                 item_ids_matching_bonuses.append(&mut item_ids);
             }
         }
-        Ok(Self {
-            filters,
-            slot_types,
-            sockets,
-            set_ids_by_member,
-            effect_positions_by_item,
-            item_ids_matching_bonuses,
-        })
+        Ok(Self { filters, slot_types, sockets, set_ids_by_member, effects_by_item, item_ids_matching_bonuses })
     }
 
     pub(super) fn add_conditions(&self, where_clause: &mut WhereClause) {
@@ -420,16 +415,46 @@ impl ItemListMatches {
         }
     }
 
-    pub(super) fn attach(mut self, rows: &mut [Value]) {
-        for row in rows {
-            row["matched"] =
-                if self.filters.active() { self.take_evidence(row["id"].as_i64().unwrap()) } else { Value::Null };
+    pub(super) fn active(&self) -> bool {
+        self.filters.active()
+    }
+
+    pub(super) fn add_reasons(
+        &self,
+        item_id: i64,
+        item: &Value,
+        lines: &crate::searched_text::sources::ItemLines,
+        reasons: &mut super::search_evidence::Reasons,
+    ) {
+        let bonuses = self.filters.bonuses.iter().enumerate().map(|(index, bonus)| {
+            let position = self.effects_by_item.get(&item_id).and_then(|effects| effects[index].first()).copied();
+            ("bonus", &bonus.reached, position)
+        });
+        let sets = self.filters.sets.iter().map(|set| ("set", set, None));
+        for (filter, matched, position) in bonuses.chain(sets) {
+            let source = if let Some(position) = position {
+                let path = format!("/effects/{position}");
+                let (_, text) = lines.iter().find(|(key, _)| *key == path).expect("matched effect must have a source");
+                Some(super::search_evidence::Source::effect(text, position as usize))
+            } else if let Some(set) = item["sets"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|set| matched.set_ids.contains(&set["id"].as_i64().unwrap()))
+            {
+                Some(super::search_evidence::Source::set(set))
+            } else {
+                self.sockets.first_for(item_id, &matched.choices)
+            };
+            if let Some(source) = source {
+                reasons.add_filter(source, filter, &matched.value);
+            }
         }
     }
 
-    fn take_evidence(&mut self, item_id: i64) -> Value {
+    pub(super) fn evidence(&self, item_id: i64) -> Value {
         let mut evidence = MatchEvidence {
-            effects: self.effect_positions_by_item.remove(&item_id).unwrap_or_default(),
+            effects: self.effects_by_item.get(&item_id).into_iter().flatten().flatten().copied().collect(),
             ..MatchEvidence::default()
         };
         for set_id in self.set_ids_by_member.get(&item_id).into_iter().flatten() {
@@ -437,7 +462,8 @@ impl ItemListMatches {
         }
         let mut matched = evidence.as_json();
         for kind in SlotTypeKind::ALL {
-            matched[super::slot_collection_key(kind)] = self.sockets.evidence_for(item_id, kind, &self.filters.choices);
+            matched[super::slot_collection_key(kind)] =
+                self.sockets.evidence_for(item_id, kind, Some(&self.filters.choices));
         }
         matched
     }
@@ -462,6 +488,10 @@ fn set_ids_by_member<'a>(
 }
 
 #[cfg(test)]
+pub(super) const FILTER_COLLECTIONS: [&str; 6] =
+    ["effects", "sets", "set_tiers", "augment_sockets", "crafting_slots", "random_effects"];
+
+#[cfg(test)]
 mod tests {
     use crate::query_plans::{every_switch_combination, item_list_path, ServedFixture};
     use crate::request_paths::json_response;
@@ -470,15 +500,38 @@ mod tests {
 
     type SourcesByItem = BTreeMap<String, BTreeSet<String>>;
 
-    async fn matched_sources(router: &axum::Router, parameters: &[(&str, &str)]) -> SourcesByItem {
+    async fn matched_sources(
+        router: &axum::Router,
+        parameters: &[(&str, &str)],
+        individual: &BTreeMap<(&str, &str), BTreeSet<String>>,
+    ) -> SourcesByItem {
         let path = item_list_path(&[parameters, &[("include_legacy", "true"), ("limit", "10000")]].concat());
         let page = json_response(router, &path).await.unwrap();
         let rows = page["items"].as_array().unwrap();
         assert_eq!(page["total"], rows.len(), "{path}");
         let sources_of = |row: &Value| {
-            let evidence = row["matched"].as_object().unwrap().iter();
-            let sources = evidence.filter(|(_, matches)| !matches.as_array().unwrap().is_empty());
-            sources.map(|(source, _)| source.clone()).collect()
+            let slug = row["slug"].as_str().unwrap();
+            let contributors = row["matched"]["reasons"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .flat_map(|reason| reason["filters"].as_array().unwrap())
+                .map(|filter| (filter["filter"].as_str().unwrap(), filter["value"].as_str().unwrap()))
+                .collect::<Vec<_>>();
+            let expected = parameters
+                .iter()
+                .copied()
+                .filter(|pair| {
+                    matches!(pair.0, "bonus" | "set") && individual.get(pair).is_none_or(|items| items.contains(slug))
+                })
+                .collect::<BTreeSet<_>>();
+            assert_eq!(contributors.len(), expected.len(), "{path} {slug}");
+            assert_eq!(contributors.into_iter().collect::<BTreeSet<_>>(), expected, "{path} {slug}");
+            super::FILTER_COLLECTIONS
+                .into_iter()
+                .filter(|key| !row["matched"][*key].as_array().unwrap().is_empty())
+                .map(str::to_owned)
+                .collect()
         };
         rows.iter().map(|row| (row["slug"].as_str().unwrap().to_string(), sources_of(row))).collect()
     }
@@ -501,16 +554,19 @@ mod tests {
                 (["Melee Threat Generation", "Constitution"], ["Eminence of Winter", "Perfect Silence"]),
             ] {
                 let mut listed_by_group = BTreeMap::new();
+                let mut individual = BTreeMap::new();
                 for (key, match_key, names) in [("bonus", "bonus_match", bonuses), ("set", "set_match", sets)] {
                     let mut alone = Vec::new();
                     for name in names {
                         let parameters = [&[(key, name)], switches.as_slice()].concat();
-                        alone.push(matched_sources(&router, &parameters).await);
+                        let items = matched_sources(&router, &parameters, &individual).await;
+                        individual.insert((key, name), items.keys().cloned().collect());
+                        alone.push(items);
                     }
                     for mode in ["any", "all"] {
                         let filters = [(key, names[0]), (key, names[1]), (match_key, mode)];
                         let parameters = [&filters, switches.as_slice()].concat();
-                        let listed = matched_sources(&router, &parameters).await;
+                        let listed = matched_sources(&router, &parameters, &individual).await;
                         let listed = listed.into_keys().collect::<BTreeSet<_>>();
                         assert_eq!(listed, combined(&alone, mode), "{parameters:?}");
                         has_listed_nothing |= listed.is_empty();
@@ -530,7 +586,7 @@ mod tests {
                             ("set_match", set_mode),
                         ];
                         let parameters = [&filters, switches.as_slice()].concat();
-                        let listed = matched_sources(&router, &parameters).await;
+                        let listed = matched_sources(&router, &parameters, &individual).await;
                         let expected = &listed_by_group[&("bonus", bonus_mode)] & &listed_by_group[&("set", set_mode)];
                         assert_eq!(listed.into_keys().collect::<BTreeSet<_>>(), expected, "{parameters:?}");
                     }

@@ -865,7 +865,8 @@ fn item_id(db: &Connection, name: &str) -> i64 {
 #[test]
 fn every_search_owner_has_one_current_text() {
     let db = fixture::database(|_| {});
-    for kind in ddo_model::enums::SearchedKind::ALL {
+    use ddo_model::enums::SearchedKind;
+    for kind in SearchedKind::ALL {
         let table = kind.table_name();
         let ids = |sql: &str| {
             db.prepare(sql)
@@ -880,6 +881,13 @@ fn every_search_owner_has_one_current_text() {
             ids(&format!("SELECT owner_id FROM search_texts WHERE owner_kind='{table}' ORDER BY owner_id")),
             "{table}"
         );
+        let projected =
+            ids(&format!("SELECT owner_id FROM search_sources WHERE owner_kind='{table}' ORDER BY owner_id"));
+        if matches!(kind, SearchedKind::Item | SearchedKind::Set | SearchedKind::Augment | SearchedKind::SocketOption) {
+            assert_eq!(projected, ids(&format!("SELECT id FROM {table} ORDER BY id")), "{table}");
+        } else {
+            assert!(projected.is_empty(), "{table}");
+        }
     }
     let id = item_id(&db, "Battle Axe of the Oozing Hunger");
     db.execute("UPDATE items SET name='Titan’s Two-Handed Grip' WHERE id=?1", [id]).unwrap();
@@ -890,6 +898,35 @@ fn every_search_owner_has_one_current_text() {
     let card = ddo_model::search_words::SearchableText::from_stored(&stored).unwrap();
     let typed = ddo_model::search_words::TypedSearch::from_text("titans two handed grip").unwrap();
     assert_eq!(typed.rank(&card), Some(ddo_model::search_words::MatchRank::ExactName));
+}
+
+#[test]
+fn search_sources_follow_authored_effect_order_after_each_build() {
+    for swap in [false, true] {
+        let db = fixture::database(|root| {
+            let path = root.join("packs/shared/gear/battle-axe-of-the-oozing-hunger.toml");
+            if swap {
+                let mut axe: toml::Value = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+                axe["effect"].as_array_mut().unwrap().swap(0, 1);
+                std::fs::write(&path, toml::to_string(&axe).unwrap()).unwrap();
+            }
+        });
+        let id = item_id(&db, "Battle Axe of the Oozing Hunger");
+        let read = || {
+            db.query_row("SELECT text FROM search_sources WHERE owner_kind='items' AND owner_id=?1", [id], |row| {
+                row.get::<_, String>(0)
+            })
+            .unwrap()
+        };
+        let first = read();
+        ddo_etl::tree::rederive_data_build_tables(&db).unwrap();
+        assert_eq!(first, read());
+        let lines: Vec<(String, String)> = serde_json::from_str(&first).unwrap();
+        for (position, name) in [(usize::from(swap), "Strength"), (usize::from(!swap), "Doublestrike")] {
+            let path = format!("/effects/{position}");
+            assert!(lines.iter().any(|(source, text)| *source == path && text.contains(name)), "{lines:?}");
+        }
+    }
 }
 
 fn item_search_text(db: &Connection, name: &str) -> String {

@@ -4218,6 +4218,7 @@ fn canonical_fixture_reproduces_all_tables_with_xml_citations_a_subset_of_ours()
         ordered_corrections(Corrections::from_database(&upstream).unwrap()),
         ordered_corrections(corrections.clone())
     );
+    assert!(ddo_etl::database_tables::table_rows(&upstream, "search_sources").unwrap().is_empty());
     assert!(ddo_etl::database_tables::table_rows(&upstream, "search_texts").unwrap().is_empty());
     ddo_etl::import_ddobuilder::fill_cells_from_ours(&upstream, &ours).unwrap();
     let scratch = tempfile::tempdir().unwrap();

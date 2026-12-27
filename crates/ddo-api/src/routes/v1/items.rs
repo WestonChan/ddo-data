@@ -1,5 +1,7 @@
 use crate::db::RowSearch;
 pub(super) mod matching;
+mod search_evidence;
+pub(crate) use search_evidence::{ItemSearch, SearchTexts};
 pub(crate) mod records;
 pub(super) mod slot_choices;
 
@@ -18,43 +20,13 @@ use crate::query::{
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::{ItemCategory, SearchedKind};
-use ddo_model::search_words::MatchRank;
+use ddo_model::enums::ItemCategory;
+
 use matching::{declare_match_filters, MatchSourceParameters};
 use serde_json::Value;
-use std::collections::{BTreeMap, HashMap};
+
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
-
-pub(crate) fn match_related_words(
-    db: &rusqlite::Connection,
-    mut missing: HashMap<i64, u32>,
-    related: &BTreeMap<SearchedKind, HashMap<i64, u32>>,
-    ranked: &mut BTreeMap<MatchRank, Vec<i64>>,
-) -> Result<(), ApiError> {
-    if let Some(sets) = related.get(&SearchedKind::Set) {
-        let mut statement = db.prepare_cached("SELECT item_id,set_id FROM set_bonus_items")?;
-        let mut rows = statement.query([])?;
-        while let Some(row) = rows.next()? {
-            let item = row.get(0)?;
-            let set = row.get::<_, i64>(1)?;
-            if let (Some(&needed), Some(&bits)) = (missing.get(&item), sets.get(&set)) {
-                if needed & bits == needed {
-                    ranked.entry(MatchRank::Set).or_default().push(item);
-                    missing.remove(&item);
-                }
-            }
-        }
-    }
-    if !missing.is_empty()
-        && (related.contains_key(&SearchedKind::Augment) || related.contains_key(&SearchedKind::SocketOption))
-    {
-        for (item, rank) in slot_choices::matching_words(db, &missing, related)? {
-            ranked.entry(rank).or_default().push(item);
-        }
-    }
-    Ok(())
-}
 
 fn slot_collection_key(kind: ddo_model::enums::SlotTypeKind) -> &'static str {
     match kind {
@@ -151,20 +123,23 @@ pub(super) fn record_views_vocabulary() -> VocabularySource {
     VocabularySource::of_names(["summary", "full"])
 }
 
-const ITEM_LIST_COLUMNS: &str =
-    "i.id, i.slug, i.name, es.name AS slot, i.item_category AS category, i.item_type, i.minimum_level,
+fn item_list_columns(packs: &str, sources: &str) -> String {
+    format!(
+        "i.id, i.slug, i.name, es.name AS slot, i.item_category AS category, i.item_type, i.minimum_level,
      i.enhancement_bonus, i.icon, i.is_legacy,
-     (SELECT MIN(ap.name) FROM loot_adventure_packs packs
+     (SELECT MIN(ap.name) FROM {packs} packs
       JOIN adventure_packs ap ON ap.id = packs.pack_id WHERE packs.item_id = i.id) AS pack,
      (SELECT s.name FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id
       WHERE member.item_id = i.id ORDER BY (s.name <> i.set_bonus), s.name LIMIT 1) AS \"set\",
      (SELECT COALESCE(json_group_array(name), '[]') FROM (
         SELECT s.name FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id
          WHERE member.item_id = i.id ORDER BY (s.name <> i.set_bonus), s.name)) AS sets,
-     EXISTS (SELECT 1 FROM sources ql
+     EXISTS (SELECT 1 FROM {sources} ql
              WHERE ql.item_id = i.id AND ql.kind = 'quest' AND ql.loot_type = 'raid') AS is_raid,
-     EXISTS (SELECT 1 FROM sources ql
-             WHERE ql.item_id = i.id AND ql.kind IN ('quest', 'adventure_pack') AND ql.is_rare) AS is_rare";
+     EXISTS (SELECT 1 FROM {sources} ql
+             WHERE ql.item_id = i.id AND ql.kind IN ('quest', 'adventure_pack') AND ql.is_rare) AS is_rare"
+    )
+}
 
 const ITEMS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "i.name"),
@@ -249,7 +224,7 @@ async fn items(
             if filters.include_legacy != Some(true) {
                 where_clause.add_condition("NOT i.is_legacy");
             }
-            let search_order = where_clause.add_item_search(db, &query.q, "i.id")?;
+            let (ranks, search_order, search) = where_clause.add_item_search(db, &query.q, !query.sort.is_empty())?;
             where_clause.add_repeated_filter("es.name IN (?)", "es.name = ?", &filters.slot, None);
             where_clause.add_repeated_filter("i.item_category IN (?)", "i.item_category = ?", &filters.category, None);
             for (role, abilities, mode) in [
@@ -311,31 +286,45 @@ async fn items(
                 "i.id IN (SELECT d.item_id FROM sources d WHERE d.kind = 'saga' AND d.saga_id = ?)",
                 filters.saga.ids(), filters.saga_match.as_deref(),
             );
+            let ranked = !ranks.is_empty();
+            let columns = if ranked { "i.id".to_owned() } else { item_list_columns("loot_adventure_packs", "sources") };
             let mut page = paged_query(
                 db,
-                ITEM_LIST_COLUMNS,
-                "items i JOIN equipment_slots es ON es.id = i.slot_id",
+                &columns,
+                &format!("{ranks}items i JOIN equipment_slots es ON es.id = i.slot_id"),
                 &query,
                 &search_order.then("i.name"),
                 ITEMS_SORT_FIELDS,
                 &where_clause,
             )?;
-            for item in &mut page.rows {
-                convert_to_booleans(item, &["is_raid", "is_rare", "is_legacy"]);
-            }
             if full_view {
-                let item_ids = page
-                    .rows
-                    .iter()
-                    .map(|item| item["id"].as_i64().ok_or_else(|| anyhow::anyhow!("listed item has no numeric id")))
-                    .collect::<Result<Vec<_>, _>>()?;
+                let item_ids = crate::db::row_ids(&page.rows);
                 let mut records = records::item_records(db, &item_ids)?;
                 page.rows = item_ids
                     .into_iter()
                     .map(|id| records.remove(&id).ok_or(ApiError::NotFound))
                     .collect::<Result<Vec<_>, _>>()?;
+            } else {
+                if ranked {
+                    let ids = crate::db::row_ids(&page.rows);
+                    let columns = item_list_columns("page_packs", "page_sources");
+                    page.rows = crate::db::json_rows(
+                        db,
+                        &format!("WITH page_packs AS MATERIALIZED (
+                                    SELECT item_id,pack_id FROM loot_adventure_packs WHERE item_id IN (SELECT value FROM json_each(?1))
+                                  ), page_sources AS MATERIALIZED (
+                                    SELECT item_id,kind,loot_type,is_rare FROM sources WHERE item_id IN (SELECT value FROM json_each(?1))
+                                  )
+                                  SELECT {columns} FROM json_each(?1) page CROSS JOIN items i
+                                  JOIN equipment_slots es ON es.id=i.slot_id WHERE i.id=page.value ORDER BY page.key"),
+                        [serde_json::to_string(&ids).unwrap()],
+                    )?;
+                }
+                for item in &mut page.rows {
+                    convert_to_booleans(item, &["is_raid", "is_rare", "is_legacy"]);
+                }
             }
-            matches.attach(&mut page.rows);
+            search_evidence::attach(db, &mut page.rows, search, matches, full_view)?;
             Ok(Json(page.into_json("items")))
         })
         .await

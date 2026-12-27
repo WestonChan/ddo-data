@@ -1,3 +1,4 @@
+mod evidence;
 mod required_words;
 
 use super::{
@@ -112,7 +113,22 @@ fn served_name(row: &Value) -> &str {
 }
 
 fn rows_in_any_order(list: &ServedList) -> BTreeSet<String> {
-    list.rows.iter().map(Value::to_string).collect()
+    list.rows
+        .iter()
+        .cloned()
+        .map(|mut row| {
+            if row["matched"]["search"]["words"].is_array() {
+                let words = row["matched"]["search"]["words"].as_array_mut().unwrap();
+                words.sort_by_key(Value::to_string);
+                let reasons = row["matched"]["reasons"].as_array_mut().unwrap();
+                for reason in &mut *reasons {
+                    reason["words"].as_array_mut().unwrap().sort_by_key(Value::to_string);
+                }
+                reasons.sort_by_key(Value::to_string);
+            }
+            row.to_string()
+        })
+        .collect()
 }
 
 fn with_words_reversed(name: &str) -> String {
@@ -576,6 +592,7 @@ struct CardCheck<'a> {
     option_examples: BTreeMap<(String, i64), Value>,
     db: &'a Connection,
     names: ddo_api::SearchNames,
+    packs: BTreeMap<i64, Vec<String>>,
     required: required_words::RequiredWords,
     stored: BTreeMap<SearchedKind, BTreeMap<i64, String>>,
     unseen: BTreeSet<(SearchedKind, i64)>,
@@ -584,7 +601,53 @@ struct CardCheck<'a> {
 impl CardCheck<'_> {
     fn check(&mut self, kind: SearchedKind, id: i64, record: &Value) {
         self.required.check(kind, id, record, &self.stored[&kind][&id]);
-        let text = self.names.text(kind, id, record).unwrap();
+        let (text, sources) = self.names.text_with_sources(kind, id, record).unwrap();
+        let expected = match kind {
+            SearchedKind::Item => {
+                let ordered = ddo_model::search_words::Section::ALL
+                    .into_iter()
+                    .flat_map(|section| sources.iter().filter(move |source| source.section == section));
+                Some(serde_json::json!(ordered.map(|source| (&source.path, &source.text)).collect::<Vec<_>>()))
+            }
+            SearchedKind::Set => {
+                let tiers = record["tiers"].as_array().unwrap().iter().flat_map(|tier| {
+                    (0..tier["effects"].as_array().unwrap().len())
+                        .map(move |position| (&tier["equipped_count"], position))
+                });
+                Some(serde_json::json!(tiers.collect::<Vec<_>>()))
+            }
+            SearchedKind::Augment => Some(
+                serde_json::json!({"kind":"augment","name":record["name"],"slug":record["slug"],"min_level":record["min_level"]}),
+            ),
+            SearchedKind::SocketOption => Some(
+                serde_json::json!({"kind":"option","name":record["name"],"option_set_slug":record["option_set"]["slug"],"position":record["position"],"min_level":record["min_level"]}),
+            ),
+            _ => None,
+        };
+        if let Some(expected) = expected {
+            let stored: String = self
+                .db
+                .prepare_cached("SELECT text FROM search_sources WHERE owner_kind=?1 AND owner_id=?2")
+                .unwrap()
+                .query_row((kind.table_name(), id), |row| row.get(0))
+                .unwrap();
+            assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), expected, "{kind:?} {id}");
+        }
+        for section in ddo_model::search_words::Section::ALL {
+            let origins = sources.iter().filter(|source| source.section == section).collect::<Vec<_>>();
+            assert_eq!(text.lines(section).count(), origins.len(), "{kind:?} {id} {section:?}");
+            for source in origins {
+                if let Some(pack) = source.path.strip_prefix("/packs/") {
+                    assert_eq!(source.text, self.packs[&id][pack.parse::<usize>().unwrap()]);
+                } else {
+                    let field = record.pointer(&source.path).unwrap_or_else(|| panic!("{kind:?} {id} {}", source.path));
+                    assert!(!field.is_null(), "{kind:?} {id} {}", source.path);
+                    if let Some(name) = field["verbose_name"].as_str() {
+                        assert_eq!(source.text, name, "{kind:?} {id} {}", source.path);
+                    }
+                }
+            }
+        }
         assert_eq!(self.stored[&kind].get(&id), Some(&text.as_stored()), "{kind:?} {id} {}", record["name"]);
         assert!(self.unseen.remove(&(kind, id)), "duplicate {kind:?} {id}");
     }
@@ -622,8 +685,8 @@ impl CardCheck<'_> {
             let mut row = option.clone();
             row["slot"] = set["label"].clone();
             row["option_set"] = serde_json::json!({"name": set["name"], "slug":set["slug"]});
+            row["position"] = position.into();
             if let Some(example) = self.option_examples.remove(&(set["slug"].as_str().unwrap().to_owned(), position)) {
-                row["position"] = position.into();
                 row["matched"] = Value::Null;
                 assert_eq!(row, example);
             }
@@ -693,7 +756,15 @@ async fn check_card_text(path: &std::path::Path) {
         let key = (row["option_set"]["slug"].as_str().unwrap().to_owned(), row["position"].as_i64().unwrap());
         assert!(option_examples.insert(key, row).is_none(), "{route}");
     }
+    let mut packs = BTreeMap::<i64, Vec<String>>::new();
+    let mut statement = db.prepare("SELECT DISTINCT loot.item_id, pack.name FROM loot_adventure_packs loot
+        JOIN adventure_packs pack ON pack.id=loot.pack_id WHERE loot.item_id IS NOT NULL ORDER BY loot.item_id,pack.name").unwrap();
+    let mut rows = statement.query([]).unwrap();
+    while let Some(row) = rows.next().unwrap() {
+        packs.entry(row.get(0).unwrap()).or_default().push(row.get(1).unwrap());
+    }
     let mut check = CardCheck {
+        packs,
         db: &db,
         names,
         required: required_words::RequiredWords::new(&db),
@@ -984,8 +1055,8 @@ async fn a_stat_slot_material_set_or_packs_name_finds_every_item_its_filter_find
     }
 }
 
-fn ranked_items_state() -> AppState {
-    fixture_state_with_data_edits("item-search-ranks", |root| {
+fn ranked_items_state(name: &str) -> AppState {
+    fixture_state_with_data_edits(name, |root| {
         let ring = |name: &str, slot: &str, enchantments: &[&str]| {
             let lines = enchantments
                 .iter()
@@ -1011,7 +1082,7 @@ fn ranked_items_state() -> AppState {
 
 #[tokio::test]
 async fn items_come_in_order_of_how_closely_they_match() {
-    let router = app(ranked_items_state());
+    let router = app(ranked_items_state("item-search-ranks"));
     let items = ServedList::from_path(&router, "/v1/items", &[]).await;
     let added = |list: &ServedList| {
         let names = ["Cloth of", "Amber Loop", "Istria", "Cold Ist", "Ist Cold"];

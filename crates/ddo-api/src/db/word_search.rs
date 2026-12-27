@@ -59,6 +59,7 @@ struct BoundMatches {
 #[derive(Default)]
 struct TextMatches {
     ranked: BTreeMap<MatchRank, Vec<i64>>,
+    texts: crate::routes::v1::items::SearchTexts,
     missing: HashMap<i64, u32>,
     related: BTreeMap<SearchedKind, HashMap<i64, u32>>,
 }
@@ -97,11 +98,17 @@ impl SearchText {
             if kind != primary {
                 let bits = typed.given_word_bits(stored);
                 if bits != 0 {
+                    if kind == SearchedKind::Set {
+                        matches.texts.retain(kind, id, stored);
+                    }
                     matches.related.entry(kind).or_default().insert(id, bits);
                 }
                 continue;
             }
             let missing = all_words & !typed.word_bits(stored);
+            if kind == SearchedKind::Item && missing != all_words {
+                matches.texts.retain(kind, id, stored);
+            }
             if missing == 0 {
                 let rank = SearchableText::from_stored(stored)
                     .and_then(|card| typed.rank(&card))
@@ -147,20 +154,36 @@ impl WhereClause {
         Ok(self.add_ranked_matches(name_column, names_by_rank, ()).order)
     }
 
-    pub(crate) fn add_item_search(
+    pub(crate) fn add_item_search<'a>(
         &mut self,
         db: &Connection,
-        search: &SearchText,
-        id_column: &str,
-    ) -> Result<SearchOrder, ApiError> {
+        search: &'a SearchText,
+        explicit_sort: bool,
+    ) -> Result<(String, SearchOrder, Option<crate::routes::v1::items::ItemSearch<'a>>), ApiError> {
+        use crate::routes::v1::items::ItemSearch;
         let related = [SearchedKind::Set, SearchedKind::Augment, SearchedKind::SocketOption];
-        let Some(mut matches) = search.read_matches(db, SearchedKind::Item, &related)? else {
-            return Ok(SearchOrder::default());
-        };
-        if !matches.missing.is_empty() {
-            crate::routes::v1::items::match_related_words(db, matches.missing, &matches.related, &mut matches.ranked)?;
+        let Some(typed) = &search.typed else { return Ok((String::new(), SearchOrder::default(), None)) };
+        let mut matches = search.read_matches(db, SearchedKind::Item, &related)?.unwrap();
+        let evidence = ItemSearch::rank_relations(
+            db,
+            typed,
+            matches.texts,
+            matches.missing,
+            &matches.related,
+            &mut matches.ranked,
+        )?;
+        if explicit_sort {
+            let matches = self.add_ranked_matches("i.id", matches.ranked, ());
+            return Ok((String::new(), matches.order, Some(evidence)));
         }
-        Ok(self.add_ranked_matches(id_column, matches.ranked, ()).order)
+        for ids in matches.ranked.values_mut() {
+            ids.sort_unstable();
+        }
+        let groups = matches.ranked.into_values().collect::<Vec<_>>();
+        let placeholder = self.bind(serde_json::to_string(&groups).unwrap());
+        let ranks = format!("json_each({placeholder}) ranks CROSS JOIN json_each(ranks.value) hit CROSS JOIN ");
+        self.add_condition("i.id = hit.value");
+        Ok((ranks, SearchOrder(vec!["ranks.key".to_owned()]), Some(evidence)))
     }
 
     pub(crate) fn add_effect_search(

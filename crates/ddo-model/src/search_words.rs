@@ -36,7 +36,7 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: [Self; 5] = [Self::Gives, Self::Sought, Self::Details, Self::Figures, Self::Members];
+    pub const ALL: [Self; 5] = [Self::Gives, Self::Sought, Self::Details, Self::Figures, Self::Members];
 
     fn strength(self) -> WordStrength {
         match self {
@@ -58,9 +58,10 @@ pub struct SearchLineCache {
 }
 
 impl SearchLineCache {
-    pub fn add_to(&mut self, card: &mut SearchableText<'_>, section: Section, text: &str) {
+    pub fn add_to(&mut self, card: &mut SearchableText<'_>, section: Section, text: &str) -> bool {
         let line = self.lines.entry(text.to_owned()).or_insert_with(|| normalized_line(text));
         card.append_line(section, line);
+        !line.is_empty()
     }
 }
 
@@ -107,21 +108,40 @@ impl<'a> SearchableText<'a> {
         fields.next().is_none().then_some(card)
     }
 
-    fn strength(&self, word: &str) -> Option<WordStrength> {
+    pub fn lines(&self, section: Section) -> std::str::Lines<'_> {
+        self.sections[section as usize].lines()
+    }
+
+    pub fn ranked_word(&self, word: &str) -> Option<RankedWord<'_>> {
+        if word.is_empty() {
+            return None;
+        }
         if self.name.contains(word) {
-            return Some(WordStrength::Name);
+            return Some(RankedWord { strength: WordStrength::Name, before_hit: None });
         }
         let mut inside = None;
         for section in Section::ALL {
             let lines = &self.sections[section as usize];
             for (position, _) in lines.match_indices(word) {
+                let before_hit = Some((section, &lines[..position]));
                 if is_word_start(lines, position) {
-                    return Some(section.strength());
+                    return Some(RankedWord { strength: section.strength(), before_hit });
                 }
-                inside = Some(WordStrength::Inside);
+                inside.get_or_insert(RankedWord { strength: WordStrength::Inside, before_hit });
             }
         }
         inside
+    }
+}
+
+pub struct RankedWord<'a> {
+    pub strength: WordStrength,
+    before_hit: Option<(Section, &'a str)>,
+}
+
+impl RankedWord<'_> {
+    pub fn line(&self) -> Option<(Section, usize)> {
+        self.before_hit.map(|(section, prefix)| (section, prefix.bytes().filter(|&byte| byte == b'\n').count()))
     }
 }
 
@@ -180,7 +200,7 @@ impl TypedSearch {
         }
         let mut weakest = WordStrength::Name;
         for word in &self.words {
-            weakest = weakest.max(card.strength(word)?);
+            weakest = weakest.max(card.ranked_word(word)?.strength);
         }
         let across_lines = weakest != WordStrength::Name
             && self.words.len() > 1
@@ -197,6 +217,66 @@ fn is_word_start(normalized: &str, position: usize) -> bool {
     position == 0 || matches!(normalized.as_bytes()[position - 1], b' ' | b'\n' | b'+')
 }
 
+#[derive(serde::Serialize)]
+pub struct WordCase {
+    pub text: &'static str,
+    pub normalized: &'static str,
+    pub words: &'static [&'static str],
+    pub query: &'static str,
+    pub ranges: &'static [[usize; 2]],
+}
+
+pub const WORD_CASES: &[WordCase] = &[
+    WordCase { text: "! — + '’", normalized: "", words: &[], query: "...", ranges: &[] },
+    WordCase {
+        text: " Ring RING ring ",
+        normalized: "ring ring ring",
+        words: &["ring"],
+        query: "ring",
+        ranges: &[[1, 5], [6, 10], [11, 15]],
+    },
+    WordCase {
+        text: "Titan's—Titan’s",
+        normalized: "titans titans",
+        words: &["titans"],
+        query: "an's",
+        ranges: &[[3, 7], [11, 15]],
+    },
+    WordCase {
+        text: "Fire+Ice, Cold!",
+        normalized: "fire ice cold",
+        words: &["fire", "ice", "cold"],
+        query: "fire cold",
+        ranges: &[[0, 4], [10, 14]],
+    },
+    WordCase {
+        text: "Wisdom+15% -3",
+        normalized: "wisdom +15 3",
+        words: &["wisdom", "+15", "3"],
+        query: "+15 3",
+        ranges: &[[6, 9], [12, 13]],
+    },
+    WordCase {
+        text: "+’7 +٣ Ⅷ",
+        normalized: "+7 ٣ ⅷ",
+        words: &["+7", "٣", "ⅷ"],
+        query: "+7 ٣",
+        ranges: &[[0, 3], [5, 6]],
+    },
+    WordCase { text: "İΣ Σς", normalized: "iσ σς", words: &["iσ", "σς"], query: "iσ", ranges: &[[0, 2]] },
+    WordCase {
+        text: "🛡𐐀é 𐐨É", normalized: "𐐨é 𐐨é", words: &["𐐨é"], query: "𐐨é", ranges: &[[2, 5], [6, 9]]
+    },
+    WordCase {
+        text: "Banana, ananas",
+        normalized: "banana ananas",
+        words: &["banana", "ananas"],
+        query: "ana",
+        ranges: &[[1, 6], [8, 13]],
+    },
+    WordCase { text: "A+B++3", normalized: "a b +3", words: &["a", "b", "+3"], query: "3", ranges: &[[5, 6]] },
+];
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -208,6 +288,44 @@ mod tests {
             lines.add_line(Section::Gives, line);
         }
         TypedSearch::from_text(typed).expect("typed text has a word").rank(&lines)
+    }
+
+    #[test]
+    fn published_word_cases_follow_the_search_reader() {
+        for case in WORD_CASES {
+            let normalized = normalized_text(case.text);
+            assert_eq!(normalized, case.normalized, "{}", case.text);
+            assert_eq!(distinct_words(&normalized), case.words, "{}", case.text);
+        }
+    }
+
+    #[test]
+    fn ranked_words_keep_the_first_line_at_the_winning_strength() {
+        let mut card = SearchableText::of_name("Winterring");
+        card.add_line(Sought, "ring wisdom");
+        card.add_line(Gives, "...");
+        card.add_line(Gives, "unwise unwise");
+        card.add_line(Gives, "wisdom +6");
+        card.add_line(Gives, "wisdom +8");
+        card.add_line(Details, "wise");
+        let stored = card.as_stored();
+        let card = SearchableText::from_stored(&stored).unwrap();
+        for (word, strength, line) in [
+            ("ring", WordStrength::Name, None),
+            ("wis", WordStrength::Sought, Some((Gives, 1))),
+            ("wise", WordStrength::Details, Some((Details, 0))),
+            ("ise", WordStrength::Inside, Some((Gives, 0))),
+            ("6", WordStrength::Sought, Some((Gives, 1))),
+        ] {
+            let hit = card.ranked_word(word).unwrap();
+            assert_eq!((hit.strength, hit.line()), (strength, line));
+            assert_eq!(
+                TypedSearch::from_text(word).unwrap().rank(&card),
+                Some(MatchRank::Own { weakest: strength, across_lines: false })
+            );
+        }
+        assert!(card.ranked_word("absent").is_none());
+        assert!(card.ranked_word("").is_none());
     }
 
     #[test]
