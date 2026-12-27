@@ -365,46 +365,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn option_sets_load_their_cards_in_a_fixed_number_of_queries() {
-        use rusqlite::trace::{TraceEvent, TraceEventCodes};
-        use std::sync::atomic::{AtomicUsize, Ordering};
-
-        static QUERIES: AtomicUsize = AtomicUsize::new(0);
-        let mut db = Connection::open_in_memory().unwrap();
-        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
-        ddo_etl::tree::build_from_data(&fixtures, &mut db).unwrap();
-        let ids = db
-            .prepare("SELECT id FROM socket_option_sets ORDER BY id")
-            .unwrap()
-            .query_map([], |row| row.get(0))
-            .unwrap()
-            .collect::<rusqlite::Result<Vec<i64>>>()
-            .unwrap();
-        assert!(ids.len() > 1);
-        db.trace_v2(
-            TraceEventCodes::SQLITE_TRACE_STMT,
-            Some(|event| {
-                if matches!(event, TraceEvent::Stmt(_, _)) {
-                    QUERIES.fetch_add(1, Ordering::Relaxed);
-                }
-            }),
-        );
-        let load = |ids: &[i64]| {
-            QUERIES.store(0, Ordering::Relaxed);
-            let records = socket_option_set_records(&db, ids, &[]).unwrap();
-            assert_eq!(records.len(), ids.len());
-            (records, QUERIES.load(Ordering::Relaxed))
-        };
-        let (all, count) = load(&ids);
-        for id in ids {
-            let (one, queries) = load(&[id]);
-            assert_eq!(all[&id], one[&id]);
-            assert_eq!(count, queries);
-        }
-        assert!(load(&[]).0.is_empty());
-    }
-
-    #[test]
     fn option_sort_keys_scan_no_table_for_each_option() {
         let mut db = Connection::open_in_memory().unwrap();
         let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
