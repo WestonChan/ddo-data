@@ -1894,9 +1894,12 @@ pub(crate) struct ItemMaterialsPageResponse {
 
 #[derive(utoipa::ToSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
+#[schema(
+    description = "The first filter choice carries matching_names in request spelling for the bonus and set values it satisfies that its name does not show. Empty when the name explains them all."
+)]
 pub(crate) enum MatchedSlotChoice {
-    Augment { slug: String, name: String, matched: MatchEvidence },
-    Option { option_set_slug: String, position: i64, name: String, matched: MatchEvidence },
+    Augment { slug: String, name: String, matched: MatchEvidence, matching_names: Vec<String> },
+    Option { option_set_slug: String, position: i64, name: String, matched: MatchEvidence, matching_names: Vec<String> },
 }
 
 #[derive(utoipa::ToSchema)]

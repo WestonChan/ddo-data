@@ -1,4 +1,4 @@
-use super::slot_choices::{ChoiceIds, ChoiceMatches, MatchingSockets, SlotChoiceScope, SlotTypeIds};
+use super::slot_choices::{ChoiceIds, ChoiceKind, ChoiceMatches, MatchingSockets, SlotChoiceScope, SlotTypeIds};
 use crate::db::{sql_integer_list, WhereClause};
 use crate::effect_names::resolve_effect_name;
 use crate::error::ApiError;
@@ -278,7 +278,28 @@ pub(in crate::routes::v1) struct ItemMatches {
     set_evidence: BTreeMap<i64, MatchEvidence>,
 }
 
+fn hidden_names<'a>(text: &str, values: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
+    let mut names = Vec::new();
+    for value in values {
+        if !names.contains(&value) && super::search_evidence::hidden_filter(text, value) {
+            names.push(value);
+        }
+    }
+    names
+}
+
 impl ItemMatches {
+    pub(super) fn choice_evidence(&self, kind: ChoiceKind, id: i64, text: &str) -> (Value, Vec<&str>) {
+        let values = self
+            .bonuses
+            .iter()
+            .map(|bonus| &bonus.reached)
+            .chain(&self.sets)
+            .filter(|matched| matched.choices.for_kind(kind).contains(&id))
+            .map(|matched| matched.value.as_str());
+        (self.choices.for_kind(kind)[&id].as_json(), hidden_names(text, values))
+    }
+
     pub(in crate::routes::v1) fn choices_for_rows(&self) -> ChoiceMatches {
         let mut choices = self.choices.clone();
         let chosen_by_bonus = self.bonuses.iter().map(|bonus| &bonus.reached.choices).collect::<Vec<_>>();
@@ -436,15 +457,14 @@ impl ItemListMatches {
     pub(super) fn effect_names(&self, id: i64, sources: &crate::searched_text::sources::Sources) -> Value {
         let mut rows = Vec::new();
         let hidden = |text: &str, matches: &dyn Fn(usize, &BonusMatch) -> bool| {
-            let mut names = Vec::new();
-            for (index, bonus) in self.filters.bonuses.iter().enumerate() {
-                let name = &bonus.reached.value;
-                if matches(index, bonus) && !names.contains(&name) && super::search_evidence::hidden_filter(text, name)
-                {
-                    names.push(name);
-                }
-            }
-            names
+            let values = self
+                .filters
+                .bonuses
+                .iter()
+                .enumerate()
+                .filter(|(index, bonus)| matches(*index, bonus))
+                .map(|(_, bonus)| bonus.reached.value.as_str());
+            hidden_names(text, values)
         };
         if let Some(positions) = self.effects_by_item.get(&id) {
             for position in positions.iter().flatten().collect::<BTreeSet<_>>() {
@@ -515,8 +535,7 @@ impl ItemListMatches {
         }
         let mut matched = evidence.as_json();
         for kind in SlotTypeKind::ALL {
-            matched[super::slot_collection_key(kind)] =
-                self.sockets.evidence_for(item_id, kind, Some(&self.filters.choices));
+            matched[super::slot_collection_key(kind)] = self.sockets.evidence_for(item_id, kind, &self.filters);
         }
         matched
     }

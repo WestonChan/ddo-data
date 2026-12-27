@@ -219,7 +219,7 @@ pub(in crate::routes::v1) struct ByChoiceKind<T> {
 }
 
 impl<T> ByChoiceKind<T> {
-    fn for_kind(&self, kind: ChoiceKind) -> &T {
+    pub(super) fn for_kind(&self, kind: ChoiceKind) -> &T {
         match kind {
             ChoiceKind::Augment => &self.augments,
             ChoiceKind::Option => &self.options,
@@ -384,7 +384,7 @@ impl WinningChoice {
     }
 
     pub(super) fn source(&self) -> super::search_evidence::Source {
-        super::search_evidence::Source::choice(self.kind, self.order, self.choice.as_json(None))
+        super::search_evidence::Source::choice(self.kind, self.order, self.choice.as_json())
     }
 }
 
@@ -525,18 +525,14 @@ impl RankedChoice {
         std::cmp::Ordering::Equal
     }
 
-    fn as_json(&self, matches: Option<&ChoiceMatches>) -> Value {
+    fn as_json(&self) -> Value {
         let identity = &self.identity;
-        let mut choice = match self.kind {
+        match self.kind {
             ChoiceKind::Augment => json!({"kind":"augment","slug":identity.slug,"name":identity.name}),
             ChoiceKind::Option => {
                 json!({"kind":"option","option_set_slug":identity.slug,"position":identity.position,"name":identity.name})
             }
-        };
-        if let Some(matches) = matches {
-            choice["matched"] = matches.for_kind(self.kind)[&self.id].as_json();
         }
-        choice
     }
 }
 
@@ -704,15 +700,25 @@ impl MatchingSockets {
         Some(super::search_evidence::Source::choice(
             address.slot_kind,
             self.sockets[index].sort_order,
-            choice.as_json(None),
+            choice.as_json(),
         ))
     }
 
-    pub(super) fn evidence_for(&self, item_id: i64, slot_kind: SlotTypeKind, matches: Option<&ChoiceMatches>) -> Value {
+    pub(super) fn evidence_for(
+        &self,
+        item_id: i64,
+        slot_kind: SlotTypeKind,
+        filters: &super::matching::ItemMatches,
+    ) -> Value {
         self.slots(item_id)
             .filter(|(_, _, address)| address.slot_kind == slot_kind)
             .map(|(_, socket, address)| {
-                json!({"sort_order":socket.sort_order,"count":address.choices.len(),"first":address.choices[0].as_json(matches)})
+                let choice = &address.choices[0];
+                let (matched, names) = filters.choice_evidence(choice.kind, choice.id, &choice.identity.name);
+                let mut first = choice.as_json();
+                first["matched"] = matched;
+                first["matching_names"] = json!(names);
+                json!({"sort_order":socket.sort_order,"count":address.choices.len(),"first":first})
             })
             .collect()
     }
@@ -759,7 +765,7 @@ impl SearchSlots {
         let mut choices = HashMap::new();
         for (_, _, _, choice) in ids.iter().flat_map(|&id| self.slots(id)) {
             if let std::collections::hash_map::Entry::Vacant(entry) = choices.entry(choice.owner()) {
-                let mut first = choice.as_json(None);
+                let mut first = choice.as_json();
                 let held = words_in(words, choice.words).collect::<Vec<_>>();
                 first["matching_names"] =
                     json!(matching_names(&choice.identity.name, &sources.choices[entry.key()], held.iter().copied())?);
@@ -1514,6 +1520,14 @@ mod tests {
                                         .collect::<Vec<_>>();
                                     let first = matched.iter().min_by_key(|(kind, id)| &details[kind][id].rank)?;
                                     let mut served = details[&first.0][&first.1].served.clone();
+                                    let printed = ddo_model::search_words::SearchableText::of_name(
+                                        served["name"].as_str().unwrap(),
+                                    );
+                                    let query = ddo_model::search_words::TypedSearch::from_text(name).unwrap();
+                                    let hidden =
+                                        query.distinct_words().iter().any(|word| printed.ranked_word(word).is_none());
+                                    served["matching_names"] =
+                                        json!(hidden.then_some(name).into_iter().collect::<Vec<_>>());
                                     served["matched"] = matching_choices.for_kind(first.0)[&first.1].as_json();
                                     counted_several |= matched.len() > 1;
                                     Some(json!({"sort_order":sort_order,"count":matched.len(),"first":served}))
