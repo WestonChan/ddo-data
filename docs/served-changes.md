@@ -48,7 +48,7 @@ WestonChan/ddo-data#165, the last part of what WestonChan/ddo-data#70 began: Vau
 
 ## Every list finds a thing by what its card says (2026-12-26)
 
-This closes WestonChan/ddo-data#164.
+This closes WestonChan/ddo-data#164 and WestonChan/ddo-data#200.
 
 **What a consumer has to handle:**
 
@@ -58,7 +58,17 @@ This closes WestonChan/ddo-data#164.
 - **Order without `sort`:** an exact name, names starting with the text, then by the weakest typed word: in the name; in enchantments, sets, sources, slot and type; in the rest of the text; in figures; in the names of the many things it holds; only inside a word. On items, matches through a set, a choice and an augment follow, in that order. A `sort` still wins.
 - **Figures are searched with their label:** "minimum level 29" lists the items of that level first.
 
-`schema_version` goes from 54 to 55: in `/v1/dump.sqlite` the table `search_texts` (`owner_kind`, `owner_id`, `text`) replaces `item_search_lines`, and `set_bonus_items` gains an index on `item_id`. No parameter and no response shape changes. The browser's copy grows by about 0.9 MB.
+**Every item says why it was found.** `matched` on `/v1/items` is no longer null for a typed text:
+
+- **`matched` is null only without `q`, `bonus` and `set`.** The six filter collections keep their meaning and are empty for a text alone.
+- **`reasons`** lists, in typed order and then by filter, what admitted the item: `text` as the card prints it ("Wisdom +6", "set Seasons of the Feywild", "can take Globe of Imperial Blood"), the `source` (a field path, an effect's position, a set, a slot's choice), the `words` and `filters` it answers, and `matching_names`: the names that hold a word `text` lacks, in the record's spelling ("Command +5" with "Diplomacy"). Equally strong words share one source where one holds them.
+- **`search`** is null without `q`. Otherwise it holds every match on the item: effects, set tiers, field paths, and the slots with a matching choice. A slot has `words`, the typed words its choices answer together, and `count` and `first`, which are the number of rows and the first row of the slot's choice list asked with those words.
+- **`effect_names`** beside `effects` and `set_tiers` names the words an effect's printed line lacks. A filter's slot `first` has `matching_names` too, in the filter's spelling.
+- **A search finds only what a card prints.** Loot types other than raid, recipe groups, the label of a named crafting slot and the weapon abilities of a shield are not searched.
+- **A choice list asked for one slot** puts choices that hold every word in their name or in what they give first. Other lists keep their order.
+- **The document carries `x-search-word-cases`,** the word rule by example, with the ranges to mark in UTF-16 offsets. A client that marks words tests itself against them.
+
+`schema_version` goes from 54 to 55: in `/v1/dump.sqlite` the tables `search_texts` (`owner_kind`, `owner_id`, `text`) and `search_sources` (where each line of an item, set, augment or option comes from) replace `item_search_lines`, and `set_bonus_items` gains an index on `item_id`. No parameter changes. The document's fingerprint changes, so the site has to be released with this. The browser's copy grows by about 1.6 MB.
 
 ## Sapphire of Negative Amplification (2026-12-26)
 
