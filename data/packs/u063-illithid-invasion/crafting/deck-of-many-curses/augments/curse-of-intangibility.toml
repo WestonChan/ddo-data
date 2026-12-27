@@ -1,16 +1,10 @@
 name = "Curse of Intangibility"
 description = """
-+2 Fortune Bonus to MRR Cap
 +2% Fortune Bonus to Dodge Cap
 +2 Fortune Bonus to Maximum Dexterity Bonus of equipped armor"""
 family = "DeckOfManyCurses"
 icon = "DeckOfCurses"
 min_level = 1
-
-[[effect]]
-name = "Magical Resistance Rating Cap"
-bonus_type = "Fortune"
-value = 2
 
 [[effect]]
 name = "Dodge Cap"
@@ -33,17 +27,36 @@ extra_types = [
 ]
 
 [[ddobuilder_correction]]
+kind = "augment"
+field = "description"
+upstream = """
++2 Fortune Bonus to MRR Cap
++2% Fortune Bonus to Dodge Cap
++2 Fortune Bonus to Maximum Dexterity Bonus of equipped armor"""
+reason = "The deck page lists only Dodge Cap and Maximum Dexterity Bonus for Intangibility. It gives MRR Cap to Curse of the Unfeeling."
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-26"
+
+[[ddobuilder_correction]]
 kind = "augment_bonus"
 field = "lines"
 upstream = [[
-    "Magical Resistance Rating Cap",
     "Dodge Cap",
     "Max Dex Bonus (Armor)",
 ]]
-reason = "R5-1: Dodge Cap and Maximum Dexterity Bonus are separate clauses with different units. Keep the upstream MRR Cap as a separate line pending the recorded omission question."
+reason = "After removing MRR Cap, Dodge Cap and Maximum Dexterity Bonus are separate clauses with different units."
 url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
-read = "2026-10-23"
-qualifier = "Magical Resistance Rating Cap, Dodge Cap, Max Dex Bonus (Armor) / Fortune"
+read = "2026-12-26"
+qualifier = "Dodge Cap, Max Dex Bonus (Armor) / Fortune"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "remove"
+upstream = 2
+reason = "The deck page gives the MRR Cap bonus to Curse of the Unfeeling."
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-26"
+qualifier = "Magical Resistance Rating Cap / Fortune"
 
 [[slot]]
 slot = "crafting: deck curse"
