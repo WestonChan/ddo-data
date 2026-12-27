@@ -28,9 +28,6 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         let item_id = item["id"].as_i64().ok_or_else(|| anyhow::anyhow!("item record has no numeric id"))?;
         items.insert(item_id, item);
     }
-    if items.is_empty() {
-        return Ok(items);
-    }
 
     let mut weapons = grouped_rows(
         db,

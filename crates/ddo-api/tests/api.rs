@@ -2442,6 +2442,7 @@ async fn item_match_query_count_is_fixed_for_summary_and_full_pages() {
     for view in ["summary", "full"] {
         for filter in ["", "bonus=Strength&include_crafting=true&include_color_augments=true&"] {
             for sort in ["", "&sort=-minimum_level"] {
+                let mut searched = std::collections::BTreeSet::new();
                 for typed in ["", "q=e&", "q=a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p+q+r+s+t&", "q=zzzzzzzzzzzzzzzzzzzzzzzz&"] {
                     let mut counts = Vec::new();
                     for limit in [1, 4, 50] {
@@ -2460,7 +2461,11 @@ async fn item_match_query_count_is_fixed_for_summary_and_full_pages() {
                         counts.iter().all(|count| *count == counts[0]),
                         "{view} {filter} {typed} {sort}: {counts:?}"
                     );
+                    if !typed.is_empty() {
+                        searched.extend(counts);
+                    }
                 }
+                assert_eq!(searched.len(), 1, "{view} {filter} {sort}: {searched:?}");
             }
         }
     }
