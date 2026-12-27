@@ -172,8 +172,11 @@ pub(crate) fn sockets_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, Api
 }
 
 pub(crate) fn grouped_rows(db: &Connection, ids: &[i64], sql: &str) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
-    let sql = sql.replace("{ids}", "SELECT value FROM json_each(?1)");
-    group_by_owner(json_rows(db, &sql, [serde_json::to_string(ids).unwrap()])?)
+    group_by_owner(json_rows(
+        db,
+        &sql.replace("{ids}", "SELECT value FROM json_each(?1)"),
+        [serde_json::to_string(ids).unwrap()],
+    )?)
 }
 
 pub(crate) fn group_by_owner(rows: Vec<Value>) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
@@ -545,10 +548,11 @@ pub(crate) fn notes_for_owners(
     let rows = json_rows(db, &format!(
         "WITH notes AS ({NOTES_SQL})
          SELECT notes.annotation_owner_id AS owner_id, {NOTE_FIELDS} FROM notes
-         WHERE notes.annotation_owner_kind = ?1 AND notes.annotation_owner_id IN (SELECT value FROM json_each(?2))
+         WHERE notes.annotation_owner_kind = ?1 AND notes.annotation_owner_id IN ({})
            AND NOT EXISTS (SELECT 1 FROM note_lines line WHERE line.note_kind = notes.kind AND line.note_id = notes.note_id)
-         ORDER BY notes.annotation_owner_id, notes.kind, notes.field, notes.qualifier"
-    ), [owner_kind,&serde_json::to_string(owner_ids).unwrap()])?;
+         ORDER BY notes.annotation_owner_id, notes.kind, notes.field, notes.qualifier",
+        sql_integer_list(owner_ids)
+    ), [owner_kind])?;
     let mut by_owner = BTreeMap::<i64, Vec<Value>>::new();
     for mut note in rows {
         decode_note_values(&mut note)?;
@@ -558,7 +562,7 @@ pub(crate) fn notes_for_owners(
     Ok(by_owner)
 }
 
-pub(crate) fn line_notes_for_owners(
+fn line_notes_for_owners(
     db: &Connection,
     owner_kind: &str,
     owner_ids: &[i64],
@@ -569,10 +573,11 @@ pub(crate) fn line_notes_for_owners(
             "WITH notes AS ({NOTES_SQL})
          SELECT line.owner_id, line.link_sort_order, {NOTE_FIELDS} FROM note_lines line
          JOIN notes ON notes.kind = line.note_kind AND notes.note_id = line.note_id
-         WHERE line.owner_kind = ?1 AND line.owner_id IN (SELECT value FROM json_each(?2))
-         ORDER BY line.owner_id, line.link_sort_order, notes.kind, notes.field, notes.qualifier"
+         WHERE line.owner_kind = ?1 AND line.owner_id IN ({})
+         ORDER BY line.owner_id, line.link_sort_order, notes.kind, notes.field, notes.qualifier",
+            sql_integer_list(owner_ids)
         ),
-        [owner_kind, &serde_json::to_string(owner_ids).unwrap()],
+        [owner_kind],
     )?;
     let mut by_line = BTreeMap::<(i64, i64), Vec<Value>>::new();
     for mut note in rows {
@@ -817,7 +822,7 @@ fn render_description_template(template: &str, row: &Value) -> String {
     render_effect_template(&signed_template, row)
 }
 
-pub(crate) fn render_verbose_name(row: &Value) -> String {
+fn render_verbose_name(row: &Value) -> String {
     EffectLine {
         name: row["name"].as_str().unwrap_or(""),
         verbose_name_template: row["verbose_name_template"].as_str().unwrap_or(""),

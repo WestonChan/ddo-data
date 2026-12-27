@@ -602,6 +602,37 @@ impl CardCheck<'_> {
     fn check(&mut self, kind: SearchedKind, id: i64, record: &Value) {
         self.required.check(kind, id, record, &self.stored[&kind][&id]);
         let (text, sources) = self.names.text_with_sources(kind, id, record).unwrap();
+        let expected = match kind {
+            SearchedKind::Item => {
+                let ordered = ddo_model::search_words::Section::ALL
+                    .into_iter()
+                    .flat_map(|section| sources.iter().filter(move |source| source.section == section));
+                Some(serde_json::json!(ordered.map(|source| (&source.path, &source.text)).collect::<Vec<_>>()))
+            }
+            SearchedKind::Set => {
+                let tiers = record["tiers"].as_array().unwrap().iter().flat_map(|tier| {
+                    (0..tier["effects"].as_array().unwrap().len())
+                        .map(move |position| (&tier["equipped_count"], position))
+                });
+                Some(serde_json::json!(tiers.collect::<Vec<_>>()))
+            }
+            SearchedKind::Augment => Some(
+                serde_json::json!({"kind":"augment","name":record["name"],"slug":record["slug"],"min_level":record["min_level"]}),
+            ),
+            SearchedKind::SocketOption => Some(
+                serde_json::json!({"kind":"option","name":record["name"],"option_set_slug":record["option_set"]["slug"],"position":record["position"],"min_level":record["min_level"]}),
+            ),
+            _ => None,
+        };
+        if let Some(expected) = expected {
+            let stored: String = self
+                .db
+                .prepare_cached("SELECT text FROM search_sources WHERE owner_kind=?1 AND owner_id=?2")
+                .unwrap()
+                .query_row((kind.table_name(), id), |row| row.get(0))
+                .unwrap();
+            assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), expected, "{kind:?} {id}");
+        }
         for section in ddo_model::search_words::Section::ALL {
             let origins = sources.iter().filter(|source| source.section == section).collect::<Vec<_>>();
             assert_eq!(text.lines(section).count(), origins.len(), "{kind:?} {id} {section:?}");
@@ -654,8 +685,8 @@ impl CardCheck<'_> {
             let mut row = option.clone();
             row["slot"] = set["label"].clone();
             row["option_set"] = serde_json::json!({"name": set["name"], "slug":set["slug"]});
+            row["position"] = position.into();
             if let Some(example) = self.option_examples.remove(&(set["slug"].as_str().unwrap().to_owned(), position)) {
-                row["position"] = position.into();
                 row["matched"] = Value::Null;
                 assert_eq!(row, example);
             }

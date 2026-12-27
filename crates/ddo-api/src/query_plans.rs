@@ -90,11 +90,14 @@ pub(crate) struct ServedFixture {
 
 impl ServedFixture {
     pub(crate) fn build() -> Self {
+        Self::from_data(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data"))
+    }
+
+    pub(crate) fn from_data(data: &std::path::Path) -> Self {
         let files = tempfile::tempdir().unwrap();
         let path = files.path().join("fixture.db");
         let mut db = Connection::open(&path).unwrap();
-        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
-        ddo_etl::tree::build_from_data(&fixtures, &mut db).unwrap();
+        ddo_etl::tree::build_from_data(data, &mut db).unwrap();
         let state = crate::AppState::open(&path).unwrap();
         Self { db, state, _files: files }
     }
@@ -253,8 +256,8 @@ async fn no_bonus_or_set_filter_tests_each_item_against_effects_or_slot_types() 
     }
 }
 
-fn typed_texts() -> [String; 3] {
-    ["e".into(), ('a'..='t').map(|letter| format!("{letter} ")).collect(), "e".repeat(5_000)]
+fn typed_texts() -> [String; 4] {
+    ["e".into(), "zzz".into(), ('a'..='t').map(|letter| format!("{letter} ")).collect(), "e".repeat(5_000)]
 }
 
 #[tokio::test]
@@ -294,6 +297,7 @@ async fn each_card_search_reads_the_stored_texts_once_whatever_is_typed() {
                 );
             }
             if route == "/v1/items" {
+                assert_eq!(reads.iter().filter(|relations| relations.contains("search_sources")).count(), 1);
                 item_statements.insert(statements.len());
             }
         }
@@ -451,6 +455,16 @@ async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
             };
             let base = measure(&fixture).await;
             let grown = measure(&grown_fixture).await;
+            for (served, queries) in [(&fixture, &base), (&grown_fixture, &grown)] {
+                let projections = queries.keys().filter(|sql| sql.contains("search_sources")).collect::<Vec<_>>();
+                let [projection] = projections.as_slice() else { panic!("{path}: {projections:?}") };
+                let plan = QueryPlan::of(&served.db, projection, ["{}"]);
+                assert!(
+                    plan.steps.values().any(|step| step.detail.starts_with("SEARCH ")
+                        && step.detail.contains("owner_kind=? AND owner_id=?")),
+                    "{projection}"
+                );
+            }
             let mut check = |statement: &str, before: i64, after: i64| {
                 if after > before * GROWTH {
                     let shown_path = path.chars().take(100).collect::<String>();

@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(in crate::routes::v1) enum ChoiceKind {
     Augment,
     Option,
@@ -383,7 +383,7 @@ pub(super) fn matching_words(
             let option = path.kind == ChoiceKind::Option;
             format!(
                 "SELECT socket.slot_id,socket.option_set_id,socket.kind,{option},{}
-             FROM sockets socket {} WHERE ?1 AND socket.kind='{}'",
+             FROM sockets socket {} WHERE socket.kind='{}'",
                 path.id_column,
                 path.joins,
                 kind.as_str()
@@ -396,11 +396,11 @@ pub(super) fn matching_words(
               sockets AS MATERIALIZED (
                   SELECT a.slot_id,a.option_set_id,k.kind FROM addresses a JOIN slot_type_kinds k USING(slot_id)
               )
-         {paths}"
+         {paths} LIMIT ?1"
     ))?;
     let mut by_address = BTreeMap::<SlotAddress, AddressWords>::new();
     let has_choices = related.contains_key(&SearchedKind::Augment) || related.contains_key(&SearchedKind::SocketOption);
-    let mut rows = statement.query([has_choices])?;
+    let mut rows = statement.query([if has_choices { -1 } else { 0 }])?;
     while let Some(row) = rows.next()? {
         let kind = if row.get::<_, bool>(3)? { SearchedKind::SocketOption } else { SearchedKind::Augment };
         let id = row.get::<_, i64>(4)?;
@@ -447,7 +447,12 @@ pub(super) fn matching_words(
 }
 
 impl SearchSlots {
-    pub(super) fn page(&self, db: &Connection, ids: &[i64]) -> Result<MatchingSockets, ApiError> {
+    pub(super) fn page(
+        &self,
+        db: &Connection,
+        ids: &[i64],
+        sets: BTreeSet<i64>,
+    ) -> Result<(crate::searched_text::sources::Sources, MatchingSockets), ApiError> {
         let mut addresses = BTreeSet::new();
         for id in ids {
             if let Some(slots) = self.by_item.get(id) {
@@ -460,16 +465,16 @@ impl SearchSlots {
                 choices.for_kind_mut(kind).insert(id);
             }
         }
-        let mut statement = db.prepare_cached(
-            "SELECT 0,a.id,a.min_level,a.name,a.slug,NULL FROM augments a WHERE a.id IN (SELECT value FROM json_each(?1))
-             UNION ALL SELECT 1,o.id,o.min_level,o.name,s.slug,o.option_order FROM socket_options o
-             JOIN socket_option_sets s ON s.id=o.set_id WHERE o.id IN (SELECT value FROM json_each(?2))")?;
-        let mut rows = statement.query([json!(choices.augments).to_string(), json!(choices.options).to_string()])?;
-        let mut identities = BTreeMap::new();
-        while let Some(row) = rows.next()? {
-            let kind = if row.get::<_, bool>(0)? { ChoiceKind::Option } else { ChoiceKind::Augment };
-            identities.insert((kind, row.get::<_, i64>(1)?), RankedChoice::from_row(kind, row, 1)?);
-        }
+        let mut sources =
+            crate::searched_text::sources::Sources::read(db, ids, sets, choices.augments, choices.options)?;
+        let identities = sources
+            .choices
+            .drain()
+            .map(|((owner, id), identity)| {
+                let kind = if owner == SearchedKind::Augment { ChoiceKind::Augment } else { ChoiceKind::Option };
+                ((kind, id), RankedChoice { kind, id, identity: identity.into(), words: 0 })
+            })
+            .collect::<HashMap<_, _>>();
         let mut matches = BTreeMap::new();
         for address in addresses {
             let words = &self.by_address[&address];
@@ -479,10 +484,8 @@ impl SearchSlots {
                 choice
             });
             let mut hits = AddressMatches::of(words.kind, choices.next().unwrap());
-            for choice in choices {
-                hits.add(choice);
-            }
-            hits.sort_choices();
+            hits.choices.extend(choices);
+            hits.first_to_front();
             matches.insert(address, hits);
         }
         let (keys, addresses): (Vec<_>, Vec<_>) = matches.into_iter().unzip();
@@ -493,7 +496,7 @@ impl SearchSlots {
             }
         }
         sockets.sort_by_key(|socket| socket.item_id);
-        Ok(MatchingSockets { addresses, sockets })
+        Ok((sources, MatchingSockets { addresses, sockets }))
     }
 }
 
@@ -501,7 +504,7 @@ impl SearchSlots {
 struct RankedChoice {
     kind: ChoiceKind,
     id: i64,
-    identity: Value,
+    identity: std::rc::Rc<Value>,
     words: u32,
 }
 
@@ -515,7 +518,7 @@ impl RankedChoice {
                 json!({"kind":"option","option_set_slug":slug,"position":row.get::<_,i64>(start+4)?,"name":name,"min_level":level})
             }
         };
-        Ok(Self { kind, id: row.get(start)?, identity, words: 0 })
+        Ok(Self { kind, id: row.get(start)?, identity: identity.into(), words: 0 })
     }
 
     fn precedes(&self, other: &Self) -> bool {
@@ -523,7 +526,7 @@ impl RankedChoice {
     }
 
     fn as_json(&self, matches: Option<&ChoiceMatches>) -> Value {
-        let mut choice = self.identity.clone();
+        let mut choice = (*self.identity).clone();
         choice.as_object_mut().unwrap().remove("min_level");
         if let Some(matches) = matches {
             choice["matched"] = matches.for_kind(self.kind)[&self.id].as_json();
@@ -551,8 +554,15 @@ impl AddressMatches {
         }
     }
 
-    fn sort_choices(&mut self) {
-        self.choices.sort_by(|a, b| crate::query::compare_ordered_fields(&a.identity, &b.identity, CHOICE_ORDER));
+    fn first_to_front(&mut self) {
+        let first = self
+            .choices
+            .iter()
+            .enumerate()
+            .min_by(|(_, a), (_, b)| crate::query::compare_ordered_fields(&a.identity, &b.identity, CHOICE_ORDER))
+            .unwrap()
+            .0;
+        self.choices.swap(0, first);
     }
 }
 
@@ -605,7 +615,7 @@ fn matches_by_address(
         }
     }
     for hits in by_address.values_mut() {
-        hits.sort_choices();
+        hits.first_to_front();
     }
     Ok(by_address)
 }
@@ -616,6 +626,7 @@ struct ItemSocket {
     address_index: usize,
 }
 
+#[derive(Default)]
 pub(super) struct MatchingSockets {
     addresses: Vec<AddressMatches>,
     sockets: Vec<ItemSocket>,
@@ -667,7 +678,14 @@ impl MatchingSockets {
     ) -> Option<super::search_evidence::Source> {
         let mut best = None;
         for (order, address) in self.slots(item_id) {
-            let Some(choice) = address.choices.iter().find(|choice| accepts(choice)) else { continue };
+            let Some(choice) = address
+                .choices
+                .iter()
+                .filter(|choice| accepts(choice))
+                .min_by(|a, b| crate::query::compare_ordered_fields(&a.identity, &b.identity, CHOICE_ORDER))
+            else {
+                continue;
+            };
             let kind = address.slot_kind;
             if best.is_none_or(|(prior, _, other)| {
                 slot_rank(kind) < slot_rank(prior) || (slot_rank(kind) == slot_rank(prior) && choice.precedes(other))
@@ -792,12 +810,27 @@ mod tests {
         assert_reachable_slots_agree(&fixture_with_a_foreign_option_grant());
     }
 
-    #[test]
-    fn reachable_slot_types_agree_with_choice_paths_for_every_authored_item() {
-        let mut db = Connection::open_in_memory().unwrap();
+    #[tokio::test]
+    async fn reachable_slot_types_agree_with_choice_paths_for_every_authored_item() {
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
-        ddo_etl::tree::build_from_data(&data, &mut db).unwrap();
-        assert_reachable_slots_agree(&db);
+        let authored = crate::query_plans::ServedFixture::from_data(&data);
+        assert_reachable_slots_agree(&authored.db);
+        assert_search_choices(
+            &authored,
+            &[
+                "constitution",
+                "ring wisdom",
+                "fortification",
+                "29",
+                "e",
+                "temple of elemental evil",
+                "a b c d e f g h i j k l m n o p q r s t",
+                "zzz",
+                "wisdom fortification",
+            ],
+            &[("limit", "200")],
+        )
+        .await;
     }
 
     fn assert_reachable_slots_agree(db: &Connection) {
@@ -991,6 +1024,104 @@ mod tests {
         JOIN effects target ON target.id=granted.stat_id WHERE target.name=?1)";
 
     #[tokio::test]
+    async fn search_counts_each_matching_choice_once_and_explains_with_a_compatible_choice() {
+        let fixture = crate::query_plans::ServedFixture::build();
+        assert_search_choices(
+            &fixture,
+            &["e", "constitution", "amplification", "accuracy", "wisdom", "cold spell"],
+            &[("include_legacy", "true"), ("limit", "10000")],
+        )
+        .await;
+    }
+
+    async fn assert_search_choices(
+        fixture: &crate::query_plans::ServedFixture,
+        texts: &[&str],
+        parameters: &[(&str, &str)],
+    ) {
+        let (db, router) = (&fixture.db, fixture.router());
+        let paths = every_choice_by_slot(db);
+        let details = BTreeMap::from(
+            [ChoiceKind::Augment, ChoiceKind::Option].map(|kind| (kind, choice_details_by_id(db, kind))),
+        );
+        let mut explained = false;
+        for &typed in texts {
+            let search = ddo_model::search_words::TypedSearch::from_text(typed).unwrap();
+            let mut bits = BTreeMap::new();
+            for (kind, owner) in
+                [(ChoiceKind::Augment, SearchedKind::Augment), (ChoiceKind::Option, SearchedKind::SocketOption)]
+            {
+                let mut stmt = db.prepare("SELECT owner_id,text FROM search_texts WHERE owner_kind=?1").unwrap();
+                let mut rows = stmt.query([owner.table_name()]).unwrap();
+                while let Some(row) = rows.next().unwrap() {
+                    bits.insert(
+                        (kind, row.get::<_, i64>(0).unwrap()),
+                        search.given_word_bits(row.get_ref(1).unwrap().as_str().unwrap()),
+                    );
+                }
+            }
+            let path = crate::query_plans::item_list_path(&[&[("q", typed)][..], parameters].concat());
+            let page = crate::request_paths::json_response(&router, &path).await.unwrap();
+            for item in page["items"].as_array().unwrap() {
+                let id = item["id"].as_i64().unwrap();
+                let matched = &item["matched"];
+                let mut needed = 0u32;
+                for reason in matched["reasons"].as_array().unwrap() {
+                    if reason["source"]["kind"] == "choice" {
+                        for word in reason["words"].as_array().unwrap() {
+                            needed |= 1 << search.distinct_words().iter().position(|w| word == w).unwrap();
+                        }
+                    }
+                }
+                let mut eligible = Vec::new();
+                for kind in SlotTypeKind::ALL {
+                    let mut expected = Vec::new();
+                    for (&order, allowed) in paths.get(&(id, kind)).into_iter().flatten() {
+                        let mut choices = Vec::new();
+                        for key in allowed {
+                            if bits[key] == 0 {
+                                continue;
+                            }
+                            let choice = &details[&key.0][&key.1];
+                            choices.push(choice);
+                            if needed != 0 && bits[key] & needed == needed {
+                                eligible.push((
+                                    kind == SlotTypeKind::AugmentSocket,
+                                    &choice.rank,
+                                    order,
+                                    kind,
+                                    &choice.served,
+                                ));
+                            }
+                        }
+                        if let Some(first) = choices.iter().min_by_key(|c| &c.rank) {
+                            expected.push(json!({"sort_order":order,"count":choices.len(),"first":first.served}));
+                        }
+                    }
+                    assert_eq!(matched["search"][slot_collection_key(kind)], json!(expected), "{typed} {id}");
+                }
+                if needed != 0 {
+                    let (_, _, order, kind, choice) = eligible
+                        .into_iter()
+                        .min_by_key(|(augment, rank, order, ..)| (*augment, *rank, *order))
+                        .unwrap();
+                    let source = json!({"kind":"choice","slot":kind.as_str(),"sort_order":order,"choice":choice});
+                    let choices = matched["reasons"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .filter(|r| r["source"]["kind"] == "choice")
+                        .map(|r| &r["source"])
+                        .collect::<Vec<_>>();
+                    assert_eq!(choices, [&source], "{typed} {id}");
+                    explained = true;
+                }
+            }
+        }
+        assert!(explained);
+    }
+
+    #[tokio::test]
     async fn each_kind_matches_the_list_and_counts_distinct_choices_for_every_fixture_item() {
         let fixture = crate::query_plans::ServedFixture::build();
         let (db, router) = (&fixture.db, fixture.router());
@@ -1093,9 +1224,25 @@ mod tests {
                             for (collection, slots) in expected.as_object().unwrap() {
                                 assert_eq!(&evidence[collection], slots, "{collection} of {context}");
                             }
-                            for (source, rows) in evidence.as_object().unwrap() {
-                                if !rows.as_array().unwrap().is_empty() {
-                                    listed_sources.insert(source.clone());
+                            assert_eq!(evidence["reasons"].as_array().unwrap().len(), 1, "{context}");
+                            let reason = &evidence["reasons"][0];
+                            assert_eq!(reason["filters"], json!([{"filter":key,"value":name}]), "{context}");
+                            assert_eq!(reason["words"], json!([]));
+                            let source = &reason["source"];
+                            if let Some(position) = effects.first() {
+                                assert_eq!(source, &json!({"kind":"effect","position":position}), "{context}");
+                            } else if !sets.is_empty() || !tiers.is_empty() {
+                                let slug = source["slug"].as_str().unwrap();
+                                assert!(sets.contains(slug) || tiers.contains(slug), "{context}");
+                            } else {
+                                assert_eq!(source["kind"], "choice");
+                                let crafting =
+                                    expected["crafting_slots"] != json!([]) || expected["random_effects"] != json!([]);
+                                assert_eq!(source["slot"] == "augment_socket", !crafting);
+                            }
+                            for source in super::super::matching::FILTER_COLLECTIONS {
+                                if !evidence[source].as_array().unwrap().is_empty() {
+                                    listed_sources.insert(source);
                                 }
                             }
                         }

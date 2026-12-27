@@ -15,31 +15,17 @@ pub struct LineSource {
 
 pub struct SearchNames {
     lines: SearchLineCache,
-    effects: Option<BTreeMap<i64, Vec<String>>>,
+    effects: BTreeMap<i64, Vec<String>>,
     packs: BTreeMap<i64, Vec<String>>,
 }
 
 impl SearchNames {
     pub fn new(db: &Connection) -> Result<Self> {
-        Self::with_packs(db, Some(crate::effect_names::expanded_effect_names(db)?), None)
-    }
-
-    pub(crate) fn for_items(db: &Connection, ids: &[i64]) -> Result<Self> {
-        Self::with_packs(db, None, Some(ids))
-    }
-
-    fn with_packs(db: &Connection, effects: Option<BTreeMap<i64, Vec<String>>>, ids: Option<&[i64]>) -> Result<Self> {
-        let selected = if ids.is_some() {
-            "loot.item_id IN (SELECT value FROM json_each(?1))"
-        } else {
-            "loot.item_id IS NOT NULL"
-        };
+        let effects = crate::effect_names::expanded_effect_names(db)?;
         let mut packs = BTreeMap::<i64, Vec<String>>::new();
-        let mut statement = db.prepare_cached(&format!(
-            "SELECT DISTINCT loot.item_id, pack.name FROM loot_adventure_packs loot
-            JOIN adventure_packs pack ON pack.id=loot.pack_id WHERE {selected} ORDER BY loot.item_id,pack.name"
-        ))?;
-        let mut rows = statement.query(rusqlite::params_from_iter(ids.map(serde_json::to_string).transpose()?))?;
+        let mut statement=db.prepare("SELECT DISTINCT loot.item_id, pack.name FROM loot_adventure_packs loot
+            JOIN adventure_packs pack ON pack.id=loot.pack_id WHERE loot.item_id IS NOT NULL ORDER BY loot.item_id,pack.name")?;
+        let mut rows = statement.query([])?;
         while let Some(row) = rows.next()? {
             packs.entry(row.get(0)?).or_default().push(row.get(1)?);
         }
@@ -79,7 +65,7 @@ impl SearchNames {
         };
         let mut card = Card {
             lines: &mut self.lines,
-            effects: self.effects.as_ref(),
+            effects: &self.effects,
             text: SearchableText::of_name(name),
             enchantment: None,
             has_sources: record["sources"].as_array().is_some_and(|rows| !rows.is_empty()),
@@ -100,7 +86,7 @@ impl SearchNames {
 
 struct Card<'a> {
     lines: &'a mut SearchLineCache,
-    effects: Option<&'a BTreeMap<i64, Vec<String>>>,
+    effects: &'a BTreeMap<i64, Vec<String>>,
     text: SearchableText<'static>,
     enchantment: Option<String>,
     has_sources: bool,
@@ -148,9 +134,6 @@ impl Card<'_> {
             return Ok(());
         }
         if let Some(children) = rule.children() {
-            if self.effects.is_none() && rule.omission().is_some() {
-                return Ok(());
-            }
             if !omitted && matches!(rule, Rule::Member(_, _)) && !field["name"].is_null() {
                 self.add(
                     Section::Members,
@@ -180,8 +163,8 @@ impl Card<'_> {
                 }
                 Rule::EffectNames => {
                     let id = field.as_i64().with_context(|| format!("expected effect id at {}", self.path))?;
-                    let Some(effects) = self.effects else { return Ok(()) };
-                    let names = effects.get(&id).with_context(|| format!("unknown effect {id} at {}", self.path))?;
+                    let names =
+                        self.effects.get(&id).with_context(|| format!("unknown effect {id} at {}", self.path))?;
                     for name in names {
                         self.add(Section::Gives, name);
                     }

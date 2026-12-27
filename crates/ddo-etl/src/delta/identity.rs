@@ -211,7 +211,9 @@ impl IdentityIndex {
         if table == "entity_identity" && column == "entity_id" {
             fields.get("kind").and_then(sql_text).context("identity row has no kind")?;
         }
-        if (table == "search_texts" || OWNER_ANNOTATION_TABLES.contains(&table)) && column == "owner_id" {
+        if (matches!(table, "search_texts" | "search_sources") || OWNER_ANNOTATION_TABLES.contains(&table))
+            && column == "owner_id"
+        {
             fields.get("owner_kind").and_then(sql_text).context("row has no owner kind")?;
         }
         if column == "id" && self.rows.contains_key(&(table.to_string(), *id)) {
@@ -234,7 +236,9 @@ impl IdentityIndex {
         if table == "entity_identity" && column == "entity_id" {
             return fields.get("kind").and_then(sql_text).map(str::to_string);
         }
-        if (table == "search_texts" || OWNER_ANNOTATION_TABLES.contains(&table)) && column == "owner_id" {
+        if (matches!(table, "search_texts" | "search_sources") || OWNER_ANNOTATION_TABLES.contains(&table))
+            && column == "owner_id"
+        {
             return fields.get("owner_kind").and_then(sql_text).map(str::to_string);
         }
         self.foreign_keys.get(&(table.to_string(), column.to_string())).cloned().or_else(|| {

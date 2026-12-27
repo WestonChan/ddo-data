@@ -4,7 +4,10 @@ use super::{
     slot_choices::{self, MatchingSockets, SearchSlots},
     slot_collection_key,
 };
-use crate::{error::ApiError, SearchNames};
+use crate::{
+    error::ApiError,
+    searched_text::sources::{ItemLines, Sources},
+};
 use anyhow::{ensure, Context};
 use ddo_model::enums::{SearchedKind, SlotTypeKind};
 use ddo_model::search_words::{MatchRank, SearchableText, Section, TypedSearch};
@@ -78,36 +81,26 @@ impl<'a> ItemSearch<'a> {
                 }
             }
         }
-        let mut statement = db.prepare_cached(
-            "SELECT t.set_id,t.equipped_count FROM set_bonus_tiers t JOIN set_bonus_tier_effects e ON e.tier_id=t.id
-             WHERE t.set_id IN (SELECT value FROM json_each(?1)) ORDER BY t.set_id,t.equipped_count,e.sort_order",
-        )?;
-        let mut rows = statement.query([json!(set_ids).to_string()])?;
-        let mut tiers_by_set = BTreeMap::<i64, Vec<i64>>::new();
-        while let Some(row) = rows.next()? {
-            tiers_by_set.entry(row.get(0)?).or_default().push(row.get(1)?);
-        }
+        let (sources, slots) = self.slots.page(db, ids, set_ids)?;
         let mut matches = BTreeMap::new();
-        for (id, tiers) in tiers_by_set {
+        for (&id, tiers) in &sources.sets {
             let card = self.texts.card(SearchedKind::Set, id).context("missing set search text")?;
             let mut hits = BTreeMap::<i64, Vec<usize>>::new();
-            let mut positions = BTreeMap::<i64, usize>::new();
+
             if tiers.len() != card.lines(Section::Gives).count() {
                 return Err(anyhow::anyhow!("wrong tier line count for set {id}").into());
             }
-            for (tier, line) in tiers.into_iter().zip(card.lines(Section::Gives)) {
-                let position = positions.entry(tier).or_default();
+            for (&(tier, position), line) in tiers.iter().zip(card.lines(Section::Gives)) {
                 if self.typed.word_bits(line) != 0 {
-                    hits.entry(tier).or_default().push(*position);
+                    hits.entry(tier).or_default().push(position);
                 }
-                *position += 1;
             }
             matches.insert(id, hits);
         }
-        Ok(Page { names: SearchNames::for_items(db, ids)?, slots: self.slots.page(db, ids)?, tiers: matches })
+        Ok(Page { lines: sources.items, slots, tiers: matches })
     }
 
-    fn evidence(&self, id: i64, item: &Value, page: &mut Page, reasons: &mut Reasons) -> anyhow::Result<Value> {
+    fn evidence(&self, id: i64, item: &Value, page: &Page, reasons: &mut Reasons) -> anyhow::Result<Value> {
         let words = self.typed.distinct_words();
         let needed = self.missing.get(&id).copied().unwrap_or_default();
         let mut related = None;
@@ -140,7 +133,7 @@ impl<'a> ItemSearch<'a> {
         let mut fields = Vec::new();
         let mut winners = vec![None; words.len()];
         if let Some(card) = self.texts.card(SearchedKind::Item, id) {
-            let (_, sources) = page.names.text_with_sources(SearchedKind::Item, id, item)?;
+            let mut origins = page.lines[&id].iter();
             let hits = words.iter().map(|word| card.ranked_word(word).map(|hit| hit.line())).collect::<Vec<_>>();
             for (index, hit) in hits.iter().enumerate() {
                 if *hit == Some(None) {
@@ -151,27 +144,27 @@ impl<'a> ItemSearch<'a> {
                 }
             }
             for section in Section::ALL {
-                let mut origins = sources.iter().filter(|source| source.section == section);
                 for (line_index, line) in card.lines(section).enumerate() {
-                    let origin = origins.next().with_context(|| format!("missing {section:?} source on item {id}"))?;
+                    let (path, text) =
+                        origins.next().with_context(|| format!("missing {section:?} source on item {id}"))?;
                     if self.typed.word_bits(line) == 0 {
                         continue;
                     }
-                    let path = &origin.path;
+
                     let source = if let Some(suffix) = path.strip_prefix("/effects/") {
                         let position = suffix.split('/').next().unwrap().parse::<usize>()?;
                         effects.insert(position);
                         if suffix.contains('/') {
                             fields.push(path.clone());
-                            Source::field(path, &origin.text)
+                            Source::field(path, text)
                         } else {
-                            Source::effect(item, position)
+                            Source::effect(text, position)
                         }
                     } else if let Some(suffix) = path.strip_prefix("/sets/") {
                         Source::set(&item["sets"][suffix.split('/').next().unwrap().parse::<usize>()?])
                     } else {
                         fields.push(path.clone());
-                        Source::field(path, &origin.text)
+                        Source::field(path, text)
                     };
                     for (index, hit) in hits.iter().enumerate() {
                         if *hit == Some(Some((section, line_index))) {
@@ -179,8 +172,8 @@ impl<'a> ItemSearch<'a> {
                         }
                     }
                 }
-                ensure!(origins.next().is_none(), "extra {section:?} source on item {id}");
             }
+            ensure!(origins.next().is_none(), "extra source on item {id}");
         }
         for (index, (word, winner)) in words.iter().zip(winners).enumerate() {
             let source = if needed & (1 << index) != 0 { related.clone() } else { winner };
@@ -195,7 +188,7 @@ impl<'a> ItemSearch<'a> {
 }
 
 struct Page {
-    names: SearchNames,
+    lines: HashMap<i64, ItemLines>,
     slots: MatchingSockets,
     tiers: BTreeMap<i64, BTreeMap<i64, Vec<usize>>>,
 }
@@ -210,11 +203,8 @@ impl Source {
     fn field(path: &str, text: &str) -> Self {
         Self { identity: json!({"kind":"field","path":path}), text: text.to_owned() }
     }
-    pub(super) fn effect(item: &Value, position: usize) -> Self {
-        Self {
-            identity: json!({"kind":"effect","position":position}),
-            text: item["effects"][position]["verbose_name"].as_str().unwrap().to_owned(),
-        }
+    pub(super) fn effect(text: &str, position: usize) -> Self {
+        Self { identity: json!({"kind":"effect","position":position}), text: text.to_owned() }
     }
     pub(super) fn set(set: &Value) -> Self {
         Self {
@@ -238,7 +228,9 @@ impl Reasons {
         let same_source = |reason: &Value| {
             let other = &reason["source"];
             if source.identity["kind"] == "choice" {
-                other["choice"] == source.identity["choice"]
+                ["kind", "slug", "option_set_slug", "position"]
+                    .iter()
+                    .all(|key| other["choice"][*key] == source.identity["choice"][*key])
             } else {
                 other == &source.identity
             }
@@ -278,19 +270,26 @@ pub(super) fn attach(
     let items = if full {
         ids.iter().copied().zip(rows.iter().cloned()).collect()
     } else {
-        records::reason_records(db, &ids, search.is_some())?
+        let mut items = rows.iter().map(|item| (item["id"].as_i64().unwrap(), json!({"name":item["name"]}))).collect();
+        records::attach_sets(db, &ids, &mut items)?;
+        items
     };
-    let mut page = search.as_ref().map(|query| query.page(db, &ids, &items)).transpose()?;
+    let page = if let Some(query) = &search {
+        query.page(db, &ids, &items)?
+    } else {
+        let sources = Sources::read(db, &ids, BTreeSet::new(), BTreeSet::new(), BTreeSet::new())?;
+        Page { lines: sources.items, slots: MatchingSockets::default(), tiers: BTreeMap::new() }
+    };
     for row in rows {
         let id = row["id"].as_i64().unwrap();
         let item = &items[&id];
         let mut reasons = Reasons::default();
         let mut matched = filters.evidence(id);
-        matched["search"] = match (&search, &mut page) {
-            (Some(query), Some(page)) => query.evidence(id, item, page, &mut reasons)?,
+        matched["search"] = match &search {
+            Some(query) => query.evidence(id, item, &page, &mut reasons)?,
             _ => Value::Null,
         };
-        filters.add_reasons(id, item, &mut reasons);
+        filters.add_reasons(id, item, &page.lines[&id], &mut reasons);
         matched["reasons"] = Value::Array(reasons.0);
         row["matched"] = matched;
     }
