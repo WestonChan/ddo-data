@@ -1136,6 +1136,8 @@ fn character_wide_effect_types_resolve_to_their_stats() {
         ("MetamagicCostEmbolden", "Embolden Cost Reduction", Magical),
         ("SongDuration", "Song Duration", Other),
         ("SongACBonus", "Song Armor Class", Other),
+        ("SongAttackBonus", "Song Attack", Other),
+        ("SongDamageBonus", "Song Damage", Other),
         ("SongDodgeBonus", "Song Dodge", Other),
         ("SongSaveBonus", "Song Saving Throws", Other),
         ("SongSkillBonus", "Song Skills", Other),
