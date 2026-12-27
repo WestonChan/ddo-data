@@ -70,7 +70,7 @@ fn a_choice_of_each_kind_gives_its_tooltip_lines_in_order() {
         ("aspect-of-tar", &[("Legendary Ooze (Dinosaur Bone)", None, None)]),
         ("horn--relentless-fury", &[("Relentless Fury", None, None)]),
         ("sovereign-rune-of-earth", &[("Earthgrab Guard", None, None)]),
-        ("sovereign-rune-of-crippling", &[("Crippling (Dragontouched Armor)", None, None)]),
+        ("sovereign-rune-of-crippling", &[("Crippling (Worn)", None, None)]),
         ("sovereign-rune-of-destruction", &[("Destruction", None, None)]),
         ("sovereign-rune-of-smiting", &[("Smiting Weapons", None, None)]),
         ("curse-of-major-prowess", &[("Attack and Damage", Some("Fortune"), Some(2))]),
@@ -582,6 +582,13 @@ fn an_enchantment_has_the_sentence_a_source_gives_it_or_none() {
         Some("Weapons and shields: +{1} %b1 bonus to attack and damage rolls. Armor and shields: +{1} %b1 bonus to Armor Class.")
     );
     assert_eq!(served_sentence("Insightful Tendon Slice"), None);
+    assert!(served_sentence("Relentless Fury").unwrap().contains("5% Enhancement damage bonus"));
+}
+
+#[test]
+fn tendon_slice_prints_its_duration_without_a_plus_sign() {
+    let choices = authored_choices();
+    assert_eq!(choice(&choices, "tendon-slice-4").lines[0].printed_line, "Tendon Slice 4");
 }
 
 #[test]
@@ -860,6 +867,14 @@ fn an_item_with_the_planar_searing_socket_has_the_line_itself_and_no_choice_of_t
 }
 
 #[test]
+fn the_chain_shirt_grants_the_same_crippling_as_the_sovereign_rune() {
+    let choices = authored_choices();
+    let rune = choice(&choices, "sovereign-rune-of-crippling");
+    let shirts = items_giving(&read_only_authored_database(), &rune.lines[0].effect_name);
+    assert!(shirts.contains(&("chain-shirt-of-crippling".to_string(), None)));
+}
+
+#[test]
 fn the_level_15_cloak_of_flames_has_the_fire_shield_its_tier_1_picture_prints() {
     let owners = items_giving(&read_only_authored_database(), "Fire Shield (Hot)");
     assert_eq!(owners.iter().filter(|(slug, _)| slug == "cloak-of-flames-level-15").count(), 1);
@@ -879,14 +894,12 @@ fn an_augment_widens_the_unconsciousness_range_by_a_positive_amount() {
 }
 
 #[test]
-fn a_systems_own_strength_prints_the_name_the_game_gives_it() {
+fn a_qualified_effect_prints_the_name_the_game_gives_it() {
     let effects: Vec<(String, Option<String>)> =
         rows(&read_only_authored_database(), "SELECT name, verbose_name_template FROM effects", [], |row| {
             Ok((row.get(0)?, row.get(1)?))
         });
-    for qualifier in
-        ["Legendary Green Steel", "Dinosaur Bone", "Dragontouched Armor", "Sealed in Fire", "Zhentarim Attuned"]
-    {
+    for qualifier in ["Legendary Green Steel", "Dinosaur Bone", "Worn", "Sealed in Fire", "Zhentarim Attuned"] {
         let suffix = format!(" ({qualifier})");
         let mut qualified = effects.iter().filter(|(name, _)| name.ends_with(&suffix)).peekable();
         assert!(qualified.peek().is_some(), "{qualifier}");

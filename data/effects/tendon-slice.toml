@@ -1,3 +1,11 @@
 name = "Tendon Slice"
 description_template = "On Hit: 6% chance to slow target's movement by 50% for {1} seconds."
-verbose_name_template = "Tendon Slice +{1}"
+verbose_name_template = "Tendon Slice {1}"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "verbose_name_template"
+upstream = "Tendon Slice +{1}"
+reason = 'The screenshot prints "Tendon Slice 11" without a plus sign.'
+url = "https://images.ddowiki.com/Legendary_Bottle_o%27_Rum.png"
+read = "2026-12-26"

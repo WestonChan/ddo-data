@@ -1,4 +1,4 @@
-name = "Crippling (Dragontouched Armor)"
+name = "Crippling (Worn)"
 description_template = "While wearing this item, any equipped melee weapon is infused with binding power so that when targets are critically hit their movement is slowed by half."
 verbose_name_template = "Crippling"
 

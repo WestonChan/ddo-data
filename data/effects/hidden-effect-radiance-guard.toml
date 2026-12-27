@@ -1,3 +1,8 @@
 name = "Hidden Effect - Radiance Guard"
 description_template = "This item is imbued with a brilliant, radiant power. When the wearer of this item is successfully attacked in melee, the attacker has a chance of being hit by 4d6 points of light damage and has a chance of being blinded."
 verbose_name_template = "Hidden Effect - Radiance Guard"
+
+[[citation]]
+url = "https://ddowiki.com/page/Radiance_Guard"
+read = "2026-12-26"
+note = 'The Epic Shard of Vollun page types "Hidden effect: Radiance Guard". Its screenshot https://images.ddowiki.com/Epic_Shard_of_Vollun.png prints no such line. The hidden effect is the same guard.'
