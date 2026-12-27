@@ -408,6 +408,39 @@ async fn a_stat_is_never_found_through_the_effects_that_grant_it() {
 }
 
 #[tokio::test]
+async fn only_one_slot_prioritizes_what_the_choice_gives() {
+    let router = app(fixture_state());
+    for (word, parameters, direct_first) in [
+        ("tem", &[][..], false),
+        ("tem", &[("slot", "red"), ("slot", "orange")], false),
+        ("tem", &[("slot", "red"), ("sort", "-name")], false),
+        ("tem", &[("slot", "red")], true),
+        ("tem", &[("slot", "red"), ("slot", "RED")], true),
+        ("tem e", &[("slot", "red")], true),
+        ("tem red", &[("slot", "red")], false),
+    ] {
+        let query = [&[("q", word)][..], parameters].concat();
+        let rows = ServedList::from_path(&router, "/v1/augments", &query).await.rows;
+        let position = |slug: &str| rows.iter().position(|row| row["slug"] == slug).unwrap();
+        assert_eq!(position("perfect-silence") < position("ruby-of-acid-blast"), direct_first, "{query:?}");
+    }
+
+    let set = "crafting-variant-prismatic-cloak-grey-level-27";
+    for (parameters, expected) in [
+        (&[][..], [4, 0, 1]),
+        (&[("option_set", set), ("sort", "name")], [0, 1, 2]),
+        (&[("slot", "crafting: variant")], [4, 9, 13]),
+        (&[("option_set", set)], [4, 9, 13]),
+        (&[("option_set", set), ("option_set", set)], [4, 9, 13]),
+    ] {
+        let query = [&[("q", "le")][..], parameters].concat();
+        let rows = ServedList::from_path(&router, "/v1/random-effects", &query).await.rows;
+        let first = rows.iter().take(3).map(|row| row["position"].as_i64().unwrap()).collect::<Vec<_>>();
+        assert_eq!(first, expected, "{query:?}");
+    }
+}
+
+#[tokio::test]
 async fn choice_search_finds_every_row_granting_a_stat() {
     let router = app(fixture_state());
     let mut missing = Vec::new();
@@ -480,18 +513,13 @@ async fn recipe_inputs_find_the_system_and_the_upgrade_but_do_not_travel_through
 
 #[tokio::test]
 async fn only_the_trees_own_version_ranks_as_a_figure() {
-    use ddo_model::search_words::WordStrength;
+    use ddo_model::search_words::Section;
     let trees = ServedList::from_path(&authored_router(), "/v1/enhancement-trees", &[]).await;
     let db = Connection::open(authored_db_path()).unwrap();
     let texts = stored_texts(&db, SearchedKind::EnhancementTree);
     for tree in trees.rows {
         let card = SearchableText::from_stored(&texts[&tree["id"].as_i64().unwrap()]).unwrap();
-        for typed in ["cooldown seconds", "duration seconds", "1"] {
-            let rank = TypedSearch::from_text(typed).unwrap().rank(&card);
-            if matches!(rank, Some(MatchRank::Own { weakest: WordStrength::Figure, .. })) {
-                assert!(tree["version"].to_string().starts_with(typed), "{} ranked by {typed}", tree["name"]);
-            }
-        }
+        assert_eq!(card.lines(Section::Figures).collect::<Vec<_>>(), [tree["version"].to_string()], "{}", tree["name"]);
     }
 }
 
@@ -598,10 +626,69 @@ struct CardCheck<'a> {
     unseen: BTreeSet<(SearchedKind, i64)>,
 }
 
+fn printed_loot(source: &Value) -> Option<&'static str> {
+    match (source["kind"].as_str().unwrap(), source["loot_type"].as_str()) {
+        ("quest", Some("raid")) => Some("Raid"),
+        ("quest", Some("reward")) => Some("End reward"),
+        ("quest_chain", _) => Some("Chain end reward"),
+        ("saga", _) => Some("Saga reward"),
+        ("adventure_pack", _) => Some("Anywhere in the pack"),
+        ("crafting_system", _) => Some("Crafted at"),
+        ("challenge", _) => Some("Challenge rewards"),
+        ("vendor", _) => Some("Sold by"),
+        ("event", _) => Some("Event reward"),
+        ("quest", Some("chest")) | ("starter", _) => None,
+        _ => panic!("unexpected source {source}"),
+    }
+}
+
 impl CardCheck<'_> {
     fn check(&mut self, kind: SearchedKind, id: i64, record: &Value) {
         self.required.check(kind, id, record, &self.stored[&kind][&id]);
         let (text, sources) = self.names.text_with_sources(kind, id, record).unwrap();
+        if matches!(kind, SearchedKind::Item | SearchedKind::Augment) {
+            let paths = sources.iter().map(|source| source.path.as_str()).collect::<BTreeSet<_>>();
+            for (i, source) in record["sources"].as_array().into_iter().flatten().enumerate() {
+                assert_eq!(
+                    source.get("loot_label"),
+                    Some(&serde_json::json!(printed_loot(source))),
+                    "{kind:?} {id} {source}"
+                );
+                assert!(!paths.contains(format!("/sources/{i}/loot_type").as_str()));
+                let path = format!("/sources/{i}/loot_label");
+                let printed =
+                    sources.iter().filter(|line| line.path == path).map(|line| line.text.as_str()).collect::<Vec<_>>();
+                assert_eq!(printed, printed_loot(source).as_slice(), "{kind:?} {id} {path}");
+                for (j, _) in source["recipes"].as_array().into_iter().flatten().enumerate() {
+                    for field in ["recipe_group", "option"] {
+                        let path = format!("/sources/{i}/recipes/{j}/{field}");
+                        assert!(!paths.contains(path.as_str()), "{kind:?} {id} {path}");
+                    }
+                }
+            }
+            for (i, slot) in record["crafting_slots"].as_array().into_iter().flatten().enumerate() {
+                let named = slot["name"].as_str().is_some_and(|s| !s.is_empty());
+                for (key, shown) in [("label", !named), ("name", named)] {
+                    let path = format!("/crafting_slots/{i}/{key}");
+                    assert_eq!(paths.contains(path.as_str()), shown, "{id} {path}");
+                }
+            }
+            let shield = record["armor"].is_object()
+                && (record["category"] == "Shield" || !record["armor"]["shield_bonus"].is_null());
+            let weapon = &record["weapon"];
+            if weapon.is_object() {
+                for key in ["handedness", "damage", "critical"] {
+                    let path = format!("/weapon/{key}");
+                    assert_eq!(paths.contains(path.as_str()), !shield && !weapon[key].is_null(), "{id} {path}");
+                }
+                for key in ["attack_abilities", "damage_abilities"] {
+                    for i in 0..weapon[key].as_array().unwrap().len() {
+                        let path = format!("/weapon/{key}/{i}");
+                        assert_eq!(paths.contains(path.as_str()), !shield, "{id} {path}");
+                    }
+                }
+            }
+        }
         let expected = match kind {
             SearchedKind::Item => {
                 let ordered = ddo_model::search_words::Section::ALL
@@ -666,14 +753,14 @@ impl CardCheck<'_> {
                 } else {
                     let field = record.pointer(&source.path).unwrap_or_else(|| panic!("{kind:?} {id} {}", source.path));
                     assert!(!field.is_null(), "{kind:?} {id} {}", source.path);
-                    if kind == SearchedKind::Item {
+                    if section == ddo_model::search_words::Section::Figures {
+                        let value = field.as_str().map_or_else(|| field.to_string(), str::to_owned);
+                        assert_eq!(source.text, value, "{kind:?} {id} {}", source.path);
+                        let query = TypedSearch::from_text(&value).unwrap();
+                        assert_eq!(line, query.distinct_words().join(" "), "{kind:?} {id} {}", source.path);
+                    } else if kind == SearchedKind::Item {
                         if let Some(original) = field.as_str() {
-                            let expected = if section == ddo_model::search_words::Section::Figures {
-                                format!("{} {original}", source.path.rsplit('/').next().unwrap().replace('_', " "))
-                            } else {
-                                original.to_owned()
-                            };
-                            assert_eq!(source.text, expected, "{id} {}", source.path);
+                            assert_eq!(source.text, original, "{id} {}", source.path);
                         }
                     }
                     if let Some(name) = field["verbose_name"].as_str() {
@@ -839,12 +926,15 @@ async fn check_card_text(path: &std::path::Path) {
     assert!(check.unseen.is_empty(), "{:?}", check.unseen);
 }
 #[tokio::test]
-async fn card_search_finds_every_two_handed_weapon_and_minor_artifact() {
+async fn card_search_finds_every_two_handed_weapon_minor_artifact_and_quest_reward() {
     let router = authored_router();
     let db = Connection::open(authored_db_path()).unwrap();
+    let quest_reward = "id IN (SELECT item_id FROM sources WHERE kind='quest' AND loot_type='reward')";
     for (typed, condition) in [
         ("two-handed", "id IN (SELECT item_id FROM item_weapon_stats WHERE handedness='Two-handed')"),
         ("minor artifact", "is_minor_artifact"),
+        ("reward", quest_reward),
+        ("end reward", quest_reward),
     ] {
         let expected = db
             .prepare(&format!("SELECT id FROM items WHERE NOT is_legacy AND {condition}"))
@@ -861,6 +951,79 @@ async fn card_search_finds_every_two_handed_weapon_and_minor_artifact() {
             expected.difference(&found).count(),
             expected.len()
         );
+    }
+}
+
+#[tokio::test]
+async fn reward_searches_find_the_items_with_each_printed_label() {
+    let router = app(fixture_state());
+    let slugs = ["rusted-crown", "kundarak-delving-boots", "buckler-of-the-golden-age", "blood-red-lenses"];
+    let mut parameters = slugs.map(|slug| ("slug", slug)).to_vec();
+    parameters.push(("view", "full"));
+    let items = ServedList::from_path(&router, "/v1/items", &parameters).await;
+    assert_eq!(items.rows.len(), slugs.len());
+    for typed in ["end reward", "chain end reward"] {
+        let mut expected = BTreeSet::new();
+        for item in &items.rows {
+            for source in item["sources"].as_array().unwrap() {
+                if source["loot_label"].as_str().is_some_and(|label| label.to_lowercase().contains(typed)) {
+                    expected.insert(item["id"].as_i64().unwrap());
+                }
+            }
+        }
+        let found = items.searched(&router, typed, &parameters).await;
+        assert_eq!(item_ids(&found), expected, "{typed}");
+        assert!(!expected.is_empty());
+        for item in found.rows {
+            let reasons = item["matched"]["reasons"].as_array().unwrap();
+            assert_eq!(reasons.len(), 1, "{typed} {reasons:?}");
+            let path = reasons[0]["source"]["path"].as_str().unwrap();
+            assert!(path.ends_with("/loot_label"));
+            assert_eq!(item.pointer(path).unwrap(), &reasons[0]["text"]);
+        }
+    }
+}
+
+#[tokio::test]
+async fn figure_reasons_point_to_the_printed_value() {
+    let router = app(fixture_state());
+    for (slug, word, path) in [
+        ("battle-axe-of-the-oozing-hunger", "29", "/minimum_level"),
+        ("grudgebearers-plate", "12", "/armor/armor_bonus"),
+        ("attuned-bone-greataxe", "1d12", "/weapon/damage"),
+        ("attuned-bone-greataxe", "x3", "/weapon/critical"),
+    ] {
+        let page = ServedList::from_path(&router, "/v1/items", &[("view", "full"), ("slug", slug), ("q", word)]).await;
+        assert_eq!(page.rows.len(), 1, "{slug} {word}");
+        let item = &page.rows[0];
+        let value = item.pointer(path).unwrap();
+        let reason = &item["matched"]["reasons"][0];
+        assert_eq!(reason["source"], serde_json::json!({"kind":"field","path":path}));
+        assert_eq!(reason["text"], value.as_str().map_or_else(|| value.to_string(), str::to_owned));
+        assert_eq!(reason["matching_names"], serde_json::json!([]));
+    }
+}
+
+#[tokio::test]
+async fn end_reward_points_to_the_quest_loot() {
+    let router = app(fixture_state());
+    for typed in ["end reward", "reward"] {
+        let page =
+            ServedList::from_path(&router, "/v1/items", &[("view", "full"), ("slug", "rusted-crown"), ("q", typed)])
+                .await;
+        assert_eq!(page.rows.len(), 1, "{typed}");
+        let item = &page.rows[0];
+        let reasons = item["matched"]["reasons"].as_array().unwrap();
+        assert_eq!(reasons.len(), 1, "{typed} {reasons:?}");
+        let reason = &reasons[0];
+        assert_eq!(reason["text"], "End reward");
+        let index = item["sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|s| s["kind"] == "quest" && s["loot_type"] == "reward")
+            .unwrap();
+        assert_eq!(reason["source"], serde_json::json!({"kind":"field","path":format!("/sources/{index}/loot_label")}));
     }
 }
 
@@ -959,8 +1122,8 @@ async fn real_card_fields_rank_in_relevance_order() {
         ("items", "transmutation", &["zuggtmoys-reign", "legendary-scarlet-scale-bracers"]),
         ("items", "plundering", &["walking-ancestors-helmet", "legendary-wreckage-of-the-drowned-rat"]),
         ("items", "unbreakable", &["mythic-seraphim", "black-earth-guardians-lenses"]),
-        ("items", "critical", &["tiefling-assassins-blade", "1-ember-repeating-light-crossbow"]),
-        ("items", "dex", &["yogg-ratha-plate", "legendary-green-steel-bastard-sword"]),
+        ("items", "29", &["nightmothers-great-crossbow", "chaos-in-a-bottle"]),
+        ("items", "dex", &["1-ember-repeating-light-crossbow", "legendary-green-steel-bastard-sword"]),
         (
             "items",
             "constitution",

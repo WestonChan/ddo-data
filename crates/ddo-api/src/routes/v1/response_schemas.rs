@@ -198,7 +198,7 @@ fn schema_line_damage() -> RefOr<Schema> {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "A source row has no identity of its own: id and slug identify the referenced source entity. Both are null for starter gear, which has no source entity. Challenge sources reference an adventure pack."
+    description = "A source row has no identity of its own: id and slug identify the referenced source entity. Both are null for starter gear, which has no source entity. Challenge sources reference an adventure pack. loot_label is the searchable card label for how the item or augment is obtained. It is null where the card shows no label. Filters use loot_type."
 )]
 pub(crate) struct LootSource {
     #[schema(schema_with = schema_source_recipes)]
@@ -214,6 +214,8 @@ pub(crate) struct LootSource {
     pub(crate) slug: Option<String>,
     pub(crate) is_rare: bool,
     pub(crate) kind: String,
+    #[schema(required = true)]
+    pub(crate) loot_label: Option<String>,
     pub(crate) loot_type: Option<String>,
     pub(crate) name: String,
     pub(crate) tier: Option<String>,
@@ -1894,9 +1896,12 @@ pub(crate) struct ItemMaterialsPageResponse {
 
 #[derive(utoipa::ToSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
+#[schema(
+    description = "The first filter choice carries matching_names in request spelling for the bonus and set values it satisfies that its name does not show. Empty when the name explains them all."
+)]
 pub(crate) enum MatchedSlotChoice {
-    Augment { slug: String, name: String, matched: MatchEvidence },
-    Option { option_set_slug: String, position: i64, name: String, matched: MatchEvidence },
+    Augment { slug: String, name: String, matched: MatchEvidence, matching_names: Vec<String> },
+    Option { option_set_slug: String, position: i64, name: String, matched: MatchEvidence, matching_names: Vec<String> },
 }
 
 #[derive(utoipa::ToSchema)]
@@ -1937,7 +1942,7 @@ pub(crate) struct FirstSearchChoice {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Words in typed order shared by one compatible choice, using its name and what it gives. The slot explaining missing words must include them all. Prefer the largest group, then fewer interior matches (including inside names), then more name starts, then earlier typed words. Count and first cover distinct choices holding all these words in picker order. The picker may also find words elsewhere on a choice's card."
+    description = "Words in typed order shared by one compatible choice, using its name and what it gives. The slot explaining missing words must include them all. Prefer the largest group, then fewer interior matches (including inside names), then more name starts, then earlier typed words. Count includes every choice the picker finds with these words anywhere on its card. First is the first row in that slot’s picker with these words as q and no explicit sort. Its matching_names gives the fewest names covering words absent from the choice name, widest coverage first, then word order."
 )]
 pub(crate) struct SearchSlot {
     #[schema(min_items = 1)]
@@ -1949,7 +1954,7 @@ pub(crate) struct SearchSlot {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Each effect_names entry identifies an own effect or a set tier effect by position and supplies matching_names for words absent from the printed line. All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Each matching slot supplies its own nonempty words for the choice list."
+    description = "Each effect_names entry identifies an own effect or a set tier effect by position and supplies the fewest matching_names covering words absent from the printed line, widest coverage first, then word order. All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Each matching slot supplies its own nonempty words for the choice list."
 )]
 pub(crate) struct ItemSearchEvidence {
     pub(crate) effect_names: Vec<EffectNames>,
@@ -1988,7 +1993,7 @@ pub(crate) enum ItemReasonFilter {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "matching_names lists original stat names, aliases or lines for words absent from text, one per missing word in word order, followed by any additional hidden filter names. It is empty when text explains every match."
+    description = "matching_names lists the fewest original stat names, aliases or lines covering words absent from text. Names covering more missing words come first, then typed word order and declaration order. Additional hidden filter names follow in request spelling. It is empty when text explains every match."
 )]
 pub(crate) struct ItemReason {
     pub(crate) source: ItemReasonSource,

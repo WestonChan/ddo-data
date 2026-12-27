@@ -1,5 +1,31 @@
 # V9 data files served changes
 
+## Every list finds a thing by what its card says (2026-12-27)
+
+This closes WestonChan/ddo-data#164 and WestonChan/ddo-data#200.
+
+**What a consumer has to handle:**
+
+- **`q` searches the card's text on 26 lists,** not only the name: items, augments, socket options and their sets, random effects, sets, effects, quests, chains, sagas, packs, vendors, events, crafting systems, feats, spells, races, classes, enhancement trees, clickies, filigrees, sentient gems, buffs and stances. "two-handed" went from no item to 1,246, and the quest "killing time" from none to the 19 items it drops. Eight lists that are only names stay so: `equipment-slots`, `weapon-types`, `weapon-abilities`, `item-materials`, `damage-types`, `augment-slot-types`, `bonus-types` and `patrons`.
+- **One step, no further.** A thing is found by its own text and by the names of what it is tied to: its sources, set, packs, ingredients and prices, or the things it holds. A fact about one of those is not its text: a quest's patron or level does not find the quest's items.
+- **An item is also found through what it can hold.** The words it lacks may come from one of its sets, one choice of its crafting or random slots, or one augment that fits a socket. "constitution" went from 325 to 6,434 items, those that have it themselves first.
+- **Order without `sort`:** an exact name, names starting with the text, then by the weakest typed word: in the name; in enchantments, sets, sources, slot and type; in the rest of the text; in figures; in the names of the many things it holds; only inside a word. On items, matches through a set, a choice and an augment follow, in that order. A `sort` still wins.
+- **Figures are searched by their value alone:** "29" and "1d12", ranked after words. The label a card prints beside a number is not searched. The words of yes/no fields are: raid, rare, minor artifact.
+
+**Every item says why it was found.** `matched` on `/v1/items` is no longer null for a typed text:
+
+- **`matched` is null only without `q`, `bonus` and `set`.** The six filter collections keep their meaning and are empty for a text alone.
+- **`reasons`** lists, in typed order and then by filter, what admitted the item: `text` as the card prints it ("Wisdom +6", "set Seasons of the Feywild", "can take Globe of Imperial Blood"), the `source` (a field path, an effect's position, a set, a slot's choice), the `words` and `filters` it answers, and `matching_names`: the names that hold a word `text` lacks, in the record's spelling ("Command +5" with "Diplomacy"). Equally strong words share one source where one holds them.
+- **`search`** is null without `q`. Otherwise it holds every match on the item: effects, set tiers, field paths, and the slots with a matching choice. A slot has `words`, the typed words its choices answer together, and `count` and `first`, which are the number of rows and the first row of the slot's choice list asked with those words.
+- **`effect_names`** beside `effects` and `set_tiers` names the words an effect's printed line lacks. A filter's slot `first` has `matching_names` too, in the filter's spelling.
+- **Sources serve `loot_label`,** the words a card prints for how a thing drops ("End reward", "Chain end reward", "Raid"), null where it prints none. A client prints it instead of words of its own, and a search reads it. `loot_type` stays for filters.
+- **Starter gear is named "Starter gear at level 15"** in `sources`, as a card prints it, instead of "Advance to level 15".
+- **A search finds only what a card prints.** Loot types, recipe groups, the label of a named crafting slot and the weapon abilities of a shield are not searched.
+- **A choice list asked for one slot** puts choices that hold every word in their name or in what they give first. Other lists keep their order.
+- **The document carries `x-search-word-cases`,** the word rule by example, with the ranges to mark in UTF-16 offsets. A client that marks words tests itself against them.
+
+`schema_version` goes from 54 to 55: in `/v1/dump.sqlite` the tables `search_texts` (`owner_kind`, `owner_id`, `text`) and `search_sources` (where each line of an item, set, augment or option comes from) replace `item_search_lines`, and `set_bonus_items` gains an index on `item_id`. No parameter changes. The document's fingerprint changes, so the site has to be released with this. The browser's copy grows by about 1.6 MB.
+
 ## Ring of Baphomet is raid loot from Zawabi's Revenge (2026-12-26)
 
 **Ring of Baphomet** drops from the raid chest of Zawabi's Revenge, as [its wiki page](https://ddowiki.com/page/Item:Ring_of_Baphomet) says. It serves `is_raid` true, and that source's `loot_type` is `raid` where it said `chest`, on the item and on the quest.
@@ -45,20 +71,6 @@ WestonChan/ddo-data#165, the last part of what WestonChan/ddo-data#70 began: Vau
 - **One item gains a line:** Cloak of Flames (level 15) has Fire Shield (Hot), which its tier 2 upgrade listed as new.
 - **Two stat lines:** Negative Absorption prints its percent sign, and Repair Spell Lore says "Repair Spell Lore" and "Your Repair and Rust spells", where it said "Spell Lore" and "All of your spells". The second also shows on Epic Flamekeep Docent and Epic Ring of Master Artifice.
 - **30 of these choices still serve none.** The four "Sealed in" markers name a slot (WestonChan/ddo-data#181), three hat choices are placeholders (WestonChan/ddo-data#119), two give uses of an ability (WestonChan/ddo-data#166), one takes a line off (WestonChan/ddo-data#178), Shield Base Weapon Damage is a base property (WestonChan/ddo-data#72), and "No change to item" changes nothing. For the other 18, ten guards of 7d8, five "+0.5[W]" upgrades of Mikrom Sum, Crystallized Unicorn Tear, Golem's Heart and Storm's Bulwark, no source prints a name, and each has a verification request.
-
-## Every list finds a thing by what its card says (2026-12-26)
-
-This closes WestonChan/ddo-data#164.
-
-**What a consumer has to handle:**
-
-- **`q` searches the card's text on 26 lists,** not only the name: items, augments, socket options and their sets, random effects, sets, effects, quests, chains, sagas, packs, vendors, events, crafting systems, feats, spells, races, classes, enhancement trees, clickies, filigrees, sentient gems, buffs and stances. "two-handed" went from no item to 1,246, and the quest "killing time" from none to the 19 items it drops. Eight lists that are only names stay so: `equipment-slots`, `weapon-types`, `weapon-abilities`, `item-materials`, `damage-types`, `augment-slot-types`, `bonus-types` and `patrons`.
-- **One step, no further.** A thing is found by its own text and by the names of what it is tied to: its sources, set, packs, ingredients and prices, or the things it holds. A fact about one of those is not its text: a quest's patron or level does not find the quest's items.
-- **An item is also found through what it can hold.** The words it lacks may come from one of its sets, one choice of its crafting or random slots, or one augment that fits a socket. "constitution" went from 325 to 6,434 items, those that have it themselves first.
-- **Order without `sort`:** an exact name, names starting with the text, then by the weakest typed word: in the name; in enchantments, sets, sources, slot and type; in the rest of the text; in figures; in the names of the many things it holds; only inside a word. On items, matches through a set, a choice and an augment follow, in that order. A `sort` still wins.
-- **Figures are searched with their label:** "minimum level 29" lists the items of that level first.
-
-`schema_version` goes from 54 to 55: in `/v1/dump.sqlite` the table `search_texts` (`owner_kind`, `owner_id`, `text`) replaces `item_search_lines`, and `set_bonus_items` gains an index on `item_id`. No parameter and no response shape changes. The browser's copy grows by about 0.9 MB.
 
 ## Sapphire of Negative Amplification (2026-12-26)
 

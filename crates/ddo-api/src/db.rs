@@ -253,7 +253,8 @@ impl ListPage {
 
 pub(crate) enum RowSearch<'a> {
     Name(&'a str),
-    Card(ddo_model::enums::SearchedKind, &'a str),
+    Card(SearchedKind, &'a str),
+    SlotChoice(SearchedKind, &'a str),
 }
 
 pub(crate) fn paged_rows(
@@ -305,7 +306,10 @@ impl NamedRows<'_> {
     ) -> Result<ListPage, ApiError> {
         let search_order = match self.search {
             RowSearch::Name(column) => where_clause.add_name_search(db, &query.q, self.tables, column)?,
-            RowSearch::Card(kind, column) => where_clause.add_card_search(db, &query.q, kind, column)?,
+            RowSearch::Card(kind, column) => where_clause.add_card_search(db, &query.q, kind, column, false)?,
+            RowSearch::SlotChoice(kind, column) => {
+                where_clause.add_card_search(db, &query.q, kind, column, query.sort.is_empty())?
+            }
         };
         let mut order_sql = sort_order(&query.sort, self.sortable_fields, &search_order.then(self.default_order))?;
         if let Some(tie_order) = self.tie_order {

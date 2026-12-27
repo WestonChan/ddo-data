@@ -185,7 +185,7 @@
         "search": {
           "augment_sockets": [
             {
-              "count": 2,
+              "count": 3,
               "first": {
                 "kind": "augment",
                 "matching_names": [],
@@ -342,6 +342,7 @@
           "id": 5370347279111863,
           "is_rare": false,
           "kind": "quest",
+          "loot_label": null,
           "loot_type": "chest",
           "name": "Chains of Flame",
           "no_recipe_reason": null,
@@ -357,6 +358,7 @@
           "id": 7386339488196715,
           "is_rare": false,
           "kind": "quest",
+          "loot_label": "Raid",
           "loot_type": "raid",
           "name": "Zawabi's Revenge",
           "no_recipe_reason": null,
@@ -589,6 +591,7 @@
           "id": 6022778267697502,
           "is_rare": false,
           "kind": "quest",
+          "loot_label": null,
           "loot_type": "chest",
           "name": "The Hobgoblin Horde",
           "no_recipe_reason": null,

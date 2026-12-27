@@ -383,15 +383,7 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
 
 async fn rename_requested_bonus(state: AppState, page: &mut Value, requested: &str, name: &str) {
     let router = app(state);
-    let expected = |text: &Value, value: &str| {
-        let display = ddo_model::search_words::SearchableText::of_name(text.as_str().unwrap());
-        let typed = ddo_model::search_words::TypedSearch::from_text(value).unwrap();
-        if typed.distinct_words().iter().all(|word| display.ranked_word(word).is_some()) {
-            serde_json::json!([])
-        } else {
-            serde_json::json!([value])
-        }
-    };
+    let expected = |text: &Value, value: &str| serde_json::json!(hidden_filter_names(text, [value]));
     for item in page["items"].as_array_mut().unwrap() {
         let reasons = item["matched"]["reasons"].as_array_mut().unwrap();
         assert_eq!(reasons.len(), 1);
@@ -4473,7 +4465,7 @@ async fn loot_source_schemas_share_required_nullable_references() {
     }
     let source_schema = &schemas["LootSource"];
     assert!(source_schema["description"].as_str().unwrap().contains("no identity of its own"));
-    for field in ["id", "slug"] {
+    for field in ["id", "slug", "loot_label"] {
         assert!(source_schema["required"].as_array().unwrap().iter().any(|required| required == field));
         assert!(source_schema["properties"][field]["type"].as_array().unwrap().iter().any(|kind| kind == "null"));
     }
@@ -7360,8 +7352,21 @@ fn slot_choice_identity(row: &Value) -> String {
         .unwrap_or_else(|| serde_json::json!([row["option_set"]["slug"], row["position"]]).to_string())
 }
 
-fn slot_choice_first(row: &Value) -> Value {
+fn hidden_filter_names<'a>(text: &Value, values: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
+    let display = ddo_model::search_words::SearchableText::of_name(text.as_str().unwrap());
+    let mut names = Vec::new();
+    for value in values {
+        let typed = ddo_model::search_words::TypedSearch::from_text(value).unwrap();
+        if !names.contains(&value) && typed.distinct_words().iter().any(|word| display.ranked_word(word).is_none()) {
+            names.push(value);
+        }
+    }
+    names
+}
+
+fn slot_choice_first(row: &Value, values: &[&str]) -> Value {
     let mut first = serde_json::json!({"kind":if row.get("slug").is_some(){"augment"}else{"option"},"name":row["name"],"matched":row["matched"]});
+    first["matching_names"] = serde_json::json!(hidden_filter_names(&row["name"], values.iter().copied()));
     if row.get("slug").is_some() {
         first["slug"] = row["slug"].clone();
     } else {
@@ -7505,6 +7510,8 @@ async fn assert_slot_lists_agree_with_item_matches(kind: &str, collection: &str)
                                             })
                                             .unwrap();
                                         let mut contributors = std::collections::BTreeMap::<String, Value>::new();
+                                        let mut values_by_choice =
+                                            std::collections::BTreeMap::<String, Vec<&str>>::new();
                                         for &(key, value) in filters {
                                             let parameter = serde_urlencoded::to_string([(key, value)]).unwrap();
                                             let request = format!("{address}&{parameter}&include_set_bonuses={tiers}&sort=min_level&sort=name&limit=10000");
@@ -7516,6 +7523,10 @@ async fn assert_slot_lists_agree_with_item_matches(kind: &str, collection: &str)
                                                 choices_by_request.insert(request.clone(), rows);
                                             }
                                             for row in &choices_by_request[&request] {
+                                                values_by_choice
+                                                    .entry(slot_choice_identity(row))
+                                                    .or_default()
+                                                    .push(value);
                                                 let existing = contributors
                                                     .entry(slot_choice_identity(row))
                                                     .or_insert_with(|| row.clone());
@@ -7543,7 +7554,10 @@ async fn assert_slot_lists_agree_with_item_matches(kind: &str, collection: &str)
                                             item["slug"]
                                         );
                                         let first = &contributors[0];
-                                        assert_eq!(slot["first"], slot_choice_first(first));
+                                        assert_eq!(
+                                            slot["first"],
+                                            slot_choice_first(first, &values_by_choice[&slot_choice_identity(first)])
+                                        );
                                         comparisons += 1;
                                     }
                                 }
@@ -8147,6 +8161,7 @@ async fn item_and_augment_detail_list_every_source_in_one_array() {
             "id",
             "is_rare",
             "kind",
+            "loot_label",
             "loot_type",
             "name",
             "no_recipe_reason",
@@ -8319,7 +8334,8 @@ async fn item_detail_lists_the_starter_level_that_earns_an_iconic_item() {
             "kind": "starter",
             "id": null,
             "slug": null,
-            "name": "Advance to level 15",
+            "name": "Starter gear at level 15",
+            "loot_label": null,
             "loot_type": null,
             "chest": null,
             "is_rare": false,
@@ -8331,6 +8347,11 @@ async fn item_detail_lists_the_starter_level_that_earns_an_iconic_item() {
             "wiki_url": null
         }])
     );
+    for (typed, found) in [("starter gear", true), ("advance", false)] {
+        let (_, _, page) = get(&format!("/v1/items?q={}", typed.replace(' ', "%20"))).await;
+        let names = page["items"].as_array().unwrap().iter().map(|item| &item["name"]).collect::<Vec<_>>();
+        assert_eq!(names.contains(&&lenses["name"]), found, "{typed}");
+    }
     let (_, _, version) = get("/v1/version").await;
     assert_eq!(version["counts"]["starter_items"], 1);
 }

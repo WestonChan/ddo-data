@@ -1,5 +1,6 @@
 use super::WhereClause;
 use crate::error::ApiError;
+use crate::routes::v1::items::{ChoiceWords, RelatedMatches, SearchTexts};
 use ddo_model::effect_names::addressable_effect_names;
 use ddo_model::enums::SearchedKind;
 use ddo_model::search_words::{MatchRank, SearchableText, TypedSearch};
@@ -56,23 +57,28 @@ struct BoundMatches {
     order: SearchOrder,
 }
 
-#[derive(Default)]
-struct TextMatches {
-    ranked: BTreeMap<MatchRank, Vec<i64>>,
-    texts: crate::routes::v1::items::SearchTexts,
+struct TextMatches<R> {
+    ranked: BTreeMap<R, Vec<i64>>,
+    texts: SearchTexts,
     missing: HashMap<i64, u32>,
-    related: BTreeMap<SearchedKind, HashMap<i64, u32>>,
+    related: RelatedMatches,
 }
 
 impl SearchText {
-    fn read_matches(
+    fn read_matches<R: Ord>(
         &self,
         db: &Connection,
         primary: SearchedKind,
         related: &[SearchedKind],
-    ) -> Result<Option<TextMatches>, ApiError> {
+        order: impl Fn(&TypedSearch, &str, MatchRank) -> R,
+    ) -> Result<Option<TextMatches<R>>, ApiError> {
         let Some(typed) = &self.typed else { return Ok(None) };
-        let mut matches = TextMatches::default();
+        let mut matches = TextMatches {
+            ranked: BTreeMap::new(),
+            texts: SearchTexts::default(),
+            missing: HashMap::new(),
+            related: RelatedMatches::default(),
+        };
         let all_words = u32::MAX >> (u32::BITS as usize - typed.distinct_words().len());
         let kinds = std::iter::once(primary).chain(related.iter().copied());
         let requested = kinds.clone().map(|kind| format!("('{}')", kind.table_name())).collect::<Vec<_>>().join(",");
@@ -96,12 +102,19 @@ impl SearchText {
                 self.scanned.set(if kind == primary { (own + 1, other) } else { (own, other + 1) });
             }
             if kind != primary {
-                let bits = typed.given_word_bits(stored);
-                if bits != 0 {
-                    if kind == SearchedKind::Set || typed.distinct_words().len() > 1 {
-                        matches.texts.retain(kind, id, stored);
+                let given = typed.given_word_bits(stored);
+                if given != 0 {
+                    matches.texts.retain(kind, id, stored);
+                }
+                if kind == SearchedKind::Set {
+                    if given != 0 {
+                        matches.related.sets.insert(id, given);
                     }
-                    matches.related.entry(kind).or_default().insert(id, bits);
+                } else {
+                    let card = if given == all_words { given } else { typed.word_bits(stored) };
+                    if card != 0 {
+                        matches.related.choices.insert((kind, id), ChoiceWords { given, card });
+                    }
                 }
                 continue;
             }
@@ -113,7 +126,7 @@ impl SearchText {
                 let rank = SearchableText::from_stored(stored)
                     .and_then(|card| typed.rank(&card))
                     .ok_or_else(|| anyhow::anyhow!("invalid search text for {owner} {id}"))?;
-                matches.ranked.entry(rank).or_default().push(id);
+                matches.ranked.entry(order(typed, stored, rank)).or_default().push(id);
             } else if !related.is_empty() {
                 matches.missing.insert(id, missing);
             }
@@ -129,8 +142,14 @@ impl WhereClause {
         search: &SearchText,
         kind: SearchedKind,
         id_column: &str,
+        single_slot: bool,
     ) -> Result<SearchOrder, ApiError> {
-        let Some(matches) = search.read_matches(db, kind, &[])? else { return Ok(SearchOrder::default()) };
+        let matches = search.read_matches(db, kind, &[], |typed, stored, rank| {
+            let needs_details =
+                single_slot && typed.given_word_bits(stored).count_ones() as usize != typed.distinct_words().len();
+            (needs_details, rank)
+        })?;
+        let Some(matches) = matches else { return Ok(SearchOrder::default()) };
         Ok(self.add_ranked_matches(id_column, matches.ranked, ()).order)
     }
 
@@ -163,7 +182,7 @@ impl WhereClause {
         use crate::routes::v1::items::ItemSearch;
         let related = [SearchedKind::Set, SearchedKind::Augment, SearchedKind::SocketOption];
         let Some(typed) = &search.typed else { return Ok((String::new(), SearchOrder::default(), None)) };
-        let mut matches = search.read_matches(db, SearchedKind::Item, &related)?.unwrap();
+        let mut matches = search.read_matches(db, SearchedKind::Item, &related, |_, _, rank| rank)?.unwrap();
         let evidence = ItemSearch::rank_relations(
             db,
             typed,
@@ -192,7 +211,9 @@ impl WhereClause {
         search: &SearchText,
         id_column: &str,
     ) -> Result<EffectSearch, ApiError> {
-        let (Some(typed), Some(matches)) = (&search.typed, search.read_matches(db, SearchedKind::Effect, &[])?) else {
+        let (Some(typed), Some(matches)) =
+            (&search.typed, search.read_matches(db, SearchedKind::Effect, &[], |_, _, rank| rank)?)
+        else {
             return Ok(EffectSearch { order: SearchOrder::default(), matched_alias_sql: "NULL".into() });
         };
         let names = addressable_effect_names(db)?;

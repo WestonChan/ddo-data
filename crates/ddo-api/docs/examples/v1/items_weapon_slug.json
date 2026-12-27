@@ -102,6 +102,7 @@
       "id": 1381755449138499,
       "is_rare": false,
       "kind": "crafting_system",
+      "loot_label": "Crafted at",
       "loot_type": null,
       "name": "Sealed Altar",
       "no_recipe_reason": null,

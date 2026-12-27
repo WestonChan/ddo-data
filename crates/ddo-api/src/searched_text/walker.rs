@@ -69,7 +69,7 @@ impl SearchNames {
             effects: &self.effects,
             text: SearchableText::of_name(name),
             enchantment: None,
-            has_sources: record["sources"].as_array().is_some_and(|rows| !rows.is_empty()),
+            root: record,
             path: kind.table_name().to_owned(),
             pointer: String::new(),
             sources,
@@ -90,7 +90,7 @@ struct Card<'a> {
     effects: &'a BTreeMap<i64, Vec<String>>,
     text: SearchableText<'static>,
     enchantment: Option<Vec<String>>,
-    has_sources: bool,
+    root: &'a Value,
     path: String,
     pointer: String,
     sources: Option<&'a mut Vec<LineSource>>,
@@ -119,10 +119,10 @@ impl Card<'_> {
                         self.pointer.push('/');
                         self.pointer.push_str(&index.to_string());
                     }
-                    self.visit(entry, rule, omitted)?;
+                    self.visit(record, entry, rule, omitted)?;
                 }
             } else {
-                self.visit(field, rule, omitted)?;
+                self.visit(record, field, rule, omitted)?;
             }
             self.path.truncate(parent);
             self.pointer.truncate(parent_pointer);
@@ -130,10 +130,11 @@ impl Card<'_> {
         Ok(())
     }
 
-    fn visit(&mut self, field: &Value, rule: Rule, omitted: bool) -> Result<()> {
+    fn visit(&mut self, record: &Value, field: &Value, rule: Rule, omitted: bool) -> Result<()> {
         if field.is_null() {
             return Ok(());
         }
+        let rule = rule.for_card(self.root, record);
         if let Some(children) = rule.children() {
             if !omitted && matches!(rule, Rule::Member(_, _)) && !field["name"].is_null() {
                 self.add(
@@ -159,10 +160,13 @@ impl Card<'_> {
                         self.add(section, label);
                     }
                 }
-                Rule::Figure(label) => {
+                Rule::Figure => {
                     anyhow::ensure!(field.is_number() || field.is_string(), "expected figure at {}", self.path);
-                    let figure = field.as_str().map_or_else(|| field.to_string(), str::to_owned);
-                    self.add(Section::Figures, &format!("{label} {figure}"));
+                    if let Some(text) = field.as_str() {
+                        self.add(Section::Figures, text);
+                    } else {
+                        self.add(Section::Figures, &field.to_string());
+                    }
                 }
                 Rule::EffectNames => {
                     let id = field.as_i64().with_context(|| format!("expected effect id at {}", self.path))?;
@@ -184,12 +188,6 @@ impl Card<'_> {
                     self.add(section, name);
                     if let Some(word) = bonus_type_line_word(name, None, BonusTypeWording::Enchantment) {
                         self.add(section, word);
-                    }
-                }
-                Rule::DropWithoutSources => {
-                    let location = text()?;
-                    if !self.has_sources {
-                        self.add(Section::Details, location);
                     }
                 }
                 _ => {}

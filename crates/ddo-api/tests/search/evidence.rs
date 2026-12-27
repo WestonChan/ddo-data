@@ -80,6 +80,7 @@ async fn reasons_name_hidden_stats_in_their_original_spelling() {
     let router = authored_router();
     for (slug, query, text, names) in [
         ("breakers-bauble", "q=attac", "Accuracy +5", json!(["Attack Bonus"])),
+        ("breakers-bauble", "q=attack+bonus", "Accuracy +5", json!(["Attack Bonus"])),
         ("bittersnow", "include_set_bonuses=true&bonus=Wisdom", "set Seasons of the Feywild", json!(["Wisdom"])),
         (
             "a-garbage-can-lid",
@@ -92,8 +93,13 @@ async fn reasons_name_hidden_stats_in_their_original_spelling() {
         ("epic-ring-of-baphomet", "q=wis&bonus=Wisdom", "Curse of Foolishness", json!(["Wisdom"])),
         ("epic-ring-of-baphomet", "q=foolish", "Curse of Foolishness", json!([])),
         ("bittersnow", "q=wisdom+fortification", "set Seasons of the Feywild", json!(["Wisdom"])),
-        ("a-garbage-can-lid", "q=const", "can take Globe of Imperial Blood", json!(["Constitution"])),
-        ("a-garbage-can-lid", "q=wis+const", "can take Globe of Imperial Blood", json!(["Wisdom", "Constitution"])),
+        ("a-garbage-can-lid", "q=const", "can take +2 Festive Constitution", json!([])),
+        (
+            "a-garbage-can-lid",
+            "q=wis+const+dom",
+            "can take Essence of the Epic Litany of the Dead",
+            json!(["Wisdom", "Constitution"]),
+        ),
     ] {
         let path = format!("/v1/items?slug={slug}&{query}");
         let (status, _, page) = get_from_router(&router, &path).await;
@@ -110,13 +116,47 @@ async fn reasons_name_hidden_stats_in_their_original_spelling() {
 }
 
 #[tokio::test]
+async fn potency_names_only_the_spell_powers_needed_by_the_search() {
+    let router = authored_router();
+    for (query, expected) in [
+        ("cold+spell+power", json!(["Cold Spell Power"])),
+        ("spell+power+cold", json!(["Cold Spell Power"])),
+        ("acid+spell+power", json!(["Acid Spell Power"])),
+        ("electric+spell+power", json!(["Electric Spell Power"])),
+        ("cold+fire", json!(["Cold Spell Power", "Fire Spell Power"])),
+        ("fire+cold", json!(["Fire Spell Power", "Cold Spell Power"])),
+    ] {
+        let path = format!("/v1/items?slug=1-starter-quarterstaff&q={query}");
+        let (status, _, page) = get_from_router(&router, &path).await;
+        assert_eq!(status, StatusCode::OK);
+        let matched = &page["items"][0]["matched"];
+        let reason = &matched["reasons"][0];
+        assert_eq!(reason["text"], "Potency +20", "{path}");
+        assert_eq!(reason["matching_names"], expected, "{path}");
+        let row = matched["search"]["effect_names"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["kind"] == "effect" && row["position"] == reason["source"]["position"])
+            .unwrap();
+        assert_eq!(row["matching_names"], expected, "{path}");
+    }
+    let path = "/v1/items?slug=1-starter-quarterstaff&q=cold+spell+power&bonus=Fire+Spell+Power";
+    let (status, _, page) = get_from_router(&router, path).await;
+    assert_eq!(status, StatusCode::OK);
+    let matched = &page["items"][0]["matched"];
+    assert_eq!(matched["effect_names"][0]["matching_names"], json!(["Fire Spell Power"]));
+    assert_eq!(matched["reasons"][0]["matching_names"], json!(["Cold Spell Power", "Fire Spell Power"]));
+}
+
+#[tokio::test]
 async fn every_card_row_names_its_hidden_matches() {
     let router = authored_router();
     for (slug, query, position, name) in [
         ("absolute-judgement", "q=diplomacy&bonus=Diplomacy", 3, "Diplomacy"),
         ("absolute-judgement", "q=charisma&bonus=Charisma+Skills", 3, "Charisma Skills"),
         ("absolute-judgement", "q=command&bonus=Command", 3, ""),
-        ("breakers-bauble", "q=attac&bonus=Attack+Bonus", 2, "Attack Bonus"),
+        ("breakers-bauble", "q=attack+bonus&bonus=Attack+Bonus", 2, "Attack Bonus"),
     ] {
         let path = format!("/v1/items?slug={slug}&{query}");
         let (status, _, page) = get_from_router(&router, &path).await;
@@ -133,7 +173,7 @@ async fn every_card_row_names_its_hidden_matches() {
             assert_eq!(row["matching_names"], expected, "{path}");
         }
     }
-    let path = "/v1/items?slug=bittersnow&q=wisdom&include_set_bonuses=true&bonus=Wisdom";
+    let path = "/v1/items?slug=bittersnow&q=wis+dom&include_set_bonuses=true&bonus=Wisdom";
     let (status, _, page) = get_from_router(&router, path).await;
     assert_eq!(status, StatusCode::OK);
     let matched = &page["items"][0]["matched"];
@@ -144,8 +184,14 @@ async fn every_card_row_names_its_hidden_matches() {
         );
     }
     for slot in matched["search"]["augment_sockets"].as_array().unwrap() {
-        assert_eq!(slot["first"]["matching_names"], json!(["Wisdom"]));
+        assert_eq!(slot["first"]["matching_names"], json!([]));
     }
+    let (status, _, page) = get_from_router(&router, "/v1/items?slug=a-garbage-can-lid&q=wis+const+dom").await;
+    assert_eq!(status, StatusCode::OK);
+    let matched = &page["items"][0]["matched"];
+    let slot = &matched["search"]["augment_sockets"][0];
+    assert_eq!(slot["first"]["slug"], matched["reasons"][0]["source"]["choice"]["slug"]);
+    assert_eq!(slot["first"]["matching_names"], json!(["Wisdom", "Constitution"]));
 }
 
 #[tokio::test]
@@ -156,9 +202,12 @@ async fn a_word_start_in_a_bonus_beats_an_interior_match_in_a_choice_name() {
         assert_eq!(status, StatusCode::OK);
         let slot = &page["items"][0]["matched"]["search"]["augment_sockets"][0];
         assert_eq!(slot["words"], json!(["wisdom"]));
-        assert_eq!(slot["count"], 8);
-        assert_eq!(slot["first"]["slug"], "globe-of-imperial-blood");
-        assert_eq!(slot["first"]["matching_names"], json!(["Wisdom"]));
+        assert_eq!(slot["count"], 9);
+        let (status, _, choices) = get_from_router(&router, "/v1/augments?slot=blue&q=wisdom").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(slot["count"], choices["total"]);
+        assert_eq!(slot["first"]["slug"], choices["augments"][0]["slug"]);
+        assert_eq!(slot["first"]["matching_names"], json!([]));
     }
 }
 
@@ -227,6 +276,32 @@ async fn equally_strong_words_share_the_fewest_sources_in_either_order() {
     assert_eq!(reasons[0]["source"]["slug"], "legendary-perfected-wrath");
 }
 
+fn assert_names_needed<'a>(text: &str, words: impl Iterator<Item = &'a str>, names: &Value) {
+    let shown = SearchableText::of_name(text);
+    let missing = words.filter(|word| shown.ranked_word(word).is_none()).collect::<Vec<_>>();
+    let mut counts = vec![0; missing.len()];
+    let mut coverage = Vec::new();
+    for name in names.as_array().unwrap() {
+        let searchable = SearchableText::of_name(name.as_str().unwrap());
+        let mut held = Vec::new();
+        for (i, word) in missing.iter().enumerate() {
+            if searchable.ranked_word(word).is_some() {
+                counts[i] += 1;
+                held.push(i);
+            }
+        }
+        coverage.push(held);
+    }
+    assert!(!counts.contains(&0), "unanswered word on {text}: {missing:?} {names}");
+    for held in &coverage {
+        assert!(held.iter().any(|&i| counts[i] == 1), "redundant name on {text}: {missing:?} {names}");
+    }
+    assert!(
+        coverage.iter().map(|held| (std::cmp::Reverse(held.len()), held[0])).is_sorted(),
+        "{text}: {missing:?} {names}"
+    );
+}
+
 #[tokio::test]
 async fn timed_searches_explain_their_words_against_the_served_cards() {
     let router = authored_router();
@@ -243,6 +318,12 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
         "a b c d e f g h i j k l m n o p q r s t",
         "zzz",
         "wisdom fortification",
+        "attack bonus",
+        "end reward",
+        "cold spell power",
+        "acid spell power",
+        "electric spell power",
+        "cold fire",
     ] {
         let query = serde_urlencoded::to_string([("q", typed)]).unwrap();
         let (status, _, page) = get_from_router(&router, &format!("/v1/items?{query}&limit=200")).await;
@@ -269,19 +350,29 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                 let words = search.distinct_words();
                 let evidence = &matched["search"];
                 assert_eq!(evidence["words"], json!(words));
-                let expected_names = |line: &str, text: &str, names: &[String]| {
-                    let shown = SearchableText::of_name(text);
-                    words
-                        .iter()
-                        .filter(|word| line.contains(*word) && shown.ranked_word(word).is_none())
-                        .map(|word| {
-                            names
-                                .iter()
-                                .find(|name| SearchableText::of_name(name).ranked_word(word).is_some())
-                                .unwrap()
-                                .clone()
-                        })
-                        .collect::<Vec<_>>()
+                for collection in ["augment_sockets", "crafting_slots", "random_effects"] {
+                    for slot in evidence[collection].as_array().unwrap() {
+                        let first = &slot["first"];
+                        assert_names_needed(
+                            first["name"].as_str().unwrap(),
+                            slot["words"].as_array().unwrap().iter().map(|word| word.as_str().unwrap()),
+                            &first["matching_names"],
+                        );
+                    }
+                }
+                let mut rows = evidence["effect_names"].as_array().unwrap().iter();
+                let mut check_row = |identity: Value, line: &str, text: &str, names: &[String]| {
+                    let mut row = rows.next().unwrap().clone();
+                    let served = row.as_object_mut().unwrap().remove("matching_names").unwrap();
+                    assert_eq!(row, identity, "{typed} {}", item["slug"]);
+                    for name in served.as_array().unwrap() {
+                        assert!(names.iter().any(|original| name == original), "{row} {name}");
+                    }
+                    assert_names_needed(
+                        text,
+                        words.iter().map(String::as_str).filter(|word| line.contains(word)),
+                        &served,
+                    );
                 };
                 let mut own_names = BTreeMap::new();
                 let mut positions = BTreeSet::new();
@@ -290,16 +381,11 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                 let mut last = None;
                 for reason in matched["reasons"].as_array().unwrap() {
                     assert_eq!(reason["filters"], json!([]));
-                    let display = SearchableText::of_name(reason["text"].as_str().unwrap());
-                    let mut names = reason["matching_names"].as_array().expect("matching names").iter();
-                    for word in reason["words"].as_array().unwrap() {
-                        let word = word.as_str().unwrap();
-                        if display.ranked_word(word).is_none() {
-                            let name = names.next().unwrap_or_else(|| panic!("{typed} {reason}")).as_str().unwrap();
-                            assert!(SearchableText::of_name(name).ranked_word(word).is_some(), "{typed} {reason}");
-                        }
-                    }
-                    assert_eq!(names.next(), None, "{typed} {reason}");
+                    assert_names_needed(
+                        reason["text"].as_str().unwrap(),
+                        reason["words"].as_array().unwrap().iter().map(|word| word.as_str().unwrap()),
+                        &reason["matching_names"],
+                    );
                     let indices = reason["words"]
                         .as_array()
                         .unwrap()
@@ -396,9 +482,9 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         if let Some(suffix) = line.path.strip_prefix("/effects/") {
                             let position = suffix.split('/').next().unwrap().parse::<usize>().unwrap();
                             positions.insert(position);
-                            let entry = own_names.entry(position).or_insert_with(Vec::new);
+                            let entry = own_names.entry(position).or_insert(("", "", &[][..]));
                             if !suffix.contains('/') {
-                                *entry = expected_names(text, &line.text, &line.names);
+                                *entry = (text, line.text.as_str(), line.names.as_slice());
                                 continue;
                             }
                         }
@@ -417,10 +503,9 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         .map(|path| path.as_str().unwrap().to_owned())
                         .collect()
                 );
-                let mut effect_names = own_names
-                    .into_iter()
-                    .map(|(position, names)| json!({"kind":"effect","position":position,"matching_names":names}))
-                    .collect::<Vec<_>>();
+                for (position, (line, text, names)) in own_names {
+                    check_row(json!({"kind":"effect","position":position}), line, text, names);
+                }
                 let mut expected_tiers = Vec::new();
                 let mut members = item["sets"].as_array().unwrap().iter().collect::<Vec<_>>();
                 members.sort_by_key(|set| (set["name"].as_str(), set["slug"].as_str()));
@@ -448,7 +533,12 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         }
                         let path = source.path.split('/').collect::<Vec<_>>();
                         let tier = &set["tiers"][path[2].parse::<usize>().unwrap()];
-                        effect_names.push(json!({"kind":"set_tier","set_slug":set["slug"],"tier":tier["equipped_count"],"position":path[4].parse::<usize>().unwrap(),"matching_names":expected_names(line,&source.text,&source.names)}));
+                        check_row(
+                            json!({"kind":"set_tier","set_slug":set["slug"],"tier":tier["equipped_count"],"position":path[4].parse::<usize>().unwrap()}),
+                            line,
+                            &source.text,
+                            &source.names,
+                        );
                         tiers
                             .entry(tier["equipped_count"].as_i64().unwrap())
                             .or_default()
@@ -458,7 +548,7 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         expected_tiers.push(json!({"set_slug":set["slug"],"tier":tier,"effects":effects}));
                     }
                 }
-                assert_eq!(evidence["effect_names"], json!(effect_names), "{typed} {}", item["slug"]);
+                assert_eq!(rows.next(), None, "{typed} {}", item["slug"]);
                 assert_eq!(evidence["sets"], json!(expected_sets));
                 assert_eq!(evidence["set_tiers"], json!(expected_tiers), "{typed}: {}", item["slug"]);
             }

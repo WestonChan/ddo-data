@@ -80,7 +80,7 @@
         "search": {
           "augment_sockets": [
             {
-              "count": 2,
+              "count": 3,
               "first": {
                 "kind": "augment",
                 "matching_names": [],

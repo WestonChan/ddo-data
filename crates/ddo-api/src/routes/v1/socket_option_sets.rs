@@ -58,10 +58,11 @@ pub(super) fn option_page(
     db: &Connection,
     query: &ListQuery,
     choices: &str,
-    item_ids: &[i64],
+    filters: &OptionFilters,
     matches: &super::items::matching::ItemMatches,
 ) -> Result<crate::db::ListPage, ApiError> {
     use super::items::slot_choices::{choice_tie_order, ChoiceKind};
+    let item_ids = filters.item.ids();
     let mut conditions = WhereClause::default();
     conditions.add_condition(&format!("o.id IN ({choices})"));
     if !item_ids.is_empty() {
@@ -77,7 +78,7 @@ pub(super) fn option_page(
     let list = NamedRows {
         columns: "o.id",
         tables: OPTION_TABLES,
-        search: RowSearch::Card(SearchedKind::SocketOption, "o.id"),
+        search: ChoiceKind::Option.search(&filters.slot, filters.option_set.ids()),
         default_order: "o.min_level IS NULL,o.min_level,o.name,s.slug,o.option_order",
         sortable_fields: OPTIONS_SORT_FIELDS,
         tie_order: Some(&choice_tie_order(ChoiceKind::Option)),

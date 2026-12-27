@@ -9,7 +9,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::SearchedKind;
+use ddo_model::enums::{LootType, SearchedKind, SourceKind};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use utoipa_axum::router::OpenApiRouter;
@@ -311,6 +311,22 @@ pub(super) fn adventure_packs_dropping_via_many(
     Ok(adventure_packs)
 }
 
+fn loot_label(source: &Value) -> Option<&'static str> {
+    let kind = SourceKind::ALL.iter().find(|kind| source["kind"] == kind.as_str())?;
+    match kind {
+        SourceKind::Quest if source["loot_type"] == LootType::Raid.as_str() => Some("Raid"),
+        SourceKind::Quest if source["loot_type"] == LootType::Reward.as_str() => Some("End reward"),
+        SourceKind::Quest | SourceKind::Starter => None,
+        SourceKind::QuestChain => Some("Chain end reward"),
+        SourceKind::Saga => Some("Saga reward"),
+        SourceKind::AdventurePack => Some("Anywhere in the pack"),
+        SourceKind::Challenge => Some("Challenge rewards"),
+        SourceKind::CraftingSystem => Some("Crafted at"),
+        SourceKind::Vendor => Some("Sold by"),
+        SourceKind::Event => Some("Event reward"),
+    }
+}
+
 pub(super) fn sources_via_many(
     db: &rusqlite::Connection,
     loot_id_column: &str,
@@ -324,7 +340,7 @@ pub(super) fn sources_via_many(
                 COALESCE(q.id, c.id, s.id, p.id, cs.id, v.id, e.id) AS id,
                 COALESCE(q.slug, c.slug, s.slug, p.slug, cs.slug, v.slug, e.slug) AS slug,
                 COALESCE(q.name, c.name, s.name, p.name, cs.name, v.name, e.name,
-                         'Advance to level ' || loot.character_level) AS name,
+                         'Starter gear at level ' || loot.character_level) AS name,
                 loot.loot_type, loot.chest, loot.is_rare, loot.tier, loot.character_level,
                 CASE WHEN loot.item_id IS NOT NULL THEN loot.no_recipe_reason END AS no_recipe_reason,
                 COALESCE(c.wiki_url, s.wiki_url, cs.page, v.wiki_url, e.wiki_url) AS wiki_url
@@ -348,6 +364,7 @@ pub(super) fn sources_via_many(
         if loot_id_column == "item_id" { super::cost_lines::vendor_prices(db, loot_ids)? } else { BTreeMap::new() };
     for (owner_id, rows) in &mut sources {
         for source in rows {
+            source["loot_label"] = Value::from(loot_label(source));
             source["recipes"] = Value::Array(if source["kind"] == "crafting_system" {
                 recipes
                     .get(owner_id)

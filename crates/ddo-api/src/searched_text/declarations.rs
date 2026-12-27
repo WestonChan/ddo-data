@@ -1,7 +1,9 @@
-use ddo_model::enums::SearchedKind;
+use ddo_model::enums::{ItemCategory, SearchedKind};
 use ddo_model::search_words::Section::{self, *};
+use serde_json::Value;
 use LeftOut::*;
 use Rule::*;
+use Shown::*;
 
 type Entry = (&'static [&'static str], Rule);
 type ExtendedFields = std::sync::LazyLock<Vec<Entry>>;
@@ -22,15 +24,35 @@ pub(super) enum LeftOut {
 }
 
 #[derive(Clone, Copy)]
+pub(super) enum Shown {
+    WithoutSources,
+    UnnamedSlot,
+    WeaponStats,
+}
+
+impl Shown {
+    fn on_card(self, root: &Value, record: &Value) -> bool {
+        match self {
+            WithoutSources => root["sources"].as_array().is_none_or(Vec::is_empty),
+            UnnamedSlot => record["name"].as_str().is_none_or(str::is_empty),
+            WeaponStats => {
+                root["armor"].is_null()
+                    || (root["category"] != ItemCategory::Shield.as_str() && root["armor"]["shield_bonus"].is_null())
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
 pub(super) enum Rule {
     Name,
     Text(Section),
     Flag(Section, &'static str),
-    Figure(&'static str),
+    Figure,
     EffectNames,
     BonusType(Section),
     Template,
-    DropWithoutSources,
+    When(Shown, &'static Rule),
     Children(Fields),
     Enchantment(Section, Fields),
     Omit(LeftOut),
@@ -39,6 +61,14 @@ pub(super) enum Rule {
 }
 
 impl Rule {
+    pub(super) fn for_card(self, root: &Value, record: &Value) -> Self {
+        match self {
+            When(condition, rule) if condition.on_card(root, record) => *rule,
+            When(..) => Omit(NotOnCard),
+            _ => self,
+        }
+    }
+
     pub(super) fn omission(self) -> Option<LeftOut> {
         match self {
             Self::Member(reason, _) | Self::Omit(reason) | Self::OmitChildren(reason, _) => Some(reason),
@@ -168,14 +198,16 @@ const fn cost_fields(section: Section) -> [Entry; 5] {
 }
 const COST: Fields = &cost_fields(Details);
 const RECIPE: Fields = &[
-    (&["system", "recipe_group", "option"], Text(Details)),
+    (&["system"], Text(Details)),
+    (&["recipe_group", "option"], Omit(NotOnCard)),
     (&["cost"], Children(COST)),
     (&["consumed_outputs"], Omit(CountOnly)),
     (&["tier"], Omit(AboutAnotherThing)),
 ];
 const SOURCE: Fields = &[
     (&["id", "slug", "wiki_url"], Omit(Address)),
-    (&["name", "loot_type"], Text(Sought)),
+    (&["name", "loot_label"], Text(Sought)),
+    (&["loot_type"], Omit(NotOnCard)),
     (&["is_rare"], Flag(Sought, "rare")),
     (&["chest", "tier"], Text(Details)),
     (&["character_level"], Omit(Repeats)),
@@ -185,12 +217,16 @@ const SOURCE: Fields = &[
 ];
 const QUEST: Fields = &[
     (&["id", "slug"], Omit(Address)),
-    (&["name", "is_rare", "loot_type", "chest"], Omit(Repeats)),
+    (&["name", "is_rare", "chest"], Omit(Repeats)),
+    (&["loot_type"], Omit(NotOnCard)),
     (&["is_raid", "is_free_to_play", "level", "epic_level", "difficulties", "patron"], Omit(AboutAnotherThing)),
     (&["pack"], Text(Sought)),
 ];
-const PACK: Fields =
-    &[(&["id", "slug", "wiki_url"], Omit(Address)), (&["name", "is_rare", "chest", "loot_type"], Omit(Repeats))];
+const PACK: Fields = &[
+    (&["id", "slug", "wiki_url"], Omit(Address)),
+    (&["name", "is_rare", "chest"], Omit(Repeats)),
+    (&["loot_type"], Omit(NotOnCard)),
+];
 const SOCKET: Fields = &[
     (&["label"], Text(Details)),
     (&["slot_type_id", "slot_type_slug"], Omit(Address)),
@@ -209,18 +245,18 @@ const ITEM: Fields = &[
     (&["description", "material", "race_required"], Text(Details)),
     (&["is_minor_artifact"], Flag(Details, "minor artifact")),
     (&["is_legacy"], Flag(Details, "legacy")),
-    (&["minimum_level"], Figure("minimum level")),
-    (&["enhancement_bonus"], Figure("enhancement bonus")),
+    (&["minimum_level", "enhancement_bonus"], Figure),
     (&["accepts_sentience"], Omit(NotOnCard)),
     (&["notes"], Children(NOTE)),
     (&["modifiers"], Children(MODIFIER)),
     (
         &["weapon"],
         Children(&[
-            (&["weapon_type", "proficiency", "handedness"], Text(Sought)),
-            (&["attack_abilities", "damage_abilities", "dr_bypass"], Text(Details)),
-            (&["damage"], Figure("damage")),
-            (&["critical"], Figure("critical")),
+            (&["weapon_type", "proficiency"], Text(Sought)),
+            (&["handedness"], When(WeaponStats, &Text(Sought))),
+            (&["attack_abilities", "damage_abilities"], When(WeaponStats, &Text(Details))),
+            (&["dr_bypass"], Text(Details)),
+            (&["damage", "critical"], When(WeaponStats, &Figure)),
             (
                 &[
                     "base_dice_bonus",
@@ -238,14 +274,19 @@ const ITEM: Fields = &[
         &["armor"],
         Children(&[
             (&["armor_type"], Text(Details)),
-            (&["armor_bonus"], Figure("armor bonus")),
-            (&["shield_bonus"], Figure("shield bonus")),
-            (&["adamantine_body"], Figure("adamantine body")),
-            (&["mithral_body"], Figure("mithral body")),
-            (&["max_dex_bonus"], Figure("max dex bonus")),
-            (&["damage_reduction"], Figure("damage reduction")),
-            (&["armor_check_penalty"], Figure("armor check penalty")),
-            (&["arcane_spell_failure"], Figure("arcane spell failure")),
+            (
+                &[
+                    "armor_bonus",
+                    "shield_bonus",
+                    "adamantine_body",
+                    "mithral_body",
+                    "max_dex_bonus",
+                    "damage_reduction",
+                    "armor_check_penalty",
+                    "arcane_spell_failure",
+                ],
+                Figure,
+            ),
         ]),
     ),
     (
@@ -262,7 +303,8 @@ const ITEM: Fields = &[
     (
         &["crafting_slots"],
         Children(&[
-            (&["label", "name"], Text(Details)),
+            (&["name"], Text(Details)),
+            (&["label"], When(UnnamedSlot, &Text(Details))),
             (&["crafting_system"], Children(REFERENCE)),
             (&["sort_order", "slot_type_slug", "option_set_slug"], Omit(Address)),
             (&["not_crafting_reason"], Omit(RecordKeeping)),
@@ -278,7 +320,7 @@ const ITEM: Fields = &[
             (&["options"], OmitChildren(MatchedThroughItsOwnText, SOCKET_OPTION)),
         ]),
     ),
-    (&["drop_location"], DropWithoutSources),
+    (&["drop_location"], When(WithoutSources, &Text(Details))),
     (&["sources"], Children(SOURCE)),
     (&["quests"], Children(QUEST)),
     (&["adventure_packs"], Children(PACK)),
@@ -310,7 +352,7 @@ const AUGMENT: Fields = &[
     (&["sets"], Children(GIVEN_SET)),
     (&["slots"], Text(Sought)),
     (&["description", "family", "weapon_class"], Text(Details)),
-    (&["min_level"], Figure("minimum level")),
+    (&["min_level"], Figure),
     (&["notes"], Children(NOTE)),
     (&["modifiers"], Children(MODIFIER)),
     (&["grants_sockets"], Children(SOCKET)),
@@ -341,7 +383,7 @@ const SET: Fields = &[
     (
         &["tiers"],
         Children(&[
-            (&["equipped_count"], Figure("equipped count")),
+            (&["equipped_count"], Figure),
             (&["effects"], Enchantment(Gives, EFFECT)),
             (&["modifiers"], Children(MODIFIER)),
         ]),
@@ -380,7 +422,7 @@ const SOCKET_OPTION: Fields = &[
     (&["description"], Text(Gives)),
     (&["effects"], Enchantment(Gives, EFFECT)),
     (&["sets"], Children(GIVEN_SET)),
-    (&["min_level"], Figure("minimum level")),
+    (&["min_level"], Figure),
     (&["modifiers"], Children(MODIFIER)),
     (&["grants_sockets"], Children(SOCKET)),
     (
@@ -473,7 +515,7 @@ const EFFECT_CARD: Fields = &[
         &["tier"],
         Children(&[
             (&["group"], Text(Sought)),
-            (&["rank"], Figure("tier")),
+            (&["rank"], Figure),
             (
                 &["steps"],
                 Children(&[
@@ -514,7 +556,7 @@ const PACK_CARD: Fields = &[
     (&["name"], Name),
     (&["is_free_to_play"], Flag(Details, "free to play")),
     (&["update"], Text(Details)),
-    (&["released"], Figure("released")),
+    (&["released"], Figure),
     (&["items"], Children(LOOT_ITEM)),
     (&["augments"], Children(LOOT_AUGMENT)),
 ];
@@ -527,11 +569,7 @@ const QUEST_CARD: Fields = &[
     (&["is_challenge"], Flag(Sought, "challenge")),
     (&["is_free_to_play"], Flag(Details, "free to play")),
     (&["bestowed_by", "difficulties", "flagging", "patron", "zone"], Text(Details)),
-    (&["level"], Figure("level")),
-    (&["max_level"], Figure("maximum level")),
-    (&["epic_level"], Figure("epic level")),
-    (&["legendary_level"], Figure("legendary level")),
-    (&["favor"], Figure("favor")),
+    (&["level", "max_level", "epic_level", "legendary_level", "favor"], Figure),
     (&["items"], Children(LOOT_ITEM)),
     (&["augments"], Children(LOOT_AUGMENT)),
 ];
@@ -731,16 +769,15 @@ const fn dc_fields(section: Section) -> [Entry; 3] {
         (&["amount"], Omit(CalculatorForm)),
     ]
 }
-const fn attack_fields(section: Section) -> [Entry; 4] {
-    let (cooldown, duration) = match section {
-        Members => (Omit(AboutAnotherThing), Omit(AboutAnotherThing)),
-        _ => (Figure("cooldown seconds"), Figure("duration seconds")),
+const fn attack_fields(section: Section) -> [Entry; 3] {
+    let timing = match section {
+        Members => Omit(AboutAnotherThing),
+        _ => Figure,
     };
     [
         (&["name", "description"], Text(section)),
         (&["icon"], Omit(Address)),
-        (&["cooldown_seconds"], cooldown),
-        (&["duration_seconds"], duration),
+        (&["cooldown_seconds", "duration_seconds"], timing),
     ]
 }
 const FEAT: Fields = &[
@@ -752,7 +789,7 @@ const FEAT: Fields = &[
     (&["attack"], Children(&attack_fields(Details))),
     (&["stances"], Children(ABILITY_STANCE)),
     (&["dcs"], Children(&dc_fields(Details))),
-    (&["max_times_acquire"], Figure("maximum times acquired")),
+    (&["max_times_acquire"], Figure),
     (&["auto_acquire_ignores_requirements"], Omit(CalculatorForm)),
     (&["requirements", "auto_acquire_requirements"], Children(REQUIREMENT)),
     (&["conditional_groups"], Children(&[(&["groups"], Text(Sought)), (&["requirements"], Children(REQUIREMENT))])),
@@ -764,7 +801,7 @@ const FEAT: Fields = &[
             (&["name", "stat"], Text(Sought)),
             (&["bonus_type"], BonusType(Sought)),
             (&["notes"], Children(NOTE)),
-            (&["value", "value2"], Figure("bonus")),
+            (&["value", "value2"], Figure),
             (&["description", "stat_category"], Omit(AboutAnotherThing)),
         ]),
     ),
@@ -775,8 +812,7 @@ const SPELL: Fields = &[
     (&["name"], Name),
     (&["description", "schools"], Text(Sought)),
     (&["metamagics"], Text(Details)),
-    (&["cost"], Figure("cost")),
-    (&["max_caster_level"], Figure("maximum caster level")),
+    (&["cost", "max_caster_level"], Figure),
     (&["stances"], Children(ABILITY_STANCE)),
     (&["modifiers"], Children(MODIFIER)),
     (
@@ -784,9 +820,7 @@ const SPELL: Fields = &[
         Children(&[
             (&["class"], Text(Sought)),
             (&["class_id", "class_slug"], Omit(Address)),
-            (&["cost"], Figure("cost")),
-            (&["spell_level"], Figure("spell level")),
-            (&["max_caster_level"], Figure("maximum caster level")),
+            (&["cost", "spell_level", "max_caster_level"], Figure),
         ]),
     ),
     (
@@ -827,10 +861,9 @@ const RACE: Fields = &[
     (&["starting_world", "auto_buy_skills"], Text(Details)),
     (&["is_construct"], Flag(Details, "construct")),
     (&["no_past_life"], Flag(Details, "no past life")),
-    (&["build_points"], Figure("build points")),
-    (&["skill_points"], Figure("skill points")),
-    (&["ability_modifiers"], Children(&[(&["stat"], Text(Details)), (&["modifier"], Figure("ability modifier"))])),
-    (&["feat_slots"], Children(&[(&["feat_type", "update_list"], Text(Details)), (&["level"], Figure("feat level"))])),
+    (&["build_points", "skill_points"], Figure),
+    (&["ability_modifiers"], Children(&[(&["stat"], Text(Details)), (&["modifier"], Figure)])),
+    (&["feat_slots"], Children(&[(&["feat_type", "update_list"], Text(Details)), (&["level"], Figure)])),
     (&["feats"], Children(FEAT_MEMBER)),
     (&["granted_feats"], Children(&[(&["name"], Text(Members)), (&["feat_id", "feat_slug"], Omit(Address))])),
 ];
@@ -839,8 +872,7 @@ const CLASS: Fields = &[
     (&["name"], Name),
     (&["description", "base_class"], Text(Sought)),
     (&["alignments", "auto_buy_skills", "casting_stats", "class_skills", "class_specific_feat_types"], Text(Details)),
-    (&["hit_points"], Figure("hit points")),
-    (&["skill_points"], Figure("skill points")),
+    (&["hit_points", "skill_points"], Figure),
     (
         &["bab", "spell_points_per_level", "spell_slots", "fortitude", "reflex", "will", "not_heroic"],
         Omit(CalculatorForm),
@@ -858,7 +890,7 @@ const CLASS: Fields = &[
         &["feat_slots"],
         Children(&[
             (&["feat_type", "update_list"], Text(Details)),
-            (&["level"], Figure("feat level")),
+            (&["level"], Figure),
             (&["auto_populate", "singular"], Omit(CalculatorForm)),
         ]),
     ),
@@ -898,7 +930,7 @@ static TREE: ExtendedFields = std::sync::LazyLock::new(|| {
         (&["id", "slug", "icon", "background"], Omit(Address)),
         (&["name"], Name),
         (&["kind"], Text(Sought)),
-        (&["version"], Figure("version")),
+        (&["version"], Figure),
         (&["is_legacy"], Flag(Details, "legacy")),
         (&["enhancement_count"], Omit(CountOnly)),
         (
@@ -922,7 +954,7 @@ const GUILD_BUFF: Fields = &[
     (&["id", "slug"], Omit(Address)),
     (&["name"], Name),
     (&["description"], Text(Sought)),
-    (&["guild_level"], Figure("guild level")),
+    (&["guild_level"], Figure),
     (&["modifiers"], Children(MODIFIER)),
 ];
 const CLICKIE: Fields = &[
