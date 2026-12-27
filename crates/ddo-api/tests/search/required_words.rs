@@ -103,6 +103,11 @@ impl RecordWords<'_> {
             },
             Name => self.require(path, None, text()),
             Text(section) => self.require(path, Some(section), text()),
+            QuestLoot => {
+                if let Some(label) = declarations::quest_loot_label(record, text()) {
+                    self.require(path, Some(Section::Sought), label);
+                }
+            }
             Flag(section, label) if value == true => self.require(path, Some(section), label),
             Figure(label) => self.require(path, Some(Section::Figures), &format!("{label} {value}")),
             EffectNames => self.effect(path, value.as_i64().unwrap(), 2),
@@ -118,7 +123,7 @@ impl RecordWords<'_> {
                     self.require(path, Some(section), word);
                 }
             }
-            TextWhen(section, condition) if condition.on_card(self.root, record, text()) => {
+            TextWhen(section, condition) if condition.on_card(self.root, record) => {
                 self.require(path, Some(section), text())
             }
             _ => {}

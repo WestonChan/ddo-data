@@ -631,6 +631,14 @@ struct CardCheck<'a> {
     unseen: BTreeSet<(SearchedKind, i64)>,
 }
 
+fn printed_loot(source: &Value) -> Option<&'static str> {
+    match (source["kind"].as_str()?, source["loot_type"].as_str()?) {
+        ("quest", "raid") => Some("Raid"),
+        ("quest", "reward") => Some("End reward"),
+        _ => None,
+    }
+}
+
 impl CardCheck<'_> {
     fn check(&mut self, kind: SearchedKind, id: i64, record: &Value) {
         self.required.check(kind, id, record, &self.stored[&kind][&id]);
@@ -639,7 +647,9 @@ impl CardCheck<'_> {
             let paths = sources.iter().map(|source| source.path.as_str()).collect::<BTreeSet<_>>();
             for (i, source) in record["sources"].as_array().into_iter().flatten().enumerate() {
                 let path = format!("/sources/{i}/loot_type");
-                assert_eq!(paths.contains(path.as_str()), source["loot_type"] == "raid", "{kind:?} {id} {path}");
+                let printed =
+                    sources.iter().filter(|line| line.path == path).map(|line| line.text.as_str()).collect::<Vec<_>>();
+                assert_eq!(printed, printed_loot(source).as_slice(), "{kind:?} {id} {path}");
                 for (j, _) in source["recipes"].as_array().into_iter().flatten().enumerate() {
                     for field in ["recipe_group", "option"] {
                         let path = format!("/sources/{i}/recipes/{j}/{field}");
@@ -737,7 +747,9 @@ impl CardCheck<'_> {
                     assert!(!field.is_null(), "{kind:?} {id} {}", source.path);
                     if kind == SearchedKind::Item {
                         if let Some(original) = field.as_str() {
-                            let expected = if section == ddo_model::search_words::Section::Figures {
+                            let expected = if let Some(parent) = source.path.strip_suffix("/loot_type") {
+                                printed_loot(record.pointer(parent).unwrap()).unwrap().to_owned()
+                            } else if section == ddo_model::search_words::Section::Figures {
                                 format!("{} {original}", source.path.rsplit('/').next().unwrap().replace('_', " "))
                             } else {
                                 original.to_owned()
@@ -908,12 +920,15 @@ async fn check_card_text(path: &std::path::Path) {
     assert!(check.unseen.is_empty(), "{:?}", check.unseen);
 }
 #[tokio::test]
-async fn card_search_finds_every_two_handed_weapon_and_minor_artifact() {
+async fn card_search_finds_every_two_handed_weapon_minor_artifact_and_quest_reward() {
     let router = authored_router();
     let db = Connection::open(authored_db_path()).unwrap();
+    let quest_reward = "id IN (SELECT item_id FROM sources WHERE kind='quest' AND loot_type='reward')";
     for (typed, condition) in [
         ("two-handed", "id IN (SELECT item_id FROM item_weapon_stats WHERE handedness='Two-handed')"),
         ("minor artifact", "is_minor_artifact"),
+        ("reward", quest_reward),
+        ("end reward", quest_reward),
     ] {
         let expected = db
             .prepare(&format!("SELECT id FROM items WHERE NOT is_legacy AND {condition}"))
@@ -930,6 +945,29 @@ async fn card_search_finds_every_two_handed_weapon_and_minor_artifact() {
             expected.difference(&found).count(),
             expected.len()
         );
+    }
+}
+
+#[tokio::test]
+async fn end_reward_points_to_the_quest_loot() {
+    let router = app(fixture_state());
+    for typed in ["end reward", "reward"] {
+        let page =
+            ServedList::from_path(&router, "/v1/items", &[("view", "full"), ("slug", "rusted-crown"), ("q", typed)])
+                .await;
+        assert_eq!(page.rows.len(), 1, "{typed}");
+        let item = &page.rows[0];
+        let reasons = item["matched"]["reasons"].as_array().unwrap();
+        assert_eq!(reasons.len(), 1, "{typed} {reasons:?}");
+        let reason = &reasons[0];
+        assert_eq!(reason["text"], "End reward");
+        let index = item["sources"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|s| s["kind"] == "quest" && s["loot_type"] == "reward")
+            .unwrap();
+        assert_eq!(reason["source"], serde_json::json!({"kind":"field","path":format!("/sources/{index}/loot_type")}));
     }
 }
 
