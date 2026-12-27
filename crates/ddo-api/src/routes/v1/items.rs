@@ -123,6 +123,8 @@ pub(super) fn record_views_vocabulary() -> VocabularySource {
     VocabularySource::of_names(["summary", "full"])
 }
 
+const MEMBER_SET_ORDER: &str = "(s.name <> i.set_bonus), s.name";
+
 fn item_list_columns(packs: &str, sources: &str) -> String {
     format!(
         "i.id, i.slug, i.name, es.name AS slot, i.item_category AS category, i.item_type, i.minimum_level,
@@ -130,10 +132,10 @@ fn item_list_columns(packs: &str, sources: &str) -> String {
      (SELECT MIN(ap.name) FROM {packs} packs
       JOIN adventure_packs ap ON ap.id = packs.pack_id WHERE packs.item_id = i.id) AS pack,
      (SELECT s.name FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id
-      WHERE member.item_id = i.id ORDER BY (s.name <> i.set_bonus), s.name LIMIT 1) AS \"set\",
+      WHERE member.item_id = i.id ORDER BY {MEMBER_SET_ORDER} LIMIT 1) AS \"set\",
      (SELECT COALESCE(json_group_array(name), '[]') FROM (
         SELECT s.name FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id
-         WHERE member.item_id = i.id ORDER BY (s.name <> i.set_bonus), s.name)) AS sets,
+         WHERE member.item_id = i.id ORDER BY {MEMBER_SET_ORDER})) AS sets,
      EXISTS (SELECT 1 FROM {sources} ql
              WHERE ql.item_id = i.id AND ql.kind = 'quest' AND ql.loot_type = 'raid') AS is_raid,
      EXISTS (SELECT 1 FROM {sources} ql

@@ -1,7 +1,7 @@
 use super::{
     matching::ItemListMatches,
     records,
-    slot_choices::{self, MatchingSockets, SearchSlots},
+    slot_choices::{self, MatchingSockets, WinningChoice},
     slot_collection_key,
 };
 use crate::{
@@ -34,12 +34,35 @@ impl SearchTexts {
     }
 }
 
+enum WinningRelation {
+    Set(i64),
+    Choice(WinningChoice),
+}
+
+impl WinningRelation {
+    fn rank(&self) -> MatchRank {
+        match self {
+            Self::Set(_) => MatchRank::Set,
+            Self::Choice(choice) => choice.rank(),
+        }
+    }
+
+    fn source(&self, item: &Value) -> Source {
+        match self {
+            Self::Set(id) => Source::set(
+                item["sets"].as_array().unwrap().iter().find(|set| set["id"] == *id).expect("winning member set"),
+            ),
+            Self::Choice(choice) => choice.source(),
+        }
+    }
+}
+
 pub(crate) struct ItemSearch<'a> {
     typed: &'a TypedSearch,
     texts: SearchTexts,
-    missing: HashMap<i64, u32>,
+    winners: HashMap<i64, WinningRelation>,
     sets: HashMap<i64, u32>,
-    slots: SearchSlots,
+    slots: MatchingSockets,
 }
 
 impl<'a> ItemSearch<'a> {
@@ -47,28 +70,40 @@ impl<'a> ItemSearch<'a> {
         db: &Connection,
         typed: &'a TypedSearch,
         texts: SearchTexts,
-        mut missing: HashMap<i64, u32>,
+        missing: HashMap<i64, u32>,
         related: &BTreeMap<SearchedKind, HashMap<i64, u32>>,
         ranked: &mut BTreeMap<MatchRank, Vec<i64>>,
     ) -> Result<Self, ApiError> {
         let sets = related.get(&SearchedKind::Set).cloned().unwrap_or_default();
-        let mut statement = db.prepare_cached("SELECT item_id,set_id FROM set_bonus_items")?;
-        let mut rows = statement.query([])?;
-        let mut set_matches = HashMap::new();
+        let mut statement = db.prepare_cached(&format!(
+            "SELECT m.item_id,m.set_id FROM set_bonus_items m
+            JOIN set_bonuses s ON s.id=m.set_id JOIN items i ON i.id=m.item_id
+            WHERE ?1 ORDER BY m.item_id,{}",
+            super::MEMBER_SET_ORDER
+        ))?;
+        let mut rows = statement.query([!sets.is_empty()])?;
+        let mut winners = HashMap::new();
         while let Some(row) = rows.next()? {
-            let item = row.get(0)?;
-            let set = row.get::<_, i64>(1)?;
-            if let (Some(&needed), Some(&bits)) = (missing.get(&item), sets.get(&set)) {
-                if needed & bits == needed {
-                    ranked.entry(MatchRank::Set).or_default().push(item);
-                    set_matches.insert(item, needed);
-                    missing.remove(&item);
+            let id = row.get(0)?;
+            let set = row.get(1)?;
+            if let (Some(&needed), Some(&bits)) = (missing.get(&id), sets.get(&set)) {
+                if bits & needed == needed {
+                    winners.entry(id).or_insert(WinningRelation::Set(set));
                 }
             }
         }
-        let slots = slot_choices::matching_words(db, &missing, related, ranked)?;
-        missing.extend(set_matches);
-        Ok(Self { typed, texts, missing, sets, slots })
+        let slots = slot_choices::matching_words(db, related)?;
+        for (id, needed) in missing {
+            if let std::collections::hash_map::Entry::Vacant(entry) = winners.entry(id) {
+                if let Some(choice) = slots.covering(id, needed) {
+                    entry.insert(WinningRelation::Choice(choice));
+                }
+            }
+        }
+        for (&id, winner) in &winners {
+            ranked.entry(winner.rank()).or_default().push(id);
+        }
+        Ok(Self { typed, texts, winners, sets, slots })
     }
 
     fn page(&self, db: &Connection, ids: &[i64], items: &crate::db::Records) -> Result<Page, ApiError> {
@@ -81,7 +116,7 @@ impl<'a> ItemSearch<'a> {
                 }
             }
         }
-        let (sources, slots) = self.slots.page(db, ids, set_ids)?;
+        let sources = Sources::read(db, ids, set_ids, BTreeSet::new(), BTreeSet::new())?;
         let mut matches = BTreeMap::new();
         for (&id, tiers) in &sources.sets {
             let card = self.texts.card(SearchedKind::Set, id).context("missing set search text")?;
@@ -97,22 +132,19 @@ impl<'a> ItemSearch<'a> {
             }
             matches.insert(id, hits);
         }
-        Ok(Page { lines: sources.items, slots, tiers: matches })
+        Ok(Page { lines: sources.items, tiers: matches })
     }
 
     fn evidence(&self, id: i64, item: &Value, page: &Page, reasons: &mut Reasons) -> anyhow::Result<Value> {
         let words = self.typed.distinct_words();
-        let needed = self.missing.get(&id).copied().unwrap_or_default();
-        let mut related = None;
+        let related = self.winners.get(&id).map(|winner| winner.source(item));
         let mut sets = Vec::new();
         let mut tiers = Vec::new();
         for set in item["sets"].as_array().unwrap() {
             let set_id = set["id"].as_i64().unwrap();
-            let Some(bits) = self.sets.get(&set_id) else { continue };
-            if needed != 0 && needed & bits == needed && related.is_none() {
-                related = Some(Source::set(set));
+            if self.sets.contains_key(&set_id) {
+                sets.push(set);
             }
-            sets.push(set);
         }
         sets.sort_by(|left, right| crate::query::compare_ordered_fields(left, right, &["name", "slug"]));
         let sets = sets
@@ -126,9 +158,6 @@ impl<'a> ItemSearch<'a> {
                 json!({"id":set["id"],"name":set["name"],"slug":set["slug"]})
             })
             .collect::<Vec<_>>();
-        if needed != 0 && related.is_none() {
-            related = page.slots.covering(id, needed);
-        }
         let mut effects = BTreeSet::new();
         let mut fields = Vec::new();
         let mut winners = vec![None; words.len()];
@@ -175,13 +204,13 @@ impl<'a> ItemSearch<'a> {
             }
             ensure!(origins.next().is_none(), "extra source on item {id}");
         }
-        for (index, (word, winner)) in words.iter().zip(winners).enumerate() {
-            let source = if needed & (1 << index) != 0 { related.clone() } else { winner };
+        for (word, winner) in words.iter().zip(winners) {
+            let source = winner.or_else(|| related.clone());
             reasons.add_word(source.with_context(|| format!("no source for {word} on item {id}"))?, word);
         }
         let mut search = json!({"words":words,"effects":effects,"sets":sets,"set_tiers":tiers,"fields":fields});
         for kind in SlotTypeKind::ALL {
-            search[slot_collection_key(kind)] = page.slots.evidence_for(id, kind, None);
+            search[slot_collection_key(kind)] = self.slots.evidence_for(id, kind, None);
         }
         Ok(search)
     }
@@ -189,7 +218,6 @@ impl<'a> ItemSearch<'a> {
 
 struct Page {
     lines: HashMap<i64, ItemLines>,
-    slots: MatchingSockets,
     tiers: BTreeMap<i64, BTreeMap<i64, Vec<usize>>>,
 }
 
@@ -278,7 +306,7 @@ pub(super) fn attach(
         query.page(db, &ids, &items)?
     } else {
         let sources = Sources::read(db, &ids, BTreeSet::new(), BTreeSet::new(), BTreeSet::new())?;
-        Page { lines: sources.items, slots: MatchingSockets::default(), tiers: BTreeMap::new() }
+        Page { lines: sources.items, tiers: BTreeMap::new() }
     };
     for row in rows {
         let id = row["id"].as_i64().unwrap();
