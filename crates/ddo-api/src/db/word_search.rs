@@ -158,11 +158,11 @@ impl WhereClause {
         &mut self,
         db: &Connection,
         search: &'a SearchText,
-        id_column: &str,
-    ) -> Result<(SearchOrder, Option<crate::routes::v1::items::ItemSearch<'a>>), ApiError> {
+        explicit_sort: bool,
+    ) -> Result<(String, SearchOrder, Option<crate::routes::v1::items::ItemSearch<'a>>), ApiError> {
         use crate::routes::v1::items::ItemSearch;
         let related = [SearchedKind::Set, SearchedKind::Augment, SearchedKind::SocketOption];
-        let Some(typed) = &search.typed else { return Ok((SearchOrder::default(), None)) };
+        let Some(typed) = &search.typed else { return Ok((String::new(), SearchOrder::default(), None)) };
         let mut matches = search.read_matches(db, SearchedKind::Item, &related)?.unwrap();
         let evidence = ItemSearch::rank_relations(
             db,
@@ -172,7 +172,15 @@ impl WhereClause {
             &matches.related,
             &mut matches.ranked,
         )?;
-        Ok((self.add_ranked_matches(id_column, matches.ranked, ()).order, Some(evidence)))
+        if explicit_sort {
+            let matches = self.add_ranked_matches("i.id", matches.ranked, ());
+            return Ok((String::new(), matches.order, Some(evidence)));
+        }
+        let groups = matches.ranked.into_values().collect::<Vec<_>>();
+        let placeholder = self.bind(serde_json::to_string(&groups).unwrap());
+        let ranks = format!("json_each({placeholder}) ranks CROSS JOIN json_each(ranks.value) hit CROSS JOIN ");
+        self.add_condition("i.id = hit.value");
+        Ok((ranks, SearchOrder(vec!["ranks.key".to_owned()]), Some(evidence)))
     }
 
     pub(crate) fn add_effect_search(

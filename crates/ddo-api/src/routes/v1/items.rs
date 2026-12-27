@@ -221,7 +221,7 @@ async fn items(
             if filters.include_legacy != Some(true) {
                 where_clause.add_condition("NOT i.is_legacy");
             }
-            let (search_order, search) = where_clause.add_item_search(db, &query.q, "i.id")?;
+            let (ranks,search_order, search) = where_clause.add_item_search(db, &query.q, !query.sort.is_empty())?;
             where_clause.add_repeated_filter("es.name IN (?)", "es.name = ?", &filters.slot, None);
             where_clause.add_repeated_filter("i.item_category IN (?)", "i.item_category = ?", &filters.category, None);
             for (role, abilities, mode) in [
@@ -286,7 +286,7 @@ async fn items(
             let mut page = paged_query(
                 db,
                 ITEM_LIST_COLUMNS,
-                "items i JOIN equipment_slots es ON es.id = i.slot_id",
+                &format!("{ranks}items i JOIN equipment_slots es ON es.id = i.slot_id"),
                 &query,
                 &search_order.then("i.name"),
                 ITEMS_SORT_FIELDS,

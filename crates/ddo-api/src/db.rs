@@ -876,13 +876,17 @@ impl WhereClause {
         }
     }
 
+    fn bind(&mut self, bound_value: impl Into<rusqlite::types::Value>) -> String {
+        self.bound_values.push(bound_value.into());
+        format!("?{}", self.bound_values.len())
+    }
+
     pub(crate) fn add_bound_condition(
         &mut self,
         condition: &str,
         bound_value: impl Into<rusqlite::types::Value>,
     ) -> String {
-        self.bound_values.push(bound_value.into());
-        let placeholder = format!("?{}", self.bound_values.len());
+        let placeholder = self.bind(bound_value);
         self.conditions.push(condition.replace('?', &placeholder));
         placeholder
     }

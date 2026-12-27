@@ -162,10 +162,9 @@ fn attach_slots(
     let mut slots = grouped_rows(
         db,
         ids,
-        "SELECT socket.item_id AS owner_id,socket.sort_order,socket.slot_id,kind.kind,
+        "SELECT socket.item_id AS owner_id,socket.sort_order,socket.slot_id,
         sets.id AS option_set_id,sets.slug AS option_set_slug
         FROM item_augment_slots socket
-        JOIN item_slot_kinds kind ON kind.item_id=socket.item_id AND kind.sort_order=socket.sort_order
         LEFT JOIN socket_option_sets sets ON sets.id=socket.option_set_id
         WHERE socket.item_id IN ({ids}) ORDER BY socket.item_id,socket.sort_order",
     )?;
@@ -178,8 +177,8 @@ fn attach_slots(
         }
         for slot in slots.remove(item_id).unwrap_or_default() {
             let slot_type = &socket_types[&slot["slot_id"].as_i64().unwrap()];
-            let kind = ddo_model::enums::SlotTypeKind::parse(slot["kind"].as_str().unwrap())
-                .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("unknown slot kind {}", slot["kind"])))?;
+            let kind = ddo_model::enums::SlotTypeKind::parse(slot_type["kind"].as_str().unwrap())
+                .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("unknown slot kind {}", slot_type["kind"])))?;
             let mut row = serde_json::json!({"sort_order":slot["sort_order"],"label":slot_type["label"],"slot_type_slug":slot_type["slug"]});
             if kind != ddo_model::enums::SlotTypeKind::AugmentSocket {
                 row["option_set_slug"] = slot["option_set_slug"].clone();

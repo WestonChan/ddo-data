@@ -408,7 +408,7 @@ async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
         let choices = owners("augments") + owners("socket_options") + owners("set_bonuses");
         for typed in typed_texts() {
             let search: crate::db::SearchText = serde_json::from_value(serde_json::json!(typed)).unwrap();
-            let _order = crate::db::WhereClause::default().add_item_search(&served.db, &search, "i.id").unwrap();
+            let _order = crate::db::WhereClause::default().add_item_search(&served.db, &search, false).unwrap();
             assert_eq!(search.texts_scanned(), (items, choices));
         }
     }

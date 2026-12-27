@@ -141,9 +141,9 @@ impl<'a> ItemSearch<'a> {
         let mut winners = vec![None; words.len()];
         if let Some(card) = self.texts.card(SearchedKind::Item, id) {
             let (_, sources) = page.names.text_with_sources(SearchedKind::Item, id, item)?;
-            let hits = words.iter().map(|word| card.ranked_word(word)).collect::<Vec<_>>();
+            let hits = words.iter().map(|word| card.ranked_word(word).map(|hit| hit.line())).collect::<Vec<_>>();
             for (index, hit) in hits.iter().enumerate() {
-                if hit.as_ref().is_some_and(|hit| hit.line().is_none()) {
+                if *hit == Some(None) {
                     winners[index] = Some(Source::field("/name", item["name"].as_str().unwrap()));
                     if fields.is_empty() {
                         fields.push("/name".to_owned());
@@ -174,7 +174,7 @@ impl<'a> ItemSearch<'a> {
                         Source::field(path, &origin.text)
                     };
                     for (index, hit) in hits.iter().enumerate() {
-                        if hit.as_ref().and_then(|hit| hit.line()) == Some((section, line_index)) {
+                        if *hit == Some(Some((section, line_index))) {
                             winners[index] = Some(source.clone());
                         }
                     }

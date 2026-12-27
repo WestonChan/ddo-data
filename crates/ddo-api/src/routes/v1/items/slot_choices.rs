@@ -383,7 +383,7 @@ pub(super) fn matching_words(
             let option = path.kind == ChoiceKind::Option;
             format!(
                 "SELECT socket.slot_id,socket.option_set_id,socket.kind,{option},{}
-             FROM sockets socket {} WHERE socket.kind='{}'",
+             FROM sockets socket {} WHERE ?1 AND socket.kind='{}'",
                 path.id_column,
                 path.joins,
                 kind.as_str()
@@ -399,7 +399,8 @@ pub(super) fn matching_words(
          {paths}"
     ))?;
     let mut by_address = BTreeMap::<SlotAddress, AddressWords>::new();
-    let mut rows = statement.query([])?;
+    let has_choices = related.contains_key(&SearchedKind::Augment) || related.contains_key(&SearchedKind::SocketOption);
+    let mut rows = statement.query([has_choices])?;
     while let Some(row) = rows.next()? {
         let kind = if row.get::<_, bool>(3)? { SearchedKind::SocketOption } else { SearchedKind::Augment };
         let id = row.get::<_, i64>(4)?;
@@ -420,9 +421,9 @@ pub(super) fn matching_words(
     }
     let mut by_item = HashMap::<i64, Vec<_>>::new();
     let mut sockets = db.prepare_cached(
-        "SELECT item_id,slot_id,option_set_id,sort_order FROM item_augment_slots ORDER BY item_id,sort_order",
+        "SELECT item_id,slot_id,option_set_id,sort_order FROM item_augment_slots WHERE ?1 ORDER BY item_id,sort_order",
     )?;
-    let mut rows = sockets.query([])?;
+    let mut rows = sockets.query([!by_address.is_empty()])?;
     while let Some(row) = rows.next()? {
         let item = row.get(0)?;
         let address = SlotAddress { slot_id: row.get(1)?, option_set_id: row.get(2)? };
