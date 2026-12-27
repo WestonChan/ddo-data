@@ -56,7 +56,7 @@ This closes WestonChan/ddo-data#164 and WestonChan/ddo-data#200.
 - **One step, no further.** A thing is found by its own text and by the names of what it is tied to: its sources, set, packs, ingredients and prices, or the things it holds. A fact about one of those is not its text: a quest's patron or level does not find the quest's items.
 - **An item is also found through what it can hold.** The words it lacks may come from one of its sets, one choice of its crafting or random slots, or one augment that fits a socket. "constitution" went from 325 to 6,434 items, those that have it themselves first.
 - **Order without `sort`:** an exact name, names starting with the text, then by the weakest typed word: in the name; in enchantments, sets, sources, slot and type; in the rest of the text; in figures; in the names of the many things it holds; only inside a word. On items, matches through a set, a choice and an augment follow, in that order. A `sort` still wins.
-- **Figures are searched with their label:** "minimum level 29" lists the items of that level first.
+- **Figures are searched by their value alone:** "29" and "1d12", ranked after words. The label a card prints beside a number is not searched. The words of yes/no fields are: raid, rare, minor artifact.
 
 **Every item says why it was found.** `matched` on `/v1/items` is no longer null for a typed text:
 
@@ -64,7 +64,8 @@ This closes WestonChan/ddo-data#164 and WestonChan/ddo-data#200.
 - **`reasons`** lists, in typed order and then by filter, what admitted the item: `text` as the card prints it ("Wisdom +6", "set Seasons of the Feywild", "can take Globe of Imperial Blood"), the `source` (a field path, an effect's position, a set, a slot's choice), the `words` and `filters` it answers, and `matching_names`: the names that hold a word `text` lacks, in the record's spelling ("Command +5" with "Diplomacy"). Equally strong words share one source where one holds them.
 - **`search`** is null without `q`. Otherwise it holds every match on the item: effects, set tiers, field paths, and the slots with a matching choice. A slot has `words`, the typed words its choices answer together, and `count` and `first`, which are the number of rows and the first row of the slot's choice list asked with those words.
 - **`effect_names`** beside `effects` and `set_tiers` names the words an effect's printed line lacks. A filter's slot `first` has `matching_names` too, in the filter's spelling.
-- **A search finds only what a card prints.** Loot types other than raid, recipe groups, the label of a named crafting slot and the weapon abilities of a shield are not searched.
+- **Sources serve `loot_label`,** the words a card prints for how a thing drops ("End reward", "Chain end reward", "Raid"), null where it prints none. A client prints it instead of words of its own, and a search reads it. `loot_type` stays for filters.
+- **A search finds only what a card prints.** Loot types, recipe groups, the label of a named crafting slot and the weapon abilities of a shield are not searched.
 - **A choice list asked for one slot** puts choices that hold every word in their name or in what they give first. Other lists keep their order.
 - **The document carries `x-search-word-cases`,** the word rule by example, with the ranges to mark in UTF-16 offsets. A client that marks words tests itself against them.
 
