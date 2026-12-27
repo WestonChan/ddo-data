@@ -580,13 +580,12 @@ name = "Sparkscale"
 level = 31
 
 [[recipe]]
-note = "Maetrim capitalizes it MeltScale."
 option = "Meltscale"
 tier = "legendary"
 recipe_group = "Scale (weapon)"
 
 [[recipe.augment]]
-name = "MeltScale"
+name = "Meltscale"
 level = 31
 
 [[recipe]]
