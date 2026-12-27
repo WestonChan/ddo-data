@@ -10,7 +10,7 @@ use rusqlite::Connection;
 pub use walker::SearchNames;
 
 pub fn write_search_texts(db: &Connection) -> Result<()> {
-    let names = SearchNames::new(db)?;
+    let mut names = SearchNames::new(db)?;
     let mut insert = db.prepare("INSERT INTO search_texts(owner_kind,owner_id,text) VALUES (?1,?2,?3)")?;
     for kind in SearchedKind::ALL {
         let table = kind.table_name();
@@ -193,7 +193,7 @@ mod tests {
     fn unreadable_search_values_name_their_kind_and_path() {
         let db = rusqlite::Connection::open_in_memory().unwrap();
         db.execute_batch(ddo_model::ddl()).unwrap();
-        let names = SearchNames::new(&db).unwrap();
+        let mut names = SearchNames::new(&db).unwrap();
         for (record, path) in [
             (json!({"name": 5}), "items.name"),
             (json!({"name": ["ring"]}), "items.name"),
@@ -213,7 +213,7 @@ mod tests {
     fn an_undeclared_nested_field_names_its_kind_and_path() {
         let db = rusqlite::Connection::open_in_memory().unwrap();
         db.execute_batch(ddo_model::ddl()).unwrap();
-        let names = SearchNames::new(&db).unwrap();
+        let mut names = SearchNames::new(&db).unwrap();
         let item = json!({"name":"Ring","crafting_slots":[{"options":[{"new_field":null}]}]});
         let error = names.text(SearchedKind::Item, 1, &item).unwrap_err();
         assert!(error.to_string().contains("items.crafting_slots.options.new_field"), "{error}");

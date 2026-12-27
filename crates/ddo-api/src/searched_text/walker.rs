@@ -2,12 +2,13 @@ use super::declarations::{fields, Fields, Rule};
 use crate::{bonus_type_line_word, BonusTypeWording};
 use anyhow::{Context, Result};
 use ddo_model::enums::SearchedKind;
-use ddo_model::search_words::{SearchableText, Section};
+use ddo_model::search_words::{SearchLineCache, SearchableText, Section};
 use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
 pub struct SearchNames {
+    lines: SearchLineCache,
     effects: BTreeMap<i64, Vec<String>>,
     packs: BTreeMap<i64, Vec<String>>,
 }
@@ -22,10 +23,10 @@ impl SearchNames {
         while let Some(row) = rows.next()? {
             packs.entry(row.get(0)?).or_default().push(row.get(1)?);
         }
-        Ok(Self { effects, packs })
+        Ok(Self { effects, packs, lines: SearchLineCache::default() })
     }
 
-    pub fn text(&self, kind: SearchedKind, id: i64, record: &Value) -> Result<SearchableText<'static>> {
+    pub fn text(&mut self, kind: SearchedKind, id: i64, record: &Value) -> Result<SearchableText<'static>> {
         let declaration = fields(kind);
         let name = declaration
             .iter()
@@ -36,7 +37,8 @@ impl SearchNames {
             value => value.as_str().with_context(|| format!("expected text at {}.{name}", kind.table_name()))?,
         };
         let mut card = Card {
-            names: self,
+            lines: &mut self.lines,
+            effects: &self.effects,
             text: SearchableText::of_name(name),
             enchantment: None,
             has_sources: record["sources"].as_array().is_some_and(|rows| !rows.is_empty()),
@@ -45,7 +47,7 @@ impl SearchNames {
         card.walk(record, declaration, false)?;
         if kind == SearchedKind::Item {
             for pack in self.packs.get(&id).into_iter().flatten() {
-                card.text.add_line(Section::Sought, pack);
+                card.add(Section::Sought, pack);
             }
         }
         Ok(card.text)
@@ -53,7 +55,8 @@ impl SearchNames {
 }
 
 struct Card<'a> {
-    names: &'a SearchNames,
+    lines: &'a mut SearchLineCache,
+    effects: &'a BTreeMap<i64, Vec<String>>,
     text: SearchableText<'static>,
     enchantment: Option<String>,
     has_sources: bool,
@@ -96,7 +99,7 @@ impl Card<'_> {
             if let (false, Rule::Enchantment(section, _)) = (omitted, rule) {
                 self.enchantment = Some(String::new());
                 self.walk(field, children, false)?;
-                self.text.add_line(section, &self.enchantment.take().unwrap());
+                self.lines.add_to(&mut self.text, section, &self.enchantment.take().unwrap());
             } else {
                 self.walk(field, children, omitted || rule.omission().is_some())?;
             }
@@ -116,7 +119,7 @@ impl Card<'_> {
                 Rule::EffectNames => {
                     let id = field.as_i64().with_context(|| format!("expected effect id at {}", self.path))?;
                     let names =
-                        self.names.effects.get(&id).with_context(|| format!("unknown effect {id} at {}", self.path))?;
+                        self.effects.get(&id).with_context(|| format!("unknown effect {id} at {}", self.path))?;
                     for name in names {
                         self.add(Section::Gives, name);
                     }
@@ -152,7 +155,7 @@ impl Card<'_> {
             enchantment.push(' ');
             enchantment.push_str(line);
         } else {
-            self.text.add_line(section, line);
+            self.lines.add_to(&mut self.text, section, line);
         }
     }
 }
