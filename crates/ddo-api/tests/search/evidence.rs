@@ -74,3 +74,180 @@ async fn openapi_carries_word_cases_and_utf16_marks() {
         }
     }
 }
+
+#[tokio::test]
+async fn timed_searches_explain_their_words_against_the_served_cards() {
+    let router = authored_router();
+    let db = Connection::open(authored_db_path()).unwrap();
+    let mut names = ddo_api::SearchNames::new(&db).unwrap();
+    let mut sets = BTreeMap::new();
+    for typed in [
+        "constitution",
+        "ring wisdom",
+        "fortification",
+        "29",
+        "e",
+        "temple of elemental evil",
+        "a b c d e f g h i j k l m n o p q r s t",
+        "zzz",
+        "wisdom fortification",
+    ] {
+        let query = serde_urlencoded::to_string([("q", typed)]).unwrap();
+        let (status, _, page) = get_from_router(&router, &format!("/v1/items?{query}&limit=200")).await;
+        assert_eq!(status, StatusCode::OK, "{typed}: {page}");
+        let search = TypedSearch::from_text(typed).unwrap();
+        for chunk in page["items"].as_array().unwrap().chunks(50) {
+            let requested =
+                chunk.iter().map(|item| format!("&slug={}", item["slug"].as_str().unwrap())).collect::<String>();
+            let (status, _, full) =
+                get_from_router(&router, &format!("/v1/items?view=full&sort=-name&{query}{requested}")).await;
+            assert_eq!(status, StatusCode::OK, "{typed}: {full}");
+            let mut records = full["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|item| (item["id"].as_i64().unwrap(), item.clone()))
+                .collect::<BTreeMap<_, _>>();
+            for summary in chunk {
+                let id = summary["id"].as_i64().unwrap();
+                let mut item = records.remove(&id).unwrap();
+                let matched = item.as_object_mut().unwrap().remove("matched").unwrap();
+                assert_eq!(matched, summary["matched"], "{typed}: {}", item["slug"]);
+                let (card, lines) = names.text_with_sources(SearchedKind::Item, id, &item).unwrap();
+                let words = search.distinct_words();
+                let evidence = &matched["search"];
+                assert_eq!(evidence["words"], json!(words));
+                let mut positions = BTreeSet::new();
+                let mut fields = BTreeSet::new();
+                let mut reasons = BTreeMap::new();
+                let mut last = None;
+                for reason in matched["reasons"].as_array().unwrap() {
+                    assert_eq!(reason["filters"], json!([]));
+                    let indices = reason["words"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|word| {
+                            assert!(reasons.insert(word.as_str().unwrap(), reason).is_none());
+                            words.iter().position(|typed| word == typed).unwrap()
+                        })
+                        .collect::<Vec<_>>();
+                    assert!(indices.is_sorted());
+                    assert!(last.is_none_or(|prior| prior < indices[0]));
+                    last = Some(indices[0]);
+                }
+                assert_eq!(reasons.len(), words.len());
+                for word in words {
+                    let reason = reasons[word.as_str()];
+                    let source = &reason["source"];
+                    if let Some(hit) = card.ranked_word(word) {
+                        if let Some((section, index)) = hit.line() {
+                            let line = lines.iter().filter(|line| line.section == section).nth(index).unwrap();
+                            let owner = item.pointer(&line.path);
+                            if let Some(effect) = owner.filter(|field| field.get("verbose_name").is_some()) {
+                                assert_eq!(reason["text"], effect["verbose_name"]);
+                                assert_eq!(line.path, format!("/effects/{}", source["position"]));
+                            } else if let Some(set) = line.path.strip_prefix("/sets/") {
+                                let set = &item["sets"][set.split('/').next().unwrap().parse::<usize>().unwrap()];
+                                assert_eq!(source["slug"], set["slug"]);
+                                assert_eq!(reason["text"], format!("set {}", set["name"].as_str().unwrap()));
+                            } else {
+                                assert_eq!(source["path"], line.path);
+                                assert_eq!(reason["text"], line.text);
+                            }
+                        } else {
+                            fields.insert("/name".to_owned());
+                            assert_eq!(source["path"], "/name");
+                            assert_eq!(reason["text"], item["name"]);
+                        }
+                    } else {
+                        assert!(matches!(source["kind"].as_str(), Some("set" | "choice")));
+                        if source["kind"] == "set" {
+                            let set = item["sets"]
+                                .as_array()
+                                .unwrap()
+                                .iter()
+                                .find(|set| set["slug"] == source["slug"])
+                                .unwrap();
+                            assert_eq!(reason["text"], format!("set {}", set["name"].as_str().unwrap()));
+                            assert!(evidence["set_tiers"]
+                                .as_array()
+                                .unwrap()
+                                .iter()
+                                .any(|tier| tier["set_slug"] == source["slug"]));
+                        } else {
+                            assert_eq!(
+                                reason["text"],
+                                format!("can take {}", source["choice"]["name"].as_str().unwrap())
+                            );
+                        }
+                    }
+                }
+                for section in ddo_model::search_words::Section::ALL {
+                    for (text, line) in card.lines(section).zip(lines.iter().filter(|line| line.section == section)) {
+                        if search.word_bits(text) == 0 {
+                            continue;
+                        }
+                        if let Some(suffix) = line.path.strip_prefix("/effects/") {
+                            positions.insert(suffix.split('/').next().unwrap().parse::<usize>().unwrap());
+                            if !suffix.contains('/') {
+                                continue;
+                            }
+                        }
+                        if !line.path.starts_with("/sets/") {
+                            fields.insert(line.path.clone());
+                        }
+                    }
+                }
+                assert_eq!(evidence["effects"], json!(positions), "{typed}: {}", item["slug"]);
+                assert_eq!(
+                    fields,
+                    evidence["fields"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|path| path.as_str().unwrap().to_owned())
+                        .collect()
+                );
+                let mut expected_tiers = Vec::new();
+                let mut members = item["sets"].as_array().unwrap().iter().collect::<Vec<_>>();
+                members.sort_by_key(|set| (set["name"].as_str(), set["slug"].as_str()));
+                let mut expected_sets = Vec::new();
+                for member in members {
+                    let id = member["id"].as_i64().unwrap();
+                    if let std::collections::btree_map::Entry::Vacant(entry) = sets.entry(id) {
+                        let (status, _, set) =
+                            get_from_router(&router, &format!("/v1/sets/{}", member["slug"].as_str().unwrap())).await;
+                        assert_eq!(status, StatusCode::OK);
+                        let (text, sources) = names.text_with_sources(SearchedKind::Set, id, &set).unwrap();
+                        entry.insert((set, text, sources));
+                    }
+                    let (set, text, sources) = &sets[&id];
+                    if search.given_word_bits(&text.as_stored()) == 0 {
+                        continue;
+                    }
+                    expected_sets.push(json!({"id":id,"name":set["name"],"slug":set["slug"]}));
+                    let mut tiers = BTreeMap::<i64, Vec<usize>>::new();
+                    let gives = ddo_model::search_words::Section::Gives;
+                    for (line, source) in text.lines(gives).zip(sources.iter().filter(|source| source.section == gives))
+                    {
+                        if search.word_bits(line) == 0 {
+                            continue;
+                        }
+                        let path = source.path.split('/').collect::<Vec<_>>();
+                        let tier = &set["tiers"][path[2].parse::<usize>().unwrap()];
+                        tiers
+                            .entry(tier["equipped_count"].as_i64().unwrap())
+                            .or_default()
+                            .push(path[4].parse().unwrap());
+                    }
+                    for (tier, effects) in tiers {
+                        expected_tiers.push(json!({"set_slug":set["slug"],"tier":tier,"effects":effects}));
+                    }
+                }
+                assert_eq!(evidence["sets"], json!(expected_sets));
+                assert_eq!(evidence["set_tiers"], json!(expected_tiers), "{typed}: {}", item["slug"]);
+            }
+        }
+    }
+}
