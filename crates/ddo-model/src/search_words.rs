@@ -38,6 +38,32 @@ pub enum Section {
 impl Section {
     pub const ALL: [Self; 5] = [Self::Gives, Self::Sought, Self::Details, Self::Figures, Self::Members];
 
+    pub fn ranked_word<'a>(self, normalized: &'a str, word: &str) -> Option<RankedWord<'a>> {
+        if word.is_empty() {
+            return None;
+        }
+        if let [byte] = word.as_bytes() {
+            return self.strongest_hit(normalized, normalized.match_indices(char::from(*byte)));
+        }
+        self.strongest_hit(normalized, normalized.match_indices(word))
+    }
+
+    fn strongest_hit<'a>(
+        self,
+        normalized: &'a str,
+        hits: impl Iterator<Item = (usize, &'a str)>,
+    ) -> Option<RankedWord<'a>> {
+        let mut inside = None;
+        for (position, _) in hits {
+            let before_hit = Some((self, &normalized[..position]));
+            if is_word_start(normalized, position) {
+                return Some(RankedWord { strength: self.strength(), before_hit });
+            }
+            inside.get_or_insert(RankedWord { strength: WordStrength::Inside, before_hit });
+        }
+        inside
+    }
+
     fn strength(self) -> WordStrength {
         match self {
             Self::Gives | Self::Sought => WordStrength::Sought,
@@ -112,6 +138,14 @@ impl<'a> SearchableText<'a> {
         self.sections[section as usize].lines()
     }
 
+    pub fn choice_word_strength(&self, word: &str) -> Option<WordStrength> {
+        let name = Section::Gives.ranked_word(&self.name, word).map(|hit| hit.strength);
+        if name == Some(WordStrength::Sought) {
+            return Some(WordStrength::Name);
+        }
+        Section::Gives.ranked_word(&self.sections[Section::Gives as usize], word).map(|hit| hit.strength).or(name)
+    }
+
     pub fn ranked_word(&self, word: &str) -> Option<RankedWord<'_>> {
         if word.is_empty() {
             return None;
@@ -121,13 +155,11 @@ impl<'a> SearchableText<'a> {
         }
         let mut inside = None;
         for section in Section::ALL {
-            let lines = &self.sections[section as usize];
-            for (position, _) in lines.match_indices(word) {
-                let before_hit = Some((section, &lines[..position]));
-                if is_word_start(lines, position) {
-                    return Some(RankedWord { strength: section.strength(), before_hit });
+            if let Some(hit) = section.ranked_word(&self.sections[section as usize], word) {
+                if hit.strength != WordStrength::Inside {
+                    return Some(hit);
                 }
-                inside.get_or_insert(RankedWord { strength: WordStrength::Inside, before_hit });
+                inside.get_or_insert(hit);
             }
         }
         inside
@@ -169,13 +201,24 @@ pub enum MatchRank {
 pub struct TypedSearch {
     text: String,
     words: Vec<String>,
+    byte_bits: Option<Box<[u32; 256]>>,
 }
 
 impl TypedSearch {
     pub fn from_text(typed: &str) -> Option<Self> {
         let text = normalized_text(typed);
         let words = distinct_words(&text).into_iter().map(str::to_string).collect::<Vec<_>>();
-        (!words.is_empty()).then_some(Self { text, words })
+        let byte_bits = (words.len() > 1
+            && words.len() <= u32::BITS as usize
+            && words.iter().all(|word| word.len() == 1))
+        .then(|| {
+            let mut bits = Box::new([0; 256]);
+            for (index, word) in words.iter().enumerate() {
+                bits[word.as_bytes()[0] as usize] = 1 << index;
+            }
+            bits
+        });
+        (!words.is_empty()).then_some(Self { text, words, byte_bits })
     }
 
     pub fn distinct_words(&self) -> &[String] {
@@ -183,6 +226,9 @@ impl TypedSearch {
     }
 
     pub fn word_bits(&self, stored: &str) -> u32 {
+        if let Some(bits) = &self.byte_bits {
+            return stored.as_bytes().iter().fold(0, |mask, &byte| mask | bits[byte as usize]);
+        }
         self.words.iter().enumerate().fold(0, |bits, (index, word)| bits | (u32::from(stored.contains(word)) << index))
     }
 
@@ -509,6 +555,43 @@ mod tests {
         assert!(ranks.windows(2).all(|pair| pair[0] < pair[1]), "{ranks:?}");
         assert_eq!(card_rank("", &[(Sought, "ice ring")]), Some(ranks[3]));
         assert_eq!(card_rank("ice", &[(Members, "ice")]), None);
+    }
+
+    #[test]
+    fn word_masks_agree_with_individual_matches_including_single_letters() {
+        let mut card = SearchableText::of_name("Élan's Bay");
+        card.add_line(Gives, "+19 Spring");
+        let given = card.as_stored();
+        card.add_line(Details, "Frost and Ice");
+        let stored = card.as_stored();
+        for text in [
+            "a b c d e f g h i j k l m n o p q r s t",
+            "é a b",
+            "a b a 9",
+            "b ba r +19",
+            "b",
+            "0 1 2 3 4 5 6 7 8 9 a b c d e f g h i j k l m n o p q r s t u v",
+        ] {
+            let search = TypedSearch::from_text(text).unwrap();
+            let expected = |s: &str| {
+                search
+                    .distinct_words()
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, word)| s.contains(*word))
+                    .map(|(index, _)| 1u32 << index)
+                    .sum::<u32>()
+            };
+            assert_eq!(search.word_bits(&stored), expected(&stored), "{text}");
+            assert_eq!(search.given_word_bits(&stored), expected(&given), "{text}");
+        }
+        assert_eq!(
+            TypedSearch::from_text("0 1 2 3 4 5 6 7 8 9 a b c d e f g h i j k l m n o p q r s t u v w")
+                .unwrap()
+                .distinct_words()
+                .len(),
+            33
+        );
     }
 
     #[test]

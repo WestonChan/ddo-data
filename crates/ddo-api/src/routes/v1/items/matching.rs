@@ -263,6 +263,7 @@ impl FilterMatch {
 }
 
 struct BonusMatch {
+    tiers: BTreeMap<(i64, i64), BTreeSet<i64>>,
     effect: EffectMatch,
     reached: FilterMatch,
 }
@@ -344,7 +345,11 @@ impl ItemMatches {
                 choices.add_effects(db, &effect, scope)?;
             }
             result.add_evidence(&sets, &choices);
-            result.bonuses.push(BonusMatch { effect, reached: FilterMatch::of(&name.0, &sets, &choices) });
+            let tiers = sets
+                .values()
+                .flat_map(|evidence| evidence.tiers.iter().map(|(&key, tier)| (key, tier.effects.clone())))
+                .collect();
+            result.bonuses.push(BonusMatch { tiers, effect, reached: FilterMatch::of(&name.0, &sets, &choices) });
         }
         Ok(result)
     }
@@ -419,6 +424,53 @@ impl ItemListMatches {
         self.filters.active()
     }
 
+    pub(super) fn tier_sets(&self, ids: &[i64]) -> BTreeSet<i64> {
+        ids.iter()
+            .filter_map(|id| self.set_ids_by_member.get(id))
+            .flatten()
+            .filter(|id| !self.filters.set_evidence[id].tiers.is_empty())
+            .copied()
+            .collect()
+    }
+
+    pub(super) fn effect_names(&self, id: i64, sources: &crate::searched_text::sources::Sources) -> Value {
+        let mut rows = Vec::new();
+        let hidden = |text: &str, matches: &dyn Fn(usize, &BonusMatch) -> bool| {
+            let mut names = Vec::new();
+            for (index, bonus) in self.filters.bonuses.iter().enumerate() {
+                let name = &bonus.reached.value;
+                if matches(index, bonus) && !names.contains(&name) && super::search_evidence::hidden_filter(text, name)
+                {
+                    names.push(name);
+                }
+            }
+            names
+        };
+        if let Some(positions) = self.effects_by_item.get(&id) {
+            for position in positions.iter().flatten().collect::<BTreeSet<_>>() {
+                let path = format!("/effects/{position}");
+                let (_, text, _) = sources.items[&id].iter().find(|(p, _, _)| *p == path).unwrap();
+                let names = hidden(text, &|index, _| positions[index].contains(position));
+                rows.push(json!({"kind":"effect","position":position,"matching_names":names}));
+            }
+        }
+        for set_id in self.set_ids_by_member.get(&id).into_iter().flatten() {
+            for (&key, tier) in &self.filters.set_evidence[set_id].tiers {
+                for position in &tier.effects {
+                    let (_, _, fragments) = sources.sets[set_id]
+                        .iter()
+                        .find(|(n, i, _)| *n == tier.tier && *i == *position as usize)
+                        .unwrap();
+                    let names = hidden(fragments.last().unwrap(), &|_, bonus| {
+                        bonus.tiers.get(&key).is_some_and(|effects| effects.contains(position))
+                    });
+                    rows.push(json!({"kind":"set_tier","set_slug":tier.set.slug,"tier":tier.tier,"position":position,"matching_names":names}));
+                }
+            }
+        }
+        Value::Array(rows)
+    }
+
     pub(super) fn add_reasons(
         &self,
         item_id: i64,
@@ -434,7 +486,8 @@ impl ItemListMatches {
         for (filter, matched, position) in bonuses.chain(sets) {
             let source = if let Some(position) = position {
                 let path = format!("/effects/{position}");
-                let (_, text) = lines.iter().find(|(key, _)| *key == path).expect("matched effect must have a source");
+                let (_, text, _) =
+                    lines.iter().find(|(key, _, _)| *key == path).expect("matched effect must have a source");
                 Some(super::search_evidence::Source::effect(text, position as usize))
             } else if let Some(set) = item["sets"]
                 .as_array()

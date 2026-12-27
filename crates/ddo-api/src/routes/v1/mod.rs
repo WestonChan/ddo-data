@@ -104,8 +104,8 @@ pub(crate) use vocabularies::ValueVocabulary;
                        each set and each set-tier pair appears once, and a set can answer both filters. Item rows also carry their three slot collections.\n\n\
                        **Item evidence.** Item list rows carry `matched` with own effect positions, member sets, matching set tiers \
                        and socket choice counts and first choices when `bonus` or `set` is present. An effective `q` adds `search` with all matching fields, effects, sets, tiers and compatible slots. \
-                       Without either, `matched` is null. Otherwise `reasons` gives the strongest source for each word, then each matched filter value, grouping repeats. \
-                       One set or choice supplies all words missing from the item. Search ignores filter inclusion switches. \
+                       Without either, `matched` is null. Otherwise `reasons` uses the fewest sources that preserve every word’s strongest match, then adds each matched filter value, grouping repeats. \
+                       Each reason includes `matching_names` for words or filter names absent from its `text`. One set or choice supplies all words missing from the item. Search ignores filter inclusion switches. Join a search slot’s `words` with spaces for the picker’s `q`. \
                        Repeat `slug` on `/v1/items` to retrieve the same evidence independently of other filters or paging. \
                        `/v1/augments` lists fitting augment socket choices; `/v1/crafting-systems/{slug}/augments` and \
                        `/v1/crafting-systems/{slug}/options` list a system's crafting slot choices; `/v1/random-effects` lists rolled options. \

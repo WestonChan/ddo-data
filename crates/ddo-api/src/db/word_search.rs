@@ -98,7 +98,7 @@ impl SearchText {
             if kind != primary {
                 let bits = typed.given_word_bits(stored);
                 if bits != 0 {
-                    if kind == SearchedKind::Set {
+                    if kind == SearchedKind::Set || typed.distinct_words().len() > 1 {
                         matches.texts.retain(kind, id, stored);
                     }
                     matches.related.entry(kind).or_default().insert(id, bits);

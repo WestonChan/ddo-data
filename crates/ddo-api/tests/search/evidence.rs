@@ -15,7 +15,7 @@ async fn item_reasons_keep_word_order_and_merge_filter_contributors() {
         assert_eq!(matched["effects"], json!([0]));
         assert_eq!(
             matched["reasons"][0],
-            json!({"source":{"kind":"field","path":"/slot"},"text":"Ring","words":["ring"],"filters":[]})
+            json!({"source":{"kind":"field","path":"/slot"},"text":"Ring","matching_names":[],"words":["ring"],"filters":[]})
         );
         let effect = &matched["reasons"][1];
         assert_eq!(effect["source"], json!({"kind":"effect","position":0}));
@@ -76,6 +76,158 @@ async fn openapi_carries_word_cases_and_utf16_marks() {
 }
 
 #[tokio::test]
+async fn reasons_name_hidden_stats_in_their_original_spelling() {
+    let router = authored_router();
+    for (slug, query, text, names) in [
+        ("breakers-bauble", "q=attac", "Accuracy +5", json!(["Attack Bonus"])),
+        ("bittersnow", "include_set_bonuses=true&bonus=Wisdom", "set Seasons of the Feywild", json!(["Wisdom"])),
+        (
+            "a-garbage-can-lid",
+            "include_color_augments=true&bonus=Constitution",
+            "can take Globe of Imperial Blood",
+            json!(["Constitution"]),
+        ),
+        ("epic-ring-of-baphomet", "q=ring+wis", "Curse of Foolishness", json!(["Wisdom"])),
+        ("epic-ring-of-baphomet", "bonus=Wisdom", "Curse of Foolishness", json!(["Wisdom"])),
+        ("epic-ring-of-baphomet", "q=wis&bonus=Wisdom", "Curse of Foolishness", json!(["Wisdom"])),
+        ("epic-ring-of-baphomet", "q=foolish", "Curse of Foolishness", json!([])),
+        ("bittersnow", "q=wisdom+fortification", "set Seasons of the Feywild", json!(["Wisdom"])),
+        ("a-garbage-can-lid", "q=const", "can take Globe of Imperial Blood", json!(["Constitution"])),
+        ("a-garbage-can-lid", "q=wis+const", "can take Globe of Imperial Blood", json!(["Wisdom", "Constitution"])),
+    ] {
+        let path = format!("/v1/items?slug={slug}&{query}");
+        let (status, _, page) = get_from_router(&router, &path).await;
+        assert_eq!(status, StatusCode::OK, "{path} {page}");
+        let reasons = &page["items"][0]["matched"]["reasons"];
+        let reason = reasons
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["text"] == text)
+            .unwrap_or_else(|| panic!("{path} {reasons}"));
+        assert_eq!(reason["matching_names"], names, "{path} {reason}");
+    }
+}
+
+#[tokio::test]
+async fn every_card_row_names_its_hidden_matches() {
+    let router = authored_router();
+    for (slug, query, position, name) in [
+        ("absolute-judgement", "q=diplomacy&bonus=Diplomacy", 3, "Diplomacy"),
+        ("absolute-judgement", "q=charisma&bonus=Charisma+Skills", 3, "Charisma Skills"),
+        ("absolute-judgement", "q=command&bonus=Command", 3, ""),
+        ("breakers-bauble", "q=attac&bonus=Attack+Bonus", 2, "Attack Bonus"),
+    ] {
+        let path = format!("/v1/items?slug={slug}&{query}");
+        let (status, _, page) = get_from_router(&router, &path).await;
+        assert_eq!(status, StatusCode::OK);
+        let matched = &page["items"][0]["matched"];
+        let expected = if name.is_empty() { json!([]) } else { json!([name]) };
+        for evidence in [matched, &matched["search"]] {
+            let row = evidence["effect_names"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{path} {evidence}"))
+                .iter()
+                .find(|e| e["kind"] == "effect" && e["position"] == position)
+                .unwrap();
+            assert_eq!(row["matching_names"], expected, "{path}");
+        }
+    }
+    let path = "/v1/items?slug=bittersnow&q=wisdom&include_set_bonuses=true&bonus=Wisdom";
+    let (status, _, page) = get_from_router(&router, path).await;
+    assert_eq!(status, StatusCode::OK);
+    let matched = &page["items"][0]["matched"];
+    for evidence in [matched, &matched["search"]] {
+        assert_eq!(
+            evidence["effect_names"],
+            json!([{"kind":"set_tier","set_slug":"seasons-of-the-feywild","tier":4,"position":0,"matching_names":["Wisdom"]}])
+        );
+    }
+    for slot in matched["search"]["augment_sockets"].as_array().unwrap() {
+        assert_eq!(slot["first"]["matching_names"], json!(["Wisdom"]));
+    }
+}
+
+#[tokio::test]
+async fn a_word_start_in_a_bonus_beats_an_interior_match_in_a_choice_name() {
+    let router = authored_router();
+    for q in ["ring+wisdom", "wisdom+ring"] {
+        let (status, _, page) = get_from_router(&router, &format!("/v1/items?slug=chieftain&q={q}")).await;
+        assert_eq!(status, StatusCode::OK);
+        let slot = &page["items"][0]["matched"]["search"]["augment_sockets"][0];
+        assert_eq!(slot["words"], json!(["wisdom"]));
+        assert_eq!(slot["count"], 8);
+        assert_eq!(slot["first"]["slug"], "globe-of-imperial-blood");
+        assert_eq!(slot["first"]["matching_names"], json!(["Wisdom"]));
+    }
+}
+
+#[tokio::test]
+async fn equally_strong_words_share_the_fewest_sources_in_either_order() {
+    let router = authored_router();
+    let db = Connection::open(authored_db_path()).unwrap();
+    let mut names = ddo_api::SearchNames::new(&db).unwrap();
+    for (typed, expected_count) in [("insightful wisdom", 1), ("wisdom insightful", 1), ("wisdom", 1), ("wisdom m", 2)]
+    {
+        let query = serde_urlencoded::to_string([("q", typed)]).unwrap();
+        let path = format!("/v1/items?view=full&slug=blood-of-blossoms&slug=circlet-of-shar&{query}");
+        let (status, _, mut page) = get_from_router(&router, &path).await;
+        assert_eq!(status, StatusCode::OK);
+        let items = page["items"].as_array_mut().unwrap();
+        assert_eq!(items.len(), 2);
+        for item in items {
+            let matched = item.as_object_mut().unwrap().remove("matched").unwrap();
+            let (card, lines) =
+                names.text_with_sources(SearchedKind::Item, item["id"].as_i64().unwrap(), item).unwrap();
+            let reasons = matched["reasons"].as_array().unwrap();
+            assert_eq!(reasons.len(), expected_count, "{typed} {} {reasons:?}", item["slug"]);
+            let words = TypedSearch::from_text(typed).unwrap();
+            assert_eq!(
+                reasons
+                    .iter()
+                    .flat_map(|reason| reason["words"].as_array().unwrap())
+                    .map(|word| word.as_str().unwrap())
+                    .collect::<Vec<_>>(),
+                words.distinct_words()
+            );
+            let section = ddo_model::search_words::Section::Gives;
+            for reason in reasons {
+                if reason["source"]["path"] == "/name" {
+                    for word in reason["words"].as_array().unwrap() {
+                        assert!(card.ranked_word(word.as_str().unwrap()).unwrap().line().is_none());
+                    }
+                    continue;
+                }
+                let position = reason["source"]["position"].as_u64().unwrap() as usize;
+                assert_eq!(reason["text"], item["effects"][position]["verbose_name"]);
+                let index = lines
+                    .iter()
+                    .filter(|line| line.section == section)
+                    .position(|line| line.path == format!("/effects/{position}"))
+                    .unwrap();
+                let mut single = SearchableText::of_name("");
+                single.add_line(section, card.lines(section).nth(index).unwrap());
+                for word in reason["words"].as_array().unwrap() {
+                    let word = word.as_str().unwrap();
+                    let strongest = card.ranked_word(word).unwrap();
+                    assert_eq!(single.ranked_word(word).unwrap().strength, strongest.strength);
+                    if words.distinct_words().len() == 1 {
+                        assert_eq!(strongest.line(), Some((section, index)));
+                    }
+                }
+            }
+        }
+    }
+    let path = "/v1/items?slug=legendary-maenyas-iron-fists&q=wrath+dexterity";
+    let (status, _, page) = get_from_router(&router, path).await;
+    assert_eq!(status, StatusCode::OK);
+    let reasons = page["items"][0]["matched"]["reasons"].as_array().unwrap();
+    assert_eq!(reasons.len(), 1);
+    assert_eq!(reasons[0]["words"], json!(["wrath", "dexterity"]));
+    assert_eq!(reasons[0]["source"]["slug"], "legendary-perfected-wrath");
+}
+
+#[tokio::test]
 async fn timed_searches_explain_their_words_against_the_served_cards() {
     let router = authored_router();
     let db = Connection::open(authored_db_path()).unwrap();
@@ -117,12 +269,37 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                 let words = search.distinct_words();
                 let evidence = &matched["search"];
                 assert_eq!(evidence["words"], json!(words));
+                let expected_names = |line: &str, text: &str, names: &[String]| {
+                    let shown = SearchableText::of_name(text);
+                    words
+                        .iter()
+                        .filter(|word| line.contains(*word) && shown.ranked_word(word).is_none())
+                        .map(|word| {
+                            names
+                                .iter()
+                                .find(|name| SearchableText::of_name(name).ranked_word(word).is_some())
+                                .unwrap()
+                                .clone()
+                        })
+                        .collect::<Vec<_>>()
+                };
+                let mut own_names = BTreeMap::new();
                 let mut positions = BTreeSet::new();
                 let mut fields = BTreeSet::new();
                 let mut reasons = BTreeMap::new();
                 let mut last = None;
                 for reason in matched["reasons"].as_array().unwrap() {
                     assert_eq!(reason["filters"], json!([]));
+                    let display = SearchableText::of_name(reason["text"].as_str().unwrap());
+                    let mut names = reason["matching_names"].as_array().expect("matching names").iter();
+                    for word in reason["words"].as_array().unwrap() {
+                        let word = word.as_str().unwrap();
+                        if display.ranked_word(word).is_none() {
+                            let name = names.next().unwrap_or_else(|| panic!("{typed} {reason}")).as_str().unwrap();
+                            assert!(SearchableText::of_name(name).ranked_word(word).is_some(), "{typed} {reason}");
+                        }
+                    }
+                    assert_eq!(names.next(), None, "{typed} {reason}");
                     let indices = reason["words"]
                         .as_array()
                         .unwrap()
@@ -141,8 +318,36 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                     let reason = reasons[word.as_str()];
                     let source = &reason["source"];
                     if let Some(hit) = card.ranked_word(word) {
-                        if let Some((section, index)) = hit.line() {
-                            let line = lines.iter().filter(|line| line.section == section).nth(index).unwrap();
+                        if hit.line().is_some() {
+                            let path = match source["kind"].as_str().unwrap() {
+                                "effect" => format!("/effects/{}", source["position"]),
+                                "set" => {
+                                    let index = item["sets"]
+                                        .as_array()
+                                        .unwrap()
+                                        .iter()
+                                        .position(|set| set["slug"] == source["slug"])
+                                        .unwrap();
+                                    format!("/sets/{index}/name")
+                                }
+                                _ => source["path"].as_str().unwrap().to_owned(),
+                            };
+                            let line = lines
+                                .iter()
+                                .find(|line| line.path == path)
+                                .unwrap_or_else(|| panic!("{typed} {path} {source}"));
+                            let section = line.section;
+                            let index = lines
+                                .iter()
+                                .filter(|line| line.section == section)
+                                .position(|line| line.path == path)
+                                .unwrap();
+                            let mut single = SearchableText::of_name("");
+                            single.add_line(section, card.lines(section).nth(index).unwrap());
+                            assert_eq!(single.ranked_word(word).unwrap().strength, hit.strength);
+                            if words.len() == 1 {
+                                assert_eq!(hit.line(), Some((section, index)));
+                            }
                             let owner = item.pointer(&line.path);
                             if let Some(effect) = owner.filter(|field| field.get("verbose_name").is_some()) {
                                 assert_eq!(reason["text"], effect["verbose_name"]);
@@ -189,8 +394,11 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                             continue;
                         }
                         if let Some(suffix) = line.path.strip_prefix("/effects/") {
-                            positions.insert(suffix.split('/').next().unwrap().parse::<usize>().unwrap());
+                            let position = suffix.split('/').next().unwrap().parse::<usize>().unwrap();
+                            positions.insert(position);
+                            let entry = own_names.entry(position).or_insert_with(Vec::new);
                             if !suffix.contains('/') {
+                                *entry = expected_names(text, &line.text, &line.names);
                                 continue;
                             }
                         }
@@ -209,6 +417,10 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         .map(|path| path.as_str().unwrap().to_owned())
                         .collect()
                 );
+                let mut effect_names = own_names
+                    .into_iter()
+                    .map(|(position, names)| json!({"kind":"effect","position":position,"matching_names":names}))
+                    .collect::<Vec<_>>();
                 let mut expected_tiers = Vec::new();
                 let mut members = item["sets"].as_array().unwrap().iter().collect::<Vec<_>>();
                 members.sort_by_key(|set| (set["name"].as_str(), set["slug"].as_str()));
@@ -236,6 +448,7 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         }
                         let path = source.path.split('/').collect::<Vec<_>>();
                         let tier = &set["tiers"][path[2].parse::<usize>().unwrap()];
+                        effect_names.push(json!({"kind":"set_tier","set_slug":set["slug"],"tier":tier["equipped_count"],"position":path[4].parse::<usize>().unwrap(),"matching_names":expected_names(line,&source.text,&source.names)}));
                         tiers
                             .entry(tier["equipped_count"].as_i64().unwrap())
                             .or_default()
@@ -245,6 +458,7 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         expected_tiers.push(json!({"set_slug":set["slug"],"tier":tier,"effects":effects}));
                     }
                 }
+                assert_eq!(evidence["effect_names"], json!(effect_names), "{typed} {}", item["slug"]);
                 assert_eq!(evidence["sets"], json!(expected_sets));
                 assert_eq!(evidence["set_tiers"], json!(expected_tiers), "{typed}: {}", item["slug"]);
             }

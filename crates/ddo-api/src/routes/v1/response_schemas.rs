@@ -1922,17 +1922,37 @@ pub(crate) enum SearchChoice {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct SearchSlot {
-    pub(crate) sort_order: i64,
-    pub(crate) count: usize,
-    pub(crate) first: SearchChoice,
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(crate) enum EffectNames {
+    Effect { position: usize, matching_names: Vec<String> },
+    SetTier { set_slug: String, tier: i64, position: usize, matching_names: Vec<String> },
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct FirstSearchChoice {
+    #[serde(flatten)]
+    pub(crate) choice: SearchChoice,
+    pub(crate) matching_names: Vec<String>,
 }
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Slots list compatible choices matching any word."
+    description = "Words in typed order shared by one compatible choice, using its name and what it gives. The slot explaining missing words must include them all. Prefer the largest group, then fewer interior matches (including inside names), then more name starts, then earlier typed words. Count and first cover distinct choices holding all these words in picker order. The picker may also find words elsewhere on a choice's card."
+)]
+pub(crate) struct SearchSlot {
+    #[schema(min_items = 1)]
+    pub(crate) words: Vec<String>,
+    pub(crate) sort_order: i64,
+    pub(crate) count: usize,
+    pub(crate) first: FirstSearchChoice,
+}
+
+#[derive(utoipa::ToSchema)]
+#[schema(
+    description = "Each effect_names entry identifies an own effect or a set tier effect by position and supplies matching_names for words absent from the printed line. All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Each matching slot supplies its own nonempty words for the choice list."
 )]
 pub(crate) struct ItemSearchEvidence {
+    pub(crate) effect_names: Vec<EffectNames>,
     pub(crate) words: Vec<String>,
     pub(crate) fields: Vec<String>,
     #[serde(flatten)]
@@ -1967,8 +1987,12 @@ pub(crate) enum ItemReasonFilter {
 }
 
 #[derive(utoipa::ToSchema)]
+#[schema(
+    description = "matching_names lists original stat names, aliases or lines for words absent from text, one per missing word in word order, followed by any additional hidden filter names. It is empty when text explains every match."
+)]
 pub(crate) struct ItemReason {
     pub(crate) source: ItemReasonSource,
+    pub(crate) matching_names: Vec<String>,
     pub(crate) text: String,
     pub(crate) words: Vec<String>,
     pub(crate) filters: Vec<ItemReasonFilter>,
@@ -1976,9 +2000,10 @@ pub(crate) struct ItemReason {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Reasons group the winning source of each distinct typed word in order, then each matching bonus and set value. Search is null without effective words. The six filter arrays remain independent of search. Effects are zero-based positions in the owner's effects array; slot choices are distinct and ordered by minimum level, then name."
+    description = "Effect names identify each matching own or set tier position and contain only requested bonus names missing from its printed line. Reasons group the winning source of each distinct typed word in order, then each matching bonus and set value. Search is null without effective words. The six filter arrays remain independent of search. Effects are zero-based positions in the owner's effects array; slot choices are distinct and ordered by minimum level, then name."
 )]
 pub(crate) struct ItemMatch {
+    pub(crate) effect_names: Vec<EffectNames>,
     pub(crate) reasons: Vec<ItemReason>,
     #[schema(required = true)]
     pub(crate) search: Option<ItemSearchEvidence>,

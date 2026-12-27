@@ -921,10 +921,10 @@ fn search_sources_follow_authored_effect_order_after_each_build() {
         let first = read();
         ddo_etl::tree::rederive_data_build_tables(&db).unwrap();
         assert_eq!(first, read());
-        let lines: Vec<(String, String)> = serde_json::from_str(&first).unwrap();
+        let lines: Vec<(String, String, Vec<String>)> = serde_json::from_str(&first).unwrap();
         for (position, name) in [(usize::from(swap), "Strength"), (usize::from(!swap), "Doublestrike")] {
             let path = format!("/effects/{position}");
-            assert!(lines.iter().any(|(source, text)| *source == path && text.contains(name)), "{lines:?}");
+            assert!(lines.iter().any(|(source, text, _)| *source == path && text.contains(name)), "{lines:?}");
         }
     }
 }
