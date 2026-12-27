@@ -681,11 +681,7 @@ impl MatchingSockets {
             .map(|(sort_order, address)| {
                 let choice = &address.choices[0];
                 let mut first = choice.as_json(None);
-                let held = words
-                    .iter()
-                    .enumerate()
-                    .filter(|(index, _)| choice.words & (1 << index) != 0)
-                    .map(|(_, word)| word.as_str());
+                let held = super::search_evidence::words_in(words, choice.words);
                 first["matching_names"] = json!(super::search_evidence::matching_names(
                     &choice.identity.name,
                     &sources.choices[&choice.owner()],
