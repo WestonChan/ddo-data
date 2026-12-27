@@ -58,9 +58,10 @@ pub struct SearchLineCache {
 }
 
 impl SearchLineCache {
-    pub fn add_to(&mut self, card: &mut SearchableText<'_>, section: Section, text: &str) {
+    pub fn add_to(&mut self, card: &mut SearchableText<'_>, section: Section, text: &str) -> bool {
         let line = self.lines.entry(text.to_owned()).or_insert_with(|| normalized_line(text));
         card.append_line(section, line);
+        !line.is_empty()
     }
 }
 

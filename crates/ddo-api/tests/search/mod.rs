@@ -576,6 +576,7 @@ struct CardCheck<'a> {
     option_examples: BTreeMap<(String, i64), Value>,
     db: &'a Connection,
     names: ddo_api::SearchNames,
+    packs: BTreeMap<i64, Vec<String>>,
     required: required_words::RequiredWords,
     stored: BTreeMap<SearchedKind, BTreeMap<i64, String>>,
     unseen: BTreeSet<(SearchedKind, i64)>,
@@ -584,7 +585,22 @@ struct CardCheck<'a> {
 impl CardCheck<'_> {
     fn check(&mut self, kind: SearchedKind, id: i64, record: &Value) {
         self.required.check(kind, id, record, &self.stored[&kind][&id]);
-        let text = self.names.text(kind, id, record).unwrap();
+        let (text, sources) = self.names.text_with_sources(kind, id, record).unwrap();
+        for section in ddo_model::search_words::Section::ALL {
+            let origins = sources.iter().filter(|source| source.section == section).collect::<Vec<_>>();
+            assert_eq!(text.lines(section).count(), origins.len(), "{kind:?} {id} {section:?}");
+            for source in origins {
+                if let Some(pack) = source.path.strip_prefix("/packs/") {
+                    assert_eq!(source.text, self.packs[&id][pack.parse::<usize>().unwrap()]);
+                } else {
+                    let field = record.pointer(&source.path).unwrap_or_else(|| panic!("{kind:?} {id} {}", source.path));
+                    assert!(!field.is_null(), "{kind:?} {id} {}", source.path);
+                    if let Some(name) = field["verbose_name"].as_str() {
+                        assert_eq!(source.text, name, "{kind:?} {id} {}", source.path);
+                    }
+                }
+            }
+        }
         assert_eq!(self.stored[&kind].get(&id), Some(&text.as_stored()), "{kind:?} {id} {}", record["name"]);
         assert!(self.unseen.remove(&(kind, id)), "duplicate {kind:?} {id}");
     }
@@ -693,7 +709,15 @@ async fn check_card_text(path: &std::path::Path) {
         let key = (row["option_set"]["slug"].as_str().unwrap().to_owned(), row["position"].as_i64().unwrap());
         assert!(option_examples.insert(key, row).is_none(), "{route}");
     }
+    let mut packs = BTreeMap::<i64, Vec<String>>::new();
+    let mut statement = db.prepare("SELECT DISTINCT loot.item_id, pack.name FROM loot_adventure_packs loot
+        JOIN adventure_packs pack ON pack.id=loot.pack_id WHERE loot.item_id IS NOT NULL ORDER BY loot.item_id,pack.name").unwrap();
+    let mut rows = statement.query([]).unwrap();
+    while let Some(row) = rows.next().unwrap() {
+        packs.entry(row.get(0).unwrap()).or_default().push(row.get(1).unwrap());
+    }
     let mut check = CardCheck {
+        packs,
         db: &db,
         names,
         required: required_words::RequiredWords::new(&db),
