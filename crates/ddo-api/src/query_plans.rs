@@ -277,6 +277,7 @@ async fn each_card_search_reads_the_stored_texts_once_whatever_is_typed() {
         let path = crate::request_paths::example_request_path(&router, route).await.unwrap();
         STATEMENTS.lock().unwrap().clear();
         let mut read_counts = BTreeSet::new();
+        let mut item_statements = BTreeSet::new();
         for typed in typed_texts() {
             let query = serde_urlencoded::to_string([("q", &typed)]).unwrap();
             crate::request_paths::json_response(&router, &format!("{path}?{query}")).await.unwrap();
@@ -293,9 +294,10 @@ async fn each_card_search_reads_the_stored_texts_once_whatever_is_typed() {
                 );
             }
             if route == "/v1/items" {
-                assert!(statements.len() <= 6, "{statements:#?}");
+                item_statements.insert(statements.len());
             }
         }
+        assert!(item_statements.len() <= 1, "{path} {item_statements:?}");
         assert_eq!(read_counts.len(), 1, "{path}");
         if read_counts.contains(&0) {
             name_only.insert(route.as_str());

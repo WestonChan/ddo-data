@@ -17,6 +17,84 @@
           5
         ],
         "random_effects": [],
+        "reasons": [
+          {
+            "filters": [],
+            "source": {
+              "kind": "field",
+              "path": "/name"
+            },
+            "text": "Ring of Baphomet",
+            "words": [
+              "ring"
+            ]
+          },
+          {
+            "filters": [
+              {
+                "filter": "bonus",
+                "value": "Strength"
+              }
+            ],
+            "source": {
+              "kind": "effect",
+              "position": 0
+            },
+            "text": "Strength +6",
+            "words": []
+          },
+          {
+            "filters": [
+              {
+                "filter": "bonus",
+                "value": "Charisma"
+              }
+            ],
+            "source": {
+              "kind": "effect",
+              "position": 5
+            },
+            "text": "Curse of Repulsiveness",
+            "words": []
+          }
+        ],
+        "search": {
+          "augment_sockets": [
+            {
+              "count": 2,
+              "first": {
+                "kind": "augment",
+                "name": "Alluring Elocution",
+                "slug": "alluring-elocution"
+              },
+              "sort_order": 0
+            },
+            {
+              "count": 1,
+              "first": {
+                "kind": "augment",
+                "name": "Alluring Elocution",
+                "slug": "alluring-elocution"
+              },
+              "sort_order": 1
+            }
+          ],
+          "crafting_slots": [],
+          "effects": [
+            1
+          ],
+          "fields": [
+            "/name",
+            "/slot",
+            "/description"
+          ],
+          "random_effects": [],
+          "set_tiers": [],
+          "sets": [],
+          "words": [
+            "ring"
+          ]
+        },
         "set_tiers": [],
         "sets": []
       },
@@ -46,6 +124,58 @@
           0
         ],
         "random_effects": [],
+        "reasons": [
+          {
+            "filters": [],
+            "source": {
+              "kind": "field",
+              "path": "/name"
+            },
+            "text": "Ring of Brutal Force",
+            "words": [
+              "ring"
+            ]
+          },
+          {
+            "filters": [
+              {
+                "filter": "bonus",
+                "value": "Strength"
+              }
+            ],
+            "source": {
+              "kind": "effect",
+              "position": 0
+            },
+            "text": "Strength +10",
+            "words": []
+          }
+        ],
+        "search": {
+          "augment_sockets": [
+            {
+              "count": 2,
+              "first": {
+                "kind": "augment",
+                "name": "Alluring Elocution",
+                "slug": "alluring-elocution"
+              },
+              "sort_order": 0
+            }
+          ],
+          "crafting_slots": [],
+          "effects": [],
+          "fields": [
+            "/name",
+            "/slot"
+          ],
+          "random_effects": [],
+          "set_tiers": [],
+          "sets": [],
+          "words": [
+            "ring"
+          ]
+        },
         "set_tiers": [],
         "sets": []
       },
@@ -73,6 +203,58 @@
           0
         ],
         "random_effects": [],
+        "reasons": [
+          {
+            "filters": [],
+            "source": {
+              "kind": "field",
+              "path": "/name"
+            },
+            "text": "Ring of Crystalline Vanity",
+            "words": [
+              "ring"
+            ]
+          },
+          {
+            "filters": [
+              {
+                "filter": "bonus",
+                "value": "Charisma"
+              }
+            ],
+            "source": {
+              "kind": "effect",
+              "position": 0
+            },
+            "text": "Charisma +10",
+            "words": []
+          }
+        ],
+        "search": {
+          "augment_sockets": [
+            {
+              "count": 2,
+              "first": {
+                "kind": "augment",
+                "name": "Alluring Elocution",
+                "slug": "alluring-elocution"
+              },
+              "sort_order": 0
+            }
+          ],
+          "crafting_slots": [],
+          "effects": [],
+          "fields": [
+            "/name",
+            "/slot"
+          ],
+          "random_effects": [],
+          "set_tiers": [],
+          "sets": [],
+          "words": [
+            "ring"
+          ]
+        },
         "set_tiers": [],
         "sets": []
       },
@@ -87,5 +269,5 @@
   ],
   "limit": 3,
   "offset": 0,
-  "total": 140
+  "total": 390
 }

@@ -1,0 +1,50 @@
+use super::*;
+use serde_json::json;
+
+#[tokio::test]
+async fn item_reasons_keep_word_order_and_merge_filter_contributors() {
+    let router = app(ranked_items_state("ordered-reasons"));
+    for view in ["summary", "full"] {
+        let path =
+            format!("/v1/items?slug=istria-loop&q=ring+cold+spell+cold&bonus=Cold+Spell+Power&view={view}&sort=-name");
+        let (status, _, page) = get_from_router(&router, &path).await;
+        assert_eq!(status, StatusCode::OK, "{page}");
+        let matched = &page["items"][0]["matched"];
+        assert_eq!(matched["search"]["words"], json!(["ring", "cold", "spell"]), "{matched}");
+        assert_eq!(matched["search"]["effects"], json!([0]));
+        assert_eq!(matched["effects"], json!([0]));
+        assert_eq!(
+            matched["reasons"][0],
+            json!({"source":{"kind":"field","path":"/slot"},"text":"Ring","words":["ring"],"filters":[]})
+        );
+        let effect = &matched["reasons"][1];
+        assert_eq!(effect["source"], json!({"kind":"effect","position":0}));
+        assert_eq!(effect["words"], json!(["cold", "spell"]));
+        assert_eq!(effect["filters"], json!([{"filter":"bonus","value":"Cold Spell Power"}]));
+        assert_eq!(matched["reasons"].as_array().unwrap().len(), 2);
+        if view == "full" {
+            assert_eq!(effect["text"], page["items"][0]["effects"][0]["verbose_name"]);
+        }
+    }
+}
+
+#[tokio::test]
+async fn search_and_filter_evidence_have_independent_presence() {
+    let router = app(ranked_items_state("independent-reasons"));
+    for (query, search, bonus) in [
+        ("q=...", false, false),
+        ("q=cold", true, false),
+        ("bonus=Cold+Spell+Power", false, true),
+        ("q=...&bonus=Cold+Spell+Power", false, true),
+    ] {
+        let (_, _, page) = get_from_router(&router, &format!("/v1/items?slug=istria-loop&{query}")).await;
+        assert_eq!(page["total"], 1, "{page}");
+        let matched = &page["items"][0]["matched"];
+        assert_eq!(matched.is_object(), search || bonus, "{query}");
+        if search || bonus {
+            assert_eq!(matched["search"].is_object(), search);
+            assert_eq!(matched["effects"], if bonus { json!([0]) } else { json!([]) });
+            assert_eq!(matched["reasons"][0]["filters"].as_array().unwrap().len(), usize::from(bonus));
+        }
+    }
+}

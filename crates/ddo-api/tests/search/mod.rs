@@ -1,3 +1,4 @@
+mod evidence;
 mod required_words;
 
 use super::{
@@ -112,7 +113,22 @@ fn served_name(row: &Value) -> &str {
 }
 
 fn rows_in_any_order(list: &ServedList) -> BTreeSet<String> {
-    list.rows.iter().map(Value::to_string).collect()
+    list.rows
+        .iter()
+        .cloned()
+        .map(|mut row| {
+            if row["matched"]["search"]["words"].is_array() {
+                let words = row["matched"]["search"]["words"].as_array_mut().unwrap();
+                words.sort_by_key(Value::to_string);
+                let reasons = row["matched"]["reasons"].as_array_mut().unwrap();
+                for reason in &mut *reasons {
+                    reason["words"].as_array_mut().unwrap().sort_by_key(Value::to_string);
+                }
+                reasons.sort_by_key(Value::to_string);
+            }
+            row.to_string()
+        })
+        .collect()
 }
 
 fn with_words_reversed(name: &str) -> String {
@@ -1008,8 +1024,8 @@ async fn a_stat_slot_material_set_or_packs_name_finds_every_item_its_filter_find
     }
 }
 
-fn ranked_items_state() -> AppState {
-    fixture_state_with_data_edits("item-search-ranks", |root| {
+fn ranked_items_state(name: &str) -> AppState {
+    fixture_state_with_data_edits(name, |root| {
         let ring = |name: &str, slot: &str, enchantments: &[&str]| {
             let lines = enchantments
                 .iter()
@@ -1035,7 +1051,7 @@ fn ranked_items_state() -> AppState {
 
 #[tokio::test]
 async fn items_come_in_order_of_how_closely_they_match() {
-    let router = app(ranked_items_state());
+    let router = app(ranked_items_state("item-search-ranks"));
     let items = ServedList::from_path(&router, "/v1/items", &[]).await;
     let added = |list: &ServedList| {
         let names = ["Cloth of", "Amber Loop", "Istria", "Cold Ist", "Ist Cold"];

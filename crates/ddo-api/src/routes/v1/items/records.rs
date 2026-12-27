@@ -17,19 +17,67 @@ fn attach_single(items: &mut BTreeMap<i64, Value>, name: &str, mut rows: BTreeMa
 }
 
 pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Value>, ApiError> {
+    let mut items = item_fields(db, ids)?;
+    if items.is_empty() {
+        return Ok(items);
+    }
+    let mut effects =
+        effects_via(db, "item_effects", "item_id", &format!("j.item_id IN ({})", sql_integer_list(ids)), [])?;
+    for (item_id, item) in &mut items {
+        item["effects"] = Value::Array(effects.remove(item_id).unwrap_or_default());
+    }
+    attach_slots(db, ids, &mut items, true)?;
+    attach_sets(db, ids, &mut items)?;
+    attach_sources(db, ids, &mut items)?;
+    let mut modifiers = modifiers_for_owners(db, "item", ids)?;
+    for (item_id, item) in &mut items {
+        item["modifiers"] = Value::Array(modifiers.remove(item_id).unwrap_or_default());
+    }
+    Ok(items)
+}
+
+pub(super) fn reason_records(db: &Connection, ids: &[i64], search: bool) -> Result<crate::db::Records, ApiError> {
+    use ddo_model::effect_line::{effect_line_tables_sql, EFFECT_LINE_AMOUNTS_AND_TYPES_SQL, EFFECT_LINE_NAMES_SQL};
+    let mut items = if search {
+        let mut items = item_fields(db, ids)?;
+        attach_slots(db, ids, &mut items, false)?;
+        items
+    } else {
+        ids.iter().map(|&id| (id, serde_json::json!({}))).collect()
+    };
+    attach_sets(db, ids, &mut items)?;
+    let mut notes = if search { crate::db::line_notes_for_owners(db, "item", ids)? } else { BTreeMap::new() };
+    let mut effects = grouped_rows(
+        db,
+        ids,
+        &format!(
+            "SELECT j.item_id AS owner_id, j.sort_order, {EFFECT_LINE_NAMES_SQL}, {EFFECT_LINE_AMOUNTS_AND_TYPES_SQL}
+         FROM {} WHERE j.item_id IN ({{ids}}) ORDER BY j.item_id,j.sort_order",
+            effect_line_tables_sql("item_effects")
+        ),
+    )?;
+    for (&id, lines) in &mut effects {
+        for line in lines {
+            let order = line["sort_order"].as_i64().unwrap();
+            *line = serde_json::json!({"name":line["name"],"verbose_name":crate::db::render_verbose_name(line),
+               "notes":notes.remove(&(id,order)).unwrap_or_default()});
+        }
+    }
+    attach_rows(&mut items, "effects", effects);
+    Ok(items)
+}
+
+fn item_fields(db: &Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
     let mut items = BTreeMap::new();
-    for mut item in json_rows(db, &format!(
+    for mut item in json_rows(db,
         "SELECT i.id, i.slug, i.name, es.name AS slot, i.item_category AS category, i.item_type, i.minimum_level, i.enhancement_bonus,
                 m.name AS material, i.race_required, i.icon, i.description, i.drop_location, i.set_bonus AS set_name,
                 i.accepts_sentience, i.is_minor_artifact, i.is_legacy, i.wiki_url
            FROM items i JOIN equipment_slots es ON es.id = i.slot_id LEFT JOIN item_materials m ON m.id = i.material_id
-          WHERE i.id IN ({})", sql_integer_list(ids)), [])? {
+          WHERE i.id IN (SELECT value FROM json_each(?1))", [serde_json::to_string(ids).unwrap()])? {
         convert_to_booleans(&mut item, &["accepts_sentience", "is_minor_artifact", "is_legacy"]);
         let item_id = item["id"].as_i64().ok_or_else(|| anyhow::anyhow!("item record has no numeric id"))?;
         items.insert(item_id, item);
-    }
-    if items.is_empty() {
-        return Ok(items);
     }
 
     let mut weapons = grouped_rows(
@@ -87,13 +135,29 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         )?,
     );
 
-    let mut effects =
-        effects_via(db, "item_effects", "item_id", &format!("j.item_id IN ({})", sql_integer_list(ids)), [])?;
-    for (item_id, item) in &mut items {
-        item["effects"] = Value::Array(effects.remove(item_id).unwrap_or_default());
-    }
     attach_rows(&mut items, "notes", notes_for_owners(db, "items", ids)?);
+    attach_rows(
+        &mut items,
+        "clickies",
+        grouped_rows(
+            db,
+            ids,
+            "SELECT ic.item_id AS owner_id, ic.name,
+        ic.clickie_id, c.slug AS clickie_slug, ic.spell_id, sp.slug AS spell_slug, c.description, c.icon FROM item_clickies ic
+        LEFT JOIN clickies c ON c.id = ic.clickie_id LEFT JOIN spells sp ON sp.id = ic.spell_id WHERE ic.item_id IN ({ids}) ORDER BY ic.item_id, ic.sort_order",
+        )?,
+    );
+    attach_rows(&mut items, "sources", sources_via_many(db, "item_id", ids)?);
+    attach_rows(&mut items, "quests", quests_dropping_via_many(db, "item_id", ids)?);
+    Ok(items)
+}
 
+fn attach_slots(
+    db: &Connection,
+    ids: &[i64],
+    items: &mut crate::db::Records,
+    include_options: bool,
+) -> Result<(), ApiError> {
     let socket_types = crate::db::socket_types_by_id(db)?;
     let mut slots = grouped_rows(
         db,
@@ -106,8 +170,9 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         WHERE socket.item_id IN ({ids}) ORDER BY socket.item_id,socket.sort_order",
     )?;
     let set_ids = slots.values().flatten().filter_map(|slot| slot["option_set_id"].as_i64()).collect::<Vec<_>>();
-    let options = super::super::socket_option_sets::options_for_sets(db, &set_ids)?;
-    for (item_id, item) in &mut items {
+    let options =
+        include_options.then(|| super::super::socket_option_sets::options_for_sets(db, &set_ids)).transpose()?;
+    for (item_id, item) in items {
         for kind in ddo_model::enums::SlotTypeKind::ALL {
             item[super::slot_collection_key(kind)] = Value::Array(Vec::new());
         }
@@ -119,7 +184,11 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
             if kind != ddo_model::enums::SlotTypeKind::AugmentSocket {
                 row["option_set_slug"] = slot["option_set_slug"].clone();
                 row["options"] = Value::Array(
-                    slot["option_set_id"].as_i64().map(|id| options.for_set(id, &[*item_id])).unwrap_or_default(),
+                    slot["option_set_id"]
+                        .as_i64()
+                        .zip(options.as_ref())
+                        .map(|(id, options)| options.for_set(id, &[*item_id]))
+                        .unwrap_or_default(),
                 );
             }
             match kind {
@@ -141,17 +210,10 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         }
     }
 
-    attach_rows(
-        &mut items,
-        "clickies",
-        grouped_rows(
-            db,
-            ids,
-            "SELECT ic.item_id AS owner_id, ic.name,
-        ic.clickie_id, c.slug AS clickie_slug, ic.spell_id, sp.slug AS spell_slug, c.description, c.icon FROM item_clickies ic
-        LEFT JOIN clickies c ON c.id = ic.clickie_id LEFT JOIN spells sp ON sp.id = ic.spell_id WHERE ic.item_id IN ({ids}) ORDER BY ic.item_id, ic.sort_order",
-        )?,
-    );
+    Ok(())
+}
+
+fn attach_sets(db: &Connection, ids: &[i64], items: &mut crate::db::Records) -> Result<(), ApiError> {
     let mut sets = grouped_rows(
         db,
         ids,
@@ -160,24 +222,16 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         JOIN items i ON i.id = sbi.item_id WHERE sbi.item_id IN ({ids})
         ORDER BY sbi.item_id, (s.name <> i.set_bonus), s.name",
     )?;
-    for (item_id, item) in &mut items {
+    for (item_id, item) in items {
         let item_sets = sets.remove(item_id).unwrap_or_default();
         item["set"] = item_sets.first().cloned().unwrap_or(Value::Null);
         item["sets"] = Value::Array(item_sets);
     }
 
-    attach_sources(db, ids, &mut items)?;
-    let mut modifiers = modifiers_for_owners(db, "item", ids)?;
-    for (item_id, item) in &mut items {
-        item["modifiers"] = Value::Array(modifiers.remove(item_id).unwrap_or_default());
-    }
-    Ok(items)
+    Ok(())
 }
 
 fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>) -> Result<(), ApiError> {
-    let sources = sources_via_many(db, "item_id", ids)?;
-    attach_rows(items, "quests", quests_dropping_via_many(db, "item_id", ids)?);
-
     let mut chains = grouped_rows(
         db,
         ids,
@@ -234,8 +288,8 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
     convert_group_flags(&mut vendors, &["is_rare"]);
     for (item_id, offers) in &mut vendors {
         for offer in offers {
-            offer["price"] = sources
-                .get(item_id)
+            offer["price"] = items[item_id]["sources"]
+                .as_array()
                 .into_iter()
                 .flatten()
                 .find(|source| source["kind"] == "vendor" && source["id"] == offer["id"])
@@ -266,7 +320,6 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
         )?,
     );
 
-    attach_rows(items, "sources", sources);
     Ok(())
 }
 

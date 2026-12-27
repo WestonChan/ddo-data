@@ -59,6 +59,7 @@ struct BoundMatches {
 #[derive(Default)]
 struct TextMatches {
     ranked: BTreeMap<MatchRank, Vec<i64>>,
+    texts: crate::routes::v1::items::SearchTexts,
     missing: HashMap<i64, u32>,
     related: BTreeMap<SearchedKind, HashMap<i64, u32>>,
 }
@@ -97,11 +98,17 @@ impl SearchText {
             if kind != primary {
                 let bits = typed.given_word_bits(stored);
                 if bits != 0 {
+                    if kind == SearchedKind::Set {
+                        matches.texts.retain(kind, id, stored);
+                    }
                     matches.related.entry(kind).or_default().insert(id, bits);
                 }
                 continue;
             }
             let missing = all_words & !typed.word_bits(stored);
+            if kind == SearchedKind::Item && missing != all_words {
+                matches.texts.retain(kind, id, stored);
+            }
             if missing == 0 {
                 let rank = SearchableText::from_stored(stored)
                     .and_then(|card| typed.rank(&card))
@@ -147,20 +154,25 @@ impl WhereClause {
         Ok(self.add_ranked_matches(name_column, names_by_rank, ()).order)
     }
 
-    pub(crate) fn add_item_search(
+    pub(crate) fn add_item_search<'a>(
         &mut self,
         db: &Connection,
-        search: &SearchText,
+        search: &'a SearchText,
         id_column: &str,
-    ) -> Result<SearchOrder, ApiError> {
+    ) -> Result<(SearchOrder, Option<crate::routes::v1::items::ItemSearch<'a>>), ApiError> {
+        use crate::routes::v1::items::ItemSearch;
         let related = [SearchedKind::Set, SearchedKind::Augment, SearchedKind::SocketOption];
-        let Some(mut matches) = search.read_matches(db, SearchedKind::Item, &related)? else {
-            return Ok(SearchOrder::default());
-        };
-        if !matches.missing.is_empty() {
-            crate::routes::v1::items::match_related_words(db, matches.missing, &matches.related, &mut matches.ranked)?;
-        }
-        Ok(self.add_ranked_matches(id_column, matches.ranked, ()).order)
+        let Some(typed) = &search.typed else { return Ok((SearchOrder::default(), None)) };
+        let mut matches = search.read_matches(db, SearchedKind::Item, &related)?.unwrap();
+        let evidence = ItemSearch::rank_relations(
+            db,
+            typed,
+            matches.texts,
+            matches.missing,
+            &matches.related,
+            &mut matches.ranked,
+        )?;
+        Ok((self.add_ranked_matches(id_column, matches.ranked, ()).order, Some(evidence)))
     }
 
     pub(crate) fn add_effect_search(

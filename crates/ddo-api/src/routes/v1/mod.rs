@@ -97,17 +97,19 @@ pub(crate) use vocabularies::ValueVocabulary;
                        Effect lines and item, augment, set, feat and effect details add `notes` for game bugs and \
                        open verification questions. Notes appear on every affected line, or at the top level when \
                        no line is affected; game-bug notes come first.\n\n\
-                       **Match evidence.** The same object appears on item rows, choice rows and each first choice. \
+                       **Match evidence.** Item rows, choice rows and first filter choices share filter evidence. \
                        `effects` lists positions of own effects matching `bonus`. `sets` lists granted or member sets named by `set`, \
                        as id, slug and name references. With `include_set_bonuses=true`, `set_tiers` lists sets whose tier effects match `bonus`, \
                        with each set slug, tier and effect positions. Sets and set tiers are ordered by set name, then slug and tier; \
                        each set and each set-tier pair appears once, and a set can answer both filters. Item rows also carry their three slot collections.\n\n\
-                       **Filter evidence.** Item list rows carry `matched` with own effect positions, member sets, matching set tiers \
-                       and socket choice counts and first choices when `bonus` or `set` is present; otherwise it is null. \
+                       **Item evidence.** Item list rows carry `matched` with own effect positions, member sets, matching set tiers \
+                       and socket choice counts and first choices when `bonus` or `set` is present. An effective `q` adds `search` with all matching fields, effects, sets, tiers and compatible slots. \
+                       Without either, `matched` is null. Otherwise `reasons` gives the strongest source for each word, then each matched filter value, grouping repeats. \
+                       One set or choice supplies all words missing from the item. Search ignores filter inclusion switches. \
                        Repeat `slug` on `/v1/items` to retrieve the same evidence independently of other filters or paging. \
                        `/v1/augments` lists fitting augment socket choices; `/v1/crafting-systems/{slug}/augments` and \
                        `/v1/crafting-systems/{slug}/options` list a system's crafting slot choices; `/v1/random-effects` lists rolled options. \
-                       Use `slot` and, for options, `option_set` to address a slot. Without `bonus` or `set`, row evidence is null; \
+                       Use `slot` and, for options, `option_set` to address a slot. On choice routes without `bonus` or `set`, row evidence is null; \
                        with them each route returns only matching choices and their match evidence. \
                        Item evidence unions the contributors to each selected bonus and set; choice routes apply the request's \
                        match modes and require both filter groups. Query each selected bonus or set separately and union choice \
@@ -249,6 +251,13 @@ pub(crate) use vocabularies::ValueVocabulary;
         response_schemas::ItemsDetailResponse,
         response_schemas::ItemsFullPageEntry,
         response_schemas::ItemMatch,
+        response_schemas::ItemReason,
+        response_schemas::ItemReasonSource,
+        response_schemas::ItemReasonFilter,
+        response_schemas::ItemSlotKind,
+        response_schemas::ItemSearchEvidence,
+        response_schemas::SearchChoice,
+        response_schemas::SearchSlot,
         response_schemas::OptionalBuffsPageResponseOptionalBuffsEntryModifiersEntryRequirementsEntry,
         response_schemas::OptionalBuffsPageResponseOptionalBuffsEntryModifiersEntry,
         response_schemas::OptionalBuffsPageResponseOptionalBuffsEntry,
