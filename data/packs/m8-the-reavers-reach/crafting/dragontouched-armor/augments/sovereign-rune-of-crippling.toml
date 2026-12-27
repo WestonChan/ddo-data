@@ -13,7 +13,7 @@ read = "2026-12-24"
 note = "The page types Crippling for melee weapon attacks only (typed, no screenshot of a finished armor)."
 
 [[effect]]
-name = "Crippling (Dragontouched Armor)"
+name = "Crippling (Worn)"
 
 [[slot]]
 slot = "crafting: sovereign rune"

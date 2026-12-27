@@ -26,7 +26,16 @@ bonus_type = "Deflection"
 value = 4
 
 [[effect]]
-name = "Crippling"
+name = "Crippling (Worn)"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Crippling"
+reason = "The screenshot says the wearer’s melee weapons gain the effect while wearing the shirt."
+url = "https://images.ddowiki.com/Chain_Shirt_of_Crippling.png"
+read = "2026-12-26"
+qualifier = "Crippling (Worn)"
 
 [[source]]
 chest = "raid warded chest"
