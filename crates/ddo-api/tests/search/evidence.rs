@@ -80,6 +80,7 @@ async fn reasons_name_hidden_stats_in_their_original_spelling() {
     let router = authored_router();
     for (slug, query, text, names) in [
         ("breakers-bauble", "q=attac", "Accuracy +5", json!(["Attack Bonus"])),
+        ("breakers-bauble", "q=attack+bonus", "Accuracy +5", json!(["Attack Bonus"])),
         ("bittersnow", "include_set_bonuses=true&bonus=Wisdom", "set Seasons of the Feywild", json!(["Wisdom"])),
         (
             "a-garbage-can-lid",
@@ -95,7 +96,7 @@ async fn reasons_name_hidden_stats_in_their_original_spelling() {
         ("a-garbage-can-lid", "q=const", "can take +2 Festive Constitution", json!([])),
         (
             "a-garbage-can-lid",
-            "q=wis+const",
+            "q=wis+const+dom",
             "can take Essence of the Epic Litany of the Dead",
             json!(["Wisdom", "Constitution"]),
         ),
@@ -121,7 +122,7 @@ async fn every_card_row_names_its_hidden_matches() {
         ("absolute-judgement", "q=diplomacy&bonus=Diplomacy", 3, "Diplomacy"),
         ("absolute-judgement", "q=charisma&bonus=Charisma+Skills", 3, "Charisma Skills"),
         ("absolute-judgement", "q=command&bonus=Command", 3, ""),
-        ("breakers-bauble", "q=attac&bonus=Attack+Bonus", 2, "Attack Bonus"),
+        ("breakers-bauble", "q=attack+bonus&bonus=Attack+Bonus", 2, "Attack Bonus"),
     ] {
         let path = format!("/v1/items?slug={slug}&{query}");
         let (status, _, page) = get_from_router(&router, &path).await;
@@ -138,7 +139,7 @@ async fn every_card_row_names_its_hidden_matches() {
             assert_eq!(row["matching_names"], expected, "{path}");
         }
     }
-    let path = "/v1/items?slug=bittersnow&q=wisdom&include_set_bonuses=true&bonus=Wisdom";
+    let path = "/v1/items?slug=bittersnow&q=wis+dom&include_set_bonuses=true&bonus=Wisdom";
     let (status, _, page) = get_from_router(&router, path).await;
     assert_eq!(status, StatusCode::OK);
     let matched = &page["items"][0]["matched"];
@@ -151,7 +152,7 @@ async fn every_card_row_names_its_hidden_matches() {
     for slot in matched["search"]["augment_sockets"].as_array().unwrap() {
         assert_eq!(slot["first"]["matching_names"], json!([]));
     }
-    let (status, _, page) = get_from_router(&router, "/v1/items?slug=a-garbage-can-lid&q=wis+const").await;
+    let (status, _, page) = get_from_router(&router, "/v1/items?slug=a-garbage-can-lid&q=wis+const+dom").await;
     assert_eq!(status, StatusCode::OK);
     let matched = &page["items"][0]["matched"];
     let slot = &matched["search"]["augment_sockets"][0];
@@ -257,6 +258,8 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
         "a b c d e f g h i j k l m n o p q r s t",
         "zzz",
         "wisdom fortification",
+        "attack bonus",
+        "end reward",
     ] {
         let query = serde_urlencoded::to_string([("q", typed)]).unwrap();
         let (status, _, page) = get_from_router(&router, &format!("/v1/items?{query}&limit=200")).await;
@@ -285,16 +288,15 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                 assert_eq!(evidence["words"], json!(words));
                 let expected_names = |line: &str, text: &str, names: &[String]| {
                     let shown = SearchableText::of_name(text);
+                    let mut seen = BTreeSet::new();
                     words
                         .iter()
                         .filter(|word| line.contains(*word) && shown.ranked_word(word).is_none())
                         .map(|word| {
-                            names
-                                .iter()
-                                .find(|name| SearchableText::of_name(name).ranked_word(word).is_some())
-                                .unwrap()
-                                .clone()
+                            names.iter().find(|name| SearchableText::of_name(name).ranked_word(word).is_some()).unwrap()
                         })
+                        .filter(|name| seen.insert(*name))
+                        .cloned()
                         .collect::<Vec<_>>()
                 };
                 let mut own_names = BTreeMap::new();
@@ -305,12 +307,17 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                 for reason in matched["reasons"].as_array().unwrap() {
                     assert_eq!(reason["filters"], json!([]));
                     let display = SearchableText::of_name(reason["text"].as_str().unwrap());
-                    let mut names = reason["matching_names"].as_array().expect("matching names").iter();
+                    let mut names =
+                        reason["matching_names"].as_array().unwrap().iter().map(|n| n.as_str().unwrap()).peekable();
+                    let mut seen = BTreeSet::new();
                     for word in reason["words"].as_array().unwrap() {
                         let word = word.as_str().unwrap();
                         if display.ranked_word(word).is_none() {
-                            let name = names.next().unwrap_or_else(|| panic!("{typed} {reason}")).as_str().unwrap();
-                            assert!(SearchableText::of_name(name).ranked_word(word).is_some(), "{typed} {reason}");
+                            let holds = |name: &&str| SearchableText::of_name(name).ranked_word(word).is_some();
+                            if let Some(name) = names.next_if(holds) {
+                                assert!(seen.insert(name), "{typed} {reason}");
+                            }
+                            assert!(seen.iter().any(holds), "{typed} {reason}");
                         }
                     }
                     assert_eq!(names.next(), None, "{typed} {reason}");

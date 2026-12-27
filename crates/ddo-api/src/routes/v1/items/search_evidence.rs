@@ -344,6 +344,12 @@ pub(super) fn words_in(words: &[String], mask: u32) -> impl Iterator<Item = &str
     words.iter().enumerate().filter(move |(index, _)| mask & (1 << index) != 0).map(|(_, word)| word.as_str())
 }
 
+fn push_once<T: PartialEq>(values: &mut Vec<T>, value: T) {
+    if !values.contains(&value) {
+        values.push(value);
+    }
+}
+
 pub(super) fn matching_names<'a>(
     text: &str,
     names: &[String],
@@ -353,16 +359,15 @@ pub(super) fn matching_names<'a>(
         return Ok(Vec::new());
     }
     let shown = SearchableText::of_name(text);
-    words
-        .filter(|word| shown.ranked_word(word).is_none())
-        .map(|word| {
-            names
-                .iter()
-                .find(|name| SearchableText::of_name(name).ranked_word(word).is_some())
-                .cloned()
-                .with_context(|| format!("missing name for {word} on {text}"))
-        })
-        .collect()
+    let mut matching = Vec::new();
+    for word in words.filter(|word| shown.ranked_word(word).is_none()) {
+        let name = names
+            .iter()
+            .find(|name| SearchableText::of_name(name).ranked_word(word).is_some())
+            .with_context(|| format!("missing name for {word} on {text}"))?;
+        push_once(&mut matching, name.clone());
+    }
+    Ok(matching)
 }
 
 pub(super) fn hidden_filter(text: &str, name: &str) -> bool {
@@ -423,22 +428,19 @@ impl Reasons {
         let reason = self.reason(source);
         reason["words"].as_array_mut().unwrap().push(word.into());
         let hidden = matching_names(reason["text"].as_str().unwrap(), names, std::iter::once(word))?;
-        reason["matching_names"].as_array_mut().unwrap().extend(hidden.into_iter().map(Value::String));
+        for name in hidden {
+            push_once(reason["matching_names"].as_array_mut().unwrap(), Value::String(name));
+        }
         Ok(())
     }
     pub(super) fn add_filter(&mut self, source: Source, filter: &str, value: &str) {
         let reason = self.reason(source);
         if hidden_filter(reason["text"].as_str().unwrap(), value) {
-            let names = reason["matching_names"].as_array_mut().unwrap();
-            if !names.iter().any(|existing| existing == value) {
-                names.push(value.into());
-            }
+            push_once(reason["matching_names"].as_array_mut().unwrap(), value.into());
         }
         let filters = reason["filters"].as_array_mut().unwrap();
         let contributor = json!({"filter":filter,"value":value});
-        if !filters.contains(&contributor) {
-            filters.push(contributor);
-        }
+        push_once(filters, contributor);
     }
 }
 

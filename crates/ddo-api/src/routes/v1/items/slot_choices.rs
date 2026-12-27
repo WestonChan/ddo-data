@@ -1452,7 +1452,9 @@ mod tests {
                                         .iter()
                                         .find(|n| SearchableText::of_name(n).ranked_word(word).is_some())
                                         .unwrap();
-                                    names.push(name);
+                                    if !names.contains(&name) {
+                                        names.push(name);
+                                    }
                                 }
                             }
                             served["matching_names"] = json!(names);
