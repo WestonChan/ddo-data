@@ -668,11 +668,10 @@ impl CardCheck<'_> {
                 && (record["category"] == "Shield" || !record["armor"]["shield_bonus"].is_null());
             let weapon = &record["weapon"];
             if weapon.is_object() {
-                assert_eq!(
-                    paths.contains("/weapon/handedness"),
-                    !shield && !weapon["handedness"].is_null(),
-                    "{id} handedness"
-                );
+                for key in ["handedness", "damage", "critical"] {
+                    let path = format!("/weapon/{key}");
+                    assert_eq!(paths.contains(path.as_str()), !shield && !weapon[key].is_null(), "{id} {path}");
+                }
                 for key in ["attack_abilities", "damage_abilities"] {
                     for i in 0..weapon[key].as_array().unwrap().len() {
                         let path = format!("/weapon/{key}/{i}");

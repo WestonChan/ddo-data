@@ -31,7 +31,7 @@ pub(super) enum Shown {
 }
 
 impl Shown {
-    pub(super) fn on_card(self, root: &Value, record: &Value) -> bool {
+    fn on_card(self, root: &Value, record: &Value) -> bool {
         match self {
             WithoutSources => root["sources"].as_array().is_none_or(Vec::is_empty),
             UnnamedSlot => record["name"].as_str().is_none_or(str::is_empty),
@@ -53,7 +53,7 @@ pub(super) enum Rule {
     EffectNames,
     BonusType(Section),
     Template,
-    TextWhen(Section, Shown),
+    When(Shown, &'static Rule),
     Children(Fields),
     Enchantment(Section, Fields),
     Omit(LeftOut),
@@ -62,6 +62,14 @@ pub(super) enum Rule {
 }
 
 impl Rule {
+    pub(super) fn for_card(self, root: &Value, record: &Value) -> Self {
+        match self {
+            When(condition, rule) if condition.on_card(root, record) => *rule,
+            When(..) => Omit(NotOnCard),
+            _ => self,
+        }
+    }
+
     pub(super) fn omission(self) -> Option<LeftOut> {
         match self {
             Self::Member(reason, _) | Self::Omit(reason) | Self::OmitChildren(reason, _) => Some(reason),
@@ -256,11 +264,11 @@ const ITEM: Fields = &[
         &["weapon"],
         Children(&[
             (&["weapon_type", "proficiency"], Text(Sought)),
-            (&["handedness"], TextWhen(Sought, WeaponStats)),
-            (&["attack_abilities", "damage_abilities"], TextWhen(Details, WeaponStats)),
+            (&["handedness"], When(WeaponStats, &Text(Sought))),
+            (&["attack_abilities", "damage_abilities"], When(WeaponStats, &Text(Details))),
             (&["dr_bypass"], Text(Details)),
-            (&["damage"], Figure("damage")),
-            (&["critical"], Figure("critical")),
+            (&["damage"], When(WeaponStats, &Figure("damage"))),
+            (&["critical"], When(WeaponStats, &Figure("critical"))),
             (
                 &[
                     "base_dice_bonus",
@@ -303,7 +311,7 @@ const ITEM: Fields = &[
         &["crafting_slots"],
         Children(&[
             (&["name"], Text(Details)),
-            (&["label"], TextWhen(Details, UnnamedSlot)),
+            (&["label"], When(UnnamedSlot, &Text(Details))),
             (&["crafting_system"], Children(REFERENCE)),
             (&["sort_order", "slot_type_slug", "option_set_slug"], Omit(Address)),
             (&["not_crafting_reason"], Omit(RecordKeeping)),
@@ -319,7 +327,7 @@ const ITEM: Fields = &[
             (&["options"], OmitChildren(MatchedThroughItsOwnText, SOCKET_OPTION)),
         ]),
     ),
-    (&["drop_location"], TextWhen(Details, WithoutSources)),
+    (&["drop_location"], When(WithoutSources, &Text(Details))),
     (&["sources"], Children(SOURCE)),
     (&["quests"], Children(QUEST)),
     (&["adventure_packs"], Children(PACK)),

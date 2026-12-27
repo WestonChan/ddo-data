@@ -76,6 +76,7 @@ impl RecordWords<'_> {
 
     fn require_field(&self, record: &Value, rule: Rule, key: &str, value: &Value, path: &str) {
         use Rule::*;
+        let rule = rule.for_card(self.root, record);
         if let Member(_, _) = rule {
             if let Some(name) = value["name"].as_str() {
                 self.require(path, Some(Section::Members), name);
@@ -122,9 +123,6 @@ impl RecordWords<'_> {
                 {
                     self.require(path, Some(section), word);
                 }
-            }
-            TextWhen(section, condition) if condition.on_card(self.root, record) => {
-                self.require(path, Some(section), text())
             }
             _ => {}
         }

@@ -134,6 +134,7 @@ impl Card<'_> {
         if field.is_null() {
             return Ok(());
         }
+        let rule = rule.for_card(self.root, record);
         if let Some(children) = rule.children() {
             if !omitted && matches!(rule, Rule::Member(_, _)) && !field["name"].is_null() {
                 self.add(
@@ -189,12 +190,6 @@ impl Card<'_> {
                     self.add(section, name);
                     if let Some(word) = bonus_type_line_word(name, None, BonusTypeWording::Enchantment) {
                         self.add(section, word);
-                    }
-                }
-                Rule::TextWhen(section, condition) => {
-                    let value = text()?;
-                    if condition.on_card(self.root, record) {
-                        self.add(section, value);
                     }
                 }
                 _ => {}
