@@ -1,5 +1,17 @@
 # V9 data files served changes
 
+## Crafting lines follow the wiki's pictures (2026-12-26)
+
+WestonChan/ddo-data#176. The response shape and schema version are unchanged. Consumers that cache effect IDs or group bonuses by type should refresh their data.
+
+- **Crippling (Worn)** is the effect on both Chain Shirt of Crippling and Sovereign Rune of Crippling. The line still reads "Crippling". The old effect slug `crippling-dragontouched-armor` redirects to `crippling-worn`. Saved `bonus` filters using `Crippling (Dragontouched Armor)` or `crippling-dragontouched-armor` now return HTTP 400 (unknown bonus). Use `Crippling (Worn)` or `crippling-worn` instead. The weapon effect remains valid as `Crippling` or `crippling`.
+- **Relentless Fury** describes an Enhancement damage bonus. **Tendon Slice** drops the plus sign in `verbose_name` on items and crafting choices. The Slave Lords option names and Insightful Tendon Slice are unchanged.
+- **Iridiscent Fang** now gives a +7 Equipment bonus to all Spell DCs. Its description explains the Quarterstaff benefits. MeltScale becomes Meltscale at the same slug.
+- **Green Steel** keeps Inherent in the four +10 resistance names. The bonuses to Acid, Cold, Fire and Electric Resistance are now Insight. The +5 bonuses remain Exceptional pending verification. Legendary Green Steel gains Deathblock alongside +25 Enhancement to Negative Resistance and Blindness Immunity alongside +4 Insight to Disease Save.
+- **Dragontouched Armor** describes the older Smiting effect on the Sovereign Rune and drops the unverified DC from the Eldritch Rune of Fear.
+- **Curse of Intangibility** loses the +2 Fortune bonus to Magical Resistance Rating Cap. It keeps +2% Dodge Cap and +2 Max Dex Bonus (Armor).
+- **Three new stats** appear under Other. Song Attack and Song Damage are separate lines on Curse of the Winding Dirge (+1 Fortune each), Bardic Ballad and Soothing Song (+1 Music each), and Improved Inspire Courage (+2 Music each). The descriptions explain when the song applies. Curse of the Mechanical Marvel grants a signed `value` of -3 for Rune Arm Cooldown Rate, displayed as “Fortune Rune Arm Cooldown Rate -3%”.
+
 ## Every crafting choice serves what it gives (2026-12-26)
 
 WestonChan/ddo-data#165, the last part of what WestonChan/ddo-data#70 began: Vaults of the Artificers, Crystal Cove, Nearly Finished, Mikrom Sum, Stormreaver Monument, Fountain of Necrotic Might, Suppressed Power, Dragonscale, Zhentarim Attuned, the Ritual Table and Augmentation Altar, the Soulforge and Cauldron of Cadence, and Essence Crafting.
