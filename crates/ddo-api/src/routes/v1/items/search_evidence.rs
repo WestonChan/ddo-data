@@ -83,12 +83,14 @@ impl<'a> ItemSearch<'a> {
     ) -> Result<Self, ApiError> {
         let sets = related.get(&SearchedKind::Set).cloned().unwrap_or_default();
         let mut statement = db.prepare_cached(&format!(
-            "SELECT m.item_id,m.set_id FROM set_bonus_items m
-            JOIN set_bonuses s ON s.id=m.set_id JOIN items i ON i.id=m.item_id
-            WHERE ?1 ORDER BY m.item_id,{}",
+            "SELECT m.item_id,m.set_id FROM json_each(?1) selected
+            CROSS JOIN set_bonuses s ON s.id=selected.value
+            CROSS JOIN set_bonus_items m ON m.set_id=s.id
+            CROSS JOIN items i ON i.id=m.item_id
+            ORDER BY {}",
             super::MEMBER_SET_ORDER
         ))?;
-        let mut rows = statement.query([!sets.is_empty()])?;
+        let mut rows = statement.query([serde_json::to_string(&sets.keys().collect::<Vec<_>>()).unwrap()])?;
         let mut winners = HashMap::new();
         while let Some(row) = rows.next()? {
             let id = row.get(0)?;
