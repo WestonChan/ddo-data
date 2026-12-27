@@ -76,26 +76,28 @@ async fn vendors(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
     )
 )]
 async fn vendor_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut vendor = json_row(db, &format!("{VENDOR_SELECT} WHERE v.id = ?1"), [id])?;
-            let mut items = offered_items(
-                db,
-                "SELECT i.id, i.name, vi.is_rare, i.minimum_level, es.name AS slot
+    state.read_db(move |db| crate::db::detail(db, id, vendor_records).map(Json)).await
+}
+
+pub(crate) fn vendor_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut vendor = json_row(db, &format!("{VENDOR_SELECT} WHERE v.id = ?1"), [id])?;
+        let mut items = offered_items(
+            db,
+            "SELECT i.id, i.name, vi.is_rare, i.minimum_level, es.name AS slot
                    FROM sources vi JOIN items i ON i.id = vi.item_id LEFT JOIN equipment_slots es ON es.id = i.slot_id
                   WHERE vi.kind = 'vendor' AND vi.vendor_id = ?1 ORDER BY i.name, i.id",
-                id,
-            )?;
-            let item_ids: Vec<i64> = items.iter().filter_map(|item| item["id"].as_i64()).collect();
-            let mut prices = vendor_prices(db, &item_ids)?;
-            for item in &mut items {
-                item["price"] = Value::Array(prices.remove(&(item["id"].as_i64().unwrap(), id)).unwrap_or_default());
-            }
-            vendor["items"] = Value::Array(items);
-            attach_cost_definitions(db, &mut vendor, CostDefinitionOwner::Vendor(id))?;
-            Ok(Json(vendor))
-        })
-        .await
+            id,
+        )?;
+        let item_ids: Vec<i64> = items.iter().filter_map(|item| item["id"].as_i64()).collect();
+        let mut prices = vendor_prices(db, &item_ids)?;
+        for item in &mut items {
+            item["price"] = Value::Array(prices.remove(&(item["id"].as_i64().unwrap(), id)).unwrap_or_default());
+        }
+        vendor["items"] = Value::Array(items);
+        attach_cost_definitions(db, &mut vendor, CostDefinitionOwner::Vendor(id))?;
+        Ok(vendor)
+    })
 }
 
 const EVENTS_SORT_FIELDS: &[(&str, &str)] = &[
@@ -144,19 +146,21 @@ async fn events(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> 
     )
 )]
 async fn event_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut event = json_row(db, &format!("{EVENT_SELECT} WHERE e.id = ?1"), [id])?;
-            event["items"] = Value::Array(offered_items(
-                db,
-                "SELECT i.id, i.name, ei.is_rare, i.minimum_level, es.name AS slot
+    state.read_db(move |db| crate::db::detail(db, id, event_records).map(Json)).await
+}
+
+pub(crate) fn event_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut event = json_row(db, &format!("{EVENT_SELECT} WHERE e.id = ?1"), [id])?;
+        event["items"] = Value::Array(offered_items(
+            db,
+            "SELECT i.id, i.name, ei.is_rare, i.minimum_level, es.name AS slot
                    FROM sources ei JOIN items i ON i.id = ei.item_id LEFT JOIN equipment_slots es ON es.id = i.slot_id
                   WHERE ei.kind = 'event' AND ei.event_id = ?1 ORDER BY i.name, i.id",
-                id,
-            )?);
-            Ok(Json(event))
-        })
-        .await
+            id,
+        )?);
+        Ok(event)
+    })
 }
 
 fn offered_items(db: &Connection, sql: &str, source_id: i64) -> Result<Vec<Value>, ApiError> {

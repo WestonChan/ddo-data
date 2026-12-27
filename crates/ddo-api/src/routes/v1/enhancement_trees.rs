@@ -88,43 +88,50 @@ async fn enhancement_tree_detail(
     State(state): State<AppState>,
     EntityPath(id): EntityPath,
 ) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut enhancement_tree = json_row(db, &format!("SELECT {ENHANCEMENT_TREE_COLUMNS} FROM enhancement_trees t WHERE t.id = ?1"), [id])?;
-            convert_to_booleans(&mut enhancement_tree, &["is_legacy"]);
-            enhancement_tree["requirements"] = Value::Array(requirements_for(db, "enhancement_tree", id)?);
-            let mut enhancements = json_rows(
+    state.read_db(move |db| crate::db::detail(db, id, enhancement_tree_records).map(Json)).await
+}
+
+pub(crate) fn enhancement_tree_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut enhancement_tree =
+            json_row(db, &format!("SELECT {ENHANCEMENT_TREE_COLUMNS} FROM enhancement_trees t WHERE t.id = ?1"), [id])?;
+        convert_to_booleans(&mut enhancement_tree, &["is_legacy"]);
+        enhancement_tree["requirements"] = Value::Array(requirements_for(db, "enhancement_tree", id)?);
+        let mut enhancements = json_rows(
                 db,
                 "SELECT id, internal_name, name, description, icon, x, y, cost_per_rank, ranks, min_spent, is_tier5, is_clickie, arrows,
                         cooldown_seconds, duration_seconds
                    FROM enhancements WHERE tree_id = ?1 ORDER BY y, x, id",
                 [id],
             )?;
-            for enhancement in &mut enhancements {
-                convert_to_booleans(enhancement, &["is_tier5", "is_clickie"]);
-                attach_ability_children(db, "enhancement", enhancement)?;
-                let enhancement_id = enhancement["id"].as_i64().unwrap_or(0);
-                enhancement["exclusions"] = Value::Array(
-                    json_rows(db, "SELECT internal_name FROM enhancement_selector_exclusions WHERE enhancement_id = ?1", [enhancement_id])?
-                        .into_iter()
-                        .map(|row| row["internal_name"].clone())
-                        .collect(),
-                );
-                let mut selections = json_rows(
+        for enhancement in &mut enhancements {
+            convert_to_booleans(enhancement, &["is_tier5", "is_clickie"]);
+            attach_ability_children(db, "enhancement", enhancement)?;
+            let enhancement_id = enhancement["id"].as_i64().unwrap_or(0);
+            enhancement["exclusions"] = Value::Array(
+                json_rows(
+                    db,
+                    "SELECT internal_name FROM enhancement_selector_exclusions WHERE enhancement_id = ?1",
+                    [enhancement_id],
+                )?
+                .into_iter()
+                .map(|row| row["internal_name"].clone())
+                .collect(),
+            );
+            let mut selections = json_rows(
                     db,
                     "SELECT id, name, description, icon, cost_per_rank, ranks, min_spent, is_clickie, cooldown_seconds, duration_seconds
                        FROM enhancement_selections
                       WHERE enhancement_id = ?1 ORDER BY sort_order",
                     [enhancement_id],
                 )?;
-                for selection in &mut selections {
-                    convert_to_booleans(selection, &["is_clickie"]);
-                    attach_ability_children(db, "enhancement_selection", selection)?;
-                }
-                enhancement["selections"] = Value::Array(selections);
+            for selection in &mut selections {
+                convert_to_booleans(selection, &["is_clickie"]);
+                attach_ability_children(db, "enhancement_selection", selection)?;
             }
-            enhancement_tree["enhancements"] = Value::Array(enhancements);
-            Ok(Json(enhancement_tree))
-        })
-        .await
+            enhancement["selections"] = Value::Array(selections);
+        }
+        enhancement_tree["enhancements"] = Value::Array(enhancements);
+        Ok(enhancement_tree)
+    })
 }

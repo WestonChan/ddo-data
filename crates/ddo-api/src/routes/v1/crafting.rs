@@ -5,7 +5,7 @@ use super::socket_option_sets::OptionFilters;
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 use crate::db::{
-    convert_to_booleans, effects_via_with_link_order, grouped_rows, json_row, json_rows, modifiers_for_owners,
+    attach_rows, convert_to_booleans, effects_via_with_link_order, grouped_rows, json_rows, modifiers_for_owners,
     paged_rows_with_filter, sockets_by_id, sql_integer_list, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
@@ -409,32 +409,55 @@ async fn crafting_system_detail(
 ) -> Result<Json<Value>, ApiError> {
     state
         .read_db(move |db| {
-            let ingredient_uses = INGREDIENT_USES.as_str();
-            let mut crafting_system =
-                json_row(db, &format!("SELECT * FROM ({}) listed WHERE listed.id = ?1", ValueVocabulary::CraftingSystems.select_sql()), [id])?;
-            attach_augment_families(db, std::slice::from_mut(&mut crafting_system))?;
-            convert_to_booleans(&mut crafting_system, &["has_items", "has_item_input", "has_item_output", "can_apply_to_any_item"]);
-            crafting_system["ingredients"] = Value::Array(json_rows(
-                db,
-                &format!("{ingredient_uses} SELECT id, name, tier, bind, source FROM crafting_ingredients WHERE id IN (SELECT ingredient_id FROM ingredient_uses WHERE system_id = ?1) ORDER BY name"),
-                [id],
-            )?);
-            let recipe_ids = json_rows(db,"SELECT id FROM crafting_recipes WHERE system_id=?1 ORDER BY sort_order",[id])?.iter().filter_map(|row| row["id"].as_i64()).collect::<Vec<_>>();
-            let mut recipes = recipes_by_id(db,&recipe_ids)?;
-            crafting_system["recipes"] = Value::Array(recipe_ids.into_iter().filter_map(|id| recipes.remove(&id)).collect());
-            let recipe_group_ids = json_rows(db,"SELECT id FROM crafting_recipe_groups WHERE system_id=?1 ORDER BY sort_order",[id])?.iter().filter_map(|row| row["id"].as_i64()).collect::<Vec<_>>();
-            let mut recipe_groups = recipe_groups_by_id(db,&recipe_group_ids)?;
-            crafting_system["recipe_groups"] = Value::Array(recipe_group_ids.into_iter().filter_map(|id| recipe_groups.remove(&id)).collect());
-            crafting_system["unlocks"] = Value::Array(unlocks_for(db,"system_id",&[id])?.remove(&id).unwrap_or_default());
-            let mut stations = json_rows(db,"SELECT s.id,s.slug,s.name,s.variant,s.kind,s.place,q.name AS quest,q.id AS quest_id,q.slug AS quest_slug,link.note FROM crafting_system_stations link JOIN crafting_stations s ON s.id=link.station_id LEFT JOIN quests q ON q.id=s.quest_id WHERE link.system_id=?1 ORDER BY link.sort_order",[id])?;
-            let station_ids = stations.iter().filter_map(|station| station["id"].as_i64()).collect::<Vec<_>>();
-            let mut station_unlocks = unlocks_for(db,"station_id",&station_ids)?;
-            for station in &mut stations {
-                station["unlocks"] = Value::Array(station_unlocks.remove(&station["id"].as_i64().unwrap()).unwrap_or_default());
-            }
-            crafting_system["stations"] = Value::Array(stations);
+            let mut crafting_system = crate::db::detail(db, id, crafting_system_records)?;
             attach_cost_definitions(db, &mut crafting_system, CostDefinitionOwner::CraftingSystem(id))?;
             Ok(Json(crafting_system))
         })
         .await
+}
+
+pub(crate) fn crafting_system_records(db: &Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    let mut systems = json_rows(
+        db,
+        &format!(
+            "SELECT * FROM ({}) listed WHERE listed.id IN ({})",
+            ValueVocabulary::CraftingSystems.select_sql(),
+            sql_integer_list(ids)
+        ),
+        [],
+    )?;
+    attach_augment_families(db, &mut systems)?;
+    let mut records = BTreeMap::new();
+    for mut system in systems {
+        convert_to_booleans(&mut system, &["has_items", "has_item_input", "has_item_output", "can_apply_to_any_item"]);
+        records.insert(system["id"].as_i64().unwrap(), system);
+    }
+    attach_rows(&mut records,"ingredients",grouped_rows(db,ids,&format!("{} SELECT DISTINCT u.system_id AS owner_id,i.id,i.name,i.tier,i.bind,i.source
+        FROM ingredient_uses u JOIN crafting_ingredients i ON i.id=u.ingredient_id WHERE u.system_id IN ({{ids}}) ORDER BY u.system_id,i.name",INGREDIENT_USES.as_str()))?);
+    for (key, table, load) in [
+        (
+            "recipes",
+            "crafting_recipes",
+            recipes_by_id as fn(&Connection, &[i64]) -> Result<crate::db::Records, ApiError>,
+        ),
+        ("recipe_groups", "crafting_recipe_groups", recipe_groups_by_id),
+    ] {
+        let mut children=grouped_rows(db,ids,&format!("SELECT system_id AS owner_id,id FROM {table} WHERE system_id IN ({{ids}}) ORDER BY system_id,sort_order"))?;
+        let child_ids = children.values().flatten().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
+        let mut details = load(db, &child_ids)?;
+        for child in children.values_mut().flatten() {
+            *child = details.remove(&child["id"].as_i64().unwrap()).ok_or(ApiError::NotFound)?;
+        }
+        attach_rows(&mut records, key, children);
+    }
+    attach_rows(&mut records, "unlocks", unlocks_for(db, "system_id", ids)?);
+    let mut stations=grouped_rows(db,ids,"SELECT link.system_id AS owner_id,s.id,s.slug,s.name,s.variant,s.kind,s.place,q.name AS quest,q.id AS quest_id,q.slug AS quest_slug,link.note FROM crafting_system_stations link JOIN crafting_stations s ON s.id=link.station_id LEFT JOIN quests q ON q.id=s.quest_id WHERE link.system_id IN ({ids}) ORDER BY link.system_id,link.sort_order")?;
+    let station_ids = stations.values().flatten().map(|station| station["id"].as_i64().unwrap()).collect::<Vec<_>>();
+    let station_unlocks = unlocks_for(db, "station_id", &station_ids)?;
+    for station in stations.values_mut().flatten() {
+        station["unlocks"] =
+            Value::Array(station_unlocks.get(&station["id"].as_i64().unwrap()).cloned().unwrap_or_default());
+    }
+    attach_rows(&mut records, "stations", stations);
+    Ok(records)
 }

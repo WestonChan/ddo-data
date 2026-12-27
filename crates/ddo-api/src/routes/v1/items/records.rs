@@ -2,18 +2,13 @@ use super::super::quests::{
     adventure_packs_dropping_via_many, quests_dropping_via_many, sources_via_many, wiki_page_url,
 };
 use crate::db::{
-    convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners, sql_integer_list,
+    attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
+    sql_integer_list,
 };
 use crate::error::ApiError;
 use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::BTreeMap;
-
-fn attach_rows(items: &mut BTreeMap<i64, Value>, name: &str, mut rows: BTreeMap<i64, Vec<Value>>) {
-    for (item_id, item) in items {
-        item[name] = Value::Array(rows.remove(item_id).unwrap_or_default());
-    }
-}
 
 fn attach_single(items: &mut BTreeMap<i64, Value>, name: &str, mut rows: BTreeMap<i64, Vec<Value>>) {
     for (item_id, item) in items {
@@ -21,7 +16,7 @@ fn attach_single(items: &mut BTreeMap<i64, Value>, name: &str, mut rows: BTreeMa
     }
 }
 
-pub(super) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Value>, ApiError> {
+pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Value>, ApiError> {
     let mut items = BTreeMap::new();
     for mut item in json_rows(db, &format!(
         "SELECT i.id, i.slug, i.name, es.name AS slot, i.item_category AS category, i.item_type, i.minimum_level, i.enhancement_bonus,

@@ -32,7 +32,7 @@ pub(super) fn sagas_vocabulary() -> VocabularySource {
 }
 
 #[derive(Clone, Copy)]
-enum QuestSeriesTable {
+pub(crate) enum QuestSeriesTable {
     QuestChains,
     Sagas,
 }
@@ -88,15 +88,21 @@ impl QuestSeriesTable {
     }
 }
 
-fn quest_series_detail(db: &Connection, table: QuestSeriesTable, id: i64) -> Result<Value, ApiError> {
-    let mut quest_series = json_row(db, &format!("SELECT {} WHERE s.id = ?1", table.columns_and_joins()), [id])?;
-    quest_series["quests"] = Value::Array(json_rows(db, table.quests_sql(), [id])?);
-    let mut rewards = json_rows(db, table.rewards_sql(), [id])?;
-    for reward in &mut rewards {
-        convert_to_booleans(reward, &["is_rare"]);
-    }
-    quest_series["rewards"] = Value::Array(rewards);
-    Ok(quest_series)
+pub(crate) fn quest_series_records(
+    db: &Connection,
+    ids: &[i64],
+    table: QuestSeriesTable,
+) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut quest_series = json_row(db, &format!("SELECT {} WHERE s.id = ?1", table.columns_and_joins()), [id])?;
+        quest_series["quests"] = Value::Array(json_rows(db, table.quests_sql(), [id])?);
+        let mut rewards = json_rows(db, table.rewards_sql(), [id])?;
+        for reward in &mut rewards {
+            convert_to_booleans(reward, &["is_rare"]);
+        }
+        quest_series["rewards"] = Value::Array(rewards);
+        Ok(quest_series)
+    })
 }
 
 const QUEST_SERIES_SORT_FIELDS: &[(&str, &str)] = &[
@@ -170,7 +176,11 @@ async fn quest_chain_detail(
     State(state): State<AppState>,
     EntityPath(id): EntityPath,
 ) -> Result<Json<Value>, ApiError> {
-    let quest_chain = state.read_db(move |db| quest_series_detail(db, QuestSeriesTable::QuestChains, id)).await?;
+    let quest_chain = state
+        .read_db(move |db| {
+            crate::db::detail(db, id, |db, ids| quest_series_records(db, ids, QuestSeriesTable::QuestChains))
+        })
+        .await?;
     Ok(Json(quest_chain))
 }
 
@@ -205,6 +215,8 @@ async fn sagas(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> R
     )
 )]
 async fn saga_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    let saga = state.read_db(move |db| quest_series_detail(db, QuestSeriesTable::Sagas, id)).await?;
+    let saga = state
+        .read_db(move |db| crate::db::detail(db, id, |db, ids| quest_series_records(db, ids, QuestSeriesTable::Sagas)))
+        .await?;
     Ok(Json(saga))
 }

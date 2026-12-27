@@ -73,9 +73,8 @@ pub(super) fn option_page(
         conditions.add_condition(&row_matches.condition(ChoiceKind::Option, "o.id"));
     }
     let list = NamedRows {
-        columns: "o.id,o.option_order AS position,s.slug AS option_set_slug,s.name AS option_set_name,t.label AS slot",
-        tables:
-            "socket_options o JOIN socket_option_sets s ON s.id=o.set_id JOIN augment_slot_types t ON t.id=s.slot_id",
+        columns: "o.id",
+        tables: OPTION_TABLES,
         name_column: "o.name",
         default_order: "o.min_level IS NULL,o.min_level,o.name,s.slug,o.option_order",
         sortable_fields: OPTIONS_SORT_FIELDS,
@@ -83,26 +82,34 @@ pub(super) fn option_page(
     };
     let mut page = list.page(db, query, conditions)?;
     let ids = page.rows.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
-    let prices = OptionPrices::from_db(db, &ids)?;
-    let mut options = options_where(db, "o.id", &ids)?
-        .into_iter()
-        .map(|mut row| {
-            prices.attach(&mut row, item_ids);
-            let fields = row.as_object_mut().unwrap();
-            fields.remove("set_id");
-            (fields.remove("option_id").unwrap().as_i64().unwrap(), row)
-        })
-        .collect::<BTreeMap<_, _>>();
+    let mut options = option_records(db, &ids, item_ids)?;
     row_matches.attach(ChoiceKind::Option, &mut page.rows, matches.active());
     for row in &mut page.rows {
-        let fields = row.as_object_mut().unwrap();
-        let id = fields.remove("id").unwrap().as_i64().unwrap();
-        let slug = fields.remove("option_set_slug").unwrap();
-        let name = fields.remove("option_set_name").unwrap();
-        fields.insert("option_set".into(), serde_json::json!({"slug":slug,"name":name}));
-        fields.extend(options.remove(&id).unwrap().as_object().unwrap().clone());
+        let id = row["id"].as_i64().unwrap();
+        let mut option = options.remove(&id).ok_or(ApiError::NotFound)?;
+        option["matched"] = row["matched"].take();
+        *row = option;
     }
     Ok(page)
+}
+
+const OPTION_TABLES: &str =
+    "socket_options o JOIN socket_option_sets s ON s.id=o.set_id JOIN augment_slot_types t ON t.id=s.slot_id";
+
+pub(crate) fn option_records(db: &Connection, ids: &[i64], item_ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    let prices = OptionPrices::from_db(db, ids)?;
+    let mut records = BTreeMap::new();
+    for mut option in options_where(db, OptionSelection::Options, ids)? {
+        prices.attach(&mut option, item_ids);
+        let fields = option.as_object_mut().unwrap();
+        fields.remove("set_id");
+        let id = fields.remove("option_id").unwrap().as_i64().unwrap();
+        let slug = fields.remove("option_set_slug").unwrap();
+        let name = fields.remove("option_set_name").unwrap();
+        option["option_set"] = serde_json::json!({"slug":slug,"name":name});
+        records.insert(id, option);
+    }
+    Ok(records)
 }
 
 pub(super) struct SetOptions {
@@ -128,7 +135,7 @@ impl SetOptions {
 
 pub(super) fn options_for_sets(db: &Connection, ids: &[i64]) -> Result<SetOptions, ApiError> {
     let mut sets = BTreeMap::<i64, Vec<Value>>::new();
-    let options = options_where(db, "o.set_id", ids)?;
+    let options = options_where(db, OptionSelection::Sets, ids)?;
     let option_ids = options.iter().map(|option| option["option_id"].as_i64().unwrap()).collect::<Vec<_>>();
     let prices = OptionPrices::from_db(db, &option_ids)?;
     for mut row in options {
@@ -188,8 +195,29 @@ impl OptionPrices {
     }
 }
 
-fn options_where(db: &Connection, selector: &str, ids: &[i64]) -> Result<Vec<Value>, ApiError> {
-    let mut options=json_rows(db,&format!("SELECT o.set_id,o.id AS option_id,o.name,o.description,o.min_level,o.icon FROM socket_options o WHERE {selector} IN ({}) ORDER BY o.set_id,o.option_order",sql_integer_list(ids)),[])?;
+enum OptionSelection {
+    Sets,
+    Options,
+}
+
+fn options_where(db: &Connection, selection: OptionSelection, ids: &[i64]) -> Result<Vec<Value>, ApiError> {
+    let (selector, columns, tables) = match selection {
+        OptionSelection::Sets => ("o.set_id", "", "socket_options o"),
+        OptionSelection::Options => (
+            "o.id",
+            ",o.option_order AS position,t.label AS slot,s.slug AS option_set_slug,s.name AS option_set_name",
+            OPTION_TABLES,
+        ),
+    };
+    let mut options = json_rows(
+        db,
+        &format!(
+            "SELECT o.set_id,o.id AS option_id,o.name,o.description,o.min_level,o.icon{columns}
+         FROM {tables} WHERE {selector} IN ({}) ORDER BY o.set_id,o.option_order",
+            sql_integer_list(ids)
+        ),
+        [],
+    )?;
     let option_ids = options.iter().filter_map(|option| option["option_id"].as_i64()).collect::<Vec<_>>();
     let effects = effects_via(
         db,
@@ -290,13 +318,25 @@ async fn socket_option_set_detail(
     EntityPath(id): EntityPath,
     ApiFilterQuery(filters): ApiFilterQuery<SocketOptionSetDetailFilters>,
 ) -> Result<Json<Value>, ApiError> {
-    state.read_db(move |db| {
-        let filters = filters.validated(db)?;
+    state
+        .read_db(move |db| {
+            let filters = filters.validated(db)?;
+            crate::db::detail(db, id, |db, ids| socket_option_set_records(db, ids, filters.item.ids())).map(Json)
+        })
+        .await
+}
+
+pub(crate) fn socket_option_set_records(
+    db: &Connection,
+    ids: &[i64],
+    item_ids: &[i64],
+) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
         let mut set = json_row(db,&format!("SELECT {SET_COLUMNS} FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id WHERE s.id=?1"),[id])?;
-        set["options"] = Value::Array(options_for_sets(db,&[id])?.for_set(id,filters.item.ids()));
+        set["options"] = Value::Array(options_for_sets(db, &[id])?.for_set(id, item_ids));
         set["items"] = Value::Array(json_rows(db,"SELECT DISTINCT i.id,i.slug,i.name,i.minimum_level FROM item_augment_slots socket JOIN items i ON i.id=socket.item_id WHERE socket.option_set_id=?1 ORDER BY i.name,i.slug",[id])?);
-        Ok(Json(set))
-    }).await
+        Ok(set)
+    })
 }
 
 #[cfg(test)]

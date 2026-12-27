@@ -114,35 +114,37 @@ async fn spells(
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The spell with its child collections", body = crate::routes::v1::response_schemas::SpellsDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No spell has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn spell_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut spell = json_row(db, &format!("SELECT {SPELL_COLUMNS} FROM spells s WHERE s.id = ?1"), [id])?;
-            spell["damage"] = Value::Array(json_rows(
+    state.read_db(move |db| crate::db::detail(db, id, spell_records).map(Json)).await
+}
+
+pub(crate) fn spell_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
+    crate::db::records_by_id(ids, |id| {
+        let mut spell = json_row(db, &format!("SELECT {SPELL_COLUMNS} FROM spells s WHERE s.id = ?1"), [id])?;
+        spell["damage"] = Value::Array(json_rows(
                 db,
                 "SELECT base_dice_number, base_dice_sides, base_dice_bonus, per_caster_levels, bonus_dice_number, bonus_dice_sides, bonus_dice_bonus, damage, spell_power
                    FROM spell_damage WHERE spell_id = ?1 ORDER BY sort_order",
                 [id],
             )?);
-            let mut dcs = json_rows(
+        let mut dcs = json_rows(
                 db,
                 "SELECT dc_type, dc_versus, schools, casting_stat_mod, amount, mod_abilities FROM spell_dcs WHERE spell_id = ?1 ORDER BY sort_order",
                 [id],
             )?;
-            for dc in &mut dcs {
-                convert_to_booleans(dc, &["casting_stat_mod"]);
-            }
-            spell["dcs"] = Value::Array(dcs);
-            spell["classes"] = Value::Array(json_rows(
+        for dc in &mut dcs {
+            convert_to_booleans(dc, &["casting_stat_mod"]);
+        }
+        spell["dcs"] = Value::Array(dcs);
+        spell["classes"] = Value::Array(json_rows(
                 db,
                 "SELECT c.id AS class_id, c.slug AS class_slug, c.name AS class, cs.spell_level, cs.cost, cs.max_caster_level FROM class_spells cs JOIN classes c ON c.id = cs.class_id
                   WHERE cs.spell_id = ?1 ORDER BY c.name",
                 [id],
             )?);
-            spell["stances"] = Value::Array(stances_for(db, "spell", id)?);
-            spell["modifiers"] = Value::Array(modifiers_for(db, "spell", id)?);
-            Ok(Json(spell))
-        })
-        .await
+        spell["stances"] = Value::Array(stances_for(db, "spell", id)?);
+        spell["modifiers"] = Value::Array(modifiers_for(db, "spell", id)?);
+        Ok(spell)
+    })
 }
 
 const CLICKIES_SORT_FIELDS: &[(&str, &str)] = &[
@@ -173,10 +175,7 @@ async fn clickies(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -
         .read_db(move |db| {
             let select_sql = "SELECT id, name, description, icon, school FROM clickies";
             let mut page = paged_rows(db, select_sql, &query, "listed.name", "listed.name", CLICKIES_SORT_FIELDS)?;
-            for row in &mut page.rows {
-                let clickie_id = row["id"].as_i64().unwrap_or(0);
-                row["modifiers"] = Value::Array(modifiers_for(db, "clickie", clickie_id)?);
-            }
+            crate::db::attach_modifiers(db, "clickie", &mut page.rows)?;
             Ok(Json(page.into_json("clickies")))
         })
         .await

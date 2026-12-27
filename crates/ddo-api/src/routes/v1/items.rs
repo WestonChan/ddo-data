@@ -1,5 +1,5 @@
 pub(super) mod matching;
-mod records;
+pub(crate) mod records;
 pub(super) mod slot_choices;
 
 use super::vocabularies::VocabularySource;
@@ -317,12 +317,7 @@ async fn items(
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")), responses((status = 200, description = "The item with its child collections", body = crate::routes::v1::response_schemas::ItemsDetailResponse), (status = 308, description = "Renamed slug; follow Location to its current slug."), (status = 404, description = "No item has this slug or numeric id", body = crate::error::ErrorBody))
 )]
 async fn item_detail(State(state): State<AppState>, EntityPath(id): EntityPath) -> Result<Json<Value>, ApiError> {
-    state
-        .read_db(move |db| {
-            let mut records = records::item_records(db, &[id])?;
-            Ok(Json(records.remove(&id).ok_or(ApiError::NotFound)?))
-        })
-        .await
+    state.read_db(move |db| crate::db::detail(db, id, records::item_records).map(Json)).await
 }
 
 pub(super) fn equipment_slots_vocabulary() -> VocabularySource {
