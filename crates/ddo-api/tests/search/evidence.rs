@@ -156,7 +156,7 @@ async fn a_word_start_in_a_bonus_beats_an_interior_match_in_a_choice_name() {
         assert_eq!(status, StatusCode::OK);
         let slot = &page["items"][0]["matched"]["search"]["augment_sockets"][0];
         assert_eq!(slot["words"], json!(["wisdom"]));
-        assert_eq!(slot["count"], 8);
+        assert_eq!(slot["count"], 9);
         assert_eq!(slot["first"]["slug"], "globe-of-imperial-blood");
         assert_eq!(slot["first"]["matching_names"], json!(["Wisdom"]));
     }

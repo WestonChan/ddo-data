@@ -31,6 +31,18 @@ impl SearchTexts {
     }
 }
 
+#[derive(Clone, Copy, Default)]
+pub(crate) struct ChoiceWords {
+    pub(crate) given: u32,
+    pub(crate) card: u32,
+}
+
+#[derive(Default)]
+pub(crate) struct RelatedMatches {
+    pub(crate) sets: HashMap<i64, u32>,
+    pub(crate) choices: HashMap<(SearchedKind, i64), ChoiceWords>,
+}
+
 enum WinningRelation {
     Set(i64),
     Choice(WinningChoice),
@@ -102,10 +114,10 @@ impl<'a> ItemSearch<'a> {
         typed: &'a TypedSearch,
         texts: SearchTexts,
         missing: HashMap<i64, u32>,
-        related: &BTreeMap<SearchedKind, HashMap<i64, u32>>,
+        related: &RelatedMatches,
         ranked: &mut BTreeMap<MatchRank, Vec<i64>>,
     ) -> Result<Self, ApiError> {
-        let sets = related.get(&SearchedKind::Set).cloned().unwrap_or_default();
+        let sets = &related.sets;
         let mut statement = db.prepare_cached(&format!(
             "SELECT m.item_id,m.set_id FROM json_each(?1) selected
             CROSS JOIN set_bonuses s ON s.id=selected.value
@@ -125,7 +137,7 @@ impl<'a> ItemSearch<'a> {
                 }
             }
         }
-        let mut slots = slot_choices::matching_words(db, related, typed.distinct_words(), &texts)?;
+        let mut slots = slot_choices::matching_words(db, &related.choices, typed.distinct_words(), &texts)?;
         for (id, needed) in missing {
             if let std::collections::hash_map::Entry::Vacant(entry) = winners.entry(id) {
                 if let Some(choice) = slots.covering(id, needed, typed.distinct_words(), &texts) {
@@ -136,7 +148,7 @@ impl<'a> ItemSearch<'a> {
         for (&id, winner) in &winners {
             ranked.entry(winner.rank()).or_default().push(id);
         }
-        Ok(Self { typed, texts, winners, sets, slots })
+        Ok(Self { typed, texts, winners, sets: sets.clone(), slots })
     }
 
     fn page(

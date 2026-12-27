@@ -1,5 +1,6 @@
 use super::WhereClause;
 use crate::error::ApiError;
+use crate::routes::v1::items::{ChoiceWords, RelatedMatches, SearchTexts};
 use ddo_model::effect_names::addressable_effect_names;
 use ddo_model::enums::SearchedKind;
 use ddo_model::search_words::{MatchRank, SearchableText, TypedSearch};
@@ -59,9 +60,9 @@ struct BoundMatches {
 #[derive(Default)]
 struct TextMatches {
     ranked: BTreeMap<MatchRank, Vec<i64>>,
-    texts: crate::routes::v1::items::SearchTexts,
+    texts: SearchTexts,
     missing: HashMap<i64, u32>,
-    related: BTreeMap<SearchedKind, HashMap<i64, u32>>,
+    related: RelatedMatches,
 }
 
 impl SearchText {
@@ -96,12 +97,20 @@ impl SearchText {
                 self.scanned.set(if kind == primary { (own + 1, other) } else { (own, other + 1) });
             }
             if kind != primary {
-                let bits = typed.given_word_bits(stored);
-                if bits != 0 {
-                    if kind == SearchedKind::Set || typed.distinct_words().len() > 1 {
+                let given = typed.given_word_bits(stored);
+                if kind == SearchedKind::Set {
+                    if given != 0 {
+                        matches.texts.retain(kind, id, stored);
+                        matches.related.sets.insert(id, given);
+                    }
+                } else {
+                    let card = if given == all_words { given } else { typed.word_bits(stored) };
+                    if card != 0 {
+                        matches.related.choices.insert((kind, id), ChoiceWords { given, card });
+                    }
+                    if given != 0 && typed.distinct_words().len() > 1 {
                         matches.texts.retain(kind, id, stored);
                     }
-                    matches.related.entry(kind).or_default().insert(id, bits);
                 }
                 continue;
             }
