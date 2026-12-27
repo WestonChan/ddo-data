@@ -114,7 +114,6 @@ pub const TABLE_MERGES: &[(&str, TableMerge)] = &[
     ("item_rules", TableMerge::Entity { owner_column: None, position_column: None }),
     ("item_rule_alternatives", TableMerge::Array { owner_column: "item_rule_id", array: "alternative" }),
     ("item_rule_conditions", TableMerge::Array { owner_column: "alternative_id", array: "alternative" }),
-    ("item_search_lines", TableMerge::Rederived),
     ("item_weapon_stats", TableMerge::Array { owner_column: "item_id", array: "weapon" }),
     ("items", TableMerge::Entity { owner_column: None, position_column: None }),
     ("modifiers", TableMerge::Array { owner_column: "source_id", array: "modifier" }),

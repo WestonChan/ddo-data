@@ -4,7 +4,6 @@ use super::{
 };
 use axum::Router;
 use ddo_api::request_paths::NestedCollection;
-use ddo_api::{bonus_type_line_word, BonusTypeWording};
 use ddo_model::search_words::{SearchLines, SearchRank, TypedSearch};
 use rusqlite::trace::TraceEventCodes;
 use rusqlite::Connection;
@@ -333,153 +332,173 @@ async fn a_stat_is_never_found_through_the_effects_that_grant_it() {
     assert_eq!(stats.searched(&router, "jump", &[("kind", "stat")]).await.names().collect::<Vec<_>>(), ["Jump"]);
 }
 
-fn searched_items_by_id(database_path: &Path) -> BTreeMap<i64, Vec<BTreeSet<String>>> {
+fn stored_items(database_path: &Path) -> BTreeMap<i64, String> {
     let db = Connection::open(database_path).unwrap();
-    let mut statement = db.prepare("SELECT item_id, lines FROM item_search_lines").unwrap();
-    let rows = statement.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))).unwrap();
-    rows.map(|row| {
-        let (item_id, lines) = row.unwrap();
-        (item_id, lines.lines().map(|line| line.split(' ').map(str::to_string).collect()).collect())
-    })
-    .collect()
-}
-
-fn words_of(texts: &[&Value]) -> BTreeSet<String> {
-    texts
-        .iter()
-        .filter_map(|text| TypedSearch::from_text(text.as_str()?))
-        .flat_map(|typed| typed.distinct_words().to_vec())
-        .collect()
-}
-
-fn enchantment_line_words(line: &Value) -> BTreeSet<String> {
-    let bonuses = line["bonuses"].as_array().unwrap();
-    let bonus_texts = bonuses.iter().flat_map(|bonus| [&bonus["stat"], &bonus["bonus_type"], &bonus["group"]["name"]]);
-    let line_texts = [&line["verbose_name"], &line["name"], &line["bonus_type"]];
-    words_of(&line_texts.into_iter().chain(bonus_texts).collect::<Vec<_>>())
-}
-
-fn missing_lines<'a>(
-    page_lines: impl IntoIterator<Item = &'a BTreeSet<String>>,
-    stored_lines: &[BTreeSet<String>],
-) -> Vec<&'a BTreeSet<String>> {
-    page_lines.into_iter().filter(|line| !stored_lines.iter().any(|stored| stored.is_superset(line))).collect()
-}
-
-async fn full_fixture_items(router: &Router) -> Vec<Value> {
-    let mut items = Vec::new();
-    loop {
-        let path = format!("/v1/items?view=full&include_legacy=true&limit=50&offset={}", items.len());
-        let (_, _, page) = get_from_router(router, &path).await;
-        items.extend(page["items"].as_array().unwrap().iter().cloned());
-        if page["total"] == items.len() {
-            return items;
-        }
-        assert!(!page["items"].as_array().unwrap().is_empty(), "{path}");
-    }
+    let mut statement = db.prepare("SELECT owner_id, text FROM search_texts WHERE owner_kind='items'").unwrap();
+    statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?))).unwrap().collect::<rusqlite::Result<_>>().unwrap()
 }
 
 #[tokio::test]
-async fn every_word_on_a_fixture_items_page_is_in_its_search_lines() {
-    let stored_items = searched_items_by_id(fixture_db_path());
-    for item in full_fixture_items(&app(fixture_state())).await {
-        let mut page_lines = vec![
-            words_of(&[&item["name"]]),
-            words_of(&[&item["slot"]]),
-            words_of(&[&item["category"], &item["item_type"]]),
-            words_of(&[&item["material"]]),
-        ];
-        for named in ["sets", "adventure_packs"].iter().flat_map(|field| item[*field].as_array().unwrap()) {
-            page_lines.push(words_of(&[&named["name"]]));
-        }
-        page_lines.extend(item["effects"].as_array().unwrap().iter().map(enchantment_line_words));
-        let missing = missing_lines(&page_lines, &stored_items[&item["id"].as_i64().unwrap()]);
-        assert!(missing.is_empty(), "{}: {missing:?}", item["name"]);
-    }
-}
-
-#[tokio::test]
-async fn every_word_authored_items_serve_is_in_their_search_lines() {
-    let stored_items = searched_items_by_id(authored_db_path());
-    let items = ServedList::from_path(&authored_router(), "/v1/items", &[("include_legacy", "true")]).await;
-    let db = Connection::open(authored_db_path()).unwrap();
-    let enchantments = ddo_api::served_effect_lines(&db, "item_effects", "item_id").unwrap();
-    assert_eq!(items.rows.len(), stored_items.len());
-    let mut findings = Vec::new();
-    for item in &items.rows {
-        let item_id = item["id"].as_i64().unwrap();
-        let mut page_lines = vec![
-            words_of(&[&item["name"]]),
-            words_of(&[&item["slot"]]),
-            words_of(&[&item["category"], &item["item_type"]]),
-            words_of(&[&item["pack"]]),
-        ];
-        page_lines.extend(item["sets"].as_array().unwrap().iter().map(|name| words_of(&[name])));
-        page_lines
-            .extend(enchantments.get(&item_id).into_iter().flatten().map(|(_, line)| enchantment_line_words(line)));
-        let missing = missing_lines(&page_lines, &stored_items[&item_id]);
-        if !missing.is_empty() {
-            findings.push(format!("{}: {missing:?}", item["name"]));
-        }
-    }
-    assert!(findings.is_empty(), "{} items\n{}", findings.len(), findings.join("\n"));
-}
-
-#[tokio::test]
-async fn search_lines_hold_only_words_of_the_page_and_of_the_names_behind_it() {
-    let router = app(fixture_state());
-    let stored_items = searched_items_by_id(fixture_db_path());
-    let effects = ServedList::from_path(&router, "/v1/effects", &[]).await;
-    let words_by_effect_name = effects
-        .rows
-        .iter()
-        .map(|effect| {
-            let aliases = effect["aliases"].as_array().unwrap();
-            (served_name(effect), words_of(&aliases.iter().chain([&effect["name"]]).collect::<Vec<_>>()))
-        })
-        .collect::<BTreeMap<_, _>>();
-    let effect_name_by_slug = effects
-        .rows
-        .iter()
-        .map(|effect| (effect["slug"].as_str().unwrap(), served_name(effect)))
-        .collect::<BTreeMap<_, _>>();
-    let packs = ServedList::from_path(&router, "/v1/adventure-packs", &[]).await;
-    let mut pack_words_by_item = BTreeMap::<i64, BTreeSet<String>>::new();
-    for pack in packs.names() {
-        for item in
-            ServedList::from_path(&router, "/v1/items", &[("include_legacy", "true"), ("pack", pack)]).await.rows
-        {
-            pack_words_by_item
-                .entry(item["id"].as_i64().unwrap())
-                .or_default()
-                .extend(words_of(&[&Value::String(pack.to_string())]));
-        }
-    }
-    for item in full_fixture_items(&router).await {
-        let item_id = item["id"].as_i64().unwrap();
-        let mut explained =
-            words_of(&[&item["name"], &item["slot"], &item["category"], &item["item_type"], &item["material"]]);
-        explained.extend(item["sets"].as_array().unwrap().iter().flat_map(|set| words_of(&[&set["name"]])));
-        explained.extend(pack_words_by_item.remove(&item_id).unwrap_or_default());
-        for line in item["effects"].as_array().unwrap() {
-            explained.extend(enchantment_line_words(line));
-            explained.extend(words_by_effect_name[effect_name_by_slug[line["effect_slug"].as_str().unwrap()]].clone());
-            let bonuses = line["bonuses"].as_array().unwrap();
-            explained
-                .extend(bonuses.iter().flat_map(|bonus| words_by_effect_name[bonus["stat"].as_str().unwrap()].clone()));
-            let groups = bonuses.iter().filter_map(|bonus| bonus["group"].as_str());
-            explained.extend(groups.flat_map(|group| words_by_effect_name[group].clone()));
-            for bonus_type in bonuses.iter().map(|bonus| &bonus["bonus_type"]).chain([&line["bonus_type"]]) {
-                let line_word = bonus_type
-                    .as_str()
-                    .and_then(|name| bonus_type_line_word(name, None, BonusTypeWording::Enchantment));
-                explained.extend(words_of(&[&serde_json::json!(line_word)]));
+async fn card_text_agrees_with_every_served_item_in_both_directions() {
+    for (path, router) in [(fixture_db_path(), app(fixture_state())), (authored_db_path(), authored_router())] {
+        let mut stored = stored_items(path);
+        let names = ddo_api::SearchNames::new(&Connection::open(path).unwrap()).unwrap();
+        let total = stored.len();
+        let mut offset = 0;
+        while offset < total {
+            let path = format!("/v1/items?view=full&include_legacy=true&limit=50&offset={offset}");
+            let (_, _, mut page) = get_from_router(&router, &path).await;
+            assert_eq!(page["total"], total, "{path}");
+            let items = page["items"].as_array_mut().unwrap();
+            assert!(!items.is_empty(), "{path}");
+            offset += items.len();
+            for item in items {
+                assert_eq!(item.as_object_mut().unwrap().remove("matched"), Some(Value::Null));
+                let id = item["id"].as_i64().unwrap();
+                let text = names.text(ddo_model::enums::SearchedKind::Item, id, item).unwrap();
+                assert_eq!(stored.remove(&id), Some(text.as_stored()), "{}", item["name"]);
             }
         }
-        let unexplained =
-            stored_items[&item_id].iter().flatten().filter(|word| !explained.contains(*word)).collect::<Vec<_>>();
-        assert!(unexplained.is_empty(), "{}: {unexplained:?}", item["name"]);
+        assert!(stored.is_empty());
     }
+}
+
+#[tokio::test]
+async fn card_search_finds_every_two_handed_weapon_and_minor_artifact() {
+    let router = authored_router();
+    let db = Connection::open(authored_db_path()).unwrap();
+    for (typed, condition) in [
+        ("two-handed", "id IN (SELECT item_id FROM item_weapon_stats WHERE handedness='Two-handed')"),
+        ("minor artifact", "is_minor_artifact"),
+    ] {
+        let expected = db
+            .prepare(&format!("SELECT id FROM items WHERE NOT is_legacy AND {condition}"))
+            .unwrap()
+            .query_map([], |row| row.get::<_, i64>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<BTreeSet<_>>>()
+            .unwrap();
+        let found = item_ids(&ServedList::from_path(&router, "/v1/items", &[("q", typed)]).await);
+        assert!(!expected.is_empty());
+        assert!(
+            expected.is_subset(&found),
+            "{typed}: missing {} of {}",
+            expected.difference(&found).count(),
+            expected.len()
+        );
+    }
+}
+
+#[tokio::test]
+async fn card_search_finds_descriptions_clickies_notes_and_sources() {
+    for (router, examples) in [
+        (
+            app(fixture_state()),
+            [
+                ("airship ready for flight", "Ship Kickers"),
+                ("missile of acid that corrodes", "Acid Rune Arm"),
+                ("breaking the ranks", "Prismatic Cloak, Grey (Level 27)"),
+                ("tavern brawl", "Ship Kickers"),
+            ],
+        ),
+        (
+            authored_router(),
+            [
+                ("game intentionally show", "Heartwood"),
+                ("vistani", "Macabre Warhammer"),
+                ("raam lukresh", "Macabre Warhammer"),
+                ("mists of ravenloft", "Macabre Warhammer"),
+            ],
+        ),
+    ] {
+        for (typed, name) in examples {
+            let found = ServedList::from_path(&router, "/v1/items", &[("q", typed)]).await;
+            assert!(found.names().any(|found| found == name), "{typed}: {name}");
+        }
+    }
+    assert_eq!(item_total(&authored_router(), &[("q", "agents of argonnessen")]).await, 0);
+    let router = app(fixture_state());
+    let query = ("q", "rebellious elves");
+    assert_eq!(item_total(&router, &[query]).await, 0);
+    assert_eq!(item_total(&router, &[query, ("include_legacy", "true")]).await, 1);
+}
+
+#[tokio::test]
+async fn card_search_needs_one_set_or_choice_to_supply_all_the_missing_words() {
+    let router = app(fixture_state_with_data_edits("search-related-words", |root| {
+        let path = root.join("packs/unsourced/gear/fried-sword-fish.toml");
+        let fish = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, format!("{fish}\n[[socket]]\nslot = 'green'\n")).unwrap();
+    }));
+    for (typed, expected) in [
+        ("fried fish universal", 1),
+        ("fried fish ability scores", 1),
+        ("fried fish universal scores", 0),
+        ("fried fish perfect silence", 1),
+        ("fried fish scores silence", 0),
+        ("prismatic cloak concentration", 1),
+        ("prismatic cloak spellcraft", 1),
+        ("prismatic cloak concentration spellcraft", 0),
+        ("prismatic cloak diplomacy haggle", 1),
+        ("prismatic cloak epic hard", 0),
+        ("second test crafted ring thread of fate", 1),
+        ("ship kickers threads of fate", 0),
+        ("ship kickers air elemental", 0),
+        ("ship kickers perfect silence", 1),
+        ("ship kickers storms bulwark", 1),
+        ("ship kickers silence bulwark", 0),
+        ("fabricators gauntlets ingenuity", 1),
+        ("fabricators gauntlets fortification", 0),
+    ] {
+        assert_eq!(item_total(&router, &[("q", typed)]).await, expected, "{typed}");
+    }
+}
+
+#[tokio::test]
+async fn card_search_uses_the_best_relation_even_when_a_choice_and_set_both_match() {
+    let router = app(fixture_state_with_data_edits("search-best-relation", |root| {
+        let set = root.join("packs/shared/sets/cooking-by-the-book.toml");
+        let contents = std::fs::read_to_string(&set).unwrap();
+        let membership = format!(
+            "{contents}\n[[item]]\nname = 'Prismatic Cloak, Grey (Level 27)'\n\
+             [[tier.effect]]\neffect = 'Natural Armor'\nbonus_type = 'Artifact'\nvalue = 3\n"
+        );
+        std::fs::write(set, membership).unwrap();
+        let options = root.join("packs/shared/sockets/crafting-nearly-finished/fabricators-gauntlets.toml");
+        let contents = std::fs::read_to_string(&options).unwrap();
+        std::fs::write(
+            options,
+            format!("{contents}\n[[option]]\nname = 'Natural Armor'\ndescription = 'Natural Armor bonus'\n"),
+        )
+        .unwrap();
+    }));
+    let found = ServedList::from_path(&router, "/v1/items", &[("q", "natural armor")]).await;
+    let order = ["Prismatic Cloak, Grey (Level 27)", "Fabricator's Gauntlets", "Ship Kickers"];
+    assert_eq!(found.names().filter(|name| order.contains(name)).collect::<Vec<_>>(), order);
+}
+
+#[tokio::test]
+async fn card_search_ranks_all_own_words_before_related_hits() {
+    let stored = stored_items(authored_db_path());
+    let typed = TypedSearch::from_text("constitution").unwrap();
+    let mut own = stored
+        .iter()
+        .filter_map(|(&id, text)| {
+            let card = ddo_model::search_words::SearchableText::from_stored(text).unwrap();
+            typed.card_rank(&card).map(|rank| (id, rank))
+        })
+        .collect::<BTreeMap<_, _>>();
+    let found =
+        ServedList::from_path(&authored_router(), "/v1/items", &[("q", "constitution"), ("include_legacy", "true")])
+            .await;
+    assert!(!own.is_empty() && own.len() < found.rows.len());
+    let ranks = found
+        .rows
+        .iter()
+        .map(|row| own.remove(&row["id"].as_i64().unwrap()).unwrap_or(ddo_model::search_words::MatchRank::Set))
+        .collect::<Vec<_>>();
+    assert!(own.is_empty());
+    assert!(ranks.is_sorted());
 }
 
 async fn item_total(router: &Router, parameters: &[(&str, &str)]) -> u64 {

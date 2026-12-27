@@ -9,8 +9,6 @@ mod drop_text;
 pub(crate) mod effect_vocabulary;
 mod effects;
 pub(crate) use effects::{amount_count, delete_unowned_effect, validate_templates};
-mod item_search_lines;
-pub(crate) use item_search_lines::insert_item_search_lines;
 mod items;
 pub(crate) use items::weapon_damage_text;
 mod modifiers;
@@ -653,7 +651,6 @@ pub(crate) fn build_with_wiki_references(
     corrections::record_built_item_effect_values(&transaction)?;
     crate::tree::store_xml_annotations(&transaction, &annotations)?;
     crate::loot_sources::reject_missing_source_references(&transaction)?;
-    insert_item_search_lines(&transaction)?;
     report.derived_effect_lines = std::mem::take(&mut writer.derived_effect_lines);
     report.line_splits = std::mem::take(&mut writer.line_splits);
     report.held_back_effects = std::mem::take(&mut writer.held_back_effects);

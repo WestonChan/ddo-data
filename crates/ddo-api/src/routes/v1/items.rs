@@ -17,11 +17,43 @@ use crate::query::{
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::ItemCategory;
+use ddo_model::enums::{ItemCategory, SearchedKind};
+use ddo_model::search_words::MatchRank;
 use matching::{declare_match_filters, MatchSourceParameters};
 use serde_json::Value;
+use std::collections::{BTreeMap, HashMap};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
+
+pub(crate) fn match_related_words(
+    db: &rusqlite::Connection,
+    mut missing: HashMap<i64, u32>,
+    related: &BTreeMap<SearchedKind, HashMap<i64, u32>>,
+    ranked: &mut BTreeMap<MatchRank, Vec<i64>>,
+) -> Result<(), ApiError> {
+    if let Some(sets) = related.get(&SearchedKind::Set) {
+        let mut statement = db.prepare_cached("SELECT item_id,set_id FROM set_bonus_items")?;
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            let item = row.get(0)?;
+            let set = row.get::<_, i64>(1)?;
+            if let (Some(&needed), Some(&bits)) = (missing.get(&item), sets.get(&set)) {
+                if needed & bits == needed {
+                    ranked.entry(MatchRank::Set).or_default().push(item);
+                    missing.remove(&item);
+                }
+            }
+        }
+    }
+    if !missing.is_empty()
+        && (related.contains_key(&SearchedKind::Augment) || related.contains_key(&SearchedKind::SocketOption))
+    {
+        for (item, rank) in slot_choices::matching_words(db, &missing, related)? {
+            ranked.entry(rank).or_default().push(item);
+        }
+    }
+    Ok(())
+}
 
 fn slot_collection_key(kind: ddo_model::enums::SlotTypeKind) -> &'static str {
     match kind {
