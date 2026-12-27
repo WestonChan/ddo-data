@@ -264,4 +264,7 @@ pub const STATS: &[Stat] = &[
     Stat { id: 306, name: "Action Boosts", category: StatCategory::Other },
     Stat { id: 307, name: "Melee Attack Speed", category: StatCategory::Martial },
     Stat { id: 308, name: "Ranged Attack Speed", category: StatCategory::Martial },
+    Stat { id: 309, name: "Song Attack", category: StatCategory::Other },
+    Stat { id: 310, name: "Song Damage", category: StatCategory::Other },
+    Stat { id: 311, name: "Rune Arm Cooldown Rate", category: StatCategory::Other },
 ];

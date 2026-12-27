@@ -1,0 +1,4 @@
+name = "Rune Arm Cooldown Rate"
+category = "other"
+description_template = "This Rune Arm has a {1}% %b1 bonus to its Cooldown Rate."
+verbose_name_template = "Rune Arm Cooldown Rate +{1}%"

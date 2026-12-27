@@ -8,6 +8,16 @@ icon = "DeckOfCurses"
 min_level = 1
 
 [[effect]]
+name = "Song Attack"
+bonus_type = "Fortune"
+value = 1
+
+[[effect]]
+name = "Song Damage"
+bonus_type = "Fortune"
+value = 1
+
+[[effect]]
 name = "Song Universal Spell Power"
 bonus_type = "Fortune"
 value = 3
@@ -25,6 +35,18 @@ amounts = [3]
 bonus_type = "Fortune"
 effect = "Song Universal Spell Power"
 effect_type = "SongUniversalSpellPower"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "lines"
+upstream = [[
+    "Song Attack",
+    "Song Damage",
+]]
+reason = "Keep the attack and damage bonuses from Inspire Courage on separate lines like the other song bonuses."
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-26"
+qualifier = "Song Attack, Song Damage / Fortune"
 
 [[slot]]
 slot = "crafting: deck curse"

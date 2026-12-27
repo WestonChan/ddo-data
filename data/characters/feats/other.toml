@@ -1289,6 +1289,16 @@ source_name = "Bard"
 
 [[row.effect]]
 bonus_type = "Music"
+effect = "Song Attack"
+value = 1
+
+[[row.effect]]
+bonus_type = "Music"
+effect = "Song Damage"
+value = 1
+
+[[row.effect]]
+bonus_type = "Music"
 effect = "Fear Save"
 value = 1
 
@@ -1296,6 +1306,18 @@ value = 1
 bonus_type = "Music"
 effect = "Song Universal Spell Power"
 value = 3
+
+[[row.ddobuilder_correction]]
+kind = "feat_bonus"
+field = "lines"
+upstream = [[
+    "Song Attack",
+    "Song Damage",
+]]
+reason = "Use the same separate Song Attack and Song Damage lines as Curse of the Winding Dirge. The feat supplies its own Music bonuses."
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-26"
+qualifier = "Song Attack, Song Damage / Music"
 
 [[row.modifier]]
 amount_type = "Simple"
@@ -4219,6 +4241,16 @@ source_name = "Bard"
 
 [[row.effect]]
 bonus_type = "Music"
+effect = "Song Attack"
+value = 2
+
+[[row.effect]]
+bonus_type = "Music"
+effect = "Song Damage"
+value = 2
+
+[[row.effect]]
+bonus_type = "Music"
 effect = "Fear Save"
 value = 2
 
@@ -4226,6 +4258,18 @@ value = 2
 bonus_type = "Music"
 effect = "Song Universal Spell Power"
 value = 3
+
+[[row.ddobuilder_correction]]
+kind = "feat_bonus"
+field = "lines"
+upstream = [[
+    "Song Attack",
+    "Song Damage",
+]]
+reason = "Use the same separate Song Attack and Song Damage lines as Curse of the Winding Dirge. The feat supplies its own Music bonuses."
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-26"
+qualifier = "Song Attack, Song Damage / Music"
 
 [[row.modifier]]
 amount_type = "Simple"
@@ -12516,6 +12560,16 @@ source_name = "Bard"
 
 [[row.effect]]
 bonus_type = "Music"
+effect = "Song Attack"
+value = 1
+
+[[row.effect]]
+bonus_type = "Music"
+effect = "Song Damage"
+value = 1
+
+[[row.effect]]
+bonus_type = "Music"
 effect = "Fear Save"
 value = 1
 
@@ -12523,6 +12577,18 @@ value = 1
 bonus_type = "Music"
 effect = "Song Universal Spell Power"
 value = 3
+
+[[row.ddobuilder_correction]]
+kind = "feat_bonus"
+field = "lines"
+upstream = [[
+    "Song Attack",
+    "Song Damage",
+]]
+reason = "Use the same separate Song Attack and Song Damage lines as Curse of the Winding Dirge. The feat supplies its own Music bonuses."
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2026-12-26"
+qualifier = "Song Attack, Song Damage / Music"
 
 [[row.modifier]]
 amount_type = "Simple"

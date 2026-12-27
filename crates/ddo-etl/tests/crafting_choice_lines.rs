@@ -155,6 +155,56 @@ fn dragontouched_runes_describe_the_worn_versions() {
     assert!(choice(&choices, "eldritch-rune-of-fear").text.trim().ends_with("from the Fear spell"));
 }
 
+#[test]
+fn inspire_courage_grants_separate_song_attack_and_damage_bonuses() {
+    let choices = authored_choices();
+    assert_eq!(
+        choice(&choices, "curse-of-the-winding-dirge").printed_lines(),
+        [
+            ("Song Attack", Some("Fortune"), Some(1)),
+            ("Song Damage", Some("Fortune"), Some(1)),
+            ("Song Universal Spell Power", Some("Fortune"), Some(3)),
+        ]
+    );
+    let db = read_only_authored_database();
+    for (slug, amount) in [("bardic-ballad", 1), ("improved-inspire-courage", 2), ("soothing-song", 1)] {
+        let effects: Vec<(String, String, i64)> = rows(
+            &db,
+            "SELECT e.name, t.name, l.value FROM feat_effects l
+               JOIN feats f ON f.id = l.feat_id JOIN effects e ON e.id = l.effect_id
+               JOIN bonus_types t ON t.id = l.bonus_type_id
+              WHERE f.slug = ?1 ORDER BY l.sort_order",
+            [slug],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        );
+        assert_eq!(
+            effects,
+            [
+                ("Song Attack".into(), "Music".into(), amount),
+                ("Song Damage".into(), "Music".into(), amount),
+                ("Fear Save".into(), "Music".into(), amount),
+                ("Song Universal Spell Power".into(), "Music".into(), 3),
+            ],
+            "{slug}"
+        );
+    }
+}
+
+#[test]
+fn mechanical_marvel_reduces_rune_arm_cooldown_by_three_percent() {
+    let choices = authored_choices();
+    let mechanical_marvel = choice(&choices, "curse-of-the-mechanical-marvel");
+    assert_eq!(
+        mechanical_marvel.printed_lines(),
+        [
+            ("Rune Arm Charge Rate", Some("Fortune"), Some(3)),
+            ("Repair Amplification", Some("Fortune"), Some(3)),
+            ("Rune Arm Cooldown Rate", Some("Fortune"), Some(-3)),
+        ]
+    );
+    assert_eq!(mechanical_marvel.lines[2].printed_line, "Fortune Rune Arm Cooldown Rate -3%");
+}
+
 const CALOMEL_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-calomel-banded-heavy-repeater-level-12";
 const KHOPESH_TIER_2: &str = "upgrade-tier-2-vaults-of-the-artificers-epic-elemental-khopesh-of-water";
 

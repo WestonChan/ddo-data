@@ -261,6 +261,15 @@ fn record_override_bonuses(sources_by_stat: &mut BTreeMap<String, String>) {
 }
 
 #[test]
+fn song_attack_song_damage_and_rune_arm_cooldown_keep_their_stat_ids() {
+    for (name, id) in [("Song Attack", 309), ("Song Damage", 310), ("Rune Arm Cooldown Rate", 311)] {
+        let stat = ddo_model::stats::Stat::by_name(name).unwrap_or_else(|| panic!("missing stat {name}"));
+        assert_eq!(stat.id, id, "{name}");
+        assert_eq!(stat.category, ddo_model::enums::StatCategory::Other, "{name}");
+    }
+}
+
+#[test]
 fn every_seed_stat_has_a_source_or_is_kept_without_one() {
     let mut sources_by_stat = BTreeMap::new();
     record_map_targets(&mut sources_by_stat);
