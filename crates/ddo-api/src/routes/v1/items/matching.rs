@@ -114,7 +114,6 @@ impl utoipa::IntoParams for MatchSourceParameters {
 }
 
 pub(super) struct EffectMatch {
-    name: String,
     stat_id: Option<i64>,
     group_id: Option<i64>,
     type_id: Option<i64>,
@@ -142,13 +141,13 @@ impl EffectMatch {
             let (stat_name, type_name) = name.split_once(':').ok_or_else(unknown_bonus)?;
             (resolve_effect_name(db, stat_name)?, Some(type_name), Vec::new())
         };
-        let (stat_id, group_id, canonical_name) = match &resolved {
+        let (stat_id, group_id) = match &resolved {
             Some(effect) => db.query_row(
-                "SELECT CASE WHEN is_stat THEN id END, CASE WHEN is_group THEN id END,name FROM effects WHERE id = ?1",
+                "SELECT CASE WHEN is_stat THEN id END, CASE WHEN is_group THEN id END FROM effects WHERE id = ?1",
                 [effect.effect_id],
-                |row| Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, Option<i64>>(1)?, row.get::<_, String>(2)?)),
+                |row| Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, Option<i64>>(1)?)),
             )?,
-            None => (None, None, name.to_owned()),
+            None => (None, None),
         };
         let type_id = match type_name {
             Some(type_name) => {
@@ -163,7 +162,7 @@ impl EffectMatch {
             }
             None => None,
         };
-        Ok(Self { name: canonical_name, stat_id, group_id, type_id, family_ids })
+        Ok(Self { stat_id, group_id, type_id, family_ids })
     }
 
     fn line_condition(&self, owner: EffectOwner) -> String {
@@ -264,6 +263,7 @@ impl FilterMatch {
 }
 
 struct BonusMatch {
+    tiers: BTreeMap<(i64, i64), BTreeSet<i64>>,
     effect: EffectMatch,
     reached: FilterMatch,
 }
@@ -345,7 +345,11 @@ impl ItemMatches {
                 choices.add_effects(db, &effect, scope)?;
             }
             result.add_evidence(&sets, &choices);
-            result.bonuses.push(BonusMatch { effect, reached: FilterMatch::of(&name.0, &sets, &choices) });
+            let tiers = sets
+                .values()
+                .flat_map(|evidence| evidence.tiers.iter().map(|(&key, tier)| (key, tier.effects.clone())))
+                .collect();
+            result.bonuses.push(BonusMatch { tiers, effect, reached: FilterMatch::of(&name.0, &sets, &choices) });
         }
         Ok(result)
     }
@@ -420,6 +424,53 @@ impl ItemListMatches {
         self.filters.active()
     }
 
+    pub(super) fn tier_sets(&self, ids: &[i64]) -> BTreeSet<i64> {
+        ids.iter()
+            .filter_map(|id| self.set_ids_by_member.get(id))
+            .flatten()
+            .filter(|id| !self.filters.set_evidence[id].tiers.is_empty())
+            .copied()
+            .collect()
+    }
+
+    pub(super) fn effect_names(&self, id: i64, sources: &crate::searched_text::sources::Sources) -> Value {
+        let mut rows = Vec::new();
+        let hidden = |text: &str, matches: &dyn Fn(usize, &BonusMatch) -> bool| {
+            let mut names = Vec::new();
+            for (index, bonus) in self.filters.bonuses.iter().enumerate() {
+                let name = &bonus.reached.value;
+                if matches(index, bonus) && !names.contains(&name) && super::search_evidence::hidden_filter(text, name)
+                {
+                    names.push(name);
+                }
+            }
+            names
+        };
+        if let Some(positions) = self.effects_by_item.get(&id) {
+            for position in positions.iter().flatten().collect::<BTreeSet<_>>() {
+                let path = format!("/effects/{position}");
+                let (_, text, _) = sources.items[&id].iter().find(|(p, _, _)| *p == path).unwrap();
+                let names = hidden(text, &|index, _| positions[index].contains(position));
+                rows.push(json!({"kind":"effect","position":position,"matching_names":names}));
+            }
+        }
+        for set_id in self.set_ids_by_member.get(&id).into_iter().flatten() {
+            for (&key, tier) in &self.filters.set_evidence[set_id].tiers {
+                for position in &tier.effects {
+                    let (_, _, fragments) = sources.sets[set_id]
+                        .iter()
+                        .find(|(n, i, _)| *n == tier.tier && *i == *position as usize)
+                        .unwrap();
+                    let names = hidden(fragments.last().unwrap(), &|_, bonus| {
+                        bonus.tiers.get(&key).is_some_and(|effects| effects.contains(position))
+                    });
+                    rows.push(json!({"kind":"set_tier","set_slug":tier.set.slug,"tier":tier.tier,"position":position,"matching_names":names}));
+                }
+            }
+        }
+        Value::Array(rows)
+    }
+
     pub(super) fn add_reasons(
         &self,
         item_id: i64,
@@ -429,10 +480,10 @@ impl ItemListMatches {
     ) {
         let bonuses = self.filters.bonuses.iter().enumerate().map(|(index, bonus)| {
             let position = self.effects_by_item.get(&item_id).and_then(|effects| effects[index].first()).copied();
-            ("bonus", &bonus.reached, position, &bonus.effect.name)
+            ("bonus", &bonus.reached, position)
         });
-        let sets = self.filters.sets.iter().map(|set| ("set", set, None, &set.value));
-        for (filter, matched, position, name) in bonuses.chain(sets) {
+        let sets = self.filters.sets.iter().map(|set| ("set", set, None));
+        for (filter, matched, position) in bonuses.chain(sets) {
             let source = if let Some(position) = position {
                 let path = format!("/effects/{position}");
                 let (_, text, _) =
@@ -449,7 +500,7 @@ impl ItemListMatches {
                 self.sockets.first_for(item_id, &matched.choices)
             };
             if let Some(source) = source {
-                reasons.add_filter(source, filter, &matched.value, name);
+                reasons.add_filter(source, filter, &matched.value);
             }
         }
     }

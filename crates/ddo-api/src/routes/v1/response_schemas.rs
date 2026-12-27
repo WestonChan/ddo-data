@@ -1922,17 +1922,32 @@ pub(crate) enum SearchChoice {
 }
 
 #[derive(utoipa::ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(crate) enum EffectNames {
+    Effect { position: usize, matching_names: Vec<String> },
+    SetTier { set_slug: String, tier: i64, position: usize, matching_names: Vec<String> },
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct FirstSearchChoice {
+    #[serde(flatten)]
+    pub(crate) choice: SearchChoice,
+    pub(crate) matching_names: Vec<String>,
+}
+
+#[derive(utoipa::ToSchema)]
 pub(crate) struct SearchSlot {
     pub(crate) sort_order: i64,
     pub(crate) count: usize,
-    pub(crate) first: SearchChoice,
+    pub(crate) first: FirstSearchChoice,
 }
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Slots list compatible choices matching any word."
+    description = "Each effect_names entry identifies an own effect or a set tier effect by position and supplies matching_names for words absent from the printed line. All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Slots list compatible choices matching any word."
 )]
 pub(crate) struct ItemSearchEvidence {
+    pub(crate) effect_names: Vec<EffectNames>,
     pub(crate) words: Vec<String>,
     pub(crate) fields: Vec<String>,
     #[serde(flatten)]
@@ -1980,9 +1995,10 @@ pub(crate) struct ItemReason {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Reasons group the winning source of each distinct typed word in order, then each matching bonus and set value. Search is null without effective words. The six filter arrays remain independent of search. Effects are zero-based positions in the owner's effects array; slot choices are distinct and ordered by minimum level, then name."
+    description = "Effect names identify each matching own or set tier position and contain only requested bonus names missing from its printed line. Reasons group the winning source of each distinct typed word in order, then each matching bonus and set value. Search is null without effective words. The six filter arrays remain independent of search. Effects are zero-based positions in the owner's effects array; slot choices are distinct and ordered by minimum level, then name."
 )]
 pub(crate) struct ItemMatch {
+    pub(crate) effect_names: Vec<EffectNames>,
     pub(crate) reasons: Vec<ItemReason>,
     #[schema(required = true)]
     pub(crate) search: Option<ItemSearchEvidence>,

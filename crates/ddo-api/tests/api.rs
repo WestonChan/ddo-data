@@ -369,7 +369,7 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
                         continue;
                     }
                     if path == "/v1/items" && name == "bonus" {
-                        rename_requested_bonus(&mut response, text, names[0]);
+                        rename_requested_bonus(state.clone(), &mut response, text, names[0]).await;
                     }
                     remove_matched_alias(&mut response);
                     responses.push(response);
@@ -381,13 +381,34 @@ async fn every_declared_effect_name_parameter_resolves_aliases() {
     assert!(!checked.is_empty());
 }
 
-fn rename_requested_bonus(page: &mut Value, requested: &str, name: &str) {
+async fn rename_requested_bonus(state: AppState, page: &mut Value, requested: &str, name: &str) {
+    let router = app(state);
+    let expected = |text: &Value, value: &str| {
+        let display = ddo_model::search_words::SearchableText::of_name(text.as_str().unwrap());
+        let typed = ddo_model::search_words::TypedSearch::from_text(value).unwrap();
+        if typed.distinct_words().iter().all(|word| display.ranked_word(word).is_some()) {
+            serde_json::json!([])
+        } else {
+            serde_json::json!([value])
+        }
+    };
     for item in page["items"].as_array_mut().unwrap() {
         let reasons = item["matched"]["reasons"].as_array_mut().unwrap();
         assert_eq!(reasons.len(), 1);
         let filters = &mut reasons[0]["filters"];
         assert_eq!(*filters, serde_json::json!([{"filter":"bonus","value":requested}]));
         filters[0]["value"] = name.into();
+        assert_eq!(reasons[0]["matching_names"], expected(&reasons[0]["text"], requested));
+        reasons[0]["matching_names"] = expected(&reasons[0]["text"], name);
+        let path = format!("/v1/items/{}", item["slug"].as_str().unwrap());
+        let (status, _, detail) = get_from_router(&router, &path).await;
+        assert_eq!(status, StatusCode::OK);
+        for row in item["matched"]["effect_names"].as_array_mut().unwrap() {
+            assert_eq!(row["kind"], "effect");
+            let text = &detail["effects"][row["position"].as_u64().unwrap() as usize]["verbose_name"];
+            assert_eq!(row["matching_names"], expected(text, requested));
+            row["matching_names"] = expected(text, name);
+        }
     }
 }
 
@@ -432,7 +453,7 @@ async fn attack_bonus_alias_resolves_to_the_single_accuracy_stat() {
         let (status, _, mut response) = get(&format!("/v1/items?{query}")).await;
         assert_eq!(status, StatusCode::OK);
         assert!(response["total"].as_u64().unwrap() > 0);
-        rename_requested_bonus(&mut response, name, "Accuracy");
+        rename_requested_bonus(fixture_state(), &mut response, name, "Accuracy").await;
         filtered.push(response);
     }
     assert_eq!(filtered[0], filtered[1]);
@@ -2582,7 +2603,7 @@ async fn items_filter_by_effect_effects_alone_or_beside_stats() {
 
     let (status, _, mut slug) = get("/v1/items?bonus=vorpal").await;
     assert_eq!(status, StatusCode::OK);
-    rename_requested_bonus(&mut slug, "vorpal", "Vorpal");
+    rename_requested_bonus(fixture_state(), &mut slug, "vorpal", "Vorpal").await;
     assert_eq!(slug, vorpal, "the resolver accepts canonical slugs as well as names");
     let (status, _, mixed_case) = get("/v1/items?bonus=vOrPaL").await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "exact names and slugs remain case-sensitive: {mixed_case}");
