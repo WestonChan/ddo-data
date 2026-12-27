@@ -31,9 +31,13 @@ impl SearchNames {
             .iter()
             .find_map(|(keys, rule)| matches!(rule, Rule::Name).then_some(keys[0]))
             .context("missing name declaration")?;
+        let name = match &record[name] {
+            Value::Null => "",
+            value => value.as_str().with_context(|| format!("expected text at {}.{name}", kind.table_name()))?,
+        };
         let mut card = Card {
             names: self,
-            text: SearchableText::of_name(record[name].as_str().unwrap_or_default()),
+            text: SearchableText::of_name(name),
             enchantment: None,
             has_sources: record["sources"].as_array().is_some_and(|rows| !rows.is_empty()),
             path: kind.table_name().to_owned(),
@@ -83,8 +87,11 @@ impl Card<'_> {
             return Ok(());
         }
         if let Some(children) = rule.children() {
-            if !omitted && matches!(rule, Rule::Member(_, _)) {
-                self.add(Section::Members, field["name"].as_str().context("missing member name")?);
+            if !omitted && matches!(rule, Rule::Member(_, _)) && !field["name"].is_null() {
+                self.add(
+                    Section::Members,
+                    field["name"].as_str().with_context(|| format!("expected text at {}.name", self.path))?,
+                );
             }
             let combines = matches!(rule, Rule::Enchantment(_)) && !omitted;
             if combines {
@@ -95,33 +102,45 @@ impl Card<'_> {
                 self.text.add_line(Section::Gives, &self.enchantment.take().unwrap());
             }
         } else if !omitted {
+            let text = || field.as_str().with_context(|| format!("expected text at {}", self.path));
             match rule {
-                Rule::Text(section) => self.add(section, field.as_str().unwrap_or_default()),
-                Rule::Flag(section, label) if field == true => self.add(section, label),
-                Rule::Figure(label) => self.add(Section::Figures, &format!("{label} {field}")),
+                Rule::Text(section) => self.add(section, text()?),
+                Rule::Flag(section, label) => {
+                    if field.as_bool().with_context(|| format!("expected boolean at {}", self.path))? {
+                        self.add(section, label);
+                    }
+                }
+                Rule::Figure(label) => {
+                    anyhow::ensure!(field.is_number() || field.is_string(), "expected figure at {}", self.path);
+                    self.add(Section::Figures, &format!("{label} {field}"));
+                }
                 Rule::EffectNames => {
-                    let id = field.as_i64().context("missing effect id")?;
-                    let names = self.names.effects.get(&id).with_context(|| format!("unknown effect {id}"))?;
+                    let id = field.as_i64().with_context(|| format!("expected effect id at {}", self.path))?;
+                    let names =
+                        self.names.effects.get(&id).with_context(|| format!("unknown effect {id} at {}", self.path))?;
                     for name in names {
                         self.add(Section::Gives, name);
                     }
                 }
                 Rule::Template => {
-                    let template = field.as_str().context("missing template")?;
+                    let template = text()?;
                     self.add(
                         Section::Details,
                         &ddo_model::effect_line::EffectLineAmounts::default().fill_template(template, ""),
                     );
                 }
                 Rule::BonusType(section) => {
-                    let name = field.as_str().context("missing bonus type")?;
+                    let name = text()?;
                     self.add(section, name);
                     if let Some(word) = bonus_type_line_word(name, None, BonusTypeWording::Enchantment) {
                         self.add(section, word);
                     }
                 }
-                Rule::DropWithoutSources if !self.has_sources => {
-                    self.add(Section::Details, field.as_str().unwrap_or_default())
+                Rule::DropWithoutSources => {
+                    let location = text()?;
+                    if !self.has_sources {
+                        self.add(Section::Details, location);
+                    }
                 }
                 _ => {}
             }
