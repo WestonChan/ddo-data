@@ -1160,13 +1160,14 @@ mod tests {
         assert!(competition.set_over_choice);
         assert!(competition.crafting_over_augment);
         assert!(competition.partial_choice);
+        let (_, cold) = assert_search_choices(&authored, &["cold"], &[("limit", "10000")]).await;
         let router = authored.router();
         let mut pickers = PickerLists::new(&authored.db);
-        assert!(!slots.is_empty());
-        for PickerCheck { id, kind, slot, counted } in slots {
-            let offered = pickers.offered(&router, id, kind, &slot).await;
-            assert_eq!(counted, offered, "{id} {slot}");
-            assert!(offered.contains(&picker_key(&slot["first"])), "{id} {slot}");
+        assert!(!slots.is_empty() && !cold.is_empty());
+        for PickerCheck { id, kind, slot, counted } in slots.into_iter().chain(cold) {
+            let (first, offered) = pickers.offered(&router, id, kind, &slot).await;
+            assert_eq!(&counted, offered, "{id} {slot}");
+            assert_eq!(&picker_key(&slot["first"]), first, "{id} {slot}");
         }
     }
 
@@ -1197,7 +1198,7 @@ mod tests {
 
     struct PickerLists {
         slots: HashMap<(i64, i64), Value>,
-        lists: HashMap<String, BTreeSet<PickerKey>>,
+        lists: HashMap<String, (PickerKey, BTreeSet<PickerKey>)>,
     }
 
     impl PickerLists {
@@ -1226,7 +1227,7 @@ mod tests {
             id: i64,
             kind: SlotTypeKind,
             slot: &Value,
-        ) -> BTreeSet<PickerKey> {
+        ) -> &(PickerKey, BTreeSet<PickerKey>) {
             let address = &self.slots[&(id, slot["sort_order"].as_i64().unwrap())];
             let q = slot["words"]
                 .as_array()
@@ -1254,14 +1255,14 @@ mod tests {
             };
             let path = format!("{base}/{route}?{}", serde_urlencoded::to_string(&params).unwrap());
             match self.lists.entry(path) {
-                std::collections::hash_map::Entry::Occupied(entry) => entry.get().clone(),
+                std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
                 std::collections::hash_map::Entry::Vacant(entry) => {
                     let page = crate::request_paths::json_response(router, entry.key()).await.unwrap();
                     let rows = page[key].as_array().unwrap();
                     assert_eq!(page["total"], rows.len(), "{}", entry.key());
                     let identities = rows.iter().map(picker_key).collect::<BTreeSet<_>>();
                     assert_eq!(identities.len(), rows.len(), "{}", entry.key());
-                    entry.insert(identities).clone()
+                    entry.insert((picker_key(&rows[0]), identities))
                 }
             }
         }
