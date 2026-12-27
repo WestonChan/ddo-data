@@ -105,7 +105,7 @@ impl RecordWords<'_> {
             Name => self.require(path, None, text()),
             Text(section) => self.require(path, Some(section), text()),
             Flag(section, label) if value == true => self.require(path, Some(section), label),
-            Figure(label) => self.require(path, Some(Section::Figures), &format!("{label} {value}")),
+            Figure => self.require(path, Some(Section::Figures), &value.to_string()),
             EffectNames => self.effect(path, value.as_i64().unwrap(), 2),
             Template => self.require(
                 path,

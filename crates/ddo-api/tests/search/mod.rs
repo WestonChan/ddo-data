@@ -513,18 +513,13 @@ async fn recipe_inputs_find_the_system_and_the_upgrade_but_do_not_travel_through
 
 #[tokio::test]
 async fn only_the_trees_own_version_ranks_as_a_figure() {
-    use ddo_model::search_words::WordStrength;
+    use ddo_model::search_words::Section;
     let trees = ServedList::from_path(&authored_router(), "/v1/enhancement-trees", &[]).await;
     let db = Connection::open(authored_db_path()).unwrap();
     let texts = stored_texts(&db, SearchedKind::EnhancementTree);
     for tree in trees.rows {
         let card = SearchableText::from_stored(&texts[&tree["id"].as_i64().unwrap()]).unwrap();
-        for typed in ["cooldown seconds", "duration seconds", "1"] {
-            let rank = TypedSearch::from_text(typed).unwrap().rank(&card);
-            if matches!(rank, Some(MatchRank::Own { weakest: WordStrength::Figure, .. })) {
-                assert!(tree["version"].to_string().starts_with(typed), "{} ranked by {typed}", tree["name"]);
-            }
-        }
+        assert_eq!(card.lines(Section::Figures).collect::<Vec<_>>(), [tree["version"].to_string()], "{}", tree["name"]);
     }
 }
 
@@ -758,14 +753,14 @@ impl CardCheck<'_> {
                 } else {
                     let field = record.pointer(&source.path).unwrap_or_else(|| panic!("{kind:?} {id} {}", source.path));
                     assert!(!field.is_null(), "{kind:?} {id} {}", source.path);
-                    if kind == SearchedKind::Item {
+                    if section == ddo_model::search_words::Section::Figures {
+                        let value = field.as_str().map_or_else(|| field.to_string(), str::to_owned);
+                        assert_eq!(source.text, value, "{kind:?} {id} {}", source.path);
+                        let query = TypedSearch::from_text(&value).unwrap();
+                        assert_eq!(line, query.distinct_words().join(" "), "{kind:?} {id} {}", source.path);
+                    } else if kind == SearchedKind::Item {
                         if let Some(original) = field.as_str() {
-                            let expected = if section == ddo_model::search_words::Section::Figures {
-                                format!("{} {original}", source.path.rsplit('/').next().unwrap().replace('_', " "))
-                            } else {
-                                original.to_owned()
-                            };
-                            assert_eq!(source.text, expected, "{id} {}", source.path);
+                            assert_eq!(source.text, original, "{id} {}", source.path);
                         }
                     }
                     if let Some(name) = field["verbose_name"].as_str() {
@@ -990,6 +985,26 @@ async fn reward_searches_find_the_items_with_each_printed_label() {
 }
 
 #[tokio::test]
+async fn figure_reasons_point_to_the_printed_value() {
+    let router = app(fixture_state());
+    for (slug, word, path) in [
+        ("battle-axe-of-the-oozing-hunger", "29", "/minimum_level"),
+        ("grudgebearers-plate", "12", "/armor/armor_bonus"),
+        ("attuned-bone-greataxe", "1d12", "/weapon/damage"),
+        ("attuned-bone-greataxe", "x3", "/weapon/critical"),
+    ] {
+        let page = ServedList::from_path(&router, "/v1/items", &[("view", "full"), ("slug", slug), ("q", word)]).await;
+        assert_eq!(page.rows.len(), 1, "{slug} {word}");
+        let item = &page.rows[0];
+        let value = item.pointer(path).unwrap();
+        let reason = &item["matched"]["reasons"][0];
+        assert_eq!(reason["source"], serde_json::json!({"kind":"field","path":path}));
+        assert_eq!(reason["text"], value.as_str().map_or_else(|| value.to_string(), str::to_owned));
+        assert_eq!(reason["matching_names"], serde_json::json!([]));
+    }
+}
+
+#[tokio::test]
 async fn end_reward_points_to_the_quest_loot() {
     let router = app(fixture_state());
     for typed in ["end reward", "reward"] {
@@ -1107,8 +1122,8 @@ async fn real_card_fields_rank_in_relevance_order() {
         ("items", "transmutation", &["zuggtmoys-reign", "legendary-scarlet-scale-bracers"]),
         ("items", "plundering", &["walking-ancestors-helmet", "legendary-wreckage-of-the-drowned-rat"]),
         ("items", "unbreakable", &["mythic-seraphim", "black-earth-guardians-lenses"]),
-        ("items", "critical", &["tiefling-assassins-blade", "1-ember-repeating-light-crossbow"]),
-        ("items", "dex", &["yogg-ratha-plate", "legendary-green-steel-bastard-sword"]),
+        ("items", "29", &["nightmothers-great-crossbow", "chaos-in-a-bottle"]),
+        ("items", "dex", &["1-ember-repeating-light-crossbow", "legendary-green-steel-bastard-sword"]),
         (
             "items",
             "constitution",

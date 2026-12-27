@@ -61,7 +61,7 @@ pub(crate) use vocabularies::ValueVocabulary;
                        and are independent of active item filters. `q` searches card text and directly related names. Lists of equipment slots, \
                        weapon types, weapon abilities, item materials, damage types, augment slot types, bonus types and patrons search only names or labels. \
                        Every typed word must match, in any order, even within a longer word. Search ignores case and punctuation. \
-                       Text without letters or digits applies no search. `q` takes at most 20 different words. More return 400. \
+                       Figures contribute their values alone. Text without letters or digits applies no search. `q` takes at most 20 different words. More return 400. \
                        Without `sort`, the strongest matches come first. Exact names lead, followed by names starting with the text and other names containing every word. \
                        For other matches, the weakest word decides the rank. A word start in an enchantment, source or type ranks above \
                        a word start in other details, then figures, then member names. Matches only inside words come next. \

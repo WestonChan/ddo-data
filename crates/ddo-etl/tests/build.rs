@@ -958,7 +958,7 @@ fn every_item_stores_the_words_of_its_page() {
         "test description drips",
         "red colorless",
         "one handed",
-        "minimum level 29",
+        "29",
         "ghosts of perdition",
         "the grotto",
     ] {
