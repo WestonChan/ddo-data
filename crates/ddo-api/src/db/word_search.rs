@@ -176,6 +176,9 @@ impl WhereClause {
             let matches = self.add_ranked_matches("i.id", matches.ranked, ());
             return Ok((String::new(), matches.order, Some(evidence)));
         }
+        for ids in matches.ranked.values_mut() {
+            ids.sort_unstable();
+        }
         let groups = matches.ranked.into_values().collect::<Vec<_>>();
         let placeholder = self.bind(serde_json::to_string(&groups).unwrap());
         let ranks = format!("json_each({placeholder}) ranks CROSS JOIN json_each(ranks.value) hit CROSS JOIN ");

@@ -2430,15 +2430,29 @@ async fn item_match_query_count_is_fixed_for_summary_and_full_pages() {
         .await
         .unwrap();
     for view in ["summary", "full"] {
-        let mut counts = Vec::new();
-        for limit in [1, 4] {
-            QUERIES.store(0, Ordering::SeqCst);
-            let (status, _, page) = get_from(state.clone(), &format!("/v1/items?bonus=Strength&include_crafting=true&include_color_augments=true&view={view}&limit={limit}")).await;
-            assert_eq!(status, StatusCode::OK, "{page}");
-            assert_eq!(page["items"].as_array().unwrap().len(), limit);
-            counts.push(QUERIES.load(Ordering::SeqCst));
+        for filter in ["", "bonus=Strength&include_crafting=true&include_color_augments=true&"] {
+            for sort in ["", "&sort=-minimum_level"] {
+                for typed in ["", "q=e&", "q=a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p+q+r+s+t&", "q=zzzzzzzzzzzzzzzzzzzzzzzz&"] {
+                    let mut counts = Vec::new();
+                    for limit in [1, 4, 50] {
+                        let path = format!("/v1/items?{filter}{typed}view={view}&limit={limit}{sort}");
+                        QUERIES.store(0, Ordering::SeqCst);
+                        let (status, _, page) = get_from(state.clone(), &path).await;
+                        assert_eq!(status, StatusCode::OK, "{path}: {page}");
+                        let expected = page["total"].as_u64().unwrap().min(limit);
+                        assert_eq!(page["items"].as_array().unwrap().len() as u64, expected);
+                        if typed.is_empty() && limit <= 4 {
+                            assert_eq!(expected, limit);
+                        }
+                        counts.push(QUERIES.load(Ordering::SeqCst));
+                    }
+                    assert!(
+                        counts.iter().all(|count| *count == counts[0]),
+                        "{view} {filter} {typed} {sort}: {counts:?}"
+                    );
+                }
+            }
         }
-        assert_eq!(counts[0], counts[1], "{view}: {counts:?}");
     }
 }
 
@@ -7132,7 +7146,7 @@ async fn every_match_surface_uses_the_shared_evidence_schema() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     let schemas = &spec["components"]["schemas"];
     let reference = "#/components/schemas/MatchEvidence";
-    for owner in ["MatchedAugment", "MatchedOption", "ItemMatch", "MatchedSlotChoice"] {
+    for owner in ["MatchedAugment", "MatchedOption", "ItemMatch", "ItemSearchEvidence", "MatchedSlotChoice"] {
         assert!(has_reference(&schemas[owner], reference), "{owner} must reference MatchEvidence");
     }
     for variant in schemas["MatchedSlotChoice"]["oneOf"].as_array().unwrap() {
