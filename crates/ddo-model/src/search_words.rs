@@ -127,6 +127,14 @@ impl<'a> SearchableText<'a> {
         self.sections[section as usize].lines()
     }
 
+    pub fn choice_word_strength(&self, word: &str) -> Option<WordStrength> {
+        let name = Section::Gives.ranked_word(&self.name, word).map(|hit| hit.strength);
+        if name == Some(WordStrength::Sought) {
+            return Some(WordStrength::Name);
+        }
+        Section::Gives.ranked_word(&self.sections[Section::Gives as usize], word).map(|hit| hit.strength).or(name)
+    }
+
     pub fn ranked_word(&self, word: &str) -> Option<RankedWord<'_>> {
         if word.is_empty() {
             return None;

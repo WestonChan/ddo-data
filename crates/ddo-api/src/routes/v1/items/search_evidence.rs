@@ -1,7 +1,7 @@
 use super::{
     matching::ItemListMatches,
     records,
-    slot_choices::{self, MatchingSockets, WinningChoice},
+    slot_choices::{self, SearchSlots, WinningChoice},
     slot_collection_key,
 };
 use crate::{error::ApiError, searched_text::sources::Sources};
@@ -26,7 +26,7 @@ impl SearchTexts {
         self.offsets.insert((kind, id), start..self.buffer.len());
     }
 
-    fn card(&self, kind: SearchedKind, id: i64) -> Option<SearchableText<'_>> {
+    pub(super) fn card(&self, kind: SearchedKind, id: i64) -> Option<SearchableText<'_>> {
         SearchableText::from_stored(&self.buffer[self.offsets.get(&(kind, id))?.clone()])
     }
 }
@@ -66,7 +66,7 @@ pub(crate) struct ItemSearch<'a> {
     texts: SearchTexts,
     winners: HashMap<i64, WinningRelation>,
     sets: HashMap<i64, u32>,
-    slots: MatchingSockets,
+    slots: SearchSlots,
 }
 
 fn fewest_lines(masks: &[u32], needed: u32, solutions: &mut HashMap<u32, Vec<usize>>) -> Vec<usize> {
@@ -125,10 +125,10 @@ impl<'a> ItemSearch<'a> {
                 }
             }
         }
-        let slots = slot_choices::matching_words(db, related)?;
+        let mut slots = slot_choices::matching_words(db, related, typed.distinct_words(), &texts)?;
         for (id, needed) in missing {
             if let std::collections::hash_map::Entry::Vacant(entry) = winners.entry(id) {
-                if let Some(choice) = slots.covering(id, needed) {
+                if let Some(choice) = slots.covering(id, needed, typed.distinct_words(), &texts) {
                     entry.insert(WinningRelation::Choice(choice));
                 }
             }
