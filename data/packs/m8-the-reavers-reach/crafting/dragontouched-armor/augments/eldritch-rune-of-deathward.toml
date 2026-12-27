@@ -12,6 +12,12 @@ url = "https://ddowiki.com/page/Item:Dragontouched_Armor"
 read = "2026-12-24"
 note = "The page types the name and no tooltip (typed, no screenshot of a finished armor)."
 
+[[citation]]
+field = "description"
+url = "https://ddowiki.com/page/Deathblock"
+read = "2026-12-26"
+note = "The Deathblock page includes the sentence about immunity to Implosion."
+
 [[effect]]
 name = "Deathblock"
 
