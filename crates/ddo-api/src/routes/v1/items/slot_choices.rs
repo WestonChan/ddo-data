@@ -337,19 +337,28 @@ impl ChoiceMatches {
     }
 }
 
-const CHOICE_ORDER: &[&str] = &["min_level", "name", "kind", "slug", "option_set_slug", "position"];
+enum ChoiceField {
+    MinimumLevel,
+    Name,
+    Kind,
+    Slug,
+    Position,
+}
+
+const CHOICE_ORDER: &[ChoiceField] =
+    &[ChoiceField::MinimumLevel, ChoiceField::Name, ChoiceField::Kind, ChoiceField::Slug, ChoiceField::Position];
 
 pub(in crate::routes::v1) fn choice_tie_order(kind: ChoiceKind) -> String {
     let columns = CHOICE_ORDER.iter().filter_map(|field| {
-        Some(match (kind, *field) {
-            (ChoiceKind::Augment, "min_level") => "a.min_level",
-            (ChoiceKind::Augment, "name") => "a.name",
-            (ChoiceKind::Augment, "slug") => "a.slug",
-            (ChoiceKind::Option, "min_level") => "o.min_level",
-            (ChoiceKind::Option, "name") => "o.name",
-            (ChoiceKind::Option, "option_set_slug") => "s.slug",
-            (ChoiceKind::Option, "position") => "o.option_order",
-            _ => return None,
+        Some(match (kind, field) {
+            (ChoiceKind::Augment, ChoiceField::MinimumLevel) => "a.min_level",
+            (ChoiceKind::Augment, ChoiceField::Name) => "a.name",
+            (ChoiceKind::Augment, ChoiceField::Slug) => "a.slug",
+            (ChoiceKind::Option, ChoiceField::MinimumLevel) => "o.min_level",
+            (ChoiceKind::Option, ChoiceField::Name) => "o.name",
+            (ChoiceKind::Option, ChoiceField::Slug) => "s.slug",
+            (ChoiceKind::Option, ChoiceField::Position) => "o.option_order",
+            (_, ChoiceField::Kind) | (ChoiceKind::Augment, ChoiceField::Position) => return None,
         })
     });
     columns.map(|column| format!("({column}) IS NULL,{column}")).collect::<Vec<_>>().join(",")
@@ -441,34 +450,57 @@ pub(super) fn matching_words(
     MatchingSockets::from_addresses(db, by_address)
 }
 
+struct PickerChoice {
+    level: Option<i64>,
+    name: String,
+    slug: String,
+    position: Option<i64>,
+}
+
 #[derive(Clone)]
 struct RankedChoice {
     kind: ChoiceKind,
     id: i64,
-    identity: std::rc::Rc<Value>,
+    identity: std::rc::Rc<PickerChoice>,
     words: u32,
 }
 
 impl RankedChoice {
     fn from_row(kind: ChoiceKind, row: &rusqlite::Row<'_>, start: usize) -> rusqlite::Result<Self> {
-        let (level, name): (Option<i64>, String) = (row.get(start + 1)?, row.get(start + 2)?);
-        let slug: String = row.get(start + 3)?;
-        let identity = match kind {
-            ChoiceKind::Augment => json!({"kind":"augment","slug":slug,"name":name,"min_level":level}),
-            ChoiceKind::Option => {
-                json!({"kind":"option","option_set_slug":slug,"position":row.get::<_,i64>(start+4)?,"name":name,"min_level":level})
-            }
+        let identity = PickerChoice {
+            level: row.get(start + 1)?,
+            name: row.get(start + 2)?,
+            slug: row.get(start + 3)?,
+            position: row.get(start + 4)?,
         };
         Ok(Self { kind, id: row.get(start)?, identity: identity.into(), words: 0 })
     }
 
-    fn precedes(&self, other: &Self) -> bool {
-        crate::query::compare_ordered_fields(&self.identity, &other.identity, CHOICE_ORDER).is_lt()
+    fn picker_order(&self, other: &Self) -> std::cmp::Ordering {
+        let (a, b) = (&self.identity, &other.identity);
+        for field in CHOICE_ORDER {
+            let order = match field {
+                ChoiceField::MinimumLevel => (a.level.is_none(), a.level).cmp(&(b.level.is_none(), b.level)),
+                ChoiceField::Name => a.name.cmp(&b.name),
+                ChoiceField::Kind => self.kind.cmp(&other.kind),
+                ChoiceField::Slug => a.slug.cmp(&b.slug),
+                ChoiceField::Position => a.position.cmp(&b.position),
+            };
+            if !order.is_eq() {
+                return order;
+            }
+        }
+        std::cmp::Ordering::Equal
     }
 
     fn as_json(&self, matches: Option<&ChoiceMatches>) -> Value {
-        let mut choice = (*self.identity).clone();
-        choice.as_object_mut().unwrap().remove("min_level");
+        let identity = &self.identity;
+        let mut choice = match self.kind {
+            ChoiceKind::Augment => json!({"kind":"augment","slug":identity.slug,"name":identity.name}),
+            ChoiceKind::Option => {
+                json!({"kind":"option","option_set_slug":identity.slug,"position":identity.position,"name":identity.name})
+            }
+        };
         if let Some(matches) = matches {
             choice["matched"] = matches.for_kind(self.kind)[&self.id].as_json();
         }
@@ -573,8 +605,7 @@ impl MatchingSockets {
     fn from_addresses(db: &Connection, by_address: BTreeMap<SlotAddress, AddressMatches>) -> Result<Self, ApiError> {
         let (known_addresses, mut addresses): (Vec<_>, Vec<_>) = by_address.into_iter().unzip();
         for hits in &mut addresses {
-            hits.choices
-                .sort_unstable_by(|a, b| crate::query::compare_ordered_fields(&a.identity, &b.identity, CHOICE_ORDER));
+            hits.choices.sort_unstable_by(RankedChoice::picker_order);
         }
         let mut sockets = Vec::new();
         let mut statement = db.prepare_cached(
@@ -612,7 +643,8 @@ impl MatchingSockets {
             };
             let kind = address.slot_kind;
             if best.is_none_or(|(prior, _, other)| {
-                slot_rank(kind) < slot_rank(prior) || (slot_rank(kind) == slot_rank(prior) && choice.precedes(other))
+                slot_rank(kind) < slot_rank(prior)
+                    || (slot_rank(kind) == slot_rank(prior) && choice.picker_order(other).is_lt())
             }) {
                 best = Some((kind, order, choice));
             }
