@@ -139,10 +139,6 @@ impl<'a> ItemSearch<'a> {
         Ok(Self { typed, texts, winners, sets, slots })
     }
 
-    fn matches_line(&self, line: &str) -> bool {
-        self.typed.distinct_words().iter().any(|word| line.contains(word))
-    }
-
     fn page(
         &self,
         db: &Connection,
@@ -187,12 +183,11 @@ impl<'a> ItemSearch<'a> {
             }
             let mut names = Vec::new();
             for ((tier, position, fragments), line) in tiers.iter().zip(card.lines(Section::Gives)) {
-                if self.matches_line(line) {
+                let present = self.typed.word_bits(line);
+                if present != 0 {
                     let display = fragments.last().context("missing tier effect text")?;
-                    let words = self.typed.distinct_words().iter().filter(|word| line.contains(*word));
-                    hits.entry(*tier)
-                        .or_default()
-                        .insert(*position, matching_names(display, fragments, words.map(String::as_str))?);
+                    let words = words_in(self.typed.distinct_words(), present);
+                    hits.entry(*tier).or_default().insert(*position, matching_names(display, fragments, words)?);
                     names.extend(fragments.iter().cloned());
                 }
             }
@@ -252,7 +247,8 @@ impl<'a> ItemSearch<'a> {
                 for line in card.lines(section) {
                     let (path, text, names) =
                         origins.next().with_context(|| format!("missing {section:?} source on item {id}"))?;
-                    if !self.matches_line(line) {
+                    let present = self.typed.word_bits(line);
+                    if present == 0 {
                         continue;
                     }
 
@@ -263,11 +259,7 @@ impl<'a> ItemSearch<'a> {
                             fields.push(path.clone());
                             Source::field(path, text)
                         } else {
-                            let matching = matching_names(
-                                text,
-                                names,
-                                words.iter().filter(|word| line.contains(*word)).map(String::as_str),
-                            )?;
+                            let matching = matching_names(text, names, words_in(words, present))?;
                             effects.insert(position, matching);
                             Source::effect(text, position)
                         }
@@ -279,7 +271,9 @@ impl<'a> ItemSearch<'a> {
                     };
                     let mut mask = 0;
                     for (index, word) in words.iter().enumerate() {
-                        if section.ranked_word(line, word).is_some_and(|hit| Some(hit.strength) == hits[index]) {
+                        if present & (1 << index) != 0
+                            && section.ranked_word(line, word).is_some_and(|hit| Some(hit.strength) == hits[index])
+                        {
                             mask |= 1 << index;
                         }
                     }
@@ -330,6 +324,10 @@ impl Page {
     fn from_sources(sources: Sources) -> Self {
         Self { sources, tiers: BTreeMap::new() }
     }
+}
+
+pub(super) fn words_in(words: &[String], mask: u32) -> impl Iterator<Item = &str> {
+    words.iter().enumerate().filter(move |(index, _)| mask & (1 << index) != 0).map(|(_, word)| word.as_str())
 }
 
 pub(super) fn matching_names<'a>(
