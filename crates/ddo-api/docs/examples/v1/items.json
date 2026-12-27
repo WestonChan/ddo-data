@@ -6,7 +6,7 @@
       "icon": "Ring_5",
       "id": 1603901862026075,
       "is_legacy": false,
-      "is_raid": false,
+      "is_raid": true,
       "is_rare": false,
       "item_type": null,
       "matched": {
@@ -20,6 +20,7 @@
         "reasons": [
           {
             "filters": [],
+            "matching_names": [],
             "source": {
               "kind": "field",
               "path": "/name"
@@ -36,6 +37,7 @@
                 "value": "Strength"
               }
             ],
+            "matching_names": [],
             "source": {
               "kind": "effect",
               "position": 0
@@ -49,6 +51,9 @@
                 "filter": "bonus",
                 "value": "Charisma"
               }
+            ],
+            "matching_names": [
+              "Charisma"
             ],
             "source": {
               "kind": "effect",
@@ -127,6 +132,7 @@
         "reasons": [
           {
             "filters": [],
+            "matching_names": [],
             "source": {
               "kind": "field",
               "path": "/name"
@@ -143,6 +149,7 @@
                 "value": "Strength"
               }
             ],
+            "matching_names": [],
             "source": {
               "kind": "effect",
               "position": 0
@@ -206,6 +213,7 @@
         "reasons": [
           {
             "filters": [],
+            "matching_names": [],
             "source": {
               "kind": "field",
               "path": "/name"
@@ -222,6 +230,7 @@
                 "value": "Charisma"
               }
             ],
+            "matching_names": [],
             "source": {
               "kind": "effect",
               "position": 0

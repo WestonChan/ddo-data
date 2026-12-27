@@ -15,7 +15,7 @@ async fn item_reasons_keep_word_order_and_merge_filter_contributors() {
         assert_eq!(matched["effects"], json!([0]));
         assert_eq!(
             matched["reasons"][0],
-            json!({"source":{"kind":"field","path":"/slot"},"text":"Ring","words":["ring"],"filters":[]})
+            json!({"source":{"kind":"field","path":"/slot"},"text":"Ring","matching_names":[],"words":["ring"],"filters":[]})
         );
         let effect = &matched["reasons"][1];
         assert_eq!(effect["source"], json!({"kind":"effect","position":0}));
@@ -76,6 +76,40 @@ async fn openapi_carries_word_cases_and_utf16_marks() {
 }
 
 #[tokio::test]
+async fn reasons_name_hidden_stats_in_their_original_spelling() {
+    let router = authored_router();
+    for (slug, query, text, names) in [
+        ("breakers-bauble", "q=attac", "Accuracy +5", json!(["Attack Bonus"])),
+        ("bittersnow", "include_set_bonuses=true&bonus=Wisdom", "set Seasons of the Feywild", json!(["Wisdom"])),
+        (
+            "a-garbage-can-lid",
+            "include_color_augments=true&bonus=Constitution",
+            "can take Globe of Imperial Blood",
+            json!(["Constitution"]),
+        ),
+        ("epic-ring-of-baphomet", "q=ring+wis", "Curse of Foolishness", json!(["Wisdom"])),
+        ("epic-ring-of-baphomet", "bonus=Wisdom", "Curse of Foolishness", json!(["Wisdom"])),
+        ("epic-ring-of-baphomet", "q=wis&bonus=Wisdom", "Curse of Foolishness", json!(["Wisdom"])),
+        ("epic-ring-of-baphomet", "q=foolish", "Curse of Foolishness", json!([])),
+        ("bittersnow", "q=wisdom+fortification", "set Seasons of the Feywild", json!(["Wisdom"])),
+        ("a-garbage-can-lid", "q=const", "can take Globe of Imperial Blood", json!(["Constitution"])),
+        ("a-garbage-can-lid", "q=wis+const", "can take Globe of Imperial Blood", json!(["Wisdom", "Constitution"])),
+    ] {
+        let path = format!("/v1/items?slug={slug}&{query}");
+        let (status, _, page) = get_from_router(&router, &path).await;
+        assert_eq!(status, StatusCode::OK, "{path} {page}");
+        let reasons = &page["items"][0]["matched"]["reasons"];
+        let reason = reasons
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["text"] == text)
+            .unwrap_or_else(|| panic!("{path} {reasons}"));
+        assert_eq!(reason["matching_names"], names, "{path} {reason}");
+    }
+}
+
+#[tokio::test]
 async fn timed_searches_explain_their_words_against_the_served_cards() {
     let router = authored_router();
     let db = Connection::open(authored_db_path()).unwrap();
@@ -123,6 +157,16 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                 let mut last = None;
                 for reason in matched["reasons"].as_array().unwrap() {
                     assert_eq!(reason["filters"], json!([]));
+                    let display = SearchableText::of_name(reason["text"].as_str().unwrap());
+                    let mut names = reason["matching_names"].as_array().expect("matching names").iter();
+                    for word in reason["words"].as_array().unwrap() {
+                        let word = word.as_str().unwrap();
+                        if display.ranked_word(word).is_none() {
+                            let name = names.next().unwrap_or_else(|| panic!("{typed} {reason}")).as_str().unwrap();
+                            assert!(SearchableText::of_name(name).ranked_word(word).is_some(), "{typed} {reason}");
+                        }
+                    }
+                    assert_eq!(names.next(), None, "{typed} {reason}");
                     let indices = reason["words"]
                         .as_array()
                         .unwrap()

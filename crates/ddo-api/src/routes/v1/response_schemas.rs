@@ -1967,8 +1967,12 @@ pub(crate) enum ItemReasonFilter {
 }
 
 #[derive(utoipa::ToSchema)]
+#[schema(
+    description = "matching_names lists original stat names, aliases or lines for words absent from text, one per missing word in word order, followed by any additional hidden filter names. It is empty when text explains every match."
+)]
 pub(crate) struct ItemReason {
     pub(crate) source: ItemReasonSource,
+    pub(crate) matching_names: Vec<String>,
     pub(crate) text: String,
     pub(crate) words: Vec<String>,
     pub(crate) filters: Vec<ItemReasonFilter>,

@@ -372,6 +372,14 @@ impl WinningChoice {
         slot_rank(self.kind)
     }
 
+    pub(super) fn owner(&self) -> (SearchedKind, i64) {
+        let owner = match self.choice.kind {
+            ChoiceKind::Augment => SearchedKind::Augment,
+            ChoiceKind::Option => SearchedKind::SocketOption,
+        };
+        (owner, self.choice.id)
+    }
+
     pub(super) fn source(&self) -> super::search_evidence::Source {
         super::search_evidence::Source::choice(self.kind, self.order, self.choice.as_json(None))
     }
