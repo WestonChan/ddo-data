@@ -69,7 +69,7 @@ impl SearchNames {
             effects: &self.effects,
             text: SearchableText::of_name(name),
             enchantment: None,
-            has_sources: record["sources"].as_array().is_some_and(|rows| !rows.is_empty()),
+            root: record,
             path: kind.table_name().to_owned(),
             pointer: String::new(),
             sources,
@@ -90,7 +90,7 @@ struct Card<'a> {
     effects: &'a BTreeMap<i64, Vec<String>>,
     text: SearchableText<'static>,
     enchantment: Option<Vec<String>>,
-    has_sources: bool,
+    root: &'a Value,
     path: String,
     pointer: String,
     sources: Option<&'a mut Vec<LineSource>>,
@@ -119,10 +119,10 @@ impl Card<'_> {
                         self.pointer.push('/');
                         self.pointer.push_str(&index.to_string());
                     }
-                    self.visit(entry, rule, omitted)?;
+                    self.visit(record, entry, rule, omitted)?;
                 }
             } else {
-                self.visit(field, rule, omitted)?;
+                self.visit(record, field, rule, omitted)?;
             }
             self.path.truncate(parent);
             self.pointer.truncate(parent_pointer);
@@ -130,7 +130,7 @@ impl Card<'_> {
         Ok(())
     }
 
-    fn visit(&mut self, field: &Value, rule: Rule, omitted: bool) -> Result<()> {
+    fn visit(&mut self, record: &Value, field: &Value, rule: Rule, omitted: bool) -> Result<()> {
         if field.is_null() {
             return Ok(());
         }
@@ -186,10 +186,10 @@ impl Card<'_> {
                         self.add(section, word);
                     }
                 }
-                Rule::DropWithoutSources => {
-                    let location = text()?;
-                    if !self.has_sources {
-                        self.add(Section::Details, location);
+                Rule::TextWhen(section, condition) => {
+                    let value = text()?;
+                    if condition.on_card(self.root, record, value) {
+                        self.add(section, value);
                     }
                 }
                 _ => {}

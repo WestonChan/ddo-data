@@ -602,6 +602,42 @@ impl CardCheck<'_> {
     fn check(&mut self, kind: SearchedKind, id: i64, record: &Value) {
         self.required.check(kind, id, record, &self.stored[&kind][&id]);
         let (text, sources) = self.names.text_with_sources(kind, id, record).unwrap();
+        if matches!(kind, SearchedKind::Item | SearchedKind::Augment) {
+            let paths = sources.iter().map(|source| source.path.as_str()).collect::<BTreeSet<_>>();
+            for (i, source) in record["sources"].as_array().into_iter().flatten().enumerate() {
+                let path = format!("/sources/{i}/loot_type");
+                assert_eq!(paths.contains(path.as_str()), source["loot_type"] == "raid", "{kind:?} {id} {path}");
+                for (j, _) in source["recipes"].as_array().into_iter().flatten().enumerate() {
+                    for field in ["recipe_group", "option"] {
+                        let path = format!("/sources/{i}/recipes/{j}/{field}");
+                        assert!(!paths.contains(path.as_str()), "{kind:?} {id} {path}");
+                    }
+                }
+            }
+            for (i, slot) in record["crafting_slots"].as_array().into_iter().flatten().enumerate() {
+                let named = slot["name"].as_str().is_some_and(|s| !s.is_empty());
+                for (key, shown) in [("label", !named), ("name", named)] {
+                    let path = format!("/crafting_slots/{i}/{key}");
+                    assert_eq!(paths.contains(path.as_str()), shown, "{id} {path}");
+                }
+            }
+            let shield = record["armor"].is_object()
+                && (record["category"] == "Shield" || !record["armor"]["shield_bonus"].is_null());
+            let weapon = &record["weapon"];
+            if weapon.is_object() {
+                assert_eq!(
+                    paths.contains("/weapon/handedness"),
+                    !shield && !weapon["handedness"].is_null(),
+                    "{id} handedness"
+                );
+                for key in ["attack_abilities", "damage_abilities"] {
+                    for i in 0..weapon[key].as_array().unwrap().len() {
+                        let path = format!("/weapon/{key}/{i}");
+                        assert_eq!(paths.contains(path.as_str()), !shield, "{id} {path}");
+                    }
+                }
+            }
+        }
         let expected = match kind {
             SearchedKind::Item => {
                 let ordered = ddo_model::search_words::Section::ALL

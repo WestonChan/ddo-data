@@ -1,7 +1,9 @@
-use ddo_model::enums::SearchedKind;
+use ddo_model::enums::{ItemCategory, LootType, SearchedKind};
 use ddo_model::search_words::Section::{self, *};
+use serde_json::Value;
 use LeftOut::*;
 use Rule::*;
+use Shown::*;
 
 type Entry = (&'static [&'static str], Rule);
 type ExtendedFields = std::sync::LazyLock<Vec<Entry>>;
@@ -22,6 +24,28 @@ pub(super) enum LeftOut {
 }
 
 #[derive(Clone, Copy)]
+pub(super) enum Shown {
+    WithoutSources,
+    Raid,
+    UnnamedSlot,
+    WeaponStats,
+}
+
+impl Shown {
+    pub(super) fn on_card(self, root: &Value, record: &Value, text: &str) -> bool {
+        match self {
+            WithoutSources => root["sources"].as_array().is_none_or(Vec::is_empty),
+            Raid => text == LootType::Raid.as_str(),
+            UnnamedSlot => record["name"].as_str().is_none_or(str::is_empty),
+            WeaponStats => {
+                root["armor"].is_null()
+                    || (root["category"] != ItemCategory::Shield.as_str() && root["armor"]["shield_bonus"].is_null())
+            }
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
 pub(super) enum Rule {
     Name,
     Text(Section),
@@ -30,7 +54,7 @@ pub(super) enum Rule {
     EffectNames,
     BonusType(Section),
     Template,
-    DropWithoutSources,
+    TextWhen(Section, Shown),
     Children(Fields),
     Enchantment(Section, Fields),
     Omit(LeftOut),
@@ -168,14 +192,16 @@ const fn cost_fields(section: Section) -> [Entry; 5] {
 }
 const COST: Fields = &cost_fields(Details);
 const RECIPE: Fields = &[
-    (&["system", "recipe_group", "option"], Text(Details)),
+    (&["system"], Text(Details)),
+    (&["recipe_group", "option"], Omit(NotOnCard)),
     (&["cost"], Children(COST)),
     (&["consumed_outputs"], Omit(CountOnly)),
     (&["tier"], Omit(AboutAnotherThing)),
 ];
 const SOURCE: Fields = &[
     (&["id", "slug", "wiki_url"], Omit(Address)),
-    (&["name", "loot_type"], Text(Sought)),
+    (&["name"], Text(Sought)),
+    (&["loot_type"], TextWhen(Sought, Raid)),
     (&["is_rare"], Flag(Sought, "rare")),
     (&["chest", "tier"], Text(Details)),
     (&["character_level"], Omit(Repeats)),
@@ -185,12 +211,16 @@ const SOURCE: Fields = &[
 ];
 const QUEST: Fields = &[
     (&["id", "slug"], Omit(Address)),
-    (&["name", "is_rare", "loot_type", "chest"], Omit(Repeats)),
+    (&["name", "is_rare", "chest"], Omit(Repeats)),
+    (&["loot_type"], Omit(NotOnCard)),
     (&["is_raid", "is_free_to_play", "level", "epic_level", "difficulties", "patron"], Omit(AboutAnotherThing)),
     (&["pack"], Text(Sought)),
 ];
-const PACK: Fields =
-    &[(&["id", "slug", "wiki_url"], Omit(Address)), (&["name", "is_rare", "chest", "loot_type"], Omit(Repeats))];
+const PACK: Fields = &[
+    (&["id", "slug", "wiki_url"], Omit(Address)),
+    (&["name", "is_rare", "chest"], Omit(Repeats)),
+    (&["loot_type"], Omit(NotOnCard)),
+];
 const SOCKET: Fields = &[
     (&["label"], Text(Details)),
     (&["slot_type_id", "slot_type_slug"], Omit(Address)),
@@ -217,8 +247,10 @@ const ITEM: Fields = &[
     (
         &["weapon"],
         Children(&[
-            (&["weapon_type", "proficiency", "handedness"], Text(Sought)),
-            (&["attack_abilities", "damage_abilities", "dr_bypass"], Text(Details)),
+            (&["weapon_type", "proficiency"], Text(Sought)),
+            (&["handedness"], TextWhen(Sought, WeaponStats)),
+            (&["attack_abilities", "damage_abilities"], TextWhen(Details, WeaponStats)),
+            (&["dr_bypass"], Text(Details)),
             (&["damage"], Figure("damage")),
             (&["critical"], Figure("critical")),
             (
@@ -262,7 +294,8 @@ const ITEM: Fields = &[
     (
         &["crafting_slots"],
         Children(&[
-            (&["label", "name"], Text(Details)),
+            (&["name"], Text(Details)),
+            (&["label"], TextWhen(Details, UnnamedSlot)),
             (&["crafting_system"], Children(REFERENCE)),
             (&["sort_order", "slot_type_slug", "option_set_slug"], Omit(Address)),
             (&["not_crafting_reason"], Omit(RecordKeeping)),
@@ -278,7 +311,7 @@ const ITEM: Fields = &[
             (&["options"], OmitChildren(MatchedThroughItsOwnText, SOCKET_OPTION)),
         ]),
     ),
-    (&["drop_location"], DropWithoutSources),
+    (&["drop_location"], TextWhen(Details, WithoutSources)),
     (&["sources"], Children(SOURCE)),
     (&["quests"], Children(QUEST)),
     (&["adventure_packs"], Children(PACK)),

@@ -27,11 +27,7 @@ impl RequiredWords {
 
     pub(super) fn check(&self, kind: SearchedKind, id: i64, record: &Value, stored: &str) {
         let words = stored.split_whitespace().collect();
-        let check = RecordWords {
-            words,
-            names: self,
-            has_sources: record["sources"].as_array().is_some_and(|s| !s.is_empty()),
-        };
+        let check = RecordWords { words, names: self, root: record };
         check.require_fields(record, declarations::fields(kind), &format!("{} {id}", kind.table_name()));
     }
 }
@@ -39,7 +35,7 @@ impl RequiredWords {
 struct RecordWords<'a> {
     words: HashSet<&'a str>,
     names: &'a RequiredWords,
-    has_sources: bool,
+    root: &'a Value,
 }
 
 impl RecordWords<'_> {
@@ -72,13 +68,13 @@ impl RecordWords<'_> {
                 let path = format!("{parent}.{key}");
                 let values = field.as_array().map(Vec::as_slice).unwrap_or(std::slice::from_ref(field));
                 for value in values.iter().filter(|v| !v.is_null()) {
-                    self.require_field(rule, key, value, &path);
+                    self.require_field(record, rule, key, value, &path);
                 }
             }
         }
     }
 
-    fn require_field(&self, rule: Rule, key: &str, value: &Value, path: &str) {
+    fn require_field(&self, record: &Value, rule: Rule, key: &str, value: &Value, path: &str) {
         use Rule::*;
         if let Member(_, _) = rule {
             if let Some(name) = value["name"].as_str() {
@@ -122,7 +118,9 @@ impl RecordWords<'_> {
                     self.require(path, Some(section), word);
                 }
             }
-            DropWithoutSources if !self.has_sources => self.require(path, Some(Section::Details), text()),
+            TextWhen(section, condition) if condition.on_card(self.root, record, text()) => {
+                self.require(path, Some(section), text())
+            }
             _ => {}
         }
     }
