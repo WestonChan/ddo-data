@@ -889,7 +889,7 @@ fn every_search_owner_has_one_current_text() {
         .unwrap();
     let card = ddo_model::search_words::SearchableText::from_stored(&stored).unwrap();
     let typed = ddo_model::search_words::TypedSearch::from_text("titans two handed grip").unwrap();
-    assert_eq!(typed.card_rank(&card), Some(ddo_model::search_words::MatchRank::ExactName));
+    assert_eq!(typed.rank(&card), Some(ddo_model::search_words::MatchRank::ExactName));
 }
 
 fn item_search_text(db: &Connection, name: &str) -> String {
@@ -960,7 +960,7 @@ fn an_item_without_enchantments_sets_or_packs_stores_its_name_and_kind() {
     let text = item_search_text(&db, &name);
     let card = ddo_model::search_words::SearchableText::from_stored(&text).unwrap();
     let typed = ddo_model::search_words::TypedSearch::from_text(&format!("{name} {slot} {category}")).unwrap();
-    assert!(typed.card_rank(&card).is_some(), "{text}");
+    assert!(typed.rank(&card).is_some(), "{text}");
 }
 
 #[test]

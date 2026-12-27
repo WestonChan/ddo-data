@@ -206,7 +206,7 @@ declare_list_parameters!(
     ItemsParameters,
     ITEMS_SORT_FIELDS,
     "",
-    EFFECT_NAME_SEARCH.within("the name, slot, type, material, enchantments, sets or packs")
+    EFFECT_NAME_SEARCH.within("the item's card text and the names and bonuses of its sets and compatible choices")
 );
 
 #[utoipa::path(
@@ -366,7 +366,7 @@ const EQUIPMENT_SLOTS_SORT_FIELDS: &[(&str, &str)] = &[
     ("category", "listed.category"),
 ];
 
-declare_list_parameters!(EquipmentSlotsParameters, EQUIPMENT_SLOTS_SORT_FIELDS, "");
+declare_list_parameters!(EquipmentSlotsParameters, EQUIPMENT_SLOTS_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get,
@@ -404,7 +404,7 @@ const WEAPON_TYPES_SORT_FIELDS: &[(&str, &str)] = &[
     ("is_shield", "is_shield"),
 ];
 
-declare_list_parameters!(WeaponTypesParameters, WEAPON_TYPES_SORT_FIELDS, "");
+declare_list_parameters!(WeaponTypesParameters, WEAPON_TYPES_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get,
@@ -476,7 +476,7 @@ const WEAPON_ABILITIES_SORT_FIELDS: &[(&str, &str)] = &[
     ("damage_item_count", "listed.damage_item_count"),
 ];
 
-declare_list_parameters!(WeaponAbilitiesParameters, WEAPON_ABILITIES_SORT_FIELDS, "");
+declare_list_parameters!(WeaponAbilitiesParameters, WEAPON_ABILITIES_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get, path = "/v1/weapon-abilities", tag = "items", summary = "List weapon abilities",
@@ -525,7 +525,7 @@ pub(super) fn item_materials_vocabulary() -> VocabularySource {
 const ITEM_MATERIALS_SORT_FIELDS: &[(&str, &str)] =
     &[("name", "listed.name"), ("sort_order", "listed.sort_order"), ("item_count", "listed.item_count")];
 
-declare_list_parameters!(ItemMaterialsParameters, ITEM_MATERIALS_SORT_FIELDS, "");
+declare_list_parameters!(ItemMaterialsParameters, ITEM_MATERIALS_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get, path = "/v1/item-materials", tag = "items", summary = "List item materials",
@@ -554,7 +554,7 @@ async fn item_materials(State(state): State<AppState>, ApiQuery(query, _): ApiQu
 const DAMAGE_TYPES_SORT_FIELDS: &[(&str, &str)] =
     &[("name", "listed.name"), ("slug", "listed.name"), ("id", "listed.id"), ("category", "listed.category")];
 
-declare_list_parameters!(DamageTypesParameters, DAMAGE_TYPES_SORT_FIELDS, "");
+declare_list_parameters!(DamageTypesParameters, DAMAGE_TYPES_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get,
