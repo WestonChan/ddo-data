@@ -115,6 +115,10 @@ impl<'a> ItemSearch<'a> {
         Ok(Self { typed, texts, winners, sets, slots })
     }
 
+    fn matches_line(&self, line: &str) -> bool {
+        self.typed.distinct_words().iter().any(|word| line.contains(word))
+    }
+
     fn page(&self, db: &Connection, ids: &[i64], items: &crate::db::Records) -> Result<Page, ApiError> {
         let mut set_ids = BTreeSet::new();
         for item in items.values() {
@@ -150,7 +154,7 @@ impl<'a> ItemSearch<'a> {
             }
             let mut names = Vec::new();
             for ((tier, position, fragments), line) in tiers.into_iter().zip(card.lines(Section::Gives)) {
-                if self.typed.word_bits(line) != 0 {
+                if self.matches_line(line) {
                     hits.entry(tier).or_default().push(position);
                     names.extend(fragments);
                 }
@@ -203,7 +207,7 @@ impl<'a> ItemSearch<'a> {
                 for (line_index, line) in card.lines(section).enumerate() {
                     let (path, text, names) =
                         origins.next().with_context(|| format!("missing {section:?} source on item {id}"))?;
-                    if self.typed.word_bits(line) == 0 {
+                    if !self.matches_line(line) {
                         continue;
                     }
 
@@ -301,7 +305,7 @@ impl Reasons {
     fn add_word(&mut self, source: Source, word: &str, names: &[String]) -> anyhow::Result<()> {
         let reason = self.reason(source);
         reason["words"].as_array_mut().unwrap().push(word.into());
-        if SearchableText::of_name(reason["text"].as_str().unwrap()).ranked_word(word).is_none() {
+        if !names.is_empty() && SearchableText::of_name(reason["text"].as_str().unwrap()).ranked_word(word).is_none() {
             let name = names
                 .iter()
                 .find(|name| SearchableText::of_name(name).ranked_word(word).is_some())
