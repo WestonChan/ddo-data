@@ -461,6 +461,23 @@ async fn recipe_inputs_find_the_system_and_the_upgrade_but_do_not_travel_through
 }
 
 #[tokio::test]
+async fn only_the_trees_own_version_ranks_as_a_figure() {
+    use ddo_model::search_words::WordStrength;
+    let trees = ServedList::from_path(&authored_router(), "/v1/enhancement-trees", &[]).await;
+    let db = Connection::open(authored_db_path()).unwrap();
+    let texts = stored_texts(&db, SearchedKind::EnhancementTree);
+    for tree in trees.rows {
+        let card = SearchableText::from_stored(&texts[&tree["id"].as_i64().unwrap()]).unwrap();
+        for typed in ["cooldown seconds", "duration seconds", "1"] {
+            let rank = TypedSearch::from_text(typed).unwrap().rank(&card);
+            if matches!(rank, Some(MatchRank::Own { weakest: WordStrength::Figure, .. })) {
+                assert!(tree["version"].to_string().starts_with(typed), "{} ranked by {typed}", tree["name"]);
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn costs_find_the_system_using_the_input_but_never_the_vendor_charging_it() {
     let router = app(fixture_state());
     for (typed, system) in
