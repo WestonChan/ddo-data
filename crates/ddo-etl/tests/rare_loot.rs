@@ -97,7 +97,7 @@ fn labels_the_chest_named_after_a_quest_without_rarity_or_asides() {
         (" (wilderness), Rare Chests, and ", Some("rare chests")),
         (", any legendary end chest or ", Some("any legendary end chest")),
         (", end chest, and, ", Some("end chest")),
-        (" and visits to the Cerulean Hills and ", Some("visits to the cerulean hills")),
+        (" and visits to the Cerulean Hills and ", None),
         (", or ", None),
         (", End Chest, End Reward", Some("end chest")),
         (", end reward", None),
@@ -106,6 +106,79 @@ fn labels_the_chest_named_after_a_quest_without_rarity_or_asides() {
     ] {
         assert_eq!(chest_label(text_after_quest_name).as_deref(), expected_chest, "{text_after_quest_name:?}");
     }
+}
+
+#[test]
+fn chest_labels_end_at_the_last_clause_naming_a_chest() {
+    for (text, expected) in [
+        (", any chest, or turn in 20 Chunks of Ferrocrystal at the Cauldron of Cadence", "any chest"),
+        (", any chest or trade with Steps Obliss", "any chest"),
+        (", end chest, or Legendary version of Epic Privateer's Leathers", "end chest"),
+        (", End chest or Legendary version of Epic Belt of the Black Abishai", "end chest"),
+        (", end chest, or Legendary version of Sir Squilliam IV, Esq", "end chest"),
+        (", Sahuagin High Priestess 's chest, Non-Warforged Clerics, Favored Souls, Fighters, and Paladins", "sahuagin high priestess 's chest"),
+        (", End chest, Strahd Rune turn-in", "end chest"),
+        (" : Random spawn after opening any chest. Default spawn rate is 0% on Normal, 2.5% on Hard, and 5% on Elite.", "random spawn after opening any chest"),
+        (", end chest and chestnuts", "end chest"),
+        (", end reward or side chest and end reward, last chest, extra", "side chest, last chest"),
+    ] {
+        assert_eq!(chest_label(text).as_deref(), Some(expected), "{text}");
+    }
+}
+
+#[test]
+fn other_ways_to_get_an_item_and_continued_source_lists_have_no_chest() {
+    for text in [
+        ", Turn in 10 Adamantine Ore",
+        ", Turn in given by Rudolph van Richten",
+        ", Special quest only temporary weapon",
+        ", Upgraded form of Dull Dagger",
+        ", turn in",
+        " or Getting Ahead in Lordsmarch Palace",
+        " and the Lich, Hayweird Foundry, or Getting Ahead in Lordsmarch Palace",
+    ] {
+        assert_eq!(chest_label(text), None, "{text}");
+    }
+}
+
+#[test]
+fn chest_labels_keep_whole_lists_and_places_without_the_word_chest() {
+    for label in [
+        "end chest, the other chest",
+        "theater, rest room or end chests",
+        "first 2 cultists, supply room chest",
+        "end chest + some other chests",
+        "cholthulzz chest, mentau chest, high priest of vol chest, cinnis chest",
+        "chest in any of the three rooms after the 2nd aspect",
+        "end chest, rescue yesper from the dungeons optional chest",
+        "maz'il'tilnik 's or herli'nak the untamed 's chest",
+        "either end-chest",
+        "all rare encounters",
+        "green key room",
+        "phase 1",
+        "found in fire pit",
+        "turn inside the gate",
+        "turn in the hall, side chest",
+        "orchard",
+        "chestnut grove, west wing",
+    ] {
+        assert_eq!(chest_label(label).as_deref(), Some(label), "{label}");
+    }
+}
+
+#[test]
+fn a_second_mention_of_relentless_does_not_extend_the_chest_into_the_turn_in() {
+    let text = "Relentless, staff quarters chests, or turn in 25 Legendary Bleak Alternators, Conductors, Insulators, Resistors and Mementos at Wicked Viktranium Experiment Crafting in Ludendorf Wax Museum or the opening room of Relentless";
+    let spans = quest_name_spans(text, "Relentless");
+    assert_eq!(spans.len(), 2);
+    assert_eq!(chest_following(text, spans[0].end, &spans).as_deref(), Some("staff quarters chests"));
+}
+
+#[test]
+fn the_snitch_has_no_chest_in_the_night_revels_list() {
+    let text = "obtained in The Snitch and the Lich, Hayweird Foundry, or Getting Ahead in Lordsmarch Palace";
+    let spans = quest_name_spans(text, "The Snitch");
+    assert_eq!(chest_following(text, spans[0].end, &spans), None);
 }
 
 #[test]

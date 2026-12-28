@@ -195,15 +195,19 @@ pub fn chest_label(text_after_quest_name: &str) -> Option<String> {
     let text_without_asides =
         text_without_parentheticals(&text_after_quest_name.to_lowercase()).replace(ESCAPED_AMPERSAND, "&");
     let words: Vec<&str> = text_without_asides.split_whitespace().collect();
+    if words.first().is_some_and(|word| LIST_CONNECTORS.contains(word)) {
+        return None;
+    }
     let joined_words = words.join(" ");
     let label = joined_words.trim_start_matches(CHEST_LABEL_LEADING_PUNCTUATION).trim_start();
     let label = RARE_DROP_PREFIXES.iter().find_map(|prefix| label.strip_prefix(prefix)).unwrap_or(label);
-    let label = label_without_reward_clauses(label);
+    let label = chest_place_clauses(label)?;
     let label = label_without_list_connectors_at_its_ends(label.trim_end_matches(CHEST_LABEL_TRAILING_PUNCTUATION));
     (!label.is_empty()).then(|| label.to_string())
 }
 
-fn label_without_reward_clauses(label: &str) -> String {
+fn chest_place_clauses(label: &str) -> Option<String> {
+    let mut last_chest_end = None;
     let mut kept_label = String::with_capacity(label.len());
     let mut separator_before_clause = "";
     let mut text_left = label;
@@ -216,25 +220,39 @@ fn label_without_reward_clauses(label: &str) -> String {
             Some((start, separator)) => (&text_left[..start], separator),
             None => (text_left, ""),
         };
-        if !names_reward(clause) {
+        if !contains_word(clause, &REWARD_WORDS) {
             if !kept_label.is_empty() {
                 kept_label.push_str(separator_before_clause);
             }
             kept_label.push_str(clause);
+            if contains_word(clause, &CHEST_WORDS) {
+                last_chest_end = Some(kept_label.len());
+            }
         }
         if separator_after_clause.is_empty() {
-            return kept_label;
+            break;
         }
         text_left = &text_left[clause.len() + separator_after_clause.len()..];
         separator_before_clause = separator_after_clause;
     }
+    if let Some(end) = last_chest_end {
+        kept_label.truncate(end);
+    } else if NON_PLACE_PREFIXES
+        .iter()
+        .any(|prefix| kept_label.starts_with(prefix) && is_whole_words(&kept_label, 0..prefix.len()))
+    {
+        return None;
+    }
+    Some(kept_label)
 }
 
-fn names_reward(clause: &str) -> bool {
-    clause.split(|character: char| !character.is_alphanumeric()).any(|word| REWARD_WORDS.contains(&word))
+fn contains_word(clause: &str, words: &[&str]) -> bool {
+    clause.split(|character: char| !character.is_alphanumeric()).any(|word| words.contains(&word))
 }
 
-const CLAUSE_SEPARATORS: [&str; 3] = [",", " and ", " or "];
+const CLAUSE_SEPARATORS: [&str; 4] = [", ", " and ", " or ", ". "];
+const NON_PLACE_PREFIXES: [&str; 3] = ["turn in", "upgraded form of", "special quest only"];
+const CHEST_WORDS: [&str; 2] = [CHEST_MARKER, "chests"];
 const REWARD_WORDS: [&str; 2] = ["reward", "rewards"];
 
 fn label_without_list_connectors_at_its_ends(label: &str) -> &str {
