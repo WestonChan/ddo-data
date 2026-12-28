@@ -4,6 +4,7 @@ use super::{
     slot_choices::{self, SearchSlots, WinningChoice},
     slot_collection_key,
 };
+use crate::word_groups::{fewest_lines, matching_names, words_in, HeldWords, SearchTexts};
 use crate::{error::ApiError, searched_text::sources::Sources};
 use anyhow::{ensure, Context};
 use ddo_model::enums::{SearchedKind, SlotTypeKind};
@@ -11,36 +12,10 @@ use ddo_model::search_words::{MatchRank, SearchableText, Section, TypedSearch};
 use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::ops::Range;
-
-#[derive(Default)]
-pub(crate) struct SearchTexts {
-    buffer: String,
-    offsets: HashMap<(SearchedKind, i64), Range<usize>>,
-}
-
-impl SearchTexts {
-    pub(crate) fn retain(&mut self, kind: SearchedKind, id: i64, stored: &str) {
-        let start = self.buffer.len();
-        self.buffer.push_str(stored);
-        self.offsets.insert((kind, id), start..self.buffer.len());
-    }
-
-    pub(super) fn card(&self, kind: SearchedKind, id: i64) -> Option<SearchableText<'_>> {
-        SearchableText::from_stored(&self.buffer[self.offsets.get(&(kind, id))?.clone()])
-    }
-}
-
-#[derive(Clone, Copy, Default)]
-pub(crate) struct ChoiceWords {
-    pub(crate) given: u32,
-    pub(crate) card: u32,
-}
-
 #[derive(Default)]
 pub(crate) struct RelatedMatches {
     pub(crate) sets: HashMap<i64, u32>,
-    pub(crate) choices: HashMap<(SearchedKind, i64), ChoiceWords>,
+    pub(crate) choices: HashMap<(SearchedKind, i64), HeldWords>,
 }
 
 enum WinningRelation {
@@ -79,33 +54,6 @@ pub(crate) struct ItemSearch<'a> {
     winners: HashMap<i64, WinningRelation>,
     sets: HashMap<i64, u32>,
     slots: SearchSlots,
-}
-
-fn fewest_lines(masks: &[u32], needed: u32, solutions: &mut HashMap<u32, Vec<usize>>) -> Vec<usize> {
-    if needed == 0 {
-        return Vec::new();
-    }
-    if let Some(solution) = solutions.get(&needed) {
-        return solution.clone();
-    }
-    if let Some(index) = masks.iter().position(|mask| mask & needed == needed) {
-        return vec![index];
-    }
-    let first = 1 << needed.trailing_zeros();
-    let best = masks
-        .iter()
-        .enumerate()
-        .filter(|(_, mask)| *mask & first != 0)
-        .map(|(index, mask)| {
-            let mut selected = fewest_lines(masks, needed & !mask, solutions);
-            selected.push(index);
-            selected.sort_unstable();
-            selected
-        })
-        .min_by(|a, b| a.len().cmp(&b.len()).then_with(|| a.cmp(b)))
-        .unwrap();
-    solutions.insert(needed, best.clone());
-    best
 }
 
 impl<'a> ItemSearch<'a> {
@@ -350,52 +298,10 @@ impl Page {
     }
 }
 
-pub(super) fn words_in(words: &[String], mask: u32) -> impl Iterator<Item = &str> {
-    words.iter().enumerate().filter(move |(index, _)| mask & (1 << index) != 0).map(|(_, word)| word.as_str())
-}
-
 fn push_once<T: PartialEq>(values: &mut Vec<T>, value: T) {
     if !values.contains(&value) {
         values.push(value);
     }
-}
-
-pub(super) fn matching_names<'a>(
-    text: &str,
-    names: &[String],
-    words: impl Iterator<Item = &'a str>,
-) -> anyhow::Result<Vec<String>> {
-    if names.is_empty() {
-        return Ok(Vec::new());
-    }
-    let shown = SearchableText::of_name(text);
-    let missing = words.filter(|word| shown.ranked_word(word).is_none()).collect::<Vec<_>>();
-    if missing.is_empty() {
-        return Ok(Vec::new());
-    }
-    let needed = (1u32 << missing.len()) - 1;
-    let mut candidates = Vec::new();
-    let mut covered = 0;
-    for name in names {
-        let searchable = SearchableText::of_name(name);
-        let mut mask = 0;
-        for (index, word) in missing.iter().enumerate() {
-            if searchable.ranked_word(word).is_some() {
-                mask |= 1 << index;
-            }
-        }
-        if mask == needed {
-            return Ok(vec![name.clone()]);
-        }
-        if mask != 0 {
-            candidates.push((mask, name));
-            covered |= mask;
-        }
-    }
-    ensure!(covered == needed, "names do not explain {missing:?} on {text}");
-    candidates.sort_by_key(|(mask, _)| (std::cmp::Reverse(mask.count_ones()), mask.trailing_zeros()));
-    let masks = candidates.iter().map(|(mask, _)| *mask).collect::<Vec<_>>();
-    Ok(fewest_lines(&masks, needed, &mut HashMap::new()).into_iter().map(|index| candidates[index].1.clone()).collect())
 }
 
 pub(super) fn hidden_filter(text: &str, name: &str) -> bool {

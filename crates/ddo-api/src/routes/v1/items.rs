@@ -1,7 +1,7 @@
 use crate::db::RowSearch;
 pub(super) mod matching;
 mod search_evidence;
-pub(crate) use search_evidence::{ChoiceWords, ItemSearch, RelatedMatches, SearchTexts};
+pub(crate) use search_evidence::{ItemSearch, RelatedMatches};
 pub(crate) mod records;
 pub(super) mod slot_choices;
 

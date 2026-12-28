@@ -1,9 +1,9 @@
 use super::matching::{EffectMatch, MatchEvidence};
-use super::search_evidence::{matching_names, words_in, ChoiceWords, SearchTexts};
 use crate::db::{json_rows, sql_integer_list, RowSearch, WhereClause};
 use crate::error::ApiError;
+use crate::word_groups::{matching_names, words_in, HeldWords, SearchTexts, WordGroup};
 use ddo_model::enums::{EffectOwner, SearchedKind, SlotTypeKind};
-use ddo_model::search_words::{MatchRank, TypedSearch, WordStrength};
+use ddo_model::search_words::MatchRank;
 use rusqlite::Connection;
 use serde_json::{json, Value};
 use std::collections::btree_map::Entry;
@@ -422,7 +422,7 @@ fn slot_rank(kind: SlotTypeKind) -> MatchRank {
 
 pub(super) fn matching_words(
     db: &Connection,
-    related: &HashMap<(SearchedKind, i64), ChoiceWords>,
+    related: &HashMap<(SearchedKind, i64), HeldWords>,
     words: &[String],
     texts: &SearchTexts,
 ) -> Result<SearchSlots, ApiError> {
@@ -473,12 +473,6 @@ pub(super) fn matching_words(
     Ok(SearchSlots { matches, groups, constrained: HashMap::new() })
 }
 
-#[derive(Clone, Copy)]
-struct WordGroup {
-    first: usize,
-    count: usize,
-}
-
 pub(super) struct SearchSlots {
     matches: MatchingSockets,
     groups: Vec<WordGroup>,
@@ -497,7 +491,7 @@ struct RankedChoice {
     kind: ChoiceKind,
     id: i64,
     identity: std::rc::Rc<PickerChoice>,
-    words: ChoiceWords,
+    words: HeldWords,
 }
 
 impl RankedChoice {
@@ -508,24 +502,11 @@ impl RankedChoice {
             slug: row.get(start + 3)?,
             position: row.get(start + 4)?,
         };
-        Ok(Self { kind, id: row.get(start)?, identity: identity.into(), words: ChoiceWords::default() })
+        Ok(Self { kind, id: row.get(start)?, identity: identity.into(), words: HeldWords::default() })
     }
 
     fn owner(&self) -> (SearchedKind, i64) {
         (self.kind.searched_kind(), self.id)
-    }
-
-    fn group_strength(&self, words: &[String], texts: &SearchTexts) -> (usize, usize, u32) {
-        let (kind, id) = self.owner();
-        let card = texts.card(kind, id).expect("matching choice text");
-        let mut starts = 0;
-        let mut names = 0;
-        for word in words_in(words, self.words.given) {
-            let strength = card.choice_word_strength(word).expect("word in choice name or bonus");
-            starts += usize::from(strength != WordStrength::Inside);
-            names += usize::from(strength == WordStrength::Name);
-        }
-        (starts, names, self.words.given.reverse_bits())
     }
 
     fn picker_order(&self, other: &Self) -> std::cmp::Ordering {
@@ -570,33 +551,25 @@ impl AddressMatches {
     }
 
     fn word_group(&self, needed: u32, words: &[String], texts: &SearchTexts) -> WordGroup {
-        let eligible = self.choices.iter().filter(|choice| choice.words.given & needed == needed);
-        let size = eligible.clone().map(|choice| choice.words.given.count_ones()).max().unwrap();
-        let largest = eligible.filter(|choice| choice.words.given.count_ones() == size);
-        let mask = largest.clone().next().unwrap().words.given;
-        let selected = if largest.clone().all(|choice| choice.words.given == mask) {
-            mask
-        } else {
-            largest.max_by_key(|choice| choice.group_strength(words, texts)).unwrap().words.given
-        };
-        let query = TypedSearch::from_text(&words_in(words, selected).collect::<Vec<_>>().join(" ")).unwrap();
-        let (first, _) = self
-            .choices
-            .iter()
-            .enumerate()
-            .filter(|(_, choice)| choice.words.given == selected)
-            .min_by_key(|(_, choice)| {
-                let (kind, id) = choice.owner();
-                let card = texts.card(kind, id).expect("matching choice text");
-                let rank = query.rank(&card).expect("all slot words in choice");
+        WordGroup::select(
+            words,
+            needed,
+            true,
+            self.choices.iter().map(|choice| {
                 let identity = &choice.identity;
                 let augment_order =
                     (choice.kind == ChoiceKind::Augment).then_some((&identity.name, identity.level, &identity.slug));
-                (rank, augment_order)
-            })
-            .unwrap();
-        let count = self.choices.iter().filter(|choice| choice.words.card & selected == selected).count();
-        WordGroup { first, count }
+                (
+                    choice.words,
+                    move || {
+                        let (kind, id) = choice.owner();
+                        texts.card(kind, id).expect("matching choice text")
+                    },
+                    augment_order,
+                )
+            }),
+        )
+        .expect("matching choice covers needed words")
     }
 
     fn add(&mut self, choice: RankedChoice) {
@@ -771,7 +744,7 @@ impl SearchSlots {
         let (index, address, _) =
             self.matches.first_matching(item_id, |choice| choice.words.given & needed == needed)?;
         let group = &mut self.groups[index];
-        if address.choices[group.first].words.given & needed != needed {
+        if group.selected & needed != needed {
             let key = (self.matches.sockets[index].address_index, needed);
             *group = *self.constrained.entry(key).or_insert_with(|| address.word_group(needed, words, texts));
         }
@@ -835,7 +808,7 @@ mod tests {
     use super::*;
     use crate::query::EffectName;
     use crate::routes::v1::items::{matching::ItemMatches, slot_collection_key};
-    use ddo_model::search_words::SearchableText;
+    use ddo_model::search_words::{SearchableText, TypedSearch};
 
     fn fixture_db() -> Connection {
         let mut db = Connection::open_in_memory().unwrap();
@@ -1378,7 +1351,7 @@ mod tests {
                                 if owner == SearchedKind::Augment { ChoiceKind::Augment } else { ChoiceKind::Option };
                             let card = search.word_bits(text);
                             cards.insert((kind, id), (card, text.to_owned()));
-                            related.choices.insert((owner, id), ChoiceWords { given: mask, card });
+                            related.choices.insert((owner, id), HeldWords { given: mask, card });
                         } else if mask != 0 {
                             related.sets.insert(id, mask);
                         }
