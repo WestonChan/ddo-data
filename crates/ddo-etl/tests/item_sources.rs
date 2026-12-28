@@ -5,7 +5,7 @@ mod fixture;
 use ddo_etl::build::{build_database, unlinked_drop_segment_heads, unlinked_reward_givers, BuildReport};
 use ddo_etl::corrections::Corrections;
 use ddo_etl::map::source_alias::SourceAliases;
-use ddo_etl::wiki::WikiOverrides;
+use ddo_etl::wiki::{WikiAdventurePack, WikiOverrides};
 use ddo_model::DatasetVersion;
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
@@ -241,6 +241,52 @@ fn links_an_item_his_text_gives_for_challenge_commendations_to_the_challenge_pac
     );
     assert_eq!(report.drop_text_challenge_source_count, 1);
     assert!(!unlinked_heads(&db).iter().any(|head| head == "Eveningstar"));
+}
+
+fn chest_from_drop_location(drop_location: &str, source_kind: &str, source_slug: &str) -> Option<String> {
+    let source = xml_source_with_eveningstar_challenges();
+    let path = input_file(source.path(), "Items/Epic Ring of the Stalker.item");
+    let original = std::fs::read_to_string(&path).unwrap();
+    let changed = original.replace("Vaults of the Artificers, Turn in various ingredients", drop_location);
+    assert_ne!(changed, original);
+    std::fs::write(path, changed).unwrap();
+    let mut wiki = WikiOverrides::default();
+    wiki.adventure_packs
+        .push(WikiAdventurePack { name: "The Isle of Dread".into(), file_name: "the-isle-of-dread".into() });
+    let (db, _) = built_from(source.path(), &wiki);
+    db.query_row(
+        "SELECT s.chest FROM sources s JOIN items i ON i.id = s.item_id
+         LEFT JOIN adventure_packs p ON p.id = s.pack_id LEFT JOIN quests q ON q.id = s.quest_id
+         WHERE i.slug = 'epic-ring-of-the-stalker' AND s.kind = ?1 AND COALESCE(p.slug, q.slug) = ?2
+           AND s.loot_type = 'chest'",
+        [source_kind, source_slug],
+        |row| row.get(0),
+    )
+    .unwrap()
+}
+
+#[test]
+fn cormyrian_docents_turn_in_does_not_name_a_pack_chest() {
+    let text = "Eveningstar Challenge Pack, Turn in various Eveningstar Challenge Pack ingredients";
+    assert_eq!(chest_from_drop_location(text, "adventure_pack", "eveningstar-challenge-pack"), None);
+}
+
+#[test]
+fn a_pack_alias_in_a_turn_in_does_not_start_a_new_chest() {
+    let text = "The Isle of Dread, Turn in 10 Isle of Dread tokens";
+    assert_eq!(chest_from_drop_location(text, "adventure_pack", "the-isle-of-dread"), None);
+}
+
+#[test]
+fn a_quest_repeated_inside_a_turn_in_has_no_chest_until_a_separate_drop_names_one() {
+    let text = "Book Burning, Turn in 10 Book Burning tokens";
+    for (suffix, expected) in [
+        ("", None),
+        ("; Book Burning, end chest", Some("end chest")),
+        (". Book Burning, side chest", Some("side chest")),
+    ] {
+        assert_eq!(chest_from_drop_location(&format!("{text}{suffix}"), "quest", "book-burning").as_deref(), expected);
+    }
 }
 
 #[test]

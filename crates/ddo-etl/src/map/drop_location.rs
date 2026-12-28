@@ -173,6 +173,19 @@ fn is_whole_words(text: &str, span: Range<usize>) -> bool {
         && !text[span.end..].chars().next().is_some_and(is_word_character)
 }
 
+pub(crate) fn chest_for_source(
+    drop_text: &str,
+    source_spans: &[Range<usize>],
+    all_spans: &[Range<usize>],
+) -> Option<String> {
+    source_spans
+        .chunk_by(|left, right| {
+            let between = &drop_text[left.end..right.start];
+            !between.contains(SEGMENT_SEPARATORS) && !between.contains(". ")
+        })
+        .find_map(|mentions| chest_following(drop_text, mentions[0].end, all_spans))
+}
+
 pub fn chest_following(
     drop_location: &str,
     quest_name_end: usize,
@@ -185,24 +198,32 @@ pub fn chest_following(
         .filter(|span| span.start >= quest_name_end && span.start < segment_end)
         .min_by_key(|span| span.start);
     match next_quest_name_span {
-        Some(next_span) => chest_label(&drop_location[quest_name_end..next_span.start])
-            .or_else(|| chest_following(drop_location, next_span.end, quest_name_spans)),
+        Some(next_span) => chest_label_or_else(&drop_location[quest_name_end..next_span.start], || {
+            chest_following(drop_location, next_span.end, quest_name_spans)
+        }),
         None => chest_label(&drop_location[quest_name_end..segment_end]),
     }
 }
 
 pub fn chest_label(text_after_quest_name: &str) -> Option<String> {
+    chest_label_or_else(text_after_quest_name, || None)
+}
+
+fn chest_label_or_else(text_after_quest_name: &str, next: impl FnOnce() -> Option<String>) -> Option<String> {
     let text_without_asides =
         text_without_parentheticals(&text_after_quest_name.to_lowercase()).replace(ESCAPED_AMPERSAND, "&");
     let words: Vec<&str> = text_without_asides.split_whitespace().collect();
-    if words.first().is_some_and(|word| LIST_CONNECTORS.contains(word)) {
-        return None;
-    }
     let joined_words = words.join(" ");
     let label = joined_words.trim_start_matches(CHEST_LABEL_LEADING_PUNCTUATION).trim_start();
     let label = RARE_DROP_PREFIXES.iter().find_map(|prefix| label.strip_prefix(prefix)).unwrap_or(label);
     let label = label_without_reward_clauses(label);
     let label = label_without_list_connectors_at_its_ends(label.trim_end_matches(CHEST_LABEL_TRAILING_PUNCTUATION));
+    if label.is_empty() {
+        return next();
+    }
+    if words.first().is_some_and(|word| LIST_CONNECTORS.contains(word)) {
+        return None;
+    }
     let last_chest =
         label.rsplit(|character: char| !character.is_alphanumeric()).find(|word| CHEST_WORDS.contains(word));
     if let Some(word) = last_chest {
@@ -210,9 +231,7 @@ pub fn chest_label(text_after_quest_name: &str) -> Option<String> {
         let (remaining_length, _) = next_clause_separator(&label[word_end..], CHEST_CLAUSE_SEPARATORS);
         return Some(label[..word_end + remaining_length].to_string());
     }
-    if label.is_empty()
-        || NON_PLACE_PREFIXES.iter().any(|prefix| label.starts_with(prefix) && is_whole_words(label, 0..prefix.len()))
-    {
+    if NON_PLACE_PREFIXES.iter().any(|prefix| label.starts_with(prefix) && is_whole_words(label, 0..prefix.len())) {
         return None;
     }
     Some(label.to_string())
