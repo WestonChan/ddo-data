@@ -35,7 +35,16 @@ bonus_type = "Resistance"
 value = 3
 
 [[effect]]
-name = "Undead Guard"
+name = "Undead Guard +2"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Undead Guard"
+reason = "The in-game tooltip shows Undead Guard +2 with a chance to deal 2d8 Good damage to Undead when hit."
+url = "https://images.ddowiki.com/Mournlode_Docent_%28Level_4%29.png"
+read = "2026-12-28"
+qualifier = "Undead Guard +2"
 
 [[source]]
 kind = "crafting_system"

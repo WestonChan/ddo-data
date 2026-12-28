@@ -17,6 +17,12 @@ On `/v1/items`, `q` searches chest labels. Words that appeared only in the remov
 
 The schema and response shapes are unchanged.
 
+## Undead Guard on 20 Mournlode armors now matches the in-game tooltip (2026-12-28)
+
+The base Breastplate, Chain, Docent and Fullplate now list **Undead Guard +2** (2d8 Good damage) at levels 4 and 8, **+3** (3d8) at level 12 and **+4** (4d8) at level 16 and on the Epic versions. All 20 used to list unranked Undead Guard (3d8).
+
+`/v1/effects/undead-guard-2` is new. Seven other items keep unranked Undead Guard. The schema and response shapes are unchanged.
+
 ## 74 items no longer list random Mythic boosts (2026-12-27)
 
 A Mythic boost is a rare extra that rolls by gear slot. Only some drops have it. We removed three lines from the items and from `/v1/effects`.
