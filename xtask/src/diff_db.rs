@@ -274,11 +274,7 @@ pub fn compare_responses(
         }
         let mut offset = 0;
         loop {
-            let request_path = if path == "/v1/version" {
-                path.to_string()
-            } else {
-                format!("{path}?limit={PAGE_SIZE}&offset={offset}")
-            };
+            let request_path = crate::response_examples::page_or_example(path, route, PAGE_SIZE, offset)?;
             let first = baseline_response(&first_router, &request_path, &runtime, against_api);
             let second = runtime.block_on(json_response(&second_router, &request_path));
             let (first, second) = record_response_values(&request_path, first, second, report);

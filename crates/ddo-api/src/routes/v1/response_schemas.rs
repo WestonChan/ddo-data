@@ -1933,6 +1933,36 @@ pub(crate) enum EffectNames {
     SetTier { set_slug: String, tier: i64, position: usize, matching_names: Vec<String> },
 }
 
+#[derive(utoipa::ToSchema, serde::Serialize, Default)]
+#[schema(description = "Distinct search words in typed order and the filters with matching values.")]
+pub(crate) struct MatchingFiltersResponse {
+    pub(crate) words: Vec<String>,
+    pub(crate) matching_filters: Vec<MatchingFilter>,
+}
+
+#[derive(utoipa::ToSchema, serde::Serialize)]
+#[schema(
+    description = "A list path and filter parameter whose menu matches. Words follow SearchSlot’s group rule. Count and first are the menu’s answer for these words as q, in its usual search order."
+)]
+pub(crate) struct MatchingFilter {
+    pub(crate) list: String,
+    pub(crate) parameter: String,
+    #[schema(min_items = 1)]
+    pub(crate) words: Vec<String>,
+    pub(crate) count: usize,
+    pub(crate) first: FirstFilterValue,
+}
+
+#[derive(utoipa::ToSchema, serde::Serialize, Clone)]
+#[schema(
+    description = "Use `value` (sometimes a slug) as the filter parameter and `name` as the label. The names or lines in `matching_names` explain words absent from that label."
+)]
+pub(crate) struct FirstFilterValue {
+    pub(crate) value: String,
+    pub(crate) name: String,
+    pub(crate) matching_names: Vec<String>,
+}
+
 #[derive(utoipa::ToSchema)]
 pub(crate) struct FirstSearchChoice {
     #[serde(flatten)]
