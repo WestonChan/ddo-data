@@ -1,5 +1,22 @@
 # V9 data files served changes
 
+## Chest labels on 343 items lose extra text (2026-12-28)
+
+This closes WestonChan/ddo-data#162.
+
+A drop's `chest` now gives only the location or `null`. This affects `sources[].chest`, `quests[].chest` and `adventure_packs[].chest` on items, and `items[].chest` on quests and adventure packs. The full sentence stays in the item's `drop_location`.
+
+Of 346 drops, 312 have shorter labels and 34 now have `null`.
+
+- 45 Relentless weapons and shields say "staff quarters chests". 84 Fables of the Feywild items and 100 Vecna Unleashed items say "any chest".
+- 67 labels no longer include "or Legendary version of ..." and 10 from The Grotto no longer list classes.
+- We removed the turn-in from Fleetfoot Necklace's label, the trade from +5 Engraved Cormyrian Leather Armor's and the spawn rates from all four Xachosian Eardweller drops.
+- The 34 cleared labels held part of a list of places on 12 Night Revels items and only a turn-in or another note on 22 other items.
+
+On `/v1/items`, `q` searches chest labels. Words that appeared only in the removed text no longer find the item. In item search text, the phrase "adamantine ore" went from 13 items to none and "legendary version" from 67 to none. `q` can still match the words separately. "steps obliss" still finds 101 items and "cauldron of cadence" 84 because both are sources of their own.
+
+The schema and response shapes are unchanged.
+
 ## Corrected crafting slots, imbues and materials on 24 rune arms (2026-12-28)
 
 In `/v1/items/{slug}`, 21 rune arms with a minimum level of 10 or lower, including both versions of Thought Spike, no longer list **Cannith Rune Arm Extra** in `crafting_slots`. They keep their prefix and suffix slots. The Extra slot's `item_count` on `/v1/augment-slot-types` falls from 37 to 16.
