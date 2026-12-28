@@ -909,7 +909,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
             "SELECT i.name, i.id, t.label || ' at minimum level ' || i.minimum_level
              FROM item_augment_slots s JOIN items i ON i.id = s.item_id
              JOIN augment_slot_types t ON t.id = s.slot_id
-             WHERE i.item_type = 'Rune Arm' AND i.minimum_level <= 10
+             JOIN equipment_slots slot ON slot.id = i.slot_id
+             WHERE slot.name = 'Runearm' AND i.minimum_level <= 10
                AND t.family = 'crafting' AND t.variant = 'cannith rune arm extra'
              ORDER BY i.name, s.sort_order",
         ),
@@ -918,13 +919,14 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         "lamordia_sockets_fit_their_items",
         "Lamordia weapon slots fit weapons and shields, accessory slots fit armor, clothing and jewelry, and armor slots fit armor and rune arms",
         OffenderQuery::Sql(
-            "SELECT i.name, i.id, t.label || ' on ' || i.item_category || COALESCE(' (' || i.item_type || ')', '')
+            "SELECT i.name, i.id, t.label || ' on ' || i.item_category || ' (' || slot.name || ')'
              FROM item_augment_slots s JOIN items i ON i.id = s.item_id
              JOIN augment_slot_types t ON t.id = s.slot_id
+             JOIN equipment_slots slot ON slot.id = i.slot_id
              WHERE t.family = 'lamordia' AND CASE t.qualifier
                  WHEN 'weapon' THEN i.item_category IN ('Weapon', 'Shield')
                  WHEN 'accessory' THEN i.item_category IN ('Armor', 'Clothing', 'Jewelry')
-                 WHEN 'armor' THEN i.item_category = 'Armor' OR (i.item_category = 'Weapon' AND i.item_type = 'Rune Arm')
+                 WHEN 'armor' THEN i.item_category = 'Armor' OR (i.item_category = 'Weapon' AND slot.name = 'Runearm')
              END IS NOT TRUE
              ORDER BY i.name, s.sort_order",
         ),

@@ -531,14 +531,21 @@ fn rune_arm_extra_socket_check_uses_the_minimum_level() {
          WHERE i.slug='1-starter-heavy-steel-shield' AND t.slug='crafting-cannith-rune-arm-extra';",
     )
     .unwrap();
-    for (level, expected) in
-        [(Some(10), CheckStatus::Failed), (Some(11), CheckStatus::Passed), (None, CheckStatus::Passed)]
-    {
-        db.execute("UPDATE items SET minimum_level=?1 WHERE slug='acid-rune-arm'", [level]).unwrap();
+    for (level, item_type, expected) in [
+        (Some(10), Some("Rune Arm"), CheckStatus::Failed),
+        (Some(10), None, CheckStatus::Failed),
+        (Some(11), None, CheckStatus::Passed),
+        (None, Some("Rune Arm"), CheckStatus::Passed),
+    ] {
+        db.execute(
+            "UPDATE items SET minimum_level=?1, item_type=?2 WHERE slug='acid-rune-arm'",
+            rusqlite::params![level, item_type],
+        )
+        .unwrap();
         let report = integrity_report(&db, &fixture_options()).unwrap();
         let outcome =
             report.outcome("rune_arm_extra_slots_require_level_eleven").expect("rune arm check is registered");
-        assert_eq!(outcome.status, expected, "{level:?}: {:?}", outcome.offenders);
+        assert_eq!(outcome.status, expected, "{level:?} {item_type:?}: {:?}", outcome.offenders);
         if expected == CheckStatus::Failed {
             assert_eq!(outcome.offenders.len(), 1);
             assert_eq!(outcome.offenders[0].name, "Acid Rune Arm");
@@ -553,6 +560,7 @@ fn lamordia_socket_check_accepts_only_the_allowed_item_categories_and_rune_arms(
         scratch.path(),
         "INSERT INTO augment_slot_types(slug,label,family,variant,qualifier)
          VALUES('lamordia-dolorous-weapon','lamordia: dolorous (weapon)','lamordia','dolorous','weapon');
+         UPDATE items SET item_type=NULL WHERE slug='acid-rune-arm';
          UPDATE items SET item_category='Unknown' WHERE slug='echoes-of-night';",
     ))
     .unwrap();
