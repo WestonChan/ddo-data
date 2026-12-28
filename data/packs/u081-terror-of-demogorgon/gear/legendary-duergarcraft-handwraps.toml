@@ -32,9 +32,6 @@ name = "Banishing 117"
 [[effect]]
 name = "Improved Destruction"
 
-[[effect]]
-name = "Mythic Weapon Boost +2 or +4"
-
 [[socket]]
 slot = "orange"
 

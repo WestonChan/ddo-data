@@ -1,5 +1,21 @@
 # V9 data files served changes
 
+## 74 items no longer list random Mythic boosts (2026-12-27)
+
+A Mythic boost is a rare extra that rolls by gear slot. Only some drops have it. We removed three lines from the items and from `/v1/effects`.
+
+- **Mythic Weapon Boost +2 or +4** on 65 Duergarcraft weapons, including Legendary versions.
+- **Mythic Weapon Boost +2 or +4 and/or Mythic Shield Boost +2 or +4** on the three legacy tiers of Glass Cannon, Resplendence and both Garbage Can Lids (six items).
+- **Mythic Trinket Boost +1 or +3** on three trinkets, both versions of Pair of Mind Flayer Nickels and Legendary Gem of Many Facets. The Gem now has an empty `effects` list.
+
+All three effect addresses now return 404 (`not found`).
+
+- `/v1/effects/mythic-weapon-boost-2-or-4`
+- `/v1/effects/mythic-weapon-boost-2-or-4-and-or-mythic-shield-boost-2-or-4`
+- `/v1/effects/mythic-trinket-boost-1-or-3`
+
+On `/v1/items`, a `bonus` filter using any of the three names or slugs now returns 400 (`unknown bonus`). The schema and response shapes are unchanged.
+
 ## Every list finds a thing by what its card says (2026-12-27)
 
 This closes WestonChan/ddo-data#164 and WestonChan/ddo-data#200.
