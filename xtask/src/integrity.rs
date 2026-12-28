@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use ddo_etl::map::drop_location::prerequisite_spans;
+use ddo_etl::map::drop_location::{chest_label, prerequisite_spans};
 use ddo_etl::map::effect_map::EFFECT_MAP;
 use ddo_model::enums::{CostLineKind, ItemFact};
 use rusqlite::{Connection, OptionalExtension};
@@ -867,6 +867,12 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     )
     .showing_every_offender(),
     IntegrityCheck::hard(
+        "drop_chests_name_only_places",
+        "a quest or pack chest must be a complete place label of at most 80 characters",
+        OffenderQuery::Built(drop_chests_naming_more_than_a_place),
+    )
+    .showing_every_offender(),
+    IntegrityCheck::hard(
         "pack_wide_drops_repeat_quest_drops",
         "a pack-wide drop does not repeat the same owner's quest drop in that pack when chests match or either chest is unknown",
         OffenderQuery::Sql(
@@ -1571,6 +1577,32 @@ fn sources_from_prerequisite_clauses(db: &Connection, _options: &IntegrityOption
         let (id, name, segment, source_match) = row?;
         if source_match_is_only_in_prerequisite(&segment, &source_match) {
             offenders.push(Offender { name, id: Some(id), detail: format!("{source_match:?} inside {segment:?}") });
+        }
+    }
+    Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
+}
+
+fn drop_chests_naming_more_than_a_place(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    const MAXIMUM_CHEST_LENGTH: usize = 80;
+    const CONNECTING_WORDS: &[&str] = &["of", "to", "from", "in", "on", "at", "by", "for", "with", "and", "or", "the"];
+
+    let mut statement = db.prepare(
+        "SELECT s.id, COALESCE(i.name, a.name, s.kind || ' source'), COALESCE(q.name, p.name), s.chest
+         FROM sources s LEFT JOIN items i ON i.id = s.item_id LEFT JOIN augments a ON a.id = s.augment_id
+         LEFT JOIN quests q ON q.id = s.quest_id LEFT JOIN adventure_packs p ON p.id = s.pack_id
+         WHERE s.kind IN ('quest', 'adventure_pack') AND s.chest IS NOT NULL ORDER BY s.id",
+    )?;
+    let mut offenders = Vec::new();
+    let mut rows = statement.query([])?;
+    while let Some(row) = rows.next()? {
+        let chest: String = row.get(3)?;
+        let lowercase = chest.to_lowercase();
+        if chest.chars().count() > MAXIMUM_CHEST_LENGTH
+            || lowercase.split_whitespace().next_back().is_some_and(|word| CONNECTING_WORDS.contains(&word))
+            || chest_label(&chest).as_deref() != Some(&lowercase)
+        {
+            let source: String = row.get(2)?;
+            offenders.push(Offender { name: row.get(1)?, id: row.get(0)?, detail: format!("{source}: {chest}") });
         }
     }
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
@@ -3578,6 +3610,40 @@ mod weapon_ability_tests {
             plan.iter().any(|step| step.contains("group_concat(ORDER BY)")),
             "rejoin has no ordered aggregate: {plan:?}"
         );
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn one_query_checks_all_drop_chests() {
+    use rusqlite::trace::{TraceEvent, TraceEventCodes};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static STATEMENTS: AtomicUsize = AtomicUsize::new(0);
+    fn trace(event: TraceEvent<'_>) {
+        if matches!(event, TraceEvent::Stmt(_, _)) {
+            STATEMENTS.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+    let mut db = Connection::open_in_memory().unwrap();
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/ddo-etl/tests/fixtures/data");
+    ddo_etl::tree::build_from_data(&fixture, &mut db).unwrap();
+    let check = INTEGRITY_CHECKS.iter().find(|check| check.name == "drop_chests_name_only_places").unwrap();
+    for count in 1..=50 {
+        db.execute(
+            "INSERT INTO pack_drops (owner_kind, pack_id, owner_id, loot_type, chest)
+             SELECT 'item', p.id, i.id, 'chest', ?1 FROM adventure_packs p, items i
+             WHERE p.slug = 'fables-of-the-feywild' AND i.slug = 'celestial-emerald-ring'",
+            [format!("room {count} of")],
+        )
+        .unwrap();
+        if count == 1 || count == 50 {
+            db.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
+            STATEMENTS.store(0, Ordering::SeqCst);
+            let findings = findings_of(check, &db, &IntegrityOptions { allowed_empty_tables: Vec::new() }).unwrap();
+            db.trace_v2(TraceEventCodes::empty(), None);
+            assert_eq!(STATEMENTS.load(Ordering::SeqCst), 1);
+            assert_eq!(findings.offenders.unwrap().len(), count);
+        }
     }
 }
 

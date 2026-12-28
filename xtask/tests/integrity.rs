@@ -2251,6 +2251,60 @@ fn raid_chest_loot_reports_every_item_and_augment_drop_but_skips_rewards() {
 }
 
 #[test]
+fn drop_chests_report_every_non_place_for_quests_and_packs() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_with(scratch.path(), &probe_quest_insert(false))).unwrap();
+    let too_long = "é".repeat(81);
+    let invalid = [
+        "any chest or trade with Steps Obliss",
+        "Turn in 10 Adamantine Ore",
+        &too_long,
+        "the opening room of",
+        "side room next to",
+        "hallway leading from",
+    ];
+    let valid = ["end chest, the other chest", "green key room", "roof", &"é".repeat(80)];
+    for chest in valid.into_iter().map(Some).chain([None]).chain(invalid.map(Some)) {
+        assert_eq!(
+            db.execute(
+                "INSERT INTO quest_drops (owner_kind, quest_id, owner_id, loot_type, chest)
+             SELECT 'item', q.id, i.id, 'chest', ?1 FROM quests q, items i
+             WHERE q.slug = 'integrity-probe-quest' AND i.slug = 'celestial-emerald-ring'",
+                [chest],
+            )
+            .unwrap(),
+            1
+        );
+        assert_eq!(
+            db.execute(
+                "INSERT INTO pack_drops (owner_kind, pack_id, owner_id, loot_type, chest)
+             SELECT 'augment', p.id, a.id, 'chest', ?1 FROM adventure_packs p, augments a
+             WHERE p.slug = 'fables-of-the-feywild' AND a.slug = 'blinding-fear'",
+                [chest],
+            )
+            .unwrap(),
+            1
+        );
+    }
+
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    let outcome = report.outcome("drop_chests_name_only_places").expect("drop chest check");
+    assert_eq!(outcome.status, CheckStatus::Failed);
+    assert_eq!(outcome.offenders.len(), invalid.len() * 2, "{outcome}");
+    let printed = outcome.to_string();
+    for (owner, source) in
+        [("Celestial Emerald Ring", "Integrity Probe Quest"), ("Blinding Fear", "Fables of the Feywild")]
+    {
+        for chest in invalid {
+            assert!(
+                printed.lines().any(|line| line.contains(owner) && line.contains(source) && line.contains(chest)),
+                "{printed}"
+            );
+        }
+    }
+}
+
+#[test]
 fn a_warning_never_fails_the_command() {
     let work_dir = tempfile::tempdir().unwrap();
     let db_path = fixture_db_copy_with(
@@ -2960,8 +3014,12 @@ fn crafting_integrity_checks_reject_each_injected_violation() {
 }
 
 #[test]
-fn crafted_items_can_keep_pack_chests_with_a_turn_in_alternative() {
-    for chest in [None, Some("any chest, or turn in 20 Chunks of Ferrocrystal")] {
+fn crafted_items_keep_pack_chests_but_only_the_place_belongs_in_the_label() {
+    for (chest, failed_checks) in [
+        (None, vec![]),
+        (Some("any chest"), vec![]),
+        (Some("any chest, or turn in 20 Chunks of Ferrocrystal"), vec!["drop_chests_name_only_places"]),
+    ] {
         let scratch = tempfile::tempdir().unwrap();
         let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
         assert_eq!(
@@ -2975,7 +3033,7 @@ fn crafted_items_can_keep_pack_chests_with_a_turn_in_alternative() {
             1
         );
         let report = integrity_report(&db, &fixture_options()).unwrap();
-        assert!(report.failed_hard_check_names().is_empty(), "{chest:?}: {report}");
+        assert_eq!(report.failed_hard_check_names(), failed_checks, "{chest:?}: {report}");
     }
 }
 
@@ -3578,6 +3636,7 @@ fn injected_violations() -> Vec<InjectedViolation> {
         ),
         violation("raid_loot_only_on_raids", &probe_quest_source_insert(false, "raid", "NULL"), "Integrity Probe Quest"),
         violation("raid_quest_drops_are_not_chest_loot", &probe_quest_source_insert(true, "chest", "NULL"), "Integrity Probe Quest"),
+        violation("drop_chests_name_only_places", &probe_quest_source_insert(false, "chest", "'end chest, or trade with Steps Obliss'"), ""),
         violation("pack_wide_drops_repeat_quest_drops", PACK_QUEST_OVERLAP_SQL, ""),
         violation(
             "item_sockets_use_known_labels",
