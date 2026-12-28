@@ -8,6 +8,18 @@ material = "Gem"
 minimum_level = 1
 slot = "Runearm"
 
+[[citation]]
+field = "socket"
+url = "https://ddowiki.com/page/Craftable_Rune_Arm"
+read = "2026-12-28"
+note = '"For rune arms of ML10 or lower, you can apply a prefix shard and a suffix shard. For rune arms of ML11 or higher, you can apply prefix, suffix, and extra slot."'
+
+[[citation]]
+field = "socket"
+url = "https://ddowiki.com/page/Item:Thought_Spike_(starter)"
+read = "2026-12-28"
+note = '"Bug: This rune arm is craftable even though it is a starter item. Disjunction removes the starter tag." The level rule applies after disjunction.'
+
 [[clickie]]
 name = "Force Shot"
 clickie = "Force Shot"
@@ -45,9 +57,6 @@ slot = "crafting: cannith rune arm prefix"
 
 [[socket]]
 slot = "crafting: cannith rune arm suffix"
-
-[[socket]]
-slot = "crafting: cannith rune arm extra"
 
 [[source]]
 kind = "quest"

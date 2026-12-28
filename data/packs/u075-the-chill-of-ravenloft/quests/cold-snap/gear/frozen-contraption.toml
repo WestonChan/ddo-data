@@ -39,11 +39,45 @@ targets = [
     "Unknown",
 ]
 
-[[socket]]
-slot = "lamordia: melancholic (accessory)"
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "The in-game tooltip lists Melancholic (Weapon) and Dolorous (Weapon) before Melancholic (Armor) and Green."
+url = "https://images.ddowiki.com/Frozen_Contraption.png"
+read = "2026-12-28"
+qualifier = 'socket "lamordia: melancholic (accessory)"'
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "The in-game tooltip lists Melancholic (Weapon) and Dolorous (Weapon) before Melancholic (Armor) and Green."
+url = "https://images.ddowiki.com/Frozen_Contraption.png"
+read = "2026-12-28"
+qualifier = 'socket "lamordia: dolorous (accessory)"'
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "add"
+reason = "The in-game tooltip lists Melancholic (Weapon) and Dolorous (Weapon) before Melancholic (Armor) and Green."
+url = "https://images.ddowiki.com/Frozen_Contraption.png"
+read = "2026-12-28"
+qualifier = "lamordia: melancholic (weapon)"
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "add"
+reason = "The in-game tooltip lists Melancholic (Weapon) and Dolorous (Weapon) before Melancholic (Armor) and Green."
+url = "https://images.ddowiki.com/Frozen_Contraption.png"
+read = "2026-12-28"
+qualifier = "lamordia: dolorous (weapon)"
 
 [[socket]]
-slot = "lamordia: dolorous (accessory)"
+slot = "lamordia: melancholic (weapon)"
+
+[[socket]]
+slot = "lamordia: dolorous (weapon)"
 
 [[socket]]
 slot = "lamordia: melancholic (armor)"
