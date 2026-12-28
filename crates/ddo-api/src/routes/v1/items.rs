@@ -581,13 +581,14 @@ pub(super) fn augment_slot_types_vocabulary() -> VocabularySource {
     VocabularySource::new(
         "label",
         &["family", "label"],
-        "SELECT slot.id, slot.slug, slot.label, slot.family, slot.variant, slot.qualifier, slot.not_crafting_reason, kind.kind FROM augment_slot_types slot JOIN slot_type_kinds kind ON kind.slot_id = slot.id",
+        "SELECT id, slug, label, family, variant, qualifier, not_crafting_reason FROM augment_slot_types",
     )
     .with_counted_listing(
-        |vocabulary| format!("{vocabulary}.*, COALESCE(counted.item_count, 0) AS item_count"),
+        |vocabulary| format!("{vocabulary}.*, kind.kind, COALESCE(counted.item_count, 0) AS item_count"),
         |vocabulary| {
             format!(
-                "LEFT JOIN (
+                "JOIN slot_type_kinds kind ON kind.slot_id = {vocabulary}.id
+                LEFT JOIN (
                 SELECT s.slot_id, COUNT(DISTINCT s.item_id) AS item_count
                 FROM item_augment_slots s JOIN items i ON i.id = s.item_id
                 WHERE NOT i.is_legacy GROUP BY s.slot_id
