@@ -1,10 +1,15 @@
 # V9 data files served changes
 
-## Crafting slots on 22 rune arms match the game (2026-12-28)
+## Corrected crafting slots, imbues and materials on 24 rune arms (2026-12-28)
 
 In `/v1/items/{slug}`, 21 rune arms with a minimum level of 10 or lower, including both versions of Thought Spike, no longer list **Cannith Rune Arm Extra** in `crafting_slots`. They keep their prefix and suffix slots. The Extra slot's `item_count` on `/v1/augment-slot-types` falls from 37 to 16.
 
-**Frozen Contraption** now lists **Melancholic (Weapon)** and **Dolorous (Weapon)** in place of the two Accessory slots. Melancholic (Armor) and Green stay in place.
+Three rune arms from The Chill of Ravenloft now match their in-game tooltips.
+
+- **Frozen Contraption** and **Unbridled Power** now list **Melancholic (Weapon)** and **Dolorous (Weapon)** in place of the two Accessory slots. Frozen Contraption now lists **Cold II** and Unbridled Power lists **Electrical II**. Both used to list rank IV.
+- **Legendary Frozen Contraption** now lists **Melancholic (Armor)** in place of Miserable (Weapon) in its third slot. Both versions of Frozen Contraption have that Armor slot and now list **Gem** in place of Wood.
+
+The four imbues' item lists and the counts on `/v1/effects`, `/v1/item-materials` and `/v1/augment-slot-types` reflect these changes. The schema and response shapes are unchanged.
 
 ## Undead Guard on 20 Mournlode armors now matches the in-game tooltip (2026-12-28)
 
