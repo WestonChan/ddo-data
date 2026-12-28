@@ -9,6 +9,12 @@ material = "Leather"
 minimum_level = 18
 slot = "Waist"
 
+[[citation]]
+field = "effect"
+url = "https://images.ddowiki.com/Ann_Velsing%27s_Belt.png"
+read = "2026-12-28"
+note = "The in-game tooltip shows unranked Undead Guard (3 to 24 Good damage)."
+
 [[effect]]
 name = "Constitution"
 bonus_type = "Enhancement"
