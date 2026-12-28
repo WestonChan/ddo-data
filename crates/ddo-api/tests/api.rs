@@ -8595,6 +8595,64 @@ async fn item_pack_surfaces_follow_every_source_kind() {
 }
 
 #[tokio::test]
+async fn matching_filters_query_count_does_not_grow_with_values() {
+    use std::sync::Mutex;
+    static STATEMENTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+    fn statements() -> Vec<String> {
+        let mut statements = std::mem::take(&mut *STATEMENTS.lock().unwrap());
+        statements.sort_unstable();
+        statements
+    }
+
+    async fn measure(path: &Path) -> ([u64; 3], [Vec<String>; 2]) {
+        let state = AppState::open(path).unwrap();
+        state
+            .read_db(|db| {
+                db.trace_v2(
+                    TraceEventCodes::SQLITE_TRACE_STMT,
+                    Some(|event| {
+                        if let TraceEvent::Stmt(statement, _) = event {
+                            STATEMENTS.lock().unwrap().push(statement.sql().into_owned());
+                        }
+                    }),
+                );
+                Ok(())
+            })
+            .await
+            .unwrap();
+        let router = app(state);
+        let request = |q: &str| format!("/v1/matching-filters?list=/v1/items&q={q}");
+        STATEMENTS.lock().unwrap().clear();
+        let (status, _, empty) = get_from_router(&router, &request("zzzzzzzz")).await;
+        assert_eq!(status, StatusCode::OK, "{empty}");
+        assert_eq!(empty["matching_filters"], serde_json::json!([]));
+        let miss = statements();
+        let (status, _, body) = get_from_router(&router, &request("e")).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let hit = statements();
+        assert!(
+            !miss.is_empty() && miss.len() < hit.len(),
+            "no matches: {} statements, many matches: {}",
+            miss.len(),
+            hit.len()
+        );
+        let filters = body["matching_filters"].as_array().unwrap();
+        let sizes = ["set", "bonus", "quest"]
+            .map(|key| filters.iter().find(|filter| filter["parameter"] == key).unwrap()["count"].as_u64().unwrap());
+        (sizes, [miss, hit])
+    }
+
+    let (small, before) = measure(fixture_db_path()).await;
+    let (large, after) = measure(authored_db_path()).await;
+    assert!(small.iter().zip(&large).all(|(a, b)| a < b), "{small:?} {large:?}");
+    for (fixture, authored) in before.iter().zip(&after) {
+        assert_eq!(fixture.len(), authored.len());
+        assert_eq!(fixture, authored);
+    }
+}
+
+#[tokio::test]
 async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
     static QUERY_COUNT: AtomicUsize = AtomicUsize::new(0);
     static PACK_QUERY_COUNT: AtomicUsize = AtomicUsize::new(0);

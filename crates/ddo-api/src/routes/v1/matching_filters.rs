@@ -132,3 +132,37 @@ fn first_filter_value(
     };
     Ok(FirstFilterValue { value: row.value.clone(), name: row.name.clone(), matching_names })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::query_plans::ServedFixture;
+    use crate::request_paths::{example_request_path, json_response};
+
+    #[tokio::test]
+    async fn every_filter_accepts_every_value_its_menu_offers() {
+        for data in ["../ddo-etl/tests/fixtures/data", "../../data"] {
+            let fixture = ServedFixture::from_data(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(data));
+            let router = fixture.router();
+            let document = json_response(&router, "/v1/openapi.json").await.unwrap();
+            assert!(!FILTERS.is_empty());
+            for (list, filters) in FILTERS.iter() {
+                let path = example_request_path(&router, list).await.unwrap();
+                let parameters = document["paths"][list]["get"]["parameters"].as_array().unwrap();
+                for filter in filters {
+                    let key = filter.parameter.as_str();
+                    let parameter = parameters.iter().find(|parameter| parameter["name"] == key).unwrap();
+                    let batch_size = parameter["schema"]["maxItems"].as_u64().unwrap_or(1) as usize;
+                    let values = filter.menu.menu_values(&fixture.db).unwrap();
+                    for batch in values.chunks(batch_size) {
+                        let pairs = batch.iter().map(|row| (key, row.value.as_str())).collect::<Vec<_>>();
+                        let query = serde_urlencoded::to_string(pairs).unwrap();
+                        json_response(&router, &format!("{path}?limit=1&{query}"))
+                            .await
+                            .unwrap_or_else(|error| panic!("{list}?{key}: {error}"));
+                    }
+                }
+            }
+        }
+    }
+}
