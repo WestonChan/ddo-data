@@ -1,4 +1,5 @@
 use super::vocabularies::VocabularySource;
+use super::ValueVocabulary;
 use crate::db::RowSearch;
 use crate::db::{
     effects_via_with_link_order, json_row, json_rows, notes_for_owners, paged_query, paged_table_json, ListPage,
@@ -95,6 +96,7 @@ impl EffectFilters {
 
 pub(super) fn effect_slugs_vocabulary() -> VocabularySource {
     VocabularySource::new("slug", &["slug"], "SELECT slug FROM effects")
+        .without_menu()
         .served_by("/v1/effects", "effects")
         .for_entities(ddo_model::enums::EntityKind::Effect)
 }
@@ -111,6 +113,12 @@ const EFFECT_VOCABULARY_SQL: &str = "
            c.item_count, c.augment_count, c.set_count
       FROM effects e JOIN effect_vocabulary_counts c ON c.id = e.id
        AND c.kind = CASE WHEN e.is_stat = 1 THEN 'stat' WHEN e.is_group = 1 THEN 'group' ELSE 'effect' END";
+
+pub(super) fn effect_names_vocabulary() -> VocabularySource {
+    VocabularySource::new("name", &["name", "kind"], EFFECT_VOCABULARY_SQL)
+        .searched_by_card(ddo_model::enums::SearchedKind::Effect)
+        .served_by("/v1/effects", "effects")
+}
 
 const EFFECT_TYPES_SQL: &str = "
     SELECT v.kind, v.id, bt.name, v.item_count
@@ -164,13 +172,13 @@ async fn effects(
             if let Some(kind) = &filters.kind {
                 where_clause.add_bound_condition("kind = ?", kind.clone());
             }
-            let search = where_clause.add_effect_search(db, &query.q, "listed.id")?;
+            let search = where_clause.add_effect_search(db, &query.q, ValueVocabulary::EffectNames.search())?;
             let mut page = paged_query(
                 db,
                 &format!("listed.*, {} AS matched_alias", search.matched_alias_sql),
                 &format!("({EFFECT_VOCABULARY_SQL}) listed"),
                 &query,
-                &search.order.then("listed.name, listed.kind"),
+                &search.order.then(ValueVocabulary::EffectNames.default_order()),
                 EFFECTS_SORT_FIELDS,
                 &where_clause,
             )?;

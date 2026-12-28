@@ -1,5 +1,6 @@
 use super::quest_series::{quest_chains_including, sagas_including};
 use super::vocabularies::VocabularySource;
+use super::ValueVocabulary;
 use crate::db::paged_rows;
 use crate::db::RowSearch;
 use crate::db::{convert_to_booleans, grouped_rows, json_row, json_rows, paged_table_json, TableListSource};
@@ -34,7 +35,8 @@ const QUEST_FLAG_COLUMNS: &[&str] = &["is_raid", "is_challenge", "is_free_to_pla
 const ADVENTURE_PACKS_SELECT: &str = "SELECT id, name, is_free_to_play, [update], released FROM adventure_packs";
 
 pub(super) fn adventure_packs_vocabulary() -> VocabularySource {
-    VocabularySource::new("name", &["name"], "SELECT name FROM adventure_packs")
+    VocabularySource::new("name", &["name"], "SELECT id,name FROM adventure_packs")
+        .searched_by_card(SearchedKind::AdventurePack)
         .served_by("/v1/adventure-packs", "adventure_packs")
 }
 
@@ -68,8 +70,8 @@ async fn adventure_packs(State(state): State<AppState>, ApiQuery(query, _): ApiQ
         TableListSource {
             select_sql: ADVENTURE_PACKS_SELECT,
             rows_key: "adventure_packs",
-            search: RowSearch::Card(SearchedKind::AdventurePack, "listed.id"),
-            default_order: "listed.name",
+            search: ValueVocabulary::AdventurePacks.search(),
+            default_order: ValueVocabulary::AdventurePacks.default_order(),
             sortable_fields: ADVENTURE_PACKS_SORT_FIELDS,
             flag_columns: &["is_free_to_play"],
         },
@@ -152,7 +154,8 @@ async fn patrons(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
 }
 
 pub(super) fn quests_vocabulary() -> VocabularySource {
-    VocabularySource::new("slug", &["name"], "SELECT name, slug FROM quests")
+    VocabularySource::new("slug", &["name"], "SELECT id,name,slug,is_raid FROM quests")
+        .searched_by_card(SearchedKind::Quest)
         .served_by("/v1/quests", "quests")
         .for_entities(ddo_model::enums::EntityKind::Quest)
 }
@@ -199,8 +202,8 @@ async fn quests(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> 
                 db,
                 select_sql,
                 &query,
-                RowSearch::Card(SearchedKind::Quest, "listed.id"),
-                "listed.name",
+                ValueVocabulary::Quests.search(),
+                ValueVocabulary::Quests.default_order(),
                 QUESTS_SORT_FIELDS,
             )?;
             for row in &mut page.rows {

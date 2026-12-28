@@ -97,10 +97,10 @@ declare_match_filters! {
         attack_ability => WeaponAbilities, "Repeat exact names from /v1/weapon-abilities to match a weapon's attack abilities; omitted applies no filter.",
         damage_ability => WeaponAbilities, "Repeat exact names from /v1/weapon-abilities to match a weapon's damage abilities; omitted applies no filter.",
         material => ItemMaterials, "Repeat names from /v1/item-materials to match any material; omitted applies no filter.",
-        socket => AugmentSlotTypes, "Repeat case-insensitive labels from /v1/augment-slot-types to match item sockets; omitted applies no filter.",
+        socket => AugmentSlotTypes, "Repeat case-insensitive labels from /v1/augment-slot-types to match item sockets; omitted applies no filter."; menu = ItemSocketMenu,
         crafting_system => ItemCraftingSystems, "Repeat current or redirected slugs or numeric ids from /v1/crafting-systems?has_items=true to match items made or upgraded; omitted applies no filter.",
         pack => AdventurePacks, "Repeat names from /v1/adventure-packs reached through item sources; omitted applies no filter.",
-        quest => Quests, "Repeat current or redirected slugs or numeric ids from /v1/quests to match their item drops; omitted applies no filter.",
+        quest => Quests, "Repeat current or redirected slugs or numeric ids from /v1/quests to match their item drops; omitted applies no filter."; menu = RaidQuests,
         quest_chain => QuestChains, "Repeat current or redirected slugs or numeric ids from /v1/quest-chains to match end rewards; omitted applies no filter.",
         saga => Sagas, "Repeat current or redirected slugs or numeric ids from /v1/sagas to match end rewards; omitted applies no filter.",
         view => RecordViews, "Use `summary` (default) for compact rows or `full` for detail records; full pages cap at 50 rows."; example = "full",
@@ -117,10 +117,11 @@ pub(super) fn item_slugs_vocabulary() -> VocabularySource {
     VocabularySource::new("slug", &["slug"], "SELECT slug FROM items")
         .for_entities(ddo_model::enums::EntityKind::Item)
         .without_accepted_values()
+        .without_menu()
 }
 
 pub(super) fn record_views_vocabulary() -> VocabularySource {
-    VocabularySource::of_names(["summary", "full"])
+    VocabularySource::of_names(["summary", "full"]).without_menu()
 }
 
 const MEMBER_SET_ORDER: &str = "(s.name <> i.set_bonus), s.name";
@@ -345,7 +346,8 @@ async fn item_detail(State(state): State<AppState>, EntityPath(id): EntityPath) 
 }
 
 pub(super) fn equipment_slots_vocabulary() -> VocabularySource {
-    VocabularySource::new("name", &["name"], "SELECT name FROM equipment_slots")
+    VocabularySource::new("name", &["name"], "SELECT name,sort_order FROM equipment_slots")
+        .listed_by(&["sort_order"])
         .served_by("/v1/equipment-slots", "equipment_slots")
 }
 
@@ -378,8 +380,8 @@ async fn equipment_slots(State(state): State<AppState>, ApiQuery(query, _): ApiQ
         TableListSource {
             select_sql: "SELECT id, name, sort_order, category FROM equipment_slots",
             rows_key: "equipment_slots",
-            search: RowSearch::Name("listed.name"),
-            default_order: "listed.sort_order",
+            search: ValueVocabulary::EquipmentSlots.search(),
+            default_order: ValueVocabulary::EquipmentSlots.default_order(),
             sortable_fields: EQUIPMENT_SLOTS_SORT_FIELDS,
             flag_columns: &[],
         },
@@ -487,7 +489,7 @@ async fn weapon_abilities(
         TableListSource {
             select_sql: ValueVocabulary::WeaponAbilities.select_sql(),
             rows_key: "weapon_abilities",
-            search: RowSearch::Name("listed.name"),
+            search: ValueVocabulary::WeaponAbilities.search(),
             default_order: ValueVocabulary::WeaponAbilities.default_order(),
             sortable_fields: WEAPON_ABILITIES_SORT_FIELDS,
             flag_columns: &[],
@@ -533,7 +535,7 @@ async fn item_materials(State(state): State<AppState>, ApiQuery(query, _): ApiQu
         TableListSource {
             select_sql: ValueVocabulary::ItemMaterials.select_sql(),
             rows_key: "item_materials",
-            search: RowSearch::Name("listed.name"),
+            search: ValueVocabulary::ItemMaterials.search(),
             default_order: ValueVocabulary::ItemMaterials.default_order(),
             sortable_fields: ITEM_MATERIALS_SORT_FIELDS,
             flag_columns: &[],
@@ -579,13 +581,14 @@ pub(super) fn augment_slot_types_vocabulary() -> VocabularySource {
     VocabularySource::new(
         "label",
         &["family", "label"],
-        "SELECT slot.id, slot.slug, slot.label, slot.family, slot.variant, slot.qualifier, slot.not_crafting_reason, kind.kind FROM augment_slot_types slot JOIN slot_type_kinds kind ON kind.slot_id = slot.id",
+        "SELECT id, slug, label, family, variant, qualifier, not_crafting_reason FROM augment_slot_types",
     )
     .with_counted_listing(
-        |vocabulary| format!("{vocabulary}.*, COALESCE(counted.item_count, 0) AS item_count"),
+        |vocabulary| format!("{vocabulary}.*, kind.kind, COALESCE(counted.item_count, 0) AS item_count"),
         |vocabulary| {
             format!(
-                "LEFT JOIN (
+                "JOIN slot_type_kinds kind ON kind.slot_id = {vocabulary}.id
+                LEFT JOIN (
                 SELECT s.slot_id, COUNT(DISTINCT s.item_id) AS item_count
                 FROM item_augment_slots s JOIN items i ON i.id = s.item_id
                 WHERE NOT i.is_legacy GROUP BY s.slot_id
@@ -609,6 +612,7 @@ declare_query_parameters! {
 
 pub(super) fn augment_slot_families_vocabulary() -> VocabularySource {
     VocabularySource::new("family", &["family"], "SELECT DISTINCT family FROM augment_slot_types")
+        .distinct_column()
         .served_by("/v1/augment-slot-types", "augment_slot_types")
 }
 
@@ -659,7 +663,7 @@ async fn augment_slot_types(
                 db,
                 ValueVocabulary::AugmentSlotTypes.select_sql(),
                 &query,
-                RowSearch::Name("listed.label"),
+                ValueVocabulary::AugmentSlotTypes.search(),
                 ValueVocabulary::AugmentSlotTypes.default_order(),
                 AUGMENT_SLOT_TYPES_SORT_FIELDS,
                 where_clause,
