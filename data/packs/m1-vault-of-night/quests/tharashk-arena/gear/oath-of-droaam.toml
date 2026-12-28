@@ -33,7 +33,6 @@ name = "Vorpal"
 name = "Adamantine"
 
 [[source]]
-chest = "special quest only temporary weapon"
 kind = "quest"
 loot_type = "chest"
 name = "Tharashk Arena"

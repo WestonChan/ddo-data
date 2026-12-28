@@ -24,7 +24,7 @@ slot = "crafting: random effect 1"
 slot = "crafting: random effect 2"
 
 [[source]]
-chest = "any chest or trade with lorani thallam"
+chest = "any chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Eveningstar Challenge Pack"

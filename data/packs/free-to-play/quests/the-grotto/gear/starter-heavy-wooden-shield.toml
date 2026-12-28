@@ -20,7 +20,7 @@ shield_bonus = 2
 bypass = "Bludgeon"
 
 [[source]]
-chest = "sahuagin high priestess 's chest, druids"
+chest = "sahuagin high priestess 's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Grotto"

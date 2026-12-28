@@ -20,7 +20,7 @@ name = "Masterwork Armor"
 bonus_type = "Equipment"
 
 [[source]]
-chest = "sahuagin high priestess 's chest, non-warforged barbarians, bards, rangers, and rogues"
+chest = "sahuagin high priestess 's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Grotto"

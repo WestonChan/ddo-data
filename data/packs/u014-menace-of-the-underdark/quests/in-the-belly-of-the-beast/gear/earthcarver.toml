@@ -49,7 +49,6 @@ bonus_type = "Enhancement"
 value = 20
 
 [[source]]
-chest = "special quest only temporary weapon"
 kind = "quest"
 loot_type = "chest"
 name = "In the Belly of the Beast"

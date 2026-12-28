@@ -37,7 +37,6 @@ name = "Magical Beast Bane"
 name = "Acidic Reaping"
 
 [[source]]
-chest = "special quest only temporary weapon"
 kind = "quest"
 loot_type = "chest"
 name = "In the Belly of the Beast"

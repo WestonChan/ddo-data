@@ -26,7 +26,6 @@ slot = "blue"
 slot = "colorless"
 
 [[source]]
-chest = "turn in 9 adamantine ore"
 kind = "quest"
 loot_type = "chest"
 name = "A Relic of a Sovereign Past"

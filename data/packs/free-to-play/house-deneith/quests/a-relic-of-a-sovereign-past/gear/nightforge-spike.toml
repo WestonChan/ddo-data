@@ -30,7 +30,6 @@ name = "Returning"
 slot = "red"
 
 [[source]]
-chest = "turn in 10 adamantine ore"
 kind = "quest"
 loot_type = "chest"
 name = "A Relic of a Sovereign Past"

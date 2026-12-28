@@ -57,7 +57,7 @@ slot = "blue"
 slot = "colorless"
 
 [[source]]
-chest = "end chest, or legendary version of epic diabolist's robe"
+chest = "end chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Chronoscope (Legendary)"

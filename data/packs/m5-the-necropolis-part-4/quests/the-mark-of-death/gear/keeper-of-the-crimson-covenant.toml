@@ -46,7 +46,6 @@ slot = "red"
 slot = "orange"
 
 [[source]]
-chest = "upgraded form of dull dagger"
 kind = "quest"
 loot_type = "raid"
 name = "The Mark of Death"

@@ -19,7 +19,7 @@ armor_type = "Light"
 max_dex_bonus = 6
 
 [[source]]
-chest = "sahuagin high priestess 's chest, non-warforged druids"
+chest = "sahuagin high priestess 's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Grotto"

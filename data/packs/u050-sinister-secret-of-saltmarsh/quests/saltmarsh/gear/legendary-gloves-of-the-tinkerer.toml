@@ -67,7 +67,7 @@ kind = "crafting_system"
 name = "Legendary Crafting"
 
 [[source]]
-chest = "rare encounter chests, or legendary version of epic gloves of the tinkerer"
+chest = "rare encounter chests"
 kind = "quest"
 loot_type = "chest"
 name = "Saltmarsh"

@@ -25,7 +25,6 @@ kind = "event"
 name = "The Night Revels"
 
 [[source]]
-chest = "the lich, hayweird foundry, or getting ahead in lordsmarch palace"
 kind = "quest"
 loot_type = "chest"
 name = "The Snitch"

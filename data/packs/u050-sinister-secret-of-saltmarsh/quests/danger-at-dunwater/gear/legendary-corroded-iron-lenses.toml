@@ -44,7 +44,7 @@ kind = "crafting_system"
 name = "Legendary Crafting"
 
 [[source]]
-chest = "end chest, or legendary version of epic corroded iron lenses"
+chest = "end chest"
 kind = "quest"
 loot_type = "chest"
 name = "Danger at Dunwater"

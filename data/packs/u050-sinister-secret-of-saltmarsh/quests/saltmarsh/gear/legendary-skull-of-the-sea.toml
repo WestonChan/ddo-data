@@ -53,7 +53,7 @@ kind = "crafting_system"
 name = "Legendary Crafting"
 
 [[source]]
-chest = "rare encounter chests, or legendary version of epic skull of the sea"
+chest = "rare encounter chests"
 kind = "quest"
 loot_type = "chest"
 name = "Saltmarsh"

@@ -57,7 +57,7 @@ kind = "crafting_system"
 name = "Legendary Crafting"
 
 [[source]]
-chest = "end chest, or legendary version of epic smash 'n grabber"
+chest = "end chest"
 kind = "quest"
 loot_type = "chest"
 name = "What Sleeps Below"

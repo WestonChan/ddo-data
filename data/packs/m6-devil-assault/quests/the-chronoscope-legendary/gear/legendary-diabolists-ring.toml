@@ -49,7 +49,7 @@ kind = "crafting_system"
 name = "Legendary Crafting"
 
 [[source]]
-chest = "end chest, or legendary version of epic diabolist's ring"
+chest = "end chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Chronoscope (Legendary)"
