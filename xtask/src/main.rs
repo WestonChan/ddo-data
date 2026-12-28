@@ -483,6 +483,7 @@ fn deny_contract_or_scale_regressions(passed_tests: &PassedTests, unaffected_cra
             &["--test", "vocabulary_filters"][..],
             "every_vocabulary_filter_rejects_an_unknown_value_naming_its_accepted_values",
         ),
+        ("ddo-api", &["--lib"][..], "routes::v1::matching_filters::tests::every_filter_accepts_every_value_its_menu_offers"),
         ("ddo-api", &["--test", "vocabulary_filters"][..], "every_string_filter_on_a_list_declares_its_menu"),
         ("ddo-api", &["--test", "api"][..], "effect_name_flags_cover_filters_and_exempt_declared_match_controls"),
         ("ddo-api", &["--test", "api"][..], "every_declared_effect_name_parameter_resolves_aliases"),
