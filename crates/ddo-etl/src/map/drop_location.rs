@@ -207,7 +207,7 @@ pub fn chest_label(text_after_quest_name: &str) -> Option<String> {
         label.rsplit(|character: char| !character.is_alphanumeric()).find(|word| CHEST_WORDS.contains(word));
     if let Some(word) = last_chest {
         let word_end = label.substr_range(word)?.end;
-        let (remaining_length, _) = next_clause_separator(&label[word_end..], ", ");
+        let (remaining_length, _) = next_clause_separator(&label[word_end..], CHEST_CLAUSE_SEPARATORS);
         return Some(label[..word_end + remaining_length].to_string());
     }
     if label.is_empty()
@@ -218,9 +218,10 @@ pub fn chest_label(text_after_quest_name: &str) -> Option<String> {
     Some(label.to_string())
 }
 
-fn next_clause_separator(text: &str, comma_separator: &'static str) -> (usize, &'static str) {
-    [comma_separator, " and ", " or ", ". "]
-        .into_iter()
+fn next_clause_separator(text: &str, separators: &[&'static str]) -> (usize, &'static str) {
+    separators
+        .iter()
+        .copied()
         .filter_map(|separator| text.find(separator).map(|start| (start, separator)))
         .min_by_key(|(start, _)| *start)
         .unwrap_or((text.len(), ""))
@@ -231,7 +232,7 @@ fn label_without_reward_clauses(label: &str) -> String {
     let mut separator_before_clause = "";
     let mut text_left = label;
     loop {
-        let (end, separator_after_clause) = next_clause_separator(text_left, ",");
+        let (end, separator_after_clause) = next_clause_separator(text_left, REWARD_CLAUSE_SEPARATORS);
         let clause = &text_left[..end];
         if !names_reward(clause) {
             if !kept_label.is_empty() {
@@ -251,6 +252,8 @@ fn names_reward(clause: &str) -> bool {
     clause.split(|character: char| !character.is_alphanumeric()).any(|word| REWARD_WORDS.contains(&word))
 }
 
+const CHEST_CLAUSE_SEPARATORS: &[&str] = &[", ", " or ", ". "];
+const REWARD_CLAUSE_SEPARATORS: &[&str] = &[",", " and ", " or ", ". "];
 const NON_PLACE_PREFIXES: [&str; 3] = ["turn in", "upgraded form of", "special quest only"];
 const CHEST_WORDS: [&str; 2] = [CHEST_MARKER, "chests"];
 const REWARD_WORDS: [&str; 2] = ["reward", "rewards"];
