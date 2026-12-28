@@ -25,6 +25,7 @@ const fn sample(example_name: &'static str, path: &'static str) -> ExampleReques
 
 pub const EXAMPLE_REQUESTS: &[ExampleRequest<'static>] = &[
     sample("version", "/v1/version"),
+    sample("matching-filters", "/v1/matching-filters?list=/v1/items&q=ring%20wisdom"),
     sample("bonus-types", "/v1/bonus-types"),
     sample("effects", "/v1/effects?q=absorption"),
     sample("effects_full", "/v1/effects?slug=legendary-dust&slug=legendary-radiance&view=full&items_limit=0&augments_limit=0&set_tiers_limit=0"),
@@ -82,6 +83,17 @@ pub const EXAMPLE_REQUESTS: &[ExampleRequest<'static>] = &[
     sample("spells_slug", "/v1/spells/fireball"),
     sample("clickies", "/v1/clickies"),
 ];
+
+pub(crate) fn page_or_example(path: &str, route: &Value, limit: usize, offset: usize) -> Result<String> {
+    if route["get"]["parameters"].as_array().into_iter().flatten().any(|p| p["name"] == "limit") {
+        return Ok(format!("{path}?limit={limit}&offset={offset}"));
+    }
+    let sample = EXAMPLE_REQUESTS
+        .iter()
+        .find(|sample| sample.path.split('?').next() == Some(path))
+        .with_context(|| format!("missing sample for {path}"))?;
+    Ok(sample.path.to_owned())
+}
 
 #[derive(Debug)]
 pub struct WrittenExample {

@@ -18,7 +18,11 @@ impl SearchTexts {
     }
 
     pub(crate) fn card(&self, kind: SearchedKind, id: i64) -> Option<SearchableText<'_>> {
-        SearchableText::from_stored(&self.buffer[self.offsets.get(&(kind, id))?.clone()])
+        SearchableText::from_stored(self.stored(kind, id)?)
+    }
+
+    pub(crate) fn stored(&self, kind: SearchedKind, id: i64) -> Option<&str> {
+        Some(&self.buffer[self.offsets.get(&(kind, id))?.clone()])
     }
 }
 

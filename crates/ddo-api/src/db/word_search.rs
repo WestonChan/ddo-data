@@ -1,13 +1,13 @@
 use super::WhereClause;
 use crate::error::ApiError;
 use crate::routes::v1::items::RelatedMatches;
-use crate::word_groups::{HeldWords, SearchTexts};
+use crate::word_groups::{HeldWords, SearchTexts, WordGroup};
 use ddo_model::effect_names::addressable_effect_names;
 use ddo_model::enums::SearchedKind;
 use ddo_model::search_words::{MatchRank, SearchableText, TypedSearch};
 use rusqlite::Connection;
 use serde::{Deserialize, Deserializer, Serialize};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 #[derive(Default)]
 pub(crate) struct SearchText {
@@ -65,7 +65,93 @@ struct TextMatches<R> {
     related: RelatedMatches,
 }
 
+fn scan_texts(
+    db: &Connection,
+    kinds: impl Iterator<Item = SearchedKind> + Clone,
+    mut visit: impl FnMut(SearchedKind, i64, &str) -> Result<(), ApiError>,
+) -> Result<(), ApiError> {
+    let requested = kinds.clone().map(|kind| format!("('{}')", kind.table_name())).collect::<Vec<_>>().join(",");
+    let mut statement = db.prepare_cached(&format!(
+        "SELECT owner_kind,owner_id,text
+             FROM (VALUES {requested}) AS requested CROSS JOIN search_texts
+             WHERE owner_kind = requested.column1"
+    ))?;
+    let mut rows = statement.query([])?;
+    while let Some(row) = rows.next()? {
+        let owner = row.get_ref(0)?.as_str().map_err(anyhow::Error::from)?;
+        let id: i64 = row.get(1)?;
+        let stored = row.get_ref(2)?.as_str().map_err(anyhow::Error::from)?;
+        let kind = kinds
+            .clone()
+            .find(|kind| kind.table_name() == owner)
+            .ok_or_else(|| anyhow::anyhow!("unknown search owner {owner}"))?;
+        visit(kind, id, stored)?;
+    }
+    Ok(())
+}
+
+pub(crate) struct MenuSearch<'a> {
+    typed: &'a TypedSearch,
+    texts: SearchTexts,
+    matching_kinds: BTreeSet<SearchedKind>,
+}
+
+impl MenuSearch<'_> {
+    pub(crate) fn words(&self) -> &[String] {
+        self.typed.distinct_words()
+    }
+
+    pub(crate) fn has_matching_card(&self, kind: SearchedKind) -> bool {
+        self.matching_kinds.contains(&kind)
+    }
+
+    pub(crate) fn word_group<'a>(
+        &self,
+        rows: impl Iterator<Item = (Option<(SearchedKind, i64)>, &'a str)>,
+    ) -> anyhow::Result<Option<WordGroup>> {
+        let mut candidates = Vec::new();
+        for (owner, name) in rows {
+            let stored = match owner {
+                Some((kind, id)) => std::borrow::Cow::Borrowed(
+                    self.texts.stored(kind, id).ok_or_else(|| anyhow::anyhow!("missing {kind:?} text {id}"))?,
+                ),
+                None => std::borrow::Cow::Owned(SearchableText::of_name(name).as_stored()),
+            };
+            let held = HeldWords { given: self.typed.given_word_bits(&stored), card: self.typed.word_bits(&stored) };
+            candidates.push((held, stored));
+        }
+        Ok(WordGroup::select(
+            self.words(),
+            0,
+            false,
+            candidates
+                .iter()
+                .map(|(held, text)| (*held, || SearchableText::from_stored(text).expect("stored menu text"), ())),
+        ))
+    }
+}
+
 impl SearchText {
+    pub(crate) fn menu_search(
+        &self,
+        db: &Connection,
+        kinds: &BTreeSet<SearchedKind>,
+    ) -> Result<Option<MenuSearch<'_>>, ApiError> {
+        let Some(typed) = &self.typed else { return Ok(None) };
+        let mut texts = SearchTexts::default();
+        let mut matching_kinds = BTreeSet::new();
+        if !kinds.is_empty() {
+            scan_texts(db, kinds.iter().copied(), |kind, id, stored| {
+                if !matching_kinds.contains(&kind) && typed.given_word_bits(stored) != 0 {
+                    matching_kinds.insert(kind);
+                }
+                texts.retain(kind, id, stored);
+                Ok(())
+            })?;
+        }
+        Ok(Some(MenuSearch { typed, texts, matching_kinds }))
+    }
+
     fn read_matches<R: Ord>(
         &self,
         db: &Connection,
@@ -82,21 +168,7 @@ impl SearchText {
         };
         let all_words = u32::MAX >> (u32::BITS as usize - typed.distinct_words().len());
         let kinds = std::iter::once(primary).chain(related.iter().copied());
-        let requested = kinds.clone().map(|kind| format!("('{}')", kind.table_name())).collect::<Vec<_>>().join(",");
-        let mut statement = db.prepare_cached(&format!(
-            "SELECT owner_kind,owner_id,text
-             FROM (VALUES {requested}) AS requested CROSS JOIN search_texts
-             WHERE owner_kind = requested.column1"
-        ))?;
-        let mut rows = statement.query([])?;
-        while let Some(row) = rows.next()? {
-            let owner = row.get_ref(0)?.as_str().map_err(anyhow::Error::from)?;
-            let id: i64 = row.get(1)?;
-            let stored = row.get_ref(2)?.as_str().map_err(anyhow::Error::from)?;
-            let kind = kinds
-                .clone()
-                .find(|kind| kind.table_name() == owner)
-                .ok_or_else(|| anyhow::anyhow!("unknown search owner {owner}"))?;
+        scan_texts(db, kinds, |kind, id, stored| {
             #[cfg(test)]
             {
                 let (own, other) = self.scanned.get();
@@ -117,7 +189,7 @@ impl SearchText {
                         matches.related.choices.insert((kind, id), HeldWords { given, card });
                     }
                 }
-                continue;
+                return Ok(());
             }
             let missing = all_words & !typed.word_bits(stored);
             if kind == SearchedKind::Item && missing != all_words {
@@ -126,12 +198,13 @@ impl SearchText {
             if missing == 0 {
                 let rank = SearchableText::from_stored(stored)
                     .and_then(|card| typed.rank(&card))
-                    .ok_or_else(|| anyhow::anyhow!("invalid search text for {owner} {id}"))?;
+                    .ok_or_else(|| anyhow::anyhow!("invalid search text for {kind:?} {id}"))?;
                 matches.ranked.entry(order(typed, stored, rank)).or_default().push(id);
             } else if !related.is_empty() {
                 matches.missing.insert(id, missing);
             }
-        }
+            Ok(())
+        })?;
         Ok(Some(matches))
     }
 }

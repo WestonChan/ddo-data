@@ -221,11 +221,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
         checked_routes += 1;
         let mut offset = 0;
         loop {
-            let request_path = if path == "/v1/version" {
-                path.to_string()
-            } else {
-                format!("{path}?limit={PAGE_SIZE}&offset={offset}")
-            };
+            let request_path = crate::response_examples::page_or_example(path, route, PAGE_SIZE, offset)?;
             let response = runtime.block_on(json_response(&router, &request_path))?;
             if let Err(error) = response_matches_schema(&response, schema, schemas, path)
                 .and_then(|()| response_has_reference_slugs(&response, path))
