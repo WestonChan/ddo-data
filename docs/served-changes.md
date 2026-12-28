@@ -1,5 +1,13 @@
 # V9 data files served changes
 
+## Find matching filter values while typing (2026-12-28)
+
+`GET /v1/matching-filters?list=/v1/items&q=ring%20wisdom` returns the distinct words and the matching filters. Each filter gives the words it answers, how many values match and the first value with its display name and any names explaining the match. Picking Ring answers `ring` and leaves `wisdom`. Omit `list` for all lists with menus.
+
+The new `x-filter-menu` parameter extension names the menu vocabulary and any restrictions on its rows. When a route lists those values it also names the route, array, value and label keys. On items the quest menu shows raids and the socket menu shows standard, dino, lamordia and upgrade sockets. Accepted filter values are unchanged.
+
+The OpenAPI document fingerprint changes. The database schema version stays at 55.
+
 ## Undead Guard on 20 Mournlode armors now matches the in-game tooltip (2026-12-28)
 
 The base Breastplate, Chain, Docent and Fullplate now list **Undead Guard +2** (2d8 Good damage) at levels 4 and 8, **+3** (3d8) at level 12 and **+4** (4d8) at level 16 and on the Epic versions. All 20 used to list unranked Undead Guard (3d8).
