@@ -4970,6 +4970,49 @@ fn skill_ability_item_links_the_group_without_a_wrapper() {
 }
 
 #[test]
+fn xml_omits_the_cannith_extra_slot_only_on_rune_arms_up_to_level_ten() {
+    for (weapon, minimum_level, keeps_extra) in [
+        ("Rune Arm", Some(10), false),
+        ("RuneArm", Some(5), false),
+        ("Rune Arm", Some(11), true),
+        ("Rune Arm", None, true),
+        ("Orb", Some(10), true),
+    ] {
+        let level_tag = minimum_level.map(|level| format!("<MinLevel>{level}</MinLevel>")).unwrap_or_default();
+        let xml = format!(
+            "<Items><Item>
+                <Name>Fixture Weapon</Name>{level_tag}
+                <EquipmentSlot><Weapon2/></EquipmentSlot><Weapon>{weapon}</Weapon>
+                <ItemAugment><Type>Cannith Rune Arm Prefix</Type></ItemAugment>
+                <ItemAugment><Type>Cannith Rune Arm Suffix</Type></ItemAugment>
+                <ItemAugment><Type>Cannith Rune Arm Extra</Type></ItemAugment>
+                <ItemAugment><Type>Green</Type></ItemAugment>
+            </Item></Items>"
+        );
+        let db = build_item_buff_fixture("", &[("Fixture Weapon.item", &xml)], &[]);
+        let labels = db
+            .prepare(
+                "SELECT t.label FROM item_augment_slots s JOIN augment_slot_types t ON t.id = s.slot_id
+                 WHERE s.item_id = ?1 ORDER BY s.sort_order",
+            )
+            .unwrap()
+            .query_map([item_id(&db, "Fixture Weapon")], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        let mut expected = vec!["crafting: cannith rune arm prefix", "crafting: cannith rune arm suffix"];
+        if keeps_extra {
+            expected.push("crafting: cannith rune arm extra");
+        }
+        expected.push("green");
+        assert_eq!(labels, expected, "{weapon} {minimum_level:?}");
+        let extra_types =
+            count(&db, "SELECT COUNT(*) FROM augment_slot_types WHERE label='crafting: cannith rune arm extra'");
+        assert_eq!(extra_types, i64::from(keeps_extra), "{weapon} {minimum_level:?}");
+    }
+}
+
+#[test]
 fn writes_augment_slots_and_presets() {
     let (db, _) = built_fixture_db();
     let cloak = item_id(&db, "Legendary Cloak of Winter");

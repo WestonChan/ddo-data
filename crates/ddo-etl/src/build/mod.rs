@@ -10,7 +10,10 @@ pub(crate) mod effect_vocabulary;
 mod effects;
 pub(crate) use effects::{amount_count, delete_unowned_effect, validate_templates};
 mod items;
-pub(crate) use items::weapon_damage_text;
+pub(crate) use items::{
+    filter_imported_rune_arm_sockets, remove_low_level_rune_arm_extra_slots, unreferenced_socket_type_deletion,
+    weapon_damage_text,
+};
 mod modifiers;
 pub use modifiers::{stat_links_at_routed_types, StatLinkRoute};
 mod quest_series;
@@ -230,7 +233,7 @@ pub fn build_previous_database(
         corrections,
         db,
         dataset_version,
-        WikiBuildOptions { is_previous: true },
+        WikiBuildOptions { is_previous: true, ..Default::default() },
     )
 }
 
@@ -265,6 +268,7 @@ fn parsed_files<Parsed>(
 #[derive(Clone, Copy, Default)]
 pub(crate) struct WikiBuildOptions {
     pub(crate) is_previous: bool,
+    pub(crate) defer_rune_arm_slots: bool,
 }
 
 pub(crate) fn build_with_wiki_references(
@@ -611,6 +615,9 @@ pub(crate) fn build_with_wiki_references(
     );
     record_problem(&mut problems, listed_items);
     reject_problems("groups of wiki facts that do not fit", &problems)?;
+    if !options.defer_rune_arm_slots {
+        filter_imported_rune_arm_sockets(&transaction, &BTreeMap::new())?;
+    }
     socket_option_sets::remove_unreferenced_carrierless_sets(&transaction, &mut writer.effects)?;
     for owner in ddo_model::enums::EffectOwner::ALL {
         let (table, owner_column) = owner.table();

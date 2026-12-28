@@ -1874,6 +1874,167 @@ fn socket_link_import() -> ImportWorld {
     ImportWorld { scratch, options }
 }
 
+fn write_rune_arm(source: &Path, level: Option<i64>, has_extra: bool) {
+    let path = input_file(source, "Items/Acid Rune Arm.item");
+    let level = level.map(|level| format!("<MinLevel>{level}</MinLevel>")).unwrap_or_default();
+    let mut xml = include_str!("fixtures/DataFiles/Items/Acid Rune Arm.item").replace("<MinLevel>5</MinLevel>", &level);
+    if has_extra {
+        xml = xml.replacen(
+            "<ItemAugment>",
+            "<ItemAugment><Type>Cannith Rune Arm Extra</Type></ItemAugment><ItemAugment>",
+            1,
+        );
+    }
+    std::fs::write(path, xml).unwrap();
+}
+
+fn assert_rune_arm_sockets(world: &ImportWorld, level: i64, has_extra: bool) {
+    let db = world.database();
+    let actual = db
+        .query_row("SELECT minimum_level FROM items WHERE slug='acid-rune-arm'", [], |row| row.get::<_, i64>(0))
+        .unwrap();
+    assert_eq!(actual, level);
+    let slots = db
+        .prepare(
+            "SELECT t.label FROM items i JOIN item_augment_slots s ON s.item_id=i.id
+         JOIN augment_slot_types t ON t.id=s.slot_id WHERE i.slug='acid-rune-arm' ORDER BY s.sort_order",
+        )
+        .unwrap()
+        .query_map([], |row| row.get::<_, String>(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    let mut expected = vec!["crafting: cannith rune arm prefix", "crafting: cannith rune arm suffix"];
+    if has_extra {
+        expected.insert(0, "crafting: cannith rune arm extra");
+    }
+    assert_eq!(slots, expected);
+}
+
+#[test]
+fn rune_arm_extra_uses_the_level_kept_when_upstream_blanks_it() {
+    let world = socket_link_import();
+    world.edit("UPDATE items SET minimum_level=10 WHERE slug='acid-rune-arm'");
+    write_rune_arm(&world.options.previous_dir, Some(10), true);
+    write_rune_arm(&world.options.source_dir, None, true);
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.needs_settlement(), "{report}");
+    assert!(report.to_string().contains("BLANKED UPSTREAM, OURS KEPT"), "{report}");
+    assert_rune_arm_sockets(&world, 10, false);
+}
+
+#[test]
+fn rune_arm_extra_uses_the_corrected_level_when_upstream_adds_the_slot() {
+    for (upstream, corrected, has_extra) in [(11, 10, false), (10, 11, true)] {
+        let world = socket_link_import();
+        world.edit(&format!(
+            "UPDATE items SET minimum_level={corrected} WHERE slug='acid-rune-arm';
+             INSERT INTO corrections(kind,name,field,from_value,to_value,reason,source,read)
+             VALUES('item','Acid Rune Arm','minimum_level','{upstream}','{corrected}','Corrected minimum level',
+                    'https://ddowiki.com/page/Item:Acid_Rune_Arm','2026-12-28');"
+        ));
+        write_rune_arm(&world.options.previous_dir, Some(upstream), false);
+        write_rune_arm(&world.options.source_dir, Some(upstream), true);
+        let report = import_ddobuilder(&world.options).unwrap();
+        assert!(!report.needs_settlement(), "{report}");
+        assert_rune_arm_sockets(&world, corrected, has_extra);
+    }
+}
+
+#[test]
+fn rune_arm_extra_follows_both_level_crossings_and_unchanged_xml_writes_nothing() {
+    let mut world = socket_link_import();
+    world.edit("UPDATE items SET minimum_level=10 WHERE slug='acid-rune-arm'");
+    write_rune_arm(&world.options.previous_dir, Some(10), true);
+    for (level, has_extra, sha) in
+        [(10, false, "fixture"), (11, true, "eleven"), (11, true, "eleven"), (10, false, "ten")]
+    {
+        write_rune_arm(&world.options.source_dir, Some(level), true);
+        world.options.sha = Some(sha.into());
+        let report = import_ddobuilder(&world.options).unwrap();
+        assert!(!report.needs_settlement(), "{report}");
+        if world.options.previous_sha == world.options.sha {
+            assert_eq!((report.files.written, report.files.removed), (0, 0), "{report}");
+        }
+        assert_rune_arm_sockets(&world, level, has_extra);
+        copy_tree(&world.options.source_dir, &world.options.previous_dir);
+        world.options.previous_sha = world.options.sha.clone();
+    }
+}
+
+#[test]
+fn rune_arm_extra_stays_when_a_level_conflict_keeps_our_higher_level() {
+    let mut world = socket_link_import();
+    write_rune_arm(&world.options.source_dir, Some(11), true);
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.needs_settlement(), "{report}");
+    copy_tree(&world.options.source_dir, &world.options.previous_dir);
+    world.options.previous_sha = world.options.sha.clone();
+    world.options.sha = Some("fixture-later".into());
+    world.edit("UPDATE items SET minimum_level=12 WHERE slug='acid-rune-arm'");
+    write_rune_arm(&world.options.source_dir, Some(10), true);
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(report.has_conflicts(), "{report}");
+    assert_rune_arm_sockets(&world, 12, true);
+}
+
+#[test]
+fn rune_arm_extra_leaves_choices_and_recipe_links_on_a_retained_socket_array() {
+    let mut world = socket_link_import();
+    let links = socket_link_rows(&world.database());
+    let item = input_file(&world.options.source_dir, "Items/Celestial Emerald Ring.item");
+    let xml = std::fs::read_to_string(&item)
+        .unwrap()
+        .replace("<Ring/>", "<Weapon2/>")
+        .replace("</EquipmentSlot>", "</EquipmentSlot><Weapon>Rune Arm</Weapon>")
+        .replacen("<MinLevel>15</MinLevel>", "<MinLevel>11</MinLevel>", 1)
+        .replacen("<ItemAugment>", "<ItemAugment><Type>Cannith Rune Arm Extra</Type></ItemAugment><ItemAugment>", 1);
+    std::fs::write(&item, &xml).unwrap();
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(!report.needs_settlement(), "{report}");
+    copy_tree(&world.options.source_dir, &world.options.previous_dir);
+    world.options.previous_sha = world.options.sha.clone();
+    world.options.sha = Some("fixture-later".into());
+    world.edit(
+        "UPDATE item_augment_slots SET slot_id=(SELECT id FROM augment_slot_types WHERE label='green')
+         WHERE item_id=(SELECT id FROM items WHERE slug='celestial-emerald-ring') AND sort_order=2;",
+    );
+    std::fs::write(item, xml.replace("<MinLevel>11</MinLevel>", "<MinLevel>10</MinLevel>")).unwrap();
+    let report = import_ddobuilder(&world.options).unwrap();
+    assert!(report.has_conflicts(), "{report}");
+    let db = world.database();
+    assert_eq!(socket_link_rows(&db), links);
+    let rows = db
+        .prepare(
+            "SELECT i.minimum_level,s.sort_order,t.label,o.name
+             FROM items i JOIN item_augment_slots s ON s.item_id=i.id JOIN augment_slot_types t ON t.id=s.slot_id
+             LEFT JOIN socket_options o ON o.set_id=s.option_set_id
+             WHERE i.slug='celestial-emerald-ring' ORDER BY s.sort_order,o.option_order",
+        )
+        .unwrap()
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, i64>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, Option<String>>(3)?,
+            ))
+        })
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    let label = "crafting: nearly finished";
+    assert_eq!(
+        rows,
+        [
+            (10, 0, label.into(), Some("+8 Constitution".into())),
+            (10, 0, label.into(), Some("+8 Strength".into())),
+            (10, 0, label.into(), Some("+8 Wisdom".into())),
+            (10, 1, "green".into(), None)
+        ]
+    );
+}
+
 fn socket_link_rows(db: &Connection) -> std::collections::BTreeMap<&'static str, Vec<Vec<String>>> {
     let mut identities = ddo_etl::delta::IdentityIndex::from_db(db).unwrap();
     ddo_etl::delta::TABLE_MERGES

@@ -5,6 +5,30 @@ use anyhow::Result;
 use rusqlite::Connection;
 use std::collections::{BTreeMap, BTreeSet};
 
+fn rune_arm_levels(db: &Connection) -> Result<BTreeMap<String, Option<i64>>> {
+    let mut query = db.prepare(
+        "SELECT i.slug,i.minimum_level FROM items i JOIN equipment_slots slot ON slot.id=i.slot_id WHERE slot.name=?1",
+    )?;
+    let levels = query
+        .query_map([ddo_model::enums::EquipmentSlot::Runearm.name()], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(levels)
+}
+
+pub(super) fn filter_rune_arm_sockets_for_merge(
+    ours: &Connection,
+    previous: &Connection,
+    new: &Connection,
+) -> Result<()> {
+    let before = rune_arm_levels(previous)?;
+    let mut kept_levels = rune_arm_levels(ours)?;
+    kept_levels.retain(|slug, level| before.get(slug) != Some(level));
+    for db in [previous, new] {
+        crate::build::filter_imported_rune_arm_sockets(db, &kept_levels)?;
+    }
+    Ok(())
+}
+
 pub(super) struct RetiredItemSockets {
     pub(super) retained_items: BTreeSet<String>,
     added_sockets: BTreeSet<(String, String)>,
@@ -74,26 +98,19 @@ impl RetiredItemSockets {
                 }
             }
         }
-        let references = transaction.prepare("SELECT m.name,f.\"from\" FROM sqlite_schema m JOIN pragma_foreign_key_list(m.name) f WHERE m.type='table' AND f.\"table\"='augment_slot_types' AND f.\"to\"='id'")?
-            .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
-            .collect::<rusqlite::Result<Vec<_>>>()?;
-        let unreferenced = references
-            .iter()
-            .map(|(table, column)| format!("NOT EXISTS (SELECT 1 FROM \"{table}\" WHERE \"{column}\"=?1)"))
-            .collect::<Vec<_>>()
-            .join(" AND ");
         let labels = transaction
             .prepare("SELECT id,label FROM augment_slot_types")?
             .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))?
             .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
-        for (table, id) in &inserted {
-            if table == "augment_slot_types"
-                && labels.get(id).is_some_and(|label| self.retired_labels.contains(label))
-                && transaction
-                    .execute(&format!("DELETE FROM augment_slot_types WHERE id=?1 AND {unreferenced}"), [id])?
-                    > 0
-            {
-                discarded.insert((table.clone(), *id));
+        {
+            let mut delete = crate::build::unreferenced_socket_type_deletion(&transaction)?;
+            for (table, id) in &inserted {
+                if table == "augment_slot_types"
+                    && labels.get(id).is_some_and(|label| self.retired_labels.contains(label))
+                    && delete.execute([id])? > 0
+                {
+                    discarded.insert((table.clone(), *id));
+                }
             }
         }
         transaction.commit()?;

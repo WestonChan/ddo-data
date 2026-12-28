@@ -10,6 +10,12 @@ material = "Gem"
 minimum_level = 1
 slot = "Runearm"
 
+[[citation]]
+field = "socket"
+url = "https://ddowiki.com/page/Craftable_Rune_Arm"
+read = "2026-12-28"
+note = '"For rune arms of ML10 or lower, you can apply a prefix shard and a suffix shard. For rune arms of ML11 or higher, you can apply prefix, suffix, and extra slot."'
+
 [[effect]]
 name = "Maximum Charge Tier II"
 
@@ -46,9 +52,6 @@ slot = "crafting: cannith rune arm prefix"
 
 [[socket]]
 slot = "crafting: cannith rune arm suffix"
-
-[[socket]]
-slot = "crafting: cannith rune arm extra"
 
 [[source]]
 kind = "quest_chain"

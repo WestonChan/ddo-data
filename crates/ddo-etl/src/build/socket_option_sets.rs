@@ -6,6 +6,7 @@ pub(crate) struct SocketOptionList<T = SocketOption> {
     pub(crate) label: String,
     pub(crate) options: Vec<T>,
     pub(crate) socket: (i64, i64),
+    pub(crate) matching_order: i64,
     pub(crate) item_slug: String,
     pub(crate) item_name: String,
 }
@@ -49,6 +50,16 @@ pub(crate) fn delete_socket_option_set(db: &rusqlite::Connection, set_id: i64) -
     Ok(linked_effects)
 }
 
+pub(super) const SOCKET_MATCHING_POSITIONS: &str = "
+    SELECT s.item_id,s.sort_order,s.option_set_id,t.label,
+           CASE WHEN slot.name='Runearm' THEN
+               ROW_NUMBER() OVER (
+                   PARTITION BY s.item_id,t.label=?1 ORDER BY s.sort_order
+               )-1
+           ELSE s.sort_order END AS matching_order
+    FROM item_augment_slots s JOIN augment_slot_types t ON t.id=s.slot_id
+    JOIN items i ON i.id=s.item_id JOIN equipment_slots slot ON slot.id=i.slot_id";
+
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct ExistingSocketOptionSets {
     identities: BTreeMap<String, SocketOptionSetIdentity>,
@@ -72,8 +83,13 @@ impl ExistingSocketOptionSets {
             let (slug, identity) = row?;
             existing.identities.insert(slug, identity);
         }
-        let mut query = db.prepare("SELECT i.slug,s.sort_order,l.label,o.slug FROM item_augment_slots s JOIN items i ON i.id=s.item_id JOIN augment_slot_types l ON l.id=s.slot_id JOIN socket_option_sets o ON o.id=s.option_set_id")?;
-        for row in query.query_map([], |row| Ok(((row.get(0)?, row.get(1)?, row.get(2)?), row.get(3)?)))? {
+        let mut query = db.prepare(&format!(
+            "SELECT i.slug,s.matching_order,s.label,o.slug FROM ({SOCKET_MATCHING_POSITIONS}) s
+             JOIN items i ON i.id=s.item_id JOIN socket_option_sets o ON o.id=s.option_set_id"
+        ))?;
+        for row in query.query_map([super::items::RUNE_ARM_EXTRA], |row| {
+            Ok(((row.get(0)?, row.get(1)?, row.get(2)?), row.get(3)?))
+        })? {
             let (socket, slug) = row?;
             existing.sockets.insert(socket, slug);
         }
@@ -151,15 +167,19 @@ pub(crate) fn matched_socket_option_sets<T: Clone + PartialEq>(
     existing: &ExistingSocketOptionSets,
 ) -> Result<Vec<GroupedSocketOptionSet<T>>> {
     let item_names = sockets.iter().map(|socket| (socket.socket, socket.item_name.clone())).collect::<BTreeMap<_, _>>();
-    let item_slugs = sockets.iter().map(|socket| (socket.socket, socket.item_slug.clone())).collect::<BTreeMap<_, _>>();
+    let matching_positions = sockets
+        .iter()
+        .map(|socket| (socket.socket, (socket.item_slug.clone(), socket.matching_order)))
+        .collect::<BTreeMap<_, _>>();
     let first_socket = |group: &GroupedSocketOptionSet<T>| {
-        group.sockets.iter().map(|socket| (item_slugs[socket].clone(), socket.1)).min().unwrap()
+        group.sockets.iter().map(|socket| (matching_positions[socket].0.clone(), socket.1)).min().unwrap()
     };
     let mut candidates = Vec::new();
     for group in group_socket_options_into_sets(sockets)? {
         let mut partitions = BTreeMap::<Option<String>, Vec<(i64, i64)>>::new();
         for socket in &group.sockets {
-            let previous = existing.sockets.get(&(item_slugs[socket].clone(), socket.1, group.label.clone())).cloned();
+            let (item_slug, order) = &matching_positions[socket];
+            let previous = existing.sockets.get(&(item_slug.clone(), *order, group.label.clone())).cloned();
             partitions.entry(previous).or_default().push(*socket);
         }
         if partitions.keys().filter(|key| key.is_some()).count() == 1 {
@@ -203,7 +223,8 @@ pub(crate) fn matched_socket_option_sets<T: Clone + PartialEq>(
             candidate.variant.clone_from(&identity.variant);
             candidate.slug.clone_from(previous);
         } else {
-            let carrier = candidate.sockets.iter().min_by_key(|socket| (&item_slugs[socket], socket.1)).unwrap();
+            let carrier =
+                candidate.sockets.iter().min_by_key(|socket| (&matching_positions[socket].0, socket.1)).unwrap();
             candidate.name.clone_from(&item_names[carrier]);
             candidate.variant = reserve_set_variant(&mut reserved, &candidate.label, &candidate.name);
             candidate.slug =
@@ -231,6 +252,7 @@ mod tests {
             label: option_set.label,
             options: option_set.option,
             socket: (item_id, 0),
+            matching_order: 0,
             item_slug: format!("item-{item_id}"),
             item_name: format!("Item {item_id}"),
         }

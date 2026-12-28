@@ -6,7 +6,7 @@ drop_location = "Cold Snap, end chest (rare)"
 icon = "RuneArm_3h"
 item_category = "Weapon"
 item_type = "Rune Arm"
-material = "Wood"
+material = "Gem"
 minimum_level = 34
 slot = "Runearm"
 
@@ -39,6 +39,31 @@ targets = [
     "Unknown",
 ]
 
+[[ddobuilder_correction]]
+kind = "item"
+field = "material"
+upstream = "Wood"
+reason = "The durability bar shows Gem."
+url = "https://images.ddowiki.com/Legendary_Frozen_Contraption.png"
+read = "2026-12-28"
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "remove"
+upstream = 0
+reason = "The tooltip shows lamordia: melancholic (armor) in place of lamordia: miserable (weapon)."
+url = "https://images.ddowiki.com/Legendary_Frozen_Contraption.png"
+read = "2026-12-28"
+qualifier = 'socket "lamordia: miserable (weapon)"'
+
+[[ddobuilder_correction]]
+kind = "item_socket"
+field = "add"
+reason = "The tooltip shows lamordia: melancholic (armor) in place of lamordia: miserable (weapon)."
+url = "https://images.ddowiki.com/Legendary_Frozen_Contraption.png"
+read = "2026-12-28"
+qualifier = "lamordia: melancholic (armor)"
+
 [[socket]]
 slot = "lamordia: melancholic (weapon)"
 
@@ -46,7 +71,7 @@ slot = "lamordia: melancholic (weapon)"
 slot = "lamordia: dolorous (weapon)"
 
 [[socket]]
-slot = "lamordia: miserable (weapon)"
+slot = "lamordia: melancholic (armor)"
 
 [[socket]]
 slot = "green"
