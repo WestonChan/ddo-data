@@ -1,5 +1,11 @@
 # V9 data files served changes
 
+## Crafting slots on 22 rune arms match the game (2026-12-28)
+
+In `/v1/items/{slug}`, 21 rune arms with a minimum level of 10 or lower, including both versions of Thought Spike, no longer list **Cannith Rune Arm Extra** in `crafting_slots`. They keep their prefix and suffix slots. The Extra slot's `item_count` on `/v1/augment-slot-types` falls from 37 to 16.
+
+**Frozen Contraption** now lists **Melancholic (Weapon)** and **Dolorous (Weapon)** in place of the two Accessory slots. Melancholic (Armor) and Green stay in place.
+
 ## Undead Guard on 20 Mournlode armors now matches the in-game tooltip (2026-12-28)
 
 The base Breastplate, Chain, Docent and Fullplate now list **Undead Guard +2** (2d8 Good damage) at levels 4 and 8, **+3** (3d8) at level 12 and **+4** (4d8) at level 16 and on the Epic versions. All 20 used to list unranked Undead Guard (3d8).
