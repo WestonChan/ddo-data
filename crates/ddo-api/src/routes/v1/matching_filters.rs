@@ -1,7 +1,7 @@
 use super::response_schemas::{FirstFilterValue, MatchingFilter, MatchingFiltersResponse};
 use super::vocabularies::{MenuValue, VocabularySource};
 use super::ValueVocabulary;
-use crate::db::{RowSearch, SearchText};
+use crate::db::SearchText;
 use crate::error::ApiError;
 use crate::query::{declare_query_parameters, ApiFilterQuery};
 use crate::state::AppState;
@@ -83,19 +83,15 @@ async fn matching_filters(
                 .filter(|(path, _)| query.list.as_ref().is_none_or(|list| list == *path))
                 .flat_map(|(path, filters)| filters.iter().map(move |filter| (path, filter)));
             let menus = filters.clone().map(|(_, filter)| filter.menu).collect::<HashSet<_>>();
-            let kinds = menus
-                .iter()
-                .filter_map(|menu| match menu.search() {
-                    RowSearch::Card(kind, _) => Some(kind),
-                    RowSearch::Name(_) => None,
-                    RowSearch::SlotChoice(..) => unreachable!("filter menus list all values"),
-                })
-                .collect();
+            let kinds = menus.iter().filter_map(ValueVocabulary::card_kind).collect();
             let Some(search) = query.q.menu_search(db, &kinds)? else {
                 return Ok(Json(MatchingFiltersResponse::default()));
             };
             let mut matches_by_menu = HashMap::new();
             for menu in menus {
+                if menu.card_kind().is_some_and(|kind| !search.has_matching_card(kind)) {
+                    continue;
+                }
                 let rows = menu.menu_values(db)?;
                 let Some(group) = search.word_group(rows.iter().map(|row| (row.owner, row.name.as_str())))? else {
                     continue;

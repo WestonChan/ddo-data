@@ -193,6 +193,10 @@ impl ValueVocabulary {
         Self::ALL.iter().copied().find(|vocabulary| vocabulary.name() == name)
     }
 
+    pub(super) fn card_kind(&self) -> Option<SearchedKind> {
+        self.queries().card
+    }
+
     pub(super) fn menu_values(&self, db: &Connection) -> rusqlite::Result<Vec<MenuValue>> {
         let queries = self.queries();
         let mut statement = db.prepare_cached(&queries.menu_sql)?;

@@ -7,7 +7,7 @@ use ddo_model::enums::SearchedKind;
 use ddo_model::search_words::{MatchRank, SearchableText, TypedSearch};
 use rusqlite::Connection;
 use serde::{Deserialize, Deserializer, Serialize};
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 #[derive(Default)]
 pub(crate) struct SearchText {
@@ -93,11 +93,16 @@ fn scan_texts(
 pub(crate) struct MenuSearch<'a> {
     typed: &'a TypedSearch,
     texts: SearchTexts,
+    matching_kinds: BTreeSet<SearchedKind>,
 }
 
 impl MenuSearch<'_> {
     pub(crate) fn words(&self) -> &[String] {
         self.typed.distinct_words()
+    }
+
+    pub(crate) fn has_matching_card(&self, kind: SearchedKind) -> bool {
+        self.matching_kinds.contains(&kind)
     }
 
     pub(crate) fn word_group<'a>(
@@ -130,17 +135,21 @@ impl SearchText {
     pub(crate) fn menu_search(
         &self,
         db: &Connection,
-        kinds: &std::collections::BTreeSet<SearchedKind>,
+        kinds: &BTreeSet<SearchedKind>,
     ) -> Result<Option<MenuSearch<'_>>, ApiError> {
         let Some(typed) = &self.typed else { return Ok(None) };
         let mut texts = SearchTexts::default();
+        let mut matching_kinds = BTreeSet::new();
         if !kinds.is_empty() {
             scan_texts(db, kinds.iter().copied(), |kind, id, stored| {
+                if !matching_kinds.contains(&kind) && typed.given_word_bits(stored) != 0 {
+                    matching_kinds.insert(kind);
+                }
                 texts.retain(kind, id, stored);
                 Ok(())
             })?;
         }
-        Ok(Some(MenuSearch { typed, texts }))
+        Ok(Some(MenuSearch { typed, texts, matching_kinds }))
     }
 
     fn read_matches<R: Ord>(
