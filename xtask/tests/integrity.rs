@@ -515,6 +515,87 @@ fn thunder_forged_granted_slots_have_their_crafting_system() {
     assert_eq!(db.query_row("SELECT k.kind,s.slug FROM slot_type_kinds k JOIN crafting_systems s ON s.id=k.crafting_system_id WHERE k.slot_id=?1", [slot], |row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?))).unwrap(), ("crafting_slot".into(),"thunder-forged".into()));
 }
 
+const EXTRA_ON_ACID_RUNE_ARM: &str = "INSERT INTO augment_slot_types(slug,label,family,variant)
+     VALUES('crafting-cannith-rune-arm-extra','crafting: cannith rune arm extra','crafting','cannith rune arm extra');
+     INSERT INTO item_augment_slots(item_id,sort_order,slot_id)
+     SELECT i.id,2,t.id FROM items i,augment_slot_types t
+     WHERE i.slug='acid-rune-arm' AND t.slug='crafting-cannith-rune-arm-extra';";
+
+#[test]
+fn rune_arm_extra_socket_check_uses_the_minimum_level() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_with(scratch.path(), EXTRA_ON_ACID_RUNE_ARM)).unwrap();
+    db.execute_batch(
+        "INSERT INTO item_augment_slots(item_id,sort_order,slot_id)
+         SELECT i.id,100,t.id FROM items i,augment_slot_types t
+         WHERE i.slug='1-starter-heavy-steel-shield' AND t.slug='crafting-cannith-rune-arm-extra';",
+    )
+    .unwrap();
+    for (level, expected) in
+        [(Some(10), CheckStatus::Failed), (Some(11), CheckStatus::Passed), (None, CheckStatus::Passed)]
+    {
+        db.execute("UPDATE items SET minimum_level=?1 WHERE slug='acid-rune-arm'", [level]).unwrap();
+        let report = integrity_report(&db, &fixture_options()).unwrap();
+        let outcome =
+            report.outcome("rune_arm_extra_slots_require_level_eleven").expect("rune arm check is registered");
+        assert_eq!(outcome.status, expected, "{level:?}: {:?}", outcome.offenders);
+        if expected == CheckStatus::Failed {
+            assert_eq!(outcome.offenders.len(), 1);
+            assert_eq!(outcome.offenders[0].name, "Acid Rune Arm");
+        }
+    }
+}
+
+#[test]
+fn lamordia_socket_check_accepts_only_the_allowed_item_categories_and_rune_arms() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_with(
+        scratch.path(),
+        "INSERT INTO augment_slot_types(slug,label,family,variant,qualifier)
+         VALUES('lamordia-dolorous-weapon','lamordia: dolorous (weapon)','lamordia','dolorous','weapon');
+         UPDATE items SET item_category='Unknown' WHERE slug='echoes-of-night';",
+    ))
+    .unwrap();
+    let mut expected = Vec::new();
+    for (slug, allowed) in [
+        ("acid-rune-arm", &["weapon", "armor"][..]),
+        ("nightmothers-great-crossbow", &["weapon"]),
+        ("1-starter-heavy-steel-shield", &["weapon"]),
+        ("grudgebearers-plate", &["armor", "accessory"]),
+        ("minos-legens", &["accessory"]),
+        ("epic-ring-of-master-artifice", &["accessory"]),
+        ("echoes-of-night", &[]),
+    ] {
+        for (order, variant, qualifier) in
+            [(100, "dolorous", "weapon"), (101, "miserable", "accessory"), (102, "melancholic", "armor")]
+        {
+            let id: i64 = db
+                .query_row(
+                    "INSERT INTO item_augment_slots(item_id,sort_order,slot_id)
+                     SELECT i.id,?2,t.id FROM items i,augment_slot_types t
+                     WHERE i.slug=?1 AND t.family='lamordia' AND t.variant=?3 AND t.qualifier=?4
+                     RETURNING item_id",
+                    rusqlite::params![slug, order, variant, qualifier],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            if !allowed.contains(&qualifier) {
+                expected.push((id, format!("({qualifier})")));
+            }
+        }
+    }
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    let outcome = report.outcome("lamordia_sockets_fit_their_items").expect("Lamordia check is registered");
+    assert_eq!(outcome.status, CheckStatus::Failed);
+    assert_eq!(outcome.offenders.len(), expected.len(), "{:?}", outcome.offenders);
+    for (id, qualifier) in expected {
+        assert!(
+            outcome.offenders.iter().any(|row| row.id == Some(id) && row.detail.contains(&qualifier)),
+            "{id}: {qualifier}"
+        );
+    }
+}
+
 #[test]
 fn rolled_slot_types_cannot_be_granted() {
     let scratch = tempfile::tempdir().unwrap();
@@ -3585,6 +3666,19 @@ fn injected_violations() -> Vec<InjectedViolation> {
              INSERT INTO item_augment_slots (item_id, sort_order, slot_id)
              VALUES ((SELECT MIN(id) FROM items), 900, last_insert_rowid());",
             "",
+        ),
+        violation("rune_arm_extra_slots_require_level_eleven", EXTRA_ON_ACID_RUNE_ARM, "Acid Rune Arm"),
+        violation(
+            "lamordia_sockets_fit_their_items",
+            "INSERT INTO item_augment_slots(item_id,sort_order,slot_id)
+             SELECT i.id,2,t.id FROM items i,augment_slot_types t
+             WHERE i.slug='acid-rune-arm' AND t.label='lamordia: miserable (accessory)';",
+            "Acid Rune Arm",
+        ),
+        violation(
+            "lamordia_sockets_fit_their_items",
+            "UPDATE augment_slot_types SET qualifier=NULL WHERE label='lamordia: melancholic (armor)';",
+            "Gravekeeper's Docent",
         ),
         violation(
             "trees_have_enhancements",
