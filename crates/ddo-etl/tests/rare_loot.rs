@@ -100,6 +100,8 @@ fn labels_the_chest_named_after_a_quest_without_rarity_or_asides() {
         (" and visits to the Cerulean Hills and ", None),
         (", or ", None),
         (", End Chest, End Reward", Some("end chest")),
+        (", end chest,end reward", Some("end chest")),
+        (", end reward,end chest", Some("end chest")),
         (", end reward", None),
         (", Reward", None),
         (", end chest and end reward", Some("end chest")),
@@ -134,6 +136,7 @@ fn other_ways_to_get_an_item_and_continued_source_lists_have_no_chest() {
         ", Special quest only temporary weapon",
         ", Upgraded form of Dull Dagger",
         ", turn in",
+        ", end reward, or turn in 12 adamantine ore",
         " or Getting Ahead in Lordsmarch Palace",
         " and the Lich, Hayweird Foundry, or Getting Ahead in Lordsmarch Palace",
     ] {
