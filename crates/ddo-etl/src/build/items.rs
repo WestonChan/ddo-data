@@ -12,7 +12,7 @@ use crate::problems::{record_problem, reject_problems};
 use crate::xml::items::{AugmentSlotOption, Item};
 use anyhow::{bail, ensure, Context, Result};
 use ddo_model::enums::{ArmorType, EquipmentSlot, Handedness, ItemCategory, ModifierSource, Provenance};
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection};
 use std::collections::BTreeMap;
 
 pub(super) struct ItemRow<'a> {
@@ -83,25 +83,28 @@ pub(crate) fn remove_low_level_rune_arm_extra_slots(
     db: &Connection,
     kept_levels: &BTreeMap<String, Option<i64>>,
 ) -> Result<Option<i64>> {
-    let extra = db
-        .query_row("SELECT id FROM augment_slot_types WHERE label=?1", [RUNE_ARM_EXTRA], |row| row.get::<_, i64>(0))
-        .optional()?;
-    let Some(extra) = extra else { return Ok(None) };
-    let affected = db.execute(
-        "UPDATE item_augment_slots SET sort_order=-1-sort_order
-         WHERE item_id IN (
-             SELECT i.id FROM items i JOIN item_augment_slots s ON s.item_id=i.id
-             JOIN equipment_slots slot ON slot.id=i.slot_id
-             LEFT JOIN json_each(?3) kept ON kept.key=i.slug
-             WHERE slot.name=?1 AND s.slot_id=?2
-               AND CASE WHEN kept.key IS NULL THEN i.minimum_level ELSE kept.value END <= 10
-         )",
-        params![EquipmentSlot::Runearm.name(), extra, serde_json::to_string(kept_levels)?],
+    let mut removal = db.prepare(
+        "DELETE FROM item_augment_slots
+         WHERE slot_id=(SELECT id FROM augment_slot_types WHERE label=?1)
+           AND item_id IN (
+               SELECT i.id FROM items i JOIN equipment_slots slot ON slot.id=i.slot_id
+               LEFT JOIN json_each(?3) kept ON kept.key=i.slug
+               WHERE slot.name=?2 AND CASE WHEN kept.key IS NULL THEN i.minimum_level ELSE kept.value END <= 10
+           )
+         RETURNING slot_id,item_id",
     )?;
-    if affected == 0 {
-        return Ok(None);
+    let mut removed =
+        removal.query(params![RUNE_ARM_EXTRA, EquipmentSlot::Runearm.name(), serde_json::to_string(kept_levels)?])?;
+    let Some(first) = removed.next()? else { return Ok(None) };
+    let extra = first.get(0)?;
+    let mut affected = vec![first.get::<_, i64>(1)?];
+    while let Some(row) = removed.next()? {
+        affected.push(row.get(1)?);
     }
-    db.execute("DELETE FROM item_augment_slots WHERE sort_order<0 AND slot_id=?1", [extra])?;
+    db.execute(
+        "UPDATE item_augment_slots SET sort_order=-1-sort_order WHERE item_id IN (SELECT value FROM json_each(?1))",
+        [serde_json::to_string(&affected)?],
+    )?;
     db.execute_batch(
         "WITH positions AS MATERIALIZED (
              SELECT rowid AS row_id, ROW_NUMBER() OVER (PARTITION BY item_id ORDER BY sort_order DESC)-1 AS position
