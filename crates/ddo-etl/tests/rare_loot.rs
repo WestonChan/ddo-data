@@ -121,7 +121,8 @@ fn chest_labels_end_at_the_last_clause_naming_a_chest() {
         (", Sahuagin High Priestess 's chest, Non-Warforged Clerics, Favored Souls, Fighters, and Paladins", "sahuagin high priestess 's chest"),
         (", End chest, Strahd Rune turn-in", "end chest"),
         (" : Random spawn after opening any chest. Default spawn rate is 0% on Normal, 2.5% on Hard, and 5% on Elite.", "random spawn after opening any chest"),
-        (", end chest and chestnuts", "end chest"),
+        (", end chest or chestnuts", "end chest"),
+        (", chest after defeating Burket and Snarla", "chest after defeating burket and snarla"),
         (", end reward or side chest and end reward, last chest, extra", "side chest, last chest"),
     ] {
         assert_eq!(chest_label(text).as_deref(), Some(expected), "{text}");
@@ -148,6 +149,8 @@ fn other_ways_to_get_an_item_and_continued_source_lists_have_no_chest() {
 fn chest_labels_keep_whole_lists_and_places_without_the_word_chest() {
     for label in [
         "end chest, the other chest",
+        "end chest and chestnuts",
+        "chest after defeating burket and snarla",
         "theater, rest room or end chests",
         "first 2 cultists, supply room chest",
         "end chest + some other chests",

@@ -2263,7 +2263,13 @@ fn drop_chests_report_every_non_place_for_quests_and_packs() {
         "side room next to",
         "hallway leading from",
     ];
-    let valid = ["end chest, the other chest", "green key room", "roof", &"é".repeat(80)];
+    let valid = [
+        "end chest, the other chest",
+        "chest after defeating Burket and Snarla",
+        "green key room",
+        "roof",
+        &"é".repeat(80),
+    ];
     for chest in valid.into_iter().map(Some).chain([None]).chain(invalid.map(Some)) {
         assert_eq!(
             db.execute(
