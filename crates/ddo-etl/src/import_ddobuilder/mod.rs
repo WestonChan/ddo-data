@@ -8,7 +8,6 @@ mod sockets;
 pub use blanks::{fill_cells_from_ours, FilledCell};
 pub use report::{DdobuilderImportReport, ImportReportEntry, ImportTableCounts};
 
-use crate::build::WikiBuildOptions;
 use crate::corrections::Corrections;
 #[cfg(test)]
 use crate::delta::merge_delta_into;
@@ -91,27 +90,22 @@ pub fn normalized_upstream_database(
     destination: &Path,
 ) -> Result<NormalizedUpstreamDatabase> {
     let corrections = Corrections::from_database(ours)?;
-    normalized_database_with_corrections(
-        source,
-        ours,
-        version,
-        WikiBuildOptions { is_previous },
-        destination,
-        &corrections,
-    )
+    let upstream = normalized_database_with_corrections(source, ours, version, is_previous, destination, &corrections)?;
+    crate::build::filter_imported_rune_arm_sockets(&upstream.db, &Default::default())?;
+    Ok(upstream)
 }
 
 fn normalized_database_with_corrections(
     source: &Path,
     ours: &Connection,
     version: &ddo_model::DatasetVersion,
-    options: WikiBuildOptions,
+    is_previous: bool,
     destination: &Path,
     corrections: &Corrections,
 ) -> Result<NormalizedUpstreamDatabase> {
     let wiki = WikiOverrides::from_database(ours)?;
     let groupings = crate::groupings::Groupings::from_database(ours)?;
-    let upstream = if options.is_previous {
+    let upstream = if is_previous {
         corrections::build_previous_matching_his_values(&groupings, source, &wiki, corrections, version)?
     } else {
         corrections::build_database_matching_his_values(&groupings, source, &wiki, corrections, version)?
@@ -192,8 +186,16 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     let annotated = tree::annotated_entities(&ours)?;
     let previous_tree = scratch.path().join("previous");
     let new_tree = scratch.path().join("new");
-    let previous = normalized_upstream_database(&options.previous_dir, &ours, &previous_version, true, &previous_tree);
-    let new = normalized_upstream_database(&options.source_dir, &ours, &new_version, false, &new_tree);
+    let previous = normalized_database_with_corrections(
+        &options.previous_dir,
+        &ours,
+        &previous_version,
+        true,
+        &previous_tree,
+        &corrections,
+    );
+    let new =
+        normalized_database_with_corrections(&options.source_dir, &ours, &new_version, false, &new_tree, &corrections);
     reject_failed_builds(previous.as_ref().err(), new.as_ref().err())?;
     let (mut previous, new) = (previous?, new?);
     let mut applicable = corrections.clone();
@@ -209,13 +211,14 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
             &options.previous_dir,
             &ours,
             &previous_version,
-            WikiBuildOptions { is_previous: true },
+            true,
             &scratch.path().join("previous-without-unresolved-corrections"),
             &applicable,
         )
         .context(PREVIOUS_BUILD)?;
         previous.first_stale = original_stale;
     }
+    sockets::filter_rune_arm_sockets_for_merge(&ours, &previous.db, &new.db)?;
     let blanked_upstream = blanks::blanked_upstream(&previous.db, &previous.filled, &new.filled)?;
     let mut mapping_audits = audit::entries(&options.source_dir)?;
     mapping_audits.extend(audit::conflicting_buff_definitions(&options.previous_dir, &options.source_dir)?);

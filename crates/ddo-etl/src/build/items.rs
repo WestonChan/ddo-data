@@ -9,10 +9,11 @@ use crate::map::item_version::names_legacy_version;
 use crate::map::material;
 use crate::map::placement::placement_of;
 use crate::problems::{record_problem, reject_problems};
-use crate::xml::items::{AugmentSlotOption, Item, ItemAugmentSlot};
+use crate::xml::items::{AugmentSlotOption, Item};
 use anyhow::{bail, ensure, Context, Result};
 use ddo_model::enums::{ArmorType, EquipmentSlot, Handedness, ItemCategory, ModifierSource, Provenance};
-use rusqlite::params;
+use rusqlite::{params, Connection, OptionalExtension};
+use std::collections::BTreeMap;
 
 pub(super) struct ItemRow<'a> {
     pub(super) name: &'a str,
@@ -76,12 +77,66 @@ impl ArmorStatsRow {
     }
 }
 
-fn imported_sockets(item: &Item, equipment_slot: EquipmentSlot) -> impl Iterator<Item = &ItemAugmentSlot> {
-    let is_low_level_rune_arm =
-        equipment_slot == EquipmentSlot::Runearm && item.minimum_level.is_some_and(|level| level <= 10);
-    item.augment_slots.iter().filter(move |socket| {
-        !(is_low_level_rune_arm && socket.kind.trim().eq_ignore_ascii_case("Cannith Rune Arm Extra"))
-    })
+pub(super) const RUNE_ARM_EXTRA: &str = "crafting: cannith rune arm extra";
+
+pub(crate) fn remove_low_level_rune_arm_extra_slots(
+    db: &Connection,
+    kept_levels: &BTreeMap<String, Option<i64>>,
+) -> Result<Option<i64>> {
+    let extra = db
+        .query_row("SELECT id FROM augment_slot_types WHERE label=?1", [RUNE_ARM_EXTRA], |row| row.get::<_, i64>(0))
+        .optional()?;
+    let Some(extra) = extra else { return Ok(None) };
+    let affected = db.execute(
+        "UPDATE item_augment_slots SET sort_order=-1-sort_order
+         WHERE item_id IN (
+             SELECT i.id FROM items i JOIN item_augment_slots s ON s.item_id=i.id
+             JOIN equipment_slots slot ON slot.id=i.slot_id
+             LEFT JOIN json_each(?3) kept ON kept.key=i.slug
+             WHERE slot.name=?1 AND s.slot_id=?2
+               AND CASE WHEN kept.key IS NULL THEN i.minimum_level ELSE kept.value END <= 10
+         )",
+        params![EquipmentSlot::Runearm.name(), extra, serde_json::to_string(kept_levels)?],
+    )?;
+    if affected == 0 {
+        return Ok(None);
+    }
+    db.execute("DELETE FROM item_augment_slots WHERE sort_order<0 AND slot_id=?1", [extra])?;
+    db.execute_batch(
+        "WITH positions AS MATERIALIZED (
+             SELECT rowid AS row_id, ROW_NUMBER() OVER (PARTITION BY item_id ORDER BY sort_order DESC)-1 AS position
+             FROM item_augment_slots WHERE sort_order<0
+         )
+         UPDATE item_augment_slots SET sort_order=positions.position
+         FROM positions WHERE item_augment_slots.rowid=positions.row_id",
+    )?;
+    Ok(Some(extra))
+}
+
+pub(crate) fn filter_imported_rune_arm_sockets(
+    db: &Connection,
+    kept_levels: &BTreeMap<String, Option<i64>>,
+) -> Result<()> {
+    if let Some(extra) = remove_low_level_rune_arm_extra_slots(db, kept_levels)? {
+        unreferenced_socket_type_deletion(db)?.execute([extra])?;
+    }
+    Ok(())
+}
+
+pub(crate) fn unreferenced_socket_type_deletion(db: &Connection) -> Result<rusqlite::Statement<'_>> {
+    let references = db
+        .prepare(
+            r#"SELECT m.name,f."from" FROM sqlite_schema m JOIN pragma_foreign_key_list(m.name) f
+               WHERE m.type='table' AND f."table"='augment_slot_types' AND f."to"='id'"#,
+        )?
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let unreferenced = references
+        .iter()
+        .map(|(table, column)| format!("NOT EXISTS (SELECT 1 FROM \"{table}\" WHERE \"{column}\"=?1)"))
+        .collect::<Vec<_>>()
+        .join(" AND ");
+    Ok(db.prepare(&format!("DELETE FROM augment_slot_types WHERE id=?1 AND {unreferenced}"))?)
 }
 
 impl<'a> TableWriter<'a> {
@@ -388,7 +443,7 @@ impl<'a> TableWriter<'a> {
 
         self.queue_effect_links(&item_owner, item_id, links);
 
-        for (sort_order, augment_slot) in imported_sockets(item, placement.equipment_slot).enumerate() {
+        for (sort_order, augment_slot) in item.augment_slots.iter().enumerate() {
             let (label, spelling_correction) = self.effective_socket_label(&augment_slot.kind)?;
             if let Some(removal) = self.retired_socket_removal(item, &label) {
                 self.record_item_socket_correction(removal, spelling_correction);
@@ -414,6 +469,7 @@ impl<'a> TableWriter<'a> {
                     label,
                     options: augment_slot.options.clone(),
                     socket: (item_id, sort_order as i64),
+                    matching_order: sort_order as i64,
                     item_slug: crate::tree::xml_entity_slug("items", item_name, None),
                     item_name: item_name.to_owned(),
                 });
@@ -444,10 +500,12 @@ impl<'a> TableWriter<'a> {
     }
 
     pub(super) fn prepare_item_socket_types(&mut self, item: &Item) -> Result<()> {
-        let Ok(placement) = placement_of(&item.equipment_slots, item.weapon.as_deref(), item.armor.as_deref())? else {
+        if placement_of(&item.equipment_slots, item.weapon.as_deref(), item.armor.as_deref())?.is_err() {
             return Ok(());
-        };
-        let sockets = imported_sockets(item, placement.equipment_slot)
+        }
+        let sockets = item
+            .augment_slots
+            .iter()
             .map(|socket| Ok((socket, self.effective_socket_label(&socket.kind)?.0)))
             .collect::<Result<Vec<_>>>()?;
         for correction in self.retired_socket_removals.iter().filter(|correction| correction.name == item.name.trim()) {
@@ -587,11 +645,15 @@ impl<'a> TableWriter<'a> {
         references: &super::wiki::OverlayReferences,
     ) -> Result<()> {
         self.apply_socket_label_corrections()?;
-        let socket_labels = self.transaction.prepare("SELECT s.item_id,s.sort_order,t.label FROM item_augment_slots s JOIN augment_slot_types t ON t.id=s.slot_id")?
-            .query_map([], |row| Ok(((row.get::<_, i64>(0)?,row.get::<_, i64>(1)?),row.get::<_, String>(2)?)))?
-            .collect::<rusqlite::Result<std::collections::BTreeMap<_,_>>>()?;
+        let positions = self
+            .transaction
+            .prepare(super::socket_option_sets::SOCKET_MATCHING_POSITIONS)?
+            .query_map([RUNE_ARM_EXTRA], |row| {
+                Ok(((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?), (row.get::<_, String>(3)?, row.get::<_, i64>(4)?)))
+            })?
+            .collect::<rusqlite::Result<std::collections::BTreeMap<_, _>>>()?;
         for options in &mut self.pending_socket_options {
-            options.label = socket_labels[&options.socket].clone();
+            (options.label, options.matching_order) = positions[&options.socket].clone();
             if let Some(name) = references.corrected_name("items", options.socket.0) {
                 options.item_slug = crate::tree::xml_entity_slug("items", &name, None);
             }

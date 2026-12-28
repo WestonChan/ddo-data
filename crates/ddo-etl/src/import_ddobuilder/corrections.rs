@@ -81,7 +81,14 @@ pub(super) fn build_database_matching_his_values(
     corrections: &Corrections,
     version: &DatasetVersion,
 ) -> Result<HisDatabase> {
-    build_matching_values(groupings, source, wiki, corrections, version, WikiBuildOptions { is_previous: false })
+    build_matching_values(
+        groupings,
+        source,
+        wiki,
+        corrections,
+        version,
+        WikiBuildOptions { is_previous: false, defer_rune_arm_slots: true },
+    )
 }
 
 pub(super) fn build_previous_matching_his_values(
@@ -91,7 +98,14 @@ pub(super) fn build_previous_matching_his_values(
     corrections: &Corrections,
     version: &DatasetVersion,
 ) -> Result<HisDatabase> {
-    build_matching_values(groupings, source, wiki, corrections, version, WikiBuildOptions { is_previous: true })
+    build_matching_values(
+        groupings,
+        source,
+        wiki,
+        corrections,
+        version,
+        WikiBuildOptions { is_previous: true, defer_rune_arm_slots: true },
+    )
 }
 
 fn build_matching_values(

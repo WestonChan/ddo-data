@@ -456,6 +456,7 @@ pub(crate) fn merge_delta_keeping_item_sockets(
         }
         clear_rederived_tables(&transaction)?;
         apply_edits(&transaction, &mut edits, &mut current, &mut new)?;
+        crate::build::remove_low_level_rune_arm_extra_slots(&transaction, &BTreeMap::new())?;
         edits.outcome.unplaced_socket_links = socket_links.place(&transaction)?;
         let violations = transaction
             .prepare("PRAGMA foreign_key_check")?
