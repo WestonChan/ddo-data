@@ -9,7 +9,7 @@ use crate::map::item_version::names_legacy_version;
 use crate::map::material;
 use crate::map::placement::placement_of;
 use crate::problems::{record_problem, reject_problems};
-use crate::xml::items::{AugmentSlotOption, Item};
+use crate::xml::items::{AugmentSlotOption, Item, ItemAugmentSlot};
 use anyhow::{bail, ensure, Context, Result};
 use ddo_model::enums::{ArmorType, EquipmentSlot, Handedness, ItemCategory, ModifierSource, Provenance};
 use rusqlite::params;
@@ -74,6 +74,14 @@ impl ArmorStatsRow {
             adamantine_body: item.adamantine_body,
         }
     }
+}
+
+fn imported_sockets(item: &Item, equipment_slot: EquipmentSlot) -> impl Iterator<Item = &ItemAugmentSlot> {
+    let is_low_level_rune_arm =
+        equipment_slot == EquipmentSlot::Runearm && item.minimum_level.is_some_and(|level| level <= 10);
+    item.augment_slots.iter().filter(move |socket| {
+        !(is_low_level_rune_arm && socket.kind.trim().eq_ignore_ascii_case("Cannith Rune Arm Extra"))
+    })
 }
 
 impl<'a> TableWriter<'a> {
@@ -380,7 +388,7 @@ impl<'a> TableWriter<'a> {
 
         self.queue_effect_links(&item_owner, item_id, links);
 
-        for (sort_order, augment_slot) in item.augment_slots.iter().enumerate() {
+        for (sort_order, augment_slot) in imported_sockets(item, placement.equipment_slot).enumerate() {
             let (label, spelling_correction) = self.effective_socket_label(&augment_slot.kind)?;
             if let Some(removal) = self.retired_socket_removal(item, &label) {
                 self.record_item_socket_correction(removal, spelling_correction);
@@ -436,12 +444,10 @@ impl<'a> TableWriter<'a> {
     }
 
     pub(super) fn prepare_item_socket_types(&mut self, item: &Item) -> Result<()> {
-        if placement_of(&item.equipment_slots, item.weapon.as_deref(), item.armor.as_deref())?.is_err() {
+        let Ok(placement) = placement_of(&item.equipment_slots, item.weapon.as_deref(), item.armor.as_deref())? else {
             return Ok(());
-        }
-        let sockets = item
-            .augment_slots
-            .iter()
+        };
+        let sockets = imported_sockets(item, placement.equipment_slot)
             .map(|socket| Ok((socket, self.effective_socket_label(&socket.kind)?.0)))
             .collect::<Result<Vec<_>>>()?;
         for correction in self.retired_socket_removals.iter().filter(|correction| correction.name == item.name.trim()) {
