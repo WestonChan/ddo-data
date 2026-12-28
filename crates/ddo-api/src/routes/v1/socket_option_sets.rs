@@ -1,6 +1,6 @@
 use super::crafting::crafting_entries;
 use super::items::matching::declare_choice_filters;
-use crate::db::RowSearch;
+use super::ValueVocabulary;
 use crate::db::{
     attach_rows, effects_via, grouped_rows, json_rows, modifiers_for_owners, records_by_row_id, sockets_by_id,
     sql_integer_list, NamedRows, WhereClause,
@@ -42,6 +42,7 @@ pub(super) fn socket_option_sets_vocabulary() -> super::vocabularies::Vocabulary
         &["name", "variant", "slug"],
         "SELECT id,slug,name,variant FROM socket_option_sets",
     )
+    .searched_by_card(SearchedKind::SocketOptionSet)
     .served_by("/v1/socket-option-sets", "socket_option_sets")
     .for_entities(ddo_model::enums::EntityKind::SocketOptionSet)
 }
@@ -261,12 +262,12 @@ declare_query_parameters! {
 
 const SET_COLUMNS: &str = "s.id,s.slug,s.name,s.variant,t.label AS label";
 const SET_SORT_FIELDS: &[(&str, &str)] = &[
-    ("id", "s.id"),
-    ("slug", "s.slug"),
-    ("name", "s.name"),
-    ("variant", "s.variant"),
-    ("label", "t.label"),
-    ("slot", "t.label"),
+    ("id", "listed.id"),
+    ("slug", "listed.slug"),
+    ("name", "listed.name"),
+    ("variant", "listed.variant"),
+    ("label", "listed.label"),
+    ("slot", "listed.label"),
 ];
 declare_list_parameters!(SocketOptionSetsParameters, SET_SORT_FIELDS, "");
 
@@ -284,17 +285,18 @@ async fn socket_option_sets(
 
             let mut conditions = WhereClause::default();
             if let Some(label) = filters.slot {
-                conditions.add_bound_condition("t.label=?", label);
+                conditions.add_bound_condition("listed.label=?", label);
             }
-            let list = NamedRows {
-                columns: SET_COLUMNS,
-                tables: "socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id",
-                search: RowSearch::Card(SearchedKind::SocketOptionSet, "s.id"),
-                default_order: "s.name,s.variant,s.slug",
-                sortable_fields: SET_SORT_FIELDS,
-                tie_order: None,
-            };
-            Ok(Json(list.page(db, &query, conditions)?.into_json("socket_option_sets")))
+            let page = crate::db::paged_rows_with_filter(
+                db,
+                &format!("SELECT {SET_COLUMNS} FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id"),
+                &query,
+                ValueVocabulary::SocketOptionSets.search(),
+                ValueVocabulary::SocketOptionSets.default_order(),
+                SET_SORT_FIELDS,
+                conditions,
+            )?;
+            Ok(Json(page.into_json("socket_option_sets")))
         })
         .await
 }

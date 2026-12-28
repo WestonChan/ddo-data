@@ -1,12 +1,18 @@
+use crate::db::RowSearch;
 use crate::error::ApiError;
-use ddo_model::enums::EntityKind;
+use ddo_model::enums::{EntityKind, SearchedKind};
 use rusqlite::Connection;
+use serde_json::{json, Value};
 use std::sync::LazyLock;
 
 pub(super) struct VocabularySource {
     value_column: &'static str,
     default_order: &'static [&'static str],
     values_sql: String,
+    listing_order: &'static [&'static str],
+    card: Option<SearchedKind>,
+    has_menu: bool,
+    lists_distinct_column: bool,
     counted_listing: Option<CountedListing>,
     served_by: Option<(&'static str, &'static str)>,
     entity_kind: Option<EntityKind>,
@@ -29,6 +35,10 @@ impl VocabularySource {
             value_column,
             default_order,
             values_sql: values_sql.into(),
+            listing_order: default_order,
+            card: None,
+            has_menu: true,
+            lists_distinct_column: false,
             counted_listing: None,
             served_by: None,
             entity_kind: None,
@@ -60,6 +70,26 @@ impl VocabularySource {
         self
     }
 
+    pub(super) fn searched_by_card(mut self, kind: SearchedKind) -> Self {
+        self.card = Some(kind);
+        self
+    }
+
+    pub(super) fn listed_by(mut self, order: &'static [&'static str]) -> Self {
+        self.listing_order = order;
+        self
+    }
+
+    pub(super) fn without_menu(mut self) -> Self {
+        self.has_menu = false;
+        self
+    }
+
+    pub(super) fn distinct_column(mut self) -> Self {
+        self.lists_distinct_column = true;
+        self
+    }
+
     pub(super) fn without_accepted_values(mut self) -> Self {
         self.lists_accepted_values = false;
         self
@@ -71,9 +101,29 @@ impl VocabularySource {
     }
 }
 
+enum FixedValues {
+    Boolean(bool),
+    Texts(&'static [&'static str]),
+}
+
+impl FixedValues {
+    fn condition(&self, column: &str) -> String {
+        match self {
+            Self::Boolean(flag) => format!("filtered.{column} = {}", i32::from(*flag)),
+            Self::Texts(texts) => {
+                let quoted =
+                    texts.iter().map(|text| format!("'{}'", text.replace('\'', "''"))).collect::<Vec<_>>().join(",");
+                format!("filtered.{column} IN ({quoted})")
+            }
+        }
+    }
+}
+
 macro_rules! declare_value_vocabularies {
-    ($visibility:vis enum $name:ident { $($variant:ident => $source:path $(; $filter:ident = $value:literal)?),* $(,)? }) => {
-        #[derive(Clone, Copy, Debug)]
+    (@fixed [$($text:literal),*]) => { FixedValues::Texts(&[$($text),*]) };
+    (@fixed $flag:literal) => { FixedValues::Boolean($flag) };
+    ($visibility:vis enum $name:ident { $($variant:ident => $source:path $(; $filter:ident = $value:tt)?),* $(,)? }) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         $visibility enum $name {
             $($variant),*
         }
@@ -90,7 +140,7 @@ macro_rules! declare_value_vocabularies {
                 match self {
                     $(Self::$variant => {
                         static QUERIES: LazyLock<VocabularyQueries> =
-                            LazyLock::new(|| VocabularyQueries::new(&$source(), &[$((stringify!($filter), $value))?]));
+                            LazyLock::new(|| VocabularyQueries::new(&$source(), &[$((stringify!($filter), declare_value_vocabularies!(@fixed $value)))?]));
                         &QUERIES
                     }),*
                 }
@@ -104,6 +154,7 @@ declare_value_vocabularies! {
         WeaponAbilities => super::items::weapon_abilities_vocabulary,
         ItemMaterials => super::items::item_materials_vocabulary,
         AugmentSlotTypes => super::items::augment_slot_types_vocabulary,
+        ItemSocketMenu => super::items::augment_slot_types_vocabulary; family = ["dino", "lamordia", "standard", "upgrade"],
         AugmentSlotFamilies => super::items::augment_slot_families_vocabulary,
         AugmentFamilies => super::augments::augment_families_vocabulary,
         SocketOptionSets => super::socket_option_sets::socket_option_sets_vocabulary,
@@ -114,6 +165,7 @@ declare_value_vocabularies! {
         AdventurePacks => super::quests::adventure_packs_vocabulary,
         Sets => super::sets::sets_vocabulary,
         Quests => super::quests::quests_vocabulary,
+        RaidQuests => super::quests::quests_vocabulary; is_raid = true,
         QuestChains => super::quest_series::quest_chains_vocabulary,
         Sagas => super::quest_series::sagas_vocabulary,
         RecordViews => super::items::record_views_vocabulary,
@@ -125,6 +177,7 @@ declare_value_vocabularies! {
         FeatAcquisitions => super::feats::feat_acquisitions_vocabulary,
         SpellSchools => super::spells::spell_schools_vocabulary,
         Classes => super::classes::classes_vocabulary,
+        EffectNames => super::bonuses::effect_names_vocabulary,
         EffectKinds => super::bonuses::effect_kinds_vocabulary,
     }
 }
@@ -136,6 +189,35 @@ impl ValueVocabulary {
 
     pub(super) fn default_order(&self) -> &'static str {
         &self.queries().default_order
+    }
+
+    pub(super) fn search(&self) -> RowSearch<'static> {
+        let queries = self.queries();
+        match queries.card {
+            Some(kind) => RowSearch::Card(kind, "listed.id"),
+            None => RowSearch::Name(&queries.search_column),
+        }
+    }
+
+    pub(crate) fn menu_extension(&self) -> Option<Value> {
+        let queries = self.queries();
+        if !queries.has_menu {
+            return None;
+        }
+        let mut menu = json!({"vocabulary": self.name(),"rows":{}});
+        for (column, values) in queries.fixed_filters {
+            menu["rows"][*column] = match values {
+                FixedValues::Boolean(flag) => json!([flag]),
+                FixedValues::Texts(texts) => json!(texts),
+            };
+        }
+        if let Some((route, rows_key, value_key)) = queries.served_by.filter(|_| !queries.lists_distinct_column) {
+            menu["route"] = route.into();
+            menu["rows_key"] = rows_key.into();
+            menu["value_key"] = value_key.into();
+            menu["name_key"] = queries.name_column.into();
+        }
+        Some(menu)
     }
 
     pub(crate) fn reject_unknown_values(
@@ -174,14 +256,10 @@ impl ValueVocabulary {
             extension["route"] = route.into();
             extension["rows_key"] = rows_key.into();
             extension["value_key"] = value_key.into();
-            if !self.queries().fixed_boolean_filters.is_empty() {
-                extension["parameters"] = self
-                    .queries()
-                    .fixed_boolean_filters
-                    .iter()
-                    .map(|(column, value)| ((*column).to_string(), serde_json::Value::String(value.to_string())))
-                    .collect::<serde_json::Map<_, _>>()
-                    .into();
+            for (column, values) in self.queries().fixed_filters {
+                if let FixedValues::Boolean(flag) = values {
+                    extension["parameters"][*column] = flag.to_string().into();
+                }
             }
         }
         extension
@@ -193,29 +271,35 @@ struct VocabularyQueries {
     validation_sql: String,
     membership_sql: [String; 2],
     default_order: String,
+    card: Option<SearchedKind>,
+    search_column: String,
+    name_column: &'static str,
+    has_menu: bool,
+    lists_distinct_column: bool,
     served_by: Option<(&'static str, &'static str, &'static str)>,
-    fixed_boolean_filters: &'static [(&'static str, bool)],
+    fixed_filters: &'static [(&'static str, FixedValues)],
     entity_kind: Option<EntityKind>,
     is_case_insensitive: bool,
     lists_accepted_values: bool,
 }
 
 impl VocabularyQueries {
-    fn new(source: &VocabularySource, fixed_boolean_filters: &'static [(&'static str, bool)]) -> Self {
+    fn new(source: &VocabularySource, fixed_filters: &'static [(&'static str, FixedValues)]) -> Self {
         let vocabulary_alias = "vocabulary";
         let listed_alias = "listed";
         let mut values_sql = source.values_sql.clone();
-        for (column, value) in fixed_boolean_filters {
-            values_sql =
-                format!("SELECT * FROM ({values_sql}) filtered WHERE filtered.{column} = {}", i32::from(*value));
+        for (column, value) in fixed_filters {
+            values_sql = format!("SELECT * FROM ({values_sql}) filtered WHERE {}", value.condition(column));
         }
         let value_column = source.value_column;
         let (list_columns, count_joins) = source.counted_listing.as_ref().map_or_else(
             || (format!("{vocabulary_alias}.*"), String::new()),
             |listing| ((listing.columns)(vocabulary_alias), (listing.joins)(vocabulary_alias)),
         );
-        let default_order =
-            source.default_order.iter().map(|column| format!("{listed_alias}.{column}")).collect::<Vec<_>>().join(", ");
+        let order = |columns: &[&str]| {
+            columns.iter().map(|column| format!("{listed_alias}.{column}")).collect::<Vec<_>>().join(", ")
+        };
+        let validation_order = order(source.default_order);
         let mut membership_sql = ["?1", "SELECT value FROM json_each(?1)"].map(|bound_values| format!(
             "SELECT DISTINCT {listed_alias}.{value_column} COLLATE BINARY FROM ({values_sql}) {listed_alias}
              WHERE {listed_alias}.{value_column} IS NOT NULL AND {listed_alias}.{value_column} COLLATE BINARY IN ({bound_values}) LIMIT ?2"
@@ -224,12 +308,17 @@ impl VocabularyQueries {
         Self {
             select_sql: format!("SELECT {list_columns} FROM ({values_sql}) {vocabulary_alias} {count_joins}"),
             validation_sql: format!(
-                "SELECT {listed_alias}.{value_column} FROM ({values_sql}) {listed_alias} WHERE {listed_alias}.{value_column} IS NOT NULL ORDER BY {default_order}"
+                "SELECT {listed_alias}.{value_column} FROM ({values_sql}) {listed_alias} WHERE {listed_alias}.{value_column} IS NOT NULL ORDER BY {validation_order}"
             ),
             membership_sql,
-            default_order,
+            default_order:order(source.listing_order),
+            name_column:if source.entity_kind.is_some(){"name"}else{value_column},
+            card:source.card,
+            search_column:format!("listed.{value_column}"),
+            has_menu:source.has_menu,
+            lists_distinct_column:source.lists_distinct_column,
             served_by: source.served_by.map(|(route, rows_key)| (route, rows_key, source.value_column)),
-            fixed_boolean_filters,
+            fixed_filters,
             entity_kind: source.entity_kind,
             is_case_insensitive: source.is_case_insensitive,
             lists_accepted_values: source.lists_accepted_values,

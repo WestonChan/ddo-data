@@ -1,5 +1,5 @@
 use super::vocabularies::VocabularySource;
-use crate::db::RowSearch;
+use super::ValueVocabulary;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
     paged_rows_with_filter, sql_integer_list, WhereClause,
@@ -30,7 +30,9 @@ const SET_LIST_SELECT: &str = "SELECT s.id, s.name, s.icon, s.is_filigree_set,
     FROM set_bonuses s";
 
 pub(super) fn sets_vocabulary() -> VocabularySource {
-    VocabularySource::new("name", &["name"], "SELECT name FROM set_bonuses").served_by("/v1/sets", "sets")
+    VocabularySource::new("name", &["name"], "SELECT id,name FROM set_bonuses")
+        .searched_by_card(SearchedKind::Set)
+        .served_by("/v1/sets", "sets")
 }
 
 const FILIGREE_SELECT: &str =
@@ -62,6 +64,7 @@ declare_query_parameters! {
 
 pub(super) fn set_slugs_vocabulary() -> VocabularySource {
     VocabularySource::new("slug", &["slug"], "SELECT slug FROM set_bonuses")
+        .without_menu()
         .served_by("/v1/sets", "sets")
         .for_entities(ddo_model::enums::EntityKind::Set)
 }
@@ -99,8 +102,8 @@ async fn sets(
                 db,
                 SET_LIST_SELECT,
                 &query,
-                RowSearch::Card(SearchedKind::Set, "listed.id"),
-                "listed.name",
+                ValueVocabulary::Sets.search(),
+                ValueVocabulary::Sets.default_order(),
                 SETS_SORT_FIELDS,
                 where_clause,
             )?;
