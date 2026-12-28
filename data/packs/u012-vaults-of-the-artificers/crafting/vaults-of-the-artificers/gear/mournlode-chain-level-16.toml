@@ -39,7 +39,7 @@ bonus_type = "Resistance"
 value = 6
 
 [[effect]]
-name = "Undead Guard"
+name = "Undead Guard +4"
 
 [[effect]]
 name = "Protection from Evil"
@@ -55,6 +55,15 @@ amounts = [
 bonus_type = "Equipment"
 effect_type = "ItemClickie"
 targets = ["Negative Energy Absorption"]
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Undead Guard"
+reason = "The in-game tooltip shows Undead Guard +4 with a chance to deal 4d8 Good damage to Undead when hit."
+url = "https://images.ddowiki.com/Mournlode_Chain_%28level_16%29.png"
+read = "2026-12-28"
+qualifier = "Undead Guard +4"
 
 [[ddobuilder_correction]]
 kind = "item_socket"

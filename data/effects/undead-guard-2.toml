@@ -1,0 +1,7 @@
+name = "Undead Guard +2"
+description_template = "Chance to deal 2d8 Good damage to Undead when hit."
+verbose_name_template = "Undead Guard +2"
+
+[[citation]]
+url = "https://images.ddowiki.com/Mournlode_Fullplate_%28level_4%29.png"
+read = "2026-12-28"
