@@ -210,10 +210,10 @@ impl WhereClause {
         &mut self,
         db: &Connection,
         search: &SearchText,
-        id_column: &str,
+        rows: super::RowSearch<'_>,
     ) -> Result<EffectSearch, ApiError> {
-        let (Some(typed), Some(matches)) =
-            (&search.typed, search.read_matches(db, SearchedKind::Effect, &[], |_, _, rank| rank)?)
+        let super::RowSearch::Card(kind, id_column) = rows else { unreachable!("effects search their cards") };
+        let (Some(typed), Some(matches)) = (&search.typed, search.read_matches(db, kind, &[], |_, _, rank| rank)?)
         else {
             return Ok(EffectSearch { order: SearchOrder::default(), matched_alias_sql: "NULL".into() });
         };

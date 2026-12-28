@@ -1,5 +1,5 @@
 use super::vocabularies::VocabularySource;
-use crate::db::RowSearch;
+use super::ValueVocabulary;
 use crate::db::{convert_to_booleans, json_row, json_rows, paged_rows, ListPage};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -22,13 +22,15 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
 }
 
 pub(super) fn quest_chains_vocabulary() -> VocabularySource {
-    VocabularySource::new("slug", &["name"], "SELECT name, slug FROM quest_chains")
+    VocabularySource::new("slug", &["name"], "SELECT id,name,slug FROM quest_chains")
+        .searched_by_card(SearchedKind::QuestChain)
         .served_by("/v1/quest-chains", "quest_chains")
         .for_entities(ddo_model::enums::EntityKind::QuestChain)
 }
 
 pub(super) fn sagas_vocabulary() -> VocabularySource {
-    VocabularySource::new("slug", &["name"], "SELECT name, slug FROM sagas")
+    VocabularySource::new("slug", &["name"], "SELECT id,name,slug FROM sagas")
+        .searched_by_card(SearchedKind::Saga)
         .served_by("/v1/sagas", "sagas")
         .for_entities(ddo_model::enums::EntityKind::Saga)
 }
@@ -118,12 +120,12 @@ const QUEST_SERIES_SORT_FIELDS: &[(&str, &str)] = &[
 ];
 
 fn quest_series_page(db: &Connection, table: QuestSeriesTable, query: &ListQuery) -> Result<ListPage, ApiError> {
-    let kind = match table {
-        QuestSeriesTable::QuestChains => SearchedKind::QuestChain,
-        QuestSeriesTable::Sagas => SearchedKind::Saga,
+    let vocabulary = match table {
+        QuestSeriesTable::QuestChains => ValueVocabulary::QuestChains,
+        QuestSeriesTable::Sagas => ValueVocabulary::Sagas,
     };
     let select_sql = format!("SELECT {}", table.columns_and_joins());
-    paged_rows(db, &select_sql, query, RowSearch::Card(kind, "listed.id"), "listed.name", QUEST_SERIES_SORT_FIELDS)
+    paged_rows(db, &select_sql, query, vocabulary.search(), vocabulary.default_order(), QUEST_SERIES_SORT_FIELDS)
 }
 
 pub(super) fn quest_chains_including(db: &Connection, quest_id: i64) -> Result<Vec<Value>, ApiError> {
