@@ -413,11 +413,7 @@ fn compare_responses_by_slug(
         }
         let mut offset = 0;
         loop {
-            let request_path = if path == "/v1/version" {
-                path.to_string()
-            } else {
-                format!("{path}?limit={PAGE_SIZE}&offset={offset}")
-            };
+            let request_path = crate::response_examples::page_or_example(path, route, PAGE_SIZE, offset)?;
             let first = baseline_response(&first_router, &request_path, &runtime, against_api);
             let second = runtime.block_on(json_response(&second_router, &request_path));
             if detail_paths.contains(path) {
@@ -583,11 +579,8 @@ mod tests {
                 }
                 let mut offset = 0;
                 loop {
-                    let request = if route == "/v1/version" {
-                        route.to_string()
-                    } else {
-                        format!("{route}?limit={PAGE_SIZE}&offset={offset}")
-                    };
+                    let request =
+                        crate::response_examples::page_or_example(route, operation, PAGE_SIZE, offset).unwrap();
                     let response = runtime.block_on(json_response(&router, &request)).unwrap();
                     let rows = response.as_object().and_then(|fields| fields.values().find_map(JsonValue::as_array));
                     if paths.contains_key(&format!("{route}/{{slug}}")) {

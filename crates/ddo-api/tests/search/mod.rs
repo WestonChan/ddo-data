@@ -1,4 +1,5 @@
 mod evidence;
+mod matching_filters;
 mod required_words;
 
 use super::{
@@ -59,11 +60,13 @@ async fn searchable_routes(router: &Router) -> Vec<String> {
         .unwrap()
         .iter()
         .filter(|(_, methods)| {
-            methods["get"]["parameters"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .any(|parameter| parameter["in"] == "query" && parameter["name"] == "q")
+            ["q", "limit"].iter().all(|name| {
+                methods["get"]["parameters"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .any(|parameter| parameter["in"] == "query" && parameter["name"] == *name)
+            })
         })
         .map(|(route, _)| route.clone())
         .collect::<Vec<_>>();

@@ -1,0 +1,51 @@
+{
+  "matching_filters": [
+    {
+      "count": 11,
+      "first": {
+        "matching_names": [],
+        "name": "Wisdom",
+        "value": "Wisdom"
+      },
+      "list": "/v1/items",
+      "parameter": "bonus",
+      "words": [
+        "wisdom"
+      ]
+    },
+    {
+      "count": 11,
+      "first": {
+        "matching_names": [
+          "Legendary Deadringers",
+          "+3 Artifact Bonus to Intelligence, Wisdom and Charisma"
+        ],
+        "name": "Eminence of Autumn",
+        "value": "Eminence of Autumn"
+      },
+      "list": "/v1/items",
+      "parameter": "set",
+      "words": [
+        "ring",
+        "wisdom"
+      ]
+    },
+    {
+      "count": 1,
+      "first": {
+        "matching_names": [],
+        "name": "Ring",
+        "value": "Ring"
+      },
+      "list": "/v1/items",
+      "parameter": "slot",
+      "words": [
+        "ring"
+      ]
+    }
+  ],
+  "words": [
+    "ring",
+    "wisdom"
+  ]
+}

@@ -22,13 +22,19 @@ pub struct SearchNames {
 
 impl SearchNames {
     pub fn new(db: &Connection) -> Result<Self> {
+        Self::for_kind(db, SearchedKind::Item)
+    }
+
+    pub(super) fn for_kind(db: &Connection, kind: SearchedKind) -> Result<Self> {
         let effects = crate::effect_names::expanded_effect_names(db)?;
         let mut packs = BTreeMap::<i64, Vec<String>>::new();
-        let mut statement=db.prepare("SELECT DISTINCT loot.item_id, pack.name FROM loot_adventure_packs loot
+        if kind == SearchedKind::Item {
+            let mut statement=db.prepare("SELECT DISTINCT loot.item_id, pack.name FROM loot_adventure_packs loot
             JOIN adventure_packs pack ON pack.id=loot.pack_id WHERE loot.item_id IS NOT NULL ORDER BY loot.item_id,pack.name")?;
-        let mut rows = statement.query([])?;
-        while let Some(row) = rows.next()? {
-            packs.entry(row.get(0)?).or_default().push(row.get(1)?);
+            let mut rows = statement.query([])?;
+            while let Some(row) = rows.next()? {
+                packs.entry(row.get(0)?).or_default().push(row.get(1)?);
+            }
         }
         Ok(Self { effects, packs, lines: SearchLineCache::default() })
     }

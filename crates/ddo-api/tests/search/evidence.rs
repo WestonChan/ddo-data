@@ -276,7 +276,7 @@ async fn equally_strong_words_share_the_fewest_sources_in_either_order() {
     assert_eq!(reasons[0]["source"]["slug"], "legendary-perfected-wrath");
 }
 
-fn assert_names_needed<'a>(text: &str, words: impl Iterator<Item = &'a str>, names: &Value) {
+pub(super) fn assert_names_needed<'a>(text: &str, words: impl Iterator<Item = &'a str>, names: &Value) {
     let shown = SearchableText::of_name(text);
     let missing = words.filter(|word| shown.ranked_word(word).is_none()).collect::<Vec<_>>();
     let mut counts = vec![0; missing.len()];
