@@ -23,6 +23,7 @@ mod searched_text;
 #[cfg(feature = "server")]
 mod server;
 pub mod state;
+mod word_groups;
 
 pub use db::{bonus_type_line_word, served_effect_lines, BonusTypeWording};
 pub use docs::ResponseExample;
