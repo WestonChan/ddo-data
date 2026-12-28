@@ -67,7 +67,7 @@ kind = "crafting_system"
 name = "Legendary Crafting"
 
 [[source]]
-chest = "end chest, or legendary version of sir squilliam iv, esq"
+chest = "end chest"
 kind = "quest"
 loot_type = "chest"
 name = "Under the Cover of Darkness"

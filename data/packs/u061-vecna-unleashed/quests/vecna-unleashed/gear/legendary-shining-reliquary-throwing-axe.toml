@@ -38,7 +38,7 @@ slot = "orange"
 slot = "purple"
 
 [[source]]
-chest = "any chest or trade with steps obliss"
+chest = "any chest"
 kind = "quest"
 loot_type = "chest"
 name = "Vecna Unleashed"

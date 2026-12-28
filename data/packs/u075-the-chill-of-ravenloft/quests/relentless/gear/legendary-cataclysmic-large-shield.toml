@@ -54,7 +54,7 @@ kind = "crafting_system"
 name = "Viktranium Experiment Crafting"
 
 [[source]]
-chest = "staff quarters chests, or turn in 25 legendary bleak alternators, conductors, insulators, resistors and mementos at wicked viktranium experiment crafting in ludendorf wax museum or the opening room of"
+chest = "staff quarters chests"
 kind = "quest"
 loot_type = "raid"
 name = "Relentless"

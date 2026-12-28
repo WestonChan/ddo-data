@@ -25,7 +25,6 @@ value = 10
 slot = "yellow"
 
 [[source]]
-chest = "turn in splinterskull battle standard to the ungurz lieutenant for a small chance to get it"
 kind = "quest"
 loot_type = "chest"
 name = "The Spawn of Whisperdoom"

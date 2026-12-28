@@ -26,7 +26,7 @@ name = "Masterwork Armor"
 bonus_type = "Equipment"
 
 [[source]]
-chest = "sahuagin high priestess 's chest, non-warforged clerics, favored souls, fighters, and paladins"
+chest = "sahuagin high priestess 's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Grotto"

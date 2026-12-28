@@ -59,7 +59,6 @@ kind = "event"
 name = "The Night Revels"
 
 [[source]]
-chest = "the lich, hayweird foundry, or getting ahead in lordsmarch palace 50 spooky almond, obtained in under new ravagement, hayweird foundry, or getting ahead in lordsmarch palace"
 kind = "quest"
 loot_type = "chest"
 name = "The Snitch"

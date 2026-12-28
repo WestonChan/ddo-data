@@ -30,7 +30,6 @@ value = 1
 slot = "red"
 
 [[source]]
-chest = "turn in splinterskull historical documents to the ungurz lieutenant for a small chance to get it"
 kind = "quest"
 loot_type = "chest"
 name = "The Spawn of Whisperdoom"

@@ -30,7 +30,7 @@ slot = "yellow"
 slot = "green"
 
 [[source]]
-chest = "end chest, strahd rune turn-in"
+chest = "end chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Curse of Strahd"

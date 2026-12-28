@@ -31,7 +31,6 @@ name = "Brazen Brilliance"
 name = "Sunsword's Power"
 
 [[source]]
-chest = "turn in given by rudolph van richten"
 kind = "quest"
 loot_type = "raid"
 name = "The Curse of Strahd"

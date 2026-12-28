@@ -46,25 +46,25 @@ effect_type = "ItemClickie"
 targets = ["Xachosian Spell Frenzy"]
 
 [[source]]
-chest = "random spawn after opening any chest. default spawn rate is 0% on normal, 2.5% on hard, and 5% on elite"
+chest = "random spawn after opening any chest"
 kind = "quest"
 loot_type = "chest"
 name = "Eye of the Titan"
 
 [[source]]
-chest = "random spawn after opening any chest. default spawn rate is 0% on normal, 2.5% on hard, and 5% on elite"
+chest = "random spawn after opening any chest"
 kind = "quest"
 loot_type = "chest"
 name = "Finding the Path"
 
 [[source]]
-chest = "random spawn after opening any chest. default spawn rate is 0% on normal, 2.5% on hard, and 5% on elite"
+chest = "random spawn after opening any chest"
 kind = "quest"
 loot_type = "chest"
 name = "I Dream of Jeets"
 
 [[source]]
-chest = "random spawn after opening any chest. default spawn rate is 0% on normal, 2.5% on hard, and 5% on elite"
+chest = "random spawn after opening any chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Dreaming Dark"

@@ -17,7 +17,6 @@ url = "https://ddowiki.com/page/Item:Cormyrian_Docent"
 read = "2026-09-30"
 
 [[source]]
-chest = "turn in various"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Eveningstar Challenge Pack"

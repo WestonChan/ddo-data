@@ -48,7 +48,7 @@ name = "Returning"
 slot = "red"
 
 [[source]]
-chest = "any chest, or turn in 20 chunks of ferrocrystal at the cauldron of cadence"
+chest = "any chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Fables of the Feywild"

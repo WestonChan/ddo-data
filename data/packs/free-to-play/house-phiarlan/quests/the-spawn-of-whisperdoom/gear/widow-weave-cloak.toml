@@ -27,7 +27,6 @@ value = 6
 slot = "yellow"
 
 [[source]]
-chest = "turn in silver goblet to the ungurz lieutenant for a small chance to get it"
 kind = "quest"
 loot_type = "chest"
 name = "The Spawn of Whisperdoom"

@@ -38,7 +38,6 @@ kind = "event"
 name = "The Night Revels"
 
 [[source]]
-chest = "the lich to joe candymaker"
 kind = "quest"
 loot_type = "chest"
 name = "The Snitch"
