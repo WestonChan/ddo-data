@@ -50,17 +50,27 @@ async fn matching_filters_only_take_a_list_and_search_text() {
 }
 
 #[tokio::test]
+async fn only_the_raid_socket_and_crafting_menus_of_items_are_narrowed() {
+    let document = get_from_router(&app(fixture_state()), "/v1/openapi.json").await.2;
+    let narrowed_menus = menus(&document)
+        .filter(|(.., menu)| menu["rows"] != json!({}))
+        .map(|(list, key, menu)| ((list, key), menu["rows"].clone()))
+        .collect::<BTreeMap<_, _>>();
+    assert_eq!(
+        narrowed_menus,
+        BTreeMap::from([
+            (("/v1/items", "quest"), json!({"is_raid":[true]})),
+            (("/v1/items", "socket"), json!({"family":["dino","lamordia","standard","upgrade"]})),
+            (("/v1/items", "crafting_system"), json!({"has_items":[true]})),
+        ])
+    );
+}
+
+#[tokio::test]
 async fn item_filters_answer_the_words_their_menus_hold() {
     let router = authored_router();
     let document = get_from_router(&router, "/v1/openapi.json").await.2;
     let items = "/v1/items";
-    let item_menus = menus(&document)
-        .filter(|(list, ..)| *list == items)
-        .map(|(_, key, menu)| (key, menu))
-        .collect::<BTreeMap<_, _>>();
-    assert_eq!(item_menus["quest"]["rows"], json!({"is_raid":[true]}));
-    assert_eq!(item_menus["socket"]["rows"], json!({"family":["dino","lamordia","standard","upgrade"]}));
-    assert_eq!(item_menus["crafting_system"]["rows"], json!({"has_items":[true]}));
     for (text, key, words) in [
         ("ring wisdom", "bonus", json!(["wisdom"])),
         ("ring wisdom", "slot", json!(["ring"])),
