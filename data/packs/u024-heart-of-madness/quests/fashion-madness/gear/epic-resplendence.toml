@@ -10,6 +10,12 @@ material = "Gem"
 minimum_level = 26
 slot = "Runearm"
 
+[[citation]]
+field = "effect"
+url = "https://images.ddowiki.com/Epic_Resplendence.png"
+read = "2026-12-28"
+note = "The in-game tooltip shows unranked Undead Guard (3 to 24 Good damage)."
+
 [[effect]]
 name = "Maximum Charge Tier V"
 

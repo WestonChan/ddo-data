@@ -1,5 +1,13 @@
 # V9 data files served changes
 
+## Level 16 Mournlode armor now lists the right special qualities (2026-12-28)
+
+At level 16, the Mournlode Chain and Docent now list **Weaken Undead** and the Mournlode Fullplate lists **Healers Bounty**. Those three no longer list the **Negative Energy Absorption** clickie. Only the Breastplate has it at this level.
+
+The two effects now list these armors, and item searches find them by their new effects. The clickie itself is unchanged.
+
+We checked the in-game tooltips for Resplendence, Epic Resplendence, Kaelth's Touch, Righteous Bracers, Signet of the Silver Flame, Ann Velsing's Belt and Ward of Undeath. All seven keep unranked **Undead Guard** (3 to 24 Good damage).
+
 ## Chest labels on 343 items lose extra text (2026-12-28)
 
 This closes WestonChan/ddo-data#162.

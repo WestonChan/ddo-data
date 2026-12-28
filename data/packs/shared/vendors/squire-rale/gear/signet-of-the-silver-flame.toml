@@ -9,6 +9,12 @@ material = "Gold"
 minimum_level = 7
 slot = "Ring"
 
+[[citation]]
+field = "effect"
+url = "https://images.ddowiki.com/Signet_of_the_Silver_Flame.png"
+read = "2026-12-28"
+note = "The in-game tooltip shows unranked Undead Guard (3 to 24 Good damage)."
+
 [[effect]]
 name = "Undead Guard"
 

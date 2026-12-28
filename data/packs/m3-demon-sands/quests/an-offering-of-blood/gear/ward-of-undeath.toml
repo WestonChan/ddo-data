@@ -19,6 +19,12 @@ damage_reduction = 9
 max_dex_bonus = 0
 shield_bonus = 9
 
+[[citation]]
+field = "effect"
+url = "https://images.ddowiki.com/Ward_of_Undeath.png"
+read = "2026-12-28"
+note = "The in-game tooltip shows unranked Undead Guard (3 to 24 Good damage)."
+
 [[dr_bypass]]
 bypass = "Bludgeon"
 

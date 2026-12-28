@@ -12,6 +12,12 @@ slot = "Runearm"
 url = "https://ddowiki.com/page/Item:Resplendence"
 read = "2026-09-30"
 
+[[citation]]
+field = "effect"
+url = "https://images.ddowiki.com/Resplendence.png"
+read = "2026-12-28"
+note = "The in-game tooltip shows unranked Undead Guard (3 to 24 Good damage)."
+
 [[effect]]
 name = "Light Spell Power"
 bonus_type = "Equipment"

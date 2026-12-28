@@ -24,9 +24,11 @@ url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot/Armor"
 read = "2026-11-04"
 note = "Created at the Vaults challenge barter (Challenge Barter System Rewards); not a drop."
 
-[[clickie]]
-name = "Negative Energy Absorption"
-clickie = "Negative Energy Absorption"
+[[citation]]
+field = "clickie"
+url = "https://images.ddowiki.com/Mournlode_Chain_%28level_16%29.png"
+read = "2026-12-28"
+note = "The in-game tooltip shows no Negative Energy Absorption clickie. The Mournlode Armor Special Qualities table gives it only to the Breastplate. Maetrim's file gives it to the Chain."
 
 [[effect]]
 name = "Protection"
@@ -45,16 +47,8 @@ name = "Undead Guard +4"
 name = "Protection from Evil"
 bonus_type = "Deflection"
 
-[[modifier]]
-amount_type = "SLA"
-amounts = [
-    0,
-    10,
-    10,
-]
-bonus_type = "Equipment"
-effect_type = "ItemClickie"
-targets = ["Negative Energy Absorption"]
+[[effect]]
+name = "Weaken Undead"
 
 [[ddobuilder_correction]]
 kind = "item_effect"
@@ -64,6 +58,14 @@ reason = "The in-game tooltip shows Undead Guard +4 with a chance to deal 4d8 Go
 url = "https://images.ddowiki.com/Mournlode_Chain_%28level_16%29.png"
 read = "2026-12-28"
 qualifier = "Undead Guard +4"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "add"
+reason = "The in-game tooltip lists Weaken Undead after Protection from Evil. Maetrim's file omits it."
+url = "https://images.ddowiki.com/Mournlode_Chain_%28level_16%29.png"
+read = "2026-12-28"
+qualifier = "Weaken Undead"
 
 [[ddobuilder_correction]]
 kind = "item_socket"
