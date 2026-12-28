@@ -1,6 +1,7 @@
 use super::WhereClause;
 use crate::error::ApiError;
-use crate::routes::v1::items::{ChoiceWords, RelatedMatches, SearchTexts};
+use crate::routes::v1::items::RelatedMatches;
+use crate::word_groups::{HeldWords, SearchTexts};
 use ddo_model::effect_names::addressable_effect_names;
 use ddo_model::enums::SearchedKind;
 use ddo_model::search_words::{MatchRank, SearchableText, TypedSearch};
@@ -113,7 +114,7 @@ impl SearchText {
                 } else {
                     let card = if given == all_words { given } else { typed.word_bits(stored) };
                     if card != 0 {
-                        matches.related.choices.insert((kind, id), ChoiceWords { given, card });
+                        matches.related.choices.insert((kind, id), HeldWords { given, card });
                     }
                 }
                 continue;
