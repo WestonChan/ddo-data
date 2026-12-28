@@ -129,7 +129,6 @@ macro_rules! declare_value_vocabularies {
         }
 
         impl $name {
-            #[cfg(test)]
             const ALL: &'static [Self] = &[$(Self::$variant),*];
 
             fn name(&self) -> &'static str {
@@ -151,6 +150,7 @@ macro_rules! declare_value_vocabularies {
 
 declare_value_vocabularies! {
     pub(crate) enum ValueVocabulary {
+        FilteredLists => super::matching_filters::filtered_lists,
         WeaponAbilities => super::items::weapon_abilities_vocabulary,
         ItemMaterials => super::items::item_materials_vocabulary,
         AugmentSlotTypes => super::items::augment_slot_types_vocabulary,
@@ -182,7 +182,34 @@ declare_value_vocabularies! {
     }
 }
 
+pub(super) struct MenuValue {
+    pub(super) owner: Option<(SearchedKind, i64)>,
+    pub(super) name: String,
+    pub(super) value: String,
+}
+
 impl ValueVocabulary {
+    pub(super) fn named(name: &str) -> Option<Self> {
+        Self::ALL.iter().copied().find(|vocabulary| vocabulary.name() == name)
+    }
+
+    pub(super) fn card_kind(&self) -> Option<SearchedKind> {
+        self.queries().card
+    }
+
+    pub(super) fn menu_values(&self, db: &Connection) -> rusqlite::Result<Vec<MenuValue>> {
+        let queries = self.queries();
+        let mut statement = db.prepare_cached(&queries.menu_sql)?;
+        let rows = statement.query_map([], |row| {
+            Ok(MenuValue {
+                owner: queries.card.map(|kind| row.get(2).map(|id| (kind, id))).transpose()?,
+                value: row.get(0)?,
+                name: row.get(1)?,
+            })
+        })?;
+        rows.collect()
+    }
+
     pub(super) fn select_sql(&self) -> &'static str {
         &self.queries().select_sql
     }
@@ -269,6 +296,7 @@ impl ValueVocabulary {
 struct VocabularyQueries {
     select_sql: String,
     validation_sql: String,
+    menu_sql: String,
     membership_sql: [String; 2],
     default_order: String,
     card: Option<SearchedKind>,
@@ -305,14 +333,21 @@ impl VocabularyQueries {
              WHERE {listed_alias}.{value_column} IS NOT NULL AND {listed_alias}.{value_column} COLLATE BINARY IN ({bound_values}) LIMIT ?2"
         ));
         membership_sql[0] = format!("SELECT EXISTS ({})", membership_sql[0]);
+        let name_column = if source.entity_kind.is_some() { "name" } else { value_column };
+        let id = if source.card.is_some() { ",listed.id" } else { "" };
+        let default_order = order(source.listing_order);
         Self {
+            menu_sql: format!(
+                "SELECT listed.{value_column},listed.{name_column}{id} FROM ({values_sql}) listed
+                 WHERE listed.{value_column} IS NOT NULL ORDER BY {default_order}"
+            ),
             select_sql: format!("SELECT {list_columns} FROM ({values_sql}) {vocabulary_alias} {count_joins}"),
             validation_sql: format!(
                 "SELECT {listed_alias}.{value_column} FROM ({values_sql}) {listed_alias} WHERE {listed_alias}.{value_column} IS NOT NULL ORDER BY {validation_order}"
             ),
             membership_sql,
-            default_order:order(source.listing_order),
-            name_column:if source.entity_kind.is_some(){"name"}else{value_column},
+            default_order,
+            name_column,
             card:source.card,
             search_column:format!("listed.{value_column}"),
             has_menu:source.has_menu,

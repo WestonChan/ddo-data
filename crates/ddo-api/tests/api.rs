@@ -4367,8 +4367,12 @@ async fn every_json_route_response_matches_its_openapi_schema() {
                 }
             }
         } else {
-            let separator = if path.contains('?') { "&" } else { "?" };
-            let response = get(&format!("{path}{separator}limit=10000")).await.2;
+            let query = if route["get"]["parameters"].as_array().into_iter().flatten().any(|p| p["name"] == "limit") {
+                "?limit=10000"
+            } else {
+                ""
+            };
+            let response = get(&format!("{path}{query}")).await.2;
             if let Err(error) = response_matches_schema(&response, schema, schemas, path) {
                 violations.push(error);
             }
@@ -4387,6 +4391,7 @@ async fn documentation_tags_follow_reader_tasks() {
         names,
         [
             "meta",
+            "search",
             "items",
             "augments",
             "bonuses",
@@ -5162,9 +5167,11 @@ async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() 
     let reference_params = spec["paths"]["/v1/patrons"]["get"]["parameters"].as_array().unwrap();
     let reference_q = reference_params.iter().find(|param| param["name"] == "q").unwrap();
     for (path, operations) in spec["paths"].as_object().unwrap() {
-        let Some(parameter) =
-            operations["get"]["parameters"].as_array().into_iter().flatten().find(|p| p["name"] == "q")
-        else {
+        let mut parameters = operations["get"]["parameters"].as_array().into_iter().flatten();
+        if !parameters.clone().any(|p| p["name"] == "limit") {
+            continue;
+        }
+        let Some(parameter) = parameters.find(|p| p["name"] == "q") else {
             continue;
         };
         let card =

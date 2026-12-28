@@ -10,6 +10,48 @@ use ddo_model::enums::SearchedKind;
 use rusqlite::Connection;
 pub use walker::SearchNames;
 
+fn records_for_search(
+    db: &Connection,
+    kind: SearchedKind,
+    ids: &[i64],
+) -> Result<crate::db::Records, crate::error::ApiError> {
+    match kind {
+        SearchedKind::Stance => crate::db::stance_records(db),
+        SearchedKind::OptionalBuff => buffs::OPTIONAL_BUFFS.records(db),
+        SearchedKind::GuildBuff => buffs::GUILD_BUFFS.records(db),
+        SearchedKind::SentientGem => sets::GEMS.records(db),
+        SearchedKind::Filigree => sets::FILIGREES.records(db),
+        SearchedKind::Clickie => spells::CLICKIES.records(db),
+        SearchedKind::EnhancementTree => enhancement_trees::enhancement_tree_records(db, ids),
+        SearchedKind::Class => classes::class_records(db, ids),
+        SearchedKind::Race => races::race_records(db, ids),
+        SearchedKind::Spell => spells::spell_records(db, ids),
+        SearchedKind::Feat => feats::feat_records(db, ids),
+        SearchedKind::SocketOptionSet => socket_option_sets::socket_option_set_records(db, ids, &[]),
+        SearchedKind::CraftingSystem => crafting::crafting_system_records(db, ids),
+        SearchedKind::Event => vendors_and_events::event_records(db, ids),
+        SearchedKind::Vendor => vendors_and_events::vendor_records(db, ids),
+        SearchedKind::Saga => quest_series::quest_series_records(db, ids, quest_series::QuestSeriesTable::Sagas),
+        SearchedKind::QuestChain => {
+            quest_series::quest_series_records(db, ids, quest_series::QuestSeriesTable::QuestChains)
+        }
+        SearchedKind::AdventurePack => quests::adventure_pack_records(db, ids),
+        SearchedKind::Quest => quests::quest_records(db, ids),
+        SearchedKind::Effect => bonuses::effect_records(db, ids),
+        SearchedKind::Item => items::records::item_records(db, ids),
+        SearchedKind::Set => sets::set_records(db, ids),
+        SearchedKind::Augment => augments::augment_records(db, ids),
+        SearchedKind::SocketOption => socket_option_sets::option_records(db, ids, &[]),
+    }
+}
+
+pub(crate) fn card_names(db: &Connection, kind: SearchedKind, id: i64) -> Result<Vec<String>, crate::error::ApiError> {
+    let record = records_for_search(db, kind, &[id])?.remove(&id).context("missing record for menu value")?;
+    let (_, mut sources) = SearchNames::for_kind(db, kind)?.text_with_sources(kind, id, &record)?;
+    sources.sort_by_key(|source| source.section as usize);
+    Ok(sources.into_iter().flat_map(|source| source.names.into_iter().chain([source.text])).collect())
+}
+
 pub fn write_search_texts(db: &Connection) -> Result<()> {
     let mut names = SearchNames::new(db)?;
     let mut projection = db.prepare("INSERT INTO search_sources(owner_kind,owner_id,text) VALUES (?1,?2,?3)")?;
@@ -18,35 +60,8 @@ pub fn write_search_texts(db: &Connection) -> Result<()> {
         let table = kind.table_name();
         let mut owners = db.prepare(&format!("SELECT id FROM {table} ORDER BY id"))?;
         let ids = owners.query_map([], |row| row.get(0))?.collect::<rusqlite::Result<Vec<i64>>>()?;
-        let mut records = match kind {
-            SearchedKind::Stance => crate::db::stance_records(db),
-            SearchedKind::OptionalBuff => buffs::OPTIONAL_BUFFS.records(db),
-            SearchedKind::GuildBuff => buffs::GUILD_BUFFS.records(db),
-            SearchedKind::SentientGem => sets::GEMS.records(db),
-            SearchedKind::Filigree => sets::FILIGREES.records(db),
-            SearchedKind::Clickie => spells::CLICKIES.records(db),
-            SearchedKind::EnhancementTree => enhancement_trees::enhancement_tree_records(db, &ids),
-            SearchedKind::Class => classes::class_records(db, &ids),
-            SearchedKind::Race => races::race_records(db, &ids),
-            SearchedKind::Spell => spells::spell_records(db, &ids),
-            SearchedKind::Feat => feats::feat_records(db, &ids),
-            SearchedKind::SocketOptionSet => socket_option_sets::socket_option_set_records(db, &ids, &[]),
-            SearchedKind::CraftingSystem => crafting::crafting_system_records(db, &ids),
-            SearchedKind::Event => vendors_and_events::event_records(db, &ids),
-            SearchedKind::Vendor => vendors_and_events::vendor_records(db, &ids),
-            SearchedKind::Saga => quest_series::quest_series_records(db, &ids, quest_series::QuestSeriesTable::Sagas),
-            SearchedKind::QuestChain => {
-                quest_series::quest_series_records(db, &ids, quest_series::QuestSeriesTable::QuestChains)
-            }
-            SearchedKind::AdventurePack => quests::adventure_pack_records(db, &ids),
-            SearchedKind::Quest => quests::quest_records(db, &ids),
-            SearchedKind::Effect => bonuses::effect_records(db, &ids),
-            SearchedKind::Item => items::records::item_records(db, &ids),
-            SearchedKind::Set => sets::set_records(db, &ids),
-            SearchedKind::Augment => augments::augment_records(db, &ids),
-            SearchedKind::SocketOption => socket_option_sets::option_records(db, &ids, &[]),
-        }
-        .map_err(|error| anyhow::anyhow!("reading {table} for search: {error:?}"))?;
+        let mut records = records_for_search(db, kind, &ids)
+            .map_err(|error| anyhow::anyhow!("reading {table} for search: {error:?}"))?;
         for id in ids {
             let record = records.remove(&id).with_context(|| format!("missing {table} record {id}"))?;
             let text = if sources::projects(kind) {

@@ -9,6 +9,7 @@ pub(crate) mod dump;
 pub(crate) mod enhancement_trees;
 pub(crate) mod feats;
 pub(crate) mod items;
+mod matching_filters;
 pub(crate) mod quest_series;
 pub(crate) mod quests;
 pub(crate) mod races;
@@ -127,6 +128,9 @@ pub(crate) use vocabularies::ValueVocabulary;
     ),
     components(schemas(
         version::VersionDatasetResponse,
+        response_schemas::MatchingFiltersResponse,
+        response_schemas::MatchingFilter,
+        response_schemas::FirstFilterValue,
         response_schemas::Note,
         response_schemas::NoteKind,
         response_schemas::EffectStatBonus,
@@ -317,6 +321,7 @@ pub(crate) use vocabularies::ValueVocabulary;
     )),
     tags(
         (name = "meta", description = "Dataset version, schema version and row counts"),
+        (name = "search", description = "Filter menus matching typed words"),
         (name = "items", description = "Equipment, its effects, sockets, vocabularies and sources"),
         (name = "augments", description = "Augments, compatible sockets, effects and crafting recipes"),
         (name = "bonuses", description = "Effect families, stats, bonus types and carrier backlinks"),
@@ -338,6 +343,7 @@ struct ApiDoc;
 
 declare_response_examples! { "v1":
     ("/v1/version", "version"),
+    ("/v1/matching-filters","matching-filters"),
     ("/v1/bonus-types", "bonus-types"),
     ("/v1/effects", "effects", "summary"),
     ("/v1/effects", "effects_full", "full"),
@@ -406,6 +412,10 @@ pub(crate) fn openapi() -> utoipa::openapi::OpenApi {
 }
 
 pub(crate) fn router() -> OpenApiRouter<AppState> {
+    list_routes().merge(matching_filters::router())
+}
+
+fn list_routes() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .merge(version::router())
         .merge(items::router())
