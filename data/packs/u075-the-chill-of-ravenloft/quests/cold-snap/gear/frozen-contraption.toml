@@ -6,7 +6,7 @@ drop_location = "Cold Snap, end chest (rare)"
 icon = "RuneArm_3h"
 item_category = "Weapon"
 item_type = "Rune Arm"
-material = "Wood"
+material = "Gem"
 minimum_level = 8
 slot = "Runearm"
 
@@ -23,7 +23,7 @@ bonus_type = "Insight"
 value = 35
 
 [[effect]]
-name = "Rune Arm Imbue - Cold IV"
+name = "Rune Arm Imbue - Cold II"
 
 [[modifier]]
 amount_type = "SpellInfo"
@@ -38,6 +38,23 @@ targets = [
     "Cold Bolts",
     "Unknown",
 ]
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "material"
+upstream = "Wood"
+reason = "The durability bar shows Gem."
+url = "https://images.ddowiki.com/Frozen_Contraption.png"
+read = "2026-12-28"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+upstream = "Rune Arm Imbue - Cold IV"
+reason = "The tooltip shows Rune Arm Imbue: Cold II."
+url = "https://images.ddowiki.com/Frozen_Contraption.png"
+read = "2026-12-28"
+qualifier = "Rune Arm Imbue - Cold II"
 
 [[ddobuilder_correction]]
 kind = "item_socket"
