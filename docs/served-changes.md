@@ -1,5 +1,13 @@
 # V9 data files served changes
 
+## Find matching filter values while typing (2026-12-28)
+
+`GET /v1/matching-filters?list=/v1/items&q=ring%20wisdom` returns the distinct words and the matching filters. Each filter gives the words it answers, how many values match and the first value with its display name and any names explaining the match. Picking Ring answers `ring` and leaves `wisdom`. Omit `list` for all lists with menus.
+
+The new `x-filter-menu` parameter extension names the menu vocabulary and any restrictions on its rows. When a route lists those values it also names the route, array, value and label keys. On items the quest menu shows raids and the socket menu shows standard, dino, lamordia and upgrade sockets. Accepted filter values are unchanged.
+
+The OpenAPI document fingerprint changes. The database schema version stays at 55.
+
 ## Corrected crafting slots, imbues and materials on 24 rune arms (2026-12-28)
 
 In `/v1/items/{slug}`, 21 rune arms with a minimum level of 10 or lower, including both versions of Thought Spike, no longer list **Cannith Rune Arm Extra** in `crafting_slots`. They keep their prefix and suffix slots. The Extra slot's `item_count` on `/v1/augment-slot-types` falls from 37 to 16.

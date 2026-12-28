@@ -59,7 +59,8 @@ pub(crate) use vocabularies::ValueVocabulary;
                        `attack_ability_match`, `damage_ability_match`, `socket_match` and `crafting_system_match` accept \
                        `any` (default) or `all`; `slot_match`, `category_match` and `material_match` return 400 \
                        because an item has one slot, category and material. Filter vocabulary counts exclude legacy items \
-                       and are independent of active item filters. `q` searches card text and directly related names. Lists of equipment slots, \
+                       and are independent of active item filters. Ask `/v1/matching-filters` with `q` and an optional `list` path to find matching filter values. \
+                       `q` searches card text and directly related names. Lists of equipment slots, \
                        weapon types, weapon abilities, item materials, damage types, augment slot types, bonus types and patrons search only names or labels. \
                        Every typed word must match, in any order, even within a longer word. Search ignores case and punctuation. \
                        Figures contribute their values alone. Text without letters or digits applies no search. `q` takes at most 20 different words. More return 400. \
