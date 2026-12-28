@@ -33,6 +33,11 @@ macro_rules! declare_query_parameters {
             const SINGLE_VALUE_MATCH_KEYS: &'static [&'static str] = &[$($($single_value_match_key),*)?];
             const EFFECT_NAME_FIELDS: &'static [(&'static str, bool)] = &[$((stringify!($field), <$field_type as crate::query::QueryParameterType>::IS_EFFECT_NAME)),*];
 
+            fn validate_search_words(&self) -> Result<(), crate::error::ApiError> {
+                $(crate::query::QueryParameterType::validate_search_words(&self.$field)?;)*
+                Ok(())
+            }
+
             fn validate_filters(&mut self, db: &rusqlite::Connection) -> Result<(), crate::error::ApiError> {
                 let _ = db;
                 $($(crate::query::VocabularyFilter::validate_values(
@@ -75,6 +80,10 @@ impl From<String> for EffectName {
 }
 
 pub(crate) trait QueryParameterType {
+    fn validate_search_words(&self) -> Result<(), ApiError> {
+        Ok(())
+    }
+
     const IS_EFFECT_NAME: bool = false;
     const IS_REPEATABLE: bool = false;
 }
@@ -82,7 +91,17 @@ pub(crate) trait QueryParameterType {
 impl QueryParameterType for String {}
 impl QueryParameterType for i64 {}
 impl QueryParameterType for bool {}
-impl QueryParameterType for SearchText {}
+impl QueryParameterType for SearchText {
+    fn validate_search_words(&self) -> Result<(), ApiError> {
+        let word_count = self.different_word_count();
+        if word_count > SEARCH_WORD_LIMIT {
+            return Err(ApiError::BadRequest(format!(
+                "too many q words: {word_count}; a search takes at most {SEARCH_WORD_LIMIT}"
+            )));
+        }
+        Ok(())
+    }
+}
 impl QueryParameterType for EffectName {
     const IS_EFFECT_NAME: bool = true;
 }
@@ -341,6 +360,7 @@ pub(crate) trait QueryParameters: DeserializeOwned {
     const MATCHABLE_KEYS: &'static [&'static str] = &[];
     const SINGLE_VALUE_MATCH_KEYS: &'static [&'static str] = &[];
     const EFFECT_NAME_FIELDS: &'static [(&'static str, bool)] = &[];
+    fn validate_search_words(&self) -> Result<(), ApiError>;
     fn validate_filters(&mut self, db: &Connection) -> Result<(), ApiError>;
 }
 
@@ -392,7 +412,6 @@ impl<T: QueryParameters, S: Send + Sync> FromRequestParts<S> for ApiQuery<T> {
             }
         }
         let list_query = query_from_pairs::<ListQuery>(list_pairs)?;
-        reject_too_many_search_words(&list_query.q)?;
         Ok(ApiQuery(list_query, Unvalidated { parameters: query_from_pairs(filter_pairs)? }))
     }
 }
@@ -436,6 +455,7 @@ fn query_from_pairs<T: QueryParameters>(pairs: Vec<(String, String)>) -> Result<
         .map_err(|e: axum::http::uri::InvalidUri| ApiError::Internal(e.into()))?;
     let axum::extract::Query(query) =
         axum::extract::Query::<T>::try_from_uri(&joined_uri).map_err(|e| ApiError::BadRequest(e.body_text()))?;
+    query.validate_search_words()?;
     Ok(query)
 }
 
@@ -447,16 +467,6 @@ fn reject_too_many_repeated_values(pairs: &[(String, String)], repeatable_keys: 
                 "too many {repeatable_key} values: {value_count}; a repeated parameter takes at most {REPEATED_VALUE_LIMIT}"
             )));
         }
-    }
-    Ok(())
-}
-
-fn reject_too_many_search_words(search: &SearchText) -> Result<(), ApiError> {
-    let word_count = search.different_word_count();
-    if word_count > SEARCH_WORD_LIMIT {
-        return Err(ApiError::BadRequest(format!(
-            "too many q words: {word_count}; a search takes at most {SEARCH_WORD_LIMIT}"
-        )));
     }
     Ok(())
 }
@@ -681,6 +691,23 @@ mod vocabulary_filter_tests {
     fn bad_request_message(error: ApiError) -> String {
         let ApiError::BadRequest(message) = error else { panic!("expected a bad request, received {error:?}") };
         message
+    }
+
+    #[tokio::test]
+    async fn both_extractors_limit_distinct_search_words() {
+        for count in [20, 21] {
+            let words = (1..=count).map(|word| word.to_string()).collect::<Vec<_>>().join("+");
+            let (mut parts, ()) =
+                axum::http::request::Builder::new().uri(format!("/?q={words}+1")).body(()).unwrap().into_parts();
+            let list = ApiQuery::<NoFilters>::from_request_parts(&mut parts, &()).await;
+            let filters = ApiFilterQuery::<ListQuery>::from_request_parts(&mut parts, &()).await;
+            for error in [list.err(), filters.err()] {
+                assert_eq!(
+                    error.map(bad_request_message).as_deref(),
+                    (count > 20).then_some("too many q words: 21; a search takes at most 20")
+                );
+            }
+        }
     }
 
     #[tokio::test]
