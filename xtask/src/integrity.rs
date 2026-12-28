@@ -856,6 +856,17 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         ),
     ),
     IntegrityCheck::hard(
+        "raid_quest_drops_are_not_chest_loot",
+        "a drop from a raid quest cannot have loot type chest",
+        OffenderQuery::Sql(
+            "SELECT q.name, d.id, 'chest loot ' || COALESCE(i.name, a.name, '') || ' from a raid' \
+             FROM sources d JOIN quests q ON q.id = d.quest_id LEFT JOIN items i ON i.id = d.item_id \
+             LEFT JOIN augments a ON a.id = d.augment_id \
+             WHERE d.loot_type = 'chest' AND q.is_raid = 1",
+        ),
+    )
+    .showing_every_offender(),
+    IntegrityCheck::hard(
         "pack_wide_drops_repeat_quest_drops",
         "a pack-wide drop does not repeat the same owner's quest drop in that pack when chests match or either chest is unknown",
         OffenderQuery::Sql(

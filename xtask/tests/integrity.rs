@@ -2195,7 +2195,7 @@ fn a_pack_wide_drop_with_the_same_or_unknown_quest_chest_is_hard() {
 #[test]
 fn raid_loot_from_a_quest_that_is_no_raid_fails_and_exits_non_zero() {
     let work_dir = tempfile::tempdir().unwrap();
-    let db_path = fixture_db_copy_with(work_dir.path(), &probe_quest_source_insert("raid", "NULL"));
+    let db_path = fixture_db_copy_with(work_dir.path(), &probe_quest_source_insert(false, "raid", "NULL"));
 
     let output = check_db_output(&db_path);
     let stdout = stdout_of(&output);
@@ -2204,6 +2204,50 @@ fn raid_loot_from_a_quest_that_is_no_raid_fails_and_exits_non_zero() {
     assert!(stdout.lines().any(|line| line == "check raid_loot_only_on_raids: FAIL (1 offender)"), "{stdout}");
     assert!(stdout.contains("Integrity Probe Quest"), "{stdout}");
     assert!(stdout.lines().any(|line| line == "check trees_have_enhancements: ok"), "{stdout}");
+}
+
+#[test]
+fn raid_chest_loot_without_chest_text_fails_and_exits_non_zero() {
+    let work_dir = tempfile::tempdir().unwrap();
+    let db_path = fixture_db_copy_with(work_dir.path(), &probe_quest_source_insert(true, "chest", "NULL"));
+
+    let output = check_db_output(&db_path);
+    let stdout = stdout_of(&output);
+
+    assert!(!output.status.success(), "check-db accepted chest loot from a raid");
+    assert!(
+        stdout.lines().any(|line| line == "check raid_quest_drops_are_not_chest_loot: FAIL (1 offender)"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn raid_chest_loot_reports_every_item_and_augment_drop_but_skips_rewards() {
+    let work_dir = tempfile::tempdir().unwrap();
+    let db_path = fixture_db_copy_with(work_dir.path(), &probe_quest_source_insert(true, "reward", "NULL"));
+    let db = Connection::open(db_path).unwrap();
+    for index in 1..=10 {
+        db.execute(
+            "INSERT INTO quest_drops (owner_kind, quest_id, owner_id, loot_type, chest)
+             SELECT 'item', q.id, i.id, 'chest', ?1 FROM quests q, items i
+             WHERE q.slug = 'integrity-probe-quest' AND i.slug = 'celestial-emerald-ring'",
+            [format!("Chest {index}")],
+        )
+        .unwrap();
+    }
+    db.execute_batch(
+        "INSERT INTO quest_drops (owner_kind, quest_id, owner_id, loot_type)
+         SELECT 'augment', q.id, a.id, 'chest' FROM quests q, augments a
+         WHERE q.slug = 'integrity-probe-quest' AND a.slug = 'blinding-fear';",
+    )
+    .unwrap();
+
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    let outcome = report.outcome("raid_quest_drops_are_not_chest_loot").expect("raid chest loot check");
+    let printed = outcome.to_string();
+    assert!(printed.contains("FAIL (11 offenders)"), "{printed}");
+    assert_eq!(printed.matches("Celestial Emerald Ring").count(), 10, "{printed}");
+    assert!(printed.contains("Blinding Fear"), "{printed}");
 }
 
 #[test]
@@ -3064,12 +3108,12 @@ fn probe_quest_insert(is_raid: bool) -> String {
     )
 }
 
-fn probe_quest_source_insert(loot_type: &str, chest: &str) -> String {
+fn probe_quest_source_insert(is_raid: bool, loot_type: &str, chest: &str) -> String {
     format!(
         "{}
          INSERT INTO quest_drops (owner_kind, quest_id, owner_id, loot_type, chest)
          VALUES ('item', last_insert_rowid(), (SELECT MIN(id) FROM items), '{loot_type}', {chest});",
-        probe_quest_insert(false)
+        probe_quest_insert(is_raid)
     )
 }
 
@@ -3532,7 +3576,8 @@ fn injected_violations() -> Vec<InjectedViolation> {
              VALUES ((SELECT MIN(id) FROM items WHERE item_category = 'Jewelry'), 'Light');",
             "",
         ),
-        violation("raid_loot_only_on_raids", &probe_quest_source_insert("raid", "NULL"), "Integrity Probe Quest"),
+        violation("raid_loot_only_on_raids", &probe_quest_source_insert(false, "raid", "NULL"), "Integrity Probe Quest"),
+        violation("raid_quest_drops_are_not_chest_loot", &probe_quest_source_insert(true, "chest", "NULL"), "Integrity Probe Quest"),
         violation("pack_wide_drops_repeat_quest_drops", PACK_QUEST_OVERLAP_SQL, ""),
         violation(
             "item_sockets_use_known_labels",
