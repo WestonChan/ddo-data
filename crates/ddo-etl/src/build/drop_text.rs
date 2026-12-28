@@ -1,7 +1,7 @@
 use super::quest_series::QuestSeriesTable;
 use super::{BuildReport, TableWriter};
 use crate::map::drop_location::{
-    chest_following, marks_rare_loot, names_chest_drop, names_quest_end_reward, names_saga, names_store_purchase,
+    chest_for_source, marks_rare_loot, names_chest_drop, names_quest_end_reward, names_saga, names_store_purchase,
     prerequisite_spans, quest_name_spans, reward_giver_name, saga_tier_credited_to, segment_head, segment_ranges,
     segment_spanning, starts_with_saga_tier_aside,
 };
@@ -333,14 +333,20 @@ impl DropTextLinker {
         }
         let mut unmatched_segment = segment.to_string();
         mask_matched_spans(&mut unmatched_segment, &prerequisite_spans(segment));
-        let mut pack_name_spans_by_pack = Vec::new();
+        let mut pack_name_spans_by_pack: Vec<(i64, Vec<Range<usize>>)> = Vec::new();
         for pack in &self.packs_longest_name_first {
             let pack_name_spans = quest_name_spans(&unmatched_segment, &pack.name);
             let names_saga_reward_list =
                 pack_name_spans.iter().any(|span| self.names_saga_reward_list_around(segment, span));
             mask_matched_spans(&mut unmatched_segment, &pack_name_spans);
             if !pack_name_spans.is_empty() && !names_saga_reward_list {
-                pack_name_spans_by_pack.push((pack.id, pack_name_spans));
+                match pack_name_spans_by_pack.iter_mut().find(|(id, _)| *id == pack.id) {
+                    Some((_, known_spans)) => {
+                        known_spans.extend(pack_name_spans);
+                        known_spans.sort_by_key(|span| span.start);
+                    }
+                    None => pack_name_spans_by_pack.push((pack.id, pack_name_spans)),
+                }
             }
         }
         pack_name_spans_by_pack
@@ -378,9 +384,7 @@ impl DropTextLinker {
                 for loot_type in loot_types.into_iter().flatten() {
                     let chest = match loot_type {
                         LootType::Reward => None,
-                        _ => pack_name_spans
-                            .iter()
-                            .find_map(|span| chest_following(segment, span.end, &every_pack_name_span)),
+                        _ => chest_for_source(segment, pack_name_spans, &every_pack_name_span),
                     };
                     match pack_links.iter_mut().find(|link| link.pack_id == *pack_id && link.loot_type == loot_type) {
                         Some(known_link) => {
@@ -492,8 +496,7 @@ impl DropTextLinker {
             if quest_link.loot_type == LootType::Reward {
                 continue;
             }
-            quest_link.chest =
-                quest_name_spans.iter().find_map(|span| chest_following(drop_text, span.end, &every_quest_name_span));
+            quest_link.chest = chest_for_source(drop_text, quest_name_spans, &every_quest_name_span);
         }
         quest_links
     }

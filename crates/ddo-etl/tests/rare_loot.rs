@@ -181,6 +181,30 @@ fn a_second_mention_of_relentless_does_not_extend_the_chest_into_the_turn_in() {
 }
 
 #[test]
+fn a_source_repeated_inside_another_way_to_get_an_item_gives_no_chest() {
+    for text in [
+        "Eveningstar Challenge Pack, Turn in various Eveningstar Challenge Pack ingredients",
+        "Book Burning, Turn in 10 Book Burning tokens",
+        "Book Burning, Upgraded form of Book Burning gear",
+        "Book Burning, Special quest only Book Burning weapon",
+    ] {
+        let source = text.split_once(',').unwrap().0;
+        let spans = quest_name_spans(text, source);
+        assert_eq!(spans.len(), 2);
+        assert_eq!(chest_following(text, spans[0].end, &spans), None, "{text}");
+    }
+}
+
+#[test]
+fn a_later_mention_can_supply_the_chest_after_a_connector_aside_or_reward() {
+    for between in [", ", " and ", " or ", " (Heroic), ", ", and ", ", end reward or "] {
+        let text = format!("The Chronoscope{between}The Chronoscope (Legendary), optional chests");
+        let spans = quest_name_spans(&text, "The Chronoscope");
+        assert_eq!(chest_following(&text, spans[0].end, &spans).as_deref(), Some("optional chests"), "{text}");
+    }
+}
+
+#[test]
 fn the_snitch_has_no_chest_in_the_night_revels_list() {
     let text = "obtained in The Snitch and the Lich, Hayweird Foundry, or Getting Ahead in Lordsmarch Palace";
     let spans = quest_name_spans(text, "The Snitch");
