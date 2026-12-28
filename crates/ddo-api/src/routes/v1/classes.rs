@@ -1,6 +1,6 @@
 use super::vocabularies::VocabularySource;
+use super::ValueVocabulary;
 use crate::db::paged_rows;
-use crate::db::RowSearch;
 use crate::db::{convert_to_booleans, json_row, json_rows};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -24,7 +24,9 @@ const CLASS_COLUMNS: &str = "classes.id, classes.name, classes.base_class, class
 const CLASS_TABLES: &str = "classes LEFT JOIN classes base ON base.id = classes.base_class_id";
 
 pub(super) fn classes_vocabulary() -> VocabularySource {
-    VocabularySource::new("name", &["name"], "SELECT name FROM classes").served_by("/v1/classes", "classes")
+    VocabularySource::new("name", &["name"], "SELECT id,name FROM classes")
+        .searched_by_card(SearchedKind::Class)
+        .served_by("/v1/classes", "classes")
 }
 
 const CLASSES_SORT_FIELDS: &[(&str, &str)] = &[
@@ -67,8 +69,8 @@ async fn classes(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
                 db,
                 &select_sql,
                 &query,
-                RowSearch::Card(SearchedKind::Class, "listed.id"),
-                "listed.name",
+                ValueVocabulary::Classes.search(),
+                ValueVocabulary::Classes.default_order(),
                 CLASSES_SORT_FIELDS,
             )?;
             for row in &mut page.rows {

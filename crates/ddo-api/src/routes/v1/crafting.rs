@@ -4,7 +4,6 @@ use super::items::slot_choices::{crafting_slot_choices, ChoiceKind};
 use super::socket_option_sets::OptionFilters;
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
-use crate::db::RowSearch;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via_with_link_order, grouped_rows, json_rows, modifiers_for_owners,
     paged_rows_with_filter, sockets_by_id, sql_integer_list, WhereClause,
@@ -133,7 +132,7 @@ pub(super) fn crafting_systems_vocabulary() -> VocabularySource {
             )
         },
     )
-    .served_by("/v1/crafting-systems", "crafting_systems")
+    .searched_by_card(SearchedKind::CraftingSystem).served_by("/v1/crafting-systems", "crafting_systems")
     .for_entities(ddo_model::enums::EntityKind::CraftingSystem)
 }
 
@@ -378,7 +377,7 @@ async fn crafting_systems(
                 db,
                 ValueVocabulary::CraftingSystems.select_sql(),
                 &query,
-                RowSearch::Card(SearchedKind::CraftingSystem, "listed.id"),
+                ValueVocabulary::CraftingSystems.search(),
                 ValueVocabulary::CraftingSystems.default_order(),
                 CRAFTING_SYSTEMS_SORT_FIELDS,
                 where_clause,

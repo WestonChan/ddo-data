@@ -12,11 +12,13 @@ use utoipa::openapi::Required;
 use utoipa::{IntoParams, PartialSchema};
 
 macro_rules! declare_query_parameters {
+    (@menu $vocabulary:ident) => { crate::routes::v1::ValueVocabulary::$vocabulary };
+    (@menu $vocabulary:ident $menu:ident) => { crate::routes::v1::ValueVocabulary::$menu };
     (
         $visibility:vis struct $name:ident {
             $($(#[$attribute:meta])* $field_visibility:vis $field:ident: $field_type:ty),* $(,)?
         }
-        $(vocabularies: { $($vocabulary_field:ident => $vocabulary:ident, $description:literal $(; example = $example:literal)?),* $(,)? })?
+        $(vocabularies: { $($vocabulary_field:ident => $vocabulary:ident, $description:literal $(; example = $example:literal)? $(; menu = $menu:ident)?),* $(,)? })?
         $(parameters: { $($documented_field:ident => $parameter_description:literal),* $(,)? })?
         $(matchable: [$($matchable_key:literal),* $(,)?])?
         $(single_value_match: [$($single_value_match_key:literal),* $(,)?])?
@@ -53,6 +55,7 @@ macro_rules! declare_query_parameters {
                     let parameter = crate::query::vocabulary_parameter(
                     stringify!($vocabulary_field), $description, &Self::default().$vocabulary_field,
                     crate::routes::v1::ValueVocabulary::$vocabulary,
+                    crate::query::declare_query_parameters!(@menu $vocabulary $($menu)?),
                 );
                 $(let parameter = utoipa::openapi::path::ParameterBuilder::from(parameter).example(Some(serde_json::json!($example))).build();)?
                 parameter
@@ -254,6 +257,7 @@ pub(crate) fn vocabulary_parameter<T: VocabularyFilter>(
     description: &str,
     _: &T,
     vocabulary: ValueVocabulary,
+    menu: ValueVocabulary,
 ) -> Parameter {
     assert!(
         T::IS_ENTITY_FILTER == vocabulary.entity_kind().is_some(),
@@ -266,6 +270,9 @@ pub(crate) fn vocabulary_parameter<T: VocabularyFilter>(
     };
     let mut extensions = utoipa::openapi::extensions::Extensions::default();
     extensions.insert("x-vocabulary".to_string(), vocabulary.extension());
+    if let Some(menu) = menu.menu_extension() {
+        extensions.insert("x-filter-menu".into(), menu);
+    }
     if T::IGNORES_UNKNOWN_VALUES {
         extensions.insert("x-unknown-values".to_string(), serde_json::json!("ignore"));
     }
@@ -282,7 +289,14 @@ pub(crate) fn declared_name_parameters<T: QueryParameters>() -> Vec<Parameter> {
             );
             parameters.push(
                 ParameterBuilder::from(parameter)
-                    .extensions(Some([("x-effect-name", true)].into_iter().collect()))
+                    .extensions(Some(
+                        [
+                            ("x-effect-name", serde_json::json!(true)),
+                            ("x-filter-menu", ValueVocabulary::EffectNames.menu_extension().expect("effect menu")),
+                        ]
+                        .into_iter()
+                        .collect(),
+                    ))
                     .build(),
             );
         }

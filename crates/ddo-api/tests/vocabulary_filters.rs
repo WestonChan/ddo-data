@@ -110,15 +110,55 @@ async fn known_value(router: &Router, path: &str, parameter: &str, listed: &str)
     None
 }
 
-#[tokio::test]
-async fn every_vocabulary_filter_rejects_an_unknown_value_naming_its_accepted_values() {
-    let database_path = std::env::temp_dir().join(format!("ddo-vocabulary-filters-{}.db", std::process::id()));
-    let _ = std::fs::remove_file(&database_path);
+fn fixture_router() -> (tempfile::TempDir, Router) {
+    let directory = tempfile::tempdir().unwrap();
+    let database_path = directory.path().join("fixture.db");
     let mut db = Connection::open(&database_path).unwrap();
     let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ddo-etl/tests/fixtures/data");
     ddo_etl::tree::build_from_data(&fixtures, &mut db).unwrap();
     drop(db);
-    let router = app(AppState::open(&database_path).unwrap());
+    (directory, app(AppState::open(&database_path).unwrap()))
+}
+
+#[tokio::test]
+async fn every_string_filter_on_a_list_declares_its_menu() {
+    let (_directory, router) = fixture_router();
+    let (status, document) = response(&router, "/v1/openapi.json", &[]).await;
+    assert_eq!(status, StatusCode::OK);
+    let mut checked = 0;
+    for (path, methods) in document["paths"].as_object().unwrap() {
+        let parameters = methods["get"]["parameters"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|p| referenced(&document, p))
+            .filter(|p| p["in"] == "query")
+            .collect::<Vec<_>>();
+        if !["q", "limit"].iter().all(|key| parameters.iter().any(|p| p["name"] == *key)) {
+            continue;
+        }
+        for parameter in parameters {
+            let name = parameter["name"].as_str().unwrap();
+            if matches!(name, "q" | "sort")
+                || parameter.get("x-match-key").is_some()
+                || string_filter_repeatability(&document, &parameter["schema"]).is_none()
+            {
+                continue;
+            }
+            let excluded = matches!(
+                parameter["x-vocabulary"]["name"].as_str(),
+                Some("ItemSlugs" | "EffectSlugs" | "SetSlugs" | "RecordViews")
+            );
+            assert_eq!(parameter["x-filter-menu"].is_object(), !excluded, "{path}?{name}");
+            checked += 1;
+        }
+    }
+    assert!(checked > 0);
+}
+
+#[tokio::test]
+async fn every_vocabulary_filter_rejects_an_unknown_value_naming_its_accepted_values() {
+    let (_directory, router) = fixture_router();
     let (status, document) = response(&router, "/v1/openapi.json", &[]).await;
     assert_eq!(status, StatusCode::OK);
     let unknown = "Unknown-Vocabulary-Contract-Value";
@@ -317,7 +357,5 @@ async fn every_vocabulary_filter_rejects_an_unknown_value_naming_its_accepted_va
         }
     }
     assert!(operation_count > 0 && filter_count > 0, "no GET filters discovered in OpenAPI");
-    drop(router);
-    std::fs::remove_file(database_path).unwrap();
     assert!(findings.is_empty(), "{}", findings.join("\n"));
 }
