@@ -33,9 +33,6 @@ name = "Life Shield"
 name = "Undead Guard"
 
 [[effect]]
-name = "Mythic Weapon Boost +2 or +4 and/or Mythic Shield Boost +2 or +4"
-
-[[effect]]
 name = "Rune Arm Imbue - Light IV"
 
 [[socket]]

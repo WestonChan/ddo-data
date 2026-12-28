@@ -34,9 +34,6 @@ name = "Improved Destruction"
 [[effect]]
 name = "Returning"
 
-[[effect]]
-name = "Mythic Weapon Boost +2 or +4"
-
 [[socket]]
 slot = "red"
 

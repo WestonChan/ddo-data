@@ -46,9 +46,6 @@ name = "Bludgeoning 6"
 [[effect]]
 name = "Shield Bashing +20%"
 
-[[effect]]
-name = "Mythic Weapon Boost +2 or +4 and/or Mythic Shield Boost +2 or +4"
-
 [[socket]]
 slot = "blue"
 
