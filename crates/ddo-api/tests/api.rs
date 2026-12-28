@@ -8595,6 +8595,44 @@ async fn item_pack_surfaces_follow_every_source_kind() {
 }
 
 #[tokio::test]
+async fn matching_filters_query_count_does_not_grow_with_values() {
+    static STATEMENTS: AtomicUsize = AtomicUsize::new(0);
+    let mut counts = Vec::new();
+    for path in [fixture_db_path(), authored_db_path()] {
+        let state = AppState::open(path).unwrap();
+        let sizes = state
+            .read_db(|db| {
+                let sizes = db.query_row(
+                    "SELECT (SELECT count(*) FROM set_bonuses), (SELECT count(*) FROM effects),
+                        (SELECT count(*) FROM quests WHERE is_raid)",
+                    [],
+                    |row| Ok([row.get::<_, i64>(0)?, row.get(1)?, row.get(2)?]),
+                )?;
+                db.trace_v2(
+                    TraceEventCodes::SQLITE_TRACE_STMT,
+                    Some(|event| {
+                        if matches!(event, TraceEvent::Stmt(..)) {
+                            STATEMENTS.fetch_add(1, Ordering::SeqCst);
+                        }
+                    }),
+                );
+                Ok(sizes)
+            })
+            .await
+            .unwrap();
+        let router = app(state);
+        STATEMENTS.store(0, Ordering::SeqCst);
+        let (status, _, body) = get_from_router(&router, "/v1/matching-filters?list=/v1/items&q=e").await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let statements = STATEMENTS.load(Ordering::SeqCst);
+        assert!(statements > 0);
+        counts.push((sizes, statements));
+    }
+    assert!(counts[0].0.iter().zip(counts[1].0).all(|(before, after)| *before < after), "{counts:?}");
+    assert_eq!(counts[0].1, counts[1].1, "{counts:?}");
+}
+
+#[tokio::test]
 async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
     static QUERY_COUNT: AtomicUsize = AtomicUsize::new(0);
     static PACK_QUERY_COUNT: AtomicUsize = AtomicUsize::new(0);
