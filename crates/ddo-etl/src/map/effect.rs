@@ -22,6 +22,31 @@ pub enum BonusRefusal {
 
 pub type BonusDerivation = Result<Vec<DerivedBonus>, BonusRefusal>;
 
+pub enum LineTarget {
+    Stats(Vec<&'static Stat>),
+    Potency,
+    Named { name: String, template: String, slots: i64 },
+}
+
+pub fn normalize_option_targets(name: &str, effects: &mut [Effect]) {
+    let name = EFFECT_MAP
+        .option_name_aliases
+        .iter()
+        .fold(name.to_owned(), |name, (source, replacement)| name.replace(source, replacement));
+    for effect in effects.iter_mut().filter(|effect| effect.types.iter().any(|kind| kind == "TacticalDC")) {
+        for (_, targets) in EFFECT_MAP.option_companion_targets.iter().filter(|(line, _)| name.contains(*line)) {
+            effect.targets.retain(|target| !targets.contains(target));
+        }
+        for (_, aliases) in EFFECT_MAP.option_target_aliases.iter().filter(|(line, _)| name.contains(*line)) {
+            for target in &mut effect.targets {
+                if let Some(alias) = aliases.get(target) {
+                    *target = alias.clone();
+                }
+            }
+        }
+    }
+}
+
 pub struct EffectResolver {
     unmapped_type_counts: RefCell<BTreeMap<String, usize>>,
     vocabulary: &'static EffectMap,
@@ -88,6 +113,41 @@ impl EffectResolver {
 
     pub fn unmapped_type_counts(&self) -> BTreeMap<String, usize> {
         self.unmapped_type_counts.borrow().clone()
+    }
+
+    pub fn line_target(&self, effect: &Effect, kind: &str) -> Option<LineTarget> {
+        if (kind == "UniversalSpellPower"
+            || kind == "SpellPower" && effect.targets.iter().all(|target| target == "All"))
+            && matches!(effect.bonus.as_deref(), Some("Equipment" | "Insight" | "Insightful" | "Quality"))
+        {
+            return Some(LineTarget::Potency);
+        }
+        let member;
+        let effect = if effect.types.len() == 1 && effect.types[0] == kind {
+            effect
+        } else {
+            member = Effect { types: vec![kind.to_owned()], ..effect.clone() };
+            &member
+        };
+        if let Some(stats) = self.target_stats(effect) {
+            return Some(LineTarget::Stats(stats));
+        }
+        if let Some(name) = self.qualified_targeted_name(effect) {
+            let valued = effect.simple_integer_amount().is_ok();
+            let template = if valued {
+                let (stat, targets) = name.split_once(" (").expect("qualified name has targets");
+                format!("{stat} +{{1}}% ({targets}")
+            } else {
+                name.clone()
+            };
+            return Some(LineTarget::Named { name, template, slots: i64::from(valued) });
+        }
+        let stat = self.vocabulary.effect.fixed.get(kind)?;
+        let target = self.qualified_targets(effect)?;
+        let name = format!("{stat} ({target})");
+        let unvalued = kind == "Weapon_CriticalRange" && effect.amount_type.as_deref() == Some("Stacks");
+        let template = if unvalued { name.clone() } else { format!("{stat} +{{1}} ({target})") };
+        Some(LineTarget::Named { name, template, slots: i64::from(!unvalued) })
     }
 
     pub(crate) fn target_stats(&self, effect: &Effect) -> Option<Vec<&'static Stat>> {

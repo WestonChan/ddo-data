@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 pub(super) struct HisDatabase {
+    pub(super) owner_ids: BTreeMap<crate::build::XmlOwner, i64>,
     pub(super) db: Connection,
     pub(super) first_stale: Vec<StaleCorrection>,
     pub(super) line_splits: Vec<crate::build::DerivedEffectSplit>,
@@ -121,6 +122,7 @@ fn build_matching_values(
         crate::build::build_with_wiki_references(groupings, source, wiki, corrections, &mut db, version, options)?;
     let replaced_wiki_rows = replaced_wiki_rows(&first_report);
     let first_stale = first_report.stale_corrections;
+    let mut owner_ids = first_report.owner_ids;
     let mut line_splits = first_report.line_splits;
     let mut held_back_effects = first_report.held_back_effects;
     let mut matched_set_tier_prose = first_report.matched_set_tier_prose;
@@ -157,6 +159,7 @@ fn build_matching_values(
         db = Connection::open_in_memory()?;
         let report =
             crate::build::build_with_wiki_references(groupings, source, wiki, &rebased, &mut db, version, options)?;
+        owner_ids = report.owner_ids;
         line_splits = report.line_splits;
         held_back_effects = report.held_back_effects;
         matched_set_tier_prose = report.matched_set_tier_prose;
@@ -178,7 +181,15 @@ fn build_matching_values(
         }
         reject_problems(UNFIT_CORRECTIONS, &problems)?;
     }
-    Ok(HisDatabase { db, first_stale, line_splits, held_back_effects, matched_set_tier_prose, replaced_wiki_rows })
+    Ok(HisDatabase {
+        db,
+        owner_ids,
+        first_stale,
+        line_splits,
+        held_back_effects,
+        matched_set_tier_prose,
+        replaced_wiki_rows,
+    })
 }
 
 pub(super) fn has_unresolved_targets(correction: &Correction, stale: &StaleCorrection) -> bool {

@@ -17,7 +17,7 @@ use crate::tree::{self, DataFilePaths};
 use crate::wiki::WikiOverrides;
 use anyhow::{anyhow, ensure, Context, Error, Result};
 use rusqlite::Connection;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 pub struct DdobuilderImportOptions {
@@ -72,7 +72,50 @@ fn reject_failed_builds(previous: Option<&Error>, new: Option<&Error>) -> Result
     reject_problems("failed builds of his files", &failures)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum OwnerKey {
+    Item(String),
+    Feat(String),
+    Augment(String),
+    Tier(String, i64),
+    Option(String, String, i64),
+}
+
+impl OwnerKey {
+    pub fn by_row(db: &Connection) -> Result<BTreeMap<(&'static str, i64), Self>> {
+        let mut owners = BTreeMap::new();
+        for (kind, table, constructor) in [
+            ("item", "items", Self::Item as fn(String) -> Self),
+            ("feat", "feats", Self::Feat),
+            ("augment", "augments", Self::Augment),
+        ] {
+            let mut statement = db.prepare(&format!("SELECT id,slug FROM {table}"))?;
+            let mut rows = statement.query([])?;
+            while let Some(row) = rows.next()? {
+                owners.insert((kind, row.get(0)?), constructor(row.get(1)?));
+            }
+        }
+        let mut tiers = db.prepare(
+            "SELECT t.id,s.slug,t.equipped_count FROM set_bonus_tiers t JOIN set_bonuses s ON s.id=t.set_id",
+        )?;
+        let mut rows = tiers.query([])?;
+        while let Some(row) = rows.next()? {
+            owners.insert(("set_bonus_tier", row.get(0)?), Self::Tier(row.get(1)?, row.get(2)?));
+        }
+        let mut options = db.prepare(
+            "SELECT o.id, s.slug, o.name, ROW_NUMBER() OVER(PARTITION BY o.set_id,o.name ORDER BY o.option_order)
+             FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id",
+        )?;
+        let mut rows = options.query([])?;
+        while let Some(row) = rows.next()? {
+            owners.insert(("socket_option", row.get(0)?), Self::Option(row.get(1)?, row.get(2)?, row.get(3)?));
+        }
+        Ok(owners)
+    }
+}
+
 pub struct NormalizedUpstreamDatabase {
+    pub owners: BTreeMap<crate::build::XmlOwner, OwnerKey>,
     pub db: Connection,
     pub line_splits: Vec<crate::build::DerivedEffectSplit>,
     pub held_back_effects: Vec<crate::build::DerivedEffectSplit>,
@@ -110,10 +153,20 @@ fn normalized_database_with_corrections(
     } else {
         corrections::build_database_matching_his_values(&groupings, source, &wiki, corrections, version)?
     };
+    let keys = OwnerKey::by_row(&upstream.db)?;
+    let owners = upstream
+        .owner_ids
+        .into_iter()
+        .filter_map(|(position, id)| {
+            let key = keys.get(&(position.kind().as_str(), id))?;
+            Some((position, key.clone()))
+        })
+        .collect();
     let filled = blanks::fill_cells_from_ours(&upstream.db, ours)?;
     let db = build_normalized_database(&upstream.db, source, destination)?;
     Ok(NormalizedUpstreamDatabase {
         db,
+        owners,
         line_splits: upstream.line_splits,
         held_back_effects: upstream.held_back_effects,
         matched_set_tier_prose: upstream.matched_set_tier_prose,

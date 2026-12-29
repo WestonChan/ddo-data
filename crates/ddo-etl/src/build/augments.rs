@@ -56,7 +56,9 @@ impl TableWriter<'_> {
         for augment in &augments {
             let written =
                 self.write_augment(&family, augment, report).with_context(|| format!("augment {:?}", augment.name));
-            record_problem(problems, written);
+            if let Some(id) = record_problem(problems, written) {
+                report.owner_ids.insert(super::XmlOwner::Augment(path.into(), augment.file_index), id);
+            }
         }
         report.augment_count += augments.len();
         Ok(())
@@ -67,7 +69,7 @@ impl TableWriter<'_> {
         family: &str,
         augment: &crate::xml::augments::Augment,
         report: &mut BuildReport,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         let description = trimmed_non_empty(augment.description.as_deref());
         let slug = self.reserve_augment_slug(&augment.name, description, augment.minimum_level, family)?;
         self.transaction.execute(
@@ -134,7 +136,7 @@ impl TableWriter<'_> {
             family: Some(family.to_string()),
             source: super::PendingEffectSource::Effects { effects: augment.effects.clone(), option_name: None },
         });
-        Ok(())
+        Ok(augment_id)
     }
 
     pub(super) fn reserve_augment_slug(

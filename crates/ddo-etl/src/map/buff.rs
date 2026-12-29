@@ -15,6 +15,17 @@ pub enum AmountFrom {
     Constant(i64),
 }
 
+impl ItemBuffDefinition {
+    pub fn value_slot(&self, has_previous_stat: bool) -> Option<AmountFrom> {
+        let first = self.display_text.contains("%v1");
+        if self.display_text.contains("%v2") && (has_previous_stat || !first) {
+            Some(AmountFrom::ItemValue2)
+        } else {
+            first.then_some(AmountFrom::ItemValue1)
+        }
+    }
+}
+
 impl AmountFrom {
     pub fn amount(self, buff: &Buff) -> Option<i64> {
         match self {
@@ -184,8 +195,6 @@ impl BuffResolver {
         if definition.has_activation_condition || definition.effects.is_empty() {
             return Ok(FamilyResolution::Effect);
         }
-        let has_first_value = definition.display_text.contains("%v1");
-        let has_second_value = definition.display_text.contains("%v2");
         let mut stats = Vec::new();
         for effect in &definition.effects {
             let mut effect_stats = Vec::new();
@@ -204,13 +213,11 @@ impl BuffResolver {
                 continue;
             }
             let definition_amount = definition_amount.expect("checked by stats_for_effect");
-            let amount_from = if has_second_value && (!stats.is_empty() || !has_first_value) {
-                AmountFrom::ItemValue2
-            } else if has_first_value || definition_amount == 0 {
+            let amount_from = definition.value_slot(!stats.is_empty()).unwrap_or(if definition_amount == 0 {
                 AmountFrom::ItemValue1
             } else {
                 AmountFrom::Constant(definition_amount)
-            };
+            });
             let bonus_type = self.vocabulary.effect_bonus_type(effect.bonus.as_deref().unwrap_or(""))?;
             let fallback_amount = (definition_amount != 0).then_some(definition_amount);
             stats.extend(effect_stats.into_iter().map(|stat| ResolvedStat {

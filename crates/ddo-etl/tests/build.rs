@@ -827,6 +827,127 @@ fn built_fixture_db() -> (Connection, BuildReport) {
     (db, report)
 }
 
+#[test]
+fn each_written_owner_has_the_modifiers_at_its_xml_position() {
+    use ddo_etl::build::XmlOwner;
+    use ddo_etl::xml::{augments, classes, effect::Effect, feats, items, races, set_bonuses};
+    use ddo_model::enums::ModifierSource;
+    use std::collections::{BTreeMap, BTreeSet};
+    let (db, report) = built_fixture_db();
+    let mut expected = BTreeMap::new();
+    let identities = ddo_etl::import_ddobuilder::OwnerKey::by_row(&db).unwrap();
+    let mut owners = BTreeSet::new();
+    let mut check = |position: XmlOwner, kind: ModifierSource, effects: &[Effect]| {
+        let id = report.owner_ids[&position];
+        assert!(identities.contains_key(&(kind.as_str(), id)), "{position:?} paired with absent {kind:?} {id}");
+        owners.insert(position);
+        let entries = expected.entry((kind.as_str(), id)).or_insert_with(BTreeSet::new);
+        for effect in effects {
+            entries.insert((
+                effect.types.clone(),
+                effect.bonus.clone(),
+                effect.amount_type.clone(),
+                effect.amounts.last_numbers().iter().map(f64::to_string).collect::<Vec<_>>(),
+                effect.targets.clone(),
+                effect.damage.clone(),
+            ));
+        }
+    };
+    let root = data_files_fixture_dir();
+    for file in walkdir::WalkDir::new(&root) {
+        let file = file.unwrap();
+        if !file.file_type().is_file() {
+            continue;
+        }
+        let path = file.path();
+        let relative = path.strip_prefix(&root).unwrap();
+        let name = relative.to_str().unwrap();
+        if name.starts_with("Items/") && name.ends_with(".item") {
+            for (index, item) in items::parse_item_file(path).unwrap().items.iter().enumerate() {
+                let owner = XmlOwner::Item(path.into(), index);
+                if ddo_etl::map::placement::placement_of(
+                    &item.equipment_slots,
+                    item.weapon.as_deref(),
+                    item.armor.as_deref(),
+                )
+                .unwrap()
+                .is_err()
+                {
+                    assert!(!report.owner_ids.contains_key(&owner));
+                    continue;
+                }
+                check(owner, ModifierSource::Item, &item.effects);
+                for (slot_index, slot) in item.augment_slots.iter().enumerate() {
+                    for (option_index, option) in slot.options.iter().enumerate() {
+                        check(
+                            XmlOwner::Option(path.into(), index, slot_index, option_index),
+                            ModifierSource::SocketOption,
+                            &option.effects,
+                        );
+                    }
+                }
+            }
+        } else if name.starts_with("Augments/") && name.ends_with(".xml") {
+            for (index, augment) in augments::parse_augments_file(path).unwrap().1.iter().enumerate() {
+                check(XmlOwner::Augment(path.into(), index), ModifierSource::Augment, &augment.effects);
+            }
+        } else if name == "SetBonuses.xml" || name.starts_with("FiligreeSets/") && name.ends_with(".xml") {
+            for (index, set) in set_bonuses::parse_set_bonus_file(path).unwrap().set_bonuses.iter().enumerate() {
+                for (tier_index, tier) in set.tiers.iter().enumerate() {
+                    check(XmlOwner::Tier(path.into(), index, tier_index), ModifierSource::SetBonusTier, &tier.effects);
+                }
+            }
+        } else if name.ends_with(".xml") {
+            let feats = match name {
+                "Feats.xml" => feats::parse(path).unwrap(),
+                _ if name.starts_with("Classes/") => classes::parse(path).unwrap().feats,
+                _ if name.starts_with("Races/") => races::parse(path).unwrap().feats,
+                _ => continue,
+            };
+            for (index, feat) in feats.iter().enumerate() {
+                check(XmlOwner::Feat(path.into(), index), ModifierSource::Feat, &feat.effects);
+            }
+        }
+    }
+    assert_eq!(report.owner_ids.keys().collect::<BTreeSet<_>>(), owners.iter().collect());
+    let mut query = db
+        .prepare(
+            "SELECT effect_type,extra_types,bonus,amount_type,amounts,targets,damage,source_kind,source_id
+         FROM modifiers",
+        )
+        .unwrap();
+    let mut actual = BTreeMap::new();
+    for row in query
+        .query_map([], |row| {
+            let array = |index: usize| -> rusqlite::Result<String> {
+                Ok(row.get::<_, Option<String>>(index)?.unwrap_or_else(|| "[]".into()))
+            };
+            let mut types = vec![row.get::<_, String>(0)?];
+            types.extend(serde_json::from_str::<Vec<String>>(&array(1)?).unwrap());
+            let amounts =
+                serde_json::from_str::<Vec<f64>>(&array(4)?).unwrap().iter().map(f64::to_string).collect::<Vec<_>>();
+            Ok((
+                (row.get::<_, String>(7)?, row.get::<_, i64>(8)?),
+                (
+                    types,
+                    row.get::<_, Option<String>>(2)?,
+                    row.get::<_, Option<String>>(3)?,
+                    amounts,
+                    serde_json::from_str::<Vec<String>>(&array(5)?).unwrap(),
+                    row.get::<_, Option<String>>(6)?,
+                ),
+            ))
+        })
+        .unwrap()
+    {
+        let (owner, modifier) = row.unwrap();
+        actual.entry(owner).or_insert_with(BTreeSet::new).insert(modifier);
+    }
+    for ((kind, id), effects) in expected {
+        assert_eq!(actual.remove(&(kind.to_owned(), id)).unwrap_or_default(), effects, "{kind} {id}");
+    }
+}
+
 fn built_ambiguous_fixture_db() -> (Connection, BuildReport) {
     let source = fixture::xml_source();
     let cases = data_files_fixture_dir().parent().unwrap().join("effect-groups");

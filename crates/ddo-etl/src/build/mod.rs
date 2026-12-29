@@ -50,8 +50,30 @@ use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum XmlOwner {
+    Item(PathBuf, usize),
+    Option(PathBuf, usize, usize, usize),
+    Feat(PathBuf, usize),
+    Augment(PathBuf, usize),
+    Tier(PathBuf, usize, usize),
+}
+
+impl XmlOwner {
+    pub fn kind(&self) -> ModifierSource {
+        match self {
+            Self::Item(..) => ModifierSource::Item,
+            Self::Feat(..) => ModifierSource::Feat,
+            Self::Augment(..) => ModifierSource::Augment,
+            Self::Tier(..) => ModifierSource::SetBonusTier,
+            Self::Option(..) => ModifierSource::SocketOption,
+        }
+    }
+}
+
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct BuildReport {
+    pub owner_ids: BTreeMap<XmlOwner, i64>,
     pub derived_effect_lines: Vec<DerivedEffectLines>,
     pub line_splits: Vec<DerivedEffectSplit>,
     pub held_back_effects: Vec<DerivedEffectSplit>,
@@ -271,6 +293,32 @@ pub(crate) struct WikiBuildOptions {
     pub(crate) defer_rune_arm_slots: bool,
 }
 
+pub(crate) struct XmlVocabulary {
+    pub(crate) item_buff_definitions: HashMap<String, item_buffs::ItemBuffDefinition>,
+    pub(crate) parsed_spells: Vec<spells::Spell>,
+    pub(crate) buff_resolver: BuffResolver,
+    pub(crate) effect_resolver: EffectResolver,
+}
+
+pub(crate) fn xml_vocabulary(data_files_dir: &Path) -> Result<XmlVocabulary> {
+    let item_buff_definitions = item_buffs::parse(&data_files_dir.join("ItemBuffs.xml"))?;
+    let class_paths = files_with_extension(&data_files_dir.join("Classes"), "xml")?;
+    let class_names = parsed_files(data_files_dir, class_paths, |path| classes::parse(path).map(|class| class.name))?
+        .into_iter()
+        .map(|(_, name)| name)
+        .collect::<Vec<_>>();
+    let parsed_spells = if data_files_dir.join("Spells.xml").is_file() {
+        spells::parse(&data_files_dir.join("Spells.xml"))?
+    } else {
+        Vec::new()
+    };
+    let qualifiers = EffectTargetQualifiers::from_vocabularies(class_names, &parsed_spells);
+    let buff_resolver = BuffResolver::from_definitions(&item_buff_definitions).with_qualifiers(qualifiers.clone());
+    let effect_resolver = EffectResolver::new().with_qualifiers(qualifiers);
+
+    Ok(XmlVocabulary { item_buff_definitions, parsed_spells, buff_resolver, effect_resolver })
+}
+
 pub(crate) fn build_with_wiki_references(
     groupings: &crate::groupings::Groupings,
     data_files_dir: &Path,
@@ -287,20 +335,8 @@ pub(crate) fn build_with_wiki_references(
     db.execute_batch(ddo_model::ddl()).context("applying DDL")?;
     seeds::insert_all(db).context("inserting seed tables")?;
 
-    let item_buff_definitions = item_buffs::parse(&data_files_dir.join("ItemBuffs.xml"))?;
-    let class_paths = files_with_extension(&data_files_dir.join("Classes"), "xml")?;
-    let class_names = parsed_files(data_files_dir, class_paths, |path| classes::parse(path).map(|class| class.name))?
-        .into_iter()
-        .map(|(_, name)| name)
-        .collect::<Vec<_>>();
-    let parsed_spells = if data_files_dir.join("Spells.xml").is_file() {
-        spells::parse(&data_files_dir.join("Spells.xml"))?
-    } else {
-        Vec::new()
-    };
-    let qualifiers = EffectTargetQualifiers::from_vocabularies(class_names, &parsed_spells);
-    let buff_resolver = BuffResolver::from_definitions(&item_buff_definitions).with_qualifiers(qualifiers.clone());
-    let effect_resolver = EffectResolver::new().with_qualifiers(qualifiers);
+    let XmlVocabulary { item_buff_definitions, parsed_spells, buff_resolver, effect_resolver } =
+        xml_vocabulary(data_files_dir)?;
     let parsed_quests = quests::parse(&data_files_dir.join("Quests.xml"))?;
     let parsed_patrons = patrons::parse(&data_files_dir.join("Patrons.xml"))?;
     let challenges_path = data_files_dir.join("Challenges.xml");
@@ -511,13 +547,13 @@ pub(crate) fn build_with_wiki_references(
                     applied_drop_location_corrections.push(*correction);
                 }
             }
-            let written = writer.write_item(item, drop_location, &mut report).with_context(|| file_name(path));
+            let written = writer.write_item(item, drop_location, &mut report, path).with_context(|| file_name(path));
             record_problem(&mut problems, written);
         }
     }
     reject_problems(UNWRITABLE_ENTRIES, &problems)?;
     overlay_references.capture_renames(&transaction, corrections)?;
-    writer.write_socket_option_sets(&wiki_overrides.socket_option_sets, &overlay_references)?;
+    writer.write_socket_option_sets(&wiki_overrides.socket_option_sets, &overlay_references, &mut report)?;
     if corrections.entries.iter().any(Correction::targets_socket_option) {
         let mut targets = SocketOptionTargets::from_database(&transaction)?;
         targets.include_upstream_names(corrections);
@@ -849,7 +885,7 @@ fn maetrim_item_drop_texts_with_minimum_levels(db: &Connection) -> Result<Vec<(S
     Ok(drop_texts)
 }
 
-fn files_with_extension(dir: &Path, extension: &str) -> Result<Vec<PathBuf>> {
+pub(crate) fn files_with_extension(dir: &Path, extension: &str) -> Result<Vec<PathBuf>> {
     if !dir.is_dir() {
         return Ok(Vec::new());
     }

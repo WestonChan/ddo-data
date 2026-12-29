@@ -16,7 +16,9 @@ pub fn parse_set_bonus_file(path: &Path) -> Result<SetBonusFile> {
     for child in raw_file.children {
         match child {
             SetBonusFileChild::SetBonus(mut set_bonus) => {
-                for tier in &mut set_bonus.tiers {
+                for (tier_index, tier) in set_bonus.tiers.iter_mut().enumerate() {
+                    tier.set_index = set_bonus_file.set_bonuses.len();
+                    tier.tier_index = tier_index;
                     tier.description = tier.description.as_deref().map(normalized_set_description);
                 }
                 set_bonus_file.set_bonuses.push(set_bonus);
@@ -61,6 +63,10 @@ pub struct SetBonus {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SetBonusTier {
+    #[serde(skip)]
+    pub set_index: usize,
+    #[serde(skip)]
+    pub tier_index: usize,
     #[serde(rename = "EquippedCount")]
     pub equipped_count: i64,
     #[serde(rename = "Description")]
