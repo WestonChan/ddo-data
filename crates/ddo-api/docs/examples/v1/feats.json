@@ -13,10 +13,8 @@
       "max_times_acquire": null,
       "name": "Cleave",
       "slug": "cleave",
-      "source_id": null,
+      "source": null,
       "source_kind": "standard",
-      "source_name": null,
-      "source_slug": null,
       "sphere": null
     },
     {
@@ -32,10 +30,8 @@
       "max_times_acquire": null,
       "name": "Great Cleave",
       "slug": "great-cleave",
-      "source_id": null,
+      "source": null,
       "source_kind": "standard",
-      "source_name": null,
-      "source_slug": null,
       "sphere": null
     }
   ],

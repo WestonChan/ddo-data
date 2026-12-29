@@ -11,9 +11,11 @@
         0.75,
         1.5
       ],
-      "base_class": "Warlock",
-      "base_class_id": 7034653895455602,
-      "base_class_slug": "warlock",
+      "base_class": {
+        "id": 7034653895455602,
+        "name": "Warlock",
+        "slug": "warlock"
+      },
       "casting_stats": [
         "Charisma"
       ],
@@ -50,8 +52,6 @@
         1.5
       ],
       "base_class": null,
-      "base_class_id": null,
-      "base_class_slug": null,
       "casting_stats": [
         "Intelligence"
       ],
@@ -85,9 +85,11 @@
         0.75,
         1.5
       ],
-      "base_class": "Rogue",
-      "base_class_id": 8544847835393695,
-      "base_class_slug": "rogue",
+      "base_class": {
+        "id": 8544847835393695,
+        "name": "Rogue",
+        "slug": "rogue"
+      },
       "casting_stats": [
         "Intelligence"
       ],

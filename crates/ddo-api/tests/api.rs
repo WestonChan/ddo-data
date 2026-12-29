@@ -3893,7 +3893,7 @@ async fn sets_feats_races_classes_trees_spells() {
         .as_array()
         .unwrap()
         .iter()
-        .any(|s| s["name"] == "Cure Light Wounds" && s["spell_id"].is_number()));
+        .any(|s| s["name"] == "Cure Light Wounds" && s["id"].is_number() && s["slug"].is_string()));
 
     let (_, _, enhancement_trees) = get_list_rows("/v1/enhancement-trees").await;
     let aasimar = enhancement_trees.as_array().unwrap().iter().find(|t| t["name"] == "Aasimar").unwrap();
@@ -5065,6 +5065,68 @@ const ALL_LIST_PATHS: &[(&str, &str)] = &[
     ("/v1/clickies", "clickies"),
 ];
 
+#[tokio::test]
+async fn unlinked_automatic_feats_keep_their_name_and_standard_feats_have_no_source() {
+    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let (class, feat): (String, String) = db
+        .query_row(
+            "SELECT c.slug,a.feat_name FROM class_auto_feats a JOIN classes c ON c.id=a.class_id
+         WHERE a.feat_id IS NULL LIMIT 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    let (_, _, detail) = get(&format!("/v1/classes/{class}")).await;
+    let entry = detail["automatic_feats"].as_array().unwrap().iter().find(|row| row["name"] == feat).unwrap();
+    for key in ["id", "slug"] {
+        assert_eq!(entry.get(key), Some(&Value::Null), "{entry}");
+    }
+    let (_, _, page) = get("/v1/feats?source=standard").await;
+    let feats = page["feats"].as_array().unwrap();
+    assert!(!feats.is_empty());
+    for row in feats {
+        assert_eq!(row["source_kind"], "standard");
+        assert_eq!(row.get("source"), Some(&Value::Null));
+    }
+}
+
+#[tokio::test]
+async fn legacy_reference_sorts_keep_their_order() {
+    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let class_keys =
+        [("base_class", "x.base_class"), ("base_class_id", "x.base_class_id"), ("base_class_slug", "base.slug")];
+    let set_keys = [("set", "s.name"), ("set_name", "s.name"), ("set_id", "x.set_id"), ("set_slug", "s.slug")];
+    let source_keys = [
+        ("source_id", "x.source_id"),
+        ("source_name", "coalesce(c.name,r.name)"),
+        ("source_slug", "coalesce(c.slug,r.slug)"),
+        ("source", "x.source_kind"),
+    ];
+    let sources = "feats x LEFT JOIN classes c ON x.source_kind='class' AND c.id=x.source_id
+                   LEFT JOIN races r ON x.source_kind='race' AND r.id=x.source_id";
+    for (path, from, keys) in [
+        ("classes", "classes x LEFT JOIN classes base ON base.id=x.base_class_id", &class_keys[..]),
+        ("filigrees", "filigrees x LEFT JOIN set_bonuses s ON s.id=x.set_id", &set_keys[..]),
+        ("feats", sources, &source_keys[..]),
+    ] {
+        for (key, expression) in keys {
+            let (status, _, page) = get(&format!("/v1/{path}?sort={key}&sort=id&limit=10000")).await;
+            assert_eq!(status, StatusCode::OK, "{path}.{key}");
+            let sql = format!("SELECT x.id FROM {from} ORDER BY ({expression}) IS NULL,{expression},x.id");
+            let expected = db
+                .prepare(&sql)
+                .unwrap()
+                .query_map([], |row| row.get::<_, i64>(0))
+                .unwrap()
+                .collect::<Result<Vec<_>, _>>()
+                .unwrap();
+            let actual =
+                page[path].as_array().unwrap().iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
+            assert_eq!(actual, expected, "{path}.{key}");
+        }
+    }
+}
+
 fn fixture_identities() -> ddo_api::served_names::EntityIdentities {
     ddo_api::served_names::EntityIdentities::from_db(&rusqlite::Connection::open(fixture_db_path()).unwrap()).unwrap()
 }
@@ -5097,16 +5159,18 @@ async fn reference_slug_validation_rejects_missing_partners_and_mismatched_nulls
     let identities = fixture_identities();
     let (_, _, spec) = get("/v1/openapi.json").await;
     let schemas = spec["components"]["schemas"].as_object().unwrap();
-    let schema = &schemas["ClassesPageResponseClassesEntry"];
-    let (_, _, page) = get("/v1/classes?limit=10000").await;
-    let original = page["classes"].as_array().unwrap().iter().find(|class| class["base_class_id"].is_null()).unwrap();
-    for field in ["slug", "base_class_slug"] {
+    let schema = &schemas["ClassesDetailResponseAutomaticFeatsEntry"];
+    let (_, _, class) = get("/v1/classes/paladin").await;
+    let feats = class["automatic_feats"].as_array().unwrap();
+    let linked = feats.iter().find(|row| row["id"].is_number()).unwrap();
+    let unlinked = feats.iter().find(|row| row["id"].is_null()).unwrap();
+    for original in [linked, unlinked] {
         let mut missing = original.clone();
-        missing.as_object_mut().unwrap().remove(field);
-        assert!(identities.check_response(&missing, schema, schemas, "class").unwrap_err().contains(field));
+        missing.as_object_mut().unwrap().remove("slug");
+        assert!(identities.check_response(&missing, schema, schemas, "feat").unwrap_err().contains("slug"));
         let mut mismatched = original.clone();
-        mismatched[field] = if original[field].is_null() { original["slug"].clone() } else { Value::Null };
-        assert!(identities.check_response(&mismatched, schema, schemas, "class").unwrap_err().contains(field));
+        mismatched["slug"] = if original["slug"].is_null() { linked["slug"].clone() } else { Value::Null };
+        assert!(identities.check_response(&mismatched, schema, schemas, "feat").unwrap_err().contains("slug"));
     }
 }
 

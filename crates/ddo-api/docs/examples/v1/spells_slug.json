@@ -1,27 +1,27 @@
 {
   "classes": [
     {
-      "class": "Sorcerer",
-      "class_id": 6805469865182831,
-      "class_slug": "sorcerer",
       "cost": 15,
+      "id": 6805469865182831,
       "max_caster_level": 10,
+      "name": "Sorcerer",
+      "slug": "sorcerer",
       "spell_level": 3
     },
     {
-      "class": "Wild Mage",
-      "class_id": 7694755983250624,
-      "class_slug": "wild-mage",
       "cost": 15,
+      "id": 7694755983250624,
       "max_caster_level": 10,
+      "name": "Wild Mage",
+      "slug": "wild-mage",
       "spell_level": 3
     },
     {
-      "class": "Wizard",
-      "class_id": 6277508460285931,
-      "class_slug": "wizard",
       "cost": 15,
+      "id": 6277508460285931,
       "max_caster_level": 10,
+      "name": "Wizard",
+      "slug": "wizard",
       "spell_level": 3
     }
   ],

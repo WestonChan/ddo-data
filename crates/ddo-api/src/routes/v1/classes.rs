@@ -1,6 +1,7 @@
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 use crate::db::paged_rows;
+use crate::db::reference_columns;
 use crate::db::{convert_to_booleans, json_row, json_rows};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -8,6 +9,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::EntityKind;
 use ddo_model::enums::SearchedKind;
 use serde_json::{Map, Value};
 use utoipa_axum::router::OpenApiRouter;
@@ -17,10 +19,12 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new().routes(routes!(classes)).routes(routes!(class_detail))
 }
 
-const CLASS_COLUMNS: &str = "classes.id, classes.name, classes.base_class, classes.base_class_id, base.slug AS base_class_slug,
+fn class_columns() -> String {
+    format!("classes.id, classes.name, {},
                              classes.not_heroic, classes.description, classes.small_icon, classes.large_icon,
                              classes.skill_points, classes.hit_points, classes.alignments, classes.fortitude, classes.reflex,
-                             classes.will, classes.bab, classes.spell_points_per_level, classes.casting_stats, classes.class_specific_feat_types";
+                             classes.will, classes.bab, classes.spell_points_per_level, classes.casting_stats, classes.class_specific_feat_types",reference_columns(EntityKind::Class,"base","base_class"))
+}
 const CLASS_TABLES: &str = "classes LEFT JOIN classes base ON base.id = classes.base_class_id";
 
 pub(super) fn classes_vocabulary() -> VocabularySource {
@@ -33,11 +37,11 @@ const CLASSES_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
     ("slug", "listed.name"),
     ("id", "listed.id"),
-    ("base_class", "listed.base_class"),
+    ("base_class", "listed.\"base_class.name\""),
     ("skill_points", "listed.skill_points"),
     ("hit_points", "listed.hit_points"),
-    ("base_class_id", "base_class_id"),
-    ("base_class_slug", "base_class_slug"),
+    ("base_class_id", "listed.\"base_class.id\""),
+    ("base_class_slug", "listed.\"base_class.slug\""),
     ("description", "description"),
     ("fortitude", "fortitude"),
     ("large_icon", "large_icon"),
@@ -64,7 +68,7 @@ declare_list_parameters!(ClassesParameters, CLASSES_SORT_FIELDS, "");
 async fn classes(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> Result<Json<Value>, ApiError> {
     state
         .read_db(move |db| {
-            let select_sql = format!("SELECT {CLASS_COLUMNS} FROM {CLASS_TABLES}");
+            let select_sql = format!("SELECT {} FROM {CLASS_TABLES}", class_columns());
             let mut page = paged_rows(
                 db,
                 &select_sql,
@@ -96,7 +100,7 @@ async fn class_detail(State(state): State<AppState>, EntityPath(id): EntityPath)
 pub(crate) fn class_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
     crate::db::records_by_id(ids, |id| {
         let mut class =
-            json_row(db, &format!("SELECT {CLASS_COLUMNS} FROM {CLASS_TABLES} WHERE classes.id = ?1"), [id])?;
+            json_row(db, &format!("SELECT {} FROM {CLASS_TABLES} WHERE classes.id = ?1", class_columns()), [id])?;
         convert_to_booleans(&mut class, &["not_heroic"]);
         let skills_in = |skill_table: &str| -> Result<Vec<Value>, ApiError> {
             Ok(json_rows(db, &format!("SELECT skill FROM {skill_table} WHERE class_id = ?1 ORDER BY skill"), [id])?
@@ -118,7 +122,7 @@ pub(crate) fn class_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<cr
         class["spell_slots"] = Value::Object(spell_slots_by_class_level);
         class["spells"] = Value::Array(json_rows(
                 db,
-                "SELECT class_spells.spell_name AS name, class_spells.spell_level, class_spells.cost, class_spells.max_caster_level, class_spells.spell_id, spells.slug AS spell_slug FROM class_spells LEFT JOIN spells ON spells.id = class_spells.spell_id WHERE class_id = ?1 ORDER BY spell_level, spell_name",
+                "SELECT class_spells.spell_name AS name, class_spells.spell_level, class_spells.cost, class_spells.max_caster_level, class_spells.spell_id AS id, spells.slug FROM class_spells LEFT JOIN spells ON spells.id = class_spells.spell_id WHERE class_id = ?1 ORDER BY spell_level, spell_name",
                 [id],
             )?);
         let mut feat_slots = json_rows(db, "SELECT level, feat_type, auto_populate, singular, update_list FROM class_feat_slots WHERE class_id = ?1 ORDER BY level, sort_order", [id])?;
@@ -128,7 +132,7 @@ pub(crate) fn class_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<cr
         class["feat_slots"] = Value::Array(feat_slots);
         class["automatic_feats"] = Value::Array(json_rows(
                 db,
-                "SELECT level, feat_name AS name, feat_id, feats.slug AS feat_slug FROM class_auto_feats LEFT JOIN feats ON feats.id = class_auto_feats.feat_id WHERE class_id = ?1 ORDER BY level, feat_name",
+                "SELECT level, feat_name AS name, feat_id AS id, feats.slug FROM class_auto_feats LEFT JOIN feats ON feats.id = class_auto_feats.feat_id WHERE class_id = ?1 ORDER BY level, feat_name",
                 [id],
             )?);
         class["feats"] = Value::Array(json_rows(

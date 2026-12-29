@@ -1,4 +1,5 @@
 use super::vocabularies::VocabularySource;
+use crate::db::coalesced_reference_columns;
 use crate::db::RowSearch;
 use crate::db::{
     attach_ability_children, attach_requirements, attach_rows, convert_to_booleans, feat_bonuses, group_by_owner,
@@ -10,6 +11,7 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::EntityKind;
 use ddo_model::enums::SearchedKind;
 use ddo_model::enums::{AbilityOwner, FeatSource};
 use serde_json::Value;
@@ -45,10 +47,11 @@ pub(super) fn feat_acquisitions_vocabulary() -> VocabularySource {
     VocabularySource::new("acquire", &["acquire"], "SELECT DISTINCT acquire FROM feats")
 }
 
-const FEAT_COLUMNS: &str = "f.id, f.name, f.source_kind, f.source_id,
-                       COALESCE(c.slug, r.slug) AS source_slug,
-                       COALESCE(c.name, r.name) AS source_name,
-                       f.description, f.icon, f.acquire, f.max_times_acquire, f.sphere, f.auto_acquire_ignores_requirements";
+fn feat_columns() -> String {
+    let source = coalesced_reference_columns((EntityKind::Class, "c"), (EntityKind::Race, "r"), "source");
+    format!("f.id, f.name, f.source_kind, {source},
+                       f.description, f.icon, f.acquire, f.max_times_acquire, f.sphere, f.auto_acquire_ignores_requirements")
+}
 const FEAT_TABLES: &str = "feats f LEFT JOIN classes c ON f.source_kind = 'class' AND c.id = f.source_id LEFT JOIN races r ON f.source_kind = 'race' AND r.id = f.source_id";
 
 const FEATS_SORT_FIELDS: &[(&str, &str)] = &[
@@ -63,8 +66,8 @@ const FEATS_SORT_FIELDS: &[(&str, &str)] = &[
     ("icon", "f.icon"),
     ("max_times_acquire", "f.max_times_acquire"),
     ("source_id", "f.source_id"),
-    ("source_slug", "source_slug"),
-    ("source_name", "source_name"),
+    ("source_slug", "\"source.slug\""),
+    ("source_name", "\"source.name\""),
     ("source", "f.source_kind"),
     ("group", "(SELECT MIN(fg.group_name) FROM feat_groups fg WHERE fg.feat_id = f.id)"),
 ];
@@ -107,7 +110,7 @@ async fn feats(
                 where_clause.add_bound_condition("f.acquire = ?", acquire.clone());
             }
             let list = NamedRows {
-                columns: FEAT_COLUMNS,
+                columns: &feat_columns(),
                 tables: FEAT_TABLES,
                 search: RowSearch::Card(SearchedKind::Feat, "f.id"),
                 default_order: "f.name, f.source_kind, f.slug",
@@ -151,7 +154,8 @@ async fn feat_detail(State(state): State<AppState>, EntityPath(id): EntityPath) 
 
 pub(crate) fn feat_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
     let ids_sql = sql_integer_list(ids);
-    let mut feats = json_rows(db, &format!("SELECT {FEAT_COLUMNS} FROM {FEAT_TABLES} WHERE f.id IN ({ids_sql})"), [])?;
+    let mut feats =
+        json_rows(db, &format!("SELECT {} FROM {FEAT_TABLES} WHERE f.id IN ({ids_sql})", feat_columns()), [])?;
     attach_feat_groups(db, &mut feats)?;
     attach_ability_children(db, AbilityOwner::Feat, &mut feats)?;
     attach_requirements(db, "feat_auto_acquire", &mut feats, "auto_acquire_requirements")?;

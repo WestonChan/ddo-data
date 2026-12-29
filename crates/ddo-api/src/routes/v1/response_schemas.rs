@@ -103,6 +103,22 @@ fn optional_feat() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Feat])
 }
 
+fn optional_class() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Class])
+}
+
+fn optional_feat_source() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Class, EntityKind::Race])
+}
+
+fn optional_set() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Set])
+}
+
+fn set_reference() -> RefOr<Schema> {
+    entity_reference(&[EntityKind::Set])
+}
+
 fn optional_effect() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Effect])
 }
@@ -853,10 +869,8 @@ pub(crate) struct BonusTypesPageResponse {
 pub(crate) struct ClassesPageResponseClassesEntry {
     pub(crate) alignments: Vec<String>,
     pub(crate) bab: Vec<f64>,
-    pub(crate) base_class: Option<String>,
-    pub(crate) base_class_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) base_class_slug: Option<String>,
+    #[schema(schema_with = optional_class)]
+    pub(crate) base_class: Option<EntityReference>,
     pub(crate) casting_stats: Option<Vec<String>>,
     pub(crate) class_specific_feat_types: Option<Vec<String>>,
     pub(crate) description: String,
@@ -884,9 +898,9 @@ pub(crate) struct ClassesPageResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ClassesDetailResponseAutomaticFeatsEntry {
-    pub(crate) feat_id: Option<i64>,
+    pub(crate) id: Option<i64>,
     #[schema(required = true)]
-    pub(crate) feat_slug: Option<String>,
+    pub(crate) slug: Option<String>,
     pub(crate) level: i64,
     pub(crate) name: String,
 }
@@ -916,9 +930,9 @@ pub(crate) struct ClassesDetailResponseSpellsEntry {
     pub(crate) cost: Option<i64>,
     pub(crate) max_caster_level: Option<i64>,
     pub(crate) name: String,
-    pub(crate) spell_id: Option<i64>,
+    pub(crate) id: Option<i64>,
     #[schema(required = true)]
-    pub(crate) spell_slug: Option<String>,
+    pub(crate) slug: Option<String>,
     pub(crate) spell_level: i64,
 }
 
@@ -928,10 +942,8 @@ pub(crate) struct ClassesDetailResponse {
     pub(crate) auto_buy_skills: Vec<String>,
     pub(crate) automatic_feats: Vec<ClassesDetailResponseAutomaticFeatsEntry>,
     pub(crate) bab: Vec<f64>,
-    pub(crate) base_class: Option<String>,
-    pub(crate) base_class_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) base_class_slug: Option<String>,
+    #[schema(schema_with = optional_class)]
+    pub(crate) base_class: Option<EntityReference>,
     pub(crate) casting_stats: Option<Vec<String>>,
     pub(crate) class_skills: Vec<String>,
     pub(crate) class_specific_feat_types: Option<Vec<String>>,
@@ -1620,11 +1632,9 @@ pub(crate) struct FeatsPageResponseFeatsEntry {
     pub(crate) slug: String,
     pub(crate) max_times_acquire: Option<i64>,
     pub(crate) name: String,
-    pub(crate) source_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) source_slug: Option<String>,
     pub(crate) source_kind: String,
-    pub(crate) source_name: Option<String>,
+    #[schema(schema_with = optional_feat_source)]
+    pub(crate) source: Option<EntityReference>,
     pub(crate) sphere: Option<String>,
 }
 
@@ -1840,11 +1850,9 @@ pub(crate) struct FeatsDetailResponse {
     pub(crate) modifiers: Vec<FeatsDetailResponseModifiersEntry>,
     pub(crate) name: String,
     pub(crate) requirements: Vec<FeatsDetailResponseRequirementsEntry>,
-    pub(crate) source_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) source_slug: Option<String>,
     pub(crate) source_kind: String,
-    pub(crate) source_name: Option<String>,
+    #[schema(schema_with = optional_feat_source)]
+    pub(crate) source: Option<EntityReference>,
     pub(crate) sphere: Option<String>,
     pub(crate) stances: Vec<FeatsDetailResponseStancesEntry>,
     pub(crate) sub_items: Vec<FeatsDetailResponseSubItemsEntry>,
@@ -1887,10 +1895,8 @@ pub(crate) struct FiligreesPageResponseFiligreesEntry {
     pub(crate) menu: String,
     pub(crate) modifiers: Vec<FiligreesPageResponseFiligreesEntryModifiersEntry>,
     pub(crate) name: String,
-    pub(crate) set_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) set_slug: Option<String>,
-    pub(crate) set_name: Option<String>,
+    #[schema(schema_with = optional_set)]
+    pub(crate) set: Option<EntityReference>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -2753,9 +2759,9 @@ pub(crate) struct RacesDetailResponseFeatsEntry {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct RacesDetailResponseGrantedFeatsEntry {
-    pub(crate) feat_id: Option<i64>,
+    pub(crate) id: Option<i64>,
     #[schema(required = true)]
-    pub(crate) feat_slug: Option<String>,
+    pub(crate) slug: Option<String>,
     pub(crate) name: String,
 }
 
@@ -2914,9 +2920,8 @@ pub(crate) struct SetsDetailResponseFiligreesEntry {
     pub(crate) menu: String,
     pub(crate) modifiers: Vec<SetsDetailResponseFiligreesEntryModifiersEntry>,
     pub(crate) name: String,
-    pub(crate) set_id: i64,
-    pub(crate) set_slug: String,
-    pub(crate) set_name: String,
+    #[schema(schema_with = set_reference)]
+    pub(crate) set: EntityReference,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -3000,9 +3005,9 @@ pub(crate) struct SpellsPageResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct SpellsDetailResponseClassesEntry {
-    pub(crate) class: String,
-    pub(crate) class_id: i64,
-    pub(crate) class_slug: String,
+    pub(crate) name: String,
+    pub(crate) id: i64,
+    pub(crate) slug: String,
     pub(crate) cost: Option<i64>,
     pub(crate) max_caster_level: Option<i64>,
     pub(crate) spell_level: i64,

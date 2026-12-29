@@ -135,7 +135,7 @@ pub(crate) fn spell_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<cr
         convert_to_booleans(dc, &["casting_stat_mod"]);
     }
     let classes = grouped_rows(db, ids,
-        "SELECT cs.spell_id AS owner_id, c.id AS class_id, c.slug AS class_slug, c.name AS class, cs.spell_level, cs.cost, cs.max_caster_level FROM class_spells cs JOIN classes c ON c.id = cs.class_id
+        "SELECT cs.spell_id AS owner_id, c.id, c.slug, c.name, cs.spell_level, cs.cost, cs.max_caster_level FROM class_spells cs JOIN classes c ON c.id = cs.class_id
          WHERE cs.spell_id IN ({ids}) ORDER BY cs.spell_id, c.name")?;
     attach_rows(&mut spells, "damage", damage);
     attach_rows(&mut spells, "dcs", dcs);
