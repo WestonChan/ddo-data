@@ -20,6 +20,7 @@ pub mod request_paths;
 mod routes;
 pub mod schema_validation;
 mod searched_text;
+pub mod served_names;
 #[cfg(feature = "server")]
 mod server;
 pub mod state;
