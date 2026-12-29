@@ -127,3 +127,17 @@ async fn a_shared_line_keeps_only_the_matched_groups_bonuses_on_the_group() {
     assert_eq!(skills.len(), 6);
     assert_eq!(group_carrier["bonuses"], Value::Array(skills));
 }
+
+#[tokio::test]
+async fn tied_search_results_keep_the_summary_page_order_in_full_view() {
+    let scratch = tempfile::tempdir().unwrap();
+    let router = app(fixture_state(&scratch));
+    let path = "/v1/effects?q=power&sort=-matched_alias&limit=50";
+    let summary = response(&router, path).await;
+    let full = response(&router, &format!("{path}&view=full&items_limit=0&augments_limit=0&set_tiers_limit=0")).await;
+    let ids = |page: &Value| {
+        page["effects"].as_array().unwrap().iter().map(|effect| effect["id"].as_i64().unwrap()).collect::<Vec<_>>()
+    };
+    assert!(ids(&summary).len() > 1);
+    assert_eq!(ids(&full), ids(&summary));
+}

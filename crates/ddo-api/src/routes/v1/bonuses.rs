@@ -109,7 +109,7 @@ pub(super) fn effect_kinds_vocabulary() -> VocabularySource {
 }
 
 const EFFECT_VOCABULARY_SQL: &str = "
-    SELECT e.id, e.name, CASE WHEN e.is_stat = 1 THEN 'stat' WHEN e.is_group = 1 THEN 'group' ELSE 'effect' END AS kind,
+    SELECT e.id, e.slug, e.name, CASE WHEN e.is_stat = 1 THEN 'stat' WHEN e.is_group = 1 THEN 'group' ELSE 'effect' END AS kind,
            '/v1/effects/' || e.id AS detail_path,
            c.item_count, c.augment_count, c.set_count
       FROM effects e JOIN effect_vocabulary_counts c ON c.id = e.id
@@ -174,10 +174,9 @@ async fn effects(
                 where_clause.add_bound_condition("kind = ?", kind.clone());
             }
             let search = where_clause.add_effect_search(db, &query.q, ValueVocabulary::EffectNames.search())?;
-            let columns = if full_view { "listed.id" } else { "listed.*" };
             let mut page = paged_query(
                 db,
-                &format!("{columns}, {} AS matched_alias", search.matched_alias_sql),
+                &format!("listed.*, {} AS matched_alias", search.matched_alias_sql),
                 &format!("({EFFECT_VOCABULARY_SQL}) listed"),
                 &query,
                 &search.order.then(ValueVocabulary::EffectNames.default_order()),
