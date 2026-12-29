@@ -4412,17 +4412,39 @@ async fn documentation_tags_follow_reader_tasks() {
 }
 
 #[tokio::test]
+async fn every_entity_reference_declares_its_kinds() {
+    fn check(schema: &Value, path: &str, kinds: &Value) {
+        let kinds = schema.get("x-entity-kinds").unwrap_or(kinds);
+        if schema["$ref"] == "#/components/schemas/EntityReference" {
+            let kinds: Vec<ddo_model::enums::EntityKind> =
+                serde_json::from_value(kinds.clone()).unwrap_or_else(|_| panic!("missing or invalid kinds at {path}"));
+            assert!(!kinds.is_empty(), "{path}");
+        }
+        if let Some(fields) = schema.as_object() {
+            for (key, child) in fields {
+                check(child, &format!("{path}.{key}"), kinds);
+            }
+        }
+        for child in schema.as_array().into_iter().flatten() {
+            check(child, path, kinds);
+        }
+    }
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    check(&spec["components"]["schemas"], "schemas", &Value::Null);
+}
+
+#[tokio::test]
 async fn crafting_references_share_the_entity_reference_schema() {
     let (_, _, spec) = get("/v1/openapi.json").await;
     let schemas = spec["components"]["schemas"].as_object().unwrap();
-    let reference = serde_json::json!({"$ref":"#/components/schemas/EntityReference"});
+    let reference = |kind: &str| serde_json::json!({"allOf":[{"$ref":"#/components/schemas/EntityReference"}],"x-entity-kinds":[kind]});
     for owner in ["AugmentFields", "AugmentsDetailResponse"] {
         let sets = schema_property(&schemas[owner], "sets", schemas).expect("augment sets");
-        assert_eq!(sets["items"], reference, "{owner}.sets");
+        assert_eq!(sets["items"], reference("sets"), "{owner}.sets");
         assert!(schema_property(&schemas[owner], "set_bonus", schemas).is_none(), "{owner}");
     }
     let items = schema_property(&schemas["CraftingSystemsDetailResponseRecipesEntry"], "items", schemas).unwrap();
-    assert_eq!(items["items"], reference, "recipes[].items[] must use EntityReference");
+    assert_eq!(items["items"], reference("items"), "recipes[].items[] must use EntityReference");
     for (owner, field, nullable) in [
         ("SocketResponse", "crafting_system", true),
         ("AugmentSlotTypesPageResponseAugmentSlotTypesEntry", "crafting_system", true),
@@ -4432,6 +4454,7 @@ async fn crafting_references_share_the_entity_reference_schema() {
         ("CraftingSetOptionResponse", "set", false),
     ] {
         let property = schema_property(&schemas[owner], field, schemas).unwrap();
+        let reference = reference(if field == "set" { "socket-option-sets" } else { "crafting-systems" });
         if nullable {
             let variants = property["oneOf"].as_array().expect("nullable reference");
             assert_eq!(variants.len(), 2, "{owner}.{field}");
@@ -4444,7 +4467,7 @@ async fn crafting_references_share_the_entity_reference_schema() {
     let augments = schema_property(&schemas["CraftingSystemsDetailResponseRecipesEntry"], "augments", schemas).unwrap();
     let augment = resolved_schema(&augments["items"], schemas);
     let parts = augment["allOf"].as_array().expect("augment output extends EntityReference");
-    assert_eq!(parts.iter().filter(|part| **part == reference).count(), 1);
+    assert_eq!(parts.iter().filter(|part| **part == reference("augments")).count(), 1);
     let added = parts.iter().find_map(|part| part.get("properties")).unwrap();
     assert_eq!(keys_of(added), ["min_level"]);
     assert_eq!(keys_of(&schemas["EntityReference"]["properties"]), ["id", "name", "slug"]);

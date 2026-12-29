@@ -808,7 +808,7 @@ impl CardCheck<'_> {
         for ((id, position), option) in ids.into_iter().zip(options) {
             let mut row = option.clone();
             row["slot"] = set["label"].clone();
-            row["option_set"] = serde_json::json!({"name": set["name"], "slug":set["slug"]});
+            row["option_set"] = serde_json::json!({"id":set["id"],"name": set["name"], "slug":set["slug"]});
             row["position"] = position.into();
             if let Some(example) = self.option_examples.remove(&(set["slug"].as_str().unwrap().to_owned(), position)) {
                 row["matched"] = Value::Null;

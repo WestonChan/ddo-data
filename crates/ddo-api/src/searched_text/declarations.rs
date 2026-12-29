@@ -447,7 +447,7 @@ const SOCKET_OPTION: Fields = &[
 const OPTION_CONTEXT: Fields = &[
     (&["slot"], Text(Details)),
     (&["position"], Omit(Address)),
-    (&["option_set"], Children(&[(&["name"], Text(Details)), (&["slug"], Omit(Address))])),
+    (&["option_set"], Children(REFERENCE)),
     (
         &["matched"],
         OmitChildren(

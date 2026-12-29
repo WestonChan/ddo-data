@@ -73,6 +73,7 @@
       "name": "Wizardry V",
       "no_recipe_reasons": [],
       "option_set": {
+        "id": 5611082302950861,
         "name": "Stolen Necklace (Level 14)",
         "slug": "crafting-variant-stolen-necklace-level-14"
       },
@@ -151,6 +152,7 @@
       "name": "Wizardry V",
       "no_recipe_reasons": [],
       "option_set": {
+        "id": 5609982791322650,
         "name": "Stolen Necklace (Level 15)",
         "slug": "crafting-variant-stolen-necklace-level-15"
       },

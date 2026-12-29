@@ -142,7 +142,7 @@ fn response_collection_identity(field: &str, owner_table: Option<&str>) -> Optio
     Some(ResponseIdentity::Table(match field {
         "cost" | "price" => return Some(ResponseIdentity::ByKind(cost_line_table)),
         "sources" => return Some(ResponseIdentity::ByKind(loot_source_table)),
-        "socket_option_sets" | "option_sets" => "socket_option_sets",
+        "socket_option_sets" | "option_sets" | "option_set" => "socket_option_sets",
         "set_options" => "socket_options",
         "set" if owner_table == Some("socket_options") => "socket_option_sets",
         "set" => "set_bonuses",
