@@ -2735,6 +2735,68 @@ fn id_named(transaction: &Transaction, table_name: &str, name: &str) -> Result<O
 mod tests {
     use super::*;
 
+    #[test]
+    fn correction_addresses_reach_the_same_owners_as_the_build_lookup() {
+        use std::collections::{BTreeMap, BTreeSet};
+        let mut fixture = rusqlite::Connection::open_in_memory().unwrap();
+        crate::tree::build_from_data(copied_fixture("data").path(), &mut fixture).unwrap();
+        for db in [fixture, crate::authored_database::read_only_authored_database()] {
+            let index = crate::tree::CorrectionNoteIndex::from_database(&db).unwrap();
+            let corrections = Corrections::from_database(&db).unwrap();
+            let sockets = SocketOptionTargets::from_database(&db).unwrap();
+            let tx = db.unchecked_transaction().unwrap();
+            let mut names = BTreeMap::<_, BTreeSet<String>>::new();
+            let mut tables = BTreeSet::new();
+            for c in &corrections.entries {
+                let table = match c.kind {
+                    CorrectionKind::SetTier | CorrectionKind::SetTierBonus => "set_bonuses",
+                    _ => c.kind.table_name(),
+                };
+                if !tables.insert(table) {
+                    continue;
+                }
+                let column = c.kind.name_column();
+                let mut query = tx.prepare(&format!("SELECT DISTINCT {column} FROM {table}")).unwrap();
+                for current in query.query_map([], |row| row.get::<_, String>(0)).unwrap() {
+                    let current = current.unwrap();
+                    for address in index.owner_addresses(table, &current) {
+                        names.entry(address).or_default().insert(current.clone());
+                    }
+                }
+            }
+            for c in &corrections.entries {
+                let address = (c.kind.to_string(), c.name.clone());
+                let mut expected_names = BTreeSet::from([c.name.clone()]);
+                for rename in &corrections.entries {
+                    if rename.field == "name"
+                        && rename.name == c.name
+                        && rename.selection.is_none()
+                        && rename.kind != CorrectionKind::SocketOption
+                        && (rename.kind.table_name() == c.kind.table_name()
+                            || (rename.kind == CorrectionKind::SetBonus
+                                && matches!(c.kind, CorrectionKind::SetTier | CorrectionKind::SetTierBonus)))
+                    {
+                        if let Some(current) = rename.to.as_text() {
+                            expected_names.insert(current.to_owned());
+                        }
+                    }
+                }
+                let ids = |names: &BTreeSet<String>| {
+                    names
+                        .iter()
+                        .flat_map(|name| maetrim_row_ids_named(&tx, c, name, Some(&sockets)).unwrap())
+                        .collect::<BTreeSet<_>>()
+                };
+                assert_eq!(
+                    ids(names.get(&address).unwrap_or(&BTreeSet::new())),
+                    ids(&expected_names),
+                    "{address:?} {}",
+                    c.qualifier()
+                );
+            }
+        }
+    }
+
     fn bonus_correction(kind: CorrectionKind, stat: &str, bonus_type: &str, field: &str) -> Correction {
         Correction {
             kind,

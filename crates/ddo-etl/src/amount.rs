@@ -27,6 +27,11 @@ amount_refusals! {
     UnknownEffect => "the effect type is unknown",
     UnmappedTarget => "the targets do not resolve to a stat",
     NoLine => "no line carries this effect amount",
+    OtherNumber => "our line shows another number",
+    OtherType => "our line shows another bonus type",
+    Cosmetic => "left out as cosmetic",
+    DuplicateSet => "a second set of a used name",
+    MissingOwner => "not in our data",
     BuffValue => "no link, default or enhancement bonus carries this value",
 }
 

@@ -1,5 +1,17 @@
 mod fixture;
+use ddo_etl::build::{build_database, XmlOwner};
+use ddo_etl::corrections::Corrections;
 use ddo_etl::import_ddobuilder::amounts;
+use ddo_etl::import_ddobuilder::amounts::{settle, AmountField, AmountOwner, Outcome};
+use ddo_etl::import_ddobuilder::OwnerKey;
+use ddo_etl::import_ddobuilder::{OwnerOutcome, OwnerPairs};
+use ddo_etl::map::buff::{AmountFrom, BuffResolver, ResolvedBuff};
+use ddo_etl::map::effect::{normalize_option_targets, EffectResolver, LineTarget};
+use ddo_etl::map::effect_map::{EffectTargetQualifiers, EFFECT_MAP};
+use ddo_etl::xml::{classes, item_buffs, spells};
+use ddo_etl::AmountRefusal;
+use ddo_model::enums::{BonusType, EffectOwner};
+use rusqlite::Connection;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -141,11 +153,6 @@ fn every_xml_file_has_a_row_per_nonzero_amount_and_type() {
     }
 }
 
-use ddo_etl::build::{build_database, XmlOwner};
-use ddo_etl::corrections::Corrections;
-use ddo_etl::import_ddobuilder::{OwnerOutcome, OwnerPairs};
-use rusqlite::Connection;
-
 fn build(root: &Path, corrections: &Corrections) -> (Connection, OwnerPairs) {
     let mut db = Connection::open_in_memory().unwrap();
     let report = build_database(
@@ -195,6 +202,26 @@ fn removals_take_precedence_over_reused_tier_ids_and_shared_options() {
     assert_eq!(tier_id(&before, 4), tier_id(&after, 5));
     let sets = fixture::input_file(root, "FiligreeSets/TheInevitableGrave.Filigree.xml");
     let discarded = root.join("Items/Discarded.item");
+    let rows = amounts::listed(root).unwrap();
+    let without = settle(root, &rows, &pairs, &before).unwrap();
+    let item_witness = fixture::database(|data| {
+        fixture::append_to_file(
+            data.join("packs/general/gear/acid-rune-arm.toml"),
+            r#"
+[[removed]]
+kind = "item"
+name = "Discarded"
+reason = "Retired item"
+url = "https://ddowiki.com/page/Item:Acid_Rune_Arm"
+read = "2026-11-29"
+"#,
+        );
+    });
+    let items = settle(root, &rows, &pairs, &item_witness).unwrap();
+    let mut retained = corrections.clone();
+    retained.entries.remove(0);
+    let (socket_witness, _) = build(root, &retained);
+    let sockets = settle(root, &rows, &pairs, &socket_witness).unwrap();
     for (position, kind) in [
         (XmlOwner::Item(discarded.clone(), 0), "item"),
         (XmlOwner::Option(discarded, 0, 0, 0), "item"),
@@ -204,8 +231,361 @@ fn removals_take_precedence_over_reused_tier_ids_and_shared_options() {
         let Some(OwnerOutcome::Removed(key)) = pairs.get(&position) else { panic!("missing removal for {position:?}") };
         assert_eq!(key.kind, kind);
         assert_eq!(key.field, "remove");
+        let i = rows
+            .iter()
+            .position(|r| matches!(&r.owner,AmountOwner::Entity{position:address,..} if address==&position))
+            .unwrap();
+        assert_eq!(without[i], Outcome::Unmapped(AmountRefusal::MissingOwner));
+        assert_eq!(if kind == "item" { items[i] } else { sockets[i] }, Outcome::Corrected);
     }
     for position in [XmlOwner::Option(path, 0, 1, 0), XmlOwner::Option(root.join("Items/Surviving.item"), 0, 0, 0)] {
         assert!(matches!(pairs.get(&position), Some(OwnerOutcome::Written(_))));
     }
+}
+
+#[test]
+fn witness_queries_are_independent_of_the_number_of_owners_and_corrections() {
+    use rusqlite::trace::{TraceEvent, TraceEventCodes};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static SELECTS: AtomicUsize = AtomicUsize::new(0);
+    fn trace(event: TraceEvent<'_>) {
+        if let TraceEvent::Stmt(s, _) = event {
+            if s.sql().trim_start().to_uppercase().starts_with("SELECT") {
+                SELECTS.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+    }
+    let source = fixture::xml_source();
+    let rows = amounts::listed(source.path()).unwrap();
+    let (_, pairs) = build(source.path(), &Corrections::default());
+    let counts = [fixture::database(|_| {}), fixture::authored_database::read_only_authored_database()].map(|db| {
+        db.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
+        SELECTS.store(0, Ordering::SeqCst);
+        let outcomes = settle(source.path(), &rows, &pairs, &db).unwrap();
+        db.trace_v2(TraceEventCodes::empty(), None);
+        assert_eq!(outcomes.len(), rows.len());
+        let count = SELECTS.load(Ordering::SeqCst);
+        assert!(count > 0);
+        count
+    });
+    assert_eq!(counts[0], counts[1]);
+}
+
+#[test]
+fn shared_augment_corrections_follow_the_rename_and_respect_family() {
+    use fixture::{new_correction, new_qualified_correction};
+    let source = fixture::xml_source();
+    let root = source.path();
+    for family in ["Left", "Right"] {
+        std::fs::write(
+            root.join(format!("Augments/{family}.Augments.xml")),
+            "<Augments><Augment><Name>Shared</Name><Description>PRR bonus</Description><MinLevel>1</MinLevel><Type>Blue</Type><Icon>Diamond</Icon>
+        <Effect><Type>PRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>19</Amount></Effect>
+        </Augment></Augments>",
+        )
+        .unwrap();
+    }
+    let rows = amounts::listed(root).unwrap();
+    for limited in [true, false] {
+        let qualifier = if limited { "family='Left'\n" } else { "" };
+        let changes = new_correction("augment", "Shared", "name", "'Shared'", "'Renamed'")
+            + &new_qualified_correction(
+                "augment_bonus",
+                "Shared",
+                &format!("{qualifier}stat='Physical Resistance Rating'\nbonus_type='Equipment'"),
+                "value",
+                "19",
+                "7",
+            );
+        let corrections = fixture::corrections_from(&[("augment.toml", &changes)]).unwrap();
+        let (db, pairs) = build(root, &corrections);
+        let outcomes = settle(root, &rows, &pairs, &db).unwrap();
+        for family in ["Left", "Right"] {
+            let i = rows.iter().position(|r| r.path.ends_with(format!("{family}.Augments.xml"))).unwrap();
+            assert_eq!(outcomes[i], if limited && family == "Right" { Outcome::Shown } else { Outcome::Corrected });
+        }
+    }
+}
+
+#[test]
+fn a_missing_item_needs_its_own_removal_and_riposte_uses_constants() {
+    let source = fixture::xml_source();
+    let root = source.path();
+    let rows = amounts::listed(root).unwrap();
+    let (_, pairs) = build(root, &Corrections::default());
+    let witness = fixture::database(|_| {});
+    let outcomes = settle(root, &rows, &pairs, &witness).unwrap();
+    let riposte = rows
+        .iter()
+        .zip(&outcomes)
+        .filter_map(|(row, answer)| {
+            if row.path.ends_with("Epic Ethereal Bracers.item")
+                && matches!(&row.field,AmountField::Value{kind,..} if kind=="Riposte")
+            {
+                Some((row.amount.as_str(), *answer))
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(riposte, [("5", Outcome::Shown), ("4", Outcome::Shown)]);
+    let [_, other, _] = xml_worlds();
+    let (absent, _) = build(other.path(), &Corrections::default());
+    let outcomes = settle(root, &rows, &pairs, &absent).unwrap();
+    let index = rows.iter().position(|row| row.path.ends_with("Epic Ethereal Bracers.item")).unwrap();
+    assert_eq!(outcomes[index], Outcome::Unmapped(AmountRefusal::MissingOwner));
+}
+
+fn database_owner(db: &Connection, key: &OwnerKey) -> (EffectOwner, i64) {
+    use EffectOwner::*;
+    let (kind,id)=match key{
+        OwnerKey::Item(slug)=>(Item,db.query_row("SELECT id FROM items WHERE slug=?1",[slug],|r|r.get(0))),
+        OwnerKey::Feat(slug)=>(Feat,db.query_row("SELECT id FROM feats WHERE slug=?1",[slug],|r|r.get(0))),
+        OwnerKey::Augment(slug)=>(Augment,db.query_row("SELECT id FROM augments WHERE slug=?1",[slug],|r|r.get(0))),
+        OwnerKey::Tier(slug,n)=>(SetBonusTier,db.query_row("SELECT t.id FROM set_bonuses s JOIN set_bonus_tiers t ON t.set_id=s.id WHERE s.slug=?1 AND t.equipped_count=?2",rusqlite::params![slug,n],|r|r.get(0))),
+        OwnerKey::Option(slug,name,n)=>(SocketOption,db.query_row("SELECT o.id FROM socket_option_sets s JOIN socket_options o ON o.set_id=s.id WHERE s.slug=?1 AND o.name=?2 ORDER BY o.option_order LIMIT 1 OFFSET ?3",rusqlite::params![slug,name,n-1],|r|r.get(0))),
+    };
+    (kind, id.unwrap())
+}
+
+struct GrantCheck<'a> {
+    db: &'a Connection,
+    buffs: BuffResolver,
+    effects: EffectResolver,
+    pairs: &'a OwnerPairs,
+}
+
+impl GrantCheck<'_> {
+    fn grants(
+        &self,
+        row: &amounts::ListedAmount,
+        position: &XmlOwner,
+        usage: Option<&ddo_etl::xml::items::Buff>,
+    ) -> bool {
+        let Some(OwnerOutcome::Written(key)) = self.pairs.get(position) else { return false };
+        let (kind, id) = database_owner(self.db, key);
+        let numbers = row.amount.split_whitespace().map(|n| n.parse::<f64>().unwrap()).collect::<Vec<_>>();
+        if !numbers
+            .iter()
+            .all(|n| *n == numbers[0] && n.fract() == 0. && *n >= i64::MIN as f64 && *n < -(i64::MIN as f64))
+        {
+            return false;
+        }
+        let value = numbers[0] as i64;
+        let stat = |name: &str, bonus: Option<BonusType>, amount: i64| {
+            self.db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM owner_bonuses b JOIN effects e ON b.stat_id=e.id LEFT JOIN bonus_types t ON t.id=b.bonus_type_id WHERE b.owner_kind=?1 AND b.owner_id=?2 AND e.name=?3 AND b.amount=?4 AND (?5 IS NULL OR t.name=?5))",
+            rusqlite::params![kind.as_str(),id,name,amount,bonus.map(BonusType::name)],|r|r.get::<_,bool>(0)).unwrap()
+        };
+        let named = |name: &str, slot: usize, bonus: Option<BonusType>, amount: i64| {
+            let (links, column) = kind.table();
+            self.db.query_row(&format!("SELECT EXISTS(SELECT 1 FROM {links} l JOIN effects e ON e.id=l.effect_id LEFT JOIN bonus_types bt ON bt.id=l.bonus_type_id
+            WHERE l.{column}=?1 AND e.name=?2 AND (((?3 IS NULL OR bt.name=?3) AND CASE ?4 WHEN 1 THEN coalesce(l.value,e.default_value) WHEN 2 THEN coalesce(l.value2,e.default_value2) END=?5)
+            OR EXISTS(SELECT 1 FROM effect_bonuses eb LEFT JOIN bonus_types t ON t.id=coalesce(eb.bonus_type_id,l.bonus_type_id) WHERE eb.effect_id=e.id AND eb.amount_from=0 AND eb.constant=?5 AND (?3 IS NULL OR t.name=?3))))"),
+            rusqlite::params![id,name,bonus.map(BonusType::name),slot as i64,amount],|r|r.get::<_,bool>(0)).unwrap()
+        };
+        match &row.field {
+            AmountField::Value { buff, slot, .. } => {
+                let bonus = EFFECT_MAP.family_bonus_type(buff.bonus_type.as_deref().unwrap_or("")).unwrap();
+                let index = slot.parse().unwrap();
+                match self.buffs.resolved(buff).unwrap() {
+                    ResolvedBuff::EnhancementBonus(_) => {
+                        index == 1
+                            && self
+                                .db
+                                .query_row(
+                                    "SELECT EXISTS(SELECT 1 FROM items WHERE id=?1 AND enhancement_bonus=?2)",
+                                    [id, value],
+                                    |r| r.get::<_, bool>(0),
+                                )
+                                .unwrap()
+                    }
+                    ResolvedBuff::NamedEffect { name } => named(&name, index, bonus, value),
+                    ResolvedBuff::Effect { .. } => named(&self.buffs.family_name(buff, None), index, bonus, value),
+                    ResolvedBuff::Bonuses { stats, .. } => {
+                        let targets = stats
+                            .iter()
+                            .filter(|s| {
+                                matches!(
+                                    (s.amount_from, index),
+                                    (AmountFrom::ItemValue1, 1) | (AmountFrom::ItemValue2, 2)
+                                )
+                            })
+                            .collect::<Vec<_>>();
+                        if targets.is_empty() {
+                            named(&self.buffs.family_name(buff, None), index, bonus, value)
+                        } else {
+                            targets.iter().all(|s| stat(s.stat.name, bonus, value))
+                        }
+                    }
+                }
+            }
+            AmountField::Effect { kind, effect, value_slot, .. } => {
+                let mut effect = effect.as_ref().clone();
+                if let AmountOwner::Entity { position: XmlOwner::Option(..), name } = &row.owner {
+                    normalize_option_targets(name, std::slice::from_mut(&mut effect));
+                }
+                let bonus = self.effects.parse_bonus_type(effect.bonus.as_deref().unwrap_or("")).unwrap();
+                let amount = usage.and_then(|buff| value_slot.and_then(|slot| buff.value(slot))).unwrap_or(value);
+                let slot = value_slot.unwrap_or(1);
+                match self.effects.line_target(&effect, kind) {
+                    Some(LineTarget::Stats(targets)) => {
+                        !targets.is_empty() && targets.iter().all(|s| stat(s.name, bonus, amount))
+                    }
+                    Some(LineTarget::Potency) => named("Potency", slot, bonus, amount),
+                    Some(LineTarget::Named { name, .. }) => named(&name, slot, bonus, amount),
+                    None => {
+                        effect.types.len() == 1
+                            && usage.is_some_and(|buff| named(&self.buffs.family_name(buff, None), slot, bonus, amount))
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
+    for source in xml_worlds() {
+        let root = source.path();
+        std::fs::create_dir_all(root.join("Augments")).unwrap();
+        std::fs::write(root.join("Augments/Changed.Augments.xml"),
+            "<Augments><Augment><Name>Changed</Name><Description>PRR</Description><MinLevel>1</MinLevel><Type>Blue</Type><Icon>Diamond</Icon>
+            <Effect><Type>PRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>19</Amount></Effect></Augment></Augments>").unwrap();
+        let change = fixture::new_qualified_correction(
+            "augment_bonus",
+            "Changed",
+            "stat='Physical Resistance Rating'\nbonus_type='Equipment'",
+            "value",
+            "19",
+            "7",
+        );
+        let corrections = fixture::corrections_from(&[("changed.toml", &change)]).unwrap();
+        let rows = amounts::listed(root).unwrap();
+        let (db, pairs) = build(root, &corrections);
+        let classes = std::fs::read_dir(root.join("Classes"))
+            .into_iter()
+            .flatten()
+            .map(|p| classes::parse(&p.unwrap().path()).unwrap().name);
+        let spells =
+            if root.join("Spells.xml").exists() { spells::parse(&root.join("Spells.xml")).unwrap() } else { vec![] };
+        let qualifiers = EffectTargetQualifiers::from_vocabularies(classes, &spells);
+        let check = GrantCheck {
+            db: &db,
+            pairs: &pairs,
+            buffs: BuffResolver::from_definitions(&item_buffs::parse(&root.join("ItemBuffs.xml")).unwrap())
+                .with_qualifiers(qualifiers.clone()),
+            effects: EffectResolver::new().with_qualifiers(qualifiers),
+        };
+        let outcomes = settle(root, &rows, &pairs, &db).unwrap();
+        assert_eq!(outcomes.len(), rows.len());
+        assert_eq!(db.query_row("SELECT count(*) FROM corrections", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
+        assert!(outcomes.contains(&Outcome::Corrected));
+        for (row, outcome) in rows.iter().zip(outcomes) {
+            let shown = match &row.owner {
+                AmountOwner::Entity { position, .. } => check.grants(row, position, None),
+                AmountOwner::Definition { uses, .. } => {
+                    let grants = uses
+                        .iter()
+                        .filter(|u| pairs.get(&u.position).is_some())
+                        .map(|u| check.grants(row, &u.position, Some(&u.buff)))
+                        .collect::<Vec<_>>();
+                    !grants.is_empty() && grants.iter().all(|g| *g)
+                }
+            };
+            let corrected = match (&row.owner, &row.field) {
+                (AmountOwner::Entity { position: XmlOwner::Augment(..), name }, AmountField::Effect { kind, effect, .. })
+                    if kind == "PRR" && effect.bonus.as_deref() == Some("Equipment") => db.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM corrections WHERE kind='augment_bonus' AND name=?1 AND qualifier='Physical Resistance Rating / Equipment' AND field='value' AND from_value=?2)",
+                    [name, &row.amount], |r| r.get::<_,bool>(0)).unwrap(),
+                _ => false,
+            };
+            match outcome {
+                Outcome::Shown => assert!(shown, "no SQL grant for {row:?}"),
+                Outcome::Unmapped(_) => assert!(!shown && !corrected, "SQL grants a named row {row:?}"),
+                Outcome::Corrected => assert!(corrected, "no SQL correction for {row:?}"),
+                Outcome::Listed(reason) => assert_eq!(EFFECT_MAP.effect.engine_only[reason.kind], reason.reason),
+            }
+        }
+    }
+}
+fn insert_before(path: impl AsRef<Path>, marker: &str, xml: &str) {
+    let contents = std::fs::read_to_string(&path).unwrap();
+    assert!(contents.contains(marker));
+    std::fs::write(&path, contents.replacen(marker, &format!("{xml}{marker}"), 1)).unwrap();
+}
+
+#[test]
+fn verdicts_require_the_number_type_and_each_definition_target() {
+    let source = fixture::xml_source();
+    let root = source.path();
+    insert_before(
+        root.join("Feats.xml"),
+        "</Feat>",
+        "<Effect><Type>PRR</Type><AType>Simple</AType><Bonus>Feat</Bonus><Amount>19</Amount></Effect>",
+    );
+    insert_before(root.join("Augments/Named.Augments.xml"),"</Augments>","<Augment><Name>Crystallized Drop of Tea</Name><Description>Empower</Description><Type>Blue</Type><MinLevel>28</MinLevel>
+        <Effect><Type>MetamagicCostEmpower</Type><AType>Stacks</AType><Bonus>Enhancement</Bonus><Amount>-4</Amount></Effect></Augment>");
+    insert_before(
+        root.join("ItemBuffs.xml"),
+        "<Type>ArmorEnchantment</Type>",
+        "<Effect><Type>PRR</Type><Type>MRR</Type><AType>Simple</AType><Bonus>Feat</Bonus><Amount>21</Amount></Effect>",
+    );
+    insert_before(root.join("ItemBuffs.xml"),"</Buffs>","<Buff><Type>Two Resists</Type><DisplayText>Two Resists %v1</DisplayText>
+        <Effect><Type>PRR</Type><Type>MRR</Type><AType>Simple</AType><Bonus>Equipment</Bonus><Amount>25</Amount></Effect></Buff>");
+    insert_before(
+        root.join("Items/Acid Rune Arm.item"),
+        "</Item>\n</Items>",
+        "<Buff><Type>Two Resists</Type><Value1>15</Value1></Buff>",
+    );
+    let rows = amounts::listed(root).unwrap();
+    let (_, pairs) = build(root, &Corrections::default());
+    let authored = fixture::database(|root| {
+        std::fs::write(
+            root.join("effects/seven.toml"),
+            r#"name = "Seven"
+verbose_name_template = "Seven"
+[[bonus]]
+amount_from = 0
+bonus_type = "Feat"
+constant = 7
+rounding = "down"
+scale = 1.0
+target = "Physical Resistance Rating"
+"#,
+        )
+        .unwrap();
+        insert_before(
+            root.join("characters/feats/standard.toml"),
+            "[[row.effect]]",
+            "[[row.effect]]\neffect='Seven'\n",
+        );
+        fixture::append_to_file(
+            root.join("packs/general/gear/acid-rune-arm.toml"),
+            "[[effect]]\nname='Physical Resistance Rating'\nbonus_type='Equipment'\nvalue=15",
+        );
+    });
+    let outcomes = settle(root, &rows, &pairs, &authored).unwrap();
+    let definition = |name: &str| {
+        rows.iter()
+            .zip(&outcomes)
+            .filter_map(|(row, answer)| match &row.owner {
+                AmountOwner::Definition { kind, .. } if kind == name => Some(*answer),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(definition("Two Resists"), [Outcome::Shown, Outcome::Unmapped(AmountRefusal::NoLine)]);
+    assert_eq!(definition("ArmorEnchantment"), [Outcome::Unmapped(AmountRefusal::NoLine); 2]);
+    let prr = rows
+        .iter()
+        .position(|r| r.amount == "19" && matches!(&r.owner,AmountOwner::Entity{name,..} if name=="Adamantine Body"))
+        .unwrap();
+    assert_eq!(outcomes[prr], Outcome::Unmapped(AmountRefusal::OtherNumber));
+    let tea = rows
+        .iter()
+        .position(|r| matches!(&r.owner,AmountOwner::Entity{name,..} if name=="Crystallized Drop of Tea"))
+        .unwrap();
+    let db = fixture::authored_database::read_only_authored_database();
+    assert_eq!(settle(root, &rows[tea..=tea], &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherType)]);
 }
