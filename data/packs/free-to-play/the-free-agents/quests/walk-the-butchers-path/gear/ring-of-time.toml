@@ -23,7 +23,7 @@ effect_type = "ItemClickie"
 targets = ["Slow"]
 
 [[source]]
-chest = "warlock cyressy 's chest"
+chest = "warlock cyressy's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Walk the Butcher's Path"

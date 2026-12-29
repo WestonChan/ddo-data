@@ -20,7 +20,7 @@ bonus_type = "Enhancement"
 value = 3
 
 [[source]]
-chest = "gazmul 's chest"
+chest = "gazmul's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Where There's Smoke..."

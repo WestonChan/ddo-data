@@ -22,7 +22,7 @@ value = 1
 name = "Lesser Arcane Augmentation I"
 
 [[source]]
-chest = "sahuagin high priestess 's chest"
+chest = "sahuagin high priestess's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Grotto"

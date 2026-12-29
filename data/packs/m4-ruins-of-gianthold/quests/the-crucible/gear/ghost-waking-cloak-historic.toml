@@ -22,7 +22,7 @@ bonus_type = "Resistance"
 value = 3
 
 [[source]]
-chest = "vrall 's end chest"
+chest = "vrall's end chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Crucible"

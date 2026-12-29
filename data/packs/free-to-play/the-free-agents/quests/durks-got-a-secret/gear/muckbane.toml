@@ -25,7 +25,7 @@ name = "Lesser Ooze Bane"
 slot = "red"
 
 [[source]]
-chest = "muck 's chest"
+chest = "muck's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Durk's Got a Secret"

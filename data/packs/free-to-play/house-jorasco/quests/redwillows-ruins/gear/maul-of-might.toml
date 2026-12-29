@@ -24,7 +24,7 @@ name = "Force"
 slot = "red"
 
 [[source]]
-chest = "gribblecrux mightyfist 's chest"
+chest = "gribblecrux mightyfist's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Redwillow's Ruins"

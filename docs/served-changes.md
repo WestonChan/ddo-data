@@ -8,6 +8,30 @@ Each book now lists Vecna Unleashed in `sources` and `adventure_packs` on `/v1/a
 
 You can also find the pack by searching for a book. For example, `/v1/adventure-packs?q=draconic%20interference` now returns Vecna Unleashed.
 
+## Correct Axiomatic damage against chaotic targets (2026-12-29)
+
+On Twinblade, Divine Vengeance and the level 16 and 17 Roadwatch Bows, **Axiomatic** now says it deals an extra 2 to 12 damage against chaotic targets. It no longer says it deals 1d6 law damage on every hit or gives a chaotic wielder a negative level.
+
+The Axiomatic option on Rahl's Might now links to the same effect. `GET /v1/effects/axiomatic-2-to-12` redirects to `/v1/effects/axiomatic` for a year. In saved `bonus` filters, replace `Axiomatic (2 to 12)` or `axiomatic-2-to-12` with `Axiomatic` or `axiomatic`. The old values now return HTTP 400. The removed effect's numeric address, `/v1/effects/8559830722837979`, now answers 404, so refresh any saved copy of it.
+
+The database schema version stays at 55.
+
+## Chest labels on 536 items and two augments (2026-12-29)
+
+We corrected 543 chest labels and cleared two across 79 quests and one adventure pack. All 545 sources keep their loot type and rarity.
+
+- `althea 's chest` became `althea's chest` and `dinks ' chest` became `dinks' chest`. Opening quotes keep their space in labels like `end chest, 'granny' optional chest`.
+- Slaver's Hand Crossbow now lists `end chest` in place of `<sup>1</sup>end chest`.
+- Rough Plate and Serrated Arrowhead now show `proud kobold chieftain's chest` without the broken characters. Serrated Arrowhead still lists the end chest too.
+- In Gianthold Tor, `blue dragon` and `blue dragon chest` now read `blue dragon's chest`. In Overgrowth, `wood woad chest` and `wood woads chest` still name two different chests.
+- In Litany of the Dead, Axe of the Unseen Blow lists all four bosses’ chests as they appear individually, from `cholthulzz's chest` to `cinnis' chest`.
+- In Terminal Delirium, `second bonus dance chest` became `second dance bonus chest`. In Plane of Night and The Titan Awakes, `warded raid chest` became `raid warded chest`.
+- In The Master Artificer, Alchemical Great Crossbow and Alchemical Hand Axe now list `either end chest`. In A Raven at the Door, Legendary Memory of Hiding in Darkness now identifies the Yesper rescue chest as optional.
+- Sapphire of Riposte and Legendary Sapphire of Riposte now list `any rare encounter chest` where a line break left only `rare`. The encounter is rare. Neither augment is marked as rare loot.
+- Sphere of Silver Flame Essence and Lightning Rod now have `chest: null`. The Silver Flame spirit gives the sphere in conversation. The rod is handed over on quest completion.
+
+Item and augment searches use the corrected labels. The original `drop_location` text and augment descriptions are unchanged.
+
 ## List raids separately from other quests (2026-12-28)
 
 `GET /v1/quests?is_raid=true` lists only raids. Use `is_raid=false` for all other quests. Omit `is_raid` to list every quest as before. Each quest still has the same fields.

@@ -40,7 +40,7 @@ effect_type = "ItemClickie"
 targets = ["Good Hope"]
 
 [[source]]
-chest = "maz'il'tilnik 's or herli'nak the untamed 's chest"
+chest = "maz'il'tilnik's or herli'nak the untamed's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Under the Big Top"

@@ -35,7 +35,7 @@ targets = ["Invisibility"]
 slot = "green"
 
 [[source]]
-chest = "a'tchkar 's chest"
+chest = "a'tchkar's chest"
 kind = "quest"
 loot_type = "raid"
 name = "Tempest's Spine"

@@ -12,6 +12,12 @@ slot = "Body"
 [[armor]]
 armor_type = "Cloth"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Dockworker%27s_Outfit"
+read = "2026-12-28"
+note = "The location specifies the end chest."
+
 [[effect]]
 name = "Dodge"
 bonus_type = "Enhancement"
@@ -26,7 +32,7 @@ value = 3
 slot = "blue"
 
 [[source]]
-chest = "end"
+chest = "end chest"
 kind = "quest"
 loot_type = "chest"
 name = "Under the Cover of Darkness"

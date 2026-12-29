@@ -31,7 +31,7 @@ name = "Poison"
 slot = "red"
 
 [[source]]
-chest = "ithun orenah 's chest"
+chest = "ithun orenah's chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Three-Barrel Cove"

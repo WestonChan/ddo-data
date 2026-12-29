@@ -27,7 +27,7 @@ bypass = "Magic"
 slot = "blue"
 
 [[source]]
-chest = "hetman shaagh 's chest"
+chest = "hetman shaagh's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Cloven-jaw Scourge: The Caverns of Shaagh"

@@ -22,7 +22,7 @@ name = "Shocking Touch"
 slot = "red"
 
 [[source]]
-chest = "skartongue 's chest"
+chest = "skartongue's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Irestone Inlet"

@@ -23,7 +23,7 @@ effect_type = "ItemClickie"
 targets = ["Absorbs Magic Missiles"]
 
 [[source]]
-chest = "witch doctor raktu 's chest"
+chest = "witch doctor raktu's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Smuggler's Warehouse"

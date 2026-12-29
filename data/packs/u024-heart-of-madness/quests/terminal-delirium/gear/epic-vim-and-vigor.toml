@@ -9,6 +9,12 @@ material = "Gold"
 minimum_level = 26
 slot = "Neck"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Terminal_Delirium"
+read = "2026-12-29"
+note = "Both word orders name the second dance bonus chest."
+
 [[effect]]
 name = "Strength"
 bonus_type = "Enhancement"
@@ -30,7 +36,7 @@ value = 9
 slot = "green"
 
 [[source]]
-chest = "second bonus dance chest"
+chest = "second dance bonus chest"
 kind = "quest"
 loot_type = "chest"
 name = "Terminal Delirium"

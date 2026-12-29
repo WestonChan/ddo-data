@@ -33,7 +33,7 @@ value = -5
 slot = "colorless"
 
 [[source]]
-chest = "champion nartrar 's chest"
+chest = "champion nartrar's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Tear of Dhakaan"

@@ -49,7 +49,7 @@ slot = "crafting: zhentarim attuned"
 set = "Manual of Stealthy Pilfering"
 
 [[source]]
-chest = "ancient mummy 's, dragon 's or whisper 's chest"
+chest = "ancient mummy's, dragon's or whisper's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Haunted Halls of Eveningstar"

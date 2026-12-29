@@ -18,7 +18,7 @@ bonus_type = "Enhancement"
 value = 10
 
 [[source]]
-chest = "scurvy 's chest"
+chest = "scurvy's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Irestone Inlet"

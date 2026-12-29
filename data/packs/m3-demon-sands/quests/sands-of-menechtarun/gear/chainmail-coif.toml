@@ -30,7 +30,7 @@ bonus_type = "Equipment"
 slot = "green"
 
 [[source]]
-chest = "vorvand darkfur 's chest"
+chest = "vorvand darkfur's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

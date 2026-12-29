@@ -28,7 +28,7 @@ name = "Ooze Bane"
 slot = "red"
 
 [[source]]
-chest = "avatar of juiblex 's chest"
+chest = "avatar of juiblex's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Pit"

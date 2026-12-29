@@ -36,7 +36,7 @@ bonus_type = "Enhancement"
 value = 70
 
 [[source]]
-chest = "end chest, tempest 's chest, and random locked chest"
+chest = "end chest, tempest's chest, and random locked chest"
 kind = "quest"
 loot_type = "chest"
 name = "ToEE: Air Node"

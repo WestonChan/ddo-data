@@ -12,6 +12,12 @@ material = "Steel"
 minimum_level = 14
 slot = "Main Hand"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Litany_of_the_Dead"
+read = "2026-12-29"
+note = "The four boss chests use the same possessives as their individual listings."
+
 [[dr_bypass]]
 bypass = "Chaotic"
 
@@ -33,7 +39,7 @@ name = "True Chaos"
 slot = "red"
 
 [[source]]
-chest = "cholthulzz chest, mentau chest, high priest of vol chest, cinnis chest"
+chest = "cholthulzz's chest, mentau's chest, high priest of vol's chest, cinnis' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Litany of the Dead"

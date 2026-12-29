@@ -86,14 +86,14 @@ fn labels_the_chest_named_after_a_quest_without_rarity_or_asides() {
         (", Vornir Frosthelm's chest (rare)", Some("vornir frosthelm's chest")),
         (", end chest (rare )", Some("end chest")),
         (", rare drop in any end chest", Some("any end chest")),
-        (" (heroic), Brine 's Chest (Rare Encounter)", Some("brine 's chest")),
+        (" (heroic), Brine 's Chest (Rare Encounter)", Some("brine's chest")),
         (", red-named rare encounter chests", Some("red-named rare encounter chests")),
         (": Any Feywild rare encounter chest.", Some("any feywild rare encounter chest")),
         ("", None),
         (" (rare)", None),
         (",  ", None),
         (" and ", None),
-        (", Rantha 's chest &amp", Some("rantha 's chest")),
+        (", Rantha 's chest &amp", Some("rantha's chest")),
         (" (wilderness), Rare Chests, and ", Some("rare chests")),
         (", any legendary end chest or ", Some("any legendary end chest")),
         (", end chest, and, ", Some("end chest")),
@@ -111,6 +111,30 @@ fn labels_the_chest_named_after_a_quest_without_rarity_or_asides() {
 }
 
 #[test]
+fn chest_labels_join_possessives_and_preserve_opening_quotes() {
+    for (text, expected) in [
+        ("Althea (rare)  's chest", "althea's chest"),
+        ("Althea 's: end chest", "althea's: end chest"),
+        ("Hero 's-chest", "hero's-chest"),
+        ("Dragon ’s: left chest", "dragon’s: left chest"),
+        ("Bluto 's+end chest", "bluto's+end chest"),
+        ("Garos ' chest", "garos' chest"),
+        ("Dinks ' chest", "dinks' chest"),
+        ("Dorris ’ chests", "dorris’ chests"),
+        ("Brine ’s chest", "brine’s chest"),
+        ("Ancient Mummy 's, Dragon 's or Whisper 's chest", "ancient mummy's, dragon's or whisper's chest"),
+        ("Kukennama 's/eliminate the clan chest", "kukennama's/eliminate the clan chest"),
+        ("maz'il'tilnik 's or herli'nak the untamed 's chest", "maz'il'tilnik's or herli'nak the untamed's chest"),
+        ("end chest, 'granny' optional chest", "end chest, 'granny' optional chest"),
+        ("'supply camp' end chest", "'supply camp' end chest"),
+        ("the 'supply camp' end chest", "the 'supply camp' end chest"),
+    ] {
+        assert_eq!(chest_label(text).as_deref(), Some(expected), "{text}");
+        assert_eq!(chest_label(expected).as_deref(), Some(expected), "{expected}");
+    }
+}
+
+#[test]
 fn chest_labels_end_at_the_last_clause_naming_a_chest() {
     for (text, expected) in [
         (", any chest, or turn in 20 Chunks of Ferrocrystal at the Cauldron of Cadence", "any chest"),
@@ -118,7 +142,7 @@ fn chest_labels_end_at_the_last_clause_naming_a_chest() {
         (", end chest, or Legendary version of Epic Privateer's Leathers", "end chest"),
         (", End chest or Legendary version of Epic Belt of the Black Abishai", "end chest"),
         (", end chest, or Legendary version of Sir Squilliam IV, Esq", "end chest"),
-        (", Sahuagin High Priestess 's chest, Non-Warforged Clerics, Favored Souls, Fighters, and Paladins", "sahuagin high priestess 's chest"),
+        (", Sahuagin High Priestess 's chest, Non-Warforged Clerics, Favored Souls, Fighters, and Paladins", "sahuagin high priestess's chest"),
         (", End chest, Strahd Rune turn-in", "end chest"),
         (" : Random spawn after opening any chest. Default spawn rate is 0% on Normal, 2.5% on Hard, and 5% on Elite.", "random spawn after opening any chest"),
         (", end chest or chestnuts", "end chest"),
@@ -157,7 +181,6 @@ fn chest_labels_keep_whole_lists_and_places_without_the_word_chest() {
         "cholthulzz chest, mentau chest, high priest of vol chest, cinnis chest",
         "chest in any of the three rooms after the 2nd aspect",
         "end chest, rescue yesper from the dungeons optional chest",
-        "maz'il'tilnik 's or herli'nak the untamed 's chest",
         "either end-chest",
         "all rare encounters",
         "green key room",

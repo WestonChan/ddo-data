@@ -21,7 +21,7 @@ value = 20
 slot = "colorless"
 
 [[source]]
-chest = "minotaur lord helos ' chest"
+chest = "minotaur lord helos' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stormcleave Outpost"

@@ -33,7 +33,7 @@ name = "Puncturing"
 slot = "red"
 
 [[source]]
-chest = "brine 's chest"
+chest = "brine's chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Three-Barrel Cove"

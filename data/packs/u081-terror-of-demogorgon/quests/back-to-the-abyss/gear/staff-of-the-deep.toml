@@ -47,7 +47,7 @@ name = "Equipoised Focus"
 slot = "red"
 
 [[source]]
-chest = "forgefeeder 's chest"
+chest = "forgefeeder's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Back to the Abyss"

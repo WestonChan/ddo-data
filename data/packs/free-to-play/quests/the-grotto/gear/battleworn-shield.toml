@@ -26,7 +26,7 @@ name = "Masterwork Armor"
 bonus_type = "Equipment"
 
 [[source]]
-chest = "sahuagin high priestess 's chest"
+chest = "sahuagin high priestess's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Grotto"

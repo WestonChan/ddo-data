@@ -21,7 +21,7 @@ bypass = "Pierce"
 name = "Acid Arrow"
 
 [[source]]
-chest = "black dragon chest"
+chest = "black dragon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gianthold Tor"

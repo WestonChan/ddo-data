@@ -28,7 +28,7 @@ name = "Weapon Focus Falchion"
 slot = "red"
 
 [[source]]
-chest = "daggertooth 's chest"
+chest = "daggertooth's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Crucible"

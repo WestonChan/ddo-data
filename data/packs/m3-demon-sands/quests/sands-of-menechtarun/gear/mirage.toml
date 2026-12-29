@@ -37,7 +37,7 @@ value = 6
 slot = "red"
 
 [[source]]
-chest = "drow area:utach sandcrawl chest"
+chest = "drow area: utach sandcrawl's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

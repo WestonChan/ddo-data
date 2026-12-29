@@ -31,7 +31,7 @@ name = "Spiked"
 name = "Bleed"
 
 [[source]]
-chest = "scorchtusk 's chest"
+chest = "scorchtusk's chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Three-Barrel Cove"

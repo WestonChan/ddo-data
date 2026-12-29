@@ -24,7 +24,7 @@ name = "Hemorrhaging"
 name = "Immunity to Fear"
 
 [[source]]
-chest = "white dragon chest"
+chest = "white dragon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gianthold Tor"

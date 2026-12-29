@@ -13,7 +13,7 @@ bonus_type = "Enhancement"
 value = 5
 
 [[source]]
-chest = "kharnos ' chest"
+chest = "kharnos' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Retrieve the Stolen Goods"

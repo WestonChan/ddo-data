@@ -40,7 +40,7 @@ name = "Fire Shield (Hot)"
 slot = "blue"
 
 [[source]]
-chest = "undead area: thumok the mad"
+chest = "undead area: thumok the mad's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

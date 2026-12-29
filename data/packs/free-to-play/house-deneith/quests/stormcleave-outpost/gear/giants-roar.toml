@@ -27,7 +27,7 @@ name = "Roaring"
 slot = "red"
 
 [[source]]
-chest = "general xanti'lar 's chest"
+chest = "general xanti'lar's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stormcleave Outpost"

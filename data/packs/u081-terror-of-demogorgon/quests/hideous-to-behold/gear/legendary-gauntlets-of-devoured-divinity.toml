@@ -33,7 +33,7 @@ slot = "colorless"
 slot = "moon"
 
 [[source]]
-chest = "shedrak of the eyes 's chest"
+chest = "shedrak of the eyes's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Hideous to Behold"

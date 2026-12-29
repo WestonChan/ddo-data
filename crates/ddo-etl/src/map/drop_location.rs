@@ -209,11 +209,24 @@ pub fn chest_label(text_after_quest_name: &str) -> Option<String> {
     chest_label_or_else(text_after_quest_name, || None)
 }
 
+pub(crate) fn normalized_chest_text(text: &str) -> String {
+    let text_without_asides = text_without_parentheticals(&text.to_lowercase()).replace(ESCAPED_AMPERSAND, "&");
+    let mut words = text_without_asides.split_whitespace();
+    let mut joined_words = words.next().unwrap_or_default().to_owned();
+    for word in words {
+        let possessive = word
+            .strip_prefix(['\'', '’'])
+            .is_some_and(|rest| !rest.strip_prefix('s').unwrap_or(rest).starts_with(char::is_alphanumeric));
+        if !possessive {
+            joined_words.push(' ');
+        }
+        joined_words.push_str(word);
+    }
+    joined_words
+}
+
 fn chest_label_or_else(text_after_quest_name: &str, next: impl FnOnce() -> Option<String>) -> Option<String> {
-    let text_without_asides =
-        text_without_parentheticals(&text_after_quest_name.to_lowercase()).replace(ESCAPED_AMPERSAND, "&");
-    let words: Vec<&str> = text_without_asides.split_whitespace().collect();
-    let joined_words = words.join(" ");
+    let joined_words = normalized_chest_text(text_after_quest_name);
     let label = joined_words.trim_start_matches(CHEST_LABEL_LEADING_PUNCTUATION).trim_start();
     let label = RARE_DROP_PREFIXES.iter().find_map(|prefix| label.strip_prefix(prefix)).unwrap_or(label);
     let label = label_without_reward_clauses(label);
@@ -221,7 +234,7 @@ fn chest_label_or_else(text_after_quest_name: &str, next: impl FnOnce() -> Optio
     if label.is_empty() {
         return next();
     }
-    if words.first().is_some_and(|word| LIST_CONNECTORS.contains(word)) {
+    if joined_words.split_whitespace().next().is_some_and(|word| LIST_CONNECTORS.contains(&word)) {
         return None;
     }
     let last_chest =

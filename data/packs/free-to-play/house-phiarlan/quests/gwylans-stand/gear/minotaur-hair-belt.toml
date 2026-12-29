@@ -16,7 +16,7 @@ value = 7
 slot = "yellow"
 
 [[source]]
-chest = "crippler bigfoot 's chest"
+chest = "crippler bigfoot's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gwylan's Stand"

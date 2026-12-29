@@ -56,7 +56,7 @@ targets = ["Blinding Flash"]
 slot = "blue"
 
 [[source]]
-chest = "undead area: the thirsty one 's or palumak the scourer 's chest"
+chest = "undead area: the thirsty one's or palumak the scourer's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

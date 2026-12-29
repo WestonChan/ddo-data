@@ -31,7 +31,7 @@ name = "Roaring"
 slot = "red"
 
 [[source]]
-chest = "zared mightyhoof 's chest"
+chest = "zared mightyhoof's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gwylan's Stand"

@@ -19,7 +19,7 @@ max_dex_bonus = 6
 slot = "blue"
 
 [[source]]
-chest = "dinks ' chest"
+chest = "dinks' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Irestone Inlet"

@@ -25,7 +25,7 @@ url = "https://ddowiki.com/page/Durk%27s_Got_a_Secret"
 read = "2026-10-01"
 
 [[source]]
-chest = "witch doctor rakhat 's chest"
+chest = "witch doctor rakhat's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Durk's Got a Secret"

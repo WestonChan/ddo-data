@@ -28,7 +28,7 @@ bonus_type = "Enhancement"
 slot = "red"
 
 [[source]]
-chest = "miasma 's chest"
+chest = "miasma's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Garrison's Missing Pack"

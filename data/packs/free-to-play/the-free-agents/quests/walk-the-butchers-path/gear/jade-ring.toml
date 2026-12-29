@@ -16,7 +16,7 @@ value = 1
 slot = "colorless"
 
 [[source]]
-chest = "shaman prysass ' chest"
+chest = "shaman prysass' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Walk the Butcher's Path"

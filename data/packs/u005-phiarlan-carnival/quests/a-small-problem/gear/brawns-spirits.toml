@@ -44,7 +44,7 @@ effect_type = "ItemClickie"
 targets = ["Rage"]
 
 [[source]]
-chest = "brawnpits ' camp chest"
+chest = "brawnpits' camp chest"
 kind = "quest"
 loot_type = "chest"
 name = "A Small Problem"

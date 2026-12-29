@@ -18,7 +18,7 @@ bonus_type = "Equipment"
 value = 12
 
 [[source]]
-chest = "parnash 's chest"
+chest = "parnash's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Captives"

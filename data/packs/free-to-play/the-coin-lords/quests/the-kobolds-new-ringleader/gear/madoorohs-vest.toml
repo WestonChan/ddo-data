@@ -19,7 +19,7 @@ max_dex_bonus = 6
 slot = "blue"
 
 [[source]]
-chest = "madooroh 's chest"
+chest = "madooroh's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Kobolds' New Ringleader"

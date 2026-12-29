@@ -21,7 +21,7 @@ bonus_type = "Resistance"
 value = 3
 
 [[source]]
-chest = "black dragon 's chest"
+chest = "black dragon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gianthold Tor"

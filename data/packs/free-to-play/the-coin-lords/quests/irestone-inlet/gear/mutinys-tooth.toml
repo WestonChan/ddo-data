@@ -22,7 +22,7 @@ name = "Acid Touch"
 slot = "red"
 
 [[source]]
-chest = "mutiny 's chest"
+chest = "mutiny's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Irestone Inlet"

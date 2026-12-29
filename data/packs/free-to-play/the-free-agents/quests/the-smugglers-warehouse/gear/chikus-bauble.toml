@@ -13,7 +13,7 @@ bonus_type = "Competence"
 value = 3
 
 [[source]]
-chest = "witch doctor chiku 's chest"
+chest = "witch doctor chiku's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Smuggler's Warehouse"

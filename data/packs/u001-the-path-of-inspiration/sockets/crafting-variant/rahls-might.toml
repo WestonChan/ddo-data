@@ -12,7 +12,7 @@ icon = "Variant"
 min_level = 18
 
 [[option.effect]]
-effect = "Axiomatic (2 to 12)"
+effect = "Axiomatic"
 
 [[option]]
 name = "Bleed"

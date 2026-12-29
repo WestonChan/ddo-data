@@ -11,6 +11,12 @@ material = "Steel"
 minimum_level = 8
 slot = "Main Hand"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Lightning_Rod"
+read = "2026-12-28"
+note = "The rod is handed over on completion of Haywire Foundry. No chest is named."
+
 [[dr_bypass]]
 bypass = "Bludgeon"
 
@@ -39,7 +45,6 @@ value = 3
 slot = "red"
 
 [[source]]
-chest = "1 guaranteed at end of the quest"
 kind = "quest"
 loot_type = "chest"
 name = "Haywire Foundry"

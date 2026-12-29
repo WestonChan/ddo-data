@@ -21,7 +21,7 @@ slot = "green"
 slot = "colorless"
 
 [[source]]
-chest = "daggertooth 's chest"
+chest = "daggertooth's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Crucible"

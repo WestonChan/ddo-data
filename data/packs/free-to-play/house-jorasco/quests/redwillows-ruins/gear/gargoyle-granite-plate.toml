@@ -25,7 +25,7 @@ name = "DR 2/-"
 slot = "blue"
 
 [[source]]
-chest = "toligath 's chest"
+chest = "toligath's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Redwillow's Ruins"

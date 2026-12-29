@@ -11,7 +11,7 @@ slot = "Back"
 name = "Axeblock II"
 
 [[source]]
-chest = "furor 's chest"
+chest = "furor's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Garrison's Missing Pack"

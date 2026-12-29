@@ -277,7 +277,7 @@
       "quest_chains": [],
       "quests": [
         {
-          "chest": "valgrim forge-bound 's chest",
+          "chest": "valgrim forge-bound's chest",
           "difficulties": [
             "normal",
             "hard",
@@ -338,7 +338,7 @@
       "sources": [
         {
           "character_level": null,
-          "chest": "valgrim forge-bound 's chest",
+          "chest": "valgrim forge-bound's chest",
           "id": 5370347279111863,
           "is_rare": false,
           "kind": "quest",

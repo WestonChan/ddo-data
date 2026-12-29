@@ -8,6 +8,12 @@ family = "Sapphire"
 icon = "SapphireBlueBorder"
 min_level = 30
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Legendary_Sapphire_of_Riposte"
+read = "2026-12-28"
+note = "Any rare encounter chest in both the First Level and Earth Temple and the Lower Temple Complex. The line break after rare split the encounter description. It does not mark the drop as rare."
+
 [[effect]]
 name = "Riposte"
 bonus_type = "Insight"
@@ -58,13 +64,13 @@ loot_type = "chest"
 name = "ToEE: Depths of the Temple"
 
 [[source]]
-chest = "rare"
+chest = "any rare encounter chest"
 kind = "quest"
 loot_type = "chest"
 name = "ToEE: First Level and Earth Temple"
 
 [[source]]
-chest = "rare"
+chest = "any rare encounter chest"
 kind = "quest"
 loot_type = "chest"
 name = "ToEE: Lower Temple Complex"

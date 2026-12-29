@@ -30,7 +30,7 @@ name = "Screaming"
 slot = "red"
 
 [[source]]
-chest = "hafgrim moonhowler 's chest"
+chest = "hafgrim moonhowler's chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Three-Barrel Cove"

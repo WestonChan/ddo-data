@@ -47,7 +47,7 @@ targets = ["Blinding Flash"]
 slot = "blue"
 
 [[source]]
-chest = "oozo 's chest"
+chest = "oozo's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Captives"

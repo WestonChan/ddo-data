@@ -53,7 +53,7 @@ slot = "crafting: upgrade"
 set = "Hide of the Goristro"
 
 [[source]]
-chest = "grulemith 's and hidden chest"
+chest = "grulemith's and hidden chest"
 kind = "quest"
 loot_type = "chest"
 name = "Trial by Fury"

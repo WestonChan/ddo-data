@@ -37,7 +37,7 @@ name = "Bleeding 4"
 name = "Disintegration"
 
 [[source]]
-chest = "tahmael 's chest"
+chest = "tahmael's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Lords of Dust"

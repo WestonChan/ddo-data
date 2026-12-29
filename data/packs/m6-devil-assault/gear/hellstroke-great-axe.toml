@@ -39,13 +39,13 @@ name = "Maiming 2"
 slot = "red"
 
 [[source]]
-chest = "blood plate 's chest"
+chest = "blood plate's chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Chronoscope"
 
 [[source]]
-chest = "blood plate 's chest"
+chest = "blood plate's chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Chronoscope (Legendary)"

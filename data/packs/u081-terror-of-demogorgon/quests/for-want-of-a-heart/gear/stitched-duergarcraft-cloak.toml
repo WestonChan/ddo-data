@@ -32,7 +32,7 @@ slot = "blue"
 slot = "sun"
 
 [[source]]
-chest = "toruk the prophet 's chest"
+chest = "toruk the prophet's chest"
 kind = "quest"
 loot_type = "chest"
 name = "For Want of a Heart"

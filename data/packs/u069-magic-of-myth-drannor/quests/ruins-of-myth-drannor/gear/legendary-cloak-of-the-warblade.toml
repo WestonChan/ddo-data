@@ -38,7 +38,7 @@ slot = "colorless"
 slot = "sun"
 
 [[source]]
-chest = "goranathanil 's chest"
+chest = "goranathanil's chest"
 is_rare = true
 kind = "quest"
 loot_type = "chest"

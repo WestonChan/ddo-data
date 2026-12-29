@@ -35,7 +35,7 @@ slot = "colorless"
 slot = "sun"
 
 [[source]]
-chest = "cormoran stoneboots ' chest"
+chest = "cormoran stoneboots' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Tower of Vengeance"

@@ -32,7 +32,7 @@ slot = "blue"
 slot = "sun"
 
 [[source]]
-chest = "gruorg 's chest"
+chest = "gruorg's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Price of an Egg"

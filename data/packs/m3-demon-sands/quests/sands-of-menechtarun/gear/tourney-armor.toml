@@ -49,7 +49,7 @@ slot = "blue"
 slot = "colorless"
 
 [[source]]
-chest = "firebrand area: commander errulf 's chest"
+chest = "firebrand area: commander errulf's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"
