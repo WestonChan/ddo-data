@@ -399,6 +399,34 @@ async fn steps_to_serve<T: Default>(
 }
 
 #[tokio::test]
+async fn tied_items_keep_ascending_ids_in_both_sort_directions() {
+    use crate::routes::v1::items::{item_list_columns, ITEMS_SORT_FIELDS};
+
+    let fixture = ServedFixture::build();
+    let router = fixture.router();
+    let columns = item_list_columns("loot_adventure_packs", "sources");
+    for &(field, expression) in ITEMS_SORT_FIELDS {
+        for (prefix, direction) in [("", "ASC"), ("-", "DESC")] {
+            let path = format!("/v1/items?include_legacy=true&limit=10000&sort={prefix}{field}");
+            let page = crate::request_paths::json_response(&router, &path).await.unwrap();
+            let actual = crate::db::row_ids(page["items"].as_array().unwrap());
+            let expected = fixture
+                .db
+                .prepare(&format!(
+                    "SELECT {columns} FROM items i JOIN equipment_slots es ON es.id = i.slot_id
+                 ORDER BY {expression} {direction} NULLS LAST, i.id"
+                ))
+                .unwrap()
+                .query_map([], |row| row.get::<_, i64>(0))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap();
+            assert_eq!(actual, expected, "{path}");
+        }
+    }
+}
+
+#[tokio::test]
 async fn matching_a_bonus_or_words_does_work_in_proportion_to_the_items() {
     static STEPS: Mutex<BTreeMap<String, i64>> = Mutex::new(BTreeMap::new());
     const GROWTH: i64 = 8;

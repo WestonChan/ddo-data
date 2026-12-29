@@ -126,7 +126,7 @@ pub(super) fn record_views_vocabulary() -> VocabularySource {
 
 const MEMBER_SET_ORDER: &str = "(s.name <> i.set_bonus), s.name";
 
-fn item_list_columns(packs: &str, sources: &str) -> String {
+pub(crate) fn item_list_columns(packs: &str, sources: &str) -> String {
     format!(
         "i.id, i.slug, i.name, es.name AS slot, i.item_category AS category, i.item_type, i.minimum_level,
      i.enhancement_bonus, i.icon, i.is_legacy,
@@ -144,7 +144,7 @@ fn item_list_columns(packs: &str, sources: &str) -> String {
     )
 }
 
-const ITEMS_SORT_FIELDS: &[(&str, &str)] = &[
+pub(crate) const ITEMS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "i.name"),
     ("slug", "i.slug"),
     ("id", "i.id"),
