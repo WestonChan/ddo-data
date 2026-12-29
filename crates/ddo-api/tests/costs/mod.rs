@@ -90,7 +90,7 @@ impl StoredCosts {
         };
         let mut recipes = rows(
             db,
-            "SELECT r.*,g.name AS recipe_group,g.consumed_outputs,g.slot_id,s.name AS system
+            "SELECT r.*,g.name AS recipe_group,g.consumed_outputs,g.slot_id,s.name AS system,s.slug AS system_slug
             FROM crafting_recipes r LEFT JOIN crafting_recipe_groups g ON g.id=r.recipe_group_id
             JOIN crafting_systems s ON s.id=r.system_id",
         )
@@ -563,7 +563,8 @@ fn expected_option_prices(stored: &StoredCosts, option: i64, selected: &[i64]) -
         .map(|recipe| {
             let source = &stored.recipes[&recipe];
             let mut expected = json!({});
-            for key in ["system", "tier", "option", "recipe_group", "consumed_outputs", "cost"] {
+            expected["system"] = json!({"id":source["system_id"],"slug":source["system_slug"],"name":source["system"]});
+            for key in ["tier", "option", "recipe_group", "consumed_outputs", "cost"] {
                 expected[key] = source[key].clone();
             }
             expected["upgrades_items"] = json!(stored.references_to_items(&by_recipe[&recipe]));

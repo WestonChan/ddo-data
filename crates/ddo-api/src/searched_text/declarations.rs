@@ -199,7 +199,7 @@ const fn cost_fields(section: Section) -> [Entry; 5] {
 }
 const COST: Fields = &cost_fields(Details);
 const RECIPE: Fields = &[
-    (&["system"], Text(Details)),
+    (&["system"], Children(REFERENCE)),
     (&["recipe_group", "option"], Omit(NotOnCard)),
     (&["cost"], Children(COST)),
     (&["consumed_outputs"], Omit(CountOnly)),
@@ -431,7 +431,7 @@ const SOCKET_OPTION: Fields = &[
         &["crafting"],
         Children(&[
             (&["cost"], Children(COST)),
-            (&["system"], Text(Details)),
+            (&["system"], Children(REFERENCE)),
             (&["option", "recipe_group", "tier"], Omit(AboutAnotherThing)),
             (&["consumed_outputs"], Omit(CountOnly)),
             (&["upgrades_items"], Children(MEMBER)),
@@ -636,35 +636,20 @@ const VENDOR: Fields = &[
     (&["item_rules"], OmitChildren(TwoStepsAway, ITEM_RULE)),
 ];
 const UNLOCK: Fields = &[
-    (
-        &[
-            "crafting_ingredient_id",
-            "crafting_ingredient_slug",
-            "feat_id",
-            "feat_slug",
-            "item_id",
-            "item_slug",
-            "pack_id",
-            "pack_slug",
-            "patron_id",
-            "patron_slug",
-            "quest_id",
-            "quest_slug",
-        ],
-        Omit(Address),
-    ),
-    (&["text", "crafting_ingredient", "feat", "item", "pack", "patron", "quest"], Text(Details)),
+    (&["text"], Text(Details)),
+    (&["crafting_ingredient", "feat", "item", "pack", "patron", "quest"], Children(REFERENCE)),
     (&["kind", "value"], Omit(CalculatorForm)),
 ];
 const STATION: Fields = &[
-    (&["id", "slug", "quest_id", "quest_slug"], Omit(Address)),
-    (&["name", "place", "quest"], Text(Sought)),
+    (&["id", "slug"], Omit(Address)),
+    (&["name", "place"], Text(Sought)),
+    (&["quest"], Children(SOUGHT_REFERENCE)),
     (&["note", "variant", "kind"], Text(Details)),
     (&["unlocks"], Children(UNLOCK)),
 ];
 const SYSTEM_RECIPE: Fields = &[
-    (&["yields_ingredient_id", "yields_ingredient_slug"], Omit(Address)),
-    (&["option", "yields_ingredient", "slot", "grants_slot"], Text(Members)),
+    (&["yields_ingredient"], Children(MEMBER)),
+    (&["option", "slot", "grants_slot"], Text(Members)),
     (&["recipe_group"], Omit(Repeats)),
     (&["note", "tier"], Text(Details)),
     (&["cost"], Children(&cost_fields(Members))),
@@ -698,7 +683,7 @@ static SYSTEM: ExtendedFields = std::sync::LazyLock::new(|| {
     vec![
         (&["id", "slug", "page"], Omit(Address)),
         (&["name"], Name),
-        (&["pack"], Text(Sought)),
+        (&["pack"], Children(SOUGHT_REFERENCE)),
         (&["npc"], Omit(Repeats)),
         (&["can_apply_to_any_item"], Flag(Details, "any item")),
         (&["has_items", "has_item_input", "has_item_output"], Omit(NotOnCard)),

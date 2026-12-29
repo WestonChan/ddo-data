@@ -40,7 +40,11 @@
   "item_rules": [],
   "name": "Slave Lords Crafting",
   "npc": "Garvon, Forsaken Temple, just inside the entrance of the quest Slave Pits of the Undercity (Part 1), safely before any challenging encounter",
-  "pack": "Against the Slave Lords",
+  "pack": {
+    "id": 275316373364250,
+    "name": "Against the Slave Lords",
+    "slug": "against-the-slave-lords"
+  },
   "page": "https://ddowiki.com/page/Slave_Lords_Crafting",
   "recipe_count": 74,
   "recipe_groups": [
@@ -152,9 +156,7 @@
       "tier": "heroic",
       "unlocks": [],
       "upgrades_items": [],
-      "yields_ingredient": null,
-      "yields_ingredient_id": null,
-      "yields_ingredient_slug": null
+      "yields_ingredient": null
     },
     {
       "augments": [
@@ -199,9 +201,7 @@
       "tier": "legendary",
       "unlocks": [],
       "upgrades_items": [],
-      "yields_ingredient": null,
-      "yields_ingredient_id": null,
-      "yields_ingredient_slug": null
+      "yields_ingredient": null
     },
     {
       "augments": [
@@ -234,9 +234,7 @@
       "tier": "heroic",
       "unlocks": [],
       "upgrades_items": [],
-      "yields_ingredient": null,
-      "yields_ingredient_id": null,
-      "yields_ingredient_slug": null
+      "yields_ingredient": null
     }
   ],
   "slot_order": "any",
@@ -248,9 +246,11 @@
       "name": "Garvon",
       "note": "Every recipe is a barter at Garvon.",
       "place": "Forsaken Temple, just inside the entrance of the quest Slave Pits of the Undercity (Part 1), safely before any challenging encounter",
-      "quest": "Slave Pits of the Undercity",
-      "quest_id": 1041641391033341,
-      "quest_slug": "slave-pits-of-the-undercity",
+      "quest": {
+        "id": 1041641391033341,
+        "name": "Slave Pits of the Undercity",
+        "slug": "slave-pits-of-the-undercity"
+      },
       "slug": "garvon",
       "unlocks": [],
       "variant": null
@@ -259,24 +259,16 @@
   "unlocks": [
     {
       "crafting_ingredient": null,
-      "crafting_ingredient_id": null,
-      "crafting_ingredient_slug": null,
       "feat": null,
-      "feat_id": null,
-      "feat_slug": null,
       "item": null,
-      "item_id": null,
-      "item_slug": null,
       "kind": "pack",
-      "pack": "Against the Slave Lords",
-      "pack_id": 275316373364250,
-      "pack_slug": "against-the-slave-lords",
+      "pack": {
+        "id": 275316373364250,
+        "name": "Against the Slave Lords",
+        "slug": "against-the-slave-lords"
+      },
       "patron": null,
-      "patron_id": null,
-      "patron_slug": null,
       "quest": null,
-      "quest_id": null,
-      "quest_slug": null,
       "text": "Requires access to adventure pack: Against the Slave Lords; the base items are Bound to Account on Acquire and need the pack to craft",
       "value": null
     }

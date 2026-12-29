@@ -34,7 +34,11 @@
           ],
           "option": "Celestial Emerald Ring: Constitution +8",
           "recipe_group": "Nearly Finished",
-          "system": "Nearly Finished",
+          "system": {
+            "id": 6948787112104861,
+            "name": "Nearly Finished",
+            "slug": "nearly-finished"
+          },
           "tier": "heroic",
           "upgrades_items": [
             {

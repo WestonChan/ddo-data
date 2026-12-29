@@ -122,7 +122,11 @@
           ],
           "option": "Legendary <Type> of the Oozing Hunger (Other weapons)",
           "recipe_group": "Item upgrade",
-          "system": "Sealed Altar",
+          "system": {
+            "id": 1381755449138499,
+            "name": "Sealed Altar",
+            "slug": "sealed-altar"
+          },
           "tier": "legendary"
         }
       ],

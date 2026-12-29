@@ -99,12 +99,12 @@ pub(super) fn crafting_systems_vocabulary() -> VocabularySource {
     VocabularySource::new(
         "slug",
         &["name"],
-        "SELECT s.id, s.slug, s.name, s.page, p.name AS pack, facts.has_items, facts.has_item_input, facts.has_item_output, facts.can_apply_to_any_item,
+        format!("SELECT s.id, s.slug, s.name, s.page, {}, facts.has_items, facts.has_item_input, facts.has_item_output, facts.can_apply_to_any_item,
                 (SELECT station.name || COALESCE(', ' || station.place,'')
                  FROM crafting_system_stations link JOIN crafting_stations station ON station.id=link.station_id
                  WHERE link.system_id=s.id ORDER BY link.sort_order LIMIT 1) AS npc
              FROM crafting_systems s JOIN crafting_system_item_facts facts ON facts.crafting_system_id = s.id
-             LEFT JOIN adventure_packs p ON p.id = s.pack_id",
+             LEFT JOIN adventure_packs p ON p.id = s.pack_id",reference_columns(EntityKind::AdventurePack,"p","pack")),
     )
     .with_counted_listing(
         |vocabulary| {
@@ -153,13 +153,16 @@ fn attach_augment_families(db: &Connection, systems: &mut [Value]) -> Result<(),
 
 fn unlocks_for(db: &Connection, parent: &str, ids: &[i64]) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
     grouped_rows(db, ids, &format!("SELECT u.{parent} AS owner_id,u.kind,u.value,u.text,
-        q.name AS quest,q.id AS quest_id,q.slug AS quest_slug,p.name AS patron,p.id AS patron_id,p.slug AS patron_slug,
-        pack.name AS pack,pack.id AS pack_id,pack.slug AS pack_slug,i.name AS item,i.id AS item_id,i.slug AS item_slug,
-        ingredient.name AS crafting_ingredient,ingredient.id AS crafting_ingredient_id,ingredient.slug AS crafting_ingredient_slug,
-        f.name AS feat,f.id AS feat_id,f.slug AS feat_slug FROM crafting_unlocks u
+        {quest}, {patron}, {pack}, {item}, {ingredient}, {feat} FROM crafting_unlocks u
         LEFT JOIN quests q ON q.id=u.quest_id LEFT JOIN patrons p ON p.id=u.patron_id LEFT JOIN adventure_packs pack ON pack.id=u.pack_id
         LEFT JOIN items i ON i.id=u.item_id LEFT JOIN crafting_ingredients ingredient ON ingredient.id=u.crafting_ingredient_id LEFT JOIN feats f ON f.id=u.feat_id
-        WHERE u.{parent} IN ({{ids}}) ORDER BY u.{parent},u.sort_order"))
+        WHERE u.{parent} IN ({{ids}}) ORDER BY u.{parent},u.sort_order",
+    quest=reference_columns(EntityKind::Quest,"q","quest"),
+    patron=reference_columns(EntityKind::Patron,"p","patron"),
+    pack=reference_columns(EntityKind::AdventurePack,"pack","pack"),
+    item=reference_columns(EntityKind::Item,"i","item"),
+    ingredient=reference_columns(EntityKind::CraftingIngredient,"ingredient","crafting_ingredient"),
+    feat=reference_columns(EntityKind::Feat,"f","feat")))
 }
 
 pub(super) fn recipe_groups_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Value>, ApiError> {
@@ -225,8 +228,9 @@ pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64
     let mut upgrades = grouped_rows(db,ids,"SELECT DISTINCT upgrade.recipe_id AS owner_id,item.id,item.slug,item.name FROM crafting_recipe_item_upgrades upgrade JOIN items item ON item.id=upgrade.item_id WHERE upgrade.recipe_id IN ({ids}) ORDER BY upgrade.recipe_id,item.name,item.slug")?;
     let mut unlocks = unlocks_for(db, "recipe_id", ids)?;
     let mut recipes = BTreeMap::new();
+    let yields = reference_columns(EntityKind::CraftingIngredient, "ingredient", "yields_ingredient");
     for mut recipe in json_rows(db, &format!("SELECT r.id,r.tier,r.option,r.note,recipe_group.name AS recipe_group,recipe_group.consumed_outputs,t.label AS slot,g.label AS grants_slot,r.grants_slot_id,
-        ingredient.name AS yields_ingredient,ingredient.id AS yields_ingredient_id,ingredient.slug AS yields_ingredient_slug
+        {yields}
         FROM crafting_recipes r LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=r.recipe_group_id LEFT JOIN augment_slot_types t ON t.id=recipe_group.slot_id
         LEFT JOIN augment_slot_types g ON g.id=r.grants_slot_id LEFT JOIN crafting_ingredients ingredient ON ingredient.id=r.yields_ingredient_id WHERE r.id IN ({}) ORDER BY r.sort_order",sql_integer_list(ids)),[])? {
         let id = recipe["id"].as_i64().unwrap();
@@ -258,7 +262,7 @@ pub(super) fn crafting_entries(
         ids,
         &format!(
             "WITH links AS ({links}), costs AS (SELECT * FROM ({}) WHERE owner_id IN (SELECT recipe_id FROM links))
-         SELECT link.owner_id,r.id AS recipe_id,r.system_id,system.name AS system,
+         SELECT link.owner_id,r.id AS recipe_id,{},
                 r.option,r.tier,recipe_group.name AS recipe_group,recipe_group.consumed_outputs,
                 cost.kind AS cost_kind,cost.name AS cost_name,cost.id AS cost_id,cost.slug AS cost_slug,
                 cost.quantity AS cost_quantity,cost.tier AS cost_tier
@@ -266,7 +270,7 @@ pub(super) fn crafting_entries(
          JOIN crafting_systems system ON system.id=r.system_id LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=r.recipe_group_id
          LEFT JOIN costs cost ON cost.owner_id=r.id
          ORDER BY link.owner_id,system.name,r.sort_order,r.id,cost.is_inherited,cost.sort_order",
-            crafting_cost_rows()
+            crafting_cost_rows(),reference_columns(EntityKind::CraftingSystem,"system","system")
         ),
     )?;
     let mut entries = BTreeMap::new();
@@ -278,7 +282,7 @@ pub(super) fn crafting_entries(
             let position = *positions.entry(recipe_id).or_insert_with(|| {
                 let position = recipes.len();
                 recipes.push(CraftingRecipe {
-                    system_id: row["system_id"].as_i64().unwrap(),
+                    system_id: row["system"]["id"].as_i64().unwrap(),
                     recipe: serde_json::json!({
                         "system":row["system"],"tier":row["tier"],"option":row["option"],"recipe_group":row["recipe_group"],
                         "consumed_outputs":row["consumed_outputs"],"cost":[]
@@ -329,7 +333,7 @@ const CRAFTING_SYSTEMS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
     ("slug", "listed.name"),
     ("id", "listed.id"),
-    ("pack", "listed.pack"),
+    ("pack", "listed.\"pack.name\""),
     ("slot_order", "listed.slot_order"),
     ("ingredient_count", "listed.ingredient_count"),
     ("recipe_count", "listed.recipe_count"),
@@ -453,7 +457,8 @@ pub(crate) fn crafting_system_records(db: &Connection, ids: &[i64]) -> Result<cr
         attach_rows(&mut records, key, children);
     }
     attach_rows(&mut records, "unlocks", unlocks_for(db, "system_id", ids)?);
-    let mut stations=grouped_rows(db,ids,"SELECT link.system_id AS owner_id,s.id,s.slug,s.name,s.variant,s.kind,s.place,q.name AS quest,q.id AS quest_id,q.slug AS quest_slug,link.note FROM crafting_system_stations link JOIN crafting_stations s ON s.id=link.station_id LEFT JOIN quests q ON q.id=s.quest_id WHERE link.system_id IN ({ids}) ORDER BY link.system_id,link.sort_order")?;
+    let quest = reference_columns(EntityKind::Quest, "q", "quest");
+    let mut stations=grouped_rows(db,ids,&format!("SELECT link.system_id AS owner_id,s.id,s.slug,s.name,s.variant,s.kind,s.place,{quest},link.note FROM crafting_system_stations link JOIN crafting_stations s ON s.id=link.station_id LEFT JOIN quests q ON q.id=s.quest_id WHERE link.system_id IN ({{ids}}) ORDER BY link.system_id,link.sort_order"))?;
     let station_ids = stations.values().flatten().map(|station| station["id"].as_i64().unwrap()).collect::<Vec<_>>();
     let station_unlocks = unlocks_for(db, "station_id", &station_ids)?;
     for station in stations.values_mut().flatten() {
