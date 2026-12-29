@@ -123,6 +123,10 @@ fn effect_reference() -> RefOr<Schema> {
     entity_reference(&[EntityKind::Effect])
 }
 
+fn optional_option_set() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::SocketOptionSet])
+}
+
 fn optional_effect() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Effect])
 }
@@ -2305,7 +2309,8 @@ pub(crate) struct ItemCraftingSlot {
     pub(crate) name: Option<String>,
     #[schema(schema_with = optional_crafting_system)]
     pub(crate) crafting_system: Option<EntityReference>,
-    pub(crate) option_set_slug: Option<String>,
+    #[schema(schema_with = optional_option_set)]
+    pub(crate) option_set: Option<EntityReference>,
     pub(crate) options: Vec<SocketOption>,
     #[schema(schema_with = item_crafting_slot_reason)]
     pub(crate) not_crafting_reason: Option<String>,
@@ -2316,7 +2321,8 @@ pub(crate) struct ItemRandomEffect {
     pub(crate) sort_order: i64,
     pub(crate) label: String,
     pub(crate) slot_type_slug: String,
-    pub(crate) option_set_slug: Option<String>,
+    #[schema(schema_with = optional_option_set)]
+    pub(crate) option_set: Option<EntityReference>,
     pub(crate) options: Vec<SocketOption>,
     #[schema(schema_with = item_random_effect_reason)]
     pub(crate) not_crafting_reason: Option<String>,
@@ -2331,17 +2337,25 @@ pub(crate) struct ItemsDetailResponseChallengePacksEntry {
     pub(crate) wiki_url: String,
 }
 
+fn clickie_kind() -> RefOr<Schema> {
+    use utoipa::openapi::schema::{ObjectBuilder, SchemaType, Type};
+    ObjectBuilder::new()
+        .schema_type(SchemaType::from_iter([Type::String, Type::Null]))
+        .enum_values(Some([Some("clickie"), Some("spell"), None]))
+        .into()
+}
+
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ItemsDetailResponseClickiesEntry {
-    pub(crate) clickie_id: Option<i64>,
+    #[schema(required = true, schema_with = clickie_kind)]
+    pub(crate) kind: Option<String>,
     #[schema(required = true)]
-    pub(crate) clickie_slug: Option<String>,
+    pub(crate) id: Option<i64>,
+    #[schema(required = true)]
+    pub(crate) slug: Option<String>,
+    pub(crate) name: String,
     pub(crate) description: Option<String>,
     pub(crate) icon: Option<String>,
-    pub(crate) name: String,
-    pub(crate) spell_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) spell_slug: Option<String>,
 }
 
 #[derive(utoipa::ToSchema)]

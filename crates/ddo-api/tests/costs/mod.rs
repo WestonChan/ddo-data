@@ -363,7 +363,7 @@ impl StoredCosts {
         self.assert_sources(value, false, address);
         for kind in ["crafting_slots", "random_effects"] {
             for slot in value[kind].as_array().unwrap() {
-                if let Some(set) = slot["option_set_slug"].as_str() {
+                if let Some(set) = slot["option_set"]["slug"].as_str() {
                     self.assert_options(&slot["options"], set, Some(id(value, "id")), address);
                 } else {
                     assert_eq!(slot["options"], json!([]));

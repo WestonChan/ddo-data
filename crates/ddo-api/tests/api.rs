@@ -5116,6 +5116,28 @@ async fn legacy_reference_sorts_keep_their_order() {
     }
 }
 
+#[tokio::test]
+async fn item_clickies_identify_clickies_spells_and_unlinked_names() {
+    let state = fixture_state_with_data_edits("spell-clickie", |root| {
+        let path = input_file(root, "packs/unsourced/gear/epic-ring-of-master-artifice.toml");
+        let input = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, input.replace("name = \"Reconstruct\"", "name = \"Lionheart\"\nspell = \"Lionheart\""))
+            .unwrap();
+    });
+    for (item, name, kind, slug) in [
+        ("acid-rune-arm", "Acid Shot", Some("clickie"), Some("acid-shot")),
+        ("epic-ring-of-master-artifice", "Lionheart", Some("spell"), Some("lionheart")),
+        ("alarphons-staff", "Alaphon's Staff: Spell Selection", None, None),
+    ] {
+        let (_, _, detail) = get_from(state.clone(), &format!("/v1/items/{item}")).await;
+        let entry = &detail["clickies"][0];
+        assert_eq!(entry["name"], name, "{item}");
+        assert_eq!(entry.get("kind"), Some(&serde_json::json!(kind)), "{item}");
+        assert_eq!(entry.get("slug"), Some(&serde_json::json!(slug)), "{item}");
+        assert_eq!(entry.get("id").unwrap().is_i64(), kind.is_some());
+    }
+}
+
 fn fixture_identities() -> ddo_api::served_names::EntityIdentities {
     ddo_api::served_names::EntityIdentities::from_db(&rusqlite::Connection::open(fixture_db_path()).unwrap()).unwrap()
 }
@@ -6721,9 +6743,10 @@ async fn socket_options_use_own_links_and_never_guess_among_several_step_recipes
                 .collect::<Vec<_>>();
             assert_eq!(recipes, expected, "{} with {unlinked_count} unlinked group recipes", option["name"]);
         }
-        let set_path = format!("/v1/socket-option-sets/{}", socket["option_set_slug"].as_str().unwrap());
+        let set_path = format!("/v1/socket-option-sets/{}", socket["option_set"]["slug"].as_str().unwrap());
         let (status, _, set) = get_from(state.clone(), &set_path).await;
         assert_eq!(status, StatusCode::OK);
+        assert_eq!(socket["option_set"], entity_reference(&set));
         assert_eq!(set["options"], socket["options"]);
     }
 }
@@ -6909,10 +6932,11 @@ async fn socket_option_augment_and_recipe_grants_serve_every_socket_through_one_
         ["crafting_system", "family", "kind", "label", "qualifier", "slot_type_id", "slot_type_slug", "variant"];
     let mut grants = augment["grants_sockets"].as_array().unwrap().clone();
     for socket in item["crafting_slots"].as_array().unwrap() {
-        assert!(socket["option_set_slug"].is_string());
+        assert!(socket["option_set"]["slug"].is_string());
         let (status, _, set) =
-            get(&format!("/v1/socket-option-sets/{}", socket["option_set_slug"].as_str().unwrap())).await;
+            get(&format!("/v1/socket-option-sets/{}", socket["option_set"]["slug"].as_str().unwrap())).await;
         assert_eq!(status, StatusCode::OK);
+        assert_eq!(socket["option_set"], entity_reference(&set));
         assert_eq!(socket["options"], set["options"]);
         for option in socket["options"].as_array().unwrap() {
             assert_eq!(option["crafting"].as_array().unwrap().len(), 1);
@@ -9377,7 +9401,7 @@ async fn slots_by_kind_explain_random_effects() {
     let slots = item["random_effects"].as_array().expect("Prismatic Cloak must serve random_effects");
     assert_eq!(slots.len(), 1);
     assert_eq!(slots[0]["sort_order"], 0);
-    assert_eq!(slots[0]["option_set_slug"], "crafting-variant-prismatic-cloak-blue-level-26");
+    assert_eq!(slots[0]["option_set"]["slug"], "crafting-variant-prismatic-cloak-blue-level-26");
     assert!(!slots[0]["options"].as_array().unwrap().is_empty());
     assert_eq!(slots[0]["not_crafting_reason"], "A random roll of one effect per drop, not a crafting choice.");
 }

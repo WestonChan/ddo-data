@@ -104,7 +104,11 @@
     {
       "label": "crafting: variant",
       "not_crafting_reason": "A random roll of one effect per drop, not a crafting choice.",
-      "option_set_slug": "crafting-variant-stolen-necklace-level-25",
+      "option_set": {
+        "id": 6454407721599473,
+        "name": "Stolen Necklace (Level 25)",
+        "slug": "crafting-variant-stolen-necklace-level-25"
+      },
       "options": [
         {
           "crafting": [],

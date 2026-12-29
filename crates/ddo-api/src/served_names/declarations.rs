@@ -160,6 +160,7 @@ pub(super) const PLAIN: &[(&str, &[&str])] = &[
             "EffectCarrierBonus.stat_category",
             "EffectLine.bonuses.stat_category",
             "EffectLine.notes.kind",
+            "ItemsDetailResponseClickiesEntry.kind",
             "EffectNames.kind",
             "EffectSetTierCarrier.line.bonuses.stat_category",
             "EffectSetTierCarrier.line.notes.kind",
@@ -633,13 +634,6 @@ pub(super) const MATCH_KEYS: &[&str] = &[
 ];
 
 pub(super) const PENDING: &[&str] = &[
-    "ItemCraftingSlot.option_set_slug",
-    "ItemRandomEffect.option_set_slug",
-    "ItemsDetailResponseClickiesEntry.clickie_id",
-    "ItemsDetailResponseClickiesEntry.clickie_slug",
-    "ItemsDetailResponseClickiesEntry.name",
-    "ItemsDetailResponseClickiesEntry.spell_id",
-    "ItemsDetailResponseClickiesEntry.spell_slug",
     "EffectCarrierBonus.stat",
     "EffectSetTierCarrier.effect",
     "EffectSetTierCarrier.effect_id",

@@ -1,11 +1,13 @@
 use super::super::quests::{
     adventure_packs_dropping_via_many, quests_dropping_via_many, sources_via_many, wiki_page_url,
 };
+use crate::db::reference_columns;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
     sql_integer_list,
 };
 use crate::error::ApiError;
+use ddo_model::enums::EntityKind;
 use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -92,17 +94,19 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
     attach_rows(&mut items, "notes", notes_for_owners(db, "items", ids)?);
 
     let socket_types = crate::db::socket_types_by_id(db)?;
+    let option_set = reference_columns(EntityKind::SocketOptionSet, "sets", "option_set");
     let mut slots = grouped_rows(
         db,
         ids,
-        "SELECT socket.item_id AS owner_id,socket.sort_order,socket.slot_id,kind.kind,
-        sets.id AS option_set_id,sets.slug AS option_set_slug
+        &format!(
+            "SELECT socket.item_id AS owner_id,socket.sort_order,socket.slot_id,kind.kind,{option_set}
         FROM item_augment_slots socket
         JOIN item_slot_kinds kind ON kind.item_id=socket.item_id AND kind.sort_order=socket.sort_order
         LEFT JOIN socket_option_sets sets ON sets.id=socket.option_set_id
-        WHERE socket.item_id IN ({ids}) ORDER BY socket.item_id,socket.sort_order",
+        WHERE socket.item_id IN ({{ids}}) ORDER BY socket.item_id,socket.sort_order"
+        ),
     )?;
-    let set_ids = slots.values().flatten().filter_map(|slot| slot["option_set_id"].as_i64()).collect::<Vec<_>>();
+    let set_ids = slots.values().flatten().filter_map(|slot| slot["option_set"]["id"].as_i64()).collect::<Vec<_>>();
     let options = super::super::socket_option_sets::options_for_sets(db, &set_ids)?;
     for (item_id, item) in &mut items {
         for kind in ddo_model::enums::SlotTypeKind::ALL {
@@ -114,9 +118,9 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
                 .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("unknown slot kind {}", slot["kind"])))?;
             let mut row = serde_json::json!({"sort_order":slot["sort_order"],"label":slot_type["label"],"slot_type_slug":slot_type["slug"]});
             if kind != ddo_model::enums::SlotTypeKind::AugmentSocket {
-                row["option_set_slug"] = slot["option_set_slug"].clone();
+                row["option_set"] = slot["option_set"].clone();
                 row["options"] = Value::Array(
-                    slot["option_set_id"].as_i64().map(|id| options.for_set(id, &[*item_id])).unwrap_or_default(),
+                    slot["option_set"]["id"].as_i64().map(|id| options.for_set(id, &[*item_id])).unwrap_or_default(),
                 );
             }
             match kind {
@@ -145,7 +149,8 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
             db,
             ids,
             "SELECT ic.item_id AS owner_id, ic.name,
-        ic.clickie_id, c.slug AS clickie_slug, ic.spell_id, sp.slug AS spell_slug, c.description, c.icon FROM item_clickies ic
+        CASE WHEN c.id IS NOT NULL THEN 'clickie' WHEN sp.id IS NOT NULL THEN 'spell' END AS kind,
+        COALESCE(c.id, sp.id) AS id, COALESCE(c.slug, sp.slug) AS slug, c.description, c.icon FROM item_clickies ic
         LEFT JOIN clickies c ON c.id = ic.clickie_id LEFT JOIN spells sp ON sp.id = ic.spell_id WHERE ic.item_id IN ({ids}) ORDER BY ic.item_id, ic.sort_order",
         )?,
     );
