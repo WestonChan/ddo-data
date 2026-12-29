@@ -1,5 +1,15 @@
 # V9 data files served changes
 
+## Chest labels on 411 items (2026-12-29)
+
+We cleaned up 416 chest labels on items and in the loot lists for 65 quests and one adventure pack. The drops and their rarity are unchanged.
+
+- `althea 's chest` became `althea's chest` and `dinks ' chest` became `dinks' chest`. Opening quotes keep their space in labels like `end chest, 'granny' optional chest`.
+- Slaver's Hand Crossbow now lists `end chest` in place of `<sup>1</sup>end chest`.
+- Rough Plate and Serrated Arrowhead now show `proud kobold chieftain's chest` without the broken characters. Serrated Arrowhead still lists the end chest too.
+
+Item searches use the corrected labels. The original `drop_location` text is unchanged.
+
 ## Find matching filter values while typing (2026-12-28)
 
 `GET /v1/matching-filters?list=/v1/items&q=ring%20wisdom` returns the distinct words and the matching filters. Each filter gives the words it answers, how many values match and the first value with its display name and any names explaining the match. Picking Ring answers `ring` and leaves `wisdom`. Omit `list` for all lists with menus.
