@@ -67,6 +67,16 @@ async fn only_the_raid_socket_and_crafting_menus_of_items_are_narrowed() {
 }
 
 #[tokio::test]
+async fn quest_raid_filter_lists_the_items_raid_menu() {
+    for router in [app(fixture_state()), authored_router()] {
+        let document = get_from_router(&router, "/v1/openapi.json").await.2;
+        let (_, _, menu) = menus(&document).find(|(list, key, _)| *list == "/v1/items" && *key == "quest").unwrap();
+        let raids = ServedList::from_path(&router, "/v1/quests", &[("is_raid", "true")]).await;
+        assert_eq!(raids.rows, listed(&router, menu, "").await);
+    }
+}
+
+#[tokio::test]
 async fn item_filters_answer_the_words_their_menus_hold() {
     let router = authored_router();
     let document = get_from_router(&router, "/v1/openapi.json").await.2;

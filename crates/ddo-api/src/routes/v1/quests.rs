@@ -1,12 +1,13 @@
 use super::quest_series::{quest_chains_including, sagas_including};
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
-use crate::db::paged_rows;
-use crate::db::RowSearch;
-use crate::db::{convert_to_booleans, grouped_rows, json_row, json_rows, paged_table_json, TableListSource};
+use crate::db::{
+    convert_to_booleans, grouped_rows, json_row, json_rows, paged_rows_with_filter, paged_table_json, RowSearch,
+    TableListSource, WhereClause,
+};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
-use crate::query::{declare_list_parameters, ApiQuery};
+use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
@@ -182,6 +183,12 @@ const QUESTS_SORT_FIELDS: &[(&str, &str)] = &[
 
 declare_list_parameters!(QuestsParameters, QUESTS_SORT_FIELDS, "");
 
+declare_query_parameters! {
+    struct QuestFilters {
+        is_raid: Option<bool>,
+    }
+}
+
 #[utoipa::path(
     get,
     path = "/v1/quests",
@@ -190,21 +197,31 @@ declare_list_parameters!(QuestsParameters, QUESTS_SORT_FIELDS, "");
     description = "Lists quests with level, pack, patron and wiki facts.",
     params(
         QuestsParameters,
+        QuestFilters,
+        ("is_raid" = Option<bool>, Query, description = "Set to true for raids or false for other quests, or omit to list every quest."),
     ),
     responses((status = 200, description = "`total`, `limit`, `offset` and the `quests` page", body = crate::routes::v1::response_schemas::QuestsPageResponse),
         (status = 400, description = "Invalid sort field or malformed query parameter", body = crate::error::ErrorBody))
 )]
-async fn quests(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> Result<Json<Value>, ApiError> {
+async fn quests(
+    State(state): State<AppState>,
+    ApiQuery(query, filters): ApiQuery<QuestFilters>,
+) -> Result<Json<Value>, ApiError> {
     state
         .read_db(move |db| {
-            let select_sql = QUEST_SELECT;
-            let mut page = paged_rows(
+            let filters = filters.validated(db)?;
+            let mut where_clause = WhereClause::default();
+            if let Some(is_raid) = filters.is_raid {
+                where_clause.add_bound_condition("listed.is_raid = ?", is_raid);
+            }
+            let mut page = paged_rows_with_filter(
                 db,
-                select_sql,
+                QUEST_SELECT,
                 &query,
                 ValueVocabulary::Quests.search(),
                 ValueVocabulary::Quests.default_order(),
                 QUESTS_SORT_FIELDS,
+                where_clause,
             )?;
             for row in &mut page.rows {
                 convert_to_booleans(row, QUEST_FLAG_COLUMNS);
