@@ -439,7 +439,7 @@ impl<'a> TableWriter<'a> {
                 let (mut bonuses, outcome) = match self.owner_derived_bonuses(&owner, &single_type)? {
                     Ok(bonuses) => (bonuses, AmountOutcome::Refused(AmountRefusal::NoLine)),
                     Err(BonusRefusal::Unmapped(cause)) => (Vec::new(), AmountOutcome::Refused(cause)),
-                    Err(BonusRefusal::EngineOnly(reason)) => (Vec::new(), AmountOutcome::Listed(reason)),
+                    Err(BonusRefusal::EngineOnly(listed)) => (Vec::new(), AmountOutcome::Listed(listed)),
                     Err(BonusRefusal::MultipleTypes) => unreachable!("selected one type"),
                 };
                 amounts.push(outcome);

@@ -1209,7 +1209,10 @@ fn every_stat_named_in_the_effect_map_exists() {
 fn engine_only_effect_types_are_not_reported_as_unmapped() {
     let map = EffectResolver::new();
     for (kind, reason) in &EFFECT_MAP.effect.engine_only {
-        assert_eq!(map.derive_bonuses(&simple_effect(kind)).unwrap(), Err(BonusRefusal::EngineOnly(reason)));
+        assert_eq!(
+            map.derive_bonuses(&simple_effect(kind)).unwrap(),
+            Err(BonusRefusal::EngineOnly(ddo_etl::map::effect_map::ListedEffect { kind, reason }))
+        );
     }
     for (kind, cause) in
         [("SkillBonusAbility", AmountRefusal::UnmappedTarget), ("NotAnEffectType", AmountRefusal::UnknownEffect)]

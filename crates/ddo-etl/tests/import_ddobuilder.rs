@@ -1782,7 +1782,11 @@ fn assert_only_standing_audits<'a>(
         assert!(
             matches!(
                 entry.category,
-                "UNMAPPED AMOUNT" | "PARTIALLY MAPPED EFFECT" | "UNCLASSIFIED BUFF TYPE" | "STAT HOME MAJORITY"
+                "UNMAPPED AMOUNT"
+                    | "ENGINE ONLY"
+                    | "PARTIALLY MAPPED EFFECT"
+                    | "UNCLASSIFIED BUFF TYPE"
+                    | "STAT HOME MAJORITY"
             ),
             "unexpected repeat report entry: {entry:?}"
         );
@@ -2998,6 +3002,19 @@ fn import_reports_mapping_audits_without_changing_success_status() {
 }
 
 fn assert_mapping_audits(world: &ImportWorld, status: i32, expected_amounts: &[&str]) {
+    replace_in_new_file(
+        world,
+        "Feats.xml",
+        "</Feats>",
+        r#"<Feat><Name>Critical Probe</Name><Description>Critical hit effects.</Description>
+        <Group>Standard</Group><Acquire>Train</Acquire>
+        <Effect><Type>Weapon_AttackCritical</Type><Type>Weapon_DamageCritical</Type>
+          <AType>Simple</AType><Amount size="1">2</Amount></Effect>
+        <Effect><Type>Weapon_AttackCritical</Type><AType>Stacks</AType>
+          <Amount size="2">0 3</Amount></Effect>
+        <Effect><Type>Weapon_DamageCritical</Type><AType>Simple</AType>
+          <Amount size="1">0</Amount></Effect></Feat></Feats>"#,
+    );
     let path = input_file(&world.options.source_dir, "ItemBuffs.xml");
     let definitions = std::fs::read_to_string(&path).unwrap();
     let probes = "<Buff><Type>ProbeFamily</Type><DisplayText>Probe Family: test</DisplayText><Effect><Type>UnclassifiedProbe</Type><AType>NotNeeded</AType><Item>Strength</Item><Item>Dexterity</Item></Effect></Buff><Buff><Type>UnusedMappingProbe</Type><DisplayText>Unused mapping probe +1</DisplayText><Effect><Type>AbilityBonus</Type><Bonus>UnrecognizedAuditBonus</Bonus><AType>Simple</AType><Amount>1</Amount><Item>Strength</Item><Item>Dexterity</Item></Effect></Buff>";
@@ -3010,6 +3027,15 @@ fn assert_mapping_audits(world: &ImportWorld, status: i32, expected_amounts: &[&
     let report = String::from_utf8(output.stdout).unwrap();
     assert_eq!(output.status.code(), Some(status), "{report}\n{}", String::from_utf8_lossy(&output.stderr));
     assert_cli_amounts(&report, expected_amounts);
+    let section = report.split_once("Amounts left out for listed reasons\n").expect("listed amounts").1;
+    let critical = section.lines().filter(|line| line.starts_with("Weapon_")).collect::<Vec<_>>();
+    assert_eq!(
+        critical,
+        [
+            "Weapon_AttackCritical (2 rows) — adds damage dice on a critical hit",
+            "Weapon_DamageCritical (1 row) — per weapon class, on critical hits",
+        ]
+    );
     assert!(report.contains("crates/ddo-etl/data/effect_map.toml: UNCLASSIFIED BUFF TYPE"), "{report}");
     assert!(report.contains("UnclassifiedProbe: 1 family; 1 item; ProbeFamily"), "{report}");
     assert!(report.contains("ProbeFamily: 2 source targets, 0 mapped stats"), "{report}");
@@ -6606,6 +6632,10 @@ fn import_names_every_refused_amount_once_after_writing_the_new_files() {
     let sha: String =
         world.database().query_row("SELECT upstream_sha FROM dataset_version", [], |row| row.get(0)).unwrap();
     assert_eq!(sha, NEW_SHA);
+    assert_eq!(
+        report.lines().filter(|line| line.starts_with("DR (")).collect::<Vec<_>>(),
+        ["DR (2 rows) — typed by bypass material"]
+    );
     let augment = "augment \"Sapphire of Heroism\"";
     let item = "item \"Epic Treasure Hunter's Spyglass (legacy) (level 20)\"";
     let option = "crafting choice \"upgrade-tier-2-epic-treasure-hunters-spyglass-legacy-level-20\"";

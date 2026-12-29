@@ -980,8 +980,9 @@ fn every_nonzero_fixture_amount_has_one_outcome() {
                         assert!(listed.is_none());
                         totals[0] += 1;
                     }
-                    AmountOutcome::Listed(reason) => {
-                        assert_eq!(listed.unwrap(), reason);
+                    AmountOutcome::Listed(entry) => {
+                        assert_eq!(effect_type, entry.kind);
+                        assert_eq!(listed.unwrap(), entry.reason);
                         totals[1] += 1;
                     }
                     AmountOutcome::Refused(_) => {

@@ -1,5 +1,5 @@
 use crate::map::buff::{AmountFrom, ResolvedBuff};
-use crate::map::effect_map::EFFECT_MAP;
+use crate::map::effect_map::{ListedEffect, EFFECT_MAP};
 use crate::xml::effect::Effect;
 use crate::xml::items::Buff;
 use crate::AmountRefusal;
@@ -34,7 +34,7 @@ pub enum AmountField {
 pub enum AmountOutcome {
     Line,
     Removed,
-    Listed(&'static str),
+    Listed(ListedEffect),
     Refused(AmountRefusal),
 }
 
@@ -133,8 +133,8 @@ impl super::TableWriter<'_> {
             };
             for (row, effect) in definition.effects.iter().enumerate() {
                 let outcomes = effect.types.iter().enumerate().map(|(index, kind)| {
-                    if let Some(reason) = EFFECT_MAP.effect.engine_only.get(kind) {
-                        return AmountOutcome::Listed(reason);
+                    if let Some(listed) = EFFECT_MAP.listed_effect(kind) {
+                        return AmountOutcome::Listed(listed);
                     }
                     if !uses.missing.contains(&(row, index)) {
                         return AmountOutcome::Line;
@@ -183,8 +183,8 @@ impl AmountOwner<'_> {
 
     pub(super) fn record_item_effects(&self, effects: &[Effect], records: &mut Vec<AmountRecord>) {
         for (row_index, effect) in effects.iter().enumerate() {
-            let outcomes = effect.types.iter().map(|kind| match EFFECT_MAP.effect.engine_only.get(kind) {
-                Some(reason) => AmountOutcome::Listed(reason),
+            let outcomes = effect.types.iter().map(|kind| match EFFECT_MAP.listed_effect(kind) {
+                Some(listed) => AmountOutcome::Listed(listed),
                 None => AmountOutcome::Refused(AmountRefusal::NoLine),
             });
             self.record_effect(row_index, effect, &effect.targets, outcomes, records);

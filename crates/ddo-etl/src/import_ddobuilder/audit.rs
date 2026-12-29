@@ -56,13 +56,20 @@ pub(super) fn effect_homes(
     Ok(entries)
 }
 
-pub(super) fn unmapped_amounts(amounts: Vec<crate::build::AmountRecord>) -> impl Iterator<Item = ImportReportEntry> {
+pub(super) const LISTED_AMOUNT: &str = "ENGINE ONLY";
+
+pub(super) fn amount_entries(amounts: Vec<crate::build::AmountRecord>) -> impl Iterator<Item = ImportReportEntry> {
     use crate::build::AmountOutcome;
     let mut positions = HashMap::new();
     let mut refusals = Vec::new();
+    let mut listed = BTreeMap::new();
     for amount in amounts {
         let cause = match amount.outcome {
-            AmountOutcome::Line | AmountOutcome::Removed | AmountOutcome::Listed(_) => continue,
+            AmountOutcome::Line | AmountOutcome::Removed => continue,
+            AmountOutcome::Listed(effect) => {
+                *listed.entry(effect).or_insert(0_usize) += 1;
+                continue;
+            }
             AmountOutcome::Refused(cause) => cause,
         };
         let detail = format!("{}: {}", amount.detail, cause.reason());
@@ -72,11 +79,19 @@ pub(super) fn unmapped_amounts(amounts: Vec<crate::build::AmountRecord>) -> impl
         });
         refusals[index].1 += 1;
     }
-    refusals.into_iter().map(|(detail, count)| ImportReportEntry {
+    let refused = refusals.into_iter().map(|(detail, count)| ImportReportEntry {
         path: MAPPING_PATH.into(),
         category: "UNMAPPED AMOUNT",
         detail: if count == 1 { detail } else { format!("{detail} ({count} rows)") },
-    })
+    });
+    refused.chain(listed.into_iter().map(|(effect, count)| {
+        let unit = if count == 1 { "row" } else { "rows" };
+        ImportReportEntry {
+            path: MAPPING_PATH.into(),
+            category: LISTED_AMOUNT,
+            detail: format!("{} ({count} {unit}) — {}", effect.kind, effect.reason),
+        }
+    }))
 }
 
 pub(super) fn unmapped_damage_targets(db: &rusqlite::Connection) -> Result<Vec<ImportReportEntry>> {

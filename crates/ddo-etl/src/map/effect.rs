@@ -1,4 +1,4 @@
-use super::effect_map::{EffectMap, EffectTargetQualifiers, EFFECT_MAP};
+use super::effect_map::{EffectMap, EffectTargetQualifiers, ListedEffect, EFFECT_MAP};
 use crate::xml::effect::Effect;
 use crate::AmountRefusal;
 use anyhow::Result;
@@ -15,7 +15,7 @@ pub struct DerivedBonus {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BonusRefusal {
     MultipleTypes,
-    EngineOnly(&'static str),
+    EngineOnly(ListedEffect),
     Unmapped(AmountRefusal),
 }
 
@@ -63,8 +63,8 @@ impl EffectResolver {
             Ok(_) => self.parse_bonus_type(effect.bonus.as_deref().unwrap_or(""))?,
             Err(_) => None,
         };
-        if let Some(reason) = self.vocabulary.effect.engine_only.get(effect_type) {
-            return Ok(Err(BonusRefusal::EngineOnly(reason)));
+        if let Some(listed) = self.vocabulary.listed_effect(effect_type) {
+            return Ok(Err(BonusRefusal::EngineOnly(listed)));
         }
         let value = match amount {
             Ok(value) => value,

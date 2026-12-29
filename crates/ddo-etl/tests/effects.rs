@@ -429,7 +429,13 @@ fn effect_resolver_derives_bonuses_from_simple_effects() {
         assert_eq!(derived(&effect), Err(BonusRefusal::Unmapped(cause)));
     }
     for (kind, cause) in [
-        ("SpellLikeAbility", BonusRefusal::EngineOnly(&EFFECT_MAP.effect.engine_only["SpellLikeAbility"])),
+        (
+            "SpellLikeAbility",
+            BonusRefusal::EngineOnly(ddo_etl::map::effect_map::ListedEffect {
+                kind: "SpellLikeAbility",
+                reason: &EFFECT_MAP.effect.engine_only["SpellLikeAbility"],
+            }),
+        ),
         ("UnclassifiedProbe", BonusRefusal::Unmapped(UnknownEffect)),
         ("Weapon_Attack", BonusRefusal::Unmapped(UnmappedTarget)),
     ] {

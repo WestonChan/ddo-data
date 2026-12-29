@@ -337,11 +337,10 @@ impl Display for DdobuilderImportReport {
                 counts.resolved_corrections
             )?;
         }
-        for entry in self
-            .entries
-            .iter()
-            .filter(|entry| !super::audit::is_stat_home(entry) && entry.category != "NEW EFFECT HOME")
-        {
+        for entry in self.entries.iter().filter(|entry| {
+            !super::audit::is_stat_home(entry)
+                && !matches!(entry.category, "NEW EFFECT HOME" | super::audit::LISTED_AMOUNT)
+        }) {
             writeln!(output, "{}: {} {}", entry.path.display(), entry.category, entry.detail)?;
         }
         if self.entries.iter().any(super::audit::is_stat_home) {
@@ -354,6 +353,13 @@ impl Display for DdobuilderImportReport {
             writeln!(output, "Named effect home types")?;
             for entry in self.entries.iter().filter(|entry| entry.category == "NEW EFFECT HOME") {
                 writeln!(output, "{}: {} {}", entry.path.display(), entry.category, entry.detail)?;
+            }
+        }
+        let mut listed = self.entries.iter().filter(|entry| entry.category == super::audit::LISTED_AMOUNT).peekable();
+        if listed.peek().is_some() {
+            writeln!(output, "Amounts left out for listed reasons")?;
+            for entry in listed {
+                writeln!(output, "{}", entry.detail)?;
             }
         }
         writeln!(output, "files: {} written, {} removed", self.files.written, self.files.removed)?;
@@ -381,6 +387,7 @@ mod tests {
         report.conflict_count = 0;
         for (category, expected) in [
             ("UNMAPPED AMOUNT", true),
+            (super::super::audit::LISTED_AMOUNT, false),
             ("BUFF TYPE DEFINED TWICE", true),
             ("DECLINED REMOVAL", true),
             ("ICON DECLINED", true),
