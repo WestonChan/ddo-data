@@ -6,6 +6,12 @@ family = "VecnaUnleashed"
 icon = "HistoryBookRed"
 min_level = 32
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Category:Minimum_level_32_augments"
+read = "2026-12-29"
+note = 'The table lists "Vecna Unleashed, Any quest end chest" for this augment.'
+
 [[modifier]]
 amount_type = "NotNeeded"
 bonus_type = "Stacking"
@@ -51,3 +57,9 @@ slot = "orange"
 
 [[slot]]
 slot = "purple"
+
+[[source]]
+chest = "any end chest"
+kind = "adventure_pack"
+loot_type = "chest"
+name = "Vecna Unleashed"

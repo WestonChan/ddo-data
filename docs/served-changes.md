@@ -1,5 +1,13 @@
 # V9 data files served changes
 
+## Where to find the 26 Vecna Unleashed book augments (2026-12-29)
+
+The 13 level 18 books and their 13 level 32 versions can drop from the end chest of any quest in **Vecna Unleashed**.
+
+Each book now lists Vecna Unleashed in `sources` and `adventure_packs` on `/v1/augments/{slug}`. The pack's `augments` list on `/v1/adventure-packs/vecna-unleashed` now includes all 26 books. All three lists show `loot_type: "chest"` and `chest: "any end chest"` for these drops.
+
+You can also find the pack by searching for a book. For example, `/v1/adventure-packs?q=draconic%20interference` now returns Vecna Unleashed.
+
 ## Correct Axiomatic damage against chaotic targets (2026-12-29)
 
 On Twinblade, Divine Vengeance and the level 16 and 17 Roadwatch Bows, **Axiomatic** now says it deals an extra 2 to 12 damage against chaotic targets. It no longer says it deals 1d6 law damage on every hit or gives a chaotic wielder a negative level.
