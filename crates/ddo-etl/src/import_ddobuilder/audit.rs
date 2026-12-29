@@ -56,6 +56,18 @@ pub(super) fn effect_homes(
     Ok(entries)
 }
 
+pub(super) fn unmapped_amounts(amounts: Vec<crate::build::AmountRecord>) -> impl Iterator<Item = ImportReportEntry> {
+    use crate::build::AmountOutcome;
+    amounts.into_iter().filter_map(|amount| match amount.outcome {
+        AmountOutcome::Line | AmountOutcome::Removed | AmountOutcome::Listed(_) => None,
+        AmountOutcome::Refused(cause) => Some(ImportReportEntry {
+            path: MAPPING_PATH.into(),
+            category: "UNMAPPED AMOUNT",
+            detail: format!("{}: {}", amount.detail, cause.reason()),
+        }),
+    })
+}
+
 pub(super) fn unmapped_damage_targets(db: &rusqlite::Connection) -> Result<Vec<ImportReportEntry>> {
     let mut statement = db.prepare(
         "SELECT effect_type, damage, COUNT(*) FROM (

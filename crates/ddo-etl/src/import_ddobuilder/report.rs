@@ -43,18 +43,24 @@ impl DdobuilderImportReport {
         self.conflict_count() != 0
     }
     pub fn needs_settlement(&self) -> bool {
-        self.has_conflicts()
-            || self.entries.iter().any(|entry| {
-                matches!(
-                    entry.category,
-                    "BUFF TYPE DEFINED TWICE"
-                        | "DECLINED REMOVAL"
-                        | "ICON DECLINED"
-                        | "NEEDS RESEARCH"
-                        | "NEEDS SLOT TYPE"
-                        | "RECIPE LINK NOT PLACED"
-                )
-            })
+        self.has_conflicts() || self.entries.iter().any(ImportReportEntry::needs_settlement)
+    }
+}
+
+impl ImportReportEntry {
+    pub fn needs_settlement(&self) -> bool {
+        matches!(
+            self.category,
+            "BUFF TYPE DEFINED TWICE"
+                | "CONFLICT"
+                | "ICON CONFLICT"
+                | "DECLINED REMOVAL"
+                | "ICON DECLINED"
+                | "NEEDS RESEARCH"
+                | "NEEDS SLOT TYPE"
+                | "RECIPE LINK NOT PLACED"
+                | "UNMAPPED AMOUNT"
+        )
     }
 }
 
@@ -374,6 +380,7 @@ mod tests {
         assert!(report.needs_settlement());
         report.conflict_count = 0;
         for (category, expected) in [
+            ("UNMAPPED AMOUNT", true),
             ("BUFF TYPE DEFINED TWICE", true),
             ("DECLINED REMOVAL", true),
             ("ICON DECLINED", true),

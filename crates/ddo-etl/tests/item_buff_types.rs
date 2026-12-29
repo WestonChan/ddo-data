@@ -139,7 +139,7 @@ fn an_import_reports_a_known_repeat_only_when_he_changes_it() {
     let known = [ENHANCEMENT_SILVER_FLAME, EQUIPMENT_SILVER_FLAME, FIRST_SILENT_MOVES, LAST_SILENT_MOVES];
     let unchanged = import_after_adding(&known, &known);
     assert_eq!(repeated_types(&unchanged), Vec::<&str>::new());
-    assert!(!unchanged.needs_settlement(), "{unchanged}");
+    fixture::assert_amount_settlements(&unchanged, &[fixture::ATTACK_AMOUNT]);
     let changed = import_after_adding(
         &known,
         &[EQUIPMENT_SILVER_FLAME, ENHANCEMENT_SILVER_FLAME, FIRST_SILENT_MOVES, LAST_SILENT_MOVES],

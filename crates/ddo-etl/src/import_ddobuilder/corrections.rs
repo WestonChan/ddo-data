@@ -13,6 +13,7 @@ pub(super) struct HisDatabase {
     pub(super) first_stale: Vec<StaleCorrection>,
     pub(super) line_splits: Vec<crate::build::DerivedEffectSplit>,
     pub(super) held_back_effects: Vec<crate::build::DerivedEffectSplit>,
+    pub(super) amounts: Vec<crate::build::AmountRecord>,
     pub(super) matched_set_tier_prose: BTreeSet<crate::build::SetTierProseMatch>,
     pub(super) replaced_wiki_rows: BTreeSet<ReplacedWikiRow>,
 }
@@ -123,6 +124,7 @@ fn build_matching_values(
     let first_stale = first_report.stale_corrections;
     let mut line_splits = first_report.line_splits;
     let mut held_back_effects = first_report.held_back_effects;
+    let mut amounts = first_report.amounts;
     let mut matched_set_tier_prose = first_report.matched_set_tier_prose;
     let mut rebased = corrections.clone();
     let mut changed = false;
@@ -159,6 +161,7 @@ fn build_matching_values(
             crate::build::build_with_wiki_references(groupings, source, wiki, &rebased, &mut db, version, options)?;
         line_splits = report.line_splits;
         held_back_effects = report.held_back_effects;
+        amounts = report.amounts;
         matched_set_tier_prose = report.matched_set_tier_prose;
         for stale in report.stale_corrections {
             let resolved = rebased.entries.iter().any(|correction| {
@@ -178,7 +181,15 @@ fn build_matching_values(
         }
         reject_problems(UNFIT_CORRECTIONS, &problems)?;
     }
-    Ok(HisDatabase { db, first_stale, line_splits, held_back_effects, matched_set_tier_prose, replaced_wiki_rows })
+    Ok(HisDatabase {
+        db,
+        amounts,
+        first_stale,
+        line_splits,
+        held_back_effects,
+        matched_set_tier_prose,
+        replaced_wiki_rows,
+    })
 }
 
 pub(super) fn has_unresolved_targets(correction: &Correction, stale: &StaleCorrection) -> bool {

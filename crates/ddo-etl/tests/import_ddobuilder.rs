@@ -1780,7 +1780,10 @@ fn assert_only_standing_audits<'a>(
 ) {
     for entry in entries {
         assert!(
-            matches!(entry.category, "PARTIALLY MAPPED EFFECT" | "UNCLASSIFIED BUFF TYPE" | "STAT HOME MAJORITY"),
+            matches!(
+                entry.category,
+                "UNMAPPED AMOUNT" | "PARTIALLY MAPPED EFFECT" | "UNCLASSIFIED BUFF TYPE" | "STAT HOME MAJORITY"
+            ),
             "unexpected repeat report entry: {entry:?}"
         );
     }
@@ -1801,7 +1804,7 @@ fn assert_missing_targets_repeat_cleanly(options: &mut DdobuilderImportOptions) 
     let mut previous_entries = None;
     for _ in 0..2 {
         let report = import_ddobuilder(options).unwrap();
-        assert!(!report.has_conflicts() && !report.needs_settlement(), "{report}");
+        fixture::assert_amount_settlements(&report, &[fixture::ATTACK_AMOUNT]);
         assert_eq!((report.files.written, report.files.removed), (0, 0), "{report}");
         assert_only_standing_audits(&report.entries);
         let entries = report
@@ -1847,6 +1850,91 @@ fn copy_data_icons_into_source(root: &Path, source: &Path, scratch: &Path) {
             copy_tree(&icons.join(kind), &source.join(folder));
         }
     }
+}
+
+const FIXTURE_AMOUNTS: &[&str] = &[
+    "item \"A Memento of Mori\" buff \"PowerOfTheSacredGround\", Value1 148, targets [], bonus \
+     \"Equipment\": no link, default or enhancement bonus carries this value",
+    "item \"Alaric's Grim Gauntlets\" buff \"PowerOfTheDarkRestoration\", Value1 155, targets [], bonus \
+     \"Equipment\": no link, default or enhancement bonus carries this value",
+    "item \"Buckler of the Golden Age\" buff \"Shield Bashing\", Value1 11, targets [], bonus \
+     \"Enhancement\": no link, default or enhancement bonus carries this value",
+    "item \"Epic Ethereal Bracers\" buff \"Riposte\", Value1 5, targets [\"IX\"], bonus \"Insightful\": no \
+     link, default or enhancement bonus carries this value",
+    "item \"Epic Ethereal Bracers\" buff \"Riposte\", Value2 4, targets [\"IX\"], bonus \"Insightful\": no \
+     link, default or enhancement bonus carries this value",
+    "item \"Ship Kickers\" buff \"Riposte\", Value2 2, targets [], bonus \"Insightful\": no link, default or \
+     enhancement bonus carries this value",
+    "feat \"Adept of Forms\" effect \"AbilityBonus\", AType \"Stacks\", Amount [2 2 3 4], targets \
+     [\"Constitution\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"AbilityBonus\", AType \"Stacks\", Amount [-2 -2 -2 -2], targets \
+     [\"Dexterity\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"ACPercent\", AType \"Stacks\", Amount [5 10 15 20], targets [], bonus \
+     \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"PRR\", AType \"Stacks\", Amount [3 8 12 15], targets [], bonus \
+     \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"ThreatBonusMelee\", AType \"Stacks\", Amount [25 40 55 70], targets \
+     [], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"MovementSpeed\", AType \"Stacks\", Amount [-10 -10 -10 -10], targets \
+     [], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"AbilityBonus\", AType \"Stacks\", Amount [2 2 3 4], targets \
+     [\"Wisdom\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"DodgeBonus\", AType \"Stacks\", Amount [3 6 9 12], targets [], bonus \
+     \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"DodgeCapBonus\", AType \"Stacks\", Amount [2 4 6 8], targets [], bonus \
+     \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"SaveBonus\", AType \"Stacks\", Amount [2 3 4 5], targets [\"All\"], \
+     bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"AbilityBonus\", AType \"Stacks\", Amount [-2 -2 -2 -2], targets \
+     [\"Strength\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"KiPassive\", AType \"Stacks\", Amount [0 0 1 1], targets \
+     [\"Strength\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"AbilityBonus\", AType \"Stacks\", Amount [2 2 3 4], targets \
+     [\"Strength\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"AbilityBonus\", AType \"Stacks\", Amount [-2 -2 -2 -2], targets \
+     [\"Wisdom\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"Weapon_CriticalMultiplier19To20\", AType \"Stacks\", Amount [0 0 1 1], \
+     targets [\"All\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"AbilityBonus\", AType \"Stacks\", Amount [2 2 3 4], targets \
+     [\"Dexterity\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"AbilityBonus\", AType \"Stacks\", Amount [-2 -2 -2 -2], targets \
+     [\"Constitution\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"WeaponAlacrityClass\", AType \"Stacks\", Amount [7.5 10 12.5 15], \
+     targets [\"Melee\", \"Thrown\"], bonus \"Enhancement\": the reader needs one number",
+    "feat \"Adept of Forms\" effect \"Doublestrike\", AType \"Stacks\", Amount [3 6 9 12], targets [], bonus \
+     \"Feat\": the reader needs one number",
+    fixture::ATTACK_AMOUNT,
+    "feat \"Power Attack\" effect \"WeaponAttackBonusCriticalClass\", AType \"Simple\", Amount [-5], targets \
+     [\"Melee\"], bonus \"Feat\": the effect type is unknown",
+    "feat \"Power Attack\" effect \"WeaponDamageBonusCriticalClass\", AType \"Simple\", Amount [5], targets \
+     [\"One Handed\"], bonus \"Feat\": the effect type is unknown",
+    "feat \"Power Attack\" effect \"WeaponDamageBonusCriticalClass\", AType \"Simple\", Amount [10], targets \
+     [\"Two Handed\"], bonus \"Feat\": the effect type is unknown",
+    "feat \"Toughness\" effect \"Hitpoints\", AType \"TotalLevel\", Amount [3 4 5 6 7 8 9 10 11 12 13 14 15 \
+     16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42], targets [], bonus \
+     \"Feat\": the reader needs one number",
+    "feat \"Follower of Aureon\" effect \"Weapon_Attack\", AType \"Simple\", Amount [1], targets \
+     [\"Quarterstaff\"], bonus \"Feat\": the targets do not resolve to a stat",
+    "feat \"Follower of the Sovereign Host\" effect \"Weapon_Attack\", AType \"Simple\", Amount [1], targets \
+     [\"Longsword\"], bonus \"Feat\": the targets do not resolve to a stat",
+    "feat \"Agents of Argonnessen Favor Rewards\" effect \"Hitpoints\", AType \"Stacks\", Amount [0 10 10], \
+     targets [], bonus \"Feat\": the reader needs one number",
+    "feat \"Agents of Argonnessen Favor Rewards\" effect \"SaveBonus\", AType \"Stacks\", Amount [0 0 2], \
+     targets [\"All\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Past Life: Dwarf\" effect \"SkillBonus\", AType \"Stacks\", Amount [1 1 1], targets \
+     [\"Balance\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Past Life: Dwarf\" effect \"AbilityBonus\", AType \"Stacks\", Amount [0 1 1], targets \
+     [\"Constitution\"], bonus \"Feat\": the reader needs one number",
+    "feat \"Past Life: Dwarf\" effect \"RAPBonus\", AType \"Stacks\", Amount [0 0 1], targets [], bonus \
+     \"Feat\": the reader needs one number",
+];
+
+fn assert_cli_amounts(report: &str, expected: &[&str]) {
+    let lines = report
+        .lines()
+        .filter_map(|line| line.strip_prefix("crates/ddo-etl/data/effect_map.toml: UNMAPPED AMOUNT "))
+        .collect::<Vec<_>>();
+    assert_eq!(lines, expected);
 }
 
 fn priced_socket_set_import() -> (tempfile::TempDir, DdobuilderImportOptions) {
@@ -1918,7 +2006,7 @@ fn rune_arm_extra_uses_the_level_kept_when_upstream_blanks_it() {
     write_rune_arm(&world.options.previous_dir, Some(10), true);
     write_rune_arm(&world.options.source_dir, None, true);
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     assert!(report.to_string().contains("BLANKED UPSTREAM, OURS KEPT"), "{report}");
     assert_rune_arm_sockets(&world, 10, false);
 }
@@ -1936,7 +2024,7 @@ fn rune_arm_extra_uses_the_corrected_level_when_upstream_adds_the_slot() {
         write_rune_arm(&world.options.previous_dir, Some(upstream), false);
         write_rune_arm(&world.options.source_dir, Some(upstream), true);
         let report = import_ddobuilder(&world.options).unwrap();
-        assert!(!report.needs_settlement(), "{report}");
+        fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
         assert_rune_arm_sockets(&world, corrected, has_extra);
     }
 }
@@ -1952,7 +2040,7 @@ fn rune_arm_extra_follows_both_level_crossings_and_unchanged_xml_writes_nothing(
         write_rune_arm(&world.options.source_dir, Some(level), true);
         world.options.sha = Some(sha.into());
         let report = import_ddobuilder(&world.options).unwrap();
-        assert!(!report.needs_settlement(), "{report}");
+        fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
         if world.options.previous_sha == world.options.sha {
             assert_eq!((report.files.written, report.files.removed), (0, 0), "{report}");
         }
@@ -1967,7 +2055,7 @@ fn rune_arm_extra_stays_when_a_level_conflict_keeps_our_higher_level() {
     let mut world = socket_link_import();
     write_rune_arm(&world.options.source_dir, Some(11), true);
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     copy_tree(&world.options.source_dir, &world.options.previous_dir);
     world.options.previous_sha = world.options.sha.clone();
     world.options.sha = Some("fixture-later".into());
@@ -1991,7 +2079,7 @@ fn rune_arm_extra_leaves_choices_and_recipe_links_on_a_retained_socket_array() {
         .replacen("<ItemAugment>", "<ItemAugment><Type>Cannith Rune Arm Extra</Type></ItemAugment><ItemAugment>", 1);
     std::fs::write(&item, &xml).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     copy_tree(&world.options.source_dir, &world.options.previous_dir);
     world.options.previous_sha = world.options.sha.clone();
     world.options.sha = Some("fixture-later".into());
@@ -2086,7 +2174,7 @@ fn socket_links_stay_out_of_both_xml_builds_and_survive_import() {
         }
     }
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     let rebuilt = world.database();
     assert_eq!(socket_link_rows(&rebuilt), before);
     let reason = rebuilt.query_row("SELECT choices.name,choice.name,reason.no_recipe_reason FROM items item JOIN item_augment_slots socket ON socket.item_id=item.id JOIN socket_option_sets choices ON choices.id=socket.option_set_id JOIN item_option_no_recipe_reasons reason ON reason.item_id=socket.item_id AND reason.sort_order=socket.sort_order JOIN socket_options choice ON choice.id=reason.option_id WHERE item.name='Fixture Wiki Upgrade Ring' AND item.provenance='wiki'",[],|row| Ok((row.get::<_,String>(0)?,row.get::<_,String>(1)?,row.get::<_,String>(2)?))).unwrap();
@@ -2152,7 +2240,7 @@ fn socket_link_import_with_almost_there(option: Option<&str>) -> ImportWorld {
     xml.insert_str(closing_item, &format!("<ItemAugment><Type>Almost There</Type>{choice}</ItemAugment>"));
     std::fs::write(item, xml).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     copy_tree(&world.options.source_dir, &world.options.previous_dir);
     world.options.previous_sha = world.options.sha.clone();
     world.options.sha = Some("fixture-later".into());
@@ -2171,9 +2259,10 @@ fn socket_link_import_keeps_every_table_and_a_second_run_writes_nothing() {
     assert!(xml.contains("<MinLevel>4</MinLevel>"));
     std::fs::write(item, xml.replace("<MinLevel>4</MinLevel>", "<MinLevel>5</MinLevel>")).unwrap();
     let output = cli(&world).output().unwrap();
+    assert_cli_amounts(&String::from_utf8_lossy(&output.stdout), FIXTURE_AMOUNTS);
     assert_eq!(
         output.status.code(),
-        Some(0),
+        Some(2),
         "{}\n{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
@@ -2194,7 +2283,7 @@ fn socket_link_import_keeps_every_table_and_a_second_run_writes_nothing() {
         sha: world.options.sha.clone(),
     })
     .unwrap();
-    assert!(!again.needs_settlement(), "{again}");
+    fixture::assert_amount_settlements(&again, FIXTURE_AMOUNTS);
     assert_eq!((again.files.written, again.files.removed), (0, 0), "{again}");
     assert_eq!(socket_link_rows(&world.database()), before);
 }
@@ -2369,7 +2458,7 @@ fn his_unchanged_eclipse_keeps_our_own_choices_and_their_recipes() {
         .unwrap();
     }
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     let choices = |db: &Connection| {
         db.prepare(
             "SELECT slot.label,choices.name,choice.name FROM items item
@@ -2444,7 +2533,7 @@ fn his_unchanged_eclipse_keeps_our_own_choices_and_their_recipes() {
     let xml = std::fs::read_to_string(&trinket).unwrap();
     std::fs::write(&trinket, xml.replace("<MinLevel>4</MinLevel>", "<MinLevel>5</MinLevel>")).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     let rebuilt = world.database();
     assert_eq!(choices(&rebuilt), our_choices);
     assert_eq!(socket_link_rows(&rebuilt), our_links);
@@ -2465,9 +2554,10 @@ fn socket_link_import_reorders_two_sockets_without_losing_their_reasons() {
     xml.insert_str(first, &socket);
     std::fs::write(ring, xml).unwrap();
     let output = cli(&world).output().unwrap();
+    assert_cli_amounts(&String::from_utf8_lossy(&output.stdout), FIXTURE_AMOUNTS);
     assert_eq!(
         output.status.code(),
-        Some(0),
+        Some(2),
         "{}\n{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
@@ -2590,7 +2680,7 @@ fn a_linked_item_and_its_set_survive_upstream_removal() {
         })
         .unwrap();
         assert!(!again.has_conflicts(), "{again}");
-        assert!(!again.needs_settlement(), "{again}");
+        fixture::assert_amount_settlements(&again, FIXTURE_AMOUNTS);
         assert_eq!((again.files.written, again.files.removed), (0, 0), "{again}");
         assert!(!again.entries.iter().any(|entry| entry.category == "SKIPPED WIKI FACT"), "{again}");
     }
@@ -2647,7 +2737,7 @@ fn a_correction_on_a_row_only_his_new_files_have_survives_the_import_that_adds_i
         "<OptionalBuff><Name>Improved Song</Name><Description>Grants +2.</Description></OptionalBuff></SelfAndPartyBuffs>",
     );
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.has_conflicts() && !report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     let (description, upstream): (String, String) = world
         .database()
         .query_row(
@@ -2674,7 +2764,7 @@ fn an_import_keeps_a_pack_only_our_corrections_name_and_writes_nothing() {
     let mut world = cannith_challenges_moved_into_our_pack();
     world.options.sha = world.options.previous_sha.clone();
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.has_conflicts() && !report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     assert_eq!((report.files.written, report.files.removed), (0, 0), "{report}");
     let challenge_count: i64 = world
         .database()
@@ -2895,7 +2985,7 @@ fn import_reports_unmapped_damage_targets_without_losing_existing_targets() {
 }
 
 #[test]
-fn import_reports_mapping_audits_without_changing_success_status() {
+fn import_reports_mapping_audits_beside_the_refused_feat_amount() {
     let world = ImportWorld::new(Corrections::default());
     let path = input_file(&world.options.source_dir, "ItemBuffs.xml");
     let definitions = std::fs::read_to_string(&path).unwrap();
@@ -2907,7 +2997,8 @@ fn import_reports_mapping_audits_without_changing_success_status() {
     std::fs::write(items.join("Probe.item"), "<Items><Item><Name>Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>A mapping audit fixture.</Description><Buff><Type>ProbeFamily</Type></Buff></Item></Items>").unwrap();
     let output = cli(&world).output().unwrap();
     let report = String::from_utf8(output.stdout).unwrap();
-    assert!(output.status.success(), "{report}\n{}", String::from_utf8_lossy(&output.stderr));
+    assert_eq!(output.status.code(), Some(2), "{report}\n{}", String::from_utf8_lossy(&output.stderr));
+    assert_cli_amounts(&report, &[fixture::ATTACK_AMOUNT]);
     assert!(report.contains("crates/ddo-etl/data/effect_map.toml: UNCLASSIFIED BUFF TYPE"), "{report}");
     assert!(report.contains("UnclassifiedProbe: 1 family; 1 item; ProbeFamily"), "{report}");
     assert!(report.contains("ProbeFamily: 2 source targets, 0 mapped stats"), "{report}");
@@ -3497,7 +3588,7 @@ fn a_removed_upstream_item_stays_split_into_wiki_items_in_both_xml_builds() {
         sha: Some(version.upstream_sha),
     })
     .unwrap();
-    assert!(!report.has_conflicts() && !report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, FIXTURE_AMOUNTS);
     assert_eq!(tree::data_file_bytes(&root).unwrap(), expected_files);
 }
 
@@ -6388,6 +6479,118 @@ fn cli(world: &ImportWorld) -> std::process::Command {
 }
 
 #[test]
+fn import_names_every_refused_amount_once_after_writing_the_new_files() {
+    use ddo_etl::AmountRefusal::{self, *};
+    let world = ImportWorld::with_sources(
+        fixture::groupings(),
+        Corrections::default(),
+        WikiOverrides::default(),
+        fixture::write_spyglass_options,
+    );
+    let insert = |file: &str, before: &str, rows: &str| {
+        let path = input_file(&world.options.source_dir, file);
+        let original = std::fs::read_to_string(&path).unwrap();
+        assert!(original.contains(before));
+        std::fs::write(path, original.replacen(before, &format!("{rows}{before}"), 1)).unwrap();
+    };
+    insert(
+        "Feats.xml",
+        "</Feats>",
+        r#"
+        <Feat><Name>Multitude of Missiles</Name><Description>Multitude of Missiles</Description><Group>Standard</Group><Acquire>Train</Acquire>
+        <Effect><Type>RangedPower</Type><AType>BAB</AType><Amount size="1">2</Amount></Effect></Feat>"#,
+    );
+    insert(
+        "Augments/Sapphire.Augments.xml",
+        "</Augments>",
+        r#"
+        <Augment><Name>Sapphire of Heroism</Name><Description>Sapphire of Heroism</Description><Type>Blue</Type>
+          <Effect><Type>SaveBonus</Type><Type>SkillBonus</Type><Bonus>Morale</Bonus>
+            <AType>Simple</AType><Amount size="1">2</Amount><Item>All</Item></Effect>
+          <Effect><Type>SpellCriticalDamage</Type><AType>Simple</AType>
+            <Amount size="1">0.25</Amount><Item>Acid</Item></Effect>
+          <Effect><Type>MetamagicCostEmpower</Type><AType>Stacks</AType><Amount size="1">-4</Amount></Effect>
+          <Effect><Type>SpellPower</Type><AType>SliderValue</AType><Amount size="1">8</Amount><Item>All</Item></Effect>
+          <Effect><Type>SpellPower</Type><AType>Stacks</AType><Amount size="1">90</Amount><Item>Fire</Item></Effect>
+          <Effect><Type>Unknown</Type><AType>Stacks</AType><Amount size="2">0 0</Amount></Effect>
+          <Effect><Type>Unknown</Type></Effect>
+        </Augment>"#,
+    );
+    insert(
+        "SetBonuses.xml",
+        "</SetBonuses>",
+        r#"
+        <SetBonus><Type>Ethereal</Type><Buff><EquippedCount>3</EquippedCount>
+          <Effect><Type>Incorporeality</Type><AType>SetBonusCount</AType>
+            <Amount size="3">0 0 5</Amount></Effect></Buff></SetBonus>"#,
+    );
+    let spyglass = "Items/SpyglassOptions.item";
+    insert(
+        spyglass,
+        "</ItemAugment>",
+        r#"
+        <Augment><Name>Enhanced Ki + 1</Name><Description>Enhanced Ki + 1</Description>
+          <Effect><Type>KiHit</Type><Amount size="1">1</Amount><Item>All</Item></Effect>
+        </Augment>
+        <Augment><Name>Seeker +8</Name><Description>Seeker +8</Description>
+          <Effect><Type>Unknown</Type><AType>Simple</AType><Amount size="1">8</Amount></Effect>
+        </Augment>
+        <Augment><Name>Necromancy Focus +2, Kinetic Lore V</Name>
+          <Description>Necromancy Focus +2, Kinetic Lore V</Description>
+          <Effect><Type>SpellLore</Type><AType>Simple</AType><Amount size="1">15</Amount>
+            <Item>Negative</Item><Item>poison</Item></Effect>
+        </Augment>"#,
+    );
+    insert(
+        spyglass,
+        "<ItemAugment>",
+        r#"
+        <Effect><Type>Weapon_Attack</Type><Type>DR</Type><AType>Stacks</AType>
+          <Amount size="4">0 0 2 2</Amount></Effect>"#,
+    );
+    insert(spyglass, "</Buff>", "<Value2>15</Value2>");
+    insert(spyglass, "<Type>TrueSeeing</Type>", "<Value1>7</Value1>");
+    let output = cli(&world).output().unwrap();
+    let report = String::from_utf8(output.stdout).unwrap();
+    let lines = report.lines().filter(|line| line.contains("UNMAPPED AMOUNT")).collect::<Vec<_>>();
+    assert_eq!(output.status.code(), Some(2), "{} {lines:#?}", String::from_utf8_lossy(&output.stderr));
+    let sha: String =
+        world.database().query_row("SELECT upstream_sha FROM dataset_version", [], |row| row.get(0)).unwrap();
+    assert_eq!(sha, NEW_SHA);
+    let augment = "augment \"Sapphire of Heroism\"";
+    let item = "item \"Epic Treasure Hunter's Spyglass (legacy) (level 20)\"";
+    let option = "crafting choice \"upgrade-tier-2-epic-treasure-hunters-spyglass-legacy-level-20\"";
+    let expected = [
+        (Fraction, "feat \"Attack\"", "DamageAbilityMultiplierOffhand", "Simple", "0.5"),
+        (UnsupportedType, "feat \"Multitude of Missiles\"", "RangedPower", "BAB", "2"),
+        (UnmappedTarget, augment, "SkillBonus", "Morale", "All"),
+        (Fraction, augment, "SpellCriticalDamage", "0.25", "Acid"),
+        (UnsupportedType, augment, "MetamagicCostEmpower", "Stacks", "-4"),
+        (UnsupportedType, augment, "SpellPower", "SliderValue", "8"),
+        (UnsupportedType, augment, "SpellPower", "90", "Fire"),
+        (NumberList, "set tier \"Ethereal\" at 3 pieces", "Incorporeality", "SetBonusCount", "0 0 5"),
+        (MissingType, option, "Enhanced Ki + 1", "KiHit", "All"),
+        (UnknownEffect, option, "Seeker +8", "Unknown", "Simple"),
+        (UnmappedTarget, option, "Necromancy Focus +2, Kinetic Lore V", "Negative", "poison"),
+        (NoLine, item, "Weapon_Attack", "Stacks", "0 0 2 2"),
+        (BuffValue, item, "SkillBonus", "Value2", "15"),
+        (BuffValue, item, "TrueSeeing", "Value1", "7"),
+    ];
+    for cause in AmountRefusal::ALL {
+        assert!(expected.iter().any(|row| row.0 == *cause), "no planted row for {cause:?}");
+    }
+    assert_eq!(lines.len(), expected.len(), "{lines:#?}");
+    for (cause, owner, kind, first, second) in expected {
+        let fields = [cause.reason(), owner, kind, first, second];
+        assert_eq!(
+            lines.iter().filter(|line| fields.iter().all(|field| line.contains(field))).count(),
+            1,
+            "{fields:?} in {lines:#?}"
+        );
+    }
+}
+
+#[test]
 fn import_cli_exits_two_on_a_conflict_and_records_the_new_commit() {
     let world = ImportWorld::new(Corrections::default());
     world.edit("UPDATE enhancements SET cost_per_rank = '[3]' WHERE internal_name = 'SDDefenseBoost'");
@@ -6723,7 +6926,7 @@ fn an_import_reports_each_wiki_only_item_his_row_replaces() {
         write_his_trinket(&world.options.source_dir, name);
     }
     let report = import_ddobuilder(&world.options).unwrap();
-    assert!(!report.needs_settlement(), "{report}");
+    fixture::assert_amount_settlements(&report, &[fixture::ATTACK_AMOUNT]);
     let replaced = report
         .entries
         .iter()

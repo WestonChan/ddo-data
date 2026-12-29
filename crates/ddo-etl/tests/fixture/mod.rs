@@ -77,6 +77,27 @@ pub(crate) fn xml_source() -> tempfile::TempDir {
     scratch
 }
 
+pub(crate) const ATTACK_AMOUNT: &str =
+    "feat \"Attack\" effect \"DamageAbilityMultiplierOffhand\", AType \"Simple\", Amount [0.5], targets [], \
+     bonus \"Base\": the amount is not a whole number";
+
+pub(crate) fn assert_amount_settlements(
+    report: &ddo_etl::import_ddobuilder::DdobuilderImportReport,
+    expected: &[&str],
+) {
+    assert!(!report.has_conflicts() && report.needs_settlement(), "{report}");
+    let actual = report
+        .entries
+        .iter()
+        .filter(|entry| entry.needs_settlement())
+        .map(|entry| {
+            assert_eq!(entry.category, "UNMAPPED AMOUNT", "{entry:?}");
+            entry.detail.as_str()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(actual, expected);
+}
+
 pub(crate) fn bonus_correction_twins(case: &str, diverges: bool) -> (String, CorrectionSet) {
     let mut first =
         include_str!("../fixtures/effect-groups/WoefulShadow.Augments.xml").replace("    <Icon>Lamordia</Icon>\n", "");

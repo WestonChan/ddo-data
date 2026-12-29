@@ -76,6 +76,7 @@ pub struct NormalizedUpstreamDatabase {
     pub db: Connection,
     pub line_splits: Vec<crate::build::DerivedEffectSplit>,
     pub held_back_effects: Vec<crate::build::DerivedEffectSplit>,
+    amounts: Vec<crate::build::AmountRecord>,
     matched_set_tier_prose: BTreeSet<crate::build::SetTierProseMatch>,
     filled: Vec<FilledCell>,
     first_stale: Vec<crate::build::StaleCorrection>,
@@ -116,6 +117,7 @@ fn normalized_database_with_corrections(
         db,
         line_splits: upstream.line_splits,
         held_back_effects: upstream.held_back_effects,
+        amounts: upstream.amounts,
         matched_set_tier_prose: upstream.matched_set_tier_prose,
         filled,
         first_stale: upstream.first_stale,
@@ -222,6 +224,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     let blanked_upstream = blanks::blanked_upstream(&previous.db, &previous.filled, &new.filled)?;
     let mut mapping_audits = audit::entries(&options.source_dir)?;
     mapping_audits.extend(audit::conflicting_buff_definitions(&options.previous_dir, &options.source_dir)?);
+    mapping_audits.extend(audit::unmapped_amounts(new.amounts));
     mapping_audits.extend(audit::unmapped_damage_targets(&new.db)?);
     mapping_audits.extend(audit::effect_homes(&ours, &new.db)?);
     mapping_audits
