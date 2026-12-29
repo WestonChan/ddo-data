@@ -231,30 +231,96 @@ impl std::fmt::Debug for BuffType {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Buff {
-    #[serde(rename = "Type")]
     pub kind: BuffType,
-    #[serde(rename = "Item")]
     pub target: Option<String>,
-    #[serde(rename = "Item2")]
     pub second_target: Option<String>,
-    #[serde(rename = "Value1")]
-    pub value: Option<i64>,
-    #[serde(rename = "Value2")]
-    pub second_value: Option<i64>,
-    #[serde(rename = "BonusType")]
+    pub values: Vec<(String, String)>,
     pub bonus_type: Option<String>,
-    #[serde(rename = "Description1")]
     pub description: Option<String>,
+    pub effects: Vec<Effect>,
+    pub has_requirements: bool,
+}
+
+impl Buff {
+    pub fn value(&self, slot: usize) -> Option<i64> {
+        let slot = slot.to_string();
+        let (_, text) = self.values.iter().rev().find(|(index, _)| *index == slot)?;
+        text.trim().parse().ok()
+    }
+}
+
+impl<'de> Deserialize<'de> for Buff {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct BuffVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for BuffVisitor {
+            type Value = Buff;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
+                formatter.write_str("an item buff")
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(self, mut elements: A) -> Result<Buff, A::Error> {
+                let mut kind = None;
+                let mut target = None;
+                let mut second_target = None;
+                let mut values = Vec::new();
+                let mut bonus_type = None;
+                let mut description = None;
+                let mut effects = Vec::new();
+                let mut has_requirements = false;
+                while let Some(name) = elements.next_key::<String>()? {
+                    match name.as_str() {
+                        "Type" => kind = Some(elements.next_value()?),
+                        "Item" => target = Some(elements.next_value()?),
+                        "Item2" => second_target = Some(elements.next_value()?),
+                        "BonusType" => bonus_type = Some(elements.next_value()?),
+                        "Description1" => description = Some(elements.next_value()?),
+                        "Effect" => effects.push(elements.next_value()?),
+                        "Requirements" => {
+                            elements.next_value::<IgnoredAny>()?;
+                            has_requirements = true;
+                        }
+                        _ => {
+                            if let Some(index) = name.strip_prefix("Value").filter(|suffix| {
+                                !suffix.is_empty() && suffix.bytes().all(|digit| digit.is_ascii_digit())
+                            }) {
+                                values.push((index.to_owned(), elements.next_value()?));
+                            } else {
+                                elements.next_value::<IgnoredAny>()?;
+                            }
+                        }
+                    }
+                }
+                Ok(Buff {
+                    kind: kind.ok_or_else(|| serde::de::Error::missing_field("Type"))?,
+                    target,
+                    second_target,
+                    values,
+                    bonus_type,
+                    description,
+                    effects,
+                    has_requirements,
+                })
+            }
+        }
+        deserializer.deserialize_map(BuffVisitor)
+    }
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ItemAugmentSlot {
     #[serde(rename = "Type")]
     pub kind: String,
     #[serde(rename = "Augment", default)]
     pub options: Vec<AugmentSlotOption>,
+    #[serde(rename = "SelectedAugment")]
+    _selected_augment: Option<IgnoredAny>,
+    #[serde(rename = "SelectedLevelIndex")]
+    _selected_level_index: Option<IgnoredAny>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]

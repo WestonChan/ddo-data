@@ -737,7 +737,7 @@ impl<'a> TableWriter<'a> {
                     trimmed_non_empty(effect.bonus.as_deref()),
                     bonus_type_id,
                     trimmed_non_empty(effect.amount_type.as_deref()),
-                    json_number_array(&effect.amounts),
+                    json_number_array(effect.amounts.last_numbers()),
                     json_string_array(&effect.targets),
                     trimmed_non_empty(effect.value.as_deref()),
                     dice.and_then(|d| json_number_array(&d.counts)),

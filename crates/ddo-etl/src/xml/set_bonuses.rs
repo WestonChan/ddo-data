@@ -44,6 +44,7 @@ enum SetBonusFileChild {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct SetBonus {
     #[serde(rename = "Type")]
     pub name: String,
@@ -58,6 +59,7 @@ pub struct SetBonus {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct SetBonusTier {
     #[serde(rename = "EquippedCount")]
     pub equipped_count: i64,
@@ -68,6 +70,7 @@ pub struct SetBonusTier {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Filigree {
     #[serde(rename = "Name")]
     pub name: String,

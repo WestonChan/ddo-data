@@ -99,7 +99,8 @@ fn exception_owners(db: &Connection, exceptions: &[DeferredAugmentSplit]) -> Res
             types,
             bonus: row.get(3)?,
             amount_type: row.get(4)?,
-            amounts: serde_json::from_str(row.get::<_, Option<String>>(5)?.as_deref().unwrap_or("[]"))?,
+            amounts: serde_json::from_str::<Vec<f64>>(row.get::<_, Option<String>>(5)?.as_deref().unwrap_or("[]"))?
+                .into(),
             targets: serde_json::from_str(row.get::<_, Option<String>>(6)?.as_deref().unwrap_or("[]"))?,
             damage: row.get(7)?,
             ..Default::default()

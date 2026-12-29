@@ -134,7 +134,12 @@ fn attack_bonus_effect(bonus_name: String, amounts: Vec<f64>) -> Effect {
         1 => "Simple",
         _ => "Stacks",
     };
-    Effect { types: vec![bonus_name], amount_type: Some(amount_type.into()), amounts, ..Effect::default() }
+    Effect {
+        types: vec![bonus_name],
+        amount_type: Some(amount_type.into()),
+        amounts: amounts.into(),
+        ..Effect::default()
+    }
 }
 
 impl<'de> Deserialize<'de> for AttackBonuses {

@@ -588,7 +588,7 @@ impl EffectMap {
         let target = Effect {
             types: vec![effect_type.to_string()],
             amount_type: Some("Simple".to_string()),
-            amounts: vec![1.0],
+            amounts: vec![1.0].into(),
             targets: vec![damage.to_string()],
             ..Effect::default()
         };

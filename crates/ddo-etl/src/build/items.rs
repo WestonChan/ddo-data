@@ -298,7 +298,7 @@ impl<'a> TableWriter<'a> {
                             alias: None,
                             effect_id: group_id,
                             bonus_type: first_type,
-                            value: buff.value,
+                            value: buff.value(1),
                             value2: None,
                             is_split_line: false,
                         });

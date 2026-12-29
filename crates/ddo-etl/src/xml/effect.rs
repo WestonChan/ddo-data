@@ -14,7 +14,7 @@ pub struct Effect {
     pub types: Vec<String>,
     pub bonus: Option<String>,
     pub amount_type: Option<String>,
-    pub amounts: Vec<f64>,
+    pub amounts: EffectAmounts,
     pub targets: Vec<String>,
     pub value: Option<String>,
     pub dice: Option<EffectDice>,
@@ -30,6 +30,35 @@ pub struct Effect {
     pub updates_automatic_effects: bool,
     pub requirements: Option<Requirements>,
     pub has_single_requirement: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct EffectAmounts {
+    elements: Vec<String>,
+    last_numbers: Vec<f64>,
+}
+
+impl EffectAmounts {
+    fn append(&mut self, element: NumberList) -> Result<(), String> {
+        self.last_numbers = element.numbers()?;
+        self.elements.push(element.text);
+        Ok(())
+    }
+
+    pub fn texts(&self) -> impl DoubleEndedIterator<Item = &str> {
+        self.elements.iter().map(String::as_str)
+    }
+
+    pub fn last_numbers(&self) -> &[f64] {
+        &self.last_numbers
+    }
+}
+
+impl From<Vec<f64>> for EffectAmounts {
+    fn from(numbers: Vec<f64>) -> Self {
+        let text = numbers.iter().map(f64::to_string).collect::<Vec<_>>().join(" ");
+        Self { elements: vec![text], last_numbers: numbers }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -98,7 +127,7 @@ impl<'de> Deserialize<'de> for Effect {
                 EffectChild::Type(v) => effect.types.push(trimmed(v)),
                 EffectChild::Bonus(v) => effect.bonus = Some(trimmed(v)),
                 EffectChild::AType(v) => effect.amount_type = Some(trimmed(v)),
-                EffectChild::Amount(v) => effect.amounts = v.numbers().map_err(D::Error::custom)?,
+                EffectChild::Amount(v) => effect.amounts.append(v).map_err(D::Error::custom)?,
                 EffectChild::Item(v) => effect.targets.push(trimmed(v)),
                 EffectChild::Value(v) => effect.value = Some(trimmed(v)),
                 EffectChild::Dice(raw_dice) => {
@@ -141,10 +170,13 @@ impl<'de> Deserialize<'de> for Effect {
 
 impl Effect {
     pub fn simple_integer_amount(&self) -> Option<i64> {
-        if self.amount_type.as_deref() != Some("Simple") || self.types.len() != 1 || self.amounts.len() != 1 {
+        if self.amount_type.as_deref() != Some("Simple")
+            || self.types.len() != 1
+            || self.amounts.last_numbers().len() != 1
+        {
             return None;
         }
-        let amount = self.amounts[0];
+        let amount = self.amounts.last_numbers()[0];
         (amount.fract() == 0.0).then_some(amount as i64)
     }
 
