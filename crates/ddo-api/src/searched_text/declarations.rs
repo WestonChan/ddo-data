@@ -153,26 +153,27 @@ const MODIFIER: Fields = &[
 
 const REFERENCE: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Details))];
 const SOUGHT_REFERENCE: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Sought))];
-const GIVEN_SET: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Gives))];
+const GIVEN_REFERENCE: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Gives))];
 
-const LINE_BONUS: Fields = &[
-    (&["stat"], Text(Gives)),
-    (&["bonus_type"], BonusType(Gives)),
-    (&["group"], Children(GIVEN_SET)),
-    (&["stat_category"], Omit(AboutAnotherThing)),
-    (&["amount_source", "value", "scale"], Omit(CalculatorForm)),
-];
+const fn line_bonus(stat: Rule) -> [Entry; 5] {
+    [
+        (&["stat"], stat),
+        (&["bonus_type"], BonusType(Gives)),
+        (&["group"], Children(GIVEN_REFERENCE)),
+        (&["stat_category"], Omit(AboutAnotherThing)),
+        (&["amount_source", "value", "scale"], Omit(CalculatorForm)),
+    ]
+}
 
 const EFFECT: Fields = &[
-    (&["effect_id"], EffectNames),
-    (&["effect_slug"], Omit(Address)),
+    (&["effect"], Children(&[(&["id"], EffectNames), (&["name"], Omit(Repeats)), (&["slug"], Omit(Address))])),
     (&["name", "verbose_name"], Text(Gives)),
     (&["bonus_type"], BonusType(Gives)),
     (&["notes"], Children(NOTE)),
     (&["description"], Omit(AboutAnotherThing)),
     (&["value", "value2"], Omit(CalculatorForm)),
     (&["tier"], Children(&[(&["group", "rank"], Omit(AboutAnotherThing))])),
-    (&["bonuses"], Children(LINE_BONUS)),
+    (&["bonuses"], Children(&line_bonus(Children(GIVEN_REFERENCE)))),
     (
         &["damage"],
         Children(&[
@@ -351,7 +352,7 @@ const AUGMENT: Fields = &[
     (&["id", "slug", "icon"], Omit(Address)),
     (&["effects"], Enchantment(Gives, EFFECT)),
     (&["effect_description"], Text(Gives)),
-    (&["sets"], Children(GIVEN_SET)),
+    (&["sets"], Children(GIVEN_REFERENCE)),
     (&["slots"], Text(Sought)),
     (&["description", "family", "weapon_class"], Text(Details)),
     (&["min_level"], Figure),
@@ -423,7 +424,7 @@ const SOCKET_OPTION: Fields = &[
     (&["icon"], Omit(Address)),
     (&["description"], Text(Gives)),
     (&["effects"], Enchantment(Gives, EFFECT)),
-    (&["sets"], Children(GIVEN_SET)),
+    (&["sets"], Children(GIVEN_REFERENCE)),
     (&["min_level"], Figure),
     (&["modifiers"], Children(MODIFIER)),
     (&["grants_sockets"], Children(SOCKET)),
@@ -469,7 +470,7 @@ const CARRIER_LINE: [Entry; 3] = [
         &["amount_source", "bonus_type", "effect", "effect_id", "effect_slug", "scale", "value", "value2"],
         Omit(CountOnly),
     ),
-    (&["bonuses"], Children(LINE_BONUS)),
+    (&["bonuses"], Children(&line_bonus(Text(Gives)))),
     (&["line"], Children(EFFECT)),
 ];
 const fn carrier(extra: &'static [&'static str]) -> [Entry; 6] {
@@ -788,8 +789,9 @@ const FEAT: Fields = &[
     (
         &["bonuses"],
         Children(&[
-            (&["id", "slug"], Omit(Address)),
-            (&["name", "stat"], Text(Sought)),
+            (&["effect"], OmitChildren(AboutAnotherThing, REFERENCE)),
+            (&["name"], Text(Sought)),
+            (&["stat"], Children(SOUGHT_REFERENCE)),
             (&["bonus_type"], BonusType(Sought)),
             (&["notes"], Children(NOTE)),
             (&["value", "value2"], Figure),
@@ -853,7 +855,7 @@ const RACE: Fields = &[
     (&["is_construct"], Flag(Details, "construct")),
     (&["no_past_life"], Flag(Details, "no past life")),
     (&["build_points", "skill_points"], Figure),
-    (&["ability_modifiers"], Children(&[(&["stat"], Text(Details)), (&["modifier"], Figure)])),
+    (&["ability_modifiers"], Children(&[(&["stat"], Children(REFERENCE)), (&["modifier"], Figure)])),
     (&["feat_slots"], Children(&[(&["feat_type", "update_list"], Text(Details)), (&["level"], Figure)])),
     (&["feats"], Children(FEAT_MEMBER)),
     (&["granted_feats"], Children(&[(&["name"], Text(Members)), (&["id", "slug"], Omit(Address))])),

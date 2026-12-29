@@ -17,15 +17,22 @@
               "bonus_type": "Quality",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 1
             }
           ],
           "damage": [],
           "description": "Passive: +1 Quality bonus to Strength.",
-          "effect_id": 4051823190149989,
-          "effect_slug": "strength",
+          "effect": {
+            "id": 4051823190149989,
+            "name": "Strength",
+            "slug": "strength"
+          },
           "name": "Strength",
           "notes": [],
           "tier": null,
@@ -48,15 +55,22 @@
                   "bonus_type": "Quality",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 1
                 }
               ],
               "damage": [],
               "description": "Passive: +1 Quality bonus to Strength.",
-              "effect_id": 4051823190149989,
-              "effect_slug": "strength",
+              "effect": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "name": "Strength",
               "notes": [],
               "tier": null,
@@ -90,15 +104,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 15
             }
           ],
           "damage": [],
           "description": "Passive: +15 Enhancement bonus to Strength.",
-          "effect_id": 4051823190149989,
-          "effect_slug": "strength",
+          "effect": {
+            "id": 4051823190149989,
+            "name": "Strength",
+            "slug": "strength"
+          },
           "name": "Strength",
           "notes": [],
           "tier": null,
@@ -121,15 +142,22 @@
                   "bonus_type": "Enhancement",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 15
                 }
               ],
               "damage": [],
               "description": "Passive: +15 Enhancement bonus to Strength.",
-              "effect_id": 4051823190149989,
-              "effect_slug": "strength",
+              "effect": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "name": "Strength",
               "notes": [],
               "tier": null,
@@ -163,15 +191,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 15
             }
           ],
           "damage": [],
           "description": "Passive: +15 Enhancement bonus to Strength.",
-          "effect_id": 4051823190149989,
-          "effect_slug": "strength",
+          "effect": {
+            "id": 4051823190149989,
+            "name": "Strength",
+            "slug": "strength"
+          },
           "name": "Strength",
           "notes": [],
           "tier": null,
@@ -194,15 +229,22 @@
                   "bonus_type": "Enhancement",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 15
                 }
               ],
               "damage": [],
               "description": "Passive: +15 Enhancement bonus to Strength.",
-              "effect_id": 4051823190149989,
-              "effect_slug": "strength",
+              "effect": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "name": "Strength",
               "notes": [],
               "tier": null,
@@ -250,15 +292,22 @@
               "bonus_type": "Penalty",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": -1
             }
           ],
           "damage": [],
           "description": "Passive -1 Penalty to Strength. The minimum level required to equip this item is lower than normal due to this curse.",
-          "effect_id": 2325010283110527,
-          "effect_slug": "curse-of-weakness",
+          "effect": {
+            "id": 2325010283110527,
+            "name": "Curse of Weakness",
+            "slug": "curse-of-weakness"
+          },
           "name": "Curse of Weakness",
           "notes": [],
           "tier": null,
@@ -281,15 +330,22 @@
                   "bonus_type": "Penalty",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": -1
                 }
               ],
               "damage": [],
               "description": "Passive -1 Penalty to Strength. The minimum level required to equip this item is lower than normal due to this curse.",
-              "effect_id": 2325010283110527,
-              "effect_slug": "curse-of-weakness",
+              "effect": {
+                "id": 2325010283110527,
+                "name": "Curse of Weakness",
+                "slug": "curse-of-weakness"
+              },
               "name": "Curse of Weakness",
               "notes": [],
               "tier": null,
@@ -323,15 +379,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 3
             }
           ],
           "damage": [],
           "description": "Passive: +3 Enhancement bonus to Strength.",
-          "effect_id": 4051823190149989,
-          "effect_slug": "strength",
+          "effect": {
+            "id": 4051823190149989,
+            "name": "Strength",
+            "slug": "strength"
+          },
           "name": "Strength",
           "notes": [],
           "tier": null,
@@ -354,15 +417,22 @@
                   "bonus_type": "Enhancement",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 3
                 }
               ],
               "damage": [],
               "description": "Passive: +3 Enhancement bonus to Strength.",
-              "effect_id": 4051823190149989,
-              "effect_slug": "strength",
+              "effect": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "name": "Strength",
               "notes": [],
               "tier": null,
@@ -388,15 +458,22 @@
                   "bonus_type": "Insight",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 1
                 }
               ],
               "damage": [],
               "description": "Passive: +1 Insight bonus to Strength.",
-              "effect_id": 4051823190149989,
-              "effect_slug": "strength",
+              "effect": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "name": "Strength",
               "notes": [],
               "tier": null,
@@ -422,7 +499,11 @@
                   "bonus_type": "Size",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 2
                 },
@@ -431,15 +512,22 @@
                   "bonus_type": "Size",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Damage Bonus",
+                  "stat": {
+                    "id": 8809300976551443,
+                    "name": "Damage Bonus",
+                    "slug": "damage-bonus"
+                  },
                   "stat_category": "martial",
                   "value": 2
                 }
               ],
               "damage": [],
               "description": "You permanently benefit from the spell Ram's Might.",
-              "effect_id": 1398627491331761,
-              "effect_slug": "rams-might",
+              "effect": {
+                "id": 1398627491331761,
+                "name": "Ram's Might",
+                "slug": "rams-might"
+              },
               "name": "Ram's Might",
               "notes": [],
               "tier": null,
@@ -473,15 +561,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 1
             }
           ],
           "damage": [],
           "description": "Passive: +1 Enhancement bonus to Strength.",
-          "effect_id": 4051823190149989,
-          "effect_slug": "strength",
+          "effect": {
+            "id": 4051823190149989,
+            "name": "Strength",
+            "slug": "strength"
+          },
           "name": "Strength",
           "notes": [],
           "tier": null,
@@ -504,15 +599,22 @@
                   "bonus_type": "Enhancement",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 1
                 }
               ],
               "damage": [],
               "description": "Passive: +1 Enhancement bonus to Strength.",
-              "effect_id": 4051823190149989,
-              "effect_slug": "strength",
+              "effect": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "name": "Strength",
               "notes": [],
               "tier": null,
@@ -558,15 +660,22 @@
               "bonus_type": "Artifact",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 3
             }
           ],
           "damage": [],
           "description": "Passive: +3 Artifact bonus to Strength.",
-          "effect_id": 4051823190149989,
-          "effect_slug": "strength",
+          "effect": {
+            "id": 4051823190149989,
+            "name": "Strength",
+            "slug": "strength"
+          },
           "name": "Strength",
           "notes": [],
           "tier": null,
@@ -589,15 +698,22 @@
                   "bonus_type": "Artifact",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 3
                 }
               ],
               "damage": [],
               "description": "Passive: +3 Artifact bonus to Strength.",
-              "effect_id": 4051823190149989,
-              "effect_slug": "strength",
+              "effect": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "name": "Strength",
               "notes": [],
               "tier": null,
@@ -633,15 +749,22 @@
               "bonus_type": "Quality",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 1
             }
           ],
           "damage": [],
           "description": "Passive: +1 Quality bonus to Strength.",
-          "effect_id": 4051823190149989,
-          "effect_slug": "strength",
+          "effect": {
+            "id": 4051823190149989,
+            "name": "Strength",
+            "slug": "strength"
+          },
           "name": "Strength",
           "notes": [],
           "tier": null,
@@ -664,15 +787,22 @@
                   "bonus_type": "Quality",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 1
                 }
               ],
               "damage": [],
               "description": "Passive: +1 Quality bonus to Strength.",
-              "effect_id": 4051823190149989,
-              "effect_slug": "strength",
+              "effect": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "name": "Strength",
               "notes": [],
               "tier": null,
@@ -712,7 +842,11 @@
                 "slug": "all-ability-scores"
               },
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 1
             },
@@ -725,7 +859,11 @@
                 "slug": "all-ability-scores"
               },
               "scale": 1.0,
-              "stat": "Dexterity",
+              "stat": {
+                "id": 677531331256551,
+                "name": "Dexterity",
+                "slug": "dexterity"
+              },
               "stat_category": "ability",
               "value": 1
             },
@@ -738,15 +876,22 @@
                 "slug": "all-ability-scores"
               },
               "scale": 1.0,
-              "stat": "Constitution",
+              "stat": {
+                "id": 2244905796782339,
+                "name": "Constitution",
+                "slug": "constitution"
+              },
               "stat_category": "ability",
               "value": 1
             }
           ],
           "damage": [],
           "description": "+1 Artifact bonus to all Ability Scores",
-          "effect_id": 4181448760937974,
-          "effect_slug": "all-ability-scores",
+          "effect": {
+            "id": 4181448760937974,
+            "name": "All Ability Scores",
+            "slug": "all-ability-scores"
+          },
           "name": "All Ability Scores",
           "notes": [],
           "tier": null,
@@ -773,7 +918,11 @@
                     "slug": "all-ability-scores"
                   },
                   "scale": 1.0,
-                  "stat": "Strength",
+                  "stat": {
+                    "id": 4051823190149989,
+                    "name": "Strength",
+                    "slug": "strength"
+                  },
                   "stat_category": "ability",
                   "value": 1
                 },
@@ -786,7 +935,11 @@
                     "slug": "all-ability-scores"
                   },
                   "scale": 1.0,
-                  "stat": "Dexterity",
+                  "stat": {
+                    "id": 677531331256551,
+                    "name": "Dexterity",
+                    "slug": "dexterity"
+                  },
                   "stat_category": "ability",
                   "value": 1
                 },
@@ -799,15 +952,22 @@
                     "slug": "all-ability-scores"
                   },
                   "scale": 1.0,
-                  "stat": "Constitution",
+                  "stat": {
+                    "id": 2244905796782339,
+                    "name": "Constitution",
+                    "slug": "constitution"
+                  },
                   "stat_category": "ability",
                   "value": 1
                 }
               ],
               "damage": [],
               "description": "+1 Artifact bonus to all Ability Scores",
-              "effect_id": 4181448760937974,
-              "effect_slug": "all-ability-scores",
+              "effect": {
+                "id": 4181448760937974,
+                "name": "All Ability Scores",
+                "slug": "all-ability-scores"
+              },
               "name": "All Ability Scores",
               "notes": [],
               "tier": null,

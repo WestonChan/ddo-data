@@ -49,7 +49,11 @@
                     "slug": "nullification"
                   },
                   "scale": 1.0,
-                  "stat": "Negative Spell Power",
+                  "stat": {
+                    "id": 4290272727700632,
+                    "name": "Negative Spell Power",
+                    "slug": "negative-spell-power"
+                  },
                   "stat_category": "magical",
                   "value": 30
                 },
@@ -62,7 +66,11 @@
                     "slug": "nullification"
                   },
                   "scale": 1.0,
-                  "stat": "Poison Spell Power",
+                  "stat": {
+                    "id": 4804432756818641,
+                    "name": "Poison Spell Power",
+                    "slug": "poison-spell-power"
+                  },
                   "stat_category": "magical",
                   "value": 30
                 },
@@ -71,15 +79,22 @@
                   "bonus_type": "Artifact",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Force Spell Power",
+                  "stat": {
+                    "id": 6292633979121055,
+                    "name": "Force Spell Power",
+                    "slug": "force-spell-power"
+                  },
                   "stat_category": "magical",
                   "value": 30
                 }
               ],
               "damage": [],
               "description": "Passive: +30 Artifact bonus to Negative, Force and Poison Spell Power.",
-              "effect_id": 8770582982041943,
-              "effect_slug": "power-of-the-moonlit-haunt",
+              "effect": {
+                "id": 8770582982041943,
+                "name": "Power of the Moonlit Haunt",
+                "slug": "power-of-the-moonlit-haunt"
+              },
               "name": "Power of the Moonlit Haunt",
               "notes": [],
               "tier": null,
@@ -99,7 +114,11 @@
                     "slug": "void-lore"
                   },
                   "scale": 1.0,
-                  "stat": "Negative Spell Lore",
+                  "stat": {
+                    "id": 3001104208421342,
+                    "name": "Negative Spell Lore",
+                    "slug": "negative-spell-lore"
+                  },
                   "stat_category": "magical",
                   "value": 6
                 },
@@ -112,7 +131,11 @@
                     "slug": "void-lore"
                   },
                   "scale": 1.0,
-                  "stat": "Poison Spell Lore",
+                  "stat": {
+                    "id": 3749101692791049,
+                    "name": "Poison Spell Lore",
+                    "slug": "poison-spell-lore"
+                  },
                   "stat_category": "magical",
                   "value": 6
                 },
@@ -121,15 +144,22 @@
                   "bonus_type": "Artifact",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Force Spell Lore",
+                  "stat": {
+                    "id": 4191814839355775,
+                    "name": "Force Spell Lore",
+                    "slug": "force-spell-lore"
+                  },
                   "stat_category": "magical",
                   "value": 6
                 }
               ],
               "damage": [],
               "description": "Passive: Your Negative, Force, and Poison spells gain a 6% Artifact bonus to their chance to critical hit.",
-              "effect_id": 1497133609359984,
-              "effect_slug": "moonlit-haunt-lore",
+              "effect": {
+                "id": 1497133609359984,
+                "name": "Moonlit Haunt Lore",
+                "slug": "moonlit-haunt-lore"
+              },
               "name": "Moonlit Haunt Lore",
               "notes": [],
               "tier": null,
@@ -145,15 +175,22 @@
                   "bonus_type": "Artifact",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Intelligence",
+                  "stat": {
+                    "id": 1967431698857335,
+                    "name": "Intelligence",
+                    "slug": "intelligence"
+                  },
                   "stat_category": "ability",
                   "value": 3
                 }
               ],
               "damage": [],
               "description": "Passive: +3 Artifact bonus to Intelligence.",
-              "effect_id": 1967431698857335,
-              "effect_slug": "intelligence",
+              "effect": {
+                "id": 1967431698857335,
+                "name": "Intelligence",
+                "slug": "intelligence"
+              },
               "name": "Intelligence",
               "notes": [],
               "tier": null,
@@ -306,7 +343,11 @@
                     "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-power"
                   },
                   "scale": 1.0,
-                  "stat": "Acid Spell Power",
+                  "stat": {
+                    "id": 1758753613762322,
+                    "name": "Acid Spell Power",
+                    "slug": "acid-spell-power"
+                  },
                   "stat_category": "magical",
                   "value": 30
                 },
@@ -319,7 +360,11 @@
                     "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-power"
                   },
                   "scale": 1.0,
-                  "stat": "Sonic Spell Power",
+                  "stat": {
+                    "id": 2236767290917816,
+                    "name": "Sonic Spell Power",
+                    "slug": "sonic-spell-power"
+                  },
                   "stat_category": "magical",
                   "value": 30
                 },
@@ -332,15 +377,22 @@
                     "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-power"
                   },
                   "scale": 1.0,
-                  "stat": "Light Spell Power",
+                  "stat": {
+                    "id": 7048832419502104,
+                    "name": "Light Spell Power",
+                    "slug": "light-spell-power"
+                  },
                   "stat_category": "magical",
                   "value": 30
                 }
               ],
               "damage": [],
               "description": "+30 Artifact bonus to Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Power.",
-              "effect_id": 4231650586323729,
-              "effect_slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-power",
+              "effect": {
+                "id": 4231650586323729,
+                "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Power",
+                "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-power"
+              },
               "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Power",
               "notes": [],
               "tier": null,
@@ -360,7 +412,11 @@
                     "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-lore"
                   },
                   "scale": 1.0,
-                  "stat": "Acid Spell Lore",
+                  "stat": {
+                    "id": 7445330330532952,
+                    "name": "Acid Spell Lore",
+                    "slug": "acid-spell-lore"
+                  },
                   "stat_category": "magical",
                   "value": 6
                 },
@@ -373,7 +429,11 @@
                     "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-lore"
                   },
                   "scale": 1.0,
-                  "stat": "Sonic Spell Lore",
+                  "stat": {
+                    "id": 7118682542640166,
+                    "name": "Sonic Spell Lore",
+                    "slug": "sonic-spell-lore"
+                  },
                   "stat_category": "magical",
                   "value": 6
                 },
@@ -386,15 +446,22 @@
                     "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-lore"
                   },
                   "scale": 1.0,
-                  "stat": "Light Spell Lore",
+                  "stat": {
+                    "id": 6891733273992662,
+                    "name": "Light Spell Lore",
+                    "slug": "light-spell-lore"
+                  },
                   "stat_category": "magical",
                   "value": 6
                 }
               ],
               "damage": [],
               "description": "+6% Artifact bonus to Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Lore.",
-              "effect_id": 3337683526270233,
-              "effect_slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-lore",
+              "effect": {
+                "id": 3337683526270233,
+                "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Lore",
+                "slug": "acid-sonic-light-force-chaos-good-evil-and-law-spell-lore"
+              },
               "name": "Acid, Sonic, Light, Force, Chaos, Good, Evil and Law Spell Lore",
               "notes": [],
               "tier": null,
@@ -410,15 +477,22 @@
                   "bonus_type": "Artifact",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Charisma",
+                  "stat": {
+                    "id": 8802881441344402,
+                    "name": "Charisma",
+                    "slug": "charisma"
+                  },
                   "stat_category": "ability",
                   "value": 3
                 }
               ],
               "damage": [],
               "description": "Passive: +3 Artifact bonus to Charisma.",
-              "effect_id": 8802881441344402,
-              "effect_slug": "charisma",
+              "effect": {
+                "id": 8802881441344402,
+                "name": "Charisma",
+                "slug": "charisma"
+              },
               "name": "Charisma",
               "notes": [],
               "tier": null,

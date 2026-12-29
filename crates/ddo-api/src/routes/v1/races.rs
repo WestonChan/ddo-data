@@ -1,4 +1,5 @@
 use crate::db::paged_rows;
+use crate::db::reference_columns;
 use crate::db::RowSearch;
 use crate::db::{convert_to_booleans, json_row, json_rows};
 use crate::entity_slugs::EntityPath;
@@ -7,6 +8,7 @@ use crate::query::{declare_list_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::EntityKind;
 use ddo_model::enums::SearchedKind;
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
@@ -85,7 +87,7 @@ pub(crate) fn race_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<cra
         convert_to_booleans(&mut race, RACE_FLAG_COLUMNS);
         race["ability_modifiers"] = Value::Array(json_rows(
                 db,
-                "SELECT s.name AS stat, m.modifier FROM race_ability_modifiers m JOIN effects s ON s.id = m.stat_id WHERE m.race_id = ?1 ORDER BY m.sort_order",
+                &format!("SELECT {}, m.modifier FROM race_ability_modifiers m JOIN effects s ON s.id = m.stat_id WHERE m.race_id = ?1 ORDER BY m.sort_order",reference_columns(EntityKind::Effect,"s","stat")),
                 [id],
             )?);
         race["granted_feats"] = Value::Array(json_rows(

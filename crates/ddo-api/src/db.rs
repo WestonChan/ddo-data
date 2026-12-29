@@ -614,7 +614,7 @@ fn line_notes_for_owners(
 pub(crate) fn feat_bonuses(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
     let ids_sql = sql_integer_list(ids);
     let sql = format!(
-        "SELECT j.feat_id AS owner_id, e.id, e.slug, {EFFECT_LINE_NAMES_SQL}, home_bt.name AS home_bonus_type, j.sort_order AS link_sort_order, e.description_template, s.name AS stat, s.category AS stat_category,
+        "SELECT j.feat_id AS owner_id, {effect}, {EFFECT_LINE_NAMES_SQL}, home_bt.name AS home_bonus_type, j.sort_order AS link_sort_order, e.description_template, {stat}, s.category AS stat_category,
                 bt.name AS bonus_type,
                 ob.amount AS value,
                 CASE WHEN es.amount_from = 2 THEN ob.amount END AS value2,
@@ -630,12 +630,14 @@ pub(crate) fn feat_bonuses(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
            LEFT JOIN bonus_types bt ON bt.id = ob.bonus_type_id
            LEFT JOIN bonus_types home_bt ON home_bt.id = e.home_bonus_type_id
           WHERE j.feat_id IN ({ids_sql})
-          ORDER BY j.feat_id, j.sort_order, ob.effect_bonus_order, ob.group_member_order"
+          ORDER BY j.feat_id, j.sort_order, ob.effect_bonus_order, ob.group_member_order",
+        effect = reference_columns(EntityKind::Effect, "e", "effect"),
+        stat = reference_columns(EntityKind::Effect, "s", "stat")
     );
     let mut bonuses = json_rows(db, &sql, [])?;
     let notes = line_notes_for_owners(db, "feat", ids)?;
     for bonus in &mut bonuses {
-        let stat_name = bonus["stat"].as_str().unwrap_or("");
+        let stat_name = bonus["stat"]["name"].as_str().unwrap_or("");
         let value = bonus["value"].as_i64();
         let name = match value {
             Some(value) if value < 0 => format!("{stat_name} {value}"),
@@ -696,13 +698,13 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
         .replace(&format!("j.{owner_column}"), "filtered_bonus.owner_id")
         .replace("j.sort_order", "filtered_bonus.effect_link_order");
     let sql = format!(
-        "SELECT j.{owner_column} AS owner_id, j.sort_order, e.id AS effect_id, e.slug AS effect_slug, {EFFECT_LINE_NAMES_SQL},
+        "SELECT j.{owner_column} AS owner_id, j.sort_order, {effect}, {EFFECT_LINE_NAMES_SQL},
                 j.alias,
                 e.set_bonus_line_template, e.description_template, j.value, j.value2,
                 {EFFECT_LINE_AMOUNTS_AND_TYPES_SQL},
                 link_type.name AS template_bonus_type,
                 tg.name AS tier_group, e.tier AS tier_rank,
-                s.name AS stat, s.category AS stat_category,
+                {stat}, s.category AS stat_category,
                 stat_type.name AS stat_bonus_type, ob.amount AS stat_value,
                 ob.amount_source, ob.scale, {group}
            FROM {effect_line_tables}
@@ -716,6 +718,8 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
            LEFT JOIN bonus_types stat_type ON stat_type.id = ob.bonus_type_id
           WHERE {owner_condition}
           ORDER BY j.{owner_column}, j.sort_order, ob.effect_bonus_order, ob.group_member_order",
+        effect = reference_columns(EntityKind::Effect, "e", "effect"),
+        stat = reference_columns(EntityKind::Effect, "s", "stat"),
         effect_line_tables = effect_line_tables_sql(junction_table),
         group = reference_columns(EntityKind::Effect, "g", "group"),
     );
@@ -765,12 +769,12 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
                     .unwrap_or(Value::Null);
                 let position = lines.len();
                 lines.push((sort_order, serde_json::json!({
-                    "effect_id": row["effect_id"], "effect_slug": row["effect_slug"], "name": row["name"], "tier": tier,
+                    "effect": row["effect"], "name": row["name"], "tier": tier,
                     "verbose_name": verbose_name, "description": description,
                     "value": row["template_value"], "value2": row["template_value2"],
                     "bonus_type": row["bonus_type"], "bonuses": [],
                     "notes": notes.get(&(owner_id, sort_order)).cloned().unwrap_or_default(),
-                    "damage": damage_by_effect.get(&row["effect_id"].as_i64().unwrap_or_default()).cloned().unwrap_or_default()
+                    "damage": damage_by_effect.get(&row["effect"]["id"].as_i64().unwrap_or_default()).cloned().unwrap_or_default()
                 })));
                 position_by_link.insert((owner_id, sort_order), position);
                 position

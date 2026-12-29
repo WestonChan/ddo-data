@@ -16,15 +16,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Hit Points",
+              "stat": {
+                "id": 4588125758481377,
+                "name": "Hit Points",
+                "slug": "hit-points"
+              },
               "stat_category": "martial",
               "value": 30
             }
           ],
           "damage": [],
           "description": "+30 Enhancement bonus to hit points.",
-          "effect_id": 5624875001893290,
-          "effect_slug": "false-life",
+          "effect": {
+            "id": 5624875001893290,
+            "name": "False Life",
+            "slug": "false-life"
+          },
           "name": "False Life",
           "notes": [],
           "tier": null,

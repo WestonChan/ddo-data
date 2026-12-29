@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context, Result};
 use ddo_model::bonus_type_wording::{home_declaration_error, StatHomeType};
 use ddo_model::enums::BonusType;
 use rusqlite::Connection;
@@ -21,7 +21,8 @@ pub fn stat_home_violations(db: &Connection, declarations: &[(&str, StatHomeType
             .into_values()
         {
             for (_, line) in lines {
-                if let (Some(effect_id), Some(bonus_type)) = (line["effect_id"].as_i64(), line["bonus_type"].as_str()) {
+                let effect_id = line["effect"]["id"].as_i64().context("served line has no effect id")?;
+                if let Some(bonus_type) = line["bonus_type"].as_str() {
                     line_types.insert((effect_id, bonus_type.to_owned()));
                 }
             }

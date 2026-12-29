@@ -25,15 +25,22 @@
           "bonus_type": "Enhancement",
           "group": null,
           "scale": 1.0,
-          "stat": "Charisma",
+          "stat": {
+            "id": 8802881441344402,
+            "name": "Charisma",
+            "slug": "charisma"
+          },
           "stat_category": "ability",
           "value": 8
         }
       ],
       "damage": [],
       "description": "Passive: +8 Enhancement bonus to Charisma.",
-      "effect_id": 8802881441344402,
-      "effect_slug": "charisma",
+      "effect": {
+        "id": 8802881441344402,
+        "name": "Charisma",
+        "slug": "charisma"
+      },
       "name": "Charisma",
       "notes": [],
       "tier": null,
@@ -111,15 +118,22 @@
                   "bonus_type": "Competence",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Accuracy",
+                  "stat": {
+                    "id": 8708455372008361,
+                    "name": "Accuracy",
+                    "slug": "accuracy"
+                  },
                   "stat_category": "martial",
                   "value": 9
                 }
               ],
               "damage": [],
               "description": "Passive: +9 Competence bonus to attack rolls",
-              "effect_id": 8708455372008361,
-              "effect_slug": "accuracy",
+              "effect": {
+                "id": 8708455372008361,
+                "name": "Accuracy",
+                "slug": "accuracy"
+              },
               "name": "Accuracy",
               "notes": [],
               "tier": null,
@@ -176,15 +190,22 @@
                   "bonus_type": "Resistance",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Armor Class",
+                  "stat": {
+                    "id": 2639227591723947,
+                    "name": "Armor Class",
+                    "slug": "armor-class"
+                  },
                   "stat_category": "defensive",
                   "value": 9
                 }
               ],
               "damage": [],
               "description": "Passive: +9 Natural Armor Bonus to Armor Class.",
-              "effect_id": 8584692512113852,
-              "effect_slug": "natural-armor-bonus",
+              "effect": {
+                "id": 8584692512113852,
+                "name": "Natural Armor Bonus",
+                "slug": "natural-armor-bonus"
+              },
               "name": "Natural Armor Bonus",
               "notes": [],
               "tier": null,
@@ -241,15 +262,22 @@
                   "bonus_type": "Resistance",
                   "group": null,
                   "scale": 1.0,
-                  "stat": "Saving Throws",
+                  "stat": {
+                    "id": 5153904484950047,
+                    "name": "Saving Throws",
+                    "slug": "saving-throws"
+                  },
                   "stat_category": "defensive",
                   "value": 9
                 }
               ],
               "damage": [],
               "description": "Passive: +9 Resistance bonus to Fortitude, Reflex, and Will Saving Throws.",
-              "effect_id": 5594772889868367,
-              "effect_slug": "resistance",
+              "effect": {
+                "id": 5594772889868367,
+                "name": "Resistance",
+                "slug": "resistance"
+              },
               "name": "Resistance",
               "notes": [],
               "tier": null,

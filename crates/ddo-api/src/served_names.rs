@@ -48,7 +48,7 @@ impl EntityIdentities {
             return Ok(());
         }
         if let Some(name) = schema_name(schema) {
-            if matches!(name, "EffectAlias" | "FeatsDetailResponseBonusesEntry") {
+            if name == "EffectAlias" {
                 return Ok(());
             }
             return self.visit(row, &schemas[name], schemas, path, linked);

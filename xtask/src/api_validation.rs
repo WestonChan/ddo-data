@@ -88,7 +88,7 @@ fn effect_line_type_validation(
         }
         Value::Object(fields) => {
             if let (Some(effect_id), Some(bonus_type), Some(verbose_name)) = (
-                fields.get("effect_id").and_then(Value::as_i64),
+                response["effect"]["id"].as_i64(),
                 fields.get("bonus_type").and_then(Value::as_str),
                 fields.get("verbose_name").and_then(Value::as_str),
             ) {
@@ -175,7 +175,7 @@ fn response_effect_lines_have_descriptions(
         }
         Value::Object(fields) => {
             if let (Some(effect_id), Some(verbose_name), Some(description)) = (
-                fields.get("effect_id").and_then(Value::as_i64),
+                response["effect"]["id"].as_i64(),
                 fields.get("verbose_name").and_then(Value::as_str),
                 fields.get("description"),
             ) {
@@ -517,14 +517,13 @@ mod tests {
     #[test]
     fn a_line_of_an_effect_with_a_description_template_or_a_group_needs_a_description() {
         let described_effects = BTreeSet::from([314_i64]);
-        let missing =
-            json!({"items": [{"line": {"effect_id": 314, "verbose_name": "Spell Powers +49", "description": null}}]});
+        let missing = json!({"items": [{"line": {"effect": {"id": 314}, "verbose_name": "Spell Powers +49", "description": null}}]});
         let error = response_effect_lines_have_descriptions(&missing, "/v1/items/1", &described_effects).unwrap_err();
         assert!(error.to_string().contains("Spell Powers +49"), "{error}");
-        let present = json!({"items": [{"line": {"effect_id": 314, "verbose_name": "Potency +49", "description": "Each spell power."}}]});
+        let present = json!({"items": [{"line": {"effect": {"id": 314}, "verbose_name": "Potency +49", "description": "Each spell power."}}]});
         response_effect_lines_have_descriptions(&present, "/v1/items/1", &described_effects).unwrap();
         let undescribed_effect =
-            json!({"effects": [{"effect_id": 99, "verbose_name": "Ethereal", "description": null}]});
+            json!({"effects": [{"effect": {"id": 99}, "verbose_name": "Ethereal", "description": null}]});
         response_effect_lines_have_descriptions(&undescribed_effect, "/v1/items/1", &described_effects).unwrap();
     }
 
@@ -538,10 +537,9 @@ mod tests {
                 type_omitting_names: BTreeSet::new(),
             },
         )]);
-        let line =
-            json!({"effects": [{"effect_id": 454, "bonus_type": "Insight", "verbose_name": "Spell Penetration I"}]});
+        let line = json!({"effects": [{"effect": {"id": 454}, "bonus_type": "Insight", "verbose_name": "Spell Penetration I"}]});
         assert!(response_effect_lines_follow_type_rules(&line, "/v1/items/1", &home_types).is_err());
-        let corrected = json!({"effects": [{"effect_id": 454, "bonus_type": "Insight", "verbose_name": "Insightful Spell Penetration I"}]});
+        let corrected = json!({"effects": [{"effect": {"id": 454}, "bonus_type": "Insight", "verbose_name": "Insightful Spell Penetration I"}]});
         response_effect_lines_follow_type_rules(&corrected, "/v1/items/1", &home_types).unwrap();
     }
 
@@ -566,14 +564,14 @@ mod tests {
         let effect_id: i64 = db.query_row("SELECT id FROM effects WHERE name='Command'", [], |row| row.get(0)).unwrap();
         let home_types = super::effect_title_type_rules(&db).unwrap();
         for (name, accepted) in [("Command", true), ("Quiet Command", true), ("Typed Command", false)] {
-            let line = json!({"effects": [{"effect_id": effect_id, "name": name, "bonus_type": "Insight", "verbose_name": format!("{name} +4")}]});
+            let line = json!({"effects": [{"effect": {"id": effect_id}, "name": name, "bonus_type": "Insight", "verbose_name": format!("{name} +4")}]});
             assert_eq!(
                 response_effect_lines_follow_type_rules(&line, "/v1/items/1", &home_types).is_ok(),
                 accepted,
                 "{name}"
             );
         }
-        let mut tier = json!({"tiers": [{"equipped_count": 2, "effects": [{"effect_id": effect_id, "name": "Command", "bonus_type": "Artifact", "verbose_name": "+4 Bonus to Command", "bonuses": [{"stat": "Bluff", "value": 4, "bonus_type": "Artifact"}]}]}]});
+        let mut tier = json!({"tiers": [{"equipped_count": 2, "effects": [{"effect": {"id": effect_id}, "name": "Command", "bonus_type": "Artifact", "verbose_name": "+4 Bonus to Command", "bonuses": [{"stat": {"name": "Bluff"}, "value": 4, "bonus_type": "Artifact"}]}]}]});
         assert!(response_effect_lines_follow_type_rules(&tier, "/v1/sets/1", &home_types).is_err());
         tier["tiers"][0]["effects"][0]["name"] = json!("Quiet Command");
         tier["tiers"][0]["effects"][0]["verbose_name"] = json!("Quiet Command +4");
