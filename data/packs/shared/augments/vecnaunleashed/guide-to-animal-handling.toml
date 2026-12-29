@@ -25,6 +25,7 @@ slot = "green"
 slot = "orange"
 
 [[source]]
+chest = "any end chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Vecna Unleashed"

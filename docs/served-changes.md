@@ -4,7 +4,7 @@
 
 The 13 level 18 books and their 13 level 32 versions can drop from the end chest of any quest in **Vecna Unleashed**.
 
-Each book now lists Vecna Unleashed in `sources` and `adventure_packs` on `/v1/augments/{slug}`, with `loot_type` set to `chest`. The pack's `augments` list on `/v1/adventure-packs/vecna-unleashed` now includes all 26 books.
+Each book now lists Vecna Unleashed in `sources` and `adventure_packs` on `/v1/augments/{slug}`. The pack's `augments` list on `/v1/adventure-packs/vecna-unleashed` now includes all 26 books. All three lists show `loot_type: "chest"` and `chest: "any end chest"` for these drops.
 
 You can also find the pack by searching for a book. For example, `/v1/adventure-packs?q=draconic%20interference` now returns Vecna Unleashed.
 
