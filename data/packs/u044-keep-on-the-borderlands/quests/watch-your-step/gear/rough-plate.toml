@@ -25,7 +25,7 @@ value = 38
 slot = "blue"
 
 [[source]]
-chest = "proud kobold chieftainâ 's chest"
+chest = "proud kobold chieftain's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Watch Your Step"

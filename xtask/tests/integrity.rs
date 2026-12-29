@@ -2353,12 +2353,20 @@ fn drop_chests_report_every_non_place_for_quests_and_packs() {
         "hallway leading from",
         "althea 's chest",
         "garos ' chest",
+        "<sup>1</sup>end chest",
+        "proud kobold chieftainâ\u{80}\u{8e}'s chest",
+        "proud kobold chieftainâ\u{200e}'s chest",
+        "chieftainâ's chest",
+        "chieftain\u{200e}'s chest",
     ];
     let valid = [
         "end chest, the other chest",
         "chest after defeating Burket and Snarla",
         "green key room",
         "roof",
+        "end chest, 'granny' optional chest",
+        "dinks' chest",
+        "brine’s chest",
         &"é".repeat(80),
     ];
     for chest in valid.into_iter().map(Some).chain([None]).chain(invalid.map(Some)) {

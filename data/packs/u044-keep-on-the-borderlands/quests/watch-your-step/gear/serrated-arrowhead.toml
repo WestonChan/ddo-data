@@ -27,7 +27,7 @@ name = "Ghostly"
 slot = "blue"
 
 [[source]]
-chest = "end chest, proud kobold chieftainâ 's chest"
+chest = "end chest, proud kobold chieftain's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Watch Your Step"

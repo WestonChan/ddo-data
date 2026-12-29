@@ -46,7 +46,7 @@ read = "2026-12-25"
 qualifier = 'effect "Sneak Attack Bonus"'
 
 [[source]]
-chest = "<sup>1</sup>end chest"
+chest = "end chest"
 kind = "quest"
 loot_type = "chest"
 name = "The House of Broken Chains"

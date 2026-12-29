@@ -868,7 +868,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     .showing_every_offender(),
     IntegrityCheck::hard(
         "drop_chests_name_only_places",
-        "a quest or pack chest must be a complete place label of at most 80 characters",
+        "a quest or pack chest must be a complete plain-text place label of at most 80 characters",
         OffenderQuery::Built(drop_chests_naming_more_than_a_place),
     )
     .showing_every_offender(),
@@ -1613,6 +1613,7 @@ fn sources_from_prerequisite_clauses(db: &Connection, _options: &IntegrityOption
 
 fn drop_chests_naming_more_than_a_place(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
     const MAXIMUM_CHEST_LENGTH: usize = 80;
+    const CHEST_PUNCTUATION: &str = " '\"’+,-/:";
     const CONNECTING_WORDS: &[&str] = &["of", "to", "from", "in", "on", "at", "by", "for", "with", "and", "or", "the"];
 
     let mut statement = db.prepare(
@@ -1627,6 +1628,7 @@ fn drop_chests_naming_more_than_a_place(db: &Connection, _options: &IntegrityOpt
         let chest: String = row.get(3)?;
         let lowercase = chest.to_lowercase();
         if chest.chars().count() > MAXIMUM_CHEST_LENGTH
+            || !lowercase.chars().all(|c| c.is_ascii_alphanumeric() || c == 'é' || CHEST_PUNCTUATION.contains(c))
             || lowercase.split_whitespace().next_back().is_some_and(|word| CONNECTING_WORDS.contains(&word))
             || chest_label(&chest).as_deref() != Some(&lowercase)
         {
