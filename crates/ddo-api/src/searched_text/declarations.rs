@@ -294,10 +294,7 @@ const ITEM: Fields = &[
     ),
     (
         &["clickies"],
-        Children(&[
-            (&["name", "description"], Text(Details)),
-            (&["clickie_id", "clickie_slug", "spell_id", "spell_slug", "icon"], Omit(Address)),
-        ]),
+        Children(&[(&["name", "description"], Text(Details)), (&["id", "slug", "kind", "icon"], Omit(Address))]),
     ),
     (
         &["augment_sockets"],
@@ -309,7 +306,8 @@ const ITEM: Fields = &[
             (&["name"], Text(Details)),
             (&["label"], When(UnnamedSlot, &Text(Details))),
             (&["crafting_system"], Children(REFERENCE)),
-            (&["sort_order", "slot_type_slug", "option_set_slug"], Omit(Address)),
+            (&["sort_order", "slot_type_slug"], Omit(Address)),
+            (&["option_set"], OmitChildren(AboutAnotherThing, REFERENCE)),
             (&["not_crafting_reason"], Omit(RecordKeeping)),
             (&["options"], OmitChildren(MatchedThroughItsOwnText, SOCKET_OPTION)),
         ]),
@@ -318,7 +316,8 @@ const ITEM: Fields = &[
         &["random_effects"],
         Children(&[
             (&["label"], Text(Details)),
-            (&["sort_order", "slot_type_slug", "option_set_slug"], Omit(Address)),
+            (&["sort_order", "slot_type_slug"], Omit(Address)),
+            (&["option_set"], OmitChildren(AboutAnotherThing, REFERENCE)),
             (&["not_crafting_reason"], Omit(RecordKeeping)),
             (&["options"], OmitChildren(MatchedThroughItsOwnText, SOCKET_OPTION)),
         ]),

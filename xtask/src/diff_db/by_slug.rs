@@ -97,11 +97,9 @@ fn route_table(path: &str) -> Option<&'static str> {
 
 fn response_reference_table(column: &str, owner_table: Option<&str>) -> Option<&'static str> {
     Some(match column {
-        "clickie_id" => "clickies",
         "effect_id" => "effects",
         "set_id" if owner_table == Some("socket_options") => "socket_option_sets",
         "set_id" => "set_bonuses",
-        "option_set_id" => "socket_option_sets",
         "slot_type_id" => "augment_slot_types",
         _ => return None,
     })
@@ -133,6 +131,12 @@ fn response_collection_identity(field: &str, owner_table: Option<&str>) -> Optio
     Some(ResponseIdentity::Table(match field {
         "cost" | "price" => return Some(ResponseIdentity::ByKind(cost_line_table)),
         "sources" => return Some(ResponseIdentity::ByKind(loot_source_table)),
+        "clickies" if owner_table == Some("items") => {
+            return Some(ResponseIdentity::ByKind(|kind| {
+                polymorphic_table(kind).map(Some).with_context(|| format!("unknown clickie kind {kind:?}"))
+            }))
+        }
+        "clickies" => "clickies",
         "socket_option_sets" | "option_sets" | "option_set" => "socket_option_sets",
         "set_options" => "socket_options",
         "set" if owner_table == Some("socket_options") => "socket_option_sets",
@@ -187,6 +191,11 @@ fn normalize_response_at(
         JsonValue::Object(fields) => {
             let root_table = match identity {
                 Some(ResponseIdentity::Table(table)) => Some(table),
+                Some(ResponseIdentity::ByKind(_))
+                    if fields.get("id") == Some(&JsonValue::Null) && fields.get("kind") == Some(&JsonValue::Null) =>
+                {
+                    None
+                }
                 Some(ResponseIdentity::ByKind(resolve)) => {
                     let kind = fields
                         .get("kind")

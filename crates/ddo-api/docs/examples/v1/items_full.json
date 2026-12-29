@@ -20,13 +20,12 @@
       "challenge_packs": [],
       "clickies": [
         {
-          "clickie_id": 8668657769299021,
-          "clickie_slug": "bestow-curse",
           "description": "Target: Foe\nDuration: 2 minutes 40 seconds\nSchool: Necromancy\nSpell Resistance: Yes\nThe target is cursed, giving a -4 penalty to attack rolls, skill rolls and saves.\nA successful Will save negates this effect.",
           "icon": "BestowCurse",
+          "id": 8668657769299021,
+          "kind": "clickie",
           "name": "Bestow Curse",
-          "spell_id": null,
-          "spell_slug": null
+          "slug": "bestow-curse"
         }
       ],
       "crafting_slots": [],
