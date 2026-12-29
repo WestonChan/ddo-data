@@ -2808,6 +2808,12 @@ since = "2026-10-20"
 
 [[redirect]]
 kind = "effects"
+from = "axiomatic-2-to-12"
+to = "axiomatic"
+since = "2026-12-29"
+
+[[redirect]]
+kind = "effects"
 from = "crippling-dragontouched-armor"
 to = "crippling-worn"
 since = "2026-12-26"

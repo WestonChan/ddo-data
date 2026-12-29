@@ -1,5 +1,13 @@
 # V9 data files served changes
 
+## Correct Axiomatic damage against chaotic targets (2026-12-29)
+
+On Twinblade, Divine Vengeance and the level 16 and 17 Roadwatch Bows, **Axiomatic** now says it deals an extra 2 to 12 damage against chaotic targets. It no longer says it deals 1d6 law damage on every hit or gives a chaotic wielder a negative level.
+
+The Axiomatic option on Rahl's Might now links to the same effect. `GET /v1/effects/axiomatic-2-to-12` redirects to `/v1/effects/axiomatic` for a year. In saved `bonus` filters, replace `Axiomatic (2 to 12)` or `axiomatic-2-to-12` with `Axiomatic` or `axiomatic`. The old values now return HTTP 400.
+
+The database schema version stays at 55.
+
 ## List raids separately from other quests (2026-12-28)
 
 `GET /v1/quests?is_raid=true` lists only raids. Use `is_raid=false` for all other quests. Omit `is_raid` to list every quest as before. Each quest still has the same fields.
