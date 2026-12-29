@@ -42,15 +42,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 6
             }
           ],
           "damage": [],
           "description": "Passive: +6 Enhancement bonus to Strength.",
-          "effect_id": 4051823190149989,
-          "effect_slug": "strength",
+          "effect": {
+            "id": 4051823190149989,
+            "name": "Strength",
+            "slug": "strength"
+          },
           "name": "Strength",
           "notes": [],
           "tier": null,
@@ -66,15 +73,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Physical Resistance Rating",
+              "stat": {
+                "id": 2476223613212715,
+                "name": "Physical Resistance Rating",
+                "slug": "physical-resistance-rating"
+              },
               "stat_category": "defensive",
               "value": 15
             }
           ],
           "damage": [],
           "description": "+15 Enhancement bonus to Physical Resistance Rating",
-          "effect_id": 8499011149722438,
-          "effect_slug": "physical-sheltering",
+          "effect": {
+            "id": 8499011149722438,
+            "name": "Physical Sheltering",
+            "slug": "physical-sheltering"
+          },
           "name": "Physical Sheltering",
           "notes": [],
           "tier": null,
@@ -90,15 +104,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Alignment Absorption",
+              "stat": {
+                "id": 6046083909513009,
+                "name": "Alignment Absorption",
+                "slug": "alignment-absorption"
+              },
               "stat_category": "defensive",
               "value": 15
             }
           ],
           "damage": [],
           "description": "Passive: 15% Enhancement Bonus to Alignment Absorption. (Absorption reduces damage from an element by a percentage, after resistance have been taken into account.)",
-          "effect_id": 6046083909513009,
-          "effect_slug": "alignment-absorption",
+          "effect": {
+            "id": 6046083909513009,
+            "name": "Alignment Absorption",
+            "slug": "alignment-absorption"
+          },
           "name": "Alignment Absorption",
           "notes": [],
           "tier": null,
@@ -417,15 +438,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Strength",
+              "stat": {
+                "id": 4051823190149989,
+                "name": "Strength",
+                "slug": "strength"
+              },
               "stat_category": "ability",
               "value": 10
             }
           ],
           "damage": [],
           "description": "Passive: +10 Enhancement bonus to Strength.",
-          "effect_id": 4051823190149989,
-          "effect_slug": "strength",
+          "effect": {
+            "id": 4051823190149989,
+            "name": "Strength",
+            "slug": "strength"
+          },
           "name": "Strength",
           "notes": [],
           "tier": null,
@@ -441,15 +469,22 @@
               "bonus_type": "Resistance",
               "group": null,
               "scale": 1.0,
-              "stat": "Fortitude Save",
+              "stat": {
+                "id": 4347764377480888,
+                "name": "Fortitude Save",
+                "slug": "fortitude-save"
+              },
               "stat_category": "defensive",
               "value": 9
             }
           ],
           "damage": [],
           "description": "This item gives a +9 Resistance bonus to your Fortitude save.",
-          "effect_id": 4347764377480888,
-          "effect_slug": "fortitude-save",
+          "effect": {
+            "id": 4347764377480888,
+            "name": "Fortitude Save",
+            "slug": "fortitude-save"
+          },
           "name": "Fortitude Save",
           "notes": [],
           "tier": null,
@@ -465,15 +500,22 @@
               "bonus_type": "Profane",
               "group": null,
               "scale": 1.0,
-              "stat": "Well Rounded",
+              "stat": {
+                "id": 1667423683640652,
+                "name": "Well Rounded",
+                "slug": "well-rounded"
+              },
               "stat_category": "other",
               "value": 1
             }
           ],
           "damage": [],
           "description": "+1 Profane bonus to all abilities.",
-          "effect_id": 2841455014554526,
-          "effect_slug": "profane-well-rounded",
+          "effect": {
+            "id": 2841455014554526,
+            "name": "Profane Well Rounded",
+            "slug": "profane-well-rounded"
+          },
           "name": "Profane Well Rounded",
           "notes": [],
           "tier": null,

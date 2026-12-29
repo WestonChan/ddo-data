@@ -59,15 +59,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Constitution",
+              "stat": {
+                "id": 2244905796782339,
+                "name": "Constitution",
+                "slug": "constitution"
+              },
               "stat_category": "ability",
               "value": 8
             }
           ],
           "damage": [],
           "description": "Passive: +8 Enhancement bonus to Constitution.",
-          "effect_id": 2244905796782339,
-          "effect_slug": "constitution",
+          "effect": {
+            "id": 2244905796782339,
+            "name": "Constitution",
+            "slug": "constitution"
+          },
           "name": "Constitution",
           "notes": [],
           "tier": null,

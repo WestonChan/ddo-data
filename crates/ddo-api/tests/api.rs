@@ -504,7 +504,8 @@ async fn effect_aliases_choose_line_wording_and_expand_search() {
         let (_, _, item) = get_from(state.clone(), &format!("/v1/items/{slug}")).await;
         let line = item["effects"].as_array().unwrap().iter().find(|line| line["name"] == alias).unwrap();
         assert_eq!(line["verbose_name"], verbose);
-        assert_eq!(line["effect_slug"], "doublestrike-and-doubleshot");
+        assert_eq!(line["effect"]["name"], "Doublestrike and Doubleshot");
+        assert_eq!(line["effect"]["slug"], "doublestrike-and-doubleshot");
         assert!(line["description"].as_str().unwrap().contains("Doublestrike"));
         let bonuses = line["bonuses"].as_array().unwrap();
         assert_eq!(bonuses.len(), 2);
@@ -674,7 +675,7 @@ async fn strength_aliases_preserve_tooltip_names_and_share_search() {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|line| line["effect_slug"] == "strength-skills")
+            .filter(|line| line["effect"]["slug"] == "strength-skills")
             .collect::<Vec<_>>();
         assert_eq!(lines.len(), expected.len(), "{response}");
         for (line, (name, amount)) in lines.into_iter().zip(expected) {
@@ -728,8 +729,8 @@ async fn removed_bonus_notes_stay_on_the_feat_detail() {
     let (status, _, feat) = get_from(note_fixture_state(), "/v1/feats/wild-shape-plague-wolf").await;
     assert_eq!(status, StatusCode::OK, "{feat}");
     let bonuses = feat["bonuses"].as_array().unwrap();
-    assert!(!bonuses.iter().any(|bonus| bonus["stat"] == "Intelligence"));
-    let charisma = bonuses.iter().find(|bonus| bonus["stat"] == "Charisma").unwrap();
+    assert!(!bonuses.iter().any(|bonus| bonus["stat"]["name"] == "Intelligence"));
+    let charisma = bonuses.iter().find(|bonus| bonus["stat"]["name"] == "Charisma").unwrap();
     assert_eq!(charisma["value"], -4);
     assert_eq!(charisma["notes"].as_array().unwrap().len(), 1);
     assert_eq!(charisma["notes"][0]["kind"], "game_bug");
@@ -739,7 +740,7 @@ async fn removed_bonus_notes_stay_on_the_feat_detail() {
     assert_eq!(feat["notes"].as_array().unwrap().len(), 1);
     assert_eq!(feat["notes"][0]["field"], "remove");
     assert_eq!(feat["notes"][0]["qualifier"], "Intelligence / Penalty");
-    for bonus in bonuses.iter().filter(|bonus| bonus["stat"] != "Charisma") {
+    for bonus in bonuses.iter().filter(|bonus| bonus["stat"]["name"] != "Charisma") {
         assert_eq!(bonus["notes"], serde_json::json!([]));
     }
 }
@@ -1033,20 +1034,9 @@ async fn detail_effects_render_family_stats_and_text_only_lines() {
     let lines = item["effects"].as_array().expect("item effects");
     assert!(item.get("bonuses").is_none());
     assert!(lines.iter().all(|line| {
-        [
-            "effect_id",
-            "name",
-            "tier",
-            "verbose_name",
-            "description",
-            "value",
-            "value2",
-            "bonus_type",
-            "bonuses",
-            "damage",
-        ]
-        .iter()
-        .all(|key| line.get(*key).is_some())
+        ["effect", "name", "tier", "verbose_name", "description", "value", "value2", "bonus_type", "bonuses", "damage"]
+            .iter()
+            .all(|key| line.get(*key).is_some())
     }));
     assert!(lines.iter().any(|line| line["bonuses"].as_array().is_some_and(|rows| !rows.is_empty())));
     assert!(lines.iter().any(|line| line["bonuses"] == serde_json::json!([])));
@@ -1065,7 +1055,7 @@ async fn detail_effects_render_family_stats_and_text_only_lines() {
         .unwrap()
         .iter()
         .flat_map(|line| line["bonuses"].as_array().unwrap())
-        .any(|bonus| bonus["stat"] == "Healing Amplification"));
+        .any(|bonus| bonus["stat"]["name"] == "Healing Amplification"));
 
     let (_, _, sets) = get("/v1/sets").await;
     let (_, _, set) = get(&format!("/v1/sets/{}", sets["sets"][0]["id"])).await;
@@ -1130,7 +1120,7 @@ async fn command_expands_charisma_skills_and_group_filters_find_its_item() {
     let grouped: Vec<_> = bonuses.iter().filter(|bonus| bonus["group"]["name"] == "Charisma Skills").collect();
     assert_eq!(grouped.len(), 6);
     assert!(grouped.iter().all(|bonus| bonus["value"] == command["value"] && bonus["bonus_type"] == "Insight"));
-    assert!(bonuses.iter().any(|bonus| bonus["stat"] == "Hide" && bonus["bonus_type"] == "Penalty"));
+    assert!(bonuses.iter().any(|bonus| bonus["stat"]["name"] == "Hide" && bonus["bonus_type"] == "Penalty"));
     let (_, _, vocabulary) = get_list_rows("/v1/effects?kind=group").await;
     let group = effect_named(&vocabulary, "Charisma Skills", "group").unwrap();
     let (_, _, detail) = get(group["detail_path"].as_str().unwrap()).await;
@@ -1369,7 +1359,7 @@ async fn family_and_stat_detail_page_their_real_carriers() {
         .as_array()
         .unwrap()
         .iter()
-        .any(|line| line["effect_id"] == deception["id"] && line["tier"]["group"] == "Deception"));
+        .any(|line| line["effect"]["id"] == deception["id"] && line["tier"]["group"] == "Deception"));
 
     let spell_focus = effect_named(&vocabulary, "Spell Focus Mastery", "effect").unwrap();
     let expected_id: i64 = rusqlite::Connection::open(fixture_db_path())
@@ -1381,9 +1371,9 @@ async fn family_and_stat_detail_page_their_real_carriers() {
     assert!(mastery["items"]["total"].as_i64().unwrap() > 0);
     let carrier = item_detail_named("Band%20of%20Diani%20ir%27Wynarn").await;
     let line =
-        carrier["effects"].as_array().unwrap().iter().find(|line| line["effect_id"] == spell_focus["id"]).unwrap();
+        carrier["effects"].as_array().unwrap().iter().find(|line| line["effect"]["id"] == spell_focus["id"]).unwrap();
     assert_eq!(line["bonuses"].as_array().unwrap().len(), 1);
-    assert_eq!(line["bonuses"][0]["stat"], "Spell DCs");
+    assert_eq!(line["bonuses"][0]["stat"]["name"], "Spell DCs");
 
     let all_abilities = effect_named(&vocabulary, "All Ability Scores", "group").unwrap();
     assert!(all_abilities["bonus_types"]
@@ -1404,7 +1394,7 @@ async fn family_and_stat_detail_page_their_real_carriers() {
         .as_array()
         .unwrap()
         .iter()
-        .find(|line| line["effect_id"] == all_abilities["id"])
+        .find(|line| line["effect"]["id"] == all_abilities["id"])
         .unwrap();
     assert_eq!(tier_line["bonuses"].as_array().unwrap().len(), 6);
 
@@ -1794,7 +1784,7 @@ async fn effect_filter_matches_families_ladders_and_typed_stats() {
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|bonus| bonus["stat"] == "Strength" && bonus["bonus_type"] == "Enhancement")
+                .any(|bonus| bonus["stat"]["name"] == "Strength" && bonus["bonus_type"] == "Enhancement")
         }));
     }
     let (status, _, unknown_type) = get("/v1/items?bonus=Strength%3ANotAType").await;
@@ -3071,7 +3061,7 @@ async fn grouped_hruit_spell_power_matches_each_stat_on_items_sets_and_carriers(
     for stat in ["Fire Spell Power", "Cold Spell Power", "Electric Spell Power", "Positive Spell Power"] {
         assert!(bonuses
             .iter()
-            .any(|bonus| bonus["stat"] == stat && bonus["value"] == 30 && bonus["bonus_type"] == "Artifact"));
+            .any(|bonus| bonus["stat"]["name"] == stat && bonus["value"] == 30 && bonus["bonus_type"] == "Artifact"));
     }
     let (status, _, group) =
         get_from(state, "/v1/effects/fire-cold-electric-and-positive-spell-power?set_tiers_limit=1000").await;
@@ -3500,7 +3490,7 @@ async fn item_detail_keeps_what_each_slot_option_gives_on_the_option() {
         .unwrap()
         .iter()
         .flat_map(|line| line["bonuses"].as_array().unwrap())
-        .map(|bonus| format!("{} {} {}", bonus["stat"], bonus["bonus_type"], bonus["value"]))
+        .map(|bonus| format!("{} {} {}", bonus["stat"]["name"], bonus["bonus_type"], bonus["value"]))
         .collect();
     assert_eq!(bonus_lines, ["\"Spell Penetration\" \"Equipment\" 1", "\"Armor Class\" \"Insight\" 1"]);
     assert_eq!(first_tier["modifiers"][1]["effect_type"], "ACBonus");
@@ -3513,7 +3503,7 @@ async fn item_detail_keeps_what_each_slot_option_gives_on_the_option() {
             .unwrap()
             .iter()
             .flat_map(|line| line["bonuses"].as_array().unwrap())
-            .any(|bonus| bonus["stat"] == "Spell Penetration"),
+            .any(|bonus| bonus["stat"]["name"] == "Spell Penetration"),
         "an option's bonus is not the item's"
     );
 
@@ -3561,7 +3551,7 @@ async fn item_detail_joins_every_satellite() {
         .unwrap()
         .iter()
         .flat_map(|line| line["bonuses"].as_array().unwrap())
-        .find(|bonus| bonus["stat"] == "Cold Absorption")
+        .find(|bonus| bonus["stat"]["name"] == "Cold Absorption")
         .unwrap();
     assert_eq!(cold_absorption["value"], 34);
     assert_eq!(cold_absorption["bonus_type"], "Enhancement");
@@ -3683,7 +3673,7 @@ async fn lookups_and_augments() {
     assert!(silverscale.is_none(), "Silverscale is an Isle of Dread scale slot, not a red gem");
     let (_, _, all_augments) = get("/v1/augments").await;
     let silverscale = all_augments["augments"].as_array().unwrap().iter().find(|a| a["name"] == "Silverscale").unwrap();
-    assert_eq!(silverscale["effects"][0]["bonuses"][0]["stat"], "Healing Amplification");
+    assert_eq!(silverscale["effects"][0]["bonuses"][0]["stat"]["name"], "Healing Amplification");
     assert_eq!(silverscale["slots"][0], "isle of dread: scale (armor)");
     let id = silverscale["id"].as_i64().unwrap();
     let (_, _, silverscale_detail) = get(&format!("/v1/augments/{id}")).await;
@@ -3833,7 +3823,7 @@ async fn sets_feats_races_classes_trees_spells() {
     assert_eq!(set["items"][0]["name"], "Legendary Cloak of Winter");
     let two_piece_tier = set["tiers"].as_array().unwrap().iter().find(|t| t["equipped_count"] == 2).unwrap();
     assert_eq!(
-        two_piece_tier["effects"][0]["bonuses"][0]["stat"], "Physical Resistance Rating",
+        two_piece_tier["effects"][0]["bonuses"][0]["stat"]["name"], "Physical Resistance Rating",
         "tier {two_piece_tier}"
     );
     assert_eq!(two_piece_tier["effects"][0]["bonuses"][0]["value"], 30);
@@ -3869,7 +3859,7 @@ async fn sets_feats_races_classes_trees_spells() {
         .as_array()
         .unwrap()
         .iter()
-        .map(|modifier| modifier["stat"].as_str().unwrap())
+        .map(|modifier| modifier["stat"]["name"].as_str().unwrap())
         .collect::<Vec<_>>();
     assert_eq!(modifier_stats, ["Constitution", "Charisma"]);
     assert_eq!(race["granted_feats"].as_array().unwrap().len(), 5);
@@ -3880,7 +3870,7 @@ async fn sets_feats_races_classes_trees_spells() {
         .as_array()
         .unwrap()
         .iter()
-        .map(|modifier| modifier["stat"].as_str().unwrap())
+        .map(|modifier| modifier["stat"]["name"].as_str().unwrap())
         .collect::<Vec<_>>();
     assert_eq!(bladeforged_stats, ["Dexterity", "Constitution", "Wisdom"]);
 
@@ -4887,8 +4877,7 @@ async fn owner_response_schemas_share_one_typed_effect_line() {
     let schemas = &spec["components"]["schemas"];
     let line = &schemas["EffectLine"]["properties"];
     let expected: std::collections::BTreeSet<&str> = [
-        "effect_id",
-        "effect_slug",
+        "effect",
         "name",
         "tier",
         "verbose_name",
@@ -5994,7 +5983,7 @@ async fn feat_bonus_description_titles_match_enchantment_lines() {
         for bonus in detail["bonuses"].as_array().unwrap() {
             let Some(description) = bonus["description"].as_str() else { continue };
             assert!(
-                owner_lines.iter().any(|(_, line)| line["effect_id"] == bonus["id"]
+                owner_lines.iter().any(|(_, line)| line["effect"]["id"] == bonus["effect"]["id"]
                     && description.starts_with(&format!("{}: ", line["verbose_name"].as_str().unwrap()))),
                 "{}: {bonus}",
                 detail["name"]
@@ -6013,10 +6002,11 @@ async fn feat_bonus_references_match_the_granting_effect() {
     for feat in feats.as_array().unwrap() {
         let (_, _, detail) = get(&format!("/v1/feats/{}", feat["id"])).await;
         for bonus in detail["bonuses"].as_array().unwrap() {
-            let effect_id = bonus["id"].as_i64().expect("a feat bonus references its granting effect");
+            let effect_id = bonus["effect"]["id"].as_i64().expect("a feat bonus references its granting effect");
             let (status, _, effect) = get(&format!("/v1/effects/{effect_id}")).await;
             assert_eq!(status, StatusCode::OK);
-            assert_eq!(bonus["slug"], effect["slug"]);
+            assert_eq!(bonus["effect"]["slug"], effect["slug"]);
+            assert_eq!(bonus["effect"]["name"], effect["name"]);
             let is_granted: bool = db
                 .query_row(
                     "SELECT EXISTS (SELECT 1 FROM owner_bonuses ob JOIN effects s ON s.id = ob.stat_id
@@ -6025,7 +6015,7 @@ async fn feat_bonus_references_match_the_granting_effect() {
                     rusqlite::params![
                         feat["id"].as_i64().unwrap(),
                         effect_id,
-                        bonus["stat"].as_str().unwrap(),
+                        bonus["stat"]["name"].as_str().unwrap(),
                         bonus["value"].as_i64().unwrap()
                     ],
                     |row| row.get(0),

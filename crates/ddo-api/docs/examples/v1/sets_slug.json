@@ -34,15 +34,22 @@
               "bonus_type": "Equipment",
               "group": null,
               "scale": 1.0,
-              "stat": "Positive Spell Power",
+              "stat": {
+                "id": 2605299391052012,
+                "name": "Positive Spell Power",
+                "slug": "positive-spell-power"
+              },
               "stat_category": "magical",
               "value": 36
             }
           ],
           "damage": [],
           "description": null,
-          "effect_id": 2605299391052012,
-          "effect_slug": "positive-spell-power",
+          "effect": {
+            "id": 2605299391052012,
+            "name": "Positive Spell Power",
+            "slug": "positive-spell-power"
+          },
           "name": "Positive Spell Power",
           "notes": [],
           "tier": null,

@@ -352,7 +352,8 @@ fn repeated_words_are_rejected_on_every_rendered_owner_kind() {
         assert_eq!(outcome.status, CheckStatus::Failed, "{table}: {outcome}");
         assert!(
             outcome.offenders.iter().any(|offender| offender.detail.contains(&format!("{table} owner {owner_id},"))
-                && offender.detail.contains("Echo eCHO")),
+                && offender.detail.contains("Echo eCHO")
+                && offender.id == Some(effect_id)),
             "{table}: {outcome}"
         );
         db.execute("UPDATE effects SET verbose_name_template='Empower, Empower Heal +{1}', set_bonus_line_template='Empower, Empower Heal +{1}' WHERE id=?1", [effect_id]).unwrap();
@@ -1755,7 +1756,8 @@ fn maximum_hit_point_lines_always_state_their_percent_unit() {
     {
         for lines in ddo_api::served_effect_lines(&db, table, owner_column).unwrap().values() {
             for (_, line) in lines {
-                if line["effect_slug"] != "maximum-hit-points" && line["effect_slug"] != "legendary-conditioning" {
+                let slug = &line["effect"]["slug"];
+                if slug != "maximum-hit-points" && slug != "legendary-conditioning" {
                     continue;
                 }
                 let value = line["value"].as_i64().unwrap();

@@ -15,15 +15,22 @@
           "bonus_type": "Artifact",
           "group": null,
           "scale": 1.0,
-          "stat": "Physical Resistance Rating",
+          "stat": {
+            "id": 2476223613212715,
+            "name": "Physical Resistance Rating",
+            "slug": "physical-resistance-rating"
+          },
           "stat_category": "defensive",
           "value": 10
         }
       ],
       "damage": [],
       "description": null,
-      "effect_id": 2476223613212715,
-      "effect_slug": "physical-resistance-rating",
+      "effect": {
+        "id": 2476223613212715,
+        "name": "Physical Resistance Rating",
+        "slug": "physical-resistance-rating"
+      },
       "name": "Physical Resistance Rating",
       "notes": [],
       "tier": null,

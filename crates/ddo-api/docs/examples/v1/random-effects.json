@@ -14,15 +14,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Spell Points",
+              "stat": {
+                "id": 3449126700026046,
+                "name": "Spell Points",
+                "slug": "spell-points"
+              },
               "stat_category": "magical",
               "value": 125
             }
           ],
           "damage": [],
           "description": null,
-          "effect_id": 3449126700026046,
-          "effect_slug": "spell-points",
+          "effect": {
+            "id": 3449126700026046,
+            "name": "Spell Points",
+            "slug": "spell-points"
+          },
           "name": "Spell Points",
           "notes": [],
           "tier": null,
@@ -93,15 +100,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Spell Points",
+              "stat": {
+                "id": 3449126700026046,
+                "name": "Spell Points",
+                "slug": "spell-points"
+              },
               "stat_category": "magical",
               "value": 125
             }
           ],
           "damage": [],
           "description": null,
-          "effect_id": 3449126700026046,
-          "effect_slug": "spell-points",
+          "effect": {
+            "id": 3449126700026046,
+            "name": "Spell Points",
+            "slug": "spell-points"
+          },
           "name": "Spell Points",
           "notes": [],
           "tier": null,

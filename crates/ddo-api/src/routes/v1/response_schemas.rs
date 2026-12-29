@@ -119,14 +119,18 @@ fn set_reference() -> RefOr<Schema> {
     entity_reference(&[EntityKind::Set])
 }
 
+fn effect_reference() -> RefOr<Schema> {
+    entity_reference(&[EntityKind::Effect])
+}
+
 fn optional_effect() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Effect])
 }
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct EffectStatBonus {
-    #[schema(schema_with = schema_stat_name)]
-    pub(crate) stat: String,
+    #[schema(schema_with = effect_reference)]
+    pub(crate) stat: EntityReference,
     #[schema(schema_with = schema_stat_category)]
     pub(crate) stat_category: String,
     #[schema(schema_with = schema_stat_bonus_type)]
@@ -211,9 +215,8 @@ fn schema_notes() -> RefOr<Schema> {
 pub(crate) struct EffectLine {
     #[schema(schema_with = schema_notes)]
     pub(crate) notes: Vec<Note>,
-    #[schema(schema_with = schema_line_id)]
-    pub(crate) effect_id: i64,
-    pub(crate) effect_slug: String,
+    #[schema(schema_with = effect_reference)]
+    pub(crate) effect: EntityReference,
     #[schema(schema_with = schema_line_name)]
     pub(crate) name: String,
     #[schema(schema_with = schema_line_tier)]
@@ -234,9 +237,6 @@ pub(crate) struct EffectLine {
     pub(crate) damage: Vec<EffectDamage>,
 }
 
-fn schema_stat_name() -> RefOr<Schema> {
-    described_schema::<String>("Stat affected by this effect.")
-}
 fn schema_stat_category() -> RefOr<Schema> {
     described_schema::<String>("Category of the affected stat.")
 }
@@ -245,9 +245,6 @@ fn schema_stat_bonus_type() -> RefOr<Schema> {
 }
 fn schema_stat_value() -> RefOr<Schema> {
     described_schema::<i64>("Final amount after defaults, scaling and rounding.")
-}
-fn schema_line_id() -> RefOr<Schema> {
-    described_schema::<i64>("Identifier of the shared effect family.")
 }
 fn schema_line_name() -> RefOr<Schema> {
     described_schema::<String>("Concise effect label, including any qualifier.")
@@ -1665,16 +1662,17 @@ pub(crate) struct FeatsDetailResponseAutoAcquireRequirementsEntry {
 }
 
 #[derive(utoipa::ToSchema)]
-#[schema(description = "A resolved feat bonus; id and slug identify the granting effect, not the bonus row.")]
+#[schema(description = "A resolved feat bonus with its granting effect and affected stat.")]
 pub(crate) struct FeatsDetailResponseBonusesEntry {
     #[schema(schema_with = schema_notes)]
     pub(crate) notes: Vec<Note>,
     pub(crate) bonus_type: String,
     pub(crate) description: Option<String>,
-    pub(crate) id: i64,
-    pub(crate) slug: String,
+    #[schema(schema_with = effect_reference)]
+    pub(crate) effect: EntityReference,
     pub(crate) name: String,
-    pub(crate) stat: String,
+    #[schema(schema_with = effect_reference)]
+    pub(crate) stat: EntityReference,
     pub(crate) stat_category: String,
     pub(crate) value: i64,
     pub(crate) value2: Option<i64>,
@@ -2736,7 +2734,8 @@ pub(crate) struct RacesPageResponse {
 #[derive(utoipa::ToSchema)]
 pub(crate) struct RacesDetailResponseAbilityModifiersEntry {
     pub(crate) modifier: i64,
-    pub(crate) stat: String,
+    #[schema(schema_with = effect_reference)]
+    pub(crate) stat: EntityReference,
 }
 
 #[derive(utoipa::ToSchema)]

@@ -35,8 +35,11 @@
       "bonuses": [],
       "damage": [],
       "description": "This weapon splashes acid on your opponents. Your attacks have a high chance to deal very strong Acid damage over time.",
-      "effect_id": 2407753686548178,
-      "effect_slug": "lingering-acidic-burn",
+      "effect": {
+        "id": 2407753686548178,
+        "name": "Lingering Acidic Burn",
+        "slug": "lingering-acidic-burn"
+      },
       "name": "Lingering Acidic Burn",
       "notes": [],
       "tier": null,
@@ -49,8 +52,11 @@
       "bonuses": [],
       "damage": [],
       "description": "Attacks and offensive spells reduce enemy PRR and MRR by 10 each. This debuff does not stack but refreshes on each hit.",
-      "effect_id": 4506037822048997,
-      "effect_slug": "legendary-slime",
+      "effect": {
+        "id": 4506037822048997,
+        "name": "Legendary Slime",
+        "slug": "legendary-slime"
+      },
       "name": "Legendary Slime",
       "notes": [],
       "tier": null,
@@ -63,8 +69,11 @@
       "bonuses": [],
       "damage": [],
       "description": "This effect causes the edges of this weapon to drip with acid, dealing 7d6 Acid damage on each hit.",
-      "effect_id": 1604071338232713,
-      "effect_slug": "acidic-7",
+      "effect": {
+        "id": 1604071338232713,
+        "name": "Acidic 7",
+        "slug": "acidic-7"
+      },
       "name": "Acidic 7",
       "notes": [],
       "tier": null,

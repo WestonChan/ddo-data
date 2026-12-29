@@ -1983,7 +1983,7 @@ fn served_effect_lines_repeat_words(db: &Connection, _options: &IntegrityOptions
                 if !repeats.is_empty() {
                     offenders.push(Offender {
                         name: line["name"].as_str().unwrap_or_default().to_string(),
-                        id: line["effect_id"].as_i64(),
+                        id: line["effect"]["id"].as_i64(),
                         detail: format!(
                             "{table} owner {owner_id}, line {sort_order}: repeated {}; {title}",
                             repeats.into_iter().collect::<Vec<_>>().join(", ")
@@ -2035,10 +2035,10 @@ fn effect_descriptions_without_their_amounts(db: &Connection, _options: &Integri
             .map_err(|error| anyhow::anyhow!("rendering {table}: {error:?}"))?
         {
             for (sort_order, line) in lines {
-                let is_enchantment = line["effect_id"].as_i64().is_some_and(|id| enchantments.contains(&id));
+                let effect_id = line["effect"]["id"].as_i64().context("served line has no effect id")?;
+                let is_enchantment = enchantments.contains(&effect_id);
                 let mut amount_findings = served_amount_findings(&line, &percent_stats, is_enchantment);
-                let home_type =
-                    line["effect_id"].as_i64().and_then(|id| home_types.get(&id)).and_then(Option::as_deref);
+                let home_type = home_types.get(&effect_id).and_then(Option::as_deref);
                 let description = line["description"].as_str();
                 let text = description.or_else(|| line["verbose_name"].as_str()).unwrap_or_default();
                 let text_kind = if description.is_some() {
@@ -2053,7 +2053,7 @@ fn effect_descriptions_without_their_amounts(db: &Connection, _options: &Integri
                         .as_str()
                         .is_some_and(|bonus_type| !served_bonus_type_is_stated(text, bonus_type, home_type, text_kind))
                     {
-                        amount_findings.insert((bonus["stat"].as_str().map(str::to_string), "type missing"));
+                        amount_findings.insert((bonus["stat"]["name"].as_str().map(str::to_string), "type missing"));
                     }
                 }
                 let owner_kind =
@@ -2077,7 +2077,7 @@ fn effect_descriptions_without_their_amounts(db: &Connection, _options: &Integri
                 }
                 offenders.push(Offender {
                     name: line["name"].as_str().unwrap_or_default().to_string(),
-                    id: line["effect_id"].as_i64(),
+                    id: line["effect"]["id"].as_i64(),
                     detail: format!(
                         "{table} owner {owner_id}, line {sort_order}: {}; description {}; line {}",
                         causes.into_iter().collect::<Vec<_>>().join("; "),
@@ -2756,9 +2756,9 @@ fn served_amount_findings(
         .iter()
         .filter_map(|bonus| {
             Some((
-                bonus["stat"].as_str().map(str::to_string),
+                bonus["stat"]["name"].as_str().map(str::to_string),
                 bonus["value"].as_i64()?,
-                bonus["stat"].as_str().is_some_and(|stat| percent_stats.contains(stat)),
+                bonus["stat"]["name"].as_str().is_some_and(|stat| percent_stats.contains(stat)),
                 bonus["scale"].as_f64().is_some_and(|scale| scale != 1.0),
             ))
         })
@@ -3858,7 +3858,7 @@ mod served_amount_tests {
 
     fn line_with_bonuses(description: Option<&str>, line: &str, amounts: &[i64], scale: f64) -> serde_json::Value {
         json!({"description": description, "verbose_name": line,
-            "bonuses": amounts.iter().map(|amount| json!({"stat": "Doublestrike", "value": amount, "scale": scale})).collect::<Vec<_>>()})
+            "bonuses": amounts.iter().map(|amount| json!({"stat": {"name":"Doublestrike"}, "value": amount, "scale": scale})).collect::<Vec<_>>()})
     }
 
     #[test]

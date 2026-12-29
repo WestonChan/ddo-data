@@ -16,15 +16,22 @@
               "bonus_type": "Artifact",
               "group": null,
               "scale": 1.0,
-              "stat": "Abjuration Focus",
+              "stat": {
+                "id": 8173522954163380,
+                "name": "Abjuration Focus",
+                "slug": "abjuration-focus"
+              },
               "stat_category": "magical",
               "value": 2
             }
           ],
           "damage": [],
           "description": "+2 Artifact bonus to the DC of Abjuration spells.",
-          "effect_id": 8173522954163380,
-          "effect_slug": "abjuration-focus",
+          "effect": {
+            "id": 8173522954163380,
+            "name": "Abjuration Focus",
+            "slug": "abjuration-focus"
+          },
           "name": "Abjuration Focus",
           "notes": [],
           "tier": null,
@@ -68,15 +75,22 @@
               "bonus_type": "Artifact",
               "group": null,
               "scale": 1.0,
-              "stat": "Abjuration Focus",
+              "stat": {
+                "id": 8173522954163380,
+                "name": "Abjuration Focus",
+                "slug": "abjuration-focus"
+              },
               "stat_category": "magical",
               "value": 4
             }
           ],
           "damage": [],
           "description": "+4 Artifact bonus to the DC of Abjuration spells.",
-          "effect_id": 8173522954163380,
-          "effect_slug": "abjuration-focus",
+          "effect": {
+            "id": 8173522954163380,
+            "name": "Abjuration Focus",
+            "slug": "abjuration-focus"
+          },
           "name": "Abjuration Focus",
           "notes": [],
           "tier": null,
@@ -124,7 +138,11 @@
                 "slug": "law-chaos-good-and-evil-absorption"
               },
               "scale": 1.0,
-              "stat": "Law Absorption",
+              "stat": {
+                "id": 7403064048237616,
+                "name": "Law Absorption",
+                "slug": "law-absorption"
+              },
               "stat_category": "defensive",
               "value": 3
             },
@@ -137,7 +155,11 @@
                 "slug": "law-chaos-good-and-evil-absorption"
               },
               "scale": 1.0,
-              "stat": "Chaos Absorption",
+              "stat": {
+                "id": 8523208263183366,
+                "name": "Chaos Absorption",
+                "slug": "chaos-absorption"
+              },
               "stat_category": "defensive",
               "value": 3
             },
@@ -150,15 +172,22 @@
                 "slug": "law-chaos-good-and-evil-absorption"
               },
               "scale": 1.0,
-              "stat": "Good Absorption",
+              "stat": {
+                "id": 8350149012490416,
+                "name": "Good Absorption",
+                "slug": "good-absorption"
+              },
               "stat_category": "defensive",
               "value": 3
             }
           ],
           "damage": [],
           "description": "+3% Artifact bonus to Law, Chaos, Good and Evil Absorption.",
-          "effect_id": 6475770059136766,
-          "effect_slug": "law-chaos-good-and-evil-absorption",
+          "effect": {
+            "id": 6475770059136766,
+            "name": "Law, Chaos, Good and Evil Absorption",
+            "slug": "law-chaos-good-and-evil-absorption"
+          },
           "name": "Law, Chaos, Good and Evil Absorption",
           "notes": [],
           "tier": null,

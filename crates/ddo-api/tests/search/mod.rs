@@ -460,7 +460,7 @@ async fn choice_search_finds_every_row_granting_a_stat() {
                 .unwrap()
                 .iter()
                 .flat_map(|line| line["bonuses"].as_array().unwrap())
-                .any(|bonus| bonus["stat"] == stat)
+                .any(|bonus| bonus["stat"]["name"] == stat)
         };
         let expected = list.rows.iter().filter(grants).collect::<Vec<_>>();
         assert!(expected.iter().any(|row| !served_name(row).contains(stat)), "{path} {stat}");

@@ -54,15 +54,22 @@
               "bonus_type": "Equipment",
               "group": null,
               "scale": 1.0,
-              "stat": "Spell Penetration",
+              "stat": {
+                "id": 7772390809789321,
+                "name": "Spell Penetration",
+                "slug": "spell-penetration"
+              },
               "stat_category": "magical",
               "value": 10
             }
           ],
           "damage": [],
           "description": "Passive: +10 Equipment bonus to Spell Penetration checks.",
-          "effect_id": 7772390809789321,
-          "effect_slug": "spell-penetration",
+          "effect": {
+            "id": 7772390809789321,
+            "name": "Spell Penetration",
+            "slug": "spell-penetration"
+          },
           "name": "Spell Penetration",
           "notes": [],
           "tier": null,
@@ -145,15 +152,22 @@
               "bonus_type": "Enhancement",
               "group": null,
               "scale": 1.0,
-              "stat": "Assassinate DC",
+              "stat": {
+                "id": 7487097033377221,
+                "name": "Assassinate DC",
+                "slug": "assassinate-dc"
+              },
               "stat_category": "martial",
               "value": 17
             }
           ],
           "damage": [],
           "description": "+17 Enhancement bonus to the DC of character's Assassinate attempts.",
-          "effect_id": 1504465320732726,
-          "effect_slug": "assassinate",
+          "effect": {
+            "id": 1504465320732726,
+            "name": "Assassinate",
+            "slug": "assassinate"
+          },
           "name": "Assassinate",
           "notes": [],
           "tier": null,

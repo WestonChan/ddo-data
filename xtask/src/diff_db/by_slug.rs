@@ -159,7 +159,7 @@ fn response_collection_identity(field: &str, owner_table: Option<&str>) -> Optio
         "sets" => "set_bonuses",
         "spells" => "spells",
         "vendors" => "vendors",
-        "group" => "effects",
+        "group" | "effect" | "stat" => "effects",
         _ => return None,
     }))
 }
