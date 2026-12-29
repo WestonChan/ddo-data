@@ -189,6 +189,6 @@ fn parses_every_effect_in_an_item_buff_definition() {
     assert_eq!(ghostly.effects[2].targets, ["Hide", "Move Silently"]);
     let parrying = &definitions["Parrying"];
     assert_eq!(parrying.effects.len(), 2);
-    assert_eq!(parrying.effects[0].simple_integer_amount(), Some(0));
-    assert_eq!(parrying.effects[1].simple_integer_amount(), Some(0));
+    assert_eq!(parrying.effects[0].simple_integer_amount(), Ok(0));
+    assert_eq!(parrying.effects[1].simple_integer_amount(), Ok(0));
 }

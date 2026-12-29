@@ -140,7 +140,6 @@ pub struct BuildReport {
     pub correction_applied_count: usize,
     pub correction_stale_count: usize,
     pub stale_corrections: Vec<StaleCorrection>,
-    pub unmapped_effect_type_counts: BTreeMap<String, usize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -645,7 +644,6 @@ pub(crate) fn build_with_wiki_references(
     report.set_bonus_count = writer.written.set_bonus_ids_by_name.len();
     report.modifier_count =
         transaction.query_row("SELECT COUNT(*) FROM modifiers", [], |row| row.get::<_, i64>(0))? as usize;
-    report.unmapped_effect_type_counts = effect_resolver.unmapped_type_counts();
     for table in ["item_materials", "triggers", "weapon_proficiencies"] {
         transaction.execute_batch(&format!(
             "WITH positions AS (SELECT id, ROW_NUMBER() OVER (ORDER BY name) - 1 AS position FROM {table})

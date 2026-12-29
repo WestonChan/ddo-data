@@ -1,10 +1,9 @@
 use super::effect_map::{EffectMap, EffectTargetQualifiers, EFFECT_MAP};
 use crate::xml::effect::Effect;
+use crate::AmountRefusal;
 use anyhow::Result;
 use ddo_model::enums::BonusType;
 use ddo_model::stats::Stat;
-use std::cell::RefCell;
-use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DerivedBonus {
@@ -13,9 +12,17 @@ pub struct DerivedBonus {
     pub value: i64,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BonusRefusal {
+    MultipleTypes,
+    EngineOnly(&'static str),
+    Unmapped(AmountRefusal),
+}
+
+pub type BonusDerivation = Result<Vec<DerivedBonus>, BonusRefusal>;
+
 pub struct EffectResolver {
     vocabulary: &'static EffectMap,
-    unmapped_type_counts: RefCell<BTreeMap<String, usize>>,
     qualifiers: EffectTargetQualifiers,
 }
 
@@ -27,11 +34,7 @@ impl Default for EffectResolver {
 
 impl EffectResolver {
     pub fn new() -> Self {
-        Self {
-            vocabulary: &EFFECT_MAP,
-            unmapped_type_counts: RefCell::new(BTreeMap::new()),
-            qualifiers: EffectTargetQualifiers::default(),
-        }
+        Self { vocabulary: &EFFECT_MAP, qualifiers: EffectTargetQualifiers::default() }
     }
 
     pub fn with_qualifiers(mut self, qualifiers: EffectTargetQualifiers) -> Self {
@@ -51,43 +54,34 @@ impl EffectResolver {
         self.vocabulary.effect_bonus_type(upstream_name)
     }
 
-    pub fn derive_bonuses(&self, effect: &Effect) -> Result<Vec<DerivedBonus>> {
-        let Some(value) = effect.simple_integer_amount() else {
-            return Ok(Vec::new());
+    pub fn derive_bonuses(&self, effect: &Effect) -> Result<BonusDerivation> {
+        let [effect_type] = effect.types.as_slice() else {
+            return Ok(Err(BonusRefusal::MultipleTypes));
         };
-        let effect_type = effect.types[0].as_str();
-        let bonus_type = self.parse_bonus_type(effect.bonus.as_deref().unwrap_or(""))?;
-
-        if effect_type == "AbilityBonus" && effect.targets.iter().any(|target| target == "All") {
-            return Ok(["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]
+        let amount = effect.simple_integer_amount();
+        let bonus_type = match amount {
+            Ok(_) => self.parse_bonus_type(effect.bonus.as_deref().unwrap_or(""))?,
+            Err(_) => None,
+        };
+        if let Some(reason) = self.vocabulary.effect.engine_only.get(effect_type) {
+            return Ok(Err(BonusRefusal::EngineOnly(reason)));
+        }
+        let value = match amount {
+            Ok(value) => value,
+            Err(cause) => return Ok(Err(BonusRefusal::Unmapped(cause))),
+        };
+        let stats = if effect_type == "AbilityBonus" && effect.targets.iter().any(|target| target == "All") {
+            ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]
                 .into_iter()
-                .map(|name| DerivedBonus { stat: Stat::by_name(name).expect("seeded ability stat"), bonus_type, value })
-                .collect());
-        }
-
-        if !self.vocabulary.effect.fixed.contains_key(effect_type)
-            && !self.vocabulary.effect.targeted.contains_key(effect_type)
-            && !self.vocabulary.effect.by_item.contains_key(effect_type)
-            && !self.vocabulary.effect.by_item_default.contains_key(effect_type)
-            && effect_type != "SkillBonusAbility"
-        {
-            if self.vocabulary.effect.engine_only.contains_key(effect_type) {
-                return Ok(Vec::new());
-            }
-            *self.unmapped_type_counts.borrow_mut().entry(effect_type.to_string()).or_default() += 1;
-            return Ok(Vec::new());
-        }
-
-        Ok(self
-            .vocabulary
-            .stats_for_effect(effect, &self.qualifiers)
-            .unwrap_or_default()
-            .into_iter()
-            .map(|stat| DerivedBonus { stat, bonus_type, value })
-            .collect())
-    }
-
-    pub fn unmapped_type_counts(&self) -> BTreeMap<String, usize> {
-        self.unmapped_type_counts.borrow().clone()
+                .map(|name| Stat::by_name(name).expect("seeded ability stat"))
+                .collect()
+        } else if !self.vocabulary.is_classified_effect_type(effect_type) {
+            return Ok(Err(BonusRefusal::Unmapped(AmountRefusal::UnknownEffect)));
+        } else if let Some(stats) = self.vocabulary.stats_for_effect(effect, &self.qualifiers) {
+            stats
+        } else {
+            return Ok(Err(BonusRefusal::Unmapped(AmountRefusal::UnmappedTarget)));
+        };
+        Ok(Ok(stats.into_iter().map(|stat| DerivedBonus { stat, bonus_type, value }).collect()))
     }
 }

@@ -176,13 +176,16 @@ impl BuffResolver {
                 }
                 let mut single_type_effect = effect.clone();
                 single_type_effect.types = vec![effect_type.clone()];
-                if single_type_effect.plain_integer_amount().is_none() {
+                if !single_type_effect.is_plain() {
                     return Ok(FamilyResolution::Effect);
                 }
                 let Some(type_stats) = self.vocabulary.stats_for_effect(&single_type_effect, &self.qualifiers) else {
                     return Ok(FamilyResolution::Effect);
                 };
-                definition_amount = single_type_effect.plain_integer_amount();
+                let Ok(amount) = single_type_effect.simple_integer_amount() else {
+                    return Ok(FamilyResolution::Effect);
+                };
+                definition_amount = Some(amount);
                 effect_stats.extend(type_stats);
             }
             if effect_stats.is_empty() {
@@ -346,11 +349,7 @@ impl BuffResolver {
         let amounts: Vec<i64> = definition
             .effects
             .iter()
-            .filter_map(|effect| {
-                let mut single_type = effect.clone();
-                single_type.types.truncate(1);
-                single_type.simple_integer_amount()
-            })
+            .filter_map(|effect| effect.simple_integer_amount().ok())
             .filter(|amount| *amount != 0)
             .collect();
         let first = (amount_count >= 1).then(|| definition.fixed_amount.or_else(|| amounts.first().copied())).flatten();

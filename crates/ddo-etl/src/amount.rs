@@ -1,0 +1,29 @@
+macro_rules! amount_refusals {
+    ($($cause:ident => $reason:literal),+ $(,)?) => {
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+        pub enum AmountRefusal {
+            $($cause),+
+        }
+
+        impl AmountRefusal {
+            pub const ALL: &'static [Self] = &[$(Self::$cause),+];
+
+            pub fn reason(self) -> &'static str {
+                match self {
+                    $(Self::$cause => $reason),+
+                }
+            }
+        }
+    };
+}
+
+amount_refusals! {
+    NumberList => "the reader needs one number",
+    MissingType => "the effect has no amount type",
+    UnsupportedType => "the reader only understands Simple amounts",
+    Fraction => "the amount is not a whole number",
+    UnknownEffect => "the effect type is unknown",
+    UnmappedTarget => "the targets do not resolve to a stat",
+    ItemEffect => "an item's own effect has no place for a line",
+    BuffValue => "no link, default or enhancement bonus carries this value",
+}

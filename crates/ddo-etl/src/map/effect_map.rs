@@ -600,7 +600,9 @@ impl EffectMap {
         effect: &Effect,
         qualifiers: &EffectTargetQualifiers,
     ) -> Option<Vec<&'static Stat>> {
-        effect.simple_integer_amount()?;
+        if effect.types.len() != 1 {
+            return None;
+        }
         let effect_type = effect.types.first()?;
         if self.effect.engine_only.contains_key(effect_type) {
             return None;
