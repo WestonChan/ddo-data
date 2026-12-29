@@ -152,6 +152,7 @@ const MODIFIER: Fields = &[
 ];
 
 const REFERENCE: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Details))];
+const SOUGHT_REFERENCE: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Sought))];
 const GIVEN_SET: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Gives))];
 
 const LINE_BONUS: Fields = &[
@@ -219,8 +220,9 @@ const QUEST: Fields = &[
     (&["id", "slug"], Omit(Address)),
     (&["name", "is_rare", "chest"], Omit(Repeats)),
     (&["loot_type"], Omit(NotOnCard)),
-    (&["is_raid", "is_free_to_play", "level", "epic_level", "difficulties", "patron"], Omit(AboutAnotherThing)),
-    (&["pack"], Text(Sought)),
+    (&["is_raid", "is_free_to_play", "level", "epic_level", "difficulties"], Omit(AboutAnotherThing)),
+    (&["patron"], OmitChildren(AboutAnotherThing, REFERENCE)),
+    (&["pack"], Children(SOUGHT_REFERENCE)),
 ];
 const PACK: Fields = &[
     (&["id", "slug", "wiki_url"], Omit(Address)),
@@ -563,12 +565,14 @@ const PACK_CARD: Fields = &[
 const QUEST_CARD: Fields = &[
     (&["id", "slug"], Omit(Address)),
     (&["name"], Name),
-    (&["epic_name", "pack"], Text(Sought)),
+    (&["epic_name"], Text(Sought)),
+    (&["pack"], Children(SOUGHT_REFERENCE)),
     (&["quest_chains", "sagas"], Children(&[(&["id", "slug", "wiki_url"], Omit(Address)), (&["name"], Text(Sought))])),
     (&["is_raid"], Flag(Sought, "raid")),
     (&["is_challenge"], Flag(Sought, "challenge")),
     (&["is_free_to_play"], Flag(Details, "free to play")),
-    (&["bestowed_by", "difficulties", "flagging", "patron", "zone"], Text(Details)),
+    (&["bestowed_by", "difficulties", "flagging", "zone"], Text(Details)),
+    (&["patron"], Children(REFERENCE)),
     (&["level", "max_level", "epic_level", "legendary_level", "favor"], Figure),
     (&["items"], Children(LOOT_ITEM)),
     (&["augments"], Children(LOOT_AUGMENT)),
@@ -581,7 +585,7 @@ const REWARD: Fields = &[
 const SERIES: Fields = &[
     (&["id", "slug", "wiki_url"], Omit(Address)),
     (&["name"], Name),
-    (&["pack"], Text(Sought)),
+    (&["pack"], Children(SOUGHT_REFERENCE)),
     (&["quest_count", "reward_count"], Omit(CountOnly)),
     (
         &["quests"],
@@ -616,7 +620,8 @@ const ITEM_RULE: Fields = &[
 const VENDOR: Fields = &[
     (&["id", "slug", "wiki_url"], Omit(Address)),
     (&["name"], Name),
-    (&["location", "pack"], Text(Sought)),
+    (&["location"], Text(Sought)),
+    (&["pack"], Children(SOUGHT_REFERENCE)),
     (&["item_count"], Omit(CountOnly)),
     (
         &["items"],

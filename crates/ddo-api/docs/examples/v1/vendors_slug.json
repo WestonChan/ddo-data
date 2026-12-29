@@ -58,7 +58,11 @@
   ],
   "location": "The Keep on the Borderlands",
   "name": "Morten Edgewright",
-  "pack": "Keep on the Borderlands",
+  "pack": {
+    "id": 6331111908281882,
+    "name": "Keep on the Borderlands",
+    "slug": "keep-on-the-borderlands"
+  },
   "slug": "morten-edgewright",
   "wiki_url": "https://ddowiki.com/page/Morten_Edgewright"
 }

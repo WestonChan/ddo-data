@@ -291,8 +291,16 @@
           "level": 12,
           "loot_type": "chest",
           "name": "Chains of Flame",
-          "pack": "Demon Sands",
-          "patron": "The Free Agents",
+          "pack": {
+            "id": 7693736316305705,
+            "name": "Demon Sands",
+            "slug": "demon-sands"
+          },
+          "patron": {
+            "id": 6442019042047293,
+            "name": "The Free Agents",
+            "slug": "the-free-agents"
+          },
           "slug": "chains-of-flame"
         },
         {
@@ -310,8 +318,16 @@
           "level": 12,
           "loot_type": "raid",
           "name": "Zawabi's Revenge",
-          "pack": "Demon Sands",
-          "patron": "The Free Agents",
+          "pack": {
+            "id": 7693736316305705,
+            "name": "Demon Sands",
+            "slug": "demon-sands"
+          },
+          "patron": {
+            "id": 6442019042047293,
+            "name": "The Free Agents",
+            "slug": "the-free-agents"
+          },
           "slug": "zawabis-revenge"
         }
       ],
@@ -571,8 +587,16 @@
           "level": 1,
           "loot_type": "chest",
           "name": "The Hobgoblin Horde",
-          "pack": "Keep on the Borderlands",
-          "patron": "The Gatekeepers",
+          "pack": {
+            "id": 6331111908281882,
+            "name": "Keep on the Borderlands",
+            "slug": "keep-on-the-borderlands"
+          },
+          "patron": {
+            "id": 7532630282907044,
+            "name": "The Gatekeepers",
+            "slug": "the-gatekeepers"
+          },
           "slug": "the-hobgoblin-horde"
         }
       ],

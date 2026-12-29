@@ -1,7 +1,11 @@
 {
   "id": 112881627247766,
   "name": "The Haunting of Saltmarsh",
-  "pack": "Sinister Secret of Saltmarsh",
+  "pack": {
+    "id": 5998535162890959,
+    "name": "Sinister Secret of Saltmarsh",
+    "slug": "sinister-secret-of-saltmarsh"
+  },
   "quest_count": 10,
   "quests": [
     {

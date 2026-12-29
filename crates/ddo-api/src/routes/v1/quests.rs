@@ -1,6 +1,7 @@
 use super::quest_series::{quest_chains_including, sagas_including};
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
+use crate::db::reference_columns;
 use crate::db::{
     convert_to_booleans, grouped_rows, json_row, json_rows, paged_rows_with_filter, paged_table_json, RowSearch,
     TableListSource, WhereClause,
@@ -11,6 +12,7 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::EntityKind;
 use ddo_model::enums::{LootType, SearchedKind, SourceKind};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -26,11 +28,16 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(quest_detail))
 }
 
-const QUEST_SELECT: &str =
-    "SELECT q.id, q.name, p.name AS pack, pt.name AS patron, q.level, q.epic_level, q.favor, q.is_raid,
+fn quest_select() -> String {
+    let pack = reference_columns(EntityKind::AdventurePack, "p", "pack");
+    let patron = reference_columns(EntityKind::Patron, "pt", "patron");
+    format!(
+        "SELECT q.id, q.name, {pack}, {patron}, q.level, q.epic_level, q.favor, q.is_raid,
         q.epic_name, q.difficulties, q.is_challenge, q.max_level, q.is_free_to_play,
         q.legendary_level, q.zone, q.bestowed_by, q.flagging
-   FROM quests q LEFT JOIN adventure_packs p ON p.id = q.pack_id LEFT JOIN patrons pt ON pt.id = q.patron_id";
+   FROM quests q LEFT JOIN adventure_packs p ON p.id = q.pack_id LEFT JOIN patrons pt ON pt.id = q.patron_id"
+    )
+}
 const QUEST_FLAG_COLUMNS: &[&str] = &["is_raid", "is_challenge", "is_free_to_play"];
 
 const ADVENTURE_PACKS_SELECT: &str = "SELECT id, name, is_free_to_play, [update], released FROM adventure_packs";
@@ -158,7 +165,7 @@ pub(super) fn quests_vocabulary() -> VocabularySource {
     VocabularySource::new("slug", &["name"], "SELECT id,name,slug,is_raid FROM quests")
         .searched_by_card(SearchedKind::Quest)
         .served_by("/v1/quests", "quests")
-        .for_entities(ddo_model::enums::EntityKind::Quest)
+        .for_entities(EntityKind::Quest)
 }
 
 const QUESTS_SORT_FIELDS: &[(&str, &str)] = &[
@@ -169,8 +176,8 @@ const QUESTS_SORT_FIELDS: &[(&str, &str)] = &[
     ("epic_level", "listed.epic_level"),
     ("legendary_level", "listed.legendary_level"),
     ("favor", "listed.favor"),
-    ("pack", "listed.pack"),
-    ("patron", "listed.patron"),
+    ("pack", "listed.\"pack.name\""),
+    ("patron", "listed.\"patron.name\""),
     ("bestowed_by", "bestowed_by"),
     ("epic_name", "epic_name"),
     ("flagging", "flagging"),
@@ -216,7 +223,7 @@ async fn quests(
             }
             let mut page = paged_rows_with_filter(
                 db,
-                QUEST_SELECT,
+                &quest_select(),
                 &query,
                 ValueVocabulary::Quests.search(),
                 ValueVocabulary::Quests.default_order(),
@@ -249,7 +256,7 @@ async fn quest_detail(State(state): State<AppState>, EntityPath(id): EntityPath)
 
 pub(crate) fn quest_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
     crate::db::records_by_id(ids, |id| {
-        let mut quest = json_row(db, &format!("{QUEST_SELECT} WHERE q.id = ?1"), [id])?;
+        let mut quest = json_row(db, &format!("{} WHERE q.id = ?1", quest_select()), [id])?;
         convert_to_booleans(&mut quest, QUEST_FLAG_COLUMNS);
         quest["items"] = Value::Array(loot_rows(
             db,
@@ -285,12 +292,14 @@ pub(super) fn quests_dropping_via_many(
     loot_id_column: &str,
     loot_ids: &[i64],
 ) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
+    let pack = reference_columns(EntityKind::AdventurePack, "ap", "pack");
+    let patron = reference_columns(EntityKind::Patron, "pt", "patron");
     let mut quests = grouped_rows(
         db,
         loot_ids,
         &format!(
             "SELECT loot.{loot_id_column} AS owner_id, q.id, q.slug, q.name, q.level, q.epic_level, q.is_raid,
-                q.difficulties, q.is_free_to_play, ap.name AS pack, pt.name AS patron,
+                q.difficulties, q.is_free_to_play, {pack}, {patron},
                 loot.loot_type, loot.is_rare, loot.chest
            FROM sources loot JOIN quests q ON q.id = loot.quest_id
            LEFT JOIN adventure_packs ap ON ap.id = q.pack_id LEFT JOIN patrons pt ON pt.id = q.patron_id

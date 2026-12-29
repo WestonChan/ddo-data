@@ -79,6 +79,14 @@ fn optional_crafting_system() -> RefOr<Schema> {
     optional_reference(&[EntityKind::CraftingSystem])
 }
 
+fn optional_pack() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::AdventurePack])
+}
+
+fn optional_patron() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Patron])
+}
+
 fn optional_effect() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Effect])
 }
@@ -775,8 +783,10 @@ pub(crate) struct AugmentsDetailResponseQuestsEntry {
     pub(crate) level: i64,
     pub(crate) loot_type: String,
     pub(crate) name: String,
-    pub(crate) pack: String,
-    pub(crate) patron: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
+    #[schema(schema_with = optional_patron)]
+    pub(crate) patron: Option<EntityReference>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -2386,8 +2396,10 @@ pub(crate) struct ItemsDetailResponseQuestsEntry {
     pub(crate) level: i64,
     pub(crate) loot_type: String,
     pub(crate) name: String,
-    pub(crate) pack: String,
-    pub(crate) patron: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
+    #[schema(schema_with = optional_patron)]
+    pub(crate) patron: Option<EntityReference>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -2566,7 +2578,8 @@ pub(crate) struct QuestChainsPageResponseQuestChainsEntry {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    pub(crate) pack: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
     pub(crate) quest_count: i64,
     pub(crate) reward_count: i64,
     pub(crate) wiki_url: String,
@@ -2603,7 +2616,8 @@ pub(crate) struct QuestChainsDetailResponse {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    pub(crate) pack: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
     pub(crate) quest_count: i64,
     pub(crate) quests: Vec<QuestChainsDetailResponseQuestsEntry>,
     pub(crate) reward_count: i64,
@@ -2628,8 +2642,10 @@ pub(crate) struct QuestsPageResponseQuestsEntry {
     pub(crate) level: i64,
     pub(crate) max_level: Option<i64>,
     pub(crate) name: String,
-    pub(crate) pack: String,
-    pub(crate) patron: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
+    #[schema(schema_with = optional_patron)]
+    pub(crate) patron: Option<EntityReference>,
     pub(crate) zone: Option<String>,
 }
 
@@ -2668,8 +2684,10 @@ pub(crate) struct QuestsDetailResponse {
     pub(crate) level: i64,
     pub(crate) max_level: Option<i64>,
     pub(crate) name: String,
-    pub(crate) pack: String,
-    pub(crate) patron: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
+    #[schema(schema_with = optional_patron)]
+    pub(crate) patron: Option<EntityReference>,
     pub(crate) quest_chains: Vec<QuestsDetailResponseQuestChainsEntry>,
     pub(crate) sagas: Vec<QuestsDetailResponseQuestChainsEntry>,
     pub(crate) zone: Option<String>,
@@ -2755,7 +2773,8 @@ pub(crate) struct SagasPageResponseSagasEntry {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    pub(crate) pack: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
     pub(crate) quest_count: i64,
     pub(crate) reward_count: i64,
     pub(crate) wiki_url: String,
@@ -2793,7 +2812,8 @@ pub(crate) struct SagasDetailResponse {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    pub(crate) pack: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
     pub(crate) quest_count: i64,
     pub(crate) quests: Vec<SagasDetailResponseQuestsEntry>,
     pub(crate) reward_count: i64,
@@ -3056,7 +3076,8 @@ pub(crate) struct VendorsPageResponseVendorsEntry {
     pub(crate) item_count: i64,
     pub(crate) location: String,
     pub(crate) name: String,
-    pub(crate) pack: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
     pub(crate) wiki_url: String,
 }
 
@@ -3091,7 +3112,8 @@ pub(crate) struct VendorsDetailResponse {
     pub(crate) item_rules: Vec<ItemRuleDefinition>,
     pub(crate) location: String,
     pub(crate) name: String,
-    pub(crate) pack: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
     pub(crate) wiki_url: String,
 }
 
