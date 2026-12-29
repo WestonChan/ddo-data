@@ -1,14 +1,17 @@
 # V9 data files served changes
 
-## Chest labels on 411 items (2026-12-29)
+## Chest labels on 532 items and two augments (2026-12-29)
 
-We cleaned up 416 chest labels on items and in the loot lists for 65 quests and one adventure pack. The drops and their rarity are unchanged.
+We corrected 539 chest labels and cleared two across 75 quests and one adventure pack. All 541 sources keep their loot type and rarity.
 
 - `althea 's chest` became `althea's chest` and `dinks ' chest` became `dinks' chest`. Opening quotes keep their space in labels like `end chest, 'granny' optional chest`.
 - Slaver's Hand Crossbow now lists `end chest` in place of `<sup>1</sup>end chest`.
 - Rough Plate and Serrated Arrowhead now show `proud kobold chieftain's chest` without the broken characters. Serrated Arrowhead still lists the end chest too.
+- In Gianthold Tor, `blue dragon` and `blue dragon chest` now read `blue dragon's chest`. In Overgrowth, `wood woad chest` and `wood woads chest` still name two different chests.
+- Sapphire of Riposte and Legendary Sapphire of Riposte now list `any rare encounter chest` where a line break left only `rare`. The encounter is rare. Neither augment is marked as rare loot.
+- Sphere of Silver Flame Essence and Lightning Rod now have `chest: null`. The Silver Flame spirit gives the sphere in conversation. The rod is handed over on quest completion.
 
-Item searches use the corrected labels. The original `drop_location` text is unchanged.
+Item and augment searches use the corrected labels. The original `drop_location` text and augment descriptions are unchanged.
 
 ## Find matching filter values while typing (2026-12-28)
 
