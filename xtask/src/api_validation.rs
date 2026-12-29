@@ -2,8 +2,8 @@ use anyhow::{ensure, Context, Result};
 use axum::body::Body;
 use axum::http::StatusCode;
 use ddo_api::drop_validation::{detail_has_unique_drop_locations, source_pack_names};
-use ddo_api::reference_slugs::response_has_reference_slugs;
 use ddo_api::schema_validation::response_matches_schema;
+use ddo_api::served_names::EntityIdentities;
 use ddo_api::{app, AppState};
 use http_body_util::BodyExt;
 use serde_json::Value;
@@ -196,6 +196,7 @@ fn response_effect_lines_have_descriptions(
 pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)> {
     let state = AppState::open(db_path)?;
     let db = rusqlite::Connection::open(db_path)?;
+    let identities = Arc::new(EntityIdentities::from_db(&db)?);
     let source_packs = Arc::new(source_pack_names(&db)?);
     let effect_title_type_rules = Arc::new(effect_title_type_rules(&db)?);
     let effects_that_need_a_description = Arc::new(effects_that_need_a_description(&db)?);
@@ -224,7 +225,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
             let request_path = crate::response_examples::page_or_example(path, route, PAGE_SIZE, offset)?;
             let response = runtime.block_on(json_response(&router, &request_path))?;
             if let Err(error) = response_matches_schema(&response, schema, schemas, path)
-                .and_then(|()| response_has_reference_slugs(&response, path))
+                .and_then(|()| identities.check_response(&response, schema, schemas, path))
             {
                 if violations.len() < 100 {
                     violations.push(error);
@@ -261,7 +262,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
         let request_path = format!("/v1/items?view=full&limit=50&offset={full_offset}");
         let response = runtime.block_on(json_response(&router, &request_path))?;
         if let Err(error) = response_matches_schema(&response, item_page_schema, schemas, &request_path)
-            .and_then(|()| response_has_reference_slugs(&response, &request_path))
+            .and_then(|()| identities.check_response(&response, item_page_schema, schemas, &request_path))
         {
             if violations.len() < 100 {
                 violations.push(error);
@@ -323,6 +324,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
                     let request = request.clone();
                     let router = router.clone();
                     let schema = nested_schema.clone();
+                    let identities = identities.clone();
                     let schemas = shared_schemas.clone();
                     pending.spawn(async move {
                         let mut offset = 0;
@@ -338,12 +340,13 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
                                 .len();
                             let total = response["total"].as_u64().context("nested page has no total")?;
                             let schema = schema.clone();
+                            let identities = identities.clone();
                             let schemas = schemas.clone();
                             failures.extend(
                                 tokio::task::spawn_blocking(move || {
                                     [
                                         response_matches_schema(&response, &schema, &schemas, &request_path),
-                                        response_has_reference_slugs(&response, &request_path),
+                                        identities.check_response(&response, &schema, &schemas, &request_path),
                                     ]
                                     .into_iter()
                                     .filter_map(Result::err)
@@ -405,6 +408,7 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
                     let check_drop_locations = list_path == "/v1/items" || list_path == "/v1/augments";
                     let request_router = router.clone();
                     let detail_schema = detail_schema.clone();
+                    let identities = identities.clone();
                     let shared_schemas = shared_schemas.clone();
                     let source_packs = source_packs.clone();
                     let effect_title_type_rules = effect_title_type_rules.clone();
@@ -418,7 +422,12 @@ pub fn validate_api(db_path: &Path, all_details: bool) -> Result<(usize, usize)>
                         let violation = tokio::task::spawn_blocking(move || {
                             response_matches_schema(&response, &detail_schema, &shared_schemas, &request_path)
                                 .and_then(|()| {
-                                    response_has_reference_slugs(&response, &request_path)?;
+                                    identities.check_response(
+                                        &response,
+                                        &detail_schema,
+                                        &shared_schemas,
+                                        &request_path,
+                                    )?;
                                     if check_drop_locations {
                                         detail_has_unique_drop_locations(&response, &request_path, &source_packs)?;
                                     }
