@@ -229,3 +229,12 @@ fn unknown_set_and_socket_children_are_named() {
     rejects::<ItemAugmentSlot>("<Type>Test</Type>");
     quick_xml::de::from_str::<ItemAugmentSlot>("<ItemAugment><Type>Test</Type><SelectedAugment>Blue</SelectedAugment><SelectedLevelIndex>1</SelectedLevelIndex></ItemAugment>").unwrap();
 }
+
+#[test]
+fn unknown_buff_children_are_named() {
+    for child in ["Amount", "Value", "ValueX"] {
+        let xml = format!("<Buff><Type>Test</Type><{child}>42</{child}></Buff>");
+        let error = quick_xml::de::from_str::<ddo_etl::xml::items::Buff>(&xml).unwrap_err();
+        assert!(error.to_string().contains(child), "{error}");
+    }
+}

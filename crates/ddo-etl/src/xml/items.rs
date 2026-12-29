@@ -299,7 +299,7 @@ impl<'de> Deserialize<'de> for Buff {
                             }) {
                                 values.push((index.to_owned(), elements.next_value()?));
                             } else {
-                                elements.next_value::<IgnoredAny>()?;
+                                return Err(serde::de::Error::custom(format!("unknown buff child <{name}>")));
                             }
                         }
                     }
