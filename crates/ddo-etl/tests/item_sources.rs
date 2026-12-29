@@ -70,6 +70,37 @@ fn unlinked_heads(db: &Connection) -> Vec<String> {
 }
 
 #[test]
+fn series_rewards_require_every_quest_to_be_free() {
+    let source = fixture::xml_source();
+    let challenges = input_file(source.path(), "Challenges.xml");
+    let xml = std::fs::read_to_string(&challenges).unwrap();
+    std::fs::write(challenges, xml.replace("<AdventurePack>Free to Play</AdventurePack>", "")).unwrap();
+    let mut wiki = WikiOverrides::from_database(&fixture::database(|_| {})).unwrap();
+    for (other, expected) in
+        [("Project Nemesis", false), ("Dr. Rushmore's Mansion - Behind the Door", false), ("Redemption", true)]
+    {
+        let quests = vec!["The Grotto".to_string(), other.to_string()];
+        wiki.quest_chains[0].quests = quests.clone();
+        wiki.sagas.iter_mut().find(|saga| saga.name == "Masterminds of Sharn").unwrap().quests = quests;
+        let (db, _) = built_from(source.path(), &wiki);
+        for kind in ["quest_chain", "saga"] {
+            let free: bool = db
+                .query_row(
+                    "SELECT coalesce(max(p.is_free_to_play), 0) FROM sources s
+                 LEFT JOIN sagas saga ON saga.id = s.saga_id
+                 LEFT JOIN loot_adventure_packs lp ON lp.source_id = s.id
+                 LEFT JOIN adventure_packs p ON p.id = lp.pack_id
+                 WHERE s.kind = ?1 AND (s.chain_id IS NOT NULL OR saga.name = 'Masterminds of Sharn') GROUP BY s.kind",
+                    [kind],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert_eq!(free, expected, "{kind} with {other}");
+        }
+    }
+}
+
+#[test]
 fn loot_adventure_packs_has_one_row_per_loot_pack_and_source() {
     let mut wiki = WikiOverrides::from_database(&fixture::database(|_| {})).unwrap();
     wiki.crafting_systems.iter_mut().find(|system| system.name == "Thunder-Forged").unwrap().pack =

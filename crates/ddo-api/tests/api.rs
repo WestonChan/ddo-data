@@ -8568,6 +8568,33 @@ async fn version_counts_every_source_by_kind() {
     assert_eq!(counts["sources"].as_i64().unwrap(), source_count_by_kind);
 }
 
+#[test]
+fn series_sources_are_free_exactly_when_all_quest_packs_are_free() {
+    for path in [fixture_db_path(), authored_db_path()] {
+        let db = rusqlite::Connection::open(path).unwrap();
+        for (table, key) in [("quest_chain_quests", "chain_id"), ("saga_quests", "saga_id")] {
+            let mut statement = db
+                .prepare(&format!(
+                    "SELECT s.id, min(coalesce(p.is_free_to_play, 0)),
+                        EXISTS (SELECT 1 FROM loot_adventure_packs lp JOIN adventure_packs a ON a.id = lp.pack_id
+                                WHERE lp.source_id = s.id AND a.is_free_to_play)
+                 FROM sources s JOIN {table} series ON series.{key} = s.{key}
+                 JOIN quests q ON q.id = series.quest_id LEFT JOIN adventure_packs p ON p.id = q.pack_id
+                 GROUP BY s.id"
+                ))
+                .unwrap();
+            let mut rows = statement.query([]).unwrap();
+            let mut checked = 0;
+            while let Some(row) = rows.next().unwrap() {
+                let source: i64 = row.get(0).unwrap();
+                assert_eq!(row.get::<_, bool>(2).unwrap(), row.get::<_, bool>(1).unwrap(), "{table} source {source}");
+                checked += 1;
+            }
+            assert!(checked > 0);
+        }
+    }
+}
+
 #[tokio::test]
 async fn item_pack_surfaces_follow_every_source_kind() {
     let state = fixture_state_with_data_edits("pack-sources", |data_dir| {

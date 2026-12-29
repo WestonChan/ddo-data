@@ -2125,7 +2125,21 @@ LEFT JOIN saga_quests saga_quest ON saga_quest.saga_id = loot.saga_id
 LEFT JOIN quests quest ON quest.id = COALESCE(loot.quest_id, chain_quest.quest_id, saga_quest.quest_id)
 LEFT JOIN crafting_systems crafting_system ON crafting_system.id = loot.crafting_system_id
 LEFT JOIN vendors vendor ON vendor.id = loot.vendor_id
-JOIN adventure_packs pack ON pack.id = COALESCE(loot.pack_id, quest.pack_id, crafting_system.pack_id, vendor.pack_id);
+JOIN adventure_packs pack ON pack.id = COALESCE(loot.pack_id, quest.pack_id, crafting_system.pack_id, vendor.pack_id)
+WHERE NOT pack.is_free_to_play OR (
+    (loot.chain_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM quest_chain_quests member
+        JOIN quests q ON q.id = member.quest_id
+        LEFT JOIN adventure_packs p ON p.id = q.pack_id
+        WHERE member.chain_id = loot.chain_id AND p.is_free_to_play IS NOT 1
+    ))
+    AND (loot.saga_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM saga_quests member
+        JOIN quests q ON q.id = member.quest_id
+        LEFT JOIN adventure_packs p ON p.id = q.pack_id
+        WHERE member.saga_id = loot.saga_id AND p.is_free_to_play IS NOT 1
+    ))
+);
 {owner_bonuses_sql}
 {source_owner_deletions}
 {source_owner_indexes}
