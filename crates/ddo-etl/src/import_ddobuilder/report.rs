@@ -43,18 +43,25 @@ impl DdobuilderImportReport {
         self.conflict_count() != 0
     }
     pub fn needs_settlement(&self) -> bool {
-        self.has_conflicts()
-            || self.entries.iter().any(|entry| {
-                matches!(
-                    entry.category,
-                    "BUFF TYPE DEFINED TWICE"
-                        | "DECLINED REMOVAL"
-                        | "ICON DECLINED"
-                        | "NEEDS RESEARCH"
-                        | "NEEDS SLOT TYPE"
-                        | "RECIPE LINK NOT PLACED"
-                )
-            })
+        self.has_conflicts() || self.entries.iter().any(ImportReportEntry::needs_settlement)
+    }
+}
+
+impl ImportReportEntry {
+    pub fn needs_settlement(&self) -> bool {
+        matches!(
+            self.category,
+            "BUFF TYPE DEFINED TWICE"
+                | "CONFLICT"
+                | "ICON CONFLICT"
+                | "DECLINED REMOVAL"
+                | "ICON DECLINED"
+                | "NEEDS RESEARCH"
+                | "NEEDS SLOT TYPE"
+                | "RECIPE LINK NOT PLACED"
+                | "UNMAPPED AMOUNT"
+                | "KNOWN AMOUNT SETTLED"
+        )
     }
 }
 
@@ -81,7 +88,7 @@ pub(super) fn report(
     rebuilt: &Connection,
     incoming: &Connection,
     old_paths: &DataFilePaths,
-) -> Result<DdobuilderImportReport> {
+) -> Result<(DdobuilderImportReport, DataFilePaths)> {
     let paths = DataFilePaths::from_database(rebuilt)?;
     let incoming_paths = DataFilePaths::from_database(incoming)?;
     let mut tables: BTreeMap<String, ImportTableCounts> =
@@ -305,14 +312,17 @@ pub(super) fn report(
         let note_counts = tables.remove(table).unwrap_or_default();
         anyhow::ensure!(note_counts == ImportTableCounts::default(), "upstream import changed {table} annotations");
     }
-    Ok(DdobuilderImportReport {
-        previous_sha: revisions.0,
-        new_sha: revisions.1,
-        tables,
-        entries,
-        files: DataFileChanges::default(),
-        conflict_count,
-    })
+    Ok((
+        DdobuilderImportReport {
+            previous_sha: revisions.0,
+            new_sha: revisions.1,
+            tables,
+            entries,
+            files: DataFileChanges::default(),
+            conflict_count,
+        },
+        paths,
+    ))
 }
 
 impl Display for DdobuilderImportReport {
@@ -331,11 +341,10 @@ impl Display for DdobuilderImportReport {
                 counts.resolved_corrections
             )?;
         }
-        for entry in self
-            .entries
-            .iter()
-            .filter(|entry| !super::audit::is_stat_home(entry) && entry.category != "NEW EFFECT HOME")
-        {
+        for entry in self.entries.iter().filter(|entry| {
+            !super::audit::is_stat_home(entry)
+                && !matches!(entry.category, "NEW EFFECT HOME" | super::audit::LISTED_AMOUNT)
+        }) {
             writeln!(output, "{}: {} {}", entry.path.display(), entry.category, entry.detail)?;
         }
         if self.entries.iter().any(super::audit::is_stat_home) {
@@ -348,6 +357,13 @@ impl Display for DdobuilderImportReport {
             writeln!(output, "Named effect home types")?;
             for entry in self.entries.iter().filter(|entry| entry.category == "NEW EFFECT HOME") {
                 writeln!(output, "{}: {} {}", entry.path.display(), entry.category, entry.detail)?;
+            }
+        }
+        let mut listed = self.entries.iter().filter(|entry| entry.category == super::audit::LISTED_AMOUNT).peekable();
+        if listed.peek().is_some() {
+            writeln!(output, "Amounts left out for listed reasons")?;
+            for entry in listed {
+                writeln!(output, "{}", entry.detail)?;
             }
         }
         writeln!(output, "files: {} written, {} removed", self.files.written, self.files.removed)?;
@@ -374,6 +390,10 @@ mod tests {
         assert!(report.needs_settlement());
         report.conflict_count = 0;
         for (category, expected) in [
+            ("UNMAPPED AMOUNT", true),
+            ("KNOWN AMOUNT SETTLED", true),
+            ("KNOWN AMOUNT", false),
+            (super::super::audit::LISTED_AMOUNT, false),
             ("BUFF TYPE DEFINED TWICE", true),
             ("DECLINED REMOVAL", true),
             ("ICON DECLINED", true),

@@ -9,7 +9,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
 const BUFF_DEFINITIONS_FILE: &str = "ItemBuffs.xml";
-const MAPPING_PATH: &str = "crates/ddo-etl/data/effect_map.toml";
+pub(super) const LISTED_AMOUNT: &str = "ENGINE ONLY";
+pub(super) const MAPPING_PATH: &str = "crates/ddo-etl/data/effect_map.toml";
 
 pub(super) fn is_stat_home(entry: &ImportReportEntry) -> bool {
     matches!(entry.category, "NEW STAT HOME" | "STAT HOME MAJORITY")

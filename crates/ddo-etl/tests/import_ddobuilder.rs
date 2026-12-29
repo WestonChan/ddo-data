@@ -1779,10 +1779,20 @@ fn assert_only_standing_audits<'a>(
     entries: impl IntoIterator<Item = &'a ddo_etl::import_ddobuilder::ImportReportEntry>,
 ) {
     for entry in entries {
-        assert!(
-            matches!(entry.category, "PARTIALLY MAPPED EFFECT" | "UNCLASSIFIED BUFF TYPE" | "STAT HOME MAJORITY"),
-            "unexpected repeat report entry: {entry:?}"
-        );
+        match entry.category {
+            "KNOWN AMOUNT" => {
+                assert!(entry.detail.ends_with("https://github.com/WestonChan/ddo-data/issues/227"), "{entry:?}")
+            }
+            "ENGINE ONLY" => {
+                let kind = entry.detail.split_whitespace().next().unwrap();
+                assert!(
+                    entry.detail.ends_with(&ddo_etl::map::effect_map::EFFECT_MAP.effect.engine_only[kind]),
+                    "{entry:?}"
+                );
+            }
+            "PARTIALLY MAPPED EFFECT" | "UNCLASSIFIED BUFF TYPE" | "STAT HOME MAJORITY" => {}
+            _ => panic!("unexpected repeat report entry: {entry:?}"),
+        }
     }
 }
 
@@ -1860,6 +1870,7 @@ fn priced_socket_set_import() -> (tempfile::TempDir, DdobuilderImportOptions) {
     copy_data_icons_into_source(&root, &previous, scratch.path());
     copy_tree(&previous, &source);
     let options = DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: previous,
         source_dir: source,
         data_dir: root,
@@ -2187,6 +2198,7 @@ fn socket_link_import_keeps_every_table_and_a_second_run_writes_nothing() {
         5
     );
     let again = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: world.options.source_dir.clone(),
         previous_sha: world.options.sha.clone(),
         source_dir: world.options.source_dir.clone(),
@@ -2508,6 +2520,8 @@ fn the_import_binary_exits_two_after_reporting_a_declined_linked_item_removal() 
     std::fs::remove_file(input_file(&options.source_dir, "Items/Fabricator's Gauntlets.item")).unwrap();
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_ddo-etl"))
         .arg("import-ddobuilder")
+        .arg("--known-amounts")
+        .arg(&options.known_amounts)
         .arg("--previous")
         .arg(&options.previous_dir)
         .arg("--source")
@@ -2535,13 +2549,14 @@ fn the_import_binary_exits_two_after_reporting_a_declined_linked_item_removal() 
 #[test]
 fn a_linked_item_and_its_set_survive_upstream_removal() {
     for removed_from_new in [true, false] {
-        let (_scratch, options) = priced_socket_set_import();
+        let (scratch, options) = priced_socket_set_import();
         let root = options.data_dir.clone();
         let previous = options.previous_dir.clone();
         let source = options.source_dir.clone();
         let removed_from = if removed_from_new { &source } else { &previous };
         std::fs::remove_file(input_file(removed_from, "Items/Fabricator's Gauntlets.item")).unwrap();
         let report = import_ddobuilder(&DdobuilderImportOptions {
+            known_amounts: options.known_amounts.clone(),
             previous_dir: previous,
             source_dir: source.clone(),
             data_dir: root.clone(),
@@ -2550,7 +2565,15 @@ fn a_linked_item_and_its_set_survive_upstream_removal() {
         })
         .unwrap();
         let rendered = report.to_string();
+        let mut known_amounts = options.known_amounts;
         if removed_from_new {
+            let settled: Vec<_> = report.entries.iter().filter(|e| e.category == "KNOWN AMOUNT SETTLED").collect();
+            assert_eq!(settled.len(), 1, "{rendered}");
+            let row = settled[0].detail.split_once(" — ").unwrap().0;
+            assert!(row.contains("item fabricators-gauntlets"));
+            let record = std::fs::read_to_string(&known_amounts).unwrap();
+            known_amounts = scratch.path().join("remaining.toml");
+            std::fs::write(&known_amounts, record.replace(&format!("    {row},\n"), "")).unwrap();
             let declined =
                 report.entries.iter().filter(|entry| entry.category == "DECLINED REMOVAL").collect::<Vec<_>>();
             assert!(
@@ -2582,6 +2605,7 @@ fn a_linked_item_and_its_set_survive_upstream_removal() {
             1
         );
         let again = import_ddobuilder(&DdobuilderImportOptions {
+            known_amounts,
             previous_dir: source.clone(),
             source_dir: source,
             data_dir: root.clone(),
@@ -2751,6 +2775,7 @@ fn canonical_wiki_rows_do_not_appear_in_an_unrelated_import_delta() {
     assert!(contents.contains("<MinLevel>4</MinLevel>"));
     std::fs::write(item, contents.replace("<MinLevel>4</MinLevel>", "<MinLevel>5</MinLevel>")).unwrap();
     let report = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: previous,
         source_dir: source,
         data_dir: root.clone(),
@@ -2840,6 +2865,7 @@ fn import_reports_a_valued_prose_entry_that_stopped_matching() {
     )
     .unwrap();
     let report = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: previous,
         source_dir: source,
         data_dir: root,
@@ -3184,6 +3210,7 @@ fn item_placeholder_marks_survive_both_xml_builds_and_a_no_op_import() {
         let world = ImportWorld {
             scratch,
             options: DdobuilderImportOptions {
+                known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
                 previous_dir: source.clone(),
                 source_dir: source,
                 data_dir: root,
@@ -3490,6 +3517,7 @@ fn a_removed_upstream_item_stays_split_into_wiki_items_in_both_xml_builds() {
     tree::export_database(&ours, &root).unwrap();
     let expected_files = tree::data_file_bytes(&root).unwrap();
     let report = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: source.clone(),
         source_dir: source,
         data_dir: root.clone(),
@@ -4123,6 +4151,7 @@ fn import_with_merged_socket_labels(adoption: HisAdoption) -> MergedSocketLabelI
         std::fs::write(item, contents).unwrap();
     }
     let report = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/import.toml".into(),
         previous_dir: source,
         source_dir: new_source,
         data_dir: root.clone(),
@@ -4853,6 +4882,7 @@ impl ImportWorld {
         Self {
             scratch,
             options: DdobuilderImportOptions {
+                known_amounts: "tests/fixtures/known_amounts/import.toml".into(),
                 source_dir,
                 previous_dir,
                 data_dir,
@@ -5226,6 +5256,7 @@ fn relabelled_socket_import(keeps_upstream_label: bool) -> (tempfile::TempDir, D
     export_fixture_with_icons(&written, &source, &root);
     copy_data_icons_into_source(&root, &source, scratch.path());
     let options = DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: source.clone(),
         source_dir: source,
         data_dir: root,
@@ -5485,6 +5516,7 @@ fn a_relabelled_socket_with_a_renamed_option_has_no_import_delta() {
     let world = ImportWorld {
         scratch,
         options: DdobuilderImportOptions {
+            known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
             previous_dir: source.clone(),
             source_dir: source,
             data_dir: root,
@@ -6374,6 +6406,8 @@ fn cli(world: &ImportWorld) -> std::process::Command {
     let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_ddo-etl"));
     command
         .arg("import-ddobuilder")
+        .arg("--known-amounts")
+        .arg(&world.options.known_amounts)
         .arg("--previous")
         .arg(&world.options.previous_dir)
         .arg("--source")
@@ -6387,6 +6421,118 @@ fn cli(world: &ImportWorld) -> std::process::Command {
     command
 }
 
+fn amount_world() -> ImportWorld {
+    let mut world = ImportWorld::new(Corrections::default());
+    world.options.known_amounts = world.scratch.path().join("empty.toml");
+    std::fs::write(&world.options.known_amounts, "task = []").unwrap();
+    let source = &world.options.source_dir;
+    for root in [&world.options.previous_dir, source] {
+        std::fs::create_dir_all(root.join("Items")).unwrap();
+        std::fs::write(root.join("Items/Absent.item"), "<Items><Item><Name>Absent</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Absent</Description><Effect><Type>PRR</Type><AType>Simple</AType><Amount>13</Amount></Effect></Item></Items>").unwrap();
+    }
+    let append = |file: &str, close: &str, xml: &str| {
+        let path = source.join(file);
+        let original = std::fs::read_to_string(&path).unwrap();
+        assert!(original.contains(close));
+        std::fs::write(&path, original.replace(close, &format!("{xml}{close}"))).unwrap();
+    };
+    let mut feats = String::new();
+    for element in include_str!("fixtures/same-named-feats/Feats.xml").split("<Feat>").skip(1) {
+        let body = element.split_once("</Feat>").unwrap().0;
+        let description = body.split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+        feats.push_str(&format!("<Feat><Name>Eschew Materials</Name><Description>{description}</Description><Acquire>Train</Acquire><Icon>Alertness</Icon>
+        <Effect><Type>PRR</Type><AType>Simple</AType><Amount>1 2</Amount></Effect></Feat>"));
+    }
+    append("Feats.xml", "</Feats>", &feats);
+    append("SetBonuses.xml","</SetBonuses>", "<SetBonus><Type>Eminence of Winter</Type><Buff><EquippedCount>2</EquippedCount><Effect><Type>PRR</Type><Amount>11</Amount></Effect></Buff></SetBonus>");
+    append(
+        "ItemBuffs.xml",
+        "</Buffs>",
+        "<Buff><Type>ArmorEnchantment</Type><DisplayText>Armor</DisplayText>
+    <Effect><Type>MRR</Type><Amount>2</Amount></Effect>
+    <Effect><Type>MRR</Type><AType>Stacks</AType><Amount>3</Amount></Effect>
+    <Effect><Type>MRR</Type><AType>Simple</AType><Rank>2</Rank><Amount>4</Amount></Effect>
+    <Effect><Type>MRR</Type><AType>Simple</AType><Amount>5</Amount></Effect>
+    <Effect><Type>PRR</Type><Bonus>Quality</Bonus><AType>Simple</AType><Amount>14</Amount></Effect></Buff>",
+    );
+    std::fs::write(source.join("Items/Amounts.item"), "<Items>
+    <Item><Name>Specs</Name><EquipmentSlot><CosmeticHelm/></EquipmentSlot>
+    <Effect><Type>PRR</Type><Amount>27</Amount></Effect>
+    <Effect><Type>ItemClickie</Type><Amount>3</Amount></Effect></Item>
+    <Item><Name>Amounts</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Amounts</Description>
+    <Buff><Type>ArmorEnchantment</Type><Value1>9</Value1><Value3>8</Value3>
+    <Effect><Type>UnknownProbe</Type><Damage>Cold</Damage><Amount>7</Amount></Effect>
+    <Effect><Type>UnknownProbe</Type><Damage>Fire</Damage><Amount>7</Amount></Effect>
+    <Effect><Type>UnknownProbe</Type><Damage>Fire</Damage><Amount>7</Amount></Effect>
+    <Effect><Type>SkillBonus</Type><Item>Absent Skill</Item><Amount>8</Amount></Effect>
+    <Effect><Type>PRR</Type><Amount>2.5</Amount><Amount>9223372036854775808</Amount></Effect></Buff>
+    <Buff><Type>ArmorEnchantment</Type><Value1>10</Value1></Buff>
+    <Buff><Type>PhysicalSheltering</Type><BonusType>Equipment</BonusType><Value1>14</Value1></Buff>
+    </Item></Items>").unwrap();
+    world
+}
+
+#[test]
+fn import_accounts_for_every_amount_before_exiting() {
+    let world = amount_world();
+    let run = |world: &ImportWorld, status| {
+        let output = cli(world).output().unwrap();
+        let report = String::from_utf8(output.stdout).unwrap();
+        assert_eq!(output.status.code(), Some(status), "{}\n{report}", String::from_utf8_lossy(&output.stderr));
+        assert_eq!(
+            world
+                .database()
+                .query_row("SELECT upstream_sha FROM dataset_version", [], |r| r.get::<_, String>(0))
+                .unwrap(),
+            NEW_SHA
+        );
+        report
+    };
+    let report = run(&world, 2);
+    let mut rows = report
+        .lines()
+        .filter_map(|line| line.split_once("UNMAPPED AMOUNT ").map(|(_, text)| text.rsplit_once(" — ").unwrap()))
+        .collect::<Vec<_>>();
+    assert_eq!(rows.iter().filter(|(row, _)| row.contains("UnknownProbe")).count(), 2);
+    for cause in ddo_etl::AmountRefusal::ALL {
+        assert!(rows.iter().any(|(_, reason)| *reason == cause.reason()), "{cause:?} missing");
+    }
+    for variant in ["standard", "other"] {
+        assert_eq!(rows.iter().filter(|(row, _)| row.contains(&format!("feat eschew-materials-{variant}"))).count(), 1);
+    }
+    assert!(report.contains("ItemClickie (1 amount)"));
+    rows.sort();
+    let mut known = amount_world();
+    known.options.known_amounts = known.scratch.path().join("known.toml");
+    let mut record = String::from("[[task]]\nissue = \"WestonChan/ddo-data#227\"\nrows = [\n");
+    for (row, _) in &rows {
+        record.push_str(&format!("    {row},\n"));
+    }
+    record.push_str("]\n");
+    std::fs::write(&known.options.known_amounts, &record).unwrap();
+    let warning = run(&known, 0);
+    assert_eq!(warning.lines().filter(|line| line.contains("KNOWN AMOUNT")).count(), ddo_etl::AmountRefusal::ALL.len());
+    assert!(warning.contains("KNOWN AMOUNT") && warning.contains("https://github.com/WestonChan/ddo-data/issues/227"));
+    assert!(!warning.contains("UNMAPPED AMOUNT"));
+    assert_eq!(known.bytes(), world.bytes());
+    assert_eq!(std::fs::read_to_string(&known.options.known_amounts).unwrap(), record);
+    let mut changed = amount_world();
+    changed.options.known_amounts = known.options.known_amounts.clone();
+    let path = changed.options.source_dir.join("Items/Amounts.item");
+    let xml = std::fs::read_to_string(&path)
+        .unwrap()
+        .replace("<Value1>10</Value1>", "<Value1>9</Value1>")
+        .replace("<Damage>Cold</Damage>", "<Damage>Fire</Damage>");
+    std::fs::write(path, xml).unwrap();
+    let stale = run(&changed, 2);
+    assert!(
+        stale
+            .lines()
+            .any(|l| l.contains("KNOWN AMOUNT SETTLED") && l.contains("ArmorEnchantment") && l.contains("\"9\"")),
+        "{stale}"
+    );
+    assert!(stale.lines().any(|l| l.contains("UNMAPPED AMOUNT") && l.contains("Fire")), "{stale}");
+}
 #[test]
 fn import_cli_exits_two_on_a_conflict_and_records_the_new_commit() {
     let world = ImportWorld::new(Corrections::default());

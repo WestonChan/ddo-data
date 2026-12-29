@@ -1,0 +1,5 @@
+[[task]]
+issue = "WestonChan/ddo-data#227"
+rows = [
+    { amount = "0.5", bonus = "Base", display_name = "Base Off hand Weapon Multiplier", effect = "DamageAbilityMultiplierOffhand", owner = "feat attack", type = "Simple" },
+]

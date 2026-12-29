@@ -182,7 +182,7 @@ impl AmountList {
                     });
                 }
             }
-            self.add_effects(path, &owner, effects, Some(&buff));
+            self.add_effects(path, &owner, effects, Some((&kind, &buff)));
         }
         for (slot_index, slot) in augment_slots.into_iter().enumerate() {
             for (
@@ -207,7 +207,13 @@ impl AmountList {
         }
     }
 
-    fn add_effects(&mut self, path: &Path, owner: &AmountOwner, effects: &[Effect], inline_buff: Option<&Arc<Buff>>) {
+    fn add_effects(
+        &mut self,
+        path: &Path,
+        owner: &AmountOwner,
+        effects: &[Effect],
+        inline_buff: Option<(&str, &Arc<Buff>)>,
+    ) {
         for effect in effects {
             self.add_effect(path, owner, effect, inline_buff, None);
         }
@@ -218,7 +224,7 @@ impl AmountList {
         path: &Path,
         owner: &AmountOwner,
         effect: &Effect,
-        inline_buff: Option<&Arc<Buff>>,
+        inline_buff: Option<(&str, &Arc<Buff>)>,
         value_slot: Option<usize>,
     ) {
         let Effect {
@@ -251,7 +257,7 @@ impl AmountList {
                     field: AmountField::Effect {
                         kind: kind.clone(),
                         effect: effect.clone(),
-                        inline_buff: inline_buff.cloned(),
+                        inline_buff: inline_buff.map(|(name, buff)| (name.to_owned(), buff.clone())),
                         value_slot,
                     },
                     amount: amount.to_owned(),

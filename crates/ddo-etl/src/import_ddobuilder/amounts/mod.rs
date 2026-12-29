@@ -1,4 +1,7 @@
+mod known;
 mod listed;
+pub(super) use known::entries;
+pub use known::{Finding, Findings, KnownAmounts};
 mod settlement;
 pub use settlement::{settle, Outcome};
 
@@ -34,7 +37,7 @@ pub enum AmountOwner {
 
 #[derive(Debug, Clone)]
 pub enum AmountField {
-    Effect { effect: Arc<Effect>, kind: String, inline_buff: Option<Arc<Buff>>, value_slot: Option<usize> },
+    Effect { effect: Arc<Effect>, kind: String, inline_buff: Option<(String, Arc<Buff>)>, value_slot: Option<usize> },
     Value { kind: String, buff: Arc<Buff>, slot: String },
 }
 
