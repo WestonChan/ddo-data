@@ -22,6 +22,7 @@ amount_refusals! {
     MissingType => "the effect has no amount type",
     UnsupportedType => "the reader only understands Simple amounts",
     Fraction => "the amount is not a whole number",
+    NonPlain => "the buff reader needs a plain effect",
     UnknownEffect => "the effect type is unknown",
     UnmappedTarget => "the targets do not resolve to a stat",
     NoLine => "no line carries this effect amount",

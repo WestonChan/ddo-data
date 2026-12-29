@@ -1,8 +1,10 @@
+use crate::map::buff::{AmountFrom, ResolvedBuff};
 use crate::map::effect_map::EFFECT_MAP;
 use crate::xml::effect::Effect;
 use crate::xml::items::Buff;
 use crate::AmountRefusal;
 use ddo_model::enums::ModifierSource;
+use std::collections::BTreeSet;
 
 pub fn amount_exclusion(source: ModifierSource) -> Option<&'static str> {
     use ModifierSource::*;
@@ -36,10 +38,15 @@ pub enum AmountOutcome {
     Refused(AmountRefusal),
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum AmountSource {
+    Owner(ModifierSource, i64),
+    BuffDefinition(String),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AmountRecord {
-    pub source: ModifierSource,
-    pub owner_id: i64,
+    pub source: AmountSource,
     pub row_index: usize,
     pub field: AmountField,
     pub outcome: AmountOutcome,
@@ -47,9 +54,99 @@ pub struct AmountRecord {
 }
 
 pub(super) struct AmountOwner<'a> {
-    pub(super) source: ModifierSource,
-    pub(super) id: i64,
+    pub(super) source: AmountSource,
     pub(super) name: &'a str,
+}
+
+#[derive(Default)]
+pub(super) struct DefinitionUses {
+    items: BTreeSet<i64>,
+    missing: BTreeSet<(usize, usize)>,
+}
+
+impl super::TableWriter<'_> {
+    pub(super) fn observe_definition(
+        &mut self,
+        item_id: i64,
+        buff: &Buff,
+        resolved: &ResolvedBuff,
+        carried: [Option<i64>; 2],
+    ) {
+        let kind = self.buff_resolver.defined_type(buff);
+        let Some(definition) = self.buff_resolver.definition(kind) else { return };
+        let uses = self.definition_uses.entry(kind.to_owned()).or_default();
+        uses.items.insert(item_id);
+        let values = [buff.value, buff.second_value];
+        let mut defaults = definition.default_amounts().enumerate().peekable();
+        for (row, effect) in definition.effects.iter().enumerate() {
+            if effect.amounts.iter().all(|amount| *amount == 0.0) {
+                continue;
+            }
+            let default = defaults.next_if(|(_, (index, _))| *index == row);
+            let carries = |index: usize, amount: i64| {
+                carried
+                    .get(index)
+                    .copied()
+                    .flatten()
+                    .is_some_and(|value| value == amount || Some(value) == values[index])
+            };
+            if default.is_some_and(|(slot, (_, amount))| carries(slot, amount)) {
+                continue;
+            }
+            if let ResolvedBuff::Bonuses { stats, .. } = resolved {
+                let covered = stats.iter().any(|stat| {
+                    let Some((source_row, amount)) = stat.definition_amount else { return false };
+                    source_row == row
+                        && match stat.amount_from {
+                            AmountFrom::Constant(value) => value == amount,
+                            AmountFrom::ItemValue1 => carries(0, amount),
+                            AmountFrom::ItemValue2 => carries(1, amount),
+                        }
+                });
+                if covered {
+                    continue;
+                }
+            }
+            for (index, kind) in effect.types.iter().enumerate() {
+                if let (ResolvedBuff::NamedEffect { name }, Some((slot, (_, amount)))) = (resolved, default) {
+                    let replacement = values.get(slot).copied().flatten();
+                    if self.buff_resolver.definition_stats(effect, kind).is_ok_and(|(stats, _)| {
+                        !stats.is_empty()
+                            && stats.iter().all(|stat| self.groupings.grants_constant(name, stat, amount, replacement))
+                    }) {
+                        continue;
+                    }
+                }
+                uses.missing.insert((row, index));
+            }
+        }
+    }
+
+    pub(super) fn record_definition_amounts(&mut self) {
+        for (kind, uses) in &self.definition_uses {
+            let definition = self.buff_resolver.definition(kind).expect("observed definition");
+            let count = uses.items.len();
+            let unit = if count == 1 { "item" } else { "items" };
+            let owner = AmountOwner {
+                source: AmountSource::BuffDefinition(kind.clone()),
+                name: &format!("buff definition {kind:?} ({count} {unit})"),
+            };
+            for (row, effect) in definition.effects.iter().enumerate() {
+                let outcomes = effect.types.iter().enumerate().map(|(index, kind)| {
+                    if let Some(reason) = EFFECT_MAP.effect.engine_only.get(kind) {
+                        return AmountOutcome::Listed(reason);
+                    }
+                    if !uses.missing.contains(&(row, index)) {
+                        return AmountOutcome::Line;
+                    }
+                    let cause =
+                        self.buff_resolver.definition_stats(effect, kind).err().unwrap_or(AmountRefusal::NoLine);
+                    AmountOutcome::Refused(cause)
+                });
+                owner.record_effect(row, effect, &effect.targets, outcomes, &mut self.amounts);
+            }
+        }
+    }
 }
 
 impl AmountOwner<'_> {
@@ -75,8 +172,7 @@ impl AmountOwner<'_> {
                 effect.bonus.as_deref().unwrap_or("")
             );
             records.push(AmountRecord {
-                source: self.source,
-                owner_id: self.id,
+                source: self.source.clone(),
                 row_index,
                 field: AmountField::EffectType(index),
                 outcome,
@@ -118,8 +214,7 @@ impl AmountOwner<'_> {
                 buff.bonus_type.as_deref().unwrap_or("")
             );
             records.push(AmountRecord {
-                source: self.source,
-                owner_id: self.id,
+                source: self.source.clone(),
                 row_index,
                 field: AmountField::BuffValue(slot),
                 outcome,

@@ -408,7 +408,8 @@ impl<'a> TableWriter<'a> {
                 format!("{} {:?}", modifier_source.as_str(), owner.name)
             }
         };
-        let amount_owner = AmountOwner { source: modifier_source, id: source.owner_id, name: &label };
+        let amount_owner =
+            AmountOwner { source: super::AmountSource::Owner(modifier_source, source.owner_id), name: &label };
         for (index, candidate) in pending.candidates.into_iter().enumerate() {
             let effect = &source.effects()[index];
             amount_owner.record_effect(

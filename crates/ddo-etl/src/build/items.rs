@@ -239,16 +239,15 @@ impl<'a> TableWriter<'a> {
         let mut links = Vec::new();
         let item_owner = BonusOwner { kind: BonusOwnerKind::Item, name: item_name, family: None, option: None };
         let amounts = super::amounts::AmountOwner {
-            source: ModifierSource::Item,
-            id: item_id,
+            source: super::AmountSource::Owner(ModifierSource::Item, item_id),
             name: &format!("item {item_name:?}"),
         };
         amounts.record_item_effects(&item.effects, &mut self.amounts);
         for (index, buff, resolved_buff) in resolved_buffs {
             let first_link = links.len();
-            match resolved_buff {
+            match &resolved_buff {
                 ResolvedBuff::NamedEffect { name } => {
-                    let family = self.effects.family_named(&name).with_context(|| {
+                    let family = self.effects.family_named(name).with_context(|| {
                         format!("item {item_name:?} buff {:?} routes to missing effect {name:?}", buff.kind)
                     })?;
                     let effect_id = family.id;
@@ -266,7 +265,7 @@ impl<'a> TableWriter<'a> {
                 }
                 ResolvedBuff::Bonuses { source: _, stats } => {
                     let mut typed_stats = Vec::with_capacity(stats.len());
-                    for resolved_stat in &stats {
+                    for resolved_stat in stats {
                         let stat = resolved_stat.stat;
                         let value = resolved_stat.amount(buff);
                         let bonus_type = self.bonus_type_of(
@@ -436,20 +435,15 @@ impl<'a> TableWriter<'a> {
                         is_split_line: false,
                     });
                 }
-                ResolvedBuff::EnhancementBonus(_) => {
-                    amounts.record_buff(
-                        index,
-                        self.buff_resolver.defined_type(buff),
-                        buff,
-                        [enhancement_bonus, None],
-                        &mut self.amounts,
-                    );
-                    continue;
-                }
+                ResolvedBuff::EnhancementBonus(_) => {}
             }
-            let link = &links[first_link];
-            let family = self.effects.family(link.effect_id).expect("linked family cached");
-            let carried = [link.value.or(family.default_value), link.value2.or(family.default_value2)];
+            let carried = if let Some(link) = links.get(first_link) {
+                let family = self.effects.family(link.effect_id).expect("linked family cached");
+                [link.value.or(family.default_value), link.value2.or(family.default_value2)]
+            } else {
+                [enhancement_bonus, None]
+            };
+            self.observe_definition(item_id, buff, &resolved_buff, carried);
             amounts.record_buff(index, self.buff_resolver.defined_type(buff), buff, carried, &mut self.amounts);
             let source_family = self.buff_resolver.source_family_name(buff);
             for link in &mut links[first_link..] {

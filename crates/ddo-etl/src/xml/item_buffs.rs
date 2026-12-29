@@ -14,6 +14,14 @@ pub struct ItemBuffDefinition {
     pub has_activation_condition: bool,
 }
 
+impl ItemBuffDefinition {
+    pub(crate) fn default_amounts(&self) -> impl Iterator<Item = (usize, i64)> + '_ {
+        self.effects.iter().enumerate().filter_map(|(index, effect)| {
+            effect.simple_integer_amount().ok().filter(|amount| *amount != 0).map(|amount| (index, amount))
+        })
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename = "Buffs")]
 struct RawItemBuffs {

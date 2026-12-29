@@ -878,18 +878,23 @@ fn fixture_effects(db: &Connection) -> Vec<(ddo_model::enums::ModifierSource, i6
 
 #[test]
 fn every_nonzero_fixture_amount_has_one_outcome() {
-    use ddo_etl::build::{amount_exclusion, AmountField, AmountOutcome};
+    use ddo_etl::build::{amount_exclusion, AmountField, AmountOutcome, AmountSource};
     use ddo_etl::map::effect_map::EFFECT_MAP;
     use ddo_model::enums::ModifierSource;
     use std::collections::HashMap;
     let (db, report) = built_fixture_db();
     let mut outcomes = HashMap::new();
     for entry in &report.amounts {
-        let key = (entry.source, entry.owner_id, entry.row_index, entry.field);
+        let key = (entry.source.clone(), entry.row_index, entry.field);
         assert!(outcomes.insert(key, entry).is_none(), "duplicate {entry:?}");
     }
     let mut totals = [0; 3];
-    let mut effects = fixture_effects(&db);
+    let mut effects = fixture_effects(&db)
+        .into_iter()
+        .map(|(source, id, rows)| (AmountSource::Owner(source, id), rows))
+        .collect::<Vec<_>>();
+    let definitions = ddo_etl::xml::item_buffs::parse(&data_files_fixture_dir().join("ItemBuffs.xml")).unwrap();
+    let mut used = std::collections::BTreeSet::new();
     let choices = db
         .prepare(
             "SELECT a.item_id,a.sort_order,o.option_order,o.id FROM item_augment_slots a
@@ -926,21 +931,23 @@ fn every_nonzero_fixture_amount_has_one_outcome() {
             let owner = owners.next().unwrap().unwrap();
             assert_eq!(owner.get::<_, String>(1).unwrap(), item.name.trim());
             let id = owner.get(0).unwrap();
-            effects.push((ModifierSource::Item, id, item.effects));
+            effects.push((AmountSource::Owner(ModifierSource::Item, id), item.effects));
             for (socket, slot) in item.augment_slots.into_iter().enumerate() {
                 for (index, option) in slot.options.into_iter().enumerate() {
                     let option_id = choices[&(id, socket as i64, index as i64)];
                     if seen.insert(option_id) {
-                        effects.push((ModifierSource::SocketOption, option_id, option.effects));
+                        effects.push((AmountSource::Owner(ModifierSource::SocketOption, option_id), option.effects));
                     }
                 }
             }
             for (row_index, buff) in item.buffs.iter().enumerate() {
+                used.insert(buff.kind.defined_in(&definitions).to_owned());
                 for (slot, amount) in [buff.value, buff.second_value].into_iter().enumerate() {
                     if amount.unwrap_or_default() == 0 {
                         continue;
                     }
-                    let key = (ModifierSource::Item, id, row_index, AmountField::BuffValue(slot + 1));
+                    let key =
+                        (AmountSource::Owner(ModifierSource::Item, id), row_index, AmountField::BuffValue(slot + 1));
                     let entry = outcomes.remove(&key).unwrap_or_else(|| panic!("missing {key:?} {buff:?}"));
                     match entry.outcome {
                         AmountOutcome::Line => totals[0] += 1,
@@ -952,14 +959,20 @@ fn every_nonzero_fixture_amount_has_one_outcome() {
         }
     }
     assert!(owners.next().unwrap().is_none());
-    for (source, id, rows) in effects {
-        assert_eq!(amount_exclusion(source), None);
+    for kind in used {
+        let Some(definition) = definitions.get(&kind) else { continue };
+        effects.push((AmountSource::BuffDefinition(kind), definition.effects.clone()));
+    }
+    for (source, rows) in effects {
+        if let AmountSource::Owner(kind, _) = &source {
+            assert_eq!(amount_exclusion(*kind), None);
+        }
         for (row_index, effect) in rows.iter().enumerate() {
             if effect.amounts.iter().all(|amount| *amount == 0.0) {
                 continue;
             }
             for (index, effect_type) in effect.types.iter().enumerate() {
-                let key = (source, id, row_index, AmountField::EffectType(index));
+                let key = (source.clone(), row_index, AmountField::EffectType(index));
                 let entry = outcomes.remove(&key).unwrap_or_else(|| panic!("missing {key:?} {effect_type}"));
                 let listed = EFFECT_MAP.effect.engine_only.get(effect_type);
                 match entry.outcome {

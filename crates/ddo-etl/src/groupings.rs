@@ -184,6 +184,27 @@ impl Groupings {
         self.effect_named(name).filter(|effect| effect.stat_ids.len() >= 2 && effect.is_link_valued())
     }
 
+    pub(crate) fn bonus_targets_stat(&self, bonus: &GroupingBonus, stat: &ddo_model::stats::Stat) -> bool {
+        self.effect_named(stat.name).is_some_and(|target| {
+            bonus.target_id == target.id || self.by_id[&bonus.target_id].stat_ids.contains(&target.id)
+        })
+    }
+
+    pub(crate) fn grants_constant(
+        &self,
+        name: &str,
+        stat: &ddo_model::stats::Stat,
+        amount: i64,
+        replacement: Option<i64>,
+    ) -> bool {
+        self.effect_named(name).is_some_and(|effect| {
+            effect.bonuses.iter().any(|bonus| {
+                self.bonus_targets_stat(bonus, stat)
+                    && bonus.constant.is_some_and(|value| value == amount || Some(value) == replacement)
+            })
+        })
+    }
+
     pub fn expanded_stat_names(&self, name: &str) -> Result<BTreeSet<String>> {
         let effect = self.effect_named(name).with_context(|| format!("unknown effect {name:?}"))?;
         if ddo_model::stats::Stat::by_name(name).is_some() {

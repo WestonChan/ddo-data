@@ -6563,6 +6563,38 @@ fn import_names_every_refused_amount_once_after_writing_the_new_files() {
         <Effect><Type>Weapon_Attack</Type><Type>DR</Type><AType>Stacks</AType>
           <Amount size="4">0 0 2 2</Amount></Effect>"#,
     );
+    insert(
+        "ItemBuffs.xml",
+        "</Buffs>",
+        r#"
+        <Buff><Type>Arcane Lore</Type><DisplayText>Arcane Lore: Critical damage.</DisplayText>
+          <Effect><Type>SpellCriticalDamage</Type><AType>Simple</AType>
+            <Amount size="1">0.25</Amount><Item>All</Item></Effect></Buff>
+        <Buff><Type>Druidic Stoneshape</Type><DisplayText>Druidic Stoneshape: Physical resistance.</DisplayText>
+          <Effect><Type>PRR</Type><AType>FeatCount</AType><Amount size="3">0 4 8</Amount></Effect></Buff>
+        <Buff><Type>Mixed Probe</Type><DisplayText>Mixed Probe: Several effects.</DisplayText>
+          <Effect><Type>Unknown</Type><Type>SkillBonus</Type><Type>DR</Type><AType>Simple</AType>
+            <Amount size="1">6</Amount><Item>All</Item></Effect>
+          <Effect><Type>PRR</Type><DisplayName>Conditional</DisplayName><AType>Simple</AType>
+            <Amount size="1">3</Amount></Effect></Buff>
+        <Buff><Type>Unused Probe</Type><DisplayText>Unused Probe: Unused.</DisplayText>
+          <Effect><Type>Unknown</Type><AType>Simple</AType><Amount size="1">9</Amount></Effect></Buff>
+        <Buff><Type>Constant Probe</Type><DisplayText>Constant Probe: A constant.</DisplayText>
+          <Effect><Type>PRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount size="1">7</Amount></Effect></Buff>
+        <Buff><Type>Default Probe</Type><DisplayText>Default Probe %v1: An amount.</DisplayText>
+          <Effect><Type>Unknown</Type><AType>Simple</AType><Amount size="1">5</Amount></Effect></Buff>"#,
+    );
+    insert(spyglass, "<ItemAugment>", "<Buff><Type>Arcane Lore</Type></Buff><Buff><Type>Default Probe</Type></Buff>");
+    insert(
+        spyglass,
+        "</Items>",
+        r#"
+        <Item><Name>Definition Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot>
+          <Description>Another user of Arcane Lore.</Description>
+          <Buff><Type>Arcane Lore</Type></Buff><Buff><Type>Druidic Stoneshape</Type></Buff>
+          <Buff><Type>Mixed Probe</Type></Buff><Buff><Type>Constant Probe</Type></Buff>
+          <Buff><Type>Default Probe</Type><Value1>18</Value1></Buff></Item>"#,
+    );
     insert(spyglass, "</Buff>", "<Value2>15</Value2>");
     insert(spyglass, "<Type>TrueSeeing</Type>", "<Value1>7</Value1>");
     let output = cli(&world).output().unwrap();
@@ -6590,6 +6622,11 @@ fn import_names_every_refused_amount_once_after_writing_the_new_files() {
         (NoLine, item, "Weapon_Attack", "Stacks", "0 0 2 2"),
         (BuffValue, item, "SkillBonus", "Value2", "15"),
         (BuffValue, item, "TrueSeeing", "Value1", "7"),
+        (Fraction, "buff definition \"Arcane Lore\" (2 items)", "SpellCriticalDamage", "0.25", "All"),
+        (NumberList, "buff definition \"Druidic Stoneshape\" (1 item)", "PRR", "FeatCount", "0 4 8"),
+        (UnknownEffect, "buff definition \"Mixed Probe\"", "Unknown", "Simple", "6"),
+        (UnmappedTarget, "buff definition \"Mixed Probe\"", "SkillBonus", "All", "6"),
+        (NonPlain, "buff definition \"Mixed Probe\"", "PRR", "Simple", "3"),
     ];
     for cause in AmountRefusal::ALL {
         assert!(expected.iter().any(|row| row.0 == *cause), "no planted row for {cause:?}");

@@ -1,6 +1,8 @@
 use super::effect_map::{EffectMap, EffectTargetQualifiers, EFFECT_MAP};
+use crate::xml::effect::Effect;
 use crate::xml::item_buffs::ItemBuffDefinition;
 use crate::xml::items::Buff;
+use crate::AmountRefusal;
 use anyhow::{bail, Result};
 use ddo_model::enums::BonusType;
 use ddo_model::stats::Stat;
@@ -28,12 +30,12 @@ pub struct ResolvedStat {
     pub stat: &'static Stat,
     pub bonus_type: Option<BonusType>,
     pub amount_from: AmountFrom,
-    pub definition_amount: Option<i64>,
+    pub(crate) definition_amount: Option<(usize, i64)>,
 }
 
 impl ResolvedStat {
     pub fn amount(&self, buff: &Buff) -> Option<i64> {
-        self.amount_from.amount(buff).or(self.definition_amount)
+        self.amount_from.amount(buff).or(self.definition_amount.map(|(_, amount)| amount))
     }
 }
 
@@ -107,6 +109,28 @@ impl BuffResolver {
         buff.kind.defined_in(&self.definitions_by_buff_kind)
     }
 
+    pub(crate) fn definition(&self, kind: &str) -> Option<&ItemBuffDefinition> {
+        self.definitions_by_buff_kind.get(kind)
+    }
+
+    pub(crate) fn definition_stats(
+        &self,
+        effect: &Effect,
+        kind: &str,
+    ) -> Result<(Vec<&'static Stat>, i64), AmountRefusal> {
+        let amount = effect.simple_integer_amount()?;
+        if !effect.is_plain() {
+            return Err(AmountRefusal::NonPlain);
+        }
+        if !self.vocabulary.is_classified_effect_type(kind) {
+            return Err(AmountRefusal::UnknownEffect);
+        }
+        let single_type = Effect { types: vec![kind.to_owned()], ..effect.clone() };
+        let stats =
+            self.vocabulary.stats_for_effect(&single_type, &self.qualifiers).ok_or(AmountRefusal::UnmappedTarget)?;
+        Ok((stats, amount))
+    }
+
     pub fn family_resolutions(&self) -> Result<BTreeMap<String, FamilyResolution>> {
         let mut family_names: BTreeSet<&str> = self.definitions_by_buff_kind.keys().map(String::as_str).collect();
         family_names.extend(self.vocabulary.family.enhancement.iter().map(String::as_str));
@@ -167,22 +191,14 @@ impl BuffResolver {
         let has_first_value = definition.display_text.contains("%v1");
         let has_second_value = definition.display_text.contains("%v2");
         let mut stats = Vec::new();
-        for effect in &definition.effects {
+        for (row, effect) in definition.effects.iter().enumerate() {
             let mut effect_stats = Vec::new();
             let mut definition_amount = None;
             for effect_type in &effect.types {
                 if self.vocabulary.effect.engine_only.contains_key(effect_type) {
                     continue;
                 }
-                let mut single_type_effect = effect.clone();
-                single_type_effect.types = vec![effect_type.clone()];
-                if !single_type_effect.is_plain() {
-                    return Ok(FamilyResolution::Effect);
-                }
-                let Some(type_stats) = self.vocabulary.stats_for_effect(&single_type_effect, &self.qualifiers) else {
-                    return Ok(FamilyResolution::Effect);
-                };
-                let Ok(amount) = single_type_effect.simple_integer_amount() else {
+                let Ok((type_stats, amount)) = self.definition_stats(effect, effect_type) else {
                     return Ok(FamilyResolution::Effect);
                 };
                 definition_amount = Some(amount);
@@ -205,7 +221,7 @@ impl BuffResolver {
                 stat,
                 bonus_type,
                 amount_from,
-                definition_amount: fallback_amount,
+                definition_amount: fallback_amount.map(|amount| (row, amount)),
             }));
         }
         if stats.is_empty() {
@@ -245,7 +261,12 @@ impl BuffResolver {
                 };
                 let item_bonus_type = self.vocabulary.family_bonus_type(buff.bonus_type.as_deref().unwrap_or(""))?;
                 let bonus_type = self.resolved_bonus_type(buff_kind, item_bonus_type, None)?;
-                let resolved_stat = ResolvedStat { stat, bonus_type, amount_from, definition_amount };
+                let resolved_stat = ResolvedStat {
+                    stat,
+                    bonus_type,
+                    amount_from,
+                    definition_amount: definition_amount.map(|amount| (0, amount)),
+                };
                 Ok(ResolvedBuff::Bonuses { source: BuffResolutionSource::Family, stats: vec![resolved_stat] })
             }
             FamilyResolution::MappedGroup { group_name, amount_from, definition_amount } => {
@@ -260,7 +281,7 @@ impl BuffResolver {
                         stat: Stat::by_name(name).expect("validated group stat"),
                         bonus_type,
                         amount_from,
-                        definition_amount,
+                        definition_amount: definition_amount.map(|amount| (0, amount)),
                     })
                     .collect();
                 Ok(ResolvedBuff::Bonuses { source: BuffResolutionSource::Family, stats })
@@ -346,14 +367,9 @@ impl BuffResolver {
         let Some(definition) = self.definitions_by_buff_kind.get(buff_kind) else {
             return (None, None);
         };
-        let amounts: Vec<i64> = definition
-            .effects
-            .iter()
-            .filter_map(|effect| effect.simple_integer_amount().ok())
-            .filter(|amount| *amount != 0)
-            .collect();
-        let first = (amount_count >= 1).then(|| definition.fixed_amount.or_else(|| amounts.first().copied())).flatten();
-        let second = (amount_count >= 2).then(|| amounts.get(1).copied()).flatten();
+        let mut amounts = definition.default_amounts().map(|(_, value)| value);
+        let first = (amount_count >= 1).then(|| amounts.next()).flatten();
+        let second = (amount_count >= 2).then(|| amounts.next()).flatten();
         (first, second)
     }
 
