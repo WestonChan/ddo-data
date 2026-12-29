@@ -212,8 +212,16 @@ pub fn chest_label(text_after_quest_name: &str) -> Option<String> {
 fn chest_label_or_else(text_after_quest_name: &str, next: impl FnOnce() -> Option<String>) -> Option<String> {
     let text_without_asides =
         text_without_parentheticals(&text_after_quest_name.to_lowercase()).replace(ESCAPED_AMPERSAND, "&");
-    let words: Vec<&str> = text_without_asides.split_whitespace().collect();
-    let joined_words = words.join(" ");
+    let mut words = text_without_asides.split_whitespace();
+    let first_word = words.next().unwrap_or_default();
+    let mut joined_words = first_word.to_owned();
+    for word in words {
+        let suffix = word.split([',', '.', '/']).next();
+        if !matches!(suffix, Some("'s" | "’s" | "'" | "’")) {
+            joined_words.push(' ');
+        }
+        joined_words.push_str(word);
+    }
     let label = joined_words.trim_start_matches(CHEST_LABEL_LEADING_PUNCTUATION).trim_start();
     let label = RARE_DROP_PREFIXES.iter().find_map(|prefix| label.strip_prefix(prefix)).unwrap_or(label);
     let label = label_without_reward_clauses(label);
@@ -221,7 +229,7 @@ fn chest_label_or_else(text_after_quest_name: &str, next: impl FnOnce() -> Optio
     if label.is_empty() {
         return next();
     }
-    if words.first().is_some_and(|word| LIST_CONNECTORS.contains(word)) {
+    if LIST_CONNECTORS.contains(&first_word) {
         return None;
     }
     let last_chest =

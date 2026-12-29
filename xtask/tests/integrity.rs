@@ -2351,6 +2351,8 @@ fn drop_chests_report_every_non_place_for_quests_and_packs() {
         "the opening room of",
         "side room next to",
         "hallway leading from",
+        "althea 's chest",
+        "garos ' chest",
     ];
     let valid = [
         "end chest, the other chest",
