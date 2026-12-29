@@ -25,7 +25,7 @@ value = 20
 slot = "blue"
 
 [[source]]
-chest = "pious grew'el 's chest"
+chest = "pious grew'el's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stormcleave Outpost"

@@ -41,7 +41,7 @@ name = "Silver, Alchemical"
 slot = "red"
 
 [[source]]
-chest = "fitzwood 's chest"
+chest = "fitzwood's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Return to the Sanctuary"

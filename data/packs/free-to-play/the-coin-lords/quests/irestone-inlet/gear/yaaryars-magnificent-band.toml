@@ -16,7 +16,7 @@ value = 2
 slot = "green"
 
 [[source]]
-chest = "yaaryar 's chest"
+chest = "yaaryar's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Irestone Inlet"

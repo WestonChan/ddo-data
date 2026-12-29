@@ -32,7 +32,7 @@ slot = "blue"
 slot = "sun"
 
 [[source]]
-chest = "drev'kalor 's chest"
+chest = "drev'kalor's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Hideous to Behold"

@@ -35,7 +35,7 @@ effect_type = "ItemClickie"
 targets = ["Boneshatter"]
 
 [[source]]
-chest = "cholthulzz 's chest"
+chest = "cholthulzz's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Litany of the Dead"

@@ -19,7 +19,7 @@ bypass = "Magic"
 slot = "red"
 
 [[source]]
-chest = "bloodknuckle 's chest"
+chest = "bloodknuckle's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Kobolds' New Ringleader"

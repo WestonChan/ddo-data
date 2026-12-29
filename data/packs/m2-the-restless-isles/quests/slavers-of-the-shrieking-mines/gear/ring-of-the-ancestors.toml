@@ -27,7 +27,7 @@ effect_type = "ItemClickie"
 targets = ["Raise Dead"]
 
 [[source]]
-chest = "lord ythrixid 's chest"
+chest = "lord ythrixid's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Slavers of the Shrieking Mines"

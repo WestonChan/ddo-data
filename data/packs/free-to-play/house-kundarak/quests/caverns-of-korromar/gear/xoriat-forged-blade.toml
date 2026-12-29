@@ -30,7 +30,7 @@ name = "Anarchic"
 slot = "red"
 
 [[source]]
-chest = "serruul 's chest"
+chest = "serruul's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Caverns of Korromar"

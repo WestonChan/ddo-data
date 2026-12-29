@@ -16,7 +16,7 @@ value = 7
 slot = "yellow"
 
 [[source]]
-chest = "ker'xxan t'korcha 's chest"
+chest = "ker'xxan t'korcha's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Redwillow's Ruins"

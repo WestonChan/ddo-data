@@ -35,7 +35,7 @@ slot = "colorless"
 slot = "sun"
 
 [[source]]
-chest = "the decomposter 's chest"
+chest = "the decomposter's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Flocked Together"

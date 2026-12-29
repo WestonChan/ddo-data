@@ -27,7 +27,7 @@ name = "Lesser Dwarf Bane"
 slot = "red"
 
 [[source]]
-chest = "zarmang 's chest"
+chest = "zarmang's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Where There's Smoke..."

@@ -13,7 +13,7 @@ bonus_type = "Armor"
 value = 2
 
 [[source]]
-chest = "witch doctor jeeka 's chest"
+chest = "witch doctor jeeka's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stealthy Repossession"

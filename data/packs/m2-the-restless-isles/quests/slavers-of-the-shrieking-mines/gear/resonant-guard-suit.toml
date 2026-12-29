@@ -36,7 +36,7 @@ value = -10
 slot = "blue"
 
 [[source]]
-chest = "lord villixill 's chest"
+chest = "lord villixill's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Slavers of the Shrieking Mines"

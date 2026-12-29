@@ -21,7 +21,7 @@ max_dex_bonus = 6
 slot = "blue"
 
 [[source]]
-chest = "calamity 's chest"
+chest = "calamity's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Smuggler's Warehouse"

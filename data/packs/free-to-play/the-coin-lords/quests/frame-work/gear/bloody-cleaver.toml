@@ -31,7 +31,7 @@ name = "Bodyfeeder"
 name = "Fusible"
 
 [[source]]
-chest = "end chests, dorris ' chests"
+chest = "end chests, dorris' chests"
 kind = "quest"
 loot_type = "chest"
 name = "Frame Work"

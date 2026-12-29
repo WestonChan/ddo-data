@@ -22,7 +22,7 @@ name = "Poison"
 slot = "red"
 
 [[source]]
-chest = "ravenous ' chest"
+chest = "ravenous' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Redwillow's Ruins"

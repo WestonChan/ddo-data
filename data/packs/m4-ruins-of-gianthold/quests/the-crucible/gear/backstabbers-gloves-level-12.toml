@@ -19,7 +19,7 @@ name = "Deception +3"
 bonus_type = "Enhancement"
 
 [[source]]
-chest = "harza ghost waker 's chest"
+chest = "harza ghost waker's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Crucible"

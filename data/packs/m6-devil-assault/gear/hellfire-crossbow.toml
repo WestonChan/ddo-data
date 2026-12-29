@@ -42,13 +42,13 @@ effect_type = "ItemClickie"
 targets = ["Scorching Ray"]
 
 [[source]]
-chest = "razor arm 's chest"
+chest = "razor arm's chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Chronoscope"
 
 [[source]]
-chest = "razor arm 's chest"
+chest = "razor arm's chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Chronoscope (Legendary)"

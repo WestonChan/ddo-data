@@ -40,7 +40,7 @@ value = 4
 slot = "red"
 
 [[source]]
-chest = "gnoll area: yurrugh the swift 's chest"
+chest = "gnoll area: yurrugh the swift's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

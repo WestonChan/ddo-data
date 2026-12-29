@@ -25,7 +25,7 @@ name = "Force"
 slot = "red"
 
 [[source]]
-chest = "colvis hammercrush 's chest"
+chest = "colvis hammercrush's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Caverns of Korromar"

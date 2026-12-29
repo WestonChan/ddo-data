@@ -32,7 +32,7 @@ slot = "green"
 slot = "colorless"
 
 [[source]]
-chest = "yegora 's chest"
+chest = "yegora's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Ruins of Myth Drannor"

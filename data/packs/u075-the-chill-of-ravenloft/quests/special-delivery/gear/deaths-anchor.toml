@@ -40,7 +40,7 @@ slot = "lamordia: dolorous (weapon)"
 slot = "purple"
 
 [[source]]
-chest = "max entsetzen 's chest"
+chest = "max entsetzen's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Special Delivery"

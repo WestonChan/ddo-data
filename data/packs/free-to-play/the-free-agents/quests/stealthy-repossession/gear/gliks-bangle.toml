@@ -20,7 +20,7 @@ url = "https://ddowiki.com/page/Item:Glik%27s_Bangle"
 read = "2026-10-01"
 
 [[source]]
-chest = "witch doctor glik 's chest"
+chest = "witch doctor glik's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stealthy Repossession"

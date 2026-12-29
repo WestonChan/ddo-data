@@ -51,7 +51,7 @@ slot = "orange"
 slot = "purple"
 
 [[source]]
-chest = "forgefeeder 's chest"
+chest = "forgefeeder's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Back to the Abyss"

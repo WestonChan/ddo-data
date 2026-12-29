@@ -25,7 +25,7 @@ bonus_type = "Enhancement"
 value = 3
 
 [[source]]
-chest = "gravnok 's chest"
+chest = "gravnok's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Captives"

@@ -22,7 +22,7 @@ bonus_type = "Competence"
 value = 3
 
 [[source]]
-chest = "armnok 's chest"
+chest = "armnok's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Where There's Smoke..."

@@ -44,7 +44,7 @@ name = "Mithral"
 slot = "green"
 
 [[source]]
-chest = "rhyolite 's chest"
+chest = "rhyolite's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Undermine"

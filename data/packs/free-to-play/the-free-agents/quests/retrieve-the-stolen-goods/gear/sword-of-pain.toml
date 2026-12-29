@@ -19,7 +19,7 @@ bypass = "Pierce"
 name = "Acid Touch"
 
 [[source]]
-chest = "hurleb 's chest"
+chest = "hurleb's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Retrieve the Stolen Goods"

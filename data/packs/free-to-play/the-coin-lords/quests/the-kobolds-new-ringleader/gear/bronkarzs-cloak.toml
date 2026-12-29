@@ -16,7 +16,7 @@ value = 1
 slot = "yellow"
 
 [[source]]
-chest = "bronkarz 's chest"
+chest = "bronkarz's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Kobolds' New Ringleader"

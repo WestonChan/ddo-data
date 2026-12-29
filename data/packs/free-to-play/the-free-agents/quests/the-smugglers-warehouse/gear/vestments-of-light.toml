@@ -35,7 +35,7 @@ targets = ["Cure Light Wounds"]
 slot = "blue"
 
 [[source]]
-chest = "witch doctor chiku 's chest"
+chest = "witch doctor chiku's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Smuggler's Warehouse"

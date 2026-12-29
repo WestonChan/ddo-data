@@ -22,7 +22,7 @@ slot = "blue"
 slot = "colorless"
 
 [[source]]
-chest = "brunhilde firegout 's chest"
+chest = "brunhilde firegout's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Caverns of Korromar"

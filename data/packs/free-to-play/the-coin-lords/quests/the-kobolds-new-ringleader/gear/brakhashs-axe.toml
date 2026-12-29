@@ -19,7 +19,7 @@ bypass = "Slash"
 slot = "red"
 
 [[source]]
-chest = "brakhash the vile 's chest"
+chest = "brakhash the vile's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Kobolds' New Ringleader"

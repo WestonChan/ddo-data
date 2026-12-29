@@ -13,7 +13,7 @@ bonus_type = "Resistance"
 value = 2
 
 [[source]]
-chest = "witch doctor wazul 's chest"
+chest = "witch doctor wazul's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stealthy Repossession"

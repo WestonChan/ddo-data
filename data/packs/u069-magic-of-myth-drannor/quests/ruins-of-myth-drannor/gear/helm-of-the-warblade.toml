@@ -36,7 +36,7 @@ slot = "blue"
 slot = "sun"
 
 [[source]]
-chest = "yegora 's chest"
+chest = "yegora's chest"
 is_rare = true
 kind = "quest"
 loot_type = "chest"

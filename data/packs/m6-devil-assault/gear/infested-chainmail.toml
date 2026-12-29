@@ -40,13 +40,13 @@ name = "DR 5/Good"
 slot = "blue"
 
 [[source]]
-chest = "blood plate 's chest"
+chest = "blood plate's chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Chronoscope"
 
 [[source]]
-chest = "blood plate 's chest"
+chest = "blood plate's chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Chronoscope (Legendary)"

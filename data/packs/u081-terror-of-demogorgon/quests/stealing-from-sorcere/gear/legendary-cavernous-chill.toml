@@ -35,7 +35,7 @@ slot = "colorless"
 slot = "moon"
 
 [[source]]
-chest = "shadow demon 's chest"
+chest = "shadow demon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stealing from Sorcere"

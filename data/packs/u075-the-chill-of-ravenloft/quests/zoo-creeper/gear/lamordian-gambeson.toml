@@ -39,7 +39,7 @@ slot = "blue"
 slot = "sun"
 
 [[source]]
-chest = "lacheln 's chest"
+chest = "lacheln's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Zoo Creeper"

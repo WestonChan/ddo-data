@@ -42,7 +42,7 @@ slot = "green"
 slot = "colorless"
 
 [[source]]
-chest = "drow area: mendexethazz ' chest"
+chest = "drow area: mendexethazz' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

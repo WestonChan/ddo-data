@@ -55,7 +55,7 @@ slot = "orange"
 slot = "red"
 
 [[source]]
-chest = "ur-keshik the seer 's chest"
+chest = "ur-keshik the seer's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Bring Me the Head of Ghola-Fan!"

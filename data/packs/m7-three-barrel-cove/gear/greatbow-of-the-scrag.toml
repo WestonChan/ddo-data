@@ -28,7 +28,7 @@ name = "Blunted Ammunition"
 slot = "red"
 
 [[source]]
-chest = "dulse 's chest"
+chest = "dulse's chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Three-Barrel Cove"

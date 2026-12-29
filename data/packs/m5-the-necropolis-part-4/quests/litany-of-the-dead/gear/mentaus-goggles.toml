@@ -23,7 +23,7 @@ value = 6
 slot = "yellow"
 
 [[source]]
-chest = "mentau 's chest"
+chest = "mentau's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Litany of the Dead"

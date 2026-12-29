@@ -35,7 +35,7 @@ name = "Returning"
 slot = "red"
 
 [[source]]
-chest = "mandible 's chest"
+chest = "mandible's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Snitch"

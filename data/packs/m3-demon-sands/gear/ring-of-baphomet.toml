@@ -63,7 +63,7 @@ slot = "green"
 slot = "yellow"
 
 [[source]]
-chest = "valgrim forge-bound 's chest"
+chest = "valgrim forge-bound's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Chains of Flame"

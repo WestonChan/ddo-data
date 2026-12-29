@@ -36,7 +36,7 @@ value = 4
 slot = "red"
 
 [[source]]
-chest = "garos ' chest needs verification"
+chest = "garos' chest needs verification"
 kind = "quest"
 loot_type = "chest"
 name = "The Snitch"

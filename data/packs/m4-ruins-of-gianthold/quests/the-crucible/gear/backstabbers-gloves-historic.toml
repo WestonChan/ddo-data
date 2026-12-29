@@ -22,7 +22,7 @@ value = 2
 value2 = 3
 
 [[source]]
-chest = "vrall 's chest"
+chest = "vrall's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Crucible"

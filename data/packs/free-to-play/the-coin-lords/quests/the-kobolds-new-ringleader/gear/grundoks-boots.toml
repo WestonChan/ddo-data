@@ -16,7 +16,7 @@ value = 3
 slot = "yellow"
 
 [[source]]
-chest = "grundok the quick 's chest"
+chest = "grundok the quick's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Kobolds' New Ringleader"

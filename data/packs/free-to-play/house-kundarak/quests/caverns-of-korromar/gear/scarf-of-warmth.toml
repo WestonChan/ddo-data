@@ -18,7 +18,7 @@ value = 20
 slot = "yellow"
 
 [[source]]
-chest = "oglethorpe the prospector 's chest"
+chest = "oglethorpe the prospector's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Caverns of Korromar"

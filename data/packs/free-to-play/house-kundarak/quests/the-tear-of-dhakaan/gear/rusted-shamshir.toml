@@ -33,7 +33,7 @@ name = "Cold Iron"
 slot = "red"
 
 [[source]]
-chest = "champion prantag 's chest"
+chest = "champion prantag's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Tear of Dhakaan"

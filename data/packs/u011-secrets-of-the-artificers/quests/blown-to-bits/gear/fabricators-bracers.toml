@@ -39,7 +39,7 @@ slot = "crafting: nearly finished"
 set = "Fabricator's Bracers"
 
 [[source]]
-chest = "iron fire bomber 's chest"
+chest = "iron fire bomber's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Blown to Bits"

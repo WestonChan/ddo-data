@@ -22,7 +22,7 @@ name = "Mithral"
 slot = "blue"
 
 [[source]]
-chest = "gorehoof 's chest"
+chest = "gorehoof's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stormcleave Outpost"

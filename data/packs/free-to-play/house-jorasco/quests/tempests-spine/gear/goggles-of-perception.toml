@@ -27,7 +27,7 @@ value = 10
 slot = "colorless"
 
 [[source]]
-chest = "inevitable 's chest"
+chest = "inevitable's chest"
 kind = "quest"
 loot_type = "raid"
 name = "Tempest's Spine"

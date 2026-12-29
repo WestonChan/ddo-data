@@ -29,7 +29,7 @@ name = "Force"
 slot = "red"
 
 [[source]]
-chest = "arlyn feathercrest 's chest"
+chest = "arlyn feathercrest's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gwylan's Stand"

@@ -34,7 +34,7 @@ effect_type = "ItemClickie"
 targets = ["Burning Hands"]
 
 [[source]]
-chest = "harblimar 's chest"
+chest = "harblimar's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Redwillow's Ruins"

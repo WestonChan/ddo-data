@@ -26,7 +26,7 @@ value2 = -6
 slot = "green"
 
 [[source]]
-chest = "adorgar the grudgebearer 's chest"
+chest = "adorgar the grudgebearer's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Caverns of Korromar"

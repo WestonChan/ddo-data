@@ -23,7 +23,7 @@ bonus_type = "Competence"
 slot = "blue"
 
 [[source]]
-chest = "ortadar 's chest"
+chest = "ortadar's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stormcleave Outpost"

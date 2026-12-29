@@ -24,7 +24,7 @@ name = "Enfeebling"
 slot = "red"
 
 [[source]]
-chest = "savage tooth 's chest"
+chest = "savage tooth's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Redwillow's Ruins"

@@ -27,7 +27,7 @@ name = "Adamantine"
 slot = "red"
 
 [[source]]
-chest = "nuushmaar 's chest"
+chest = "nuushmaar's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stormcleave Outpost"

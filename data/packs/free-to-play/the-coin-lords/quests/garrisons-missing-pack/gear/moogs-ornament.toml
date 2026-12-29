@@ -13,7 +13,7 @@ bonus_type = "Enhancement"
 value = 1
 
 [[source]]
-chest = "witch doctor moog 's chest"
+chest = "witch doctor moog's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Garrison's Missing Pack"

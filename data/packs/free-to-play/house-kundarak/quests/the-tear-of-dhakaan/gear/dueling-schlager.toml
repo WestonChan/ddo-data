@@ -21,7 +21,7 @@ bypass = "Pierce"
 slot = "red"
 
 [[source]]
-chest = "champion tarkar 's chest"
+chest = "champion tarkar's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Tear of Dhakaan"

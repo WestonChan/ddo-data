@@ -19,7 +19,7 @@ bypass = "Pierce"
 slot = "red"
 
 [[source]]
-chest = "rhakmel 's chest"
+chest = "rhakmel's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Kobolds' New Ringleader"

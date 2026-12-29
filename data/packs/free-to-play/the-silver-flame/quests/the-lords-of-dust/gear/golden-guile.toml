@@ -31,7 +31,7 @@ bonus_type = "Enhancement"
 value = 5
 
 [[source]]
-chest = "marideth 's chest"
+chest = "marideth's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Lords of Dust"

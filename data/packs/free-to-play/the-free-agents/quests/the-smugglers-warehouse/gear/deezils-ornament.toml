@@ -23,7 +23,7 @@ effect_type = "ItemClickie"
 targets = ["Resist Energy: Fire"]
 
 [[source]]
-chest = "witch doctor deezil 's chest"
+chest = "witch doctor deezil's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Smuggler's Warehouse"

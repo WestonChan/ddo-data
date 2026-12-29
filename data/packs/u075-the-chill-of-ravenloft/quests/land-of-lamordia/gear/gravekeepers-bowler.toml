@@ -30,7 +30,7 @@ slot = "blue"
 slot = "sun"
 
 [[source]]
-chest = "vornir frosthelm 's chest"
+chest = "vornir frosthelm's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Land of Lamordia"

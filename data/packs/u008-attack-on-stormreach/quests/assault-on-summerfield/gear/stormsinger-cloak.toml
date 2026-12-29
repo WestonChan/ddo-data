@@ -29,7 +29,7 @@ name = "Anthem"
 slot = "yellow"
 
 [[source]]
-chest = "captain markus ' chest and optional chests"
+chest = "captain markus' chest and optional chests"
 kind = "quest"
 loot_type = "chest"
 name = "Assault on Summerfield"

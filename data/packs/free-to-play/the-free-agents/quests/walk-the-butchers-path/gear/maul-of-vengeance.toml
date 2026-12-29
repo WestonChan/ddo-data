@@ -22,7 +22,7 @@ bypass = "Magic"
 name = "Adamantine"
 
 [[source]]
-chest = "vorag the vengeful 's chest"
+chest = "vorag the vengeful's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Walk the Butcher's Path"

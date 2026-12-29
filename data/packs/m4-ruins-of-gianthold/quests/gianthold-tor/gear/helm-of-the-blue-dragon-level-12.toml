@@ -16,7 +16,7 @@ value = 5
 slot = "colorless"
 
 [[source]]
-chest = "blue dragon 's chest"
+chest = "blue dragon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gianthold Tor"

@@ -22,7 +22,7 @@ max_dex_bonus = 4
 slot = "blue"
 
 [[source]]
-chest = "vargo bodybreaker 's chest"
+chest = "vargo bodybreaker's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gwylan's Stand"

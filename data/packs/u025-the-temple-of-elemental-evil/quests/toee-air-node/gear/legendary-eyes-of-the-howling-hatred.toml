@@ -40,7 +40,7 @@ qualifier = "Spellcraft / Insight"
 slot = "yellow"
 
 [[source]]
-chest = "end chest, tempest 's chest, and random locked chest"
+chest = "end chest, tempest's chest, and random locked chest"
 kind = "quest"
 loot_type = "chest"
 name = "ToEE: Air Node"

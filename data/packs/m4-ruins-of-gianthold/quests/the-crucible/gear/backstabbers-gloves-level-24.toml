@@ -35,7 +35,7 @@ value = 5
 slot = "colorless"
 
 [[source]]
-chest = "harza ghost waker 's chest"
+chest = "harza ghost waker's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Crucible"
