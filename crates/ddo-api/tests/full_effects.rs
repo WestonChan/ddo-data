@@ -1,5 +1,5 @@
 use axum::body::Body;
-use axum::http::{Request, StatusCode};
+use axum::http::StatusCode;
 use axum::Router;
 use ddo_api::{app, AppState};
 use http_body_util::BodyExt;
@@ -18,7 +18,7 @@ fn fixture_state(scratch: &tempfile::TempDir) -> AppState {
 }
 
 async fn response(router: &Router, path: &str) -> Value {
-    let request = Request::builder().uri(path).body(Body::empty()).unwrap();
+    let request = axum::http::request::Builder::new().uri(path).body(Body::empty()).unwrap();
     let response = router.clone().oneshot(request).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK, "{path}");
     serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap()
