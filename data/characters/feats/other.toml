@@ -1787,6 +1787,11 @@ bonus_type = "Feat"
 effect = "All Ability Scores"
 value = 2
 
+[[row.effect]]
+bonus_type = "Feat"
+effect = "All Skills"
+value = 2
+
 [[row.modifier]]
 amount_type = "Simple"
 amounts = [2]
@@ -1799,6 +1804,7 @@ targets = ["All"]
 amount_type = "Simple"
 amounts = [2]
 bonus_type = "Feat"
+effect = "All Skills"
 effect_type = "SkillBonus"
 targets = ["All"]
 
@@ -2838,10 +2844,16 @@ icon = "EpicSkills"
 max_times_acquire = 10
 source_name = "Epic"
 
+[[row.effect]]
+bonus_type = "Feat"
+effect = "All Skills"
+value = 1
+
 [[row.modifier]]
 amount_type = "Simple"
 amounts = [1]
 bonus_type = "Feat"
+effect = "All Skills"
 effect_type = "SkillBonus"
 targets = ["All"]
 
@@ -9638,6 +9650,11 @@ icon = "EpicPastLifeSkillMastery"
 max_times_acquire = 3
 sphere = "Martial"
 
+[[row.effect]]
+bonus_type = "Feat"
+effect = "All Skills"
+value = 1
+
 [[row.ddobuilder_correction]]
 kind = "feat"
 field = "icon"
@@ -9774,6 +9791,7 @@ effect_type = "FatePoint"
 amount_type = "Simple"
 amounts = [1]
 bonus_type = "Feat"
+effect = "All Skills"
 effect_type = "SkillBonus"
 targets = ["All"]
 
@@ -11941,6 +11959,11 @@ bonus_type = "Feat"
 effect = "All Ability Scores"
 value = 2
 
+[[row.effect]]
+bonus_type = "Feat"
+effect = "All Skills"
+value = 2
+
 [[row.modifier]]
 amount_type = "Simple"
 amounts = [2]
@@ -11953,6 +11976,7 @@ targets = ["All"]
 amount_type = "Simple"
 amounts = [2]
 bonus_type = "Feat"
+effect = "All Skills"
 effect_type = "SkillBonus"
 targets = ["All"]
 

@@ -101,6 +101,11 @@ icon = "SkillFocus"
 max_times_acquire = 10
 source_name = "Rogue"
 
+[[row.effect]]
+bonus_type = "Feat"
+effect = "All Skills"
+value = 1
+
 [[row.group]]
 group_name = "Rogue Special Ability"
 
@@ -108,6 +113,7 @@ group_name = "Rogue Special Ability"
 amount_type = "Simple"
 amounts = [1]
 bonus_type = "Feat"
+effect = "All Skills"
 effect_type = "SkillBonus"
 targets = ["All"]
 

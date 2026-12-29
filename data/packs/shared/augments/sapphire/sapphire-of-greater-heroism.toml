@@ -16,6 +16,11 @@ name = "Saving Throws"
 bonus_type = "Morale"
 value = 4
 
+[[effect]]
+name = "All Skills"
+bonus_type = "Morale"
+value = 4
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [4]
@@ -36,6 +41,7 @@ targets = ["All"]
 amount_type = "Simple"
 amounts = [4]
 bonus_type = "Morale"
+effect = "All Skills"
 effect_type = "SkillBonus"
 targets = ["All"]
 

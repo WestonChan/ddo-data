@@ -1,5 +1,9 @@
 # V9 data files served changes
 
+## Show bonuses to all skills (2026-12-29)
+
+Six augments, eight feats and Dream Edge’s Good Luck +2 crafting choice now list **All Skills** alongside their existing effects. The line grants the displayed bonus to each of the 21 skills. For example, Sapphire of Heroism grants a +2 Morale bonus to All Skills, Accuracy and Saving Throws.
+
 ## Correct alignment damage, negative levels and the level 16 Roadwatch Bow (2026-12-30)
 
 **Anarchic** now says it deals an extra 2 to 12 damage against lawful targets and no longer lists a negative level for the wielder. **Holy** now says it deals an extra 2 to 12 damage against evil targets. **Holy VI** no longer repeats its name in the description.

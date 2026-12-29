@@ -843,6 +843,11 @@ seconds."""
 icon = "KnowledgeDomain"
 source_name = "Cleric"
 
+[[row.effect]]
+bonus_type = "Feat"
+effect = "All Skills"
+value = 2
+
 [[row.group]]
 group_name = "Domain"
 
@@ -850,6 +855,7 @@ group_name = "Domain"
 amount_type = "Simple"
 amounts = [2]
 bonus_type = "Feat"
+effect = "All Skills"
 effect_type = "SkillBonus"
 targets = ["All"]
 

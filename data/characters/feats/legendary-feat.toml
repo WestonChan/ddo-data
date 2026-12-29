@@ -579,6 +579,11 @@ note = 'Line structure checked: "+5 Melee and Ranged Power"'
 
 [[row.effect]]
 bonus_type = "Feat"
+effect = "All Skills"
+value = 4
+
+[[row.effect]]
+bonus_type = "Feat"
 effect = "Sneak Attack Dice"
 value = 6
 
@@ -599,6 +604,7 @@ group_name = "Legendary Feat"
 amount_type = "Simple"
 amounts = [4]
 bonus_type = "Feat"
+effect = "All Skills"
 effect_type = "SkillBonus"
 targets = ["All"]
 

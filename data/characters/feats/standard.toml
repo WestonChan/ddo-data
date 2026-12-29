@@ -10087,6 +10087,11 @@ note = 'Line structure checked: "three times per rest you can skulk with the ski
 
 [[row.effect]]
 bonus_type = "Feat"
+effect = "All Skills"
+value = 1
+
+[[row.effect]]
+bonus_type = "Feat"
 effect = "Sneak Attack Hit"
 value = 7
 
@@ -10110,6 +10115,7 @@ group_name = "Epic Feat"
 amount_type = "Simple"
 amounts = [1]
 bonus_type = "Feat"
+effect = "All Skills"
 effect_type = "SkillBonus"
 targets = ["All"]
 

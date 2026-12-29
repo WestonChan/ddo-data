@@ -9,11 +9,15 @@ name = "Saving Throws"
 bonus_type = "Luck"
 value = 3
 
+[[effect]]
+name = "All Skills"
+bonus_type = "Luck"
+value = 3
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [3]
 bonus_type = "Luck"
-effect = "Saving Throws"
 effect_type = "SaveBonus"
 extra_types = ["SkillBonus"]
 targets = ["All"]
