@@ -13,7 +13,11 @@
       "item_count": 67,
       "name": "Alchemical Crafting",
       "npc": "Cannith Melting Station, Just inside the entrance of House Cannith Manufactury",
-      "pack": "Secrets of the Artificers",
+      "pack": {
+        "id": 1172161406076162,
+        "name": "Secrets of the Artificers",
+        "slug": "secrets-of-the-artificers"
+      },
       "page": "https://ddowiki.com/page/Alchemical_Crafting",
       "recipe_count": 111,
       "slot_order": "sequential",
@@ -50,7 +54,11 @@
       "item_count": 84,
       "name": "Catalyst Crafting",
       "npc": "Strange Catalyst Forge, Gravenhollow",
-      "pack": "Terror of Demogorgon",
+      "pack": {
+        "id": 425449522472575,
+        "name": "Terror of Demogorgon",
+        "slug": "terror-of-demogorgon"
+      },
       "page": "https://ddowiki.com/page/Catalyst_Crafting",
       "recipe_count": 84,
       "slot_order": "any",

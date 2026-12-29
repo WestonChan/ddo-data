@@ -548,7 +548,7 @@ async fn options_match_their_own_crafting_system() {
     let expected = options
         .rows
         .iter()
-        .filter(|row| row["crafting"].as_array().unwrap().iter().any(|recipe| recipe["system"] == name))
+        .filter(|row| row["crafting"].as_array().unwrap().iter().any(|recipe| recipe["system"]["name"] == name))
         .collect::<Vec<_>>();
     assert!(!expected.is_empty());
     for row in expected {

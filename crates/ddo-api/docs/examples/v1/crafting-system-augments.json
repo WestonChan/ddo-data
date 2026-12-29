@@ -34,7 +34,11 @@
           ],
           "option": "Claw: Spell Penetration",
           "recipe_group": "Claw (accessory)",
-          "system": "Dinosaur Bone crafting",
+          "system": {
+            "id": 1006220957616137,
+            "name": "Dinosaur Bone crafting",
+            "slug": "dinosaur-bone-crafting"
+          },
           "tier": "legendary"
         }
       ],
@@ -121,7 +125,11 @@
           ],
           "option": "Claw: Assassinate",
           "recipe_group": "Claw (accessory)",
-          "system": "Dinosaur Bone crafting",
+          "system": {
+            "id": 1006220957616137,
+            "name": "Dinosaur Bone crafting",
+            "slug": "dinosaur-bone-crafting"
+          },
           "tier": "legendary"
         }
       ],

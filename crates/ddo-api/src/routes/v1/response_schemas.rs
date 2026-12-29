@@ -87,6 +87,22 @@ fn optional_patron() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Patron])
 }
 
+fn optional_quest() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Quest])
+}
+
+fn optional_item() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Item])
+}
+
+fn optional_ingredient() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::CraftingIngredient])
+}
+
+fn optional_feat() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Feat])
+}
+
 fn optional_effect() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Effect])
 }
@@ -471,24 +487,18 @@ pub(crate) struct CraftingUnlockResponse {
     pub(crate) kind: String,
     pub(crate) value: Option<i64>,
     pub(crate) text: String,
-    pub(crate) quest: Option<String>,
-    pub(crate) quest_id: Option<i64>,
-    pub(crate) quest_slug: Option<String>,
-    pub(crate) patron: Option<String>,
-    pub(crate) patron_id: Option<i64>,
-    pub(crate) patron_slug: Option<String>,
-    pub(crate) pack: Option<String>,
-    pub(crate) pack_id: Option<i64>,
-    pub(crate) pack_slug: Option<String>,
-    pub(crate) item: Option<String>,
-    pub(crate) item_id: Option<i64>,
-    pub(crate) item_slug: Option<String>,
-    pub(crate) crafting_ingredient: Option<String>,
-    pub(crate) crafting_ingredient_id: Option<i64>,
-    pub(crate) crafting_ingredient_slug: Option<String>,
-    pub(crate) feat: Option<String>,
-    pub(crate) feat_id: Option<i64>,
-    pub(crate) feat_slug: Option<String>,
+    #[schema(schema_with = optional_quest)]
+    pub(crate) quest: Option<EntityReference>,
+    #[schema(schema_with = optional_patron)]
+    pub(crate) patron: Option<EntityReference>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
+    #[schema(schema_with = optional_item)]
+    pub(crate) item: Option<EntityReference>,
+    #[schema(schema_with = optional_ingredient)]
+    pub(crate) crafting_ingredient: Option<EntityReference>,
+    #[schema(schema_with = optional_feat)]
+    pub(crate) feat: Option<EntityReference>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -499,9 +509,8 @@ pub(crate) struct CraftingStationResponse {
     pub(crate) variant: Option<String>,
     pub(crate) kind: String,
     pub(crate) place: Option<String>,
-    pub(crate) quest: Option<String>,
-    pub(crate) quest_id: Option<i64>,
-    pub(crate) quest_slug: Option<String>,
+    #[schema(schema_with = optional_quest)]
+    pub(crate) quest: Option<EntityReference>,
     pub(crate) note: Option<String>,
     pub(crate) unlocks: Vec<CraftingUnlockResponse>,
 }
@@ -730,7 +739,8 @@ pub(crate) struct CraftingRecipe {
     pub(crate) recipe_group: Option<String>,
     pub(crate) cost: Vec<CraftingCost>,
     pub(crate) option: String,
-    pub(crate) system: String,
+    #[schema(schema_with = crafting_system_reference)]
+    pub(crate) system: EntityReference,
     pub(crate) tier: String,
 }
 
@@ -1031,7 +1041,8 @@ pub(crate) struct CraftingSystemsPageResponseCraftingSystemsEntry {
     pub(crate) name: String,
     #[schema(schema_with = schema_crafting_npc)]
     pub(crate) npc: Option<String>,
-    pub(crate) pack: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
     pub(crate) page: String,
     pub(crate) recipe_count: i64,
 }
@@ -1070,9 +1081,8 @@ pub(crate) struct CraftingSystemsDetailResponseRecipesEntry {
     pub(crate) items: Vec<EntityReference>,
     pub(crate) consumed_outputs: Option<i64>,
     pub(crate) recipe_group: Option<String>,
-    pub(crate) yields_ingredient: Option<String>,
-    pub(crate) yields_ingredient_id: Option<i64>,
-    pub(crate) yields_ingredient_slug: Option<String>,
+    #[schema(schema_with = optional_ingredient)]
+    pub(crate) yields_ingredient: Option<EntityReference>,
     pub(crate) grants_sockets: Vec<SocketResponse>,
     pub(crate) unlocks: Vec<CraftingUnlockResponse>,
     pub(crate) set_options: Vec<CraftingSetOptionResponse>,
@@ -1111,7 +1121,8 @@ pub(crate) struct CraftingSystemsDetailResponse {
     pub(crate) name: String,
     #[schema(schema_with = schema_crafting_npc)]
     pub(crate) npc: Option<String>,
-    pub(crate) pack: Option<String>,
+    #[schema(schema_with = optional_pack)]
+    pub(crate) pack: Option<EntityReference>,
     pub(crate) page: String,
     pub(crate) recipe_count: i64,
     pub(crate) recipes: Vec<CraftingSystemsDetailResponseRecipesEntry>,

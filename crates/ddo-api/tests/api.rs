@@ -2205,7 +2205,7 @@ async fn crafting_sources_serve_making_recipes_and_ordered_outputs() {
     assert_eq!(recipes.len(), 1);
     let recipe = &recipes[0];
     assert_eq!(recipe["option"], "Make test rings");
-    assert_eq!(recipe["system"], "Test Upgrade Altar");
+    assert_eq!(recipe["system"]["name"], "Test Upgrade Altar");
     assert_eq!(recipe["tier"], "heroic");
     assert_eq!(recipe["recipe_group"], "Make rings");
     assert!(source["no_recipe_reason"].is_null());
@@ -5079,7 +5079,7 @@ async fn references_reject_wrong_names_ids_and_kinds() {
     let original = page.as_array().unwrap().iter().find_map(|row| row["sets"].get(0)).unwrap();
     let (_, _, options) = get_list_rows("/v1/socket-option-sets").await;
     let option = &options[0];
-    let other = serde_json::json!({"id":option["id"], "slug":option["slug"], "name":option["name"]});
+    let other = entity_reference(option);
     for field in ["name", "slug", "id", "kind"] {
         let mut wrong = original.clone();
         if field == "kind" {
@@ -6954,7 +6954,7 @@ async fn crafting_stations_serve_their_kept_ingredient_unlocks() {
         .filter(|gate| gate["kind"] == "kept_item")
         .collect::<Vec<_>>();
     assert_eq!(gates.len(), 2);
-    assert!(gates.iter().all(|gate| gate["crafting_ingredient_slug"].is_string() && gate["item_id"].is_null()));
+    assert!(gates.iter().all(|gate| gate["crafting_ingredient"]["slug"].is_string() && gate["item"].is_null()));
 }
 
 async fn crafting_query_counts(
@@ -7069,9 +7069,35 @@ async fn crafting_system_detail_serves_stations_and_typed_unlocks_with_linked_ro
         )
     {
         assert!(gate["text"].is_string());
-        for reference in ["quest", "patron", "pack", "item", "crafting_ingredient", "feat"] {
-            if gate[format!("{reference}_id")].is_number() {
-                assert!(gate[format!("{reference}_slug")].is_string(), "{gate}");
+        for field in ["quest", "patron", "pack", "item", "crafting_ingredient", "feat"] {
+            let reference = gate.get(field).unwrap();
+            assert!(reference.is_null() || reference["slug"].is_string(), "{gate}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn crafting_unlocks_link_only_the_named_thing() {
+    let (_, _, system) = get("/v1/crafting-systems/viktranium-experiment-crafting").await;
+    let (_, _, altar) = get("/v1/crafting-systems/test-upgrade-altar").await;
+    let station = &system["stations"][0];
+    let links = [
+        (&system, "favor", "patron", "House Cannith"),
+        (&system, "pack", "pack", "Chill of Ravenloft"),
+        (&system, "feat", "feat", "Adamantine Body"),
+        (station, "quest", "quest", "Caught in the Web"),
+        (station, "kept_item", "item", "Gravekeeper's Docent"),
+        (&altar, "kept_item", "crafting_ingredient", "Test Unlock Ingredient"),
+    ];
+    for (parent, kind, field, name) in links {
+        let line = parent["unlocks"].as_array().unwrap().iter().find(|line| line["kind"] == kind).unwrap();
+        for (_, _, key, _) in links {
+            let entry = line.get(key).unwrap();
+            if key == field {
+                assert_eq!(entry["name"], name, "{kind}.{field}");
+                assert!(entry["id"].is_i64() && entry["slug"].is_string());
+            } else {
+                assert!(entry.is_null(), "{kind}.{key}");
             }
         }
     }
@@ -7757,7 +7783,7 @@ async fn augments_filter_by_the_crafting_system_that_yields_them() {
     assert_eq!(status, StatusCode::OK, "{page}");
     assert!(!page["augments"].as_array().unwrap().is_empty());
     assert!(page["augments"].as_array().unwrap().iter().all(|augment| {
-        augment["crafting"].as_array().unwrap().iter().any(|recipe| recipe["system"] == "Thunder-Forged")
+        augment["crafting"].as_array().unwrap().iter().any(|recipe| recipe["system"]["name"] == "Thunder-Forged")
     }));
     let (_, _, both) =
         get("/v1/augments?crafting_system=thunder-forged&crafting_system=deck-of-many-curses&limit=10000").await;
@@ -7804,6 +7830,10 @@ async fn augments_filter_by_the_crafting_system_that_yields_them() {
     let (status, _, redirected) = get_from(state, "/v1/augments?crafting_system=former-system").await;
     assert_eq!(status, StatusCode::OK, "{redirected}");
     assert_eq!(redirected, page);
+}
+
+fn entity_reference(row: &Value) -> Value {
+    serde_json::json!({"id":row["id"],"slug":row["slug"],"name":row["name"]})
 }
 
 fn own_ingredient_cost_reference(ingredients: &[Value], name: &str, tier: &str, quantity: i64) -> Value {
@@ -7889,7 +7919,7 @@ async fn augment_detail_lists_the_crafting_recipes_that_yield_it() {
     assert_eq!(
         augment["crafting"],
         serde_json::json!([{
-            "system": "Heroic Green Steel",
+            "system": entity_reference(&system),
             "recipe_group": "Invasion",
             "consumed_outputs": null,
             "tier": "heroic",
@@ -7918,7 +7948,7 @@ async fn augment_list_rows_carry_the_crafting_recipes_that_yield_them() {
         assert_eq!(
             augment["crafting"],
             serde_json::json!([{
-                "system": "Heroic Green Steel",
+                "system": entity_reference(&system),
             "recipe_group": "Invasion",
             "consumed_outputs": null,
                 "tier": "heroic",
