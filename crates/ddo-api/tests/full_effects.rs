@@ -99,3 +99,31 @@ async fn full_effect_rows_match_their_details_with_paged_carriers() {
         assert_eq!(kinds.into_iter().collect::<Vec<_>>(), ["effect", "group", "stat"]);
     }
 }
+
+#[tokio::test]
+async fn a_shared_line_keeps_only_the_matched_groups_bonuses_on_the_group() {
+    let scratch = tempfile::tempdir().unwrap();
+    let router = app(fixture_state(&scratch));
+    let page = response(&router, "/v1/effects?view=full&slug=command&slug=charisma-skills").await;
+    let effects = page["effects"].as_array().unwrap();
+    let command = effects.iter().find(|effect| effect["slug"] == "command").unwrap();
+    let group = effects.iter().find(|effect| effect["slug"] == "charisma-skills").unwrap();
+    let plate = |effect: &Value| {
+        effect["items"]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["slug"] == "grudgebearers-plate")
+            .unwrap()
+            .clone()
+    };
+    let command_carrier = plate(command);
+    let group_carrier = plate(group);
+    assert_eq!(command_carrier["line"], group_carrier["line"]);
+    assert_eq!(command_carrier["bonuses"], command_carrier["line"]["bonuses"]);
+    let bonuses = command_carrier["bonuses"].as_array().unwrap();
+    assert!(bonuses.iter().any(|bonus| bonus["stat"] == "Hide" && bonus["value"] == -6));
+    let skills = bonuses.iter().filter(|bonus| bonus["group"]["id"] == group["id"]).cloned().collect::<Vec<_>>();
+    assert_eq!(skills.len(), 6);
+    assert_eq!(group_carrier["bonuses"], Value::Array(skills));
+}
