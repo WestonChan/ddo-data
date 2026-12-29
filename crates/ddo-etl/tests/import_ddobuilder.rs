@@ -320,7 +320,7 @@ fn an_alias_missing_target_repeats_without_a_report() {
     remove_alias_bonus(&world);
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(report.has_conflicts() && report.to_string().contains("no such bonus"), "{report}");
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -334,7 +334,7 @@ fn an_alias_missing_target_repeats_when_another_item_keeps_the_effect() {
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(report.has_conflicts() && report.to_string().contains("no such bonus"), "{report}");
     assert!(world.options.data_dir.join("effects/stat-groups/charisma-skills.toml").exists());
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 fn charisma_bonus_type_import_world(keeps_other_bonus: bool) -> ImportWorld {
@@ -361,7 +361,7 @@ fn assert_bonus_type_missing_target_repeats(keeps_other_bonus: bool) {
         report.entries.iter().any(|entry| entry.category == "REMOVED" && entry.detail == "effects/charisma-skills"),
         "{report}"
     );
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -458,7 +458,7 @@ fn an_effect_stat_removal_missing_target_repeats_without_a_report() {
     std::fs::write(path, changed).unwrap();
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(report.has_conflicts() && report.to_string().contains("no such bonus"), "{report}");
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -646,7 +646,7 @@ fn an_effect_replacement_import_reports_a_removed_link_and_keeps_the_correction(
     assert_eq!(retained, "\"no such bonus\"");
     let links: i64 = db.query_row("SELECT COUNT(*) FROM item_effects l JOIN items i ON i.id=l.item_id JOIN effects e ON e.id=l.effect_id WHERE i.name='Ship Kickers' AND e.name LIKE 'Riposte%'", [], |row| row.get(0)).unwrap();
     assert_eq!(links, 0);
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -1329,7 +1329,7 @@ fn a_merge_import_reports_a_missing_member_and_keeps_the_correction() {
         })
         .unwrap();
     assert_eq!(missing[0].id, correction_id);
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -1507,7 +1507,7 @@ fn a_stale_socket_removal_keeps_its_correction_as_a_conflict() {
         })
         .unwrap();
     assert_eq!(upstream, "\"no such bonus\"");
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -1556,7 +1556,7 @@ fn socket_option_lines_import_follows_amounts_and_reports_changed_stats() {
                 assert!(report.to_string().contains("KEPT CORRECTION socket_option_bonus"), "{report}");
             } else {
                 assert_eq!(from, "\"no such bonus\"", "{change}: {report}");
-                assert_missing_targets_repeat_cleanly(&mut world.options);
+                world.assert_missing_targets_repeat_cleanly();
             }
         } else {
             assert_eq!(fixture::spyglass_option_lines(&db), [("Search".into(), 25), ("Spot".into(), 25)]);
@@ -1594,7 +1594,7 @@ fn feat_lines_import_follows_amounts_and_reports_changed_stats() {
                 .unwrap();
             assert_eq!(from, "\"no such bonus\"");
             assert_eq!(fixture::scion_dodge_lines(&db), [("Ranged Power and Dodge".into(), 4)]);
-            assert_missing_targets_repeat_cleanly(&mut world.options);
+            world.assert_missing_targets_repeat_cleanly();
         } else {
             assert_eq!(fixture::scion_dodge_lines(&db), [("Dodge".into(), 5), ("Dodge Cap".into(), 5)]);
         }
@@ -1640,7 +1640,7 @@ fn a_stat_set_split_import_reports_a_removed_assassinate_stat() {
         missing.iter().filter(|row| row.field == "bonus_type" && row.qualifier == "Assassinate DC / null").count(),
         2
     );
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -1683,7 +1683,7 @@ fn a_stat_set_split_import_reports_a_changed_qualified_amount() {
         )
         .unwrap();
     assert_eq!(upstream, "\"no such bonus\"");
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -1719,7 +1719,7 @@ fn a_split_import_reports_changed_stats_and_takes_the_new_lines() {
         )
         .unwrap();
     assert_eq!(upstream, "\"no such bonus\"");
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -1747,7 +1747,7 @@ fn a_lines_missing_target_repeats_after_its_parent_effect_file_is_removed() {
             .any(|entry| entry.category == "REMOVED" && entry.detail == "effects/doublestrike-and-doubleshot"),
         "{report}"
     );
-    assert_missing_targets_repeat_cleanly(&mut world.options);
+    world.assert_missing_targets_repeat_cleanly();
 }
 
 #[test]
@@ -1771,7 +1771,7 @@ fn a_split_import_reports_a_changed_type_or_removed_effect() {
         assert!(woeful_lines(&rebuilt).is_empty());
         let count: i64 = rebuilt.query_row("SELECT COUNT(*) FROM augment_effects l JOIN effects e ON e.id=l.effect_id JOIN augments a ON a.id=l.augment_id WHERE a.name='Woeful Shadow (Legendary)' AND e.name='Doublestrike and Doubleshot'", [], |row| row.get(0)).unwrap();
         assert_eq!(count, i64::from(!removed));
-        assert_missing_targets_repeat_cleanly(&mut world.options);
+        world.assert_missing_targets_repeat_cleanly();
     }
 }
 
@@ -1789,7 +1789,7 @@ fn assert_only_standing_audits<'a>(
     }
 }
 
-fn assert_missing_targets_repeat_cleanly(options: &mut DdobuilderImportOptions) {
+fn assert_missing_targets_repeat_cleanly(options: &mut DdobuilderImportOptions, expected_amounts: &[&str]) {
     let database = |root: &Path| {
         let mut db = Connection::open_in_memory().unwrap();
         tree::build_from_data(root, &mut db).unwrap();
@@ -1804,7 +1804,7 @@ fn assert_missing_targets_repeat_cleanly(options: &mut DdobuilderImportOptions) 
     let mut previous_entries = None;
     for _ in 0..2 {
         let report = import_ddobuilder(options).unwrap();
-        fixture::assert_amount_settlements(&report, &[fixture::ATTACK_AMOUNT]);
+        fixture::assert_amount_settlements(&report, expected_amounts);
         assert_eq!((report.files.written, report.files.removed), (0, 0), "{report}");
         assert_only_standing_audits(&report.entries);
         let entries = report
@@ -2985,8 +2985,19 @@ fn import_reports_unmapped_damage_targets_without_losing_existing_targets() {
 }
 
 #[test]
-fn import_reports_mapping_audits_beside_the_refused_feat_amount() {
+fn import_reports_mapping_audits_without_changing_success_status() {
+    assert_mapping_audits(&ImportWorld::new(Corrections::default()), 2, &[fixture::ATTACK_AMOUNT]);
+
     let world = ImportWorld::new(Corrections::default());
+    let offhand = r#"<Type>DamageAbilityMultiplierOffhand</Type>
+      <Bonus>Base</Bonus>
+      <AType>Simple</AType>
+      <Amount size="1">0.5</Amount>"#;
+    replace_in_new_file(&world, "Feats.xml", offhand, &offhand.replace("0.5", "0"));
+    assert_mapping_audits(&world, 0, &[]);
+}
+
+fn assert_mapping_audits(world: &ImportWorld, status: i32, expected_amounts: &[&str]) {
     let path = input_file(&world.options.source_dir, "ItemBuffs.xml");
     let definitions = std::fs::read_to_string(&path).unwrap();
     let probes = "<Buff><Type>ProbeFamily</Type><DisplayText>Probe Family: test</DisplayText><Effect><Type>UnclassifiedProbe</Type><AType>NotNeeded</AType><Item>Strength</Item><Item>Dexterity</Item></Effect></Buff><Buff><Type>UnusedMappingProbe</Type><DisplayText>Unused mapping probe +1</DisplayText><Effect><Type>AbilityBonus</Type><Bonus>UnrecognizedAuditBonus</Bonus><AType>Simple</AType><Amount>1</Amount><Item>Strength</Item><Item>Dexterity</Item></Effect></Buff>";
@@ -2995,10 +3006,10 @@ fn import_reports_mapping_audits_beside_the_refused_feat_amount() {
     let items = world.options.source_dir.join("Items");
     std::fs::create_dir_all(&items).unwrap();
     std::fs::write(items.join("Probe.item"), "<Items><Item><Name>Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>A mapping audit fixture.</Description><Buff><Type>ProbeFamily</Type></Buff></Item></Items>").unwrap();
-    let output = cli(&world).output().unwrap();
+    let output = cli(world).output().unwrap();
     let report = String::from_utf8(output.stdout).unwrap();
-    assert_eq!(output.status.code(), Some(2), "{report}\n{}", String::from_utf8_lossy(&output.stderr));
-    assert_cli_amounts(&report, &[fixture::ATTACK_AMOUNT]);
+    assert_eq!(output.status.code(), Some(status), "{report}\n{}", String::from_utf8_lossy(&output.stderr));
+    assert_cli_amounts(&report, expected_amounts);
     assert!(report.contains("crates/ddo-etl/data/effect_map.toml: UNCLASSIFIED BUFF TYPE"), "{report}");
     assert!(report.contains("UnclassifiedProbe: 1 family; 1 item; ProbeFamily"), "{report}");
     assert!(report.contains("ProbeFamily: 2 source targets, 0 mapped stats"), "{report}");
@@ -4953,6 +4964,10 @@ impl ImportWorld {
         }
     }
 
+    fn assert_missing_targets_repeat_cleanly(&mut self) {
+        assert_missing_targets_repeat_cleanly(&mut self.options, &[fixture::ATTACK_AMOUNT]);
+    }
+
     fn database(&self) -> Connection {
         let mut db = Connection::open_in_memory().unwrap();
         tree::build_from_data(&self.options.data_dir, &mut db).unwrap();
@@ -5612,7 +5627,7 @@ fn a_socket_relabel_import_keeps_the_missing_target_correction_and_his_replaceme
     }
     for pass in 0..2 {
         if pass == 1 {
-            assert_missing_targets_repeat_cleanly(&mut options);
+            assert_missing_targets_repeat_cleanly(&mut options, FIXTURE_AMOUNTS);
         }
         let mut rebuilt = Connection::open_in_memory().unwrap();
         tree::build_from_data(&options.data_dir, &mut rebuilt).unwrap();
