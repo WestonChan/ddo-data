@@ -339,7 +339,7 @@ impl CarrierSource {
     fn attach_pages(&self, db: &Connection, effects: &mut Records) -> Result<(), ApiError> {
         let limit = self.limit.unwrap_or(100).clamp(0, 10_000);
         let offset = self.offset.unwrap_or(0).max(0);
-        let mut links = BTreeSet::new();
+        let mut selected_links = BTreeSet::new();
         let mut pages = HashMap::<i64, CarrierPage>::new();
         for kind in EFFECT_KINDS {
             let ids =
@@ -360,16 +360,19 @@ impl CarrierSource {
                 if is_new_owner {
                     page.owners.push(Carrier { id: owner_id, links: Vec::new() });
                 }
-                links.insert((owner_id, link["link_order"].as_i64().expect("link order")));
+                selected_links.insert((owner_id, link["link_order"].as_i64().expect("link order")));
                 page.owners.last_mut().expect("current carrier").links.push(link);
             }
         }
-        let lines = carrier_lines(db, self.owner, links)?;
+        let lines_by_link = carrier_lines(db, self.owner, selected_links)?;
         for (&id, effect) in effects {
             let page = pages.remove(&id).unwrap_or_default();
             let kind = effect["kind"].as_str().expect("effect kind");
-            let rows =
-                page.owners.into_iter().map(|owner| owner.into_row(id, kind, &lines)).collect::<Result<_, _>>()?;
+            let rows = page
+                .owners
+                .into_iter()
+                .map(|owner| owner.into_row(id, kind, &lines_by_link))
+                .collect::<Result<_, _>>()?;
             effect[self.collection] = ListPage { total: page.total, limit, offset, rows }.into_json(self.collection);
         }
         Ok(())
