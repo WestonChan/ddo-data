@@ -126,22 +126,46 @@ pub(super) fn record_views_vocabulary() -> VocabularySource {
 
 const MEMBER_SET_ORDER: &str = "(s.name <> i.set_bonus), s.name";
 
-pub(crate) fn item_list_columns(packs: &str, sources: &str) -> String {
+fn raid_source(sources: &str) -> String {
     format!(
-        "i.id, i.slug, i.name, es.name AS slot, i.item_category AS category, i.item_type, i.minimum_level,
-     i.enhancement_bonus, i.icon, i.is_legacy,
-     (SELECT MIN(ap.name) FROM {packs} packs
-      JOIN adventure_packs ap ON ap.id = packs.pack_id WHERE packs.item_id = i.id) AS pack,
-     (SELECT s.name FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id
-      WHERE member.item_id = i.id ORDER BY {MEMBER_SET_ORDER} LIMIT 1) AS \"set\",
-     (SELECT COALESCE(json_group_array(name), '[]') FROM (
-        SELECT s.name FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id
-         WHERE member.item_id = i.id ORDER BY {MEMBER_SET_ORDER})) AS sets,
-     EXISTS (SELECT 1 FROM {sources} ql
-             WHERE ql.item_id = i.id AND ql.kind = 'quest' AND ql.loot_type = 'raid') AS is_raid,
-     EXISTS (SELECT 1 FROM {sources} ql
-             WHERE ql.item_id = i.id AND ql.kind IN ('quest', 'adventure_pack') AND ql.is_rare) AS is_rare"
+        "EXISTS (SELECT 1 FROM {sources} ql WHERE ql.item_id = i.id AND ql.kind = 'quest' AND ql.loot_type = 'raid')"
     )
+}
+
+fn rare_source(sources: &str) -> String {
+    format!("EXISTS (SELECT 1 FROM {sources} ql WHERE ql.item_id = i.id AND ql.kind IN ('quest', 'adventure_pack') AND ql.is_rare)")
+}
+
+pub(crate) fn item_list_columns(packs: &str, sources: &str, only_for_sort: Option<&[String]>) -> String {
+    let mut columns =
+        "i.id, i.slug, i.name, es.name AS slot, i.item_category AS category, i.item_type, i.minimum_level,
+                       i.enhancement_bonus, i.icon, i.is_legacy"
+            .to_owned();
+    if only_for_sort.is_some() {
+        columns.push_str(", i.set_bonus");
+    }
+    let member_sets = format!(
+        "SELECT s.name FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id
+         WHERE member.item_id = i.id ORDER BY {MEMBER_SET_ORDER}"
+    );
+    let pack = format!(
+        "(SELECT MIN(ap.name) FROM {packs} packs
+          JOIN adventure_packs ap ON ap.id = packs.pack_id WHERE packs.item_id = i.id)"
+    );
+    for (alias, expression) in [
+        ("pack", pack),
+        ("\"set\"", format!("({member_sets} LIMIT 1)")),
+        ("sets", format!("(SELECT COALESCE(json_group_array(name), '[]') FROM ({member_sets}))")),
+        ("is_raid", raid_source(sources)),
+        ("is_rare", rare_source(sources)),
+    ] {
+        if only_for_sort.is_none_or(|keys| {
+            keys.iter().any(|key| ITEMS_SORT_FIELDS.contains(&(key.strip_prefix('-').unwrap_or(key), alias)))
+        }) {
+            columns.push_str(&format!(", {expression} AS {alias}"));
+        }
+    }
+    columns
 }
 
 pub(crate) const ITEMS_SORT_FIELDS: &[(&str, &str)] = &[
@@ -269,10 +293,10 @@ async fn items(
             let matches = filters.resolved_matches(db)?;
             matches.add_conditions(&mut where_clause);
             if filters.raid == Some(true) {
-                where_clause.add_condition("EXISTS (SELECT 1 FROM sources ql WHERE ql.item_id = i.id AND ql.kind = 'quest' AND ql.loot_type = 'raid')");
+                where_clause.add_condition(&raid_source("sources"));
             }
             if filters.rare == Some(true) {
-                where_clause.add_condition("EXISTS (SELECT 1 FROM sources ql WHERE ql.item_id = i.id AND ql.kind IN ('quest', 'adventure_pack') AND ql.is_rare)");
+                where_clause.add_condition(&rare_source("sources"));
             }
             where_clause.add_repeated_filter(
                 "i.id IN (SELECT d.item_id FROM sources d WHERE d.kind = 'quest' AND d.quest_id IN (?))",
@@ -289,8 +313,11 @@ async fn items(
                 "i.id IN (SELECT d.item_id FROM sources d WHERE d.kind = 'saga' AND d.saga_id = ?)",
                 filters.saga.ids(), filters.saga_match.as_deref(),
             );
-            let ranked = !ranks.is_empty();
-            let columns = if ranked { "i.id".to_owned() } else { item_list_columns("loot_adventure_packs", "sources") };
+            let columns = if ranks.is_empty() {
+                item_list_columns("loot_adventure_packs", "sources", Some(&query.sort))
+            } else {
+                "i.id".to_owned()
+            };
             let mut page = paged_query(
                 db,
                 &columns,
@@ -300,29 +327,26 @@ async fn items(
                 ITEMS_SORT_FIELDS,
                 &where_clause,
             )?;
+            let item_ids = crate::db::row_ids(&page.rows);
             if full_view {
-                let item_ids = crate::db::row_ids(&page.rows);
                 let mut records = records::item_records(db, &item_ids)?;
                 page.rows = item_ids
                     .into_iter()
                     .map(|id| records.remove(&id).ok_or(ApiError::NotFound))
                     .collect::<Result<Vec<_>, _>>()?;
             } else {
-                if ranked {
-                    let ids = crate::db::row_ids(&page.rows);
-                    let columns = item_list_columns("page_packs", "page_sources");
-                    page.rows = crate::db::json_rows(
-                        db,
-                        &format!("WITH page_packs AS MATERIALIZED (
-                                    SELECT item_id,pack_id FROM loot_adventure_packs WHERE item_id IN (SELECT value FROM json_each(?1))
-                                  ), page_sources AS MATERIALIZED (
-                                    SELECT item_id,kind,loot_type,is_rare FROM sources WHERE item_id IN (SELECT value FROM json_each(?1))
-                                  )
-                                  SELECT {columns} FROM json_each(?1) page CROSS JOIN items i
-                                  JOIN equipment_slots es ON es.id=i.slot_id WHERE i.id=page.value ORDER BY page.key"),
-                        [serde_json::to_string(&ids).unwrap()],
-                    )?;
-                }
+                let columns = item_list_columns("page_packs", "page_sources", None);
+                page.rows = crate::db::json_rows(
+                    db,
+                    &format!("WITH page_packs AS MATERIALIZED (
+                                SELECT item_id,pack_id FROM loot_adventure_packs WHERE item_id IN (SELECT value FROM json_each(?1))
+                              ), page_sources AS MATERIALIZED (
+                                SELECT item_id,kind,loot_type,is_rare FROM sources WHERE item_id IN (SELECT value FROM json_each(?1))
+                              )
+                              SELECT {columns} FROM json_each(?1) page CROSS JOIN items i
+                              JOIN equipment_slots es ON es.id=i.slot_id WHERE i.id=page.value ORDER BY page.key"),
+                    [serde_json::to_string(&item_ids).unwrap()],
+                )?;
                 for item in &mut page.rows {
                     convert_to_booleans(item, &["is_raid", "is_rare", "is_legacy"]);
                 }

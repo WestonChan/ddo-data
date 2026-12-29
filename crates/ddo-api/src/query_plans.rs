@@ -394,27 +394,26 @@ async fn steps_to_serve<T: Default>(
 ) -> T {
     let state = crate::AppState::open(served.state.db_path()).unwrap();
     trace(&state, TraceEventCodes::SQLITE_TRACE_PROFILE, recorder).await;
-    crate::request_paths::json_response(&crate::app(state), path).await.unwrap();
+    static ROUTES: std::sync::LazyLock<axum::Router<crate::AppState>> =
+        std::sync::LazyLock::new(|| crate::documented_v1_routes().split_for_parts().0);
+    crate::request_paths::json_response(&ROUTES.clone().with_state(state), path).await.unwrap();
     std::mem::take(&mut *counted_steps.lock().unwrap())
 }
 
-#[tokio::test]
-async fn tied_items_keep_ascending_ids_in_both_sort_directions() {
+async fn assert_ascending_ids_for_tied_items(fixture: &ServedFixture, router: &axum::Router) {
     use crate::routes::v1::items::{item_list_columns, ITEMS_SORT_FIELDS};
 
-    let fixture = ServedFixture::build();
-    let router = fixture.router();
-    let columns = item_list_columns("loot_adventure_packs", "sources");
+    let columns = item_list_columns("loot_adventure_packs", "sources", None);
     for &(field, expression) in ITEMS_SORT_FIELDS {
         for (prefix, direction) in [("", "ASC"), ("-", "DESC")] {
             let path = format!("/v1/items?include_legacy=true&limit=10000&sort={prefix}{field}");
-            let page = crate::request_paths::json_response(&router, &path).await.unwrap();
+            let page = crate::request_paths::json_response(router, &path).await.unwrap();
             let actual = crate::db::row_ids(page["items"].as_array().unwrap());
             let expected = fixture
                 .db
                 .prepare(&format!(
                     "SELECT {columns} FROM items i JOIN equipment_slots es ON es.id = i.slot_id
-                 ORDER BY {expression} {direction} NULLS LAST, i.id"
+                     ORDER BY {expression} {direction} NULLS LAST, i.id"
                 ))
                 .unwrap()
                 .query_map([], |row| row.get::<_, i64>(0))
@@ -424,6 +423,66 @@ async fn tied_items_keep_ascending_ids_in_both_sort_directions() {
             assert_eq!(actual, expected, "{path}");
         }
     }
+}
+
+async fn page_steps(fixture: &ServedFixture, path: &str) -> i64 {
+    static STEPS: Mutex<Vec<i64>> = Mutex::new(Vec::new());
+    let measured = steps_to_serve(fixture, path, &STEPS, |event| {
+        if let TraceEvent::Profile(statement, _) = event {
+            if statement.sql().contains(" OFFSET ") {
+                STEPS.lock().unwrap().push(i64::from(statement.get_status(StatementStatus::VmStep)));
+            }
+        }
+    })
+    .await;
+    let [steps] = measured.as_slice() else { panic!("{path}: expected one page statement, got {measured:?}") };
+    assert!(*steps > 0, "{path}");
+    *steps
+}
+
+#[tokio::test]
+async fn list_pages_skip_rows_cheaply_and_preserve_item_ties() {
+    const LIMIT: i64 = 5;
+    const MAXIMUM_STEPS_PER_SKIPPED_ROW: i64 = 120;
+    let fixture = ServedFixture::build();
+    let router = fixture.router();
+    assert_ascending_ids_for_tied_items(&fixture, &router).await;
+    let transaction = fixture.db.unchecked_transaction().unwrap();
+    copy_every_item(&transaction, 8);
+    transaction.commit().unwrap();
+
+    let document = crate::request_paths::json_response(&router, "/v1/openapi.json").await.unwrap();
+    let mut skipped_items = 0;
+    let mut excessive_costs = Vec::new();
+    for (route, operations) in document["paths"].as_object().unwrap() {
+        let Some(parameters) = operations["get"]["parameters"].as_array() else { continue };
+        let parameter = |name: &str| parameters.iter().find(|p| p["in"] == "query" && p["name"] == name);
+        if parameter("limit").is_none() || parameter("offset").is_none() {
+            continue;
+        }
+        let path = crate::request_paths::example_request_path(&router, route).await.unwrap();
+        let first = crate::request_paths::json_response(&router, &format!("{path}?limit={LIMIT}")).await.unwrap();
+        let total = first["total"].as_i64().unwrap();
+        if total <= LIMIT {
+            continue;
+        }
+        let last_offset = (total - 1) / LIMIT * LIMIT;
+        let description = parameter("sort").unwrap()["description"].as_str().unwrap();
+        let (fields, _) = description.split_once("Allowed fields: ").unwrap().1.split_once('.').unwrap();
+        for field in fields.split(", ") {
+            let page = format!("{path}?sort={field}&limit={LIMIT}");
+            let start = page_steps(&fixture, &format!("{page}&offset=0")).await;
+            let end = page_steps(&fixture, &format!("{page}&offset={last_offset}")).await;
+            if end - start > last_offset * MAXIMUM_STEPS_PER_SKIPPED_ROW {
+                excessive_costs.push(format!("{page}: {start} to {end} steps skipping {last_offset} rows"));
+            }
+            if route == "/v1/items" {
+                skipped_items = last_offset;
+            }
+        }
+    }
+    assert!(skipped_items >= 400, "measured {skipped_items} skipped items");
+    assert!(excessive_costs.is_empty(), "{}", excessive_costs.join("\n"));
 }
 
 #[tokio::test]
