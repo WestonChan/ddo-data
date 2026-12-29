@@ -862,7 +862,7 @@ impl<'a> TableWriter<'a> {
                     continue;
                 }
                 if matches!(self.effect_resolver.line_target(effect, effect_type), Some(LineTarget::Potency)) {
-                    if let (1, Ok(value)) = (effect.types.len(), effect.simple_integer_amount()) {
+                    if let Ok(value) = effect.simple_integer_amount() {
                         let bonus_type =
                             self.effect_resolver.parse_bonus_type(effect.bonus.as_deref().unwrap_or(""))?.ok_or_else(
                                 || anyhow::anyhow!("{:?} {:?} Potency has no bonus type", owner.kind, owner.name),

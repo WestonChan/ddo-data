@@ -116,8 +116,9 @@ impl EffectResolver {
     }
 
     pub fn line_target(&self, effect: &Effect, kind: &str) -> Option<LineTarget> {
-        if (kind == "UniversalSpellPower"
-            || kind == "SpellPower" && effect.targets.iter().all(|target| target == "All"))
+        if effect.types.len() == 1
+            && (kind == "UniversalSpellPower"
+                || kind == "SpellPower" && effect.targets.iter().all(|target| target == "All"))
             && matches!(effect.bonus.as_deref(), Some("Equipment" | "Insight" | "Insightful" | "Quality"))
         {
             return Some(LineTarget::Potency);

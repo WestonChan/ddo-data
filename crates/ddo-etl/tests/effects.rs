@@ -491,3 +491,15 @@ fn integer_amounts_do_not_round_or_clamp_at_the_limits() {
         assert_eq!(effect.simple_integer_amount(), Ok(number));
     }
 }
+
+#[test]
+fn potency_requires_a_single_type() {
+    use ddo_etl::map::effect::LineTarget;
+    let resolver = EffectResolver::new();
+    for kind in ["SpellPower", "UniversalSpellPower"] {
+        let mut effect = simple_effect(kind, "Equipment", 19.0, &["All"]);
+        assert!(matches!(resolver.line_target(&effect, kind), Some(LineTarget::Potency)));
+        effect.types.push("PRR".into());
+        assert!(!matches!(resolver.line_target(&effect, kind), Some(LineTarget::Potency)));
+    }
+}
