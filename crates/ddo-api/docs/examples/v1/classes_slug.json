@@ -8,22 +8,22 @@
   ],
   "automatic_feats": [
     {
-      "feat_id": 5111557867215043,
-      "feat_slug": "arcane-lore",
+      "id": 5111557867215043,
       "level": 1,
-      "name": "Arcane Lore"
+      "name": "Arcane Lore",
+      "slug": "arcane-lore"
     },
     {
-      "feat_id": 3051112799359561,
-      "feat_slug": "cantrip-acid-splash",
+      "id": 3051112799359561,
       "level": 1,
-      "name": "Cantrip: Acid Splash"
+      "name": "Cantrip: Acid Splash",
+      "slug": "cantrip-acid-splash"
     },
     {
-      "feat_id": 8458379249923042,
-      "feat_slug": "cantrip-cut",
+      "id": 8458379249923042,
       "level": 1,
-      "name": "Cantrip: Cut"
+      "name": "Cantrip: Cut",
+      "slug": "cantrip-cut"
     }
   ],
   "bab": [
@@ -32,8 +32,6 @@
     1
   ],
   "base_class": null,
-  "base_class_id": null,
-  "base_class_slug": null,
   "casting_stats": [
     "Intelligence"
   ],
@@ -222,27 +220,27 @@
   "spells": [
     {
       "cost": 4,
+      "id": 7671686107472815,
       "max_caster_level": 5,
       "name": "Acid Spray",
-      "spell_id": 7671686107472815,
-      "spell_level": 1,
-      "spell_slug": "acid-spray"
+      "slug": "acid-spray",
+      "spell_level": 1
     },
     {
       "cost": 4,
+      "id": 8125240749217451,
       "max_caster_level": 5,
       "name": "Burning Hands",
-      "spell_id": 8125240749217451,
-      "spell_level": 1,
-      "spell_slug": "burning-hands"
+      "slug": "burning-hands",
+      "spell_level": 1
     },
     {
       "cost": 6,
+      "id": 181304561892498,
       "max_caster_level": null,
       "name": "Cause Fear",
-      "spell_id": 181304561892498,
-      "spell_level": 1,
-      "spell_slug": "cause-fear"
+      "slug": "cause-fear",
+      "spell_level": 1
     }
   ],
   "will": "good"

@@ -1,5 +1,6 @@
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
+use crate::db::reference_columns;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
     paged_rows_with_filter, sql_integer_list, WhereClause,
@@ -10,6 +11,7 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery, 
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::EntityKind;
 use ddo_model::enums::{ModifierSource, SearchedKind};
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
@@ -35,9 +37,13 @@ pub(super) fn sets_vocabulary() -> VocabularySource {
         .served_by("/v1/sets", "sets")
 }
 
-const FILIGREE_SELECT: &str =
-    "SELECT f.id, f.name, f.description, f.icon, f.menu, f.set_id, s.slug AS set_slug, s.name AS set_name
-    FROM filigrees f LEFT JOIN set_bonuses s ON s.id = f.set_id";
+static FILIGREE_SELECT: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    format!(
+        "SELECT f.id, f.name, f.description, f.icon, f.menu, {}
+    FROM filigrees f LEFT JOIN set_bonuses s ON s.id = f.set_id",
+        reference_columns(EntityKind::Set, "s", "set")
+    )
+});
 
 const SETS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
@@ -66,7 +72,7 @@ pub(super) fn set_slugs_vocabulary() -> VocabularySource {
     VocabularySource::new("slug", &["slug"], "SELECT slug FROM set_bonuses")
         .without_menu()
         .served_by("/v1/sets", "sets")
-        .for_entities(ddo_model::enums::EntityKind::Set)
+        .for_entities(EntityKind::Set)
 }
 
 declare_list_parameters!(SetsParameters, SETS_SORT_FIELDS, "");
@@ -181,33 +187,38 @@ pub(crate) fn set_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crat
     attach_rows(&mut sets,"augments",grouped_rows(db,ids,
         "SELECT sba.set_id AS owner_id,a.id,a.name,a.min_level FROM set_bonus_augments sba JOIN augments a ON a.id=sba.augment_id
          WHERE sba.set_id IN ({ids}) ORDER BY sba.set_id,a.name,a.id")?);
-    let mut filigrees =
-        json_rows(db, &format!("{FILIGREE_SELECT} WHERE f.set_id IN ({}) ORDER BY f.name", sql_integer_list(ids)), [])?;
+    let mut filigrees = json_rows(
+        db,
+        &format!("{} WHERE f.set_id IN ({}) ORDER BY f.name", *FILIGREE_SELECT, sql_integer_list(ids)),
+        [],
+    )?;
     crate::db::attach_modifiers(db, "filigree", &mut filigrees)?;
     let mut pieces = std::collections::BTreeMap::<i64, Vec<Value>>::new();
     for piece in filigrees {
-        pieces.entry(piece["set_id"].as_i64().unwrap()).or_default().push(piece);
+        pieces.entry(piece["set"]["id"].as_i64().unwrap()).or_default().push(piece);
     }
     attach_rows(&mut sets, "filigrees", pieces);
     Ok(sets)
 }
 
-pub(crate) static FILIGREES: crate::db::CardList = crate::db::CardList {
-    kind: SearchedKind::Filigree,
-    select_sql: FILIGREE_SELECT,
-    modifiers: Some(ModifierSource::Filigree),
-};
+pub(crate) static FILIGREES: std::sync::LazyLock<crate::db::CardList> =
+    std::sync::LazyLock::new(|| crate::db::CardList {
+        kind: SearchedKind::Filigree,
+        select_sql: &FILIGREE_SELECT,
+        modifiers: Some(ModifierSource::Filigree),
+    });
 
 const FILIGREES_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
     ("slug", "listed.name"),
     ("id", "listed.id"),
     ("menu", "listed.menu"),
-    ("set_name", "listed.set_name"),
+    ("set", "listed.\"set.name\""),
+    ("set_name", "listed.\"set.name\""),
     ("description", "description"),
     ("icon", "icon"),
-    ("set_id", "set_id"),
-    ("set_slug", "set_slug"),
+    ("set_id", "listed.\"set.id\""),
+    ("set_slug", "listed.\"set.slug\""),
 ];
 
 declare_list_parameters!(FiligreesParameters, FILIGREES_SORT_FIELDS, "");

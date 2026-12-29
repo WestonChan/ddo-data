@@ -10,6 +10,17 @@ fn reference_fields(kind: EntityKind, table: &str, project: impl Fn(&str, &str) 
     .join(", ")
 }
 
+pub(crate) fn coalesced_reference_columns(
+    first: (EntityKind, &str),
+    second: (EntityKind, &str),
+    field: &str,
+) -> String {
+    reference_fields(first.0, first.1, |key, column| {
+        let other = if key == "name" { second.0.name_column() } else { key };
+        format!(r#"COALESCE({column}, {}.{other}) AS "{field}.{key}""#, second.1)
+    })
+}
+
 pub(crate) fn reference_columns(kind: EntityKind, table: &str, field: &str) -> String {
     reference_fields(kind, table, |key, column| format!(r#"{column} AS "{field}.{key}""#))
 }

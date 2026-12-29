@@ -409,10 +409,10 @@ const SET: Fields = &[
     (
         &["filigrees"],
         Children(&[
-            (&["id", "slug", "icon", "set_id", "set_slug"], Omit(Address)),
+            (&["id", "slug", "icon"], Omit(Address)),
             (&["name"], Text(Members)),
             (&["description", "menu"], Omit(AboutAnotherThing)),
-            (&["set_name"], Omit(Repeats)),
+            (&["set"], OmitChildren(Repeats, REFERENCE)),
             (&["modifiers"], Children(MODIFIER)),
         ]),
     ),
@@ -771,9 +771,10 @@ const fn attack_fields(section: Section) -> [Entry; 3] {
     ]
 }
 const FEAT: Fields = &[
-    (&["id", "slug", "icon", "source_id", "source_slug"], Omit(Address)),
+    (&["id", "slug", "icon"], Omit(Address)),
     (&["name"], Name),
-    (&["description", "source_name", "groups"], Text(Sought)),
+    (&["description", "groups"], Text(Sought)),
+    (&["source"], Children(SOUGHT_REFERENCE)),
     (&["acquire", "sphere", "source_kind"], Text(Details)),
     (&["notes"], Children(NOTE)),
     (&["attack"], Children(&attack_fields(Details))),
@@ -808,8 +809,8 @@ const SPELL: Fields = &[
     (
         &["classes"],
         Children(&[
-            (&["class"], Text(Sought)),
-            (&["class_id", "class_slug"], Omit(Address)),
+            (&["name"], Text(Sought)),
+            (&["id", "slug"], Omit(Address)),
             (&["cost", "spell_level", "max_caster_level"], Figure),
         ]),
     ),
@@ -855,12 +856,13 @@ const RACE: Fields = &[
     (&["ability_modifiers"], Children(&[(&["stat"], Text(Details)), (&["modifier"], Figure)])),
     (&["feat_slots"], Children(&[(&["feat_type", "update_list"], Text(Details)), (&["level"], Figure)])),
     (&["feats"], Children(FEAT_MEMBER)),
-    (&["granted_feats"], Children(&[(&["name"], Text(Members)), (&["feat_id", "feat_slug"], Omit(Address))])),
+    (&["granted_feats"], Children(&[(&["name"], Text(Members)), (&["id", "slug"], Omit(Address))])),
 ];
 const CLASS: Fields = &[
-    (&["id", "slug", "large_icon", "small_icon", "base_class_id", "base_class_slug"], Omit(Address)),
+    (&["id", "slug", "large_icon", "small_icon"], Omit(Address)),
     (&["name"], Name),
-    (&["description", "base_class"], Text(Sought)),
+    (&["description"], Text(Sought)),
+    (&["base_class"], Children(SOUGHT_REFERENCE)),
     (&["alignments", "auto_buy_skills", "casting_stats", "class_skills", "class_specific_feat_types"], Text(Details)),
     (&["hit_points", "skill_points"], Figure),
     (
@@ -872,7 +874,7 @@ const CLASS: Fields = &[
         &["automatic_feats"],
         Children(&[
             (&["name"], Text(Members)),
-            (&["feat_id", "feat_slug"], Omit(Address)),
+            (&["id", "slug"], Omit(Address)),
             (&["level"], Omit(AboutAnotherThing)),
         ]),
     ),
@@ -888,7 +890,7 @@ const CLASS: Fields = &[
         &["spells"],
         Children(&[
             (&["name"], Text(Members)),
-            (&["spell_id", "spell_slug"], Omit(Address)),
+            (&["id", "slug"], Omit(Address)),
             (&["cost", "max_caster_level", "spell_level"], Omit(AboutAnotherThing)),
         ]),
     ),
@@ -954,9 +956,10 @@ const CLICKIE: Fields = &[
     (&["modifiers"], Children(MODIFIER)),
 ];
 const FILIGREE: Fields = &[
-    (&["id", "slug", "icon", "set_id", "set_slug"], Omit(Address)),
+    (&["id", "slug", "icon"], Omit(Address)),
     (&["name"], Name),
-    (&["description", "set_name"], Text(Sought)),
+    (&["description"], Text(Sought)),
+    (&["set"], Children(SOUGHT_REFERENCE)),
     (&["menu"], Text(Details)),
     (&["modifiers"], Children(MODIFIER)),
 ];

@@ -90,7 +90,7 @@ pub(crate) fn race_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<cra
             )?);
         race["granted_feats"] = Value::Array(json_rows(
                 db,
-                "SELECT g.feat_name AS name, g.feat_id, f.slug AS feat_slug FROM race_granted_feats g LEFT JOIN feats f ON f.id = g.feat_id WHERE g.race_id = ?1 ORDER BY g.sort_order",
+                "SELECT g.feat_name AS name, g.feat_id AS id, f.slug FROM race_granted_feats g LEFT JOIN feats f ON f.id = g.feat_id WHERE g.race_id = ?1 ORDER BY g.sort_order",
                 [id],
             )?);
         race["feats"] = Value::Array(json_rows(

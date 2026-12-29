@@ -97,15 +97,12 @@ fn route_table(path: &str) -> Option<&'static str> {
 
 fn response_reference_table(column: &str, owner_table: Option<&str>) -> Option<&'static str> {
     Some(match column {
-        "base_class_id" | "class_id" => "classes",
         "clickie_id" => "clickies",
         "effect_id" => "effects",
-        "feat_id" => "feats",
         "set_id" if owner_table == Some("socket_options") => "socket_option_sets",
         "set_id" => "set_bonuses",
         "option_set_id" => "socket_option_sets",
         "slot_type_id" => "augment_slot_types",
-        "spell_id" => "spells",
         _ => return None,
     })
 }
@@ -144,11 +141,11 @@ fn response_collection_identity(field: &str, owner_table: Option<&str>) -> Optio
         "stations" => "crafting_stations",
         "adventure_packs" | "pack" => "adventure_packs",
         "augments" => "augments",
-        "classes" => "classes",
+        "classes" | "base_class" => "classes",
         "enhancements" => "enhancements",
         "selections" => "enhancement_selections",
         "events" => "events",
-        "feats" | "feat" => "feats",
+        "feats" | "feat" | "automatic_feats" | "granted_feats" => "feats",
         "filigrees" => "filigrees",
         "ingredients" | "crafting_ingredient" | "yields_ingredient" => "crafting_ingredients",
         "item_lists" => ddo_model::enums::CostLineKind::ItemList.table_name(),
@@ -203,31 +200,27 @@ fn normalize_response_at(
                 (Some(id), Some(table)) => Some(index.identity(table, id)?),
                 _ => None,
             };
+            let source_table = fields.get("source_kind").and_then(JsonValue::as_str).and_then(polymorphic_table);
             let child_table = if fields.contains_key("id") { None } else { root_table };
             for (field, child) in fields.iter_mut() {
                 if field != "id" && !field.ends_with("_id") {
                     normalize_response_at(
                         child,
                         index,
-                        response_collection_identity(field, root_table).or(child_table.map(ResponseIdentity::Table)),
+                        if field == "source" {
+                            source_table.map(ResponseIdentity::Table)
+                        } else {
+                            response_collection_identity(field, root_table).or(child_table.map(ResponseIdentity::Table))
+                        },
                         &format!("{path}.{field}"),
                     )?;
                 }
             }
-            let source_kind = fields
-                .get("kind")
-                .or_else(|| fields.get("source_kind"))
-                .and_then(JsonValue::as_str)
-                .map(str::to_string);
             let keys = fields.keys().cloned().collect::<Vec<_>>();
             for field in keys {
                 if field.ends_with("_id") {
                     let Some(id) = fields.get(&field).and_then(JsonValue::as_i64) else { continue };
-                    let target = if field == "source_id" {
-                        source_kind.as_deref().and_then(polymorphic_table)
-                    } else {
-                        response_reference_table(&field, root_table)
-                    };
+                    let target = response_reference_table(&field, root_table);
                     if let Some(target) = target {
                         fields.insert(field, JsonValue::String(index.identity(target, id)?));
                     }
