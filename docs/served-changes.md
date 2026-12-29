@@ -1,5 +1,13 @@
 # V9 data files served changes
 
+## Where to find the 26 Vecna Unleashed book augments (2026-12-29)
+
+The 13 level 18 books and their 13 level 32 versions can drop from the end chest of any quest in **Vecna Unleashed**.
+
+Each book now lists Vecna Unleashed in `sources` and `adventure_packs` on `/v1/augments/{slug}`, with `loot_type` set to `chest`. The pack's `augments` list on `/v1/adventure-packs/vecna-unleashed` now includes all 26 books.
+
+You can also find the pack by searching for a book. For example, `/v1/adventure-packs?q=draconic%20interference` now returns Vecna Unleashed.
+
 ## List raids separately from other quests (2026-12-28)
 
 `GET /v1/quests?is_raid=true` lists only raids. Use `is_raid=false` for all other quests. Omit `is_raid` to list every quest as before. Each quest still has the same fields.
