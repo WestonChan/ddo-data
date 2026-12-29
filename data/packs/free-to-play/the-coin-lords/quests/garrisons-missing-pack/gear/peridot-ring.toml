@@ -13,7 +13,7 @@ bonus_type = "Resistance"
 value = 2
 
 [[source]]
-chest = "shaman shiressis 's chest"
+chest = "shaman shiressis's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Garrison's Missing Pack"

@@ -9,6 +9,12 @@ material = "Gold"
 minimum_level = 18
 slot = "Ring"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Ann_Velsing%27s_Band"
+read = "2026-12-28"
+note = "The page also spells right as rght. Other drops from this chest say right side end chest."
+
 [[effect]]
 name = "Strength"
 bonus_type = "Enhancement"
@@ -52,7 +58,7 @@ effect_type = "NotModeled"
 slot = "crafting: incredible potential"
 
 [[source]]
-chest = "rght side end chest"
+chest = "right side end chest"
 kind = "quest"
 loot_type = "raid"
 name = "Tower of Despair"

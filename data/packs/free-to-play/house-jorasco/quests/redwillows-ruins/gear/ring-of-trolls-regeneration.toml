@@ -14,7 +14,7 @@ name = "Regeneration"
 slot = "green"
 
 [[source]]
-chest = "harblimar 's chest"
+chest = "harblimar's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Redwillow's Ruins"

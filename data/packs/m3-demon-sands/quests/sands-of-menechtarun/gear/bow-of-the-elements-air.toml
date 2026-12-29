@@ -40,7 +40,7 @@ value = 77
 slot = "red"
 
 [[source]]
-chest = "undead area: whirling ozann 's chest"
+chest = "undead area: whirling ozann's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

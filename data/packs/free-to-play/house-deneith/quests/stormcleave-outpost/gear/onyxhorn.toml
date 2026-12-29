@@ -24,7 +24,7 @@ value = 2
 slot = "red"
 
 [[source]]
-chest = "onyxhorn 's chest"
+chest = "onyxhorn's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stormcleave Outpost"

@@ -18,7 +18,7 @@ name = "Masterwork Weapon"
 name = "Fire Touch"
 
 [[source]]
-chest = "sahuagin high priestess 's chest"
+chest = "sahuagin high priestess's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Grotto"

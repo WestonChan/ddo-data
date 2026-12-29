@@ -53,7 +53,7 @@ slot = "purple"
 slot = "red"
 
 [[source]]
-chest = "firebrand area: lieutenant ayurro 's chest"
+chest = "firebrand area: lieutenant ayurro's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

@@ -38,7 +38,7 @@ slot = "green"
 slot = "colorless"
 
 [[source]]
-chest = "rantha 's chest"
+chest = "rantha's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Army of Shadow"

@@ -21,7 +21,7 @@ slot = "green"
 slot = "yellow"
 
 [[source]]
-chest = "geeblebrox 's chest"
+chest = "geeblebrox's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Redwillow's Ruins"

@@ -18,7 +18,7 @@ value = 6
 slot = "green"
 
 [[source]]
-chest = "cinnis ' chest"
+chest = "cinnis' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Litany of the Dead"

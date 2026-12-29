@@ -38,7 +38,7 @@ slot = "colorless"
 slot = "moon"
 
 [[source]]
-chest = "depthdigger 's chest"
+chest = "depthdigger's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Darklake"

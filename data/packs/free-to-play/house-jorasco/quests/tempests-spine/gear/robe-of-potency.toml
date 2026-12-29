@@ -35,7 +35,7 @@ slot = "green"
 slot = "colorless"
 
 [[source]]
-chest = "vyikkus ' chest"
+chest = "vyikkus' chest"
 kind = "quest"
 loot_type = "raid"
 name = "Tempest's Spine"

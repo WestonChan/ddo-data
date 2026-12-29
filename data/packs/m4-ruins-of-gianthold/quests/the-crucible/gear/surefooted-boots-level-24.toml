@@ -26,7 +26,7 @@ name = "Feat: Mobility"
 slot = "yellow"
 
 [[source]]
-chest = "gorn gut-chewer 's chest"
+chest = "gorn gut-chewer's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Crucible"

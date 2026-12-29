@@ -21,7 +21,7 @@ bonus_type = "Enhancement"
 value = 25
 
 [[source]]
-chest = "white dragon 's chest"
+chest = "white dragon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gianthold Tor"

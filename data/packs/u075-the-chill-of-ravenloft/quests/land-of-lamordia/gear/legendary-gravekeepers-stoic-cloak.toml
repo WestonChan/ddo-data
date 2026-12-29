@@ -33,7 +33,7 @@ slot = "colorless"
 slot = "sun"
 
 [[source]]
-chest = "fangs of winter 's chest"
+chest = "fangs of winter's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Land of Lamordia"

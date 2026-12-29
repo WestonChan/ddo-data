@@ -23,7 +23,7 @@ effect_type = "ItemClickie"
 targets = ["Rage"]
 
 [[source]]
-chest = "churnak 's chest"
+chest = "churnak's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Retrieve the Stolen Goods"

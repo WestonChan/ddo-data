@@ -33,7 +33,7 @@ slot = "colorless"
 slot = "sun"
 
 [[source]]
-chest = "experiment y 's chest"
+chest = "experiment y's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Land of Lamordia"

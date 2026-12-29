@@ -41,7 +41,7 @@ slot = "crafting: nearly finished"
 set = "Tinker's Gloves"
 
 [[source]]
-chest = "whitefang 's chest, some end chests"
+chest = "whitefang's chest, some end chests"
 kind = "quest"
 loot_type = "chest"
 name = "Schemes of the Enemy"

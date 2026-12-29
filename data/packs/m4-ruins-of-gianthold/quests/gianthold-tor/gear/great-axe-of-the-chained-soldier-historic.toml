@@ -37,7 +37,7 @@ effect_type = "ItemClickie"
 targets = ["Break Enchantment"]
 
 [[source]]
-chest = "white dragon chest"
+chest = "white dragon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gianthold Tor"

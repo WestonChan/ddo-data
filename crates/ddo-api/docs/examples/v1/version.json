@@ -13,7 +13,7 @@
     "crafting_system_sources": 1855,
     "crafting_systems": 53,
     "effect_bonuses": 723,
-    "effects": 2323,
+    "effects": 2321,
     "enhancement_trees": 114,
     "enhancements": 3233,
     "event_items": 572,
@@ -22,10 +22,10 @@
     "feats": 1021,
     "filigrees": 445,
     "guild_buffs": 37,
-    "item_effects": 28661,
+    "item_effects": 28590,
     "items": 8749,
     "legacy_items": 686,
-    "modifiers": 15059,
+    "modifiers": 15056,
     "optional_buffs": 139,
     "pack_augment_loot": 0,
     "pack_loot": 478,
@@ -53,7 +53,7 @@
     "wiki_quests": 4
   },
   "dataset": {
-    "built_at": "2026-12-27T13:05:47Z",
+    "built_at": "2026-12-29T07:52:33Z",
     "upstream_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6"
   },
   "schema_version": 55

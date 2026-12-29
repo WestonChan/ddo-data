@@ -11,7 +11,7 @@ slot = "Head"
 name = "DR 1/-"
 
 [[source]]
-chest = "garzad 's chest"
+chest = "garzad's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Retrieve the Stolen Goods"

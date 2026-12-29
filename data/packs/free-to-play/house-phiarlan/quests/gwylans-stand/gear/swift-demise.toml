@@ -25,7 +25,7 @@ name = "Crippling"
 slot = "red"
 
 [[source]]
-chest = "maneater 's chest"
+chest = "maneater's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gwylan's Stand"

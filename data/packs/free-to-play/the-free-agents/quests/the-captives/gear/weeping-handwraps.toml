@@ -24,7 +24,7 @@ name = "Screaming"
 slot = "red"
 
 [[source]]
-chest = "guldag 's chest"
+chest = "guldag's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Captives"

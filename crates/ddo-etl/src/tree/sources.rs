@@ -1,4 +1,4 @@
-use crate::map::drop_location::{quest_name_spans, segment_head, segment_ranges};
+use crate::map::drop_location::{normalized_chest_text, quest_name_spans, segment_head, segment_ranges};
 use crate::map::source_alias::SourceAliases;
 use anyhow::Result;
 use anyhow::{bail, Context};
@@ -172,8 +172,7 @@ fn chosen_segment<'a>(
                     "adventure_pack" if loot_type == Some("reward") => lowercase.contains("reward"),
                     "adventure_pack" => !lowercase.contains("saga") && !lowercase.contains("chain"),
                     _ if loot_type == Some("reward") => lowercase.contains("reward"),
-                    _ if chest.is_some() => chest.is_some_and(|label| lowercase.contains(&label.to_ascii_lowercase())),
-                    _ => false,
+                    _ => chest.is_some_and(|label| normalized_chest_text(segment).contains(&label.to_lowercase())),
                 }
             })
             .collect::<Vec<_>>();

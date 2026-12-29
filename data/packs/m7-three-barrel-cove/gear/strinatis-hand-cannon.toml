@@ -49,7 +49,7 @@ slot = "crafting: cannith rune arm prefix"
 slot = "crafting: cannith rune arm suffix"
 
 [[source]]
-chest = "cannoneer strinati 's chest"
+chest = "cannoneer strinati's chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Three-Barrel Cove"

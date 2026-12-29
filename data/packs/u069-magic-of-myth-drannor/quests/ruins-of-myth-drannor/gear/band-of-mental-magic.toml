@@ -40,7 +40,7 @@ qualifier = "Necromancy Focus"
 slot = "blue"
 
 [[source]]
-chest = "goranathanil 's chest"
+chest = "goranathanil's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Ruins of Myth Drannor"

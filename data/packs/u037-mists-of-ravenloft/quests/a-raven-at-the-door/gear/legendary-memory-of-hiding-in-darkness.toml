@@ -18,6 +18,12 @@ armor_bonus = -8
 armor_type = "Docent"
 mithral_body = 15
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/A_Raven_at_the_Door"
+read = "2026-12-29"
+note = "Rescuing Yesper from the dungeons is optional. The item can also drop from the end chest."
+
 [[effect]]
 name = "Fortification"
 bonus_type = "Enhancement"
@@ -42,7 +48,7 @@ value = 2
 slot = "green"
 
 [[source]]
-chest = "end chest, rescue yesper from the dungeons chest"
+chest = "end chest, rescue yesper from the dungeons optional chest"
 kind = "quest"
 loot_type = "chest"
 name = "A Raven at the Door"

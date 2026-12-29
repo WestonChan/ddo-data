@@ -13,7 +13,7 @@ bonus_type = "Enhancement"
 value = 1
 
 [[source]]
-chest = "witch doctor kneeza 's chest"
+chest = "witch doctor kneeza's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Walk the Butcher's Path"

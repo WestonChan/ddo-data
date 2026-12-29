@@ -29,7 +29,7 @@ effect_type = "ItemClickie"
 targets = ["Black Dragon Bolt"]
 
 [[source]]
-chest = "black dragon 's chest"
+chest = "black dragon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gianthold Tor"

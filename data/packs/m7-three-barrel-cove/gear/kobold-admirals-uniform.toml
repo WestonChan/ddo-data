@@ -28,7 +28,7 @@ name = "Spearblock III"
 slot = "blue"
 
 [[source]]
-chest = "admiral ancker 's chest"
+chest = "admiral ancker's chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Three-Barrel Cove"

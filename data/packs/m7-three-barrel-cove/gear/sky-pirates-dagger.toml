@@ -24,7 +24,7 @@ name = "Keen"
 slot = "red"
 
 [[source]]
-chest = "ilmarin tychonn 's chest"
+chest = "ilmarin tychonn's chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Three-Barrel Cove"

@@ -41,7 +41,7 @@ bonus_type = "Stacking"
 slot = "blue"
 
 [[source]]
-chest = "end chests, dorris ' chests"
+chest = "end chests, dorris' chests"
 kind = "quest"
 loot_type = "chest"
 name = "Frame Work"

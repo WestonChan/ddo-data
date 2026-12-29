@@ -45,7 +45,7 @@ slot = "purple"
 slot = "red"
 
 [[source]]
-chest = "firebrand area: haraja the firedancer 's chest"
+chest = "firebrand area: haraja the firedancer's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

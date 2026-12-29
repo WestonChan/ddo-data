@@ -49,7 +49,7 @@ slot = "green"
 slot = "colorless"
 
 [[source]]
-chest = "firebrand area: stinkpelt 's chest"
+chest = "firebrand area: stinkpelt's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

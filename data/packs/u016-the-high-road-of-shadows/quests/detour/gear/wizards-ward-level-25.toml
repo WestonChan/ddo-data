@@ -44,7 +44,7 @@ slot = "crafting: variant"
 set = "Wizard's Ward (Level 25)"
 
 [[source]]
-chest = "song 's chest"
+chest = "song's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Detour"

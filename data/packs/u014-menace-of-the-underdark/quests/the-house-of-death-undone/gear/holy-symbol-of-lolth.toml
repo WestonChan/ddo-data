@@ -44,7 +44,7 @@ name = "Embrace of the Spider Queen"
 bonus_type = "Penalty"
 
 [[source]]
-chest = "undead priestess silan 's chest"
+chest = "undead priestess silan's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The House of Death Undone"

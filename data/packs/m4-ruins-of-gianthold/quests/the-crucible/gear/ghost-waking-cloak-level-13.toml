@@ -24,7 +24,7 @@ value = 4
 name = "Ghostly"
 
 [[source]]
-chest = "harza ghost-waker 's chest"
+chest = "harza ghost-waker's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Crucible"

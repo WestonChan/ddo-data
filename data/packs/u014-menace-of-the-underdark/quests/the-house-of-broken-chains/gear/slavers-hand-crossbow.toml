@@ -13,6 +13,12 @@ material = "Wood"
 minimum_level = 21
 slot = "Main Hand"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Slaver%27s_Hand_Crossbow"
+read = "2026-12-28"
+note = "The House of Broken Chains lists the end chest. The superscript is a footnote mark."
+
 [[dr_bypass]]
 bypass = "Magic"
 
@@ -46,7 +52,7 @@ read = "2026-12-25"
 qualifier = 'effect "Sneak Attack Bonus"'
 
 [[source]]
-chest = "<sup>1</sup>end chest"
+chest = "end chest"
 kind = "quest"
 loot_type = "chest"
 name = "The House of Broken Chains"

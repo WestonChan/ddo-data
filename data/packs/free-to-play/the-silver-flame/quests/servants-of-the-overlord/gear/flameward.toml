@@ -49,7 +49,7 @@ bonus_type = "Exceptional"
 value = 1
 
 [[source]]
-chest = "fire reaver lord 's chest"
+chest = "fire reaver lord's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Servants of the Overlord"

@@ -31,7 +31,7 @@ slot = "yellow"
 slot = "moon"
 
 [[source]]
-chest = "zarazurthu 's chest"
+chest = "zarazurthu's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Darklake"

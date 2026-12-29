@@ -30,7 +30,7 @@ name = "Bleeding 2"
 slot = "red"
 
 [[source]]
-chest = "kron'zek 's chest"
+chest = "kron'zek's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Under the Big Top"

@@ -8,6 +8,12 @@ material = "Gem"
 minimum_level = 13
 slot = "Runearm"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Arcing_Sky_(level_13)"
+read = "2026-12-28"
+note = "Blue Dragon refers to the blue dragon's chest in Gianthold Tor."
+
 [[clickie]]
 name = "Electrical Blast"
 clickie = "Electrical Blast"
@@ -52,7 +58,7 @@ slot = "crafting: cannith rune arm suffix"
 slot = "crafting: cannith rune arm extra"
 
 [[source]]
-chest = "blue dragon"
+chest = "blue dragon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gianthold Tor"

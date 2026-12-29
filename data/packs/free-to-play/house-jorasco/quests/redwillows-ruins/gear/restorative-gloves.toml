@@ -21,7 +21,7 @@ value = 3
 slot = "green"
 
 [[source]]
-chest = "reeksun bloodcraver 's chest"
+chest = "reeksun bloodcraver's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Redwillow's Ruins"

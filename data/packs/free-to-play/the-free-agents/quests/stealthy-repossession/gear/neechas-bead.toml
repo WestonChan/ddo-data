@@ -13,7 +13,7 @@ bonus_type = "Resistance"
 value = 2
 
 [[source]]
-chest = "witch doctor neecha 's chest"
+chest = "witch doctor neecha's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stealthy Repossession"

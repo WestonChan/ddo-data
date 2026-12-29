@@ -34,7 +34,7 @@ slot = "red"
 slot = "colorless"
 
 [[source]]
-chest = "puzzle chest and major mal 's chest"
+chest = "puzzle chest and major mal's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Ghost of a Chance"

@@ -33,7 +33,7 @@ slot = "yellow"
 slot = "moon"
 
 [[source]]
-chest = "j'anara 's chest"
+chest = "j'anara's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Darklake"

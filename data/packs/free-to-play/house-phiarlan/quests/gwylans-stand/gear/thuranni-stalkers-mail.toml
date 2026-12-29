@@ -24,7 +24,7 @@ max_dex_bonus = 7
 slot = "blue"
 
 [[source]]
-chest = "lyardiir arrowfel 's chest"
+chest = "lyardiir arrowfel's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gwylan's Stand"

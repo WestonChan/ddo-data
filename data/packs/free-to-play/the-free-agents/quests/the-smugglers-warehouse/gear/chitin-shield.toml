@@ -27,7 +27,7 @@ bypass = "Magic"
 slot = "blue"
 
 [[source]]
-chest = "rancor 's chest"
+chest = "rancor's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Smuggler's Warehouse"

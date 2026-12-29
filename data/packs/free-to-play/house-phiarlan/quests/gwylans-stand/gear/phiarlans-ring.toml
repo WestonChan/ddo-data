@@ -18,7 +18,7 @@ value = 7
 slot = "yellow"
 
 [[source]]
-chest = "yarlbur 's chest"
+chest = "yarlbur's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gwylan's Stand"

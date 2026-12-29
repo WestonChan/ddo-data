@@ -29,7 +29,7 @@ value = 7
 slot = "colorless"
 
 [[source]]
-chest = "horus hammercrush 's chest"
+chest = "horus hammercrush's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Caverns of Korromar"

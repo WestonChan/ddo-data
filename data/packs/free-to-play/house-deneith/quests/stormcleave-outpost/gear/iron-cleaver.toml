@@ -22,7 +22,7 @@ name = "Acid Burst"
 slot = "red"
 
 [[source]]
-chest = "ulagash 's chest"
+chest = "ulagash's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Stormcleave Outpost"

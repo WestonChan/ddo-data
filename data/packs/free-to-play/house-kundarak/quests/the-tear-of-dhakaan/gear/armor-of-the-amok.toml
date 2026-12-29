@@ -37,7 +37,7 @@ targets = ["Rage"]
 slot = "blue"
 
 [[source]]
-chest = "champion guptrak 's chest"
+chest = "champion guptrak's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Tear of Dhakaan"

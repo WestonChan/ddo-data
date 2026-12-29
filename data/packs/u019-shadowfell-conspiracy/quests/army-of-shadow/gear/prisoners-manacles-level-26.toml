@@ -23,7 +23,7 @@ set = "Prisoner's Manacles (Level 25)"
 slot = "green"
 
 [[source]]
-chest = "rantha 's chest"
+chest = "rantha's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Army of Shadow"

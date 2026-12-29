@@ -38,7 +38,7 @@ targets = ["Protection from Evil"]
 slot = "green"
 
 [[source]]
-chest = "champion krazna 's chest"
+chest = "champion krazna's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Tear of Dhakaan"

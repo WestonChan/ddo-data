@@ -26,7 +26,7 @@ targets = ["Rage"]
 slot = "yellow"
 
 [[source]]
-chest = "twin horn 's chest"
+chest = "twin horn's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gwylan's Stand"

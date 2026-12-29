@@ -42,7 +42,7 @@ slot = "green"
 slot = "colorless"
 
 [[source]]
-chest = "end chest, wraith's chest"
+chest = "end chest, wraith chest"
 kind = "quest"
 loot_type = "chest"
 name = "This Old Haunt"

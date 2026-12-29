@@ -44,7 +44,7 @@ name = "Aligned"
 slot = "red"
 
 [[source]]
-chest = "burket and snarla chest"
+chest = "burket and snarla's chest"
 kind = "quest"
 loot_type = "chest"
 name = "White Plume Mountain"

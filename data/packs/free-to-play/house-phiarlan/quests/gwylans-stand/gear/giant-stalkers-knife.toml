@@ -24,7 +24,7 @@ name = "Greater Giant Bane"
 slot = "red"
 
 [[source]]
-chest = "suropox 's chest"
+chest = "suropox's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gwylan's Stand"

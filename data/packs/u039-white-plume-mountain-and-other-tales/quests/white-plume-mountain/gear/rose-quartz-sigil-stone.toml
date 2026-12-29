@@ -43,7 +43,7 @@ targets = ["Death Ward"]
 slot = "yellow"
 
 [[source]]
-chest = "bluto 's chest"
+chest = "bluto's chest"
 kind = "quest"
 loot_type = "chest"
 name = "White Plume Mountain"

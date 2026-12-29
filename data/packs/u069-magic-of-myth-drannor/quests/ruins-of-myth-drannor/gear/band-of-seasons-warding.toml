@@ -31,7 +31,7 @@ value = 26
 slot = "blue"
 
 [[source]]
-chest = "yegora 's chest"
+chest = "yegora's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Ruins of Myth Drannor"

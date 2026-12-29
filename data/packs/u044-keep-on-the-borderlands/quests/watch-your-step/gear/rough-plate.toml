@@ -16,6 +16,12 @@ armor_check_penalty = -5
 armor_type = "Heavy"
 max_dex_bonus = 5
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Rough_Plate"
+read = "2026-12-28"
+note = "The drop is in the Proud Kobold Chieftain's chest. The stray characters after Chieftain are an encoding error."
+
 [[effect]]
 name = "Fortification"
 bonus_type = "Enhancement"
@@ -25,7 +31,7 @@ value = 38
 slot = "blue"
 
 [[source]]
-chest = "proud kobold chieftainâ 's chest"
+chest = "proud kobold chieftain's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Watch Your Step"

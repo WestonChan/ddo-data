@@ -43,7 +43,7 @@ slot = "purple"
 slot = "orange"
 
 [[source]]
-chest = "althea chest"
+chest = "althea's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Cold Snap"

@@ -16,7 +16,7 @@ value = 6
 slot = "green"
 
 [[source]]
-chest = "high priest of vol 's chest"
+chest = "high priest of vol's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Litany of the Dead"

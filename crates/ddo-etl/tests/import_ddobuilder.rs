@@ -4390,6 +4390,51 @@ fn canonical_fixture_reproduces_all_tables_with_xml_citations_a_subset_of_ours()
 }
 
 #[test]
+fn a_later_import_removes_a_chest_with_a_normalized_possessive() {
+    let mut world = socket_link_import();
+    let write_location = |source: &Path, location: &str| {
+        let path = input_file(source, "Items/Rusted Crown.item");
+        let xml = include_str!("fixtures/DataFiles/Items/Rusted Crown.item");
+        std::fs::write(path, xml.replace("The Tide Turns, End Chest, End Reward", location)).unwrap();
+    };
+    let drops = |db: Connection| {
+        db.prepare(
+            "SELECT s.loot_type, s.chest, s.drop_text_segment FROM sources s
+             JOIN items i ON i.id = s.item_id JOIN quests q ON q.id = s.quest_id
+             WHERE i.slug = 'rusted-crown' AND q.slug = 'the-tide-turns' ORDER BY s.loot_type",
+        )
+        .unwrap()
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?, row.get::<_, Option<String>>(2)?))
+        })
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap()
+    };
+    let chest = "The Tide Turns, Althea 's chest";
+    let reward = "The Tide Turns, End Reward";
+    write_location(&world.options.source_dir, &format!("{chest}; {reward}"));
+    let first = import_ddobuilder(&world.options).unwrap();
+    assert!(!first.needs_settlement(), "{first}");
+    let before_removal = drops(world.database());
+
+    std::mem::swap(&mut world.options.previous_dir, &mut world.options.source_dir);
+    world.options.previous_sha = world.options.sha.clone();
+    world.options.sha = Some("reward-only".into());
+    write_location(&world.options.source_dir, reward);
+    let second = import_ddobuilder(&world.options).unwrap();
+    assert!(!second.needs_settlement(), "{second}");
+    assert_eq!(drops(world.database()), [("reward".into(), None, Some(reward.into()))]);
+    assert_eq!(
+        before_removal,
+        [
+            ("chest".into(), Some("althea's chest".into()), Some(chest.into())),
+            ("reward".into(), None, Some(format!(" {reward}"))),
+        ]
+    );
+}
+
+#[test]
 fn source_citations_do_not_change_drop_provenance() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data");
     let scratch = tempfile::tempdir().unwrap();

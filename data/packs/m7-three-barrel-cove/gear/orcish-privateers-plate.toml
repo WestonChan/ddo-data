@@ -39,7 +39,7 @@ value = 5
 slot = "blue"
 
 [[source]]
-chest = "captain dustdyn 's chest"
+chest = "captain dustdyn's chest"
 kind = "adventure_pack"
 loot_type = "chest"
 name = "Three-Barrel Cove"
