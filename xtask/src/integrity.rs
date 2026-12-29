@@ -1634,6 +1634,7 @@ fn drop_chests_naming_more_than_a_place(db: &Connection, _options: &IntegrityOpt
         let chest: String = row.get(3)?;
         let lowercase = chest.to_lowercase();
         if chest.chars().count() > MAXIMUM_CHEST_LENGTH
+            || chest.contains("''")
             || !lowercase.chars().all(|c| c.is_ascii_alphanumeric() || c == 'é' || CHEST_PUNCTUATION.contains(c))
             || lowercase.split_whitespace().next_back().is_some_and(|word| CONNECTING_WORDS.contains(&word))
             || chest_label(&chest).as_deref() != Some(&lowercase)
@@ -1660,7 +1661,7 @@ fn chests_with_several_spellings(db: &Connection, _options: &IntegrityOptions) -
         let chest: String = row.get(3)?;
         let words: String = chest
             .split(|c: char| !c.is_alphanumeric() && !matches!(c, '\'' | '’'))
-            .map(|word| word.strip_suffix("'s").or_else(|| word.strip_suffix("’s")).unwrap_or(word))
+            .map(|word| word.strip_suffix(['s', 'S']).and_then(|stem| stem.strip_suffix(['\'', '’'])).unwrap_or(word))
             .collect();
         if let Some(other) = spellings.insert((kind, id, folded_name(&words)), chest.clone()) {
             offenders.push(Offender { name: row.get(2)?, id: Some(id), detail: format!("{other:?} and {chest:?}") });

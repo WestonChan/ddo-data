@@ -214,8 +214,10 @@ pub(crate) fn normalized_chest_text(text: &str) -> String {
     let mut words = text_without_asides.split_whitespace();
     let mut joined_words = words.next().unwrap_or_default().to_owned();
     for word in words {
-        let suffix = word.split([',', '.', '/']).next();
-        if !matches!(suffix, Some("'s" | "’s" | "'" | "’")) {
+        let possessive = word
+            .strip_prefix(['\'', '’'])
+            .is_some_and(|rest| !rest.strip_prefix('s').unwrap_or(rest).starts_with(char::is_alphanumeric));
+        if !possessive {
             joined_words.push(' ');
         }
         joined_words.push_str(word);

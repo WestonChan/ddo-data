@@ -114,6 +114,10 @@ fn labels_the_chest_named_after_a_quest_without_rarity_or_asides() {
 fn chest_labels_join_possessives_and_preserve_opening_quotes() {
     for (text, expected) in [
         ("Althea (rare)  's chest", "althea's chest"),
+        ("Althea 's: end chest", "althea's: end chest"),
+        ("Hero 's-chest", "hero's-chest"),
+        ("Dragon ’s: left chest", "dragon’s: left chest"),
+        ("Bluto 's+end chest", "bluto's+end chest"),
         ("Garos ' chest", "garos' chest"),
         ("Dinks ' chest", "dinks' chest"),
         ("Dorris ’ chests", "dorris’ chests"),

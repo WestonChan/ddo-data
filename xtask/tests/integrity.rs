@@ -2370,7 +2370,7 @@ fn chest_spellings_are_compared_only_within_one_quest_or_pack() {
     let check = "drop_chests_have_one_spelling";
     let report = integrity_report(&db, &fixture_options()).unwrap();
     assert_eq!(report.outcome(check).unwrap().status, CheckStatus::Passed, "{report}");
-    for chest in ["althea's chest", "end-chest", "drow area: north", "right side chest"] {
+    for chest in ["ALTHEA'S CHEST", "end-chest", "drow area: north", "right side chest"] {
         insert_feywild_chest(&db, Some(chest));
     }
     let report = integrity_report(&db, &fixture_options()).unwrap();
@@ -2393,6 +2393,11 @@ fn drop_chests_report_every_non_place_for_quests_and_packs() {
         "side room next to",
         "hallway leading from",
         "althea 's chest",
+        "Althea 's: end chest",
+        "Hero 's-chest",
+        "Dragon ’s: left chest",
+        "Bluto 's+end chest",
+        "''burket chest''",
         "garos ' chest",
         "<sup>1</sup>end chest",
         "proud kobold chieftainâ\u{80}\u{8e}'s chest",
@@ -2406,6 +2411,8 @@ fn drop_chests_report_every_non_place_for_quests_and_packs() {
         "green key room",
         "roof",
         "end chest, 'granny' optional chest",
+        "'granny' optional chest",
+        "'supply camp' end chest",
         "dinks' chest",
         "brine’s chest",
         &"é".repeat(80),
