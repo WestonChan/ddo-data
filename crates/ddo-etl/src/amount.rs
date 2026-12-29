@@ -31,27 +31,26 @@ amount_refusals! {
 }
 
 pub(crate) fn integer(text: &str) -> Result<i64, AmountRefusal> {
+    use AmountRefusal::{Fraction, OutOfRange};
+
     let text = text.trim();
-    if !text.contains(['e', 'E']) {
-        let whole = if let Some((whole, fraction)) = text.split_once('.') {
-            if !fraction.bytes().all(|digit| digit == b'0') {
-                return Err(AmountRefusal::Fraction);
-            }
-            if matches!(whole, "" | "+" | "-") {
-                return Ok(0);
-            }
-            whole
-        } else {
-            text
-        };
-        return whole.parse().map_err(|_| AmountRefusal::OutOfRange);
+    if !text.contains(['.', 'e', 'E']) {
+        return text.parse().map_err(|_| OutOfRange);
     }
-    let number = text.parse::<f64>().map_err(|_| AmountRefusal::OutOfRange)?;
-    if !(i64::MIN as f64..-(i64::MIN as f64)).contains(&number) {
-        return Err(AmountRefusal::OutOfRange);
+    let (mantissa, exponent) = text.split_once(['e', 'E']).unwrap_or((text, "0"));
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let digits = format!("{whole}{fraction}");
+    let significant = digits.trim_end_matches('0');
+    if matches!(significant, "" | "-" | "+") {
+        return Ok(0);
     }
-    if number.fract() != 0.0 {
-        return Err(AmountRefusal::Fraction);
+    let trailing = i64::try_from(digits.len() - significant.len()).map_err(|_| OutOfRange)?;
+    let places = i64::try_from(fraction.len()).map_err(|_| OutOfRange)?;
+    let exponent = exponent.parse::<i64>().map_err(|_| OutOfRange)?;
+    let power = exponent.saturating_add(trailing - places);
+    if power < 0 {
+        return Err(Fraction);
     }
-    Ok(number as i64)
+    let scale = 10_i64.checked_pow(u32::try_from(power).map_err(|_| OutOfRange)?).ok_or(OutOfRange)?;
+    significant.parse::<i64>().map_err(|_| OutOfRange)?.checked_mul(scale).ok_or(OutOfRange)
 }

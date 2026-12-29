@@ -467,6 +467,19 @@ fn effect_bonus_types_normalise_including_his_vocabulary() {
 
 #[test]
 fn integer_amounts_do_not_round_or_clamp_at_the_limits() {
+    for (number, expected) in [
+        ("1e-500", Err(AmountRefusal::Fraction)),
+        ("1.00000000000000001e0", Err(AmountRefusal::Fraction)),
+        ("9007199254740993e0", Ok(9007199254740993)),
+        ("9.223372036854775807E+18", Ok(i64::MAX)),
+        ("-92233720368547758080e-1", Ok(i64::MIN)),
+        ("9223372036854775808e0", Err(AmountRefusal::OutOfRange)),
+        ("-0.0e999", Ok(0)),
+    ] {
+        let effect =
+            parsed_effect(&format!("<Effect><Type>PRR</Type><AType>Simple</AType><Amount>{number}</Amount></Effect>"));
+        assert_eq!(effect.simple_integer_amount(), expected, "{number}");
+    }
     for number in ["-9223372036854775809", "9223372036854775808", "1e100"] {
         let effect =
             parsed_effect(&format!("<Effect><Type>PRR</Type><AType>Simple</AType><Amount>{number}</Amount></Effect>"));
