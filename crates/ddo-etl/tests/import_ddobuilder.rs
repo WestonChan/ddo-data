@@ -6527,6 +6527,8 @@ fn import_names_every_refused_amount_once_after_writing_the_new_files() {
           <Effect><Type>MetamagicCostEmpower</Type><AType>Stacks</AType><Amount size="1">-4</Amount></Effect>
           <Effect><Type>SpellPower</Type><AType>SliderValue</AType><Amount size="1">8</Amount><Item>All</Item></Effect>
           <Effect><Type>SpellPower</Type><AType>Stacks</AType><Amount size="1">90</Amount><Item>Fire</Item></Effect>
+          <Effect><Type>SpellCriticalDamage</Type><AType>Simple</AType>
+            <Amount size="1">0.25</Amount><Item>Acid</Item></Effect>
           <Effect><Type>Unknown</Type><AType>Stacks</AType><Amount size="2">0 0</Amount></Effect>
           <Effect><Type>Unknown</Type></Effect>
         </Augment>"#,
@@ -6631,6 +6633,19 @@ fn import_names_every_refused_amount_once_after_writing_the_new_files() {
     for cause in AmountRefusal::ALL {
         assert!(expected.iter().any(|row| row.0 == *cause), "no planted row for {cause:?}");
     }
+    let repeated = lines
+        .iter()
+        .filter(|line| line.contains(augment) && line.contains("SpellCriticalDamage"))
+        .copied()
+        .collect::<Vec<_>>();
+    assert_eq!(
+        repeated,
+        [concat!(
+            "crates/ddo-etl/data/effect_map.toml: UNMAPPED AMOUNT augment \"Sapphire of Heroism\" ",
+            "effect \"SpellCriticalDamage\", AType \"Simple\", Amount [0.25], targets [\"Acid\"], bonus \"\": ",
+            "the amount is not a whole number (2 rows)"
+        )]
+    );
     assert_eq!(lines.len(), expected.len(), "{lines:#?}");
     for (cause, owner, kind, first, second) in expected {
         let fields = [cause.reason(), owner, kind, first, second];

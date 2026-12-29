@@ -58,13 +58,24 @@ pub(super) fn effect_homes(
 
 pub(super) fn unmapped_amounts(amounts: Vec<crate::build::AmountRecord>) -> impl Iterator<Item = ImportReportEntry> {
     use crate::build::AmountOutcome;
-    amounts.into_iter().filter_map(|amount| match amount.outcome {
-        AmountOutcome::Line | AmountOutcome::Removed | AmountOutcome::Listed(_) => None,
-        AmountOutcome::Refused(cause) => Some(ImportReportEntry {
-            path: MAPPING_PATH.into(),
-            category: "UNMAPPED AMOUNT",
-            detail: format!("{}: {}", amount.detail, cause.reason()),
-        }),
+    let mut positions = HashMap::new();
+    let mut refusals = Vec::new();
+    for amount in amounts {
+        let cause = match amount.outcome {
+            AmountOutcome::Line | AmountOutcome::Removed | AmountOutcome::Listed(_) => continue,
+            AmountOutcome::Refused(cause) => cause,
+        };
+        let detail = format!("{}: {}", amount.detail, cause.reason());
+        let index = *positions.entry(detail.clone()).or_insert_with(|| {
+            refusals.push((detail, 0));
+            refusals.len() - 1
+        });
+        refusals[index].1 += 1;
+    }
+    refusals.into_iter().map(|(detail, count)| ImportReportEntry {
+        path: MAPPING_PATH.into(),
+        category: "UNMAPPED AMOUNT",
+        detail: if count == 1 { detail } else { format!("{detail} ({count} rows)") },
     })
 }
 
