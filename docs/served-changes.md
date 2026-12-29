@@ -1,13 +1,16 @@
 # V9 data files served changes
 
-## Chest labels on 532 items and two augments (2026-12-29)
+## Chest labels on 544 items and two augments (2026-12-29)
 
-We corrected 539 chest labels and cleared two across 75 quests and one adventure pack. All 541 sources keep their loot type and rarity.
+We corrected 551 chest labels and cleared two across 80 quests and one adventure pack. All 553 sources keep their loot type and rarity.
 
 - `althea 's chest` became `althea's chest` and `dinks ' chest` became `dinks' chest`. Opening quotes keep their space in labels like `end chest, 'granny' optional chest`.
 - Slaver's Hand Crossbow now lists `end chest` in place of `<sup>1</sup>end chest`.
 - Rough Plate and Serrated Arrowhead now show `proud kobold chieftain's chest` without the broken characters. Serrated Arrowhead still lists the end chest too.
 - In Gianthold Tor, `blue dragon` and `blue dragon chest` now read `blue dragon's chest`. In Overgrowth, `wood woad chest` and `wood woads chest` still name two different chests.
+- In Litany of the Dead, Axe of the Unseen Blow lists all four bosses’ chests as they appear individually, from `cholthulzz's chest` to `cinnis' chest`.
+- In Terminal Delirium, `second bonus dance chest` became `second dance bonus chest`. In Plane of Night and The Titan Awakes, `warded raid chest` became `raid warded chest`.
+- In What Goes Up, Consuming Darkness now lists `end chest, jeweled key chest` in the same order as Goatskin Boots. In A Raven at the Door, Legendary Memory of Hiding in Darkness now identifies the Yesper rescue chest as optional.
 - Sapphire of Riposte and Legendary Sapphire of Riposte now list `any rare encounter chest` where a line break left only `rare`. The encounter is rare. Neither augment is marked as rare loot.
 - Sphere of Silver Flame Essence and Lightning Rod now have `chest: null`. The Silver Flame spirit gives the sphere in conversation. The rod is handed over on quest completion.
 

@@ -42,7 +42,7 @@ name = "Construct Fortification (10%)"
 bonus_type = "Insight"
 
 [[source]]
-chest = "warded raid chest"
+chest = "raid warded chest"
 kind = "quest"
 loot_type = "raid"
 name = "Plane of Night"

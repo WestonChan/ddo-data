@@ -42,7 +42,7 @@ value = 2
 slot = "green"
 
 [[source]]
-chest = "end chest, rescue yesper from the dungeons chest"
+chest = "end chest, rescue yesper from the dungeons optional chest"
 kind = "quest"
 loot_type = "chest"
 name = "A Raven at the Door"
