@@ -16,6 +16,12 @@ We corrected 551 chest labels and cleared two across 80 quests and one adventure
 
 Item and augment searches use the corrected labels. The original `drop_location` text and augment descriptions are unchanged.
 
+## List raids separately from other quests (2026-12-28)
+
+`GET /v1/quests?is_raid=true` lists only raids. Use `is_raid=false` for all other quests. Omit `is_raid` to list every quest as before. Each quest still has the same fields.
+
+The OpenAPI document fingerprint changes. The database schema version stays at 55.
+
 ## Find matching filter values while typing (2026-12-28)
 
 `GET /v1/matching-filters?list=/v1/items&q=ring%20wisdom` returns the distinct words and the matching filters. Each filter gives the words it answers, how many values match and the first value with its display name and any names explaining the match. Picking Ring answers `ring` and leaves `wisdom`. Omit `list` for all lists with menus.

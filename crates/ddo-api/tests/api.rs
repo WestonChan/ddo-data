@@ -5325,6 +5325,60 @@ async fn every_list_query_searches_its_display_name() {
 }
 
 #[tokio::test]
+async fn quest_raid_filter_partitions_the_complete_list() {
+    let router = app(fixture_state());
+    let (status, _, all) = get_from_router(&router, "/v1/quests?limit=10000").await;
+    assert_eq!(status, StatusCode::OK, "{all}");
+    let quests = all["quests"].as_array().unwrap();
+    assert_eq!(all["total"], quests.len());
+    let mut total = 0;
+    for is_raid in [true, false] {
+        let expected = quests.iter().filter(|quest| quest["is_raid"] == is_raid).collect::<Vec<_>>();
+        assert!(!expected.is_empty());
+        let (status, _, page) = get_from_router(&router, &format!("/v1/quests?is_raid={is_raid}&limit=10000")).await;
+        assert_eq!(status, StatusCode::OK, "{page}");
+        assert_eq!(page["total"], expected.len());
+        assert_eq!(page["quests"], serde_json::json!(expected));
+        total += page["total"].as_u64().unwrap();
+    }
+    assert_eq!(all["total"], total);
+}
+
+#[tokio::test]
+async fn quest_raid_filter_applies_before_paging_search_results() {
+    let router = app(fixture_state());
+    let search = "/v1/quests?q=the&sort=-name";
+    let (status, _, matches) = get_from_router(&router, &format!("{search}&limit=10000")).await;
+    assert_eq!(status, StatusCode::OK, "{matches}");
+    let quests = matches["quests"].as_array().unwrap();
+    assert_eq!(matches["total"], quests.len());
+    for is_raid in [true, false] {
+        let expected = quests.iter().filter(|quest| quest["is_raid"] == is_raid).collect::<Vec<_>>();
+        assert!(expected.len() >= 2);
+        for (offset, rows) in [(1, serde_json::json!([expected[1]])), (expected.len(), serde_json::json!([]))] {
+            let path = format!("{search}&is_raid={is_raid}&limit=1&offset={offset}");
+            let (status, _, page) = get_from_router(&router, &path).await;
+            assert_eq!(status, StatusCode::OK, "{path}: {page}");
+            assert_eq!(page["total"], expected.len());
+            assert_eq!(page["quests"], rows);
+        }
+    }
+}
+
+#[tokio::test]
+async fn quest_raid_filter_rejects_invalid_booleans_like_has_items() {
+    let router = app(fixture_state());
+    for query in ["has_items=maybe", "has_items=", "has_items=1", "has_items=true&has_items=false"] {
+        let (status, _, error) = get_from_router(&router, &format!("/v1/crafting-systems?{query}")).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{query}: {error}");
+        let raid_query = query.replace("has_items", "is_raid");
+        let (status, _, rejected) = get_from_router(&router, &format!("/v1/quests?{raid_query}")).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{raid_query}: {rejected}");
+        assert_eq!(rejected["error"], error["error"].as_str().unwrap().replace("has_items", "is_raid"));
+    }
+}
+
+#[tokio::test]
 async fn nullable_quest_sort_fields_put_null_last_in_both_directions() {
     for direction in ["legendary_level", "-legendary_level"] {
         let (status, _, page) = get(&format!("/v1/quests?sort={direction}&limit=10000")).await;
