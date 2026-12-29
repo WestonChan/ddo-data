@@ -14,9 +14,10 @@ use crate::query::{
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::EffectOwner;
 use rusqlite::Connection;
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
@@ -239,227 +240,208 @@ declare_query_parameters! {
     }
 }
 
-fn carrier_lines(db: &Connection, owner_kind: &str, rows: &[Value]) -> Result<HashMap<(i64, i64), Value>, ApiError> {
-    if rows.is_empty() {
-        return Ok(HashMap::new());
+struct CarrierSource {
+    owner: EffectOwner,
+    collection: &'static str,
+    columns: &'static str,
+    joins: &'static str,
+    order: &'static str,
+    limit: Option<i64>,
+    offset: Option<i64>,
+}
+
+impl BacklinkPages {
+    fn sources(&self) -> [CarrierSource; 3] {
+        let current_items = if self.include_legacy == Some(true) {
+            "JOIN items i ON i.id = j.item_id"
+        } else {
+            "JOIN items i ON i.id = j.item_id AND NOT i.is_legacy"
+        };
+        [
+            CarrierSource {
+                owner: EffectOwner::Item,
+                collection: "items",
+                columns: "i.slug, i.name",
+                joins: current_items,
+                order: "i.name, i.minimum_level, i.description, i.id",
+                limit: self.items_limit,
+                offset: self.items_offset,
+            },
+            CarrierSource {
+                owner: EffectOwner::Augment,
+                collection: "augments",
+                columns: "a.slug, a.name",
+                joins: "JOIN augments a ON a.id = j.augment_id",
+                order: "a.name, a.family, a.min_level, a.description, a.id",
+                limit: self.augments_limit,
+                offset: self.augments_offset,
+            },
+            CarrierSource {
+                owner: EffectOwner::SetBonusTier,
+                collection: "set_tiers",
+                columns: "s.id AS set_id, s.slug AS set_slug, s.name AS set_name, t.equipped_count,
+                          s.name || ' (' || t.equipped_count || ')' AS name",
+                joins: "JOIN set_bonus_tiers t ON t.id = j.tier_id JOIN set_bonuses s ON s.id = t.set_id",
+                order: "name, s.name, t.equipped_count, t.id",
+                limit: self.set_tiers_limit,
+                offset: self.set_tiers_offset,
+            },
+        ]
     }
-    let (table, owner_column) = ddo_model::enums::EffectOwner::ALL
-        .into_iter()
-        .find(|owner| owner.as_str() == owner_kind)
-        .expect("known carrier owner kind")
-        .table();
-    let mut links =
-        rows.iter().filter_map(|row| Some((row["id"].as_i64()?, row["link_order"].as_i64()?))).collect::<Vec<_>>();
-    links.sort_unstable();
-    links.dedup();
-    let placeholders = (0..links.len())
-        .map(|index| format!("(?{}, ?{})", index * 2 + 1, index * 2 + 2))
-        .collect::<Vec<_>>()
-        .join(", ");
-    let condition = format!("(j.{owner_column}, j.sort_order) IN ({placeholders})");
-    let by_owner = effects_via_with_link_order(
-        db,
-        table,
-        owner_column,
-        &condition,
-        rusqlite::params_from_iter(links.into_iter().flat_map(|(owner_id, link_order)| [owner_id, link_order])),
-    )?;
+}
+
+impl CarrierSource {
+    fn links_sql(&self, kind: &str) -> String {
+        let (table, owner_column) = self.owner.table();
+        let owner_kind = self.owner.as_str();
+        let (match_id, distinct, bonus_join) = match kind {
+            "effect" => ("j.effect_id", "", "LEFT JOIN bonus_types bt ON bt.id = j.bonus_type_id".to_string()),
+            "stat" | "group" => {
+                let (match_id, distinct) =
+                    if kind == "stat" { ("ob.stat_id", "") } else { ("ob.group_effect_id", "DISTINCT") };
+                let join = format!(
+                    "JOIN owner_bonuses ob ON ob.owner_kind = '{owner_kind}'
+                      AND ob.owner_id = j.{owner_column} AND ob.effect_link_order = j.sort_order
+                     LEFT JOIN bonus_types bt ON bt.id = ob.bonus_type_id"
+                );
+                (match_id, distinct, join)
+            }
+            _ => unreachable!("effect kind"),
+        };
+        let (line_columns, effect_join, ties) =
+            if kind == "stat" {
+                ("e.id AS effect_id, e.slug AS effect_slug, e.name AS effect, bt.name AS bonus_type, ob.amount AS value,
+              ob.amount_source, ob.scale".to_string(),
+             "JOIN effects e ON e.id = COALESCE(ob.via_effect_id, ob.stat_id)",
+             ", ob.effect_bonus_order, ob.group_member_order")
+            } else {
+                (
+                    format!(
+                        "COALESCE(bt.name, (SELECT fixed_type.name FROM ({fixed_types}) fixed_type
+                     WHERE fixed_type.effect_id = j.effect_id)) AS bonus_type, j.value, j.value2",
+                        fixed_types = ddo_model::bonus_type_wording::FIXED_EFFECT_BONUS_TYPES_SQL,
+                    ),
+                    "",
+                    "",
+                )
+            };
+        format!(
+            "SELECT {distinct} {match_id} AS match_id, j.{owner_column} AS owner_id, j.sort_order AS link_order,
+                    {columns}, {line_columns}
+               FROM {table} j {joins} {bonus_join} {effect_join}
+              WHERE ?1 <> '[]' AND {match_id} IN (SELECT value FROM json_each(?1))
+              ORDER BY match_id, {order}, j.sort_order{ties}",
+            columns = self.columns,
+            joins = self.joins,
+            order = self.order
+        )
+    }
+
+    fn attach_pages(&self, db: &Connection, effects: &mut Records) -> Result<(), ApiError> {
+        let limit = self.limit.unwrap_or(100).clamp(0, 10_000);
+        let offset = self.offset.unwrap_or(0).max(0);
+        let mut links = BTreeSet::new();
+        let mut pages = HashMap::<i64, CarrierPage>::new();
+        for kind in EFFECT_KINDS {
+            let ids =
+                effects.iter().filter_map(|(&id, effect)| (effect["kind"] == kind).then_some(id)).collect::<Vec<_>>();
+            let mut last_owner = None;
+            for link in json_rows(db, &self.links_sql(kind), [serde_json::to_string(&ids).unwrap()])? {
+                let match_id = link["match_id"].as_i64().expect("matched effect");
+                let owner_id = link["owner_id"].as_i64().expect("carrier id");
+                let page = pages.entry(match_id).or_default();
+                let is_new_owner = last_owner != Some((match_id, owner_id));
+                if is_new_owner {
+                    page.total += 1;
+                    last_owner = Some((match_id, owner_id));
+                }
+                if page.total <= offset || page.total - offset > limit {
+                    continue;
+                }
+                if is_new_owner {
+                    page.owners.push(Carrier { id: owner_id, links: Vec::new() });
+                }
+                links.insert((owner_id, link["link_order"].as_i64().expect("link order")));
+                page.owners.last_mut().expect("current carrier").links.push(link);
+            }
+        }
+        let lines = carrier_lines(db, self.owner, links)?;
+        for (&id, effect) in effects {
+            let page = pages.remove(&id).unwrap_or_default();
+            let kind = effect["kind"].as_str().expect("effect kind");
+            let rows =
+                page.owners.into_iter().map(|owner| owner.into_row(id, kind, &lines)).collect::<Result<_, _>>()?;
+            effect[self.collection] = ListPage { total: page.total, limit, offset, rows }.into_json(self.collection);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Default)]
+struct CarrierPage {
+    total: i64,
+    owners: Vec<Carrier>,
+}
+
+struct Carrier {
+    id: i64,
+    links: Vec<Value>,
+}
+
+type CarrierLines = HashMap<(i64, i64), Value>;
+
+fn carrier_lines(db: &Connection, owner: EffectOwner, links: BTreeSet<(i64, i64)>) -> Result<CarrierLines, ApiError> {
+    let (table, owner_column) = owner.table();
+    let condition = format!(
+        "(j.{owner_column}, j.sort_order) IN
+         (SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?1))"
+    );
+    let by_owner =
+        effects_via_with_link_order(db, table, owner_column, &condition, [serde_json::to_string(&links).unwrap()])?;
     Ok(by_owner
         .into_iter()
         .flat_map(|(owner_id, lines)| lines.into_iter().map(move |(link_order, line)| ((owner_id, link_order), line)))
         .collect())
 }
 
-fn carrier_pages(
-    db: &Connection,
-    kind: &str,
-    id: i64,
-    pages: &BacklinkPages,
-) -> Result<(Value, Value, Value), ApiError> {
-    let mut bonuses_by_link: HashMap<(String, i64, i64), Vec<Value>> = HashMap::new();
-    if kind != "stat" {
-        for mut bonus in json_rows(
-            db,
-            "SELECT ob.owner_kind, ob.owner_id, ob.effect_link_order,
-                    s.name AS stat, s.category AS stat_category, bt.name AS bonus_type,
-                    ob.amount AS value, ob.amount_source, ob.scale, g.id AS group_id, g.name AS group_name,
-                    g.slug AS group_slug
-               FROM owner_bonuses ob JOIN effects s ON s.id = ob.stat_id
-               LEFT JOIN effects g ON g.id = ob.group_effect_id
-               LEFT JOIN bonus_types bt ON bt.id = ob.bonus_type_id
-              WHERE (ob.via_effect_id = ?1 AND ?2 = 'effect') OR (ob.group_effect_id = ?1 AND ?2 = 'group')
-              ORDER BY ob.owner_kind, ob.owner_id, ob.effect_link_order,
-                       ob.effect_bonus_order, ob.group_member_order",
-            rusqlite::params![id, kind],
-        )? {
-            let owner_kind = bonus["owner_kind"].as_str().unwrap_or("").to_string();
-            let owner_id = bonus["owner_id"].as_i64().unwrap_or(0);
-            let link_order = bonus["effect_link_order"].as_i64().unwrap_or(0);
-            let object = bonus.as_object_mut().expect("bonus object");
-            object.remove("owner_kind");
-            object.remove("owner_id");
-            object.remove("effect_link_order");
-            let group_id = object.remove("group_id").unwrap_or(Value::Null);
-            let group_name = object.remove("group_name").unwrap_or(Value::Null);
-            let group_slug = object.remove("group_slug").unwrap_or(Value::Null);
-            let group = if group_id.is_null() {
-                Value::Null
-            } else {
-                json!({"id": group_id, "name": group_name, "slug": group_slug})
-            };
-            object.insert("group".to_string(), group);
-            bonuses_by_link.entry((owner_kind, owner_id, link_order)).or_default().push(bonus);
+impl Carrier {
+    fn into_row(self, match_id: i64, kind: &str, lines: &CarrierLines) -> Result<Value, ApiError> {
+        let mut owner_lines = Vec::with_capacity(self.links.len());
+        let first = &self.links[0];
+        let mut row = if first["set_id"].is_null() {
+            json!({"id": self.id, "slug": first["slug"], "name": first["name"]})
+        } else {
+            json!({"set_id": first["set_id"], "set_slug": first["set_slug"], "set_name": first["set_name"],
+                   "equipped_count": first["equipped_count"], "name": first["name"]})
+        };
+        for mut link in self.links {
+            let link_order = link["link_order"].as_i64().expect("link order");
+            let line = lines
+                .get(&(self.id, link_order))
+                .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("missing effect line {}:{link_order}", self.id)))?;
+            let mut carrier_line = serde_json::Map::new();
+            for field in
+                ["effect_id", "effect_slug", "effect", "bonus_type", "value", "value2", "amount_source", "scale"]
+            {
+                carrier_line.insert(field.to_string(), link[field].take());
+            }
+            if kind != "stat" {
+                let bonuses = line["bonuses"]
+                    .as_array()
+                    .expect("line bonuses")
+                    .iter()
+                    .filter(|bonus| kind == "effect" || bonus["group"]["id"] == match_id)
+                    .cloned()
+                    .collect();
+                carrier_line.insert("bonuses".to_string(), Value::Array(bonuses));
+            }
+            carrier_line.insert("line".to_string(), line.clone());
+            owner_lines.push(Value::Object(carrier_line));
         }
+        row.as_object_mut().unwrap().extend(owner_lines[0].as_object().unwrap().clone());
+        row["lines"] = Value::Array(owner_lines);
+        Ok(row)
     }
-    let carrier_columns = if kind != "stat" {
-        format!(
-            "NULL AS effect_id, NULL AS effect_slug, NULL AS effect,
-             COALESCE(bt.name, (SELECT fixed_type.name FROM ({fixed_types}) fixed_type
-                  WHERE fixed_type.effect_id = j.effect_id)) AS bonus_type,
-             j.value, j.value2, NULL AS amount_source, NULL AS scale",
-            fixed_types = ddo_model::bonus_type_wording::FIXED_EFFECT_BONUS_TYPES_SQL,
-        )
-    } else {
-        "e.id AS effect_id, e.slug AS effect_slug, e.name AS effect, bt.name AS bonus_type, ob.amount AS value,
-         NULL AS value2, ob.amount_source, ob.scale"
-            .to_string()
-    };
-    let match_id = if kind == "effect" {
-        "j.effect_id"
-    } else if kind == "group" {
-        "COALESCE(ob.group_effect_id, -1)"
-    } else {
-        "ob.stat_id"
-    };
-    let join_for = |owner_kind: &str, owner_column: &str| -> String {
-        if kind == "effect" {
-            return "LEFT JOIN bonus_types bt ON bt.id = j.bonus_type_id".to_string();
-        }
-        let mut joined = format!(
-            "JOIN owner_bonuses ob ON ob.owner_kind = '{owner_kind}'
-             AND ob.owner_id = j.{owner_column} AND ob.effect_link_order = j.sort_order"
-        );
-        if kind == "stat" || kind == "group" {
-            joined.push_str(
-                " JOIN effects e ON e.id = COALESCE(ob.via_effect_id, ob.stat_id)
-                  LEFT JOIN bonus_types bt ON bt.id = ob.bonus_type_id",
-            );
-        }
-        joined
-    };
-    let current_items = if pages.include_legacy == Some(true) { "" } else { "WHERE NOT i.is_legacy" };
-    let distinct = if kind == "group" { "DISTINCT" } else { "" };
-    let items_sql = format!(
-        "SELECT {distinct} i.id, i.slug, i.name, '' AS owner_family, i.minimum_level AS owner_level,
-                i.description AS owner_description, {carrier_columns}, {match_id} AS match_id, j.sort_order AS link_order
-           FROM item_effects j JOIN items i ON i.id = j.item_id {match_join}
-          {current_items} ORDER BY i.name, j.sort_order",
-        match_join = join_for("item", "item_id")
-    );
-    let augments_sql = format!(
-        "SELECT {distinct} a.id, a.slug, a.name, a.family AS owner_family, a.min_level AS owner_level,
-                a.description AS owner_description, {carrier_columns}, {match_id} AS match_id, j.sort_order AS link_order
-           FROM augment_effects j JOIN augments a ON a.id = j.augment_id {match_join}
-          ORDER BY a.name, a.family, a.min_level, a.description, j.sort_order",
-        match_join = join_for("augment", "augment_id")
-    );
-    let tiers_sql = format!(
-        "SELECT {distinct} t.id, s.id AS set_id, s.slug AS set_slug, s.name AS set_name, t.equipped_count,
-                s.name AS owner_family, t.equipped_count AS owner_level, '' AS owner_description,
-                {carrier_columns}, {match_id} AS match_id,
-                j.sort_order AS link_order,
-                s.name || ' (' || t.equipped_count || ')' AS name
-           FROM set_bonus_tier_effects j JOIN set_bonus_tiers t ON t.id = j.tier_id
-           JOIN set_bonuses s ON s.id = t.set_id {match_join} ORDER BY s.name, t.equipped_count, j.sort_order",
-        match_join = join_for("set_bonus_tier", "tier_id")
-    );
-    let page = |links_sql: String,
-                owner_columns: &[&str],
-                owner_kind: &str,
-                limit: Option<i64>,
-                offset: Option<i64>|
-     -> Result<ListPage, ApiError> {
-        let limit = limit.unwrap_or(100).clamp(0, 10_000);
-        let offset = offset.unwrap_or(0).max(0);
-        let link_rows = json_rows(
-            db,
-            &format!(
-                "SELECT * FROM ({links_sql}) listed WHERE listed.match_id = ?1
-                  ORDER BY listed.name, listed.owner_family, listed.owner_level,
-                           listed.owner_description, listed.id, listed.link_order"
-            ),
-            [id],
-        )?;
-        let mut link_rows_by_owner: Vec<(i64, Vec<Value>)> = Vec::new();
-        for link_row in link_rows {
-            let owner_id = link_row["id"].as_i64().unwrap_or_default();
-            match link_rows_by_owner.last_mut() {
-                Some((last_owner_id, owner_link_rows)) if *last_owner_id == owner_id => owner_link_rows.push(link_row),
-                _ => link_rows_by_owner.push((owner_id, vec![link_row])),
-            }
-        }
-        let total = link_rows_by_owner.len() as i64;
-        let page_owners: Vec<(i64, Vec<Value>)> = link_rows_by_owner
-            .into_iter()
-            .skip(usize::try_from(offset).unwrap_or(usize::MAX))
-            .take(limit as usize)
-            .collect();
-        let page_link_rows: Vec<Value> =
-            page_owners.iter().flat_map(|(_, owner_link_rows)| owner_link_rows.iter().cloned()).collect();
-        let lines = carrier_lines(db, owner_kind, &page_link_rows)?;
-        let mut rows = Vec::with_capacity(page_owners.len());
-        for (owner_id, owner_link_rows) in page_owners {
-            let mut owner_lines = Vec::with_capacity(owner_link_rows.len());
-            for link_row in &owner_link_rows {
-                let link_order = link_row["link_order"].as_i64().unwrap_or_default();
-                let mut carrier_line = serde_json::Map::new();
-                for field in
-                    ["effect_id", "effect_slug", "effect", "bonus_type", "value", "value2", "amount_source", "scale"]
-                {
-                    carrier_line.insert(field.to_string(), link_row[field].clone());
-                }
-                if kind != "stat" {
-                    let key = (owner_kind.to_string(), owner_id, link_order);
-                    carrier_line.insert(
-                        "bonuses".to_string(),
-                        Value::Array(bonuses_by_link.get(&key).cloned().unwrap_or_default()),
-                    );
-                }
-                carrier_line.insert(
-                    "line".to_string(),
-                    lines.get(&(owner_id, link_order)).cloned().ok_or_else(|| {
-                        ApiError::Internal(anyhow::anyhow!("missing {owner_kind} effect line {owner_id}:{link_order}"))
-                    })?,
-                );
-                owner_lines.push(Value::Object(carrier_line));
-            }
-            let mut row = serde_json::Map::new();
-            for field in owner_columns {
-                row.insert(field.to_string(), owner_link_rows[0][*field].clone());
-            }
-            if let Some(Value::Object(first_line)) = owner_lines.first() {
-                for (field, value) in first_line {
-                    row.insert(field.clone(), value.clone());
-                }
-            }
-            row.insert("lines".to_string(), Value::Array(owner_lines));
-            rows.push(Value::Object(row));
-        }
-        Ok(ListPage { total, limit, offset, rows })
-    };
-    let items =
-        page(items_sql, &["id", "slug", "name"], "item", pages.items_limit, pages.items_offset)?.into_json("items");
-    let augments = page(augments_sql, &["id", "slug", "name"], "augment", pages.augments_limit, pages.augments_offset)?
-        .into_json("augments");
-    let tiers = page(
-        tiers_sql,
-        &["set_id", "set_slug", "set_name", "equipped_count", "name"],
-        "set_bonus_tier",
-        pages.set_tiers_limit,
-        pages.set_tiers_offset,
-    )?
-    .into_json("set_tiers");
-    Ok((items, augments, tiers))
 }
 
 #[utoipa::path(
@@ -484,12 +466,8 @@ async fn effect_detail(
 
 fn full_effect_records(db: &Connection, ids: &[i64], pages: &BacklinkPages) -> Result<Records, ApiError> {
     let mut effects = effect_records(db, ids)?;
-    for (&id, effect) in &mut effects {
-        let kind = effect["kind"].as_str().expect("effect kind");
-        let (items, augments, set_tiers) = carrier_pages(db, kind, id, pages)?;
-        effect["items"] = items;
-        effect["augments"] = augments;
-        effect["set_tiers"] = set_tiers;
+    for source in pages.sources() {
+        source.attach_pages(db, &mut effects)?;
     }
     Ok(effects)
 }

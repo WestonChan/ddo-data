@@ -3,9 +3,11 @@ use axum::http::{Request, StatusCode};
 use axum::Router;
 use ddo_api::{app, AppState};
 use http_body_util::BodyExt;
+use rusqlite::trace::{TraceEvent, TraceEventCodes};
 use rusqlite::Connection;
 use serde_json::Value;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use tower::ServiceExt;
 
 fn fixture_state(scratch: &tempfile::TempDir) -> AppState {
@@ -20,6 +22,52 @@ async fn response(router: &Router, path: &str) -> Value {
     let response = router.clone().oneshot(request).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK, "{path}");
     serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes()).unwrap()
+}
+
+#[tokio::test]
+async fn full_effect_query_count_is_independent_of_rows_kinds_and_carriers() {
+    static QUERY_COUNT: AtomicUsize = AtomicUsize::new(0);
+    let scratch = tempfile::tempdir().unwrap();
+    let state = fixture_state(&scratch);
+    state
+        .read_db(|db| {
+            db.trace_v2(
+                TraceEventCodes::SQLITE_TRACE_STMT,
+                Some(|event| {
+                    if let TraceEvent::Stmt(_, _) = event {
+                        QUERY_COUNT.fetch_add(1, Ordering::SeqCst);
+                    }
+                }),
+            );
+            Ok(())
+        })
+        .await
+        .unwrap();
+    let router = app(state);
+    const PAGE_STATEMENTS: usize = 27;
+    for query in [
+        "limit=1",
+        "limit=50",
+        "offset=100000",
+        "kind=stat",
+        "kind=group",
+        "kind=effect",
+        "items_limit=0&augments_limit=0&set_tiers_limit=0",
+        "sort=-item_count&items_limit=10000&include_legacy=true",
+    ] {
+        QUERY_COUNT.store(0, Ordering::SeqCst);
+        let page = response(&router, &format!("/v1/effects?view=full&{query}")).await;
+        let kind_validation = usize::from(query.starts_with("kind="));
+        assert_eq!(QUERY_COUNT.load(Ordering::SeqCst), PAGE_STATEMENTS + kind_validation, "{query}");
+        let rows = page["effects"].as_array().unwrap();
+        assert_eq!(rows.is_empty(), query.starts_with("offset="), "{query}");
+        if let Some(kind) = query.strip_prefix("kind=") {
+            assert!(rows.iter().all(|effect| effect["kind"] == kind));
+        }
+        if let Some(limit) = query.strip_prefix("limit=") {
+            assert_eq!(rows.len(), limit.parse::<usize>().unwrap());
+        }
+    }
 }
 
 #[tokio::test]
