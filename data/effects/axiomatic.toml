@@ -1,3 +1,43 @@
 name = "Axiomatic"
-description_template = "This weapon is righteous and wielded by those who stand against chaos, dealing an additional 1d6 law damage on each hit. This effect makes the weapon lawfully aligned. Chaotic characters wielding this weapon will suffer one negative level."
+description_template = "An axiomatic weapon is lawfully aligned and infused with the power of law. It makes the weapon law-aligned and thus bypasses the corresponding damage reduction. It deals an extra 2 to 12 points of damage against all of chaotic alignment."
 verbose_name_template = "Axiomatic"
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Rahl%27s_Might"
+read = "2026-12-25"
+note = "The in-game screenshot at https://images.ddowiki.com/Rahl%27s_Might.png prints Axiomatic with this sentence, and the typed tooltip agrees."
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Twinblade"
+read = "2026-12-29"
+note = "The in-game screenshot at https://images.ddowiki.com/Twinblade.png prints Axiomatic with this description and no negative level."
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Roadwatch_Bow_(level_16)"
+read = "2026-12-29"
+note = "The in-game screenshot at https://images.ddowiki.com/Roadwatch_Bow_%28Level_16%29.png prints Axiomatic with this description and no negative level."
+
+[[citation]]
+url = "https://ddowiki.com/page/Item:Roadwatch_Bow_(level_17)"
+read = "2026-12-29"
+note = "The in-game screenshot at https://images.ddowiki.com/Roadwatch_Bow_%28Level_17%29.png prints Axiomatic with this description and no negative level."
+
+[[citation]]
+field = "description_template"
+url = "https://ddowiki.com/page/Alignment_damage_(weapon)"
+read = "2026-12-29"
+note = "Unnumbered Axiomatic “deals an extra 2 to 12 damage against all of chaotic alignment”. The numbered forms are different enchantments."
+
+[[citation]]
+field = "name"
+url = "https://ddowiki.com/page/Item:Divine_Vengeance"
+read = "2026-12-29"
+note = "The typed list says a lawful wielder gets Axiomatic (a paladin's becomes Axiomatic Burst). No screenshot shows plain Axiomatic."
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "This weapon is righteous and wielded by those who stand against chaos, dealing an additional 1d6 law damage on each hit. This effect makes the weapon lawfully aligned. Chaotic characters wielding this weapon will suffer one negative level."
+reason = "The in-game tooltip at https://images.ddowiki.com/Twinblade.png gives 2 to 12 extra damage against chaotic targets and lists no negative level for the wielder."
+url = "https://ddowiki.com/page/Item:Twinblade"
+read = "2026-12-29"

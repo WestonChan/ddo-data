@@ -1,5 +1,13 @@
 # V9 data files served changes
 
+## Correct Axiomatic damage against chaotic targets (2026-12-29)
+
+On Twinblade, Divine Vengeance and the level 16 and 17 Roadwatch Bows, **Axiomatic** now says it deals an extra 2 to 12 damage against chaotic targets. It no longer says it deals 1d6 law damage on every hit or gives a chaotic wielder a negative level.
+
+The Axiomatic option on Rahl's Might now links to the same effect. `GET /v1/effects/axiomatic-2-to-12` redirects to `/v1/effects/axiomatic` for a year. In saved `bonus` filters, replace `Axiomatic (2 to 12)` or `axiomatic-2-to-12` with `Axiomatic` or `axiomatic`. The old values now return HTTP 400. The removed effect's numeric address, `/v1/effects/8559830722837979`, now answers 404, so refresh any saved copy of it.
+
+The database schema version stays at 55.
+
 ## Chest labels on 536 items and two augments (2026-12-29)
 
 We corrected 543 chest labels and cleared two across 79 quests and one adventure pack. All 545 sources keep their loot type and rarity.
