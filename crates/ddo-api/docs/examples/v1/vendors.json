@@ -8,7 +8,11 @@
       "item_count": 6,
       "location": "Necropolis, Upper",
       "name": "Balkar Aislin",
-      "pack": "The Necropolis, Part 4",
+      "pack": {
+        "id": 1199260869367499,
+        "name": "The Necropolis, Part 4",
+        "slug": "the-necropolis-part-4"
+      },
       "slug": "balkar-aislin",
       "wiki_url": "https://ddowiki.com/page/Balkar_Aislin"
     },
@@ -26,7 +30,11 @@
       "item_count": 80,
       "location": "Saltmarsh, alongside the building and around the corner when you zone in to the wilderness",
       "name": "Captain Xendros",
-      "pack": "Sinister Secret of Saltmarsh",
+      "pack": {
+        "id": 5998535162890959,
+        "name": "Sinister Secret of Saltmarsh",
+        "slug": "sinister-secret-of-saltmarsh"
+      },
       "slug": "captain-xendros",
       "wiki_url": "https://ddowiki.com/page/Captain_Xendros"
     }

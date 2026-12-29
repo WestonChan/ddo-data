@@ -3588,7 +3588,7 @@ async fn augment_detail_lists_the_quests_it_drops_in_as_item_detail_does() {
     assert_eq!(quests[0]["is_rare"], true);
     assert_eq!(quests[0]["chest"], "vornir frosthelm's chest");
     assert_no_provenance(&quests[0]);
-    assert_eq!(quests[0]["pack"], "Chill of Ravenloft");
+    assert_eq!(quests[0]["pack"]["name"], "Chill of Ravenloft");
 
     let (_, _, list) = get("/v1/items?q=buckler+of+the+golden").await;
     let item_id = list["items"][0]["id"].as_i64().unwrap();
@@ -3706,8 +3706,8 @@ async fn quests_carry_difficulties_and_epic_name() {
     let moving = quest_named("Dr. Rushmore's Mansion - Moving Targets - EPIC");
     assert_eq!(moving["is_challenge"], true);
     assert_eq!((&moving["level"], &moving["max_level"]), (&serde_json::json!(21), &serde_json::json!(25)));
-    assert_eq!(moving["patron"], "House Cannith");
-    assert_eq!(moving["pack"], "Secrets of the Artificers");
+    assert_eq!(moving["patron"]["name"], "House Cannith");
+    assert_eq!(moving["pack"]["name"], "Secrets of the Artificers");
 }
 
 #[tokio::test]
@@ -3738,7 +3738,7 @@ async fn quests_hide_whether_maetrim_or_the_wiki_supplied_them() {
     let ghosts_of_perdition = quest_named("Ghosts of Perdition");
     assert_no_provenance(ghosts_of_perdition);
     assert_eq!(
-        (&ghosts_of_perdition["pack"], &ghosts_of_perdition["level"]),
+        (&ghosts_of_perdition["pack"]["name"], &ghosts_of_perdition["level"]),
         (&serde_json::json!("Chill of Ravenloft"), &serde_json::json!(32))
     );
     assert_no_provenance(quest_named("The Grotto"));
@@ -5107,6 +5107,24 @@ async fn reference_slug_validation_rejects_missing_partners_and_mismatched_nulls
         let mut mismatched = original.clone();
         mismatched[field] = if original[field].is_null() { original["slug"].clone() } else { Value::Null };
         assert!(identities.check_response(&mismatched, schema, schemas, "class").unwrap_err().contains(field));
+    }
+}
+
+#[tokio::test]
+async fn quest_references_sort_by_name_with_nulls_last() {
+    for field in ["pack", "patron"] {
+        let (status, _, page) = get(&format!("/v1/quests?sort={field}&limit=10000")).await;
+        assert_eq!(status, StatusCode::OK);
+        let rows = page["quests"].as_array().unwrap();
+        let keys: Vec<_> = rows
+            .iter()
+            .map(|row| {
+                let entry = &row[field];
+                (entry.is_null(), (!entry.is_null()).then(|| entry["name"].as_str().expect("reference name")))
+            })
+            .collect();
+        assert!(keys.iter().any(|(empty, _)| !empty));
+        assert!(keys.is_sorted(), "{field} {keys:?}");
     }
 }
 
@@ -7988,7 +8006,7 @@ async fn quest_chains_list_their_pack_page_and_counts() {
     let lost_seekers = &chains[0];
     assert_eq!(keys_of(lost_seekers), ["id", "name", "pack", "quest_count", "reward_count", "slug", "wiki_url"]);
     assert_eq!(
-        (&lost_seekers["name"], &lost_seekers["pack"], &lost_seekers["wiki_url"]),
+        (&lost_seekers["name"], &lost_seekers["pack"]["name"], &lost_seekers["wiki_url"]),
         (
             &serde_json::json!("The Lost Seekers"),
             &serde_json::json!("Free to Play"),
@@ -8458,7 +8476,7 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
     let vendor = &vendors[0];
     assert_eq!(keys_of(vendor), ["id", "item_count", "location", "name", "pack", "slug", "wiki_url"]);
     assert_eq!(
-        (&vendor["name"], &vendor["location"], &vendor["pack"], &vendor["item_count"]),
+        (&vendor["name"], &vendor["location"], &vendor["pack"]["name"], &vendor["item_count"]),
         (
             &serde_json::json!("Morten Edgewright"),
             &serde_json::json!("House Jorasco"),
@@ -8916,8 +8934,12 @@ async fn quest_sources_preserve_distinct_chests_for_items_and_augments() {
                 get_from(state.clone(), &format!("/v1/{resource}/{}", page[resource][0]["id"])).await;
             assert_eq!(status, StatusCode::OK);
             assert_eq!(detail["adventure_packs"], serde_json::json!([]));
-            let quests: Vec<_> =
-                detail["quests"].as_array().unwrap().iter().filter(|quest| quest["pack"] == "Free to Play").collect();
+            let quests: Vec<_> = detail["quests"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|quest| quest["pack"]["name"] == "Free to Play")
+                .collect();
             assert_eq!(quests.len(), 2 * (1 + usize::from(resource == "items")), "{resource}: {detail}");
             let chest_rows: Vec<_> = quests.iter().filter(|quest| quest["loot_type"] == "chest").collect();
             let mut observed_chests: Vec<_> = chest_rows.iter().map(|quest| quest["chest"].as_str()).collect();

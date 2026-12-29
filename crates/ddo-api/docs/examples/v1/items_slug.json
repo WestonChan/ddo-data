@@ -79,8 +79,16 @@
       "level": 16,
       "loot_type": "chest",
       "name": "Friends in Low Places",
-      "pack": "Shadowfell Conspiracy",
-      "patron": "Purple Dragon Knights",
+      "pack": {
+        "id": 5372817480920237,
+        "name": "Shadowfell Conspiracy",
+        "slug": "shadowfell-conspiracy"
+      },
+      "patron": {
+        "id": 69028751972339,
+        "name": "Purple Dragon Knights",
+        "slug": "purple-dragon-knights"
+      },
       "slug": "friends-in-low-places"
     }
   ],

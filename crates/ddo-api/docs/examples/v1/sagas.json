@@ -5,7 +5,11 @@
     {
       "id": 2041659837671351,
       "name": "Cogs Explorer Dungeons",
-      "pack": "Masterminds of Sharn",
+      "pack": {
+        "id": 7518388610357835,
+        "name": "Masterminds of Sharn",
+        "slug": "masterminds-of-sharn"
+      },
       "quest_count": 8,
       "reward_count": 0,
       "slug": "cogs-explorer-dungeons",
@@ -14,7 +18,11 @@
     {
       "id": 5881090439892688,
       "name": "Dread",
-      "pack": "The Isle of Dread",
+      "pack": {
+        "id": 2154743147230594,
+        "name": "The Isle of Dread",
+        "slug": "the-isle-of-dread"
+      },
       "quest_count": 12,
       "reward_count": 6,
       "slug": "dread",
@@ -23,7 +31,11 @@
     {
       "id": 4452579578801608,
       "name": "Fables of the Feywild",
-      "pack": "Fables of the Feywild",
+      "pack": {
+        "id": 526940259899674,
+        "name": "Fables of the Feywild",
+        "slug": "fables-of-the-feywild"
+      },
       "quest_count": 13,
       "reward_count": 0,
       "slug": "fables-of-the-feywild",

@@ -19,8 +19,16 @@
   "level": 4,
   "max_level": null,
   "name": "Venn's Trail: Venn's Fate",
-  "pack": "Free to Play",
-  "patron": "The Coin Lords",
+  "pack": {
+    "id": 952029399312418,
+    "name": "Free to Play",
+    "slug": "free-to-play"
+  },
+  "patron": {
+    "id": 892114177307667,
+    "name": "The Coin Lords",
+    "slug": "the-coin-lords"
+  },
   "quest_chains": [
     {
       "id": 4406248643734309,

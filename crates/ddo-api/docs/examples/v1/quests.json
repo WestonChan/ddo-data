@@ -21,8 +21,16 @@
       "level": 11,
       "max_level": null,
       "name": "A Blood Pact",
-      "pack": "Terror of Demogorgon",
-      "patron": "Battlehammer Expedition",
+      "pack": {
+        "id": 425449522472575,
+        "name": "Terror of Demogorgon",
+        "slug": "terror-of-demogorgon"
+      },
+      "patron": {
+        "id": 8659349075020032,
+        "name": "Battlehammer Expedition",
+        "slug": "battlehammer-expedition"
+      },
       "slug": "a-blood-pact",
       "zone": "The Sanguine Labyrinth"
     },
@@ -45,8 +53,16 @@
       "level": 19,
       "max_level": null,
       "name": "A Break in the Ice",
-      "pack": "Shadowfell Conspiracy",
-      "patron": "The Harpers",
+      "pack": {
+        "id": 5372817480920237,
+        "name": "Shadowfell Conspiracy",
+        "slug": "shadowfell-conspiracy"
+      },
+      "patron": {
+        "id": 1592166001414545,
+        "name": "The Harpers",
+        "slug": "the-harpers"
+      },
       "slug": "a-break-in-the-ice",
       "zone": "Mountain Glacier"
     },
@@ -69,8 +85,16 @@
       "level": 14,
       "max_level": null,
       "name": "A Cabal for One",
-      "pack": "Ruins of Gianthold",
-      "patron": "Agents of Argonnessen",
+      "pack": {
+        "id": 4388400783221451,
+        "name": "Ruins of Gianthold",
+        "slug": "ruins-of-gianthold"
+      },
+      "patron": {
+        "id": 554952258455002,
+        "name": "Agents of Argonnessen",
+        "slug": "agents-of-argonnessen"
+      },
       "slug": "a-cabal-for-one",
       "zone": "Hobgoblin Lair"
     }

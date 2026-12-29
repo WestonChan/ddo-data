@@ -632,20 +632,6 @@ pub(super) const MATCH_KEYS: &[&str] = &[
 ];
 
 pub(super) const PENDING: &[&str] = &[
-    "AugmentsDetailResponseQuestsEntry.pack",
-    "AugmentsDetailResponseQuestsEntry.patron",
-    "ItemsDetailResponseQuestsEntry.pack",
-    "ItemsDetailResponseQuestsEntry.patron",
-    "QuestChainsDetailResponse.pack",
-    "QuestChainsPageResponseQuestChainsEntry.pack",
-    "QuestsDetailResponse.pack",
-    "QuestsDetailResponse.patron",
-    "QuestsPageResponseQuestsEntry.pack",
-    "QuestsPageResponseQuestsEntry.patron",
-    "SagasDetailResponse.pack",
-    "SagasPageResponseSagasEntry.pack",
-    "VendorsDetailResponse.pack",
-    "VendorsPageResponseVendorsEntry.pack",
     "CraftingRecipe.system",
     "CraftingStationResponse.quest",
     "CraftingStationResponse.quest_id",

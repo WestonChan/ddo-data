@@ -1,5 +1,6 @@
 use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
+use crate::db::reference_columns;
 use crate::db::{convert_to_booleans, json_row, json_rows, paged_rows, ListPage};
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -7,6 +8,7 @@ use crate::query::{declare_list_parameters, ApiQuery, ListQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
+use ddo_model::enums::EntityKind;
 use ddo_model::enums::SearchedKind;
 use rusqlite::Connection;
 use serde_json::Value;
@@ -25,14 +27,14 @@ pub(super) fn quest_chains_vocabulary() -> VocabularySource {
     VocabularySource::new("slug", &["name"], "SELECT id,name,slug FROM quest_chains")
         .searched_by_card(SearchedKind::QuestChain)
         .served_by("/v1/quest-chains", "quest_chains")
-        .for_entities(ddo_model::enums::EntityKind::QuestChain)
+        .for_entities(EntityKind::QuestChain)
 }
 
 pub(super) fn sagas_vocabulary() -> VocabularySource {
     VocabularySource::new("slug", &["name"], "SELECT id,name,slug FROM sagas")
         .searched_by_card(SearchedKind::Saga)
         .served_by("/v1/sagas", "sagas")
-        .for_entities(ddo_model::enums::EntityKind::Saga)
+        .for_entities(EntityKind::Saga)
 }
 
 #[derive(Clone, Copy)]
@@ -42,21 +44,18 @@ pub(crate) enum QuestSeriesTable {
 }
 
 impl QuestSeriesTable {
-    fn columns_and_joins(self) -> &'static str {
-        match self {
-            Self::QuestChains => {
-                "s.id, s.name, p.name AS pack, s.wiki_url,
-                    (SELECT COUNT(*) FROM quest_chain_quests sq WHERE sq.chain_id = s.id) AS quest_count,
-                    (SELECT COUNT(*) FROM sources sr WHERE sr.chain_id = s.id) AS reward_count
-               FROM quest_chains s LEFT JOIN adventure_packs p ON p.id = s.pack_id"
-            }
-            Self::Sagas => {
-                "s.id, s.name, p.name AS pack, s.wiki_url,
-                    (SELECT COUNT(*) FROM saga_quests sq WHERE sq.saga_id = s.id) AS quest_count,
-                    (SELECT COUNT(*) FROM sources sr WHERE sr.saga_id = s.id) AS reward_count
-               FROM sagas s LEFT JOIN adventure_packs p ON p.id = s.pack_id"
-            }
-        }
+    fn columns_and_joins(self) -> String {
+        let (table, members, key) = match self {
+            Self::QuestChains => ("quest_chains", "quest_chain_quests", "chain_id"),
+            Self::Sagas => ("sagas", "saga_quests", "saga_id"),
+        };
+        let pack = reference_columns(EntityKind::AdventurePack, "p", "pack");
+        format!(
+            "s.id, s.name, {pack}, s.wiki_url,
+                    (SELECT COUNT(*) FROM {members} sq WHERE sq.{key} = s.id) AS quest_count,
+                    (SELECT COUNT(*) FROM sources sr WHERE sr.{key} = s.id) AS reward_count
+               FROM {table} s LEFT JOIN adventure_packs p ON p.id = s.pack_id"
+        )
     }
 
     fn quests_sql(self) -> &'static str {
@@ -113,7 +112,7 @@ const QUEST_SERIES_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
     ("slug", "listed.name"),
     ("id", "listed.id"),
-    ("pack", "listed.pack"),
+    ("pack", "listed.\"pack.name\""),
     ("quest_count", "listed.quest_count"),
     ("reward_count", "listed.reward_count"),
     ("wiki_url", "wiki_url"),

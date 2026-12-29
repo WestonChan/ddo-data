@@ -89,8 +89,16 @@
       "level": 13,
       "loot_type": "chest",
       "name": "Secrets of the Red Wizards",
-      "pack": "Magic of Myth Drannor",
-      "patron": "Cormanthor Elves",
+      "pack": {
+        "id": 537848919392275,
+        "name": "Magic of Myth Drannor",
+        "slug": "magic-of-myth-drannor"
+      },
+      "patron": {
+        "id": 7855946773030346,
+        "name": "Cormanthor Elves",
+        "slug": "cormanthor-elves"
+      },
       "slug": "secrets-of-the-red-wizards"
     },
     {
@@ -108,8 +116,16 @@
       "level": 4,
       "loot_type": "chest",
       "name": "The Covered Culvert",
-      "pack": "Tavern Tales",
-      "patron": "The Free Agents",
+      "pack": {
+        "id": 4106118658817821,
+        "name": "Tavern Tales",
+        "slug": "tavern-tales"
+      },
+      "patron": {
+        "id": 6442019042047293,
+        "name": "The Free Agents",
+        "slug": "the-free-agents"
+      },
       "slug": "the-covered-culvert"
     },
     {
@@ -127,8 +143,16 @@
       "level": 4,
       "loot_type": "chest",
       "name": "The Darkness and the Light",
-      "pack": "Fall of the Night Brigade",
-      "patron": "The Harpers",
+      "pack": {
+        "id": 3327774594450475,
+        "name": "Fall of the Night Brigade",
+        "slug": "fall-of-the-night-brigade"
+      },
+      "patron": {
+        "id": 1592166001414545,
+        "name": "The Harpers",
+        "slug": "the-harpers"
+      },
       "slug": "the-darkness-and-the-light"
     }
   ],
