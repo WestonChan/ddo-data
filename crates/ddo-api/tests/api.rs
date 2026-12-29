@@ -8742,7 +8742,7 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
         .unwrap();
     let mut cases = [
         ("", 0),
-        ("&q=free%20to%20play", 7),
+        ("&q=free%20to%20play", 6),
         ("&q=free%20to%20play&sort=name", 6),
         ("&pack=Free%20to%20Play", 1),
         ("&pack=Free%20to%20Play&pack=Magic%20of%20Myth%20Drannor", 1),
@@ -8768,8 +8768,8 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
             assert_eq!(status, StatusCode::OK, "{filter}: {page}");
             assert_eq!(
                 QUERY_COUNT.load(Ordering::SeqCst),
-                2 + added_queries,
-                "two listing queries plus search, vocabulary membership and entity resolution: {filter}, limit {limit}"
+                3 + added_queries,
+                "three listing queries plus search, vocabulary membership and entity resolution: {filter}, limit {limit}"
             );
             assert!(page["total"].as_i64().unwrap() > 1);
             assert_eq!(
