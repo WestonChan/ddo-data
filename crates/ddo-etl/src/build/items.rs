@@ -163,26 +163,20 @@ impl<'a> TableWriter<'a> {
         let placement = &placement;
         let mut enhancement_bonus: Option<i64> = None;
         let mut resolved_buffs = Vec::with_capacity(item.buffs.len());
-        for buff in &item.buffs {
-            match self.buff_resolver.resolved(buff)? {
+        for (index, buff) in item.buffs.iter().enumerate() {
+            let resolved_buff = self.buff_resolver.resolved(buff)?;
+            match &resolved_buff {
                 ResolvedBuff::EnhancementBonus(value) => {
-                    enhancement_bonus = Some(value);
+                    enhancement_bonus = Some(*value);
                     report.family_buff_count += 1;
                 }
-                resolved_buff => {
-                    match &resolved_buff {
-                        ResolvedBuff::Bonuses { source: BuffResolutionSource::Family, .. } => {
-                            report.family_buff_count += 1;
-                        }
-                        ResolvedBuff::Bonuses { source: BuffResolutionSource::EffectFallback, .. } => {
-                            report.effect_fallback_buff_count += 1;
-                        }
-                        ResolvedBuff::Effect { .. } | ResolvedBuff::NamedEffect { .. } => report.effect_buff_count += 1,
-                        ResolvedBuff::EnhancementBonus(_) => unreachable!("matched above"),
-                    }
-                    resolved_buffs.push((buff, resolved_buff));
+                ResolvedBuff::Bonuses { source: BuffResolutionSource::Family, .. } => report.family_buff_count += 1,
+                ResolvedBuff::Bonuses { source: BuffResolutionSource::EffectFallback, .. } => {
+                    report.effect_fallback_buff_count += 1
                 }
+                ResolvedBuff::Effect { .. } | ResolvedBuff::NamedEffect { .. } => report.effect_buff_count += 1,
             }
+            resolved_buffs.push((index, buff, resolved_buff));
         }
 
         let material_id = match material::normalized_name(item.material.as_deref()) {
@@ -244,7 +238,13 @@ impl<'a> TableWriter<'a> {
 
         let mut links = Vec::new();
         let item_owner = BonusOwner { kind: BonusOwnerKind::Item, name: item_name, family: None, option: None };
-        for (buff, resolved_buff) in resolved_buffs {
+        let amounts = super::amounts::AmountOwner {
+            source: ModifierSource::Item,
+            id: item_id,
+            name: &format!("item {item_name:?}"),
+        };
+        amounts.record_item_effects(&item.effects, &mut self.amounts);
+        for (index, buff, resolved_buff) in resolved_buffs {
             let first_link = links.len();
             match resolved_buff {
                 ResolvedBuff::NamedEffect { name } => {
@@ -436,8 +436,21 @@ impl<'a> TableWriter<'a> {
                         is_split_line: false,
                     });
                 }
-                ResolvedBuff::EnhancementBonus(_) => unreachable!("filtered above"),
+                ResolvedBuff::EnhancementBonus(_) => {
+                    amounts.record_buff(
+                        index,
+                        self.buff_resolver.defined_type(buff),
+                        buff,
+                        [enhancement_bonus, None],
+                        &mut self.amounts,
+                    );
+                    continue;
+                }
             }
+            let link = &links[first_link];
+            let family = self.effects.family(link.effect_id).expect("linked family cached");
+            let carried = [link.value.or(family.default_value), link.value2.or(family.default_value2)];
+            amounts.record_buff(index, self.buff_resolver.defined_type(buff), buff, carried, &mut self.amounts);
             let source_family = self.buff_resolver.source_family_name(buff);
             for link in &mut links[first_link..] {
                 link.alias = self.effects.alias_named(link.effect_id, &source_family).map(str::to_string);

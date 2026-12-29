@@ -1,12 +1,15 @@
+use super::amounts::{AmountOutcome, AmountOwner};
 use super::bonus_types::BonusOwnerKind;
 use super::bonus_types::{BonusOrigin, BonusOwner};
 use super::effects::{BonusRule, EffectOwner};
 use super::{json_number_array, json_string_array, trimmed_non_empty, TableWriter};
 use crate::corrections::{Correction, UNFIT_CORRECTIONS};
+use crate::map::effect::{BonusDerivation, BonusRefusal};
 use crate::map::effect_map::EFFECT_MAP;
 use crate::problems::{record_problem, reject_problems};
 use crate::xml::effect::Effect;
 use crate::xml::requirements::Requirements;
+use crate::AmountRefusal;
 use anyhow::{Context, Result};
 use ddo_model::enums::{ModifierSource, RequirementOwner};
 use rusqlite::params;
@@ -84,6 +87,7 @@ fn derived_bonus_link(bonus: &crate::map::effect::DerivedBonus) -> DerivedEffect
 }
 
 struct DerivedLineCandidate {
+    amounts: Vec<AmountOutcome>,
     bonuses_by_type: Vec<Vec<crate::map::effect::DerivedBonus>>,
     original_bonuses: Vec<Vec<crate::map::effect::DerivedBonus>>,
     fixed_links_by_type: Vec<Vec<DerivedEffectLink>>,
@@ -92,6 +96,7 @@ struct DerivedLineCandidate {
 
 struct PendingDerivedLines {
     source: super::PendingDerivedEffects,
+    original_targets: Vec<Vec<String>>,
     candidates: Vec<DerivedLineCandidate>,
     prose_links: Vec<DerivedEffectLink>,
     prose_members: Vec<LineSplitMember>,
@@ -326,11 +331,11 @@ impl<'a> TableWriter<'a> {
         let sources = std::mem::take(&mut self.pending_derived_effects);
         let mut pending = Vec::new();
         let mut problems = Vec::new();
-        for mut source in sources {
-            source.normalize_option_targets();
+        for source in sources {
             pending.extend(record_problem(&mut problems, self.write_line_candidates(source)));
         }
         reject_problems(UNWRITABLE_LINES, &problems)?;
+        self.account_for_tier_prose(&mut pending);
         self.apply_candidate_removals(&mut pending)?;
         for pending in &mut pending {
             let owner = pending.source.owner();
@@ -339,13 +344,20 @@ impl<'a> TableWriter<'a> {
             }
         }
         self.select_candidate_splits(&mut pending)?;
+        let mut tier_rows = std::collections::HashMap::new();
         for pending in pending {
-            record_problem(&mut problems, self.queue_derived_lines(pending));
+            let mut first_row = 0;
+            if pending.source.owner_kind == EffectOwner::SetBonusTier {
+                let next_row = tier_rows.entry(pending.source.owner_id).or_insert(0);
+                first_row = *next_row;
+                *next_row += pending.candidates.len();
+            }
+            record_problem(&mut problems, self.queue_derived_lines(pending, first_row));
         }
         reject_problems(UNWRITABLE_LINES, &problems)
     }
 
-    fn queue_derived_lines(&mut self, mut pending: PendingDerivedLines) -> Result<()> {
+    fn queue_derived_lines(&mut self, mut pending: PendingDerivedLines, first_row: usize) -> Result<()> {
         let source = &pending.source;
         let owner = source.owner();
         let modifier_source = match source.owner_kind {
@@ -385,20 +397,51 @@ impl<'a> TableWriter<'a> {
         if source.owner_kind == EffectOwner::Augment {
             links = self.collapse_source_backed_augment_lines(&source.owner_name, links)?;
         }
+        let label = match &source.source {
+            super::PendingEffectSource::SetTier(tier) => {
+                format!("set tier {:?} at {} pieces", owner.name, tier.equipped_count)
+            }
+            super::PendingEffectSource::Effects { option_name: Some(option), .. } => {
+                format!("crafting choice {:?} option {option:?}", owner.name)
+            }
+            super::PendingEffectSource::Effects { option_name: None, .. } => {
+                format!("{} {:?}", modifier_source.as_str(), owner.name)
+            }
+        };
+        let amount_owner = AmountOwner { source: modifier_source, id: source.owner_id, name: &label };
+        for (index, candidate) in pending.candidates.into_iter().enumerate() {
+            let effect = &source.effects()[index];
+            amount_owner.record_effect(
+                first_row + index,
+                effect,
+                &pending.original_targets[index],
+                candidate.amounts,
+                &mut self.amounts,
+            );
+        }
         self.queue_effect_links(&owner, source.owner_id, links);
         Ok(())
     }
 
-    fn write_line_candidates(&mut self, source: super::PendingDerivedEffects) -> Result<PendingDerivedLines> {
+    fn write_line_candidates(&mut self, mut source: super::PendingDerivedEffects) -> Result<PendingDerivedLines> {
+        let original_targets = source.effects().iter().map(|effect| effect.targets.clone()).collect();
+        source.normalize_option_targets();
         let owner = source.owner();
         let mut candidates = Vec::new();
         for effect in source.effects() {
+            let mut amounts = Vec::new();
             let mut bonuses_by_type = Vec::new();
             let mut fixed_links_by_type = Vec::new();
             for effect_type in &effect.types {
                 let mut single_type = effect.clone();
                 single_type.types = vec![effect_type.clone()];
-                let mut bonuses = self.owner_derived_bonuses(&owner, &single_type)?;
+                let (mut bonuses, outcome) = match self.owner_derived_bonuses(&owner, &single_type)? {
+                    Ok(bonuses) => (bonuses, AmountOutcome::Refused(AmountRefusal::NoLine)),
+                    Err(BonusRefusal::Unmapped(cause)) => (Vec::new(), AmountOutcome::Refused(cause)),
+                    Err(BonusRefusal::EngineOnly(reason)) => (Vec::new(), AmountOutcome::Listed(reason)),
+                    Err(BonusRefusal::MultipleTypes) => unreachable!("selected one type"),
+                };
+                amounts.push(outcome);
                 for bonus in &mut bonuses {
                     bonus.bonus_type = Some(self.bonus_type_of(
                         &BonusOrigin {
@@ -418,6 +461,7 @@ impl<'a> TableWriter<'a> {
                 fixed_links_by_type.push(fixed_links);
             }
             candidates.push(DerivedLineCandidate {
+                amounts,
                 original_bonuses: bonuses_by_type.clone(),
                 bonuses_by_type,
                 fixed_links_by_type,
@@ -435,7 +479,44 @@ impl<'a> TableWriter<'a> {
                 prose_members = self.prose_split_members(&owner, source.owner_id, &prose_links)?;
             }
         }
-        Ok(PendingDerivedLines { source, candidates, prose_links, prose_members })
+        Ok(PendingDerivedLines { source, original_targets, candidates, prose_links, prose_members })
+    }
+
+    fn account_for_tier_prose(&self, pending: &mut [PendingDerivedLines]) {
+        let mut grants = std::collections::HashMap::new();
+        for tier in pending.iter() {
+            for link in &tier.prose_links {
+                let Some(value) = link.value else { continue };
+                let family = self.effects.family(link.effect_id).expect("prose effect cached");
+                let stats = grants.entry((tier.source.owner_id, value)).or_insert_with(std::collections::BTreeSet::new);
+                if family.is_stat {
+                    stats.insert(family.name.clone());
+                } else if self.groupings.grouping_named(&family.name).is_some() {
+                    stats.extend(self.groupings.expanded_stat_names(&family.name).expect("validated prose grouping"));
+                } else if let Some(members) = EFFECT_MAP.group_members(&family.name) {
+                    stats.extend(members.iter().cloned());
+                }
+            }
+        }
+        for tier in pending.iter_mut().filter(|tier| tier.source.owner_kind == EffectOwner::SetBonusTier) {
+            for (effect, candidate) in tier.source.effects().iter().zip(&mut tier.candidates) {
+                let [amount] = effect.amounts.as_slice() else { continue };
+                let Some(granted) = grants.get(&(tier.source.owner_id, *amount as i64)) else { continue };
+                if amount.fract() != 0.0 {
+                    continue;
+                }
+                for (kind, outcome) in effect.types.iter().zip(&mut candidate.amounts) {
+                    let member = Effect { types: vec![kind.clone()], ..effect.clone() };
+                    if self
+                        .effect_resolver
+                        .target_stats(&member)
+                        .is_some_and(|stats| !stats.is_empty() && stats.iter().all(|stat| granted.contains(stat.name)))
+                    {
+                        *outcome = AmountOutcome::Line;
+                    }
+                }
+            }
+        }
     }
 
     fn prose_split_members(
@@ -814,6 +895,11 @@ impl<'a> TableWriter<'a> {
                 .collect::<std::collections::BTreeSet<_>>()
                 .into_iter()
                 .collect::<Vec<_>>();
+            for (index, bonuses) in derived_by_type.iter().enumerate() {
+                if types_had_stats[index] && bonuses.is_empty() {
+                    candidate.amounts[index] = AmountOutcome::Removed;
+                }
+            }
             if all_bonuses_removed {
                 candidate.bonuses_by_type = candidate.original_bonuses.clone();
                 candidate.hold = self.candidate_grouping_hold(owner, owner_id, effect, candidate);
@@ -867,6 +953,11 @@ impl<'a> TableWriter<'a> {
                 }
                 if !all_bonuses_removed {
                     self.derived_effect_lines[source_index].link_count = grouped_links.len();
+                    for (outcome, bonuses) in candidate.amounts.iter_mut().zip(&derived_by_type) {
+                        if !bonuses.is_empty() && !grouped_links.is_empty() {
+                            *outcome = AmountOutcome::Line;
+                        }
+                    }
                     links.extend(grouped_links);
                 }
                 continue;
@@ -882,6 +973,7 @@ impl<'a> TableWriter<'a> {
                         && matches!(effect.bonus.as_deref(), Some("Equipment" | "Insight" | "Insightful" | "Quality")))
                 {
                     if let (1, Ok(value)) = (effect.types.len(), effect.simple_integer_amount()) {
+                        candidate.amounts[type_index] = AmountOutcome::Line;
                         let bonus_type =
                             self.effect_resolver.parse_bonus_type(effect.bonus.as_deref().unwrap_or(""))?.ok_or_else(
                                 || anyhow::anyhow!("{:?} {:?} Potency has no bonus type", owner.kind, owner.name),
@@ -910,7 +1002,11 @@ impl<'a> TableWriter<'a> {
                 }
                 let derived_bonuses = derived_by_type[type_index].clone();
                 if derived_bonuses.is_empty() {
-                    links.append(&mut candidate.fixed_links_by_type[type_index]);
+                    let fixed_links = &mut candidate.fixed_links_by_type[type_index];
+                    if fixed_links.iter().any(|link| link.value.is_some()) {
+                        candidate.amounts[type_index] = AmountOutcome::Line;
+                    }
+                    links.append(fixed_links);
                     continue;
                 }
                 let all_abilities =
@@ -943,6 +1039,9 @@ impl<'a> TableWriter<'a> {
                     };
                     let line_name = (preserve_member_lines && target.is_none()).then_some(first_bonus.stat.name);
                     links.push(self.write_derived_line(owner, effect_type, target, &bonuses, line_name)?);
+                    if !all_bonuses_removed {
+                        candidate.amounts[type_index] = AmountOutcome::Line;
+                    }
                 }
             }
             if let Some(first) = links.get(first_link) {
@@ -965,12 +1064,9 @@ impl<'a> TableWriter<'a> {
         Ok(links)
     }
 
-    fn owner_derived_bonuses(
-        &self,
-        owner: &BonusOwner,
-        effect: &Effect,
-    ) -> Result<Vec<crate::map::effect::DerivedBonus>> {
-        let mut derived_bonuses = self.effect_resolver.derive_bonuses(effect)?.unwrap_or_default();
+    fn owner_derived_bonuses(&self, owner: &BonusOwner, effect: &Effect) -> Result<BonusDerivation> {
+        let mut derivation = self.effect_resolver.derive_bonuses(effect)?;
+        let Ok(derived_bonuses) = &mut derivation else { return Ok(derivation) };
         for rule in EFFECT_MAP.effect.owner_extra_stats.iter().filter(|rule| {
             rule.owner_kind == "augment"
                 && owner.kind == BonusOwnerKind::Augment
@@ -985,7 +1081,7 @@ impl<'a> TableWriter<'a> {
                 });
             }
         }
-        Ok(derived_bonuses)
+        Ok(derivation)
     }
 
     fn write_derived_line(

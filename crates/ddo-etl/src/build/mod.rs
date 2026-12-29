@@ -1,3 +1,5 @@
+mod amounts;
+pub use amounts::{amount_exclusion, AmountField, AmountOutcome, AmountRecord};
 mod augments;
 pub(crate) use augments::insert_augment_socket_grants;
 mod bonus_types;
@@ -52,6 +54,7 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct BuildReport {
+    pub amounts: Vec<AmountRecord>,
     pub derived_effect_lines: Vec<DerivedEffectLines>,
     pub line_splits: Vec<DerivedEffectSplit>,
     pub held_back_effects: Vec<DerivedEffectSplit>,
@@ -375,6 +378,7 @@ pub(crate) fn build_with_wiki_references(
         groupings,
         grouping_answers: HashSet::new(),
         deferred_augment_splits: HashMap::new(),
+        amounts: Vec::new(),
         derived_effect_lines: Vec::new(),
         line_splits: Vec::new(),
         line_corrections: corrections.entries.iter().filter(|correction| correction.field == "lines").collect(),
@@ -656,6 +660,7 @@ pub(crate) fn build_with_wiki_references(
     corrections::record_built_item_effect_values(&transaction)?;
     crate::tree::store_xml_annotations(&transaction, &annotations)?;
     crate::loot_sources::reject_missing_source_references(&transaction)?;
+    report.amounts = std::mem::take(&mut writer.amounts);
     report.derived_effect_lines = std::mem::take(&mut writer.derived_effect_lines);
     report.line_splits = std::mem::take(&mut writer.line_splits);
     report.held_back_effects = std::mem::take(&mut writer.held_back_effects);
@@ -954,6 +959,7 @@ pub(crate) struct TableWriter<'a> {
     groupings: &'a crate::groupings::Groupings,
     grouping_answers: HashSet<i64>,
     deferred_augment_splits: HashMap<i64, &'static crate::line_exceptions::DeferredAugmentSplit>,
+    amounts: Vec<AmountRecord>,
     derived_effect_lines: Vec<DerivedEffectLines>,
     line_splits: Vec<DerivedEffectSplit>,
     line_corrections: Vec<&'a Correction>,

@@ -827,6 +827,198 @@ fn built_fixture_db() -> (Connection, BuildReport) {
     (db, report)
 }
 
+fn fixture_effects(db: &Connection) -> Vec<(ddo_model::enums::ModifierSource, i64, Vec<ddo_etl::xml::effect::Effect>)> {
+    use ddo_etl::xml::{augments, classes, feats, races, set_bonuses};
+    use ddo_model::enums::ModifierSource::*;
+    let root = data_files_fixture_dir();
+    let files = |folder: &str| {
+        let mut paths = std::fs::read_dir(root.join(folder))
+            .unwrap()
+            .map(|file| file.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "xml"))
+            .collect::<Vec<_>>();
+        paths.sort();
+        paths
+    };
+    let mut owners = Vec::new();
+    let mut feats = feats::parse(&input_file(&root, "Feats.xml")).unwrap();
+    for path in files("Races") {
+        feats.extend(races::parse(&path).unwrap().feats);
+    }
+    for path in files("Classes") {
+        feats.extend(classes::parse(&path).unwrap().feats);
+    }
+    for (index, feat) in feats.into_iter().enumerate() {
+        owners.push((Feat, index as i64 + 1, feat.effects));
+    }
+    let augments = files("Augments").into_iter().flat_map(|path| augments::parse_augments_file(&path).unwrap().1);
+    for (index, augment) in augments.enumerate() {
+        owners.push((Augment, index as i64 + 1, augment.effects));
+    }
+    let tiers = db
+        .prepare("SELECT set_id, equipped_count, id FROM set_bonus_tiers")
+        .unwrap()
+        .query_map([], |row| Ok(((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?), row.get::<_, i64>(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<std::collections::HashMap<_, _>>>()
+        .unwrap();
+    let sets = std::iter::once(input_file(&root, "SetBonuses.xml"))
+        .chain(files("FiligreeSets"))
+        .flat_map(|path| set_bonuses::parse_set_bonus_file(&path).unwrap().set_bonuses);
+    let mut effects_by_tier = std::collections::BTreeMap::new();
+    for (index, set) in sets.enumerate() {
+        for tier in set.tiers {
+            let id = tiers[&(index as i64 + 1, tier.equipped_count)];
+            effects_by_tier.entry(id).or_insert_with(Vec::new).extend(tier.effects);
+        }
+    }
+    owners.extend(effects_by_tier.into_iter().map(|(id, effects)| (SetBonusTier, id, effects)));
+    owners
+}
+
+#[test]
+fn every_nonzero_fixture_amount_has_one_outcome() {
+    use ddo_etl::build::{amount_exclusion, AmountField, AmountOutcome};
+    use ddo_etl::map::effect_map::EFFECT_MAP;
+    use ddo_model::enums::ModifierSource;
+    use std::collections::HashMap;
+    let (db, report) = built_fixture_db();
+    let mut outcomes = HashMap::new();
+    for entry in &report.amounts {
+        let key = (entry.source, entry.owner_id, entry.row_index, entry.field);
+        assert!(outcomes.insert(key, entry).is_none(), "duplicate {entry:?}");
+    }
+    let mut totals = [0; 3];
+    let mut effects = fixture_effects(&db);
+    let choices = db
+        .prepare(
+            "SELECT a.item_id,a.sort_order,o.option_order,o.id FROM item_augment_slots a
+        JOIN socket_options o ON a.option_set_id=o.set_id",
+        )
+        .unwrap()
+        .query_map([], |row| {
+            Ok(((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?, row.get::<_, i64>(2)?), row.get::<_, i64>(3)?))
+        })
+        .unwrap()
+        .collect::<rusqlite::Result<HashMap<_, _>>>()
+        .unwrap();
+    let mut seen = std::collections::HashSet::new();
+    let mut items = std::fs::read_dir(data_files_fixture_dir().join("Items"))
+        .unwrap()
+        .map(|file| file.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "item"))
+        .collect::<Vec<_>>();
+    items.sort();
+    let mut ids = db.prepare("SELECT id,name FROM items WHERE provenance='maetrim' ORDER BY id").unwrap();
+    let mut owners = ids.query([]).unwrap();
+    for file in items {
+        for item in ddo_etl::xml::items::parse_item_file(&file).unwrap().items {
+            let placement = ddo_etl::map::placement::placement_of(
+                &item.equipment_slots,
+                item.weapon.as_deref(),
+                item.armor.as_deref(),
+            )
+            .unwrap();
+            if placement.is_err() {
+                assert!(item.buffs.is_empty() && item.effects.is_empty());
+                continue;
+            }
+            let owner = owners.next().unwrap().unwrap();
+            assert_eq!(owner.get::<_, String>(1).unwrap(), item.name.trim());
+            let id = owner.get(0).unwrap();
+            effects.push((ModifierSource::Item, id, item.effects));
+            for (socket, slot) in item.augment_slots.into_iter().enumerate() {
+                for (index, option) in slot.options.into_iter().enumerate() {
+                    let option_id = choices[&(id, socket as i64, index as i64)];
+                    if seen.insert(option_id) {
+                        effects.push((ModifierSource::SocketOption, option_id, option.effects));
+                    }
+                }
+            }
+            for (row_index, buff) in item.buffs.iter().enumerate() {
+                for (slot, amount) in [buff.value, buff.second_value].into_iter().enumerate() {
+                    if amount.unwrap_or_default() == 0 {
+                        continue;
+                    }
+                    let key = (ModifierSource::Item, id, row_index, AmountField::BuffValue(slot + 1));
+                    let entry = outcomes.remove(&key).unwrap_or_else(|| panic!("missing {key:?} {buff:?}"));
+                    match entry.outcome {
+                        AmountOutcome::Line => totals[0] += 1,
+                        AmountOutcome::Refused(_) => totals[2] += 1,
+                        AmountOutcome::Listed(_) | AmountOutcome::Removed => panic!("{entry:?}"),
+                    }
+                }
+            }
+        }
+    }
+    assert!(owners.next().unwrap().is_none());
+    for (source, id, rows) in effects {
+        assert_eq!(amount_exclusion(source), None);
+        for (row_index, effect) in rows.iter().enumerate() {
+            if effect.amounts.iter().all(|amount| *amount == 0.0) {
+                continue;
+            }
+            for (index, effect_type) in effect.types.iter().enumerate() {
+                let key = (source, id, row_index, AmountField::EffectType(index));
+                let entry = outcomes.remove(&key).unwrap_or_else(|| panic!("missing {key:?} {effect_type}"));
+                let listed = EFFECT_MAP.effect.engine_only.get(effect_type);
+                match entry.outcome {
+                    AmountOutcome::Line => {
+                        assert!(listed.is_none());
+                        totals[0] += 1;
+                    }
+                    AmountOutcome::Listed(reason) => {
+                        assert_eq!(listed.unwrap(), reason);
+                        totals[1] += 1;
+                    }
+                    AmountOutcome::Refused(_) => {
+                        assert!(listed.is_none());
+                        totals[2] += 1;
+                    }
+                    AmountOutcome::Removed => panic!("no corrections in this build: {entry:?}"),
+                }
+            }
+        }
+    }
+    assert!(outcomes.is_empty(), "{outcomes:?}");
+    assert!(totals.into_iter().all(|count| count > 0), "{totals:?}");
+}
+
+#[test]
+fn grouping_prose_and_potency_cover_only_the_amounts_they_grant() {
+    use ddo_etl::build::AmountOutcome;
+    use ddo_etl::AmountRefusal;
+    let source = fixture::xml_source();
+    let path = input_file(source.path(), "SetBonuses.xml");
+    let sets = std::fs::read_to_string(&path).unwrap();
+    let celerity = r#"<SetBonus><Type>Celerity</Type><Buff>
+        <EquippedCount>2</EquippedCount><Description>+2 Doublestrike and Doubleshot</Description>
+        <Effect><Type>Doublestrike</Type><Type>Doubleshot</Type><Type>RangedPower</Type>
+          <Bonus>Stacking</Bonus><AType>Stacks</AType><Amount size="1">2</Amount></Effect>
+        <Effect><Type>Doubleshot</Type><Bonus>Stacking</Bonus><AType>Stacks</AType>
+          <Amount size="1">3</Amount></Effect>
+        </Buff></SetBonus>"#;
+    std::fs::write(path, sets.replace("</SetBonuses>", &format!("{celerity}</SetBonuses>"))).unwrap();
+    let mut db = Connection::open_in_memory().unwrap();
+    let report = build_database(
+        fixture::groupings(),
+        source.path(),
+        &WikiOverrides::default(),
+        &Corrections::default(),
+        &mut db,
+        &fixture_dataset_version(),
+    )
+    .unwrap();
+    let outcomes = |name: &str| {
+        report.amounts.iter().filter(|entry| entry.detail.contains(name)).map(|entry| entry.outcome).collect::<Vec<_>>()
+    };
+    let line = AmountOutcome::Line;
+    let refused = AmountOutcome::Refused(AmountRefusal::UnsupportedType);
+    assert_eq!(outcomes("Celerity"), [line, line, refused, refused]);
+    assert_eq!(outcomes("Inevitable Balance"), [line, line]);
+    assert_eq!(outcomes("Potency Probe"), [line]);
+}
+
 fn built_ambiguous_fixture_db() -> (Connection, BuildReport) {
     let source = fixture::xml_source();
     let cases = data_files_fixture_dir().parent().unwrap().join("effect-groups");

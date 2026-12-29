@@ -70,18 +70,24 @@ impl EffectResolver {
             Ok(value) => value,
             Err(cause) => return Ok(Err(BonusRefusal::Unmapped(cause))),
         };
-        let stats = if effect_type == "AbilityBonus" && effect.targets.iter().any(|target| target == "All") {
-            ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]
-                .into_iter()
-                .map(|name| Stat::by_name(name).expect("seeded ability stat"))
-                .collect()
-        } else if !self.vocabulary.is_classified_effect_type(effect_type) {
+        if !self.vocabulary.is_classified_effect_type(effect_type) {
             return Ok(Err(BonusRefusal::Unmapped(AmountRefusal::UnknownEffect)));
-        } else if let Some(stats) = self.vocabulary.stats_for_effect(effect, &self.qualifiers) {
-            stats
-        } else {
+        }
+        let Some(stats) = self.target_stats(effect) else {
             return Ok(Err(BonusRefusal::Unmapped(AmountRefusal::UnmappedTarget)));
         };
         Ok(Ok(stats.into_iter().map(|stat| DerivedBonus { stat, bonus_type, value }).collect()))
+    }
+
+    pub(crate) fn target_stats(&self, effect: &Effect) -> Option<Vec<&'static Stat>> {
+        if effect.types == ["AbilityBonus"] && effect.targets.iter().any(|target| target == "All") {
+            return Some(
+                ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]
+                    .into_iter()
+                    .map(|name| Stat::by_name(name).expect("seeded ability stat"))
+                    .collect(),
+            );
+        }
+        self.vocabulary.stats_for_effect(effect, &self.qualifiers)
     }
 }

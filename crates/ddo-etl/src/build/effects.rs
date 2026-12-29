@@ -26,8 +26,8 @@ pub(super) struct CachedEffect {
     pub(super) uses_link_type: bool,
     pub(super) is_stat: bool,
     pub(super) is_group: bool,
-    default_value: Option<i64>,
-    default_value2: Option<i64>,
+    pub(super) default_value: Option<i64>,
+    pub(super) default_value2: Option<i64>,
     has_stats: bool,
 }
 

@@ -24,6 +24,6 @@ amount_refusals! {
     Fraction => "the amount is not a whole number",
     UnknownEffect => "the effect type is unknown",
     UnmappedTarget => "the targets do not resolve to a stat",
-    ItemEffect => "an item's own effect has no place for a line",
+    NoLine => "no line carries this effect amount",
     BuffValue => "no link, default or enhancement bonus carries this value",
 }
