@@ -129,6 +129,15 @@ pub(crate) fn every_switch_combination() -> impl Iterator<Item = Vec<(&'static s
     })
 }
 
+async fn nested_collection_paths(router: &axum::Router, route: &str) -> Option<Vec<String>> {
+    let collection = crate::request_paths::NestedCollection::for_route(route).unwrap()?;
+    let paths = collection
+        .enumerate(|path| async move { crate::request_paths::json_response(router, &path).await })
+        .await
+        .unwrap();
+    Some(paths)
+}
+
 async fn every_json_request_path(router: &axum::Router) -> Vec<String> {
     let document = crate::request_paths::json_response(router, "/v1/openapi.json").await.unwrap();
     let mut paths = Vec::new();
@@ -136,13 +145,8 @@ async fn every_json_request_path(router: &axum::Router) -> Vec<String> {
         if operations["get"]["responses"]["200"]["content"]["application/json"].is_null() {
             continue;
         }
-        if let Some(collection) = crate::request_paths::NestedCollection::for_route(route).unwrap() {
-            paths.extend(
-                collection
-                    .enumerate(|path| async move { crate::request_paths::json_response(router, &path).await })
-                    .await
-                    .unwrap(),
-            );
+        if let Some(nested) = nested_collection_paths(router, route).await {
+            paths.extend(nested);
         } else if let Some(list) = route.strip_suffix("/{slug}") {
             let page = crate::request_paths::json_response(router, &format!("{list}?limit=10000")).await.unwrap();
             let rows = page.as_object().unwrap().values().filter_map(Value::as_array).flatten();
@@ -394,8 +398,120 @@ async fn steps_to_serve<T: Default>(
 ) -> T {
     let state = crate::AppState::open(served.state.db_path()).unwrap();
     trace(&state, TraceEventCodes::SQLITE_TRACE_PROFILE, recorder).await;
-    crate::request_paths::json_response(&crate::app(state), path).await.unwrap();
+    static ROUTES: std::sync::LazyLock<axum::Router<crate::AppState>> =
+        std::sync::LazyLock::new(|| crate::documented_v1_routes().split_for_parts().0);
+    crate::request_paths::json_response(&ROUTES.clone().with_state(state), path).await.unwrap();
     std::mem::take(&mut *counted_steps.lock().unwrap())
+}
+
+async fn assert_ascending_ids_for_tied_items(fixture: &ServedFixture, router: &axum::Router) {
+    use crate::routes::v1::items::{item_list_columns, ITEMS_SORT_FIELDS};
+
+    let columns = item_list_columns("loot_adventure_packs", "sources", None);
+    for &(field, expression) in ITEMS_SORT_FIELDS {
+        for (prefix, direction) in [("", "ASC"), ("-", "DESC")] {
+            let path = format!("/v1/items?include_legacy=true&limit=10000&sort={prefix}{field}");
+            let page = crate::request_paths::json_response(router, &path).await.unwrap();
+            let actual = crate::db::row_ids(page["items"].as_array().unwrap());
+            let expected = fixture
+                .db
+                .prepare(&format!(
+                    "SELECT {columns} FROM items i JOIN equipment_slots es ON es.id = i.slot_id
+                     ORDER BY {expression} {direction} NULLS LAST, i.id"
+                ))
+                .unwrap()
+                .query_map([], |row| row.get::<_, i64>(0))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap();
+            assert_eq!(actual, expected, "{path}");
+        }
+    }
+}
+
+async fn page_steps(fixture: &ServedFixture, path: &str) -> i64 {
+    static STEPS: Mutex<Vec<i64>> = Mutex::new(Vec::new());
+    let measured = steps_to_serve(fixture, path, &STEPS, |event| {
+        if let TraceEvent::Profile(statement, _) = event {
+            if statement.sql().contains(" OFFSET ") {
+                STEPS.lock().unwrap().push(i64::from(statement.get_status(StatementStatus::VmStep)));
+            }
+        }
+    })
+    .await;
+    let [steps] = measured.as_slice() else { panic!("{path}: expected one page statement, got {measured:?}") };
+    assert!(*steps > 0, "{path}");
+    *steps
+}
+
+#[tokio::test]
+async fn list_pages_skip_rows_cheaply_and_preserve_item_ties() {
+    const LIMIT: i64 = 5;
+    const MAXIMUM_STEPS_PER_SKIPPED_ROW: i64 = 120;
+    let fixture = ServedFixture::build();
+    let router = fixture.router();
+    assert_ascending_ids_for_tied_items(&fixture, &router).await;
+    let transaction = fixture.db.unchecked_transaction().unwrap();
+    copy_every_item(&transaction, 8);
+    transaction.commit().unwrap();
+
+    let document = crate::request_paths::json_response(&router, "/v1/openapi.json").await.unwrap();
+    let mut single_page_routes = BTreeSet::new();
+    let mut largest_offset = 0;
+    let mut excessive_costs = Vec::new();
+    for (route, operations) in document["paths"].as_object().unwrap() {
+        let Some(parameters) = operations["get"]["parameters"].as_array() else { continue };
+        let parameter = |name: &str| parameters.iter().find(|p| p["in"] == "query" && p["name"] == name);
+        if parameter("limit").is_none() || parameter("offset").is_none() {
+            continue;
+        }
+        let paths = nested_collection_paths(&router, route).await.unwrap_or_else(|| vec![route.clone()]);
+        let mut lists = Vec::new();
+        for path in paths {
+            let first = crate::request_paths::json_response(&router, &format!("{path}?limit=1")).await.unwrap();
+            let total = first["total"].as_i64().unwrap();
+            if total > LIMIT {
+                lists.push((total, path));
+            }
+        }
+        let Some((total, path)) = lists.into_iter().max_by_key(|(total, _)| *total) else {
+            single_page_routes.insert(route.as_str());
+            continue;
+        };
+        let last_offset = (total - 1) / LIMIT * LIMIT;
+        let description = parameter("sort").unwrap()["description"].as_str().unwrap();
+        let (fields, _) = description.split_once("Allowed fields: ").unwrap().1.split_once('.').unwrap();
+        for field in fields.split(", ") {
+            let page = format!("{path}?sort={field}&limit={LIMIT}");
+            let start = page_steps(&fixture, &format!("{page}&offset=0")).await;
+            let end = page_steps(&fixture, &format!("{page}&offset={last_offset}")).await;
+            if end - start > last_offset * MAXIMUM_STEPS_PER_SKIPPED_ROW {
+                excessive_costs.push(format!("{page}: {start} to {end} steps skipping {last_offset} rows"));
+            }
+            largest_offset = largest_offset.max(last_offset);
+        }
+    }
+    assert_eq!(
+        single_page_routes,
+        BTreeSet::from([
+            "/v1/classes",
+            "/v1/clickies",
+            "/v1/crafting-systems/{slug}/augments",
+            "/v1/enhancement-trees",
+            "/v1/events",
+            "/v1/filigrees",
+            "/v1/guild-buffs",
+            "/v1/optional-buffs",
+            "/v1/quest-chains",
+            "/v1/races",
+            "/v1/sagas",
+            "/v1/sentient-gems",
+            "/v1/stances",
+            "/v1/vendors",
+        ])
+    );
+    assert!(largest_offset >= 400, "measured at most {largest_offset} skipped rows");
+    assert!(excessive_costs.is_empty(), "{}", excessive_costs.join("\n"));
 }
 
 #[tokio::test]
