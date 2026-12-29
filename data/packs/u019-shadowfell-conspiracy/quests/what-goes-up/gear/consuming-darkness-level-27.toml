@@ -20,7 +20,7 @@ value = 5
 slot = "yellow"
 
 [[source]]
-chest = "end chest, jeweled key chest"
+chest = "jeweled key chest, end chest"
 kind = "quest"
 loot_type = "chest"
 name = "What Goes Up"

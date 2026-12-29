@@ -18,6 +18,12 @@ armor_bonus = -3
 armor_type = "Docent"
 mithral_body = 7
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/The_Titan_Awakes"
+read = "2026-12-29"
+note = 'The quest page uses "raid warded chest" for the chest listed as "Warded Raid Chest" on the item page.'
+
 [[clickie]]
 name = "Titan Shield"
 clickie = "Titan Shield"

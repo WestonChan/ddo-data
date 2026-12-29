@@ -19,6 +19,12 @@ armor_bonus = 0
 armor_type = "Docent"
 mithral_body = 7
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Plane_of_Night"
+read = "2026-12-29"
+note = 'The quest page uses "raid warded chest" for the chest listed as "Warded Raid Chest" on the item page.'
+
 [[effect]]
 name = "Dexterity"
 bonus_type = "Enhancement"
