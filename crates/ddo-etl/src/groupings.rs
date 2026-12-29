@@ -469,7 +469,7 @@ mod tests {
         augments[0]
             .effects
             .iter()
-            .flat_map(|effect| resolver.derive_bonuses(effect).unwrap())
+            .flat_map(|effect| resolver.derive_bonuses(effect).unwrap().unwrap())
             .map(|bonus| (bonus.stat.name, Some(bonus.value)))
             .collect()
     }

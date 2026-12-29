@@ -1,6 +1,8 @@
 use super::effect_map::{EffectMap, EffectTargetQualifiers, EFFECT_MAP};
+use crate::xml::effect::Effect;
 use crate::xml::item_buffs::ItemBuffDefinition;
 use crate::xml::items::Buff;
+use crate::AmountRefusal;
 use anyhow::{bail, Result};
 use ddo_model::enums::BonusType;
 use ddo_model::stats::Stat;
@@ -64,7 +66,7 @@ pub enum BuffResolutionSource {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolvedBuff {
-    EnhancementBonus(i64),
+    EnhancementBonus(Option<i64>),
     NamedEffect { name: String },
     Bonuses { source: BuffResolutionSource, stats: Vec<ResolvedStat> },
     Effect { name: String, value: Option<i64>, target: Option<String> },
@@ -105,6 +107,24 @@ impl BuffResolver {
 
     pub fn defined_type<'buff>(&self, buff: &'buff Buff) -> &'buff str {
         buff.kind.defined_in(&self.definitions_by_buff_kind)
+    }
+
+    pub(crate) fn definition_stats(
+        &self,
+        effect: &Effect,
+        kind: &str,
+    ) -> Result<(Vec<&'static Stat>, i64), AmountRefusal> {
+        let amount = effect.simple_integer_amount()?;
+        if !effect.is_plain() {
+            return Err(AmountRefusal::NonPlain);
+        }
+        if !self.vocabulary.is_classified_effect_type(kind) {
+            return Err(AmountRefusal::UnknownEffect);
+        }
+        let single_type = Effect { types: vec![kind.to_owned()], ..effect.clone() };
+        let stats =
+            self.vocabulary.stats_for_effect(&single_type, &self.qualifiers).ok_or(AmountRefusal::UnmappedTarget)?;
+        Ok((stats, amount))
     }
 
     pub fn family_resolutions(&self) -> Result<BTreeMap<String, FamilyResolution>> {
@@ -174,15 +194,10 @@ impl BuffResolver {
                 if self.vocabulary.effect.engine_only.contains_key(effect_type) {
                     continue;
                 }
-                let mut single_type_effect = effect.clone();
-                single_type_effect.types = vec![effect_type.clone()];
-                if single_type_effect.plain_integer_amount().is_none() {
-                    return Ok(FamilyResolution::Effect);
-                }
-                let Some(type_stats) = self.vocabulary.stats_for_effect(&single_type_effect, &self.qualifiers) else {
+                let Ok((type_stats, amount)) = self.definition_stats(effect, effect_type) else {
                     return Ok(FamilyResolution::Effect);
                 };
-                definition_amount = single_type_effect.plain_integer_amount();
+                definition_amount = Some(amount);
                 effect_stats.extend(type_stats);
             }
             if effect_stats.is_empty() {
@@ -220,7 +235,8 @@ impl BuffResolver {
         let target = buff.target.as_deref().map(str::trim).filter(|target| !target.is_empty());
         match self.family_resolution(buff_kind)? {
             FamilyResolution::Enhancement => match buff.value(1) {
-                Some(value) => Ok(ResolvedBuff::EnhancementBonus(value)),
+                Some(value) => Ok(ResolvedBuff::EnhancementBonus(Some(value))),
+                None if buff.values.iter().any(|(index, _)| index == "1") => Ok(ResolvedBuff::EnhancementBonus(None)),
                 None => bail!("{buff_kind} without Value1"),
             },
             FamilyResolution::Mapped { fixed_stat_name, stat_template, amount_from, definition_amount } => {
@@ -343,18 +359,9 @@ impl BuffResolver {
         let Some(definition) = self.definitions_by_buff_kind.get(buff_kind) else {
             return (None, None);
         };
-        let amounts: Vec<i64> = definition
-            .effects
-            .iter()
-            .filter_map(|effect| {
-                let mut single_type = effect.clone();
-                single_type.types.truncate(1);
-                single_type.simple_integer_amount()
-            })
-            .filter(|amount| *amount != 0)
-            .collect();
-        let first = (amount_count >= 1).then(|| definition.fixed_amount.or_else(|| amounts.first().copied())).flatten();
-        let second = (amount_count >= 2).then(|| amounts.get(1).copied()).flatten();
+        let mut amounts = definition.default_amounts();
+        let first = (amount_count >= 1).then(|| amounts.next()).flatten();
+        let second = (amount_count >= 2).then(|| amounts.next()).flatten();
         (first, second)
     }
 

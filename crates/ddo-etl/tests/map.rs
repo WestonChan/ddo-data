@@ -1,3 +1,5 @@
+use ddo_etl::map::effect::BonusRefusal;
+use ddo_etl::AmountRefusal;
 use fixture::input_file;
 
 mod fixture;
@@ -221,11 +223,11 @@ fn buffs_resolve_to_enhancement_bonus_stat_or_effect() {
 
     assert_eq!(
         map.resolved(&buff("WeaponEnchantment", None, Some(7), Some("Weapon Enchantment"))).unwrap(),
-        ResolvedBuff::EnhancementBonus(7)
+        ResolvedBuff::EnhancementBonus(Some(7))
     );
     assert_eq!(
         map.resolved(&buff("ArmorEnchantment", None, Some(4), Some("Armor Enhancement"))).unwrap(),
-        ResolvedBuff::EnhancementBonus(4)
+        ResolvedBuff::EnhancementBonus(Some(4))
     );
 
     match map.resolved(&buff("AbilityBonus", Some("Strength"), Some(8), Some("Enhancement"))).unwrap() {
@@ -495,12 +497,13 @@ fn attack_speed_effect_types_resolve_all_and_class_targets() {
         ("WeaponAlacrityClass", "Ranged", vec!["Ranged Attack Speed"]),
     ] {
         let effect = Effect { targets: vec![target.into()], ..simple_effect(effect_type) };
-        let actual: Vec<_> = resolver.derive_bonuses(&effect).unwrap().iter().map(|bonus| bonus.stat.name).collect();
+        let actual: Vec<_> =
+            resolver.derive_bonuses(&effect).unwrap().unwrap().iter().map(|bonus| bonus.stat.name).collect();
         assert_eq!(actual, expected, "{effect_type} {target}");
     }
     for (weapon, expected) in [("Longbow", "Ranged Attack Speed"), ("Kama", "Melee Attack Speed")] {
         let effect = Effect { targets: vec![weapon.into()], ..simple_effect("Weapon_Alacrity") };
-        assert!(resolver.derive_bonuses(&effect).unwrap().is_empty(), "{weapon} stays qualified text");
+        assert!(resolver.derive_bonuses(&effect).unwrap().is_err(), "{weapon} stays qualified text");
         assert_eq!(resolver.qualified_targeted_name(&effect), Some(format!("{expected} ({weapon})")));
     }
     let definitions = effect_item_buff_definitions();
@@ -531,6 +534,7 @@ fn attack_speed_effect_types_resolve_all_and_class_targets() {
         resolver
             .derive_bonuses(&complete_with_extra_thrown)
             .unwrap()
+            .unwrap()
             .iter()
             .map(|bonus| bonus.stat.name)
             .collect::<Vec<_>>(),
@@ -543,13 +547,13 @@ fn attack_speed_effect_types_resolve_all_and_class_targets() {
         .collect();
     let melee_class = Effect { targets: all_melee.clone(), ..simple_effect("Weapon_Alacrity") };
     assert_eq!(
-        resolver.derive_bonuses(&melee_class).unwrap().iter().map(|bonus| bonus.stat.name).collect::<Vec<_>>(),
+        resolver.derive_bonuses(&melee_class).unwrap().unwrap().iter().map(|bonus| bonus.stat.name).collect::<Vec<_>>(),
         ["Melee Attack Speed"]
     );
     let partial_melee = Effect { targets: all_melee.into_iter().skip(1).collect(), ..melee_class };
-    assert!(resolver.derive_bonuses(&partial_melee).unwrap().is_empty());
+    assert!(resolver.derive_bonuses(&partial_melee).unwrap().is_err());
     let short_list = Effect { targets: vec!["Dart".into(), "Longbow".into()], ..simple_effect("Weapon_Alacrity") };
-    assert!(resolver.derive_bonuses(&short_list).unwrap().is_empty());
+    assert!(resolver.derive_bonuses(&short_list).unwrap().is_err());
     assert_eq!(resolver.qualified_targeted_name(&short_list), Some("Ranged Attack Speed (Dart, Longbow)".into()));
     let stacks = Effect {
         amount_type: Some("Stacks".into()),
@@ -557,7 +561,7 @@ fn attack_speed_effect_types_resolve_all_and_class_targets() {
         targets: vec!["Melee".into(), "Thrown".into()],
         ..simple_effect("WeaponAlacrityClass")
     };
-    assert!(resolver.derive_bonuses(&stacks).unwrap().is_empty());
+    assert!(resolver.derive_bonuses(&stacks).unwrap().is_err());
     assert_eq!(resolver.qualified_targeted_name(&stacks), Some("Melee and Ranged Attack Speed (Melee, Thrown)".into()));
 }
 
@@ -1083,7 +1087,7 @@ fn skill_ability_effects_and_item_buffs_grant_the_same_curated_groups() {
         let mut effect = simple_effect("SkillBonusAbility");
         effect.targets = vec![ability.to_string()];
         let derived: Vec<_> =
-            effect_resolver.derive_bonuses(&effect).unwrap().iter().map(|bonus| bonus.stat.name).collect();
+            effect_resolver.derive_bonuses(&effect).unwrap().unwrap().iter().map(|bonus| bonus.stat.name).collect();
         assert_eq!(derived, expected, "{ability} effect");
         let ResolvedBuff::Bonuses { stats, .. } =
             buff_resolver.resolved(&buff("SkillBonusAbility", Some(ability), Some(3), Some("Enhancement"))).unwrap()
@@ -1159,7 +1163,7 @@ fn character_wide_effect_types_resolve_to_their_stats() {
     let failures: Vec<String> = cases
         .iter()
         .filter_map(|&(kind, name, category)| {
-            let derived_bonuses = map.derive_bonuses(&simple_effect(kind)).unwrap();
+            let derived_bonuses = map.derive_bonuses(&simple_effect(kind)).unwrap().unwrap();
             match derived_bonuses.as_slice() {
                 [d] if d.stat.name == name && d.stat.category == category && d.value == 3 => None,
                 other => Some(format!("{kind}: expected {name} ({category:?}), got {other:?}")),
@@ -1181,7 +1185,7 @@ fn character_wide_effect_types_resolve_to_their_stats() {
         ..simple_effect("FatePoint")
     };
     assert!(
-        map.derive_bonuses(&vector_amount_effect).unwrap().is_empty(),
+        map.derive_bonuses(&vector_amount_effect).unwrap().is_err(),
         "a vector amount stays modifier-only even when the type is mapped"
     );
 }
@@ -1210,14 +1214,17 @@ fn every_stat_named_in_the_effect_map_exists() {
 #[test]
 fn engine_only_effect_types_are_not_reported_as_unmapped() {
     let map = EffectResolver::new();
-    for effect_type in
-        ["SkillBonusAbility", "DR", "Weapon_BaseDamage", "SpellCostReduction", "GrantFeat", "Immunity", "ItemClickie"]
-    {
-        assert!(map.derive_bonuses(&simple_effect(effect_type)).unwrap().is_empty(), "{effect_type} derives no bonus");
+    for (kind, reason) in &EFFECT_MAP.effect.engine_only {
+        assert_eq!(
+            map.derive_bonuses(&simple_effect(kind)).unwrap(),
+            Err(BonusRefusal::EngineOnly(ddo_etl::map::effect_map::ListedEffect { kind, reason }))
+        );
     }
-    assert!(map.derive_bonuses(&simple_effect("NotAnEffectType")).unwrap().is_empty());
-    let unmapped = map.unmapped_type_counts();
-    assert_eq!(unmapped.keys().collect::<Vec<_>>(), vec!["NotAnEffectType"], "{unmapped:?}");
+    for (kind, cause) in
+        [("SkillBonusAbility", AmountRefusal::UnmappedTarget), ("NotAnEffectType", AmountRefusal::UnknownEffect)]
+    {
+        assert_eq!(map.derive_bonuses(&simple_effect(kind)).unwrap(), Err(BonusRefusal::Unmapped(cause)));
+    }
 }
 
 #[test]
@@ -1273,4 +1280,16 @@ fn spell_power_and_lore_groups_carry_the_description_of_the_effect_that_grants_t
             "{group_name}"
         );
     }
+}
+
+#[test]
+fn an_unfitting_enhancement_value_leaves_the_column_empty() {
+    let map = BuffResolver::from_definitions(&fixture_item_buff_definitions());
+    for amount in ["2.5", "9223372036854775808"] {
+        let buff =
+            quick_xml::de::from_str(&format!("<Buff><Type>WeaponEnchantment</Type><Value1>{amount}</Value1></Buff>"))
+                .unwrap();
+        assert_eq!(map.resolved(&buff).unwrap(), ResolvedBuff::EnhancementBonus(None));
+    }
+    assert!(map.resolved(&buff("WeaponEnchantment", None, None, None)).is_err());
 }

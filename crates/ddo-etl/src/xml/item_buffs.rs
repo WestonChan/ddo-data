@@ -14,6 +14,12 @@ pub struct ItemBuffDefinition {
     pub has_activation_condition: bool,
 }
 
+impl ItemBuffDefinition {
+    pub(crate) fn default_amounts(&self) -> impl Iterator<Item = i64> + '_ {
+        self.effects.iter().filter_map(|effect| effect.simple_integer_amount().ok().filter(|amount| *amount != 0))
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename = "Buffs")]
 struct RawItemBuffs {
@@ -88,7 +94,9 @@ fn definitions_in_file_order(path: &Path) -> Result<Vec<(String, ItemBuffDefinit
         }
         if let Some(buff_kind) = buff_kind {
             let fixed_amount = match effects.as_slice() {
-                [effect] => effect.simple_integer_amount().filter(|amount| *amount != 0),
+                [effect] if effect.types.len() == 1 => {
+                    effect.simple_integer_amount().ok().filter(|amount| *amount != 0)
+                }
                 _ => None,
             };
             let bonus_type_name = effects.first().and_then(|effect| effect.bonus.clone());

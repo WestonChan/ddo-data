@@ -169,19 +169,20 @@ impl<'de> Deserialize<'de> for Effect {
 }
 
 impl Effect {
-    pub fn simple_integer_amount(&self) -> Option<i64> {
-        if self.amount_type.as_deref() != Some("Simple")
-            || self.types.len() != 1
-            || self.amounts.last_numbers().len() != 1
-        {
-            return None;
+    pub fn simple_integer_amount(&self) -> Result<i64, crate::AmountRefusal> {
+        use crate::AmountRefusal;
+        let [_] = self.amounts.last_numbers() else {
+            return Err(AmountRefusal::NumberList);
+        };
+        match self.amount_type.as_deref() {
+            None | Some("") => Err(AmountRefusal::MissingType),
+            Some("Simple") => crate::amount::integer(self.amounts.texts().next_back().expect("one number")),
+            Some(_) => Err(AmountRefusal::UnsupportedType),
         }
-        let amount = self.amounts.last_numbers()[0];
-        (amount.fract() == 0.0).then_some(amount as i64)
     }
 
-    pub fn plain_integer_amount(&self) -> Option<i64> {
-        if self.value.is_some()
+    pub fn is_plain(&self) -> bool {
+        !(self.value.is_some()
             || self.dice.is_some()
             || self.damage.is_some()
             || self.is_percent
@@ -194,10 +195,6 @@ impl Effect {
             || self.is_rare
             || self.updates_automatic_effects
             || self.requirements.is_some()
-            || self.has_single_requirement
-        {
-            return None;
-        }
-        self.simple_integer_amount()
+            || self.has_single_requirement)
     }
 }

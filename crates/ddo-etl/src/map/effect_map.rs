@@ -163,6 +163,12 @@ pub struct EnergyTargetArtifacts {
     pub stats: BTreeSet<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ListedEffect {
+    pub kind: &'static str,
+    pub reason: &'static str,
+}
+
 pub static EFFECT_MAP: LazyLock<EffectMap> =
     LazyLock::new(|| EffectMap::load().expect("data/effect_map.toml is valid"));
 
@@ -550,6 +556,11 @@ impl EffectMap {
         Stat::by_name(&self.stat_name_from_source(source_name))
     }
 
+    pub(crate) fn listed_effect(&'static self, kind: &str) -> Option<ListedEffect> {
+        let (kind, reason) = self.effect.engine_only.get_key_value(kind)?;
+        Some(ListedEffect { kind, reason })
+    }
+
     pub fn is_classified_effect_type(&self, effect_type: &str) -> bool {
         let vocabulary = &self.effect;
 
@@ -600,7 +611,9 @@ impl EffectMap {
         effect: &Effect,
         qualifiers: &EffectTargetQualifiers,
     ) -> Option<Vec<&'static Stat>> {
-        effect.simple_integer_amount()?;
+        if effect.types.len() != 1 {
+            return None;
+        }
         let effect_type = effect.types.first()?;
         if self.effect.engine_only.contains_key(effect_type) {
             return None;

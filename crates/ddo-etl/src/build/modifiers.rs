@@ -881,7 +881,7 @@ impl<'a> TableWriter<'a> {
                     || (effect_type == "UniversalSpellPower"
                         && matches!(effect.bonus.as_deref(), Some("Equipment" | "Insight" | "Insightful" | "Quality")))
                 {
-                    if let Some(value) = effect.simple_integer_amount() {
+                    if let (1, Ok(value)) = (effect.types.len(), effect.simple_integer_amount()) {
                         let bonus_type =
                             self.effect_resolver.parse_bonus_type(effect.bonus.as_deref().unwrap_or(""))?.ok_or_else(
                                 || anyhow::anyhow!("{:?} {:?} Potency has no bonus type", owner.kind, owner.name),
@@ -970,7 +970,7 @@ impl<'a> TableWriter<'a> {
         owner: &BonusOwner,
         effect: &Effect,
     ) -> Result<Vec<crate::map::effect::DerivedBonus>> {
-        let mut derived_bonuses = self.effect_resolver.derive_bonuses(effect)?;
+        let mut derived_bonuses = self.effect_resolver.derive_bonuses(effect)?.unwrap_or_default();
         for rule in EFFECT_MAP.effect.owner_extra_stats.iter().filter(|rule| {
             rule.owner_kind == "augment"
                 && owner.kind == BonusOwnerKind::Augment
@@ -1560,7 +1560,7 @@ impl<'a> TableWriter<'a> {
 
     fn ensure_targeted_fixed_effect(&mut self, effect: &Effect, links: &mut Vec<DerivedEffectLink>) -> Result<()> {
         if let Some(family_name) = self.effect_resolver.qualified_targeted_name(effect) {
-            let value = effect.simple_integer_amount();
+            let value = effect.simple_integer_amount().ok();
             let verbose_name_template = if value.is_some() {
                 let (stat_name, targets) = family_name.split_once(" (").expect("qualified name has targets");
                 format!("{stat_name} +{{1}}% ({targets}")
@@ -1598,7 +1598,7 @@ impl<'a> TableWriter<'a> {
             });
             return Ok(());
         }
-        let value = effect.simple_integer_amount();
+        let value = effect.simple_integer_amount().ok();
         let verbose_name_template = format!("{stat_name} +{{1}} ({target})");
         let effect_id = self.effects.ensure_family(&family_name, &verbose_name_template, None, 1)?;
         links.push(DerivedEffectLink {

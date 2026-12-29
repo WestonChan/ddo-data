@@ -7,6 +7,8 @@ mod input_paths;
 #[cfg(test)]
 extern crate self as ddo_etl;
 
+mod amount;
+pub use amount::AmountRefusal;
 mod annotation_source;
 pub use annotation_source::AnnotationSource;
 
