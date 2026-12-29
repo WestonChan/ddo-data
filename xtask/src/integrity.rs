@@ -873,6 +873,12 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     )
     .showing_every_offender(),
     IntegrityCheck::hard(
+        "drop_chests_have_one_spelling",
+        "within a quest or pack, chest labels must not differ only by a possessive, spacing or punctuation",
+        OffenderQuery::Built(chests_with_several_spellings),
+    )
+    .showing_every_offender(),
+    IntegrityCheck::hard(
         "pack_wide_drops_repeat_quest_drops",
         "a pack-wide drop does not repeat the same owner's quest drop in that pack when chests match or either chest is unknown",
         OffenderQuery::Sql(
@@ -1634,6 +1640,30 @@ fn drop_chests_naming_more_than_a_place(db: &Connection, _options: &IntegrityOpt
         {
             let source: String = row.get(2)?;
             offenders.push(Offender { name: row.get(1)?, id: row.get(0)?, detail: format!("{source}: {chest}") });
+        }
+    }
+    Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
+}
+
+fn chests_with_several_spellings(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    let mut statement = db.prepare(
+        "SELECT DISTINCT s.kind, COALESCE(q.id, p.id), COALESCE(q.name, p.name), s.chest
+         FROM sources s LEFT JOIN quests q ON q.id = s.quest_id LEFT JOIN adventure_packs p ON p.id = s.pack_id
+         WHERE s.chest IS NOT NULL ORDER BY 1, 2, 4",
+    )?;
+    let mut spellings = BTreeMap::new();
+    let mut offenders = Vec::new();
+    let mut rows = statement.query([])?;
+    while let Some(row) = rows.next()? {
+        let kind: String = row.get(0)?;
+        let id: i64 = row.get(1)?;
+        let chest: String = row.get(3)?;
+        let words: String = chest
+            .split(|c: char| !c.is_alphanumeric() && !matches!(c, '\'' | '’'))
+            .map(|word| word.strip_suffix("'s").or_else(|| word.strip_suffix("’s")).unwrap_or(word))
+            .collect();
+        if let Some(other) = spellings.insert((kind, id, folded_name(&words)), chest.clone()) {
+            offenders.push(Offender { name: row.get(2)?, id: Some(id), detail: format!("{other:?} and {chest:?}") });
         }
     }
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
@@ -3449,8 +3479,8 @@ fn redirect_findings(db: &Connection, _options: &IntegrityOptions) -> Result<Fin
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
 }
 
-fn folded_item_name(item_name: &str) -> String {
-    item_name.chars().filter(|character| character.is_alphanumeric()).flat_map(char::to_lowercase).collect()
+fn folded_name(name: &str) -> String {
+    name.chars().filter(|character| character.is_alphanumeric()).flat_map(char::to_lowercase).collect()
 }
 
 fn near_duplicate_item_names(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
@@ -3460,7 +3490,7 @@ fn near_duplicate_item_names(db: &Connection, _options: &IntegrityOptions) -> Re
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let mut items_by_folded_name: BTreeMap<String, Vec<(String, i64)>> = BTreeMap::new();
     for (item_name, item_id) in items {
-        items_by_folded_name.entry(folded_item_name(&item_name)).or_default().push((item_name, item_id));
+        items_by_folded_name.entry(folded_name(&item_name)).or_default().push((item_name, item_id));
     }
     let mut offenders = Vec::new();
     for same_named_items in items_by_folded_name.values().filter(|same_named_items| same_named_items.len() > 1) {
@@ -3658,22 +3688,26 @@ fn one_query_checks_all_drop_chests() {
     let mut db = Connection::open_in_memory().unwrap();
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/ddo-etl/tests/fixtures/data");
     ddo_etl::tree::build_from_data(&fixture, &mut db).unwrap();
-    let check = INTEGRITY_CHECKS.iter().find(|check| check.name == "drop_chests_name_only_places").unwrap();
+    let checks = ["drop_chests_name_only_places", "drop_chests_have_one_spelling"]
+        .map(|name| INTEGRITY_CHECKS.iter().find(|check| check.name == name).unwrap());
     for count in 1..=50 {
         db.execute(
             "INSERT INTO pack_drops (owner_kind, pack_id, owner_id, loot_type, chest)
-             SELECT 'item', p.id, i.id, 'chest', ?1 FROM adventure_packs p, items i
+             SELECT 'item', p.id, i.id, 'chest', label FROM adventure_packs p, items i,
+             (SELECT ?1 AS label UNION ALL SELECT ?2)
              WHERE p.slug = 'fables-of-the-feywild' AND i.slug = 'celestial-emerald-ring'",
-            [format!("room {count} of")],
+            [format!("room {count} of"), format!("room-{count}-of")],
         )
         .unwrap();
         if count == 1 || count == 50 {
-            db.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
-            STATEMENTS.store(0, Ordering::SeqCst);
-            let findings = findings_of(check, &db, &IntegrityOptions { allowed_empty_tables: Vec::new() }).unwrap();
-            db.trace_v2(TraceEventCodes::empty(), None);
-            assert_eq!(STATEMENTS.load(Ordering::SeqCst), 1);
-            assert_eq!(findings.offenders.unwrap().len(), count);
+            for check in checks {
+                db.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
+                STATEMENTS.store(0, Ordering::SeqCst);
+                let findings = findings_of(check, &db, &IntegrityOptions { allowed_empty_tables: Vec::new() }).unwrap();
+                db.trace_v2(TraceEventCodes::empty(), None);
+                assert_eq!(STATEMENTS.load(Ordering::SeqCst), 1);
+                assert_eq!(findings.offenders.unwrap().len(), count);
+            }
         }
     }
 }

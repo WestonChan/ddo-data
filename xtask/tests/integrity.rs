@@ -2316,13 +2316,7 @@ fn raid_chest_loot_reports_every_item_and_augment_drop_but_skips_rewards() {
     let db_path = fixture_db_copy_with(work_dir.path(), &probe_quest_source_insert(true, "reward", "NULL"));
     let db = Connection::open(db_path).unwrap();
     for index in 1..=10 {
-        db.execute(
-            "INSERT INTO quest_drops (owner_kind, quest_id, owner_id, loot_type, chest)
-             SELECT 'item', q.id, i.id, 'chest', ?1 FROM quests q, items i
-             WHERE q.slug = 'integrity-probe-quest' AND i.slug = 'celestial-emerald-ring'",
-            [format!("Chest {index}")],
-        )
-        .unwrap();
+        insert_probe_quest_chest(&db, Some(&format!("Chest {index}")));
     }
     db.execute_batch(
         "INSERT INTO quest_drops (owner_kind, quest_id, owner_id, loot_type)
@@ -2337,6 +2331,53 @@ fn raid_chest_loot_reports_every_item_and_augment_drop_but_skips_rewards() {
     assert!(printed.contains("FAIL (11 offenders)"), "{printed}");
     assert_eq!(printed.matches("Celestial Emerald Ring").count(), 10, "{printed}");
     assert!(printed.contains("Blinding Fear"), "{printed}");
+}
+
+fn insert_probe_quest_chest(db: &Connection, chest: Option<&str>) {
+    let inserted = db
+        .execute(
+            "INSERT INTO quest_drops (owner_kind, quest_id, owner_id, loot_type, chest)
+         SELECT 'item', q.id, i.id, 'chest', ?1 FROM quests q, items i
+         WHERE q.slug = 'integrity-probe-quest' AND i.slug = 'celestial-emerald-ring'",
+            [chest],
+        )
+        .unwrap();
+    assert_eq!(inserted, 1);
+}
+
+fn insert_feywild_chest(db: &Connection, chest: Option<&str>) {
+    let inserted = db
+        .execute(
+            "INSERT INTO pack_drops (owner_kind, pack_id, owner_id, loot_type, chest)
+         SELECT 'augment', p.id, a.id, 'chest', ?1 FROM adventure_packs p, augments a
+         WHERE p.slug = 'fables-of-the-feywild' AND a.slug = 'blinding-fear'",
+            [chest],
+        )
+        .unwrap();
+    assert_eq!(inserted, 1);
+}
+
+#[test]
+fn chest_spellings_are_compared_only_within_one_quest_or_pack() {
+    let scratch = tempfile::tempdir().unwrap();
+    let db = Connection::open(fixture_db_copy_with(scratch.path(), &probe_quest_insert(false))).unwrap();
+    for chest in ["wood woad chest", "wood woads chest", "althea's chest", "end-chest", "drow area: north"] {
+        insert_probe_quest_chest(&db, Some(chest));
+    }
+    for chest in ["althea chest", "end chest", "drow area north", "rightside chest"] {
+        insert_feywild_chest(&db, Some(chest));
+    }
+    let check = "drop_chests_have_one_spelling";
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    assert_eq!(report.outcome(check).unwrap().status, CheckStatus::Passed, "{report}");
+    for chest in ["althea's chest", "end-chest", "drow area: north", "right side chest"] {
+        insert_feywild_chest(&db, Some(chest));
+    }
+    let report = integrity_report(&db, &fixture_options()).unwrap();
+    let outcome = report.outcome(check).unwrap();
+    assert_eq!(outcome.status, CheckStatus::Failed);
+    assert_eq!(outcome.offenders.len(), 4, "{outcome}");
+    assert!(outcome.offenders.iter().all(|row| row.name == "Fables of the Feywild"));
 }
 
 #[test]
@@ -2370,26 +2411,8 @@ fn drop_chests_report_every_non_place_for_quests_and_packs() {
         &"é".repeat(80),
     ];
     for chest in valid.into_iter().map(Some).chain([None]).chain(invalid.map(Some)) {
-        assert_eq!(
-            db.execute(
-                "INSERT INTO quest_drops (owner_kind, quest_id, owner_id, loot_type, chest)
-             SELECT 'item', q.id, i.id, 'chest', ?1 FROM quests q, items i
-             WHERE q.slug = 'integrity-probe-quest' AND i.slug = 'celestial-emerald-ring'",
-                [chest],
-            )
-            .unwrap(),
-            1
-        );
-        assert_eq!(
-            db.execute(
-                "INSERT INTO pack_drops (owner_kind, pack_id, owner_id, loot_type, chest)
-             SELECT 'augment', p.id, a.id, 'chest', ?1 FROM adventure_packs p, augments a
-             WHERE p.slug = 'fables-of-the-feywild' AND a.slug = 'blinding-fear'",
-                [chest],
-            )
-            .unwrap(),
-            1
-        );
+        insert_probe_quest_chest(&db, chest);
+        insert_feywild_chest(&db, chest);
     }
 
     let report = integrity_report(&db, &fixture_options()).unwrap();
@@ -3742,6 +3765,17 @@ fn injected_violations() -> Vec<InjectedViolation> {
         violation("raid_loot_only_on_raids", &probe_quest_source_insert(false, "raid", "NULL"), "Integrity Probe Quest"),
         violation("raid_quest_drops_are_not_chest_loot", &probe_quest_source_insert(true, "chest", "NULL"), "Integrity Probe Quest"),
         violation("drop_chests_name_only_places", &probe_quest_source_insert(false, "chest", "'end chest, or trade with Steps Obliss'"), ""),
+        violation(
+            "drop_chests_have_one_spelling",
+            &format!(
+                "{}
+                 INSERT INTO quest_drops (owner_kind, quest_id, owner_id, loot_type, chest)
+                 SELECT 'item', id, (SELECT MAX(id) FROM items), 'chest', 'althea chest'
+                 FROM quests WHERE slug = 'integrity-probe-quest';",
+                probe_quest_source_insert(false, "chest", "'althea''s chest'")
+            ),
+            "Integrity Probe Quest",
+        ),
         violation("pack_wide_drops_repeat_quest_drops", PACK_QUEST_OVERLAP_SQL, ""),
         violation(
             "item_sockets_use_known_labels",
