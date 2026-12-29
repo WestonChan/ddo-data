@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 pub(super) struct HisDatabase {
+    pub(super) removals: crate::build::Removals,
     pub(super) owner_ids: BTreeMap<crate::build::XmlOwner, i64>,
     pub(super) db: Connection,
     pub(super) first_stale: Vec<StaleCorrection>,
@@ -43,31 +44,7 @@ fn replaced_wiki_rows(report: &crate::build::BuildReport) -> BTreeSet<ReplacedWi
     .collect()
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) struct CorrectionKey {
-    pub(super) kind: String,
-    pub(super) name: String,
-    pub(super) qualifier: String,
-    pub(super) field: String,
-}
-
-impl CorrectionKey {
-    pub(super) fn from_correction(correction: &Correction) -> Self {
-        Self {
-            kind: correction.kind.as_str().into(),
-            name: correction.name.clone(),
-            qualifier: correction.qualifier(),
-            field: correction.field.clone(),
-        }
-    }
-
-    pub(super) fn matches(&self, stale: &StaleCorrection) -> bool {
-        self.kind == stale.kind
-            && self.name == stale.name
-            && self.qualifier == stale.qualifier
-            && self.field == stale.field
-    }
-}
+pub(super) use crate::build::CorrectionKey;
 
 #[derive(Debug)]
 pub(super) enum CorrectionEvent {
@@ -122,6 +99,7 @@ fn build_matching_values(
         crate::build::build_with_wiki_references(groupings, source, wiki, corrections, &mut db, version, options)?;
     let replaced_wiki_rows = replaced_wiki_rows(&first_report);
     let first_stale = first_report.stale_corrections;
+    let mut removals = first_report.removals;
     let mut owner_ids = first_report.owner_ids;
     let mut line_splits = first_report.line_splits;
     let mut held_back_effects = first_report.held_back_effects;
@@ -159,6 +137,7 @@ fn build_matching_values(
         db = Connection::open_in_memory()?;
         let report =
             crate::build::build_with_wiki_references(groupings, source, wiki, &rebased, &mut db, version, options)?;
+        removals = report.removals;
         owner_ids = report.owner_ids;
         line_splits = report.line_splits;
         held_back_effects = report.held_back_effects;
@@ -184,6 +163,7 @@ fn build_matching_values(
     Ok(HisDatabase {
         db,
         owner_ids,
+        removals,
         first_stale,
         line_splits,
         held_back_effects,

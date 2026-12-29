@@ -140,3 +140,72 @@ fn every_xml_file_has_a_row_per_nonzero_amount_and_type() {
         }
     }
 }
+
+use ddo_etl::build::{build_database, XmlOwner};
+use ddo_etl::corrections::Corrections;
+use ddo_etl::import_ddobuilder::{OwnerOutcome, OwnerPairs};
+use rusqlite::Connection;
+
+fn build(root: &Path, corrections: &Corrections) -> (Connection, OwnerPairs) {
+    let mut db = Connection::open_in_memory().unwrap();
+    let report = build_database(
+        fixture::groupings(),
+        root,
+        &Default::default(),
+        corrections,
+        &mut db,
+        &ddo_model::DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-10-17T00:00:00Z".into() },
+    )
+    .unwrap();
+    assert!(report.stale_corrections.is_empty(), "{:?}", report.stale_corrections);
+    let pairs = OwnerPairs::from_build(&db, report.owner_ids, report.removals).unwrap();
+    (db, pairs)
+}
+
+#[test]
+fn removals_take_precedence_over_reused_tier_ids_and_shared_options() {
+    use fixture::{new_correction, new_qualified_correction};
+    let source = fixture::xml_source();
+    let root = source.path();
+    fixture::write_spyglass_options(root);
+    let item = "Epic Treasure Hunter's Spyglass (legacy) (level 20)";
+    let path = root.join("Items/SpyglassOptions.item");
+    let original = std::fs::read_to_string(&path).unwrap();
+    for name in ["Discarded", "Surviving"] {
+        std::fs::write(root.join(format!("Items/{name}.item")), original.replace(item, name)).unwrap();
+    }
+    let set = "The Inevitable Grave";
+    let changes = new_correction("item", "Discarded", "remove", "0", "1")
+        + &new_qualified_correction("item_socket", item, "socket='upgrade: tier 2'", "remove", "0", "1")
+        + &new_qualified_correction("set_tier", set, "equipped_count=4", "remove", "0", "1")
+        + &new_qualified_correction(
+            "set_tier",
+            set,
+            "equipped_count=5",
+            "add",
+            "'null'",
+            "{ equipped_count=5, description='Another tier.' }",
+        );
+    let corrections = fixture::corrections_from(&[("removals.toml", &changes)]).unwrap();
+    let (before, _) = build(root, &Corrections::default());
+    let (after, pairs) = build(root, &corrections);
+    let tier_id = |db: &Connection, count: i64| {
+        db.query_row("SELECT t.id FROM set_bonus_tiers t JOIN set_bonuses s ON s.id=t.set_id WHERE s.name=?1 AND t.equipped_count=?2", rusqlite::params![set,count], |r| r.get::<_,i64>(0)).unwrap()
+    };
+    assert_eq!(tier_id(&before, 4), tier_id(&after, 5));
+    let sets = fixture::input_file(root, "FiligreeSets/TheInevitableGrave.Filigree.xml");
+    let discarded = root.join("Items/Discarded.item");
+    for (position, kind) in [
+        (XmlOwner::Item(discarded.clone(), 0), "item"),
+        (XmlOwner::Option(discarded, 0, 0, 0), "item"),
+        (XmlOwner::Option(path.clone(), 0, 0, 0), "item_socket"),
+        (XmlOwner::Tier(sets, 0, 2), "set_tier"),
+    ] {
+        let Some(OwnerOutcome::Removed(key)) = pairs.get(&position) else { panic!("missing removal for {position:?}") };
+        assert_eq!(key.kind, kind);
+        assert_eq!(key.field, "remove");
+    }
+    for position in [XmlOwner::Option(path, 0, 1, 0), XmlOwner::Option(root.join("Items/Surviving.item"), 0, 0, 0)] {
+        assert!(matches!(pairs.get(&position), Some(OwnerOutcome::Written(_))));
+    }
+}

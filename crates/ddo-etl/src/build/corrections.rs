@@ -277,7 +277,17 @@ fn apply_correction(
         if let Some(context) = context {
             reject_answer_definition_correction(transaction, context.grouping_answers, correction, field, &row_ids)?;
         }
-        write_correction(transaction, effects, correction, field, &row_ids, context)?;
+        write_correction(transaction, effects, correction, field, &row_ids, context, &mut report.removals)?;
+        if field.shape == FieldShape::Removal {
+            if let Some(owner) = removed_owner_kind(correction.kind) {
+                for id in row_ids {
+                    report
+                        .removals
+                        .owners
+                        .insert((owner.as_str(), id), super::CorrectionKey::from_correction(correction));
+                }
+            }
+        }
     }
     record_correction_outcome(transaction, correction, &maetrim_values, report)
 }
@@ -332,6 +342,7 @@ fn write_correction(
     field: &CorrectableField,
     row_ids: &[i64],
     context: Option<&CorrectionContext<'_>>,
+    removals: &mut super::Removals,
 ) -> Result<()> {
     let buff_resolver = context.map(|context| context.buff_resolver);
     let table_name = correction.target_table_name();
@@ -441,7 +452,9 @@ fn write_correction(
         FieldShape::Removal if correction.kind == CorrectionKind::ItemSocket => {
             let label = correction.socket.as_deref().context("socket removal needs a label")?;
             for item_id in row_ids {
-                remove_item_socket(transaction, *item_id, label)?;
+                if let Some(order) = remove_item_socket(transaction, *item_id, label)? {
+                    removals.sockets.insert((*item_id, order), super::CorrectionKey::from_correction(correction));
+                }
             }
         }
         FieldShape::Removal if correction.kind == CorrectionKind::ItemEffect => {
@@ -2487,11 +2500,20 @@ fn item_socket_order(transaction: &Transaction, item_id: i64, label: &str) -> Re
     Ok(orders.first().copied())
 }
 
-fn remove_item_socket(transaction: &Transaction, item_id: i64, label: &str) -> Result<()> {
-    let Some(order) = item_socket_order(transaction, item_id, label)? else { return Ok(()) };
+fn remove_item_socket(transaction: &Transaction, item_id: i64, label: &str) -> Result<Option<usize>> {
+    let Some(order) = item_socket_order(transaction, item_id, label)? else { return Ok(None) };
     transaction
         .execute("DELETE FROM item_augment_slots WHERE item_id=?1 AND sort_order=?2", params![item_id, order])?;
-    Ok(())
+    Ok(Some(usize::try_from(order)?))
+}
+
+fn removed_owner_kind(kind: CorrectionKind) -> Option<ModifierSource> {
+    match kind {
+        CorrectionKind::Item => Some(ModifierSource::Item),
+        CorrectionKind::Augment => Some(ModifierSource::Augment),
+        CorrectionKind::SetTier => Some(ModifierSource::SetBonusTier),
+        _ => None,
+    }
 }
 
 fn remove_rows(
@@ -2500,12 +2522,7 @@ fn remove_rows(
     kind: CorrectionKind,
     row_ids: &[i64],
 ) -> Result<()> {
-    let modifier_source = match kind {
-        CorrectionKind::Item => ModifierSource::Item,
-        CorrectionKind::Augment => ModifierSource::Augment,
-        CorrectionKind::SetTier => ModifierSource::SetBonusTier,
-        _ => bail!("only an item, augment or set tier can be removed"),
-    };
+    let modifier_source = removed_owner_kind(kind).context("only an item, augment or set tier can be removed")?;
     let owner_values = vec!["(?)"; row_ids.len()].join(", ");
     let link_query = match kind {
         CorrectionKind::Item => "SELECT effect_id FROM item_effects WHERE item_id IN (SELECT id FROM removed_owner)",

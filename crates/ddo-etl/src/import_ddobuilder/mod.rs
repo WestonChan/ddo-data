@@ -9,6 +9,7 @@ mod sockets;
 pub use blanks::{fill_cells_from_ours, FilledCell};
 pub use report::{DdobuilderImportReport, ImportReportEntry, ImportTableCounts};
 
+use crate::build::{CorrectionKey, Removals, XmlOwner};
 use crate::corrections::Corrections;
 #[cfg(test)]
 use crate::delta::merge_delta_into;
@@ -115,8 +116,57 @@ impl OwnerKey {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OwnerOutcome {
+    Written(OwnerKey),
+    Removed(CorrectionKey),
+}
+
+#[derive(Debug, Default)]
+pub struct OwnerPairs {
+    owners: BTreeMap<XmlOwner, OwnerOutcome>,
+    removed_sockets: BTreeMap<(PathBuf, usize, usize), OwnerOutcome>,
+}
+
+impl OwnerPairs {
+    pub fn from_build(db: &Connection, ids: BTreeMap<XmlOwner, i64>, removals: Removals) -> Result<Self> {
+        let keys = OwnerKey::by_row(db)?;
+        let mut pairs = Self::default();
+        for (position, id) in ids {
+            let address = (position.kind().as_str(), id);
+            if let Some(correction) = removals.owners.get(&address) {
+                pairs.owners.insert(position, OwnerOutcome::Removed(correction.clone()));
+                continue;
+            }
+            if let XmlOwner::Item(path, index) = &position {
+                for (&(_, slot), correction) in removals.sockets.range((id, 0)..=(id, usize::MAX)) {
+                    pairs
+                        .removed_sockets
+                        .insert((path.clone(), *index, slot), OwnerOutcome::Removed(correction.clone()));
+                }
+            }
+            if let Some(key) = keys.get(&address) {
+                pairs.owners.insert(position, OwnerOutcome::Written(key.clone()));
+            }
+        }
+        Ok(pairs)
+    }
+
+    pub fn get(&self, position: &XmlOwner) -> Option<&OwnerOutcome> {
+        if let XmlOwner::Option(path, index, slot, _) = position {
+            if let Some(removed @ OwnerOutcome::Removed(_)) = self.owners.get(&XmlOwner::Item(path.clone(), *index)) {
+                return Some(removed);
+            }
+            if let Some(removed) = self.removed_sockets.get(&(path.clone(), *index, *slot)) {
+                return Some(removed);
+            }
+        }
+        self.owners.get(position)
+    }
+}
+
 pub struct NormalizedUpstreamDatabase {
-    pub owners: BTreeMap<crate::build::XmlOwner, OwnerKey>,
+    pub owners: OwnerPairs,
     pub db: Connection,
     pub line_splits: Vec<crate::build::DerivedEffectSplit>,
     pub held_back_effects: Vec<crate::build::DerivedEffectSplit>,
@@ -154,15 +204,7 @@ fn normalized_database_with_corrections(
     } else {
         corrections::build_database_matching_his_values(&groupings, source, &wiki, corrections, version)?
     };
-    let keys = OwnerKey::by_row(&upstream.db)?;
-    let owners = upstream
-        .owner_ids
-        .into_iter()
-        .filter_map(|(position, id)| {
-            let key = keys.get(&(position.kind().as_str(), id))?;
-            Some((position, key.clone()))
-        })
-        .collect();
+    let owners = OwnerPairs::from_build(&upstream.db, upstream.owner_ids, upstream.removals)?;
     let filled = blanks::fill_cells_from_ours(&upstream.db, ours)?;
     let db = build_normalized_database(&upstream.db, source, destination)?;
     Ok(NormalizedUpstreamDatabase {
