@@ -4431,6 +4431,7 @@ async fn every_entity_reference_declares_its_kinds() {
     }
     let (_, _, spec) = get("/v1/openapi.json").await;
     check(&spec["components"]["schemas"], "schemas", &Value::Null);
+    check(&spec["paths"], "paths", &Value::Null);
 }
 
 #[tokio::test]
@@ -5064,38 +5065,48 @@ const ALL_LIST_PATHS: &[(&str, &str)] = &[
     ("/v1/clickies", "clickies"),
 ];
 
+fn fixture_identities() -> ddo_api::served_names::EntityIdentities {
+    ddo_api::served_names::EntityIdentities::from_db(&rusqlite::Connection::open(fixture_db_path()).unwrap()).unwrap()
+}
+
 #[tokio::test]
-async fn every_served_reference_carries_its_slug() {
-    let (_, _, specification) = get("/v1/openapi.json").await;
-    for &(path, rows_key) in ALL_LIST_PATHS {
-        let (status, _, page) = get(&format!("{path}?limit=10000")).await;
-        assert_eq!(status, StatusCode::OK);
-        ddo_api::reference_slugs::response_has_reference_slugs(&page, path).unwrap();
-        if specification["paths"].get(format!("{path}/{{slug}}")).is_some() {
-            let slug = page[rows_key][0]["slug"].as_str().unwrap();
-            let detail_path = format!("{path}/{slug}");
-            let (status, _, detail) = get(&detail_path).await;
-            assert_eq!(status, StatusCode::OK);
-            ddo_api::reference_slugs::response_has_reference_slugs(&detail, &detail_path).unwrap();
+async fn references_reject_wrong_names_ids_and_kinds() {
+    let identities = fixture_identities();
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let schemas = spec["components"]["schemas"].as_object().unwrap();
+    let schema = &schemas["AugmentFields"]["properties"]["sets"]["items"];
+    let (_, _, page) = get_list_rows("/v1/augments").await;
+    let original = page.as_array().unwrap().iter().find_map(|row| row["sets"].get(0)).unwrap();
+    let (_, _, options) = get_list_rows("/v1/socket-option-sets").await;
+    let option = &options[0];
+    let other = serde_json::json!({"id":option["id"], "slug":option["slug"], "name":option["name"]});
+    for field in ["name", "slug", "id", "kind"] {
+        let mut wrong = original.clone();
+        if field == "kind" {
+            wrong = other.clone();
+        } else {
+            wrong[field] = other[field].clone();
         }
+        assert_ne!(&wrong, original);
+        assert!(identities.check_response(&wrong, schema, schemas, "sets").is_err(), "accepted wrong {field}");
     }
-    let (_, _, full_items) = get("/v1/items?view=full&limit=50").await;
-    ddo_api::reference_slugs::response_has_reference_slugs(&full_items, "/v1/items?view=full").unwrap();
 }
 
 #[tokio::test]
 async fn reference_slug_validation_rejects_missing_partners_and_mismatched_nulls() {
+    let identities = fixture_identities();
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let schemas = spec["components"]["schemas"].as_object().unwrap();
+    let schema = &schemas["ClassesPageResponseClassesEntry"];
     let (_, _, page) = get("/v1/classes?limit=10000").await;
     let original = page["classes"].as_array().unwrap().iter().find(|class| class["base_class_id"].is_null()).unwrap();
     for field in ["slug", "base_class_slug"] {
         let mut missing = original.clone();
         missing.as_object_mut().unwrap().remove(field);
-        assert!(ddo_api::reference_slugs::response_has_reference_slugs(&missing, "class").unwrap_err().contains(field));
+        assert!(identities.check_response(&missing, schema, schemas, "class").unwrap_err().contains(field));
         let mut mismatched = original.clone();
         mismatched[field] = if original[field].is_null() { original["slug"].clone() } else { Value::Null };
-        assert!(ddo_api::reference_slugs::response_has_reference_slugs(&mismatched, "class")
-            .unwrap_err()
-            .contains(field));
+        assert!(identities.check_response(&mismatched, schema, schemas, "class").unwrap_err().contains(field));
     }
 }
 

@@ -15,7 +15,6 @@ mod etag;
 mod query;
 #[cfg(test)]
 mod query_plans;
-pub mod reference_slugs;
 pub mod request_paths;
 mod routes;
 pub mod schema_validation;

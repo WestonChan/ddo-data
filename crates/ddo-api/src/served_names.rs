@@ -1,3 +1,131 @@
+use ddo_model::enums::EntityKind;
+use serde_json::{Map, Value};
+use std::collections::HashMap;
+
+struct Identity {
+    kind: EntityKind,
+    id: i64,
+    name: String,
+}
+
+pub struct EntityIdentities {
+    by_slug: HashMap<String, Vec<Identity>>,
+}
+
+impl EntityIdentities {
+    pub fn from_db(db: &rusqlite::Connection) -> anyhow::Result<Self> {
+        let mut by_slug = HashMap::<String, Vec<Identity>>::new();
+        let mut statement = db.prepare("SELECT kind, entity_id, slug, name FROM entity_identity")?;
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            let table: String = row.get(0)?;
+            let kind =
+                EntityKind::from_table_name(&table).ok_or_else(|| anyhow::anyhow!("unknown identity table {table}"))?;
+            by_slug.entry(row.get(2)?).or_default().push(Identity { kind, id: row.get(1)?, name: row.get(3)? });
+        }
+        Ok(Self { by_slug })
+    }
+
+    pub fn check_response(
+        &self,
+        response: &Value,
+        schema: &Value,
+        schemas: &Map<String, Value>,
+        path: &str,
+    ) -> Result<(), String> {
+        self.visit(response, schema, schemas, path, &mut |_, _, _| {})
+    }
+
+    fn visit(
+        &self,
+        row: &Value,
+        schema: &Value,
+        schemas: &Map<String, Value>,
+        path: &str,
+        linked: &mut impl FnMut(&str, EntityKind, &Value),
+    ) -> Result<(), String> {
+        if !row.is_object() && !row.is_array() {
+            return Ok(());
+        }
+        if let Some(name) = schema_name(schema) {
+            if matches!(name, "EffectAlias" | "FeatsDetailResponseBonusesEntry") {
+                return Ok(());
+            }
+            return self.visit(row, &schemas[name], schemas, path, linked);
+        }
+        if let Some(variants) = schema["anyOf"].as_array().or_else(|| schema["oneOf"].as_array()) {
+            let mut choices = variants.iter().filter(|choice| choice["type"] != "null");
+            let first = choices.next().ok_or_else(|| format!("{path}: missing non-null schema"))?;
+            let selected = if choices.next().is_none() {
+                first
+            } else {
+                variants
+                    .iter()
+                    .find(|part| crate::schema_validation::response_matches_schema(row, part, schemas, path).is_ok())
+                    .ok_or_else(|| format!("{path}: no matching schema"))?
+            };
+            return self.visit(row, selected, schemas, path, linked);
+        }
+        if let Some(rows) = row.as_array() {
+            for (index, entry) in rows.iter().enumerate() {
+                self.visit(entry, &schema["items"], schemas, &format!("{path}[{index}]"), linked)?;
+            }
+            return Ok(());
+        }
+        if let Some(kinds) = schema.get("x-entity-kinds") {
+            let kinds: Vec<EntityKind> =
+                serde_json::from_value(kinds.clone()).map_err(|error| format!("{path}: {error}"))?;
+            let identity = self.identity(row, path, Some(&kinds))?;
+            linked(path, identity.kind, row);
+            return Ok(());
+        }
+        for part in schema["allOf"].as_array().into_iter().flatten() {
+            self.visit(row, part, schemas, path, linked)?;
+        }
+        if let Some(additional) = schema.get("additionalProperties").filter(|child| child.is_object()) {
+            for (key, child) in row.as_object().into_iter().flatten() {
+                if schema["properties"].get(key).is_none() {
+                    self.visit(child, additional, schemas, &format!("{path}.{key}"), linked)?;
+                }
+            }
+        }
+        if let Some(properties) = schema["properties"].as_object() {
+            for (key, field) in properties {
+                let child = &row[key];
+                if key == "id" || key.ends_with("_id") {
+                    let partner = key.strip_suffix("id").unwrap().to_owned() + "slug";
+                    let slug = row.get(&partner).ok_or_else(|| format!("{path}.{key}: missing {partner}"))?;
+                    if child.is_null() != slug.is_null() || (!slug.is_null() && slug.as_str().is_none_or(str::is_empty))
+                    {
+                        return Err(format!("{path}.{key}: invalid {partner}"));
+                    }
+                }
+                if child.is_object() || child.is_array() {
+                    self.visit(child, field, schemas, &format!("{path}.{key}"), linked)?;
+                }
+            }
+            if properties.contains_key("name") && properties.contains_key("slug") && !row["slug"].is_null() {
+                self.identity(row, path, None)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn identity(&self, row: &Value, path: &str, kinds: Option<&[EntityKind]>) -> Result<&Identity, String> {
+        let slug = row["slug"].as_str().ok_or_else(|| format!("{path}: missing slug"))?;
+        self.by_slug
+            .get(slug)
+            .into_iter()
+            .flatten()
+            .find(|entity| {
+                row.get("id").is_none_or(|id| id == entity.id)
+                    && kinds.is_none_or(|expected| expected.contains(&entity.kind))
+                    && row["name"] == entity.name
+            })
+            .ok_or_else(|| format!("{path}: unknown {kinds:?} identity ({}, {slug}, {})", row["id"], row["name"]))
+    }
+}
+
 #[cfg(test)]
 mod declarations;
 
@@ -11,17 +139,27 @@ fn check(spec: &serde_json::Value) -> Result<(), String> {
         if let Some(properties) = schema["properties"].as_object() {
             for (field, child) in properties {
                 let path = format!("{owner}.{field}");
+                if FORMATS.iter().any(|(_, names)| names.contains(&field.as_str()))
+                    && contains(child, schemas, |value| value.get("x-entity-kinds").is_some())
+                {
+                    fields.insert(format!("{path} is also a reference"));
+                }
                 let identity = matches!(field.as_str(), "name" | "slug")
                     && properties.contains_key("name")
                     && properties.contains_key("slug");
-                if field.ends_with("_id") || field.ends_with("_slug") || (!identity && is_text(child, schemas)) {
+                if field.ends_with("_id")
+                    || field.ends_with("_slug")
+                    || (!identity && contains(child, schemas, is_text))
+                {
                     fields.insert(path.clone());
                 }
                 collect(child, &path, schemas, fields);
             }
         }
-        if let Some(items) = schema.get("items") {
-            collect(items, owner, schemas, fields);
+        for key in ["items", "additionalProperties"] {
+            if let Some(child) = schema.get(key) {
+                collect(child, owner, schemas, fields);
+            }
         }
         for union in ["oneOf", "anyOf", "allOf"] {
             for part in schema[union].as_array().into_iter().flatten() {
@@ -30,16 +168,24 @@ fn check(spec: &serde_json::Value) -> Result<(), String> {
         }
     }
 
-    fn is_text(schema: &Value, schemas: &Value) -> bool {
-        if let Some(name) = schema_name(schema) {
-            return is_text(&schemas[name], schemas);
+    fn contains(schema: &Value, schemas: &Value, matches: fn(&Value) -> bool) -> bool {
+        if matches(schema) {
+            return true;
         }
+        if let Some(name) = schema_name(schema) {
+            return contains(&schemas[name], schemas, matches);
+        }
+        ["items", "additionalProperties"]
+            .iter()
+            .any(|key| schema.get(key).is_some_and(|child| contains(child, schemas, matches)))
+            || ["oneOf", "anyOf", "allOf"].iter().any(|key| {
+                schema[*key].as_array().is_some_and(|parts| parts.iter().any(|part| contains(part, schemas, matches)))
+            })
+    }
+
+    fn is_text(schema: &Value) -> bool {
         schema["type"] == "string"
             || schema["type"].as_array().is_some_and(|types| types.iter().any(|ty| ty == "string"))
-            || schema.get("items").is_some_and(|items| is_text(items, schemas))
-            || ["oneOf", "anyOf", "allOf"]
-                .iter()
-                .any(|key| schema[*key].as_array().is_some_and(|parts| parts.iter().any(|part| is_text(part, schemas))))
     }
 
     let schemas = &spec["components"]["schemas"];
@@ -92,7 +238,6 @@ fn check(spec: &serde_json::Value) -> Result<(), String> {
     }
 }
 
-#[cfg(test)]
 fn schema_name(schema: &serde_json::Value) -> Option<&str> {
     schema["$ref"].as_str()?.strip_prefix("#/components/schemas/")
 }
@@ -140,6 +285,23 @@ mod tests {
     }
 
     #[test]
+    fn inline_response_maps_and_reference_names_cannot_bypass_the_check() {
+        let mut spec = document();
+        let reference = spec["components"]["schemas"]["AugmentFields"]["properties"]["sets"]["items"].clone();
+        spec["paths"]["/v1/new"] = json!({"get":{"responses":{"200":{"content":{"application/json":{
+            "schema":{"type":"object","properties":{
+                "bag":{"type":"object","additionalProperties":{"type":"object","properties":{"pack":{"type":"string"}}}},
+                "labels":{"type":"object","additionalProperties":{"type":"string"}},
+                "description":reference
+            }}
+        }}}}}});
+        let error = check(&spec).unwrap_err();
+        for field in ["/v1/new.200.bag.pack", "/v1/new.200.labels", "description"] {
+            assert!(error.contains(field), "{error}");
+        }
+    }
+
+    #[test]
     fn a_stale_text_declaration_fails() {
         let mut spec = document();
         spec["components"]["schemas"]["CraftingStationResponse"]["properties"]
@@ -149,5 +311,85 @@ mod tests {
             .unwrap();
         let error = check(&spec).unwrap_err();
         assert!(error.contains("stale") && error.contains("CraftingStationResponse.place"), "{error}");
+    }
+
+    #[tokio::test]
+    async fn every_served_reference_opens_its_entity() {
+        use crate::request_paths::json_response;
+        use ddo_model::enums::EntityKind;
+        let fixture = crate::query_plans::ServedFixture::build();
+        let router = fixture.router();
+        let identities = super::EntityIdentities::from_db(&fixture.db).unwrap();
+        let spec = document();
+        let paths = &spec["paths"];
+        let schemas = spec["components"]["schemas"].as_object().unwrap();
+        let schema = |path: &str| &paths[path]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
+        let mut samples = std::collections::HashMap::new();
+        let mut collect = |path: &str, kind: EntityKind, row: &Value| {
+            let field: String = path.chars().filter(|c| !c.is_ascii_digit()).collect();
+            samples.entry((field, kind)).or_insert_with(|| row.clone());
+        };
+        let mut no_route = Vec::new();
+        let mut lists = std::collections::HashMap::new();
+        for &kind in EntityKind::ALL {
+            let path = format!("/v1/{}", kind.as_str());
+            if paths.get(&path).is_none() {
+                no_route.push(kind.as_str());
+                continue;
+            }
+            let page = json_response(&router, &format!("{path}?limit=10000")).await.unwrap();
+            identities.visit(&page, schema(&path), schemas, &path, &mut collect).unwrap();
+            let key = kind.as_str().replace('-', "_");
+            let rows = page[&key].as_array().unwrap_or_else(|| panic!("{path}"));
+            let detail = format!("{path}/{{slug}}");
+            if paths.get(&detail).is_some() {
+                for row in rows {
+                    let url = format!("{path}/{}", row["slug"].as_str().unwrap());
+                    let response = json_response(&router, &url).await.unwrap();
+                    identities.visit(&response, schema(&detail), schemas, &detail, &mut collect).unwrap();
+                }
+            } else {
+                lists.insert(kind, rows.clone());
+            }
+        }
+        assert_eq!(
+            no_route,
+            [
+                "crafting-ingredients",
+                "crafting-stations",
+                "enhancements",
+                "enhancement-selections",
+                "item-lists",
+                "item-rules",
+                "vendor-currencies"
+            ]
+        );
+        for path in paths.as_object().unwrap().keys() {
+            if let Some(nested) = crate::request_paths::NestedCollection::for_route(path).unwrap() {
+                let app = &router;
+                let requests = nested.enumerate(|url| async move { json_response(app, &url).await }).await.unwrap();
+                for url in requests {
+                    let page = json_response(&router, &format!("{url}?limit=10000")).await.unwrap();
+                    identities.visit(&page, schema(path), schemas, path, &mut collect).unwrap();
+                }
+            }
+        }
+        let full = json_response(&router, "/v1/items?view=full&limit=50").await.unwrap();
+        identities.visit(&full, schema("/v1/items"), schemas, "/v1/items", &mut collect).unwrap();
+        assert!(!samples.is_empty());
+        for ((path, kind), reference) in samples {
+            if no_route.contains(&kind.as_str()) {
+                continue;
+            }
+            let target = if let Some(rows) = lists.get(&kind) {
+                rows.iter().find(|row| row["slug"] == reference["slug"]).unwrap().clone()
+            } else {
+                let url = format!("/v1/{}/{}", kind.as_str(), reference["slug"].as_str().unwrap());
+                json_response(&router, &url).await.unwrap()
+            };
+            for key in ["id", "slug", "name"] {
+                assert_eq!(target[key], reference[key], "{path} {key}");
+            }
+        }
     }
 }
