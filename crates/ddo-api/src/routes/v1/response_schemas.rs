@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 
+use ddo_model::enums::EntityKind;
 use utoipa::openapi::schema::{AllOfBuilder, AnyOfBuilder, Schema};
 use utoipa::openapi::RefOr;
 use utoipa::PartialSchema;
@@ -36,6 +37,52 @@ pub(crate) struct EntityReference {
     pub(crate) name: String,
 }
 
+fn entity_reference(kinds: &[EntityKind]) -> RefOr<Schema> {
+    AllOfBuilder::new()
+        .item(utoipa::schema!(EntityReference))
+        .extensions(Some([("x-entity-kinds", serde_json::json!(kinds))].into_iter().collect()))
+        .into()
+}
+
+fn optional_reference(kinds: &[EntityKind]) -> RefOr<Schema> {
+    utoipa::openapi::schema::OneOfBuilder::new()
+        .item(entity_reference(kinds))
+        .item(utoipa::openapi::schema::ObjectBuilder::new().schema_type(utoipa::openapi::schema::Type::Null))
+        .into()
+}
+
+fn item_reference() -> RefOr<Schema> {
+    entity_reference(&[EntityKind::Item])
+}
+
+fn item_references() -> RefOr<Schema> {
+    utoipa::openapi::ArrayBuilder::new().items(item_reference()).into()
+}
+
+fn set_references() -> RefOr<Schema> {
+    utoipa::openapi::ArrayBuilder::new().items(entity_reference(&[EntityKind::Set])).into()
+}
+
+fn augment_reference() -> RefOr<Schema> {
+    entity_reference(&[EntityKind::Augment])
+}
+
+fn socket_option_set_reference() -> RefOr<Schema> {
+    entity_reference(&[EntityKind::SocketOptionSet])
+}
+
+fn crafting_system_reference() -> RefOr<Schema> {
+    entity_reference(&[EntityKind::CraftingSystem])
+}
+
+fn optional_crafting_system() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::CraftingSystem])
+}
+
+fn optional_effect() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Effect])
+}
+
 #[derive(utoipa::ToSchema)]
 pub(crate) struct EffectStatBonus {
     #[schema(schema_with = schema_stat_name)]
@@ -48,14 +95,8 @@ pub(crate) struct EffectStatBonus {
     pub(crate) value: i64,
     pub(crate) amount_source: String,
     pub(crate) scale: f64,
-    pub(crate) group: Option<EffectBonusGroup>,
-}
-
-#[derive(utoipa::ToSchema)]
-pub(crate) struct EffectBonusGroup {
-    pub(crate) id: i64,
-    pub(crate) slug: String,
-    pub(crate) name: String,
+    #[schema(schema_with = optional_effect)]
+    pub(crate) group: Option<EntityReference>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -294,6 +335,7 @@ pub(crate) struct AdventurePacksDetailResponse {
 pub(crate) struct AugmentSlotTypesPageResponseAugmentSlotTypesEntry {
     #[schema(schema_with = slot_type_kind)]
     pub(crate) kind: String,
+    #[schema(schema_with = optional_crafting_system)]
     pub(crate) crafting_system: Option<EntityReference>,
     pub(crate) id: i64,
     pub(crate) slug: String,
@@ -349,7 +391,7 @@ pub(crate) struct AugmentFields {
 
 fn schema_augment_sets() -> RefOr<Schema> {
     utoipa::openapi::ArrayBuilder::new()
-        .items(utoipa::schema!(EntityReference))
+        .items(entity_reference(&[EntityKind::Set]))
         .description(Some("Sets this augment counts toward, ordered by name. Empty if it counts toward none."))
         .into()
 }
@@ -361,6 +403,7 @@ fn schema_augment_sets() -> RefOr<Schema> {
 pub(crate) struct MatchEvidence {
     #[schema(schema_with = choice_match_positions)]
     pub(crate) effects: Vec<i64>,
+    #[schema(schema_with = set_references)]
     pub(crate) sets: Vec<EntityReference>,
     pub(crate) set_tiers: Vec<MatchedSetTier>,
 }
@@ -405,6 +448,7 @@ fn slot_type_kind() -> RefOr<Schema> {
 pub(crate) struct SocketResponse {
     #[schema(schema_with = slot_type_kind)]
     pub(crate) kind: String,
+    #[schema(schema_with = optional_crafting_system)]
     pub(crate) crafting_system: Option<EntityReference>,
     pub(crate) slot_type_id: i64,
     pub(crate) slot_type_slug: String,
@@ -473,6 +517,7 @@ pub(crate) struct CraftingRecipeGroupResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingSetOptionResponse {
+    #[schema(schema_with = socket_option_set_reference)]
     pub(crate) set: EntityReference,
     pub(crate) name: String,
 }
@@ -487,16 +532,11 @@ pub(crate) struct SocketOptionSetRow {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct OptionSetReference {
-    pub(crate) slug: String,
-    pub(crate) name: String,
-}
-
-#[derive(utoipa::ToSchema)]
 pub(crate) struct MatchedOption {
     #[serde(flatten)]
     pub(crate) option: SocketOption,
-    pub(crate) option_set: OptionSetReference,
+    #[schema(schema_with = socket_option_set_reference)]
+    pub(crate) option_set: EntityReference,
     pub(crate) slot: String,
     pub(crate) position: i64,
     #[schema(required = true)]
@@ -547,6 +587,7 @@ pub(crate) struct SocketOptionSetResponse {
 pub(crate) struct SocketCraftingRecipeGroup {
     #[serde(flatten)]
     pub(crate) recipe_group: CraftingRecipeGroupResponse,
+    #[schema(schema_with = crafting_system_reference)]
     pub(crate) crafting_system: EntityReference,
 }
 
@@ -607,6 +648,7 @@ pub(crate) struct ItemListDefinition {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
+    #[schema(schema_with = item_references)]
     pub(crate) items: Vec<EntityReference>,
 }
 
@@ -1005,13 +1047,16 @@ pub(crate) struct CraftingSystemsDetailResponseIngredientsEntry {
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingSystemsDetailResponseRecipesEntryAugmentsEntry {
     #[serde(flatten)]
+    #[schema(schema_with = augment_reference)]
     pub(crate) augment: EntityReference,
     pub(crate) min_level: i64,
 }
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingSystemsDetailResponseRecipesEntry {
+    #[schema(schema_with = item_references)]
     pub(crate) upgrades_items: Vec<EntityReference>,
+    #[schema(schema_with = item_references)]
     pub(crate) items: Vec<EntityReference>,
     pub(crate) consumed_outputs: Option<i64>,
     pub(crate) recipe_group: Option<String>,
@@ -1171,7 +1216,8 @@ pub(crate) struct EffectCarrierBonus {
     pub(crate) value: i64,
     pub(crate) amount_source: String,
     pub(crate) scale: f64,
-    pub(crate) group: Option<EffectBonusGroup>,
+    #[schema(schema_with = optional_effect)]
+    pub(crate) group: Option<EntityReference>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -2173,21 +2219,16 @@ pub(crate) struct SocketOptionModifier {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct SocketOptionSetBonus {
-    pub(crate) id: i64,
-    pub(crate) slug: String,
-    pub(crate) name: String,
-}
-
-#[derive(utoipa::ToSchema)]
 pub(crate) struct OptionCraftingRecipe {
     #[serde(flatten)]
     pub(crate) recipe: CraftingRecipe,
+    #[schema(schema_with = item_references)]
     pub(crate) upgrades_items: Vec<EntityReference>,
 }
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct OptionNoRecipeReason {
+    #[schema(schema_with = item_reference)]
     pub(crate) item: EntityReference,
     pub(crate) no_recipe_reason: String,
 }
@@ -2203,7 +2244,8 @@ pub(crate) struct SocketOption {
     pub(crate) min_level: Option<i64>,
     pub(crate) modifiers: Vec<SocketOptionModifier>,
     pub(crate) name: String,
-    pub(crate) sets: Vec<SocketOptionSetBonus>,
+    #[schema(schema_with = set_references)]
+    pub(crate) sets: Vec<EntityReference>,
 }
 
 fn item_crafting_slot_name() -> RefOr<Schema> {
@@ -2236,6 +2278,7 @@ pub(crate) struct ItemCraftingSlot {
     pub(crate) slot_type_slug: String,
     #[schema(schema_with = item_crafting_slot_name)]
     pub(crate) name: Option<String>,
+    #[schema(schema_with = optional_crafting_system)]
     pub(crate) crafting_system: Option<EntityReference>,
     pub(crate) option_set_slug: Option<String>,
     pub(crate) options: Vec<SocketOption>,

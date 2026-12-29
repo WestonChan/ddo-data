@@ -6,7 +6,7 @@ use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via_with_link_order, grouped_rows, json_rows, modifiers_for_owners,
-    paged_rows_with_filter, sockets_by_id, sql_integer_list, WhereClause,
+    paged_rows_with_filter, reference_columns, sockets_by_id, sql_integer_list, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -14,8 +14,7 @@ use crate::query::{declare_list_parameters, declare_query_parameters, ApiQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::SearchedKind;
-use ddo_model::enums::SlotTypeKind;
+use ddo_model::enums::{EntityKind, SearchedKind, SlotTypeKind};
 use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -212,14 +211,17 @@ pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64
     let mut costs = crafting_costs(db, ids)?;
     let mut items = grouped_rows(db, ids, "SELECT link.recipe_id AS owner_id,item.id,item.slug,item.name FROM crafting_recipe_items link JOIN items item ON item.id=link.item_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,link.sort_order")?;
     let mut augments = grouped_rows(db, ids, "SELECT link.recipe_id AS owner_id,a.id,a.slug,a.name,a.min_level FROM crafting_recipe_augments link JOIN augments a ON a.id=link.augment_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,link.sort_order")?;
-    let mut options = grouped_rows(db, ids, "SELECT DISTINCT link.recipe_id AS owner_id,s.name AS 'set',s.id AS set_id,s.slug AS set_slug,o.name FROM crafting_recipe_item_upgrades link JOIN socket_options o ON o.id=link.option_id JOIN socket_option_sets s ON s.id=o.set_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,s.slug,o.option_order")?;
-    for option in options.values_mut().flatten() {
-        let fields = option.as_object_mut().unwrap();
-        let id = fields.remove("set_id").unwrap();
-        let slug = fields.remove("set_slug").unwrap();
-        let name = fields.remove("set").unwrap();
-        fields.insert("set".into(), serde_json::json!({"id":id,"slug":slug,"name":name}));
-    }
+    let option_set = reference_columns(EntityKind::SocketOptionSet, "s", "set");
+    let mut options = grouped_rows(
+        db,
+        ids,
+        &format!(
+            "SELECT DISTINCT link.recipe_id AS owner_id,{option_set},o.name
+        FROM crafting_recipe_item_upgrades link JOIN socket_options o ON o.id=link.option_id
+        JOIN socket_option_sets s ON s.id=o.set_id WHERE link.recipe_id IN ({{ids}})
+        ORDER BY link.recipe_id,s.slug,o.option_order"
+        ),
+    )?;
     let mut upgrades = grouped_rows(db,ids,"SELECT DISTINCT upgrade.recipe_id AS owner_id,item.id,item.slug,item.name FROM crafting_recipe_item_upgrades upgrade JOIN items item ON item.id=upgrade.item_id WHERE upgrade.recipe_id IN ({ids}) ORDER BY upgrade.recipe_id,item.name,item.slug")?;
     let mut unlocks = unlocks_for(db, "recipe_id", ids)?;
     let mut recipes = BTreeMap::new();

@@ -2,15 +2,15 @@ use super::crafting::crafting_entries;
 use super::items::matching::declare_choice_filters;
 use super::ValueVocabulary;
 use crate::db::{
-    attach_rows, effects_via, grouped_rows, json_rows, modifiers_for_owners, records_by_row_id, sockets_by_id,
-    sql_integer_list, NamedRows, WhereClause,
+    attach_rows, effects_via, grouped_rows, json_rows, modifiers_for_owners, records_by_row_id, reference_columns,
+    sockets_by_id, sql_integer_list, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
 use crate::query::{declare_list_parameters, declare_query_parameters, ApiFilterQuery, ApiQuery, ListQuery};
 use crate::state::AppState;
 use axum::{extract::State, Json};
-use ddo_model::enums::SearchedKind;
+use ddo_model::enums::{EntityKind, SearchedKind};
 use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -108,9 +108,6 @@ pub(crate) fn option_records(db: &Connection, ids: &[i64], item_ids: &[i64]) -> 
         let fields = option.as_object_mut().unwrap();
         fields.remove("set_id");
         let id = fields.remove("option_id").unwrap().as_i64().unwrap();
-        let slug = fields.remove("option_set_slug").unwrap();
-        let name = fields.remove("option_set_name").unwrap();
-        option["option_set"] = serde_json::json!({"slug":slug,"name":name});
         records.insert(id, option);
     }
     Ok(records)
@@ -157,7 +154,19 @@ struct OptionPrices {
 
 impl OptionPrices {
     fn from_db(db: &Connection, option_ids: &[i64]) -> Result<Self, ApiError> {
-        let upgrades = grouped_rows(db,option_ids,"SELECT DISTINCT upgrade.option_id AS owner_id,upgrade.recipe_id,item.id,item.slug,item.name FROM crafting_recipe_item_upgrades upgrade JOIN items item ON item.id=upgrade.item_id JOIN crafting_recipes recipe ON recipe.id=upgrade.recipe_id JOIN crafting_systems system ON system.id=recipe.system_id WHERE upgrade.option_id IN ({ids}) ORDER BY upgrade.option_id,system.name,recipe.sort_order,recipe.id,item.name,item.slug")?;
+        let item = reference_columns(EntityKind::Item, "item", "item");
+        let upgrades = grouped_rows(
+            db,
+            option_ids,
+            &format!(
+                "SELECT DISTINCT upgrade.option_id AS owner_id, upgrade.recipe_id, {item}
+             FROM crafting_recipe_item_upgrades upgrade JOIN items item ON item.id = upgrade.item_id
+             JOIN crafting_recipes recipe ON recipe.id = upgrade.recipe_id
+             JOIN crafting_systems system ON system.id = recipe.system_id
+             WHERE upgrade.option_id IN ({{ids}})
+             ORDER BY upgrade.option_id, system.name, recipe.sort_order, recipe.id, item.name, item.slug"
+            ),
+        )?;
         let recipe_ids = upgrades
             .values()
             .flatten()
@@ -173,14 +182,21 @@ impl OptionPrices {
         .into_iter()
         .map(|(id, mut entries)| (id, entries.remove(0).recipe))
         .collect();
-        let reasons = grouped_rows(db,option_ids,"SELECT DISTINCT reason.option_id AS owner_id,item.id,item.slug,item.name,reason.no_recipe_reason FROM item_option_no_recipe_reasons reason JOIN items item ON item.id=reason.item_id WHERE reason.option_id IN ({ids}) ORDER BY reason.option_id,item.name,item.slug")?;
+        let reasons = grouped_rows(
+            db,
+            option_ids,
+            &format!(
+                "SELECT DISTINCT reason.option_id AS owner_id, {item}, reason.no_recipe_reason
+             FROM item_option_no_recipe_reasons reason JOIN items item ON item.id = reason.item_id
+             WHERE reason.option_id IN ({{ids}}) ORDER BY reason.option_id, item.name, item.slug"
+            ),
+        )?;
         Ok(Self { upgrades, recipes, reasons })
     }
 
     fn attach(&self, option: &mut Value, item_ids: &[i64]) {
         let id = option["option_id"].as_i64().unwrap();
-        let selected = |row: &&Value| item_ids.is_empty() || item_ids.contains(&row["id"].as_i64().unwrap());
-        let reference = |row: &Value| serde_json::json!({"id":row["id"],"slug":row["slug"],"name":row["name"]});
+        let selected = |row: &&Value| item_ids.is_empty() || item_ids.contains(&row["item"]["id"].as_i64().unwrap());
         let mut crafting = Vec::<Value>::new();
         let mut positions = BTreeMap::new();
         for upgrade in self.upgrades.get(&id).into_iter().flatten().filter(selected) {
@@ -192,10 +208,11 @@ impl OptionPrices {
                 crafting.push(recipe);
                 position
             });
-            crafting[position]["upgrades_items"].as_array_mut().unwrap().push(reference(upgrade));
+            crafting[position]["upgrades_items"].as_array_mut().unwrap().push(upgrade["item"].clone());
         }
         option["crafting"] = Value::Array(crafting);
-        option["no_recipe_reasons"] = Value::Array(self.reasons.get(&id).into_iter().flatten().filter(selected).map(|reason|serde_json::json!({"item":reference(reason),"no_recipe_reason":reason["no_recipe_reason"]})).collect());
+        option["no_recipe_reasons"] =
+            Value::Array(self.reasons.get(&id).into_iter().flatten().filter(selected).cloned().collect());
     }
 }
 
@@ -206,10 +223,13 @@ enum OptionSelection {
 
 fn options_where(db: &Connection, selection: OptionSelection, ids: &[i64]) -> Result<Vec<Value>, ApiError> {
     let (selector, columns, tables) = match selection {
-        OptionSelection::Sets => ("o.set_id", "", "socket_options o"),
+        OptionSelection::Sets => ("o.set_id", String::new(), "socket_options o"),
         OptionSelection::Options => (
             "o.id",
-            ",o.option_order AS position,t.label AS slot,s.slug AS option_set_slug,s.name AS option_set_name",
+            format!(
+                ",o.option_order AS position,t.label AS slot,{}",
+                reference_columns(EntityKind::SocketOptionSet, "s", "option_set")
+            ),
             OPTION_TABLES,
         ),
     };

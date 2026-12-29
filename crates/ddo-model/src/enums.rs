@@ -924,6 +924,13 @@ impl EntityKind {
             Self::WeaponType => "weapon_types",
         }
     }
+    pub const fn name_column(self) -> &'static str {
+        match self {
+            Self::AugmentSlotType => "label",
+            _ => "name",
+        }
+    }
+
     pub fn from_table_name(table: &str) -> Option<Self> {
         Self::ALL.iter().copied().find(|kind| kind.table_name() == table)
     }

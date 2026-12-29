@@ -5,12 +5,14 @@ use ddo_model::effect_line::{
     effect_line_tables_sql, text_with_single_spaces, EffectLine, EffectLineAmounts, EFFECT_LINE_AMOUNTS_AND_TYPES_SQL,
     EFFECT_LINE_NAMES_SQL,
 };
-use ddo_model::enums::{ModifierSource, SearchedKind};
+use ddo_model::enums::{EntityKind, ModifierSource, SearchedKind};
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, Params, Row};
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, HashMap};
 
+mod references;
+pub(crate) use references::reference_columns;
 mod word_search;
 pub(crate) use word_search::SearchText;
 
@@ -150,21 +152,26 @@ pub(crate) fn socket_json(row: &Value) -> Value {
 }
 
 pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, ApiError> {
-    Ok(json_rows(db,
-        "SELECT slot.id,slot.slug,slot.label,slot.family,slot.variant,slot.qualifier,
+    let system = reference_columns(EntityKind::CraftingSystem, "system", "crafting_system");
+    Ok(json_rows(
+        db,
+        &format!(
+            "SELECT slot.id,slot.slug,slot.label,slot.family,slot.variant,slot.qualifier,
                 slot.not_crafting_reason,recipe_group.name AS recipe_group_name,
-                kind.kind,system.id AS system_id,system.slug AS system_slug,system.name AS system_name
+                kind.kind,{system}
          FROM augment_slot_types slot
          JOIN slot_type_kinds kind ON kind.slot_id=slot.id
          LEFT JOIN crafting_systems system ON system.id=kind.crafting_system_id
-         LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id=slot.id", [])?
-        .into_iter()
-        .map(|mut row| {
-            row["classification"] = serde_json::json!({"kind":row["kind"],"crafting_system":
-                if row["system_slug"].is_null() { Value::Null } else { serde_json::json!({"id":row["system_id"],"slug":row["system_slug"],"name":row["system_name"]}) }});
-            (row["id"].as_i64().expect("socket id"), row)
-        })
-        .collect())
+         LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.slot_id=slot.id"
+        ),
+        [],
+    )?
+    .into_iter()
+    .map(|mut row| {
+        row["classification"] = serde_json::json!({"kind":row["kind"],"crafting_system":row["crafting_system"]});
+        (row["id"].as_i64().expect("socket id"), row)
+    })
+    .collect())
 }
 
 pub(crate) fn sockets_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, ApiError> {
@@ -204,7 +211,17 @@ fn json_object_from_row(row: &Row, column_names: &[String]) -> Value {
             Ok(ValueRef::Text(text)) => json_from_text(std::str::from_utf8(text).unwrap_or("")),
             Ok(ValueRef::Blob(_)) => Value::Null,
         };
-        object.insert(column_name.clone(), column_value);
+        if let Some((field, key)) = column_name.split_once('.') {
+            let nested = object.entry(field).or_insert_with(|| Value::Object(Map::new()));
+            nested[key] = column_value;
+        } else {
+            object.insert(column_name.clone(), column_value);
+        }
+    }
+    for field in object.values_mut() {
+        if field.as_object().is_some_and(|nested| nested.values().all(Value::is_null)) {
+            *field = Value::Null;
+        }
     }
     Value::Object(object)
 }
@@ -687,7 +704,7 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
                 tg.name AS tier_group, e.tier AS tier_rank,
                 s.name AS stat, s.category AS stat_category,
                 stat_type.name AS stat_bonus_type, ob.amount AS stat_value,
-                ob.amount_source, ob.scale, g.id AS group_id, g.name AS group_name, g.slug AS group_slug
+                ob.amount_source, ob.scale, {group}
            FROM {effect_line_tables}
            LEFT JOIN effect_tier_groups tg ON tg.id = e.tier_group_id
            LEFT JOIN (SELECT * FROM owner_bonuses filtered_bonus
@@ -700,6 +717,7 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
           WHERE {owner_condition}
           ORDER BY j.{owner_column}, j.sort_order, ob.effect_bonus_order, ob.group_member_order",
         effect_line_tables = effect_line_tables_sql(junction_table),
+        group = reference_columns(EntityKind::Effect, "g", "group"),
     );
     let rows = json_rows(db, &sql, selector_params)?;
     let owner_ids = rows.iter().filter_map(|row| row["owner_id"].as_i64()).collect::<std::collections::BTreeSet<_>>();
@@ -763,9 +781,7 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
                 "stat": row["stat"], "stat_category": row["stat_category"],
                 "bonus_type": row["stat_bonus_type"], "value": row["stat_value"],
                 "amount_source": row["amount_source"], "scale": row["scale"],
-                "group": if row["group_id"].is_null() { Value::Null } else {
-                    serde_json::json!({"id": row["group_id"], "name": row["group_name"], "slug": row["group_slug"]})
-                }
+                "group": row["group"]
             }));
         }
     }
