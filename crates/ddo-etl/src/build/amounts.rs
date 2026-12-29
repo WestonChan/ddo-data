@@ -83,14 +83,14 @@ impl super::TableWriter<'_> {
                 continue;
             }
             let default = defaults.next_if(|(_, (index, _))| *index == row);
-            let carries = |index: usize, amount: i64| {
+            let slot_matches = |index: usize, amount: i64| {
                 carried
                     .get(index)
                     .copied()
                     .flatten()
                     .is_some_and(|value| value == amount || Some(value) == values[index])
             };
-            if default.is_some_and(|(slot, (_, amount))| carries(slot, amount)) {
+            if default.is_some_and(|(slot, (_, amount))| slot_matches(slot, amount)) {
                 continue;
             }
             if let ResolvedBuff::Bonuses { stats, .. } = resolved {
@@ -99,8 +99,8 @@ impl super::TableWriter<'_> {
                     source_row == row
                         && match stat.amount_from {
                             AmountFrom::Constant(value) => value == amount,
-                            AmountFrom::ItemValue1 => carries(0, amount),
-                            AmountFrom::ItemValue2 => carries(1, amount),
+                            AmountFrom::ItemValue1 => slot_matches(0, amount),
+                            AmountFrom::ItemValue2 => slot_matches(1, amount),
                         }
                 });
                 if covered {
