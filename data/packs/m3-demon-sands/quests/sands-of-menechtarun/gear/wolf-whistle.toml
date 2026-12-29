@@ -48,7 +48,7 @@ targets = ["Charm Canine"]
 slot = "yellow"
 
 [[source]]
-chest = "den mother fheena's chest"
+chest = "windlasher area: den mother fheena's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

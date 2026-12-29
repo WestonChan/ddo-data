@@ -49,7 +49,7 @@ value = 4
 slot = "blue"
 
 [[source]]
-chest = "wokran-kull's chest"
+chest = "drow area: wokran-kull's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

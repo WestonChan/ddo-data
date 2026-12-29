@@ -24,7 +24,7 @@ name = "Keen"
 slot = "red"
 
 [[source]]
-chest = "champion guptrak chest"
+chest = "champion guptrak's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Tear of Dhakaan"

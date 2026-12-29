@@ -8,6 +8,12 @@ material = "Gem"
 minimum_level = 19
 slot = "Runearm"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/The_Master_Artificer"
+read = "2026-12-28"
+note = "The hammer drops from the right side end chest."
+
 [[effect]]
 name = "Maximum Charge Tier V"
 
@@ -51,7 +57,7 @@ slot = "crafting: alchemical crafting tier 2"
 set = "Toven's Hammer"
 
 [[source]]
-chest = "rightside end chest"
+chest = "right side end chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Master Artificer"

@@ -34,7 +34,7 @@ value = 5
 slot = "green"
 
 [[source]]
-chest = "the thirsty one and palumak the scourer chests"
+chest = "undead area: the thirsty one's or palumak the scourer's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

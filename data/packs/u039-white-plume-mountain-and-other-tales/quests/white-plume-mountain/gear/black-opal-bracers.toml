@@ -29,7 +29,7 @@ name = "Ethereal"
 slot = "yellow"
 
 [[source]]
-chest = "bluto chest"
+chest = "bluto's chest"
 kind = "quest"
 loot_type = "chest"
 name = "White Plume Mountain"

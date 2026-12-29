@@ -24,7 +24,7 @@ slot = "yellow"
 slot = "green"
 
 [[source]]
-chest = "risia room's chest"
+chest = "risia room chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Prison of the Planes"

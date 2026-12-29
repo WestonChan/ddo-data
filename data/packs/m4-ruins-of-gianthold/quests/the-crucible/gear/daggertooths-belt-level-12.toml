@@ -20,7 +20,7 @@ bonus_type = "Enhancement"
 value = 4
 
 [[source]]
-chest = "daggertooth chest"
+chest = "daggertooth's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Crucible"

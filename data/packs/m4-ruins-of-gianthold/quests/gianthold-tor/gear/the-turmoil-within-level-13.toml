@@ -53,7 +53,7 @@ slot = "crafting: cannith rune arm suffix"
 slot = "crafting: cannith rune arm extra"
 
 [[source]]
-chest = "black dragon chest"
+chest = "black dragon's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Gianthold Tor"

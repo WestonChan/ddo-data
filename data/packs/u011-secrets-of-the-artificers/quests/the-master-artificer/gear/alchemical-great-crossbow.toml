@@ -11,6 +11,12 @@ material = "Steel"
 minimum_level = 12
 slot = "Main Hand"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/The_Master_Artificer"
+read = "2026-12-28"
+note = "The weapon drops from either end chest."
+
 [[dr_bypass]]
 bypass = "Magic"
 
@@ -30,7 +36,7 @@ slot = "crafting: alchemical tier 2"
 slot = "crafting: alchemical tier 3"
 
 [[source]]
-chest = "either end-chest"
+chest = "either end chest"
 kind = "quest"
 loot_type = "raid"
 name = "The Master Artificer"

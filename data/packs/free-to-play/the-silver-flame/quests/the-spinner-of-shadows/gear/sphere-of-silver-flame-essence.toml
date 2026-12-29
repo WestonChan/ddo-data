@@ -9,6 +9,12 @@ item_type = "Dart"
 minimum_level = 1
 slot = "Main Hand"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Sphere_of_Silver_Flame_Essence"
+read = "2026-12-28"
+note = "The Silver Flame spirit gives the sphere in conversation. No chest is named."
+
 [[dr_bypass]]
 bypass = "Bludgeon"
 
@@ -19,7 +25,6 @@ bypass = "Good"
 name = "Holy"
 
 [[source]]
-chest = "the silver flame"
 kind = "quest"
 loot_type = "chest"
 name = "The Spinner of Shadows"

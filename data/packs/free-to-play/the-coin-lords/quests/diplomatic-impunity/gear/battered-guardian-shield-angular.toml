@@ -44,7 +44,7 @@ bonus_type = "Resistance"
 value = 2
 
 [[source]]
-chest = "kukennama /eliminate the clan chest"
+chest = "kukennama's/eliminate the clan chest"
 kind = "quest"
 loot_type = "chest"
 name = "Diplomatic Impunity"

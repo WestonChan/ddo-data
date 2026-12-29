@@ -7,6 +7,12 @@ material = "Gem"
 minimum_level = 21
 slot = "Trinket"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Serrated_Arrowhead"
+read = "2026-12-28"
+note = "The end chest and the Proud Kobold Chieftain's chest are both listed. The stray characters after Chieftain are an encoding error."
+
 [[effect]]
 name = "Crippling"
 

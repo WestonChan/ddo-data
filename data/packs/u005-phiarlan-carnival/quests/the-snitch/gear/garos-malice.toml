@@ -12,6 +12,12 @@ material = "Steel"
 minimum_level = 4
 slot = "Main Hand"
 
+[[citation]]
+field = "source"
+url = "https://ddowiki.com/page/Item:Garos%27_Malice"
+read = "2026-12-28"
+note = "Garos' chest in The Snitch. The verification note is not part of the chest name."
+
 [[dr_bypass]]
 bypass = "Magic"
 
@@ -36,7 +42,7 @@ value = 4
 slot = "red"
 
 [[source]]
-chest = "garos' chest needs verification"
+chest = "garos' chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Snitch"

@@ -25,7 +25,7 @@ name = "Dusk"
 bonus_type = "Enhancement"
 
 [[source]]
-chest = "mabar room chest"
+chest = "mabar room's chest"
 kind = "quest"
 loot_type = "chest"
 name = "The Prison of the Planes"

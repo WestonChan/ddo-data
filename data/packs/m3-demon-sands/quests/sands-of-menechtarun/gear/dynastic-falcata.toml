@@ -48,7 +48,7 @@ slot = "purple"
 slot = "red"
 
 [[source]]
-chest = "undead area - general tanankh's chest"
+chest = "undead area: general tanankh's chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

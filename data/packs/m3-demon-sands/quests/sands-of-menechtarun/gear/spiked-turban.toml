@@ -31,7 +31,7 @@ value = 15
 slot = "colorless"
 
 [[source]]
-chest = "mendexethazz's chest"
+chest = "drow area: mendexethazz' chest"
 kind = "quest"
 loot_type = "chest"
 name = "Sands of Menechtarun"

@@ -55,7 +55,7 @@ value = 84
 name = "DR 10/Slashing"
 
 [[source]]
-chest = "wood woad's chest"
+chest = "wood woads chest"
 kind = "quest"
 loot_type = "chest"
 name = "Overgrowth"
