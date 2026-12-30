@@ -1,3 +1,4 @@
+use crate::routes::v1::response_schemas::kinds::{KindRule, Target, KIND_RULES};
 use ddo_model::enums::EntityKind;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
@@ -10,6 +11,8 @@ struct Identity {
 
 pub struct EntityIdentities {
     by_slug: HashMap<String, Vec<Identity>>,
+    classifications: HashMap<(EntityKind, i64), String>,
+    by_name: HashMap<String, Vec<i64>>,
 }
 
 impl EntityIdentities {
@@ -23,7 +26,25 @@ impl EntityIdentities {
                 EntityKind::from_table_name(&table).ok_or_else(|| anyhow::anyhow!("unknown identity table {table}"))?;
             by_slug.entry(row.get(2)?).or_default().push(Identity { kind, id: row.get(1)?, name: row.get(3)? });
         }
-        Ok(Self { by_slug })
+        let mut classifications = HashMap::new();
+        let mut by_name = HashMap::<String, Vec<i64>>::new();
+        for (kind, sql) in [
+            (EntityKind::Effect,"SELECT id, CASE WHEN is_stat THEN 'stat' WHEN is_group THEN 'group' ELSE 'effect' END, name FROM effects"),
+            (EntityKind::AugmentSlotType,"SELECT slot_id, kind, NULL FROM slot_type_kinds"),
+            (EntityKind::CraftingStation,"SELECT id, kind, NULL FROM crafting_stations"),
+            (EntityKind::EnhancementTree,"SELECT id, kind, NULL FROM enhancement_trees"),
+        ] {
+            let mut query = db.prepare(sql)?;
+            let mut rows = query.query([])?;
+            while let Some(row) = rows.next()? {
+                let id = row.get(0)?;
+                classifications.insert((kind,id),row.get(1)?);
+                if let Some(name) = row.get::<_,Option<String>>(2)? {
+                    by_name.entry(name).or_default().push(id);
+                }
+            }
+        }
+        Ok(Self { by_slug, classifications, by_name })
     }
 
     pub fn check_response(
@@ -33,7 +54,13 @@ impl EntityIdentities {
         schemas: &Map<String, Value>,
         path: &str,
     ) -> Result<(), String> {
-        self.visit(response, schema, schemas, path, &mut |_, _, _| {})
+        let owner = if schema_name(schema).is_none() {
+            KIND_RULES.keys().find(|name| schemas.get(**name) == Some(schema)).copied()
+        } else {
+            None
+        };
+        self.visit(response, schema, schemas, owner.unwrap_or(path), &mut |_, _, _| {})
+            .map_err(|e| format!("{path}: {e}"))
     }
 
     fn visit(
@@ -91,12 +118,17 @@ impl EntityIdentities {
             }
         }
         if let Some(properties) = schema["properties"].as_object() {
+            if let Some(rule) = KIND_RULES.get(path) {
+                self.check_kind(row, path, rule, linked)?;
+            }
             for (key, field) in properties {
                 let child = &row[key];
                 if key == "id" || key.ends_with("_id") {
                     let partner = key.strip_suffix("id").unwrap().to_owned() + "slug";
                     let slug = row.get(&partner).ok_or_else(|| format!("{path}.{key}: missing {partner}"))?;
-                    if child.is_null() != slug.is_null() || (!slug.is_null() && slug.as_str().is_none_or(str::is_empty))
+                    if !row.as_object().unwrap().contains_key(key)
+                        || child.is_null() != slug.is_null()
+                        || (!slug.is_null() && slug.as_str().is_none_or(str::is_empty))
                     {
                         return Err(format!("{path}.{key}: invalid {partner}"));
                     }
@@ -110,6 +142,75 @@ impl EntityIdentities {
             }
         }
         Ok(())
+    }
+
+    fn check_kind(
+        &self,
+        row: &Value,
+        path: &str,
+        rule: &KindRule,
+        linked: &mut impl FnMut(&str, EntityKind, &Value),
+    ) -> Result<(), String> {
+        let mismatch = || format!("{path}.{}: {} disagrees with its link", rule.tag, row[rule.tag]);
+        let tag = row.get(rule.tag).ok_or_else(mismatch)?;
+        let classification =
+            |entity: &Identity| self.classifications.get(&(entity.kind, entity.id)).is_some_and(|value| tag == value);
+        let valid = match &rule.target {
+            Target::Row(cases) => {
+                let (_, kind) = cases
+                    .iter()
+                    .find(|(key, _)| match key {
+                        Some(text) => tag == *text,
+                        None => tag.is_null(),
+                    })
+                    .ok_or_else(mismatch)?;
+                if let Some(kind) = kind {
+                    if row.get("name").is_some() {
+                        self.identity(row, path, Some(&[*kind]))?;
+                    } else {
+                        let slug = row["slug"].as_str().ok_or_else(mismatch)?;
+                        if !self
+                            .by_slug
+                            .get(slug)
+                            .is_some_and(|entities| entities.iter().any(|entity| entity.kind == *kind))
+                        {
+                            return Err(mismatch());
+                        }
+                    }
+                    linked(path, *kind, row);
+                    true
+                } else {
+                    row["slug"].is_null() && row["id"].is_null()
+                }
+            }
+            Target::Fields(fields, cases) => {
+                let mut present = fields.iter().filter_map(|key| row.get(*key).filter(|link| !link.is_null()));
+                let reference = present.next();
+                present.next().is_none()
+                    && cases.iter().any(|(key, kind)| {
+                        tag == *key
+                            && match (kind, reference) {
+                                (Some(kind), Some(link)) => self.identity(link, path, Some(&[*kind])).is_ok(),
+                                (None, None) => true,
+                                _ => false,
+                            }
+                    })
+            }
+            Target::Classified(kind) => classification(self.identity(row, path, Some(&[*kind]))?),
+            Target::Named(field, kind) => {
+                let name = row[field].as_str().ok_or_else(mismatch)?;
+                self.by_name
+                    .get(name)
+                    .into_iter()
+                    .flatten()
+                    .any(|id| self.classifications.get(&(*kind, *id)).is_some_and(|value| tag == value))
+            }
+        };
+        if valid {
+            Ok(())
+        } else {
+            Err(mismatch())
+        }
     }
 
     fn identity(&self, row: &Value, path: &str, kinds: Option<&[EntityKind]>) -> Result<&Identity, String> {
@@ -209,6 +310,18 @@ fn check(spec: &serde_json::Value) -> Result<(), String> {
     let schemas = &spec["components"]["schemas"];
     let mut fields = BTreeSet::new();
     walk_document(spec, |schema, owner, root| {
+        let rule = KIND_RULES.get(owner);
+        if schema["x-entity-kinds"].as_array().is_some_and(|kinds| kinds.len() > 1) {
+            let declared = owner.rsplit_once('.').is_some_and(|(name,key)| {
+                matches!(KIND_RULES.get(name).map(|rule|&rule.target), Some(Target::Fields(fields,_)) if fields.contains(&key))
+            });
+            if !declared {
+                fields.insert(format!("{owner} missing discriminator"));
+            }
+        }
+        if schema["properties"].get("slug").is_some() && schema["properties"].get("kind").is_some() && rule.is_none() {
+            fields.insert(format!("{owner} missing kind rule"));
+        }
         if root && contains(schema, schemas, is_text) {
             fields.insert(owner.to_owned());
         }
@@ -375,6 +488,15 @@ mod tests {
     }
 
     #[test]
+    fn a_new_polymorphic_reference_needs_a_discriminator() {
+        let mut spec = document();
+        let schemas = &mut spec["components"]["schemas"];
+        schemas["QuestsDetailResponse"]["properties"]["pack"] =
+            schemas["FeatsDetailResponse"]["properties"]["source"].clone();
+        assert!(check(&spec).unwrap_err().contains("QuestsDetailResponse.pack"));
+    }
+
+    #[test]
     fn a_stale_text_declaration_fails() {
         let mut spec = document();
         spec["components"]["schemas"]["CraftingStationResponse"]["properties"]
@@ -391,6 +513,7 @@ mod tests {
         use crate::request_paths::json_response;
         use ddo_model::enums::EntityKind;
         let path = crate::test_support::fixture_db_path_with_data_edits("reference-coverage", |root| {
+            crate::test_support::add_spell_clickie(root);
             let class = "characters/classes/cleric.toml";
             let cleric = std::fs::read_to_string(
                 std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data").join(class),
@@ -454,11 +577,18 @@ mod tests {
                 }
             }
         }
-        for query in ["view=full&limit=50", "set=Cooking%20By%20the%20Book"] {
+        for query in
+            ["view=full&limit=50", "set=Cooking%20By%20the%20Book", "set=Perfect%20Silence&include_color_augments=true"]
+        {
             let page = json_response(&router, &format!("/v1/items?{query}")).await.unwrap();
             identities.visit(&page, schema("/v1/items"), schemas, "/v1/items", &mut collect).unwrap();
         }
         let mut declared = Vec::new();
+        for (&name, rule) in super::KIND_RULES.iter() {
+            if let super::Target::Row(cases) = &rule.target {
+                declared.extend(cases.iter().filter_map(|(_, kind)| kind.map(|kind| (name.to_owned(), kind))));
+            }
+        }
         let mut inline = Vec::new();
         super::walk_document(&spec, |schema, path, _| {
             for kind in schema["x-entity-kinds"].as_array().into_iter().flatten() {
@@ -494,7 +624,9 @@ mod tests {
                 json_response(&router, &url).await.unwrap()
             };
             for key in ["id", "slug", "name"] {
-                assert_eq!(target[key], reference[key], "{path} {key}");
+                if let Some(value) = reference.get(key) {
+                    assert_eq!(&target[key], value, "{path} {key}");
+                }
             }
         }
     }

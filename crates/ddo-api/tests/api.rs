@@ -5125,12 +5125,7 @@ async fn legacy_reference_sorts_keep_their_order() {
 
 #[tokio::test]
 async fn item_clickies_identify_clickies_spells_and_unlinked_names() {
-    let state = fixture_state_with_data_edits("spell-clickie", |root| {
-        let path = input_file(root, "packs/unsourced/gear/epic-ring-of-master-artifice.toml");
-        let input = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(path, input.replace("name = \"Reconstruct\"", "name = \"Lionheart\"\nspell = \"Lionheart\""))
-            .unwrap();
-    });
+    let state = fixture_state_with_data_edits("spell-clickie", common::add_spell_clickie);
     for (item, name, kind, slug) in [
         ("acid-rune-arm", "Acid Shot", Some("clickie"), Some("acid-shot")),
         ("epic-ring-of-master-artifice", "Lionheart", Some("spell"), Some("lionheart")),
@@ -5147,6 +5142,72 @@ async fn item_clickies_identify_clickies_spells_and_unlinked_names() {
 
 fn fixture_identities() -> ddo_api::served_names::EntityIdentities {
     ddo_api::served_names::EntityIdentities::from_db(&rusqlite::Connection::open(fixture_db_path()).unwrap()).unwrap()
+}
+
+#[tokio::test]
+async fn printed_kinds_require_the_corresponding_identity() {
+    let identities = fixture_identities();
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let schemas = spec["components"]["schemas"].as_object().unwrap();
+    let mut accepted = Vec::new();
+    let mut reject = |name: &str, original: &Value, changes: Value| {
+        let validate = |row| identities.check_response(row, &schemas[name], schemas, name);
+        validate(original).unwrap();
+        let mut wrong = original.clone();
+        for (key, value) in changes.as_object().unwrap() {
+            wrong[key] = value.clone();
+        }
+        assert_ne!(&wrong, original);
+        if validate(&wrong).is_ok() {
+            accepted.push(format!("{name} {changes}"));
+        }
+    };
+    use serde_json::json;
+    let (_, _, feats) = get_list_rows("/v1/feats").await;
+    let class = feats.as_array().unwrap().iter().find(|feat| feat["source_kind"] == "class").unwrap();
+    let (_, _, detail) = get(&format!("/v1/feats/{}", class["slug"].as_str().unwrap())).await;
+    for (name, row) in [("FeatsPageResponseFeatsEntry", class), ("FeatsDetailResponse", &detail)] {
+        reject(name, row, json!({"source_kind":"race"}));
+        reject(name, row, json!({"source":null}));
+        reject(name, row, json!({"source_kind":"standard"}));
+    }
+    let (_, _, item) = get("/v1/items/acid-rune-arm").await;
+    let clickie = &item["clickies"][0];
+    reject("ItemsDetailResponseClickiesEntry", clickie, json!({"kind":"spell"}));
+    reject("ItemsDetailResponseClickiesEntry", clickie, json!({"id":null,"slug":null}));
+    reject("ItemsDetailResponseClickiesEntry", clickie, json!({"kind":null}));
+    let (_, _, ring) = get("/v1/items/acrobats-ring").await;
+    let source = &ring["sources"][0];
+    reject("LootSource", source, json!({"kind":"quest"}));
+    reject("LootSource", source, json!({"kind":"starter"}));
+    reject("LootSource", source, json!({"id":null,"slug":null}));
+    let (_, _, system) = get("/v1/crafting-systems/catalyst-crafting").await;
+    let cost = system["recipes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|r| r["cost"].as_array().unwrap())
+        .find(|c| c["kind"] == "item")
+        .unwrap();
+    reject("CostLine", cost, json!({"kind":"ingredient"}));
+    let (_, _, system) = get("/v1/crafting-systems/viktranium-experiment-crafting").await;
+    let unlock = system["unlocks"].as_array().unwrap().iter().find(|u| u["kind"] == "favor").unwrap();
+    reject("CraftingUnlockResponse", unlock, json!({"kind":"quest"}));
+    reject("CraftingUnlockResponse", unlock, json!({"patron":null}));
+    let (_, _, effect) = get("/v1/effects/doublestrike-and-doubleshot").await;
+    reject("EffectsDetailResponseBonusesEntry", &effect["bonuses"][0], json!({"target_kind":"group"}));
+    reject("EffectsDetailResponse", &effect, json!({"kind":"stat"}));
+    reject("CraftingStationResponse", &system["stations"][0], json!({"kind":"npc"}));
+    let (_, _, slots) = get_list_rows("/v1/augment-slot-types").await;
+    let slot = slots.as_array().unwrap().iter().find(|row| row["kind"] == "crafting_slot").unwrap();
+    reject("AugmentSlotTypesPageResponseAugmentSlotTypesEntry", slot, json!({"kind":"random_effect"}));
+    let (_, _, trees) = get_list_rows("/v1/enhancement-trees").await;
+    let tree = trees.as_array().unwrap().iter().find(|row| row["kind"] == "class").unwrap();
+    reject("EnhancementTreesPageResponseEnhancementTreesEntry", tree, json!({"kind":"racial"}));
+    let (_, _, choices) = get_list_rows("/v1/items?set=Perfect%20Silence&include_color_augments=true").await;
+    let choice = choices.as_array().unwrap().iter().find_map(|row| row["matched"]["augment_sockets"].get(0)).unwrap();
+    reject("MatchedSlotChoice", &choice["first"], json!({"kind":"option"}));
+    assert!(accepted.is_empty(), "accepted {accepted:?}");
 }
 
 #[tokio::test]

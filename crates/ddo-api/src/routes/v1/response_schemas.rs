@@ -1,5 +1,7 @@
 #![allow(dead_code)]
 
+pub(crate) mod kinds;
+
 use ddo_model::enums::EntityKind;
 use utoipa::openapi::schema::{AllOfBuilder, AnyOfBuilder, Schema};
 use utoipa::openapi::RefOr;
@@ -124,7 +126,7 @@ fn optional_class() -> RefOr<Schema> {
 }
 
 fn optional_feat_source() -> RefOr<Schema> {
-    optional_reference(&[EntityKind::Class, EntityKind::Race])
+    optional_reference(&kinds::FEAT_SOURCES.iter().filter_map(|(_, kind)| *kind).collect::<Vec<_>>())
 }
 
 fn optional_set() -> RefOr<Schema> {
