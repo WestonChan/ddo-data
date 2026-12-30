@@ -123,19 +123,15 @@ impl Row {
                 }
                 format!("definition {kind:?} {occurrence}")
             }
-            AmountOwner::Entity { position, name } => match pairs.get(position) {
+            AmountOwner::Entity { position, name, occurrence } => match pairs.get(position) {
                 Some(OwnerOutcome::Written(key))
                     if outcome != Outcome::Unmapped(crate::AmountRefusal::MissingOwner) =>
                 {
                     key.label()
                 }
                 _ => {
-                    let index = match position {
-                        XmlOwner::Item(_, n) | XmlOwner::Feat(_, n) | XmlOwner::Augment(_, n) => n.to_string(),
-                        XmlOwner::Tier(_, n, t) => format!("{n}.{t}"),
-                        XmlOwner::Option(_, n, s, o) => format!("{n}.{s}.{o}"),
-                    };
-                    format!("source {} {index} {name}", row.path.strip_prefix(root)?.display())
+                    let choice = if matches!(position, XmlOwner::Option(..)) { "choice " } else { "" };
+                    format!("source {} {choice}{occurrence} {name}", row.path.strip_prefix(root)?.display())
                 }
             },
         };

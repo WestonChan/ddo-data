@@ -303,7 +303,7 @@ impl Comparison<'_> {
             }
             AmountField::Effect { effect, kind, value_slot, .. } => {
                 let mut effect = effect.as_ref().clone();
-                if let AmountOwner::Entity { position: XmlOwner::Option(..), name } = &row.owner {
+                if let AmountOwner::Entity { position: XmlOwner::Option(..), name, .. } = &row.owner {
                     normalize_option_targets(name, std::slice::from_mut(&mut effect));
                 }
                 let effects = &self.vocabulary.effect_resolver;

@@ -25,6 +25,7 @@ pub enum AmountOwner {
     Entity {
         position: XmlOwner,
         name: String,
+        occurrence: usize,
     },
     Definition {
         kind: String,

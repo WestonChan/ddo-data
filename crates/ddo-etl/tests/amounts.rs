@@ -477,7 +477,7 @@ impl GrantCheck<'_> {
             }
             AmountField::Effect { kind, effect, value_slot, .. } => {
                 let mut effect = effect.as_ref().clone();
-                if let AmountOwner::Entity { position: XmlOwner::Option(..), name } = &row.owner {
+                if let AmountOwner::Entity { position: XmlOwner::Option(..), name, .. } = &row.owner {
                     normalize_option_targets(name, std::slice::from_mut(&mut effect));
                 }
                 let Ok(typed) = self.effects.parse_bonus_type(effect.bonus.as_deref().unwrap_or("")) else {
@@ -562,7 +562,7 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
                 }
             };
             let corrected = match (&row.owner, &row.field) {
-                (AmountOwner::Entity { position: XmlOwner::Augment(..), name }, AmountField::Effect { kind, effect, .. })
+                (AmountOwner::Entity { position: XmlOwner::Augment(..), name, .. }, AmountField::Effect { kind, effect, .. })
                     if kind == "PRR" && effect.bonus.as_deref() == Some("Equipment") => db.query_row(
                     "SELECT EXISTS(SELECT 1 FROM corrections WHERE kind='augment_bonus' AND name=?1 AND qualifier='Physical Resistance Rating / Equipment' AND field='value' AND from_value=?2)",
                     [name, &row.amount], |r| r.get::<_,bool>(0)).unwrap(),

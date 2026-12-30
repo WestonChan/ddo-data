@@ -13,7 +13,7 @@ use crate::xml::{
 };
 use anyhow::Result;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 pub fn listed(root: &Path) -> Result<Vec<ListedAmount>> {
@@ -54,7 +54,7 @@ pub fn listed(root: &Path) -> Result<Vec<ListedAmount>> {
             weapon_class: _,
         } in augments
         {
-            let owner = AmountOwner::Entity { position: XmlOwner::Augment(path.clone(), file_index), name };
+            let owner = list.entity(&path, XmlOwner::Augment(path.clone(), file_index), name);
             list.add_effects(&path, &owner, &effects, None);
         }
     }
@@ -64,10 +64,11 @@ pub fn listed(root: &Path) -> Result<Vec<ListedAmount>> {
     {
         for set in set_bonuses::parse_set_bonus_file(&path)?.set_bonuses {
             for SetBonusTier { set_index, tier_index, equipped_count, description: _, effects } in set.tiers {
-                let owner = AmountOwner::Entity {
-                    position: XmlOwner::Tier(path.clone(), set_index, tier_index),
-                    name: format!("{} ({equipped_count})", set.name),
-                };
+                let owner = list.entity(
+                    &path,
+                    XmlOwner::Tier(path.clone(), set_index, tier_index),
+                    format!("{} ({equipped_count})", set.name),
+                );
                 list.add_effects(&path, &owner, &effects, None);
             }
         }
@@ -84,6 +85,7 @@ pub fn listed(root: &Path) -> Result<Vec<ListedAmount>> {
 #[derive(Default)]
 struct AmountList {
     rows: Vec<ListedAmount>,
+    occurrences: BTreeMap<(PathBuf, &'static str, String), usize>,
     uses: BTreeMap<String, Vec<BuffUse>>,
 }
 
@@ -92,6 +94,12 @@ fn nonzero(text: &str) -> bool {
 }
 
 impl AmountList {
+    fn entity(&mut self, path: &Path, position: XmlOwner, name: String) -> AmountOwner {
+        let occurrence = self.occurrences.entry((path.into(), position.kind().as_str(), name.clone())).or_default();
+        *occurrence += 1;
+        AmountOwner::Entity { position, name, occurrence: *occurrence }
+    }
+
     fn add_feats(&mut self, path: &Path, feats: &[Feat]) {
         for (
             index,
@@ -114,7 +122,7 @@ impl AmountList {
             },
         ) in feats::in_file_order(feats)
         {
-            let owner = AmountOwner::Entity { position: XmlOwner::Feat(path.into(), index), name: name.clone() };
+            let owner = self.entity(path, XmlOwner::Feat(path.into(), index), name.clone());
             self.add_effects(path, &owner, effects, None);
         }
     }
@@ -156,7 +164,7 @@ impl AmountList {
             is_greensteel: _,
         } = item;
         let position = XmlOwner::Item(path.into(), file_index);
-        let owner = AmountOwner::Entity { position: position.clone(), name };
+        let owner = self.entity(path, position.clone(), name);
         self.add_effects(path, &owner, &effects, None);
         for buff in buffs {
             let buff = Arc::new(buff);
@@ -198,10 +206,8 @@ impl AmountList {
                 },
             ) in slot.options.into_iter().enumerate()
             {
-                let owner = AmountOwner::Entity {
-                    position: XmlOwner::Option(path.into(), file_index, slot_index, option_index),
-                    name,
-                };
+                let owner =
+                    self.entity(path, XmlOwner::Option(path.into(), file_index, slot_index, option_index), name);
                 self.add_effects(path, &owner, &effects, None);
             }
         }

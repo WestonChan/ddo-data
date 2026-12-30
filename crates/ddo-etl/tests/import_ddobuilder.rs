@@ -6576,6 +6576,23 @@ fn import_accounts_for_every_amount_before_exiting() {
     assert!(!warning.contains("UNMAPPED AMOUNT"));
     assert_eq!(known.bytes(), world.bytes());
     assert_eq!(std::fs::read_to_string(&known.options.known_amounts).unwrap(), record);
+    let mut shifted = amount_world();
+    shifted.options.known_amounts = known.options.known_amounts.clone();
+    for root in [&shifted.options.previous_dir, &shifted.options.source_dir] {
+        let path = root.join("SetBonuses.xml");
+        let xml = std::fs::read_to_string(&path)
+            .unwrap()
+            .replace("<SetBonuses>", "<SetBonuses><SetBonus><Type>Earlier</Type></SetBonus>");
+        std::fs::write(path, xml).unwrap();
+    }
+    replace_in_new_file(
+        &shifted,
+        "Items/Amounts.item",
+        "<Items>",
+        "<Items><Item><Name>Earlier</Name><EquipmentSlot><CosmeticHelm/></EquipmentSlot></Item>",
+    );
+    let shifted_report = run(&shifted, 0);
+    assert!(!shifted_report.contains("UNMAPPED AMOUNT") && !shifted_report.contains("KNOWN AMOUNT SETTLED"));
     let mut changed = amount_world();
     changed.options.known_amounts = known.options.known_amounts.clone();
     let path = changed.options.source_dir.join("Items/Amounts.item");

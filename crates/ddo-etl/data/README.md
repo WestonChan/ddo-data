@@ -20,7 +20,7 @@ rows = [
 
 Use a repository issue reference with a positive issue number. Sort the printed rows within each task and record each row only once across all tasks. Identical copies on the same owner share a `count`. An extra copy needs review. Keep all the printed fields, including damage, requirements and the exact amount text.
 
-Items, feats and augments use slugs. Tiers add the equipped count to the set slug. Choices use the option set slug, name and occurrence among namesakes. A definition belongs to its type and occurrence even when more items start using it. A source position identifies an owner absent from our data.
+Items, feats and augments use slugs. Tiers add the equipped count to the set slug. Choices use the option set slug, name and occurrence among namesakes. A definition belongs to its type and occurrence even when more items start using it. For an owner absent from our data, the report gives the source file, name and occurrence among owners of that kind and name in the file.
 
 CI checks the record and the owners in our data. Only an import with his XML can detect stale entries. Resolve or remove them as described in [Read the report](../../../docs/update-from-maetrim.md#4-read-the-report).
 
