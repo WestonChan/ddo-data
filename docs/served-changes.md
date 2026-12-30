@@ -75,6 +75,13 @@ An equipment `slot` stays text. Match evidence keeps `set_slug` with its tier an
 
 For example, at `/v1/items?slug=a-garbage-can-lid&q=sharn`, `matched.search.fields` now cites the item's `/packs/0/name` first, where it cited `/quests/0/pack`. Read `/packs/N/name` for an item pack and `/quests/N/pack/name` for a quest's pack. Other paths into references also end in `/name`, including `/sources/N/recipes/N/system/name` and `/crafting_slots/N/slot_type/name`.
 
+In `/v1/openapi.json`, `x-entity-kinds` lists the kinds of things a reference or a row's `slug` can point to.
+
+For six filters, `x-vocabulary.value_key`, `x-filter-menu.name_key` and `x-filter-menu.value_key` changed from `label` to `name`. The accepted values stay the same.
+
+- `socket` on `/v1/items`
+- `slot` on `/v1/augments`, `/v1/crafting-systems/{slug}/augments`, `/v1/crafting-systems/{slug}/options`, `/v1/random-effects` and `/v1/socket-option-sets`
+
 You can now use `/v1/augment-slot-types?sort=crafting_system` and `/v1/filigrees?sort=set`. The existing sort keys still work. On items, `sort=pack` uses the first pack and `sort=set` the main set, with missing values last.
 
 The database schema version stays at 55. The OpenAPI response shapes changed, so the browser copy's `answer_shapes` fingerprint changes too.
