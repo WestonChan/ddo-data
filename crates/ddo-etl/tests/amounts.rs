@@ -295,7 +295,7 @@ fn only_a_replacement_that_changed_the_effect_settles_its_number() {
             }
             fixture::append_to_file(
                 path,
-                &format!(
+                format!(
                     r#"
 [[ddobuilder_correction]]
 kind = "item_effect"
