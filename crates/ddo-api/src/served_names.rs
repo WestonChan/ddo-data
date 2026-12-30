@@ -51,7 +51,7 @@ impl EntityIdentities {
             if name == "EffectAlias" {
                 return Ok(());
             }
-            return self.visit(row, &schemas[name], schemas, path, linked);
+            return self.visit(row, &schemas[name], schemas, name, linked).map_err(|error| format!("{path}: {error}"));
         }
         if let Some(variants) = schema["anyOf"].as_array().or_else(|| schema["oneOf"].as_array()) {
             let mut choices = variants.iter().filter(|choice| choice["type"] != "null");
@@ -68,7 +68,8 @@ impl EntityIdentities {
         }
         if let Some(rows) = row.as_array() {
             for (index, entry) in rows.iter().enumerate() {
-                self.visit(entry, &schema["items"], schemas, &format!("{path}[{index}]"), linked)?;
+                self.visit(entry, &schema["items"], schemas, path, linked)
+                    .map_err(|error| format!("[{index}] {error}"))?;
             }
             return Ok(());
         }
@@ -85,7 +86,7 @@ impl EntityIdentities {
         if let Some(additional) = schema.get("additionalProperties").filter(|child| child.is_object()) {
             for (key, child) in row.as_object().into_iter().flatten() {
                 if schema["properties"].get(key).is_none() {
-                    self.visit(child, additional, schemas, &format!("{path}.{key}"), linked)?;
+                    self.visit(child, additional, schemas, path, linked).map_err(|error| format!("{key}: {error}"))?;
                 }
             }
         }
@@ -130,43 +131,44 @@ impl EntityIdentities {
 mod declarations;
 
 #[cfg(test)]
-fn check(spec: &serde_json::Value) -> Result<(), String> {
-    use declarations::{FORMATS, MATCH_KEYS, PENDING, PLAIN, TEXT_ONLY};
-    use serde_json::Value;
-    use std::collections::BTreeSet;
-
-    fn collect(schema: &Value, owner: &str, schemas: &Value, fields: &mut BTreeSet<String>) {
-        if let Some(properties) = schema["properties"].as_object() {
-            for (field, child) in properties {
-                let path = format!("{owner}.{field}");
-                if FORMATS.iter().any(|(_, names)| names.contains(&field.as_str()))
-                    && contains(child, schemas, |value| value.get("x-entity-kinds").is_some())
-                {
-                    fields.insert(format!("{path} is also a reference"));
-                }
-                let identity = matches!(field.as_str(), "name" | "slug")
-                    && properties.contains_key("name")
-                    && properties.contains_key("slug");
-                if field.ends_with("_id")
-                    || field.ends_with("_slug")
-                    || (!identity && contains(child, schemas, is_text))
-                {
-                    fields.insert(path.clone());
-                }
-                collect(child, &path, schemas, fields);
-            }
+fn walk_document(spec: &Value, mut visit: impl FnMut(&Value, &str, bool)) {
+    fn walk(schema: &Value, path: &str, root: bool, visit: &mut impl FnMut(&Value, &str, bool)) {
+        visit(schema, path, root);
+        for (key, field) in schema["properties"].as_object().into_iter().flatten() {
+            walk(field, &format!("{path}.{key}"), false, visit);
         }
         for key in ["items", "additionalProperties"] {
             if let Some(child) = schema.get(key) {
-                collect(child, owner, schemas, fields);
+                walk(child, path, false, visit);
             }
         }
         for union in ["oneOf", "anyOf", "allOf"] {
             for part in schema[union].as_array().into_iter().flatten() {
-                collect(part, owner, schemas, fields);
+                walk(part, path, false, visit);
             }
         }
     }
+    for (name, schema) in spec["components"]["schemas"].as_object().unwrap() {
+        walk(schema, name, false, &mut visit);
+    }
+    for (path, route) in spec["paths"].as_object().unwrap() {
+        for operation in route.as_object().unwrap().values() {
+            for (status, response) in operation["responses"].as_object().into_iter().flatten() {
+                for (media, body) in response["content"].as_object().into_iter().flatten() {
+                    if media == "application/json" || body.get("schema").is_some() {
+                        walk(&body["schema"], &format!("{path}.{status}"), true, &mut visit);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+fn check(spec: &serde_json::Value) -> Result<(), String> {
+    use declarations::{FORMATS, MATCH_KEYS, PENDING, PLAIN, TEXT_ONLY};
+    use serde_json::Value;
+    use std::collections::BTreeSet;
 
     fn contains(schema: &Value, schemas: &Value, matches: fn(&Value) -> bool) -> bool {
         if matches(schema) {
@@ -206,25 +208,30 @@ fn check(spec: &serde_json::Value) -> Result<(), String> {
 
     let schemas = &spec["components"]["schemas"];
     let mut fields = BTreeSet::new();
-    for (name, schema) in schemas.as_object().unwrap() {
-        collect(schema, name, schemas, &mut fields);
-    }
-    for (path, route) in spec["paths"].as_object().unwrap() {
-        for operation in route.as_object().unwrap().values() {
-            for (status, response) in operation["responses"].as_object().into_iter().flatten() {
-                for (media, body) in response["content"].as_object().into_iter().flatten() {
-                    if media != "application/json" && body.get("schema").is_none() {
-                        continue;
-                    }
-                    let root = format!("{path}.{status}");
-                    if contains(&body["schema"], schemas, is_text) {
-                        fields.insert(root.clone());
-                    }
-                    collect(&body["schema"], &root, schemas, &mut fields);
+    walk_document(spec, |schema, owner, root| {
+        if root && contains(schema, schemas, is_text) {
+            fields.insert(owner.to_owned());
+        }
+        if let Some(properties) = schema["properties"].as_object() {
+            for (field, child) in properties {
+                let path = format!("{owner}.{field}");
+                if FORMATS.iter().any(|(_, names)| names.contains(&field.as_str()))
+                    && contains(child, schemas, |value| value.get("x-entity-kinds").is_some())
+                {
+                    fields.insert(format!("{path} is also a reference"));
+                }
+                let identity = matches!(field.as_str(), "name" | "slug")
+                    && properties.contains_key("name")
+                    && properties.contains_key("slug");
+                if field.ends_with("_id")
+                    || field.ends_with("_slug")
+                    || (!identity && contains(child, schemas, is_text))
+                {
+                    fields.insert(path.clone());
                 }
             }
         }
-    }
+    });
     let mut errors = Vec::new();
     assert_eq!(TEXT_ONLY.len(), 37);
     assert_eq!(MATCH_KEYS.len(), 4);
@@ -383,17 +390,24 @@ mod tests {
     async fn every_served_reference_opens_its_entity() {
         use crate::request_paths::json_response;
         use ddo_model::enums::EntityKind;
-        let fixture = crate::query_plans::ServedFixture::build();
-        let router = fixture.router();
-        let identities = super::EntityIdentities::from_db(&fixture.db).unwrap();
+        let path = crate::test_support::fixture_db_path_with_data_edits("reference-coverage", |root| {
+            let class = "characters/classes/cleric.toml";
+            let cleric = std::fs::read_to_string(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data").join(class),
+            )
+            .unwrap();
+            std::fs::write(root.join(class), cleric.split_once("\n[[").unwrap().0).unwrap();
+        });
+        let db = rusqlite::Connection::open(&path).unwrap();
+        let router = crate::app(crate::AppState::open(&path).unwrap());
+        let identities = super::EntityIdentities::from_db(&db).unwrap();
         let spec = document();
         let paths = &spec["paths"];
         let schemas = spec["components"]["schemas"].as_object().unwrap();
         let schema = |path: &str| &paths[path]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
         let mut samples = std::collections::HashMap::new();
         let mut collect = |path: &str, kind: EntityKind, row: &Value| {
-            let field: String = path.chars().filter(|c| !c.is_ascii_digit()).collect();
-            samples.entry((field, kind)).or_insert_with(|| row.clone());
+            samples.entry((path.to_owned(), kind)).or_insert_with(|| row.clone());
         };
         let mut no_route = Vec::new();
         let mut lists = std::collections::HashMap::new();
@@ -440,9 +454,35 @@ mod tests {
                 }
             }
         }
-        let full = json_response(&router, "/v1/items?view=full&limit=50").await.unwrap();
-        identities.visit(&full, schema("/v1/items"), schemas, "/v1/items", &mut collect).unwrap();
-        assert!(!samples.is_empty());
+        for query in ["view=full&limit=50", "set=Cooking%20By%20the%20Book"] {
+            let page = json_response(&router, &format!("/v1/items?{query}")).await.unwrap();
+            identities.visit(&page, schema("/v1/items"), schemas, "/v1/items", &mut collect).unwrap();
+        }
+        let mut declared = Vec::new();
+        let mut inline = Vec::new();
+        super::walk_document(&spec, |schema, path, _| {
+            for kind in schema["x-entity-kinds"].as_array().into_iter().flatten() {
+                declared.push((path.to_owned(), serde_json::from_value::<EntityKind>(kind.clone()).unwrap()));
+            }
+            if schema.get("properties").is_some() && path.contains('.') {
+                for (name, component) in schemas {
+                    if schema == component {
+                        inline.push((format!("{path}."), name));
+                    }
+                }
+            }
+        });
+        for (prefix, name) in inline {
+            for (path, kind) in &declared {
+                if let Some(field) = path.strip_prefix(&prefix) {
+                    if let Some(reference) = samples.get(&(path.clone(), *kind)).cloned() {
+                        samples.entry((format!("{name}.{field}"), *kind)).or_insert(reference);
+                    }
+                }
+            }
+        }
+        let missing = declared.iter().filter(|pair| !samples.contains_key(pair)).collect::<Vec<_>>();
+        assert!(missing.is_empty(), "unopened references: {missing:?}");
         for ((path, kind), reference) in samples {
             if no_route.contains(&kind.as_str()) {
                 continue;
