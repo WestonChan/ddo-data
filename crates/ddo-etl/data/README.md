@@ -6,6 +6,24 @@ The vocabularies the ETL maps Maetrim's DDOBuilderV2 files through. Each is embe
 - `legacy_drop_sources.toml`: the names in his drop text of quests that no longer exist, so the items only they dropped are flagged legacy (below).
 - `xml_identity.toml`: the rows a build of his files cannot slug or annotate from the row alone: rows that share a name and take a variant, and rows that carry removed entries or citations (below).
 
+## `known_amounts.toml`
+
+The importer reads this record at run time. Each unresolved amount assigned to a task has one inline table, copied from the `UNMAPPED AMOUNT` report line between the category and the dash. An empty record is `task = []`. Replace it with a task table when adding the first entry. For example, a fixture import produces this record.
+
+```toml
+[[task]]
+issue = "WestonChan/ddo-data#227"
+rows = [
+    { amount = "0.5", bonus = "Base", display_name = "Base Off hand Weapon Multiplier", effect = "DamageAbilityMultiplierOffhand", owner = "feat attack", type = "Simple" },
+]
+```
+
+Use a repository issue reference with a positive issue number. Sort the printed rows within each task and record each row only once across all tasks. Identical copies on the same owner share a `count`. An extra copy needs review. Keep all the printed fields, including damage, requirements and the exact amount text.
+
+Items, feats and augments use slugs. Tiers add the equipped count to the set slug. Choices use the option set slug, name and occurrence among namesakes. A definition belongs to its type and occurrence even when more items start using it. A source position identifies an owner absent from our data.
+
+CI checks the record and the owners in our data. Only an import with his XML can detect stale entries. Resolve or remove them as described in [Read the report](../../../docs/update-from-maetrim.md#4-read-the-report).
+
 ## `effect_map.toml`
 
 `damage_as_target` names stat-bonus Effect types whose `<Damage>` also supplies a stat target. EnergyResistance and SpellLore use it for the two Thunderforged augments. Other types keep their damage semantics. An unresolvable Damage target preserves the original targets and appears as `UNMAPPED DAMAGE TARGET` in the import report; the loader rejects declarations for types without a stat mapping.
