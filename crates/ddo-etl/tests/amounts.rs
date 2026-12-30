@@ -1105,6 +1105,38 @@ fn correction_world() -> tempfile::TempDir {
     source
 }
 
+#[test]
+fn an_untyped_bonus_is_typed_before_its_number_changes() {
+    use fixture::new_qualified_correction as at;
+    let source = correction_world();
+    let root = source.path();
+    std::fs::create_dir(root.join("Augments")).unwrap();
+    std::fs::write(root.join("Augments/Guard.Augments.xml"),
+     "<Augments><Augment><Name>Guard</Name><Description>PRR</Description><MinLevel>1</MinLevel><Type>Blue</Type>
+     <Effect><Type>PRR</Type><Bonus>Not Set</Bonus><AType>Simple</AType><Amount>19</Amount></Effect></Augment></Augments>").unwrap();
+    let changes = at(
+        "augment_bonus",
+        "Guard",
+        "stat='Physical Resistance Rating'\nbonus_type='null'",
+        "bonus_type",
+        "'null'",
+        "'Quality'",
+    ) + &at(
+        "augment_bonus",
+        "Guard",
+        "stat='Physical Resistance Rating'\nbonus_type='Quality'",
+        "value",
+        "19",
+        "7",
+    );
+    let corrections = fixture::corrections_from(&[("guard.toml", &changes)]).unwrap();
+    let (db, pairs) = build(root, &corrections);
+    let rows = amounts::listed(root).unwrap();
+    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Corrected]);
+    db.execute("DELETE FROM corrections WHERE field='bonus_type'", []).unwrap();
+    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherNumber)]);
+}
+
 fn assert_replay_coverage(cases: &Corrections) {
     use ddo_model::enums::CorrectionKind::*;
     for kind in [Item, ItemEffect, Effect, ItemBonus, SetTierBonus, FeatBonus, AugmentBonus, SocketOptionBonus] {

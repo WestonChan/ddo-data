@@ -608,7 +608,8 @@ impl Witness {
 
     fn apply_bonus(&self, line: &mut Line, c: &Correction) -> Result<bool> {
         let (Some(target), Some(stat)) = (c.stat.as_deref(), line.stat) else { return Ok(false) };
-        if c.bonus_value.is_some_and(|n| n != line.amount) || c.bonus_type.as_deref() != line.bonus.map(BonusType::name)
+        if c.bonus_value.is_some_and(|n| n != line.amount)
+            || c.bonus_type.as_deref() != Some(line.bonus.map_or(crate::corrections::NULL_SPELLING, BonusType::name))
         {
             return Ok(false);
         }
