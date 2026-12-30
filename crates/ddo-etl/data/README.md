@@ -18,7 +18,9 @@ rows = [
 ]
 ```
 
-Use a repository issue reference with a positive issue number. Sort the printed rows within each task and record each row only once across all tasks. Identical copies on the same owner share a `count`. An extra copy needs review. Keep all the printed fields, including damage, requirements and the exact amount text.
+Use a repository issue reference with a positive issue number. Sort the printed rows within each task and record each row only once across all tasks. Identical copies on the same owner share a `count`. An extra copy needs review. Keep all the printed fields, including damage, the exact amount text and the XML contents of requirements and stances. A changed condition needs review even when its number stays the same.
+
+The import checks the original amount against the rebuilt database first. Corrections can explain a difference only on a line the writer produces. Each correction must address that line as the preceding changes left it and match the value it replaces. The rebuilt database must grant the corrected amount or hold the replacement effect on the owner, unless the matching line was removed.
 
 Items, feats and augments use slugs. Tiers add the equipped count to the set slug. Choices use the option set slug, name and occurrence among namesakes. A definition belongs to its type and occurrence even when more items start using it. For an owner absent from our data, the report gives the source file, name and occurrence among owners of that kind and name in the file.
 

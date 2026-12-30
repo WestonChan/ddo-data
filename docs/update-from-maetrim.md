@@ -63,6 +63,7 @@ An empty stat means nothing to import. A non-empty one names the files whose ent
 ## 3. Run the import
 
 ```bash
+set -o pipefail
 cargo run --release -p ddo-etl -- import-ddobuilder \
   --previous ~/.cache/ddo-data/upstream-${PREVIOUS:0:8}/Output/DataFiles --previous-sha "$PREVIOUS" \
   --source   ~/.cache/ddo-data/upstream-${NEW:0:8}/Output/DataFiles      --sha "$NEW" \
@@ -117,7 +118,11 @@ The report is complete on its own: a header with both shas, a counts table (one 
 
 ### Settle an amount
 
-Check the line on the identified owner against the game. Map the effect, or add a cited line to our data granting the same stat, bonus type where specified, and number. The comparison includes defaults and constants. When the game differs from his files, give the correction his value as `upstream`. A correction replacing or removing the whole line also settles its amounts. If his number cannot yet be read, map it before trying to correct its value. For an effect type that should never produce a line, give the type a reason in the effect map.
+Check the line on the identified owner against the game. Map the effect or add a cited line granting the same stat, number and bonus type where specified. A text effect must show the number in its slot or as a constant, with the same type where the line has one. An enhancement bonus must match the item's enhancement bonus. A definition is checked on each surviving item using it, with that definition's own type and value slots.
+
+When the game differs, give the correction the value it replaces as `upstream`. Only a line the XML writer produces can take corrections. The import applies them in build order, checking the address and upstream value at each step. For example, after a type correction from Exceptional to Artifact, address a value correction to Artifact. A corrected default cannot explain an explicit value. The rebuilt data must grant the result or contain the replacement effect on that owner. Removing the matching line also settles its amounts. If the writer cannot read the amount, map it before correcting it. For an effect type that should never produce a line, give the type a reason in the effect map.
+
+The report keeps the original spelling of a number that cannot be stored exactly. Nonfinite values, whole numbers beyond ±2^53 and decimals that fail to round-trip leave the line without that number and the corresponding modifier amount list empty.
 
 To defer a row to an open issue, copy the entire `{ … }` from the report into that task's `rows` array, add a comma and keep the lines sorted. Replace the old count when another identical copy appears. The [record format](../crates/ddo-etl/data/README.md#known_amountstoml) has an example. Recheck against the same input using a clean copy of the pre-import data. Clear the task's rows before closing the issue.
 
