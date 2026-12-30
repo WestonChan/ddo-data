@@ -157,6 +157,13 @@ impl<'de> Deserialize<'de> for Effect {
                 EffectChild::AType(v) => effect.amount_type = Some(trimmed(v)),
                 EffectChild::Amount(v) => {
                     effect.amounts = v.numbers().map_err(D::Error::custom)?;
+                    if v.text
+                        .split_whitespace()
+                        .zip(&effect.amounts)
+                        .any(|(text, number)| !crate::amount::representable(text, *number))
+                    {
+                        effect.amounts.clear();
+                    }
                     effect.typed.amounts.push(v.text);
                 }
                 EffectChild::Item(v) => effect.targets.push(trimmed(v)),
@@ -202,6 +209,9 @@ impl<'de> Deserialize<'de> for Effect {
 impl Effect {
     pub fn simple_integer_amount(&self) -> Result<i64, crate::AmountRefusal> {
         use crate::AmountRefusal;
+        if self.amounts.is_empty() && self.typed.amounts.last().is_some_and(|s| !s.trim().is_empty()) {
+            return Err(AmountRefusal::OutOfRange);
+        }
         let [number] = self.amounts.as_slice() else {
             return Err(AmountRefusal::NumberList);
         };

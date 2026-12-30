@@ -6496,6 +6496,45 @@ fn amount_world() -> ImportWorld {
 }
 
 #[test]
+fn unrepresentable_numbers_are_reported_without_writing_rounded_grants() {
+    let world = ImportWorld::new(Corrections::default());
+    let input = "<Name>Alertness</Name>";
+    let mut replacement = input.to_owned();
+    for (kind, number) in [("PRR", "1e400"), ("MRR", "9007199254740993"), ("MeleePower", "9007199254740992")] {
+        replacement.push_str(&format!(
+            "<Effect><Type>{kind}</Type><Bonus>Feat</Bonus><AType>Simple</AType><Amount>{number}</Amount></Effect>"
+        ));
+    }
+    replace_in_new_file(&world, "Feats.xml", input, &replacement);
+    let items = world.options.source_dir.join("Items");
+    std::fs::create_dir_all(&items).unwrap();
+    std::fs::write(items.join("Overflow.item"),"<Items><Item><Name>Overflow</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Overflow</Description>
+        <Buff><Type>PhysicalSheltering</Type><BonusType>Equipment</BonusType><Value1>9007199254740993</Value1></Buff></Item></Items>").unwrap();
+    let output = cli(&world).output().unwrap();
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{}\n{report}", String::from_utf8_lossy(&output.stderr));
+    for (amount, count) in [("1e400", 1), ("9007199254740993", 2), ("9007199254740992", 0)] {
+        assert_eq!(
+            report
+                .lines()
+                .filter(|l| l.contains("UNMAPPED AMOUNT")
+                    && l.contains(amount)
+                    && l.ends_with("outside the integer range"))
+                .count(),
+            count,
+            "{report}"
+        );
+    }
+    let db = world.database();
+    let modifiers=db.prepare("SELECT m.amounts FROM modifiers m JOIN feats f ON f.id=m.source_id WHERE m.source_kind='feat' AND f.name='Alertness' AND m.effect_type IN ('PRR','MRR','MeleePower') ORDER BY m.sort_order").unwrap()
+    .query_map([],|r|r.get::<_,Option<String>>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(modifiers, [None, None, Some("[9007199254740992]".into())]);
+    let grants=db.prepare("SELECT s.name,b.amount FROM owner_bonuses b JOIN effects s ON b.stat_id=s.id WHERE (b.owner_kind='feat' AND b.owner_id=(SELECT id FROM feats WHERE name='Alertness') AND s.name IN ('Physical Resistance Rating','Magical Resistance Rating','Melee Power')) OR (b.owner_kind='item' AND b.owner_id=(SELECT id FROM items WHERE name='Overflow'))").unwrap()
+    .query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(grants, [("Melee Power".into(), 9007199254740992)]);
+}
+
+#[test]
 fn unread_bonus_types_are_reported_after_writing_the_files() {
     let world = amount_world();
     replace_in_new_file(

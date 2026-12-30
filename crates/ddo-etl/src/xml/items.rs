@@ -257,7 +257,7 @@ impl Buff {
     pub fn value(&self, slot: usize) -> Option<i64> {
         let slot = slot.to_string();
         let (_, text) = self.values.iter().rev().find(|(index, _)| *index == slot)?;
-        text.trim().parse().ok()
+        crate::amount::integer(text).ok()
     }
 }
 
