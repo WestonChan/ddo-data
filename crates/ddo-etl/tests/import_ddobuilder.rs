@@ -330,9 +330,11 @@ fn an_alias_missing_target_repeats_when_another_item_keeps_the_effect() {
             .replace("Pink and Green Ioun Stone (unsuppressed)", "Other Charisma Carrier");
         std::fs::write(source.join("Items/OtherCharismaCarrier.item"), item).unwrap();
     });
+    world.options.known_amounts = "tests/fixtures/known_amounts/charisma.toml".into();
     remove_alias_bonus(&world);
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(report.has_conflicts() && report.to_string().contains("no such bonus"), "{report}");
+    assert!(report.entries.iter().any(|entry|entry.category=="KNOWN AMOUNT" && entry.detail.contains("our line shows another bonus type")),"{report}");
     assert!(world.options.data_dir.join("effects/stat-groups/charisma-skills.toml").exists());
     assert_missing_targets_repeat_cleanly(&mut world.options);
 }
