@@ -1,5 +1,84 @@
 # V9 data files served changes
 
+## Links on cards and all the packs for an item (2026-12-30)
+
+When a card names another thing you can look up, the name now comes with its address. For example, a quest's `pack` is a reference with `id`, `slug` and `name`. Use the slug to open the pack and the name to print the link. A single reference is `null` when absent. A list with no entries is `[]`.
+
+Here is the pack part of the row at `/v1/items?slug=sigil-of-regalport` before the change.
+
+```json
+{"name":"Sigil of Regalport","pack":"Free to Play"}
+```
+
+The same row now lists every pack the item can come from, in name order.
+
+```json
+{
+  "name": "Sigil of Regalport",
+  "packs": [
+    {"id": 7518388610357835, "slug": "masterminds-of-sharn", "name": "Masterminds of Sharn"}
+  ]
+}
+```
+
+### Which packs count
+
+The item list, detail, full view and `pack` filter all count the packs of the item's sources. A saga or quest chain contributes its quests' packs. It contributes **Free to Play** only if every quest belongs to a free pack. The `pack` on the saga or chain itself is the one its page states.
+
+Ten **Masterminds of Sharn** rewards lose Free to Play because some quests in the saga need the expansion. Neither `/v1/items?pack=Free%20to%20Play` nor `/v1/items?q=free%20to%20play` finds them now.
+
+- Band of Diani ir'Wynarn
+- Brand of Kalok Shash
+- Gauntlet of the Iron Council
+- Ir'Kesslan's Most Prescient Lens
+- Key of Rhukaan Draal
+- Radiant Ring of Taer Valaestas
+- Sigil of Regalport
+- Sigil of the Triumvirate
+- Stolen Signet of ir'Wynarn
+- The Zarash'ak Ward
+
+### Reading the changed fields
+
+If a row is the thing itself, read `id`, `slug` and `name` on the row. A printed feat or clicky without a link keeps its name with null `id` and `slug`. In the table, a reference replaces the plain name and any separate id and slug for that field.
+
+| Where | Before | Now |
+| --- | --- | --- |
+| Item summaries | `pack`, `set`, `sets` as names | `packs` and `sets` as references, main set first |
+| Item detail and full rows | `set_name` and `set` alongside `sets` | Read `sets` and the new `packs` list |
+| Quests, including those on items and augments | `pack`, `patron` | Both are references |
+| Crafting systems, quest chains, sagas and vendors | `pack` | Reference |
+| Recipes in `crafting` and `sources[].recipes` | `system` | Reference |
+| Crafting stations | `quest` | Reference |
+| Unlocks | `quest`, `patron`, `pack`, `item`, `crafting_ingredient`, `feat` | Each is a reference when present |
+| Recipes on crafting systems and socket types | `yields_ingredient`, `slot`, `grants_slot` | References |
+| Classes | `base_class` | Reference |
+| Class `automatic_feats`, race `granted_feats` and class `spells` | `feat_id` and `feat_slug`, or `spell_id` and `spell_slug` | `id`, `slug`, `name` on the row |
+| Spell `classes` | `class_id`, `class_slug`, `class` | `id`, `slug`, `name` on the row |
+| Feats | `source_name`, `source_id`, `source_slug` | `source` reference, with `source_kind` beside it |
+| Filigrees, including those on sets | `set_name`, `set_id`, `set_slug` | `set` reference |
+| Effect lines | `effect_id`, `effect_slug` | `effect` reference with the canonical name. The line keeps its own `name` and `verbose_name` |
+| Line and carrier bonuses, race ability modifiers | `stat` | Reference |
+| Feat bonuses | `id`, `slug`, `stat` | `effect` and `stat` references. The bonus keeps its `name` |
+| Effect bonus rules | `target` | Reference, with `target_kind` beside it |
+| Effect carriers and their `lines` | `effect`, `effect_id`, `effect_slug` | `effect` reference |
+| Effect set tiers | `set_id`, `set_slug`, `set_name` | `set` reference. The tier keeps its `name` |
+| Item `clickies` | Separate clickie and spell ids and slugs | `id`, `slug`, `name` and `kind` (`clickie`, `spell` or null) |
+| Socket type list and detail, `grants_sockets` and recipe group `socket` | `label` and, on nested and detail rows, `slot_type_id` and `slot_type_slug` | `id`, `slug`, `name` on the row. The name is the old label |
+| Item `augment_sockets`, `crafting_slots` and `random_effects` | `label`, `slot_type_slug` | `slot_type` reference |
+| Item `crafting_slots` and `random_effects` | `option_set_slug` | `option_set` reference |
+| Augments | `slots` as names | `slots` as references in name order |
+| Crafting options and random effects | `slot` as text, `option_set` with a slug and name | `slot` and `option_set` references |
+| Socket option sets, including `option_sets` on a socket | `label` | `slot` reference |
+
+An equipment `slot` stays text. Match evidence keeps `set_slug` with its tier and `option_set_slug` with its position.
+
+For example, at `/v1/items?slug=a-garbage-can-lid&q=sharn`, `matched.search.fields` now cites the item's `/packs/0/name` first, where it cited `/quests/0/pack`. Read `/packs/N/name` for an item pack and `/quests/N/pack/name` for a quest's pack. Other paths into references also end in `/name`, including `/sources/N/recipes/N/system/name` and `/crafting_slots/N/slot_type/name`.
+
+You can now use `/v1/augment-slot-types?sort=crafting_system` and `/v1/filigrees?sort=set`. The existing sort keys still work. On items, `sort=pack` uses the first pack and `sort=set` the main set, with missing values last.
+
+The database schema version stays at 55. The OpenAPI response shapes changed, so the browser copy's `answer_shapes` fingerprint changes too.
+
 ## Where to find the 26 Vecna Unleashed book augments (2026-12-29)
 
 The 13 level 18 books and their 13 level 32 versions can drop from the end chest of any quest in **Vecna Unleashed**.

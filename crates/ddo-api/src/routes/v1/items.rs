@@ -100,7 +100,7 @@ declare_match_filters! {
         material => ItemMaterials, "Repeat names from /v1/item-materials to match any material; omitted applies no filter.",
         socket => AugmentSlotTypes, "Repeat case-insensitive names from /v1/augment-slot-types to match item sockets; omitted applies no filter."; menu = ItemSocketMenu,
         crafting_system => ItemCraftingSystems, "Repeat current or redirected slugs or numeric ids from /v1/crafting-systems?has_items=true to match items made or upgraded; omitted applies no filter.",
-        pack => AdventurePacks, "Repeat names from /v1/adventure-packs reached through item sources; omitted applies no filter.",
+        pack => AdventurePacks, "Repeat pack names from /v1/adventure-packs to match any item source, including each quest's pack for a saga or chain, which counts as Free to Play only when all its quests are free.",
         quest => Quests, "Repeat current or redirected slugs or numeric ids from /v1/quests to match their item drops; omitted applies no filter."; menu = RaidQuests,
         quest_chain => QuestChains, "Repeat current or redirected slugs or numeric ids from /v1/quest-chains to match end rewards; omitted applies no filter.",
         saga => Sagas, "Repeat current or redirected slugs or numeric ids from /v1/sagas to match end rewards; omitted applies no filter.",

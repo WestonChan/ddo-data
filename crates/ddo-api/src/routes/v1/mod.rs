@@ -51,6 +51,9 @@ pub(crate) use vocabularies::ValueVocabulary;
                        `Cache-Control: no-store` and no `ETag`.\n\n\
                        **Shapes.** Entities are addressed by slugs unique within their kind. Effects, groups and stats share one slug space. Numeric ids remain accepted. Renamed slugs redirect with 308 for one year. Every list returns \
                        `{ total, limit, offset, <name>: [...] }`, and detail routes return an entity with its related collections. \
+                       A row for an entity carries its own `slug` and `name`. A link to another entity is a reference `{ id, slug, name }` under its role, \
+                       such as a quest's `pack`, or a list of references. A missing link is `null`. Where the kind varies, the row gives it beside the link. \
+                       Socket names are the raw values accepted by filters. Item summaries and details list `packs` by name and `sets` with the main set first. \
                        Booleans are JSON booleans, absent values are `null`, and unknown slugs or ids return 404.\n\n\
                        **Query parameters.** Different filters are AND-ed. On `/v1/items`, repeat `slot`, `category`, \
                        `pack`, `set`, `quest`, `quest_chain`, `saga`, `bonus`, `attack_ability`, `damage_ability`, \
@@ -61,7 +64,7 @@ pub(crate) use vocabularies::ValueVocabulary;
                        because an item has one slot, category and material. Filter vocabulary counts exclude legacy items \
                        and are independent of active item filters. Ask `/v1/matching-filters` with `q` and an optional `list` path to find matching filter values. \
                        `q` searches card text and directly related names. Lists of equipment slots, \
-                       weapon types, weapon abilities, item materials, damage types, augment slot types, bonus types and patrons search only names or labels. \
+                       weapon types, weapon abilities, item materials, damage types, augment slot types, bonus types and patrons search only names. \
                        Every typed word must match, in any order, even within a longer word. Search ignores case and punctuation. \
                        Figures contribute their values alone. Text without letters or digits applies no search. `q` takes at most 20 different words. More return 400. \
                        Without `sort`, the strongest matches come first. Exact names lead, followed by names starting with the text and other names containing every word. \

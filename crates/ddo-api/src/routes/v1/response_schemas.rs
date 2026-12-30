@@ -95,6 +95,10 @@ fn optional_pack() -> RefOr<Schema> {
     optional_reference(&[EntityKind::AdventurePack])
 }
 
+fn series_pack() -> RefOr<Schema> {
+    AllOfBuilder::new().item(optional_pack()).description(Some("The pack its page states.")).into()
+}
+
 fn optional_patron() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Patron])
 }
@@ -2037,7 +2041,7 @@ pub(crate) struct SearchSlot {
 
 #[derive(utoipa::ToSchema)]
 #[schema(
-    description = "Each effect_names entry identifies an own effect or a set tier effect by position and supplies the fewest matching_names covering words absent from the printed line, widest coverage first, then word order. All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail, with /packs/N for the additional distinct pack names in name order. Slot labels are fields. Each matching slot supplies its own nonempty words for the choice list."
+    description = "Each effect_names entry identifies an own effect or a set tier effect by position and supplies the fewest matching_names covering words absent from the printed line, widest coverage first, then word order. All hits for any typed word, independent of filter switches. Fields are JSON pointers into item detail. /packs/N/name identifies a pack in name order. Socket type names are fields. Each matching slot supplies its own nonempty words for the choice list."
 )]
 pub(crate) struct ItemSearchEvidence {
     pub(crate) effect_names: Vec<EffectNames>,
@@ -2572,7 +2576,7 @@ pub(crate) struct QuestChainsPageResponseQuestChainsEntry {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    #[schema(schema_with = optional_pack)]
+    #[schema(schema_with = series_pack)]
     pub(crate) pack: Option<EntityReference>,
     pub(crate) quest_count: i64,
     pub(crate) reward_count: i64,
@@ -2610,7 +2614,7 @@ pub(crate) struct QuestChainsDetailResponse {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    #[schema(schema_with = optional_pack)]
+    #[schema(schema_with = series_pack)]
     pub(crate) pack: Option<EntityReference>,
     pub(crate) quest_count: i64,
     pub(crate) quests: Vec<QuestChainsDetailResponseQuestsEntry>,
@@ -2768,7 +2772,7 @@ pub(crate) struct SagasPageResponseSagasEntry {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    #[schema(schema_with = optional_pack)]
+    #[schema(schema_with = series_pack)]
     pub(crate) pack: Option<EntityReference>,
     pub(crate) quest_count: i64,
     pub(crate) reward_count: i64,
@@ -2807,7 +2811,7 @@ pub(crate) struct SagasDetailResponse {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    #[schema(schema_with = optional_pack)]
+    #[schema(schema_with = series_pack)]
     pub(crate) pack: Option<EntityReference>,
     pub(crate) quest_count: i64,
     pub(crate) quests: Vec<SagasDetailResponseQuestsEntry>,
