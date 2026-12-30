@@ -103,7 +103,7 @@ pub(super) fn effect_slugs_vocabulary() -> VocabularySource {
         .for_entities(ddo_model::enums::EntityKind::Effect)
 }
 
-const EFFECT_KINDS: [&str; 3] = ["stat", "effect", "group"];
+pub(super) const EFFECT_KINDS: [&str; 3] = ["stat", "effect", "group"];
 
 pub(super) fn effect_kinds_vocabulary() -> VocabularySource {
     VocabularySource::of_names(EFFECT_KINDS)

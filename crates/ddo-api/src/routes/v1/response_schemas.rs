@@ -311,9 +311,10 @@ pub(crate) struct LootSource {
     pub(crate) price: Vec<CostLine>,
     #[schema(required = true)]
     pub(crate) id: Option<i64>,
-    #[schema(required = true, extensions(("x-entity-kinds" = json!(kinds::row_kinds(stringify!(LootSource))))))]
+    #[schema(required = true, extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: Option<String>,
     pub(crate) is_rare: bool,
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) kind: String,
     #[schema(required = true)]
     pub(crate) loot_label: Option<String>,
@@ -401,7 +402,7 @@ pub(crate) struct AugmentSlotTypesPageResponseAugmentSlotTypesEntry {
     #[schema(schema_with = optional_crafting_system)]
     pub(crate) crafting_system: Option<EntityReference>,
     pub(crate) id: i64,
-    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::AugmentSlotType]))))]
+    #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: String,
     pub(crate) family: String,
     pub(crate) item_count: i64,
@@ -504,9 +505,7 @@ pub(crate) struct AugmentsDetailResponseAdventurePacksEntry {
 }
 
 fn slot_type_kind() -> RefOr<Schema> {
-    utoipa::openapi::schema::ObjectBuilder::new()
-        .schema_type(utoipa::openapi::schema::Type::String)
-        .enum_values(Some(ddo_model::enums::SlotTypeKind::ALL.map(|kind| kind.as_str())))
+    kinds::tag::<SocketResponse>()
         .description(Some("The slot type classification: augment socket, crafting slot or effect rolled on drop."))
         .into()
 }
@@ -518,7 +517,7 @@ pub(crate) struct SocketResponse {
     #[schema(schema_with = optional_crafting_system)]
     pub(crate) crafting_system: Option<EntityReference>,
     pub(crate) id: i64,
-    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::AugmentSlotType]))))]
+    #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: String,
     pub(crate) name: String,
     pub(crate) family: String,
@@ -528,6 +527,7 @@ pub(crate) struct SocketResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingUnlockResponse {
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) kind: String,
     pub(crate) value: Option<i64>,
     pub(crate) text: String,
@@ -548,10 +548,11 @@ pub(crate) struct CraftingUnlockResponse {
 #[derive(utoipa::ToSchema)]
 pub(crate) struct CraftingStationResponse {
     pub(crate) id: i64,
-    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::CraftingStation]))))]
+    #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: String,
     pub(crate) name: String,
     pub(crate) variant: Option<String>,
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) kind: String,
     pub(crate) place: Option<String>,
     #[schema(schema_with = optional_quest)]
@@ -669,9 +670,7 @@ pub(crate) struct SocketCandidatesResponse {
 }
 
 fn schema_cost_line_kind() -> RefOr<Schema> {
-    utoipa::openapi::schema::ObjectBuilder::new()
-        .schema_type(utoipa::openapi::schema::Type::String)
-        .enum_values(Some(super::cost_lines::kind_names()))
+    kinds::tag::<CostLine>()
         .description(Some("Kind of ingredient, currency or item reference accepted by the line."))
         .into()
 }
@@ -692,7 +691,7 @@ pub(crate) struct CostLine {
     pub(crate) kind: String,
     pub(crate) name: String,
     pub(crate) id: i64,
-    #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds(stringify!(CostLine))))))]
+    #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: String,
     #[schema(schema_with = schema_cost_line_quantity)]
     pub(crate) quantity: i64,
@@ -1224,9 +1223,10 @@ pub(crate) struct EffectsPageResponseEffectsEntry {
     pub(crate) bonus_types: Vec<EffectsPageResponseEffectsEntryBonusTypesEntry>,
     pub(crate) detail_path: String,
     pub(crate) id: i64,
-    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Effect]))))]
+    #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: String,
     pub(crate) item_count: i64,
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) kind: String,
     pub(crate) name: String,
     pub(crate) set_count: i64,
@@ -1387,6 +1387,7 @@ pub(crate) struct EffectsDetailResponseBonusesEntry {
     pub(crate) scale: f64,
     #[schema(schema_with = effect_reference)]
     pub(crate) target: EntityReference,
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) target_kind: String,
 }
 
@@ -1427,9 +1428,10 @@ pub(crate) struct EffectsDetailResponse {
     #[schema(schema_with = schema_family_description_template)]
     pub(crate) description_template: Option<String>,
     pub(crate) id: i64,
-    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Effect]))))]
+    #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: String,
     pub(crate) items: EffectsDetailResponseItems,
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) kind: String,
     pub(crate) category: Option<String>,
     #[schema(schema_with = schema_family_tier)]
@@ -1458,9 +1460,10 @@ pub(crate) struct EnhancementTreesPageResponseEnhancementTreesEntry {
     pub(crate) enhancement_count: i64,
     pub(crate) icon: String,
     pub(crate) id: i64,
-    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::EnhancementTree]))))]
+    #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: String,
     pub(crate) is_legacy: bool,
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) kind: String,
     pub(crate) name: String,
     pub(crate) requirements: Vec<EnhancementTreesPageResponseEnhancementTreesEntryRequirementsEntry>,
@@ -1573,9 +1576,10 @@ pub(crate) struct EnhancementTreesDetailResponse {
     pub(crate) enhancements: Vec<EnhancementTreesDetailResponseEnhancementsEntry>,
     pub(crate) icon: String,
     pub(crate) id: i64,
-    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::EnhancementTree]))))]
+    #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: String,
     pub(crate) is_legacy: bool,
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) kind: String,
     pub(crate) name: String,
     pub(crate) requirements: Vec<EnhancementTreesDetailResponseRequirementsEntry>,
@@ -1652,6 +1656,7 @@ pub(crate) struct FeatsPageResponseFeatsEntry {
     pub(crate) slug: String,
     pub(crate) max_times_acquire: Option<i64>,
     pub(crate) name: String,
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) source_kind: String,
     #[schema(schema_with = optional_feat_source)]
     pub(crate) source: Option<EntityReference>,
@@ -1872,6 +1877,7 @@ pub(crate) struct FeatsDetailResponse {
     pub(crate) modifiers: Vec<FeatsDetailResponseModifiersEntry>,
     pub(crate) name: String,
     pub(crate) requirements: Vec<FeatsDetailResponseRequirementsEntry>,
+    #[schema(schema_with = kinds::tag::<Self>)]
     pub(crate) source_kind: String,
     #[schema(schema_with = optional_feat_source)]
     pub(crate) source: Option<EntityReference>,
@@ -1998,7 +2004,7 @@ pub(crate) struct ItemMaterialsPageResponse {
 )]
 pub(crate) enum MatchedSlotChoice {
     Augment {
-        #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds(stringify!(MatchedSlotChoice))))))]
+        #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Augment]))))]
         slug: String,
         name: String,
         matched: MatchEvidence,
@@ -2032,7 +2038,7 @@ pub(crate) struct MatchedSetTier {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub(crate) enum SearchChoice {
     Augment {
-        #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds(stringify!(SearchChoice))))))]
+        #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Augment]))))]
         slug: String,
         name: String,
     },
@@ -2132,7 +2138,7 @@ pub(crate) enum ItemReasonSource {
         position: usize,
     },
     Set {
-        #[schema(extensions(("x-entity-kinds" = json!(kinds::row_kinds(stringify!(ItemReasonSource))))))]
+        #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Set]))))]
         slug: String,
     },
     Choice {
@@ -2381,21 +2387,13 @@ pub(crate) struct ItemsDetailResponseChallengePacksEntry {
     pub(crate) wiki_url: String,
 }
 
-fn clickie_kind() -> RefOr<Schema> {
-    use utoipa::openapi::schema::{ObjectBuilder, SchemaType, Type};
-    ObjectBuilder::new()
-        .schema_type(SchemaType::from_iter([Type::String, Type::Null]))
-        .enum_values(Some([Some("clickie"), Some("spell"), None]))
-        .into()
-}
-
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ItemsDetailResponseClickiesEntry {
-    #[schema(required = true, schema_with = clickie_kind)]
+    #[schema(required = true, schema_with = kinds::tag::<Self>)]
     pub(crate) kind: Option<String>,
     #[schema(required = true)]
     pub(crate) id: Option<i64>,
-    #[schema(required = true, extensions(("x-entity-kinds" = json!(kinds::row_kinds(stringify!(ItemsDetailResponseClickiesEntry))))))]
+    #[schema(required = true, extensions(("x-entity-kinds" = json!(kinds::row_kinds::<Self>()))))]
     pub(crate) slug: Option<String>,
     pub(crate) name: String,
     pub(crate) description: Option<String>,

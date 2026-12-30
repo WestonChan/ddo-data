@@ -1,6 +1,12 @@
-use ddo_model::enums::{CostLineKind, CraftingUnlockKind, EntityKind, FeatSource, SourceKind};
+use super::super::bonuses::EFFECT_KINDS;
+use ddo_model::enums::{
+    CostLineKind, CraftingUnlockKind, EnhancementTreeKind, EntityKind, FeatSource, SlotTypeKind, SourceKind,
+    StationKind,
+};
 use std::collections::HashMap;
 use std::sync::LazyLock;
+use utoipa::openapi::schema::{ObjectBuilder, SchemaType, Type};
+use utoipa::ToSchema;
 
 pub(crate) struct KindRule {
     pub tag: &'static str,
@@ -8,20 +14,64 @@ pub(crate) struct KindRule {
 }
 
 pub(crate) enum Target {
-    Row(Vec<(Option<&'static str>, Option<EntityKind>)>),
+    Row(Vec<(Option<String>, Option<EntityKind>)>),
     Fields(&'static [&'static str], Vec<(&'static str, Option<EntityKind>)>),
-    Classified(Option<&'static str>, EntityKind),
+    Classified(Option<&'static str>, EntityKind, Vec<&'static str>),
 }
 
-pub(super) fn row_kinds(name: &str) -> Vec<EntityKind> {
-    let Target::Row(cases) = &KIND_RULES[name].target else { panic!("{name} has no row kind rule") };
-    let mut kinds = Vec::new();
-    for kind in cases.iter().filter_map(|(_, kind)| *kind) {
-        if !kinds.contains(&kind) {
-            kinds.push(kind);
+fn distinct<T: PartialEq>(cases: impl Iterator<Item = T>) -> Vec<T> {
+    let mut values = Vec::new();
+    for value in cases {
+        if !values.contains(&value) {
+            values.push(value);
         }
     }
-    kinds
+    values
+}
+
+impl KindRule {
+    pub(crate) fn values(&self) -> Vec<Option<&str>> {
+        match &self.target {
+            Target::Row(cases) => distinct(cases.iter().map(|(value, _)| value.as_deref())),
+            Target::Fields(_, cases) => distinct(cases.iter().map(|(value, _)| Some(*value))),
+            Target::Classified(_, _, values) => values.iter().copied().map(Some).collect(),
+        }
+    }
+}
+
+pub(super) fn tag<T: ToSchema>() -> ObjectBuilder {
+    let values = KIND_RULES[T::name().as_ref()].values();
+    let ty =
+        if values.contains(&None) { SchemaType::from_iter([Type::String, Type::Null]) } else { Type::String.into() };
+    ObjectBuilder::new().schema_type(ty).enum_values(Some(values))
+}
+
+pub(super) fn row_kinds<T: ToSchema>() -> Vec<EntityKind> {
+    match &KIND_RULES[T::name().as_ref()].target {
+        Target::Row(cases) => distinct(cases.iter().filter_map(|(_, kind)| *kind)),
+        Target::Classified(None, kind, _) => vec![*kind],
+        _ => panic!("{} has no row kind rule", T::name()),
+    }
+}
+
+fn tagged_row<T: ToSchema>() -> Target {
+    let schema = serde_json::to_value(T::schema()).unwrap();
+    let variants = schema["oneOf"].as_array().expect("tagged row variants");
+    Target::Row(
+        variants
+            .iter()
+            .map(|variant| {
+                let fields = &variant["properties"];
+                let tag = fields["kind"]["enum"][0].as_str().expect("variant kind");
+                let kind = fields.get("slug").map(|slug| {
+                    let [kind]: [EntityKind; 1] =
+                        serde_json::from_value(slug["x-entity-kinds"].clone()).expect("one kind per variant");
+                    kind
+                });
+                (Some(tag.to_owned()), kind)
+            })
+            .collect(),
+    )
 }
 
 pub(crate) const FEAT_SOURCES: &[(&str, Option<EntityKind>)] = &[
@@ -39,20 +89,27 @@ pub(crate) static KIND_RULES: LazyLock<HashMap<&str, KindRule>> = LazyLock::new(
     }
     rules.insert(
         stringify!(EffectsDetailResponseBonusesEntry),
-        KindRule { tag: "target_kind", target: Classified(Some("target"), Effect) },
+        KindRule {
+            tag: "target_kind",
+            target: Classified(
+                Some("target"),
+                Effect,
+                EFFECT_KINDS.into_iter().filter(|kind| *kind != "effect").collect(),
+            ),
+        },
     );
     let mut kind = |name, target| {
         rules.insert(name, KindRule { tag: "kind", target });
     };
     kind(
         stringify!(ItemsDetailResponseClickiesEntry),
-        Row(vec![(Some("clickie"), Some(Clickie)), (Some("spell"), Some(Spell)), (None, None)]),
+        Row(vec![(Some("clickie".into()), Some(Clickie)), (Some("spell".into()), Some(Spell)), (None, None)]),
     );
     kind(
         stringify!(CostLine),
         Row(CostLineKind::ALL
             .iter()
-            .map(|key| (Some(key.as_str()), Some(EntityKind::from_table_name(key.table_name()).unwrap())))
+            .map(|key| (Some(key.as_str().into()), Some(EntityKind::from_table_name(key.table_name()).unwrap())))
             .collect()),
     );
     kind(
@@ -60,7 +117,7 @@ pub(crate) static KIND_RULES: LazyLock<HashMap<&str, KindRule>> = LazyLock::new(
         Row(SourceKind::ALL
             .iter()
             .map(|key| {
-                (Some(key.as_str()), key.entity_table().map(|table| EntityKind::from_table_name(table).unwrap()))
+                (Some(key.as_str().into()), key.entity_table().map(|table| EntityKind::from_table_name(table).unwrap()))
             })
             .collect()),
     );
@@ -89,24 +146,33 @@ pub(crate) static KIND_RULES: LazyLock<HashMap<&str, KindRule>> = LazyLock::new(
                 .collect(),
         ),
     );
-    for name in [stringify!(SearchChoice), stringify!(MatchedSlotChoice)] {
-        kind(name, Row(vec![(Some("augment"), Some(Augment)), (Some("option"), None)]));
-    }
-    kind(
-        stringify!(ItemReasonSource),
-        Row(vec![(Some("set"), Some(Set)), (Some("choice"), None), (Some("effect"), None), (Some("field"), None)]),
+    kind(stringify!(SearchChoice), tagged_row::<super::SearchChoice>());
+    kind(stringify!(MatchedSlotChoice), tagged_row::<super::MatchedSlotChoice>());
+    kind(stringify!(ItemReasonSource), tagged_row::<super::ItemReasonSource>());
+    let mut classified = |names: &[&'static str], entity, values: Vec<&'static str>| {
+        for &name in names {
+            kind(name, Classified(None, entity, values.clone()));
+        }
+    };
+    classified(&[stringify!(CraftingStationResponse)], CraftingStation, StationKind::ALL.map(|k| k.as_str()).to_vec());
+    classified(
+        &[stringify!(SocketResponse), stringify!(AugmentSlotTypesPageResponseAugmentSlotTypesEntry)],
+        AugmentSlotType,
+        SlotTypeKind::ALL.map(|k| k.as_str()).to_vec(),
     );
-    for (name, entity) in [
-        (stringify!(CraftingStationResponse), CraftingStation),
-        (stringify!(SocketResponse), AugmentSlotType),
-        (stringify!(AugmentSlotTypesPageResponseAugmentSlotTypesEntry), AugmentSlotType),
-        (stringify!(EnhancementTreesDetailResponse), EnhancementTree),
-        (stringify!(EnhancementTreesPageResponseEnhancementTreesEntry), EnhancementTree),
-        (stringify!(EffectsDetailResponse), Effect),
-        (stringify!(EffectsPageResponseEffectsEntry), Effect),
-        ("EffectsPageResponse.effects", Effect),
-    ] {
-        kind(name, Classified(None, entity));
-    }
+    classified(
+        &[stringify!(EnhancementTreesDetailResponse), stringify!(EnhancementTreesPageResponseEnhancementTreesEntry)],
+        EnhancementTree,
+        EnhancementTreeKind::ALL.iter().map(|k| k.as_str()).collect(),
+    );
+    classified(
+        &[
+            stringify!(EffectsDetailResponse),
+            stringify!(EffectsPageResponseEffectsEntry),
+            "EffectsPageResponse.effects",
+        ],
+        Effect,
+        EFFECT_KINDS.to_vec(),
+    );
     rules
 });

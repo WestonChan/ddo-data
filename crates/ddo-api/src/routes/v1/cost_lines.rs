@@ -4,10 +4,6 @@ use rusqlite::Connection;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(super) fn kind_names() -> impl Iterator<Item = &'static str> {
-    ddo_model::enums::CostLineKind::ALL.iter().map(|kind| kind.as_str())
-}
-
 pub(super) fn crafting_cost_rows() -> String {
     format!(
         "SELECT cost.recipe_id AS owner_id,cost.is_inherited,cost.sort_order,{},
