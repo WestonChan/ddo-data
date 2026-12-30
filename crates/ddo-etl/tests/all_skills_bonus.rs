@@ -55,6 +55,44 @@ fn assert_augment_lines(db: &rusqlite::Connection, slug: &str, amount: i64, bonu
     assert_eq!(granted, expected, "{slug}");
 }
 
+#[test]
+fn authored_item_buffs_grant_their_full_bonus_at_each_rank() {
+    let db = read_only_authored_database();
+    let mut grants = db
+        .prepare(
+            "SELECT target.name, bt.name, b.amount_from, b.constant
+         FROM effect_bonuses b JOIN effects e ON e.id=b.effect_id
+         JOIN effects target ON target.id=b.target_effect_id
+         LEFT JOIN bonus_types bt ON bt.id=b.bonus_type_id
+         WHERE e.name=?1 ORDER BY target.name",
+        )
+        .unwrap();
+    for (name, amount) in [
+        ("Lesser Heroism", Some(1)),
+        ("Heroism", Some(2)),
+        ("Improved Heroism", Some(3)),
+        ("Greater Heroism", Some(4)),
+        ("Superior Heroism", Some(5)),
+        ("Good Luck", None),
+    ] {
+        let targets = grants
+            .query_map([name], |row| {
+                assert_eq!(row.get::<_, Option<String>>(1)?.as_deref(), amount.map(|_| "Morale"), "{name}");
+                assert_eq!(row.get::<_, i64>(2)?, i64::from(amount.is_none()), "{name}");
+                assert_eq!(row.get::<_, Option<i64>>(3)?, amount, "{name}");
+                row.get::<_, String>(0)
+            })
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        let mut expected = vec!["All Skills", "Saving Throws"];
+        if amount.is_some() {
+            expected.insert(0, "Accuracy");
+        }
+        assert_eq!(targets, expected, "{name}");
+    }
+}
+
 fn imported_skills() -> rusqlite::Connection {
     let source = fixture::xml_source();
     let buffs = fixture::input_file(source.path(), "ItemBuffs.xml");

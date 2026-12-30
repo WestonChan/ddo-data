@@ -8,3 +8,9 @@ amount_from = 1
 rounding = "down"
 scale = 1.0
 target = "Saving Throws"
+
+[[bonus]]
+amount_from = 1
+rounding = "down"
+scale = 1.0
+target = "All Skills"

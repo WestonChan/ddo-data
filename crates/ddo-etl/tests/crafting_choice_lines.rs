@@ -1,4 +1,5 @@
 use choices::{authored_choices, choice, choices, rows, writable_authored_database, Choice};
+use ddo_etl::map::effect_map::EFFECT_MAP;
 use fixture::authored_database::read_only_authored_database;
 use rusqlite::Connection;
 use std::collections::BTreeSet;
@@ -570,6 +571,10 @@ fn an_item_from_before_update_39_gives_the_lines_of_its_legacy_twin() {
 #[test]
 fn a_choice_grants_the_bonuses_its_source_gives() {
     let choices = authored_choices();
+    let mut buccaneer =
+        vec![("Armor Class", "Deflection", 7), ("Dexterity", "Enhancement", 8), ("Saving Throws", "Luck", 2)];
+    buccaneer.extend(EFFECT_MAP.group_members("All Skills").unwrap().iter().map(|skill| (skill.as_str(), "Luck", 2)));
+    buccaneer.sort_unstable();
     let expected_bonuses: &[(&str, &[ExpectedBonus])] = &[
         (
             "unleash-the-resistance",
@@ -624,10 +629,7 @@ fn a_choice_grants_the_bonuses_its_source_gives() {
             "upgrade-tier-3-vaults-of-the-artificers-elemental-greataxe-of-fire-level-12",
             &[("Cold Resistance", "Enhancement", 29)],
         ),
-        (
-            "upgrade-tier-2-crystal-cove-epic-ring-of-the-buccaneer-legacy-level-24",
-            &[("Armor Class", "Deflection", 7), ("Dexterity", "Enhancement", 8), ("Saving Throws", "Luck", 2)],
-        ),
+        ("upgrade-tier-2-crystal-cove-epic-ring-of-the-buccaneer-legacy-level-24", &buccaneer),
         ("upgrade-tier-2-crystal-cove-epic-ratkiller-legacy-level-20", &[("Stun DC", "Enhancement", 10)]),
         (
             "upgrade-tier-3-crystal-cove-epic-brawling-gloves-legacy-level-24",

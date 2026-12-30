@@ -1,3 +1,27 @@
 name = "Greater Heroism"
 description_template = "Passive: +4 Morale bonus to all your attack rolls, saving throws, and skill checks."
 verbose_name_template = "Greater Heroism"
+
+[[bonus]]
+amount_from = 0
+bonus_type = "Morale"
+constant = 4
+rounding = "down"
+scale = 1.0
+target = "Accuracy"
+
+[[bonus]]
+amount_from = 0
+bonus_type = "Morale"
+constant = 4
+rounding = "down"
+scale = 1.0
+target = "All Skills"
+
+[[bonus]]
+amount_from = 0
+bonus_type = "Morale"
+constant = 4
+rounding = "down"
+scale = 1.0
+target = "Saving Throws"

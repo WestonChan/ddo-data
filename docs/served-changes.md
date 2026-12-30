@@ -2,7 +2,7 @@
 
 ## Show bonuses to all skills (2026-12-29)
 
-Six augments and Dream Edge’s Good Luck +2 crafting choice now list **All Skills** alongside their existing effects. For example, Sapphire of Heroism grants a +2 Morale bonus to All Skills, Accuracy and Saving Throws. Eight feats also grant **All Skills**. As with All Ability Scores, feat details list each affected stat separately in `bonuses`. The 21 skills share the `all-skills` slug.
+Six augments and Dream Edge’s Good Luck +2 crafting choice now list **All Skills** alongside their existing effects. For example, Sapphire of Heroism grants a +2 Morale bonus to All Skills, Accuracy and Saving Throws. Items and crafting choices keep the **Good Luck** name and now grant the same Luck bonus to all 21 skills as to Saving Throws. The five **Heroism** enchantments, from Lesser through Superior, grant +1 through +5 Morale to Accuracy, Saving Throws and All Skills under their existing names. Eight feats also grant **All Skills**. As with All Ability Scores, feat details list each affected stat separately in `bonuses`. The 21 skills share the `all-skills` slug.
 
 ## Correct alignment damage, negative levels and the level 16 Roadwatch Bow (2026-12-30)
 
