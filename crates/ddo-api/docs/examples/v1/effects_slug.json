@@ -5,9 +5,11 @@
       {
         "amount_source": "owner",
         "bonus_type": "Quality",
-        "effect": "Strength",
-        "effect_id": 4051823190149989,
-        "effect_slug": "strength",
+        "effect": {
+          "id": 4051823190149989,
+          "name": "Strength",
+          "slug": "strength"
+        },
         "id": 4612064944572336,
         "line": {
           "bonus_type": "Quality",
@@ -44,9 +46,11 @@
           {
             "amount_source": "owner",
             "bonus_type": "Quality",
-            "effect": "Strength",
-            "effect_id": 4051823190149989,
-            "effect_slug": "strength",
+            "effect": {
+              "id": 4051823190149989,
+              "name": "Strength",
+              "slug": "strength"
+            },
             "line": {
               "bonus_type": "Quality",
               "bonuses": [
@@ -92,9 +96,11 @@
       {
         "amount_source": "owner",
         "bonus_type": "Enhancement",
-        "effect": "Strength",
-        "effect_id": 4051823190149989,
-        "effect_slug": "strength",
+        "effect": {
+          "id": 4051823190149989,
+          "name": "Strength",
+          "slug": "strength"
+        },
         "id": 4315702330403950,
         "line": {
           "bonus_type": "Enhancement",
@@ -131,9 +137,11 @@
           {
             "amount_source": "owner",
             "bonus_type": "Enhancement",
-            "effect": "Strength",
-            "effect_id": 4051823190149989,
-            "effect_slug": "strength",
+            "effect": {
+              "id": 4051823190149989,
+              "name": "Strength",
+              "slug": "strength"
+            },
             "line": {
               "bonus_type": "Enhancement",
               "bonuses": [
@@ -179,9 +187,11 @@
       {
         "amount_source": "owner",
         "bonus_type": "Enhancement",
-        "effect": "Strength",
-        "effect_id": 4051823190149989,
-        "effect_slug": "strength",
+        "effect": {
+          "id": 4051823190149989,
+          "name": "Strength",
+          "slug": "strength"
+        },
         "id": 2820971925111537,
         "line": {
           "bonus_type": "Enhancement",
@@ -218,9 +228,11 @@
           {
             "amount_source": "owner",
             "bonus_type": "Enhancement",
-            "effect": "Strength",
-            "effect_id": 4051823190149989,
-            "effect_slug": "strength",
+            "effect": {
+              "id": 4051823190149989,
+              "name": "Strength",
+              "slug": "strength"
+            },
             "line": {
               "bonus_type": "Enhancement",
               "bonuses": [
@@ -280,9 +292,11 @@
       {
         "amount_source": "constant",
         "bonus_type": "Penalty",
-        "effect": "Curse of Weakness",
-        "effect_id": 2325010283110527,
-        "effect_slug": "curse-of-weakness",
+        "effect": {
+          "id": 2325010283110527,
+          "name": "Curse of Weakness",
+          "slug": "curse-of-weakness"
+        },
         "id": 385053013333972,
         "line": {
           "bonus_type": "Penalty",
@@ -319,9 +333,11 @@
           {
             "amount_source": "constant",
             "bonus_type": "Penalty",
-            "effect": "Curse of Weakness",
-            "effect_id": 2325010283110527,
-            "effect_slug": "curse-of-weakness",
+            "effect": {
+              "id": 2325010283110527,
+              "name": "Curse of Weakness",
+              "slug": "curse-of-weakness"
+            },
             "line": {
               "bonus_type": "Penalty",
               "bonuses": [
@@ -367,9 +383,11 @@
       {
         "amount_source": "owner",
         "bonus_type": "Enhancement",
-        "effect": "Strength",
-        "effect_id": 4051823190149989,
-        "effect_slug": "strength",
+        "effect": {
+          "id": 4051823190149989,
+          "name": "Strength",
+          "slug": "strength"
+        },
         "id": 4108751501711309,
         "line": {
           "bonus_type": "Enhancement",
@@ -406,9 +424,11 @@
           {
             "amount_source": "owner",
             "bonus_type": "Enhancement",
-            "effect": "Strength",
-            "effect_id": 4051823190149989,
-            "effect_slug": "strength",
+            "effect": {
+              "id": 4051823190149989,
+              "name": "Strength",
+              "slug": "strength"
+            },
             "line": {
               "bonus_type": "Enhancement",
               "bonuses": [
@@ -447,9 +467,11 @@
           {
             "amount_source": "owner",
             "bonus_type": "Insight",
-            "effect": "Strength",
-            "effect_id": 4051823190149989,
-            "effect_slug": "strength",
+            "effect": {
+              "id": 4051823190149989,
+              "name": "Strength",
+              "slug": "strength"
+            },
             "line": {
               "bonus_type": "Insight",
               "bonuses": [
@@ -488,9 +510,11 @@
           {
             "amount_source": "constant",
             "bonus_type": "Size",
-            "effect": "Ram's Might",
-            "effect_id": 1398627491331761,
-            "effect_slug": "rams-might",
+            "effect": {
+              "id": 1398627491331761,
+              "name": "Ram's Might",
+              "slug": "rams-might"
+            },
             "line": {
               "bonus_type": "Size",
               "bonuses": [
@@ -549,9 +573,11 @@
       {
         "amount_source": "owner",
         "bonus_type": "Enhancement",
-        "effect": "Strength",
-        "effect_id": 4051823190149989,
-        "effect_slug": "strength",
+        "effect": {
+          "id": 4051823190149989,
+          "name": "Strength",
+          "slug": "strength"
+        },
         "id": 7393741405643800,
         "line": {
           "bonus_type": "Enhancement",
@@ -588,9 +614,11 @@
           {
             "amount_source": "owner",
             "bonus_type": "Enhancement",
-            "effect": "Strength",
-            "effect_id": 4051823190149989,
-            "effect_slug": "strength",
+            "effect": {
+              "id": 4051823190149989,
+              "name": "Strength",
+              "slug": "strength"
+            },
             "line": {
               "bonus_type": "Enhancement",
               "bonuses": [
@@ -648,9 +676,11 @@
       {
         "amount_source": "owner",
         "bonus_type": "Artifact",
-        "effect": "Strength",
-        "effect_id": 4051823190149989,
-        "effect_slug": "strength",
+        "effect": {
+          "id": 4051823190149989,
+          "name": "Strength",
+          "slug": "strength"
+        },
         "equipped_count": 3,
         "line": {
           "bonus_type": "Artifact",
@@ -687,9 +717,11 @@
           {
             "amount_source": "owner",
             "bonus_type": "Artifact",
-            "effect": "Strength",
-            "effect_id": 4051823190149989,
-            "effect_slug": "strength",
+            "effect": {
+              "id": 4051823190149989,
+              "name": "Strength",
+              "slug": "strength"
+            },
             "line": {
               "bonus_type": "Artifact",
               "bonuses": [
@@ -728,18 +760,22 @@
         ],
         "name": "Brutal Blows (3)",
         "scale": 1.0,
-        "set_id": 8789534611859326,
-        "set_name": "Brutal Blows",
-        "set_slug": "brutal-blows",
+        "set": {
+          "id": 8789534611859326,
+          "name": "Brutal Blows",
+          "slug": "brutal-blows"
+        },
         "value": 3,
         "value2": null
       },
       {
         "amount_source": "owner",
         "bonus_type": "Quality",
-        "effect": "Strength",
-        "effect_id": 4051823190149989,
-        "effect_slug": "strength",
+        "effect": {
+          "id": 4051823190149989,
+          "name": "Strength",
+          "slug": "strength"
+        },
         "equipped_count": 2,
         "line": {
           "bonus_type": "Quality",
@@ -776,9 +812,11 @@
           {
             "amount_source": "owner",
             "bonus_type": "Quality",
-            "effect": "Strength",
-            "effect_id": 4051823190149989,
-            "effect_slug": "strength",
+            "effect": {
+              "id": 4051823190149989,
+              "name": "Strength",
+              "slug": "strength"
+            },
             "line": {
               "bonus_type": "Quality",
               "bonuses": [
@@ -817,18 +855,22 @@
         ],
         "name": "Captain's Set (2)",
         "scale": 1.0,
-        "set_id": 5345236199686762,
-        "set_name": "Captain's Set",
-        "set_slug": "captains-set",
+        "set": {
+          "id": 5345236199686762,
+          "name": "Captain's Set",
+          "slug": "captains-set"
+        },
         "value": 1,
         "value2": null
       },
       {
         "amount_source": "owner",
         "bonus_type": "Artifact",
-        "effect": "All Ability Scores",
-        "effect_id": 4181448760937974,
-        "effect_slug": "all-ability-scores",
+        "effect": {
+          "id": 4181448760937974,
+          "name": "All Ability Scores",
+          "slug": "all-ability-scores"
+        },
         "equipped_count": 3,
         "line": {
           "bonus_type": "Artifact",
@@ -903,9 +945,11 @@
           {
             "amount_source": "owner",
             "bonus_type": "Artifact",
-            "effect": "All Ability Scores",
-            "effect_id": 4181448760937974,
-            "effect_slug": "all-ability-scores",
+            "effect": {
+              "id": 4181448760937974,
+              "name": "All Ability Scores",
+              "slug": "all-ability-scores"
+            },
             "line": {
               "bonus_type": "Artifact",
               "bonuses": [
@@ -982,9 +1026,11 @@
         ],
         "name": "Devils' Infernal Dance (3)",
         "scale": 1.0,
-        "set_id": 7096917509038214,
-        "set_name": "Devils' Infernal Dance",
-        "set_slug": "devils-infernal-dance",
+        "set": {
+          "id": 7096917509038214,
+          "name": "Devils' Infernal Dance",
+          "slug": "devils-infernal-dance"
+        },
         "value": 1,
         "value2": null
       }

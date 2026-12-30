@@ -140,6 +140,7 @@ pub(crate) use vocabularies::ValueVocabulary;
         response_schemas::EffectTierDetail,
         response_schemas::EffectTierStep,
         response_schemas::EffectDamage,
+        response_schemas::EffectCarrierLine,
         response_schemas::EffectSetTierCarrier,
         response_schemas::AdventurePacksPageResponseAdventurePacksEntry,
         response_schemas::AdventurePacksPageResponse,

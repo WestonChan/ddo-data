@@ -156,15 +156,13 @@ const REFERENCE: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(D
 const SOUGHT_REFERENCE: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Sought))];
 const GIVEN_REFERENCE: Fields = &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Gives))];
 
-const fn line_bonus(stat: Rule) -> [Entry; 5] {
-    [
-        (&["stat"], stat),
-        (&["bonus_type"], BonusType(Gives)),
-        (&["group"], Children(GIVEN_REFERENCE)),
-        (&["stat_category"], Omit(AboutAnotherThing)),
-        (&["amount_source", "value", "scale"], Omit(CalculatorForm)),
-    ]
-}
+const LINE_BONUS: Fields = &[
+    (&["stat"], Children(GIVEN_REFERENCE)),
+    (&["bonus_type"], BonusType(Gives)),
+    (&["group"], Children(GIVEN_REFERENCE)),
+    (&["stat_category"], Omit(AboutAnotherThing)),
+    (&["amount_source", "value", "scale"], Omit(CalculatorForm)),
+];
 
 const EFFECT: Fields = &[
     (&["effect"], Children(&[(&["id"], EffectNames), (&["name"], Omit(Repeats)), (&["slug"], Omit(Address))])),
@@ -174,7 +172,7 @@ const EFFECT: Fields = &[
     (&["description"], Omit(AboutAnotherThing)),
     (&["value", "value2"], Omit(CalculatorForm)),
     (&["tier"], Children(&[(&["group", "rank"], Omit(AboutAnotherThing))])),
-    (&["bonuses"], Children(&line_bonus(Children(GIVEN_REFERENCE)))),
+    (&["bonuses"], Children(LINE_BONUS)),
     (
         &["damage"],
         Children(&[
@@ -461,27 +459,18 @@ const OPTION_CONTEXT: Fields = &[
 ];
 static OPTION: ExtendedFields = std::sync::LazyLock::new(|| [SOCKET_OPTION, OPTION_CONTEXT].concat());
 
-const CARRIER_LINE: [Entry; 3] = [
-    (
-        &["amount_source", "bonus_type", "effect", "effect_id", "effect_slug", "scale", "value", "value2"],
-        Omit(CountOnly),
-    ),
-    (&["bonuses"], Children(&line_bonus(Text(Gives)))),
+const CARRIER_LINE: [Entry; 4] = [
+    (&["amount_source", "bonus_type", "scale", "value", "value2"], Omit(CountOnly)),
+    (&["effect"], OmitChildren(CountOnly, REFERENCE)),
+    (&["bonuses"], Children(LINE_BONUS)),
     (&["line"], Children(EFFECT)),
 ];
-const fn carrier(extra: &'static [&'static str]) -> [Entry; 6] {
-    let [values, bonuses, line] = CARRIER_LINE;
-    [
-        values,
-        bonuses,
-        line,
-        (&["name"], Omit(CountOnly)),
-        (&["lines"], Children(&CARRIER_LINE)),
-        (extra, Omit(CountOnly)),
-    ]
+const fn carrier(names: &'static [&'static str], identity: Entry) -> [Entry; 7] {
+    let [values, effect, bonuses, line] = CARRIER_LINE;
+    [values, effect, bonuses, line, (names, Omit(CountOnly)), (&["lines"], Children(&CARRIER_LINE)), identity]
 }
-const PIECE: Fields = &carrier(&["id", "slug"]);
-const TIER: Fields = &carrier(&["set_id", "set_name", "set_slug", "equipped_count"]);
+const PIECE: Fields = &carrier(&["name"], (&["id", "slug"], Omit(CountOnly)));
+const TIER: Fields = &carrier(&["name", "equipped_count"], (&["set"], OmitChildren(CountOnly, REFERENCE)));
 const EFFECT_CARD: Fields = &[
     (&["name"], Name),
     (&["id"], EffectNames),
@@ -498,7 +487,7 @@ const EFFECT_CARD: Fields = &[
     (
         &["bonuses"],
         Children(&[
-            (&["target"], Omit(Repeats)),
+            (&["target"], OmitChildren(Repeats, REFERENCE)),
             (&["bonus_type"], BonusType(Details)),
             (&["target_kind", "constant", "amount_from", "rounding", "scale"], Omit(CalculatorForm)),
         ]),

@@ -124,9 +124,14 @@ async fn a_shared_line_keeps_only_the_matched_groups_bonuses_on_the_group() {
     assert_eq!(command_carrier["line"], group_carrier["line"]);
     assert_eq!(command_carrier["bonuses"], command_carrier["line"]["bonuses"]);
     let bonuses = command_carrier["bonuses"].as_array().unwrap();
-    assert!(bonuses.iter().any(|bonus| bonus["stat"] == "Hide" && bonus["value"] == -6));
-    let skills = bonuses.iter().filter(|bonus| bonus["group"]["id"] == group["id"]).cloned().collect::<Vec<_>>();
+    assert!(bonuses.iter().any(|bonus| bonus["stat"]["name"] == "Hide" && bonus["value"] == -6));
+    let skills = bonuses.iter().filter(|bonus| bonus["group"]["slug"] == group["slug"]).cloned().collect::<Vec<_>>();
     assert_eq!(skills.len(), 6);
+    for skill in &skills {
+        for key in ["id", "slug", "name"] {
+            assert_eq!(skill["group"][key], group[key]);
+        }
+    }
     assert_eq!(group_carrier["bonuses"], Value::Array(skills));
 }
 
@@ -174,7 +179,7 @@ target = 'Bluff'
     let bonuses = lines[0]["line"]["bonuses"].as_array().unwrap();
     let bluff_types = bonuses
         .iter()
-        .filter(|bonus| bonus["stat"] == "Bluff")
+        .filter(|bonus| bonus["stat"]["name"] == "Bluff")
         .map(|bonus| bonus["bonus_type"].as_str().unwrap())
         .collect::<Vec<_>>();
     assert_eq!(bluff_types, ["Insight", "Penalty"]);

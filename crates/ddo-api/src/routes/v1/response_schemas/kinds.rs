@@ -10,8 +10,7 @@ pub(crate) struct KindRule {
 pub(crate) enum Target {
     Row(Vec<(Option<&'static str>, Option<EntityKind>)>),
     Fields(&'static [&'static str], Vec<(&'static str, Option<EntityKind>)>),
-    Classified(EntityKind),
-    Named(&'static str, EntityKind),
+    Classified(Option<&'static str>, EntityKind),
 }
 
 pub(crate) const FEAT_SOURCES: &[(&str, Option<EntityKind>)] = &[
@@ -29,7 +28,7 @@ pub(crate) static KIND_RULES: LazyLock<HashMap<&str, KindRule>> = LazyLock::new(
     }
     rules.insert(
         stringify!(EffectsDetailResponseBonusesEntry),
-        KindRule { tag: "target_kind", target: Named("target", Effect) },
+        KindRule { tag: "target_kind", target: Classified(Some("target"), Effect) },
     );
     let mut kind = |name, target| {
         rules.insert(name, KindRule { tag: "kind", target });
@@ -96,7 +95,7 @@ pub(crate) static KIND_RULES: LazyLock<HashMap<&str, KindRule>> = LazyLock::new(
         (stringify!(EffectsPageResponseEffectsEntry), Effect),
         ("EffectsPageResponse.effects", Effect),
     ] {
-        kind(name, Classified(entity));
+        kind(name, Classified(None, entity));
     }
     rules
 });

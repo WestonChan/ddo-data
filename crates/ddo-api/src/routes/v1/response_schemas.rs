@@ -1225,18 +1225,25 @@ fn schema_carrier_value2() -> RefOr<Schema> {
     described_schema::<Option<i64>>("Second amount stated by this owner link, if any.")
 }
 fn schema_carrier_lines() -> RefOr<Schema> {
-    described_schema::<Vec<EffectCarrierLine>>(
-        "Every link of this owner to the effect, ordered as the owner lists them; the fields above repeat the first.",
-    )
+    utoipa::openapi::ArrayBuilder::new()
+        .items(utoipa::schema!(EffectCarrierLine))
+        .description(Some("Every link of this owner to the effect, ordered as the owner lists them. The fields above repeat the first."))
+        .into()
 }
 fn schema_carrier_line() -> RefOr<Schema> {
-    described_schema::<EffectLine>("Rendered effect line carried by this owner link.")
+    AllOfBuilder::new()
+        .item(utoipa::schema!(EffectLine))
+        .description(Some("Rendered effect line carried by this owner link."))
+        .into()
 }
 fn schema_resolved_bonus_value() -> RefOr<Schema> {
     described_schema::<Option<i64>>("Stat bonus after applying the effect default, scale and rounding.")
 }
 fn schema_set_tier_carriers() -> RefOr<Schema> {
-    described_schema::<Vec<EffectSetTierCarrier>>("Set tiers carrying this family or stat.")
+    utoipa::openapi::ArrayBuilder::new()
+        .items(utoipa::schema!(EffectSetTierCarrier))
+        .description(Some("Set tiers carrying this family or stat."))
+        .into()
 }
 fn schema_stat_rule_bonus_type() -> RefOr<Schema> {
     described_schema::<Option<String>>("Fixed type of this stat row, or the link type when absent.")
@@ -1264,18 +1271,6 @@ fn schema_tier_steps() -> RefOr<Schema> {
 }
 
 #[derive(utoipa::ToSchema)]
-pub(crate) struct EffectCarrierBonus {
-    pub(crate) stat: String,
-    pub(crate) stat_category: String,
-    pub(crate) bonus_type: String,
-    pub(crate) value: i64,
-    pub(crate) amount_source: String,
-    pub(crate) scale: f64,
-    #[schema(schema_with = optional_effect)]
-    pub(crate) group: Option<EntityReference>,
-}
-
-#[derive(utoipa::ToSchema)]
 pub(crate) struct EffectCarrierLine {
     #[schema(schema_with = schema_carrier_line)]
     pub(crate) line: EffectLine,
@@ -1283,14 +1278,12 @@ pub(crate) struct EffectCarrierLine {
     pub(crate) value: Option<i64>,
     #[schema(schema_with = schema_carrier_value2)]
     pub(crate) value2: Option<i64>,
-    pub(crate) effect_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) effect_slug: Option<String>,
-    pub(crate) effect: Option<String>,
+    #[schema(required = true, schema_with = optional_effect)]
+    pub(crate) effect: Option<EntityReference>,
     pub(crate) bonus_type: Option<String>,
     pub(crate) amount_source: Option<String>,
     pub(crate) scale: Option<f64>,
-    pub(crate) bonuses: Option<Vec<EffectCarrierBonus>>,
+    pub(crate) bonuses: Option<Vec<EffectStatBonus>>,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -1298,20 +1291,8 @@ pub(crate) struct EffectsDetailResponseAugmentsAugmentsEntry {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    #[schema(schema_with = schema_carrier_line)]
-    pub(crate) line: EffectLine,
-    #[schema(schema_with = schema_carrier_value)]
-    pub(crate) value: Option<i64>,
-    #[schema(schema_with = schema_carrier_value2)]
-    pub(crate) value2: Option<i64>,
-    pub(crate) effect_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) effect_slug: Option<String>,
-    pub(crate) effect: Option<String>,
-    pub(crate) bonus_type: Option<String>,
-    pub(crate) amount_source: Option<String>,
-    pub(crate) scale: Option<f64>,
-    pub(crate) bonuses: Option<Vec<EffectCarrierBonus>>,
+    #[serde(flatten)]
+    pub(crate) first: EffectCarrierLine,
     #[schema(schema_with = schema_carrier_lines)]
     pub(crate) lines: Vec<EffectCarrierLine>,
 }
@@ -1329,20 +1310,8 @@ pub(crate) struct EffectsDetailResponseItemsItemsEntry {
     pub(crate) id: i64,
     pub(crate) slug: String,
     pub(crate) name: String,
-    #[schema(schema_with = schema_carrier_line)]
-    pub(crate) line: EffectLine,
-    #[schema(schema_with = schema_carrier_value)]
-    pub(crate) value: Option<i64>,
-    #[schema(schema_with = schema_carrier_value2)]
-    pub(crate) value2: Option<i64>,
-    pub(crate) effect_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) effect_slug: Option<String>,
-    pub(crate) effect: Option<String>,
-    pub(crate) bonus_type: Option<String>,
-    pub(crate) amount_source: Option<String>,
-    pub(crate) scale: Option<f64>,
-    pub(crate) bonuses: Option<Vec<EffectCarrierBonus>>,
+    #[serde(flatten)]
+    pub(crate) first: EffectCarrierLine,
     #[schema(schema_with = schema_carrier_lines)]
     pub(crate) lines: Vec<EffectCarrierLine>,
 }
@@ -1358,24 +1327,11 @@ pub(crate) struct EffectsDetailResponseItems {
 #[derive(utoipa::ToSchema)]
 pub(crate) struct EffectSetTierCarrier {
     pub(crate) name: String,
-    #[schema(schema_with = schema_carrier_line)]
-    pub(crate) line: EffectLine,
-    pub(crate) set_id: i64,
-    pub(crate) set_slug: String,
-    pub(crate) set_name: String,
+    #[schema(schema_with = set_reference)]
+    pub(crate) set: EntityReference,
     pub(crate) equipped_count: i64,
-    #[schema(schema_with = schema_carrier_value)]
-    pub(crate) value: Option<i64>,
-    #[schema(schema_with = schema_carrier_value2)]
-    pub(crate) value2: Option<i64>,
-    pub(crate) effect_id: Option<i64>,
-    #[schema(required = true)]
-    pub(crate) effect_slug: Option<String>,
-    pub(crate) effect: Option<String>,
-    pub(crate) bonus_type: Option<String>,
-    pub(crate) amount_source: Option<String>,
-    pub(crate) scale: Option<f64>,
-    pub(crate) bonuses: Option<Vec<EffectCarrierBonus>>,
+    #[serde(flatten)]
+    pub(crate) first: EffectCarrierLine,
     #[schema(schema_with = schema_carrier_lines)]
     pub(crate) lines: Vec<EffectCarrierLine>,
 }
@@ -1398,7 +1354,8 @@ pub(crate) struct EffectsDetailResponseBonusesEntry {
     pub(crate) constant: Option<i64>,
     pub(crate) rounding: String,
     pub(crate) scale: f64,
-    pub(crate) target: String,
+    #[schema(schema_with = effect_reference)]
+    pub(crate) target: EntityReference,
     pub(crate) target_kind: String,
 }
 

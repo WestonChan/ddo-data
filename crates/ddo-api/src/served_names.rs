@@ -12,7 +12,6 @@ struct Identity {
 pub struct EntityIdentities {
     by_slug: HashMap<String, Vec<Identity>>,
     classifications: HashMap<(EntityKind, i64), String>,
-    by_name: HashMap<String, Vec<i64>>,
 }
 
 impl EntityIdentities {
@@ -27,24 +26,22 @@ impl EntityIdentities {
             by_slug.entry(row.get(2)?).or_default().push(Identity { kind, id: row.get(1)?, name: row.get(3)? });
         }
         let mut classifications = HashMap::new();
-        let mut by_name = HashMap::<String, Vec<i64>>::new();
         for (kind, sql) in [
-            (EntityKind::Effect,"SELECT id, CASE WHEN is_stat THEN 'stat' WHEN is_group THEN 'group' ELSE 'effect' END, name FROM effects"),
-            (EntityKind::AugmentSlotType,"SELECT slot_id, kind, NULL FROM slot_type_kinds"),
-            (EntityKind::CraftingStation,"SELECT id, kind, NULL FROM crafting_stations"),
-            (EntityKind::EnhancementTree,"SELECT id, kind, NULL FROM enhancement_trees"),
+            (
+                EntityKind::Effect,
+                "SELECT id, CASE WHEN is_stat THEN 'stat' WHEN is_group THEN 'group' ELSE 'effect' END FROM effects",
+            ),
+            (EntityKind::AugmentSlotType, "SELECT slot_id, kind FROM slot_type_kinds"),
+            (EntityKind::CraftingStation, "SELECT id, kind FROM crafting_stations"),
+            (EntityKind::EnhancementTree, "SELECT id, kind FROM enhancement_trees"),
         ] {
             let mut query = db.prepare(sql)?;
             let mut rows = query.query([])?;
             while let Some(row) = rows.next()? {
-                let id = row.get(0)?;
-                classifications.insert((kind,id),row.get(1)?);
-                if let Some(name) = row.get::<_,Option<String>>(2)? {
-                    by_name.entry(name).or_default().push(id);
-                }
+                classifications.insert((kind, row.get(0)?), row.get(1)?);
             }
         }
-        Ok(Self { by_slug, classifications, by_name })
+        Ok(Self { by_slug, classifications })
     }
 
     pub fn check_response(
@@ -196,14 +193,9 @@ impl EntityIdentities {
                             }
                     })
             }
-            Target::Classified(kind) => classification(self.identity(row, path, Some(&[*kind]))?),
-            Target::Named(field, kind) => {
-                let name = row[field].as_str().ok_or_else(mismatch)?;
-                self.by_name
-                    .get(name)
-                    .into_iter()
-                    .flatten()
-                    .any(|id| self.classifications.get(&(*kind, *id)).is_some_and(|value| tag == value))
+            Target::Classified(field, kind) => {
+                let target = field.map_or(row, |key| &row[key]);
+                classification(self.identity(target, path, Some(&[*kind]))?)
             }
         };
         if valid {
@@ -267,7 +259,7 @@ fn walk_document(spec: &Value, mut visit: impl FnMut(&Value, &str, bool)) {
 
 #[cfg(test)]
 fn check(spec: &serde_json::Value) -> Result<(), String> {
-    use declarations::{FORMATS, MATCH_KEYS, PENDING, PLAIN, TEXT_ONLY};
+    use declarations::{FORMATS, MATCH_KEYS, PLAIN, TEXT_ONLY};
     use serde_json::Value;
     use std::collections::BTreeSet;
 
@@ -348,7 +340,7 @@ fn check(spec: &serde_json::Value) -> Result<(), String> {
     let mut errors = Vec::new();
     assert_eq!(TEXT_ONLY.len(), 37);
     assert_eq!(MATCH_KEYS.len(), 4);
-    for path in TEXT_ONLY.iter().chain(MATCH_KEYS).chain(PENDING) {
+    for path in TEXT_ONLY.iter().chain(MATCH_KEYS) {
         if !fields.remove(*path) {
             errors.push(format!("stale declaration {path}"));
         }

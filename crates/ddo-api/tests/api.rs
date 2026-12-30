@@ -1340,7 +1340,9 @@ async fn family_and_stat_detail_page_their_real_carriers() {
         .iter()
         .find(|row| row["name"] == "Epic Ethereal Bracers")
         .unwrap();
-    assert_eq!(bracers["effect"], "Speed XIV");
+    let speed = entity_reference(effect_named(&vocabulary, "Speed XIV", "effect").unwrap());
+    assert_eq!(bracers["effect"], speed);
+    assert_eq!(bracers["lines"][0]["effect"], speed);
     assert_eq!(bracers["bonus_type"], "Enhancement");
     assert_eq!(bracers["value"], 14);
     assert!(bracers["value2"].is_null());
@@ -1388,7 +1390,8 @@ async fn family_and_stat_detail_page_their_real_carriers() {
     let (_, _, family) = get(all_abilities["detail_path"].as_str().unwrap()).await;
     assert_eq!(family["bonuses"].as_array().unwrap().len(), 6);
     let tier = &family["set_tiers"]["set_tiers"][0];
-    let (_, _, set) = get(&format!("/v1/sets/{}", tier["set_id"])).await;
+    let (_, _, set) = get(&format!("/v1/sets/{}", tier["set"]["id"])).await;
+    assert_eq!(tier["set"], entity_reference(&set));
     let tier_line = set["tiers"]
         .as_array()
         .unwrap()
@@ -1424,20 +1427,25 @@ async fn named_effect_carriers_page_links_and_nest_each_resolved_bonus() {
     assert_eq!(bracers.len(), 1);
     assert!(bracers[0]["value"].is_null());
     assert_eq!(bracers[0]["bonus_type"], "Insight");
+    assert_eq!(bracers[0]["effect"], Value::Null);
+    assert_eq!(bracers[0]["lines"][0]["effect"], Value::Null);
     assert_eq!(bracers[0]["line"]["name"], "Riposte IX");
     assert_eq!(bracers[0]["line"]["verbose_name"], "Riposte IX");
     assert!(bracers[0]["line"].get("text").is_none());
     assert_eq!(bracers[0]["bonuses"].as_array().unwrap().len(), 2);
-    assert!(bracers[0]["bonuses"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|row| row["stat"] == "Armor Class" && row["value"] == 5));
-    assert!(bracers[0]["bonuses"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|row| row["stat"] == "Saving Throws" && row["value"] == 4));
+    for (name, value) in [("Armor Class", 5), ("Saving Throws", 4)] {
+        let stat = entity_reference(effect_named(&vocabulary, name, "stat").unwrap());
+        assert!(bracers[0]["bonuses"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["stat"] == stat && row["value"] == value));
+        assert!(riposte["bonuses"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["target"] == stat && row["target_kind"] == "stat"));
+    }
     assert_eq!(riposte["items"]["total"], riposte["items"]["items"].as_array().unwrap().len());
 
     let deception_id = effect_named(&vocabulary, "Improved Deception", "effect").unwrap()["id"].as_i64().unwrap();
@@ -1499,12 +1507,12 @@ async fn effect_detail_totals_count_distinct_owners_and_match_the_vocabulary_row
         let tiers = detail["set_tiers"]["set_tiers"].as_array().unwrap();
         let distinct_tiers: std::collections::BTreeSet<(i64, i64)> = tiers
             .iter()
-            .map(|tier| (tier["set_id"].as_i64().unwrap(), tier["equipped_count"].as_i64().unwrap()))
+            .map(|tier| (tier["set"]["id"].as_i64().unwrap(), tier["equipped_count"].as_i64().unwrap()))
             .collect();
         assert_eq!(distinct_tiers.len(), tiers.len(), "{} set tier rows are owners", row["name"]);
         assert_eq!(detail["set_tiers"]["total"], tiers.len(), "{} set tier total", row["name"]);
         let distinct_set_ids: std::collections::BTreeSet<i64> =
-            tiers.iter().map(|tier| tier["set_id"].as_i64().unwrap()).collect();
+            tiers.iter().map(|tier| tier["set"]["id"].as_i64().unwrap()).collect();
         assert_eq!(distinct_set_ids.len() as i64, row["set_count"].as_i64().unwrap(), "{} sets", row["name"]);
     }
     assert!(repeated_owner_rows > 0, "the injected second Strength link groups under its owner");
@@ -3052,7 +3060,7 @@ async fn grouped_hruit_spell_power_matches_each_stat_on_items_sets_and_carriers(
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|tier| tier["set_name"] == "Legendary Hruit's Influence" && tier["equipped_count"] == 3),
+                .any(|tier| tier["set"]["name"] == "Legendary Hruit's Influence" && tier["equipped_count"] == 3),
             "{carriers}"
         );
     }
@@ -3074,7 +3082,7 @@ async fn grouped_hruit_spell_power_matches_each_stat_on_items_sets_and_carriers(
         .as_array()
         .unwrap()
         .iter()
-        .any(|tier| tier["set_name"] == "Legendary Hruit's Influence" && tier["equipped_count"] == 3));
+        .any(|tier| tier["set"]["name"] == "Legendary Hruit's Influence" && tier["equipped_count"] == 3));
 }
 
 #[tokio::test]

@@ -16,6 +16,10 @@ macro_rules! entity_reference {
                 Ok(Self { $($key: row.get(stringify!($key))?),+ })
             }
 
+            pub(crate) fn from_field(row: &rusqlite::Row<'_>, field: &str) -> rusqlite::Result<Self> {
+                Ok(Self { $($key: row.get(format!("{field}.{}", stringify!($key)).as_str())?),+ })
+            }
+
             pub(crate) fn project(record: &Value) -> Value {
                 serde_json::json!({$(stringify!($key): record[stringify!($key)]),+})
             }

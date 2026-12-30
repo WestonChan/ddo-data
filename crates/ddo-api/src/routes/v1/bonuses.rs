@@ -3,7 +3,7 @@ use super::ValueVocabulary;
 use crate::db::RowSearch;
 use crate::db::{
     attach_rows, effects_via_with_link_order, grouped_rows, json_rows, notes_for_owners, paged_query, paged_table_json,
-    records_by_row_id, row_ids, ListPage, Records, TableListSource, WhereClause,
+    records_by_row_id, reference_columns, row_ids, EntityReference, ListPage, Records, TableListSource, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -14,7 +14,7 @@ use crate::query::{
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::EffectOwner;
+use ddo_model::enums::{EffectOwner, EntityKind};
 use rusqlite::Connection;
 use serde_json::value::{to_raw_value, RawValue};
 use serde_json::{json, Value};
@@ -250,7 +250,7 @@ declare_query_parameters! {
 struct CarrierSource {
     owner: EffectOwner,
     collection: &'static str,
-    columns: &'static str,
+    columns: String,
     joins: &'static str,
     order: &'static str,
     limit: Option<i64>,
@@ -268,7 +268,7 @@ impl BacklinkPages {
             CarrierSource {
                 owner: EffectOwner::Item,
                 collection: "items",
-                columns: "i.slug, i.name",
+                columns: "i.slug, i.name".into(),
                 joins: current_items,
                 order: "i.name, i.minimum_level, i.description, i.id",
                 limit: self.items_limit,
@@ -277,7 +277,7 @@ impl BacklinkPages {
             CarrierSource {
                 owner: EffectOwner::Augment,
                 collection: "augments",
-                columns: "a.slug, a.name",
+                columns: "a.slug, a.name".into(),
                 joins: "JOIN augments a ON a.id = j.augment_id",
                 order: "a.name, a.family, a.min_level, a.description, a.id",
                 limit: self.augments_limit,
@@ -286,8 +286,10 @@ impl BacklinkPages {
             CarrierSource {
                 owner: EffectOwner::SetBonusTier,
                 collection: "set_tiers",
-                columns: "s.id AS set_id, s.slug AS set_slug, s.name AS set_name, t.equipped_count,
-                          s.name || ' (' || t.equipped_count || ')' AS name",
+                columns: format!(
+                    "{}, t.equipped_count, s.name || ' (' || t.equipped_count || ')' AS name",
+                    reference_columns(EntityKind::Set, "s", "set")
+                ),
                 joins: "JOIN set_bonus_tiers t ON t.id = j.tier_id JOIN set_bonuses s ON s.id = t.set_id",
                 order: "name, s.name, t.equipped_count, t.id",
                 limit: self.set_tiers_limit,
@@ -321,11 +323,12 @@ impl CarrierSource {
         if limit == 0 {
             return format!("SELECT {keys} {from} {filter} ORDER BY match_id, owner_id");
         }
-        let columns = self.columns;
+        let columns = &self.columns;
         let order = self.order;
         if kind == "stat" {
+            let effect = reference_columns(EntityKind::Effect, "e", "effect");
             format!(
-                "SELECT {keys}, {columns}, e.id AS effect_id, e.slug AS effect_slug, e.name AS effect,
+                "SELECT {keys}, {columns}, {effect},
                         bt.name AS bonus_type, ob.amount AS value, ob.amount_source, ob.scale
                    {from} JOIN effects e ON e.id = COALESCE(ob.via_effect_id, ob.stat_id)
                    {filter}
@@ -389,12 +392,12 @@ struct CarrierPages {
 }
 
 impl CarrierPages {
-    fn take_page(&mut self, id: i64, kind: &str) -> Result<Value, ApiError> {
+    fn take_page(&mut self, id: i64, effect: &Value) -> Result<Value, ApiError> {
         let page = self.pages.remove(&id).unwrap_or_default();
         let rows = page
             .owners
             .into_iter()
-            .map(|owner| owner.into_row(id, kind, &self.lines_by_link))
+            .map(|owner| owner.into_row(effect, &self.lines_by_link))
             .collect::<Result<_, _>>()?;
         Ok(ListPage { total: page.total, limit: self.limit, offset: self.offset, rows }.into_json(self.collection))
     }
@@ -414,15 +417,13 @@ struct Carrier {
 
 fn carrier_line(row: &rusqlite::Row<'_>, kind: &str) -> rusqlite::Result<Value> {
     let mut line = json!({
-        "effect_id": null, "effect_slug": null, "effect": null,
+        "effect": null,
         "bonus_type": row.get::<_, Option<String>>("bonus_type")?,
         "value": row.get::<_, Option<i64>>("value")?,
         "value2": null, "amount_source": null, "scale": null
     });
     if kind == "stat" {
-        line["effect_id"] = row.get::<_, i64>("effect_id")?.into();
-        line["effect_slug"] = row.get::<_, String>("effect_slug")?.into();
-        line["effect"] = row.get::<_, String>("effect")?.into();
+        line["effect"] = json!(EntityReference::from_field(row, "effect")?);
         line["amount_source"] = row.get::<_, String>("amount_source")?.into();
         line["scale"] = row.get::<_, f64>("scale")?.into();
     } else {
@@ -453,9 +454,7 @@ impl Carrier {
         let fields = if owner == EffectOwner::SetBonusTier {
             json!({
                 "name": name,
-                "set_id": row.get::<_, i64>("set_id")?,
-                "set_slug": row.get::<_, String>("set_slug")?,
-                "set_name": row.get::<_, String>("set_name")?,
+                "set": EntityReference::from_field(row,"set")?,
                 "equipped_count": row.get::<_, i64>("equipped_count")?
             })
         } else {
@@ -464,7 +463,8 @@ impl Carrier {
         Ok(Self { id, fields, links: Vec::new() })
     }
 
-    fn into_row(self, match_id: i64, kind: &str, lines: &CarrierLines) -> Result<Value, ApiError> {
+    fn into_row(self, effect: &Value, lines: &CarrierLines) -> Result<Value, ApiError> {
+        let kind = effect["kind"].as_str().expect("effect kind");
         let mut owner_lines = Vec::with_capacity(self.links.len());
         let mut row = self.fields;
         for (link_order, mut carrier_line) in self.links {
@@ -476,7 +476,7 @@ impl Carrier {
                     .as_array()
                     .expect("line bonuses")
                     .iter()
-                    .filter(|bonus| kind == "effect" || bonus["group"]["id"] == match_id)
+                    .filter(|bonus| kind == "effect" || bonus["group"]["slug"] == effect["slug"])
                     .cloned()
                     .collect();
                 carrier_line["bonuses"] = Value::Array(bonuses);
@@ -518,7 +518,7 @@ fn full_effect_records(db: &Connection, ids: &[i64], pages: &BacklinkPages) -> R
     for id in ids {
         let mut effect = effects.remove(id).ok_or(ApiError::NotFound)?;
         for source in &mut carriers {
-            let page = source.take_page(*id, effect["kind"].as_str().expect("effect kind"))?;
+            let page = source.take_page(*id, &effect)?;
             effect[source.collection] = page;
         }
         records.push(to_raw_value(&effect).map_err(anyhow::Error::from)?);
@@ -553,12 +553,15 @@ pub(crate) fn effect_records(db: &Connection, ids: &[i64]) -> Result<Records, Ap
         grouped_rows(
             db,
             ids,
-            "SELECT es.effect_id AS owner_id, s.name AS target,
+            &format!(
+                "SELECT es.effect_id AS owner_id, {},
                 CASE WHEN s.is_group = 1 THEN 'group' ELSE 'stat' END AS target_kind,
                 bt.name AS bonus_type, es.amount_from, es.constant, es.scale, es.rounding
            FROM effect_bonuses es JOIN effects s ON s.id = es.target_effect_id
            LEFT JOIN bonus_types bt ON bt.id = es.bonus_type_id
-          WHERE es.effect_id IN ({ids}) ORDER BY es.effect_id, es.sort_order",
+          WHERE es.effect_id IN ({{ids}}) ORDER BY es.effect_id, es.sort_order",
+                reference_columns(EntityKind::Effect, "s", "target")
+            ),
         )?,
     );
     attach_rows(
