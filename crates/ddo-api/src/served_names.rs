@@ -184,8 +184,24 @@ fn check(spec: &serde_json::Value) -> Result<(), String> {
     }
 
     fn is_text(schema: &Value) -> bool {
-        schema["type"] == "string"
-            || schema["type"].as_array().is_some_and(|types| types.iter().any(|ty| ty == "string"))
+        let can_hold_text = |kind: &Value| {
+            kind == "string"
+                || (kind == "array" && schema.get("items").is_none())
+                || (kind == "object"
+                    && schema.get("properties").is_none()
+                    && schema.get("additionalProperties").is_none())
+        };
+        match &schema["type"] {
+            Value::Array(types) => types.is_empty() || types.iter().any(can_hold_text),
+            kind @ Value::String(_) => can_hold_text(kind),
+            _ => {
+                schema != false
+                    && schema_name(schema).is_none()
+                    && !["oneOf", "anyOf", "allOf"]
+                        .iter()
+                        .any(|key| schema[key].as_array().is_some_and(|parts| !parts.is_empty()))
+            }
+        }
     }
 
     let schemas = &spec["components"]["schemas"];
@@ -196,8 +212,15 @@ fn check(spec: &serde_json::Value) -> Result<(), String> {
     for (path, route) in spec["paths"].as_object().unwrap() {
         for operation in route.as_object().unwrap().values() {
             for (status, response) in operation["responses"].as_object().into_iter().flatten() {
-                for body in response["content"].as_object().into_iter().flat_map(|types| types.values()) {
-                    collect(&body["schema"], &format!("{path}.{status}"), schemas, &mut fields);
+                for (media, body) in response["content"].as_object().into_iter().flatten() {
+                    if media != "application/json" && body.get("schema").is_none() {
+                        continue;
+                    }
+                    let root = format!("{path}.{status}");
+                    if contains(&body["schema"], schemas, is_text) {
+                        fields.insert(root.clone());
+                    }
+                    collect(&body["schema"], &root, schemas, &mut fields);
                 }
             }
         }
@@ -292,13 +315,56 @@ mod tests {
             "schema":{"type":"object","properties":{
                 "bag":{"type":"object","additionalProperties":{"type":"object","properties":{"pack":{"type":"string"}}}},
                 "labels":{"type":"object","additionalProperties":{"type":"string"}},
+                "slot":{"type":"string"},
+                "names":{"type":"array","items":{"type":"string"}},
                 "description":reference
             }}
         }}}}}});
         let error = check(&spec).unwrap_err();
-        for field in ["/v1/new.200.bag.pack", "/v1/new.200.labels", "description"] {
+        for field in
+            ["/v1/new.200.bag.pack", "/v1/new.200.labels", "/v1/new.200.slot", "/v1/new.200.names", "description"]
+        {
             assert!(error.contains(field), "{error}");
         }
+    }
+
+    fn rejects_text_body(schema: Value, value: Value, field: &str) {
+        let mut spec = document();
+        let schemas = spec["components"]["schemas"].as_object().unwrap();
+        crate::schema_validation::response_matches_schema(&value, &schema, schemas, "/v1/new").unwrap();
+        spec["paths"]["/v1/new"] =
+            json!({"get":{"responses":{"200":{"content":{"application/json":{"schema":schema}}}}}});
+        let error = check(&spec).unwrap_err();
+        assert!(error.contains(&format!("undeclared /v1/new.200{field}")), "{error}");
+    }
+
+    #[test]
+    fn untyped_property_needs_a_declaration() {
+        rejects_text_body(json!({"type":"object","properties":{"pack":{}}}), json!({"pack":"Free to Play"}), ".pack");
+    }
+
+    #[test]
+    fn untyped_body_needs_a_declaration() {
+        rejects_text_body(json!({}), json!("Free to Play"), "");
+    }
+
+    #[test]
+    fn text_array_body_needs_a_declaration() {
+        rejects_text_body(json!({"type":"array","items":{"type":"string"}}), json!(["Free to Play"]), "");
+    }
+
+    #[test]
+    fn text_map_body_needs_a_declaration() {
+        rejects_text_body(
+            json!({"type":"object","additionalProperties":{"type":"string"}}),
+            json!({"pack":"Free to Play"}),
+            "",
+        );
+    }
+
+    #[test]
+    fn open_object_needs_a_declaration() {
+        rejects_text_body(json!({"type":"object","additionalProperties":true}), json!({"pack":"Free to Play"}), "");
     }
 
     #[test]

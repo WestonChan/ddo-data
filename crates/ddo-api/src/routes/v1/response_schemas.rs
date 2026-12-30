@@ -228,7 +228,10 @@ fn schema_note_recorded() -> RefOr<Schema> {
     described_schema::<String>("Game-bug observation or verification-request date, in YYYY-MM-DD form.")
 }
 fn schema_notes() -> RefOr<Schema> {
-    described_schema::<Vec<Note>>("Game-bug and unverified notes for this target, with game bugs first.")
+    utoipa::openapi::ArrayBuilder::new()
+        .items(utoipa::schema!(Note))
+        .description(Some("Game-bug and unverified notes for this target, with game bugs first."))
+        .into()
 }
 
 #[derive(utoipa::ToSchema)]
