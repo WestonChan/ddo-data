@@ -445,6 +445,21 @@ async fn page_steps(fixture: &ServedFixture, path: &str) -> i64 {
 }
 
 #[tokio::test]
+async fn item_page_reads_packs_without_scanning_series_membership() {
+    static SCANS: Mutex<Vec<i32>> = Mutex::new(Vec::new());
+    let fixture = ServedFixture::build();
+    let scans = steps_to_serve(&fixture, "/v1/items?include_legacy=true&limit=10000", &SCANS, |event| {
+        if let TraceEvent::Profile(statement, _) = event {
+            if statement.sql().contains("loot_adventure_packs") {
+                SCANS.lock().unwrap().push(statement.get_status(StatementStatus::FullscanStep));
+            }
+        }
+    })
+    .await;
+    assert_eq!(scans, [0]);
+}
+
+#[tokio::test]
 async fn list_pages_skip_rows_cheaply_and_preserve_item_ties() {
     const LIMIT: i64 = 5;
     const MAXIMUM_STEPS_PER_SKIPPED_ROW: i64 = 120;

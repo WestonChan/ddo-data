@@ -2127,17 +2127,17 @@ LEFT JOIN crafting_systems crafting_system ON crafting_system.id = loot.crafting
 LEFT JOIN vendors vendor ON vendor.id = loot.vendor_id
 JOIN adventure_packs pack ON pack.id = COALESCE(loot.pack_id, quest.pack_id, crafting_system.pack_id, vendor.pack_id)
 WHERE NOT pack.is_free_to_play OR (
-    (loot.chain_id IS NULL OR loot.chain_id NOT IN (
-        SELECT member.chain_id FROM quest_chain_quests member
+    (loot.chain_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM quest_chain_quests member
         JOIN quests q ON q.id = member.quest_id
         LEFT JOIN adventure_packs p ON p.id = q.pack_id
-        WHERE p.is_free_to_play IS NOT 1
+        WHERE member.chain_id = loot.chain_id AND p.is_free_to_play IS NOT 1
     ))
-    AND (loot.saga_id IS NULL OR loot.saga_id NOT IN (
-        SELECT member.saga_id FROM saga_quests member
+    AND (loot.saga_id IS NULL OR NOT EXISTS (
+        SELECT 1 FROM saga_quests member
         JOIN quests q ON q.id = member.quest_id
         LEFT JOIN adventure_packs p ON p.id = q.pack_id
-        WHERE p.is_free_to_play IS NOT 1
+        WHERE member.saga_id = loot.saga_id AND p.is_free_to_play IS NOT 1
     ))
 );
 {owner_bonuses_sql}
