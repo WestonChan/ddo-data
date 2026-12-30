@@ -1,3 +1,11 @@
 name = "Holy Burst 7"
-description_template = "This weapon sings of virtue, dealing 7d6 Good damage on a successful hit to Evil enemies, and 14d6 Good damage on a critical hit to Evil enemies. This effect makes the weapon good aligned."
+description_template = "This weapon sings of virtue, dealing 7d6 Good damage on a successful hit to Evil enemies, and 15d6 Good damage on a critical hit to Evil enemies. This effect makes the weapon good aligned. Evil characters wielding this weapon will suffer one negative level."
 verbose_name_template = "Holy Burst 7"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "This weapon sings of virtue, dealing 7d6 Good damage on a successful hit to Evil enemies, and 14d6 Good damage on a critical hit to Evil enemies. This effect makes the weapon good aligned."
+reason = "The in-game tooltip at https://images.ddowiki.com/Legendary_Selune%27s_Favor.png gives 15d6 Good damage on a critical hit against evil enemies and one negative level for an evil wielder."
+url = "https://ddowiki.com/page/Item:Legendary_Selune%27s_Favor"
+read = "2026-12-30"

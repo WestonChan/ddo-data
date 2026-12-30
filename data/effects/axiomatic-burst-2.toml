@@ -1,3 +1,11 @@
 name = "Axiomatic Burst 2"
-description_template = "This weapon is an implement of law, dealing 2d6 Law damage on a successful hit to Chaotic enemies, and 1d6 Law damage on a critical hit to Chaotic enemies. This effect makes the weapon lawfully aligned."
+description_template = "This weapon is an implement of law, dealing 2d6 Law damage on a successful hit to Chaotic enemies, and 6d6 Law damage on a critical hit to Chaotic enemies. This effect makes the weapon lawfully aligned. Chaotic characters wielding this weapon will suffer one negative level."
 verbose_name_template = "Axiomatic Burst 2"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "This weapon is an implement of law, dealing 2d6 Law damage on a successful hit to Chaotic enemies, and 1d6 Law damage on a critical hit to Chaotic enemies. This effect makes the weapon lawfully aligned."
+reason = "The in-game tooltip at https://images.ddowiki.com/Commodore_Alaina%27s_Cutlass.png gives 6d6 Law damage on a critical hit against chaotic enemies and one negative level for a chaotic wielder."
+url = "https://ddowiki.com/page/Item:Commodore_Alaina%27s_Cutlass"
+read = "2026-12-30"

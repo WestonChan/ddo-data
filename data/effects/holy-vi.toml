@@ -1,3 +1,11 @@
 name = "Holy VI"
-description_template = "Holy VI: On Hit: 6 to 24 Good damage. Good-aligned creatures are immune to this effect. Penalty: If equipped by a Evil user, they receive 1 Negative Level for as long as this item is equipped."
+description_template = "On Hit: 6 to 24 Good damage. Good-aligned creatures are immune to this effect. Penalty: If equipped by a Evil user, they receive 1 Negative Level for as long as this item is equipped."
 verbose_name_template = "Holy VI"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "Holy VI: On Hit: 6 to 24 Good damage. Good-aligned creatures are immune to this effect. Penalty: If equipped by a Evil user, they receive 1 Negative Level for as long as this item is equipped."
+reason = "The in-game tooltip at https://images.ddowiki.com/Epic_Scraps_of_Enlightenment.png starts the description with “On Hit” without repeating the name Holy VI."
+url = "https://ddowiki.com/page/Item:Epic_Scraps_of_Enlightenment"
+read = "2026-12-30"

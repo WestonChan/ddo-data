@@ -1,3 +1,11 @@
 name = "Axiomatic Blast 3"
-description_template = "This weapon is an implement of law, dealing 3d6 Law damage on a successful hit, and an additional 3d6 Law damage on a critical hit. This effect makes the weapon lawfully aligned."
+description_template = "This weapon is an implement of law, dealing 3d6 Law damage on a successful hit, and an additional 3d6 Law damage on a critical hit. This effect makes the weapon lawfully aligned. Chaotic characters wielding this weapon will suffer one negative level."
 verbose_name_template = "Axiomatic Blast 3"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "This weapon is an implement of law, dealing 3d6 Law damage on a successful hit, and an additional 3d6 Law damage on a critical hit. This effect makes the weapon lawfully aligned."
+reason = "The in-game tooltip at https://images.ddowiki.com/Dynastic_Falcata.png lists one negative level for a chaotic wielder."
+url = "https://ddowiki.com/page/Item:Dynastic_Falcata"
+read = "2026-12-30"

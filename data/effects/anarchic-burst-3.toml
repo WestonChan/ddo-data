@@ -1,3 +1,11 @@
 name = "Anarchic Burst 3"
-description_template = "This weapon is a chaotic conduit, dealing 3d6 Chaos damage on a successful hit to Lawful enemies, and 7d6 Chaos damage on a critical hit to Lawful enemies. This effect makes the weapon chaotically aligned. Lawful characters wielding this weapon will suffer one negative level."
+description_template = "This weapon is a chaotic conduit, dealing 3d6 Chaos damage on a successful hit, and 7d6 Chaos damage on a critical hit. This effect makes the weapon chaotically aligned."
 verbose_name_template = "Anarchic Burst 3"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "This weapon is a chaotic conduit, dealing 3d6 Chaos damage on a successful hit to Lawful enemies, and 7d6 Chaos damage on a critical hit to Lawful enemies. This effect makes the weapon chaotically aligned. Lawful characters wielding this weapon will suffer one negative level."
+reason = "The in-game tooltip at https://images.ddowiki.com/Demogorgon%27s_Sinew.png (uploaded 2026-07-23) gives 3d6 Chaos damage on a hit and 7d6 on a critical hit. It lists no restriction to lawful enemies and no negative level for the wielder."
+url = "https://ddowiki.com/page/Item:Demogorgon%27s_Sinew"
+read = "2026-12-30"
