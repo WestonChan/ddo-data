@@ -12,7 +12,7 @@ use serde_json::{Map, Value};
 use std::collections::{BTreeMap, HashMap};
 
 mod references;
-pub(crate) use references::{coalesced_reference_columns, reference_columns};
+pub(crate) use references::{coalesced_reference_columns, reference_columns, reference_row_columns};
 mod word_search;
 pub(crate) use word_search::SearchText;
 
@@ -139,19 +139,20 @@ pub(crate) fn sql_integer_list(ids: &[i64]) -> String {
 }
 
 pub(crate) fn socket_json(row: &Value) -> Value {
-    serde_json::json!({
-        "id": row["id"], "slug": row["slug"], "name": row["label"],
-        "family": row["family"], "variant": row["variant"], "qualifier": row["qualifier"],
-        "kind": row["kind"], "crafting_system": row["crafting_system"]
-    })
+    let mut socket = row["slot_type"].clone();
+    for key in ["family", "variant", "qualifier", "kind", "crafting_system"] {
+        socket[key] = row[key].clone();
+    }
+    socket
 }
 
 pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, ApiError> {
     let system = reference_columns(EntityKind::CraftingSystem, "system", "crafting_system");
+    let slot_type = reference_columns(EntityKind::AugmentSlotType, "slot", "slot_type");
     Ok(json_rows(
         db,
         &format!(
-            "SELECT slot.id,slot.slug,slot.label,slot.family,slot.variant,slot.qualifier,
+            "SELECT {slot_type},slot.family,slot.variant,slot.qualifier,
                 slot.not_crafting_reason,recipe_group.name AS recipe_group_name,
                 kind.kind,{system}
          FROM augment_slot_types slot
@@ -162,7 +163,7 @@ pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>
         [],
     )?
     .into_iter()
-    .map(|row| (row["id"].as_i64().expect("socket id"), row))
+    .map(|row| (row["slot_type"]["id"].as_i64().expect("socket id"), row))
     .collect())
 }
 

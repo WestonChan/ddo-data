@@ -152,7 +152,11 @@
       "option": "Attributes +5",
       "recipe_group": "Prefix",
       "set_options": [],
-      "slot": "crafting: slavelords prefix",
+      "slot": {
+        "id": 7007181783026516,
+        "name": "crafting: slavelords prefix",
+        "slug": "crafting-slavelords-prefix"
+      },
       "tier": "heroic",
       "unlocks": [],
       "upgrades_items": [],
@@ -197,7 +201,11 @@
       "option": "Attributes +13",
       "recipe_group": "Legendary prefix",
       "set_options": [],
-      "slot": "crafting: legendary slavelords prefix",
+      "slot": {
+        "id": 2169241703691018,
+        "name": "crafting: legendary slavelords prefix",
+        "slug": "crafting-legendary-slavelords-prefix"
+      },
       "tier": "legendary",
       "unlocks": [],
       "upgrades_items": [],
@@ -230,7 +238,11 @@
       "option": "False Life +18",
       "recipe_group": "Prefix",
       "set_options": [],
-      "slot": "crafting: slavelords prefix",
+      "slot": {
+        "id": 7007181783026516,
+        "name": "crafting: slavelords prefix",
+        "slug": "crafting-slavelords-prefix"
+      },
       "tier": "heroic",
       "unlocks": [],
       "upgrades_items": [],

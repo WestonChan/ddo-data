@@ -68,9 +68,21 @@
       "name": "Sapphire of False Life",
       "sets": [],
       "slots": [
-        "blue",
-        "green",
-        "purple"
+        {
+          "id": 1347619477428085,
+          "name": "blue",
+          "slug": "blue"
+        },
+        {
+          "id": 1769112694563431,
+          "name": "green",
+          "slug": "green"
+        },
+        {
+          "id": 6108986109151029,
+          "name": "purple",
+          "slug": "purple"
+        }
       ],
       "slug": "sapphire-of-false-life",
       "suppress_set_bonus": false,

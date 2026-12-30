@@ -227,7 +227,8 @@ fn options_where(db: &Connection, selection: OptionSelection, ids: &[i64]) -> Re
         OptionSelection::Options => (
             "o.id",
             format!(
-                ",o.option_order AS position,t.label AS slot,{}",
+                ",o.option_order AS position,{},{}",
+                reference_columns(EntityKind::AugmentSlotType, "t", "slot"),
                 reference_columns(EntityKind::SocketOptionSet, "s", "option_set")
             ),
             OPTION_TABLES,
@@ -280,14 +281,17 @@ declare_query_parameters! {
     }
 }
 
-const SET_COLUMNS: &str = "s.id,s.slug,s.name,s.variant,t.label AS label";
+pub(super) fn option_set_select() -> String {
+    let slot = reference_columns(EntityKind::AugmentSlotType, "t", "slot");
+    format!("SELECT s.id,s.slug,s.name,s.variant,{slot} FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id")
+}
 const SET_SORT_FIELDS: &[(&str, &str)] = &[
     ("id", "listed.id"),
     ("slug", "listed.slug"),
     ("name", "listed.name"),
     ("variant", "listed.variant"),
-    ("label", "listed.label"),
-    ("slot", "listed.label"),
+    ("label", "listed.\"slot.name\""),
+    ("slot", "listed.\"slot.name\""),
 ];
 declare_list_parameters!(SocketOptionSetsParameters, SET_SORT_FIELDS, "");
 
@@ -305,11 +309,11 @@ async fn socket_option_sets(
 
             let mut conditions = WhereClause::default();
             if let Some(label) = filters.slot {
-                conditions.add_bound_condition("listed.label=?", label);
+                conditions.add_bound_condition("listed.\"slot.name\"=?", label);
             }
             let page = crate::db::paged_rows_with_filter(
                 db,
-                &format!("SELECT {SET_COLUMNS} FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id"),
+                &option_set_select(),
                 &query,
                 ValueVocabulary::SocketOptionSets.search(),
                 ValueVocabulary::SocketOptionSets.default_order(),
@@ -358,11 +362,7 @@ pub(crate) fn socket_option_set_records(
 ) -> Result<crate::db::Records, ApiError> {
     let mut sets = records_by_row_id(json_rows(
         db,
-        &format!(
-            "SELECT {SET_COLUMNS} FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id
-             WHERE s.id IN ({})",
-            sql_integer_list(ids)
-        ),
+        &format!("{} WHERE s.id IN ({})", option_set_select(), sql_integer_list(ids)),
         [],
     )?);
     if sets.is_empty() {

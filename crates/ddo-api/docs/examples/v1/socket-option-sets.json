@@ -4,22 +4,34 @@
   "socket_option_sets": [
     {
       "id": 3059408772420885,
-      "label": "upgrade: tier 1",
       "name": "+3 Combustion Scorched Bastard Sword",
+      "slot": {
+        "id": 7619120600550934,
+        "name": "upgrade: tier 1",
+        "slug": "upgrade-tier-1"
+      },
       "slug": "upgrade-tier-1-3-combustion-scorched-bastard-sword",
       "variant": null
     },
     {
       "id": 272145648544535,
-      "label": "upgrade: tier 2 (toee)",
       "name": "+3 Combustion Scorched Bastard Sword",
+      "slot": {
+        "id": 8838310424037674,
+        "name": "upgrade: tier 2 (toee)",
+        "slug": "upgrade-tier-2-toee"
+      },
       "slug": "upgrade-tier-2-toee-3-combustion-scorched-bastard-sword",
       "variant": null
     },
     {
       "id": 7412532899146663,
-      "label": "upgrade: tier 1",
       "name": "+3 Combustion Scorched Dagger",
+      "slot": {
+        "id": 7619120600550934,
+        "name": "upgrade: tier 1",
+        "slug": "upgrade-tier-1"
+      },
       "slug": "upgrade-tier-1-3-combustion-scorched-dagger",
       "variant": null
     }

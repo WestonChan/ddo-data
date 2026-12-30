@@ -20,7 +20,6 @@
       "slug": "cannith-crafted-bracers"
     }
   ],
-  "label": "crafting: add augment 1",
   "name": "Cannith Crafted Belt",
   "options": [
     {
@@ -93,6 +92,11 @@
       "sets": []
     }
   ],
+  "slot": {
+    "id": 3435829942370663,
+    "name": "crafting: add augment 1",
+    "slug": "crafting-add-augment-1"
+  },
   "slug": "crafting-add-augment-1-cannith-crafted-belt",
   "variant": null
 }
