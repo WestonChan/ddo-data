@@ -1,3 +1,11 @@
 name = "Holy"
-description_template = "This weapon is wielded by the pure to smite the wicked, dealing an additional 2d6 good damage on each hit. This effect makes the weapon good aligned. Evil characters wielding this weapon will suffer one negative level."
+description_template = "A holy weapon is imbued with holy power. This power makes the weapon good-aligned. Evil characters wielding this weapon suffer a negative level. The weapon deals an extra 2 to 12 points of damage against all targets of evil alignment."
 verbose_name_template = "Holy"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "This weapon is wielded by the pure to smite the wicked, dealing an additional 2d6 good damage on each hit. This effect makes the weapon good aligned. Evil characters wielding this weapon will suffer one negative level."
+reason = "The in-game tooltip at https://images.ddowiki.com/Forgotten_Light_%28Level_16%29.png gives 2 to 12 extra damage against evil targets and a negative level for an evil wielder."
+url = "https://ddowiki.com/page/Item:Forgotten_Light_(level_16)"
+read = "2026-12-30"

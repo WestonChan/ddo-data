@@ -1,3 +1,11 @@
 name = "Anarchic"
-description_template = "This weapon is chaotic and used to undermine the righteous, dealing an additional 2d6 chaos damage on each hit. This effect makes the weapon chaotic aligned. (Lawful characters wielding this weapon will suffer one negative level.)"
+description_template = "An anarchic weapon is chaotically aligned and infused with the power of chaos. It makes the weapon chaos-aligned and thus bypasses the corresponding damage reduction. It deals an extra 2 to 12 points of damage against all of lawful alignment."
 verbose_name_template = "Anarchic"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "This weapon is chaotic and used to undermine the righteous, dealing an additional 2d6 chaos damage on each hit. This effect makes the weapon chaotic aligned. (Lawful characters wielding this weapon will suffer one negative level.)"
+reason = "The in-game tooltip at https://images.ddowiki.com/Twinblade.png says the weapon bypasses the corresponding damage reduction and deals 2 to 12 extra damage against lawful targets. It lists no negative level for the wielder."
+url = "https://ddowiki.com/page/Item:Twinblade"
+read = "2026-12-30"

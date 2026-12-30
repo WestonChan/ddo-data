@@ -1,3 +1,11 @@
 name = "Axiomatic Blast 2"
-description_template = "This weapon is an implement of law, dealing 2d6 Law damage on a successful hit, and an additional 2d6 Law damage on a critical hit. This effect makes the weapon lawfully aligned."
+description_template = "This weapon is an implement of law, dealing 2d6 Law damage on a successful hit, and an additional 2d6 Law damage on a critical hit. This effect makes the weapon lawfully aligned. Chaotic characters wielding this weapon will suffer one negative level."
 verbose_name_template = "Axiomatic Blast 2"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "This weapon is an implement of law, dealing 2d6 Law damage on a successful hit, and an additional 2d6 Law damage on a critical hit. This effect makes the weapon lawfully aligned."
+reason = "The in-game tooltip at https://images.ddowiki.com/Fimbric%2C_Lost_Longsword.png lists one negative level for a chaotic wielder."
+url = "https://ddowiki.com/page/Item:Fimbric%2C_Lost_Longsword"
+read = "2026-12-30"

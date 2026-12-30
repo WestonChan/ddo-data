@@ -1,3 +1,11 @@
 name = "Axiomatic V"
-description_template = "On Hit: 5 to 20 Law damage. Law-aligned creatures are immune to this effect."
+description_template = "On Hit: 5 to 20 Law damage. Law-aligned creatures are immune to this effect. Penalty: If equipped by a Chaotic user, they receive 1 Negative Level for as long as this item is equipped."
 verbose_name_template = "Axiomatic V"
+
+[[ddobuilder_correction]]
+kind = "effect"
+field = "description_template"
+upstream = "On Hit: 5 to 20 Law damage. Law-aligned creatures are immune to this effect."
+reason = "The in-game tooltip at https://images.ddowiki.com/Magistrate%27s_Scepter_%28Level_28%29.png lists one negative level for a chaotic user while the item is equipped."
+url = "https://ddowiki.com/page/Item:Magistrate%27s_Scepter_(level_28)"
+read = "2026-12-30"

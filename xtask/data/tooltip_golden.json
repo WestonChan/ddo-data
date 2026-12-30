@@ -3278,6 +3278,11 @@
               "reason": "A Maetrim effect retains its value-bearing source name until the dice and amount fields are modelled.",
               "served": "Anarchic Burst 7",
               "code": "value_in_source_name"
+            },
+            "description": {
+              "code": "value_disagreement",
+              "reason": "The game screenshot at https://images.ddowiki.com/Legendary_Demogorgon%27s_Sinew.png prints no restriction to Lawful enemies and no negative level, and outranks the typed tooltip.",
+              "served": "This weapon is a chaotic conduit, dealing 7d6 Chaos damage on a successful hit, and 16d6 Chaos damage on a critical hit. This effect makes the weapon chaotically aligned."
             }
           }
         },
@@ -6068,8 +6073,8 @@
             },
             "description": {
               "code": "value_disagreement",
-              "reason": "The wiki's 1d6 critical dice are Template:Burst's default for an omitted critical magnitude, not a game value, so Maetrim's 14d6 stands; the Evil-wielder negative level is the separate Evil Characters line.",
-              "served": "This weapon sings of virtue, dealing 7d6 Good damage on a successful hit to Evil enemies, and 14d6 Good damage on a critical hit to Evil enemies. This effect makes the weapon good aligned."
+              "reason": "The game screenshot at https://images.ddowiki.com/Legendary_Selune%27s_Favor.png prints 15d6 on a critical hit with the negative level in the same tooltip; the typed 1d6 is Template:Burst's default for an omitted value.",
+              "served": "This weapon sings of virtue, dealing 7d6 Good damage on a successful hit to Evil enemies, and 15d6 Good damage on a critical hit to Evil enemies. This effect makes the weapon good aligned. Evil characters wielding this weapon will suffer one negative level."
             }
           }
         },

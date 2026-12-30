@@ -3,7 +3,7 @@ description = """
 This old longbow, once used by guardsmen who kept watch over Cormyr's High Road,
 has remained in perfect condition despite years of disuse."""
 drop_location = "Rest Stop, Umbral Gargoyle Lord chest (Heroic Normal)"
-enhancement_bonus = 5
+enhancement_bonus = 4
 icon = "Longbow_1m"
 item_category = "Weapon"
 item_type = "Longbow"
@@ -37,6 +37,14 @@ name = "Aligned"
 
 [[effect]]
 name = "Heartseeker III"
+
+[[ddobuilder_correction]]
+kind = "item"
+field = "enhancement_bonus"
+upstream = 5
+reason = "The May 2024 screenshot (Update 67) shows +4 Enhancement Bonus and “1.50[1d8] + 4”. Forgotten Light, the other level 16 weapon from the same chest, also shows +4. The in-game screenshot takes precedence over the page's typed list, which says +5."
+url = "https://images.ddowiki.com/Roadwatch_Bow_%28Level_16%29.png"
+read = "2026-12-30"
 
 [[source]]
 chest = "umbral gargoyle lord chest"

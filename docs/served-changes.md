@@ -1,5 +1,15 @@
 # V9 data files served changes
 
+## Correct alignment damage, negative levels and the level 16 Roadwatch Bow (2026-12-30)
+
+**Anarchic** now says it deals an extra 2 to 12 damage against lawful targets and no longer lists a negative level for the wielder. **Holy** now says it deals an extra 2 to 12 damage against evil targets. **Holy VI** no longer repeats its name in the description.
+
+**Axiomatic II–V**, **Axiomatic Blast 2, 3, 4 and 6** and **Axiomatic Burst 2, 4 and 6** now list one negative level for chaotic wielders. Ranks 2, 4, 6 and 7 of **Holy Burst** list the same penalty for evil wielders.
+
+On a critical hit, **Axiomatic Burst 2** now shows 6d6 damage, **Axiomatic Burst 6** and **Anarchic Burst 6** show 14d6, and **Holy Burst 7** shows 15d6. **Anarchic Burst 3 and 7** no longer say the damage applies only to lawful enemies or that lawful wielders suffer a negative level.
+
+The level 16 **Roadwatch Bow** now shows a +4 enhancement bonus instead of +5.
+
 ## Links on cards and all the packs for an item (2026-12-30)
 
 When a card names another thing you can look up, the name now comes with its address. For example, a quest's `pack` is a reference with `id`, `slug` and `name`. Use the slug to open the pack and the name to print the link. A single reference is `null` when absent. A list with no entries is `[]`.
