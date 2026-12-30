@@ -344,10 +344,13 @@ impl CarrierSource {
         for kind in EFFECT_KINDS {
             let ids =
                 effects.iter().filter_map(|(&id, effect)| (effect["kind"] == kind).then_some(id)).collect::<Vec<_>>();
+            let mut statement = db.prepare_cached(&self.links_sql(kind))?;
+            let mut rows = statement.query([serde_json::to_string(&ids).unwrap()])?;
             let mut last_owner = None;
-            for link in json_rows(db, &self.links_sql(kind), [serde_json::to_string(&ids).unwrap()])? {
-                let match_id = link["match_id"].as_i64().expect("matched effect");
-                let owner_id = link["owner_id"].as_i64().expect("carrier id");
+            while let Some(row) = rows.next()? {
+                let match_id: i64 = row.get("match_id")?;
+                let owner_id: i64 = row.get("owner_id")?;
+                let link_order: i64 = row.get("link_order")?;
                 let page = pages.entry(match_id).or_default();
                 let is_new_owner = last_owner != Some((match_id, owner_id));
                 if is_new_owner {
@@ -358,10 +361,11 @@ impl CarrierSource {
                     continue;
                 }
                 if is_new_owner {
-                    page.owners.push(Carrier { id: owner_id, links: Vec::new() });
+                    page.owners.push(Carrier::from_row(self.owner, owner_id, row)?);
                 }
-                selected_links.insert((owner_id, link["link_order"].as_i64().expect("link order")));
-                page.owners.last_mut().expect("current carrier").links.push(link);
+                selected_links.insert((owner_id, link_order));
+                let carrier = page.owners.last_mut().expect("current carrier");
+                carrier.links.push((link_order, carrier_line(row, kind)?));
             }
         }
         let lines_by_link = carrier_lines(db, self.owner, selected_links)?;
@@ -387,7 +391,27 @@ struct CarrierPage {
 
 struct Carrier {
     id: i64,
-    links: Vec<Value>,
+    fields: Value,
+    links: Vec<(i64, Value)>,
+}
+
+fn carrier_line(row: &rusqlite::Row<'_>, kind: &str) -> rusqlite::Result<Value> {
+    let mut line = json!({
+        "effect_id": null, "effect_slug": null, "effect": null,
+        "bonus_type": row.get::<_, Option<String>>("bonus_type")?,
+        "value": row.get::<_, Option<i64>>("value")?,
+        "value2": null, "amount_source": null, "scale": null
+    });
+    if kind == "stat" {
+        line["effect_id"] = row.get::<_, i64>("effect_id")?.into();
+        line["effect_slug"] = row.get::<_, String>("effect_slug")?.into();
+        line["effect"] = row.get::<_, String>("effect")?.into();
+        line["amount_source"] = row.get::<_, String>("amount_source")?.into();
+        line["scale"] = row.get::<_, f64>("scale")?.into();
+    } else {
+        line["value2"] = row.get::<_, Option<i64>>("value2")?.into();
+    }
+    Ok(line)
 }
 
 type CarrierLines = HashMap<(i64, i64), Value>;
@@ -407,26 +431,29 @@ fn carrier_lines(db: &Connection, owner: EffectOwner, links: BTreeSet<(i64, i64)
 }
 
 impl Carrier {
+    fn from_row(owner: EffectOwner, id: i64, row: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
+        let name: String = row.get("name")?;
+        let fields = if owner == EffectOwner::SetBonusTier {
+            json!({
+                "name": name,
+                "set_id": row.get::<_, i64>("set_id")?,
+                "set_slug": row.get::<_, String>("set_slug")?,
+                "set_name": row.get::<_, String>("set_name")?,
+                "equipped_count": row.get::<_, i64>("equipped_count")?
+            })
+        } else {
+            json!({"id": id, "slug": row.get::<_, String>("slug")?, "name": name})
+        };
+        Ok(Self { id, fields, links: Vec::new() })
+    }
+
     fn into_row(self, match_id: i64, kind: &str, lines: &CarrierLines) -> Result<Value, ApiError> {
         let mut owner_lines = Vec::with_capacity(self.links.len());
-        let first = &self.links[0];
-        let mut row = if first["set_id"].is_null() {
-            json!({"id": self.id, "slug": first["slug"], "name": first["name"]})
-        } else {
-            json!({"set_id": first["set_id"], "set_slug": first["set_slug"], "set_name": first["set_name"],
-                   "equipped_count": first["equipped_count"], "name": first["name"]})
-        };
-        for mut link in self.links {
-            let link_order = link["link_order"].as_i64().expect("link order");
+        let mut row = self.fields;
+        for (link_order, mut carrier_line) in self.links {
             let line = lines
                 .get(&(self.id, link_order))
                 .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("missing effect line {}:{link_order}", self.id)))?;
-            let mut carrier_line = serde_json::Map::new();
-            for field in
-                ["effect_id", "effect_slug", "effect", "bonus_type", "value", "value2", "amount_source", "scale"]
-            {
-                carrier_line.insert(field.to_string(), link[field].take());
-            }
             if kind != "stat" {
                 let bonuses = line["bonuses"]
                     .as_array()
@@ -435,10 +462,10 @@ impl Carrier {
                     .filter(|bonus| kind == "effect" || bonus["group"]["id"] == match_id)
                     .cloned()
                     .collect();
-                carrier_line.insert("bonuses".to_string(), Value::Array(bonuses));
+                carrier_line["bonuses"] = Value::Array(bonuses);
             }
-            carrier_line.insert("line".to_string(), line.clone());
-            owner_lines.push(Value::Object(carrier_line));
+            carrier_line["line"] = line.clone();
+            owner_lines.push(carrier_line);
         }
         row.as_object_mut().unwrap().extend(owner_lines[0].as_object().unwrap().clone());
         row["lines"] = Value::Array(owner_lines);
