@@ -915,6 +915,18 @@ impl<'a> TableWriter<'a> {
                 }
                 let all_abilities =
                     effect_type == "AbilityBonus" && effect.targets.iter().any(|target| target == "All");
+                if EFFECT_MAP.all_skills_target(effect_type, &effect.targets).is_some_and(|skills| {
+                    skills.len() == derived_bonuses.len()
+                        && derived_bonuses.iter().all(|bonus| {
+                            bonus.bonus_type == derived_bonuses[0].bonus_type && bonus.value == derived_bonuses[0].value
+                        })
+                }) {
+                    let first = derived_bonuses[0];
+                    let bonus_type = first.bonus_type.context("derived candidate has a resolved type")?;
+                    let group = self.effects.ensure_group("All Skills")?;
+                    links.push(self.write_grouping_line(group, bonus_type, first.value)?);
+                    continue;
+                }
                 let groups: Vec<Vec<_>> =
                     if !preserve_member_lines && (all_abilities || effect_type == "SkillBonusAbility") {
                         vec![derived_bonuses]
@@ -1137,6 +1149,11 @@ impl<'a> TableWriter<'a> {
             .collect::<Vec<_>>();
         if let Some(split) = self.write_split_lines(owner, owner_id, bonus_type, &split_members)? {
             return Ok(split);
+        }
+        if effect.types.len() > 1
+            && effect.types.iter().any(|kind| EFFECT_MAP.all_skills_target(kind, &effect.targets).is_some())
+        {
+            return Ok(GroupingOutcome::NotGrouped);
         }
         let matching = self.groupings.by_stat_set.get(&stats).map(Vec::as_slice).unwrap_or_default();
         let mut amounts = (Some(value), None);

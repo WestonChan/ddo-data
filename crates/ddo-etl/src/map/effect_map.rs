@@ -613,6 +613,9 @@ impl EffectMap {
                 .get(ability)
                 .map(|names| names.iter().map(|name| Stat::by_name(name).expect("validated skill stat")).collect());
         }
+        if let Some(skills) = self.all_skills_target(effect_type, &effect.targets) {
+            return Some(skills.iter().map(|name| Stat::by_name(name).expect("validated group stat")).collect());
+        }
         if let Some(targeted) = self.effect.targeted.get(effect_type) {
             let targets: Vec<&str> = if let Some(weapon_class) = self.complete_weapon_class(effect, targeted) {
                 vec![weapon_class]
@@ -692,6 +695,13 @@ impl EffectMap {
             }
         }
         Ok(Some(rule))
+    }
+
+    pub(crate) fn all_skills_target(&self, effect_type: &str, targets: &[String]) -> Option<&[String]> {
+        match (effect_type, targets) {
+            ("SkillBonus", [target]) if target == "All" => self.group_members("All Skills"),
+            _ => None,
+        }
     }
 
     pub fn group_members(&self, group_name: &str) -> Option<&[String]> {
