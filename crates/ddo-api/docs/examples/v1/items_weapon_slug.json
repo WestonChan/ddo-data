@@ -4,13 +4,19 @@
   "armor": null,
   "augment_sockets": [
     {
-      "label": "orange",
-      "slot_type_slug": "orange",
+      "slot_type": {
+        "id": 534860821669573,
+        "name": "orange",
+        "slug": "orange"
+      },
       "sort_order": 0
     },
     {
-      "label": "purple",
-      "slot_type_slug": "purple",
+      "slot_type": {
+        "id": 6108986109151029,
+        "name": "purple",
+        "slug": "purple"
+      },
       "sort_order": 1
     }
   ],

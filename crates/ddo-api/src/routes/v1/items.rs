@@ -729,7 +729,7 @@ async fn augment_slot_type_detail(
         let recipe_ids = crate::db::json_rows(db,"SELECT r.id FROM crafting_recipes r JOIN crafting_recipe_groups recipe_group ON recipe_group.id=r.recipe_group_id JOIN crafting_systems system ON system.id=r.system_id WHERE recipe_group.slot_id=?1 AND NOT EXISTS (SELECT 1 FROM crafting_recipe_augments yielded WHERE yielded.recipe_id=r.id) ORDER BY system.name,r.sort_order",[id])?.iter().filter_map(|row| row["id"].as_i64()).collect::<Vec<_>>();
         let mut recipes = super::crafting::recipes_by_id(db,&recipe_ids)?;
         socket["recipes"] = Value::Array(recipe_ids.into_iter().filter_map(|id| recipes.remove(&id)).collect());
-        socket["option_sets"] = Value::Array(crate::db::json_rows(db,"SELECT s.id,s.slug,s.name,s.variant,t.label FROM socket_option_sets s JOIN augment_slot_types t ON t.id=s.slot_id WHERE s.slot_id=?1 ORDER BY s.name,s.variant,s.slug",[id])?);
+        socket["option_sets"] = Value::Array(crate::db::json_rows(db,&format!("{} WHERE s.slot_id=?1 ORDER BY s.name,s.variant,s.slug", super::socket_option_sets::option_set_select()),[id])?);
         Ok(Json(socket))
     }).await
 }

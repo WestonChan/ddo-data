@@ -1663,7 +1663,7 @@ async fn items_filter_by_material_socket_and_crafting_system() {
     assert_eq!(both, orb);
     assert_eq!(item_ids_matching(&state, "socket=red&socket=red&socket_match=all").await, red);
     let (_, _, detail) = get_from(state.clone(), "/v1/items/thunder-forged-orb").await;
-    assert_eq!(item_slots(&detail).into_iter().filter(|slot| slot["label"] == "red").count(), 2);
+    assert_eq!(item_slots(&detail).into_iter().filter(|slot| slot["slot_type"]["name"] == "red").count(), 2);
     assert_eq!(detail["crafting_systems"].as_array().unwrap().len(), 2);
     assert_eq!(item_ids_matching(&state, "crafting_system=thunder-forged").await, orb);
     assert_eq!(
@@ -3458,7 +3458,10 @@ async fn augments_hide_whether_maetrim_or_the_wiki_supplied_them() {
     let gem_row = &gem_matches["augments"][0];
     assert_eq!(gem_row["name"], "Test Gem of Oozing Resistance");
     assert_no_provenance(gem_row);
-    assert_eq!(gem_row["slots"], serde_json::json!(["colorless", "green"]));
+    assert_eq!(
+        gem_row["slots"].as_array().unwrap().iter().map(|s| s["name"].as_str().unwrap()).collect::<Vec<_>>(),
+        ["colorless", "green"]
+    );
     let (_, _, bulwark_matches) = get("/v1/augments?q=bulwark").await;
     assert_eq!(bulwark_matches["total"], 1, "the superseded wiki entry writes no second row");
     assert_no_provenance(&bulwark_matches["augments"][0]);
@@ -3674,7 +3677,7 @@ async fn lookups_and_augments() {
     let (_, _, all_augments) = get("/v1/augments").await;
     let silverscale = all_augments["augments"].as_array().unwrap().iter().find(|a| a["name"] == "Silverscale").unwrap();
     assert_eq!(silverscale["effects"][0]["bonuses"][0]["stat"]["name"], "Healing Amplification");
-    assert_eq!(silverscale["slots"][0], "isle of dread: scale (armor)");
+    assert_eq!(silverscale["slots"][0]["name"], "isle of dread: scale (armor)");
     let id = silverscale["id"].as_i64().unwrap();
     let (_, _, silverscale_detail) = get(&format!("/v1/augments/{id}")).await;
     assert_eq!(silverscale_detail["modifiers"].as_array().unwrap().len(), 3);
@@ -6544,7 +6547,7 @@ async fn item_filter_vocabularies_serve_each_value_with_its_non_legacy_item_coun
     for socket in sockets {
         let count = details
             .iter()
-            .filter(|item| item_slots(item).into_iter().any(|slot| slot["label"] == socket["name"]))
+            .filter(|item| item_slots(item).into_iter().any(|slot| slot["slot_type"]["name"] == socket["name"]))
             .count();
         assert_eq!(socket["item_count"], count, "{socket}");
     }
@@ -6587,7 +6590,7 @@ async fn item_filter_vocabularies_serve_each_value_with_its_non_legacy_item_coun
                 item["crafting_systems"].as_array().unwrap().iter().any(|source| source["slug"] == system["slug"])
                     || item_slots(item)
                         .into_iter()
-                        .any(|socket| filled_slots.contains(&socket["label"].as_str().unwrap()))
+                        .any(|socket| filled_slots.contains(&socket["slot_type"]["name"].as_str().unwrap()))
             })
             .count();
         assert_eq!(system["item_count"], count, "{system}");
@@ -6751,7 +6754,7 @@ async fn socket_options_use_own_links_and_never_guess_among_several_step_recipes
             .as_array()
             .unwrap()
             .iter()
-            .find(|socket| socket["label"] == "crafting: nearly finished")
+            .find(|socket| socket["slot_type"]["name"] == "crafting: nearly finished")
             .unwrap();
         let options = socket["options"].as_array().unwrap();
         assert!(options.len() > 1);
@@ -6802,7 +6805,7 @@ async fn exchange_recipe_groups_serve_consumed_outputs_on_the_group_and_its_reci
         .as_array()
         .unwrap()
         .iter()
-        .find(|socket| socket["label"] == "crafting: nearly finished")
+        .find(|socket| socket["slot_type"]["name"] == "crafting: nearly finished")
         .unwrap();
     let option =
         socket["options"].as_array().unwrap().iter().find(|option| option["name"] == "+8 Constitution").unwrap();
@@ -6904,11 +6907,13 @@ async fn retired_shared_socket_types_are_not_served_or_accepted() {
 
 #[tokio::test]
 async fn every_served_socket_object_has_one_shape() {
+    let router = app(fixture_state());
     let keys = ["crafting_system", "family", "id", "kind", "name", "qualifier", "slug", "variant"];
-    let (_, _, vocabulary) = get("/v1/augment-slot-types?limit=10000").await;
+    let (_, _, vocabulary) = get_from_router(&router, "/v1/augment-slot-types?limit=10000").await;
     let mut canonical = std::collections::BTreeMap::new();
     for row in vocabulary["augment_slot_types"].as_array().unwrap() {
-        let (status, _, detail) = get(&format!("/v1/augment-slot-types/{}", row["slug"].as_str().unwrap())).await;
+        let (status, _, detail) =
+            get_from_router(&router, &format!("/v1/augment-slot-types/{}", row["slug"].as_str().unwrap())).await;
         assert_eq!(status, StatusCode::OK, "{detail}");
         assert_eq!(entity_reference(&detail), entity_reference(row));
         assert!(row["name"].is_string());
@@ -6917,7 +6922,7 @@ async fn every_served_socket_object_has_one_shape() {
         assert_eq!(detail["crafting_system"], row["crafting_system"]);
         canonical.insert(row["slug"].as_str().unwrap().to_string(), detail);
     }
-    let (_, _, items) = get("/v1/items?view=full&limit=10000").await;
+    let (_, _, items) = get_from_router(&router, "/v1/items?view=full&limit=10000").await;
     for item in items["items"].as_array().unwrap() {
         assert!(item.get("augment_slots").is_none());
         for (collection, kind) in [
@@ -6926,8 +6931,8 @@ async fn every_served_socket_object_has_one_shape() {
             ("random_effects", "random_effect"),
         ] {
             for socket in item[collection].as_array().unwrap() {
-                let root = &canonical[socket["slot_type_slug"].as_str().unwrap()];
-                assert_eq!(socket["label"], root["name"]);
+                let root = &canonical[socket["slot_type"]["slug"].as_str().unwrap()];
+                assert_eq!(socket["slot_type"], entity_reference(root));
                 assert_eq!(root["kind"], kind);
                 if kind == "crafting_slot" {
                     assert_eq!(socket["crafting_system"], root["crafting_system"]);
@@ -6935,7 +6940,28 @@ async fn every_served_socket_object_has_one_shape() {
             }
         }
     }
+    for (path, key) in [
+        ("/v1/random-effects", "random_effects"),
+        ("/v1/crafting-systems/nearly-finished/options", "options"),
+        ("/v1/socket-option-sets", "socket_option_sets"),
+    ] {
+        let (_, _, page) = get_from_router(&router, &format!("{path}?limit=10000")).await;
+        let rows = page[key].as_array().unwrap();
+        assert!(!rows.is_empty(), "{path}");
+        for row in rows {
+            let slot = &row["slot"];
+            assert_eq!(*slot, entity_reference(&canonical[slot["slug"].as_str().unwrap()]));
+            if key == "socket_option_sets" {
+                let (_, _, detail) =
+                    get_from_router(&router, &format!("{path}/{}", row["slug"].as_str().unwrap())).await;
+                assert_eq!(detail["slot"], *slot);
+            }
+        }
+    }
     for root in canonical.values() {
+        for row in root["option_sets"].as_array().unwrap().iter().chain(root["recipes"].as_array().unwrap()) {
+            assert_eq!(row["slot"], entity_reference(root));
+        }
         for step in root["recipe_groups"].as_array().unwrap() {
             let socket = &step["socket"];
             assert_eq!(socket.as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(), keys);
@@ -6947,32 +6973,68 @@ async fn every_served_socket_object_has_one_shape() {
 }
 
 #[tokio::test]
+async fn augment_slots_match_the_linked_types_in_name_order() {
+    let router = app(fixture_state());
+    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let mut slots = db.prepare("SELECT t.slug FROM augment_slots link JOIN augment_slot_types t ON t.id=link.slot_id WHERE link.augment_id=?1 ORDER BY t.label").unwrap();
+    let (_, _, page) = get_from_router(&router, "/v1/augments?limit=10000").await;
+    let rows = page["augments"].as_array().unwrap();
+    assert!(!rows.is_empty());
+    for row in rows {
+        let slugs = slots
+            .query_map([row["id"].as_i64().unwrap()], |r| r.get::<_, String>(0))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        let mut expected = Vec::new();
+        for slug in slugs {
+            let (status, _, slot) = get_from_router(&router, &format!("/v1/augment-slot-types/{slug}")).await;
+            assert_eq!(status, StatusCode::OK);
+            expected.push(entity_reference(&slot));
+        }
+        let (_, _, detail) = get_from_router(&router, &format!("/v1/augments/{}", row["slug"].as_str().unwrap())).await;
+        assert_eq!(row["slots"], Value::Array(expected));
+        assert_eq!(detail["slots"], row["slots"]);
+    }
+}
+
+#[tokio::test]
 async fn socket_option_augment_and_recipe_grants_serve_every_socket_through_one_shape() {
-    let (_, _, augment) = get("/v1/augments/minor-fire-guard").await;
+    let router = app(fixture_state());
+    let (_, _, augment) = get_from_router(&router, "/v1/augments/minor-fire-guard").await;
     assert_eq!(augment["grants_sockets"].as_array().unwrap().len(), 2);
-    let (_, _, item) = get("/v1/items/test-cannith-crafted-ring").await;
-    let (_, _, system) = get("/v1/crafting-systems/test-upgrade-altar").await;
+    let (_, _, item) = get_from_router(&router, "/v1/items/test-cannith-crafted-ring").await;
+    let (_, _, system) = get_from_router(&router, "/v1/crafting-systems/test-upgrade-altar").await;
     let expected_keys = ["crafting_system", "family", "id", "kind", "name", "qualifier", "slug", "variant"];
     let mut grants = augment["grants_sockets"].as_array().unwrap().clone();
     for socket in item["crafting_slots"].as_array().unwrap() {
         assert!(socket["option_set"]["slug"].is_string());
-        let (status, _, set) =
-            get(&format!("/v1/socket-option-sets/{}", socket["option_set"]["slug"].as_str().unwrap())).await;
+        let (status, _, set) = get_from_router(
+            &router,
+            &format!("/v1/socket-option-sets/{}", socket["option_set"]["slug"].as_str().unwrap()),
+        )
+        .await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(socket["option_set"], entity_reference(&set));
         assert_eq!(socket["options"], set["options"]);
+        assert_eq!(socket["slot_type"], set["slot"]);
         for option in socket["options"].as_array().unwrap() {
             assert_eq!(option["crafting"].as_array().unwrap().len(), 1);
             grants.extend(option["grants_sockets"].as_array().unwrap().clone());
         }
     }
     for recipe in system["recipes"].as_array().unwrap() {
+        assert_eq!(
+            recipe["grants_slot"],
+            recipe["grants_sockets"].as_array().unwrap().first().map(entity_reference).unwrap_or(Value::Null)
+        );
         grants.extend(recipe["grants_sockets"].as_array().unwrap().clone());
     }
     assert!(grants.len() >= 6);
     for grant in grants {
         assert_eq!(grant.as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(), expected_keys);
-        let (status, _, socket) = get(&format!("/v1/augment-slot-types/{}", grant["slug"].as_str().unwrap())).await;
+        let (status, _, socket) =
+            get_from_router(&router, &format!("/v1/augment-slot-types/{}", grant["slug"].as_str().unwrap())).await;
         assert_eq!(status, StatusCode::OK);
         for key in expected_keys {
             assert_eq!(grant[key], socket[key]);
@@ -7967,7 +8029,7 @@ async fn crafting_system_detail_carries_ingredients_and_recipes_with_augments_an
     assert_eq!(recipe_options, ["+5 Fortitude Save", "Minor Fire Guard", "Cleanse an item"]);
     let fortitude = &recipes[0];
     assert_eq!(fortitude["tier"], "heroic");
-    assert_eq!(fortitude["slot"], "crafting: accessory invasion");
+    assert_eq!(fortitude["slot"]["name"], "crafting: accessory invasion");
     assert!(fortitude["note"].is_null());
     assert!(recipes.iter().all(|r| r.get("grants_slot").is_some_and(Value::is_null)), "{recipes:?}");
     let augments = fortitude["augments"].as_array().unwrap();
@@ -7991,8 +8053,10 @@ async fn crafting_system_detail_carries_ingredients_and_recipes_with_augments_an
         .unwrap();
     let (_, _, upgrade_system) = get(&format!("/v1/crafting-systems/{upgrade_id}")).await;
     let upgrade_recipes = upgrade_system["recipes"].as_array().unwrap();
-    let granted_slots: Vec<&Value> =
-        upgrade_recipes.iter().filter_map(|r| (!r["grants_slot"].is_null()).then_some(&r["grants_slot"])).collect();
+    let granted_slots: Vec<&Value> = upgrade_recipes
+        .iter()
+        .filter_map(|r| (!r["grants_slot"].is_null()).then_some(&r["grants_slot"]["name"]))
+        .collect();
     assert_eq!(
         granted_slots,
         [
@@ -9411,7 +9475,7 @@ async fn slots_by_kind_keep_artifact_mirrors_with_their_system() {
         assert_eq!(slot["sort_order"], position);
         assert_eq!(slot["crafting_system"]["slug"], "dinosaur-bone-crafting");
         assert_eq!(slot["name"], Value::Null, "a mirror has no directly filling recipe group");
-        assert!(slot["label"].as_str().unwrap().starts_with("isle of dread: artifact "));
+        assert!(slot["slot_type"]["name"].as_str().unwrap().starts_with("isle of dread: artifact "));
     }
 }
 
@@ -9461,7 +9525,7 @@ async fn an_option_that_adds_two_slots_serves_both_in_order_on_the_item_and_in_t
     let (status, _, item) = get_from(state.clone(), "/v1/items/the-eclipse-itself").await;
     assert_eq!(status, StatusCode::OK, "{item}");
     let slots = item_slots(&item);
-    let socket = slots.iter().find(|slot| slot["label"] == "crafting: nearly finished").unwrap();
+    let socket = slots.iter().find(|slot| slot["slot_type"]["name"] == "crafting: nearly finished").unwrap();
     let (status, _, picker) = get_from(
         state,
         "/v1/crafting-systems/nearly-finished/options?item=the-eclipse-itself&slot=crafting%3A%20nearly%20finished",

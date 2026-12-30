@@ -113,10 +113,10 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
             item[super::slot_collection_key(kind)] = Value::Array(Vec::new());
         }
         for slot in slots.remove(item_id).unwrap_or_default() {
-            let slot_type = &socket_types[&slot["slot_id"].as_i64().unwrap()];
+            let socket = &socket_types[&slot["slot_id"].as_i64().unwrap()];
             let kind = ddo_model::enums::SlotTypeKind::parse(slot["kind"].as_str().unwrap())
                 .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("unknown slot kind {}", slot["kind"])))?;
-            let mut row = serde_json::json!({"sort_order":slot["sort_order"],"label":slot_type["label"],"slot_type_slug":slot_type["slug"]});
+            let mut row = serde_json::json!({"sort_order":slot["sort_order"],"slot_type":socket["slot_type"]});
             if kind != ddo_model::enums::SlotTypeKind::AugmentSocket {
                 row["option_set"] = slot["option_set"].clone();
                 row["options"] = Value::Array(
@@ -126,16 +126,16 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
             match kind {
                 ddo_model::enums::SlotTypeKind::AugmentSocket => {}
                 ddo_model::enums::SlotTypeKind::CraftingSlot => {
-                    row["name"] = slot_type["recipe_group_name"].clone();
-                    row["crafting_system"] = slot_type["crafting_system"].clone();
+                    row["name"] = socket["recipe_group_name"].clone();
+                    row["crafting_system"] = socket["crafting_system"].clone();
                     row["not_crafting_reason"] = if row["crafting_system"].is_null() {
-                        slot_type["not_crafting_reason"].clone()
+                        socket["not_crafting_reason"].clone()
                     } else {
                         Value::Null
                     };
                 }
                 ddo_model::enums::SlotTypeKind::RandomEffect => {
-                    row["not_crafting_reason"] = slot_type["not_crafting_reason"].clone();
+                    row["not_crafting_reason"] = socket["not_crafting_reason"].clone();
                 }
             }
             item[super::slot_collection_key(kind)].as_array_mut().unwrap().push(row);

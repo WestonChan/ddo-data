@@ -67,6 +67,18 @@ fn augment_reference() -> RefOr<Schema> {
     entity_reference(&[EntityKind::Augment])
 }
 
+fn slot_type_reference() -> RefOr<Schema> {
+    entity_reference(&[EntityKind::AugmentSlotType])
+}
+
+fn slot_type_references() -> RefOr<Schema> {
+    utoipa::openapi::ArrayBuilder::new().items(slot_type_reference()).into()
+}
+
+fn optional_slot_type() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::AugmentSlotType])
+}
+
 fn socket_option_set_reference() -> RefOr<Schema> {
     entity_reference(&[EntityKind::SocketOptionSet])
 }
@@ -425,7 +437,8 @@ pub(crate) struct AugmentFields {
     pub(crate) name: String,
     #[schema(schema_with = schema_augment_sets)]
     pub(crate) sets: Vec<EntityReference>,
-    pub(crate) slots: Vec<String>,
+    #[schema(schema_with = slot_type_references)]
+    pub(crate) slots: Vec<EntityReference>,
     pub(crate) suppress_set_bonus: bool,
     pub(crate) weapon_class: Option<String>,
 }
@@ -562,7 +575,8 @@ pub(crate) struct SocketOptionSetRow {
     pub(crate) slug: String,
     pub(crate) name: String,
     pub(crate) variant: Option<String>,
-    pub(crate) label: String,
+    #[schema(schema_with = slot_type_reference)]
+    pub(crate) slot: EntityReference,
 }
 
 #[derive(utoipa::ToSchema)]
@@ -571,7 +585,8 @@ pub(crate) struct MatchedOption {
     pub(crate) option: SocketOption,
     #[schema(schema_with = socket_option_set_reference)]
     pub(crate) option_set: EntityReference,
-    pub(crate) slot: String,
+    #[schema(schema_with = slot_type_reference)]
+    pub(crate) slot: EntityReference,
     pub(crate) position: i64,
     #[schema(required = true)]
     pub(crate) matched: Option<MatchEvidence>,
@@ -844,7 +859,8 @@ pub(crate) struct AugmentsDetailResponse {
     pub(crate) quests: Vec<AugmentsDetailResponseQuestsEntry>,
     #[schema(schema_with = schema_augment_sets)]
     pub(crate) sets: Vec<EntityReference>,
-    pub(crate) slots: Vec<String>,
+    #[schema(schema_with = slot_type_references)]
+    pub(crate) slots: Vec<EntityReference>,
     pub(crate) sources: Vec<LootSource>,
     pub(crate) suppress_set_bonus: bool,
     pub(crate) weapon_class: Option<String>,
@@ -1101,10 +1117,12 @@ pub(crate) struct CraftingSystemsDetailResponseRecipesEntry {
     pub(crate) set_options: Vec<CraftingSetOptionResponse>,
     pub(crate) augments: Vec<CraftingSystemsDetailResponseRecipesEntryAugmentsEntry>,
     pub(crate) cost: Vec<CraftingCost>,
-    pub(crate) grants_slot: Option<String>,
+    #[schema(schema_with = optional_slot_type)]
+    pub(crate) grants_slot: Option<EntityReference>,
     pub(crate) note: Option<String>,
     pub(crate) option: String,
-    pub(crate) slot: Option<String>,
+    #[schema(schema_with = optional_slot_type)]
+    pub(crate) slot: Option<EntityReference>,
     pub(crate) tier: String,
 }
 
@@ -2296,15 +2314,15 @@ fn item_random_effect_reason() -> RefOr<Schema> {
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ItemAugmentSocket {
     pub(crate) sort_order: i64,
-    pub(crate) label: String,
-    pub(crate) slot_type_slug: String,
+    #[schema(schema_with = slot_type_reference)]
+    pub(crate) slot_type: EntityReference,
 }
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ItemCraftingSlot {
     pub(crate) sort_order: i64,
-    pub(crate) label: String,
-    pub(crate) slot_type_slug: String,
+    #[schema(schema_with = slot_type_reference)]
+    pub(crate) slot_type: EntityReference,
     #[schema(schema_with = item_crafting_slot_name)]
     pub(crate) name: Option<String>,
     #[schema(schema_with = optional_crafting_system)]
@@ -2319,8 +2337,8 @@ pub(crate) struct ItemCraftingSlot {
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ItemRandomEffect {
     pub(crate) sort_order: i64,
-    pub(crate) label: String,
-    pub(crate) slot_type_slug: String,
+    #[schema(schema_with = slot_type_reference)]
+    pub(crate) slot_type: EntityReference,
     #[schema(schema_with = optional_option_set)]
     pub(crate) option_set: Option<EntityReference>,
     pub(crate) options: Vec<SocketOption>,

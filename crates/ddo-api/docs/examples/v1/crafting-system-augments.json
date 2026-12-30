@@ -92,7 +92,11 @@
       "name": "Claw: +10 Spell Penetration",
       "sets": [],
       "slots": [
-        "isle of dread: artifact claw (accessory)"
+        {
+          "id": 2286581756727506,
+          "name": "isle of dread: artifact claw (accessory)",
+          "slug": "isle-of-dread-artifact-claw-accessory"
+        }
       ],
       "slug": "claw--10-spell-penetration",
       "suppress_set_bonus": false,
@@ -190,7 +194,11 @@
       "name": "Claw: +17 Assassinate",
       "sets": [],
       "slots": [
-        "isle of dread: artifact claw (accessory)"
+        {
+          "id": 2286581756727506,
+          "name": "isle of dread: artifact claw (accessory)",
+          "slug": "isle-of-dread-artifact-claw-accessory"
+        }
       ],
       "slug": "claw--17-assassinate",
       "suppress_set_bonus": false,

@@ -133,7 +133,11 @@
       },
       "position": 0,
       "sets": [],
-      "slot": "crafting: nearly finished"
+      "slot": {
+        "id": 6581196690030356,
+        "name": "crafting: nearly finished",
+        "slug": "crafting-nearly-finished"
+      }
     }
   ],
   "total": 1

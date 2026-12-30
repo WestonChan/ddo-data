@@ -4,8 +4,11 @@
   "armor": null,
   "augment_sockets": [
     {
-      "label": "yellow",
-      "slot_type_slug": "yellow",
+      "slot_type": {
+        "id": 1357484692219291,
+        "name": "yellow",
+        "slug": "yellow"
+      },
       "sort_order": 1
     }
   ],
@@ -102,7 +105,6 @@
   "race_required": null,
   "random_effects": [
     {
-      "label": "crafting: variant",
       "not_crafting_reason": "A random roll of one effect per drop, not a crafting choice.",
       "option_set": {
         "id": 6454407721599473,
@@ -327,7 +329,11 @@
           "sets": []
         }
       ],
-      "slot_type_slug": "crafting-variant",
+      "slot_type": {
+        "id": 3873108879693307,
+        "name": "crafting: variant",
+        "slug": "crafting-variant"
+      },
       "sort_order": 0
     }
   ],

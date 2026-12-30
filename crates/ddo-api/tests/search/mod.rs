@@ -671,7 +671,7 @@ impl CardCheck<'_> {
             }
             for (i, slot) in record["crafting_slots"].as_array().into_iter().flatten().enumerate() {
                 let named = slot["name"].as_str().is_some_and(|s| !s.is_empty());
-                for (key, shown) in [("label", !named), ("name", named)] {
+                for (key, shown) in [("slot_type/name", !named), ("name", named)] {
                     let path = format!("/crafting_slots/{i}/{key}");
                     assert_eq!(paths.contains(path.as_str()), shown, "{id} {path}");
                 }
@@ -807,7 +807,7 @@ impl CardCheck<'_> {
         assert_eq!(ids.len(), options.len());
         for ((id, position), option) in ids.into_iter().zip(options) {
             let mut row = option.clone();
-            row["slot"] = set["label"].clone();
+            row["slot"] = set["slot"].clone();
             row["option_set"] = serde_json::json!({"id":set["id"],"name": set["name"], "slug":set["slug"]});
             row["position"] = position.into();
             if let Some(example) = self.option_examples.remove(&(set["slug"].as_str().unwrap().to_owned(), position)) {

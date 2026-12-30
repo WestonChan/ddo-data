@@ -5,7 +5,7 @@ use super::quests::{adventure_packs_dropping_via_many, quests_dropping_via_many,
 use super::vocabularies::VocabularySource;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
-    sockets_by_id, sql_integer_list, NamedRows, WhereClause,
+    reference_row_columns, sockets_by_id, sql_integer_list, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -13,7 +13,7 @@ use crate::query::{declare_list_parameters, ApiQuery, EntityFilter, ListQuery};
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::SlotTypeKind;
+use ddo_model::enums::{EntityKind, SlotTypeKind};
 use serde_json::Value;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
@@ -56,7 +56,16 @@ pub(super) fn attach_augment_collections(db: &rusqlite::Connection, augments: &m
          FROM set_bonus_augments link JOIN set_bonuses s ON s.id = link.set_id
          WHERE link.augment_id IN ({ids}) ORDER BY link.augment_id, s.name",
     )?;
-    let mut slots = grouped_rows(db,&ids,"SELECT link.augment_id AS owner_id,t.label FROM augment_slots link JOIN augment_slot_types t ON t.id=link.slot_id WHERE link.augment_id IN ({ids}) ORDER BY link.augment_id,t.label")?;
+    let slot = reference_row_columns(EntityKind::AugmentSlotType, "t");
+    let mut slots = grouped_rows(
+        db,
+        &ids,
+        &format!(
+            "SELECT link.augment_id AS owner_id,{slot}
+        FROM augment_slots link JOIN augment_slot_types t ON t.id=link.slot_id
+        WHERE link.augment_id IN ({{ids}}) ORDER BY link.augment_id,t.label"
+        ),
+    )?;
     let mut crafting = crafting_recipes_yielding_many(db, &ids)?;
     let mut grants = grouped_rows(db,&ids,"SELECT augment_id AS owner_id,slot_id FROM augment_socket_grants WHERE augment_id IN ({ids}) ORDER BY augment_id,sort_order")?;
     let sockets = sockets_by_id(db)?;
@@ -65,8 +74,7 @@ pub(super) fn attach_augment_collections(db: &rusqlite::Connection, augments: &m
         convert_to_booleans(augment, AUGMENT_FLAG_COLUMNS);
         augment["effects"] = Value::Array(effects.remove(&id).unwrap_or_default());
         augment["sets"] = Value::Array(sets_by_augment.remove(&id).unwrap_or_default());
-        augment["slots"] =
-            Value::Array(slots.remove(&id).unwrap_or_default().into_iter().map(|row| row["label"].clone()).collect());
+        augment["slots"] = Value::Array(slots.remove(&id).unwrap_or_default());
         augment["crafting"] = Value::Array(crafting.remove(&id).unwrap_or_default());
         augment["grants_sockets"] = Value::Array(
             grants

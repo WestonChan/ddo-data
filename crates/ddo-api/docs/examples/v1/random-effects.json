@@ -86,7 +86,11 @@
       },
       "position": 3,
       "sets": [],
-      "slot": "crafting: variant"
+      "slot": {
+        "id": 3873108879693307,
+        "name": "crafting: variant",
+        "slug": "crafting-variant"
+      }
     },
     {
       "crafting": [],
@@ -172,7 +176,11 @@
       },
       "position": 3,
       "sets": [],
-      "slot": "crafting: variant"
+      "slot": {
+        "id": 3873108879693307,
+        "name": "crafting: variant",
+        "slug": "crafting-variant"
+      }
     }
   ],
   "total": 7

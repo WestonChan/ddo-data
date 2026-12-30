@@ -6,13 +6,19 @@
       "armor": null,
       "augment_sockets": [
         {
-          "label": "green",
-          "slot_type_slug": "green",
+          "slot_type": {
+            "id": 1769112694563431,
+            "name": "green",
+            "slug": "green"
+          },
           "sort_order": 0
         },
         {
-          "label": "yellow",
-          "slot_type_slug": "yellow",
+          "slot_type": {
+            "id": 1357484692219291,
+            "name": "yellow",
+            "slug": "yellow"
+          },
           "sort_order": 1
         }
       ],
@@ -416,8 +422,11 @@
       "armor": null,
       "augment_sockets": [
         {
-          "label": "blue",
-          "slot_type_slug": "blue",
+          "slot_type": {
+            "id": 1347619477428085,
+            "name": "blue",
+            "slug": "blue"
+          },
           "sort_order": 0
         }
       ],

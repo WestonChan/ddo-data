@@ -78,6 +78,7 @@ impl Rule {
     pub(super) fn children(self) -> Option<Fields> {
         match self {
             Member(_, fields) | Children(fields) | Enchantment(_, fields) | OmitChildren(_, fields) => Some(fields),
+            When(_, rule) => rule.children(),
             _ => None,
         }
     }
@@ -296,17 +297,14 @@ const ITEM: Fields = &[
         &["clickies"],
         Children(&[(&["name", "description"], Text(Details)), (&["id", "slug", "kind", "icon"], Omit(Address))]),
     ),
-    (
-        &["augment_sockets"],
-        Children(&[(&["label"], Text(Details)), (&["sort_order", "slot_type_slug"], Omit(Address))]),
-    ),
+    (&["augment_sockets"], Children(&[(&["slot_type"], Children(REFERENCE)), (&["sort_order"], Omit(Address))])),
     (
         &["crafting_slots"],
         Children(&[
             (&["name"], Text(Details)),
-            (&["label"], When(UnnamedSlot, &Text(Details))),
+            (&["slot_type"], When(UnnamedSlot, &Children(REFERENCE))),
             (&["crafting_system"], Children(REFERENCE)),
-            (&["sort_order", "slot_type_slug"], Omit(Address)),
+            (&["sort_order"], Omit(Address)),
             (&["option_set"], OmitChildren(AboutAnotherThing, REFERENCE)),
             (&["not_crafting_reason"], Omit(RecordKeeping)),
             (&["options"], OmitChildren(MatchedThroughItsOwnText, SOCKET_OPTION)),
@@ -315,8 +313,8 @@ const ITEM: Fields = &[
     (
         &["random_effects"],
         Children(&[
-            (&["label"], Text(Details)),
-            (&["sort_order", "slot_type_slug"], Omit(Address)),
+            (&["slot_type"], Children(REFERENCE)),
+            (&["sort_order"], Omit(Address)),
             (&["option_set"], OmitChildren(AboutAnotherThing, REFERENCE)),
             (&["not_crafting_reason"], Omit(RecordKeeping)),
             (&["options"], OmitChildren(MatchedThroughItsOwnText, SOCKET_OPTION)),
@@ -352,7 +350,7 @@ const AUGMENT: Fields = &[
     (&["effects"], Enchantment(Gives, EFFECT)),
     (&["effect_description"], Text(Gives)),
     (&["sets"], Children(GIVEN_REFERENCE)),
-    (&["slots"], Text(Sought)),
+    (&["slots"], Children(SOUGHT_REFERENCE)),
     (&["description", "family", "weapon_class"], Text(Details)),
     (&["min_level"], Figure),
     (&["notes"], Children(NOTE)),
@@ -447,7 +445,7 @@ const SOCKET_OPTION: Fields = &[
 ];
 
 const OPTION_CONTEXT: Fields = &[
-    (&["slot"], Text(Details)),
+    (&["slot"], Children(REFERENCE)),
     (&["position"], Omit(Address)),
     (&["option_set"], Children(REFERENCE)),
     (
@@ -649,7 +647,8 @@ const STATION: Fields = &[
 ];
 const SYSTEM_RECIPE: Fields = &[
     (&["yields_ingredient"], Children(MEMBER)),
-    (&["option", "slot", "grants_slot"], Text(Members)),
+    (&["option"], Text(Members)),
+    (&["slot", "grants_slot"], Children(MEMBER)),
     (&["recipe_group"], Omit(Repeats)),
     (&["note", "tier"], Text(Details)),
     (&["cost"], Children(&cost_fields(Members))),
@@ -709,7 +708,8 @@ static SYSTEM: ExtendedFields = std::sync::LazyLock::new(|| {
 const OPTION_SET: Fields = &[
     (&["id", "slug"], Omit(Address)),
     (&["name"], Name),
-    (&["label", "variant"], Text(Sought)),
+    (&["slot"], Children(SOUGHT_REFERENCE)),
+    (&["variant"], Text(Sought)),
     (
         &["items"],
         Children(&[

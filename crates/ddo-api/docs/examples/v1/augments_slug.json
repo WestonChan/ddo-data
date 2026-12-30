@@ -165,7 +165,11 @@
   ],
   "sets": [],
   "slots": [
-    "sun"
+    {
+      "id": 5760627246934300,
+      "name": "sun",
+      "slug": "sun"
+    }
   ],
   "slug": "solar-gem-of-physical-resistance-rating-heroic",
   "sources": [

@@ -800,7 +800,7 @@ async fn each_awakened_artificer_item_serves_its_own_recipe_and_five_cost_lines(
             .as_array()
             .unwrap()
             .iter()
-            .find(|slot| slot["label"] == "crafting: nearly finished")
+            .find(|slot| slot["slot_type"]["name"] == "crafting: nearly finished")
             .unwrap();
         let options = socket["options"].as_array().unwrap();
         assert_eq!(options.len(), 1, "{slug}");
@@ -856,7 +856,8 @@ async fn the_eclipse_itself_serves_one_recipe_for_each_choice_of_its_three_upgra
             ],
         ),
     ] {
-        let socket = item["crafting_slots"].as_array().unwrap().iter().find(|slot| slot["label"] == label).unwrap();
+        let socket =
+            item["crafting_slots"].as_array().unwrap().iter().find(|slot| slot["slot_type"]["name"] == label).unwrap();
         let options = socket["options"].as_array().unwrap();
         assert_eq!(options.iter().map(|option| option["name"].as_str().unwrap()).collect::<Vec<_>>(), choices);
         for option in options {

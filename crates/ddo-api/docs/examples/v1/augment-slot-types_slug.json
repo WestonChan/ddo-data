@@ -53,7 +53,11 @@
       "name": "Solar Gem of Abjuration (Heroic)",
       "sets": [],
       "slots": [
-        "sun"
+        {
+          "id": 5760627246934300,
+          "name": "sun",
+          "slug": "sun"
+        }
       ],
       "slug": "solar-gem-of-abjuration-heroic",
       "suppress_set_bonus": false,
@@ -112,7 +116,11 @@
       "name": "Solar Gem of Abjuration (Legendary)",
       "sets": [],
       "slots": [
-        "sun"
+        {
+          "id": 5760627246934300,
+          "name": "sun",
+          "slug": "sun"
+        }
       ],
       "slug": "solar-gem-of-abjuration-legendary",
       "suppress_set_bonus": false,
@@ -209,7 +217,11 @@
       "name": "Solar Gem of Alignment Absorption (Heroic)",
       "sets": [],
       "slots": [
-        "sun"
+        {
+          "id": 5760627246934300,
+          "name": "sun",
+          "slug": "sun"
+        }
       ],
       "slug": "solar-gem-of-alignment-absorption-heroic",
       "suppress_set_bonus": false,
