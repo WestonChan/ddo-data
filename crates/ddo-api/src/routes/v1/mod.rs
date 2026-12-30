@@ -280,6 +280,7 @@ pub(crate) use vocabularies::ValueVocabulary;
         response_schemas::QuestsPageResponseQuestsEntry,
         response_schemas::QuestsPageResponse,
         response_schemas::QuestsDetailResponseQuestChainsEntry,
+        response_schemas::QuestsDetailResponseSagasEntry,
         response_schemas::QuestsDetailResponse,
         response_schemas::RacesPageResponseRacesEntry,
         response_schemas::RacesPageResponse,

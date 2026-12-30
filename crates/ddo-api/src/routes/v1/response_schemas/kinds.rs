@@ -13,6 +13,17 @@ pub(crate) enum Target {
     Classified(Option<&'static str>, EntityKind),
 }
 
+pub(super) fn row_kinds(name: &str) -> Vec<EntityKind> {
+    let Target::Row(cases) = &KIND_RULES[name].target else { panic!("{name} has no row kind rule") };
+    let mut kinds = Vec::new();
+    for kind in cases.iter().filter_map(|(_, kind)| *kind) {
+        if !kinds.contains(&kind) {
+            kinds.push(kind);
+        }
+    }
+    kinds
+}
+
 pub(crate) const FEAT_SOURCES: &[(&str, Option<EntityKind>)] = &[
     (FeatSource::Class.as_str(), Some(EntityKind::Class)),
     (FeatSource::Race.as_str(), Some(EntityKind::Race)),
