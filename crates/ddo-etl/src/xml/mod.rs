@@ -80,6 +80,38 @@ fn tag_excerpt(segment: &str) -> &str {
     &segment[..excerpt_end]
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConditionText(pub String);
+
+impl<'de> serde::Deserialize<'de> for ConditionText {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Contents;
+        impl<'de> serde::de::Visitor<'de> for Contents {
+            type Value = ConditionText;
+            fn expecting(&self, formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
+                formatter.write_str("an XML condition")
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(self, mut elements: A) -> Result<Self::Value, A::Error> {
+                let mut text = String::new();
+                while let Some(name) = elements.next_key::<String>()? {
+                    if name == "$text" {
+                        text.push_str(&quick_xml::escape::escape(elements.next_value::<String>()?));
+                    } else {
+                        let inner = if name.starts_with('@') {
+                            quick_xml::escape::escape(elements.next_value::<String>()?).into_owned()
+                        } else {
+                            elements.next_value::<ConditionText>()?.0
+                        };
+                        text.push_str(&format!("<{name}>{inner}</{name}>"));
+                    }
+                }
+                Ok(ConditionText(text))
+            }
+        }
+        deserializer.deserialize_map(Contents)
+    }
+}
+
 pub(crate) fn next_child<'de, A: serde::de::MapAccess<'de>>(elements: &mut A) -> Result<Option<String>, A::Error> {
     while let Some(name) = elements.next_key::<String>()? {
         if name != "$text" {

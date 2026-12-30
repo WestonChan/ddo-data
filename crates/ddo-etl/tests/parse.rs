@@ -207,7 +207,7 @@ fn repeated_amounts_and_inline_buff_effects_survive_parsing() {
     );
     assert_eq!(buff.value(1), Some(9));
     assert_eq!(buff.value(2), None);
-    assert!(buff.has_requirements);
+    assert_eq!(buff.requirements.len(), 1);
     assert_eq!(buff.effects.len(), 2);
     assert_eq!(buff.effects[0].typed.amounts(), ["4", "5 6"]);
     assert_eq!(buff.effects[0].amounts, &[5.0, 6.0]);

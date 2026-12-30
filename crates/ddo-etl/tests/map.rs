@@ -30,7 +30,7 @@ fn buff(kind: &str, target: Option<&str>, value: Option<i64>, bonus_type: Option
         second_target: None,
         values: value.map(|amount| ("1".into(), amount.to_string())).into_iter().collect(),
         effects: vec![],
-        has_requirements: false,
+        requirements: vec![],
         bonus_type: bonus_type.map(str::to_string),
         description: None,
     }
@@ -77,6 +77,7 @@ fn family_titles_keep_meaningful_punctuation_and_reject_generic_leads() {
                 fixed_amount: None,
                 effects: Vec::new(),
                 has_activation_condition: false,
+                conditions: vec![],
             },
         )]);
         let resolver = BuffResolver::from_definitions(&definitions);
@@ -102,6 +103,7 @@ fn fallback_family_names_drop_number_markers() {
                 fixed_amount: None,
                 effects: Vec::new(),
                 has_activation_condition: false,
+                conditions: vec![],
             },
         )]);
         let resolver = BuffResolver::from_definitions(&definitions);

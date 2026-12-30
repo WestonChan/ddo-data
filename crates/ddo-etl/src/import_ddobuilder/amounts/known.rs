@@ -69,6 +69,13 @@ struct Row {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     flags: Vec<Flag>,
     requirements: Option<Vec<Group>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    single_requirements: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    buff_requirements: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    activation_conditions: Vec<String>,
+
     buff: Option<String>,
     item: Option<String>,
     item2: Option<String>,
@@ -85,9 +92,6 @@ enum Flag {
     ItemSpecific,
     Rare,
     UpdatesAutomaticEffects,
-    SingleRequirement,
-    BuffRequirements,
-    ActivationCondition,
 }
 
 impl OwnerKey {
@@ -116,11 +120,9 @@ impl Row {
     fn from_amount(root: &Path, row: &ListedAmount, pairs: &OwnerPairs, outcome: Outcome) -> Result<Self> {
         let mut entry = Self { amount: row.amount.clone(), ..Self::default() };
         entry.owner = match &row.owner {
-            AmountOwner::Definition { kind, occurrence, display_text, has_activation_condition, .. } => {
+            AmountOwner::Definition { kind, occurrence, display_text, conditions, .. } => {
                 entry.display_text = Some(display_text.clone());
-                if *has_activation_condition {
-                    entry.flags.push(Flag::ActivationCondition);
-                }
+                entry.activation_conditions.clone_from(conditions);
                 format!("definition {kind:?} {occurrence}")
             }
             AmountOwner::Entity { position, name, occurrence } => match pairs.get(position) {
@@ -166,12 +168,12 @@ impl Row {
                     (Flag::ItemSpecific, e.is_item_specific),
                     (Flag::Rare, e.is_rare),
                     (Flag::UpdatesAutomaticEffects, e.updates_automatic_effects),
-                    (Flag::SingleRequirement, e.has_single_requirement),
                 ] {
                     if set {
                         entry.flags.push(flag);
                     }
                 }
+                entry.single_requirements = e.typed.requirements.iter().map(|c| c.0.clone()).collect();
                 entry.requirements = e.requirements.as_ref().map(|r| {
                     r.groups
                         .iter()
@@ -204,9 +206,7 @@ impl Row {
         self.item2 = buff.second_target.clone();
         self.bonus_type = buff.bonus_type.clone();
         self.description = buff.description.clone();
-        if buff.has_requirements {
-            self.flags.push(Flag::BuffRequirements);
-        }
+        self.buff_requirements = buff.requirements.iter().map(|c| c.0.clone()).collect();
     }
 
     fn line(&self) -> Result<String> {

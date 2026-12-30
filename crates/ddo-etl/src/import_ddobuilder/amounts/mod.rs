@@ -22,18 +22,8 @@ pub struct BuffUse {
 
 #[derive(Debug, Clone)]
 pub enum AmountOwner {
-    Entity {
-        position: XmlOwner,
-        name: String,
-        occurrence: usize,
-    },
-    Definition {
-        kind: String,
-        occurrence: usize,
-        uses: Arc<[BuffUse]>,
-        display_text: String,
-        has_activation_condition: bool,
-    },
+    Entity { position: XmlOwner, name: String, occurrence: usize },
+    Definition { kind: String, occurrence: usize, uses: Arc<[BuffUse]>, display_text: String, conditions: Vec<String> },
 }
 
 #[derive(Debug, Clone)]

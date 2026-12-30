@@ -461,7 +461,7 @@ impl BuffResolver {
                 second_target: None,
                 values: vec![],
                 effects: vec![],
-                has_requirements: false,
+                requirements: vec![],
                 bonus_type: None,
                 description: None,
             },
@@ -613,7 +613,7 @@ mod tests {
             second_target: None,
             values: vec![],
             effects: vec![],
-            has_requirements: false,
+            requirements: vec![],
             bonus_type: None,
             description: None,
         };

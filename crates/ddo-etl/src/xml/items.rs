@@ -250,7 +250,7 @@ pub struct Buff {
     pub bonus_type: Option<String>,
     pub description: Option<String>,
     pub effects: Vec<Effect>,
-    pub has_requirements: bool,
+    pub requirements: Vec<super::ConditionText>,
 }
 
 impl Buff {
@@ -280,7 +280,7 @@ impl<'de> Deserialize<'de> for Buff {
                 let mut bonus_type = None;
                 let mut description = None;
                 let mut effects = Vec::new();
-                let mut has_requirements = false;
+                let mut requirements = Vec::new();
                 while let Some(name) = super::next_child(&mut elements)? {
                     match name.as_str() {
                         "Type" => kind = Some(elements.next_value()?),
@@ -290,8 +290,7 @@ impl<'de> Deserialize<'de> for Buff {
                         "Description1" => description = Some(elements.next_value()?),
                         "Effect" => effects.push(elements.next_value()?),
                         "Requirements" => {
-                            elements.next_value::<IgnoredAny>()?;
-                            has_requirements = true;
+                            requirements.push(elements.next_value()?);
                         }
                         _ => {
                             if let Some(index) = name.strip_prefix("Value").filter(|suffix| {
@@ -312,7 +311,7 @@ impl<'de> Deserialize<'de> for Buff {
                     bonus_type,
                     description,
                     effects,
-                    has_requirements,
+                    requirements,
                 })
             }
         }

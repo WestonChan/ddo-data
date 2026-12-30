@@ -6496,6 +6496,71 @@ fn amount_world() -> ImportWorld {
 }
 
 #[test]
+fn changing_a_condition_reopens_only_its_own_amount() {
+    let create = |class: &str| {
+        let world = ImportWorld::new(Corrections::default());
+        let condition = format!("<Requirement><Type>Class</Type><Item>{class}</Item><Value>3</Value></Requirement>");
+        let requirements = format!("<Requirements>{condition}</Requirements>");
+        let effect = |number, inner: &str| {
+            format!("<Effect><Type>PRR</Type><Bonus>Feat</Bonus><AType>Stacks</AType><Amount>{number} 42</Amount>{inner}</Effect>")
+        };
+        replace_in_new_file(
+            &world,
+            "Feats.xml",
+            "<Name>Alertness</Name>",
+            &format!("<Name>Alertness</Name>{}", effect(31, &condition)),
+        );
+        replace_in_new_file(&world,"ItemBuffs.xml","</Buffs>",&format!("<Buff><Type>GuardA</Type><DisplayText>Guard A</DisplayText>{requirements}{}</Buff><Buff><Type>GuardB</Type><DisplayText>Guard B</DisplayText><Stance>{class} 3</Stance>{}</Buff></Buffs>",effect(32,""),effect(33,"")));
+        let items = world.options.source_dir.join("Items");
+        std::fs::create_dir_all(&items).unwrap();
+        std::fs::write(items.join("Guard.item"),format!("<Items><Item><Name>Guard</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description><Buff><Type>GuardA</Type>{requirements}<Value3>34</Value3></Buff><Buff><Type>GuardB</Type></Buff></Item></Items>")).unwrap();
+        world
+    };
+    let old = create("Wizard");
+    let output = cli(&old).output().unwrap();
+    assert_eq!(output.status.code(), Some(2), "{}", String::from_utf8_lossy(&output.stderr));
+    let report = String::from_utf8(output.stdout).unwrap();
+    let mut entries = report
+        .lines()
+        .filter_map(|l| l.split_once("UNMAPPED AMOUNT ").map(|(_, text)| text.rsplit_once(" — ").unwrap().0))
+        .collect::<Vec<_>>();
+    assert_eq!(entries.len(), 4, "{report}");
+    entries.push(
+        include_str!("fixtures/known_amounts/import.toml")
+            .lines()
+            .find(|line| line.trim().starts_with('{'))
+            .unwrap()
+            .trim()
+            .trim_end_matches(','),
+    );
+    entries.sort();
+    let mut changed = create("Fighter");
+    changed.options.known_amounts = old.scratch.path().join("conditions.toml");
+    std::fs::write(
+        &changed.options.known_amounts,
+        format!("[[task]]\nissue = \"WestonChan/ddo-data#227\"\nrows = [{}]\n", entries.join(",\n")),
+    )
+    .unwrap();
+    let output = cli(&changed).output().unwrap();
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{}\n{report}", String::from_utf8_lossy(&output.stderr));
+    for number in ["31 42", "32 42", "33 42", "34"] {
+        for (category, class) in [("UNMAPPED AMOUNT", "Fighter"), ("KNOWN AMOUNT SETTLED", "Wizard")] {
+            assert_eq!(
+                report
+                    .lines()
+                    .filter(|l| l.contains(category)
+                        && l.contains(class)
+                        && l.contains(&format!("amount = \"{number}\"")))
+                    .count(),
+                1,
+                "{report}"
+            );
+        }
+    }
+}
+
+#[test]
 fn unrepresentable_numbers_are_reported_without_writing_rounded_grants() {
     let world = ImportWorld::new(Corrections::default());
     let input = "<Name>Alertness</Name>";

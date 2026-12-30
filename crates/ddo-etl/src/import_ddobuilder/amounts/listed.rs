@@ -176,7 +176,7 @@ impl AmountList {
                 bonus_type: _,
                 description: _,
                 effects,
-                has_requirements: _,
+                requirements: _,
             } = buff.as_ref();
             let kind = resolver.defined_type(&buff).to_owned();
             self.uses.entry(kind.clone()).or_default().push(BuffUse { position: position.clone(), buff: buff.clone() });
@@ -291,14 +291,15 @@ impl AmountList {
                 bonus_type_name: _,
                 fixed_amount: _,
                 effects,
-                has_activation_condition,
+                has_activation_condition: _,
+                conditions,
             } = &definition;
             let owner = AmountOwner::Definition {
                 kind,
                 occurrence: *occurrence,
                 uses: uses.clone(),
                 display_text: display_text.clone(),
-                has_activation_condition: *has_activation_condition,
+                conditions: conditions.clone(),
             };
             let mut has_previous_stat = false;
             for effect in effects {

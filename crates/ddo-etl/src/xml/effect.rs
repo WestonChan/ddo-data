@@ -2,7 +2,7 @@ use super::requirements::{RawRequirementGroup, RequirementGroup, Requirements};
 use super::{EmptyElement, NumberList};
 use anyhow::Result;
 use ddo_model::enums::RequirementGroupKind;
-use serde::de::{Error as _, IgnoredAny};
+use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
 pub fn parse_effect(xml: &str) -> Result<Effect> {
@@ -36,6 +36,7 @@ pub struct Effect {
 #[derive(Debug, Clone, Default)]
 pub struct TypedEffect {
     amounts: Vec<String>,
+    pub requirements: Vec<super::ConditionText>,
 }
 impl TypedEffect {
     pub fn amounts(&self) -> &[String] {
@@ -137,7 +138,7 @@ enum EffectChild {
     Requirements(Requirements),
     RequiresOneOf(RawRequirementGroup),
     RequiresNoneOf(RawRequirementGroup),
-    Requirement(IgnoredAny),
+    Requirement(super::ConditionText),
 }
 
 fn numbers_or_empty(number_list: Option<NumberList>) -> Result<Vec<f64>, String> {
@@ -193,7 +194,10 @@ impl<'de> Deserialize<'de> for Effect {
                 EffectChild::RequiresNoneOf(group) => {
                     requirement_groups.push(RequirementGroup::from_raw(RequirementGroupKind::NoneOf, group))
                 }
-                EffectChild::Requirement(_) => effect.has_single_requirement = true,
+                EffectChild::Requirement(condition) => {
+                    effect.has_single_requirement = true;
+                    effect.typed.requirements.push(condition);
+                }
             }
         }
         if !requirement_groups.is_empty() {
