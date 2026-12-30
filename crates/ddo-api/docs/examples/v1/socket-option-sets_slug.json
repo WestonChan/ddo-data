@@ -31,11 +31,11 @@
         {
           "crafting_system": null,
           "family": "standard",
+          "id": 2766181780834634,
           "kind": "augment_socket",
-          "label": "colorless",
+          "name": "colorless",
           "qualifier": null,
-          "slot_type_id": 2766181780834634,
-          "slot_type_slug": "colorless",
+          "slug": "colorless",
           "variant": "colorless"
         }
       ],
@@ -54,11 +54,11 @@
         {
           "crafting_system": null,
           "family": "standard",
+          "id": 2298265021857881,
           "kind": "augment_socket",
-          "label": "red",
+          "name": "red",
           "qualifier": null,
-          "slot_type_id": 2298265021857881,
-          "slot_type_slug": "red",
+          "slug": "red",
           "variant": "red"
         }
       ],
@@ -77,11 +77,11 @@
         {
           "crafting_system": null,
           "family": "standard",
+          "id": 1347619477428085,
           "kind": "augment_socket",
-          "label": "blue",
+          "name": "blue",
           "qualifier": null,
-          "slot_type_id": 1347619477428085,
-          "slot_type_slug": "blue",
+          "slug": "blue",
           "variant": "blue"
         }
       ],

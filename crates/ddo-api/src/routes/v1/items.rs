@@ -9,7 +9,8 @@ use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 
 use crate::db::{
-    convert_to_booleans, paged_query, paged_rows_with_filter, paged_table_json, TableListSource, WhereClause,
+    convert_to_booleans, paged_query, paged_rows_with_filter, paged_table_json, reference_columns, TableListSource,
+    WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -20,7 +21,7 @@ use crate::query::{
 use crate::state::AppState;
 use axum::extract::State;
 use axum::Json;
-use ddo_model::enums::ItemCategory;
+use ddo_model::enums::{EntityKind, ItemCategory};
 
 use matching::{declare_match_filters, MatchSourceParameters};
 use serde_json::Value;
@@ -97,7 +98,7 @@ declare_match_filters! {
         attack_ability => WeaponAbilities, "Repeat exact names from /v1/weapon-abilities to match a weapon's attack abilities; omitted applies no filter.",
         damage_ability => WeaponAbilities, "Repeat exact names from /v1/weapon-abilities to match a weapon's damage abilities; omitted applies no filter.",
         material => ItemMaterials, "Repeat names from /v1/item-materials to match any material; omitted applies no filter.",
-        socket => AugmentSlotTypes, "Repeat case-insensitive labels from /v1/augment-slot-types to match item sockets; omitted applies no filter."; menu = ItemSocketMenu,
+        socket => AugmentSlotTypes, "Repeat case-insensitive names from /v1/augment-slot-types to match item sockets; omitted applies no filter."; menu = ItemSocketMenu,
         crafting_system => ItemCraftingSystems, "Repeat current or redirected slugs or numeric ids from /v1/crafting-systems?has_items=true to match items made or upgraded; omitted applies no filter.",
         pack => AdventurePacks, "Repeat names from /v1/adventure-packs reached through item sources; omitted applies no filter.",
         quest => Quests, "Repeat current or redirected slugs or numeric ids from /v1/quests to match their item drops; omitted applies no filter."; menu = RaidQuests,
@@ -603,15 +604,19 @@ async fn damage_types(State(state): State<AppState>, ApiQuery(query, _): ApiQuer
 
 pub(super) fn augment_slot_types_vocabulary() -> VocabularySource {
     VocabularySource::new(
-        "label",
-        &["family", "label"],
-        "SELECT id, slug, label, family, variant, qualifier, not_crafting_reason FROM augment_slot_types",
+        "name",
+        &["family", "name"],
+        "SELECT id, slug, label AS name, family, variant, qualifier, not_crafting_reason FROM augment_slot_types",
     )
     .with_counted_listing(
-        |vocabulary| format!("{vocabulary}.*, kind.kind, COALESCE(counted.item_count, 0) AS item_count"),
+        |vocabulary| {
+            let system = reference_columns(EntityKind::CraftingSystem, "system", "crafting_system");
+            format!("{vocabulary}.*, kind.kind, {system}, COALESCE(counted.item_count, 0) AS item_count")
+        },
         |vocabulary| {
             format!(
                 "JOIN slot_type_kinds kind ON kind.slot_id = {vocabulary}.id
+                LEFT JOIN crafting_systems system ON system.id = kind.crafting_system_id
                 LEFT JOIN (
                 SELECT s.slot_id, COUNT(DISTINCT s.item_id) AS item_count
                 FROM item_augment_slots s JOIN items i ON i.id = s.item_id
@@ -641,31 +646,27 @@ pub(super) fn augment_slot_families_vocabulary() -> VocabularySource {
 }
 
 const AUGMENT_SLOT_TYPES_SORT_FIELDS: &[(&str, &str)] = &[
-    ("name", "listed.label"),
-    ("slug", "listed.label"),
+    ("name", "listed.name"),
+    ("slug", "listed.name"),
     ("id", "listed.id"),
     ("family", "listed.family"),
     ("kind", "listed.kind"),
     ("variant", "listed.variant"),
     ("qualifier", "listed.qualifier"),
-    ("label", "label"),
+    ("label", "listed.name"),
+    ("crafting_system", "listed.\"crafting_system.name\""),
     ("not_crafting_reason", "not_crafting_reason"),
     ("item_count", "listed.item_count"),
 ];
 
-declare_list_parameters!(
-    AugmentSlotTypesParameters,
-    AUGMENT_SLOT_TYPES_SORT_FIELDS,
-    "`name` sorts by the display `label`.",
-    NAME_SEARCH.within("the socket's display `label`")
-);
+declare_list_parameters!(AugmentSlotTypesParameters, AUGMENT_SLOT_TYPES_SORT_FIELDS, "", NAME_SEARCH);
 
 #[utoipa::path(
     get,
     path = "/v1/augment-slot-types",
     tag = "items",
     summary = "List augment slot types",
-    description = "Lists socket labels, their family, variant and qualifier, and non-legacy item counts.",
+    description = "Lists socket names, their family, variant and qualifier, and non-legacy item counts.",
     params(
         AugmentSlotTypesParameters,
         AugmentSlotTypeFilters,
@@ -692,23 +693,17 @@ async fn augment_slot_types(
                 AUGMENT_SLOT_TYPES_SORT_FIELDS,
                 where_clause,
             )?;
-            let types = crate::db::socket_types_by_id(db)?;
-            let mut page = page.into_json("augment_slot_types");
-            for row in page["augment_slot_types"].as_array_mut().unwrap() {
-                let id = row["id"].as_i64().unwrap();
-                row.as_object_mut().unwrap().extend(crate::db::socket_kind_fields(&types[&id]));
-            }
-            Ok(Json(page))
+            Ok(Json(page.into_json("augment_slot_types")))
         })
         .await
 }
 
 #[utoipa::path(get,path="/v1/augment-slot-types/{slug}",tag="items",summary="Get a socket's candidates",
     description="Returns the socket, crafting recipe groups, fitting augments, fixed option sets and recipes that yield no augment.",
-    params(("slug"=String,Path,description="Socket label slug or numeric id from /v1/augment-slot-types.")),
+    params(("slug"=String,Path,description="Socket slug or numeric id from /v1/augment-slot-types.")),
     responses((status=200,description="The socket and every candidate pool",body=super::response_schemas::SocketCandidatesResponse),
         (status=308,description="Renamed slug; follow Location to its current slug."),
-        (status=404,description="No socket label has this slug or numeric id",body=crate::error::ErrorBody)))]
+        (status=404,description="No socket has this slug or numeric id",body=crate::error::ErrorBody)))]
 async fn augment_slot_type_detail(
     State(state): State<AppState>,
     EntityPath(id): EntityPath,
@@ -718,17 +713,16 @@ async fn augment_slot_type_detail(
         let mut socket = crate::db::socket_json(&row);
         socket["not_crafting_reason"] = row["not_crafting_reason"].clone();
         socket["augments"] = Value::Array(super::augments::augments_fitting_socket(db,id)?);
-        let mut recipe_groups = crate::db::json_rows(db,"SELECT recipe_group.id,system.name AS system,system.id AS system_id,system.slug AS system_slug FROM crafting_recipe_groups recipe_group JOIN crafting_systems system ON system.id=recipe_group.system_id WHERE recipe_group.slot_id=?1 ORDER BY system.name,recipe_group.sort_order",[id])?;
+        let system = reference_columns(EntityKind::CraftingSystem, "system", "crafting_system");
+        let mut recipe_groups = crate::db::json_rows(db, &format!("SELECT recipe_group.id, {system}
+            FROM crafting_recipe_groups recipe_group JOIN crafting_systems system ON system.id=recipe_group.system_id
+            WHERE recipe_group.slot_id=?1 ORDER BY system.name,recipe_group.sort_order"), [id])?;
         let recipe_group_ids = recipe_groups.iter().filter_map(|recipe_group| recipe_group["id"].as_i64()).collect::<Vec<_>>();
         let mut details = super::crafting::recipe_groups_by_id(db,&recipe_group_ids)?;
         for recipe_group in &mut recipe_groups {
             let id = recipe_group["id"].as_i64().unwrap();
             let fields = recipe_group.as_object_mut().unwrap();
             fields.remove("id");
-            let system_id = fields.remove("system_id").unwrap();
-            let slug = fields.remove("system_slug").unwrap();
-            let name = fields.remove("system").unwrap();
-            fields.insert("crafting_system".into(),serde_json::json!({"id":system_id,"slug":slug,"name":name}));
             fields.extend(details.remove(&id).unwrap().as_object().unwrap().clone());
         }
         socket["recipe_groups"] = Value::Array(recipe_groups);

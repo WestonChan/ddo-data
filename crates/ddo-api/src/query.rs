@@ -893,6 +893,7 @@ mod vocabulary_filter_tests {
         let socket = parameters.iter().find(|parameter| parameter["name"] == "socket").unwrap();
         assert_eq!(socket["schema"]["type"], "string");
         assert_eq!(socket["example"], "sun");
+        assert_eq!(socket["x-vocabulary"]["value_key"], "name");
         assert!(socket.get("explode").is_none());
     }
 }

@@ -280,8 +280,7 @@ mod tests {
                 .find(|request| format!("{}.json", request.example_name) == example.file_name)
                 .unwrap();
             let body: serde_json::Value = serde_json::from_str(example.example_json).unwrap();
-            let slug_field = if example.route == "/v1/augment-slot-types/{slug}" { "slot_type_slug" } else { "slug" };
-            assert_eq!(request.path.rsplit_once('/').unwrap().1, body[slug_field].as_str().unwrap());
+            assert_eq!(request.path.rsplit_once('/').unwrap().1, body["slug"].as_str().unwrap());
         }
     }
 }

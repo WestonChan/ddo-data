@@ -1633,7 +1633,7 @@ async fn items_filter_by_material_socket_and_crafting_system() {
     let state = AppState::open(item_filter_fixture_path()).unwrap();
     for (parameter, route, rows_key, value_key) in [
         ("material", "/v1/item-materials", "item_materials", "name"),
-        ("socket", "/v1/augment-slot-types", "augment_slot_types", "label"),
+        ("socket", "/v1/augment-slot-types", "augment_slot_types", "name"),
         ("crafting_system", "/v1/crafting-systems?has_items=true", "crafting_systems", "slug"),
     ] {
         assert_item_filter_vocabulary(&state, parameter, route, rows_key, value_key, "item_count").await;
@@ -3496,7 +3496,7 @@ async fn item_detail_keeps_what_each_slot_option_gives_on_the_option() {
     assert_eq!(first_tier["modifiers"][1]["effect_type"], "ACBonus");
     assert_eq!(first_tier["grants_sockets"], serde_json::json!([]));
     assert_eq!(first_tier["sets"], serde_json::json!([]));
-    assert_eq!(item_slots(&axe)[1]["options"][0]["grants_sockets"][0]["label"], "purple");
+    assert_eq!(item_slots(&axe)[1]["options"][0]["grants_sockets"][0]["name"], "purple");
     assert!(
         !axe["effects"]
             .as_array()
@@ -3509,7 +3509,7 @@ async fn item_detail_keeps_what_each_slot_option_gives_on_the_option() {
 
     let sireth = item_detail_named("sireth").await;
     assert_eq!(item_slots(&sireth)[0]["options"][0]["icon"], "Heroism");
-    assert_eq!(item_slots(&sireth)[3]["options"][0]["grants_sockets"][0]["label"], "red");
+    assert_eq!(item_slots(&sireth)[3]["options"][0]["grants_sockets"][0]["name"], "red");
 
     let gauntlets = item_detail_named("Fabricator").await;
     let option_sets = &item_slots(&gauntlets)[0]["options"][0]["sets"];
@@ -3664,7 +3664,7 @@ async fn lookups_and_augments() {
     let (_, _, stats) = get_list_rows("/v1/effects?kind=stat").await;
     assert_eq!(stats.as_array().unwrap().len(), ddo_model::stats::STATS.len());
     let (_, _, augment_slot_types) = get_list_rows("/v1/augment-slot-types").await;
-    assert!(augment_slot_types.as_array().unwrap().iter().any(|s| s["label"] == "red"));
+    assert!(augment_slot_types.as_array().unwrap().iter().any(|s| s["name"] == "red"));
     let (_, _, red_augments) = get("/v1/augments?slot=red").await;
     let names: Vec<&str> =
         red_augments["augments"].as_array().unwrap().iter().map(|a| a["name"].as_str().unwrap()).collect();
@@ -5203,6 +5203,31 @@ async fn quest_references_sort_by_name_with_nulls_last() {
     }
 }
 
+fn is_single_reference(schema: &Value, schemas: &serde_json::Map<String, Value>) -> bool {
+    let schema = resolved_schema(schema, schemas);
+    schema.get("x-entity-kinds").is_some()
+        || ["allOf", "anyOf", "oneOf"].iter().any(|key| {
+            schema[*key].as_array().is_some_and(|parts| parts.iter().any(|part| is_single_reference(part, schemas)))
+        })
+}
+
+#[tokio::test]
+async fn socket_types_sort_by_crafting_system_name_and_keep_label_order() {
+    let (_, _, by_name) = get("/v1/augment-slot-types?sort=name&limit=10000").await;
+    let (_, _, by_label) = get("/v1/augment-slot-types?sort=label&limit=10000").await;
+    assert_eq!(by_label, by_name);
+    let (status, _, page) = get("/v1/augment-slot-types?sort=crafting_system&limit=10000").await;
+    assert_eq!(status, StatusCode::OK);
+    let names = page["augment_slot_types"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| row["crafting_system"]["name"].as_str())
+        .collect::<Vec<_>>();
+    assert!(names.iter().any(Option::is_some) && names.iter().any(Option::is_none));
+    assert!(names.is_sorted_by_key(|name| (name.is_none(), *name)));
+}
+
 fn schema_has_structure(schema: &Value, schemas: &serde_json::Map<String, Value>) -> bool {
     let schema = resolved_schema(schema, schemas);
     schema["type"] == "object"
@@ -5234,18 +5259,20 @@ async fn every_scalar_list_column_and_filter_has_a_sort_key() {
         let rows = page[rows_key].as_array().unwrap();
         let column_names: std::collections::BTreeSet<&str> =
             rows.iter().flat_map(|row| row.as_object().unwrap().keys()).map(String::as_str).collect();
-        let scalar_columns: std::collections::BTreeSet<&str> = column_names
+        let sortable_columns: std::collections::BTreeSet<&str> = column_names
             .into_iter()
             .filter(|name| {
                 let schema = &spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"]["schema"];
                 let schemas = spec["components"]["schemas"].as_object().unwrap();
                 let row_schema =
                     array_item_schema(schema_property(schema, rows_key, schemas).unwrap(), schemas).unwrap();
-                !schema_has_structure(schema_property(row_schema, name, schemas).unwrap(), schemas)
-                    && rows.iter().all(|row| !row[*name].is_array() && !row[*name].is_object())
+                let column = schema_property(row_schema, name, schemas).unwrap();
+                is_single_reference(column, schemas)
+                    || (!schema_has_structure(column, schemas)
+                        && rows.iter().all(|row| !row[*name].is_array() && !row[*name].is_object()))
             })
             .collect();
-        for column in scalar_columns {
+        for column in sortable_columns {
             assert!(allowed.contains(column), "{path}: row column {column} cannot be sorted");
         }
         for parameter in parameters {
@@ -5306,7 +5333,6 @@ async fn list_parameter_docs_share_descriptions_and_match_runtime_sort_fields() 
         let scope = match path.as_str() {
             "/v1/items" => "the item's card text and the names and bonuses of its sets and compatible choices",
             "/v1/effects" => "the effect's card text, including aliases and granted stats",
-            "/v1/augment-slot-types" => "the socket's display `label`",
             _ if card => "card text and directly related names",
             _ => "the name",
         };
@@ -5434,16 +5460,12 @@ async fn every_list_query_searches_its_display_name() {
     for &(path, rows_key) in ALL_LIST_PATHS {
         let (_, _, first_page) = get(&format!("{path}?limit=1")).await;
         let Some(first_row) = first_page[rows_key].as_array().unwrap().first() else { continue };
-        let display_name = if path == "/v1/augment-slot-types" { &first_row["label"] } else { &first_row["name"] };
+        let display_name = &first_row["name"];
         let search_letter = display_name.as_str().unwrap().chars().find(char::is_ascii_alphabetic).unwrap();
         let (status, _, matched_page) = get(&format!("{path}?q={}&limit=1", search_letter.to_ascii_uppercase())).await;
         assert_eq!(status, StatusCode::OK, "{path}: {matched_page}");
         assert!(matched_page["total"].as_i64().unwrap() > 0, "{path}: {matched_page}");
-        let matched_name = if path == "/v1/augment-slot-types" {
-            &matched_page[rows_key][0]["label"]
-        } else {
-            &matched_page[rows_key][0]["name"]
-        };
+        let matched_name = &matched_page[rows_key][0]["name"];
         assert!(
             matched_name.as_str().unwrap().to_ascii_lowercase().contains(search_letter.to_ascii_lowercase()),
             "{path}: {matched_page}"
@@ -6522,7 +6544,7 @@ async fn item_filter_vocabularies_serve_each_value_with_its_non_legacy_item_coun
     for socket in sockets {
         let count = details
             .iter()
-            .filter(|item| item_slots(item).into_iter().any(|slot| slot["label"] == socket["label"]))
+            .filter(|item| item_slots(item).into_iter().any(|slot| slot["label"] == socket["name"]))
             .count();
         assert_eq!(socket["item_count"], count, "{socket}");
     }
@@ -6557,7 +6579,7 @@ async fn item_filter_vocabularies_serve_each_value_with_its_non_legacy_item_coun
             .as_array()
             .unwrap()
             .iter()
-            .filter_map(|step| step["socket"]["label"].as_str())
+            .filter_map(|step| step["socket"]["name"].as_str())
             .collect::<Vec<_>>();
         let count = details
             .iter()
@@ -6854,7 +6876,7 @@ async fn retired_shared_socket_types_are_not_served_or_accepted() {
         .as_array()
         .unwrap()
         .iter()
-        .map(|row| row["label"].as_str().unwrap())
+        .map(|row| row["name"].as_str().unwrap())
         .collect::<Vec<_>>();
     for (label, slug) in [
         ("crafting: attuned by heroism: tier 1", "crafting-attuned-by-heroism-tier-1"),
@@ -6882,12 +6904,14 @@ async fn retired_shared_socket_types_are_not_served_or_accepted() {
 
 #[tokio::test]
 async fn every_served_socket_object_has_one_shape() {
-    let keys = ["crafting_system", "family", "kind", "label", "qualifier", "slot_type_id", "slot_type_slug", "variant"];
+    let keys = ["crafting_system", "family", "id", "kind", "name", "qualifier", "slug", "variant"];
     let (_, _, vocabulary) = get("/v1/augment-slot-types?limit=10000").await;
     let mut canonical = std::collections::BTreeMap::new();
     for row in vocabulary["augment_slot_types"].as_array().unwrap() {
         let (status, _, detail) = get(&format!("/v1/augment-slot-types/{}", row["slug"].as_str().unwrap())).await;
         assert_eq!(status, StatusCode::OK, "{detail}");
+        assert_eq!(entity_reference(&detail), entity_reference(row));
+        assert!(row["name"].is_string());
         assert_eq!(detail["not_crafting_reason"], row["not_crafting_reason"]);
         assert_eq!(detail["kind"], row["kind"]);
         assert_eq!(detail["crafting_system"], row["crafting_system"]);
@@ -6903,7 +6927,7 @@ async fn every_served_socket_object_has_one_shape() {
         ] {
             for socket in item[collection].as_array().unwrap() {
                 let root = &canonical[socket["slot_type_slug"].as_str().unwrap()];
-                assert_eq!(socket["label"], root["label"]);
+                assert_eq!(socket["label"], root["name"]);
                 assert_eq!(root["kind"], kind);
                 if kind == "crafting_slot" {
                     assert_eq!(socket["crafting_system"], root["crafting_system"]);
@@ -6928,8 +6952,7 @@ async fn socket_option_augment_and_recipe_grants_serve_every_socket_through_one_
     assert_eq!(augment["grants_sockets"].as_array().unwrap().len(), 2);
     let (_, _, item) = get("/v1/items/test-cannith-crafted-ring").await;
     let (_, _, system) = get("/v1/crafting-systems/test-upgrade-altar").await;
-    let expected_keys =
-        ["crafting_system", "family", "kind", "label", "qualifier", "slot_type_id", "slot_type_slug", "variant"];
+    let expected_keys = ["crafting_system", "family", "id", "kind", "name", "qualifier", "slug", "variant"];
     let mut grants = augment["grants_sockets"].as_array().unwrap().clone();
     for socket in item["crafting_slots"].as_array().unwrap() {
         assert!(socket["option_set"]["slug"].is_string());
@@ -6949,8 +6972,7 @@ async fn socket_option_augment_and_recipe_grants_serve_every_socket_through_one_
     assert!(grants.len() >= 6);
     for grant in grants {
         assert_eq!(grant.as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(), expected_keys);
-        let (status, _, socket) =
-            get(&format!("/v1/augment-slot-types/{}", grant["slot_type_slug"].as_str().unwrap())).await;
+        let (status, _, socket) = get(&format!("/v1/augment-slot-types/{}", grant["slug"].as_str().unwrap())).await;
         assert_eq!(status, StatusCode::OK);
         for key in expected_keys {
             assert_eq!(grant[key], socket[key]);
@@ -7222,7 +7244,7 @@ async fn augment_slot_type_detail_answers_candidates_from_one_slug() {
         assert_eq!(status, StatusCode::OK, "{slug}: {socket}");
         assert!(!socket[collection].as_array().unwrap().is_empty());
         assert!(!socket["recipe_groups"].as_array().unwrap().is_empty());
-        assert_eq!(socket["slot_type_slug"], slug);
+        assert_eq!(socket["slug"], slug);
     }
     let (_, _, socket) = get("/v1/augment-slot-types/crafting-nearly-finished").await;
     assert_eq!(socket["recipe_groups"].as_array().unwrap().len(), 1);
@@ -7869,7 +7891,7 @@ async fn augments_filter_by_the_crafting_system_that_yields_them() {
     assert_eq!(both["total"].as_i64().unwrap(), page["total"].as_i64().unwrap() + deck["total"].as_i64().unwrap());
     for (parameter, route, rows_key, value_key) in [
         ("crafting_system", "/v1/crafting-systems", "crafting_systems", "slug"),
-        ("slot", "/v1/augment-slot-types", "augment_slot_types", "label"),
+        ("slot", "/v1/augment-slot-types", "augment_slot_types", "name"),
         ("family", "/v1/augments", "augments", "family"),
     ] {
         let (status, _, vocabulary) = get(&format!("{route}?limit=10000")).await;
@@ -9418,7 +9440,7 @@ async fn slots_by_kind_classify_granted_crafting_slots_on_lists_and_details() {
     assert_eq!(status, StatusCode::OK, "{detail}");
     assert_eq!(augment["grants_sockets"], detail["grants_sockets"]);
     let granted = &augment["grants_sockets"][0];
-    assert_eq!(granted["label"], "crafting: thunderforged tier 2");
+    assert_eq!(granted["name"], "crafting: thunderforged tier 2");
     assert_eq!(granted.get("kind"), Some(&serde_json::json!("crafting_slot")));
     assert_eq!(granted["crafting_system"]["slug"], "thunder-forged");
 }
@@ -9428,7 +9450,7 @@ async fn slots_by_kind_classify_granted_color_sockets() {
     let (status, _, set) = get("/v1/socket-option-sets/crafting-nearly-finished-bazmorath-the-curator-of-decay").await;
     assert_eq!(status, StatusCode::OK, "{set}");
     let granted = &set["options"][0]["grants_sockets"][0];
-    assert_eq!(granted["label"], "purple");
+    assert_eq!(granted["name"], "purple");
     assert_eq!(granted.get("kind"), Some(&serde_json::json!("augment_socket")));
     assert_eq!(granted.get("crafting_system"), Some(&Value::Null));
 }
@@ -9449,7 +9471,7 @@ async fn an_option_that_adds_two_slots_serves_both_in_order_on_the_item_and_in_t
     for options in [&socket["options"], &picker["options"]] {
         assert_eq!(options.as_array().unwrap().len(), 1, "{options}");
         let granted = options[0]["grants_sockets"].as_array().unwrap();
-        assert_eq!(granted.iter().map(|slot| &slot["label"]).collect::<Vec<_>>(), ["purple", "orange"]);
+        assert_eq!(granted.iter().map(|slot| &slot["name"]).collect::<Vec<_>>(), ["purple", "orange"]);
         assert!(options[0].get("grants_slot").is_none(), "one slot cannot stand for both: {options}");
     }
 }

@@ -218,14 +218,14 @@
   ],
   "crafting_system": null,
   "family": "standard",
+  "id": 5760627246934300,
   "kind": "augment_socket",
-  "label": "sun",
+  "name": "sun",
   "not_crafting_reason": null,
   "option_sets": [],
   "qualifier": null,
   "recipe_groups": [],
   "recipes": [],
-  "slot_type_id": 5760627246934300,
-  "slot_type_slug": "sun",
+  "slug": "sun",
   "variant": "sun"
 }

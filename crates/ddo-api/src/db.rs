@@ -69,7 +69,7 @@ fn attach_stored_entity_slug(db: &Connection, entity: &mut Value) -> Result<(), 
         return Ok(());
     }
     let Some(id) = fields.get("id").and_then(Value::as_i64) else { return Ok(()) };
-    let Some(name) = fields.get("name").or_else(|| fields.get("label")).and_then(Value::as_str) else {
+    let Some(name) = fields.get("name").and_then(Value::as_str) else {
         return Ok(());
     };
     let mut statement =
@@ -93,7 +93,7 @@ fn attach_stored_entity_slugs(db: &Connection, entities: &mut [Value]) -> Result
             continue;
         }
         let Some(id) = fields.get("id").and_then(Value::as_i64) else { continue };
-        let Some(name) = fields.get("name").or_else(|| fields.get("label")).and_then(Value::as_str) else {
+        let Some(name) = fields.get("name").and_then(Value::as_str) else {
             continue;
         };
         positions.entry((id, name.to_string())).or_default().push(index);
@@ -138,17 +138,12 @@ pub(crate) fn sql_integer_list(ids: &[i64]) -> String {
     }
 }
 
-pub(crate) fn socket_kind_fields(row: &Value) -> serde_json::Map<String, Value> {
-    row["classification"].as_object().expect("socket classification is an object").clone()
-}
-
 pub(crate) fn socket_json(row: &Value) -> Value {
-    let mut socket = serde_json::json!({
-        "slot_type_id": row["id"], "slot_type_slug": row["slug"], "label": row["label"],
-        "family": row["family"], "variant": row["variant"], "qualifier": row["qualifier"]
-    });
-    socket.as_object_mut().unwrap().extend(socket_kind_fields(row));
-    socket
+    serde_json::json!({
+        "id": row["id"], "slug": row["slug"], "name": row["label"],
+        "family": row["family"], "variant": row["variant"], "qualifier": row["qualifier"],
+        "kind": row["kind"], "crafting_system": row["crafting_system"]
+    })
 }
 
 pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, ApiError> {
@@ -167,10 +162,7 @@ pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>
         [],
     )?
     .into_iter()
-    .map(|mut row| {
-        row["classification"] = serde_json::json!({"kind":row["kind"],"crafting_system":row["crafting_system"]});
-        (row["id"].as_i64().expect("socket id"), row)
-    })
+    .map(|row| (row["id"].as_i64().expect("socket id"), row))
     .collect())
 }
 

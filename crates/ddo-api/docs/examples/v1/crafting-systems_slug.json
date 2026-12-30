@@ -61,11 +61,11 @@
           "slug": "slave-lords-crafting"
         },
         "family": "crafting",
+        "id": 7007181783026516,
         "kind": "crafting_slot",
-        "label": "crafting: slavelords prefix",
+        "name": "crafting: slavelords prefix",
         "qualifier": null,
-        "slot_type_id": 7007181783026516,
-        "slot_type_slug": "crafting-slavelords-prefix",
+        "slug": "crafting-slavelords-prefix",
         "variant": "slavelords prefix"
       }
     },
@@ -82,11 +82,11 @@
           "slug": "slave-lords-crafting"
         },
         "family": "crafting",
+        "id": 1299806156584721,
         "kind": "crafting_slot",
-        "label": "crafting: slavelords suffix",
+        "name": "crafting: slavelords suffix",
         "qualifier": null,
-        "slot_type_id": 1299806156584721,
-        "slot_type_slug": "crafting-slavelords-suffix",
+        "slug": "crafting-slavelords-suffix",
         "variant": "slavelords suffix"
       }
     },
@@ -103,11 +103,11 @@
           "slug": "slave-lords-crafting"
         },
         "family": "crafting",
+        "id": 7061206037721211,
         "kind": "crafting_slot",
-        "label": "crafting: slavelords extra",
+        "name": "crafting: slavelords extra",
         "qualifier": null,
-        "slot_type_id": 7061206037721211,
-        "slot_type_slug": "crafting-slavelords-extra",
+        "slug": "crafting-slavelords-extra",
         "variant": "slavelords extra"
       }
     }
