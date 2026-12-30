@@ -367,6 +367,25 @@ fn assert_bonus_type_missing_target_repeats(keeps_other_bonus: bool) {
 }
 
 #[test]
+fn a_rebased_bonus_type_reports_a_conflict_before_replay_validation() {
+    let world = charisma_bonus_type_import_world(false);
+    replace_in_new_file(
+        &world,
+        "Items/CharismaSkills.item",
+        "<BonusType>Exceptional</BonusType>",
+        "<BonusType>Quality</BonusType>",
+    );
+    let output = cli(&world).output().unwrap();
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{} {text}", String::from_utf8_lossy(&output.stderr));
+    assert!(text.lines().any(|line| line.contains("CONFLICT") && line.contains("bonus_type")), "{text}");
+    assert_eq!(
+        world.database().query_row("SELECT upstream_sha FROM dataset_version", [], |r| r.get::<_, String>(0)).unwrap(),
+        NEW_SHA
+    );
+}
+
+#[test]
 fn a_bonus_type_missing_target_repeats_when_its_owner_has_no_other_links() {
     assert_bonus_type_missing_target_repeats(false);
 }
@@ -1021,6 +1040,12 @@ fn an_added_merge_members_changed_value_conflicts_without_duplicating_it() {
     let text = report.to_string();
     assert!(
         report.has_conflicts() && text.contains("Physical Resistance Rating") && text.contains("no such bonus"),
+        "{text}"
+    );
+    assert!(
+        !report.entries.iter().any(|entry| entry.category == "UNMAPPED AMOUNT"
+            && entry.detail.contains("PRR")
+            && entry.detail.contains("amount = \"3\"")),
         "{text}"
     );
     let bonuses = fixture::reaper_bonuses(&world.database());

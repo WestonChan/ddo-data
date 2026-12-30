@@ -62,11 +62,13 @@ impl Witness {
     fn load(db: &Connection) -> Result<Self> {
         let groups = Groupings::from_database(db)?;
         let notes = CorrectionNoteIndex::from_database(db)?;
-        let corrections = Corrections::from_database(db)?;
         let sockets = SocketOptionTargets::from_database(db)?;
         let mut by_address = BTreeMap::<_, Vec<Correction>>::new();
         let mut removals = BTreeSet::new();
-        for c in corrections.entries {
+        Corrections::read_recorded(db, |_, c| {
+            if c.field == "add" || c.from == c.to || c.from == CorrectionValue::Null || !c.from.has_matching_target() {
+                return Ok(());
+            }
             use CorrectionKind::*;
             match c.kind {
                 Item | Augment | SetTier | ItemSocket
@@ -76,15 +78,14 @@ impl Witness {
                 }
                 Item | ItemEffect | ItemBonus | AugmentBonus | FeatBonus | SetTierBonus | SocketOptionBonus
                 | Effect => {
-                    if c.from.has_matching_target() && c.from != CorrectionValue::Null && c.field != "add" {
-                        by_address.entry((c.kind.to_string(), c.name.clone())).or_default().push(c);
-                    }
+                    by_address.entry((c.kind.to_string(), c.name.clone())).or_default().push(c);
                 }
                 Augment | SetTier | ItemSocket | Quest | Feat | Enhancement | EnhancementTree | Clickie
                 | OptionalBuff | Filigree | Race | Class | AdventurePack | Patron | SetBonus | Spell | SocketOption
                 | EffectDamage | SocketLabel => {}
             }
-        }
+            Ok(())
+        })?;
         let mut owners = BTreeMap::new();
         let mut effects = BTreeMap::new();
         let ids = OwnerKey::by_row(db)?;

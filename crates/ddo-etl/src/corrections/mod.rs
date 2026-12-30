@@ -902,7 +902,7 @@ impl Corrections {
         Self::from_database(&db)
     }
 
-    pub fn from_database(db: &Connection) -> Result<Self> {
+    pub(crate) fn read_recorded(db: &Connection, mut visit: impl FnMut(i64, Correction) -> Result<()>) -> Result<()> {
         let mut statement = db.prepare(
             "SELECT kind, name, field, from_value, to_value, qualifier, reason, source, read, in_game, id
              FROM corrections ORDER BY id",
@@ -921,8 +921,6 @@ impl Corrections {
                 row.get::<_, i64>(10)?,
             ))
         })?;
-        let mut entries = Vec::new();
-        let mut file_paths = None;
         for row in rows {
             let (kind, name, field, from_value, to_value, qualifier, reason, source, read, id) = row?;
             let mut correction = Correction {
@@ -948,6 +946,16 @@ impl Corrections {
                 file_name: String::new(),
             };
             set_correction_qualifiers(&mut correction, &qualifier)?;
+            ensure!(correction.qualifier() == qualifier, "{} has unparsed qualifier {qualifier:?}", correction.label());
+            visit(id, correction)?;
+        }
+        Ok(())
+    }
+
+    pub fn from_database(db: &Connection) -> Result<Self> {
+        let mut entries = Vec::new();
+        let mut file_paths = None;
+        Self::read_recorded(db, |id, mut correction| {
             if file_paths.is_none() {
                 file_paths = Some(crate::tree::DataFilePaths::from_database(db)?);
             }
@@ -957,10 +965,10 @@ impl Corrections {
                 .path(crate::tree::AppliedCorrection::TABLE, id)?
                 .display()
                 .to_string();
-            ensure!(correction.qualifier() == qualifier, "{} has unparsed qualifier {qualifier:?}", correction.label());
             correction.validate()?;
             entries.push(correction);
-        }
+            Ok(())
+        })?;
         let original_set_names = entries
             .iter()
             .filter(|entry| entry.kind == CorrectionKind::SetBonus && entry.field == "name")

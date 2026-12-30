@@ -272,6 +272,56 @@ fn witness_queries_are_independent_of_the_number_of_owners_and_corrections() {
 }
 
 #[test]
+fn only_a_replacement_that_changed_the_effect_settles_its_number() {
+    let source = fixture::xml_source();
+    let root = source.path();
+    let rows = amounts::listed(root).unwrap();
+    let (_, pairs) = build(root, &Corrections::default());
+    let row = rows
+        .iter()
+        .find(|row| {
+            row.path.ends_with("ShipKickers.item")
+                && matches!(&row.field,AmountField::Value{kind,slot,..} if kind=="Riposte" && slot=="2")
+        })
+        .unwrap();
+    for (destination, changed) in [("Riposte", false), ("Riposte IX", true)] {
+        let db = fixture::database(|data_root| {
+            let path = data_root.join("packs/unsourced/gear/ship-kickers.toml");
+            if changed {
+                let text = std::fs::read_to_string(&path)
+                    .unwrap()
+                    .replace("name = \"Riposte\"\nbonus_type = \"Insight\"\nvalue = 3", "name = \"Riposte IX\"");
+                std::fs::write(&path, text).unwrap();
+            }
+            fixture::append_to_file(
+                path,
+                &format!(
+                    r#"
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "effect"
+qualifier = "{destination}"
+upstream = "Riposte"
+reason = "Check the effect on this item."
+url = "https://ddowiki.com/page/Item:Ship_Kickers"
+read = "2026-11-29"
+"#
+                ),
+            );
+        });
+        if !changed {
+            assert!(Corrections::from_database(&db).unwrap_err().to_string().contains("to equals from"));
+        }
+        let verdict = settle(root, std::slice::from_ref(row), &pairs, &db).unwrap()[0];
+        if changed {
+            assert_eq!(verdict, Outcome::Corrected);
+        } else {
+            assert!(matches!(verdict, Outcome::Unmapped(_)), "{verdict:?}");
+        }
+    }
+}
+
+#[test]
 fn shared_augment_corrections_follow_the_rename_and_respect_family() {
     use fixture::{new_correction, new_qualified_correction};
     let source = fixture::xml_source();
