@@ -1093,15 +1093,165 @@ fn a_definition_is_judged_on_its_remaining_items() {
     }
 }
 
-fn check_authored_corrections() {
+fn correction_world() -> tempfile::TempDir {
     let source = tempfile::tempdir().unwrap();
     let root = source.path();
     for file in ["Quests.xml", "Patrons.xml", "ItemClickies.xml"] {
         std::fs::copy(Path::new("tests/fixtures/DataFiles").join(file), root.join(file)).unwrap();
     }
     std::fs::create_dir(root.join("Items")).unwrap();
-    std::fs::write(root.join("SetBonuses.xml"), "<SetBonuses></SetBonuses>").unwrap();
     std::fs::write(root.join("ItemBuffs.xml"), "<Buffs></Buffs>").unwrap();
+    std::fs::write(root.join("SetBonuses.xml"), "<SetBonuses></SetBonuses>").unwrap();
+    source
+}
+
+fn assert_replay_coverage(cases: &Corrections) {
+    use ddo_model::enums::CorrectionKind::*;
+    for kind in [Item, ItemEffect, Effect, ItemBonus, SetTierBonus, FeatBonus, AugmentBonus, SocketOptionBonus] {
+        let inert=match kind {
+            Item=>"name accepts_sentience description drop_location icon is_legacy is_minor_artifact item_category item_type material minimum_level race_required slot set_bonus remove",
+            ItemEffect=>"add",
+            Effect=>"description_template verbose_name_template scale rounding",
+            ItemBonus|SetTierBonus=>"scale rounding alias add",
+            AugmentBonus=>"alias add dedupe",
+            FeatBonus=>"alias add",
+            SocketOptionBonus=>"alias",
+            _=>unreachable!(),
+        };
+        let mut covered = inert.split_whitespace().collect::<BTreeSet<_>>();
+        for c in &cases.entries {
+            if kind == c.kind || (kind.corrects_a_bonus() && c.kind.corrects_a_bonus()) {
+                covered.insert(&c.field);
+            }
+        }
+        let declared = ddo_etl::corrections::correctable_fields(kind).iter().map(|f| f.name).collect::<BTreeSet<_>>();
+        assert_eq!(covered, declared, "{kind} fields");
+    }
+}
+
+#[test]
+fn replay_requires_each_correction_and_its_finished_line() {
+    use fixture::{new_correction as change, new_qualified_correction as at};
+    let source = correction_world();
+    let root = source.path();
+    let mut definitions = String::new();
+    let mut items = String::from("<Items>");
+    for (name, title, first, second, values) in [
+        ("Twin", "Twin %v1: %v2 %b1", 0, 0, "<Value1>3</Value1><Value2>4</Value2>"),
+        ("Lost", "Lost %v1", 0, 0, "<Value1>5</Value1>"),
+        ("Replaced", "Replaced %v1", 0, 0, "<Value1>6</Value1>"),
+        ("Fallback", "Fallback %v1", 9, 0, ""),
+        ("Steady", "Steady", 10, 11, ""),
+        ("Fixed", "Fixed", 12, 13, ""),
+        ("WeaponEnchantment", "Enchantment", 0, 0, "<Value1>14</Value1>"),
+    ] {
+        definitions.push_str(&format!(
+            "<Buff><Type>{name}</Type><DisplayText>{title}</DisplayText>
+          <Effect><Type>PRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>{first}</Amount></Effect>"
+        ));
+        if second != 0 || name == "Twin" {
+            definitions.push_str(&format!(
+                "<Effect><Type>MRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>{second}</Amount></Effect>"
+            ));
+        }
+        definitions.push_str("</Buff>");
+        items.push_str(&format!("<Item><Name>{name} Probe</Name><Description>Guard</Description><EquipmentSlot><Trinket/></EquipmentSlot><MinLevel>1</MinLevel><Buff><Type>{name}</Type><BonusType>Insight</BonusType>{values}</Buff></Item>"));
+    }
+    items.push_str("<Item><Name>Together</Name><Description>Chance</Description><EquipmentSlot><Trinket/></EquipmentSlot><MinLevel>1</MinLevel>");
+    for name in ["Doublestrike", "Doubleshot"] {
+        definitions.push_str(&format!("<Buff><Type>{name}</Type><DisplayText>{name} %v1</DisplayText><Effect><Type>{name}</Type><Bonus>Profane</Bonus><AType>Simple</AType><Amount>0</Amount></Effect></Buff>"));
+        items.push_str(&format!("<Buff><Type>{name}</Type><BonusType>Profane</BonusType><Value1>18</Value1></Buff>"));
+    }
+    items.push_str("</Item></Items>");
+    std::fs::write(root.join("Items/Probe.item"), items).unwrap();
+    insert_before(root.join("ItemBuffs.xml"), "</Buffs>", &definitions);
+    insert_before(root.join("SetBonuses.xml"),"</SetBonuses>","<SetBonus><Type>Changing</Type><Buff><EquippedCount>2</EquippedCount>
+        <Effect><Type>SpellLore</Type><Bonus>Exceptional</Bonus><AType>Simple</AType><Amount>15</Amount><Item>Acid</Item></Effect>
+        <Effect><Type>AbilityBonus</Type><Bonus>Quality</Bonus><Item>Dexterity</Item><AType>Simple</AType><Amount>16</Amount></Effect>
+        <Effect><Type>Doublestrike</Type><Type>Doubleshot</Type><Bonus>Profane</Bonus><AType>Simple</AType><Amount>17</Amount></Effect>
+        </Buff></SetBonus>");
+    let tier = |stat: &str, bonus: &str, field: &str, from: &str, to: &str| {
+        at(
+            "set_tier_bonus",
+            "Changing",
+            &format!("equipped_count=2\nstat='{stat}'\nbonus_type='{bonus}'"),
+            field,
+            from,
+            to,
+        )
+    };
+    let prr = "stat='Physical Resistance Rating'";
+    let mrr = "stat='Magical Resistance Rating'";
+    let changes = at("item_effect", "Twin Probe", "effect='Twin'", "bonus_type", "'Insight'", "'Quality'")
+        + &at("item_effect", "Twin Probe", "effect='Twin'", "value", "3", "7")
+        + &at("item_effect", "Twin Probe", "effect='Twin'", "value2", "4", "8")
+        + &at("item_effect", "Lost Probe", "effect='Lost'", "remove", "0", "1")
+        + &at("item_effect", "Replaced Probe", "effect='Dexterity'", "effect", "'Replaced'", "'Dexterity'")
+        + &change("effect", "Fallback", "default_value", "9", "2")
+        + &change("effect", "Fallback", "name", "'Fallback'", "'Retitled'")
+        + &at(
+            "item_bonus",
+            "Together",
+            "stat='Doublestrike, Doubleshot'\nbonus_type='Profane'",
+            "lines",
+            "[['Doublestrike'], ['Doubleshot']]",
+            "'Doublestrike and Doubleshot'",
+        )
+        + &at("item_effect", "Together", "effect='Doublestrike and Doubleshot'", "value", "18", "29")
+        + &at("effect", "Steady", prr, "constant", "10", "20")
+        + &at("effect", "Steady", mrr, "remove", "11", "'null'")
+        + &at("effect", "Fixed", prr, "bonus_type", "'Insight'", "'Quality'")
+        + &at("effect", "Fixed", mrr, "constant", "13", "22")
+        + &change("item", "WeaponEnchantment Probe", "enhancement_bonus", "14", "24")
+        + &tier("Acid Spell Lore", "Exceptional", "bonus_type", "'Exceptional'", "'Artifact'")
+        + &tier("Acid Spell Lore", "Artifact", "value", "15", "6")
+        + &tier("Dexterity", "Quality", "remove", "16", "'null'")
+        + &tier(
+            "Doublestrike, Doubleshot",
+            "Profane",
+            "lines",
+            "[['Doublestrike','Doubleshot']]",
+            "['Doublestrike','Doubleshot']",
+        )
+        + &tier("Doublestrike", "Profane", "value", "17", "27")
+        + &tier("Doubleshot", "Profane", "value", "17", "28");
+    let corrections = fixture::corrections_from(&[("probe.toml", &changes)]).unwrap();
+    assert_replay_coverage(&corrections);
+    let rows = amounts::listed(root).unwrap();
+    let (before, pairs) = build(root, &Corrections::default());
+    let (db, _) = build(root, &corrections);
+    let verdicts = |db: &Connection| settle(root, &rows, &pairs, db).unwrap();
+    let shown = verdicts(&before);
+    let corrected = verdicts(&db);
+    db.execute_batch("SAVEPOINT missing; DELETE FROM corrections;").unwrap();
+    let missing = verdicts(&db);
+    db.execute_batch(
+        "ROLLBACK TO missing;
+      UPDATE item_effects SET value=91 WHERE value IS NOT NULL;
+      UPDATE item_effects SET value2=92 WHERE value2 IS NOT NULL;
+      DELETE FROM item_effects WHERE effect_id=(SELECT id FROM effects WHERE name='Dexterity');
+      UPDATE effects SET default_value=93 WHERE name='Retitled';
+      UPDATE effect_bonuses SET constant=94 WHERE constant IS NOT NULL;
+      UPDATE items SET enhancement_bonus=95 WHERE enhancement_bonus IS NOT NULL;
+      UPDATE set_bonus_tier_effects SET value=96 WHERE value IS NOT NULL;",
+    )
+    .unwrap();
+    let third = verdicts(&db);
+    assert_eq!(rows.len(), 16);
+    for (i, row) in rows.iter().enumerate() {
+        assert_eq!(shown[i], Outcome::Shown, "before {row:?}");
+        assert_eq!(corrected[i], Outcome::Corrected, "after {row:?}");
+        assert!(matches!(missing[i], Outcome::Unmapped(_)), "missing {row:?}");
+        match row.amount.as_str() {
+            "5" | "11" | "16" => assert_eq!(third[i], Outcome::Corrected, "removed {row:?}"),
+            _ => assert!(matches!(third[i], Outcome::Unmapped(_)), "third {row:?}"),
+        }
+    }
+}
+
+fn check_authored_corrections() {
+    let source = correction_world();
+    let root = source.path();
     insert_before(root.join("SetBonuses.xml"),"</SetBonuses>",
         "<SetBonus><Type>Mountainskin</Type><Buff><EquippedCount>2</EquippedCount>
         <Effect><Type>SpellLore</Type><Bonus>Exceptional</Bonus><AType>Simple</AType><Amount>15</Amount><Item>Acid</Item></Effect>
