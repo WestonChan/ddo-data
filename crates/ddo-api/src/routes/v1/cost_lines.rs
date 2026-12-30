@@ -1,4 +1,4 @@
-use crate::db::{grouped_rows, json_rows, sql_integer_list};
+use crate::db::{grouped_rows, json_rows, reference_row_columns, sql_integer_list};
 use crate::error::ApiError;
 use rusqlite::Connection;
 use serde_json::Value;
@@ -104,9 +104,10 @@ pub(super) fn attach_cost_definitions(
 }
 
 fn item_list_definitions(db: &Connection, ids: &[i64]) -> Result<Vec<Value>, ApiError> {
+    let item = reference_row_columns(ddo_model::enums::EntityKind::Item, "item");
     let mut members = grouped_rows(db, ids,
-        "SELECT member.list_id AS owner_id,item.id,item.slug,item.name FROM item_list_members member
-         JOIN items item ON item.id=member.item_id WHERE member.list_id IN ({ids}) ORDER BY member.list_id,member.sort_order")?;
+        &format!("SELECT member.list_id AS owner_id,{item} FROM item_list_members member
+         JOIN items item ON item.id=member.item_id WHERE member.list_id IN ({{ids}}) ORDER BY member.list_id,member.sort_order"))?;
     let mut lists = json_rows(
         db,
         &format!("SELECT id,slug,name FROM item_lists WHERE id IN ({}) ORDER BY name,id", sql_integer_list(ids)),

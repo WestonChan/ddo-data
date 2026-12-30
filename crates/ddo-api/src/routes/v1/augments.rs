@@ -49,12 +49,15 @@ pub(super) fn attach_augment_collections(db: &rusqlite::Connection, augments: &m
     let ids = augments.iter().filter_map(|augment| augment["id"].as_i64()).collect::<Vec<_>>();
     let mut effects =
         effects_via(db, "augment_effects", "augment_id", &format!("j.augment_id IN ({})", sql_integer_list(&ids)), [])?;
+    let set = reference_row_columns(EntityKind::Set, "s");
     let mut sets_by_augment = grouped_rows(
         db,
         &ids,
-        "SELECT link.augment_id AS owner_id, s.id, s.slug, s.name
+        &format!(
+            "SELECT link.augment_id AS owner_id, {set}
          FROM set_bonus_augments link JOIN set_bonuses s ON s.id = link.set_id
-         WHERE link.augment_id IN ({ids}) ORDER BY link.augment_id, s.name",
+         WHERE link.augment_id IN ({{ids}}) ORDER BY link.augment_id, s.name"
+        ),
     )?;
     let slot = reference_row_columns(EntityKind::AugmentSlotType, "t");
     let mut slots = grouped_rows(

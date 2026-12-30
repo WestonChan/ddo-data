@@ -150,7 +150,7 @@ pub(crate) fn item_list_columns(sources: &str, only_for_sort: Option<&[String]>)
     if only_for_sort.is_some() {
         columns.push_str(", i.set_bonus");
     } else {
-        let set = reference_object(EntityKind::Set, "s");
+        let set = reference_object(EntityKind::Set, "s", &["id"]);
         columns.push_str(&format!(
             ", (SELECT json_group_array({set} ORDER BY {MEMBER_SET_ORDER})
                FROM set_bonus_items member JOIN set_bonuses s ON s.id = member.set_id
@@ -356,6 +356,13 @@ async fn items(
                 }
             }
             search_evidence::attach(db, &mut page.rows, search, matches)?;
+            if !full_view {
+                for item in &mut page.rows {
+                    for set in item["sets"].as_array_mut().unwrap() {
+                        *set = crate::db::EntityReference::project(set);
+                    }
+                }
+            }
             Ok(Json(page.into_json("items")))
         })
         .await
