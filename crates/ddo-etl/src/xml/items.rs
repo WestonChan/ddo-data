@@ -281,7 +281,7 @@ impl<'de> Deserialize<'de> for Buff {
                 let mut description = None;
                 let mut effects = Vec::new();
                 let mut has_requirements = false;
-                while let Some(name) = elements.next_key::<String>()? {
+                while let Some(name) = super::next_child(&mut elements)? {
                     match name.as_str() {
                         "Type" => kind = Some(elements.next_value()?),
                         "Item" => target = Some(elements.next_value()?),
@@ -320,18 +320,19 @@ impl<'de> Deserialize<'de> for Buff {
     }
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Default)]
 pub struct ItemAugmentSlot {
-    #[serde(rename = "Type")]
     pub kind: String,
-    #[serde(rename = "Augment", default)]
     pub options: Vec<AugmentSlotOption>,
-    #[serde(rename = "SelectedAugment")]
     _selected_augment: Option<IgnoredAny>,
-    #[serde(rename = "SelectedLevelIndex")]
     _selected_level_index: Option<IgnoredAny>,
 }
+
+super::read_children!(
+    ItemAugmentSlot, "Type" => kind,
+    optional { "SelectedAugment" => _selected_augment, "SelectedLevelIndex" => _selected_level_index },
+    repeated { "Augment" => options }
+);
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct AugmentSlotOption {

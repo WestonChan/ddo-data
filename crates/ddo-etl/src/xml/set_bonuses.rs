@@ -45,52 +45,51 @@ enum SetBonusFileChild {
     Filigree(Filigree),
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Default)]
 pub struct SetBonus {
-    #[serde(rename = "Type")]
     pub name: String,
-    #[serde(rename = "Icon")]
     pub icon: Option<String>,
-    #[serde(rename = "IgnoreForParse")]
     pub ignore_for_parse: Option<EmptyElement>,
-    #[serde(rename = "AdditionalDescription")]
     pub additional_description: Option<String>,
-    #[serde(rename = "Buff", default)]
     pub tiers: Vec<SetBonusTier>,
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+super::read_children!(
+    SetBonus, "Type" => name,
+    optional { "Icon" => icon, "IgnoreForParse" => ignore_for_parse, "AdditionalDescription" => additional_description },
+    repeated { "Buff" => tiers }
+);
+
+#[derive(Debug, Default)]
 pub struct SetBonusTier {
-    #[serde(skip)]
     pub set_index: usize,
-    #[serde(skip)]
     pub tier_index: usize,
-    #[serde(rename = "EquippedCount")]
     pub equipped_count: i64,
-    #[serde(rename = "Description")]
     pub description: Option<String>,
-    #[serde(rename = "Effect", default)]
     pub effects: Vec<Effect>,
 }
 
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+super::read_children!(
+    SetBonusTier, "EquippedCount" => equipped_count,
+    optional { "Description" => description },
+    repeated { "Effect" => effects }
+);
+
+#[derive(Debug, Default)]
 pub struct Filigree {
-    #[serde(rename = "Name")]
     pub name: String,
-    #[serde(rename = "Description")]
     pub description: Option<String>,
-    #[serde(rename = "Icon")]
     pub icon: Option<String>,
-    #[serde(rename = "Menu")]
     pub menu: Option<String>,
-    #[serde(rename = "SetBonus", default)]
     pub set_bonus_names: Vec<String>,
-    #[serde(rename = "Effect", default)]
     pub effects: Vec<Effect>,
 }
+
+super::read_children!(
+    Filigree, "Name" => name,
+    optional { "Description" => description, "Icon" => icon, "Menu" => menu },
+    repeated { "SetBonus" => set_bonus_names, "Effect" => effects }
+);
 
 #[cfg(test)]
 mod tests {

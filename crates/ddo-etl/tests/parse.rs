@@ -238,3 +238,22 @@ fn unknown_buff_children_are_named() {
         assert!(error.to_string().contains(child), "{error}");
     }
 }
+
+#[test]
+fn only_invisible_text_is_allowed_between_children() {
+    use ddo_etl::xml::{
+        items::{Buff, ItemAugmentSlot},
+        set_bonuses::{Filigree, SetBonus, SetBonusTier},
+    };
+    fn check<T: serde::de::DeserializeOwned + std::fmt::Debug>(body: &str) {
+        let xml = format!("<Root>\u{200b}{body}\n\u{feff} \u{200b}</Root>");
+        quick_xml::de::from_str::<T>(&xml).unwrap();
+        let error = quick_xml::de::from_str::<T>(&xml.replace('\u{feff}', "42")).unwrap_err();
+        assert!(error.to_string().contains("$text") && error.to_string().contains("42"), "{error}");
+    }
+    check::<Buff>("<Type>Tiny Brain</Type>\u{200b}<Value1>3</Value1>");
+    check::<SetBonus>("<Type>Example</Type>");
+    check::<SetBonusTier>("<EquippedCount>2</EquippedCount>");
+    check::<Filigree>("<Name>Example</Name>");
+    check::<ItemAugmentSlot>("<Type>Blue</Type>");
+}
