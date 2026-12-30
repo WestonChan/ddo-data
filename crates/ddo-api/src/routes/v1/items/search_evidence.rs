@@ -1,6 +1,5 @@
 use super::{
     matching::ItemListMatches,
-    records,
     slot_choices::{self, SearchSlots, WinningChoice},
     slot_collection_key,
 };
@@ -103,10 +102,10 @@ impl<'a> ItemSearch<'a> {
         &self,
         db: &Connection,
         ids: &[i64],
-        items: &crate::db::Records,
+        items: &[Value],
         mut set_ids: BTreeSet<i64>,
     ) -> Result<Page, ApiError> {
-        for item in items.values() {
+        for item in items {
             for set in item["sets"].as_array().unwrap() {
                 let id = set["id"].as_i64().unwrap();
                 if self.sets.contains_key(&id) {
@@ -374,7 +373,6 @@ pub(super) fn attach(
     rows: &mut [Value],
     search: Option<ItemSearch<'_>>,
     filters: ItemListMatches,
-    full: bool,
 ) -> Result<(), ApiError> {
     if search.is_none() && !filters.active() {
         for row in rows {
@@ -383,31 +381,23 @@ pub(super) fn attach(
         return Ok(());
     }
     let ids = rows.iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
-    let items = if full {
-        ids.iter().copied().zip(rows.iter().cloned()).collect()
-    } else {
-        let mut items = rows.iter().map(|item| (item["id"].as_i64().unwrap(), json!({"name":item["name"]}))).collect();
-        records::attach_sets(db, &ids, &mut items)?;
-        items
-    };
     let filter_sets = filters.tier_sets(&ids);
     let page = if let Some(query) = &search {
-        query.page(db, &ids, &items, filter_sets)?
+        query.page(db, &ids, rows, filter_sets)?
     } else {
         let sources = Sources::read(db, &ids, filter_sets, BTreeSet::new(), BTreeSet::new())?;
         Page::from_sources(sources)
     };
     for row in rows {
         let id = row["id"].as_i64().unwrap();
-        let item = &items[&id];
         let mut reasons = Reasons::default();
         let mut matched = filters.evidence(id);
         matched["effect_names"] = filters.effect_names(id, &page.sources);
         matched["search"] = match &search {
-            Some(query) => query.evidence(id, item, &page, &mut reasons)?,
+            Some(query) => query.evidence(id, row, &page, &mut reasons)?,
             _ => Value::Null,
         };
-        filters.add_reasons(id, item, &page.sources.items[&id], &mut reasons);
+        filters.add_reasons(id, row, &page.sources.items[&id], &mut reasons);
         matched["reasons"] = Value::Array(reasons.0);
         row["matched"] = matched;
     }

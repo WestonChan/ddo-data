@@ -100,13 +100,18 @@
   "modifiers": [],
   "name": "Legendary Rapier of the Oozing Hunger",
   "notes": [],
+  "packs": [
+    {
+      "id": 425449522472575,
+      "name": "Terror of Demogorgon",
+      "slug": "terror-of-demogorgon"
+    }
+  ],
   "quest_chains": [],
   "quests": [],
   "race_required": null,
   "random_effects": [],
   "sagas": [],
-  "set": null,
-  "set_name": null,
   "sets": [],
   "slot": "Main Hand",
   "slug": "legendary-rapier-of-the-oozing-hunger",

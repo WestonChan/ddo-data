@@ -29,7 +29,6 @@ pub(crate) fn reference_row_columns(kind: EntityKind, table: &str) -> String {
     reference_fields(kind, table, |key, column| format!("{column} AS {key}"))
 }
 
-#[cfg(test)]
 pub(crate) fn reference_object(kind: EntityKind, table: &str) -> String {
     let fields = reference_fields(kind, table, |key, column| format!("'{key}', {column}"));
     format!("json_object({fields})")

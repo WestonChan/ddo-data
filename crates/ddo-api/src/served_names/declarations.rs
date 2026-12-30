@@ -666,11 +666,4 @@ pub(super) const PENDING: &[&str] = &[
     "EffectsDetailResponseSetTiers.set_tiers.set_id",
     "EffectsDetailResponseSetTiers.set_tiers.set_name",
     "EffectsDetailResponseSetTiers.set_tiers.set_slug",
-    "ItemsDetailResponse.set_name",
-    "ItemsPageResponse.items.pack",
-    "ItemsPageResponse.items.set",
-    "ItemsPageResponse.items.sets",
-    "ItemsPageResponseItemsEntry.pack",
-    "ItemsPageResponseItemsEntry.set",
-    "ItemsPageResponseItemsEntry.sets",
 ];

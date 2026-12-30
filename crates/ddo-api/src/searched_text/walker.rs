@@ -17,47 +17,31 @@ pub struct LineSource {
 pub struct SearchNames {
     lines: SearchLineCache,
     effects: BTreeMap<i64, Vec<String>>,
-    packs: BTreeMap<i64, Vec<String>>,
 }
 
 impl SearchNames {
     pub fn new(db: &Connection) -> Result<Self> {
-        Self::for_kind(db, SearchedKind::Item)
-    }
-
-    pub(super) fn for_kind(db: &Connection, kind: SearchedKind) -> Result<Self> {
         let effects = crate::effect_names::expanded_effect_names(db)?;
-        let mut packs = BTreeMap::<i64, Vec<String>>::new();
-        if kind == SearchedKind::Item {
-            let mut statement=db.prepare("SELECT DISTINCT loot.item_id, pack.name FROM loot_adventure_packs loot
-            JOIN adventure_packs pack ON pack.id=loot.pack_id WHERE loot.item_id IS NOT NULL ORDER BY loot.item_id,pack.name")?;
-            let mut rows = statement.query([])?;
-            while let Some(row) = rows.next()? {
-                packs.entry(row.get(0)?).or_default().push(row.get(1)?);
-            }
-        }
-        Ok(Self { effects, packs, lines: SearchLineCache::default() })
+        Ok(Self { effects, lines: SearchLineCache::default() })
     }
 
-    pub fn text(&mut self, kind: SearchedKind, id: i64, record: &Value) -> Result<SearchableText<'static>> {
-        self.walk(kind, id, record, None)
+    pub fn text(&mut self, kind: SearchedKind, record: &Value) -> Result<SearchableText<'static>> {
+        self.walk(kind, record, None)
     }
 
     pub fn text_with_sources(
         &mut self,
         kind: SearchedKind,
-        id: i64,
         record: &Value,
     ) -> Result<(SearchableText<'static>, Vec<LineSource>)> {
         let mut sources = Vec::new();
-        let text = self.walk(kind, id, record, Some(&mut sources))?;
+        let text = self.walk(kind, record, Some(&mut sources))?;
         Ok((text, sources))
     }
 
     fn walk(
         &mut self,
         kind: SearchedKind,
-        id: i64,
         record: &Value,
         sources: Option<&mut Vec<LineSource>>,
     ) -> Result<SearchableText<'static>> {
@@ -81,12 +65,6 @@ impl SearchNames {
             sources,
         };
         card.walk(record, declaration, false)?;
-        if kind == SearchedKind::Item {
-            for (index, pack) in self.packs.get(&id).into_iter().flatten().enumerate() {
-                card.pointer = format!("/packs/{index}");
-                card.add(Section::Sought, pack);
-            }
-        }
         Ok(card.text)
     }
 }

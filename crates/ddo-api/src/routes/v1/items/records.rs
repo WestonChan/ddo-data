@@ -1,10 +1,9 @@
 use super::super::quests::{
     adventure_packs_dropping_via_many, quests_dropping_via_many, sources_via_many, wiki_page_url,
 };
-use crate::db::reference_columns;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via, grouped_rows, json_rows, modifiers_for_owners, notes_for_owners,
-    sql_integer_list,
+    reference_columns, reference_row_columns, sql_integer_list,
 };
 use crate::error::ApiError;
 use ddo_model::enums::EntityKind;
@@ -22,7 +21,7 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
     let mut items = BTreeMap::new();
     for mut item in json_rows(db, &format!(
         "SELECT i.id, i.slug, i.name, es.name AS slot, i.item_category AS category, i.item_type, i.minimum_level, i.enhancement_bonus,
-                m.name AS material, i.race_required, i.icon, i.description, i.drop_location, i.set_bonus AS set_name,
+                m.name AS material, i.race_required, i.icon, i.description, i.drop_location,
                 i.accepts_sentience, i.is_minor_artifact, i.is_legacy, i.wiki_url
            FROM items i JOIN equipment_slots es ON es.id = i.slot_id LEFT JOIN item_materials m ON m.id = i.material_id
           WHERE i.id IN ({})", sql_integer_list(ids)), [])? {
@@ -154,6 +153,7 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         LEFT JOIN clickies c ON c.id = ic.clickie_id LEFT JOIN spells sp ON sp.id = ic.spell_id WHERE ic.item_id IN ({ids}) ORDER BY ic.item_id, ic.sort_order",
         )?,
     );
+    attach_rows(&mut items, "packs", item_packs(db, ids)?);
     attach_sets(db, ids, &mut items)?;
     attach_sources(db, ids, &mut items)?;
     let mut modifiers = modifiers_for_owners(db, "item", ids)?;
@@ -163,8 +163,21 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
     Ok(items)
 }
 
-pub(super) fn attach_sets(db: &Connection, ids: &[i64], items: &mut crate::db::Records) -> Result<(), ApiError> {
-    let mut sets = grouped_rows(
+pub(super) fn item_packs(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
+    let pack = reference_row_columns(EntityKind::AdventurePack, "p");
+    grouped_rows(
+        db,
+        ids,
+        &format!(
+            "SELECT DISTINCT packs.item_id AS owner_id, {pack}
+         FROM loot_adventure_packs packs JOIN adventure_packs p ON p.id = packs.pack_id
+         WHERE packs.item_id IN ({{ids}}) ORDER BY packs.item_id, p.name"
+        ),
+    )
+}
+
+fn attach_sets(db: &Connection, ids: &[i64], items: &mut crate::db::Records) -> Result<(), ApiError> {
+    let sets = grouped_rows(
         db,
         ids,
         &format!(
@@ -175,12 +188,7 @@ pub(super) fn attach_sets(db: &Connection, ids: &[i64], items: &mut crate::db::R
             super::MEMBER_SET_ORDER
         ),
     )?;
-    for (item_id, item) in items {
-        let item_sets = sets.remove(item_id).unwrap_or_default();
-        item["set"] = item_sets.first().cloned().unwrap_or(Value::Null);
-        item["sets"] = Value::Array(item_sets);
-    }
-
+    attach_rows(items, "sets", sets);
     Ok(())
 }
 
@@ -193,13 +201,13 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
         ids,
         "SELECT cr.item_id AS owner_id, c.id, c.slug, c.name, cr.is_rare, c.wiki_url
         FROM sources cr JOIN quest_chains c ON c.id = cr.chain_id
-        WHERE cr.item_id IN ({ids}) ORDER BY cr.item_id, c.name",
+        WHERE cr.kind = 'quest_chain' AND cr.item_id IN ({ids}) ORDER BY cr.item_id, c.name",
     )?;
     convert_group_flags(&mut chains, &["is_rare"]);
     attach_rows(items, "quest_chains", chains);
 
     let mut sagas = grouped_rows(db, ids, "SELECT sr.item_id AS owner_id, s.id, s.slug, s.name, sr.tier, sr.is_rare, s.wiki_url
-        FROM sources sr JOIN sagas s ON s.id = sr.saga_id WHERE sr.item_id IN ({ids})
+        FROM sources sr JOIN sagas s ON s.id = sr.saga_id WHERE sr.kind = 'saga' AND sr.item_id IN ({ids})
         ORDER BY sr.item_id, s.name, CASE sr.tier WHEN 'heroic' THEN 1 WHEN 'epic' THEN 2 WHEN 'legendary' THEN 3 ELSE 4 END")?;
     convert_group_flags(&mut sagas, &["is_rare"]);
     attach_rows(items, "sagas", sagas);
@@ -229,7 +237,7 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
         "SELECT loot.item_id AS owner_id, cs.id, cs.slug, cs.name,
         loot.is_rare, cs.page AS wiki_url FROM sources loot
         JOIN crafting_systems cs ON cs.id = loot.crafting_system_id
-        WHERE loot.item_id IN ({ids}) ORDER BY loot.item_id, cs.name",
+        WHERE loot.kind = 'crafting_system' AND loot.item_id IN ({ids}) ORDER BY loot.item_id, cs.name",
     )?;
     convert_group_flags(&mut crafting, &["is_rare"]);
     attach_rows(items, "crafting_systems", crafting);
@@ -239,7 +247,7 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
         ids,
         "SELECT vi.item_id AS owner_id, v.id, v.slug, v.name, v.location,
         vi.is_rare, v.wiki_url FROM sources vi JOIN vendors v ON v.id = vi.vendor_id
-        WHERE vi.item_id IN ({ids}) ORDER BY vi.item_id, v.name",
+        WHERE vi.kind = 'vendor' AND vi.item_id IN ({ids}) ORDER BY vi.item_id, v.name",
     )?;
     convert_group_flags(&mut vendors, &["is_rare"]);
     for (item_id, offers) in &mut vendors {
@@ -259,7 +267,7 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
         db,
         ids,
         "SELECT ei.item_id AS owner_id, e.id, e.slug, e.name, ei.is_rare, e.wiki_url
-        FROM sources ei JOIN events e ON e.id = ei.event_id WHERE ei.item_id IN ({ids})
+        FROM sources ei JOIN events e ON e.id = ei.event_id WHERE ei.kind = 'event' AND ei.item_id IN ({ids})
         ORDER BY ei.item_id, e.name",
     )?;
     convert_group_flags(&mut events, &["is_rare"]);

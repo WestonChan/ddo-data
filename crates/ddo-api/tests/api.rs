@@ -1019,7 +1019,7 @@ async fn item_detail_serves_every_set_with_the_primary_first() {
     }
     drop(db);
     let (_, _, item) = get_from(AppState::open(&db_path).unwrap(), &format!("/v1/items/{item_id}")).await;
-    assert_eq!(item["set"]["id"], Value::from(primary_set_id));
+    assert!(item.get("set").is_none() && item.get("set_name").is_none());
     let served_set_ids =
         item["sets"].as_array().unwrap().iter().map(|set| set["id"].as_i64().unwrap()).collect::<Vec<_>>();
     assert_eq!(served_set_ids[0], primary_set_id);
@@ -1282,12 +1282,16 @@ async fn items_filter_by_any_or_all_sets_and_sort_by_first_set_name() {
     assert!(unknown["error"].as_str().unwrap().contains("Unknown Set"));
 
     let (_, _, sorted) = get("/v1/items?sort=set&limit=10000").await;
-    let set_names: Vec<_> = sorted["items"].as_array().unwrap().iter().filter_map(|row| row["set"].as_str()).collect();
+    let set_names: Vec<_> =
+        sorted["items"].as_array().unwrap().iter().filter_map(|row| row["sets"][0]["name"].as_str()).collect();
     assert!(set_names.windows(2).all(|pair| pair[0] <= pair[1]));
-    assert!(sorted["items"].as_array().unwrap().last().unwrap()["set"].is_null());
+    assert!(sorted["items"].as_array().unwrap().last().unwrap()["sets"] == serde_json::json!([]));
     let fish = sorted["items"].as_array().unwrap().iter().find(|row| row["name"] == "Fried Sword Fish").unwrap();
-    assert_eq!(fish["set"], "Cooking By the Book");
-    assert_eq!(fish["sets"], serde_json::json!(["Cooking By the Book", "Fried & Frozen Frenzy"]));
+    assert!(fish.get("set").is_none());
+    assert_eq!(
+        fish["sets"].as_array().unwrap().iter().map(|set| set["name"].as_str().unwrap()).collect::<Vec<_>>(),
+        ["Cooking By the Book", "Fried & Frozen Frenzy"]
+    );
 
     let (_, _, spec) = get("/v1/openapi.json").await;
     let params = spec["paths"]["/v1/items"]["get"]["parameters"].as_array().unwrap();
@@ -2426,7 +2430,7 @@ async fn item_full_page_query_count_does_not_grow_with_rows() {
         assert_eq!(page["items"].as_array().unwrap().len(), limit);
         counts.push(QUERY_COUNT.load(Ordering::SeqCst));
     }
-    assert_eq!(counts, [42, 42], "41 listing and detail queries plus one view vocabulary check at each page size");
+    assert_eq!(counts, [43, 43], "42 listing and detail queries plus one view vocabulary check at each page size");
 }
 
 #[tokio::test]
@@ -3518,7 +3522,7 @@ async fn item_detail_keeps_what_each_slot_option_gives_on_the_option() {
     let option_sets = &item_slots(&gauntlets)[0]["options"][0]["sets"];
     assert_eq!(option_sets[0]["name"], "Fabricator's Ingenuity");
     assert!(option_sets[0]["id"].is_i64());
-    assert!(gauntlets["set"].is_null(), "the set is the option's until the player applies it");
+    assert!(gauntlets["sets"] == serde_json::json!([]), "the set is the option's until the player applies it");
 }
 
 #[tokio::test]
@@ -3558,7 +3562,7 @@ async fn item_detail_joins_every_satellite() {
         .unwrap();
     assert_eq!(cold_absorption["value"], 34);
     assert_eq!(cold_absorption["bonus_type"], "Enhancement");
-    assert_eq!(cloak["set"]["name"], "Eminence of Winter");
+    assert_eq!(cloak["sets"][0]["name"], "Eminence of Winter");
 
     let (_, _, list) = get("/v1/items?q=buckler+of+the+golden").await;
     let id = list["items"][0]["id"].as_i64().unwrap();
@@ -6116,7 +6120,7 @@ async fn crafting_system_filter_finds_made_and_upgraded_items() {
         assert_eq!(status, StatusCode::OK, "{page}");
         assert_eq!(page["total"], *expected_total);
         if *expected_total > 0 {
-            assert!(!page["items"][0]["pack"].as_str().unwrap().is_empty());
+            assert!(!page["items"][0]["packs"][0]["name"].as_str().unwrap().is_empty());
         }
         original_pages.push(page);
     }
@@ -8842,6 +8846,98 @@ fn series_sources_are_free_exactly_when_all_quest_packs_are_free() {
 }
 
 #[tokio::test]
+async fn item_pack_and_set_sorts_use_the_first_name_then_id() {
+    let router = app(fixture_state());
+    let path = "/v1/items?include_legacy=true&limit=10000";
+    let (_, _, page) = get_from_router(&router, path).await;
+    let items = page["items"].as_array().unwrap();
+    for (key, field) in [("set", "sets"), ("pack", "packs")] {
+        let mut expected =
+            items.iter().map(|row| (row[field][0]["name"].as_str(), row["id"].as_i64().unwrap())).collect::<Vec<_>>();
+        assert!(expected.iter().any(|(name, _)| name.is_some()), "{field}");
+        assert!(expected.iter().any(|(name, _)| name.is_none()), "{field}");
+        for prefix in ["", "-"] {
+            expected.sort_by(|(a, x), (b, y)| {
+                a.is_none()
+                    .cmp(&b.is_none())
+                    .then_with(|| if prefix.is_empty() { a.cmp(b) } else { b.cmp(a) })
+                    .then(x.cmp(y))
+            });
+            let (status, _, sorted) = get_from_router(&router, &format!("{path}&sort={prefix}{key}")).await;
+            assert_eq!(status, StatusCode::OK);
+            let actual =
+                sorted["items"].as_array().unwrap().iter().map(|row| row["id"].as_i64().unwrap()).collect::<Vec<_>>();
+            assert_eq!(actual, expected.iter().map(|(_, id)| *id).collect::<Vec<_>>(), "{prefix}{key}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn fixture_item_packs_agree_across_filters_and_views() {
+    check_item_packs(fixture_db_path()).await;
+}
+
+#[tokio::test]
+async fn authored_item_packs_agree_across_filters_and_views() {
+    check_item_packs(authored_db_path()).await;
+}
+
+async fn check_item_packs(path: &Path) {
+    let router = app(AppState::open(path).unwrap());
+    let db = rusqlite::Connection::open(path).unwrap();
+    let total = db.query_row("SELECT count(*) FROM items", [], |row| row.get::<_, i64>(0)).unwrap() as usize;
+    let (_, _, summary) = get_from_router(&router, "/v1/items?include_legacy=true&sort=id&limit=10000").await;
+    let items = summary["items"].as_array().unwrap();
+    assert_eq!(items.len(), total);
+    assert_eq!(item_ids_in_page(&summary).len(), total);
+    let (_, _, packs) = get_from_router(&router, "/v1/adventure-packs?limit=10000").await;
+    let packs = packs["adventure_packs"].as_array().unwrap();
+    assert_eq!(
+        packs.len(),
+        db.query_row("SELECT count(*) FROM adventure_packs", [], |r| r.get::<_, i64>(0)).unwrap() as usize
+    );
+    let mut expected = std::collections::BTreeMap::new();
+    for pack in packs {
+        let query = serde_urlencoded::to_string([("pack", pack["name"].as_str().unwrap())]).unwrap();
+        let (status, _, page) =
+            get_from_router(&router, &format!("/v1/items?include_legacy=true&limit=10000&{query}")).await;
+        assert_eq!(status, StatusCode::OK, "{query}: {page}");
+        let ids = item_ids_in_page(&page);
+        assert_eq!(page["total"], ids.len(), "{query}");
+        for id in ids {
+            expected.entry(id).or_insert_with(Vec::new).push(entity_reference(pack));
+        }
+    }
+    for (page, chunk) in items.chunks(50).enumerate() {
+        let (_, _, full) = get_from_router(
+            &router,
+            &format!("/v1/items?include_legacy=true&view=full&sort=id&limit=50&offset={}", page * 50),
+        )
+        .await;
+        let rows = full["items"].as_array().unwrap();
+        assert_eq!(rows.len(), chunk.len());
+        for (item, row) in chunk.iter().zip(rows) {
+            let id = item["id"].as_i64().unwrap();
+            let mut found = expected.remove(&id).unwrap_or_default();
+            found.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+            assert_eq!(item["packs"], Value::Array(found), "{id}");
+            assert!(item.get("pack").is_none() && item.get("set").is_none());
+            let slug = item["slug"].as_str().unwrap();
+            let (status, _, detail) = get_from_router(&router, &format!("/v1/items/{slug}")).await;
+            assert_eq!(status, StatusCode::OK, "{slug}");
+            for view in [row, &detail] {
+                assert_eq!(view["id"], id);
+                assert_eq!(view["packs"], item["packs"], "{slug}");
+                assert!(view.get("set").is_none() && view.get("set_name").is_none() && view.get("pack").is_none());
+                let sets = view["sets"].as_array().unwrap().iter().map(entity_reference).collect();
+                assert_eq!(item["sets"], Value::Array(sets), "{slug}");
+            }
+        }
+    }
+    assert!(expected.is_empty());
+}
+
+#[tokio::test]
 async fn item_pack_surfaces_follow_every_source_kind() {
     let state = fixture_state_with_data_edits("pack-sources", |data_dir| {
         let ring_path = input_file(data_dir, "packs/free-to-play/gear/acrobats-ring.toml");
@@ -8879,7 +8975,11 @@ async fn item_pack_surfaces_follow_every_source_kind() {
         ("Green Steel Weave Boots", "vendor", None),
     ] {
         let item = items.iter().find(|item| item["name"] == name).unwrap();
-        assert_eq!(item["pack"], serde_json::json!(pack_name), "{name}");
+        assert_eq!(
+            item["packs"].as_array().unwrap().iter().map(|pack| pack["name"].as_str().unwrap()).collect::<Vec<_>>(),
+            pack_name.into_iter().collect::<Vec<_>>(),
+            "{name}"
+        );
         let (status, _, detail) = get_from(state.clone(), &format!("/v1/items/{}", item["id"])).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(detail["sources"].as_array().unwrap().len(), 1, "{name}");
@@ -8912,7 +9012,7 @@ async fn item_pack_surfaces_follow_every_source_kind() {
         }
     }
     let unsourced_item = items.iter().find(|item| item["name"] == "Legendary Green Steel Belt").unwrap();
-    assert!(unsourced_item["pack"].is_null());
+    assert_eq!(unsourced_item["packs"], serde_json::json!([]));
     let (_, _, unsourced_detail) = get_from(state.clone(), &format!("/v1/items/{}", unsourced_item["id"])).await;
     assert_eq!(unsourced_detail["sources"], serde_json::json!([]));
     assert_eq!(unsourced_detail["adventure_packs"], serde_json::json!([]));
@@ -9015,8 +9115,8 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
         .unwrap();
     let mut cases = [
         ("", 0),
-        ("&q=free%20to%20play", 6),
-        ("&q=free%20to%20play&sort=name", 6),
+        ("&q=free%20to%20play", 5),
+        ("&q=free%20to%20play&sort=name", 5),
         ("&pack=Free%20to%20Play", 1),
         ("&pack=Free%20to%20Play&pack=Magic%20of%20Myth%20Drannor", 1),
         ("&slot=Ring", 1),
@@ -9041,8 +9141,8 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
             assert_eq!(status, StatusCode::OK, "{filter}: {page}");
             assert_eq!(
                 QUERY_COUNT.load(Ordering::SeqCst),
-                3 + added_queries,
-                "three listing queries plus search, vocabulary membership and entity resolution: {filter}, limit {limit}"
+                4 + added_queries,
+                "four listing queries plus search, vocabulary membership and entity resolution: {filter}, limit {limit}"
             );
             assert!(page["total"].as_i64().unwrap() > 1);
             assert_eq!(
@@ -9057,7 +9157,7 @@ async fn item_pack_query_count_does_not_grow_with_rows_or_sources() {
         let (status, _, detail) = get_from(state.clone(), &format!("/v1/items/{item_id}")).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(detail["sources"].as_array().unwrap().len(), source_count);
-        assert_eq!(PACK_QUERY_COUNT.load(Ordering::SeqCst), 0, "detail does not read the roll-up: {item_name}");
+        assert_eq!(PACK_QUERY_COUNT.load(Ordering::SeqCst), 1, "detail reads the roll-up once: {item_name}");
     }
 }
 
@@ -9074,7 +9174,7 @@ async fn saga_sources_preserve_rarity_while_item_pack_filters_roll_up_quests() {
     assert_eq!(detail["adventure_packs"], serde_json::json!([]));
     let (_, _, page) = get("/v1/items?q=Five%20Rings").await;
     assert_eq!(
-        page["items"][0]["pack"], "Chill of Ravenloft",
+        page["items"][0]["packs"][0]["name"], "Chill of Ravenloft",
         "the alphabetically first of its saga's two quest packs"
     );
     for pack_name in ["Chill%20of%20Ravenloft", "Masterminds%20of%20Sharn"] {
@@ -9162,7 +9262,7 @@ async fn items_list_counts_pack_wide_drops_in_the_pack_and_rare_filters() {
         .find(|item| item["name"] == "Light Crossbow of the Golden Age")
         .unwrap();
     assert_eq!(
-        (&crossbow["pack"], &crossbow["is_rare"]),
+        (&crossbow["packs"][0]["name"], &crossbow["is_rare"]),
         (&serde_json::json!("Magic of Myth Drannor"), &serde_json::json!(true))
     );
 }

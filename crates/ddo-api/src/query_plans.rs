@@ -407,7 +407,7 @@ async fn steps_to_serve<T: Default>(
 async fn assert_ascending_ids_for_tied_items(fixture: &ServedFixture, router: &axum::Router) {
     use crate::routes::v1::items::{item_list_columns, ITEMS_SORT_FIELDS};
 
-    let columns = item_list_columns("loot_adventure_packs", "sources", None);
+    let columns = item_list_columns("sources", None);
     for &(field, expression) in ITEMS_SORT_FIELDS {
         for (prefix, direction) in [("", "ASC"), ("-", "DESC")] {
             let path = format!("/v1/items?include_legacy=true&limit=10000&sort={prefix}{field}");

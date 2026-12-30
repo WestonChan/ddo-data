@@ -59,6 +59,10 @@ fn item_references() -> RefOr<Schema> {
     utoipa::openapi::ArrayBuilder::new().items(item_reference()).into()
 }
 
+fn pack_references() -> RefOr<Schema> {
+    utoipa::openapi::ArrayBuilder::new().items(entity_reference(&[EntityKind::AdventurePack])).into()
+}
+
 fn set_references() -> RefOr<Schema> {
     utoipa::openapi::ArrayBuilder::new().items(entity_reference(&[EntityKind::Set])).into()
 }
@@ -2165,10 +2169,10 @@ pub(crate) struct ItemsPageResponseItemsEntry {
     pub(crate) item_type: Option<String>,
     pub(crate) minimum_level: i64,
     pub(crate) name: String,
-    pub(crate) pack: Option<String>,
-    #[schema(schema_with = schema_item_first_set)]
-    pub(crate) set: Option<String>,
-    pub(crate) sets: Vec<String>,
+    #[schema(schema_with = pack_references)]
+    pub(crate) packs: Vec<EntityReference>,
+    #[schema(schema_with = set_references)]
+    pub(crate) sets: Vec<EntityReference>,
     pub(crate) slot: String,
 }
 
@@ -2183,18 +2187,6 @@ fn matched_tier_count() -> RefOr<Schema> {
 }
 fn item_match_evidence() -> RefOr<Schema> {
     described_schema::<Option<ItemMatch>>("Evidence when q has words or bonus or set is present; null otherwise. Slot evidence unions contributors across requested bonuses and sets: query choices once per bonus or set and union by identity, or use bonus_match=any for bonuses alone.")
-}
-
-fn schema_item_first_set() -> RefOr<Schema> {
-    described_schema::<Option<String>>(
-        "Deprecated: first set name on the item, or null when it belongs to none; use sets.",
-    )
-}
-
-fn schema_item_first_set_detail() -> RefOr<Schema> {
-    described_schema::<Option<ItemsDetailResponseSet>>(
-        "Deprecated: first set on the item, or null when it belongs to none; use sets.",
-    )
 }
 
 #[derive(utoipa::ToSchema)]
@@ -2534,9 +2526,8 @@ pub(crate) struct ItemsDetailResponse {
     pub(crate) quests: Vec<ItemsDetailResponseQuestsEntry>,
     pub(crate) race_required: Option<String>,
     pub(crate) sagas: Vec<ItemsDetailResponseSagasEntry>,
-    #[schema(schema_with = schema_item_first_set_detail)]
-    pub(crate) set: Option<ItemsDetailResponseSet>,
-    pub(crate) set_name: Option<String>,
+    #[schema(schema_with = pack_references)]
+    pub(crate) packs: Vec<EntityReference>,
     pub(crate) sets: Vec<ItemsDetailResponseSet>,
     pub(crate) slot: String,
     pub(crate) sources: Vec<LootSource>,
