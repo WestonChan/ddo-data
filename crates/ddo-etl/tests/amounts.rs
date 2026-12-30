@@ -430,13 +430,18 @@ impl GrantCheck<'_> {
         let named = |name: &str, slot: usize, bonus: Option<BonusType>, amount: i64| {
             let (links, column) = kind.table();
             self.db.query_row(&format!("SELECT EXISTS(SELECT 1 FROM {links} l JOIN effects e ON e.id=l.effect_id LEFT JOIN bonus_types bt ON bt.id=l.bonus_type_id
-            WHERE l.{column}=?1 AND e.name=?2 AND (((?3 IS NULL OR bt.name=?3) AND CASE ?4 WHEN 1 THEN coalesce(l.value,e.default_value) WHEN 2 THEN coalesce(l.value2,e.default_value2) END=?5)
-            OR EXISTS(SELECT 1 FROM effect_bonuses eb LEFT JOIN bonus_types t ON t.id=coalesce(eb.bonus_type_id,l.bonus_type_id) WHERE eb.effect_id=e.id AND eb.amount_from=0 AND eb.constant=?5 AND (?3 IS NULL OR t.name=?3))))"),
+            WHERE l.{column}=?1 AND e.name=?2 AND
+            (?3 IS NULL OR bt.name=?3 OR (bt.name IS NULL AND (
+              NOT EXISTS(SELECT 1 FROM effect_bonuses b WHERE b.effect_id=e.id AND b.bonus_type_id IS NOT NULL)
+              OR EXISTS(SELECT 1 FROM effect_bonuses b JOIN bonus_types t ON t.id=b.bonus_type_id WHERE b.effect_id=e.id AND t.name=?3
+                 AND (b.constant=?5 OR b.amount_from=?4)))))
+            AND (CASE ?4 WHEN 1 THEN coalesce(l.value,e.default_value) WHEN 2 THEN coalesce(l.value2,e.default_value2) END=?5
+            OR EXISTS(SELECT 1 FROM effect_bonuses eb WHERE eb.effect_id=e.id AND eb.amount_from=0 AND eb.constant=?5)))"),
             rusqlite::params![id,name,bonus.map(BonusType::name),slot as i64,amount],|r|r.get::<_,bool>(0)).unwrap()
         };
         match &row.field {
             AmountField::Value { buff, slot, .. } => {
-                let bonus = EFFECT_MAP.family_bonus_type(buff.bonus_type.as_deref().unwrap_or("")).unwrap();
+                let Ok(bonus) = self.buffs.link_bonus_type(buff) else { return false };
                 let index = slot.parse().unwrap();
                 match self.buffs.resolved(buff).unwrap() {
                     ResolvedBuff::EnhancementBonus(_) => {
@@ -465,7 +470,7 @@ impl GrantCheck<'_> {
                         if targets.is_empty() {
                             named(&self.buffs.family_name(buff, None), index, bonus, value)
                         } else {
-                            targets.iter().all(|s| stat(s.stat.name, bonus, value))
+                            targets.iter().all(|s| stat(s.stat.name, s.bonus_type, value))
                         }
                     }
                 }
@@ -475,12 +480,24 @@ impl GrantCheck<'_> {
                 if let AmountOwner::Entity { position: XmlOwner::Option(..), name } = &row.owner {
                     normalize_option_targets(name, std::slice::from_mut(&mut effect));
                 }
-                let bonus = self.effects.parse_bonus_type(effect.bonus.as_deref().unwrap_or("")).unwrap();
+                let Ok(typed) = self.effects.parse_bonus_type(effect.bonus.as_deref().unwrap_or("")) else {
+                    return false;
+                };
+                let bonus = usage.map_or(typed, |buff| self.buffs.link_bonus_type(buff).unwrap());
                 let amount = usage.and_then(|buff| value_slot.and_then(|slot| buff.value(slot))).unwrap_or(value);
                 let slot = value_slot.unwrap_or(1);
                 match self.effects.line_target(&effect, kind) {
                     Some(LineTarget::Stats(targets)) => {
-                        !targets.is_empty() && targets.iter().all(|s| stat(s.name, bonus, amount))
+                        !targets.is_empty()
+                            && targets.iter().all(|s| {
+                                let resolved = usage.and_then(|buff| match self.buffs.resolved(buff).unwrap() {
+                                    ResolvedBuff::Bonuses { stats, .. } => {
+                                        stats.into_iter().find(|target| target.stat.name == s.name)
+                                    }
+                                    _ => None,
+                                });
+                                stat(s.name, resolved.map_or(typed, |member| member.bonus_type), amount)
+                            })
                     }
                     Some(LineTarget::Potency) => named("Potency", slot, bonus, amount),
                     Some(LineTarget::Named { name, .. }) => named(&name, slot, bonus, amount),
@@ -498,6 +515,7 @@ impl GrantCheck<'_> {
 fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
     for source in xml_worlds() {
         let root = source.path();
+        add_typed_buffs(root);
         std::fs::create_dir_all(root.join("Augments")).unwrap();
         std::fs::write(root.join("Augments/Changed.Augments.xml"),
             "<Augments><Augment><Name>Changed</Name><Description>PRR</Description><MinLevel>1</MinLevel><Type>Blue</Type><Icon>Diamond</Icon>
@@ -537,7 +555,7 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
                 AmountOwner::Definition { uses, .. } => {
                     let grants = uses
                         .iter()
-                        .filter(|u| pairs.get(&u.position).is_some())
+                        .filter(|u|matches!(pairs.get(&u.position),Some(OwnerOutcome::Written(OwnerKey::Item(slug))) if db.query_row("SELECT EXISTS(SELECT 1 FROM items WHERE slug=?1)",[slug],|r|r.get::<_,bool>(0)).unwrap()))
                         .map(|u| check.grants(row, &u.position, Some(&u.buff)))
                         .collect::<Vec<_>>();
                     !grants.is_empty() && grants.iter().all(|g| *g)
@@ -563,6 +581,90 @@ fn insert_before(path: impl AsRef<Path>, marker: &str, xml: &str) {
     let contents = std::fs::read_to_string(&path).unwrap();
     assert!(contents.contains(marker));
     std::fs::write(&path, contents.replacen(marker, &format!("{xml}{marker}"), 1)).unwrap();
+}
+
+fn add_typed_buffs(root: &Path) {
+    insert_before(root.join("Feats.xml"),"</Feat>",
+        "<Effect><Type>CasterLevel</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>1</Amount><Item>Positive</Item></Effect>");
+    insert_before(root.join("ItemBuffs.xml"),"</Buffs>",
+        "<Buff><Type>Power</Type><DisplayText>Power %v1: Gain spell points.</DisplayText>
+         <Effect><Type>SpellPoints</Type><Bonus>Enhancement</Bonus><AType>Simple</AType><Amount>0</Amount></Effect></Buff>
+         <Buff><Type>SuperiorFalseLife</Type><DisplayText>%b1 Superior False Life %v1: Health.</DisplayText>
+         <Effect><Type>FalseLife</Type><Bonus>Enhancement</Bonus><AType>Simple</AType><Amount>40</Amount></Effect></Buff>
+         <Buff><Type>ThirdDegreeBurns</Type><DisplayText>3rd Degree Burns: Deal fire damage.</DisplayText></Buff>");
+    std::fs::create_dir_all(root.join("Items")).unwrap();
+    std::fs::write(root.join("Items/Stone.item"),
+        "<Items><Item><Name>Vibrant Purple Ioun Stone</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Stone</Description>
+         <Buff><Type>Power</Type><BonusType>Equipment</BonusType><Value1>30</Value1></Buff>
+         <Buff><Type>SuperiorFalseLife</Type><BonusType>Quality</BonusType><Value1>40</Value1></Buff>
+         <Buff><Type>ThirdDegreeBurns</Type><Value1>3</Value1></Buff></Item></Items>").unwrap();
+}
+
+#[test]
+fn text_and_stat_lines_use_the_types_the_writer_gives_them() {
+    let source = fixture::xml_source();
+    let root = source.path();
+    add_typed_buffs(root);
+    let rows = amounts::listed(root).unwrap();
+    let (db, pairs) = build(root, &Corrections::default());
+    let outcomes = settle(root, &rows, &pairs, &db).unwrap();
+    let verdicts = rows
+        .iter()
+        .zip(&outcomes)
+        .filter_map(|(row, answer)| {
+            let key = match (&row.owner, &row.field) {
+                (AmountOwner::Entity { name, .. }, AmountField::Effect { kind, .. })
+                    if name == "Adamantine Body" && kind == "CasterLevel" =>
+                {
+                    kind
+                }
+                (AmountOwner::Entity { name, .. }, AmountField::Value { kind, .. })
+                    if name == "Vibrant Purple Ioun Stone" =>
+                {
+                    kind
+                }
+                (AmountOwner::Definition { kind, .. }, _) if kind == "SuperiorFalseLife" => kind,
+                _ => return None,
+            };
+            Some((key.as_str(), *answer))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        verdicts,
+        [
+            ("CasterLevel", Outcome::Shown),
+            ("Power", Outcome::Shown),
+            ("SuperiorFalseLife", Outcome::Shown),
+            ("ThirdDegreeBurns", Outcome::Unmapped(AmountRefusal::NoNumber)),
+            ("SuperiorFalseLife", Outcome::Shown)
+        ]
+    );
+}
+
+#[test]
+fn a_definition_is_judged_on_its_remaining_items() {
+    let source = fixture::xml_source();
+    let root = source.path();
+    insert_before(root.join("ItemBuffs.xml"),"</Buffs>",
+        "<Buff><Type>SuperiorFalseLife</Type><DisplayText>Superior False Life %v1: Health.</DisplayText>
+         <Effect><Type>FalseLife</Type><Bonus>Enhancement</Bonus><AType>Simple</AType><Amount>40</Amount></Effect></Buff>");
+    let path = root.join("Items/Gone.item");
+    let present = root.join("Items/Present.item");
+    for (file, name) in [(&path, "Gone"), (&present, "Present")] {
+        std::fs::write(file,format!("<Items><Item><Name>{name}</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Health</Description>
+        <Buff><Type>SuperiorFalseLife</Type><Value1>40</Value1></Buff></Item></Items>")).unwrap();
+    }
+    let rows = amounts::listed(root).unwrap();
+    let (_, pairs) = build(root, &Corrections::default());
+    let i = rows
+        .iter()
+        .position(|row| matches!(&row.owner,AmountOwner::Definition{kind,..} if kind=="SuperiorFalseLife"))
+        .unwrap();
+    for (file, expected) in [(path, Outcome::Shown), (present, Outcome::Unmapped(AmountRefusal::MissingOwner))] {
+        std::fs::remove_file(file).unwrap();
+        let (db, _) = build(root, &Corrections::default());
+        assert_eq!(settle(root, &rows, &pairs, &db).unwrap()[i], expected);
+    }
 }
 
 #[test]

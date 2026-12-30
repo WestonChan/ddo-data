@@ -330,11 +330,10 @@ fn an_alias_missing_target_repeats_when_another_item_keeps_the_effect() {
             .replace("Pink and Green Ioun Stone (unsuppressed)", "Other Charisma Carrier");
         std::fs::write(source.join("Items/OtherCharismaCarrier.item"), item).unwrap();
     });
-    world.options.known_amounts = "tests/fixtures/known_amounts/charisma.toml".into();
     remove_alias_bonus(&world);
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(report.has_conflicts() && report.to_string().contains("no such bonus"), "{report}");
-    assert!(report.entries.iter().any(|entry|entry.category=="KNOWN AMOUNT" && entry.detail.contains("our line shows another bonus type")),"{report}");
+    assert!(!report.entries.iter().any(|entry| entry.category == "UNMAPPED AMOUNT"), "{report}");
     assert!(world.options.data_dir.join("effects/stat-groups/charisma-skills.toml").exists());
     assert_missing_targets_repeat_cleanly(&mut world.options);
 }
@@ -2576,7 +2575,7 @@ fn the_import_binary_exits_two_after_reporting_a_declined_linked_item_removal() 
 #[test]
 fn a_linked_item_and_its_set_survive_upstream_removal() {
     for removed_from_new in [true, false] {
-        let (scratch, options) = priced_socket_set_import();
+        let (_scratch, options) = priced_socket_set_import();
         let root = options.data_dir.clone();
         let previous = options.previous_dir.clone();
         let source = options.source_dir.clone();
@@ -2592,15 +2591,9 @@ fn a_linked_item_and_its_set_survive_upstream_removal() {
         })
         .unwrap();
         let rendered = report.to_string();
-        let mut known_amounts = options.known_amounts;
+        let known_amounts = options.known_amounts;
+        assert!(!report.entries.iter().any(|e| e.category == "KNOWN AMOUNT SETTLED"), "{rendered}");
         if removed_from_new {
-            let settled: Vec<_> = report.entries.iter().filter(|e| e.category == "KNOWN AMOUNT SETTLED").collect();
-            assert_eq!(settled.len(), 1, "{rendered}");
-            let row = settled[0].detail.split_once(" — ").unwrap().0;
-            assert!(row.contains("item fabricators-gauntlets"));
-            let record = std::fs::read_to_string(&known_amounts).unwrap();
-            known_amounts = scratch.path().join("remaining.toml");
-            std::fs::write(&known_amounts, record.replace(&format!("    {row},\n"), "")).unwrap();
             let declined =
                 report.entries.iter().filter(|entry| entry.category == "DECLINED REMOVAL").collect::<Vec<_>>();
             assert!(
@@ -6475,7 +6468,8 @@ fn amount_world() -> ImportWorld {
     append(
         "ItemBuffs.xml",
         "</Buffs>",
-        "<Buff><Type>ArmorEnchantment</Type><DisplayText>Armor</DisplayText>
+        "<Buff><Type>ThirdDegreeBurns</Type><DisplayText>3rd Degree Burns: Deal fire damage.</DisplayText></Buff>
+        <Buff><Type>ArmorEnchantment</Type><DisplayText>Armor</DisplayText>
     <Effect><Type>MRR</Type><Amount>2</Amount></Effect>
     <Effect><Type>MRR</Type><AType>Stacks</AType><Amount>3</Amount></Effect>
     <Effect><Type>MRR</Type><AType>Simple</AType><Rank>2</Rank><Amount>4</Amount></Effect>
@@ -6487,7 +6481,9 @@ fn amount_world() -> ImportWorld {
     <Effect><Type>PRR</Type><Amount>27</Amount></Effect>
     <Effect><Type>ItemClickie</Type><Amount>3</Amount></Effect></Item>
     <Item><Name>Amounts</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Amounts</Description>
+    <Buff><Type>ThirdDegreeBurns</Type><Value1>3</Value1></Buff>
     <Buff><Type>ArmorEnchantment</Type><Value1>9</Value1><Value3>8</Value3>
+    <Effect><Type>MRR</Type><Bonus>UnknownBonus</Bonus><Amount>22</Amount></Effect>
     <Effect><Type>UnknownProbe</Type><Damage>Cold</Damage><Amount>7</Amount></Effect>
     <Effect><Type>UnknownProbe</Type><Damage>Fire</Damage><Amount>7</Amount></Effect>
     <Effect><Type>UnknownProbe</Type><Damage>Fire</Damage><Amount>7</Amount></Effect>
@@ -6497,6 +6493,39 @@ fn amount_world() -> ImportWorld {
     <Buff><Type>PhysicalSheltering</Type><BonusType>Equipment</BonusType><Value1>14</Value1></Buff>
     </Item></Items>").unwrap();
     world
+}
+
+#[test]
+fn unread_bonus_types_are_reported_after_writing_the_files() {
+    let world = amount_world();
+    replace_in_new_file(
+        &world,
+        "Items/Amounts.item",
+        "<Value3>8</Value3>",
+        "<Value3>8</Value3><Effect><Type>PRR</Type><Bonus>Unfamiliar</Bonus><Amount>22</Amount></Effect>",
+    );
+    replace_in_new_file(
+        &world,
+        "Items/Amounts.item",
+        "<Type>ThirdDegreeBurns</Type>",
+        "<Type>ThirdDegreeBurns</Type><BonusType>Unfamiliar</BonusType>",
+    );
+    let output = cli(&world).output().unwrap();
+    assert_eq!(output.status.code(), Some(2), "{}", String::from_utf8_lossy(&output.stderr));
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(
+        text.lines()
+            .filter(|line| line.contains("UNMAPPED AMOUNT")
+                && line.contains("Unfamiliar")
+                && line.ends_with("the bonus type is unknown"))
+            .count(),
+        2,
+        "{text}"
+    );
+    assert_eq!(
+        world.database().query_row("SELECT upstream_sha FROM dataset_version", [], |r| r.get::<_, String>(0)).unwrap(),
+        NEW_SHA
+    );
 }
 
 #[test]
@@ -6521,6 +6550,10 @@ fn import_accounts_for_every_amount_before_exiting() {
         .filter_map(|line| line.split_once("UNMAPPED AMOUNT ").map(|(_, text)| text.rsplit_once(" — ").unwrap()))
         .collect::<Vec<_>>();
     assert_eq!(rows.iter().filter(|(row, _)| row.contains("UnknownProbe")).count(), 2);
+    assert!(
+        rows.iter().any(|(row, cause)| row.contains("ThirdDegreeBurns") && *cause == "our line shows no number"),
+        "{rows:?}"
+    );
     for cause in ddo_etl::AmountRefusal::ALL {
         assert!(rows.iter().any(|(_, reason)| *reason == cause.reason()), "{cause:?} missing");
     }

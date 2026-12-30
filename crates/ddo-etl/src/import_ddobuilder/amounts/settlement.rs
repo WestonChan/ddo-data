@@ -42,7 +42,6 @@ struct Grant {
     bonus: Option<String>,
     amount: i64,
     effect: Option<String>,
-    source: String,
 }
 
 struct Link {
@@ -127,7 +126,7 @@ impl Witness {
                     .insert(key.clone(), Owner { enhancement: row.get(6)?, corrections: matched, ..Owner::default() });
             }
         }
-        let mut bonuses = db.prepare("SELECT b.owner_kind,b.owner_id,s.name,t.name,b.amount,e.name,b.amount_source FROM owner_bonuses b
+        let mut bonuses = db.prepare("SELECT b.owner_kind,b.owner_id,s.name,t.name,b.amount,e.name FROM owner_bonuses b
             JOIN effects s ON s.id=b.stat_id LEFT JOIN bonus_types t ON t.id=b.bonus_type_id LEFT JOIN effects e ON e.id=b.via_effect_id")?;
         let mut rows = bonuses.query([])?;
         while let Some(row) = rows.next()? {
@@ -138,7 +137,6 @@ impl Witness {
                     bonus: row.get(3)?,
                     amount: row.get(4)?,
                     effect: row.get(5)?,
-                    source: row.get(6)?,
                 });
             }
         }
@@ -206,12 +204,14 @@ impl Comparison<'_> {
             AmountOwner::Definition { uses, .. } => {
                 let mut results = Vec::new();
                 for usage in uses.iter() {
-                    if self.pairs.get(&usage.position).is_some() {
+                    if matches!(self.pairs.get(&usage.position),Some(OwnerOutcome::Written(key)) if self.witness.owners.contains_key(key))
+                    {
                         results.push(self.on_owner(&usage.position, row, Some(&usage.buff))?);
                     }
                 }
                 if results.is_empty() {
-                    return Ok(Outcome::Unmapped(AmountRefusal::Cosmetic));
+                    let first = uses.first().context("definition without users")?;
+                    return self.on_owner(&first.position, row, Some(&first.buff));
                 }
                 Ok(together(results))
             }
@@ -259,9 +259,10 @@ impl Comparison<'_> {
             AmountField::Value { buff, slot, .. } => {
                 let slot = slot.parse::<usize>().unwrap_or(usize::MAX);
                 let family = buffs.family_name(buff, None);
-                let bonus = EFFECT_MAP.family_bonus_type(buff.bonus_type.as_deref().unwrap_or(""))?;
+                let Ok(bonus) = buffs.link_bonus_type(buff) else { return Ok(Outcome::Unmapped(UnknownBonusType)) };
+                let Ok(resolved) = buffs.resolved(buff) else { return Ok(Outcome::Unmapped(UnknownBonusType)) };
                 let demand = Demand { stat: None, effect: &family, amount, slot, bonus };
-                match buffs.resolved(buff)? {
+                match resolved {
                     ResolvedBuff::EnhancementBonus(_) if slot == 1 => {
                         if owner.enhancement == Some(amount) {
                             return Ok(Outcome::Shown);
@@ -283,8 +284,10 @@ impl Comparison<'_> {
                                 (slot, stat.amount_from),
                                 (1, AmountFrom::ItemValue1) | (2, AmountFrom::ItemValue2)
                             ) {
-                                checks
-                                    .push(self.witness.check(owner, &Demand { stat: Some(stat.stat.name), ..demand })?);
+                                checks.push(self.witness.check(
+                                    owner,
+                                    &Demand { stat: Some(stat.stat.name), bonus: stat.bonus_type, ..demand },
+                                )?);
                             }
                         }
                         if checks.is_empty() {
@@ -303,17 +306,35 @@ impl Comparison<'_> {
                 if let AmountOwner::Entity { position: XmlOwner::Option(..), name } = &row.owner {
                     normalize_option_targets(name, std::slice::from_mut(&mut effect));
                 }
-                let resolver = &self.vocabulary.effect_resolver;
-                let bonus = resolver.parse_bonus_type(effect.bonus.as_deref().unwrap_or(""))?;
+                let effects = &self.vocabulary.effect_resolver;
+                let Ok(typed) = effects.parse_bonus_type(effect.bonus.as_deref().unwrap_or("")) else {
+                    return Ok(Outcome::Unmapped(UnknownBonusType));
+                };
+                let Ok(resolved) = usage.map(|buff| buffs.resolved(buff)).transpose() else {
+                    return Ok(Outcome::Unmapped(UnknownBonusType));
+                };
+                let bonus = match usage {
+                    Some(buff) => match buffs.link_bonus_type(buff) {
+                        Ok(bonus) => bonus,
+                        Err(_) => return Ok(Outcome::Unmapped(UnknownBonusType)),
+                    },
+                    None => typed,
+                };
                 let slot = value_slot.unwrap_or(1);
                 let amount = value_slot.and_then(|s| usage.and_then(|buff| buff.value(s))).unwrap_or(amount);
                 let family = usage.map(|b| buffs.family_name(b, None));
                 let demand = Demand { stat: None, effect: family.as_deref().unwrap_or(kind), amount, slot, bonus };
-                match resolver.line_target(&effect, kind) {
+                match effects.line_target(&effect, kind) {
                     Some(LineTarget::Stats(stats)) if !stats.is_empty() => {
                         let mut checks = Vec::new();
                         for stat in stats {
-                            checks.push(self.witness.check(owner, &Demand { stat: Some(stat.name), ..demand })?);
+                            let bonus = match &resolved {
+                                Some(ResolvedBuff::Bonuses { stats, .. }) => {
+                                    stats.iter().find(|s| s.stat.name == stat.name).map_or(typed, |s| s.bonus_type)
+                                }
+                                _ => typed,
+                            };
+                            checks.push(self.witness.check(owner, &Demand { stat: Some(stat.name), bonus, ..demand })?);
                         }
                         let answer = together(checks);
                         Ok(match answer {
@@ -361,21 +382,38 @@ impl Demand<'_> {
     fn bonus_matches(&self, bonus: Option<&str>) -> bool {
         self.bonus.is_none_or(|expected| Some(expected.name()) == bonus)
     }
-
-    fn named_amount(&self, owner: &Owner, link: &Link, bonus: Option<BonusType>) -> bool {
-        let accepts = |name: Option<&str>| bonus.is_none_or(|b| Some(b.name()) == name);
-        let value = self.slot.checked_sub(1).and_then(|index| link.values.get(index)).copied().flatten();
-        (value == Some(self.amount) && accepts(link.bonus.as_deref()))
-            || owner.bonuses.iter().any(|g| {
-                g.effect.as_ref() == Some(&link.effect)
-                    && g.source == "constant"
-                    && g.amount == self.amount
-                    && accepts(g.bonus.as_deref())
-            })
-    }
 }
 
 impl Witness {
+    fn named_result(&self, link: &Link, want: &Demand<'_>) -> Outcome {
+        use AmountRefusal::*;
+        let value = want.slot.checked_sub(1).and_then(|index| link.values.get(index)).copied().flatten();
+        let rules = self.groups.effect_named(&link.effect).map_or(&[][..], |effect| effect.bonuses.as_slice());
+        let matches = |rule: &crate::groupings::GroupingBonus| {
+            rule.constant == Some(want.amount)
+                || (usize::try_from(rule.amount_from).ok() == Some(want.slot) && value == Some(want.amount))
+        };
+        if value != Some(want.amount) && !rules.iter().any(matches) {
+            let numbered = link.values.iter().any(Option::is_some) || rules.iter().any(|rule| rule.constant.is_some());
+            return Outcome::Unmapped(if numbered { OtherNumber } else { NoNumber });
+        }
+        let accepts = match link.bonus.as_deref() {
+            Some(name) => want.bonus_matches(Some(name)),
+            None => {
+                want.bonus.is_none()
+                    || rules.iter().all(|rule| rule.bonus_type.is_none())
+                    || rules.iter().any(|rule| {
+                        matches(rule) && rule.bonus_type.as_deref().is_some_and(|name| want.bonus_matches(Some(name)))
+                    })
+            }
+        };
+        if accepts {
+            Outcome::Shown
+        } else {
+            Outcome::Unmapped(OtherType)
+        }
+    }
+
     fn same_effect(&self, name: &str, expected: &str) -> bool {
         name == expected
             || self
@@ -401,10 +439,10 @@ impl Witness {
         } else {
             for link in &owner.links {
                 if self.same_effect(&link.effect, want.effect) {
-                    if want.named_amount(owner, link, want.bonus) {
-                        return Ok(Outcome::Shown);
+                    match self.named_result(link, want) {
+                        Outcome::Unmapped(cause) => reason = cause,
+                        outcome => return Ok(outcome),
                     }
-                    reason = if want.named_amount(owner, link, None) { OtherType } else { OtherNumber };
                 }
             }
         }
@@ -438,7 +476,10 @@ impl Witness {
                         && link.is_none_or(|l| g.effect.as_ref() == Some(&l.effect) || l.effect == stat)
                 })
             } else {
-                link.is_some_and(|l| l.bonus.as_deref() == Some(new) && want.named_amount(owner, l, None))
+                link.is_some_and(|l| {
+                    l.bonus.as_deref() == Some(new)
+                        && self.named_result(l, &Demand { bonus: None, ..*want }) == Outcome::Shown
+                })
             }
         };
         let applies = |c: &Correction| -> Result<bool> {

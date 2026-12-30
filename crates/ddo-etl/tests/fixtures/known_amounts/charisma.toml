@@ -1,6 +1,0 @@
-[[task]]
-issue = "WestonChan/ddo-data#227"
-rows = [
-    { amount = "0.5", bonus = "Base", display_name = "Base Off hand Weapon Multiplier", effect = "DamageAbilityMultiplierOffhand", owner = "feat attack", type = "Simple" },
-    { amount = "3", bonus = "Competence", display_text = "Charisma Skills - Exceptional Bonus %v1: Passive %v1 Exceptional bonus to the Charisma based skills of: Bluff, Diplomacy, Haggle, Intimidate, Perform and Use Magic Device (UMD)", effect = "SkillBonus", items = ["Bluff", "Diplomacy", "Haggle", "Intimidate", "Perform", "Use Magic Device"], owner = 'definition "Charisma Skills - Exceptional" 1', type = "Simple" },
-]
