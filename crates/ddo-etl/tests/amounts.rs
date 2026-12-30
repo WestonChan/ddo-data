@@ -271,6 +271,76 @@ fn witness_queries_are_independent_of_the_number_of_owners_and_corrections() {
     assert_eq!(counts[0], counts[1]);
 }
 
+fn record(path: &Path, kind: &str, field: &str, qualifier: &str, upstream: &str) {
+    let address = if qualifier.is_empty() { String::new() } else { format!("qualifier = '{qualifier}'") };
+    fixture::append_to_file(
+        path,
+        format!(
+            r#"
+[[ddobuilder_correction]]
+kind = "{kind}"
+field = "{field}"
+{address}
+upstream = {upstream}
+reason = "Check the effect on this item."
+url = "https://ddowiki.com/page/Item:Ship_Kickers"
+read = "2026-11-29"
+"#
+        ),
+    );
+}
+
+#[test]
+fn corrections_follow_the_specific_item_line_and_number_source() {
+    let source = fixture::xml_source();
+    let root = source.path();
+    insert_before(root.join("ItemBuffs.xml"),"</Buffs>",
+        "<Buff><Type>OtherDex</Type><DisplayText>Other Dexterity %v1</DisplayText><Effect><Type>AbilityBonus</Type><Bonus>Quality</Bonus><Item>Dexterity</Item><AType>Simple</AType><Amount>0</Amount></Effect></Buff>");
+    let path = root.join("Items/ShipKickers.item");
+    insert_before(
+        &path,
+        "</Item>\n</Items>",
+        "<Buff><Type>OtherDex</Type><Value1>19</Value1><BonusType>Quality</BonusType></Buff>",
+    );
+    let (_, pairs) = build(root, &Corrections::default());
+    let db = fixture::database(|data| {
+        let item = data.join("packs/unsourced/gear/ship-kickers.toml");
+        let text = std::fs::read_to_string(&item)
+            .unwrap()
+            .replace("[[effect]]\nname = \"Dexterity\"\nbonus_type = \"Insight\"\nvalue = 2\n", "")
+            .replace("bonus_type = \"Insight\"\nvalue = 3", "bonus_type = \"Quality\"\nvalue = 7");
+        std::fs::write(&item, text).unwrap();
+        record(&item, "item_effect", "bonus_type", r#"effect "Riposte""#, r#""Insight""#);
+        record(&item, "item_effect", "value", r#"effect "Riposte""#, "3");
+        record(&item, "item_effect", "remove", r#"effect "Dexterity""#, "0");
+    });
+    let rows = amounts::listed(root).unwrap();
+    let mut answers = rows
+        .iter()
+        .zip(settle(root, &rows, &pairs, &db).unwrap())
+        .filter_map(|(row, outcome)| {
+            (row.path.ends_with("ShipKickers.item")
+                && matches!(&row.field,AmountField::Value{slot,kind,..} if slot=="1" && kind!="SkillBonus"))
+            .then_some(outcome)
+        })
+        .collect::<Vec<_>>();
+    let text = std::fs::read_to_string(&path).unwrap().replace("<Value1>3</Value1>", "<Value1>9</Value1>");
+    std::fs::write(&path, text).unwrap();
+    let db = fixture::database(|data| record(&data.join("effects/riposte.toml"), "effect", "default_value", "", "9"));
+    let rows = amounts::listed(root).unwrap();
+    let row = rows.iter().find(|row| row.path.ends_with("ShipKickers.item") && row.amount == "9").unwrap();
+    answers.push(settle(root, std::slice::from_ref(row), &pairs, &db).unwrap()[0]);
+    assert_eq!(
+        answers,
+        [
+            Outcome::Corrected,
+            Outcome::Corrected,
+            Outcome::Unmapped(AmountRefusal::NoLine),
+            Outcome::Unmapped(AmountRefusal::OtherNumber)
+        ]
+    );
+}
+
 #[test]
 fn only_a_replacement_that_changed_the_effect_settles_its_number() {
     let source = fixture::xml_source();
