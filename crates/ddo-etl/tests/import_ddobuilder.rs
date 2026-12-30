@@ -6508,9 +6508,19 @@ fn changing_a_condition_reopens_only_its_own_amount() {
             &world,
             "Feats.xml",
             "<Name>Alertness</Name>",
-            &format!("<Name>Alertness</Name>{}", effect(31, &condition)),
+            &format!(
+                "<Name>Alertness</Name>{}",
+                effect(31, &format!("{condition}<DisplayName>Guard \"A\"\nGuard\\nB\tC\u{2028}D</DisplayName>"))
+            ),
         );
-        replace_in_new_file(&world,"ItemBuffs.xml","</Buffs>",&format!("<Buff><Type>GuardA</Type><DisplayText>Guard A</DisplayText>{requirements}{}</Buff><Buff><Type>GuardB</Type><DisplayText>Guard B</DisplayText><Stance>{class} 3</Stance>{}</Buff></Buffs>",effect(32,""),effect(33,"")));
+        let stance = format!("<Stance><Name>Blood Rage</Name><Description>THIRST FOR BLOOD\n\t\"{class} 3\"\n+8 Constitution</Description></Stance>");
+        let definitions = format!(
+            "<Buff><Type>GuardA</Type><DisplayText>Guard A</DisplayText>{requirements}{}</Buff>
+             <Buff><Type>GuardB</Type><DisplayText>Guard B</DisplayText>{stance}{}</Buff></Buffs>",
+            effect(32, ""),
+            effect(33, "")
+        );
+        replace_in_new_file(&world, "ItemBuffs.xml", "</Buffs>", &definitions);
         let items = world.options.source_dir.join("Items");
         std::fs::create_dir_all(&items).unwrap();
         std::fs::write(items.join("Guard.item"),format!("<Items><Item><Name>Guard</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description><Buff><Type>GuardA</Type>{requirements}<Value3>34</Value3></Buff><Buff><Type>GuardB</Type></Buff></Item></Items>")).unwrap();
@@ -6522,9 +6532,20 @@ fn changing_a_condition_reopens_only_its_own_amount() {
     let report = String::from_utf8(output.stdout).unwrap();
     let mut entries = report
         .lines()
-        .filter_map(|l| l.split_once("UNMAPPED AMOUNT ").map(|(_, text)| text.rsplit_once(" — ").unwrap().0))
+        .filter_map(|line| line.split_once("UNMAPPED AMOUNT "))
+        .map(|(_, text)| {
+            assert!(text.contains("} — "), "incomplete amount row: {text}");
+            text.rsplit_once(" — ").unwrap().0
+        })
         .collect::<Vec<_>>();
     assert_eq!(entries.len(), 4, "{report}");
+    let decoded = entries.iter().map(|entry| entry.parse::<toml::Value>().unwrap()).collect::<Vec<_>>();
+    let row = |amount: &str| decoded.iter().find(|row| row["amount"].as_str() == Some(amount)).unwrap();
+    assert_eq!(row("31 42")["display_name"].as_str(), Some("Guard \"A\"\nGuard\\nB\tC\u{2028}D"));
+    assert_eq!(
+        row("33 42")["activation_conditions"][0].as_str(),
+        Some("<Stance><Name>Blood Rage</Name><Description>THIRST FOR BLOOD\n\t&quot;Wizard 3&quot;\n+8 Constitution</Description></Stance>")
+    );
     entries.push(
         include_str!("fixtures/known_amounts/import.toml")
             .lines()
@@ -6541,6 +6562,13 @@ fn changing_a_condition_reopens_only_its_own_amount() {
         format!("[[task]]\nissue = \"WestonChan/ddo-data#227\"\nrows = [{}]\n", entries.join(",\n")),
     )
     .unwrap();
+    let mut same = create("Wizard");
+    same.options.known_amounts = changed.options.known_amounts.clone();
+    let output = cli(&same).output().unwrap();
+    let warning = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(0), "{}\n{warning}", String::from_utf8_lossy(&output.stderr));
+    assert!(warning.contains("KNOWN AMOUNT 3 amounts"), "{warning}");
+    assert!(!warning.contains("UNMAPPED AMOUNT") && !warning.contains("KNOWN AMOUNT SETTLED"));
     let output = cli(&changed).output().unwrap();
     let report = String::from_utf8(output.stdout).unwrap();
     assert_eq!(output.status.code(), Some(2), "{}\n{report}", String::from_utf8_lossy(&output.stderr));

@@ -210,7 +210,31 @@ impl Row {
     }
 
     fn line(&self) -> Result<String> {
-        Ok(toml::Value::try_from(self)?.to_string())
+        inline_value(&toml::Value::try_from(self)?)
+    }
+}
+
+fn inline_value(value: &toml::Value) -> Result<String> {
+    match value {
+        toml::Value::Table(fields) => {
+            let entries = fields
+                .iter()
+                .map(|(key, value)| Ok(format!("{key} = {}", inline_value(value)?)))
+                .collect::<Result<Vec<_>>>()?;
+            Ok(format!("{{ {} }}", entries.join(", ")))
+        }
+        toml::Value::Array(values) => {
+            let entries = values.iter().map(inline_value).collect::<Result<Vec<_>>>()?;
+            Ok(format!("[{}]", entries.join(", ")))
+        }
+        toml::Value::String(text) if text.contains(['\n', '\r', '\t', '\u{85}', '\u{2028}', '\u{2029}']) => {
+            Ok(serde_json::to_string(text)?
+                .replace('\u{7f}', "\\u007F")
+                .replace('\u{85}', "\\u0085")
+                .replace('\u{2028}', "\\u2028")
+                .replace('\u{2029}', "\\u2029"))
+        }
+        _ => Ok(value.to_string()),
     }
 }
 
