@@ -29,6 +29,35 @@ struct Element {
     amounts: usize,
 }
 
+fn exact_integer(text: &str) -> Option<i64> {
+    if text.is_empty() {
+        return None;
+    }
+    let (mantissa, exponent) = text.split_once(['e', 'E']).unwrap_or((text, "0"));
+    let magnitude = mantissa.trim_start_matches(['-', '+']);
+    let (whole, fraction) = magnitude.split_once('.').unwrap_or((magnitude, ""));
+    let mut digits = format!("{whole}{fraction}");
+    if digits.bytes().all(|b| b == b'0') {
+        return Some(0);
+    }
+    let point = i64::try_from(whole.len()).ok()?.checked_add(exponent.parse::<i64>().ok()?)?;
+    let point = usize::try_from(point).ok()?;
+    if point < digits.len() {
+        if digits[point..].bytes().any(|b| b != b'0') {
+            return None;
+        }
+        digits.truncate(point);
+    } else {
+        let zeros = point - digits.len();
+        if zeros > 15 {
+            return None;
+        }
+        digits.push_str(&"0".repeat(zeros));
+    }
+    let value = digits.parse::<i64>().ok()?;
+    (value <= 1 << 53).then_some(if text.starts_with('-') { -value } else { value })
+}
+
 fn xml_counts(root: &Path) -> BTreeMap<PathBuf, usize> {
     use quick_xml::events::Event;
     let mut counts = BTreeMap::new();
@@ -54,8 +83,7 @@ fn xml_counts(root: &Path) -> BTreeMap<PathBuf, usize> {
                 Event::End(_) => {
                     let element = stack.pop().unwrap();
                     let parent = stack.last_mut().unwrap();
-                    let nonzero =
-                        || element.text.split_whitespace().any(|number| number.parse::<f64>().unwrap() != 0.0);
+                    let nonzero = || element.text.split_whitespace().any(|number| exact_integer(number) != Some(0));
                     match element.tag.as_str() {
                         "Type" => parent.types.push(element.text),
                         "Amount" if parent.tag == "Effect" && nonzero() => parent.amounts += 1,
@@ -121,7 +149,7 @@ fn plant_amounts(root: &Path) {
         <Buff><Type>Silent Moves</Type><Value1>2.5</Value1><Value3>6</Value3>
         <Effect><Type>AC</Type><Type>PRR</Type><Amount>3</Amount><Amount>4</Amount></Effect></Buff>
         <Effect><Type>SpellPower</Type><Amount>9223372036854775808</Amount></Effect>
-        <Effect><Type>PRR</Type><Amount>0 0</Amount></Effect></Item></Items>",
+        <Effect><Type>PRR</Type><Amount>1e-400</Amount><Amount>0 0</Amount></Effect></Item></Items>",
     )
     .unwrap();
 }
@@ -150,9 +178,17 @@ fn every_xml_file_has_a_row_per_nonzero_amount_and_type() {
 }
 
 fn build(root: &Path, corrections: &Corrections) -> (Connection, OwnerPairs) {
-    let mut db = Connection::open_in_memory().unwrap();
+    build_with(root, corrections, fixture::groupings(), Connection::open_in_memory().unwrap())
+}
+
+fn build_with(
+    root: &Path,
+    corrections: &Corrections,
+    groups: &ddo_etl::groupings::Groupings,
+    mut db: Connection,
+) -> (Connection, OwnerPairs) {
     let report = build_database(
-        fixture::groupings(),
+        groups,
         root,
         &Default::default(),
         corrections,
@@ -161,7 +197,7 @@ fn build(root: &Path, corrections: &Corrections) -> (Connection, OwnerPairs) {
     )
     .unwrap();
     assert!(report.stale_corrections.is_empty(), "{:?}", report.stale_corrections);
-    let pairs = OwnerPairs::from_build(&db, report.owner_ids, report.removals).unwrap();
+    let pairs = OwnerPairs::from_build(&db, report.owner_ids, report.removals, report.correction_notes).unwrap();
     (db, pairs)
 }
 
@@ -298,7 +334,6 @@ fn corrections_follow_the_specific_item_line_and_number_source() {
         "</Item>\n</Items>",
         "<Buff><Type>OtherDex</Type><Value1>19</Value1><BonusType>Quality</BonusType></Buff>",
     );
-    let (_, pairs) = build(root, &Corrections::default());
     let db = fixture::database(|data| {
         let item = data.join("packs/unsourced/gear/ship-kickers.toml");
         let text = std::fs::read_to_string(&item)
@@ -310,6 +345,10 @@ fn corrections_follow_the_specific_item_line_and_number_source() {
         record(&item, "item_effect", "value", r#"effect "Riposte""#, "3");
         record(&item, "item_effect", "remove", r#"effect "Dexterity""#, "0");
     });
+    let mut corrections = Corrections::from_database(&db).unwrap();
+    corrections.entries.retain(|c| c.name == "Ship Kickers" && c.kind.as_str() == "item_effect");
+    assert_eq!(corrections.entries.len(), 3);
+    let (_, pairs) = build(root, &corrections);
     let rows = amounts::listed(root).unwrap();
     let mut answers = rows
         .iter()
@@ -323,6 +362,18 @@ fn corrections_follow_the_specific_item_line_and_number_source() {
     let text = std::fs::read_to_string(&path).unwrap().replace("<Value1>3</Value1>", "<Value1>9</Value1>");
     std::fs::write(&path, text).unwrap();
     let db = fixture::database(|data| record(&data.join("effects/riposte.toml"), "effect", "default_value", "", "9"));
+    let definitions = root.join("ItemBuffs.xml");
+    let contents = std::fs::read_to_string(&definitions).unwrap();
+    let (prefix, riposte) = contents.split_once("<Type>Riposte</Type>").unwrap();
+    std::fs::write(
+        definitions,
+        format!("{prefix}<Type>Riposte</Type>{}", riposte.replacen(">2</Amount>", ">9</Amount>", 2)),
+    )
+    .unwrap();
+    let mut corrections = Corrections::from_database(&db).unwrap();
+    corrections.entries.retain(|c| c.name == "Riposte" && c.field == "default_value");
+    assert_eq!(corrections.entries.len(), 1);
+    let (_, pairs) = build(root, &corrections);
     let rows = amounts::listed(root).unwrap();
     let row = rows.iter().find(|row| row.path.ends_with("ShipKickers.item") && row.amount == "9").unwrap();
     answers.push(settle(root, std::slice::from_ref(row), &pairs, &db).unwrap()[0]);
@@ -338,53 +389,176 @@ fn corrections_follow_the_specific_item_line_and_number_source() {
 }
 
 #[test]
-fn only_a_replacement_that_changed_the_effect_settles_its_number() {
+fn only_a_value_on_the_removed_or_replaced_line_is_corrected() {
+    use fixture::new_qualified_correction as at;
     let source = fixture::xml_source();
     let root = source.path();
-    let rows = amounts::listed(root).unwrap();
-    let (_, pairs) = build(root, &Corrections::default());
-    let row = rows
-        .iter()
-        .find(|row| {
-            row.path.ends_with("ShipKickers.item")
-                && matches!(&row.field,AmountField::Value{kind,slot,..} if kind=="Riposte" && slot=="2")
+    let rows = amounts::listed(root)
+        .unwrap()
+        .into_iter()
+        .filter(|r| {
+            r.path.ends_with("ShipKickers.item") && matches!(&r.field,AmountField::Value{kind,..} if kind=="Riposte")
         })
-        .unwrap();
-    for (destination, changed) in [("Riposte", false), ("Riposte IX", true)] {
-        let db = fixture::database(|data_root| {
-            let path = data_root.join("packs/unsourced/gear/ship-kickers.toml");
-            if changed {
-                let text = std::fs::read_to_string(&path)
-                    .unwrap()
-                    .replace("name = \"Riposte\"\nbonus_type = \"Insight\"\nvalue = 3", "name = \"Riposte IX\"");
-                std::fs::write(&path, text).unwrap();
-            }
-            fixture::append_to_file(
-                path,
-                format!(
-                    r#"
-[[ddobuilder_correction]]
-kind = "item_effect"
-field = "effect"
-qualifier = "{destination}"
-upstream = "Riposte"
-reason = "Check the effect on this item."
-url = "https://ddowiki.com/page/Item:Ship_Kickers"
-read = "2026-11-29"
-"#
-                ),
-            );
+        .collect::<Vec<_>>();
+    let mut results = Vec::new();
+    for change in [
+        at("item_effect", "Ship Kickers", "effect='Riposte'", "remove", "0", "1"),
+        at("item_effect", "Ship Kickers", "effect='Riposte IX'", "effect", "'Riposte'", "'Riposte IX'"),
+    ] {
+        let corrections = fixture::corrections_from(&[("boots.toml", &change)]).unwrap();
+        let (db, pairs) = build(root, &corrections);
+        let answers = settle(root, &rows, &pairs, &db).unwrap();
+        assert_eq!(answers[0], Outcome::Corrected);
+        results.push(answers[1]);
+        without_record(&db, &corrections.entries[0], || {
+            assert!(settle(root, &rows, &pairs, &db).unwrap().iter().all(|o| matches!(o, Outcome::Unmapped(_))));
         });
-        if !changed {
-            assert!(Corrections::from_database(&db).unwrap_err().to_string().contains("to equals from"));
-        }
-        let verdict = settle(root, std::slice::from_ref(row), &pairs, &db).unwrap()[0];
-        if changed {
-            assert_eq!(verdict, Outcome::Corrected);
-        } else {
-            assert!(matches!(verdict, Outcome::Unmapped(_)), "{verdict:?}");
+    }
+    assert!(results.iter().all(|o| matches!(o, Outcome::Unmapped(_))), "{results:?}");
+    let unchanged = fixture::database(|data| {
+        record(&data.join("packs/unsourced/gear/ship-kickers.toml"), "item_effect", "effect", "Riposte", r#""Riposte""#)
+    });
+    assert!(Corrections::from_database(&unchanged).unwrap_err().to_string().contains("to equals from"));
+    let (_, pairs) = build(root, &Corrections::default());
+    assert!(matches!(settle(root, &rows, &pairs, &unchanged).unwrap()[1], Outcome::Unmapped(_)));
+}
+
+#[test]
+fn remaining_stats_take_the_group_correction_after_a_removal() {
+    use fixture::new_qualified_correction as at;
+    let source = correction_world();
+    let root = source.path();
+    insert_before(root.join("SetBonuses.xml"),"</SetBonuses>","<SetBonus><Type>Survivors</Type><Buff><EquippedCount>2</EquippedCount>
+        <Effect><Type>Doublestrike</Type><Type>Doubleshot</Type><Type>PRR</Type><Bonus>Profane</Bonus><AType>Simple</AType><Amount>17</Amount></Effect>
+        </Buff></SetBonus>");
+    let changes = at(
+        "set_tier_bonus",
+        "Survivors",
+        "equipped_count=2\nstat='Physical Resistance Rating'\nbonus_type='Profane'",
+        "remove",
+        "17",
+        "'null'",
+    ) + &at(
+        "set_tier_bonus",
+        "Survivors",
+        "equipped_count=2\nstat='Doublestrike and Doubleshot'\nbonus_type='Profane'",
+        "value",
+        "17",
+        "27",
+    );
+    let corrections = fixture::corrections_from(&[("tiers.toml", &changes)]).unwrap();
+    let rows = amounts::listed(root).unwrap();
+    let (db, pairs) = build(root, &corrections);
+    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Corrected; 3]);
+    for correction in &corrections.entries {
+        without_record(&db, correction, || {
+            let answers = settle(root, &rows, &pairs, &db).unwrap();
+            for (row, answer) in rows.iter().zip(answers) {
+                let removed = matches!(&row.field,AmountField::Effect{kind,..} if kind=="PRR");
+                assert_eq!(matches!(answer, Outcome::Unmapped(_)), removed == (correction.field == "remove"));
+            }
+        });
+    }
+}
+
+#[test]
+fn damage_follows_the_second_slot_after_a_merge() {
+    use fixture::new_qualified_correction as at;
+    let source = correction_world();
+    let root = source.path();
+    let mut buffs = String::new();
+    for (kind, name, number) in
+        [("SneakAttackAttack", "Sneak Attack Hit", 3), ("SneakAttackDamage", "Sneak Attack Damage", 7)]
+    {
+        insert_before(root.join("ItemBuffs.xml"),"</Buffs>",&format!("<Buff><Type>{kind}</Type><DisplayText>{name} %v1</DisplayText><Effect><Type>{kind}</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>0</Amount></Effect></Buff>"));
+        buffs.push_str(&format!(
+            "<Buff><Type>{kind}</Type><BonusType>Insight</BonusType><Value1>{number}</Value1></Buff>"
+        ));
+    }
+    std::fs::write(root.join("Items/Thief.item"),format!("<Items><Item><Name>Thief</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Hit</Description>{buffs}</Item></Items>")).unwrap();
+    let changes = at(
+        "item_bonus",
+        "Thief",
+        "stat='Sneak Attack Damage, Sneak Attack Hit'\nbonus_type='Insight'",
+        "lines",
+        "[['Sneak Attack Damage'],['Sneak Attack Hit']]",
+        "'Deception'",
+    ) + &at("item_effect", "Thief", "effect='Deception'", "value2", "7", "27");
+    let corrections = fixture::corrections_from(&[("thief.toml", &changes)]).unwrap();
+    let rows = amounts::listed(root).unwrap();
+    let (db, pairs) = build(root, &corrections);
+    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Shown, Outcome::Corrected]);
+    for correction in &corrections.entries {
+        without_record(&db, correction, || {
+            assert_eq!(
+                settle(root, &rows, &pairs, &db).unwrap(),
+                [Outcome::Shown, Outcome::Unmapped(AmountRefusal::OtherNumber)],
+                "without {}",
+                correction.label()
+            )
+        });
+    }
+}
+
+fn guard_users(size: usize) -> tempfile::TempDir {
+    let source = correction_world();
+    let root = source.path();
+    insert_before(root.join("ItemBuffs.xml"),"</Buffs>","<Buff><Type>OtherGuard</Type><DisplayText>Other Guard %v1</DisplayText><Effect><Type>OtherGuard</Type><Bonus>Not Set</Bonus><AType>Simple</AType><Amount>9</Amount></Effect></Buff>");
+    let items=(0..size).map(|i|format!("<Item><Name>Guard {i}</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description><Buff><Type>OtherGuard</Type></Buff></Item>")).collect::<String>();
+    std::fs::write(root.join("Items/Guard.item"), format!("<Items>{items}</Items>")).unwrap();
+    source
+}
+
+#[test]
+fn changing_a_shared_default_reads_all_owners_in_one_batch() {
+    use rusqlite::trace::{TraceEvent, TraceEventCodes};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static READS: AtomicUsize = AtomicUsize::new(0);
+    fn trace(event: TraceEvent<'_>) {
+        if let TraceEvent::Stmt(statement, _) = event {
+            let sql = statement.sql().trim_start().to_uppercase();
+            if sql.starts_with("SELECT") || sql.starts_with("WITH") {
+                READS.fetch_add(1, Ordering::SeqCst);
+            }
         }
     }
+    let change = fixture::new_correction("effect", "Other Guard", "default_value", "9", "2");
+    let corrections = fixture::corrections_from(&[("guard.toml", &change)]).unwrap();
+    let deltas = [1, 16].map(|size| {
+        let source = guard_users(size);
+        let root = source.path();
+        let run = |changes: &Corrections| {
+            let db = Connection::open_in_memory().unwrap();
+            db.trace_v2(TraceEventCodes::SQLITE_TRACE_STMT, Some(trace));
+            READS.store(0, Ordering::SeqCst);
+            let (db, pairs) = build_with(root, changes, fixture::groupings(), db);
+            db.trace_v2(TraceEventCodes::empty(), None);
+            let count = READS.load(Ordering::SeqCst);
+            let rows = amounts::listed(root).unwrap();
+            let expected = if changes.entries.is_empty() { Outcome::Shown } else { Outcome::Corrected };
+            assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [expected]);
+            count
+        };
+        run(&corrections) - run(&Corrections::default())
+    });
+    assert!(deltas[0] >= 2);
+    assert_eq!(deltas[0], deltas[1]);
+}
+
+#[test]
+fn text_only_effects_follow_the_written_default() {
+    let source = guard_users(1);
+    let root = source.path();
+    let changes = fixture::new_correction("effect", "Other Guard", "default_value", "9", "2");
+    let corrections = fixture::corrections_from(&[("guard.toml", &changes)]).unwrap();
+    let rows = amounts::listed(root).unwrap();
+    let (db, pairs) = build(root, &corrections);
+    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Corrected]);
+    without_record(&db, &corrections.entries[0], || {
+        assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherNumber)]);
+    });
+    db.execute("UPDATE effects SET default_value=99 WHERE name='Other Guard'", []).unwrap();
+    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherNumber)]);
 }
 
 #[test]
@@ -608,7 +782,7 @@ impl<'a> Inventory<'a> {
         }
     }
     fn insert(&mut self, address: Address, field: Field, kind: &str, number: &Node, node: &'a Node) {
-        if number.text.split_whitespace().any(|n| n.parse::<f64>().unwrap() != 0.0) {
+        if number.text.split_whitespace().any(|n| exact_integer(n) != Some(0)) {
             let key = Identity(address, field, kind.to_owned(), number.text.trim().to_string());
             assert!(self.rows.insert(key, node).is_none());
         }
@@ -774,11 +948,11 @@ impl Sql<'_> {
         };
         let (kind, id) = database_owner(self.db, owner);
         let Identity(_, field, source, text) = key;
-        let numbers = text.split_whitespace().map(|s| s.parse::<f64>().unwrap()).collect::<Vec<_>>();
-        if numbers.iter().any(|n| *n != numbers[0] || n.fract() != 0.0 || n.abs() > 9007199254740992.0) {
+        let mut numbers = text.split_whitespace().map(exact_integer);
+        let Some(Some(number)) = numbers.next() else { return false };
+        if numbers.any(|n| n != Some(number)) {
             return false;
         }
-        let number = numbers[0] as i64;
         let stats = |names: Vec<String>, value: i64, bonus: &str| {
             assert!(!names.is_empty());
             names.iter().all(|name|self.db.query_row("SELECT EXISTS(SELECT 1 FROM owner_bonuses b JOIN effects s ON s.id=b.stat_id LEFT JOIN bonus_types t ON t.id=b.bonus_type_id WHERE b.owner_kind=?1 AND b.owner_id=?2 AND s.name=?3 AND b.amount=?4 AND (?5='' OR t.name=?5))",
@@ -798,7 +972,7 @@ impl Sql<'_> {
                     bonus = self.rules.bonus(item, node, Some(effect));
                     if let Some(n) = slot(node, *i) {
                         index = n;
-                        amount = item.get(&format!("Value{n}")).parse().unwrap_or(number);
+                        amount = exact_integer(item.get(&format!("Value{n}"))).unwrap_or(number);
                     }
                 }
                 if let Some(names) = self.rules.stats(source, effect) {
@@ -880,6 +1054,16 @@ impl Sql<'_> {
     }
 }
 
+fn corrected_augment(db: &Connection, id: i64, name: &str, amount: &str) -> bool {
+    db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM corrections c
+         JOIN owner_bonuses b ON b.owner_kind='augment' AND b.owner_id=?1 AND b.amount=json_extract(c.to_value,'$')
+         JOIN effects s ON s.id=b.stat_id JOIN bonus_types t ON t.id=b.bonus_type_id
+         WHERE c.kind='augment_bonus' AND c.name=?2 AND c.qualifier=s.name||' / '||t.name
+         AND s.name='Physical Resistance Rating' AND t.name='Equipment' AND c.field='value' AND c.from_value=?3 AND c.to_value='7')",
+         rusqlite::params![id,name,amount],|r|r.get(0)).unwrap()
+}
+
 #[test]
 fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
     let rules = Rules(toml::from_str(include_str!("../data/effect_map.toml")).unwrap());
@@ -945,9 +1129,13 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
                     !checks.is_empty() && checks.into_iter().all(|r| r)
                 }
             };
-            let corrected=matches!(key.0,Address::Owner(XmlOwner::Augment(..))) && key.2=="PRR" && db.query_row(
-                "SELECT EXISTS(SELECT 1 FROM corrections WHERE kind='augment_bonus' AND name=?1 AND qualifier='Physical Resistance Rating / Equipment' AND field='value' AND from_value=?2 AND to_value='7')",
-                [node.get("Name"),&key.3],|r|r.get::<_,bool>(0)).unwrap();
+            let corrected = if let Address::Owner(position @ XmlOwner::Augment(..)) = &key.0 {
+                let Some(OwnerOutcome::Written(owner)) = pairs.get(position) else { panic!("missing augment") };
+                let (_, id) = database_owner(&db, owner);
+                key.2 == "PRR" && corrected_augment(&db, id, node.get("Name"), &key.3)
+            } else {
+                false
+            };
             if !matches!(
                 (shown, corrected, outcome),
                 (true, false, Outcome::Shown)
@@ -957,6 +1145,10 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
                 errors.push(format!("SQL shown={shown} corrected={corrected} vs {outcome:?} {key:?}"));
             }
         }
+        let changed = db.query_row("SELECT id FROM augments WHERE name='Changed'", [], |r| r.get::<_, i64>(0)).unwrap();
+        assert!(corrected_augment(&db, changed, "Changed", "19"));
+        db.execute("UPDATE augment_effects SET value=99 WHERE augment_id=?1", [changed]).unwrap();
+        assert!(!corrected_augment(&db, changed, "Changed", "19"));
         manual.extend(sql.manual);
         assert!(raw.rows.is_empty(), "{:?}", raw.rows.keys().next());
     }
@@ -981,6 +1173,8 @@ fn add_definition_probes(root: &Path) {
     std::fs::write(root.join("Items/Guard.item"),"<Items>
         <Item><Name>Guard Tester</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
         <Buff><Type>ProbeGuard</Type></Buff>
+        <Effect><Type>PRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>1e-400</Amount></Effect>
+        <Effect><Type>PRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>19.0000000000000001</Amount></Effect>
         <Effect><Type>PRR</Type><Bonus>Quality</Bonus><AType>Simple</AType><Amount>19</Amount></Effect></Item>
         <Item><Name>Two Slots</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
         <Buff><Type>TwoSlots</Type><Value1>11</Value1><Value2>13</Value2></Buff></Item></Items>").unwrap();
@@ -1133,11 +1327,54 @@ fn an_untyped_bonus_is_typed_before_its_number_changes() {
     let (db, pairs) = build(root, &corrections);
     let rows = amounts::listed(root).unwrap();
     assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Corrected]);
-    db.execute("DELETE FROM corrections WHERE field='bonus_type'", []).unwrap();
-    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherNumber)]);
+    for correction in &corrections.entries {
+        without_record(&db, correction, || {
+            assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherNumber)])
+        });
+    }
 }
 
-fn assert_replay_coverage(cases: &Corrections) {
+fn without_record(db: &Connection, correction: &ddo_etl::corrections::Correction, check: impl FnOnce()) {
+    db.execute_batch("SAVEPOINT missing").unwrap();
+    assert_eq!(
+        db.execute(
+            "DELETE FROM corrections WHERE kind=?1 AND name=?2 AND field=?3 AND qualifier=?4",
+            rusqlite::params![correction.kind.as_str(), correction.name, correction.field, correction.qualifier()]
+        )
+        .unwrap(),
+        1
+    );
+    check();
+    db.execute_batch("ROLLBACK TO missing; RELEASE missing").unwrap();
+}
+
+#[test]
+fn a_removal_cannot_explain_a_competing_value_at_the_same_stat_and_type() {
+    let source = correction_world();
+    let root = source.path();
+    insert_before(root.join("SetBonuses.xml"),"</SetBonuses>","<SetBonus><Type>Competing</Type><Buff><EquippedCount>2</EquippedCount>
+        <Effect><Type>PRR</Type><Bonus>Profane</Bonus><AType>Simple</AType><Amount>17</Amount></Effect>
+        <Effect><Type>PRR</Type><Bonus>Profane</Bonus><AType>Simple</AType><Amount>18</Amount></Effect></Buff></SetBonus>");
+    let change = fixture::new_qualified_correction(
+        "set_tier_bonus",
+        "Competing",
+        "equipped_count=2\nstat='Physical Resistance Rating'\nbonus_type='Profane'\nbonus_value=17",
+        "remove",
+        "17",
+        "'null'",
+    );
+    let corrections = fixture::corrections_from(&[("tier.toml", &change)]).unwrap();
+    let rows = amounts::listed(root).unwrap();
+    let (db, pairs) = build(root, &corrections);
+    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Corrected, Outcome::Shown]);
+    assert_eq!(db.execute("UPDATE set_bonus_tier_effects SET value=99 WHERE value=18", []).unwrap(), 1);
+    assert_eq!(
+        settle(root, &rows, &pairs, &db).unwrap(),
+        [Outcome::Corrected, Outcome::Unmapped(AmountRefusal::OtherNumber)]
+    );
+}
+
+fn assert_correction_coverage(cases: &Corrections) {
     use ddo_model::enums::CorrectionKind::*;
     for kind in [Item, ItemEffect, Effect, ItemBonus, SetTierBonus, FeatBonus, AugmentBonus, SocketOptionBonus] {
         let inert=match kind {
@@ -1162,7 +1399,7 @@ fn assert_replay_coverage(cases: &Corrections) {
 }
 
 #[test]
-fn replay_requires_each_correction_and_its_finished_line() {
+fn notes_require_each_correction_and_its_finished_line() {
     use fixture::{new_correction as change, new_qualified_correction as at};
     let source = correction_world();
     let root = source.path();
@@ -1248,18 +1485,62 @@ fn replay_requires_each_correction_and_its_finished_line() {
         + &tier("Doublestrike", "Profane", "value", "17", "27")
         + &tier("Doubleshot", "Profane", "value", "17", "28");
     let corrections = fixture::corrections_from(&[("probe.toml", &changes)]).unwrap();
-    assert_replay_coverage(&corrections);
+    assert_correction_coverage(&corrections);
     let rows = amounts::listed(root).unwrap();
-    let (before, pairs) = build(root, &Corrections::default());
-    let (db, _) = build(root, &corrections);
+    let (before, _) = build(root, &Corrections::default());
+    let (db, pairs) = build(root, &corrections);
     let verdicts = |db: &Connection| settle(root, &rows, &pairs, db).unwrap();
     let shown = verdicts(&before);
     let corrected = verdicts(&db);
-    db.execute_batch("SAVEPOINT missing; DELETE FROM corrections;").unwrap();
-    let missing = verdicts(&db);
+    for correction in &corrections.entries {
+        let field = correction.field.as_str();
+        let affected: &[&str] = match (correction.name.as_str(), field, correction.stat.as_deref()) {
+            ("Twin Probe", "bonus_type", _) => &["3", "4"],
+            ("Twin Probe", "value", _) => &["3"],
+            ("Twin Probe", "value2", _) => &["4"],
+            ("Lost Probe", ..) => &["5"],
+            ("Replaced Probe", ..) => &["6"],
+            ("Fallback", "default_value", _) => &["9"],
+            ("Fallback", "name", _) => &[],
+            ("Together", ..) => &["18"],
+            ("Steady", "constant", _) => &["10"],
+            ("Steady", "remove", _) => &["11"],
+            ("Fixed", "bonus_type", _) => &["12"],
+            ("Fixed", "constant", _) => &["13"],
+            ("WeaponEnchantment Probe", ..) => &["14"],
+            ("Changing", _, Some("Acid Spell Lore")) => &["15"],
+            ("Changing", _, Some("Dexterity")) => &["16"],
+            ("Changing", "lines", _) => &["17"],
+            ("Changing", "value", Some("Doublestrike")) => &["Doublestrike"],
+            ("Changing", "value", Some("Doubleshot")) => &["Doubleshot"],
+            _ => panic!("{correction:?}"),
+        };
+        without_record(&db, correction, || {
+            for (row, outcome) in rows.iter().zip(verdicts(&db)) {
+                let target = match &row.field {
+                    AmountField::Effect { kind, .. } => kind.as_str(),
+                    _ => "",
+                };
+                if affected.contains(&row.amount.as_str()) || affected.contains(&target) {
+                    assert!(
+                        matches!(outcome, Outcome::Unmapped(_)),
+                        "without {}: {} {target} was {outcome:?}",
+                        correction.label(),
+                        row.amount
+                    );
+                } else {
+                    assert_eq!(
+                        outcome,
+                        Outcome::Corrected,
+                        "unrelated correction {} affected {row:?}",
+                        correction.label()
+                    );
+                }
+            }
+        });
+    }
     db.execute_batch(
-        "ROLLBACK TO missing;
-      UPDATE item_effects SET value=91 WHERE value IS NOT NULL;
+        "UPDATE item_effects SET value=91 WHERE value IS NOT NULL;
       UPDATE item_effects SET value2=92 WHERE value2 IS NOT NULL;
       DELETE FROM item_effects WHERE effect_id=(SELECT id FROM effects WHERE name='Dexterity');
       UPDATE effects SET default_value=93 WHERE name='Retitled';
@@ -1273,7 +1554,6 @@ fn replay_requires_each_correction_and_its_finished_line() {
     for (i, row) in rows.iter().enumerate() {
         assert_eq!(shown[i], Outcome::Shown, "before {row:?}");
         assert_eq!(corrected[i], Outcome::Corrected, "after {row:?}");
-        assert!(matches!(missing[i], Outcome::Unmapped(_)), "missing {row:?}");
         match row.amount.as_str() {
             "5" | "11" | "16" => assert_eq!(third[i], Outcome::Corrected, "removed {row:?}"),
             _ => assert!(matches!(third[i], Outcome::Unmapped(_)), "third {row:?}"),
@@ -1306,8 +1586,17 @@ fn check_authored_corrections() {
     xml.push_str("</Items>");
     std::fs::write(root.join("Items/Lore.item"), xml).unwrap();
     let rows = amounts::listed(root).unwrap();
-    let (_, pairs) = build(root, &Corrections::default());
     let db = fixture::authored_database::read_only_authored_database();
+    let mut corrections = Corrections::from_database(&db).unwrap();
+    corrections.entries.retain(|c| {
+        matches!(c.name.as_str(), "Mountainskin" | "Shaman's Fury")
+            && c.kind.as_str() == "set_tier_bonus"
+            && c.equipped_count == Some(2)
+            && matches!(c.stat.as_deref(), Some("Acid Spell Lore" | "Elemental Resonance"))
+            || c.name == "Purifying Flame Lore" && c.field == "remove"
+    });
+    let groups = ddo_etl::groupings::Groupings::from_database(&db).unwrap();
+    let (_, pairs) = build_with(root, &corrections, &groups, Connection::open_in_memory().unwrap());
     let outcomes = settle(root, &rows, &pairs, &db).unwrap();
     assert_eq!(rows.len(), outcomes.len());
     let mut expected = Vec::new();
@@ -1328,7 +1617,14 @@ fn check_authored_corrections() {
              AND t.qualifier='equipped_count '||?2||', '||?3||' / '||?4
              AND json_extract(t.from_value,'$')=?4 AND t.to_value!=t.from_value
              AND v.qualifier='equipped_count '||?2||', '||?3||' / '||json_extract(t.to_value,'$')
-             AND v.from_value=?5 AND v.from_value!=v.to_value)",
+             AND v.from_value=?5 AND v.from_value!=v.to_value
+             AND (SELECT COUNT(DISTINCT stat.name) FROM set_bonus_tiers tier JOIN owner_bonuses b
+               ON b.owner_kind='set_bonus_tier' AND b.owner_id=tier.id
+               JOIN effects stat ON stat.id=b.stat_id JOIN bonus_types bt ON bt.id=b.bonus_type_id
+               WHERE tier.set_id=s.id AND tier.equipped_count=?2 AND b.amount=json_extract(v.to_value,'$')
+               AND bt.name=json_extract(t.to_value,'$') AND ((?3='Acid Spell Lore' AND stat.name=?3)
+               OR (?3='Elemental Resonance' AND stat.name IN ('Acid Spell Power','Cold Spell Power','Electric Spell Power','Fire Spell Power'))))
+               =CASE WHEN ?3='Acid Spell Lore' THEN 1 ELSE 4 END)",
                         rusqlite::params![slug, count, target, effect.bonus, row.amount],
                         |r| r.get::<_, bool>(0),
                     )

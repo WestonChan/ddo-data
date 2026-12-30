@@ -1,5 +1,6 @@
 use super::bonus_types::BonusOwnerKind;
 use super::bonus_types::{BonusOrigin, BonusOwner};
+use super::corrections::Snapshot;
 use super::effects::{BonusRule, EffectOwner};
 use super::{json_number_array, json_string_array, trimmed_non_empty, TableWriter};
 use crate::corrections::{Correction, UNFIT_CORRECTIONS};
@@ -237,7 +238,18 @@ impl<'a> TableWriter<'a> {
             }
         }
         if correction.from.has_matching_target() && super::corrections::upstream_values_match(correction, &values)? {
-            for index in matching {
+            let snapshot = |owners: &[PendingEffectLinks]| {
+                Snapshot::pending(
+                    self.transaction,
+                    correction.kind,
+                    matching.iter().map(|index| {
+                        let owner = &owners[*index];
+                        (owner.owner_id, owner.links.as_slice())
+                    }),
+                )
+            };
+            let before = snapshot(owners)?;
+            for &index in &matching {
                 let owner = &mut owners[index];
                 super::corrections::write_pending_bonus_correction(
                     self.transaction,
@@ -248,6 +260,7 @@ impl<'a> TableWriter<'a> {
                     &mut owner.links,
                 )?;
             }
+            self.correction_notes.record(correction, before, snapshot(owners)?);
         }
         Ok(())
     }
@@ -317,6 +330,14 @@ impl<'a> TableWriter<'a> {
             pending.extend(record_problem(&mut problems, self.write_line_candidates(source)));
         }
         reject_problems(UNWRITABLE_LINES, &problems)?;
+        for correction in self.untyped_bonus_corrections.applied_corrections() {
+            self.correction_notes.require_typing(
+                self.transaction,
+                correction,
+                self.socket_option_targets.as_ref(),
+                self.groupings,
+            )?;
+        }
         self.apply_candidate_removals(&mut pending)?;
         for pending in &mut pending {
             let owner = pending.source.owner();
@@ -549,26 +570,35 @@ impl<'a> TableWriter<'a> {
         if owners.is_empty() {
             return Ok(false);
         }
-        let mut observations = Vec::new();
-        for (owner_id, indices) in &owners {
-            let links = indices
+        let candidate_links = |pending: &[PendingDerivedLines]| {
+            owners
                 .iter()
-                .flat_map(|index| {
-                    let source = &pending[*index];
-                    source
-                        .candidates
+                .map(|(&owner_id, indices)| {
+                    let links = indices
                         .iter()
-                        .flat_map(|candidate| candidate.bonuses_by_type.iter().flatten())
-                        .map(derived_bonus_link)
-                        .chain(source.prose_links.iter().cloned())
+                        .flat_map(|index| {
+                            let source = &pending[*index];
+                            source
+                                .candidates
+                                .iter()
+                                .flat_map(|candidate| candidate.bonuses_by_type.iter().flatten())
+                                .map(derived_bonus_link)
+                                .chain(source.prose_links.iter().cloned())
+                        })
+                        .collect::<Vec<_>>();
+                    (owner_id, links)
                 })
-                .collect::<Vec<_>>();
+                .collect::<Vec<_>>()
+        };
+        let original = candidate_links(pending);
+        let mut observations = Vec::new();
+        for (owner_id, links) in &original {
             observations.extend(super::corrections::pending_bonus_correction_values(
                 self.transaction,
                 self.groupings,
                 correction,
                 *owner_id,
-                &links,
+                links,
             )?);
         }
         let applies = super::corrections::upstream_values_match(correction, &observations)?;
@@ -576,7 +606,15 @@ impl<'a> TableWriter<'a> {
         if !applies {
             return Ok(true);
         }
-        for (owner_id, indices) in owners {
+        let snapshot = |links: &[(i64, Vec<DerivedEffectLink>)]| {
+            Snapshot::pending(
+                self.transaction,
+                correction.kind,
+                links.iter().map(|(id, links)| (*id, links.as_slice())),
+            )
+        };
+        let before = snapshot(&original)?;
+        for (&owner_id, indices) in &owners {
             let bonuses = indices
                 .iter()
                 .flat_map(|index| pending[*index].candidates.iter())
@@ -586,7 +624,7 @@ impl<'a> TableWriter<'a> {
             let removed =
                 super::corrections::removed_derived_bonus_indices(self.transaction, correction, owner_id, &bonuses)?;
             let mut position = 0;
-            for index in indices {
+            for &index in indices {
                 if !pending[index].prose_links.is_empty() {
                     super::corrections::write_pending_bonus_correction(
                         self.transaction,
@@ -608,6 +646,7 @@ impl<'a> TableWriter<'a> {
                 }
             }
         }
+        self.correction_notes.record(correction, before, snapshot(&candidate_links(pending))?);
         Ok(true)
     }
 
@@ -1290,6 +1329,15 @@ impl<'a> TableWriter<'a> {
             if !self.applied_link_corrections.iter().any(|applied| std::ptr::eq(*applied, correction)) {
                 self.applied_link_corrections.push(correction);
             }
+            for member in members {
+                self.correction_notes.require(
+                    correction,
+                    owner_id,
+                    member.bonus.stat.name,
+                    Some(bonus_type.name()),
+                    Some(member.bonus.value),
+                )?;
+            }
             return Ok(Some(GroupingOutcome::Split { links: split_links, correction: correction.label() }));
         }
         Ok(None)
@@ -1471,6 +1519,15 @@ impl<'a> TableWriter<'a> {
                         .iter()
                         .filter(|row| selection.orders.contains(&row.order))
                         .collect::<Vec<_>>();
+                    for row in &selected {
+                        self.correction_notes.require(
+                            correction,
+                            owners[index].owner_id,
+                            &row.stat_name,
+                            row.bonus_type.as_deref(),
+                            row.amount,
+                        )?;
+                    }
                     let (value, value2) =
                         super::corrections::merged_line_amounts(self.groupings, correction, &selected)?;
                     let effect_id = self.effects.ensure_indexed_effect(grouping)?;

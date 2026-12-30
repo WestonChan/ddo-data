@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 pub(super) struct HisDatabase {
+    pub(super) correction_notes: crate::build::CorrectionNotes,
     pub(super) removals: crate::build::Removals,
     pub(super) owner_ids: BTreeMap<crate::build::XmlOwner, i64>,
     pub(super) db: Connection,
@@ -99,6 +100,7 @@ fn build_matching_values(
         crate::build::build_with_wiki_references(groupings, source, wiki, corrections, &mut db, version, options)?;
     let replaced_wiki_rows = replaced_wiki_rows(&first_report);
     let first_stale = first_report.stale_corrections;
+    let mut correction_notes = first_report.correction_notes;
     let mut removals = first_report.removals;
     let mut owner_ids = first_report.owner_ids;
     let mut line_splits = first_report.line_splits;
@@ -137,6 +139,7 @@ fn build_matching_values(
         db = Connection::open_in_memory()?;
         let report =
             crate::build::build_with_wiki_references(groupings, source, wiki, &rebased, &mut db, version, options)?;
+        correction_notes = report.correction_notes;
         removals = report.removals;
         owner_ids = report.owner_ids;
         line_splits = report.line_splits;
@@ -161,6 +164,7 @@ fn build_matching_values(
         reject_problems(UNFIT_CORRECTIONS, &problems)?;
     }
     Ok(HisDatabase {
+        correction_notes,
         db,
         owner_ids,
         removals,
