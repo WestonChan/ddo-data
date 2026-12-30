@@ -1,3 +1,5 @@
+mod common;
+
 use axum::body::Body;
 use axum::http::StatusCode;
 use axum::Router;
@@ -140,4 +142,43 @@ async fn tied_search_results_keep_the_summary_page_order_in_full_view() {
     };
     assert!(ids(&summary).len() > 1);
     assert_eq!(ids(&full), ids(&summary));
+}
+
+#[tokio::test]
+async fn a_stat_granted_twice_by_one_link_follows_the_effect_bonus_order() {
+    let path = common::fixture_db_path_with_data_edits("command-bluff", |root| {
+        let path = common::input_file(root, "effects/command.toml");
+        let command = std::fs::read_to_string(&path).unwrap();
+        let direct = "
+[[bonus]]
+amount_from = 2
+bonus_type = 'Penalty'
+rounding = 'down'
+scale = 1.0
+target = 'Bluff'
+";
+        std::fs::write(path, format!("{command}{direct}")).unwrap();
+    });
+    let router = app(AppState::open(&path).unwrap());
+    let page = response(&router, "/v1/effects?view=full&slug=bluff&slug=command").await;
+    let bluff = page["effects"].as_array().unwrap().iter().find(|effect| effect["slug"] == "bluff").unwrap();
+    let plate =
+        bluff["items"]["items"].as_array().unwrap().iter().find(|item| item["slug"] == "grudgebearers-plate").unwrap();
+    let lines = plate["lines"].as_array().unwrap();
+    assert_eq!(lines.len(), 2);
+    assert_eq!(lines[0]["bonus_type"], "Insight");
+    assert_eq!(lines[0]["value"], 2);
+    assert_eq!(lines[1]["bonus_type"], "Penalty");
+    assert_eq!(lines[1]["value"], -6);
+    assert_eq!(lines[0]["line"], lines[1]["line"]);
+    let bonuses = lines[0]["line"]["bonuses"].as_array().unwrap();
+    let bluff_types = bonuses
+        .iter()
+        .filter(|bonus| bonus["stat"] == "Bluff")
+        .map(|bonus| bonus["bonus_type"].as_str().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(bluff_types, ["Insight", "Penalty"]);
+    for (field, value) in lines[0].as_object().unwrap() {
+        assert_eq!(plate.get(field), Some(value), "{field}");
+    }
 }
