@@ -5,12 +5,8 @@ use ddo_etl::import_ddobuilder::amounts;
 use ddo_etl::import_ddobuilder::amounts::{settle, AmountField, AmountOwner, Outcome};
 use ddo_etl::import_ddobuilder::OwnerKey;
 use ddo_etl::import_ddobuilder::{OwnerOutcome, OwnerPairs};
-use ddo_etl::map::buff::{AmountFrom, BuffResolver, ResolvedBuff};
-use ddo_etl::map::effect::{normalize_option_targets, EffectResolver, LineTarget};
-use ddo_etl::map::effect_map::{EffectTargetQualifiers, EFFECT_MAP};
-use ddo_etl::xml::{classes, item_buffs, spells};
 use ddo_etl::AmountRefusal;
-use ddo_model::enums::{BonusType, EffectOwner};
+use ddo_model::enums::EffectOwner;
 use rusqlite::Connection;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -468,123 +464,430 @@ fn database_owner(db: &Connection, key: &OwnerKey) -> (EffectOwner, i64) {
     (kind, id.unwrap())
 }
 
-struct GrantCheck<'a> {
-    db: &'a Connection,
-    buffs: BuffResolver,
-    effects: EffectResolver,
-    pairs: &'a OwnerPairs,
+#[derive(Default)]
+struct Node {
+    tag: String,
+    text: String,
+    children: Vec<Node>,
+}
+impl Node {
+    fn read(path: &Path) -> Self {
+        use quick_xml::events::Event;
+        let xml = std::fs::read_to_string(path).unwrap();
+        let mut reader = quick_xml::Reader::from_str(&xml);
+        reader.config_mut().expand_empty_elements = true;
+        let mut stack = vec![Self::default()];
+        loop {
+            match reader.read_event().unwrap() {
+                Event::Start(s) => stack.push(Self { tag: s.name().as_ref().to_owned(), ..Self::default() }),
+                Event::Text(t) => stack.last_mut().unwrap().text.push_str(&t),
+                Event::CData(t) => stack.last_mut().unwrap().text.push_str(&t),
+                Event::End(_) => {
+                    let node = stack.pop().unwrap();
+                    stack.last_mut().unwrap().children.push(node);
+                }
+                Event::Eof => return stack.pop().unwrap().children.pop().unwrap(),
+                _ => {}
+            }
+        }
+    }
+    fn all(&self, tag: &'static str) -> impl Iterator<Item = &Self> {
+        self.children.iter().filter(move |node| node.tag == tag)
+    }
+    fn get(&self, tag: &str) -> &str {
+        self.children.iter().find(|n| n.tag == tag).map_or("", |n| n.text.trim())
+    }
+    fn values(&self) -> impl Iterator<Item = &Self> {
+        self.children.iter().filter(|n| n.tag.strip_prefix("Value").is_some_and(|s| s.parse::<usize>().is_ok()))
+    }
 }
 
-impl GrantCheck<'_> {
-    fn grants(
-        &self,
-        row: &amounts::ListedAmount,
-        position: &XmlOwner,
-        usage: Option<&ddo_etl::xml::items::Buff>,
-    ) -> bool {
-        let Some(OwnerOutcome::Written(key)) = self.pairs.get(position) else { return false };
-        let (kind, id) = database_owner(self.db, key);
-        let numbers = row.amount.split_whitespace().map(|n| n.parse::<f64>().unwrap()).collect::<Vec<_>>();
-        if !numbers
-            .iter()
-            .all(|n| *n == numbers[0] && n.fract() == 0. && *n >= i64::MIN as f64 && *n < -(i64::MIN as f64))
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum Address {
+    Owner(XmlOwner),
+    Definition(PathBuf, String, usize),
+}
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Field {
+    Value(usize, usize, String),
+    Effect(Option<usize>, usize, usize, usize),
+}
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Identity(Address, Field, String, String);
+
+impl Identity {
+    fn from_list(row: &amounts::ListedAmount) -> Self {
+        let address = match &row.owner {
+            AmountOwner::Entity { position, .. } => Address::Owner(position.clone()),
+            AmountOwner::Definition { kind, occurrence, .. } => {
+                Address::Definition(row.path.clone(), kind.clone(), *occurrence)
+            }
+        };
+        let (field, kind) = match &row.field {
+            AmountField::Value { slot, buff_index, value_index, kind, .. } => {
+                (Field::Value(*buff_index, *value_index, slot.clone()), kind)
+            }
+            AmountField::Effect { kind, buff_index, effect_index, type_index, amount_index, .. } => {
+                (Field::Effect(*buff_index, *effect_index, *type_index, *amount_index), kind)
+            }
+        };
+        Self(address, field, kind.clone(), row.amount.clone())
+    }
+}
+
+#[derive(Default)]
+struct Inventory<'a> {
+    rows: BTreeMap<Identity, &'a Node>,
+    uses: BTreeMap<&'a str, Vec<(XmlOwner, &'a Node)>>,
+    definitions: BTreeMap<&'a str, &'a Node>,
+}
+impl<'a> Inventory<'a> {
+    fn scan(files: &'a BTreeMap<PathBuf, Node>) -> Self {
+        let mut result = Self::default();
+        for (path, file) in files {
+            for (i, item) in file.all("Item").enumerate() {
+                let owner = XmlOwner::Item(path.clone(), i);
+                for (j, buff) in item.all("Buff").enumerate() {
+                    let kind = buff.get("Type");
+                    result.uses.entry(kind).or_default().push((owner.clone(), buff));
+                    for (v, value) in buff.values().enumerate() {
+                        result.insert(
+                            Address::Owner(owner.clone()),
+                            Field::Value(j, v, value.tag[5..].to_string()),
+                            kind,
+                            value,
+                            buff,
+                        );
+                    }
+                    result.effects(Address::Owner(owner.clone()), buff, Some(j));
+                }
+                result.effects(Address::Owner(owner), item, None);
+                for (slot, socket) in item.all("ItemAugment").enumerate() {
+                    for (choice, option) in socket.all("Augment").enumerate() {
+                        result.effects(Address::Owner(XmlOwner::Option(path.clone(), i, slot, choice)), option, None);
+                    }
+                }
+            }
+            for (i, set) in file.all("SetBonus").enumerate() {
+                for (j, tier) in set.all("Buff").enumerate() {
+                    result.effects(Address::Owner(XmlOwner::Tier(path.clone(), i, j)), tier, None);
+                }
+            }
+            for (i, aug) in file.all("Augment").enumerate() {
+                result.effects(Address::Owner(XmlOwner::Augment(path.clone(), i)), aug, None);
+            }
+            for (i, feat) in std::iter::once(file)
+                .chain(file.all("Class"))
+                .chain(file.all("Race"))
+                .flat_map(|n| n.all("Feat"))
+                .enumerate()
+            {
+                result.effects(Address::Owner(XmlOwner::Feat(path.clone(), i)), feat, None);
+            }
+        }
+        let (path, defs) = files.iter().find(|(p, _)| p.ends_with("ItemBuffs.xml")).unwrap();
+        let mut seen = BTreeMap::new();
+        for def in defs.all("Buff") {
+            let kind = def.get("Type");
+            let index = seen.entry(kind).or_insert(0);
+            *index += 1;
+            result.definitions.insert(kind, def);
+            if result.uses.contains_key(kind) {
+                result.effects(Address::Definition(path.clone(), kind.into(), *index), def, None);
+            }
+        }
+        result
+    }
+    fn effects(&mut self, address: Address, node: &'a Node, buff: Option<usize>) {
+        for (i, effect) in node.all("Effect").enumerate() {
+            for (t, kind) in effect.all("Type").enumerate() {
+                for (n, amount) in effect.all("Amount").enumerate() {
+                    self.insert(address.clone(), Field::Effect(buff, i, t, n), kind.text.trim(), amount, node);
+                }
+            }
+        }
+    }
+    fn insert(&mut self, address: Address, field: Field, kind: &str, number: &Node, node: &'a Node) {
+        if number.text.split_whitespace().any(|n| n.parse::<f64>().unwrap() != 0.0) {
+            let key = Identity(address, field, kind.to_owned(), number.text.trim().to_string());
+            assert!(self.rows.insert(key, node).is_none());
+        }
+    }
+}
+
+struct Rules(toml::Value);
+fn strings(v: &toml::Value) -> Vec<&str> {
+    v.as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect()
+}
+
+impl Rules {
+    fn alias<'a>(&'a self, table: &str, word: &'a str) -> &'a str {
+        self.0[table].get(word).map_or(word, |v| v.as_str().unwrap())
+    }
+
+    fn by_item(&self, template: &str, item: &str) -> String {
+        self.alias("stat_name_aliases", &template.replace("{item}", self.alias("item_aliases", item))).into()
+    }
+
+    fn stats(&self, kind: &str, node: &Node) -> Option<Vec<String>> {
+        let effects = &self.0["effect"];
+        let mut items = node.all("Item").map(|n| n.text.trim()).collect::<Vec<_>>();
+        if strings(&self.0["damage_as_target"]).contains(&kind) && !node.get("Damage").is_empty() {
+            items.push(node.get("Damage"));
+        }
+        if items.is_empty() {
+            items.push("All");
+        }
+        if kind == "SkillBonusAbility" {
+            return Some(
+                strings(&self.0["skill_ability_groups"]["skills"][items[0]]).into_iter().map(String::from).collect(),
+            );
+        }
+        if kind == "AbilityBonus" && items == ["All"] {
+            return Some(
+                ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]
+                    .map(String::from)
+                    .into(),
+            );
+        }
+        if let Some(rule) = effects["targeted"].get(kind) {
+            let mut stats = Vec::new();
+            for item in items {
+                stats.extend(strings(rule["targets"].get(item)?).into_iter().map(String::from));
+            }
+            return Some(stats);
+        }
+        if let Some(stat) = effects["fixed"].get(kind) {
+            if kind == "CasterLevel" && items != ["All"] {
+                return None;
+            }
+            return Some(vec![stat.as_str()?.into()]);
+        }
+        let mut stats = Vec::new();
+        for item in items {
+            if item == "All" {
+                if kind == "SpellPower" && node.get("Bonus") == "Equipment" {
+                    return None;
+                }
+                stats.push(effects["by_item_default"].get(kind)?.as_str()?.into());
+            } else {
+                let name = self.by_item(effects["by_item"].get(kind)?.as_str()?, item);
+                if ddo_model::stats::Stat::by_name(&name).is_some() {
+                    stats.push(name);
+                } else if !strings(&effects["companion_targets"]["words"]).contains(&item) {
+                    return None;
+                }
+            }
+        }
+        (!stats.is_empty()).then_some(stats)
+    }
+
+    fn family(&self, buff: &Node) -> Option<Vec<String>> {
+        let kind = buff.get("Type");
+        let family = &self.0["family"];
+        if kind == "SkillBonusAbility" {
+            return self.stats(kind, buff);
+        }
+        if let Some(name) = family["groups"].get(kind) {
+            return Some(strings(&self.0["groups"][name.as_str()?]).into_iter().map(String::from).collect());
+        }
+        if let Some(template) = family["by_item"].get(kind) {
+            let stat = self.by_item(template.as_str()?, buff.get("Item"));
+            if ddo_model::stats::Stat::by_name(&stat).is_some() {
+                return Some(vec![stat]);
+            }
+        }
+        family["fixed"].get(kind).map(|v| vec![v.as_str().unwrap().into()])
+    }
+
+    fn bonus<'a>(&'a self, buff: &'a Node, definition: &'a Node, effect: Option<&'a Node>) -> &'a str {
+        let item = self.alias("bonus_type_aliases", buff.get("BonusType"));
+        if !item.is_empty()
+            && (definition.get("DisplayText").contains("%b1")
+                || strings(&self.0["family"]["owner_type_precedence"]).contains(&buff.get("Type")))
         {
+            return item;
+        }
+        for node in effect.into_iter().chain(definition.all("Effect").take(1)) {
+            let fixed = self.alias("bonus_type_aliases", node.get("Bonus"));
+            if !fixed.is_empty() {
+                return fixed;
+            }
+        }
+        if !definition.tag.is_empty()
+            && definition.all("Effect").next().is_none()
+            && self.0["family"]["fixed"].get(buff.get("Type")).is_some()
+        {
+            "Equipment"
+        } else {
+            item
+        }
+    }
+}
+
+fn slot(definition: &Node, index: usize) -> Option<usize> {
+    let text = definition.get("DisplayText");
+    match (text.contains("%v1"), text.contains("%v2"), index) {
+        (true, _, 0) | (true, false, _) => Some(1),
+        (_, true, _) => Some(2),
+        _ => None,
+    }
+}
+
+const NAMED_LINES: &[(&str, &str, bool)] = &[
+    ("augment potency-probe SpellPower/All 1 111 Equipment", "Potency", true),
+    ("feat adamantine-body CasterLevel/Positive 1 1 Equipment", "Caster Level (Positive)", true),
+    ("feat alertness CasterLevel/Positive 1 1 Equipment", "Caster Level (Positive)", true),
+    ("feat follower-of-aureon Weapon_Attack/Quarterstaff 1 1 Feat", "", false),
+    ("feat follower-of-the-sovereign-host Weapon_Attack/Longsword 1 1 Feat", "", false),
+    ("feat power-attack WeaponAttackBonusCriticalClass/Melee 1 -5 Feat", "", false),
+    ("feat power-attack WeaponDamageBonusCriticalClass/One Handed 1 5 Feat", "", false),
+    ("feat power-attack WeaponDamageBonusCriticalClass/Two Handed 1 10 Feat", "", false),
+    ("item a-memento-of-mori PowerOfTheSacredGround/ 1 148 Equipment", "Power Of The Sacred Ground", false),
+    ("item alarics-grim-gauntlets PowerOfTheDarkRestoration/ 1 155 Equipment", "Power Of The Dark Restoration", false),
+    ("item buckler-of-the-golden-age Shield Bashing/ 1 11 Enhancement", "Shield Bashing", false),
+    ("item epic-ethereal-bracers Riposte/IX 1 5 Insight", "Riposte IX", true),
+    ("item epic-ethereal-bracers Riposte/IX 2 4 Insight", "Riposte IX", true),
+    ("item fabricators-gauntlets MeleeAlacrity/ 1 10 Enhancement", "Melee Alacrity", true),
+    ("item ship-kickers Riposte/ 2 2 Insight", "Riposte", false),
+    ("item vibrant-purple-ioun-stone ThirdDegreeBurns/ 1 3 -", "3rd Degree Burns", false),
+];
+
+struct Sql<'a> {
+    db: &'a Connection,
+    pairs: &'a OwnerPairs,
+    rules: &'a Rules,
+    manual: BTreeSet<String>,
+}
+
+impl Sql<'_> {
+    fn grants(
+        &mut self,
+        key: &Identity,
+        node: &Node,
+        position: &XmlOwner,
+        buff: Option<&Node>,
+        definition: Option<&Node>,
+    ) -> bool {
+        let Some(OwnerOutcome::Written(owner)) = self.pairs.get(position) else {
+            return false;
+        };
+        let (kind, id) = database_owner(self.db, owner);
+        let Identity(_, field, source, text) = key;
+        let numbers = text.split_whitespace().map(|s| s.parse::<f64>().unwrap()).collect::<Vec<_>>();
+        if numbers.iter().any(|n| *n != numbers[0] || n.fract() != 0.0 || n.abs() > 9007199254740992.0) {
             return false;
         }
-        let value = numbers[0] as i64;
-        let stat = |name: &str, bonus: Option<BonusType>, amount: i64| {
-            self.db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM owner_bonuses b JOIN effects e ON b.stat_id=e.id LEFT JOIN bonus_types t ON t.id=b.bonus_type_id WHERE b.owner_kind=?1 AND b.owner_id=?2 AND e.name=?3 AND b.amount=?4 AND (?5 IS NULL OR t.name=?5))",
-            rusqlite::params![kind.as_str(),id,name,amount,bonus.map(BonusType::name)],|r|r.get::<_,bool>(0)).unwrap()
+        let number = numbers[0] as i64;
+        let stats = |names: Vec<String>, value: i64, bonus: &str| {
+            assert!(!names.is_empty());
+            names.iter().all(|name|self.db.query_row("SELECT EXISTS(SELECT 1 FROM owner_bonuses b JOIN effects s ON s.id=b.stat_id LEFT JOIN bonus_types t ON t.id=b.bonus_type_id WHERE b.owner_kind=?1 AND b.owner_id=?2 AND s.name=?3 AND b.amount=?4 AND (?5='' OR t.name=?5))",
+                rusqlite::params![kind.as_str(),id,name,value,bonus],|r|r.get::<_,bool>(0)).unwrap())
         };
-        let named = |name: &str, slot: usize, bonus: Option<BonusType>, amount: i64| {
-            let (links, column) = kind.table();
+        let mut amount = number;
+        let mut index = 1;
+        let mut bonus;
+        let empty = Node::default();
+        let targets;
+        match field {
+            Field::Effect(_, i, _, _) => {
+                let effect = node.all("Effect").nth(*i).unwrap();
+                targets = effect.all("Item").map(|i| i.text.as_str()).collect::<Vec<_>>().join(",");
+                bonus = self.rules.alias("bonus_type_aliases", effect.get("Bonus"));
+                if let Some(item) = buff {
+                    bonus = self.rules.bonus(item, node, Some(effect));
+                    if let Some(n) = slot(node, *i) {
+                        index = n;
+                        amount = item.get(&format!("Value{n}")).parse().unwrap_or(number);
+                    }
+                }
+                if let Some(names) = self.rules.stats(source, effect) {
+                    return stats(names, amount, bonus);
+                }
+            }
+            Field::Value(_, _, v) => {
+                index = v.parse().unwrap();
+                targets = node.get("Item").to_owned();
+                if strings(&self.rules.0["family"]["enhancement"]).contains(&source.as_str()) {
+                    return index == 1
+                        && self
+                            .db
+                            .query_row("SELECT enhancement_bonus IS ?2 FROM items WHERE id=?1", [id, number], |r| {
+                                r.get(0)
+                            })
+                            .unwrap();
+                }
+                let def = definition.unwrap_or(&empty);
+                bonus = self.rules.bonus(node, def, None);
+                let named = self.rules.0["family"]["item_named_effects"].get(source).is_some() && !targets.is_empty();
+                if !named {
+                    if let Some(names) = self.rules.family(node) {
+                        if index == 1 {
+                            return stats(names, number, bonus);
+                        }
+                    } else {
+                        let mut required = Vec::new();
+                        for (i, effect) in def.all("Effect").enumerate() {
+                            let selected = slot(def, i).or_else(|| (effect.get("Amount") == "0").then_some(1));
+                            if selected != Some(index) {
+                                continue;
+                            }
+                            for t in effect.all("Type") {
+                                if let Some(names) = self.rules.stats(t.text.trim(), effect) {
+                                    required.push(stats(names, number, self.rules.bonus(node, def, Some(effect))));
+                                }
+                            }
+                        }
+                        if !required.is_empty() {
+                            return required.into_iter().all(|r| r);
+                        }
+                    }
+                }
+            }
+        }
+        let slug = match owner {
+            OwnerKey::Feat(s) | OwnerKey::Item(s) | OwnerKey::Augment(s) => s,
+            _ => panic!("undecided {key:?}"),
+        };
+        let label = format!(
+            "{} {slug} {source}/{targets} {index} {amount} {}",
+            kind.as_str(),
+            if bonus.is_empty() { "-" } else { bonus }
+        );
+        let &(_, name, expected) =
+            NAMED_LINES.iter().find(|(row, _, _)| *row == label).unwrap_or_else(|| panic!("undecided {label}"));
+        let (links, col) = kind.table();
+        let shown = if name.is_empty() {
+            self.db
+                .query_row(&format!("SELECT EXISTS(SELECT 1 FROM {links} WHERE {col}=?1)"), [id], |r| {
+                    r.get::<_, bool>(0)
+                })
+                .unwrap()
+        } else {
             self.db.query_row(&format!("SELECT EXISTS(SELECT 1 FROM {links} l JOIN effects e ON e.id=l.effect_id LEFT JOIN bonus_types bt ON bt.id=l.bonus_type_id
-            WHERE l.{column}=?1 AND e.name=?2 AND
-            (?3 IS NULL OR bt.name=?3 OR (bt.name IS NULL AND (
+            WHERE l.{col}=?1 AND e.name=?2 AND
+            (?3='' OR bt.name=?3 OR (bt.name IS NULL AND (
               NOT EXISTS(SELECT 1 FROM effect_bonuses b WHERE b.effect_id=e.id AND b.bonus_type_id IS NOT NULL)
               OR EXISTS(SELECT 1 FROM effect_bonuses b JOIN bonus_types t ON t.id=b.bonus_type_id WHERE b.effect_id=e.id AND t.name=?3
                  AND (b.constant=?5 OR b.amount_from=?4)))))
             AND (CASE ?4 WHEN 1 THEN coalesce(l.value,e.default_value) WHEN 2 THEN coalesce(l.value2,e.default_value2) END=?5
             OR EXISTS(SELECT 1 FROM effect_bonuses eb WHERE eb.effect_id=e.id AND eb.amount_from=0 AND eb.constant=?5)))"),
-            rusqlite::params![id,name,bonus.map(BonusType::name),slot as i64,amount],|r|r.get::<_,bool>(0)).unwrap()
+            rusqlite::params![id,name,bonus,index as i64,amount],|r|r.get::<_,bool>(0)).unwrap()
         };
-        match &row.field {
-            AmountField::Value { buff, slot, .. } => {
-                let Ok(bonus) = self.buffs.link_bonus_type(buff) else { return false };
-                let index = slot.parse().unwrap();
-                match self.buffs.resolved(buff).unwrap() {
-                    ResolvedBuff::EnhancementBonus(_) => {
-                        index == 1
-                            && self
-                                .db
-                                .query_row(
-                                    "SELECT EXISTS(SELECT 1 FROM items WHERE id=?1 AND enhancement_bonus=?2)",
-                                    [id, value],
-                                    |r| r.get::<_, bool>(0),
-                                )
-                                .unwrap()
-                    }
-                    ResolvedBuff::NamedEffect { name } => named(&name, index, bonus, value),
-                    ResolvedBuff::Effect { .. } => named(&self.buffs.family_name(buff, None), index, bonus, value),
-                    ResolvedBuff::Bonuses { stats, .. } => {
-                        let targets = stats
-                            .iter()
-                            .filter(|s| {
-                                matches!(
-                                    (s.amount_from, index),
-                                    (AmountFrom::ItemValue1, 1) | (AmountFrom::ItemValue2, 2)
-                                )
-                            })
-                            .collect::<Vec<_>>();
-                        if targets.is_empty() {
-                            named(&self.buffs.family_name(buff, None), index, bonus, value)
-                        } else {
-                            targets.iter().all(|s| stat(s.stat.name, s.bonus_type, value))
-                        }
-                    }
-                }
-            }
-            AmountField::Effect { kind, effect, value_slot, .. } => {
-                let mut effect = effect.as_ref().clone();
-                if let AmountOwner::Entity { position: XmlOwner::Option(..), name, .. } = &row.owner {
-                    normalize_option_targets(name, std::slice::from_mut(&mut effect));
-                }
-                let Ok(typed) = self.effects.parse_bonus_type(effect.bonus.as_deref().unwrap_or("")) else {
-                    return false;
-                };
-                let bonus = usage.map_or(typed, |buff| self.buffs.link_bonus_type(buff).unwrap());
-                let amount = usage.and_then(|buff| value_slot.and_then(|slot| buff.value(slot))).unwrap_or(value);
-                let slot = value_slot.unwrap_or(1);
-                match self.effects.line_target(&effect, kind) {
-                    Some(LineTarget::Stats(targets)) => {
-                        !targets.is_empty()
-                            && targets.iter().all(|s| {
-                                let resolved = usage.and_then(|buff| match self.buffs.resolved(buff).unwrap() {
-                                    ResolvedBuff::Bonuses { stats, .. } => {
-                                        stats.into_iter().find(|target| target.stat.name == s.name)
-                                    }
-                                    _ => None,
-                                });
-                                stat(s.name, resolved.map_or(typed, |member| member.bonus_type), amount)
-                            })
-                    }
-                    Some(LineTarget::Potency) => named("Potency", slot, bonus, amount),
-                    Some(LineTarget::Named { name, .. }) => named(&name, slot, bonus, amount),
-                    None => {
-                        effect.types.len() == 1
-                            && usage.is_some_and(|buff| named(&self.buffs.family_name(buff, None), slot, bonus, amount))
-                    }
-                }
-            }
-        }
+        assert_eq!(shown, expected, "{label}");
+        assert!(self.manual.insert(label));
+        shown
     }
 }
 
 #[test]
 fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
+    let rules = Rules(toml::from_str(include_str!("../data/effect_map.toml")).unwrap());
+    let mut manual = BTreeSet::new();
+    let mut errors = Vec::new();
     for source in xml_worlds() {
         let root = source.path();
+        add_definition_probes(root);
         add_typed_buffs(root);
         std::fs::create_dir_all(root.join("Augments")).unwrap();
         std::fs::write(root.join("Augments/Changed.Augments.xml"),
@@ -601,54 +904,66 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
         let corrections = fixture::corrections_from(&[("changed.toml", &change)]).unwrap();
         let rows = amounts::listed(root).unwrap();
         let (db, pairs) = build(root, &corrections);
-        let classes = std::fs::read_dir(root.join("Classes"))
+
+        let files = walkdir::WalkDir::new(root)
             .into_iter()
-            .flatten()
-            .map(|p| classes::parse(&p.unwrap().path()).unwrap().name);
-        let spells =
-            if root.join("Spells.xml").exists() { spells::parse(&root.join("Spells.xml")).unwrap() } else { vec![] };
-        let qualifiers = EffectTargetQualifiers::from_vocabularies(classes, &spells);
-        let check = GrantCheck {
-            db: &db,
-            pairs: &pairs,
-            buffs: BuffResolver::from_definitions(&item_buffs::parse(&root.join("ItemBuffs.xml")).unwrap())
-                .with_qualifiers(qualifiers.clone()),
-            effects: EffectResolver::new().with_qualifiers(qualifiers),
-        };
+            .map(Result::unwrap)
+            .filter_map(|f| {
+                let path = f.into_path();
+                matches!(path.extension()?.to_str()?, "xml" | "item").then(|| {
+                    let file = Node::read(&path);
+                    (path, file)
+                })
+            })
+            .collect::<BTreeMap<_, _>>();
+        let mut raw = Inventory::scan(&files);
+        let mut sql = Sql { db: &db, pairs: &pairs, rules: &rules, manual: BTreeSet::new() };
         let outcomes = settle(root, &rows, &pairs, &db).unwrap();
         assert_eq!(outcomes.len(), rows.len());
         assert_eq!(db.query_row("SELECT count(*) FROM corrections", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
-        assert!(outcomes.contains(&Outcome::Corrected));
         for (row, outcome) in rows.iter().zip(outcomes) {
-            let shown = match &row.owner {
-                AmountOwner::Entity { position, .. } => check.grants(row, position, None),
-                AmountOwner::Definition { uses, .. } => {
-                    let grants = uses
+            let key = Identity::from_list(row);
+            let node = raw.rows.remove(&key).unwrap_or_else(|| panic!("not in XML {key:?}"));
+            if matches!(key.1, Field::Effect(..)) {
+                if let Some(reason) = rules.0["effect"]["engine_only"].get(&key.2) {
+                    let Outcome::Listed(listed) = outcome else { panic!("not listed {key:?}") };
+                    assert_eq!(listed.kind, key.2);
+                    assert_eq!(reason.as_str(), Some(listed.reason));
+                    continue;
+                }
+            }
+            let shown = match &key.0 {
+                Address::Owner(position) => {
+                    sql.grants(&key, node, position, None, raw.definitions.get(key.2.as_str()).copied())
+                }
+                Address::Definition(_, kind, _) => {
+                    let checks = raw.uses[kind.as_str()]
                         .iter()
-                        .filter(|u|matches!(pairs.get(&u.position),Some(OwnerOutcome::Written(OwnerKey::Item(slug))) if db.query_row("SELECT EXISTS(SELECT 1 FROM items WHERE slug=?1)",[slug],|r|r.get::<_,bool>(0)).unwrap()))
-                        .map(|u| check.grants(row, &u.position, Some(&u.buff)))
+                        .filter(|(position, _)| matches!(pairs.get(position), Some(OwnerOutcome::Written(_))))
+                        .map(|(position, buff)| sql.grants(&key, node, position, Some(buff), Some(node)))
                         .collect::<Vec<_>>();
-                    !grants.is_empty() && grants.iter().all(|g| *g)
+                    !checks.is_empty() && checks.into_iter().all(|r| r)
                 }
             };
-            let corrected = match (&row.owner, &row.field) {
-                (AmountOwner::Entity { position: XmlOwner::Augment(..), name, .. }, AmountField::Effect { kind, effect, .. })
-                    if kind == "PRR" && effect.bonus.as_deref() == Some("Equipment") => db.query_row(
-                    "SELECT EXISTS(SELECT 1 FROM corrections WHERE kind='augment_bonus' AND name=?1 AND qualifier='Physical Resistance Rating / Equipment' AND field='value' AND from_value=?2)",
-                    [name, &row.amount], |r| r.get::<_,bool>(0)).unwrap(),
-                _ => false,
-            };
-            match outcome {
-                Outcome::Shown => assert!(shown, "no SQL grant for {row:?}"),
-                Outcome::Unmapped(_) => assert!(!shown && !corrected, "SQL grants a named row {row:?}"),
-                Outcome::Corrected => assert!(corrected, "no SQL correction for {row:?}"),
-                Outcome::Listed(reason) => assert_eq!(EFFECT_MAP.effect.engine_only[reason.kind], reason.reason),
+            let corrected=matches!(key.0,Address::Owner(XmlOwner::Augment(..))) && key.2=="PRR" && db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM corrections WHERE kind='augment_bonus' AND name=?1 AND qualifier='Physical Resistance Rating / Equipment' AND field='value' AND from_value=?2 AND to_value='7')",
+                [node.get("Name"),&key.3],|r|r.get::<_,bool>(0)).unwrap();
+            if !matches!(
+                (shown, corrected, outcome),
+                (true, false, Outcome::Shown)
+                    | (false, true, Outcome::Corrected)
+                    | (false, false, Outcome::Unmapped(_))
+            ) {
+                errors.push(format!("SQL shown={shown} corrected={corrected} vs {outcome:?} {key:?}"));
             }
         }
+        manual.extend(sql.manual);
+        assert!(raw.rows.is_empty(), "{:?}", raw.rows.keys().next());
     }
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+    assert_eq!(manual, NAMED_LINES.iter().map(|(key, _, _)| key.to_string()).collect());
     check_authored_corrections();
 }
-
 fn insert_before(path: impl AsRef<Path>, marker: &str, xml: &str) {
     let contents = std::fs::read_to_string(&path).unwrap();
     assert!(contents.contains(marker));
