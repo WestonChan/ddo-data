@@ -576,7 +576,9 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
             }
         }
     }
+    check_authored_corrections();
 }
+
 fn insert_before(path: impl AsRef<Path>, marker: &str, xml: &str) {
     let contents = std::fs::read_to_string(&path).unwrap();
     assert!(contents.contains(marker));
@@ -665,6 +667,111 @@ fn a_definition_is_judged_on_its_remaining_items() {
         let (db, _) = build(root, &Corrections::default());
         assert_eq!(settle(root, &rows, &pairs, &db).unwrap()[i], expected);
     }
+}
+
+fn check_authored_corrections() {
+    let source = tempfile::tempdir().unwrap();
+    let root = source.path();
+    for file in ["Quests.xml", "Patrons.xml", "ItemClickies.xml"] {
+        std::fs::copy(Path::new("tests/fixtures/DataFiles").join(file), root.join(file)).unwrap();
+    }
+    std::fs::create_dir(root.join("Items")).unwrap();
+    std::fs::write(root.join("SetBonuses.xml"), "<SetBonuses></SetBonuses>").unwrap();
+    std::fs::write(root.join("ItemBuffs.xml"), "<Buffs></Buffs>").unwrap();
+    insert_before(root.join("SetBonuses.xml"),"</SetBonuses>",
+        "<SetBonus><Type>Mountainskin</Type><Buff><EquippedCount>2</EquippedCount>
+        <Effect><Type>SpellLore</Type><Bonus>Exceptional</Bonus><AType>Simple</AType><Amount>15</Amount><Item>Acid</Item></Effect>
+        <Effect><Type>SpellLore</Type><Bonus>Quality</Bonus><AType>Simple</AType><Amount>15</Amount><Item>Acid</Item></Effect>
+        </Buff></SetBonus>
+        <SetBonus><Type>Shaman's Fury</Type><Buff><EquippedCount>2</EquippedCount>
+        <Effect><Type>SpellPower</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>55</Amount><Item>Acid</Item><Item>Cold</Item><Item>Electric</Item><Item>Fire</Item></Effect>
+        </Buff></SetBonus>");
+    insert_before(root.join("ItemBuffs.xml"),"</Buffs>",
+        "<Buff><Type>Purifying Flame Lore</Type><DisplayText>%b1 Purifying Flame Lore %v1: Critical hits</DisplayText>
+        <Effect><Type>SpellLore</Type><Bonus>Not Set</Bonus><AType>Simple</AType><Amount>0</Amount>
+        <Item>Fire</Item><Item>Light/Alignment</Item><Item>Chaos</Item><Item>Evil</Item><Item>Good</Item><Item>Lawful</Item></Effect></Buff>");
+    let mut xml = String::from("<Items>");
+    for (name, value) in
+        [("Legendary Luminous Truth", 21), ("Staff of the Summer Solstice", 22), ("Page Regalia: Divinity's Hand", 23)]
+    {
+        xml.push_str(&format!("<Item><Name>{name}</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Lore</Description>
+        <Buff><Type>Purifying Flame Lore</Type><BonusType>Equipment</BonusType><Value1>{value}</Value1></Buff></Item>"));
+    }
+    xml.push_str("</Items>");
+    std::fs::write(root.join("Items/Lore.item"), xml).unwrap();
+    let rows = amounts::listed(root).unwrap();
+    let (_, pairs) = build(root, &Corrections::default());
+    let db = fixture::authored_database::read_only_authored_database();
+    let outcomes = settle(root, &rows, &pairs, &db).unwrap();
+    assert_eq!(rows.len(), outcomes.len());
+    let mut expected = Vec::new();
+    for row in &rows {
+        let AmountOwner::Entity { position, .. } = &row.owner else { panic!("unexpected owner {row:?}") };
+        match (pairs.get(position), &row.field) {
+            (Some(OwnerOutcome::Written(OwnerKey::Tier(slug, count))), AmountField::Effect { effect, .. }) => {
+                let target = match slug.as_str() {
+                    "mountainskin" => "Acid Spell Lore",
+                    "shamans-fury" => "Elemental Resonance",
+                    _ => panic!("unexpected set {slug}"),
+                };
+                let translated = db
+                    .query_row(
+                        "SELECT EXISTS(SELECT 1 FROM set_bonuses s JOIN corrections t ON t.name=s.name
+             JOIN corrections v ON v.name=s.name AND v.kind=t.kind
+             WHERE s.slug=?1 AND t.kind='set_tier_bonus' AND t.field='bonus_type' AND v.field='value'
+             AND t.qualifier='equipped_count '||?2||', '||?3||' / '||?4
+             AND json_extract(t.from_value,'$')=?4 AND t.to_value!=t.from_value
+             AND v.qualifier='equipped_count '||?2||', '||?3||' / '||json_extract(t.to_value,'$')
+             AND v.from_value=?5 AND v.from_value!=v.to_value)",
+                        rusqlite::params![slug, count, target, effect.bonus, row.amount],
+                        |r| r.get::<_, bool>(0),
+                    )
+                    .unwrap();
+                assert_eq!(translated, effect.bonus.as_deref() != Some("Quality"));
+                expected.push(if translated {
+                    Outcome::Corrected
+                } else {
+                    Outcome::Unmapped(AmountRefusal::OtherNumber)
+                });
+            }
+            (Some(OwnerOutcome::Written(OwnerKey::Item(slug))), AmountField::Value { kind, .. }) => {
+                let mut query = db.prepare(
+            "WITH line AS (SELECT i.id,e.name,e.id AS effect_id,l.value,t.id AS bonus FROM item_effects l
+             JOIN items i ON i.id=l.item_id JOIN effects e ON e.id=l.effect_id JOIN bonus_types t ON t.id=l.bonus_type_id
+             WHERE i.slug=?1 AND e.name=?2 AND l.value=?3 AND t.name='Equipment')
+             SELECT s.name,0 FROM line JOIN owner_bonuses b ON b.owner_kind='item' AND b.owner_id=line.id
+             JOIN effects s ON s.id=b.stat_id WHERE b.amount=line.value AND b.bonus_type_id=line.bonus AND b.via_effect_id=line.effect_id
+             UNION ALL SELECT json_extract(c.from_value,'$.target'),1 FROM line JOIN corrections c ON c.name=line.name
+             WHERE c.kind='effect' AND c.field='remove' AND json_extract(c.from_value,'$.amount_from')=1 ORDER BY 1").unwrap();
+                let stats = query
+                    .query_map(rusqlite::params![slug, kind, row.amount.parse::<i64>().unwrap()], |r| {
+                        Ok((r.get::<_, String>(0)?, r.get::<_, bool>(1)?))
+                    })
+                    .unwrap()
+                    .collect::<Result<Vec<_>, _>>()
+                    .unwrap();
+                assert_eq!(
+                    stats,
+                    [("Chaos", true), ("Evil", true), ("Fire", false), ("Good", true), ("Law", true), ("Light", false)]
+                        .map(|(name, removed)| (format!("{name} Spell Lore"), removed))
+                );
+                expected.push(Outcome::Corrected);
+            }
+            _ => panic!("unexpected amount {row:?}"),
+        }
+    }
+    assert_eq!(
+        expected,
+        [
+            Outcome::Corrected,
+            Outcome::Unmapped(AmountRefusal::OtherNumber),
+            Outcome::Corrected,
+            Outcome::Corrected,
+            Outcome::Corrected,
+            Outcome::Corrected
+        ]
+    );
+    assert_eq!(outcomes, expected);
 }
 
 #[test]

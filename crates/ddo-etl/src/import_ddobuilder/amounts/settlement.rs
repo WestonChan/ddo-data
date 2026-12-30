@@ -378,6 +378,12 @@ struct Demand<'a> {
     bonus: Option<BonusType>,
 }
 
+impl Link {
+    fn value(&self, slot: usize) -> Option<i64> {
+        slot.checked_sub(1).and_then(|index| self.values.get(index)).copied().flatten()
+    }
+}
+
 impl Demand<'_> {
     fn bonus_matches(&self, bonus: Option<&str>) -> bool {
         self.bonus.is_none_or(|expected| Some(expected.name()) == bonus)
@@ -387,7 +393,7 @@ impl Demand<'_> {
 impl Witness {
     fn named_result(&self, link: &Link, want: &Demand<'_>) -> Outcome {
         use AmountRefusal::*;
-        let value = want.slot.checked_sub(1).and_then(|index| link.values.get(index)).copied().flatten();
+        let value = link.value(want.slot);
         let rules = self.groups.effect_named(&link.effect).map_or(&[][..], |effect| effect.bonuses.as_slice());
         let matches = |rule: &crate::groupings::GroupingBonus| {
             rule.constant == Some(want.amount)
@@ -487,21 +493,32 @@ impl Witness {
             Ok(name == stat
                 || self.groups.effect_named(name).is_some() && self.groups.expanded_stat_names(name)?.contains(stat))
         };
+        let mut translated = BTreeSet::new();
         for c in &owner.corrections {
-            if c.kind.corrects_a_bonus() && applies(c)? {
-                if matches!(c.field.as_str(), "value" | "remove")
-                    && c.from == upstream
-                    && want.bonus_matches(c.bonus_type.as_deref())
-                    && c.bonus_value.is_none_or(|v| v == want.amount)
-                {
+            if c.kind.corrects_a_bonus()
+                && c.field == "bonus_type"
+                && c.bonus_value.is_none_or(|v| v == want.amount)
+                && want.bonus.is_some_and(|b| c.from.as_text() == Some(b.name()))
+                && applies(c)?
+            {
+                if corrected_type_shows(c, None) {
                     return Ok(true);
                 }
-                if c.field == "bonus_type"
-                    && corrected_type_shows(c, None)
-                    && c.bonus_value.is_none_or(|v| v == want.amount)
-                {
-                    return Ok(true);
+                if let Some(name) = c.to.as_text() {
+                    translated.insert(name);
                 }
+            }
+        }
+        for c in &owner.corrections {
+            if c.kind.corrects_a_bonus()
+                && matches!(c.field.as_str(), "value" | "remove")
+                && c.from == upstream
+                && c.bonus_value.is_none_or(|v| v == want.amount)
+                && (want.bonus_matches(c.bonus_type.as_deref())
+                    || (c.field == "value" && c.bonus_type.as_deref().is_some_and(|name| translated.contains(name))))
+                && applies(c)?
+            {
+                return Ok(true);
             }
             if c.kind != CorrectionKind::ItemEffect {
                 continue;
@@ -558,7 +575,9 @@ impl Witness {
                         if applies(c)?
                             && (c.from == upstream
                                 || matches!(
-                                    &c.from, CorrectionValue::EffectBonus(b) if b.constant == Some(want.amount)
+                                    &c.from, CorrectionValue::EffectBonus(b) if (b.constant == Some(want.amount)
+                                        || (named && b.amount_from > 0 && usize::try_from(b.amount_from).ok() == Some(want.slot)
+                                            && link.value(want.slot) == Some(want.amount)))
                                         && want.bonus_matches(b.bonus_type.as_deref().or(link.bonus.as_deref()))
                                 )) =>
                     {
