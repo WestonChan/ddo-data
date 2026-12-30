@@ -50,15 +50,8 @@ fn parses_guild_buffs() {
     assert_eq!(flame.guild_level, Some(10));
     let resistance = &flame.effects[0];
     assert_eq!(resistance.amount_type.as_deref(), Some("TotalLevel"));
-    assert_eq!(resistance.amounts.last_numbers().len(), 40, "one value per character level");
-    assert_eq!(
-        (
-            resistance.amounts.last_numbers()[0],
-            resistance.amounts.last_numbers()[10],
-            resistance.amounts.last_numbers()[39]
-        ),
-        (5.0, 10.0, 15.0)
-    );
+    assert_eq!(resistance.amounts.len(), 40, "one value per character level");
+    assert_eq!((resistance.amounts[0], resistance.amounts[10], resistance.amounts[39]), (5.0, 10.0, 15.0));
     assert_eq!(parsed_buffs[2].effects.len(), 3);
     assert!(parsed_buffs[2].description.as_deref().unwrap().contains("Slicing blow"));
 }

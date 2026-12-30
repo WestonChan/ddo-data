@@ -557,7 +557,7 @@ fn attack_speed_effect_types_resolve_all_and_class_targets() {
     assert_eq!(resolver.qualified_targeted_name(&short_list), Some("Ranged Attack Speed (Dart, Longbow)".into()));
     let stacks = Effect {
         amount_type: Some("Stacks".into()),
-        amounts: vec![7.5, 10.0, 12.5, 15.0].into(),
+        amounts: vec![7.5, 10.0, 12.5, 15.0],
         targets: vec!["Melee".into(), "Thrown".into()],
         ..simple_effect("WeaponAlacrityClass")
     };
@@ -1067,7 +1067,7 @@ fn simple_effect(effect_type: &str) -> Effect {
         types: vec![effect_type.to_string()],
         bonus: Some("Enhancement".to_string()),
         amount_type: Some("Simple".to_string()),
-        amounts: vec![3.0].into(),
+        amounts: vec![3.0],
         ..Effect::default()
     }
 }
@@ -1179,11 +1179,8 @@ fn character_wide_effect_types_resolve_to_their_stats() {
     );
     assert!(map.unmapped_type_counts().is_empty(), "{:?}", map.unmapped_type_counts());
 
-    let vector_amount_effect = Effect {
-        amount_type: Some("TotalLevel".to_string()),
-        amounts: vec![1.0, 2.0].into(),
-        ..simple_effect("FatePoint")
-    };
+    let vector_amount_effect =
+        Effect { amount_type: Some("TotalLevel".to_string()), amounts: vec![1.0, 2.0], ..simple_effect("FatePoint") };
     assert!(
         map.derive_bonuses(&vector_amount_effect).unwrap().is_err(),
         "a vector amount stays modifier-only even when the type is mapped"

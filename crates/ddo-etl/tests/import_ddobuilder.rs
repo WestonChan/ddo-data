@@ -6663,8 +6663,7 @@ fn import_replaces_an_array_he_changed_and_we_did_not() {
     let parsed =
         ddo_etl::xml::trees::parse(&input_file(&world.options.source_dir, "EnhancementTrees/Fighter_Ravager.tree.xml"))
             .unwrap();
-    let expected: Vec<_> =
-        parsed.enhancements[0].effects.iter().map(|effect| effect.amounts.last_numbers().to_vec()).collect();
+    let expected: Vec<_> = parsed.enhancements[0].effects.iter().map(|effect| effect.amounts.clone()).collect();
     import_ddobuilder(&world.options).unwrap();
     let db = world.database();
     let amounts: Vec<String> = db.prepare("SELECT amounts FROM modifiers WHERE source_kind = 'enhancement' AND source_id IN (SELECT id FROM enhancements WHERE internal_name = 'DLRavDraconicPowerAttack') ORDER BY sort_order").unwrap().query_map([], |row| row.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap();

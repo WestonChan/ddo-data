@@ -143,7 +143,7 @@ fn definition_summary(definition: &ItemBuffDefinition) -> String {
 }
 
 fn effect_summary(effect: &Effect) -> String {
-    let amounts = effect.amounts.last_numbers().iter().map(f64::to_string).collect::<Vec<_>>().join(" ");
+    let amounts = effect.amounts.iter().map(f64::to_string).collect::<Vec<_>>().join(" ");
     let targets = effect.targets.join("/");
     [effect.types.join("/"), targets, effect.bonus.clone().unwrap_or_default(), amounts]
         .into_iter()

@@ -85,7 +85,7 @@ fn parses_attack_cooldown_duration_and_follow_on() {
             .unwrap()
             .effects
             .iter()
-            .map(|e| (e.types.join(","), e.amount_type.clone().unwrap_or_default(), e.amounts.last_numbers().to_vec()))
+            .map(|e| (e.types.join(","), e.amount_type.clone().unwrap_or_default(), e.amounts.clone()))
             .collect::<Vec<_>>()
     };
     let surge = tree.enhancements.iter().find(|i| i.internal_name == "KenseiCore4").unwrap();
@@ -315,7 +315,7 @@ fn writes_this_attack_modifiers_for_enhancements_and_selections() {
         trees::parse(&input_file(&data_files_fixture_dir(), "EnhancementTrees/Fighter_Kensei.tree.xml")).unwrap();
     let reed = tree.enhancements.iter().find(|i| i.internal_name == "KenseiReedInTheWind").unwrap();
     let this_attack = reed.attack.as_ref().unwrap().this_attack.as_ref().unwrap();
-    assert_eq!(this_attack.effects[0].amounts.last_numbers(), [20.0, 40.0, 60.0]);
+    assert_eq!(this_attack.effects[0].amounts, [20.0, 40.0, 60.0]);
 
     let this_attack_rows = |source_kind: &str, table: &str, name: &str| -> Vec<(String, String)> {
         db.prepare(&format!(

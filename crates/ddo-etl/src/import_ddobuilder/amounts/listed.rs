@@ -235,7 +235,8 @@ impl AmountList {
     ) {
         let Effect {
             types,
-            amounts,
+            amounts: _,
+            typed,
             bonus: _,
             amount_type: _,
             targets: _,
@@ -254,7 +255,7 @@ impl AmountList {
             requirements: _,
             has_single_requirement: _,
         } = effect;
-        for amount in amounts.texts().filter(|text| nonzero(text)) {
+        for amount in typed.amounts().iter().filter(|text| nonzero(text)) {
             let effect = Arc::new(effect.clone());
             for kind in types {
                 self.rows.push(ListedAmount {

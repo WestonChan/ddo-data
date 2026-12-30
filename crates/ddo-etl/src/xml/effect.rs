@@ -9,12 +9,13 @@ pub fn parse_effect(xml: &str) -> Result<Effect> {
     Ok(quick_xml::de::from_str(xml)?)
 }
 
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Effect {
     pub types: Vec<String>,
     pub bonus: Option<String>,
     pub amount_type: Option<String>,
-    pub amounts: EffectAmounts,
+    pub amounts: Vec<f64>,
+    pub typed: TypedEffect,
     pub targets: Vec<String>,
     pub value: Option<String>,
     pub dice: Option<EffectDice>,
@@ -32,32 +33,59 @@ pub struct Effect {
     pub has_single_requirement: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct EffectAmounts {
-    elements: Vec<String>,
-    last_numbers: Vec<f64>,
+#[derive(Debug, Clone, Default)]
+pub struct TypedEffect {
+    amounts: Vec<String>,
 }
-
-impl EffectAmounts {
-    fn append(&mut self, element: NumberList) -> Result<(), String> {
-        self.last_numbers = element.numbers()?;
-        self.elements.push(element.text);
-        Ok(())
-    }
-
-    pub fn texts(&self) -> impl DoubleEndedIterator<Item = &str> {
-        self.elements.iter().map(String::as_str)
-    }
-
-    pub fn last_numbers(&self) -> &[f64] {
-        &self.last_numbers
+impl TypedEffect {
+    pub fn amounts(&self) -> &[String] {
+        &self.amounts
     }
 }
 
-impl From<Vec<f64>> for EffectAmounts {
-    fn from(numbers: Vec<f64>) -> Self {
-        let text = numbers.iter().map(f64::to_string).collect::<Vec<_>>().join(" ");
-        Self { elements: vec![text], last_numbers: numbers }
+impl PartialEq for Effect {
+    fn eq(&self, other: &Self) -> bool {
+        let Self {
+            types,
+            bonus,
+            amount_type,
+            amounts,
+            targets,
+            value,
+            dice,
+            damage,
+            is_percent,
+            rank,
+            cap,
+            stack_source,
+            display_name,
+            applies_as_item_effect,
+            is_item_specific,
+            is_rare,
+            updates_automatic_effects,
+            requirements,
+            has_single_requirement,
+            typed: _,
+        } = self;
+        types == &other.types
+            && bonus == &other.bonus
+            && amount_type == &other.amount_type
+            && amounts == &other.amounts
+            && targets == &other.targets
+            && value == &other.value
+            && dice == &other.dice
+            && damage == &other.damage
+            && is_percent == &other.is_percent
+            && rank == &other.rank
+            && cap == &other.cap
+            && stack_source == &other.stack_source
+            && display_name == &other.display_name
+            && applies_as_item_effect == &other.applies_as_item_effect
+            && is_item_specific == &other.is_item_specific
+            && is_rare == &other.is_rare
+            && updates_automatic_effects == &other.updates_automatic_effects
+            && requirements == &other.requirements
+            && has_single_requirement == &other.has_single_requirement
     }
 }
 
@@ -127,7 +155,10 @@ impl<'de> Deserialize<'de> for Effect {
                 EffectChild::Type(v) => effect.types.push(trimmed(v)),
                 EffectChild::Bonus(v) => effect.bonus = Some(trimmed(v)),
                 EffectChild::AType(v) => effect.amount_type = Some(trimmed(v)),
-                EffectChild::Amount(v) => effect.amounts.append(v).map_err(D::Error::custom)?,
+                EffectChild::Amount(v) => {
+                    effect.amounts = v.numbers().map_err(D::Error::custom)?;
+                    effect.typed.amounts.push(v.text);
+                }
                 EffectChild::Item(v) => effect.targets.push(trimmed(v)),
                 EffectChild::Value(v) => effect.value = Some(trimmed(v)),
                 EffectChild::Dice(raw_dice) => {
@@ -171,12 +202,15 @@ impl<'de> Deserialize<'de> for Effect {
 impl Effect {
     pub fn simple_integer_amount(&self) -> Result<i64, crate::AmountRefusal> {
         use crate::AmountRefusal;
-        let [_] = self.amounts.last_numbers() else {
+        let [number] = self.amounts.as_slice() else {
             return Err(AmountRefusal::NumberList);
         };
         match self.amount_type.as_deref() {
             None | Some("") => Err(AmountRefusal::MissingType),
-            Some("Simple") => crate::amount::integer(self.amounts.texts().next_back().expect("one number")),
+            Some("Simple") => match self.typed.amounts.last() {
+                Some(text) => crate::amount::integer(text),
+                None => crate::amount::integer(&number.to_string()),
+            },
             Some(_) => Err(AmountRefusal::UnsupportedType),
         }
     }

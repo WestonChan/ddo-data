@@ -20,6 +20,32 @@ fn fixture_dataset_version() -> DatasetVersion {
 }
 
 #[test]
+fn shared_choices_compare_the_last_numeric_amount() {
+    let source = fixture::xml_source();
+    fixture::write_spyglass_options(source.path());
+    let original = std::fs::read_to_string(input_file(source.path(), "Items/SpyglassOptions.item")).unwrap();
+    for (name, spelling) in [("Extra Spyglass", "20.0"), ("Repeated Spyglass", "18</Amount><Amount>20")] {
+        let xml = original
+            .replace("Epic Treasure Hunter's Spyglass (legacy) (level 20)", name)
+            .replace(">20</Amount>", &format!(">{spelling}</Amount>"));
+        assert!(xml.contains(spelling));
+        std::fs::write(source.path().join(format!("Items/{name}.item")), xml).unwrap();
+    }
+    let mut db = Connection::open_in_memory().unwrap();
+    build_database(
+        fixture::groupings(),
+        source.path(),
+        &WikiOverrides::default(),
+        &Corrections::default(),
+        &mut db,
+        &fixture_dataset_version(),
+    )
+    .unwrap();
+    let counts=db.query_row("SELECT count(*),count(DISTINCT slot.option_set_id) FROM item_augment_slots slot JOIN items i ON i.id=slot.item_id WHERE i.name LIKE '%Spyglass%' AND slot.option_set_id IS NOT NULL",[],|r| Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?))).unwrap();
+    assert_eq!(counts, (6, 2));
+}
+
+#[test]
 fn item_rule_alternatives_keep_conditions_when_reordered_or_removed() {
     let db = fixture::database(|_| {});
     let rule_id: i64 =
@@ -847,7 +873,7 @@ fn each_written_owner_has_the_modifiers_at_its_xml_position() {
                 effect.types.clone(),
                 effect.bonus.clone(),
                 effect.amount_type.clone(),
-                effect.amounts.last_numbers().iter().map(f64::to_string).collect::<Vec<_>>(),
+                effect.amounts.iter().map(f64::to_string).collect::<Vec<_>>(),
                 effect.targets.clone(),
                 effect.damage.clone(),
             ));

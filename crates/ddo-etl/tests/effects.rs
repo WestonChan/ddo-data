@@ -24,7 +24,7 @@ fn parses_a_simple_effect() {
     assert_eq!(effect.types, vec!["SpellPower"]);
     assert_eq!(effect.bonus.as_deref(), Some("Equipment"));
     assert_eq!(effect.amount_type.as_deref(), Some("Simple"));
-    assert_eq!(effect.amounts.last_numbers(), vec![152.0]);
+    assert_eq!(effect.amounts, vec![152.0]);
     assert_eq!(effect.targets, vec!["Fire"]);
     assert!(effect.dice.is_none());
     assert!(!effect.applies_as_item_effect);
@@ -289,7 +289,7 @@ fn parses_vectors_multiple_types_dice_and_flags() {
         </Effect>"#,
     );
     assert_eq!(effect.types, vec!["MeleePower", "Doublestrike"]);
-    assert_eq!(effect.amounts.last_numbers(), vec![3.5, 4.0, 4.5, 4.5]);
+    assert_eq!(effect.amounts, vec![3.5, 4.0, 4.5, 4.5]);
     assert_eq!(effect.display_name.as_deref(), Some("Thunderforged Base Damage"));
     let dice = effect.dice.as_ref().unwrap();
     assert_eq!(

@@ -429,7 +429,7 @@ fn parses_feats_with_every_child_shape() {
     let toughness = parsed_feats.iter().find(|f| f.name == "Toughness").unwrap();
     assert_eq!(toughness.maximum_times_acquired, Some(99));
     assert_eq!(toughness.effects[0].amount_type.as_deref(), Some("TotalLevel"));
-    assert_eq!(toughness.effects[0].amounts.last_numbers().len(), 40);
+    assert_eq!(toughness.effects[0].amounts.len(), 40);
 
     let attack = parsed_feats.iter().find(|f| f.name == "Attack").unwrap();
     assert!(attack.attack.is_some());
@@ -717,9 +717,7 @@ fn writes_standalone_stances_with_their_requirements() {
 }
 
 fn attack_bonuses(bonuses: Option<&feats::AttackBonuses>) -> Vec<(String, Vec<f64>)> {
-    bonuses.map_or_else(Vec::new, |b| {
-        b.effects.iter().map(|e| (e.types.join(","), e.amounts.last_numbers().to_vec())).collect()
-    })
+    bonuses.map_or_else(Vec::new, |b| b.effects.iter().map(|e| (e.types.join(","), e.amounts.clone())).collect())
 }
 
 #[test]
