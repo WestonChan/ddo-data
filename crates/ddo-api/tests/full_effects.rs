@@ -182,3 +182,20 @@ target = 'Bluff'
         assert_eq!(plate.get(field), Some(value), "{field}");
     }
 }
+
+#[tokio::test]
+async fn a_fractional_carrier_link_order_returns_an_internal_error() {
+    let scratch = tempfile::tempdir().unwrap();
+    let state = fixture_state(&scratch);
+    let db = Connection::open(state.db_path()).unwrap();
+    let changed = db.execute(
+        "UPDATE item_effects SET sort_order = 9.5 WHERE effect_id = (SELECT id FROM effects WHERE slug = 'command')",
+        [],
+    ).unwrap();
+    assert!(changed > 0);
+    let router = ddo_api::browser_app(AppState::for_browser(db, "test", "2026-12-24T12:00:00Z").unwrap());
+    let request =
+        axum::http::request::Builder::new().uri("/v1/effects?view=full&slug=command").body(Body::empty()).unwrap();
+    let response = router.oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+}

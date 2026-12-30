@@ -16,6 +16,7 @@ use axum::extract::State;
 use axum::Json;
 use ddo_model::enums::EffectOwner;
 use rusqlite::Connection;
+use serde_json::value::{to_raw_value, RawValue};
 use serde_json::{json, Value};
 use std::collections::{BTreeSet, HashMap};
 use utoipa_axum::router::OpenApiRouter;
@@ -145,6 +146,13 @@ declare_list_parameters!(
     EFFECT_NAME_SEARCH.within("the effect's card text, including aliases and granted stats")
 );
 
+#[derive(serde::Serialize)]
+#[serde(untagged)]
+enum EffectsResponse {
+    Summary(Value),
+    Full { effects: Vec<Box<RawValue>>, limit: i64, offset: i64, total: i64 },
+}
+
 #[utoipa::path(
     get,
     path = "/v1/effects",
@@ -158,7 +166,7 @@ declare_list_parameters!(
 async fn effects(
     State(state): State<AppState>,
     ApiQuery(mut query, filters): ApiQuery<EffectFilters>,
-) -> Result<Json<Value>, ApiError> {
+) -> Result<Json<EffectsResponse>, ApiError> {
     state
         .read_db(move |db| {
             let filters = filters.validated(db)?;
@@ -184,12 +192,12 @@ async fn effects(
                 &where_clause,
             )?;
             if full_view {
-                let ids = row_ids(&page.rows);
-                let mut records = full_effect_records(db, &ids, &filters.carrier_pages())?;
-                for (id, effect) in ids.into_iter().zip(&mut page.rows) {
-                    *effect = records.remove(&id).ok_or(ApiError::NotFound)?;
-                }
-                return Ok(Json(page.into_json("effects")));
+                return Ok(Json(EffectsResponse::Full {
+                    effects: full_effect_records(db, &row_ids(&page.rows), &filters.carrier_pages())?,
+                    limit: page.limit,
+                    offset: page.offset,
+                    total: page.total,
+                }));
             }
             let types = json_rows(db, EFFECT_TYPES_SQL, [])?;
             let mut types_by_row: HashMap<(String, i64), Vec<Value>> = HashMap::new();
@@ -213,7 +221,7 @@ async fn effects(
                 row["bonus_types"] = Value::Array(types_by_row.remove(&key).unwrap_or_default());
                 row["aliases"] = Value::Array(aliases_by_effect.remove(&key.1).unwrap_or_default());
             }
-            Ok(Json(page.into_json("effects")))
+            Ok(Json(EffectsResponse::Summary(page.into_json("effects"))))
         })
         .await
 }
@@ -290,7 +298,7 @@ impl BacklinkPages {
 }
 
 impl CarrierSource {
-    fn links_sql(&self, kind: &str) -> String {
+    fn links_sql(&self, kind: &str, limit: i64) -> String {
         let (table, owner_column) = self.owner.table();
         let owner_kind = self.owner.as_str();
         let (match_id, distinct, bonus_join) = match kind {
@@ -307,36 +315,35 @@ impl CarrierSource {
             }
             _ => unreachable!("effect kind"),
         };
-        let (line_columns, effect_join, ties) =
-            if kind == "stat" {
-                ("e.id AS effect_id, e.slug AS effect_slug, e.name AS effect, bt.name AS bonus_type, ob.amount AS value,
-              ob.amount_source, ob.scale".to_string(),
-             "JOIN effects e ON e.id = COALESCE(ob.via_effect_id, ob.stat_id)",
-             ", ob.effect_bonus_order, ob.group_member_order")
-            } else {
-                (
-                    format!(
-                        "COALESCE(bt.name, (SELECT fixed_type.name FROM ({fixed_types}) fixed_type
-                     WHERE fixed_type.effect_id = j.effect_id)) AS bonus_type, j.value, j.value2",
-                        fixed_types = ddo_model::bonus_type_wording::FIXED_EFFECT_BONUS_TYPES_SQL,
-                    ),
-                    "",
-                    "",
-                )
-            };
-        format!(
-            "SELECT {distinct} {match_id} AS match_id, j.{owner_column} AS owner_id, j.sort_order AS link_order,
-                    {columns}, {line_columns}
-               FROM {table} j {joins} {bonus_join} {effect_join}
-              WHERE ?1 <> '[]' AND {match_id} IN (SELECT value FROM json_each(?1))
-              ORDER BY match_id, {order}, j.sort_order{ties}",
-            columns = self.columns,
-            joins = self.joins,
-            order = self.order
-        )
+        let keys = format!("{match_id} AS match_id, j.{owner_column} AS owner_id, j.sort_order AS link_order");
+        let from = format!("FROM {table} j {} {bonus_join}", self.joins);
+        let filter = format!("WHERE ?1 <> '[]' AND {match_id} IN (SELECT value FROM json_each(?1))");
+        if limit == 0 {
+            return format!("SELECT {keys} {from} {filter} ORDER BY match_id, owner_id");
+        }
+        let columns = self.columns;
+        let order = self.order;
+        if kind == "stat" {
+            format!(
+                "SELECT {keys}, {columns}, e.id AS effect_id, e.slug AS effect_slug, e.name AS effect,
+                        bt.name AS bonus_type, ob.amount AS value, ob.amount_source, ob.scale
+                   {from} JOIN effects e ON e.id = COALESCE(ob.via_effect_id, ob.stat_id)
+                   {filter}
+                  ORDER BY match_id, {order}, j.sort_order, ob.effect_bonus_order, ob.group_member_order"
+            )
+        } else {
+            format!(
+                "SELECT {distinct} {keys}, {columns},
+                        COALESCE(bt.name, (SELECT fixed_type.name FROM ({fixed_types}) fixed_type
+                         WHERE fixed_type.effect_id = j.effect_id)) AS bonus_type, j.value, j.value2
+                   {from} {filter}
+                  ORDER BY match_id, {order}, j.sort_order",
+                fixed_types = ddo_model::bonus_type_wording::FIXED_EFFECT_BONUS_TYPES_SQL,
+            )
+        }
     }
 
-    fn attach_pages(&self, db: &Connection, effects: &mut Records) -> Result<(), ApiError> {
+    fn load_pages(&self, db: &Connection, effects: &Records) -> Result<CarrierPages, ApiError> {
         let limit = self.limit.unwrap_or(100).clamp(0, 10_000);
         let offset = self.offset.unwrap_or(0).max(0);
         let mut selected_links = BTreeSet::new();
@@ -344,10 +351,13 @@ impl CarrierSource {
         for kind in EFFECT_KINDS {
             let ids =
                 effects.iter().filter_map(|(&id, effect)| (effect["kind"] == kind).then_some(id)).collect::<Vec<_>>();
+            let mut statement = db.prepare_cached(&self.links_sql(kind, limit))?;
+            let mut rows = statement.query([serde_json::to_string(&ids).unwrap()])?;
             let mut last_owner = None;
-            for link in json_rows(db, &self.links_sql(kind), [serde_json::to_string(&ids).unwrap()])? {
-                let match_id = link["match_id"].as_i64().expect("matched effect");
-                let owner_id = link["owner_id"].as_i64().expect("carrier id");
+            while let Some(row) = rows.next()? {
+                let match_id: i64 = row.get("match_id")?;
+                let owner_id: i64 = row.get("owner_id")?;
+                let link_order: i64 = row.get("link_order")?;
                 let page = pages.entry(match_id).or_default();
                 let is_new_owner = last_owner != Some((match_id, owner_id));
                 if is_new_owner {
@@ -358,24 +368,35 @@ impl CarrierSource {
                     continue;
                 }
                 if is_new_owner {
-                    page.owners.push(Carrier { id: owner_id, links: Vec::new() });
+                    page.owners.push(Carrier::from_row(self.owner, owner_id, row)?);
                 }
-                selected_links.insert((owner_id, link["link_order"].as_i64().expect("link order")));
-                page.owners.last_mut().expect("current carrier").links.push(link);
+                selected_links.insert((owner_id, link_order));
+                let carrier = page.owners.last_mut().expect("current carrier");
+                carrier.links.push((link_order, carrier_line(row, kind)?));
             }
         }
         let lines_by_link = carrier_lines(db, self.owner, selected_links)?;
-        for (&id, effect) in effects {
-            let page = pages.remove(&id).unwrap_or_default();
-            let kind = effect["kind"].as_str().expect("effect kind");
-            let rows = page
-                .owners
-                .into_iter()
-                .map(|owner| owner.into_row(id, kind, &lines_by_link))
-                .collect::<Result<_, _>>()?;
-            effect[self.collection] = ListPage { total: page.total, limit, offset, rows }.into_json(self.collection);
-        }
-        Ok(())
+        Ok(CarrierPages { collection: self.collection, limit, offset, pages, lines_by_link })
+    }
+}
+
+struct CarrierPages {
+    collection: &'static str,
+    limit: i64,
+    offset: i64,
+    pages: HashMap<i64, CarrierPage>,
+    lines_by_link: CarrierLines,
+}
+
+impl CarrierPages {
+    fn take_page(&mut self, id: i64, kind: &str) -> Result<Value, ApiError> {
+        let page = self.pages.remove(&id).unwrap_or_default();
+        let rows = page
+            .owners
+            .into_iter()
+            .map(|owner| owner.into_row(id, kind, &self.lines_by_link))
+            .collect::<Result<_, _>>()?;
+        Ok(ListPage { total: page.total, limit: self.limit, offset: self.offset, rows }.into_json(self.collection))
     }
 }
 
@@ -387,7 +408,27 @@ struct CarrierPage {
 
 struct Carrier {
     id: i64,
-    links: Vec<Value>,
+    fields: Value,
+    links: Vec<(i64, Value)>,
+}
+
+fn carrier_line(row: &rusqlite::Row<'_>, kind: &str) -> rusqlite::Result<Value> {
+    let mut line = json!({
+        "effect_id": null, "effect_slug": null, "effect": null,
+        "bonus_type": row.get::<_, Option<String>>("bonus_type")?,
+        "value": row.get::<_, Option<i64>>("value")?,
+        "value2": null, "amount_source": null, "scale": null
+    });
+    if kind == "stat" {
+        line["effect_id"] = row.get::<_, i64>("effect_id")?.into();
+        line["effect_slug"] = row.get::<_, String>("effect_slug")?.into();
+        line["effect"] = row.get::<_, String>("effect")?.into();
+        line["amount_source"] = row.get::<_, String>("amount_source")?.into();
+        line["scale"] = row.get::<_, f64>("scale")?.into();
+    } else {
+        line["value2"] = row.get::<_, Option<i64>>("value2")?.into();
+    }
+    Ok(line)
 }
 
 type CarrierLines = HashMap<(i64, i64), Value>;
@@ -407,26 +448,29 @@ fn carrier_lines(db: &Connection, owner: EffectOwner, links: BTreeSet<(i64, i64)
 }
 
 impl Carrier {
+    fn from_row(owner: EffectOwner, id: i64, row: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
+        let name: String = row.get("name")?;
+        let fields = if owner == EffectOwner::SetBonusTier {
+            json!({
+                "name": name,
+                "set_id": row.get::<_, i64>("set_id")?,
+                "set_slug": row.get::<_, String>("set_slug")?,
+                "set_name": row.get::<_, String>("set_name")?,
+                "equipped_count": row.get::<_, i64>("equipped_count")?
+            })
+        } else {
+            json!({"id": id, "slug": row.get::<_, String>("slug")?, "name": name})
+        };
+        Ok(Self { id, fields, links: Vec::new() })
+    }
+
     fn into_row(self, match_id: i64, kind: &str, lines: &CarrierLines) -> Result<Value, ApiError> {
         let mut owner_lines = Vec::with_capacity(self.links.len());
-        let first = &self.links[0];
-        let mut row = if first["set_id"].is_null() {
-            json!({"id": self.id, "slug": first["slug"], "name": first["name"]})
-        } else {
-            json!({"set_id": first["set_id"], "set_slug": first["set_slug"], "set_name": first["set_name"],
-                   "equipped_count": first["equipped_count"], "name": first["name"]})
-        };
-        for mut link in self.links {
-            let link_order = link["link_order"].as_i64().expect("link order");
+        let mut row = self.fields;
+        for (link_order, mut carrier_line) in self.links {
             let line = lines
                 .get(&(self.id, link_order))
                 .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("missing effect line {}:{link_order}", self.id)))?;
-            let mut carrier_line = serde_json::Map::new();
-            for field in
-                ["effect_id", "effect_slug", "effect", "bonus_type", "value", "value2", "amount_source", "scale"]
-            {
-                carrier_line.insert(field.to_string(), link[field].take());
-            }
             if kind != "stat" {
                 let bonuses = line["bonuses"]
                     .as_array()
@@ -435,10 +479,10 @@ impl Carrier {
                     .filter(|bonus| kind == "effect" || bonus["group"]["id"] == match_id)
                     .cloned()
                     .collect();
-                carrier_line.insert("bonuses".to_string(), Value::Array(bonuses));
+                carrier_line["bonuses"] = Value::Array(bonuses);
             }
-            carrier_line.insert("line".to_string(), line.clone());
-            owner_lines.push(Value::Object(carrier_line));
+            carrier_line["line"] = line.clone();
+            owner_lines.push(carrier_line);
         }
         row.as_object_mut().unwrap().extend(owner_lines[0].as_object().unwrap().clone());
         row["lines"] = Value::Array(owner_lines);
@@ -457,21 +501,29 @@ async fn effect_detail(
     State(state): State<AppState>,
     EntityPath(id): EntityPath,
     ApiFilterQuery(pages): ApiFilterQuery<BacklinkPages>,
-) -> Result<Json<Value>, ApiError> {
+) -> Result<Json<Box<RawValue>>, ApiError> {
     state
         .read_db(move |db| {
             let pages = pages.validated(db)?;
-            crate::db::detail(db, id, |db, ids| full_effect_records(db, ids, &pages)).map(Json)
+            full_effect_records(db, &[id], &pages)?.pop().map(Json).ok_or(ApiError::NotFound)
         })
         .await
 }
 
-fn full_effect_records(db: &Connection, ids: &[i64], pages: &BacklinkPages) -> Result<Records, ApiError> {
+fn full_effect_records(db: &Connection, ids: &[i64], pages: &BacklinkPages) -> Result<Vec<Box<RawValue>>, ApiError> {
     let mut effects = effect_records(db, ids)?;
-    for source in pages.sources() {
-        source.attach_pages(db, &mut effects)?;
+    let mut carriers =
+        pages.sources().into_iter().map(|source| source.load_pages(db, &effects)).collect::<Result<Vec<_>, _>>()?;
+    let mut records = Vec::with_capacity(ids.len());
+    for id in ids {
+        let mut effect = effects.remove(id).ok_or(ApiError::NotFound)?;
+        for source in &mut carriers {
+            let page = source.take_page(*id, effect["kind"].as_str().expect("effect kind"))?;
+            effect[source.collection] = page;
+        }
+        records.push(to_raw_value(&effect).map_err(anyhow::Error::from)?);
     }
-    Ok(effects)
+    Ok(records)
 }
 
 pub(crate) fn effect_records(db: &Connection, ids: &[i64]) -> Result<Records, ApiError> {
