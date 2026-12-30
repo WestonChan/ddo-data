@@ -183,7 +183,7 @@ impl<'a> ItemSearch<'a> {
                         }
                     }
                 }
-                json!({"id":set["id"],"name":set["name"],"slug":set["slug"]})
+                crate::db::EntityReference::project(set)
             })
             .collect::<Vec<_>>();
         let mut effects = BTreeMap::new();

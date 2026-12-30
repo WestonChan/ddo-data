@@ -31,13 +31,7 @@ fn schema_spell_slots() -> RefOr<Schema> {
         .into()
 }
 
-#[derive(Clone, serde::Serialize, utoipa::ToSchema)]
-#[schema(description = "An entity’s identity and display name.")]
-pub(crate) struct EntityReference {
-    pub(crate) id: i64,
-    pub(crate) slug: String,
-    pub(crate) name: String,
-}
+pub(crate) use crate::db::EntityReference;
 
 fn entity_reference(kinds: &[EntityKind]) -> RefOr<Schema> {
     AllOfBuilder::new()

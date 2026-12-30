@@ -12,7 +12,9 @@ use serde_json::{Map, Value};
 use std::collections::{BTreeMap, HashMap};
 
 mod references;
-pub(crate) use references::{coalesced_reference_columns, reference_columns, reference_object, reference_row_columns};
+pub(crate) use references::{
+    coalesced_reference_columns, reference_columns, reference_object, reference_row_columns, EntityReference,
+};
 mod word_search;
 pub(crate) use word_search::SearchText;
 
@@ -139,8 +141,8 @@ pub(crate) fn sql_integer_list(ids: &[i64]) -> String {
 }
 
 pub(crate) fn socket_json(row: &Value) -> Value {
-    let mut socket = row["slot_type"].clone();
-    for key in ["family", "variant", "qualifier", "kind", "crafting_system"] {
+    let mut socket = Value::Object(Map::new());
+    for key in ["id", "slug", "name", "family", "variant", "qualifier", "kind", "crafting_system"] {
         socket[key] = row[key].clone();
     }
     socket
@@ -148,11 +150,10 @@ pub(crate) fn socket_json(row: &Value) -> Value {
 
 pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>, ApiError> {
     let system = reference_columns(EntityKind::CraftingSystem, "system", "crafting_system");
-    let slot_type = reference_columns(EntityKind::AugmentSlotType, "slot", "slot_type");
     Ok(json_rows(
         db,
         &format!(
-            "SELECT {slot_type},slot.family,slot.variant,slot.qualifier,
+            "SELECT slot.id,slot.slug,slot.label AS name,slot.family,slot.variant,slot.qualifier,
                 slot.not_crafting_reason,recipe_group.name AS recipe_group_name,
                 kind.kind,{system}
          FROM augment_slot_types slot
@@ -163,7 +164,7 @@ pub(crate) fn socket_types_by_id(db: &Connection) -> Result<BTreeMap<i64, Value>
         [],
     )?
     .into_iter()
-    .map(|row| (row["slot_type"]["id"].as_i64().expect("socket id"), row))
+    .map(|row| (row["id"].as_i64().expect("socket id"), row))
     .collect())
 }
 
@@ -206,7 +207,9 @@ fn json_object_from_row(row: &Row, column_names: &[String]) -> Value {
         };
         if let Some((field, key)) = column_name.split_once('.') {
             let nested = object.entry(field).or_insert_with(|| Value::Object(Map::new()));
-            nested[key] = column_value;
+            if EntityReference::KEYS.contains(&key) {
+                nested[key] = column_value;
+            }
         } else {
             object.insert(column_name.clone(), column_value);
         }
@@ -691,7 +694,7 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
         .replace(&format!("j.{owner_column}"), "filtered_bonus.owner_id")
         .replace("j.sort_order", "filtered_bonus.effect_link_order");
     let sql = format!(
-        "SELECT j.{owner_column} AS owner_id, j.sort_order, {effect}, {EFFECT_LINE_NAMES_SQL},
+        "SELECT j.{owner_column} AS owner_id, j.sort_order, j.effect_id, {effect}, {EFFECT_LINE_NAMES_SQL},
                 j.alias,
                 e.set_bonus_line_template, e.description_template, j.value, j.value2,
                 {EFFECT_LINE_AMOUNTS_AND_TYPES_SQL},
@@ -767,7 +770,7 @@ pub(crate) fn effects_via_with_link_order<P: Params>(
                     "value": row["template_value"], "value2": row["template_value2"],
                     "bonus_type": row["bonus_type"], "bonuses": [],
                     "notes": notes.get(&(owner_id, sort_order)).cloned().unwrap_or_default(),
-                    "damage": damage_by_effect.get(&row["effect"]["id"].as_i64().unwrap_or_default()).cloned().unwrap_or_default()
+                    "damage": damage_by_effect.get(&row["effect_id"].as_i64().unwrap_or_default()).cloned().unwrap_or_default()
                 })));
                 position_by_link.insert((owner_id, sort_order), position);
                 position

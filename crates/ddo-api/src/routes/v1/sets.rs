@@ -37,13 +37,15 @@ pub(super) fn sets_vocabulary() -> VocabularySource {
         .served_by("/v1/sets", "sets")
 }
 
-static FILIGREE_SELECT: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+static FILIGREE_SELECT: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| filigree_select(""));
+
+fn filigree_select(extra: &str) -> String {
     format!(
-        "SELECT f.id, f.name, f.description, f.icon, f.menu, {}
+        "SELECT f.id, f.name, f.description, f.icon, f.menu, {extra} {}
     FROM filigrees f LEFT JOIN set_bonuses s ON s.id = f.set_id",
         reference_columns(EntityKind::Set, "s", "set")
     )
-});
+}
 
 const SETS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
@@ -189,15 +191,15 @@ pub(crate) fn set_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crat
          WHERE sba.set_id IN ({ids}) ORDER BY sba.set_id,a.name,a.id")?);
     let mut filigrees = json_rows(
         db,
-        &format!("{} WHERE f.set_id IN ({}) ORDER BY f.name", *FILIGREE_SELECT, sql_integer_list(ids)),
+        &format!(
+            "{} WHERE f.set_id IN ({}) ORDER BY f.name",
+            filigree_select("f.set_id AS owner_id,"),
+            sql_integer_list(ids)
+        ),
         [],
     )?;
     crate::db::attach_modifiers(db, "filigree", &mut filigrees)?;
-    let mut pieces = std::collections::BTreeMap::<i64, Vec<Value>>::new();
-    for piece in filigrees {
-        pieces.entry(piece["set"]["id"].as_i64().unwrap()).or_default().push(piece);
-    }
-    attach_rows(&mut sets, "filigrees", pieces);
+    attach_rows(&mut sets, "filigrees", crate::db::group_by_owner(filigrees)?);
     Ok(sets)
 }
 

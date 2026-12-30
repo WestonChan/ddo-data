@@ -1,13 +1,45 @@
 use ddo_model::enums::EntityKind;
+use serde_json::Value;
 
-const KEYS: [&str; 3] = ["id", "slug", "name"];
+macro_rules! entity_reference {
+    ($($key:ident: $ty:ty),+) => {
+        #[derive(Clone, serde::Serialize, utoipa::ToSchema)]
+        #[schema(description = "An entity’s identity and display name.")]
+        pub(crate) struct EntityReference {
+            $(pub(crate) $key: $ty),+
+        }
 
-fn reference_fields(kind: EntityKind, table: &str, project: impl Fn(&str, &str) -> String) -> String {
-    KEYS.map(|key| {
-        let column = if key == "name" { kind.name_column() } else { key };
-        project(key, &format!("{table}.{column}"))
-    })
-    .join(", ")
+        impl EntityReference {
+            pub(super) const KEYS: &'static [&'static str] = &[$(stringify!($key)),+];
+
+            pub(crate) fn from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
+                Ok(Self { $($key: row.get(stringify!($key))?),+ })
+            }
+
+            pub(crate) fn project(record: &Value) -> Value {
+                serde_json::json!({$(stringify!($key): record[stringify!($key)]),+})
+            }
+        }
+    };
+}
+
+entity_reference!(id: i64, slug: String, name: String);
+
+fn reference_fields(
+    kind: EntityKind,
+    table: &str,
+    required: &[&str],
+    project: impl Fn(&str, &str) -> String,
+) -> String {
+    let keys = EntityReference::KEYS;
+    keys.iter()
+        .chain(required.iter().filter(|key| !keys.contains(key)))
+        .map(|&key| {
+            let column = if key == "name" { kind.name_column() } else { key };
+            project(key, &format!("{table}.{column}"))
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 pub(crate) fn coalesced_reference_columns(
@@ -15,22 +47,22 @@ pub(crate) fn coalesced_reference_columns(
     second: (EntityKind, &str),
     field: &str,
 ) -> String {
-    reference_fields(first.0, first.1, |key, column| {
+    reference_fields(first.0, first.1, &[], |key, column| {
         let other = if key == "name" { second.0.name_column() } else { key };
         format!(r#"COALESCE({column}, {}.{other}) AS "{field}.{key}""#, second.1)
     })
 }
 
 pub(crate) fn reference_columns(kind: EntityKind, table: &str, field: &str) -> String {
-    reference_fields(kind, table, |key, column| format!(r#"{column} AS "{field}.{key}""#))
+    reference_fields(kind, table, &["id"], |key, column| format!(r#"{column} AS "{field}.{key}""#))
 }
 
 pub(crate) fn reference_row_columns(kind: EntityKind, table: &str) -> String {
-    reference_fields(kind, table, |key, column| format!("{column} AS {key}"))
+    reference_fields(kind, table, &[], |key, column| format!("{column} AS {key}"))
 }
 
-pub(crate) fn reference_object(kind: EntityKind, table: &str) -> String {
-    let fields = reference_fields(kind, table, |key, column| format!("'{key}', {column}"));
+pub(crate) fn reference_object(kind: EntityKind, table: &str, required: &[&str]) -> String {
+    let fields = reference_fields(kind, table, required, |key, column| format!("'{key}', {column}"));
     format!("json_object({fields})")
 }
 
@@ -62,7 +94,7 @@ mod tests {
     fn socket_references_use_the_label_as_name() {
         let db = rusqlite::Connection::open_in_memory().unwrap();
         let columns = super::reference_columns(EntityKind::AugmentSlotType, "t", "slot");
-        let object = super::reference_object(EntityKind::AugmentSlotType, "t");
+        let object = super::reference_object(EntityKind::AugmentSlotType, "t", &[]);
         let rows = json_rows(
             &db,
             &format!(

@@ -98,14 +98,14 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
         db,
         ids,
         &format!(
-            "SELECT socket.item_id AS owner_id,socket.sort_order,socket.slot_id,kind.kind,{option_set}
+            "SELECT socket.item_id AS owner_id,socket.sort_order,socket.slot_id,socket.option_set_id,kind.kind,{option_set}
         FROM item_augment_slots socket
         JOIN item_slot_kinds kind ON kind.item_id=socket.item_id AND kind.sort_order=socket.sort_order
         LEFT JOIN socket_option_sets sets ON sets.id=socket.option_set_id
         WHERE socket.item_id IN ({{ids}}) ORDER BY socket.item_id,socket.sort_order"
         ),
     )?;
-    let set_ids = slots.values().flatten().filter_map(|slot| slot["option_set"]["id"].as_i64()).collect::<Vec<_>>();
+    let set_ids = slots.values().flatten().filter_map(|slot| slot["option_set_id"].as_i64()).collect::<Vec<_>>();
     let options = super::super::socket_option_sets::options_for_sets(db, &set_ids)?;
     for (item_id, item) in &mut items {
         for kind in ddo_model::enums::SlotTypeKind::ALL {
@@ -115,11 +115,11 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
             let socket = &socket_types[&slot["slot_id"].as_i64().unwrap()];
             let kind = ddo_model::enums::SlotTypeKind::parse(slot["kind"].as_str().unwrap())
                 .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("unknown slot kind {}", slot["kind"])))?;
-            let mut row = serde_json::json!({"sort_order":slot["sort_order"],"slot_type":socket["slot_type"]});
+            let mut row = serde_json::json!({"sort_order":slot["sort_order"],"slot_type":crate::db::EntityReference::project(socket)});
             if kind != ddo_model::enums::SlotTypeKind::AugmentSocket {
                 row["option_set"] = slot["option_set"].clone();
                 row["options"] = Value::Array(
-                    slot["option_set"]["id"].as_i64().map(|id| options.for_set(id, &[*item_id])).unwrap_or_default(),
+                    slot["option_set_id"].as_i64().map(|id| options.for_set(id, &[*item_id])).unwrap_or_default(),
                 );
             }
             match kind {

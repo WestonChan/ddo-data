@@ -3,7 +3,7 @@ use super::items::matching::declare_choice_filters;
 use super::ValueVocabulary;
 use crate::db::{
     attach_rows, effects_via, grouped_rows, json_rows, modifiers_for_owners, records_by_row_id, reference_columns,
-    sockets_by_id, sql_integer_list, NamedRows, WhereClause,
+    reference_row_columns, sockets_by_id, sql_integer_list, NamedRows, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -159,7 +159,7 @@ impl OptionPrices {
             db,
             option_ids,
             &format!(
-                "SELECT DISTINCT upgrade.option_id AS owner_id, upgrade.recipe_id, {item}
+                "SELECT DISTINCT upgrade.option_id AS owner_id, upgrade.recipe_id, upgrade.item_id, {item}
              FROM crafting_recipe_item_upgrades upgrade JOIN items item ON item.id = upgrade.item_id
              JOIN crafting_recipes recipe ON recipe.id = upgrade.recipe_id
              JOIN crafting_systems system ON system.id = recipe.system_id
@@ -186,7 +186,7 @@ impl OptionPrices {
             db,
             option_ids,
             &format!(
-                "SELECT DISTINCT reason.option_id AS owner_id, {item}, reason.no_recipe_reason
+                "SELECT DISTINCT reason.option_id AS owner_id, reason.item_id, {item}, reason.no_recipe_reason
              FROM item_option_no_recipe_reasons reason JOIN items item ON item.id = reason.item_id
              WHERE reason.option_id IN ({{ids}}) ORDER BY reason.option_id, item.name, item.slug"
             ),
@@ -196,7 +196,7 @@ impl OptionPrices {
 
     fn attach(&self, option: &mut Value, item_ids: &[i64]) {
         let id = option["option_id"].as_i64().unwrap();
-        let selected = |row: &&Value| item_ids.is_empty() || item_ids.contains(&row["item"]["id"].as_i64().unwrap());
+        let selected = |row: &&Value| item_ids.is_empty() || item_ids.contains(&row["item_id"].as_i64().unwrap());
         let mut crafting = Vec::<Value>::new();
         let mut positions = BTreeMap::new();
         for upgrade in self.upgrades.get(&id).into_iter().flatten().filter(selected) {
@@ -211,8 +211,19 @@ impl OptionPrices {
             crafting[position]["upgrades_items"].as_array_mut().unwrap().push(upgrade["item"].clone());
         }
         option["crafting"] = Value::Array(crafting);
-        option["no_recipe_reasons"] =
-            Value::Array(self.reasons.get(&id).into_iter().flatten().filter(selected).cloned().collect());
+        option["no_recipe_reasons"] = Value::Array(
+            self.reasons
+                .get(&id)
+                .into_iter()
+                .flatten()
+                .filter(selected)
+                .cloned()
+                .map(|mut row| {
+                    row.as_object_mut().unwrap().remove("item_id");
+                    row
+                })
+                .collect(),
+        );
     }
 }
 
@@ -252,7 +263,8 @@ fn options_where(db: &Connection, selection: OptionSelection, ids: &[i64]) -> Re
         [],
     )?;
     let modifiers = modifiers_for_owners(db, "socket_option", &option_ids)?;
-    let sets = grouped_rows(db,&option_ids,"SELECT link.option_id AS owner_id,s.id,s.slug,s.name FROM socket_option_set_bonuses link JOIN set_bonuses s ON s.id=link.set_bonus_id WHERE link.option_id IN ({ids}) ORDER BY link.option_id,s.name")?;
+    let set = reference_row_columns(EntityKind::Set, "s");
+    let sets = grouped_rows(db,&option_ids,&format!("SELECT link.option_id AS owner_id,{set} FROM socket_option_set_bonuses link JOIN set_bonuses s ON s.id=link.set_bonus_id WHERE link.option_id IN ({{ids}}) ORDER BY link.option_id,s.name"))?;
     let grants = grouped_rows(db,&option_ids,"SELECT option_id AS owner_id,slot_id FROM socket_option_grants WHERE option_id IN ({ids}) ORDER BY option_id,sort_order")?;
     let sockets = sockets_by_id(db)?;
     for option in &mut options {

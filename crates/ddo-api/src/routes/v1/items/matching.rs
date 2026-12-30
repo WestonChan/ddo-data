@@ -1,9 +1,8 @@
 use super::slot_choices::{ChoiceIds, ChoiceKind, ChoiceMatches, MatchingSockets, SlotChoiceScope, SlotTypeIds};
-use crate::db::{sql_integer_list, WhereClause};
+use crate::db::{reference_row_columns, sql_integer_list, EntityReference, WhereClause};
 use crate::effect_names::resolve_effect_name;
 use crate::error::ApiError;
-use crate::routes::v1::response_schemas::EntityReference;
-use ddo_model::enums::{EffectOwner, SlotTypeKind};
+use ddo_model::enums::{EffectOwner, EntityKind, SlotTypeKind};
 use rusqlite::{Connection, OptionalExtension};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -327,14 +326,15 @@ impl ItemMatches {
             choices: ChoiceMatches::default(),
             set_evidence: BTreeMap::new(),
         };
+        let columns = reference_row_columns(EntityKind::Set, "s");
         for name in sets {
-            let set = db.query_row("SELECT id,slug,name FROM set_bonuses WHERE name=?1", [name], |row| {
-                Ok(EntityReference { id: row.get(0)?, slug: row.get(1)?, name: row.get(2)? })
-            })?;
-            let sets = BTreeMap::from([(
-                set.id,
-                MatchEvidence { sets: BTreeMap::from([(set.id, set)]), ..MatchEvidence::default() },
-            )]);
+            let (id, set) = db.query_row(
+                &format!("SELECT s.id AS set_id,{columns} FROM set_bonuses s WHERE s.name=?1"),
+                [name],
+                |row| Ok((row.get("set_id")?, EntityReference::from_row(row)?)),
+            )?;
+            let sets =
+                BTreeMap::from([(id, MatchEvidence { sets: BTreeMap::from([(id, set)]), ..MatchEvidence::default() })]);
             let choices = ChoiceMatches::in_sets(db, &sets, scope)?;
             result.add_evidence(&sets, &choices);
             result.sets.push(FilterMatch::of(name, &sets, &choices));
@@ -346,19 +346,20 @@ impl ItemMatches {
             let mut sets = BTreeMap::<i64, MatchEvidence>::new();
             if !tiers.is_empty() {
                 let ids = sql_integer_list(&tiers.keys().copied().collect::<Vec<_>>());
-                let sql = format!("SELECT s.id,s.slug,s.name,t.id,t.equipped_count FROM set_bonus_tiers t JOIN set_bonuses s ON s.id=t.set_id WHERE t.id IN ({ids})");
+                let sql = format!("SELECT t.set_id,{columns},t.id AS tier_id,t.equipped_count FROM set_bonus_tiers t JOIN set_bonuses s ON s.id=t.set_id WHERE t.id IN ({ids})");
                 for row in db.prepare(&sql)?.query_map([], |row| {
                     Ok((
-                        EntityReference { id: row.get(0)?, slug: row.get(1)?, name: row.get(2)? },
-                        row.get::<_, i64>(3)?,
-                        row.get::<_, i64>(4)?,
+                        row.get::<_, i64>("set_id")?,
+                        EntityReference::from_row(row)?,
+                        row.get::<_, i64>("tier_id")?,
+                        row.get::<_, i64>("equipped_count")?,
                     ))
                 })? {
-                    let (set, id, tier) = row?;
-                    sets.entry(set.id)
+                    let (set_id, set, id, tier) = row?;
+                    sets.entry(set_id)
                         .or_default()
                         .tiers
-                        .insert((set.id, tier), TierEvidence { set, tier, effects: tiers[&id].clone() });
+                        .insert((set_id, tier), TierEvidence { set, tier, effects: tiers[&id].clone() });
                 }
             }
             let mut choices = ChoiceMatches::in_sets(db, &sets, scope)?;

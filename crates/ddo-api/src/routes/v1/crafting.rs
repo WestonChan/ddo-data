@@ -6,7 +6,7 @@ use super::vocabularies::VocabularySource;
 use super::ValueVocabulary;
 use crate::db::{
     attach_rows, convert_to_booleans, effects_via_with_link_order, grouped_rows, json_rows, modifiers_for_owners,
-    paged_rows_with_filter, reference_columns, sockets_by_id, sql_integer_list, WhereClause,
+    paged_rows_with_filter, reference_columns, reference_row_columns, sockets_by_id, sql_integer_list, WhereClause,
 };
 use crate::entity_slugs::EntityPath;
 use crate::error::ApiError;
@@ -212,7 +212,8 @@ pub(super) fn recipe_groups_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeM
 pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64, Value>, ApiError> {
     let sockets = sockets_by_id(db)?;
     let mut costs = crafting_costs(db, ids)?;
-    let mut items = grouped_rows(db, ids, "SELECT link.recipe_id AS owner_id,item.id,item.slug,item.name FROM crafting_recipe_items link JOIN items item ON item.id=link.item_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,link.sort_order")?;
+    let item = reference_row_columns(EntityKind::Item, "item");
+    let mut items = grouped_rows(db, ids, &format!("SELECT link.recipe_id AS owner_id,{item} FROM crafting_recipe_items link JOIN items item ON item.id=link.item_id WHERE link.recipe_id IN ({{ids}}) ORDER BY link.recipe_id,link.sort_order"))?;
     let mut augments = grouped_rows(db, ids, "SELECT link.recipe_id AS owner_id,a.id,a.slug,a.name,a.min_level FROM crafting_recipe_augments link JOIN augments a ON a.id=link.augment_id WHERE link.recipe_id IN ({ids}) ORDER BY link.recipe_id,link.sort_order")?;
     let option_set = reference_columns(EntityKind::SocketOptionSet, "s", "set");
     let mut options = grouped_rows(
@@ -225,13 +226,13 @@ pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64
         ORDER BY link.recipe_id,s.slug,o.option_order"
         ),
     )?;
-    let mut upgrades = grouped_rows(db,ids,"SELECT DISTINCT upgrade.recipe_id AS owner_id,item.id,item.slug,item.name FROM crafting_recipe_item_upgrades upgrade JOIN items item ON item.id=upgrade.item_id WHERE upgrade.recipe_id IN ({ids}) ORDER BY upgrade.recipe_id,item.name,item.slug")?;
+    let mut upgrades = grouped_rows(db,ids,&format!("SELECT DISTINCT upgrade.recipe_id AS owner_id,{item} FROM crafting_recipe_item_upgrades upgrade JOIN items item ON item.id=upgrade.item_id WHERE upgrade.recipe_id IN ({{ids}}) ORDER BY upgrade.recipe_id,item.name,item.slug"))?;
     let mut unlocks = unlocks_for(db, "recipe_id", ids)?;
     let mut recipes = BTreeMap::new();
     let slot = reference_columns(EntityKind::AugmentSlotType, "t", "slot");
     let grants_slot = reference_columns(EntityKind::AugmentSlotType, "g", "grants_slot");
     let yields = reference_columns(EntityKind::CraftingIngredient, "ingredient", "yields_ingredient");
-    for mut recipe in json_rows(db, &format!("SELECT r.id,r.tier,r.option,r.note,recipe_group.name AS recipe_group,recipe_group.consumed_outputs,{slot},{grants_slot},
+    for mut recipe in json_rows(db, &format!("SELECT r.id,r.grants_slot_id,r.tier,r.option,r.note,recipe_group.name AS recipe_group,recipe_group.consumed_outputs,{slot},{grants_slot},
         {yields}
         FROM crafting_recipes r LEFT JOIN crafting_recipe_groups recipe_group ON recipe_group.id=r.recipe_group_id LEFT JOIN augment_slot_types t ON t.id=recipe_group.slot_id
         LEFT JOIN augment_slot_types g ON g.id=r.grants_slot_id LEFT JOIN crafting_ingredients ingredient ON ingredient.id=r.yields_ingredient_id WHERE r.id IN ({}) ORDER BY r.sort_order",sql_integer_list(ids)),[])? {
@@ -242,7 +243,7 @@ pub(super) fn recipes_by_id(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64
         recipe["set_options"] = Value::Array(options.remove(&id).unwrap_or_default());
         recipe["upgrades_items"] = Value::Array(upgrades.remove(&id).unwrap_or_default());
         recipe["unlocks"] = Value::Array(unlocks.remove(&id).unwrap_or_default());
-        recipe["grants_sockets"] = Value::Array(recipe["grants_slot"]["id"].as_i64().and_then(|slot| sockets.get(&slot)).cloned().into_iter().collect());
+        recipe["grants_sockets"] = Value::Array(recipe.as_object_mut().unwrap().remove("grants_slot_id").unwrap().as_i64().and_then(|slot| sockets.get(&slot)).cloned().into_iter().collect());
         recipe.as_object_mut().unwrap().remove("id");
         recipes.insert(id,recipe);
     }
@@ -264,7 +265,7 @@ pub(super) fn crafting_entries(
         ids,
         &format!(
             "WITH links AS ({links}), costs AS (SELECT * FROM ({}) WHERE owner_id IN (SELECT recipe_id FROM links))
-         SELECT link.owner_id,r.id AS recipe_id,{},
+         SELECT link.owner_id,r.id AS recipe_id,r.system_id,{},
                 r.option,r.tier,recipe_group.name AS recipe_group,recipe_group.consumed_outputs,
                 cost.kind AS cost_kind,cost.name AS cost_name,cost.id AS cost_id,cost.slug AS cost_slug,
                 cost.quantity AS cost_quantity,cost.tier AS cost_tier
@@ -284,7 +285,7 @@ pub(super) fn crafting_entries(
             let position = *positions.entry(recipe_id).or_insert_with(|| {
                 let position = recipes.len();
                 recipes.push(CraftingRecipe {
-                    system_id: row["system"]["id"].as_i64().unwrap(),
+                    system_id: row["system_id"].as_i64().unwrap(),
                     recipe: serde_json::json!({
                         "system":row["system"],"tier":row["tier"],"option":row["option"],"recipe_group":row["recipe_group"],
                         "consumed_outputs":row["consumed_outputs"],"cost":[]
