@@ -251,7 +251,7 @@ async fn matching_filters_agree_with_every_menu() {
                     let id = id.unwrap();
                     let (status, _, record) = get_from_router(&router, &format!("{route}/{id}")).await;
                     assert_eq!(status, StatusCode::OK);
-                    let (_, lines) = names.text_with_sources(kind.unwrap(), id, &record).unwrap();
+                    let (_, lines) = names.text_with_sources(kind.unwrap(), &record).unwrap();
                     for name in hidden {
                         assert!(
                             lines.iter().any(|line| *name == line.text || line.names.iter().any(|n| name == n)),

@@ -300,6 +300,13 @@
       ],
       "name": "Ring of Baphomet",
       "notes": [],
+      "packs": [
+        {
+          "id": 7693736316305705,
+          "name": "Demon Sands",
+          "slug": "demon-sands"
+        }
+      ],
       "quest_chains": [],
       "quests": [
         {
@@ -360,13 +367,6 @@
       "race_required": null,
       "random_effects": [],
       "sagas": [],
-      "set": {
-        "icon": "Menechtarun",
-        "id": 6463707783032157,
-        "name": "The Desert's Starless Nights",
-        "slug": "the-deserts-starless-nights"
-      },
-      "set_name": "The Desert's Starless Nights",
       "sets": [
         {
           "icon": "Menechtarun",
@@ -620,6 +620,13 @@
       "modifiers": [],
       "name": "Ring of Brutal Force",
       "notes": [],
+      "packs": [
+        {
+          "id": 6331111908281882,
+          "name": "Keep on the Borderlands",
+          "slug": "keep-on-the-borderlands"
+        }
+      ],
       "quest_chains": [],
       "quests": [
         {
@@ -653,8 +660,6 @@
       "race_required": null,
       "random_effects": [],
       "sagas": [],
-      "set": null,
-      "set_name": null,
       "sets": [],
       "slot": "Ring",
       "slug": "ring-of-brutal-force",

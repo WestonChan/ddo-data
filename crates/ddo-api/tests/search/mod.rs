@@ -648,7 +648,7 @@ fn printed_loot(source: &Value) -> Option<&'static str> {
 impl CardCheck<'_> {
     fn check(&mut self, kind: SearchedKind, id: i64, record: &Value) {
         self.required.check(kind, id, record, &self.stored[&kind][&id]);
-        let (text, sources) = self.names.text_with_sources(kind, id, record).unwrap();
+        let (text, sources) = self.names.text_with_sources(kind, record).unwrap();
         if matches!(kind, SearchedKind::Item | SearchedKind::Augment) {
             let paths = sources.iter().map(|source| source.path.as_str()).collect::<BTreeSet<_>>();
             for (i, source) in record["sources"].as_array().into_iter().flatten().enumerate() {
@@ -752,23 +752,23 @@ impl CardCheck<'_> {
                     }
                 }
                 if let Some(pack) = source.path.strip_prefix("/packs/") {
-                    assert_eq!(source.text, self.packs[&id][pack.parse::<usize>().unwrap()]);
-                } else {
-                    let field = record.pointer(&source.path).unwrap_or_else(|| panic!("{kind:?} {id} {}", source.path));
-                    assert!(!field.is_null(), "{kind:?} {id} {}", source.path);
-                    if section == ddo_model::search_words::Section::Figures {
-                        let value = field.as_str().map_or_else(|| field.to_string(), str::to_owned);
-                        assert_eq!(source.text, value, "{kind:?} {id} {}", source.path);
-                        let query = TypedSearch::from_text(&value).unwrap();
-                        assert_eq!(line, query.distinct_words().join(" "), "{kind:?} {id} {}", source.path);
-                    } else if kind == SearchedKind::Item {
-                        if let Some(original) = field.as_str() {
-                            assert_eq!(source.text, original, "{id} {}", source.path);
-                        }
+                    let index = pack.strip_suffix("/name").unwrap().parse::<usize>().unwrap();
+                    assert_eq!(source.text, self.packs[&id][index]);
+                }
+                let field = record.pointer(&source.path).unwrap_or_else(|| panic!("{kind:?} {id} {}", source.path));
+                assert!(!field.is_null(), "{kind:?} {id} {}", source.path);
+                if section == ddo_model::search_words::Section::Figures {
+                    let value = field.as_str().map_or_else(|| field.to_string(), str::to_owned);
+                    assert_eq!(source.text, value, "{kind:?} {id} {}", source.path);
+                    let query = TypedSearch::from_text(&value).unwrap();
+                    assert_eq!(line, query.distinct_words().join(" "), "{kind:?} {id} {}", source.path);
+                } else if kind == SearchedKind::Item {
+                    if let Some(original) = field.as_str() {
+                        assert_eq!(source.text, original, "{id} {}", source.path);
                     }
-                    if let Some(name) = field["verbose_name"].as_str() {
-                        assert_eq!(source.text, name, "{kind:?} {id} {}", source.path);
-                    }
+                }
+                if let Some(name) = field["verbose_name"].as_str() {
+                    assert_eq!(source.text, name, "{kind:?} {id} {}", source.path);
                 }
             }
         }

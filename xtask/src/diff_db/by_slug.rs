@@ -142,7 +142,7 @@ fn response_collection_identity(field: &str, owner_table: Option<&str>) -> Optio
         "set" => "set_bonuses",
         "crafting_system" | "system" => "crafting_systems",
         "stations" => "crafting_stations",
-        "adventure_packs" | "pack" => "adventure_packs",
+        "adventure_packs" | "pack" | "packs" => "adventure_packs",
         "augment_slot_types" | "grants_sockets" | "socket" | "slot_type" | "slot" | "slots" | "grants_slot" => {
             "augment_slot_types"
         }

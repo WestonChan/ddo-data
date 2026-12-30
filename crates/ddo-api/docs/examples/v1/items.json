@@ -134,10 +134,19 @@
       },
       "minimum_level": 11,
       "name": "Ring of Baphomet",
-      "pack": "Demon Sands",
-      "set": "The Desert's Starless Nights",
+      "packs": [
+        {
+          "id": 7693736316305705,
+          "name": "Demon Sands",
+          "slug": "demon-sands"
+        }
+      ],
       "sets": [
-        "The Desert's Starless Nights"
+        {
+          "id": 6463707783032157,
+          "name": "The Desert's Starless Nights",
+          "slug": "the-deserts-starless-nights"
+        }
       ],
       "slot": "Ring",
       "slug": "ring-of-baphomet"
@@ -229,8 +238,13 @@
       },
       "minimum_level": 21,
       "name": "Ring of Brutal Force",
-      "pack": "Keep on the Borderlands",
-      "set": null,
+      "packs": [
+        {
+          "id": 6331111908281882,
+          "name": "Keep on the Borderlands",
+          "slug": "keep-on-the-borderlands"
+        }
+      ],
       "sets": [],
       "slot": "Ring",
       "slug": "ring-of-brutal-force"
@@ -322,8 +336,13 @@
       },
       "minimum_level": 21,
       "name": "Ring of Crystalline Vanity",
-      "pack": "Keep on the Borderlands",
-      "set": null,
+      "packs": [
+        {
+          "id": 6331111908281882,
+          "name": "Keep on the Borderlands",
+          "slug": "keep-on-the-borderlands"
+        }
+      ],
       "sets": [],
       "slot": "Ring",
       "slug": "ring-of-crystalline-vanity"

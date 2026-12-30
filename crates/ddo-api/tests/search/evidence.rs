@@ -226,8 +226,7 @@ async fn equally_strong_words_share_the_fewest_sources_in_either_order() {
         assert_eq!(items.len(), 2);
         for item in items {
             let matched = item.as_object_mut().unwrap().remove("matched").unwrap();
-            let (card, lines) =
-                names.text_with_sources(SearchedKind::Item, item["id"].as_i64().unwrap(), item).unwrap();
+            let (card, lines) = names.text_with_sources(SearchedKind::Item, item).unwrap();
             let reasons = matched["reasons"].as_array().unwrap();
             assert_eq!(reasons.len(), expected_count, "{typed} {} {reasons:?}", item["slug"]);
             let words = TypedSearch::from_text(typed).unwrap();
@@ -346,7 +345,7 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                 let mut item = records.remove(&id).unwrap();
                 let matched = item.as_object_mut().unwrap().remove("matched").unwrap();
                 assert_eq!(matched, summary["matched"], "{typed}: {}", item["slug"]);
-                let (card, lines) = names.text_with_sources(SearchedKind::Item, id, &item).unwrap();
+                let (card, lines) = names.text_with_sources(SearchedKind::Item, &item).unwrap();
                 let words = search.distinct_words();
                 let evidence = &matched["search"];
                 assert_eq!(evidence["words"], json!(words));
@@ -516,7 +515,7 @@ async fn timed_searches_explain_their_words_against_the_served_cards() {
                         let (status, _, set) =
                             get_from_router(&router, &format!("/v1/sets/{}", member["slug"].as_str().unwrap())).await;
                         assert_eq!(status, StatusCode::OK);
-                        let (text, sources) = names.text_with_sources(SearchedKind::Set, id, &set).unwrap();
+                        let (text, sources) = names.text_with_sources(SearchedKind::Set, &set).unwrap();
                         entry.insert((set, text, sources));
                     }
                     let (set, text, sources) = &sets[&id];

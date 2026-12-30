@@ -303,7 +303,7 @@ pub(super) fn quests_dropping_via_many(
                 loot.loot_type, loot.is_rare, loot.chest
            FROM sources loot JOIN quests q ON q.id = loot.quest_id
            LEFT JOIN adventure_packs ap ON ap.id = q.pack_id LEFT JOIN patrons pt ON pt.id = q.patron_id
-          WHERE loot.{loot_id_column} IN ({{ids}}) ORDER BY owner_id, q.name, loot.loot_type"
+          WHERE loot.kind = 'quest' AND loot.{loot_id_column} IN ({{ids}}) ORDER BY owner_id, q.name, loot.loot_type"
         ),
     )?;
     for rows in quests.values_mut() {

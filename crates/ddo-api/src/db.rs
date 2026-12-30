@@ -12,7 +12,7 @@ use serde_json::{Map, Value};
 use std::collections::{BTreeMap, HashMap};
 
 mod references;
-pub(crate) use references::{coalesced_reference_columns, reference_columns, reference_row_columns};
+pub(crate) use references::{coalesced_reference_columns, reference_columns, reference_object, reference_row_columns};
 mod word_search;
 pub(crate) use word_search::SearchText;
 

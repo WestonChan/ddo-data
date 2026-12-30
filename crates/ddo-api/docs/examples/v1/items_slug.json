@@ -64,6 +64,13 @@
   "modifiers": [],
   "name": "Stolen Necklace (Level 25)",
   "notes": [],
+  "packs": [
+    {
+      "id": 5372817480920237,
+      "name": "Shadowfell Conspiracy",
+      "slug": "shadowfell-conspiracy"
+    }
+  ],
   "quest_chains": [
     {
       "id": 3230735725381711,
@@ -338,8 +345,6 @@
     }
   ],
   "sagas": [],
-  "set": null,
-  "set_name": null,
   "sets": [],
   "slot": "Neck",
   "slug": "stolen-necklace-level-25",

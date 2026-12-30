@@ -47,7 +47,7 @@ fn records_for_search(
 
 pub(crate) fn card_names(db: &Connection, kind: SearchedKind, id: i64) -> Result<Vec<String>, crate::error::ApiError> {
     let record = records_for_search(db, kind, &[id])?.remove(&id).context("missing record for menu value")?;
-    let (_, mut sources) = SearchNames::for_kind(db, kind)?.text_with_sources(kind, id, &record)?;
+    let (_, mut sources) = SearchNames::new(db)?.text_with_sources(kind, &record)?;
     sources.sort_by_key(|source| source.section as usize);
     Ok(sources.into_iter().flat_map(|source| source.names.into_iter().chain([source.text])).collect())
 }
@@ -65,11 +65,11 @@ pub fn write_search_texts(db: &Connection) -> Result<()> {
         for id in ids {
             let record = records.remove(&id).with_context(|| format!("missing {table} record {id}"))?;
             let text = if sources::projects(kind) {
-                let (text, lines) = names.text_with_sources(kind, id, &record)?;
+                let (text, lines) = names.text_with_sources(kind, &record)?;
                 projection.execute((table, id, sources::encode(kind, &record, &lines)?))?;
                 text
             } else {
-                names.text(kind, id, &record)?
+                names.text(kind, &record)?
             };
             insert.execute((table, id, text.as_stored()))?;
         }
@@ -226,10 +226,10 @@ mod tests {
             (json!({"drop_location": false}), "items.drop_location"),
             (json!({"effects":[{"bonus_type": 4}]}), "items.effects.bonus_type"),
         ] {
-            let error = names.text(SearchedKind::Item, 1, &record).unwrap_err();
+            let error = names.text(SearchedKind::Item, &record).unwrap_err();
             assert!(error.to_string().contains(path), "{error}");
         }
-        names.text(SearchedKind::Item, 1, &json!({"is_legacy":null,"weapon":{"handedness":null}})).unwrap();
+        names.text(SearchedKind::Item, &json!({"is_legacy":null,"weapon":{"handedness":null}})).unwrap();
     }
 
     #[test]
@@ -238,7 +238,7 @@ mod tests {
         db.execute_batch(ddo_model::ddl()).unwrap();
         let mut names = SearchNames::new(&db).unwrap();
         let item = json!({"name":"Ring","crafting_slots":[{"options":[{"new_field":null}]}]});
-        let error = names.text(SearchedKind::Item, 1, &item).unwrap_err();
+        let error = names.text(SearchedKind::Item, &item).unwrap_err();
         assert!(error.to_string().contains("items.crafting_slots.options.new_field"), "{error}");
     }
 }
