@@ -166,7 +166,7 @@ impl AmountList {
         let position = XmlOwner::Item(path.into(), file_index);
         let owner = self.entity(path, position.clone(), name);
         self.add_effects(path, &owner, &effects, None);
-        for buff in buffs {
+        for (buff_index, buff) in buffs.into_iter().enumerate() {
             let buff = Arc::new(buff);
             let Buff {
                 kind: _,
@@ -180,17 +180,23 @@ impl AmountList {
             } = buff.as_ref();
             let kind = resolver.defined_type(&buff).to_owned();
             self.uses.entry(kind.clone()).or_default().push(BuffUse { position: position.clone(), buff: buff.clone() });
-            for (slot, amount) in values {
+            for (value_index, (slot, amount)) in values.iter().enumerate() {
                 if nonzero(amount) {
                     self.rows.push(ListedAmount {
                         path: path.into(),
                         owner: owner.clone(),
-                        field: AmountField::Value { kind: kind.clone(), buff: buff.clone(), slot: slot.clone() },
+                        field: AmountField::Value {
+                            kind: kind.clone(),
+                            buff: buff.clone(),
+                            slot: slot.clone(),
+                            buff_index,
+                            value_index,
+                        },
                         amount: amount.clone(),
                     });
                 }
             }
-            self.add_effects(path, &owner, effects, Some((&kind, &buff)));
+            self.add_effects(path, &owner, effects, Some((buff_index, &kind, &buff)));
         }
         for (slot_index, slot) in augment_slots.into_iter().enumerate() {
             for (
@@ -218,10 +224,10 @@ impl AmountList {
         path: &Path,
         owner: &AmountOwner,
         effects: &[Effect],
-        inline_buff: Option<(&str, &Arc<Buff>)>,
+        inline_buff: Option<(usize, &str, &Arc<Buff>)>,
     ) {
-        for effect in effects {
-            self.add_effect(path, owner, effect, inline_buff, None);
+        for (effect_index, effect) in effects.iter().enumerate() {
+            self.add_effect(path, owner, effect_index, effect, inline_buff, None);
         }
     }
 
@@ -229,8 +235,9 @@ impl AmountList {
         &mut self,
         path: &Path,
         owner: &AmountOwner,
+        effect_index: usize,
         effect: &Effect,
-        inline_buff: Option<(&str, &Arc<Buff>)>,
+        inline_buff: Option<(usize, &str, &Arc<Buff>)>,
         value_slot: Option<usize>,
     ) {
         let Effect {
@@ -255,16 +262,20 @@ impl AmountList {
             requirements: _,
             has_single_requirement: _,
         } = effect;
-        for amount in typed.amounts().iter().filter(|text| nonzero(text)) {
+        for (amount_index, amount) in typed.amounts().iter().enumerate().filter(|(_, text)| nonzero(text)) {
             let effect = Arc::new(effect.clone());
-            for kind in types {
+            for (type_index, kind) in types.iter().enumerate() {
                 self.rows.push(ListedAmount {
                     path: path.into(),
                     owner: owner.clone(),
                     field: AmountField::Effect {
                         kind: kind.clone(),
                         effect: effect.clone(),
-                        inline_buff: inline_buff.map(|(name, buff)| (name.to_owned(), buff.clone())),
+                        effect_index,
+                        amount_index,
+                        type_index,
+                        buff_index: inline_buff.map(|(index, ..)| index),
+                        inline_buff: inline_buff.map(|(_, name, buff)| (name.to_owned(), buff.clone())),
                         value_slot,
                     },
                     amount: amount.to_owned(),
@@ -282,33 +293,38 @@ impl AmountList {
         let mut occurrences = BTreeMap::new();
         let uses_by_kind: BTreeMap<_, Arc<[BuffUse]>> =
             std::mem::take(&mut self.uses).into_iter().map(|(kind, users)| (kind, Arc::from(users))).collect();
-        for (kind, definition) in definitions {
+        let mut last = BTreeMap::new();
+        for (index, (kind, _)) in definitions.iter().enumerate() {
+            last.insert(kind.clone(), index);
+        }
+        for (index, (kind, definition)) in definitions.into_iter().enumerate() {
+            let definition = Arc::new(definition);
             let Some(uses) = uses_by_kind.get(&kind) else { continue };
             let occurrence = occurrences.entry(kind.clone()).or_insert(0);
             *occurrence += 1;
             let ItemBuffDefinition {
-                display_text,
+                display_text: _,
                 bonus_type_name: _,
                 fixed_amount: _,
                 effects,
                 has_activation_condition: _,
-                conditions,
-            } = &definition;
+                conditions: _,
+            } = definition.as_ref();
             let owner = AmountOwner::Definition {
+                active: last[&kind] == index,
                 kind,
                 occurrence: *occurrence,
                 uses: uses.clone(),
-                display_text: display_text.clone(),
-                conditions: conditions.clone(),
+                definition: definition.clone(),
             };
             let mut has_previous_stat = false;
-            for effect in effects {
+            for (effect_index, effect) in effects.iter().enumerate() {
                 let value_slot = match definition.value_slot(has_previous_stat) {
                     Some(AmountFrom::ItemValue1) => Some(1),
                     Some(AmountFrom::ItemValue2) => Some(2),
                     _ => None,
                 };
-                self.add_effect(path, &owner, effect, None, value_slot);
+                self.add_effect(path, &owner, effect_index, effect, None, value_slot);
                 has_previous_stat |= effect.types.iter().any(|kind| resolver.definition_stats(effect, kind).is_ok());
             }
         }

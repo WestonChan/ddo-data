@@ -254,7 +254,12 @@ impl Comparison<'_> {
             Ok(number) => number,
             Err(reason) => return Ok(Outcome::Unmapped(reason)),
         };
-        let buffs = &self.vocabulary.buff_resolver;
+        let mut buffs = &self.vocabulary.buff_resolver;
+        let alternate;
+        if let AmountOwner::Definition { kind, definition, active: false, .. } = &row.owner {
+            alternate = buffs.with_definition(kind, definition);
+            buffs = &alternate;
+        }
         match &row.field {
             AmountField::Value { buff, slot, .. } => {
                 let slot = slot.parse::<usize>().unwrap_or(usize::MAX);
@@ -310,11 +315,8 @@ impl Comparison<'_> {
                 let Ok(typed) = effects.parse_bonus_type(effect.bonus.as_deref().unwrap_or("")) else {
                     return Ok(Outcome::Unmapped(UnknownBonusType));
                 };
-                let Ok(resolved) = usage.map(|buff| buffs.resolved(buff)).transpose() else {
-                    return Ok(Outcome::Unmapped(UnknownBonusType));
-                };
                 let bonus = match usage {
-                    Some(buff) => match buffs.link_bonus_type(buff) {
+                    Some(buff) => match buffs.effect_type_on_buff(buff, typed) {
                         Ok(bonus) => bonus,
                         Err(_) => return Ok(Outcome::Unmapped(UnknownBonusType)),
                     },
@@ -328,12 +330,6 @@ impl Comparison<'_> {
                     Some(LineTarget::Stats(stats)) if !stats.is_empty() => {
                         let mut checks = Vec::new();
                         for stat in stats {
-                            let bonus = match &resolved {
-                                Some(ResolvedBuff::Bonuses { stats, .. }) => {
-                                    stats.iter().find(|s| s.stat.name == stat.name).map_or(typed, |s| s.bonus_type)
-                                }
-                                _ => typed,
-                            };
                             checks.push(self.witness.check(owner, &Demand { stat: Some(stat.name), bonus, ..demand })?);
                         }
                         let answer = together(checks);

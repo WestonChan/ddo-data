@@ -585,6 +585,45 @@ fn insert_before(path: impl AsRef<Path>, marker: &str, xml: &str) {
     std::fs::write(&path, contents.replacen(marker, &format!("{xml}{marker}"), 1)).unwrap();
 }
 
+fn add_definition_probes(root: &Path) {
+    insert_before(root.join("ItemBuffs.xml"),"</Buffs>",
+        "<Buff><Type>ProbeGuard</Type><DisplayText>First Guard %v1</DisplayText><Effect><Type>PRR</Type><Bonus>Quality</Bonus><AType>Simple</AType><Amount>19</Amount></Effect></Buff>
+         <Buff><Type>ProbeGuard</Type><DisplayText>Second Guard %v1</DisplayText><Effect><Type>PRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>19</Amount></Effect></Buff>
+         <Buff><Type>TwoSlots</Type><DisplayText>Dual Guard %v1: Shield %v2</DisplayText>
+         <Effect><Type>PRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>6</Amount></Effect>
+         <Effect><Type>MRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>8</Amount></Effect></Buff>");
+    std::fs::create_dir_all(root.join("Items")).unwrap();
+    std::fs::write(root.join("Items/Guard.item"),"<Items>
+        <Item><Name>Guard Tester</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
+        <Buff><Type>ProbeGuard</Type></Buff>
+        <Effect><Type>PRR</Type><Bonus>Quality</Bonus><AType>Simple</AType><Amount>19</Amount></Effect></Item>
+        <Item><Name>Two Slots</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
+        <Buff><Type>TwoSlots</Type><Value1>11</Value1><Value2>13</Value2></Buff></Item></Items>").unwrap();
+}
+
+#[test]
+fn each_definition_keeps_its_own_type_and_slot() {
+    for source in xml_worlds() {
+        let root = source.path();
+        add_definition_probes(root);
+        let rows = amounts::listed(root).unwrap();
+        let (db, pairs) = build(root, &Corrections::default());
+        let outcomes = settle(root, &rows, &pairs, &db).unwrap();
+        let checks = rows
+            .iter()
+            .zip(outcomes)
+            .filter_map(|(row, answer)| match &row.owner {
+                AmountOwner::Definition { kind, .. } if kind == "ProbeGuard" || kind == "TwoSlots" => Some(answer),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            checks,
+            [Outcome::Unmapped(AmountRefusal::OtherType), Outcome::Shown, Outcome::Shown, Outcome::Shown]
+        );
+    }
+}
+
 fn add_typed_buffs(root: &Path) {
     insert_before(root.join("Feats.xml"),"</Feat>",
         "<Effect><Type>CasterLevel</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>1</Amount><Item>Positive</Item></Effect>");

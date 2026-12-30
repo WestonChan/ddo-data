@@ -111,6 +111,12 @@ impl BuffResolver {
         }
     }
 
+    pub(crate) fn with_definition(&self, kind: &str, definition: &ItemBuffDefinition) -> Self {
+        let mut definitions = self.definitions_by_buff_kind.clone();
+        definitions.insert(kind.to_owned(), definition.clone());
+        Self::from_definitions(&definitions).with_qualifiers(self.qualifiers.clone())
+    }
+
     pub fn with_qualifiers(mut self, qualifiers: EffectTargetQualifiers) -> Self {
         self.qualifiers = qualifiers;
         self
@@ -373,10 +379,14 @@ impl BuffResolver {
     }
 
     pub fn link_bonus_type(&self, buff: &Buff) -> Result<Option<BonusType>> {
+        self.effect_type_on_buff(buff, None)
+    }
+
+    pub(crate) fn effect_type_on_buff(&self, buff: &Buff, bonus: Option<BonusType>) -> Result<Option<BonusType>> {
         self.resolved_bonus_type(
             self.defined_type(buff),
             self.vocabulary.family_bonus_type(buff.bonus_type.as_deref().unwrap_or(""))?,
-            None,
+            bonus,
         )
     }
 

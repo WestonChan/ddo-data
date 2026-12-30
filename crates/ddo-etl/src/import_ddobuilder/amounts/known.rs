@@ -120,9 +120,9 @@ impl Row {
     fn from_amount(root: &Path, row: &ListedAmount, pairs: &OwnerPairs, outcome: Outcome) -> Result<Self> {
         let mut entry = Self { amount: row.amount.clone(), ..Self::default() };
         entry.owner = match &row.owner {
-            AmountOwner::Definition { kind, occurrence, display_text, conditions, .. } => {
-                entry.display_text = Some(display_text.clone());
-                entry.activation_conditions.clone_from(conditions);
+            AmountOwner::Definition { kind, occurrence, definition, .. } => {
+                entry.display_text = Some(definition.display_text.clone());
+                entry.activation_conditions.clone_from(&definition.conditions);
                 format!("definition {kind:?} {occurrence}")
             }
             AmountOwner::Entity { position, name, occurrence } => match pairs.get(position) {
@@ -138,7 +138,7 @@ impl Row {
             },
         };
         match &row.field {
-            AmountField::Value { kind, buff, slot } => {
+            AmountField::Value { kind, buff, slot, .. } => {
                 entry.effect = format!("Value{slot}");
                 entry.set_buff(kind, buff);
             }

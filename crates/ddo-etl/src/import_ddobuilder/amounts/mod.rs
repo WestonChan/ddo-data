@@ -22,14 +22,39 @@ pub struct BuffUse {
 
 #[derive(Debug, Clone)]
 pub enum AmountOwner {
-    Entity { position: XmlOwner, name: String, occurrence: usize },
-    Definition { kind: String, occurrence: usize, uses: Arc<[BuffUse]>, display_text: String, conditions: Vec<String> },
+    Entity {
+        position: XmlOwner,
+        name: String,
+        occurrence: usize,
+    },
+    Definition {
+        kind: String,
+        occurrence: usize,
+        uses: Arc<[BuffUse]>,
+        definition: Arc<crate::xml::item_buffs::ItemBuffDefinition>,
+        active: bool,
+    },
 }
 
 #[derive(Debug, Clone)]
 pub enum AmountField {
-    Effect { effect: Arc<Effect>, kind: String, inline_buff: Option<(String, Arc<Buff>)>, value_slot: Option<usize> },
-    Value { kind: String, buff: Arc<Buff>, slot: String },
+    Effect {
+        effect: Arc<Effect>,
+        kind: String,
+        inline_buff: Option<(String, Arc<Buff>)>,
+        value_slot: Option<usize>,
+        buff_index: Option<usize>,
+        effect_index: usize,
+        type_index: usize,
+        amount_index: usize,
+    },
+    Value {
+        kind: String,
+        buff: Arc<Buff>,
+        slot: String,
+        buff_index: usize,
+        value_index: usize,
+    },
 }
 
 #[derive(Debug, Clone)]
