@@ -112,7 +112,7 @@ impl ServedList {
 }
 
 fn served_name(row: &Value) -> &str {
-    row["name"].as_str().or_else(|| row["label"].as_str()).unwrap()
+    row["name"].as_str().unwrap()
 }
 
 fn rows_in_any_order(list: &ServedList) -> BTreeSet<String> {

@@ -231,8 +231,8 @@ const PACK: Fields = &[
     (&["loot_type"], Omit(NotOnCard)),
 ];
 const SOCKET: Fields = &[
-    (&["label"], Text(Details)),
-    (&["slot_type_id", "slot_type_slug"], Omit(Address)),
+    (&["name"], Text(Details)),
+    (&["id", "slug"], Omit(Address)),
     (&["kind", "family", "qualifier", "variant"], Omit(AboutAnotherThing)),
     (&["crafting_system"], OmitChildren(TwoStepsAway, REFERENCE)),
 ];

@@ -127,7 +127,7 @@ pub(crate) fn item_records(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i64,
                 ddo_model::enums::SlotTypeKind::AugmentSocket => {}
                 ddo_model::enums::SlotTypeKind::CraftingSlot => {
                     row["name"] = slot_type["recipe_group_name"].clone();
-                    row["crafting_system"] = slot_type["classification"]["crafting_system"].clone();
+                    row["crafting_system"] = slot_type["crafting_system"].clone();
                     row["not_crafting_reason"] = if row["crafting_system"].is_null() {
                         slot_type["not_crafting_reason"].clone()
                     } else {

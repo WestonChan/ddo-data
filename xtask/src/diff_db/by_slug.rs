@@ -100,7 +100,6 @@ fn response_reference_table(column: &str, owner_table: Option<&str>) -> Option<&
         "effect_id" => "effects",
         "set_id" if owner_table == Some("socket_options") => "socket_option_sets",
         "set_id" => "set_bonuses",
-        "slot_type_id" => "augment_slot_types",
         _ => return None,
     })
 }
@@ -144,6 +143,7 @@ fn response_collection_identity(field: &str, owner_table: Option<&str>) -> Optio
         "crafting_system" | "system" => "crafting_systems",
         "stations" => "crafting_stations",
         "adventure_packs" | "pack" => "adventure_packs",
+        "augment_slot_types" | "grants_sockets" | "socket" => "augment_slot_types",
         "augments" => "augments",
         "classes" | "base_class" => "classes",
         "enhancements" => "enhancements",
@@ -237,7 +237,7 @@ fn normalize_response_at(
             }
             if fields.get("id").and_then(JsonValue::as_i64).is_some() {
                 let identity = named_identity.or_else(|| {
-                    fields.get("name").or_else(|| fields.get("label")).and_then(JsonValue::as_str).map(|name| {
+                    fields.get("name").and_then(JsonValue::as_str).map(|name| {
                         let family = fields.get("family").and_then(JsonValue::as_str).unwrap_or("");
                         let level = fields
                             .get("min_level")
@@ -503,8 +503,11 @@ fn compare_responses_by_slug(
                     };
                     let fields = index.row(table, id).context("detail has no row")?;
                     let name = fields
-                        .get("name")
-                        .or_else(|| fields.get("label"))
+                        .get(
+                            ddo_model::enums::EntityKind::from_table_name(table)
+                                .context("unknown detail table")?
+                                .name_column(),
+                        )
                         .and_then(sql_text)
                         .context("detail has no name")?;
                     comparison.report.total_response_differences += 1;

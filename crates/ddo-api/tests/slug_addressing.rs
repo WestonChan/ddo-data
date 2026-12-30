@@ -87,8 +87,7 @@ async fn every_detail_route_accepts_slugs_ids_and_cached_query_preserving_redire
         let current = format!("{prefix}/{slug}");
         let (status, _, body) = response(&current).await;
         assert_eq!(status, StatusCode::OK, "{current}");
-        let slug_field = if kind == EntityKind::AugmentSlotType { "slot_type_slug" } else { "slug" };
-        assert_eq!(body[slug_field], slug);
+        assert_eq!(body["slug"], slug);
         let (numeric_status, _, numeric) = response(&format!("{prefix}/{id}")).await;
         assert_eq!(numeric_status, StatusCode::OK);
         assert_eq!(body, numeric, "{current}");
