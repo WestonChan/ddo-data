@@ -37,6 +37,13 @@ pub(crate) fn fixture_db_path_with_data_edits(database_name: &str, edit: impl Fn
     path
 }
 
+pub(crate) fn add_spell_clickie(root: &Path) {
+    let path = input_file(root, "packs/unsourced/gear/epic-ring-of-master-artifice.toml");
+    let input = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(path, input.replace("name = \"Reconstruct\"", "name = \"Lionheart\"\nspell = \"Lionheart\""))
+        .unwrap();
+}
+
 pub(crate) fn add_note_fixtures(root: &Path) {
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR"));
     copy_files(&workspace.join("../ddo-etl/tests/fixtures/verification-notes/data"), root);

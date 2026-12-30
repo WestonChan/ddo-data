@@ -14,7 +14,7 @@ pub(crate) mod quest_series;
 pub(crate) mod quests;
 pub(crate) mod races;
 mod random_effects;
-mod response_schemas;
+pub(crate) mod response_schemas;
 pub(crate) mod sets;
 pub(crate) mod socket_option_sets;
 pub(crate) mod spells;
