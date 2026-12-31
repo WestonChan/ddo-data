@@ -372,7 +372,7 @@ impl BuffResolver {
         let Some(definition) = self.definitions_by_buff_kind.get(buff_kind) else {
             return (None, None);
         };
-        let mut amounts = definition.default_amounts().map(|(_, n)| n);
+        let mut amounts = definition.default_amounts();
         let first = (amount_count >= 1).then(|| amounts.next()).flatten();
         let second = (amount_count >= 2).then(|| amounts.next()).flatten();
         (first, second)
