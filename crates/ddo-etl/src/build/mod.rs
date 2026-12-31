@@ -4,9 +4,9 @@ mod bonus_types;
 mod buffs;
 mod characters;
 mod corrections;
-pub(crate) use corrections::CorrectionNote;
 pub use corrections::CorrectionNotes;
 pub(crate) use corrections::{data_correction_value, line_bonuses_by_owner, SocketOptionTargets};
+pub(crate) use corrections::{AmountTarget, CorrectionNote, LineAmount};
 mod drop_text;
 pub(crate) mod effect_vocabulary;
 mod effects;
@@ -59,6 +59,13 @@ pub enum XmlOwner {
     Feat(PathBuf, usize),
     Augment(PathBuf, usize),
     Tier(PathBuf, usize, usize),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub(crate) struct BuffInputs {
+    pub values: [Option<usize>; 2],
+    pub effects: Vec<usize>,
+    pub stat_defaults: Vec<(&'static str, i64, Option<usize>)>,
 }
 
 impl XmlOwner {

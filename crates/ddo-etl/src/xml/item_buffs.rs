@@ -27,8 +27,11 @@ impl PartialEq for ItemBuffDefinition {
 }
 
 impl ItemBuffDefinition {
-    pub(crate) fn default_amounts(&self) -> impl Iterator<Item = i64> + '_ {
-        self.effects.iter().filter_map(|effect| effect.simple_integer_amount().ok().filter(|amount| *amount != 0))
+    pub(crate) fn default_amounts(&self) -> impl Iterator<Item = (usize, i64)> + '_ {
+        self.effects.iter().enumerate().filter_map(|(index, effect)| {
+            let amount = effect.simple_integer_amount().ok()?;
+            (amount != 0).then_some((index, amount))
+        })
     }
 }
 

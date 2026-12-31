@@ -1,4 +1,6 @@
 mod listed;
+mod settlement;
+pub use settlement::{settle, Outcome};
 
 use crate::build::XmlOwner;
 use crate::xml::effect::Effect;

@@ -38,6 +38,7 @@ type OwnerId = (&'static str, i64);
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CorrectionNotes {
+    pub(crate) buffs: BTreeMap<super::XmlOwner, Vec<super::BuffInputs>>,
     pub(crate) changes: BTreeMap<OwnerId, Vec<CorrectionNote>>,
     prerequisites: BTreeMap<OwnerId, Vec<Prerequisite>>,
 }

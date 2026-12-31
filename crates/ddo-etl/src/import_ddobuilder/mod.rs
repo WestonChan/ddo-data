@@ -10,7 +10,7 @@ pub use blanks::{fill_cells_from_ours, FilledCell};
 pub use report::{DdobuilderImportReport, ImportReportEntry, ImportTableCounts};
 
 use crate::build::{CorrectionKey, Removals, XmlOwner};
-use crate::corrections::Corrections;
+use crate::corrections::{Correction, CorrectionValue, Corrections};
 #[cfg(test)]
 use crate::delta::merge_delta_into;
 use crate::delta::{database_delta, merge_delta_keeping_item_sockets};
@@ -122,8 +122,22 @@ pub enum OwnerOutcome {
     Removed(CorrectionKey),
 }
 
+type Records = BTreeMap<CorrectionKey, (CorrectionValue, CorrectionValue)>;
+
+fn recorded_changes(db: &Connection, mut visit: impl FnMut(&Correction)) -> Result<Records> {
+    let mut records = BTreeMap::new();
+    Corrections::read_recorded(db, |_, c| {
+        visit(&c);
+        records.insert(CorrectionKey::from_correction(&c), (c.from.ordered(), c.to.ordered()));
+        Ok(())
+    })?;
+    Ok(records)
+}
+
 #[derive(Debug, Default)]
 pub struct OwnerPairs {
+    buffs: BTreeMap<XmlOwner, Vec<crate::build::BuffInputs>>,
+    records: Records,
     changes: BTreeMap<OwnerKey, Vec<crate::build::CorrectionNote>>,
     owners: BTreeMap<XmlOwner, OwnerOutcome>,
     removed_sockets: BTreeMap<(PathBuf, usize, usize), OwnerOutcome>,
@@ -137,7 +151,7 @@ impl OwnerPairs {
         notes: crate::build::CorrectionNotes,
     ) -> Result<Self> {
         let keys = OwnerKey::by_row(db)?;
-        let mut pairs = Self::default();
+        let mut pairs = Self { buffs: notes.buffs, records: recorded_changes(db, |_| {})?, ..Self::default() };
         for (address, changes) in notes.changes {
             if let Some(key) = keys.get(&address) {
                 if !removals.owners.contains_key(&address) {
