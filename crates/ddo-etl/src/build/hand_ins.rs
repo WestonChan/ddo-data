@@ -186,7 +186,7 @@ struct Move {
     source_match: String,
     text: String,
     price: Vec<VendorPrice>,
-    removes: std::collections::BTreeSet<String>,
+    removes: BTreeSet<(String, Option<String>)>,
 }
 
 pub fn outstanding(db: &Connection) -> Result<Vec<Outstanding>> {
@@ -239,9 +239,21 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
                 if matching.iter().any(|s| matches!(s.kind.as_str(), "vendor" | "crafting_system")) {
                     continue;
                 }
+                let keeps_chest = super::drop_text::chest_before_hand_in(segment);
                 let reason = match reader.reading(text, segment, level) {
+                    Ok(Reading { vendor: Some(_), .. })
+                        if !keeps_chest
+                            && links.iter().any(|link| link.drop_text_segment.is_none())
+                            && (links.len() != 1 || text.trim() != segment) =>
+                    {
+                        "uncertain source without a recorded segment".into()
+                    }
                     Ok(Reading { vendor: Some((vendor, source_match)), price }) => {
-                        let removes = matching.iter().map(|link| link.kind.clone()).collect();
+                        let removes = matching
+                            .iter()
+                            .filter(|_| !keeps_chest)
+                            .map(|link| (link.kind.clone(), link.drop_text_segment.clone()))
+                            .collect();
                         moves.push(Move {
                             owner,
                             id,
@@ -290,12 +302,16 @@ pub fn move_hand_ins(db: &mut Connection) -> Result<Vec<String>> {
         };
         let offer = source.insert(&transaction)?;
         insert_prices(&transaction, offer, &entry.price)?;
-        if !super::drop_text::chest_before_hand_in(&entry.text) {
-            for kind in SourceKind::ALL {
-                if entry.removes.contains(kind.as_str()) {
-                    transaction.execute(&format!("DELETE FROM {} WHERE owner_kind=?1 AND owner_id=?2 AND (drop_text_segment IS NULL OR trim(drop_text_segment,char(9)||char(10)||char(13)||' ')=?3)",kind.table_name()),rusqlite::params![entry.owner,entry.id,entry.text])?;
-                }
-            }
+        for (kind, segment) in entry.removes {
+            let table = SourceKind::ALL
+                .iter()
+                .find(|source| source.as_str() == kind)
+                .context("unknown source kind in hand-in")?
+                .table_name();
+            transaction.execute(
+                &format!("DELETE FROM {table} WHERE owner_kind=?1 AND owner_id=?2 AND drop_text_segment IS ?3"),
+                rusqlite::params![entry.owner, entry.id, segment],
+            )?;
         }
         moved.push(format!("{} {:?}: {}", entry.owner, entry.name, entry.text));
     }

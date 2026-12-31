@@ -459,6 +459,31 @@ fn a_changed_price_follows_the_text_unless_a_person_changed_it() {
 }
 
 #[test]
+fn a_move_reports_a_chest_of_uncertain_origin_without_changing_either_quest() {
+    let mut db = fixture::database(|root| {
+        let path = input_file(root, "packs/unsourced/gear/macabre-great-crossbow.toml");
+        let contents = std::fs::read_to_string(&path).unwrap().replace(
+            "Blue Water Inn, Turn in 40 Vistani Talismans",
+            "Book Burning, Turn in 2 Ethereal Ingots to Morten Edgewright",
+        );
+        std::fs::write(path,format!("{contents}\n[[source]]\nkind='quest'\nname='Book Burning'\nloot_type='chest'\n\n[[source]]\nkind='quest'\nname='The Grotto'\nloot_type='chest'\n")).unwrap();
+    });
+    let chests = |db: &Connection| {
+        db.prepare("SELECT q.name,d.drop_text_segment IS NOT NULL FROM quest_drops d JOIN items i ON d.owner_kind='item' AND d.owner_id=i.id JOIN quests q ON q.id=d.quest_id WHERE i.name='Macabre Great Crossbow' ORDER BY q.name")
+          .unwrap().query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,bool>(1)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    let before = chests(&db);
+    assert_eq!(before, [("Book Burning".into(), true), ("The Grotto".into(), false)]);
+    let moves = ddo_etl::build::hand_ins::move_hand_ins(&mut db).unwrap();
+    assert_eq!(chests(&db), before);
+    assert!(moves.is_empty());
+    assert!(ddo_etl::build::hand_ins::outstanding(&db)
+        .unwrap()
+        .iter()
+        .any(|entry| entry.name == "Macabre Great Crossbow" && entry.reason.contains("uncertain")));
+}
+
+#[test]
 fn a_move_replaces_only_the_hand_in_and_keeps_a_separate_quest_drop() {
     let mut db = fixture::database(|root| {
         let path = input_file(root, "packs/unsourced/gear/macabre-great-crossbow.toml");
