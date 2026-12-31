@@ -45,6 +45,7 @@ pub(super) fn nested_notes(
 pub fn correction_for_note(note: &DdobuilderCorrection, current_name: &str) -> Result<Correction> {
     let kind = note.kind;
     for entry in &note.answered_amounts {
+        entry.validate_answer()?;
         ensure!(!entry.effect.trim().is_empty() && !entry.amount.trim().is_empty(), "incomplete answered amount");
         ensure!(entry.count != Some(0), "zero count for answered amount");
         if matches!(kind, CorrectionKind::Effect | CorrectionKind::EffectDamage) {

@@ -7,7 +7,10 @@
           "items": {
             "type": "string"
           },
-          "type": "array"
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "amount": {
           "type": "string"
@@ -34,7 +37,10 @@
           "items": {
             "type": "string"
           },
-          "type": "array"
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "cap": {
           "type": [
@@ -91,7 +97,10 @@
           "items": {
             "$ref": "#/$defs/Flag"
           },
-          "type": "array"
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "item": {
           "type": [
@@ -109,7 +118,10 @@
           "items": {
             "type": "string"
           },
-          "type": "array"
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "owner": {
           "type": "string"
@@ -134,7 +146,10 @@
           "items": {
             "type": "string"
           },
-          "type": "array"
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "stack_source": {
           "type": [
@@ -160,6 +175,15 @@
         "value": {
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "without": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
             "null"
           ]
         }

@@ -38,8 +38,8 @@ pub struct AmountIdentity {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) amount_type: Option<String>,
     pub(crate) amount: String,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub(crate) items: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) items: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) bonus: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -56,16 +56,16 @@ pub struct AmountIdentity {
     pub(crate) stack_source: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) display_name: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub(crate) flags: Vec<Flag>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) flags: Option<Vec<Flag>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) requirements: Option<Vec<Group>>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub(crate) single_requirements: Vec<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub(crate) buff_requirements: Vec<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub(crate) activation_conditions: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) single_requirements: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) buff_requirements: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) activation_conditions: Option<Vec<String>>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) buff: Option<String>,
@@ -83,6 +83,39 @@ pub struct AmountIdentity {
     pub(crate) count: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) stats: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) without: Option<Vec<String>>,
+}
+
+impl AmountIdentity {
+    pub(crate) fn fields(&self) -> anyhow::Result<serde_json::Map<String, serde_json::Value>> {
+        let serde_json::Value::Object(fields) = serde_json::to_value(self)? else {
+            anyhow::bail!("expected an amount table");
+        };
+        Ok(fields)
+    }
+
+    pub(crate) fn validate_answer(&self) -> anyhow::Result<()> {
+        use anyhow::ensure;
+        static SCHEMA: std::sync::LazyLock<schemars::Schema> =
+            std::sync::LazyLock::new(|| schemars::schema_for!(AmountIdentity));
+        let fields = self.fields()?;
+        for (name, value) in &fields {
+            ensure!(
+                !value.as_array().is_some_and(Vec::is_empty),
+                "empty list for {name} in answered amount, omit empty lists and use without for absent source fields"
+            );
+        }
+        for name in self.without.iter().flatten() {
+            ensure!(
+                !matches!(name.as_str(), "owner" | "effect" | "amount" | "count" | "stats" | "without")
+                    && SCHEMA.as_value()["properties"].get(name).is_some(),
+                "without cannot name {name:?}, expected an optional source field"
+            );
+            ensure!(!fields.contains_key(name), "answered amount gives {name} and also lists it in without");
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, schemars::JsonSchema)]

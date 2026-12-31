@@ -6773,6 +6773,98 @@ fn deleting_a_correction_removes_its_answer() {
 }
 
 #[test]
+fn empty_answer_lists_and_invalid_absences_are_rejected_by_the_import() {
+    let mut world = guard_world("", false);
+    world.options.sha = world.options.previous_sha.clone();
+    let path = input_file(&world.options.data_dir, "effects/alpha.toml");
+    let text = std::fs::read_to_string(&path).unwrap();
+    let mut failures = Vec::new();
+    let mut reject = |field: &str, extra: &str| {
+        let entry = format!(
+            r#"
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Alpha" 1'
+effect = "PRR"
+amount = "9"
+{extra}
+"#
+        );
+        std::fs::write(&path, format!("{text}{entry}")).unwrap();
+        let output = cli(&world).output().unwrap();
+        let message = String::from_utf8(output.stderr).unwrap();
+        if output.status.code() != Some(1) || !message.contains(field) || !message.contains("without") {
+            failures.push(format!("{extra}: {:?} {message}", output.status.code()));
+        }
+    };
+    for field in [
+        "items",
+        "flags",
+        "requirements",
+        "single_requirements",
+        "buff_requirements",
+        "activation_conditions",
+        "stats",
+        "without",
+    ] {
+        reject(field, &format!("{field} = []"));
+    }
+    for field in ["imaginary", "count", "stats", "without", "owner", "effect", "amount"] {
+        reject(field, &format!("without = ['{field}']"));
+    }
+    reject("rank", "rank=2\nwithout=['rank']");
+    reject("items", "items=['Poison']\nwithout=['items']");
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    let absent = "without = ['items', 'flags', 'single_requirements', 'buff_requirements', 'activation_conditions']";
+    std::fs::write(&path, format!("{text}\n{absent}\n")).unwrap();
+    guard_report(&world, 0);
+}
+
+#[test]
+fn printed_absences_distinguish_unranked_and_untyped_amounts_through_merge() {
+    for (field, value) in [("rank", "<Rank>2</Rank>"), ("bonus", "<Bonus>Insight</Bonus>")] {
+        let mut world = ranked_guard_world(false);
+        let original = "<Effect><Type>Doublestrike</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount><Rank>1</Rank></Effect>";
+        let plain = original.replace("<Rank>1</Rank>", "").replace(value, "");
+        let other = plain.replace("</Effect>", &format!("{value}</Effect>"));
+        for root in [&world.options.previous_dir, &world.options.source_dir] {
+            let path = input_file(root, "ItemBuffs.xml");
+            let text = std::fs::read_to_string(&path).unwrap();
+            assert!(text.contains(original));
+            std::fs::write(path, text.replace(original, &format!("{plain}{other}"))).unwrap();
+        }
+        let report = import_ddobuilder(&world.options).unwrap();
+        let unknown = report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+        assert_eq!(unknown.len(), 2, "{report}");
+        let plain_entry =
+            unknown.iter().find(|e| !e.detail.lines().next().unwrap().contains(&format!("{field} ="))).unwrap();
+        let (_, block) = plain_entry.detail.split_once("\n[[ddobuilder_correction.answered_amount]]\n").unwrap();
+        assert!(block.contains(&format!("without = [\"{field}\"]")), "{report}");
+        assert_eq!(report.to_string().matches("without =").count(), 1, "{report}");
+        let address = plain_entry.detail.lines().nth(1).unwrap();
+        let file = address.trim().split_once(": ").unwrap().0;
+        let path = input_file(&world.options.data_dir, file);
+        let text = std::fs::read_to_string(&path).unwrap();
+        let (before, after) = text.split_once("[[ddobuilder_correction.answered_amount]]\n").unwrap();
+        let rest = after.split_once("\n\n").map_or("", |(_, rest)| rest);
+        let pasted =
+            format!("{before}[[ddobuilder_correction.answered_amount]]\n{block}\n\n{rest}").trim_end().to_owned()
+                + "\n";
+        std::fs::write(&path, &pasted).unwrap();
+        world.edit("");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), pasted);
+        world.options.previous_sha = world.options.sha.clone();
+        let report = guard_report(&world, 2);
+        let named = report.lines().filter(|line| line.contains("UNMAPPED AMOUNT")).collect::<Vec<_>>();
+        assert_eq!(named.len(), 1, "{report}");
+        assert!(named[0].contains(&format!("{field} =")) && !report.contains("ANSWERED AMOUNT NOT FOUND"), "{report}");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), pasted);
+        replace_in_new_file(&world, "ItemBuffs.xml", &plain, &other);
+        let report = guard_report(&world, 2);
+        assert!(report.contains(&format!("{file}: ANSWERED AMOUNT NOT FOUND")), "{report}");
+    }
+}
+
+#[test]
 fn an_ambiguous_answer_names_both_ranks_and_asks_for_a_field() {
     let world = ranked_guard_world(false);
     for root in [&world.options.previous_dir, &world.options.source_dir] {
@@ -7059,6 +7151,9 @@ fn import_accounts_for_every_amount_before_exiting() {
     let invalid = record.replacen("{ amount =", "{ stats = [], amount =", 1);
     let error = ddo_etl::import_ddobuilder::amounts::KnownAmounts::parse(&invalid).err().unwrap();
     assert!(error.to_string().contains("known amounts cannot specify stats"), "{error}");
+    let invalid = record.replacen("{ amount =", "{ without = ['rank'], amount =", 1);
+    let error = ddo_etl::import_ddobuilder::amounts::KnownAmounts::parse(&invalid).err().unwrap();
+    assert!(error.to_string().contains("known amounts cannot specify without"), "{error}");
     assert_eq!(known.bytes(), world.bytes());
     assert_eq!(std::fs::read_to_string(&known.options.known_amounts).unwrap(), record);
     let mut shifted = amount_world();

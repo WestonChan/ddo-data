@@ -236,6 +236,7 @@ impl Visit {
             ..AmountIdentity::default()
         };
         let mut copies = BTreeSet::new();
+        let mut alternatives = Vec::new();
         for visit in visits {
             if visit.identity == self.identity {
                 if visit.choice(rows) == self.choice(rows) {
@@ -243,7 +244,28 @@ impl Visit {
                 }
             } else if entry.matches(&visit.identity, false)? {
                 entry.clone_from(&self.identity);
+                if entry.matches(&visit.identity, false)? {
+                    let supplied = entry.fields()?;
+                    let other = visit.identity.fields()?;
+                    let fields = other
+                        .iter()
+                        .filter(|(key, value)| !supplied.contains_key(*key) && present(value))
+                        .map(|(key, _)| key.clone())
+                        .collect::<BTreeSet<_>>();
+                    anyhow::ensure!(!fields.is_empty(), "no field distinguishes the two amounts");
+                    alternatives.push(fields);
+                }
             }
+        }
+        if !alternatives.is_empty() {
+            let mut without = alternatives.iter().flatten().cloned().collect::<BTreeSet<_>>();
+            for field in without.clone() {
+                without.remove(&field);
+                if alternatives.iter().any(|fields| fields.is_disjoint(&without)) {
+                    without.insert(field);
+                }
+            }
+            entry.without = Some(without.into_iter().collect());
         }
         entry.count = (copies.len() > 1).then_some(copies.len());
         if self.grant.stats.len() > 1 {
@@ -281,6 +303,14 @@ impl GrantCheck {
     }
 }
 
+fn present(value: &serde_json::Value) -> bool {
+    match value {
+        serde_json::Value::String(text) => !text.is_empty(),
+        serde_json::Value::Array(values) => !values.is_empty(),
+        _ => true,
+    }
+}
+
 impl AmountIdentity {
     fn matches(&self, row: &Self, definition: bool) -> Result<bool> {
         if self.amount != row.amount
@@ -290,13 +320,11 @@ impl AmountIdentity {
         {
             return Ok(false);
         }
-        let pattern = serde_json::to_value(self)?;
-        let actual = serde_json::to_value(row)?;
-        Ok(pattern
-            .as_object()
-            .context("amount identity")?
-            .iter()
-            .all(|(field, value)| matches!(field.as_str(), "count" | "stats") || actual.get(field) == Some(value)))
+        let actual = row.fields()?;
+        Ok(self.without.iter().flatten().all(|field| !actual.get(field).is_some_and(present))
+            && self.fields()?.iter().all(|(field, value)| {
+                matches!(field.as_str(), "count" | "stats" | "without") || actual.get(field) == Some(value)
+            }))
     }
 }
 

@@ -47,13 +47,17 @@ impl OwnerKey {
     }
 }
 
+fn nonempty<T>(values: Vec<T>) -> Option<Vec<T>> {
+    (!values.is_empty()).then_some(values)
+}
+
 impl AmountIdentity {
     pub(super) fn from_amount(root: &Path, row: &ListedAmount, pairs: &OwnerPairs, outcome: Outcome) -> Result<Self> {
         let mut entry = Self { amount: row.amount.clone(), ..Self::default() };
         entry.owner = match &row.owner {
             AmountOwner::Definition { kind, occurrence, definition, .. } => {
                 entry.display_text = Some(definition.display_text.clone());
-                entry.activation_conditions.clone_from(&definition.conditions);
+                entry.activation_conditions = nonempty(definition.conditions.clone());
                 format!("definition {kind:?} {occurrence}")
             }
             AmountOwner::Entity { position, name, occurrence } => match pairs.get(position) {
@@ -76,7 +80,7 @@ impl AmountIdentity {
             AmountField::Effect { effect: e, kind, inline_buff, .. } => {
                 entry.effect = kind.clone();
                 entry.amount_type = e.amount_type.clone();
-                entry.items = e.targets.clone();
+                entry.items = nonempty(e.targets.clone());
                 entry.bonus = e.bonus.clone();
                 entry.damage = e.damage.clone();
                 entry.value = e.value.clone();
@@ -101,11 +105,11 @@ impl AmountIdentity {
                     (Flag::UpdatesAutomaticEffects, e.updates_automatic_effects),
                 ] {
                     if set {
-                        entry.flags.push(flag);
+                        entry.flags.get_or_insert_default().push(flag);
                     }
                 }
-                entry.single_requirements = e.typed.requirements.iter().map(|c| c.0.clone()).collect();
-                entry.requirements = e.requirements.as_ref().map(|r| {
+                entry.single_requirements = nonempty(e.typed.requirements.iter().map(|c| c.0.clone()).collect());
+                entry.requirements = e.requirements.as_ref().filter(|r| !r.groups.is_empty()).map(|r| {
                     r.groups
                         .iter()
                         .map(|g| Group {
@@ -137,7 +141,7 @@ impl AmountIdentity {
         self.item2 = buff.second_target.clone();
         self.bonus_type = buff.bonus_type.clone();
         self.description = buff.description.clone();
-        self.buff_requirements = buff.requirements.iter().map(|c| c.0.clone()).collect();
+        self.buff_requirements = nonempty(buff.requirements.iter().map(|c| c.0.clone()).collect());
     }
 
     fn line(&self) -> Result<String> {
@@ -187,6 +191,7 @@ impl KnownAmounts {
                     "incomplete known amount"
                 );
                 ensure!(row.stats.is_none(), "known amounts cannot specify stats");
+                ensure!(row.without.is_none(), "known amounts cannot specify without");
                 let line = row.line()?;
                 let count = row.count.take().unwrap_or(1);
                 ensure!(count > 0, "zero count for {line}");
