@@ -174,6 +174,8 @@ A complete hand-in names everything the trader takes. Each name must identify on
 
 The text may name a trader after `to` or `at`. An unknown name, unexplained words or a price continued across a semicolon or line break leave the price unread. A separate source such as `; Book Burning, end chest` does not change a hand-in.
 
+If the import can no longer verify a price, it keeps every price line and adds `unconfirmed_price_from` to that vendor's `[[source]]`. The field shows the text the price was written for, or `no drop text` if there was none. Compare it with the current `drop_location` or the augment's description. Check the price, correct it if needed, then **delete the line to confirm**. Never add this field by hand. It blocks deployment while present. A later import clears it if the text gives a complete price again. See [the import report](../docs/update-from-maetrim.md#4-read-the-report) for confirming a group.
+
 For existing data, build a database, run `cargo xtask move-hand-ins --db PATH`, then export it. Review the moves. Reduce the exact counts in `upstream/known-hand-ins.toml` and remove settled rows. Each row groups outstanding hand-ins by owner type, source kind and name, with an issue number. Omit the kind and use the text's head when no source reads that segment. Rebuild and run `cargo xtask check-db PATH`. A price that disagrees with complete text needs a corrected price or a documented drop-text correction.
 
 ## Crafting systems
