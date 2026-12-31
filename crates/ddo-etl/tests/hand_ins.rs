@@ -555,17 +555,139 @@ fn an_unrelated_drop_does_not_invalidate_a_written_price() {
     assert_eq!(offer.stored.len(), 5);
 }
 
+fn add_book_trader(root: &Path) {
+    let vendor = input_file(root, "packs/free-to-play/vendors/morten-edgewright/vendor.toml");
+    let other = root.join("packs/free-to-play/vendors/book-trader");
+    std::fs::create_dir_all(&other).unwrap();
+    std::fs::write(
+        other.join("vendor.toml"),
+        std::fs::read_to_string(vendor).unwrap().replace("Morten Edgewright", "Book Trader"),
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_retirement_invalidates_the_same_text() {
+    let (_scratch, options) = fixture_import();
+    let text = "Morten Edgewright, Turn in Acrobat's Ring";
+    replace_text(&options.data_dir, CROSSBOW_FILE, CROSSBOW_TEXT, text);
+    replace_text(&options.data_dir, CROSSBOW_FILE, "ingredient = \"Ethereal Ingot\"", "item = \"Acrobat's Ring\"");
+    for root in [&options.previous_dir, &options.source_dir] {
+        replace_text(root, CROSSBOW_XML, CROSSBOW_TEXT, text);
+    }
+    replace_text(
+        &options.source_dir,
+        "Items/Acrobat's Ring.item",
+        "The Lost Seekers, End reward",
+        "Temple of Elemental Evil Part One",
+    );
+    let report = import_ddobuilder(&options).unwrap();
+    assert!(
+        report.entries.iter().any(|e| e.category == "HAND-IN PRICE REMOVED" && e.detail.contains("retired item")),
+        "{report}"
+    );
+    let mut db = Connection::open_in_memory().unwrap();
+    build_from_data(&options.data_dir, &mut db).unwrap();
+    assert!(db
+        .query_row("SELECT is_legacy FROM items WHERE name='Acrobat''s Ring'", [], |r| r.get::<_, bool>(0))
+        .unwrap());
+    assert!(ddo_etl::build::hand_ins::price_differences(&db).unwrap().is_empty());
+    assert!(ddo_etl::build::hand_ins::outstanding(&db)
+        .unwrap()
+        .iter()
+        .any(|entry| entry.name == "Ethereal Great Crossbow" && entry.reason.contains("retired item")));
+}
+
+#[test]
+fn only_the_changed_offer_loses_its_price_including_on_an_augment() {
+    let (_scratch, options) = fixture_import();
+    add_book_trader(&options.data_dir);
+    let old = format!("{CROSSBOW_TEXT}; Book Trader, Turn in 4 Planar Shards");
+    let new = format!("{CROSSBOW_TEXT}; Book Trader, Turn in various ingredients");
+    let trader_price = "[[source]]\nkind = \"vendor\"\nname = \"Book Trader\"\n\n[[source.price]]\ningredient = \"Planar Shard\"\nquantity = 4";
+    replace_text(&options.data_dir, CROSSBOW_FILE, CROSSBOW_TEXT, &old);
+    replace_text(&options.data_dir, CROSSBOW_FILE, "[[source]]", &format!("{trader_price}\n\n[[source]]"));
+    let augment = "packs/shared/augments/named/perfect-silence.toml";
+    let description = |text: &str| format!("(Old Baba's Hut)\nDrops in U49 Quest: {text}");
+    replace_text(&options.data_dir, augment, "(Old Baba's Hut)", &description(&old));
+    let first_offer = "[[source]]\nkind = \"vendor\"\nname = \"Morten Edgewright\"\n\n[[source.price]]\ningredient = \"Ethereal Ingot\"\nquantity = 1";
+    fixture::append_to_file(&input_file(&options.data_dir, augment), &format!("\n{trader_price}\n\n{first_offer}"));
+    for (root, text) in [(&options.previous_dir, &old), (&options.source_dir, &new)] {
+        replace_text(root, CROSSBOW_XML, CROSSBOW_TEXT, text);
+        replace_text(root, "Augments/Named.Augments.xml", "(Old Baba's Hut)", &description(text));
+    }
+    let report = import_ddobuilder(&options).unwrap();
+    let removed = report.entries.iter().filter(|e| e.category == "HAND-IN PRICE REMOVED").collect::<Vec<_>>();
+    assert_eq!(removed.len(), 2, "{report}");
+    for entry in removed {
+        assert!(entry.detail.contains("Book Trader") && !entry.detail.contains("Morten Edgewright"), "{entry:?}");
+        assert!(options.data_dir.join(&entry.path).is_file(), "{entry:?}");
+    }
+    let mut db = Connection::open_in_memory().unwrap();
+    build_from_data(&options.data_dir, &mut db).unwrap();
+    let offers = ddo_etl::build::hand_ins::offer_prices(&db).unwrap();
+    for owner in ["Perfect Silence", "Ethereal Great Crossbow"] {
+        let trades = offers.iter().filter(|o| o.owner == owner).collect::<Vec<_>>();
+        assert_eq!(trades.len(), 2);
+        for trade in trades {
+            assert_eq!(trade.stored.is_empty(), trade.vendor == "Book Trader");
+        }
+    }
+}
+
+#[test]
+fn new_unpriced_and_newly_readable_offers_follow_the_same_rule() {
+    let (_scratch, options) = fixture_import();
+    replace_text(
+        &options.source_dir,
+        "Items/Alabaster of the Twelve.item",
+        "The Marketplace, Turn in various ingredients",
+        CROSSBOW_TEXT,
+    );
+    let source = std::fs::read_to_string(input_file(&options.source_dir, CROSSBOW_XML)).unwrap();
+    std::fs::write(
+        options.source_dir.join("Items/New Crossbow.item"),
+        source.replace("Ethereal Great Crossbow", "New Crossbow").replace("1 Ethereal Ingot", "various ingredients"),
+    )
+    .unwrap();
+    let report = import_ddobuilder(&options).unwrap();
+    assert!(!report.entries.iter().any(|e| e.category == "HAND-IN PRICE REMOVED"), "{report}");
+    assert!(
+        report.entries.iter().any(|e| e.category == "UNREAD HAND-IN" && e.detail.contains("New Crossbow")),
+        "{report}"
+    );
+    let mut db = Connection::open_in_memory().unwrap();
+    build_from_data(&options.data_dir, &mut db).unwrap();
+    let offers = ddo_etl::build::hand_ins::offer_prices(&db).unwrap();
+    let alabaster = offers.iter().find(|o| o.owner == "Alabaster of the Twelve").unwrap();
+    assert_eq!(alabaster.stored.len(), 1);
+    assert_eq!(&alabaster.stored, alabaster.read.as_ref().unwrap());
+}
+
+#[test]
+fn a_missing_price_is_reported_but_never_removed() {
+    let (_scratch, options) = fixture_import();
+    replace_text(
+        &options.data_dir,
+        CROSSBOW_FILE,
+        "[[source.price]]\ningredient = \"Ethereal Ingot\"\nquantity = 1\n\n",
+        "",
+    );
+    replace_text(&options.source_dir, CROSSBOW_XML, CROSSBOW_TEXT, "Morten Edgewright, Turn in various ingredients");
+    let report = import_ddobuilder(&options).unwrap();
+    assert!(!report.entries.iter().any(|e| e.category == "HAND-IN PRICE REMOVED"), "{report}");
+    assert!(
+        report.entries.iter().any(|e| e.category == "UNREAD HAND-IN"
+            && e.detail.contains("Ethereal Great Crossbow")
+            && e.detail.contains("various ingredients")),
+        "{report}"
+    );
+}
+
 #[test]
 fn an_offer_at_the_wrong_vendor_is_a_difference_even_at_the_same_price() {
     let db = fixture::database(|root| {
-        let vendor = input_file(root, "packs/free-to-play/vendors/morten-edgewright/vendor.toml");
-        let other = root.join("packs/free-to-play/vendors/book-trader");
-        std::fs::create_dir_all(&other).unwrap();
-        std::fs::write(
-            other.join("vendor.toml"),
-            std::fs::read_to_string(vendor).unwrap().replace("Morten Edgewright", "Book Trader"),
-        )
-        .unwrap();
+        add_book_trader(root);
         replace_text(root, CROSSBOW_FILE, CROSSBOW_TEXT, &format!("{CROSSBOW_TEXT} to Book Trader"));
     });
     let differences = ddo_etl::build::hand_ins::price_differences(&db).unwrap();
