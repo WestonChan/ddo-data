@@ -3118,6 +3118,14 @@ fn hand_in_checks_reject_each_injected_violation() {
         violation(check,"INSERT INTO known_hand_ins(owner,name,count,issue) VALUES('item','Gone',1,84);","Gone"),
         violation(check,"UPDATE known_hand_ins SET count=count+1 WHERE name='Blue Water Inn';","Blue Water Inn"),
         violation(check,"UPDATE known_hand_ins SET count=count-1 WHERE name='Blue Water Inn';","Macabre Great Crossbow"),
+        violation(
+            "vendor_prices_match_their_text",
+            "INSERT INTO vendors (slug,name,location,provenance,wiki_url)
+             SELECT 'book-trader','Book Trader',location,provenance,wiki_url FROM vendors WHERE name='Morten Edgewright';
+             UPDATE items SET drop_location='Morten Edgewright, Turn in 1 Ethereal Ingot to Book Trader' WHERE name='Ethereal Great Crossbow';
+             UPDATE vendor_offers SET drop_text_segment=NULL,source_match=NULL WHERE owner_id=(SELECT id FROM items WHERE name='Ethereal Great Crossbow');",
+            "Ethereal Great Crossbow"
+        ),
         violation("vendor_prices_match_their_text","UPDATE items SET drop_location='The Marketplace, Turn in 11 Planar Shards' WHERE name='Alabaster of the Twelve'; UPDATE vendor_offers SET drop_text_segment=NULL,source_match=NULL WHERE owner_id=(SELECT id FROM items WHERE name='Alabaster of the Twelve');","Alabaster of the Twelve"),
     ]{
         assert_violation_fails_or_warns_its_check(&fault);

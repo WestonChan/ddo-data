@@ -234,6 +234,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
         &ours,
         &retired_sockets.retained_items,
     )?;
+    let priced_offers = crate::build::hand_ins::priced_offers(&ours)?;
     let mut outcome = merge_delta_keeping_item_sockets(
         &mut ours,
         &previous.db,
@@ -242,6 +243,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
         &retired_sockets.retained_items,
     )?;
     retired_sockets.discard_unreferenced_additions(&mut ours, &mut outcome)?;
+    let removed_prices = crate::build::hand_ins::remove_outdated_prices(priced_offers, &ours)?;
     ours.execute("UPDATE dataset_version SET upstream_sha = ?1", [&new_version.upstream_sha])?;
     tree::rederive_data_build_tables(&ours)?;
     let staging = scratch.path().join("staging");
@@ -269,6 +271,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     )?;
     report.entries.extend(mapping_audits);
     report.entries.extend(retired_sockets.report_entries(&rebuilt)?);
+    report.entries.extend(removed_prices.report_entries(&rebuilt)?);
     report.entries.extend(crate::build::hand_ins::entries(&rebuilt)?);
     for cell in blanked_upstream {
         report.entries.push(ImportReportEntry {

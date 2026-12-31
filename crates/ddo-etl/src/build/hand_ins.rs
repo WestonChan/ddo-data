@@ -10,7 +10,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub struct Reading {
     vendor: Option<(i64, String)>,
-    price: Vec<VendorPrice>,
+    text: String,
+    pub price: Result<Vec<VendorPrice>, String>,
 }
 
 pub struct Reader {
@@ -57,24 +58,41 @@ impl Reader {
             || !self.linker.unlinked_segments(segment, level).is_empty()
     }
 
-    pub fn reading(&self, text: &str, segment: &str, level: Option<i64>) -> Result<Reading, String> {
+    fn offer_segment<'a>(&self, text: &'a str, vendor: i64, level: Option<i64>) -> &'a str {
+        let mut candidates = segments(text).filter(|part| names_hand_in(part));
+        let Some(first) = candidates.next() else { return text.trim() };
+        let Some(second) = candidates.next() else { return first };
+        let mut matching = [first, second]
+            .into_iter()
+            .chain(candidates)
+            .filter(|part| self.linker.hand_in_vendor(part, level).is_ok_and(|(id, _)| id == vendor));
+        match (matching.next(), matching.next()) {
+            (Some(part), None) => part,
+            _ => text.trim(),
+        }
+    }
+
+    pub fn reading(&self, text: &str, segment: &str, level: Option<i64>) -> Reading {
+        let mut hand_in = segment.to_owned();
         if !names_hand_in(segment) {
-            return Err("no hand-in text".into());
+            return Reading { text: hand_in, vendor: None, price: Err("no hand-in text".into()) };
+        }
+        let mut parts = segments(text);
+        if parts.any(|part| part == segment) {
+            for part in parts.filter(|part| self.continues_price(part, level)) {
+                hand_in.push_str("; ");
+                hand_in.push_str(part);
+            }
         }
         let vendor = self.linker.hand_in_vendor(segment, level);
-        let mut parts = segments(text);
-        let price = if parts.any(|part| part == segment) && parts.any(|part| self.continues_price(part, level)) {
-            Err("hand-in continues in another segment".into())
-        } else {
-            self.price(segment)
+        let price = self.price(&hand_in);
+        let price = match (&vendor, price) {
+            (Ok(_), price) => price,
+            (Err("no vendor"), Ok(lines)) => Ok(lines),
+            (Err(vendor), Err(reason)) if *vendor != reason => Err(format!("{vendor}, {reason}")),
+            (Err(reason), _) => Err((*reason).into()),
         };
-        match (vendor, price) {
-            (Ok(vendor), Ok(price)) => Ok(Reading { vendor: Some(vendor), price }),
-            (Err("no vendor"), Ok(price)) => Ok(Reading { vendor: None, price }),
-            (Err(vendor), Err(reason)) if vendor != reason => Err(format!("{vendor}, {reason}")),
-            (Err(reason), _) => Err(reason.into()),
-            (_, Err(reason)) => Err(reason),
-        }
+        Reading { text: hand_in, vendor: vendor.ok(), price }
     }
 
     fn price(&self, segment: &str) -> Result<Vec<VendorPrice>, String> {
@@ -109,7 +127,16 @@ fn segments(text: &str) -> impl Iterator<Item = &str> {
     segment_ranges(text).into_iter().map(|range| text[range].trim()).filter(|s| !s.is_empty())
 }
 
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub(crate) struct OfferKey {
+    owner_kind: String,
+    owner_id: i64,
+    vendor_id: i64,
+}
+
 pub struct OfferPrice {
+    key: OfferKey,
+    read_vendor: Option<i64>,
     pub id: i64,
     pub owner: String,
     pub vendor: String,
@@ -121,10 +148,13 @@ pub struct OfferPrice {
 pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
     let reader = Reader::new(db)?;
     let mut prices = prices_by_offer(db)?;
-    let mut select=db.prepare("SELECT o.id,COALESCE(i.name,a.name),v.name,i.drop_location,a.description,o.drop_text_segment,COALESCE(i.minimum_level,a.min_level)
+    let mut select = db.prepare(
+        "SELECT o.id,COALESCE(i.name,a.name),v.name,i.drop_location,a.description,
+               o.vendor_id, COALESCE(i.minimum_level,a.min_level), o.owner_kind, o.owner_id
         FROM vendor_offers o JOIN vendors v ON v.id=o.vendor_id
         LEFT JOIN items i ON o.owner_kind='item' AND i.id=o.owner_id
-        LEFT JOIN augments a ON o.owner_kind='augment' AND a.id=o.owner_id ORDER BY o.id")?;
+        LEFT JOIN augments a ON o.owner_kind='augment' AND a.id=o.owner_id ORDER BY o.id",
+    )?;
     let mut rows = select.query([])?;
     let mut offers = Vec::new();
     while let Some(row) = rows.next()? {
@@ -135,16 +165,19 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
             .as_deref()
             .or_else(|| description.as_deref().and_then(drop_text_in_description))
             .unwrap_or_default();
-        let recorded: Option<String> = row.get(5)?;
-        let segment = recorded.as_deref().unwrap_or(text).trim();
-        let read = reader.reading(text, segment, row.get(6)?).map(|reading| reading.price);
+        let key = OfferKey { vendor_id: row.get(5)?, owner_kind: row.get(7)?, owner_id: row.get(8)? };
+        let level = row.get(6)?;
+        let segment = reader.offer_segment(text, key.vendor_id, level);
+        let reading = reader.reading(text, segment, level);
         offers.push(OfferPrice {
             id,
+            key,
+            read_vendor: reading.vendor.map(|(id, _)| id),
             owner: row.get(1)?,
             vendor: row.get(2)?,
-            text: segment.into(),
+            text: reading.text,
             stored: prices.remove(&id).unwrap_or_default(),
-            read,
+            read: reading.price,
         });
     }
     Ok(offers)
@@ -210,7 +243,10 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
             let text = if owner == "item" { &raw } else { drop_text_in_description(&raw).unwrap_or_default() };
             let level = row.get(3)?;
             let links = by_owner.get(&id).map(Vec::as_slice).unwrap_or_default();
-            let recorded = |i: usize| links[i].drop_text_segment.as_deref().unwrap_or(text).trim();
+            let recorded = |i: usize| match links[i].vendor_id {
+                Some(vendor) => reader.offer_segment(text, vendor, level),
+                None => links[i].drop_text_segment.as_deref().unwrap_or(text).trim(),
+            };
             let mut add = |kind: Option<&str>, place: &str, segment: &str, reason: String| -> Result<()> {
                 result.push(Outstanding {
                     place: Place { owner: owner.into(), kind: kind.map(str::to_owned), name: place.into() },
@@ -224,8 +260,9 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
             for (i, link) in links.iter().enumerate() {
                 if link.kind == "vendor" && link.price.is_empty() {
                     let segment = recorded(i);
-                    let reason = reader.reading(text, segment, level).err().unwrap_or_else(|| "price missing".into());
-                    add(Some("vendor"), &link.name, segment, reason)?;
+                    let reading = reader.reading(text, segment, level);
+                    let reason = reading.price.err().unwrap_or_else(|| "price missing".into());
+                    add(Some("vendor"), &link.name, &reading.text, reason)?;
                 }
             }
             for segment in segments(text).filter(|part| names_hand_in(part)).collect::<std::collections::BTreeSet<_>>()
@@ -240,15 +277,16 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
                     continue;
                 }
                 let keeps_chest = super::drop_text::chest_before_hand_in(segment);
-                let reason = match reader.reading(text, segment, level) {
-                    Ok(Reading { vendor: Some(_), .. })
+                let reading = reader.reading(text, segment, level);
+                let reason = match (reading.vendor, reading.price) {
+                    (Some(_), Ok(_))
                         if !keeps_chest
                             && links.iter().any(|link| link.drop_text_segment.is_none())
                             && (links.len() != 1 || text.trim() != segment) =>
                     {
                         "uncertain source without a recorded segment".into()
                     }
-                    Ok(Reading { vendor: Some((vendor, source_match)), price }) => {
+                    (Some((vendor, source_match)), Ok(price)) => {
                         let removes = matching
                             .iter()
                             .filter(|_| !keeps_chest)
@@ -266,8 +304,8 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
                         });
                         "missing vendor offer".to_owned()
                     }
-                    Ok(_) => "no vendor".into(),
-                    Err(reason) => reason,
+                    (None, Ok(_)) => "no vendor".into(),
+                    (_, Err(reason)) => reason,
                 };
                 if matching.is_empty() {
                     add(None, crate::map::drop_location::segment_head(segment), segment, reason)?;
@@ -387,17 +425,72 @@ pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
 pub fn price_differences(db: &Connection) -> Result<Vec<Finding>> {
     let mut differences = Vec::new();
     for offer in offer_prices(db)? {
-        if let Ok(read) = offer.read {
-            if !offer.stored.is_empty() && offer.stored != read {
-                differences.push(Finding {
-                    category: "PRICE DIFFERS FROM TEXT",
-                    name: offer.owner,
-                    detail: format!("{}: {}. Stored {:?}, read {:?}", offer.vendor, offer.text, offer.stored, read),
-                });
+        let mismatch = if offer.read_vendor.is_some_and(|id| id != offer.key.vendor_id) {
+            format!("stored vendor {} differs from the trader in {}", offer.vendor, offer.text)
+        } else if let Ok(read) = offer.read {
+            if offer.stored.is_empty() || offer.stored == read {
+                continue;
             }
-        }
+            format!("{}: {}. Stored {:?}, read {:?}", offer.vendor, offer.text, offer.stored, read)
+        } else {
+            continue;
+        };
+        differences.push(Finding { category: "PRICE DIFFERS FROM TEXT", name: offer.owner, detail: mismatch });
     }
     Ok(differences)
+}
+
+pub(crate) fn priced_offers(db: &Connection) -> Result<BTreeMap<OfferKey, OfferPrice>> {
+    Ok(offer_prices(db)?
+        .into_iter()
+        .filter(|offer| !offer.stored.is_empty())
+        .map(|offer| (offer.key.clone(), offer))
+        .collect())
+}
+
+pub(crate) struct RemovedPrices(Vec<(OfferKey, String)>);
+
+impl RemovedPrices {
+    pub(crate) fn report_entries(self, db: &Connection) -> Result<Vec<crate::import_ddobuilder::ImportReportEntry>> {
+        if self.0.is_empty() {
+            return Ok(Vec::new());
+        }
+        let paths = crate::tree::DataFilePaths::from_database(db)?;
+        self.0
+            .into_iter()
+            .map(|(key, detail)| {
+                Ok(crate::import_ddobuilder::ImportReportEntry {
+                    path: paths.path(&format!("{}s", key.owner_kind), key.owner_id)?,
+                    category: "HAND-IN PRICE REMOVED",
+                    detail,
+                })
+            })
+            .collect()
+    }
+}
+
+pub(crate) fn remove_outdated_prices(before: BTreeMap<OfferKey, OfferPrice>, db: &Connection) -> Result<RemovedPrices> {
+    let mut removed = Vec::new();
+    for offer in offer_prices(db)? {
+        let Some(old) = before.get(&offer.key) else { continue };
+        let Err(reason) = offer.read else { continue };
+        if old.text == offer.text && old.read.is_err() {
+            continue;
+        }
+        let price = old
+            .stored
+            .iter()
+            .map(|line| Ok(format!("[[source.price]]\n{}", toml::to_string(line)?)))
+            .collect::<Result<Vec<_>>>()?
+            .join("\n");
+        db.execute("DELETE FROM vendor_offer_costs WHERE offer_id=?1", [offer.id])?;
+        let detail = format!(
+            "{} at {}. {:?} became {:?} ({reason}). Removed\n{price}",
+            offer.owner, offer.vendor, old.text, offer.text
+        );
+        removed.push((offer.key, detail));
+    }
+    Ok(RemovedPrices(removed))
 }
 
 pub(crate) fn entries(db: &Connection) -> Result<Vec<crate::import_ddobuilder::ImportReportEntry>> {
