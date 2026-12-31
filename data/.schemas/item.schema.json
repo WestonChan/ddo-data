@@ -513,6 +513,12 @@
             "string",
             "null"
           ]
+        },
+        "unconfirmed_price_from": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [

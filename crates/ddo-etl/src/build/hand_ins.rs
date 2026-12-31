@@ -333,6 +333,7 @@ pub fn move_hand_ins(db: &mut Connection) -> Result<Vec<String>> {
             loot_type: None,
             chest: None,
             tier: None,
+            unconfirmed_price_from: None,
             no_recipe_reason: None,
             is_rare: crate::map::drop_location::marks_rare_loot(&entry.text) || has_small_chance(&entry.text),
             source_match: Some(&entry.source_match),

@@ -815,6 +815,7 @@ impl SourceLink<'_> {
 
     fn row(&self) -> crate::loot_sources::LootSource<'_> {
         crate::loot_sources::LootSource {
+            unconfirmed_price_from: None,
             no_recipe_reason: None,
             kind: self.source.kind(),
             target_id: self.source.identifying_value(),

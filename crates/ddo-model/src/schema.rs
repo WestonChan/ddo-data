@@ -906,6 +906,7 @@ CREATE INDEX IF NOT EXISTS idx_crafting_outputs_owner ON crafting_outputs(owner_
 
 CREATE TABLE IF NOT EXISTS vendor_offers (
     id INTEGER PRIMARY KEY,
+    unconfirmed_price_from TEXT,
     vendor_id INTEGER NOT NULL REFERENCES vendors(id) ON DELETE CASCADE,
     owner_kind TEXT NOT NULL CHECK (owner_kind IN ('item', 'augment')),
     owner_id INTEGER NOT NULL,

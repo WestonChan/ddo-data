@@ -210,6 +210,56 @@ fn a_retired_item_requires_a_written_price() {
     }
 }
 
+const AUGMENT_FILE: &str = "packs/shared/augments/named/perfect-silence.toml";
+
+#[test]
+fn unconfirmed_prices_round_trip_on_both_kinds_of_offer() {
+    let (_scratch, options) = fixture_import();
+    let root = &options.data_dir;
+    let vendor = "name = \"Morten Edgewright\"";
+    replace_text(root, CROSSBOW_FILE, vendor, &format!("{vendor}\nunconfirmed_price_from = \"{CROSSBOW_TEXT}\""));
+    fixture::append_to_file(
+        input_file(root, AUGMENT_FILE),
+        r#"
+[[source]]
+kind = "vendor"
+name = "Morten Edgewright"
+unconfirmed_price_from = """
+Morten Edgewright, Turn in 1 Ethereal Ingot
+and 4 Planar Shards"""
+
+[[source.price]]
+ingredient = "Planar Shard"
+quantity = 4"#,
+    );
+    let files = [CROSSBOW_FILE, AUGMENT_FILE].map(|path| input_file(root, path));
+    let expected = files.each_ref().map(|path| std::fs::read(path).unwrap());
+    let mut db = Connection::open_in_memory().unwrap();
+    build_from_data(root, &mut db).unwrap();
+    export_database(&db, root).unwrap();
+    assert_eq!(files.map(|path| std::fs::read(path).unwrap()), expected);
+}
+
+#[test]
+fn only_a_priced_vendor_offer_can_carry_unconfirmed_price_from() {
+    for source in [
+        "kind = \"quest\"\nname = \"Book Burning\"\nloot_type = \"chest\"",
+        "kind = \"vendor\"\nname = \"Morten Edgewright\"",
+    ] {
+        let (_scratch, options) = fixture_import();
+        fixture::append_to_file(
+            input_file(&options.data_dir, AUGMENT_FILE),
+            format!("\n[[source]]\n{source}\nunconfirmed_price_from = \"{CROSSBOW_TEXT}\""),
+        );
+        let mut db = Connection::open_in_memory().unwrap();
+        let error = build_from_data(&options.data_dir, &mut db).unwrap_err();
+        assert!(
+            format!("{error:#}").contains("only a vendor source with a price can carry unconfirmed_price_from"),
+            "{error:#}"
+        );
+    }
+}
+
 #[test]
 fn augment_prices_survive_export_and_import() {
     let (_scratch, options) = fixture_import();
@@ -384,6 +434,12 @@ fn no_readable_hand_in_discards_an_unknown_word() {
 #[test]
 fn authored_prices_agree_with_every_readable_line() {
     let db = fixture::authored_database::read_only_authored_database();
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM vendor_offers WHERE unconfirmed_price_from IS NOT NULL", [], |row| row
+            .get::<_, i64>(0))
+            .unwrap(),
+        0
+    );
     let mut counts = [0; 6];
     for offer in ddo_etl::build::hand_ins::offer_prices(&db).unwrap() {
         if offer.stored.is_empty() {
