@@ -170,6 +170,10 @@ ingredient = "Adamantine Ore"
 quantity = 15
 ```
 
+A complete hand-in names everything the trader takes. Each name must identify one current record. Give each quantity unless the trader takes one item. Split the price into lines before reading a place after `from`. Only `from The Subterrane` is recognized, and it applies to just that line. Write the price yourself if it includes a retired item.
+
+The text may name a trader after `to` or `at`. An unknown name, unexplained words or a price continued across a semicolon or line break leave the price unread. A separate source such as `; Book Burning, end chest` does not change a hand-in.
+
 For existing data, build a database, run `cargo xtask move-hand-ins --db PATH`, then export it. Review the moves. Reduce the exact counts in `upstream/known-hand-ins.toml` and remove settled rows. Each row groups outstanding hand-ins by owner type, source kind and name, with an issue number. Omit the kind and use the text's head when no source reads that segment. Rebuild and run `cargo xtask check-db PATH`. A price that disagrees with complete text needs a corrected price or a documented drop-text correction.
 
 ## Crafting systems
