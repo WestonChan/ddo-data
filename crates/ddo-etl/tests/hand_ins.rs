@@ -351,6 +351,7 @@ fn xml_reads_complete_prices_and_only_the_named_vendor() {
             "Cloak of Night (level 8)",
             "Book Burning, Turn in Cloak of Night (level 4) and 80 Planar Shards at Joe Candymaker",
         ),
+        ("Spaced giver", "Book Burning, Turn  in 1 Ethereal Ingot at the Joe Candymaker for a small  chance ."),
         ("Named giver", "Morten Edgewright, Turn in 1 Ethereal Ingot to Joe Candymaker for a small chance"),
         ("Missing giver", "Morten Edgewright, Turn in 1 Ethereal Ingot to Unknown"),
         ("Two candidates", "Joe Candymaker or Morten Edgewright, Turn in 2 Planar Shards"),
@@ -383,6 +384,7 @@ fn xml_reads_complete_prices_and_only_the_named_vendor() {
     let quest = ("Book Burning".to_owned(), false, None, None);
     let unpriced = ("Joe Candymaker".to_owned(), false, None, None);
     assert_eq!(sources("Cloak of Night (level 8)"), [joe("Cloak of Night (level 4)", 1), joe("Planar Shard", 80)]);
+    assert_eq!(sources("Spaced giver"), sources("Named giver"));
     assert_eq!(sources("Named giver"), [("Joe Candymaker".into(), true, Some("Ethereal Ingot".into()), Some(1))]);
     assert_eq!(
         sources("Macabre Great Crossbow"),
