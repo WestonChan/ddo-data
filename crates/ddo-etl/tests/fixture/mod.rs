@@ -275,7 +275,8 @@ pub(crate) fn plague_wolf_corrections() -> CorrectionSet {
         "remove",
         "-2",
         "\"null\"",
-    );
+    )
+    .answer("effect='AbilityBonus'\namount='-2'\nstats=['Intelligence']");
     let value = new_qualified_correction(
         "feat_bonus",
         "Wild Shape: Plague Wolf",
@@ -283,7 +284,8 @@ pub(crate) fn plague_wolf_corrections() -> CorrectionSet {
         "value",
         "-2",
         "-4",
-    );
+    )
+    .answer("effect='AbilityBonus'\namount='-2'\nstats=['Charisma']");
     removal + &value
 }
 
