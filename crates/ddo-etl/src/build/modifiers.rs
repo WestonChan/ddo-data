@@ -3,6 +3,7 @@ use super::bonus_types::{BonusOrigin, BonusOwner};
 use super::effects::{BonusRule, EffectOwner};
 use super::{json_number_array, json_string_array, trimmed_non_empty, TableWriter};
 use crate::corrections::{Correction, UNFIT_CORRECTIONS};
+use crate::map::effect::LineTarget;
 use crate::map::effect_map::EFFECT_MAP;
 use crate::problems::{record_problem, reject_problems};
 use crate::xml::effect::Effect;
@@ -129,22 +130,7 @@ impl super::PendingDerivedEffects {
 
     fn normalize_option_targets(&mut self) {
         let super::PendingEffectSource::Effects { effects, option_name: Some(name) } = &mut self.source else { return };
-        let name = EFFECT_MAP
-            .option_name_aliases
-            .iter()
-            .fold(name.clone(), |name, (source, replacement)| name.replace(source, replacement));
-        for effect in effects.iter_mut().filter(|effect| effect.types.iter().any(|kind| kind == "TacticalDC")) {
-            for (_, targets) in EFFECT_MAP.option_companion_targets.iter().filter(|(line, _)| name.contains(*line)) {
-                effect.targets.retain(|target| !targets.contains(target));
-            }
-            for (_, aliases) in EFFECT_MAP.option_target_aliases.iter().filter(|(line, _)| name.contains(*line)) {
-                for target in &mut effect.targets {
-                    if let Some(alias) = aliases.get(target) {
-                        *target = alias.clone();
-                    }
-                }
-            }
-        }
+        crate::map::effect::normalize_option_targets(name, effects);
     }
 }
 
@@ -875,13 +861,8 @@ impl<'a> TableWriter<'a> {
                 if types_had_stats[type_index] && derived_by_type[type_index].is_empty() {
                     continue;
                 }
-                if (effect_type == "SpellPower"
-                    && (effect.targets.is_empty() || effect.targets.iter().all(|target| target == "All"))
-                    && matches!(effect.bonus.as_deref(), Some("Equipment" | "Insight" | "Insightful" | "Quality")))
-                    || (effect_type == "UniversalSpellPower"
-                        && matches!(effect.bonus.as_deref(), Some("Equipment" | "Insight" | "Insightful" | "Quality")))
-                {
-                    if let Some(value) = effect.simple_integer_amount() {
+                if matches!(self.effect_resolver.line_target(effect, effect_type), Some(LineTarget::Potency)) {
+                    if let Ok(value) = effect.simple_integer_amount() {
                         let bonus_type =
                             self.effect_resolver.parse_bonus_type(effect.bonus.as_deref().unwrap_or(""))?.ok_or_else(
                                 || anyhow::anyhow!("{:?} {:?} Potency has no bonus type", owner.kind, owner.name),
@@ -982,7 +963,7 @@ impl<'a> TableWriter<'a> {
         owner: &BonusOwner,
         effect: &Effect,
     ) -> Result<Vec<crate::map::effect::DerivedBonus>> {
-        let mut derived_bonuses = self.effect_resolver.derive_bonuses(effect)?;
+        let mut derived_bonuses = self.effect_resolver.derive_bonuses(effect)?.unwrap_or_default();
         for rule in EFFECT_MAP.effect.owner_extra_stats.iter().filter(|rule| {
             rule.owner_kind == "augment"
                 && owner.kind == BonusOwnerKind::Augment
@@ -1576,54 +1557,18 @@ impl<'a> TableWriter<'a> {
     }
 
     fn ensure_targeted_fixed_effect(&mut self, effect: &Effect, links: &mut Vec<DerivedEffectLink>) -> Result<()> {
-        if let Some(family_name) = self.effect_resolver.qualified_targeted_name(effect) {
-            let value = effect.simple_integer_amount();
-            let verbose_name_template = if value.is_some() {
-                let (stat_name, targets) = family_name.split_once(" (").expect("qualified name has targets");
-                format!("{stat_name} +{{1}}% ({targets}")
-            } else {
-                family_name.clone()
-            };
-            let effect_id =
-                self.effects.ensure_family(&family_name, &verbose_name_template, None, i64::from(value.is_some()))?;
-            links.push(DerivedEffectLink {
-                alias: None,
-                is_split_line: false,
-                effect_id,
-                bonus_type: None,
-                value,
-                value2: None,
-            });
-            return Ok(());
-        }
-        let Some(stat_name) = EFFECT_MAP.effect.fixed.get(&effect.types[0]) else {
+        let Some(LineTarget::Named { name, template, slots }) =
+            self.effect_resolver.line_target(effect, &effect.types[0])
+        else {
             return Ok(());
         };
-        let Some(target) = self.effect_resolver.qualified_targets(effect) else {
-            return Ok(());
-        };
-        let family_name = format!("{stat_name} ({target})");
-        if effect.types[0] == "Weapon_CriticalRange" && effect.amount_type.as_deref() == Some("Stacks") {
-            let effect_id = self.effects.ensure_family(&family_name, &family_name, None, 0)?;
-            links.push(DerivedEffectLink {
-                alias: None,
-                is_split_line: false,
-                effect_id,
-                bonus_type: None,
-                value: None,
-                value2: None,
-            });
-            return Ok(());
-        }
-        let value = effect.simple_integer_amount();
-        let verbose_name_template = format!("{stat_name} +{{1}} ({target})");
-        let effect_id = self.effects.ensure_family(&family_name, &verbose_name_template, None, 1)?;
+        let effect_id = self.effects.ensure_family(&name, &template, None, slots)?;
         links.push(DerivedEffectLink {
             alias: None,
             is_split_line: false,
             effect_id,
             bonus_type: None,
-            value,
+            value: (slots != 0).then(|| effect.simple_integer_amount().ok()).flatten(),
             value2: None,
         });
         Ok(())

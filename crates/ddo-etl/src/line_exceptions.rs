@@ -125,10 +125,7 @@ fn needs_mixed_type_split(owner: &ExceptionOwner) -> bool {
         for effect_type in &effect.types {
             let mut member = effect.clone();
             member.types = vec![effect_type.clone()];
-            let Ok(bonuses) = resolver.derive_bonuses(&member) else { return false };
-            if bonuses.is_empty() {
-                return false;
-            }
+            let Ok(Ok(bonuses)) = resolver.derive_bonuses(&member) else { return false };
             for bonus in bonuses {
                 if stats.insert(bonus.stat.name, bonus.value).is_some_and(|previous| previous != bonus.value) {
                     return false;

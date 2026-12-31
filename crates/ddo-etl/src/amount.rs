@@ -18,8 +18,25 @@ macro_rules! amount_refusals {
 }
 
 amount_refusals! {
+    NumberList => "the reader needs one number",
+    MissingType => "the effect has no amount type",
+    UnsupportedType => "the reader only understands Simple amounts",
     OutOfRange => "the number is outside the integer range",
     Fraction => "the amount is not a whole number",
+    NonPlain => "the buff reader needs a plain effect",
+    UnknownBonusType => "the bonus type is unknown",
+    UnknownEffect => "the effect type is unknown",
+    UnmappedTarget => "the targets do not resolve to a stat",
+    NoLine => "no line carries this effect amount",
+    NoNumber => "our line shows no number",
+    OtherNumber => "our line shows another number",
+    OtherType => "our line shows another bonus type",
+    SharedCorrection => "one correction could cover this amount or another of his here",
+    OtherRecord => "our correction does not record the change it made",
+    Cosmetic => "left out as cosmetic",
+    DuplicateSet => "a second set of a used name",
+    MissingOwner => "not in our data",
+    BuffValue => "no link, default or enhancement bonus carries this value",
 }
 
 fn decimal(text: &str) -> Option<(String, i64)> {
