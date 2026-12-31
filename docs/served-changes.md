@@ -1,5 +1,17 @@
 # V9 data files served changes
 
+## Vendor offers in quests and events (2026-12-31)
+
+Before this change, A Relic of a Sovereign Past listed Nightforge Aegis as a chest drop. Now the same quest lists the shield with Galrias the Smith and a price of 15 Adamantine Ore. The shield still appears when you search by quest or by its Free to Play pack. Its vendor source tells you to look in the back halls.
+
+Quest and event pages list both `items` and `augments`. Each offer has a `vendor` link with `id`, `slug` and `name`, plus an ordered `price` list. A direct reward has `vendor: null` and `price: []`. On a quest, an offer has no chest and its `loot_type` is null. An item can appear twice if it is both a drop and an offer. It counts once.
+
+Item and augment sources now show a vendor’s `location`, `quest`, `event` and `price`. A location can be null. A quest or event link also appears among the product’s places. The raid and rare drop filters still look only at drops.
+
+Vendor pages list their items and augments and link to the quest or event where you can trade. On both vendors and events, `item_count` counts distinct items and `augment_count` counts distinct augments. The Night Revels now shows 149 items and 3 augments in place of 152 combined. Snowpeaks Festival shows 5 items and 2 augments in place of 7 combined.
+
+The 108 offers at the Timeline Fragment Exchange each cost 50 Timeline Fragments. Find them at `/v1/vendors/timeline-fragment-exchange` or among the 223 items at `/v1/events/anniversary-party`. The old event address `/v1/events/timeline-fragment-exchange` returns 404.
+
 ## Show bonuses to all skills (2026-12-29)
 
 Six augments and Dream Edge’s Good Luck +2 crafting choice now list **All Skills** alongside their existing effects. For example, Sapphire of Heroism grants a +2 Morale bonus to All Skills, Accuracy and Saving Throws. Items and crafting choices keep the **Good Luck** name and now grant the same Luck bonus to all 21 skills as to Saving Throws. The five **Heroism** enchantments, from Lesser through Superior, grant +1 through +5 Morale to Accuracy, Saving Throws and All Skills under their existing names. Eight feats also grant **All Skills**. As with All Ability Scores, feat details list each affected stat separately in `bonuses`. The 21 skills share the `all-skills` slug.

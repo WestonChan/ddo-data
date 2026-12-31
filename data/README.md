@@ -1,6 +1,6 @@
 # Editable data files
 
-A gear file lives under the one quest that drops it; with several quests, in the pack's `gear/`; with no quest, under the one vendor, crafting system or event that yields it. Chain and saga end rewards and challenge rewards live in the pack's `gear/`: they reward a group of quests, and the data ties challenge rewards to the pack. Everything resolves to a pack by the existing rule: authored `pack` first, otherwise unanimous derivation, never through a derived entity; otherwise `packs/shared/`. Starter gear, the store and world drops use `packs/general/`; gear with no known source uses `packs/unsourced/`. An item's `[[source]]` rows say where it is obtained.
+A gear file lives under the one quest where it drops or a vendor offers it; with several quests, in the pack's `gear/`; with no quest, under the one vendor, crafting system or event that yields it. Chain and saga end rewards and challenge rewards live in the pack's `gear/`: they reward a group of quests, and the data ties challenge rewards to the pack. Everything resolves to a pack by the existing rule: authored `pack` first, otherwise unanimous derivation, never through a derived entity; otherwise `packs/shared/`. Starter gear, the store and world drops use `packs/general/`; gear with no known source uses `packs/unsourced/`. An item's `[[source]]` rows say where it is obtained.
 
 Each TOML file states the facts for one named entity or an existing group. The build assigns numeric IDs from names and variants, independently of folders, and derives foreign keys, ordering columns and version counts. Run `ddo-etl build --data data --out ddo.db` without XML or wiki inputs.
 
@@ -63,7 +63,7 @@ data/
     damage-types.toml  item-materials.toml  triggers.toml
     augment-slot-types.toml  weapon-proficiencies.toml  clickies.toml
   upstream/
-    commit.toml  excluded-items.toml  source-aliases.toml
+    commit.toml  excluded-items.toml  known-hand-ins.toml  source-aliases.toml
   redirects.toml
   icons/<kind>/<Name>.png
   .schemas/
@@ -80,11 +80,11 @@ Each pack records its `update` and, when known, `released` date as `YYYY-MM-DD`,
 
 `shared`, `general` and `unsourced` are reserved pseudo-packs, without `pack.toml` or database pack rows. A real pack cannot take one of those slugs. `general` contains starter equipment, DDO Store items and world drops; `unsourced` contains items with no known source after the existing drop-text and version-family rules below.
 
-Pack placement follows one rule: an authored `pack` wins; otherwise every related member must resolve to the same pack. Empty, unresolved or conflicting membership stays shared. Sets use their member items and augments; quest chains and sagas use their quests; crafting systems use their item and augment outputs, including recipe outputs; vendors use their offered items; events use their rewards; patrons use their quests. Challenges use their authored pack. Sets, patrons and challenges are files because they yield no individually linked rewards. Challenge reward sources identify a pack, so those rewards live in that pack's `gear/`.
+Pack placement follows one rule: an authored `pack` wins; otherwise every related member must resolve to the same pack. Empty, unresolved or conflicting membership stays shared. Sets use their member items and augments; quest chains and sagas use their quests; crafting systems use their item and augment outputs, including recipe outputs; quest vendors use the quest's pack and patron, other vendors use their offered items and augments; events use their rewards; patrons use their quests. Challenges use their authored pack. Sets, patrons and challenges are files because they yield no individually linked rewards. Challenge reward sources identify a pack, so those rewards live in that pack's `gear/`.
 
 Gear placement has this precedence:
 
-1. Exactly one referenced quest wins, even beside other source kinds or packs: its `gear/` holds the item.
+1. Exactly one referenced quest, including a vendor's quest, wins, even beside other source kinds or packs: its `gear/` holds the item.
 2. Several quests use the pack's `gear/` when their known authored source packs agree, otherwise `packs/shared/gear/`.
 3. With no quest, one vendor, crafting system or event source owns the `gear/` folder. Repeated rows referencing that same source count as one. Other mixed sources and chain, saga and challenge rewards use the pack's `gear/`, or shared gear when there is no single pack.
 4. Starter sources use `packs/general/gear/`. With no source rows, existing drop text identifies DDO Store, random world drops or a pack; otherwise the item uses `packs/unsourced/gear/`.
@@ -99,7 +99,7 @@ Filigree set files stay whole. Every member's `menu` must resolve to the same pa
 
 `characters/` contains what a character trains or toggles. `effects/` contains stats, effects, stat groups, effect tiers and game vocabularies, including item clickies. `upstream/` contains the recorded commit, exclusions and source aliases used when reading Maetrim's files.
 
-Member items and augments resolve through their sources' authored packs. Derivation never follows another derived entity. When checking a vendor, crafting system or event's members, its own source link is excluded: an owner cannot establish its own derived pack. Known source packs must agree; a member with no known pack is unresolved. An authored pack that disagrees with a unanimous member pack produces a WARN while retaining the authored value.
+Member items and augments resolve through their sources' authored packs. For a vendor with a quest, that pack is the quest's. Derivation never follows another derived entity. When checking a vendor, crafting system or event's members, its own source link is excluded: an owner cannot establish its own derived pack. Known source packs must agree; a member with no known pack is unresolved. An authored pack that disagrees with a unanimous member pack produces a WARN while retaining the authored value.
 
 The reserved record names `pack.toml`, `quest.toml`, `crafting.toml`, `vendor.toml` and `event.toml` take their identity from their containing folder, even when the entity itself is named Pack, Quest or another reserved word. Other entity filenames match the slug of the name and any stated variant. The build and export share `narrowest_folder`, one folder-selection function for all entity kinds: a WARN names a misplaced entity, its current path and the expected move. Changing sources or memberships changes placement without changing authored packs, sources or entity IDs. Moving a file alone preserves its ID; export returns it to the implied folder.
 
@@ -153,6 +153,24 @@ To add a new entity, copy the file for its kind from `.templates/` (generated by
 Default-false booleans must be omitted when false; writing `is_legacy = false`, for example, fails the build. Derived weapon `damage` and `critical` strings also cannot be written. The build derives them from weapon fields.
 
 `[[source]]` records where an item or augment comes from, using the API's source names. Vendor sources can carry ordered `[[source.price]]` cost lines. Every recipe, recipe group and vendor cost line names exactly one of `ingredient`, `item`, `item_list` or `item_rule`, with a positive `quantity`; a vendor's `ingredient` may also name a currency. The optional `variant` picks between records sharing a name; today only ingredients can share a name. Currencies, lists and rules take no variant. Lists and rules accept any `quantity` items from their members or matches.
+
+## Hand-ins
+
+When a player gives something to a trader for an item or augment, record a vendor offer. Keep a crafting output for systems with their own section on the wiki's Crafting page. A seasonal event listed there by name alone does not qualify. An earlier version of an item can be part of the price.
+
+A `vendor.toml` needs a `location`, a `quest` or an `event`. Choose at most one of quest and event. Omit `pack` when naming a quest. Galrias the Smith lives under `packs/free-to-play/house-deneith/vendors/` because his quest belongs to that pack and patron. Nightforge Aegis stays in the quest’s `gear/` and records its offer like this.
+
+```toml
+[[source]]
+kind = "vendor"
+name = "Galrias the Smith"
+
+[[source.price]]
+ingredient = "Adamantine Ore"
+quantity = 15
+```
+
+For existing data, build a database, run `cargo xtask move-hand-ins --db PATH`, then export it. Review the moves. Reduce the exact counts in `upstream/known-hand-ins.toml` and remove settled rows. Each row groups outstanding hand-ins by owner type, source kind and name, with an issue number. Omit the kind and use the text's head when no source reads that segment. Rebuild and run `cargo xtask check-db PATH`. A price that disagrees with complete text needs a corrected price or a documented drop-text correction.
 
 ## Crafting systems
 
