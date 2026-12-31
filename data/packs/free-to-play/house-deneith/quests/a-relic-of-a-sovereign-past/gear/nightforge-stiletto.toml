@@ -28,9 +28,12 @@ name = "Adamantine"
 slot = "red"
 
 [[source]]
-kind = "quest"
-loot_type = "chest"
-name = "A Relic of a Sovereign Past"
+kind = "vendor"
+name = "Galrias the Smith"
+
+[[source.price]]
+ingredient = "Adamantine Ore"
+quantity = 8
 
 [[weapon]]
 attack_modifier = "Strength"
