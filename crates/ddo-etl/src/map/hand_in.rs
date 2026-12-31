@@ -12,10 +12,15 @@ fn first_phrase(text: &str, phrases: impl Iterator<Item = &'static str>) -> Opti
     let lowercase = text.to_ascii_lowercase();
     phrases
         .filter_map(|phrase| {
-            lowercase
-                .match_indices(phrase)
-                .find(|(start, _)| is_whole_words(text, *start..*start + phrase.len()))
-                .map(|(start, _)| start..start + phrase.len())
+            let mut words = phrase.split_whitespace();
+            let first = words.next()?;
+            lowercase.match_indices(first).find_map(|(start, _)| {
+                let after = words.clone().try_fold(&lowercase[start + first.len()..], |rest, word| {
+                    rest.strip_prefix([' ', '\t'])?.trim_start_matches([' ', '\t']).strip_prefix(word)
+                })?;
+                let span = start..lowercase.len() - after.len();
+                is_whole_words(text, span.clone()).then_some(span)
+            })
         })
         .min_by_key(|span| span.start)
 }
@@ -63,7 +68,7 @@ impl<'a> HandIn<'a> {
         let chest = before_suffix(before, " or").and_then(|head| without_chest(head.strip_suffix(',').unwrap_or(head)));
         let head = chest.unwrap_or(before);
         let head = before_suffix(head, " (centre)").unwrap_or(head);
-        let act = segment[prefix.clone()].to_ascii_lowercase();
+        let act = segment[prefix.clone()].split_whitespace().collect::<Vec<_>>().join(" ").to_ascii_lowercase();
         let terms = segment[prefix.end..].trim();
         let terms = terms.strip_suffix('.').unwrap_or(terms).trim_end();
         let mut trade = Self {
