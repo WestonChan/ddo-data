@@ -91,7 +91,7 @@ It stops only where it cannot go on. A stop never records the new commit, so the
 
 A later stage runs only once the one before it passes, so problems of two stages in one build can still take two runs: reading his files, writing his entries, our corrections, the wiki facts, the images, and the files built from it all are separate stages. Within a stage every entry is tried, but one entry can hold a second problem behind its first: two bad effects on one item of his take two runs.
 
-It finishes the import, writes `data/` and prints the whole report before choosing its exit code. Exit 0 means nothing needs settlement; exit 2 means at least one `BUFF TYPE DEFINED TWICE`, `CONFLICT`, `ICON CONFLICT`, `DECLINED REMOVAL`, `ICON DECLINED`, `NEEDS RESEARCH`, `NEEDS SLOT TYPE`, `RECIPE LINK NOT PLACED`, `UNMAPPED AMOUNT` or `KNOWN AMOUNT SETTLED` entry. `data/upstream/commit.toml` records the new commit either way.
+It finishes the import, writes `data/` and prints the whole report before choosing its exit code. Exit 0 means nothing needs settlement. Exit 2 means at least one `BUFF TYPE DEFINED TWICE`, `CONFLICT`, `ICON CONFLICT`, `DECLINED REMOVAL`, `ICON DECLINED`, `NEEDS RESEARCH`, `NEEDS SLOT TYPE`, `RECIPE LINK NOT PLACED`, `UNMAPPED AMOUNT`, `ANSWERED AMOUNT NOT FOUND` or `KNOWN AMOUNT SETTLED` entry. `data/upstream/commit.toml` records the new commit either way.
 
 ## 4. Read the report
 
@@ -109,8 +109,9 @@ The report is complete on its own: a header with both shas, a counts table (one 
 - `CHANGED UPSTREAM, ABSENT IN OURS`: he changed an entity we deleted. Nothing was applied; the line is for the record.
 - `BLANKED UPSTREAM, OURS KEPT`: he emptied a value he used to have. His blank never erases ours, so ours stays. Check whether the value is still right.
 - `UNMAPPED AMOUNT` (exit 2) names a nonzero amount from his new files that our rebuilt data does not grant or correct. The line starts with the owner's data file where one exists, otherwise with `effect_map.toml`. The inline table identifies the row. The reason follows the dash. A conflict that keeps our number can also leave his number unmapped.
-  - “one correction could cover this amount or another of his here” means more buffs or effects need the change than the writer changed at that stat or slot, type and number. Check all the named rows together. Map the missing effect or give the correct line his number if the game grants it.
+  - When the owner or one of its effects has corrections, the report follows the line with the file, correction and a block to paste for each candidate. Check which change accounts for the difference before using a block.
   - “our correction does not record the change it made” means the recorded upstream or replacement value differs from the one the build used. Check his original value and the current game line, then update the correction’s `upstream` or the corrected line as appropriate.
+- `ANSWERED AMOUNT NOT FOUND` (exit 2) names the correction's file and an entry that no longer fits. Check for a changed or missing amount, fewer copies than `count`, a match to several different rows or a stat the amount does not reach. Update or remove the entry. A new number can also appear as `UNMAPPED AMOUNT` even when the correction's `upstream` followed his change.
 - `KNOWN AMOUNT` groups warnings by task and reason. Follow the link to the issue and look up its rows in the record. These warnings leave the exit code alone. Running an import never adds to the record.
 - `KNOWN AMOUNT SETTLED` (exit 2) means the recorded row now has a grant or correction, changed, disappeared or occurs fewer times. Check the source and remove the entry or reduce its count. A changed row can also appear as a new unmapped amount.
 - **Amounts left out for listed reasons** counts each effect type with a reason in `effect_map.toml`, including rows on skipped owners. This summary leaves the exit code alone.
@@ -122,11 +123,23 @@ The report is complete on its own: a header with both shas, a counts table (one 
 
 Check the line on the identified owner against the game. Map the effect or add a cited line granting the same stat, number and bonus type where specified. A text effect must show the number in its slot or as a constant, with the same type where the line has one. An enhancement bonus must match the item's enhancement bonus. A definition is checked on each surviving item using it, with that definition's own type and value slots.
 
-When the game differs, give the correction the value it replaces as `upstream`. The import first checks whether the rebuilt data already grants his amount. While building his files, the writer records what each correction actually changed on the owner. The import follows those changes in order, starting at his stat or named effect slot, bonus type and number. For example, after a type correction from Exceptional to Artifact, address a value correction to Artifact. A corrected default cannot explain an explicit value.
+When the game differs, cite the correction and give it the value it replaces as `upstream`. List each amount it answers, even for a change of bonus type or the removal or replacement of a whole line. Put the printed block inside the matching correction, after its fields and before the next correction. For example, a change of bonus type on an item can answer his first value like this.
 
-Every matching sequence of changes must be accounted for. Each required correction must still record both values the build used. For changes to individual amounts, the rebuilt data must grant the result unless a correction removed the matching bonus. If the writer cannot read the amount, map it before correcting its value. For an effect type that should never produce a line, give the type a reason in the effect map.
+```toml
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "30"
+buff = "RepairAmplification"
+```
 
-An `item_effect` correction that removes or replaces a whole line settles every number on that buff for that item, even when the line had no slot for the number. A replacement must still be on the item. For example, replacing Riposte on Ship Kickers also settles its unused `Value2`. Another buff granting the same stat still needs its own check. For an amount in the buff definition, the correction covers only that item's use.
+For a feat the header is `[[row.ddobuilder_correction.answered_amount]]`. Repeat the block for each distinct amount. In a sequence of changes put the answer on the step that starts with his number. The import checks that the correction acted and that the rebuilt database records both values the build used.
+
+- Copy `effect` and the quoted `amount` from his row. Include `buff` for a buff value. Omitted fields are ignored. If the entry fits two different rows, neither is settled. Add a distinguishing field such as `bonus`, `damage` or `rank` from the inline table.
+- Leave out `owner` for the correction's own owner. A tier includes its equipped count and a shared choice is checked on each item. For a definition use its printed label, for example `owner = 'definition "Alpha" 1'`. On an effect's correction this covers every item still holding that effect. If he typed the numbers on the items, give the effect's correction one entry per item with its printed owner, for example `owner = "item ship-kickers"`.
+- Use `count = 2` for two identical copies on the same owner. The default is one. Review extra copies before increasing the count.
+- When one amount reaches several stats, list only the ones this change answers, for example `stats = ["Search", "Spot"]`. Each stat must have a grant or an answer. Check that the block lists the right stats before pasting it.
+
+If an effect type should never produce a line, give the type a reason in the effect map.
 
 The report keeps the original spelling of a number that cannot be stored exactly. Nonfinite values, whole numbers beyond ±2^53 and decimals that fail to round-trip leave the line without that number and the corresponding modifier amount list empty.
 
