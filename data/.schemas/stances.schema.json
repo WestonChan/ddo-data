@@ -1,5 +1,175 @@
 {
   "$defs": {
+    "AmountIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "activation_conditions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "amount": {
+          "type": "string"
+        },
+        "bonus": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bonus_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "buff": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "buff_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "cap": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "count": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "damage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Dice"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "display_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "display_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effect": {
+          "type": "string"
+        },
+        "flags": {
+          "items": {
+            "$ref": "#/$defs/Flag"
+          },
+          "type": "array"
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item2": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "items": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "rank": {
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/Group"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "single_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "stack_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stats": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "effect",
+        "amount"
+      ],
+      "type": "object"
+    },
     "Citation": {
       "oneOf": [
         {
@@ -124,6 +294,12 @@
             "null"
           ]
         },
+        "answered_amount": {
+          "items": {
+            "$ref": "#/$defs/AmountIdentity"
+          },
+          "type": "array"
+        },
         "field": {
           "type": "string"
         },
@@ -166,6 +342,51 @@
       "unevaluatedProperties": false,
       "x-array": "ddobuilder_correction",
       "x-table": "corrections"
+    },
+    "Dice": {
+      "additionalProperties": false,
+      "properties": {
+        "bonuses": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "counts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "damage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sides": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "counts",
+        "sides",
+        "bonuses"
+      ],
+      "type": "object"
+    },
+    "Flag": {
+      "enum": [
+        "Percent",
+        "AppliesAsItemEffect",
+        "ItemSpecific",
+        "Rare",
+        "UpdatesAutomaticEffects"
+      ],
+      "type": "string"
     },
     "GameBugCorrection": {
       "oneOf": [
@@ -244,7 +465,57 @@
       ],
       "x-table": "game_bug_corrections"
     },
+    "Group": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "requirements"
+      ],
+      "type": "object"
+    },
     "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "items"
+      ],
+      "type": "object"
+    },
+    "Requirement2": {
       "additionalProperties": false,
       "properties": {
         "items": {
@@ -294,7 +565,7 @@
         },
         "requirement": {
           "items": {
-            "$ref": "#/$defs/Requirement"
+            "$ref": "#/$defs/Requirement2"
           },
           "type": "array"
         }
@@ -353,7 +624,7 @@
         },
         "requirement": {
           "items": {
-            "$ref": "#/$defs/Requirement"
+            "$ref": "#/$defs/Requirement2"
           },
           "type": "array"
         },

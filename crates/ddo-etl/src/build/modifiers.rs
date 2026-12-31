@@ -1640,6 +1640,7 @@ mod tests {
     fn split_with_unequal_member_values_is_held() {
         use crate::corrections::{Correction, CorrectionValue};
         let correction = &Correction {
+            answered_amounts: Vec::new(),
             kind: ddo_model::enums::CorrectionKind::AugmentBonus,
             name: "Split strikes".into(),
             field: "lines".into(),

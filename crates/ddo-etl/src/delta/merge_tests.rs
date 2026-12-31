@@ -861,6 +861,69 @@ fn selection_position_shifts_do_not_decline_his_removal() {
 }
 
 #[test]
+fn answered_amounts_survive_a_correction_first_applied_in_the_new_build() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let scratch = tempfile::tempdir().unwrap();
+    for entry in walkdir::WalkDir::new(root.join("data"))
+        .into_iter()
+        .map(Result::unwrap)
+        .filter(|entry| entry.file_type().is_file())
+    {
+        let path = scratch.path().join(entry.path().strip_prefix(root.join("data")).unwrap());
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::copy(entry.path(), path).unwrap();
+    }
+    let path = crate::input_paths::input_file(scratch.path(), "packs/unsourced/gear/ship-kickers.toml");
+    let item = std::fs::read_to_string(&path).unwrap().replace("value = 3", "value = 4");
+    std::fs::write(
+        path,
+        item + r#"
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "value"
+qualifier = 'effect "Riposte"'
+upstream = 3
+reason = "Reviewed Riposte."
+in_game = true
+read = "2026-11-11"
+
+[[ddobuilder_correction.answered_amount]]
+buff = "Riposte"
+effect = "Value1"
+amount = "3"
+"#,
+    )
+    .unwrap();
+    let mut ours = Connection::open_in_memory().unwrap();
+    crate::tree::build_from_data(scratch.path(), &mut ours).unwrap();
+    let mut corrections = crate::corrections::Corrections::from_database(&ours).unwrap();
+    corrections.entries.retain(|c| c.name == "Ship Kickers");
+    let build = |changes: &crate::corrections::Corrections| {
+        let mut db = Connection::open_in_memory().unwrap();
+        let version =
+            ddo_model::DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-10-17T00:00:00Z".into() };
+        crate::build::build_database(
+            crate::groupings::fixture_groupings(),
+            &root.join("DataFiles"),
+            &Default::default(),
+            changes,
+            &mut db,
+            &version,
+        )
+        .unwrap();
+        db
+    };
+    let previous = build(&Default::default());
+    let new = build(&corrections);
+    let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
+    assert!(outcome.conflicts.is_empty(), "{:?}", outcome.conflicts);
+    for db in [&ours, &new] {
+        let buff: String = db.query_row("SELECT json_extract(answered_amounts,'$[0].buff') FROM corrections WHERE name='Ship Kickers' AND field='value'", [], |row| row.get(0)).unwrap();
+        assert_eq!(buff, "Riposte");
+    }
+}
+
+#[test]
 fn merge_preserves_correction_notes_removed_upstream() {
     let previous = ordinary_fixture_database("INSERT INTO corrections (kind, name, field, from_value, to_value, reason, source, read) SELECT 'feat', name, 'description', '\"Upstream prose\"', json_quote(description), 'Wiki research', 'https://ddowiki.com/page/Power_Attack', '2026-10-17' FROM feats WHERE name = 'Power Attack'");
     let new = ordinary_fixture_database("");

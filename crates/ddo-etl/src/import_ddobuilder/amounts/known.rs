@@ -1,4 +1,5 @@
 use super::{listed, settle, AmountField, AmountOwner, ListedAmount, Outcome};
+use crate::amount::{AmountIdentity, Dice, Flag, Group, Requirement};
 use crate::build::XmlOwner;
 use crate::import_ddobuilder::{audit, ImportReportEntry, OwnerKey, OwnerOutcome, OwnerPairs};
 use crate::line_exceptions::issue_reference;
@@ -6,7 +7,7 @@ use crate::tree::DataFilePaths;
 use crate::xml::items::Buff;
 use anyhow::{ensure, Context, Result};
 use rusqlite::Connection;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -20,78 +21,7 @@ struct Record {
 #[serde(deny_unknown_fields)]
 struct Task {
     issue: String,
-    rows: Vec<Row>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Requirement {
-    kind: String,
-    items: Vec<String>,
-    value: Option<String>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Group {
-    kind: String,
-    description: Option<String>,
-    requirements: Vec<Requirement>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Dice {
-    counts: Vec<String>,
-    sides: Vec<String>,
-    bonuses: Vec<String>,
-    damage: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Row {
-    owner: String,
-    effect: String,
-    #[serde(rename = "type")]
-    amount_type: Option<String>,
-    amount: String,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    items: Vec<String>,
-    bonus: Option<String>,
-    damage: Option<String>,
-    value: Option<String>,
-    dice: Option<Dice>,
-    rank: Option<i64>,
-    cap: Option<String>,
-    stack_source: Option<String>,
-    display_name: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    flags: Vec<Flag>,
-    requirements: Option<Vec<Group>>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    single_requirements: Vec<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    buff_requirements: Vec<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    activation_conditions: Vec<String>,
-
-    buff: Option<String>,
-    item: Option<String>,
-    item2: Option<String>,
-    bonus_type: Option<String>,
-    description: Option<String>,
-    display_text: Option<String>,
-    count: Option<usize>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-enum Flag {
-    Percent,
-    AppliesAsItemEffect,
-    ItemSpecific,
-    Rare,
-    UpdatesAutomaticEffects,
+    rows: Vec<AmountIdentity>,
 }
 
 impl OwnerKey {
@@ -116,7 +46,7 @@ impl OwnerKey {
     }
 }
 
-impl Row {
+impl AmountIdentity {
     fn from_amount(root: &Path, row: &ListedAmount, pairs: &OwnerPairs, outcome: Outcome) -> Result<Self> {
         let mut entry = Self { amount: row.amount.clone(), ..Self::default() };
         entry.owner = match &row.owner {
@@ -239,7 +169,7 @@ fn inline_value(value: &toml::Value) -> Result<String> {
 }
 
 pub struct KnownAmounts {
-    rows: BTreeMap<Row, (String, usize)>,
+    rows: BTreeMap<AmountIdentity, (String, usize)>,
 }
 
 impl KnownAmounts {
@@ -255,6 +185,7 @@ impl KnownAmounts {
                     !row.owner.trim().is_empty() && !row.effect.trim().is_empty() && !row.amount.trim().is_empty(),
                     "incomplete known amount"
                 );
+                ensure!(row.stats.is_none(), "known amounts cannot specify stats");
                 let line = row.line()?;
                 let count = row.count.take().unwrap_or(1);
                 ensure!(count > 0, "zero count for {line}");
@@ -287,7 +218,7 @@ pub struct Finding {
 
 pub struct Findings {
     pub amounts: Vec<Finding>,
-    stale: BTreeMap<Row, (String, usize)>,
+    stale: BTreeMap<AmountIdentity, (String, usize)>,
 }
 
 impl KnownAmounts {
@@ -299,7 +230,7 @@ impl KnownAmounts {
         for (row, outcome) in rows.into_iter().zip(outcomes) {
             let mut issue = None;
             if matches!(outcome, Outcome::Unmapped(_)) {
-                let entry = Row::from_amount(root, &row, pairs, outcome)?;
+                let entry = AmountIdentity::from_amount(root, &row, pairs, outcome)?;
                 if let Some((task, remaining)) = stale.get_mut(&entry) {
                     issue = Some(task.clone());
                     *remaining -= 1;
@@ -336,7 +267,7 @@ pub(crate) fn entries(
                 if let Some(task) = issue {
                     *warnings.entry((task, cause)).or_insert(0usize) += 1;
                 } else {
-                    let entry = Row::from_amount(root, &row, pairs, outcome)?;
+                    let entry = AmountIdentity::from_amount(root, &row, pairs, outcome)?;
                     *unknown.entry((entry, cause)).or_insert(0usize) += 1;
                 }
             }

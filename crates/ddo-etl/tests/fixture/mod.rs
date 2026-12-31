@@ -871,6 +871,7 @@ pub(crate) fn correction_between(
     to: CorrectionValue,
 ) -> CorrectionSet {
     CorrectionSet(vec![Correction {
+        answered_amounts: Vec::new(),
         kind: CorrectionKind::parse(kind).unwrap_or_else(|| panic!("unknown correction kind {kind:?}")),
         name: name.into(),
         field: field.into(),

@@ -5,7 +5,7 @@ use crate::enums::{
 };
 use std::sync::LazyLock;
 
-pub const SCHEMA_VERSION: i64 = 55;
+pub const SCHEMA_VERSION: i64 = 56;
 
 pub const CRAFTING_INGREDIENT_USES: &str = "SELECT cost.ingredient_id,recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE cost.ingredient_id IS NOT NULL
             UNION SELECT cost.ingredient_id,recipe_group.system_id FROM crafting_recipe_group_costs cost JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id WHERE cost.ingredient_id IS NOT NULL
@@ -1993,6 +1993,7 @@ CREATE TABLE IF NOT EXISTS corrections (
     field      TEXT NOT NULL,
     from_value TEXT NOT NULL,                          -- his value, as JSON
     to_value   TEXT NOT NULL,                          -- the value written, as JSON
+    answered_amounts TEXT NOT NULL DEFAULT '[]',
     reason     TEXT NOT NULL,
     source     TEXT,
     in_game    INTEGER NOT NULL DEFAULT 0 CHECK (in_game IN (0, 1)),

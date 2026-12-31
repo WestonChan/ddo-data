@@ -44,6 +44,13 @@ pub(super) fn nested_notes(
 
 pub fn correction_for_note(note: &DdobuilderCorrection, current_name: &str) -> Result<Correction> {
     let kind = note.kind;
+    for entry in &note.answered_amounts {
+        ensure!(!entry.effect.trim().is_empty() && !entry.amount.trim().is_empty(), "incomplete answered amount");
+        ensure!(entry.count != Some(0), "zero count for answered amount");
+        if matches!(kind, CorrectionKind::Effect | CorrectionKind::EffectDamage) {
+            ensure!(!entry.owner.trim().is_empty(), "an effect's answered amount requires an owner");
+        }
+    }
     let mut correction = Correction {
         kind,
         name: current_name.to_string(),
@@ -64,6 +71,7 @@ pub fn correction_for_note(note: &DdobuilderCorrection, current_name: &str) -> R
         reason: note.reason.clone(),
         source: note.source.clone(),
         read: note.read.clone(),
+        answered_amounts: note.answered_amounts.clone(),
         file_name: String::new(),
     };
     crate::corrections::set_correction_qualifiers(&mut correction, &note.qualifier)?;
@@ -398,6 +406,7 @@ pub(super) fn validate_game_bug_corrections(
             ensure!(owner_kind == target_owner_kind, "game-bug kind {} does not address {owner_kind}", annotation.kind);
             let owner_name = owner_name.context("game-bug target owner is absent")?;
             let note = DdobuilderCorrection {
+                answered_amounts: Vec::new(),
                 kind: annotation.kind,
                 original_name: None,
                 field: annotation.field.clone(),
@@ -470,6 +479,7 @@ pub(super) fn validate_verification_requests(
             );
             let owner_name = owner_name.context("verification target owner is absent")?;
             let note = DdobuilderCorrection {
+                answered_amounts: Vec::new(),
                 kind,
                 field: request.field,
                 qualifier: request.qualifier,
@@ -519,6 +529,7 @@ pub(super) fn rederive_note_lines(db: &rusqlite::Connection) -> Result<()> {
                 row.get::<_, String>("owner_kind")?,
                 row.get::<_, i64>("owner_id")?,
                 DdobuilderCorrection {
+                    answered_amounts: Vec::new(),
                     kind: CorrectionKind::parse(&kind).ok_or(rusqlite::Error::InvalidQuery)?,
                     field: row.get("field")?,
                     qualifier: row.get("qualifier")?,

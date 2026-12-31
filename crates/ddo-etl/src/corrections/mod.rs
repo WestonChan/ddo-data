@@ -289,6 +289,7 @@ pub fn corrections_recording_missing_targets(db: &Connection) -> Result<Vec<Corr
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Correction {
+    pub answered_amounts: Vec<crate::AmountIdentity>,
     pub kind: CorrectionKind,
     pub name: String,
     pub field: String,
@@ -918,7 +919,7 @@ impl Corrections {
 
     pub(crate) fn read_recorded(db: &Connection, mut visit: impl FnMut(i64, Correction) -> Result<()>) -> Result<()> {
         let mut statement = db.prepare(
-            "SELECT kind, name, field, from_value, to_value, qualifier, reason, source, read, in_game, id
+            "SELECT kind, name, field, from_value, to_value, qualifier, reason, source, read, in_game, id, answered_amounts
              FROM corrections ORDER BY id",
         )?;
         let rows = statement.query_map([], |row| {
@@ -933,11 +934,13 @@ impl Corrections {
                 crate::AnnotationSource::from_columns(row.get(7)?, row.get(9)?)?,
                 row.get::<_, String>(8)?,
                 row.get::<_, i64>(10)?,
+                row.get::<_, String>(11)?,
             ))
         })?;
         for row in rows {
-            let (kind, name, field, from_value, to_value, qualifier, reason, source, read, id) = row?;
+            let (kind, name, field, from_value, to_value, qualifier, reason, source, read, id, answered_amounts) = row?;
             let mut correction = Correction {
+                answered_amounts: serde_json::from_str(&answered_amounts)?,
                 kind: CorrectionKind::parse(&kind).with_context(|| format!("unknown correction kind {kind:?}"))?,
                 name,
                 field,
@@ -1083,6 +1086,7 @@ mod tests {
 
     fn fixture_correction(kind: ddo_model::enums::CorrectionKind, field: &str) -> super::Correction {
         super::Correction {
+            answered_amounts: Vec::new(),
             kind,
             name: "Fixture owner".into(),
             field: field.into(),

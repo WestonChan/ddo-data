@@ -1903,6 +1903,7 @@ fn description_check_skips(db: &Connection) -> Result<DescriptionCheckSkips> {
                 row.get::<_, i64>("annotation_owner_id")?,
                 row.get::<_, String>("name")?,
                 ddo_etl::tree::DdobuilderCorrection {
+                    answered_amounts: Vec::new(),
                     kind: ddo_model::enums::CorrectionKind::parse(&kind).ok_or(rusqlite::Error::InvalidQuery)?,
                     field: row.get("field")?,
                     qualifier: row.get("qualifier")?,

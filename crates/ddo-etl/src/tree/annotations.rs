@@ -124,6 +124,7 @@ database_record! {
             field: String => field,
             from_value: String => from_value,
             to_value: String => to_value,
+            answered_amounts: String => answered_amounts,
             reason: String => reason,
             source: crate::AnnotationSource => source [annotation_source],
             read: String => read,

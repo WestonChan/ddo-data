@@ -76,6 +76,7 @@ impl CorrectionNoteIndex {
                 read,
                 qualifier,
                 to_value: applied_json,
+                answered_amounts,
             } = correction?;
             if matches!(kind.as_str(), "socket_option" | "socket_option_bonus") {
                 ensure!(set_slugs.contains(&name), "orphan socket-option correction names absent set slug {name:?}");
@@ -109,6 +110,7 @@ impl CorrectionNoteIndex {
                 source,
                 read,
                 qualifier,
+                answered_amounts: serde_json::from_str(&answered_amounts)?,
             };
             rows.entry((kind, name.clone())).or_default().push(CorrectionNote { ddobuilder_correction, name, applied });
         }

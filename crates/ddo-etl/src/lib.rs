@@ -8,7 +8,7 @@ mod input_paths;
 extern crate self as ddo_etl;
 
 mod amount;
-pub use amount::AmountRefusal;
+pub use amount::{AmountIdentity, AmountRefusal};
 mod annotation_source;
 pub use annotation_source::AnnotationSource;
 

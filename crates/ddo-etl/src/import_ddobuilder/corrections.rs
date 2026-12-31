@@ -276,6 +276,7 @@ mod tests {
         let corrections = Corrections {
             entries: names
                 .map(|name| crate::corrections::Correction {
+                    answered_amounts: Vec::new(),
                     kind: ddo_model::enums::CorrectionKind::Augment,
                     name: name.into(),
                     field: "description".into(),

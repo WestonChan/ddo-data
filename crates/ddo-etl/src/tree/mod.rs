@@ -98,6 +98,8 @@ pub struct DdobuilderCorrection {
     pub read: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub qualifier: String,
+    #[serde(default, rename = "answered_amount", skip_serializing_if = "Vec::is_empty")]
+    pub answered_amounts: Vec<crate::AmountIdentity>,
 }
 
 database_record! {
