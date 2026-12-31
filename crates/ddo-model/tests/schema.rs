@@ -1289,7 +1289,20 @@ fn corrections_record_each_kind_field_and_value_change_once() {
     let columns: Vec<String> = statement.query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
     assert_eq!(
         columns,
-        ["id", "kind", "name", "qualifier", "field", "from_value", "to_value", "reason", "source", "in_game", "read"]
+        [
+            "id",
+            "kind",
+            "name",
+            "qualifier",
+            "field",
+            "from_value",
+            "to_value",
+            "answered_amounts",
+            "reason",
+            "source",
+            "in_game",
+            "read"
+        ]
     );
     let insert_correction = |kind: &str, qualifier: &str| {
         db.execute(
