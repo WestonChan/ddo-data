@@ -5,7 +5,7 @@ use crate::map::drop_location::{
     prerequisite_spans, quest_name_spans, reward_giver_name, saga_tier_credited_to, segment_head, segment_ranges,
     segment_spanning, starts_with_saga_tier_aside,
 };
-use crate::map::hand_in::{hand_in_start, names_hand_in, HandIn};
+use crate::map::hand_in::{hand_in_start, names_hand_in, HandIn, KNOWN_PLACES};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use anyhow::Result;
@@ -42,7 +42,11 @@ struct AliasedDropSource {
 
 impl AliasedDropSource {
     fn is_named_by(&self, segment: &str, loot_minimum_level: Option<i64>) -> bool {
-        segment_head(segment).eq_ignore_ascii_case(&self.head)
+        self.matches_head(segment_head(segment), segment, loot_minimum_level)
+    }
+
+    fn matches_head(&self, head: &str, segment: &str, loot_minimum_level: Option<i64>) -> bool {
+        head.eq_ignore_ascii_case(&self.head)
             && self.lowercase_contains.as_ref().is_none_or(|contains| segment.to_lowercase().contains(contains))
             && self
                 .minimum_levels
@@ -66,6 +70,7 @@ pub(crate) struct DropTextLinker {
     crafting_systems_longest_name_first: Vec<NamedDropSource>,
     crafting_systems_by_station: Vec<AliasedDropSource>,
     challenge_packs_by_text: Vec<AliasedDropSource>,
+    other_place_names: Vec<String>,
     vendors_by_turn_in: Vec<AliasedDropSource>,
     vendors_longest_name_first: Vec<NamedDropSource>,
     events_longest_name_first: Vec<NamedDropSource>,
@@ -107,15 +112,40 @@ impl DropTextLinker {
         legacy_drop_sources: &LegacyDropSources,
         source_aliases: &SourceAliases,
     ) -> Result<Self> {
+        let mut other_place_names: Vec<String> = source_aliases
+            .adventure_packs
+            .iter()
+            .map(|a| &a.text)
+            .chain(source_aliases.challenges.iter().map(|a| &a.text))
+            .chain(source_aliases.vendors.iter().map(|a| &a.text))
+            .chain(source_aliases.crafting_systems.iter().map(|a| &a.text))
+            .cloned()
+            .collect();
         let mut statement =
-            db.prepare("SELECT name, epic_name, id, is_raid, provenance = ?1 FROM quests WHERE is_challenge = 0")?;
+            db.prepare("SELECT name, epic_name, id, is_raid, provenance = ?1, is_challenge FROM quests")?;
         let quest_rows = statement
             .query_map(params![Provenance::Wiki.as_str()], |r| {
-                Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, Option<String>>(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get::<_, bool>(5)?,
+                ))
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         let mut longest_name_first: Vec<DropTextQuest> = quest_rows
             .into_iter()
+            .filter_map(|(name, epic_name, id, is_raid, is_wiki, challenge)| {
+                if challenge {
+                    other_place_names.push(name);
+                    other_place_names.extend(epic_name);
+                    None
+                } else {
+                    Some((name, epic_name, id, is_raid, is_wiki))
+                }
+            })
             .flat_map(|(name, epic_name, id, is_raid, is_wiki)| {
                 std::iter::once(name).chain(epic_name).map(move |name_in_drop_text| {
                     let lowercase_first_word =
@@ -176,6 +206,7 @@ impl DropTextLinker {
                 }),
                 &mut unresolved_alias_texts,
             )?,
+            other_place_names,
             vendors_by_turn_in: aliased_sources(
                 db,
                 "SELECT id FROM vendors WHERE name = ?1",
@@ -507,45 +538,71 @@ impl DropTextLinker {
 }
 
 impl DropTextLinker {
-    pub(super) fn hand_in_vendor(&self, segment: &str, level: Option<i64>) -> Result<(i64, String), &'static str> {
-        let head = segment_head(segment);
-        let giver = HandIn::read(segment).and_then(|trade| trade.giver);
-        let mut candidates = std::collections::BTreeMap::new();
-        let mut remaining = head.to_owned();
-        for vendor in &self.vendors_longest_name_first {
-            if let Some(name) = giver {
-                if name.eq_ignore_ascii_case(&vendor.name) {
-                    candidates.insert(vendor.id, name.to_owned());
-                }
-            } else {
-                let spans = quest_name_spans(&remaining, &vendor.name);
-                if let Some(span) = spans.first() {
-                    candidates.insert(vendor.id, head[span.clone()].to_owned());
-                    mask_matched_spans(&mut remaining, &spans);
-                }
-            }
+    pub(super) fn is_place(&self, name: &str) -> bool {
+        let matches = |candidate: &str| candidate.eq_ignore_ascii_case(name);
+        KNOWN_PLACES.iter().any(|place| matches(place))
+            || self.quests_longest_name_first.iter().any(|q| matches(&q.name_in_drop_text))
+            || [
+                &self.quest_chains_longest_name_first,
+                &self.sagas_longest_name_first,
+                &self.packs_longest_name_first,
+                &self.crafting_systems_longest_name_first,
+                &self.events_longest_name_first,
+            ]
+            .into_iter()
+            .flatten()
+            .any(|source| matches(&source.name))
+            || self.other_place_names.iter().any(|head| matches(head))
+    }
+
+    pub(super) fn vendor_in_head(&self, head: &str) -> Option<&str> {
+        self.vendors_longest_name_first
+            .iter()
+            .find(|vendor| {
+                let Some((name, rest)) = head.split_at_checked(vendor.name.len()) else { return false };
+                vendor.name.eq_ignore_ascii_case(name)
+                    && (rest.is_empty()
+                        || rest.split_at_checked(4).is_some_and(|(in_word, place)| {
+                            in_word.eq_ignore_ascii_case(" in ") && self.is_place(place)
+                        }))
+            })
+            .map(|vendor| vendor.name.as_str())
+    }
+
+    pub(super) fn hand_in_vendor(&self, trade: &HandIn<'_>, level: Option<i64>) -> Result<(i64, String), &'static str> {
+        if let Some(name) = trade.giver.or_else(|| self.vendor_in_head(trade.head)) {
+            let bare = name
+                .split_at_checked(4)
+                .filter(|(article, _)| article.eq_ignore_ascii_case("the "))
+                .map(|(_, name)| name);
+            let mut vendors = self.vendors_longest_name_first.iter().filter(|vendor| {
+                name.eq_ignore_ascii_case(&vendor.name)
+                    || bare.is_some_and(|name| name.eq_ignore_ascii_case(&vendor.name))
+            });
+            return match (vendors.next(), vendors.next()) {
+                (Some(vendor), None) => Ok((vendor.id, name.to_owned())),
+                (None, _) => Err("unknown named vendor"),
+                _ => Err("multiple vendors"),
+            };
         }
-        if candidates.is_empty() {
-            if giver.is_some() {
-                return Err("unknown named vendor");
-            }
-            for alias in &self.vendors_by_turn_in {
-                if alias.is_named_by(segment, level) {
-                    candidates.insert(alias.id, head.to_owned());
-                }
-            }
-        }
-        match candidates.len() {
-            0 => Err("no vendor"),
-            1 => Ok(candidates.pop_first().unwrap()),
+        let mut aliases =
+            self.vendors_by_turn_in.iter().filter(|alias| alias.matches_head(trade.head, trade.segment, level));
+        match (aliases.next(), aliases.next()) {
+            (Some(alias), None) => Ok((alias.id, trade.head.into())),
+            (None, _) => Err("no vendor"),
             _ => Err("multiple vendors"),
         }
+    }
+
+    fn vendor_in_segment(&self, segment: &str, level: Option<i64>) -> Option<(i64, String)> {
+        let words = segment.split_whitespace().collect::<Vec<_>>().join(" ");
+        self.hand_in_vendor(&HandIn::read(&words)?, level).ok()
     }
 
     fn offer_replaces_place(&self, segment: &str, level: Option<i64>) -> bool {
         names_hand_in(segment)
             && !chest_before_hand_in(segment)
-            && self.hand_in_vendor(segment, level).is_ok()
+            && self.vendor_in_segment(segment, level).is_some()
             && !self.raw_sources_in(segment, level).iter().any(|m| matches!(m.source, LootSource::CraftingSystem(_)))
     }
 
@@ -553,7 +610,7 @@ impl DropTextLinker {
         let mut sources = self.raw_sources_in(segment, level);
         if names_hand_in(segment) && !sources.iter().any(|m| matches!(m.source, LootSource::CraftingSystem(_))) {
             sources.retain(|m| !matches!(m.source, LootSource::Vendor(_)));
-            if let Ok((id, source_match)) = self.hand_in_vendor(segment, level) {
+            if let Some((id, source_match)) = self.vendor_in_segment(segment, level) {
                 if !chest_before_hand_in(segment) {
                     sources.retain(|m| !matches!(m.source, LootSource::Event(_) | LootSource::Challenge(_)));
                 }

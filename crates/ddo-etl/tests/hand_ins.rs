@@ -403,6 +403,24 @@ fn xml_reads_complete_prices_and_only_the_named_vendor() {
 }
 
 #[test]
+fn every_word_of_the_head_and_every_cost_must_be_accounted_for() {
+    let db = fixture::database(|_| {});
+    let reader = ddo_etl::build::hand_ins::Reader::new(&db).unwrap();
+    let accepted = [
+        "Morten Edgewright, 3 Planar Shards, Turn in 1 Ethereal Ingot",
+        "Morten Edgewright and 3 Planar Shards, Turn in 1 Ethereal Ingot",
+        "Morten Edgewright (also 3 Planar Shards), Turn in 1 Ethereal Ingot",
+        "Morten Edgewright, 3 Planar Shards or any chest or Turn in 1 Ethereal Ingot",
+        "Morten Edgewright, Turn in 1 Ethereal Ingot and 2 Ethereal Ingots",
+        "Morten Edgewright, Turn in 1 Ethereal Ingot and 2 Ethereal Ingot",
+    ]
+    .into_iter()
+    .filter(|text| reader.hand_ins(text, None).iter().any(|trade| trade.price.is_ok()))
+    .collect::<Vec<_>>();
+    assert!(accepted.is_empty(), "{accepted:?}");
+}
+
+#[test]
 fn no_readable_hand_in_discards_an_unknown_word() {
     use ddo_etl::build::hand_ins::{offer_prices, Reader};
     let db = fixture::authored_database::read_only_authored_database();
@@ -424,7 +442,7 @@ fn no_readable_hand_in_discards_an_unknown_word() {
                 _ if index > head.len() && depth == 0 && (character.is_whitespace() || index == text.len()) => {
                     let changed = format!("{} unrecognized {}", &text[..index], &text[index..]);
                     let segment = changed.trim();
-                    assert!(reader.reading(segment, segment, None).price.is_err(), "{changed}");
+                    assert!(reader.hand_ins(segment, None).iter().all(|trade| trade.price.is_err()), "{changed}");
                 }
                 _ => {}
             }
@@ -868,12 +886,11 @@ quantity = 1"#,
     assert!(notice.path.ends_with("perfect-silence.toml") && notice.detail.contains(current), "{notice:?}");
 }
 
-#[test]
-fn only_the_changed_offer_needs_confirmation_including_on_an_augment() {
+fn assert_second_trade_needs_confirmation(new_trade: &str, reason: &str) {
     let (_scratch, options) = fixture_import();
     add_book_trader(&options.data_dir);
     let old = format!("{CROSSBOW_TEXT}; Book Trader, Turn in 4 Planar Shards");
-    let new = format!("{CROSSBOW_TEXT}; Book Trader, Turn in various ingredients");
+    let new = format!("{CROSSBOW_TEXT}; {new_trade}");
     let trader_price = "[[source]]\nkind = \"vendor\"\nname = \"Book Trader\"\n\n[[source.price]]\ningredient = \"Planar Shard\"\nquantity = 4";
     replace_text(&options.data_dir, CROSSBOW_FILE, CROSSBOW_TEXT, &old);
     replace_text(&options.data_dir, CROSSBOW_FILE, "[[source]]", &format!("{trader_price}\n\n[[source]]"));
@@ -889,14 +906,8 @@ fn only_the_changed_offer_needs_confirmation_including_on_an_augment() {
     let notice = single_price_notice(&report);
     assert!(notice.path.ends_with("book-trader/vendor.toml"), "{notice:?}");
     assert!(options.data_dir.join(&notice.path).is_file());
-    for expected in [
-        "Book Trader",
-        "Perfect Silence",
-        "Ethereal Great Crossbow",
-        "2 offers",
-        "4 Planar Shards",
-        "various ingredients",
-    ] {
+    for expected in ["Book Trader", "Perfect Silence", "Ethereal Great Crossbow", "2 offers", "4 Planar Shards", reason]
+    {
         assert!(notice.detail.contains(expected), "{notice:?}");
     }
     assert!(!notice.detail.contains("Morten Edgewright"));
@@ -911,6 +922,29 @@ fn only_the_changed_offer_needs_confirmation_including_on_an_augment() {
             assert_eq!(price_mark(&db, trade.id).as_deref(), changed.then_some("Book Trader, Turn in 4 Planar Shards"));
         }
     }
+}
+
+#[test]
+fn only_the_changed_offer_needs_confirmation_including_on_an_augment() {
+    assert_second_trade_needs_confirmation("Book Trader, Turn in various ingredients", "various ingredients");
+}
+
+#[test]
+fn a_second_trade_owns_a_continuation_even_when_it_mentions_a_quest() {
+    assert_second_trade_needs_confirmation(
+        "Book Trader, Turn in 4 Planar Shards; more 4 Planar Shards from Book Burning",
+        "continues",
+    );
+}
+
+#[test]
+fn a_second_trade_owns_its_added_ingredient() {
+    assert_second_trade_needs_confirmation("Book Trader, Turn in 4 Planar Shards; and 5 Ethereal Ingots", "continues");
+}
+
+#[test]
+fn a_second_trade_owns_its_unknown_giver() {
+    assert_second_trade_needs_confirmation("Book Trader, Turn in 4 Planar Shards to Unknown", "unknown named vendor");
 }
 
 #[test]
