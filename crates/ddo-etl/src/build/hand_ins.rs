@@ -6,23 +6,38 @@ use crate::map::source_alias::SourceAliases;
 use crate::vendor_prices::{insert_prices, prices_by_offer, VendorPrice};
 use anyhow::{Context, Result};
 use rusqlite::Connection;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-struct Reader {
+pub struct Reading {
+    vendor: Option<(i64, String)>,
+    price: Vec<VendorPrice>,
+}
+
+pub struct Reader {
+    retired_items: BTreeSet<String>,
     linker: DropTextLinker,
     things: BTreeMap<String, Vec<VendorPrice>>,
 }
 
 impl Reader {
-    fn new(db: &Connection) -> Result<Self> {
+    pub fn new(db: &Connection) -> Result<Self> {
         let linker =
             DropTextLinker::from_written_tables(db, &LegacyDropSources::embedded()?, &SourceAliases::embedded()?)?;
         let mut things = BTreeMap::<String, Vec<VendorPrice>>::new();
-        let mut select=db.prepare("SELECT name,variant,1 FROM items UNION ALL SELECT name,variant,0 FROM crafting_ingredients UNION ALL SELECT name,NULL,0 FROM vendor_currencies")?;
+        let mut retired_items = BTreeSet::new();
+        let mut select = db.prepare(
+            "SELECT name, variant, 1, is_legacy FROM items
+             UNION ALL SELECT name, variant, 0, 0 FROM crafting_ingredients
+             UNION ALL SELECT name, NULL, 0, 0 FROM vendor_currencies",
+        )?;
         let mut rows = select.query([])?;
         while let Some(row) = rows.next()? {
             let name: String = row.get(0)?;
             let key = name.to_lowercase();
+            if row.get::<_, bool>(3)? {
+                retired_items.insert(key);
+                continue;
+            }
             let mut price = VendorPrice { variant: row.get(1)?, ..Default::default() };
             if row.get::<_, bool>(2)? {
                 price.item = Some(name);
@@ -31,31 +46,57 @@ impl Reader {
             }
             things.entry(key).or_default().push(price);
         }
-        Ok(Self { linker, things })
+        Ok(Self { linker, things, retired_items })
     }
 
-    fn price(&self, text: &str, segment: &str, level: Option<i64>) -> Result<Vec<VendorPrice>, String> {
-        let mut parts = segments(text).peekable();
-        while let Some(part) = parts.next() {
-            if part == segment
-                && parts.peek().is_some_and(|next| !self.linker.unlinked_segments(next, level).is_empty())
-            {
-                return Err("hand-in continues in another segment".into());
-            }
+    fn continues_price(&self, segment: &str, level: Option<i64>) -> bool {
+        let first = segment.split_whitespace().next().unwrap_or_default();
+        first.eq_ignore_ascii_case("and")
+            || first.eq_ignore_ascii_case("plus")
+            || segment.starts_with(|c: char| c == '+' || c.is_ascii_digit())
+            || !self.linker.unlinked_segments(segment, level).is_empty()
+    }
+
+    pub fn reading(&self, text: &str, segment: &str, level: Option<i64>) -> Result<Reading, String> {
+        if !names_hand_in(segment) {
+            return Err("no hand-in text".into());
         }
+        let vendor = self.linker.hand_in_vendor(segment, level);
+        let mut parts = segments(text);
+        let price = if parts.any(|part| part == segment) && parts.any(|part| self.continues_price(part, level)) {
+            Err("hand-in continues in another segment".into())
+        } else {
+            self.price(segment)
+        };
+        match (vendor, price) {
+            (Ok(vendor), Ok(price)) => Ok(Reading { vendor: Some(vendor), price }),
+            (Err("no vendor"), Ok(price)) => Ok(Reading { vendor: None, price }),
+            (Err(vendor), Err(reason)) if vendor != reason => Err(format!("{vendor}, {reason}")),
+            (Err(reason), _) => Err(reason.into()),
+            (_, Err(reason)) => Err(reason),
+        }
+    }
+
+    fn price(&self, segment: &str) -> Result<Vec<VendorPrice>, String> {
         HandIn::read(segment)?
             .things
             .into_iter()
             .map(|(quantity, name)| {
                 let key = name.to_lowercase();
-                let matches = self
-                    .things
-                    .get(&key)
-                    .or_else(|| key.strip_suffix('s').and_then(|single| self.things.get(single)))
-                    .ok_or_else(|| format!("unknown thing {name:?}"))?;
-                let [price] = matches.as_slice() else {
-                    return Err(format!("ambiguous thing {name:?}"));
-                };
+                let mut price = None;
+                for spelling in std::iter::once(key.as_str()).chain(key.strip_suffix('s')) {
+                    if self.retired_items.contains(spelling) {
+                        return Err(format!("retired item {name:?}"));
+                    }
+                    if let Some(matches) = self.things.get(spelling) {
+                        let [only] = matches.as_slice() else {
+                            return Err(format!("ambiguous thing {name:?}"));
+                        };
+                        price = Some(only);
+                        break;
+                    }
+                }
+                let price = price.ok_or_else(|| format!("unknown thing {name:?}"))?;
                 let quantity =
                     quantity.or(price.item.as_ref().map(|_| 1)).ok_or_else(|| format!("no quantity for {name:?}"))?;
                 Ok(VendorPrice { quantity, ..price.clone() })
@@ -96,11 +137,7 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
             .unwrap_or_default();
         let recorded: Option<String> = row.get(5)?;
         let segment = recorded.as_deref().unwrap_or(text).trim();
-        let read = if names_hand_in(segment) {
-            reader.price(text, segment, row.get(6)?)
-        } else {
-            Err("no hand-in text".into())
-        };
+        let read = reader.reading(text, segment, row.get(6)?).map(|reading| reading.price);
         offers.push(OfferPrice {
             id,
             owner: row.get(1)?,
@@ -170,7 +207,7 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
         while let Some(row) = rows.next()? {
             let id = row.get(0)?;
             let raw = row.get::<_, Option<String>>(2)?.unwrap_or_default();
-            let text = if owner == "item" { &raw } else { crate::tree::augment_drop_text(&raw).unwrap_or_default() };
+            let text = if owner == "item" { &raw } else { drop_text_in_description(&raw).unwrap_or_default() };
             let level = row.get(3)?;
             let links = by_owner.get(&id).map(Vec::as_slice).unwrap_or_default();
             let recorded = |i: usize| links[i].drop_text_segment.as_deref().unwrap_or(text).trim();
@@ -187,7 +224,7 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
             for (i, link) in links.iter().enumerate() {
                 if link.kind == "vendor" && link.price.is_empty() {
                     let segment = recorded(i);
-                    let reason = reader.price(text, segment, level).err().unwrap_or_else(|| "price missing".into());
+                    let reason = reader.reading(text, segment, level).err().unwrap_or_else(|| "price missing".into());
                     add(Some("vendor"), &link.name, segment, reason)?;
                 }
             }
@@ -202,10 +239,8 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
                 if matching.iter().any(|s| matches!(s.kind.as_str(), "vendor" | "crafting_system")) {
                     continue;
                 }
-                let vendor = reader.linker.hand_in_vendor(segment, level);
-                let price = reader.price(text, segment, level);
-                let reason = match (vendor, price) {
-                    (Ok((vendor, source_match)), Ok(price)) => {
+                let reason = match reader.reading(text, segment, level) {
+                    Ok(Reading { vendor: Some((vendor, source_match)), price }) => {
                         let removes = matching.iter().map(|link| link.kind.clone()).collect();
                         moves.push(Move {
                             owner,
@@ -219,9 +254,8 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
                         });
                         "missing vendor offer".to_owned()
                     }
-                    (Err(vendor), Err(price)) => format!("{vendor}, {price}"),
-                    (Err(vendor), _) => vendor.into(),
-                    (_, Err(price)) => price,
+                    Ok(_) => "no vendor".into(),
+                    Err(reason) => reason,
                 };
                 if matching.is_empty() {
                     add(None, crate::map::drop_location::segment_head(segment), segment, reason)?;

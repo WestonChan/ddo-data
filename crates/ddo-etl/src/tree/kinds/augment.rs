@@ -225,7 +225,7 @@ impl AugmentFile {
         aliases: &crate::map::source_alias::SourceAliases,
     ) -> Result<usize> {
         let owner = super::super::sources::SourceOwner {
-            drop_text: super::super::sources::augment_drop_text(&self.description),
+            drop_text: crate::map::drop_location::drop_text_in_description(&self.description),
             minimum_level: self.min_level,
         };
         for source in &self.source {

@@ -117,14 +117,6 @@ pub(super) struct SourceInput<'a> {
     pub(super) is_rare: bool,
 }
 
-pub(crate) fn augment_drop_text(description: &str) -> Option<&str> {
-    let (offset, label) = ["Drop Location:", "Drops in:", "Drops in;", "Drops in U48 Quest:"]
-        .into_iter()
-        .filter_map(|label| description.rfind(label).map(|offset| (offset, label)))
-        .max_by_key(|(offset, _)| *offset)?;
-    Some(description[offset + label.len()..].trim_start())
-}
-
 fn source_name_span(segment: &str, source_name: &str) -> Option<std::ops::Range<usize>> {
     quest_name_spans(segment, source_name).into_iter().next().or_else(|| {
         source_name.strip_prefix("The ").or_else(|| source_name.strip_prefix("A ")).and_then(|without_article| {
@@ -396,17 +388,5 @@ mod tests {
             assert_eq!(provenance.drop_text_segment.as_deref(), expected_segment);
             assert_eq!(provenance.source_match.as_deref(), expected_match);
         }
-    }
-
-    #[test]
-    fn augment_drop_location_accepts_each_source_label() {
-        assert_eq!(
-            augment_drop_text("Artifact bonus.\nDrops in; Dinosaur Crisis, optional chest"),
-            Some("Dinosaur Crisis, optional chest")
-        );
-        assert_eq!(
-            augment_drop_text("Drops in: Drop Location: ToEE: Lower\nTemple Complex"),
-            Some("ToEE: Lower\nTemple Complex")
-        );
     }
 }

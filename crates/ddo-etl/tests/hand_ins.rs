@@ -157,6 +157,60 @@ fn fixture_import() -> (tempfile::TempDir, DdobuilderImportOptions) {
 }
 
 #[test]
+fn the_import_and_the_database_read_update_numbered_augment_text() {
+    let (_scratch, options) = fixture_import();
+    let path = input_file(&options.data_dir, "packs/shared/augments/named/perfect-silence.toml");
+    let text = "Treasure of Crystal Cove, Turn in 3 Shards";
+    let contents = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(
+        path,
+        contents.replace("(Old Baba's Hut)", &format!("(Old Baba's Hut)\nDrops in U49 Quest: {text}")),
+    )
+    .unwrap();
+    let report = import_ddobuilder(&options).unwrap();
+    assert!(
+        report.entries.iter().any(|entry| entry.category == "UNREAD HAND-IN" && entry.detail.contains(text)),
+        "{report}"
+    );
+    let mut db = Connection::open_in_memory().unwrap();
+    build_from_data(&options.data_dir, &mut db).unwrap();
+    assert!(ddo_etl::build::hand_ins::outstanding(&db)
+        .unwrap()
+        .iter()
+        .any(|entry| entry.name == "Perfect Silence" && entry.text == text));
+}
+
+#[test]
+fn a_retired_item_requires_a_written_price() {
+    let (_scratch, options) = fixture_import();
+    let path =
+        input_file(&options.data_dir, "packs/free-to-play/vendors/morten-edgewright/gear/ethereal-great-crossbow.toml");
+    let contents = std::fs::read_to_string(&path)
+        .unwrap()
+        .replace("1 Ethereal Ingot", "Allegiance (historic)")
+        .replace("ingredient = \"Ethereal Ingot\"", "item = \"Allegiance (historic)\"");
+    std::fs::write(&path, &contents).unwrap();
+    for directory in [&options.previous_dir, &options.source_dir] {
+        let xml = input_file(directory, "Items/Ethereal Great Crossbow.item");
+        let source = std::fs::read_to_string(&xml).unwrap();
+        std::fs::write(xml, source.replace("1 Ethereal Ingot", "Allegiance (historic)")).unwrap();
+    }
+    let mut db = Connection::open_in_memory().unwrap();
+    build_from_data(&options.data_dir, &mut db).unwrap();
+    let offer = ddo_etl::build::hand_ins::offer_prices(&db)
+        .unwrap()
+        .into_iter()
+        .find(|offer| offer.owner == "Ethereal Great Crossbow")
+        .unwrap();
+    assert!(offer.read.unwrap_err().contains("retired item"));
+    for _ in 0..2 {
+        let report = import_ddobuilder(&options).unwrap();
+        assert!(!report.needs_settlement(), "{report}");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), contents);
+    }
+}
+
+#[test]
 fn augment_prices_survive_export_and_import() {
     let (_scratch, options) = fixture_import();
     let path = input_file(&options.data_dir, "packs/shared/augments/named/perfect-silence.toml");
@@ -251,6 +305,11 @@ fn xml_reads_complete_prices_and_only_the_named_vendor() {
         ("Two candidates", "Joe Candymaker or Morten Edgewright, Turn in 2 Planar Shards"),
         ("Continuation", "Joe Candymaker, Turn in 2 Planar Shards; and 3 Ethereal Ingots"),
         ("Line break", "Joe Candymaker, Turn in 2 Planar Shards\n and 3 Ethereal Ingots"),
+        ("Later", "Joe Candymaker, Turn in 2 Planar Shards; Book Burning; and 3 Ethereal Ingots"),
+        ("Plus", "Joe Candymaker, Turn in 2 Planar Shards; plus 4 Shards from Book Burning"),
+        ("Number", "Joe Candymaker, Turn in 2 Planar Shards; 4 Shards from Book Burning"),
+        ("Sign", "Joe Candymaker, Turn in 2 Planar Shards; + 4 Shards from Book Burning"),
+        ("Chance", "Joe Candymaker, Turn in 2 Planar Shards for a small chance and 3 Ethereal Ingots"),
         ("Separate", "Joe Candymaker, Turn in 2 Planar Shards; Book Burning"),
         ("Chest too", "Book Burning, any chest or trade with Joe Candymaker"),
     ] {
@@ -284,6 +343,10 @@ fn xml_reads_complete_prices_and_only_the_named_vendor() {
     for name in ["Continuation", "Line break"] {
         assert_eq!(sources(name), std::slice::from_ref(&unpriced));
     }
+    for name in ["Later", "Plus", "Number", "Sign"] {
+        assert!(sources(name).contains(&unpriced), "{name}: {:?}", sources(name));
+    }
+    assert_eq!(sources("Chance"), [("Joe Candymaker".into(), true, None, None)]);
     assert_eq!(sources("Separate"), [quest.clone(), joe("Planar Shard", 2)]);
     assert_eq!(sources("Chest too"), [quest, unpriced]);
 }

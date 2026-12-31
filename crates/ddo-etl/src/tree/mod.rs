@@ -74,7 +74,7 @@ pub(crate) use xml_slugs::{
 pub mod redirects;
 pub mod schemas;
 mod sources;
-pub(crate) use sources::{augment_drop_text, sources_by_owner};
+pub(crate) use sources::sources_by_owner;
 mod templates;
 
 #[derive(Debug, Clone, Serialize, Deserialize, schemars::JsonSchema)]

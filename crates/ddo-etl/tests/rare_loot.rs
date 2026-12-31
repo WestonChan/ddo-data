@@ -304,6 +304,8 @@ fn reads_the_drop_text_after_drops_in_in_an_augment_description() {
             "Grants the feat \"Quick Draw\"\nDrops in U48: Any Feywild rare encounter chest.",
             Some("Any Feywild rare encounter chest."),
         ),
+        ("Artifact bonus.\nDrops in; Dinosaur Crisis, optional chest", Some("Dinosaur Crisis, optional chest")),
+        ("Drops in: Drop Location: ToEE: Lower\nTemple Complex", Some("ToEE: Lower\nTemple Complex")),
         ("Drops in; Isle of Dread, any chest", Some("Isle of Dread, any chest")),
         ("Drops in Isle of Dread, any chest", Some("Isle of Dread, any chest")),
         (
