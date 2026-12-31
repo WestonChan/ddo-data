@@ -611,7 +611,7 @@ fn only_the_changed_offer_loses_its_price_including_on_an_augment() {
     let description = |text: &str| format!("(Old Baba's Hut)\nDrops in U49 Quest: {text}");
     replace_text(&options.data_dir, augment, "(Old Baba's Hut)", &description(&old));
     let first_offer = "[[source]]\nkind = \"vendor\"\nname = \"Morten Edgewright\"\n\n[[source.price]]\ningredient = \"Ethereal Ingot\"\nquantity = 1";
-    fixture::append_to_file(&input_file(&options.data_dir, augment), &format!("\n{trader_price}\n\n{first_offer}"));
+    fixture::append_to_file(input_file(&options.data_dir, augment), format!("\n{trader_price}\n\n{first_offer}"));
     for (root, text) in [(&options.previous_dir, &old), (&options.source_dir, &new)] {
         replace_text(root, CROSSBOW_XML, CROSSBOW_TEXT, text);
         replace_text(root, "Augments/Named.Augments.xml", "(Old Baba's Hut)", &description(text));
