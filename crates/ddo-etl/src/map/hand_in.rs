@@ -3,10 +3,19 @@ use std::ops::Range;
 
 pub(crate) const KNOWN_PLACES: &[&str] = &["The Marketplace", "The Subterrane"];
 const CHESTS: &[&str] = &["any chest", "any end chest", "end chest", "optional chest"];
-const PRICE_PREFIXES: &[&str] = &["turn in", "turned in", "turn-in"];
+const PRICE_PREFIXES: &[&str] = &["turn in"];
 const VENDOR_PREFIXES: &[&str] = &["trade with", "sold by"];
-const OTHER_HAND_IN_PHRASES: &[&str] =
-    &["sells for", "sell for", "exchanged", "upgrade of", "upgraded from", "upgraded form of", "trader"];
+const OTHER_HAND_IN_PHRASES: &[&str] = &[
+    "turned in",
+    "turn-in",
+    "sells for",
+    "sell for",
+    "exchanged",
+    "upgrade of",
+    "upgraded from",
+    "upgraded form of",
+    "trader",
+];
 
 fn first_phrase(text: &str, phrases: impl Iterator<Item = &'static str>) -> Option<Range<usize>> {
     let lowercase = text.to_ascii_lowercase();

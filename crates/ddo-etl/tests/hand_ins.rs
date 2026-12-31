@@ -27,6 +27,8 @@ fn hand_in_phrases_are_whole_words() {
     ] {
         assert_eq!(hand_in_start(&format!("Hall, {}!", phrase.to_uppercase())), Some(6));
         assert_eq!(chest_label(&format!(", {phrase} something")), None, "{phrase}");
+        let segment = format!("Morten Edgewright, {phrase} 1 Ethereal Ingot");
+        assert_eq!(HandIn::read(&segment).unwrap().things.is_ok(), phrase == "turn in", "{phrase}");
         assert!(!names_hand_in(&format!("x{phrase}")));
         assert!(!names_hand_in(&format!("{phrase}x")));
     }
