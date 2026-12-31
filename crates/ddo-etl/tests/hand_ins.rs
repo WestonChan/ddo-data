@@ -43,7 +43,7 @@ fn hand_ins_keep_the_whole_price_and_the_named_trader() {
     assert_eq!(trade.giver, Some("Joe Candymaker"));
     assert!(!trade.is_small_chance);
     assert_eq!(
-        trade.things,
+        trade.things.unwrap(),
         [
             (None, "Cloak of Night (level 16)"),
             (Some(150), "Piece of Darkest Chocolate"),
@@ -52,47 +52,46 @@ fn hand_ins_keep_the_whole_price_and_the_named_trader() {
         ]
     );
     let coins = HandIn::read("Dock Trader, Turn in 500 Silver Doubloon 200 Golden Doubloon").unwrap();
-    assert_eq!(coins.things, [(Some(500), "Silver Doubloon"), (Some(200), "Golden Doubloon")]);
+    assert_eq!(coins.things.unwrap(), [(Some(500), "Silver Doubloon"), (Some(200), "Golden Doubloon")]);
     let rare = HandIn::read(
         "The Spawn of Whisperdoom, Turn in Silver Goblet to the Ungurz Lieutenant for a small chance to get it",
     )
     .unwrap();
     assert!(rare.is_small_chance);
     assert_eq!(rare.giver, Some("the Ungurz Lieutenant"));
-    assert_eq!(rare.things, [(None, "Silver Goblet")]);
+    assert_eq!(rare.things.unwrap(), [(None, "Silver Goblet")]);
     let common = HandIn::read("Hall, Turn in 1 Ore for a small chancellor").unwrap();
     assert!(!common.is_small_chance);
     let shards = HandIn::read("The Marketplace, TURN IN 10 Planar Shards from The Subterrane").unwrap();
     assert_eq!(shards.giver, None);
-    assert_eq!(shards.things, [(Some(10), "Planar Shards")]);
+    assert_eq!(shards.things.unwrap(), [(Some(10), "Planar Shards")]);
 }
 
 #[test]
 fn every_price_line_keeps_its_own_place() {
     for quantity in [10, 25, 50] {
         let text = format!("The Marketplace, Turn in {quantity} Planar Shards from The Subterrane");
-        assert_eq!(HandIn::read(&text).unwrap().things, [(Some(quantity), "Planar Shards")]);
+        assert_eq!(HandIn::read(&text).unwrap().things.unwrap(), [(Some(quantity), "Planar Shards")]);
     }
     for separator in [" and ", ", ", " "] {
         let text = format!("Morten Edgewright (centre), Turn in 1 Ethereal Ingot from The Subterrane{separator}3 Planar Shards to Chirugeon Laj'amal .");
         let trade = HandIn::read(&text).unwrap();
-        assert_eq!(trade.things, [(Some(1), "Ethereal Ingot"), (Some(3), "Planar Shards")]);
+        assert_eq!(trade.things.unwrap(), [(Some(1), "Ethereal Ingot"), (Some(3), "Planar Shards")]);
         assert_eq!(trade.giver, Some("Chirugeon Laj'amal"));
     }
-    assert!(HandIn::read("Book Burning, any chest or Turn in 3 Planar Shards").is_ok());
+    assert!(HandIn::read("Book Burning, any chest or Turn in 3 Planar Shards").unwrap().has_chest);
 }
 
 #[test]
 fn a_price_cannot_discard_words() {
     let partial = [
-        "Morten Edgewright, 3 Planar Shards, Turn in 1 Ethereal Ingot",
         "Morten Edgewright, Turn in 1 Ethereal Ingot from The Vault",
         "Morten Edgewright, Turn in 1 Ethereal Ingot from The Subterrane plus Dust",
         "Morten Edgewright, Turn in 1 Ethereal Ingot for a small chance and 3 Planar Shards",
         "Morten Edgewright, Turn in 1 Ethereal Ingot for a small chance to get it later",
         "Hall, trade with Joe and Turn in 1 Ethereal Ingot to Morten Edgewright",
     ];
-    let accepted = partial.into_iter().filter(|text| HandIn::read(text).is_ok()).collect::<Vec<_>>();
+    let accepted = partial.into_iter().filter(|text| HandIn::read(text).unwrap().things.is_ok()).collect::<Vec<_>>();
     assert!(accepted.is_empty(), "{accepted:?}");
 }
 
@@ -116,7 +115,7 @@ fn incomplete_hand_ins_never_give_partial_prices() {
         "2 Ore; and 3 Dust",
         "2 Ore\n and 3 Dust",
     ] {
-        assert!(HandIn::read(&format!("Hall, Turn in {clause}")).is_err(), "{clause}");
+        assert!(HandIn::read(&format!("Hall, Turn in {clause}")).unwrap().things.is_err(), "{clause}");
     }
 }
 

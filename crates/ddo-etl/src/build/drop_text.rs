@@ -5,7 +5,7 @@ use crate::map::drop_location::{
     prerequisite_spans, quest_name_spans, reward_giver_name, saga_tier_credited_to, segment_head, segment_ranges,
     segment_spanning, starts_with_saga_tier_aside,
 };
-use crate::map::hand_in::{hand_in_start, has_small_chance, named_giver, names_hand_in};
+use crate::map::hand_in::{hand_in_start, names_hand_in, HandIn};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use anyhow::Result;
@@ -509,7 +509,7 @@ impl DropTextLinker {
 impl DropTextLinker {
     pub(super) fn hand_in_vendor(&self, segment: &str, level: Option<i64>) -> Result<(i64, String), &'static str> {
         let head = segment_head(segment);
-        let giver = named_giver(segment)?;
+        let giver = HandIn::read(segment).and_then(|trade| trade.giver);
         let mut candidates = std::collections::BTreeMap::new();
         let mut remaining = head.to_owned();
         for vendor in &self.vendors_longest_name_first {
@@ -641,7 +641,8 @@ impl DropTextLinker {
                         loot,
                         loot_type: None,
                         is_rare: marks_rare_loot(segment)
-                            || matches!(named_source.source, LootSource::Vendor(_)) && has_small_chance(segment),
+                            || matches!(named_source.source, LootSource::Vendor(_))
+                                && HandIn::read(segment).is_some_and(|trade| trade.is_small_chance),
                         chest: None,
                         tier: None,
                         drop_text_segment: Some(segment),

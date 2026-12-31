@@ -1,7 +1,8 @@
-use super::drop_location::{is_whole_words, segment_head, SEGMENT_SEPARATORS};
+use super::drop_location::{is_whole_words, SEGMENT_SEPARATORS};
 use std::ops::Range;
 
-const INGREDIENT_PLACES: &[&str] = &["The Subterrane"];
+pub(crate) const KNOWN_PLACES: &[&str] = &["The Marketplace", "The Subterrane"];
+const CHESTS: &[&str] = &["any chest", "any end chest", "end chest", "optional chest"];
 const PRICE_PREFIXES: &[&str] = &["turn in", "turned in", "turn-in"];
 const VENDOR_PREFIXES: &[&str] = &["trade with", "sold by"];
 const OTHER_HAND_IN_PHRASES: &[&str] =
@@ -24,109 +25,90 @@ pub fn hand_in_start(text: &str) -> Option<usize> {
         .map(|span| span.start)
 }
 
-pub(crate) fn named_giver(segment: &str) -> Result<Option<&str>, &'static str> {
-    if let Some(span) = first_phrase(segment, VENDOR_PREFIXES.iter().copied()) {
-        if first_phrase(segment, PRICE_PREFIXES.iter().copied()).is_some() {
-            return Err("multiple traders");
-        }
-        return Ok(Some(segment_head(&segment[span.end..]).trim_end_matches([' ', '.'])));
-    }
-    clause(segment).map(|clause| price_and_giver(clause.terms).map(|(_, giver)| giver)).transpose().map(Option::flatten)
-}
-
-struct Clause<'a> {
-    before: &'a str,
-    terms: &'a str,
-    after_chance: Option<&'a str>,
-}
-
-fn clause(segment: &str) -> Option<Clause<'_>> {
-    let prefix = first_phrase(segment, PRICE_PREFIXES.iter().copied())?;
-    let terms = segment[prefix.end..].trim();
-    let chance = first_phrase(terms, std::iter::once("for a small chance"));
-    Some(Clause {
-        before: segment[..prefix.start].trim(),
-        terms: &terms[..chance.as_ref().map_or(terms.len(), |span| span.start)],
-        after_chance: chance.map(|span| terms[span.end..].trim()),
-    })
-}
-
-pub(crate) fn has_small_chance(segment: &str) -> bool {
-    clause(segment).is_some_and(|clause| clause.after_chance.is_some())
-}
-
 pub fn names_hand_in(text: &str) -> bool {
     hand_in_start(text).is_some()
 }
 
+fn before_suffix<'a>(text: &'a str, suffix: &str) -> Option<&'a str> {
+    let (before, end) = text.split_at_checked(text.len().checked_sub(suffix.len())?)?;
+    end.eq_ignore_ascii_case(suffix).then_some(before.trim_end())
+}
+
+fn without_chest(text: &str) -> Option<&str> {
+    let (place, label) = text.rsplit_once(',')?;
+    CHESTS.iter().any(|chest| label.trim().eq_ignore_ascii_case(chest)).then_some(place.trim_end())
+}
+
+pub fn place_name(segment: &str) -> &str {
+    let place = before_suffix(segment, " (rare)").unwrap_or(segment);
+    without_chest(place).unwrap_or(place)
+}
+
 #[derive(Debug)]
 pub struct HandIn<'a> {
-    pub things: Vec<Thing<'a>>,
+    pub head: &'a str,
+    pub things: Result<Vec<Thing<'a>>, String>,
     pub giver: Option<&'a str>,
     pub is_small_chance: bool,
+    pub has_chest: bool,
+    pub segment: &'a str,
 }
 
 impl<'a> HandIn<'a> {
-    pub fn read(segment: &'a str) -> Result<Self, String> {
-        if segment.contains(SEGMENT_SEPARATORS) {
-            return Err("hand-in continues in another segment".into());
-        }
-        let Clause { before, terms, after_chance } = clause(segment).ok_or("no turn-in price")?;
-        if first_phrase(segment, VENDOR_PREFIXES.iter().copied()).is_some() {
-            return Err("multiple traders".into());
-        }
-        let mut between = &before[segment_head(before).len()..];
-        loop {
-            between = between.trim_matches(|c: char| {
-                c.is_whitespace() || c.is_ascii_punctuation() && !matches!(c, '(' | ')' | '[' | ']')
-            });
-            let close = match between.chars().next() {
-                Some('(') => ')',
-                Some('[') => ']',
-                _ => break,
-            };
-            between = between.split_once(close).ok_or("unmatched bracket")?.1;
-        }
-        if !between.is_empty() && !chest_clause(between) {
-            return Err(format!("unexpected text before price {between:?}"));
-        }
-        if let Some(tail) = after_chance {
-            if !tail.is_empty() && !tail.eq_ignore_ascii_case("to get it") {
-                return Err(format!("unexpected text after small chance {tail:?}"));
+    pub fn read(segment: &'a str) -> Option<Self> {
+        let prefix = first_phrase(segment, PRICE_PREFIXES.iter().chain(VENDOR_PREFIXES).copied())
+            .or_else(|| first_phrase(segment, OTHER_HAND_IN_PHRASES.iter().copied()))?;
+        let before = segment[..prefix.start].trim_end();
+        let before = before.strip_suffix(',').unwrap_or(before).trim_end();
+        let chest = before_suffix(before, " or").and_then(|head| without_chest(head.strip_suffix(',').unwrap_or(head)));
+        let head = chest.unwrap_or(before);
+        let head = before_suffix(head, " (centre)").unwrap_or(head);
+        let act = segment[prefix.clone()].to_ascii_lowercase();
+        let terms = segment[prefix.end..].trim();
+        let terms = terms.strip_suffix('.').unwrap_or(terms).trim_end();
+        let mut trade = Self {
+            segment,
+            head,
+            has_chest: chest.is_some(),
+            is_small_chance: false,
+            giver: None,
+            things: Err("no turn-in price".into()),
+        };
+        if VENDOR_PREFIXES.contains(&act.as_str()) {
+            trade.giver = Some(terms);
+        } else if PRICE_PREFIXES.contains(&act.as_str()) {
+            let chance = first_phrase(terms, std::iter::once("for a small chance"));
+            trade.is_small_chance = chance.is_some();
+            let price = &terms[..chance.as_ref().map_or(terms.len(), |s| s.start)];
+            let recipient = price
+                .split_whitespace()
+                .rev()
+                .find(|word| word.eq_ignore_ascii_case("at") || word.eq_ignore_ascii_case("to"))
+                .and_then(|word| price.substr_range(word));
+            let price = if let Some(span) = recipient {
+                trade.giver = Some(price[span.end..].trim());
+                &price[..span.start]
+            } else {
+                price
             }
+            .trim();
+            trade.things = if segment.contains(SEGMENT_SEPARATORS) {
+                Err("hand-in continues in another segment".into())
+            } else if let Some(tail) = chance
+                .map(|s| terms[s.end..].trim())
+                .filter(|tail| !tail.is_empty() && !tail.eq_ignore_ascii_case("to get it"))
+            {
+                Err(format!("unexpected text after small chance {tail:?}"))
+            } else if trade.giver == Some("") {
+                Err("no vendor name after to or at".into())
+            } else if price.eq_ignore_ascii_case("various ingredients") {
+                Err("various ingredients".into())
+            } else {
+                price_things(price)
+            };
         }
-        let (price, giver) = price_and_giver(terms)?;
-        if price.eq_ignore_ascii_case("various ingredients") {
-            return Err("various ingredients".into());
-        }
-        Ok(Self { things: price_things(price)?, giver, is_small_chance: after_chance.is_some() })
+        Some(trade)
     }
-}
-
-fn chest_clause(text: &str) -> bool {
-    let lowercase = text.to_ascii_lowercase();
-    let label = lowercase.strip_suffix(" or").unwrap_or(&lowercase).trim_end_matches([',', ' ']);
-    matches!(label.split_whitespace().last(), Some("chest" | "chests")) && !label.contains(',')
-}
-
-fn price_and_giver(clause: &str) -> Result<(&str, Option<&str>), &'static str> {
-    let clause = clause.trim_end();
-    let lowercase = clause.to_ascii_lowercase();
-    let recipient = lowercase
-        .split_whitespace()
-        .rev()
-        .find(|word| matches!(*word, "at" | "to"))
-        .and_then(|word| lowercase.substr_range(word));
-    let (price, giver) = if let Some(span) = recipient {
-        let giver = clause[span.end..].trim_start().trim_end_matches([' ', '.']);
-        if giver.is_empty() {
-            return Err("no vendor name after to or at");
-        }
-        (clause[..span.start].trim_end(), Some(giver))
-    } else {
-        (clause, None)
-    };
-    Ok((price, giver))
 }
 
 type Thing<'a> = (Option<i64>, &'a str);
@@ -175,7 +157,7 @@ fn thing(text: &str) -> Result<Thing<'_>, String> {
     let text = text.trim();
     let text = if let Some(span) = first_phrase(text, std::iter::once("from")) {
         let place = text[span.end..].trim();
-        if !INGREDIENT_PLACES.iter().any(|known| place.eq_ignore_ascii_case(known)) {
+        if !KNOWN_PLACES.iter().any(|known| place.eq_ignore_ascii_case(known)) {
             return Err(format!("unknown place {place:?}"));
         }
         text[..span.start].trim_end()

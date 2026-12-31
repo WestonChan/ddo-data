@@ -1,6 +1,6 @@
 use super::drop_text::DropTextLinker;
 use crate::map::drop_location::{drop_text_in_description, segment_ranges};
-use crate::map::hand_in::{has_small_chance, names_hand_in, HandIn};
+use crate::map::hand_in::{names_hand_in, HandIn};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use crate::vendor_prices::{insert_prices, prices_by_offer, VendorPrice};
@@ -96,8 +96,9 @@ impl Reader {
     }
 
     fn price(&self, segment: &str) -> Result<Vec<VendorPrice>, String> {
-        HandIn::read(segment)?
-            .things
+        HandIn::read(segment)
+            .ok_or("no turn-in price")?
+            .things?
             .into_iter()
             .map(|(quantity, name)| {
                 let key = name.to_lowercase();
@@ -347,7 +348,8 @@ pub fn move_hand_ins(db: &mut Connection) -> Result<Vec<String>> {
             tier: None,
             unconfirmed_price_from: None,
             no_recipe_reason: None,
-            is_rare: crate::map::drop_location::marks_rare_loot(&entry.text) || has_small_chance(&entry.text),
+            is_rare: crate::map::drop_location::marks_rare_loot(&entry.text)
+                || HandIn::read(&entry.text).is_some_and(|trade| trade.is_small_chance),
             source_match: Some(&entry.source_match),
             drop_text_segment: Some(&entry.text),
         };
