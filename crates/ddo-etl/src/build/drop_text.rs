@@ -5,7 +5,7 @@ use crate::map::drop_location::{
     prerequisite_spans, quest_name_spans, reward_giver_name, saga_tier_credited_to, segment_head, segment_ranges,
     segment_spanning, starts_with_saga_tier_aside,
 };
-use crate::map::hand_in::{hand_in_start, named_giver, names_hand_in, HandIn};
+use crate::map::hand_in::{hand_in_start, has_small_chance, named_giver, names_hand_in};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use anyhow::Result;
@@ -641,8 +641,7 @@ impl DropTextLinker {
                         loot,
                         loot_type: None,
                         is_rare: marks_rare_loot(segment)
-                            || matches!(named_source.source, LootSource::Vendor(_))
-                                && HandIn::clause(segment).is_ok_and(|(_, _, small)| small),
+                            || matches!(named_source.source, LootSource::Vendor(_)) && has_small_chance(segment),
                         chest: None,
                         tier: None,
                         drop_text_segment: Some(segment),

@@ -352,6 +352,36 @@ fn xml_reads_complete_prices_and_only_the_named_vendor() {
 }
 
 #[test]
+fn no_readable_hand_in_discards_an_unknown_word() {
+    use ddo_etl::build::hand_ins::{offer_prices, Reader};
+    let db = fixture::authored_database::read_only_authored_database();
+    let reader = Reader::new(&db).unwrap();
+    let readable = offer_prices(&db)
+        .unwrap()
+        .into_iter()
+        .filter(|offer| offer.read.is_ok())
+        .map(|offer| offer.text)
+        .collect::<std::collections::BTreeSet<_>>();
+    assert!(!readable.is_empty());
+    for text in readable {
+        let head = ddo_etl::map::drop_location::segment_head(&text);
+        let mut depth = 0;
+        for (index, character) in text.char_indices().chain([(text.len(), ' ')]) {
+            match character {
+                '(' | '[' => depth += 1,
+                ')' | ']' => depth -= 1,
+                _ if index > head.len() && depth == 0 && (character.is_whitespace() || index == text.len()) => {
+                    let changed = format!("{} unrecognized {}", &text[..index], &text[index..]);
+                    let segment = changed.trim();
+                    assert!(reader.reading(segment, segment, None).is_err(), "{changed}");
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+#[test]
 fn authored_prices_agree_with_every_readable_line() {
     let db = fixture::authored_database::read_only_authored_database();
     let mut counts = [0; 6];
