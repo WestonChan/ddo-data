@@ -52,6 +52,9 @@ impl DdobuilderImportReport {
                         | "ICON DECLINED"
                         | "NEEDS RESEARCH"
                         | "NEEDS SLOT TYPE"
+                        | "UNREAD HAND-IN"
+                        | "KNOWN HAND-IN SETTLED"
+                        | "PRICE DIFFERS FROM TEXT"
                         | "RECIPE LINK NOT PLACED"
                 )
             })
@@ -379,6 +382,10 @@ mod tests {
             ("ICON DECLINED", true),
             ("NEEDS RESEARCH", true),
             ("NEEDS SLOT TYPE", true),
+            ("UNREAD HAND-IN", true),
+            ("KNOWN HAND-IN SETTLED", true),
+            ("PRICE DIFFERS FROM TEXT", true),
+            ("KNOWN HAND-IN", false),
             ("RESOLVED CORRECTION", false),
             ("REMOVED", false),
             ("CHANGED UPSTREAM, ABSENT IN OURS", false),

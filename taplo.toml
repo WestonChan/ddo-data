@@ -146,6 +146,14 @@ path = "data/.schemas/excluded-items.schema.json"
 
 [[rule]]
 include = [
+    "data/upstream/known-hand-ins.toml",
+]
+
+[rule.schema]
+path = "data/.schemas/known-hand-ins.schema.json"
+
+[[rule]]
+include = [
     "data/characters/feats/*.toml",
 ]
 

@@ -201,6 +201,7 @@ fn file_build_order(file: &SourceFile) -> u8 {
         | SourceFile::DamageTypes(_)
         | SourceFile::AugmentSlotTypes(_)
         | SourceFile::ExcludedItems(_)
+        | SourceFile::KnownHandIns(_)
         | SourceFile::Redirects(_)
         | SourceFile::SentientGem(_)
         | SourceFile::Pack(_)
@@ -295,6 +296,9 @@ fn write_data_file(
         SourceFile::Redirects(file) => file.write_redirects(db)?,
         SourceFile::ExcludedItems(file) => {
             file.write_excluded_items(db)?;
+        }
+        SourceFile::KnownHandIns(file) => {
+            file.write_known_hand_ins(db)?;
         }
         SourceFile::Item(file) => {
             let identity = qualified_slug(&file.name, None);

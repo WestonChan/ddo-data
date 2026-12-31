@@ -282,3 +282,59 @@ fn authored_prices_agree_with_every_readable_line() {
     }
     assert_eq!(counts, [427, 6, 11, 1, 100]);
 }
+
+#[test]
+fn import_lists_every_unread_hand_in_and_repeats_cleanly() {
+    let (_scratch, options) = fixture_import();
+    for (file, text) in
+        [("macabre-great-crossbow", "Turn in 60"), ("nightmothers-great-crossbow", "Turn in various ingredients")]
+    {
+        let path = input_file(&options.data_dir, &format!("packs/unsourced/gear/{file}.toml"));
+        let contents = std::fs::read_to_string(&path).unwrap();
+        let line = contents.lines().find(|s| s.starts_with("drop_location =")).unwrap();
+        std::fs::write(path, contents.replace(line, &format!("drop_location = \"Unknown, {text}\""))).unwrap();
+    }
+    for _ in 0..2 {
+        let report = import_ddobuilder(&options).unwrap();
+        let unread = report.entries.iter().filter(|entry| entry.category == "UNREAD HAND-IN").collect::<Vec<_>>();
+        assert_eq!(unread.len(), 2, "{report}");
+        for reason in ["no thing after quantity", "various ingredients"] {
+            assert!(unread.iter().any(|entry| entry.detail.contains(reason)), "{report}");
+        }
+        assert!(report.needs_settlement());
+        assert!(report
+            .entries
+            .iter()
+            .any(|entry| entry.category == "KNOWN HAND-IN SETTLED" && entry.detail.contains("Blue Water Inn")));
+        assert_eq!((report.files.written, report.files.removed), (0, 0));
+    }
+}
+
+#[test]
+fn a_changed_price_follows_the_text_unless_a_person_changed_it() {
+    for (ours, new, expected, conflict) in [(1, 2, 2, false), (3, 2, 3, true), (3, 1, 3, false)] {
+        let (_scratch, options) = fixture_import();
+        let file = input_file(
+            &options.data_dir,
+            "packs/free-to-play/vendors/morten-edgewright/gear/ethereal-great-crossbow.toml",
+        );
+        let contents = std::fs::read_to_string(&file).unwrap();
+        std::fs::write(
+            &file,
+            contents.replace(
+                "[[weapon]]",
+                &format!("[[source.price]]\ningredient = \"Ethereal Ingot\"\nquantity = {ours}\n\n[[weapon]]"),
+            ),
+        )
+        .unwrap();
+        let xml = input_file(&options.source_dir, "Items/Ethereal Great Crossbow.item");
+        let text = std::fs::read_to_string(&xml).unwrap();
+        std::fs::write(xml, text.replace("1 Ethereal Ingot", &format!("{new} Ethereal Ingot"))).unwrap();
+        let report = import_ddobuilder(&options).unwrap();
+        assert_eq!(report.has_conflicts(), conflict, "{report}");
+        assert_eq!(report.entries.iter().any(|e| e.category == "PRICE DIFFERS FROM TEXT"), expected != new, "{report}");
+        let mut db = Connection::open_in_memory().unwrap();
+        build_from_data(&options.data_dir, &mut db).unwrap();
+        assert_eq!(db.query_row("SELECT c.quantity FROM vendor_offer_costs c JOIN vendor_offers o ON o.id=c.offer_id JOIN items i ON o.owner_kind='item' AND o.owner_id=i.id WHERE i.name='Ethereal Great Crossbow'",[],|row|row.get::<_,i64>(0)).unwrap(),expected);
+    }
+}

@@ -511,6 +511,8 @@ fn rendered_export(db: &Connection) -> Result<RenderedExport> {
     add_toml(fixed_data_file("redirects")?, &toml::to_string_pretty(&redirects)?)?;
     let file = kinds::ExcludedItemsFile::from_rows(db)?;
     add_toml(fixed_data_file("excluded_items")?, &toml::to_string_pretty(&file)?)?;
+    let file = kinds::KnownHandInsFile::from_rows(db)?;
+    add_toml(fixed_data_file("known_hand_ins")?, &toml::to_string_pretty(&file)?)?;
     for (id, file) in kinds::SentientGemFile::all_from_rows(db, &annotations)? {
         add_toml(layout.path("sentient_gems", id)?, &typed_file_text(&file)?)?;
     }

@@ -437,6 +437,15 @@ CREATE TABLE IF NOT EXISTS excluded_items (
     reason TEXT NOT NULL                              -- e.g. 'cosmetic-only slots'
 );
 
+CREATE TABLE IF NOT EXISTS known_hand_ins (
+    owner TEXT NOT NULL CHECK (owner IN ('item','augment')),
+    kind TEXT CHECK (kind IS NULL OR kind IN ('quest','event','challenge','adventure_pack','vendor')),
+    name TEXT NOT NULL CHECK (trim(name) <> ''),
+    count INTEGER NOT NULL CHECK (count > 0),
+    issue INTEGER NOT NULL CHECK (issue > 0)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_known_hand_ins ON known_hand_ins(owner,COALESCE(kind,''),name);
+
 CREATE TABLE IF NOT EXISTS items (
     id                INTEGER PRIMARY KEY,
     slug TEXT NOT NULL UNIQUE,

@@ -6,24 +6,24 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub(super) struct SourceRecord {
+pub(crate) struct SourceRecord {
     pub(super) no_recipe_reason: Option<String>,
     pub(super) chest: Option<String>,
-    pub(super) price: Vec<crate::vendor_prices::VendorPrice>,
-    pub(super) drop_text_segment: Option<String>,
+    pub(crate) price: Vec<crate::vendor_prices::VendorPrice>,
+    pub(crate) drop_text_segment: Option<String>,
     pub(super) is_rare: bool,
-    pub(super) kind: String,
+    pub(crate) kind: String,
     pub(super) tier: Option<String>,
     pub(super) loot_type: Option<String>,
-    pub(super) name: String,
+    pub(crate) name: String,
 }
 
-pub(super) struct SourcesByOwner {
-    pub(super) items: BTreeMap<i64, Vec<SourceRecord>>,
-    pub(super) augments: BTreeMap<i64, Vec<SourceRecord>>,
+pub(crate) struct SourcesByOwner {
+    pub(crate) items: BTreeMap<i64, Vec<SourceRecord>>,
+    pub(crate) augments: BTreeMap<i64, Vec<SourceRecord>>,
 }
 
-pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
+pub(crate) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
     let mut prices = crate::vendor_prices::prices_by_offer(db)?;
     let mut sources = SourcesByOwner { items: BTreeMap::new(), augments: BTreeMap::new() };
     let mut select = db.prepare(
@@ -117,7 +117,7 @@ pub(super) struct SourceInput<'a> {
     pub(super) is_rare: bool,
 }
 
-pub(super) fn augment_drop_text(description: &str) -> Option<&str> {
+pub(crate) fn augment_drop_text(description: &str) -> Option<&str> {
     let (offset, label) = ["Drop Location:", "Drops in:", "Drops in;", "Drops in U48 Quest:"]
         .into_iter()
         .filter_map(|label| description.rfind(label).map(|offset| (offset, label)))
