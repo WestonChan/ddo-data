@@ -49,6 +49,7 @@ pub(super) fn write_wiki_vendor_and_event_items(
     report: &mut BuildReport,
 ) -> Result<()> {
     let mut problems = Vec::new();
+    let mut prices = std::collections::BTreeMap::new();
     for vendor in &wiki_overrides.vendors {
         let citation = format!("wiki {} vendor {:?} ({})", vendor.file_name, vendor.name, vendor.wiki_url);
         let vendor_id = references
@@ -72,7 +73,6 @@ pub(super) fn write_wiki_vendor_and_event_items(
             }
         }
         for vendor_item in &vendor.items {
-            let item_citation = format!("{}, vendor {:?}", vendor_item.file_name, vendor.name);
             let listed_item = listed_item_id(transaction, references, &citation, &vendor_item.name);
             let Some(item_id) = record_problem(&mut problems, listed_item) else { continue };
             insert_listed_item(transaction, LootSource::Vendor(vendor_id), item_id)?;
@@ -82,9 +82,7 @@ pub(super) fn write_wiki_vendor_and_event_items(
                     params![vendor_id, item_id],
                     |row| row.get(0),
                 )?;
-                let priced = crate::vendor_prices::insert_prices(transaction, offer_id, &vendor_item.price)
-                    .with_context(|| format!("{item_citation}, item {:?}", vendor_item.name));
-                record_problem(&mut problems, priced);
+                prices.insert(offer_id, vendor_item.price.as_slice());
             }
             report.vendor_item_count += 1;
         }
@@ -100,7 +98,8 @@ pub(super) fn write_wiki_vendor_and_event_items(
             report.event_item_count += 1;
         }
     }
-    reject_problems(UNFIT_WIKI_FACTS, &problems)
+    reject_problems(UNFIT_WIKI_FACTS, &problems)?;
+    super::hand_ins::write_prices(transaction, prices)
 }
 
 fn listed_item_id(

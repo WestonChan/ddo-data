@@ -8,6 +8,7 @@ pub(crate) use corrections::{data_correction_value, line_bonuses_by_owner, Socke
 mod drop_text;
 pub(crate) mod effect_vocabulary;
 mod effects;
+pub mod hand_ins;
 pub(crate) use effects::{amount_count, delete_unowned_effect, validate_templates};
 mod items;
 pub(crate) use items::{

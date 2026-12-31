@@ -426,17 +426,6 @@ mod tests {
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
         let mut db = rusqlite::Connection::open_in_memory().unwrap();
         crate::tree::build_from_data(&fixtures.join("data"), &mut db).unwrap();
-        let offer = db.query_row("SELECT offer.id FROM vendor_offers offer JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id WHERE item.name = 'Ethereal Great Crossbow'", [], |row| row.get(0)).unwrap();
-        crate::vendor_prices::insert_prices(
-            &db,
-            offer,
-            &[crate::vendor_prices::VendorPrice {
-                ingredient: Some("Silver Ingot".into()),
-                quantity: 1,
-                ..Default::default()
-            }],
-        )
-        .unwrap();
         let root = std::env::temp_dir().join(format!("ddo-catalog-test-{}", std::process::id()));
         crate::tree::export_database(&db, &root).unwrap();
         let mut catalog = Catalog::default();
@@ -488,7 +477,7 @@ mod tests {
                 contents = contents.replace("spell = \"Resistance\"", "spell = \"Resistanc\"");
             }
             if relative.ends_with("gear/ethereal-great-crossbow.toml") {
-                contents = contents.replace("ingredient = \"Silver Ingot\"", "ingredient = \"Silver Ingo\"");
+                contents = contents.replace("ingredient = \"Ethereal Ingot\"", "ingredient = \"Ethereal Ingo\"");
             }
             broken.add_contents(relative, schemas::file_kind(&root, entry.path()).unwrap(), &contents).unwrap();
         }
@@ -498,7 +487,7 @@ mod tests {
             "unknown spell \"Resistanc\", expected characters/spells/<class>.toml",
             "expected packs/shared/vendors/currencies.toml\n  expected packs/free-to-play/crafting/<system>/crafting.toml",
             "nearest: Resistance (characters/spells/paladin.toml)",
-            "Silver Ingot (packs/shared/vendors/currencies.toml)",
+            "Ethereal Ingot (packs/shared/vendors/currencies.toml)",
         ] {
             assert!(errors.contains(expected), "{expected}: {errors}");
         }

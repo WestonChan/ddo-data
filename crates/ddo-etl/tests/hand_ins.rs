@@ -197,3 +197,88 @@ fn vendor_files_need_a_place_and_keep_it_in_the_xml_overlay() {
         }
     }
 }
+
+#[test]
+fn xml_reads_complete_prices_and_only_the_named_vendor() {
+    let ours = fixture::database(|_| {});
+    let mut wiki = ddo_etl::wiki::WikiOverrides::from_database(&ours).unwrap();
+    for name in ["Joe Candymaker", "Raam Lukresh"] {
+        let mut vendor = wiki.vendors[0].clone();
+        vendor.name = name.into();
+        vendor.items.clear();
+        wiki.vendors.push(vendor);
+    }
+    let xml = fixture::xml_source();
+    let items = xml.path().join("Items");
+    let template = std::fs::read_to_string(items.join("Macabre Great Crossbow.item")).unwrap();
+    for (name, text) in [
+        ("Cloak of Night (level 4)", "Book Burning"),
+        (
+            "Cloak of Night (level 8)",
+            "Book Burning, Turn in Cloak of Night (level 4) and 80 Planar Shards at Joe Candymaker",
+        ),
+        ("Named giver", "Morten Edgewright, Turn in 1 Ethereal Ingot to Joe Candymaker for a small chance"),
+        ("Missing giver", "Morten Edgewright, Turn in 1 Ethereal Ingot to Unknown"),
+        ("Two candidates", "Joe Candymaker or Morten Edgewright, Turn in 2 Planar Shards"),
+        ("Continuation", "Joe Candymaker, Turn in 2 Planar Shards; and 3 Ethereal Ingots"),
+        ("Line break", "Joe Candymaker, Turn in 2 Planar Shards\n and 3 Ethereal Ingots"),
+        ("Separate", "Joe Candymaker, Turn in 2 Planar Shards; Book Burning"),
+        ("Chest too", "Book Burning, any chest or trade with Joe Candymaker"),
+    ] {
+        std::fs::write(
+            items.join(format!("{name}.item")),
+            template
+                .replace("Macabre Great Crossbow", name)
+                .replace("Blue Water Inn, Turn in 40 Vistani Talismans", text),
+        )
+        .unwrap();
+    }
+    let mut db = Connection::open_in_memory().unwrap();
+    let version = ddo_model::DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-12-31T00:00:00Z".into() };
+    ddo_etl::build::build_database(fixture::groupings(), xml.path(), &wiki, &Default::default(), &mut db, &version)
+        .unwrap();
+    let sources = |name: &str| {
+        db.prepare("SELECT COALESCE(v.name,q.name),s.is_rare,COALESCE(i2.name,c.name),cost.quantity FROM sources s JOIN items i ON i.id=s.item_id LEFT JOIN quests q ON q.id=s.quest_id LEFT JOIN vendors v ON v.id=s.vendor_id LEFT JOIN vendor_offers o ON o.vendor_id=v.id AND o.owner_kind='item' AND o.owner_id=i.id LEFT JOIN vendor_offer_costs cost ON cost.offer_id=o.id LEFT JOIN items i2 ON i2.id=cost.item_id LEFT JOIN vendor_currencies c ON c.id=cost.currency_id WHERE i.name=?1 ORDER BY 1,cost.sort_order").unwrap().query_map([name],|r|Ok((r.get::<_,String>(0)?,r.get::<_,bool>(1)?,r.get::<_,Option<String>>(2)?,r.get::<_,Option<i64>>(3)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    let joe = |thing: &str, n| ("Joe Candymaker".to_owned(), false, Some(thing.to_owned()), Some(n));
+    let quest = ("Book Burning".to_owned(), false, None, None);
+    let unpriced = ("Joe Candymaker".to_owned(), false, None, None);
+    assert_eq!(sources("Cloak of Night (level 8)"), [joe("Cloak of Night (level 4)", 1), joe("Planar Shard", 80)]);
+    assert_eq!(sources("Named giver"), [("Joe Candymaker".into(), true, Some("Ethereal Ingot".into()), Some(1))]);
+    assert_eq!(
+        sources("Macabre Great Crossbow"),
+        [("Raam Lukresh".into(), false, Some("Vistani Talisman".into()), Some(40))]
+    );
+    for name in ["Missing giver", "Two candidates"] {
+        assert!(sources(name).is_empty(), "{name}");
+    }
+    for name in ["Continuation", "Line break"] {
+        assert_eq!(sources(name), [unpriced.clone()]);
+    }
+    assert_eq!(sources("Separate"), [quest.clone(), joe("Planar Shard", 2)]);
+    assert_eq!(sources("Chest too"), [quest, unpriced]);
+}
+
+#[test]
+fn authored_prices_agree_with_every_readable_line() {
+    let db = fixture::authored_database::read_only_authored_database();
+    let mut counts = [0; 5];
+    for offer in ddo_etl::build::hand_ins::offer_prices(&db).unwrap() {
+        if offer.stored.is_empty() {
+            continue;
+        }
+        let group = match offer.read {
+            Ok(lines) => {
+                assert_eq!(lines, offer.stored, "{}", offer.text);
+                0
+            }
+            Err(_) if offer.text.contains("Tattered Tapestries") => 1,
+            Err(reason) if reason.starts_with("no quantity") => 2,
+            Err(_) if offer.owner == "The Dragon Keeper" => 3,
+            Err(_) if offer.vendor == "Steps Obliss" => 4,
+            Err(reason) => panic!("{}: {}: {reason}", offer.owner, offer.text),
+        };
+        counts[group] += 1;
+    }
+    assert_eq!(counts, [427, 6, 11, 1, 100]);
+}

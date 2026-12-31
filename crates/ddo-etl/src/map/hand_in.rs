@@ -1,18 +1,10 @@
-use super::drop_location::{is_whole_words, SEGMENT_SEPARATORS};
+use super::drop_location::{is_whole_words, segment_head, SEGMENT_SEPARATORS};
 use std::ops::Range;
 
 const PRICE_PREFIXES: &[&str] = &["turn in", "turned in", "turn-in"];
-const OTHER_HAND_IN_PHRASES: &[&str] = &[
-    "trade with",
-    "sells for",
-    "sell for",
-    "sold by",
-    "exchanged",
-    "upgrade of",
-    "upgraded from",
-    "upgraded form of",
-    "trader",
-];
+const VENDOR_PREFIXES: &[&str] = &["trade with", "sold by"];
+const OTHER_HAND_IN_PHRASES: &[&str] =
+    &["sells for", "sell for", "exchanged", "upgrade of", "upgraded from", "upgraded form of", "trader"];
 
 fn first_phrase(text: &str, phrases: impl Iterator<Item = &'static str>) -> Option<Range<usize>> {
     let lowercase = text.to_ascii_lowercase();
@@ -27,7 +19,19 @@ fn first_phrase(text: &str, phrases: impl Iterator<Item = &'static str>) -> Opti
 }
 
 pub fn hand_in_start(text: &str) -> Option<usize> {
-    first_phrase(text, PRICE_PREFIXES.iter().chain(OTHER_HAND_IN_PHRASES).copied()).map(|span| span.start)
+    first_phrase(text, PRICE_PREFIXES.iter().chain(VENDOR_PREFIXES).chain(OTHER_HAND_IN_PHRASES).copied())
+        .map(|span| span.start)
+}
+
+pub(crate) fn named_giver(segment: &str) -> Result<Option<&str>, &'static str> {
+    if let Some(span) = first_phrase(segment, VENDOR_PREFIXES.iter().copied()) {
+        return Ok(Some(segment_head(&segment[span.end..])));
+    }
+    match HandIn::clause(segment) {
+        Ok((_, giver, _)) => Ok(giver),
+        Err("no turn-in price") => Ok(None),
+        Err(reason) => Err(reason),
+    }
 }
 
 pub fn names_hand_in(text: &str) -> bool {
@@ -46,6 +50,14 @@ impl<'a> HandIn<'a> {
         if segment.contains(SEGMENT_SEPARATORS) {
             return Err("hand-in continues in another segment");
         }
+        let (price, giver, is_small_chance) = Self::clause(segment)?;
+        if price.eq_ignore_ascii_case("various ingredients") {
+            return Err("various ingredients");
+        }
+        Ok(Self { things: price_things(price)?, giver, is_small_chance })
+    }
+
+    pub(crate) fn clause(segment: &'a str) -> Result<(&'a str, Option<&'a str>, bool), &'static str> {
         let prefix = first_phrase(segment, PRICE_PREFIXES.iter().copied()).ok_or("no turn-in price")?;
         let clause = segment[prefix.end..].trim();
         let lowercase = clause.to_ascii_lowercase();
@@ -66,10 +78,7 @@ impl<'a> HandIn<'a> {
             (clause, None)
         };
         let price = &price[..lowercase[..price.len()].rfind(" from ").unwrap_or(price.len())];
-        if price.eq_ignore_ascii_case("various ingredients") {
-            return Err("various ingredients");
-        }
-        Ok(Self { things: price_things(price)?, giver, is_small_chance: chance.is_some() })
+        Ok((price, giver, chance.is_some()))
     }
 }
 

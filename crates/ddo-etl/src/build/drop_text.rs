@@ -5,6 +5,7 @@ use crate::map::drop_location::{
     prerequisite_spans, quest_name_spans, reward_giver_name, saga_tier_credited_to, segment_head, segment_ranges,
     segment_spanning, starts_with_saga_tier_aside,
 };
+use crate::map::hand_in::{hand_in_start, named_giver, names_hand_in, HandIn};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use anyhow::Result;
@@ -355,7 +356,9 @@ impl DropTextLinker {
     fn pack_links_in(&self, drop_text: &str, loot_minimum_level: Option<i64>) -> Vec<DropTextPackLink> {
         let mut pack_links: Vec<DropTextPackLink> = Vec::new();
         for segment in self.segments_naming_no_quest(drop_text) {
-            if self.challenge_packs_by_text.iter().any(|alias| alias.is_named_by(segment, None)) {
+            if self.offer_replaces_place(segment, loot_minimum_level)
+                || self.challenge_packs_by_text.iter().any(|alias| alias.is_named_by(segment, None))
+            {
                 continue;
             }
             let crafting_name_spans: Vec<_> = self
@@ -457,7 +460,8 @@ impl DropTextLinker {
     fn quest_links_in(&self, drop_text: &str) -> Vec<DropTextQuestLink> {
         let mut quest_links = Vec::new();
         let mut quest_name_spans_by_quest = Vec::new();
-        for (quest, quest_name_spans) in self.quest_name_spans_in(drop_text) {
+        for (quest, mut quest_name_spans) in self.quest_name_spans_in(drop_text) {
+            quest_name_spans.retain(|span| !self.offer_replaces_place(segment_spanning(drop_text, span), None));
             let mut rarity_by_loot_type: Vec<(LootType, bool)> = Vec::new();
             for span in &quest_name_spans {
                 let segment = segment_spanning(drop_text, span);
@@ -503,7 +507,63 @@ impl DropTextLinker {
 }
 
 impl DropTextLinker {
-    fn named_sources_in(&self, segment: &str, loot_minimum_level: Option<i64>) -> Vec<MatchedLootSource> {
+    pub(super) fn hand_in_vendor(&self, segment: &str, level: Option<i64>) -> Result<(i64, String), &'static str> {
+        let head = segment_head(segment);
+        let giver = named_giver(segment)?;
+        let mut candidates = std::collections::BTreeMap::new();
+        let mut remaining = head.to_owned();
+        for vendor in &self.vendors_longest_name_first {
+            if let Some(name) = giver {
+                if name.eq_ignore_ascii_case(&vendor.name) {
+                    candidates.insert(vendor.id, name.to_owned());
+                }
+            } else {
+                let spans = quest_name_spans(&remaining, &vendor.name);
+                if let Some(span) = spans.first() {
+                    candidates.insert(vendor.id, head[span.clone()].to_owned());
+                    mask_matched_spans(&mut remaining, &spans);
+                }
+            }
+        }
+        if candidates.is_empty() {
+            if giver.is_some() {
+                return Err("unknown named vendor");
+            }
+            for alias in &self.vendors_by_turn_in {
+                if alias.is_named_by(segment, level) {
+                    candidates.insert(alias.id, head.to_owned());
+                }
+            }
+        }
+        match candidates.len() {
+            0 => Err("no vendor"),
+            1 => Ok(candidates.pop_first().unwrap()),
+            _ => Err("multiple vendors"),
+        }
+    }
+
+    fn offer_replaces_place(&self, segment: &str, level: Option<i64>) -> bool {
+        names_hand_in(segment)
+            && !chest_before_hand_in(segment)
+            && self.hand_in_vendor(segment, level).is_ok()
+            && !self.raw_sources_in(segment, level).iter().any(|m| matches!(m.source, LootSource::CraftingSystem(_)))
+    }
+
+    fn named_sources_in(&self, segment: &str, level: Option<i64>) -> Vec<MatchedLootSource> {
+        let mut sources = self.raw_sources_in(segment, level);
+        if names_hand_in(segment) && !sources.iter().any(|m| matches!(m.source, LootSource::CraftingSystem(_))) {
+            sources.retain(|m| !matches!(m.source, LootSource::Vendor(_)));
+            if let Ok((id, source_match)) = self.hand_in_vendor(segment, level) {
+                if !chest_before_hand_in(segment) {
+                    sources.retain(|m| !matches!(m.source, LootSource::Event(_) | LootSource::Challenge(_)));
+                }
+                sources.push(MatchedLootSource { source: LootSource::Vendor(id), source_match });
+            }
+        }
+        sources
+    }
+
+    fn raw_sources_in(&self, segment: &str, loot_minimum_level: Option<i64>) -> Vec<MatchedLootSource> {
         let original_segment = segment;
         let mut masked_segment = segment.to_string();
         mask_matched_spans(&mut masked_segment, &prerequisite_spans(segment));
@@ -580,7 +640,9 @@ impl DropTextLinker {
                         source: named_source.source,
                         loot,
                         loot_type: None,
-                        is_rare: marks_rare_loot(segment),
+                        is_rare: marks_rare_loot(segment)
+                            || matches!(named_source.source, LootSource::Vendor(_))
+                                && HandIn::clause(segment).is_ok_and(|(_, _, small)| small),
                         chest: None,
                         tier: None,
                         drop_text_segment: Some(segment),
@@ -594,6 +656,14 @@ impl DropTextLinker {
         }
         Ok(linked_kinds)
     }
+}
+
+pub(super) fn chest_before_hand_in(segment: &str) -> bool {
+    hand_in_start(segment).is_some_and(|start| {
+        segment[..start]
+            .split(|c: char| !c.is_alphanumeric())
+            .any(|word| word.eq_ignore_ascii_case("chest") || word.eq_ignore_ascii_case("chests"))
+    })
 }
 
 type LootSourceOfId = fn(i64) -> LootSource;

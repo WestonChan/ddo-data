@@ -3052,6 +3052,15 @@ fn vendor_prices_survive_both_xml_builds() {
             ("item_rule", "fixture-attuned-weapons", 1, 4),
         ]
     );
+    let mut expected = expected;
+    expected.push((
+        "morten-edgewright".into(),
+        "ethereal-great-crossbow".into(),
+        "vendor_currency".into(),
+        "ethereal-ingot".into(),
+        1,
+        0,
+    ));
     for previous in [true, false] {
         let normalized = ddo_etl::import_ddobuilder::normalized_upstream_database(
             &source,

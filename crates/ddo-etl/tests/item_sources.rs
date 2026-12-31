@@ -395,7 +395,7 @@ fn writes_the_wiki_vendors_and_events_with_the_items_they_list_and_his_text_name
             ("Alabaster of the Twelve".into(), Some("Test Upgrade Token".into()), Some(3)),
             ("Alabaster of the Twelve".into(), Some("Ethereal Great Crossbow".into()), Some(1)),
             ("Alabaster of the Twelve".into(), Some("Fixture Attuned Weapons".into()), Some(1)),
-            ("Ethereal Great Crossbow".into(), None, None)
+            ("Ethereal Great Crossbow".into(), Some("Ethereal Ingot".into()), Some(1))
         ]
     );
     assert_eq!(source_rows(&db, "Bold Trinket"), ["event Treasure of Crystal Cove 0"]);
