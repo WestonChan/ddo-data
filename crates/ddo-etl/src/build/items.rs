@@ -148,6 +148,7 @@ impl<'a> TableWriter<'a> {
         item: &Item,
         drop_location: Option<&str>,
         report: &mut BuildReport,
+        path: &std::path::Path,
     ) -> Result<()> {
         let placement = match placement_of(&item.equipment_slots, item.weapon.as_deref(), item.armor.as_deref())? {
             Ok(placement) => placement,
@@ -479,6 +480,7 @@ impl<'a> TableWriter<'a> {
             }
         }
 
+        report.owner_ids.insert(super::XmlOwner::Item(path.into(), item.file_index), item_id);
         self.write_modifiers(ModifierSource::Item, item_id, &item.effects)?;
         for (clickie_order, effect) in item.effects.iter().filter(|e| e.types[0] == "ItemClickie").enumerate() {
             let Some(clickie_name) = effect.targets.first().map(|s| s.trim()) else {
@@ -646,7 +648,16 @@ impl<'a> TableWriter<'a> {
         &mut self,
         existing: &super::ExistingSocketOptionSets,
         references: &super::wiki::OverlayReferences,
+        report: &mut BuildReport,
     ) -> Result<()> {
+        let positions_by_item: std::collections::HashMap<_, _> = report
+            .owner_ids
+            .iter()
+            .filter_map(|(position, &id)| match position {
+                super::XmlOwner::Item(path, index) => Some((id, (path.clone(), *index))),
+                _ => None,
+            })
+            .collect();
         self.apply_socket_label_corrections()?;
         let positions = self
             .transaction
@@ -668,7 +679,7 @@ impl<'a> TableWriter<'a> {
         )? {
             self.transaction.execute("INSERT INTO socket_option_sets(slug,name,variant,slot_id) VALUES(?1,?2,?3,(SELECT id FROM augment_slot_types WHERE label=?4))",params![group.slug,group.name,group.variant,group.label])?;
             let set_id = self.transaction.last_insert_rowid();
-            for (item_id, position) in group.sockets {
+            for &(item_id, position) in &group.sockets {
                 self.transaction.execute(
                     "UPDATE item_augment_slots SET option_set_id=?1 WHERE item_id=?2 AND sort_order=?3",
                     params![set_id, item_id, position],
@@ -678,7 +689,14 @@ impl<'a> TableWriter<'a> {
                 let written = self
                     .write_socket_option(&group.slug, set_id, position, option)
                     .with_context(|| format!("option {:?} of {:?}", option.name, group.slug));
-                record_problem(&mut problems, written);
+                if let Some(id) = record_problem(&mut problems, written) {
+                    for &(item_id, slot) in &group.sockets {
+                        let (path, index) = &positions_by_item[&item_id];
+                        report
+                            .owner_ids
+                            .insert(super::XmlOwner::Option(path.clone(), *index, slot as usize, position), id);
+                    }
+                }
             }
         }
         reject_problems(super::UNWRITABLE_ENTRIES, &problems)
@@ -690,7 +708,7 @@ impl<'a> TableWriter<'a> {
         set_id: i64,
         option_order: usize,
         slot_option: &AugmentSlotOption,
-    ) -> Result<()> {
+    ) -> Result<i64> {
         self.transaction.execute(
             "INSERT INTO socket_options (set_id, option_order, name, description, min_level, icon)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -725,7 +743,7 @@ impl<'a> TableWriter<'a> {
                 effects: slot_option.effects.clone(),
             },
         });
-        Ok(())
+        Ok(option_id)
     }
 
     pub(super) fn insert_item_row(&self, row: &ItemRow) -> Result<i64> {

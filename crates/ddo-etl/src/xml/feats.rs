@@ -7,6 +7,10 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 use std::path::Path;
 
+pub(crate) fn in_file_order(feats: &[Feat]) -> impl Iterator<Item = (usize, &Feat)> {
+    feats.iter().enumerate()
+}
+
 pub fn parse(path: &Path) -> Result<Vec<Feat>> {
     let file: FeatFile = super::parse_xml_file(path)?;
     Ok(file.feats)

@@ -10,7 +10,16 @@ use std::path::Path;
 
 pub fn parse_item_file(path: &Path) -> Result<ItemFile> {
     let raw_file: RawItemFile = super::parse_xml_file(path)?;
-    let items = raw_file.items.into_iter().map(Item::try_from).collect::<Result<Vec<_>>>()?;
+    let items = raw_file
+        .items
+        .into_iter()
+        .enumerate()
+        .map(|(file_index, raw)| {
+            let mut item = Item::try_from(raw)?;
+            item.file_index = file_index;
+            Ok(item)
+        })
+        .collect::<Result<Vec<_>>>()?;
     Ok(ItemFile { items })
 }
 
@@ -76,6 +85,7 @@ enum ItemChild {
 
 #[derive(Debug, Default)]
 pub struct Item {
+    pub file_index: usize,
     pub name: String,
     pub icon: Option<String>,
     pub description: Option<String>,

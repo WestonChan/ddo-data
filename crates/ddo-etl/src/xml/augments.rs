@@ -6,7 +6,10 @@ use serde::{Deserialize, Deserializer};
 use std::path::Path;
 
 pub fn parse_augments_file(path: &Path) -> Result<(String, Vec<Augment>)> {
-    let file: AugmentFile = super::parse_xml_file(path)?;
+    let mut file: AugmentFile = super::parse_xml_file(path)?;
+    for (index, augment) in file.augments.iter_mut().enumerate() {
+        augment.file_index = index;
+    }
     let file_name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
     let family = file_name.split(".Augments").next().unwrap_or(file_name).to_string();
     Ok((family, file.augments))
@@ -20,6 +23,7 @@ struct AugmentFile {
 
 #[derive(Debug, Default, Clone)]
 pub struct Augment {
+    pub file_index: usize,
     pub name: String,
     pub description: Option<String>,
     pub effect_descriptions: Vec<String>,

@@ -19,13 +19,26 @@ impl TableWriter<'_> {
         if !path.is_file() {
             return Ok(());
         }
-        for feat in feats::parse(path)? {
-            let written =
-                self.write_feat(&feat, FeatSource::Standard, None).with_context(|| format!("feat {:?}", feat.name));
-            record_problem(problems, written);
+        self.write_feats(path, &feats::parse(path)?, FeatSource::Standard, None, problems, report);
+        Ok(())
+    }
+
+    fn write_feats(
+        &mut self,
+        path: &Path,
+        feats: &[Feat],
+        source: FeatSource,
+        source_id: Option<i64>,
+        problems: &mut Vec<String>,
+        report: &mut BuildReport,
+    ) {
+        for (index, feat) in feats::in_file_order(feats) {
+            let written = self.write_feat(feat, source, source_id).with_context(|| format!("feat {:?}", feat.name));
+            if let Some(id) = record_problem(problems, written) {
+                report.owner_ids.insert(super::XmlOwner::Feat(path.into(), index), id);
+            }
             report.feat_count += 1;
         }
-        Ok(())
     }
 
     fn write_feat(&mut self, feat: &Feat, source: FeatSource, source_id: Option<i64>) -> Result<i64> {
@@ -258,12 +271,7 @@ impl TableWriter<'_> {
                 params![race_id, stat.id, modifier, sort_order as i64],
             )?;
         }
-        for feat in &race.feats {
-            let written =
-                self.write_feat(feat, FeatSource::Race, Some(race_id)).with_context(|| format!("feat {:?}", feat.name));
-            record_problem(problems, written);
-            report.feat_count += 1;
-        }
+        self.write_feats(path, &race.feats, FeatSource::Race, Some(race_id), problems, report);
         for (sort_order, feat_name) in race.granted_feat_names.iter().enumerate() {
             let feat_id = self.resolved_feat_id(feat_name, FeatSource::Race, race_id);
             self.transaction.execute(
@@ -344,13 +352,7 @@ impl TableWriter<'_> {
         for (sort_order, feat_slot) in class.feat_slots.iter().enumerate() {
             self.write_class_feat_slot(class_id, sort_order, feat_slot)?;
         }
-        for feat in &class.feats {
-            let written = self
-                .write_feat(feat, FeatSource::Class, Some(class_id))
-                .with_context(|| format!("feat {:?}", feat.name));
-            record_problem(problems, written);
-            report.feat_count += 1;
-        }
+        self.write_feats(path, &class.feats, FeatSource::Class, Some(class_id), problems, report);
         for automatic_feats in &class.automatic_feats {
             for feat_name in &automatic_feats.feat_names {
                 let feat_id = self.resolved_feat_id(feat_name, FeatSource::Class, class_id);

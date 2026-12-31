@@ -52,6 +52,7 @@ impl TableWriter<'_> {
                         *entry.insert(self.transaction.last_insert_rowid())
                     }
                 };
+                report.owner_ids.insert(super::XmlOwner::Tier(path.into(), tier.set_index, tier.tier_index), tier_id);
                 if let Some(description) = trimmed_non_empty(tier.description.as_deref()) {
                     self.written.set_tier_descriptions_by_id.entry(tier_id).or_insert_with(|| description.to_string());
                 }

@@ -50,8 +50,30 @@ use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum XmlOwner {
+    Item(PathBuf, usize),
+    Option(PathBuf, usize, usize, usize),
+    Feat(PathBuf, usize),
+    Augment(PathBuf, usize),
+    Tier(PathBuf, usize, usize),
+}
+
+impl XmlOwner {
+    pub fn kind(&self) -> ModifierSource {
+        match self {
+            Self::Item(..) => ModifierSource::Item,
+            Self::Feat(..) => ModifierSource::Feat,
+            Self::Augment(..) => ModifierSource::Augment,
+            Self::Tier(..) => ModifierSource::SetBonusTier,
+            Self::Option(..) => ModifierSource::SocketOption,
+        }
+    }
+}
+
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct BuildReport {
+    pub owner_ids: BTreeMap<XmlOwner, i64>,
     pub derived_effect_lines: Vec<DerivedEffectLines>,
     pub line_splits: Vec<DerivedEffectSplit>,
     pub held_back_effects: Vec<DerivedEffectSplit>,
@@ -511,13 +533,13 @@ pub(crate) fn build_with_wiki_references(
                     applied_drop_location_corrections.push(*correction);
                 }
             }
-            let written = writer.write_item(item, drop_location, &mut report).with_context(|| file_name(path));
+            let written = writer.write_item(item, drop_location, &mut report, path).with_context(|| file_name(path));
             record_problem(&mut problems, written);
         }
     }
     reject_problems(UNWRITABLE_ENTRIES, &problems)?;
     overlay_references.capture_renames(&transaction, corrections)?;
-    writer.write_socket_option_sets(&wiki_overrides.socket_option_sets, &overlay_references)?;
+    writer.write_socket_option_sets(&wiki_overrides.socket_option_sets, &overlay_references, &mut report)?;
     if corrections.entries.iter().any(Correction::targets_socket_option) {
         let mut targets = SocketOptionTargets::from_database(&transaction)?;
         targets.include_upstream_names(corrections);
