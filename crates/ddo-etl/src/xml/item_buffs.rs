@@ -82,7 +82,7 @@ fn trim_types_told_apart_without_padding(definitions: &mut [(String, ItemBuffDef
     }
 }
 
-fn definitions_in_file_order(path: &Path) -> Result<Vec<(String, ItemBuffDefinition)>> {
+pub(crate) fn definitions_in_file_order(path: &Path) -> Result<Vec<(String, ItemBuffDefinition)>> {
     let raw_item_buffs: RawItemBuffs = super::parse_xml_file(path)?;
     let mut definitions = Vec::new();
     for raw_buff in raw_item_buffs.buffs {

@@ -293,6 +293,34 @@ pub(crate) struct WikiBuildOptions {
     pub(crate) defer_rune_arm_slots: bool,
 }
 
+pub(crate) struct XmlVocabulary {
+    pub(crate) definitions: Vec<(String, item_buffs::ItemBuffDefinition)>,
+    pub(crate) item_buff_definitions: HashMap<String, item_buffs::ItemBuffDefinition>,
+    pub(crate) parsed_spells: Vec<spells::Spell>,
+    pub(crate) buff_resolver: BuffResolver,
+    pub(crate) effect_resolver: EffectResolver,
+}
+
+pub(crate) fn xml_vocabulary(data_files_dir: &Path) -> Result<XmlVocabulary> {
+    let definitions = item_buffs::definitions_in_file_order(&data_files_dir.join("ItemBuffs.xml"))?;
+    let item_buff_definitions = definitions.iter().cloned().collect();
+    let class_paths = files_with_extension(&data_files_dir.join("Classes"), "xml")?;
+    let class_names = parsed_files(data_files_dir, class_paths, |path| classes::parse(path).map(|class| class.name))?
+        .into_iter()
+        .map(|(_, name)| name)
+        .collect::<Vec<_>>();
+    let parsed_spells = if data_files_dir.join("Spells.xml").is_file() {
+        spells::parse(&data_files_dir.join("Spells.xml"))?
+    } else {
+        Vec::new()
+    };
+    let qualifiers = EffectTargetQualifiers::from_vocabularies(class_names, &parsed_spells);
+    let buff_resolver = BuffResolver::from_definitions(&item_buff_definitions).with_qualifiers(qualifiers.clone());
+    let effect_resolver = EffectResolver::new().with_qualifiers(qualifiers);
+
+    Ok(XmlVocabulary { definitions, item_buff_definitions, parsed_spells, buff_resolver, effect_resolver })
+}
+
 pub(crate) fn build_with_wiki_references(
     groupings: &crate::groupings::Groupings,
     data_files_dir: &Path,
@@ -309,20 +337,8 @@ pub(crate) fn build_with_wiki_references(
     db.execute_batch(ddo_model::ddl()).context("applying DDL")?;
     seeds::insert_all(db).context("inserting seed tables")?;
 
-    let item_buff_definitions = item_buffs::parse(&data_files_dir.join("ItemBuffs.xml"))?;
-    let class_paths = files_with_extension(&data_files_dir.join("Classes"), "xml")?;
-    let class_names = parsed_files(data_files_dir, class_paths, |path| classes::parse(path).map(|class| class.name))?
-        .into_iter()
-        .map(|(_, name)| name)
-        .collect::<Vec<_>>();
-    let parsed_spells = if data_files_dir.join("Spells.xml").is_file() {
-        spells::parse(&data_files_dir.join("Spells.xml"))?
-    } else {
-        Vec::new()
-    };
-    let qualifiers = EffectTargetQualifiers::from_vocabularies(class_names, &parsed_spells);
-    let buff_resolver = BuffResolver::from_definitions(&item_buff_definitions).with_qualifiers(qualifiers.clone());
-    let effect_resolver = EffectResolver::new().with_qualifiers(qualifiers);
+    let XmlVocabulary { definitions: _, item_buff_definitions, parsed_spells, buff_resolver, effect_resolver } =
+        xml_vocabulary(data_files_dir)?;
     let parsed_quests = quests::parse(&data_files_dir.join("Quests.xml"))?;
     let parsed_patrons = patrons::parse(&data_files_dir.join("Patrons.xml"))?;
     let challenges_path = data_files_dir.join("Challenges.xml");
@@ -871,7 +887,7 @@ fn maetrim_item_drop_texts_with_minimum_levels(db: &Connection) -> Result<Vec<(S
     Ok(drop_texts)
 }
 
-fn files_with_extension(dir: &Path, extension: &str) -> Result<Vec<PathBuf>> {
+pub(crate) fn files_with_extension(dir: &Path, extension: &str) -> Result<Vec<PathBuf>> {
     if !dir.is_dir() {
         return Ok(Vec::new());
     }
