@@ -2161,7 +2161,7 @@ FROM event_rewards owned
 UNION ALL
 SELECT {vendor_source_id}, 'vendor', {source_item}, {source_augment}, vendor.quest_id, vendor.event_id,
        owned.vendor_id, owned.is_rare, NULL, NULL
-FROM vendor_offers owned JOIN vendors vendor ON vendor.id = owned.vendor_id
+FROM vendors vendor CROSS JOIN vendor_offers owned ON vendor.id = owned.vendor_id
 WHERE vendor.quest_id IS NOT NULL OR vendor.event_id IS NOT NULL;
 
 CREATE VIEW IF NOT EXISTS loot_adventure_packs (item_id, augment_id, pack_id, source_kind, source_id) AS
