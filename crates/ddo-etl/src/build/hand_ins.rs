@@ -137,6 +137,8 @@ pub(crate) struct OfferKey {
 pub struct OfferPrice {
     key: OfferKey,
     read_vendor: Option<i64>,
+    is_rare: bool,
+    unconfirmed_price_from: Option<String>,
     pub id: i64,
     pub owner: String,
     pub vendor: String,
@@ -150,7 +152,7 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
     let mut prices = prices_by_offer(db)?;
     let mut select = db.prepare(
         "SELECT o.id,COALESCE(i.name,a.name),v.name,i.drop_location,a.description,
-               o.vendor_id, COALESCE(i.minimum_level,a.min_level), o.owner_kind, o.owner_id
+               o.vendor_id, COALESCE(i.minimum_level,a.min_level), o.owner_kind, o.owner_id, o.unconfirmed_price_from, o.is_rare
         FROM vendor_offers o JOIN vendors v ON v.id=o.vendor_id
         LEFT JOIN items i ON o.owner_kind='item' AND i.id=o.owner_id
         LEFT JOIN augments a ON o.owner_kind='augment' AND a.id=o.owner_id ORDER BY o.id",
@@ -172,6 +174,8 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
         offers.push(OfferPrice {
             id,
             key,
+            unconfirmed_price_from: row.get(9)?,
+            is_rare: row.get(10)?,
             read_vendor: reading.vendor.map(|(id, _)| id),
             owner: row.get(1)?,
             vendor: row.get(2)?,
@@ -188,7 +192,15 @@ pub(super) fn write_prices(db: &Connection, authored: BTreeMap<i64, &crate::wiki
     for offer in offer_prices(db)? {
         let result = match (offer.read, authored.get(&offer.id)) {
             (Ok(lines), _) => insert_prices(db, offer.id, &lines),
-            (Err(_), Some(item)) => insert_prices(db, offer.id, &item.price).context(item.file_name.clone()),
+            (Err(_), Some(item)) => {
+                if let Some(original) = &item.unconfirmed_price_from {
+                    db.execute(
+                        "UPDATE vendor_offers SET unconfirmed_price_from=?1 WHERE id=?2",
+                        rusqlite::params![original, offer.id],
+                    )?;
+                }
+                insert_prices(db, offer.id, &item.price).context(item.file_name.clone())
+            }
             (Err(_), None) => continue,
         };
         crate::problems::record_problem(&mut problems, result);
@@ -359,6 +371,7 @@ pub fn move_hand_ins(db: &mut Connection) -> Result<Vec<String>> {
 }
 
 pub struct Finding {
+    path: Option<std::path::PathBuf>,
     pub category: &'static str,
     pub name: String,
     pub detail: String,
@@ -384,6 +397,7 @@ pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
         let (expected, issue) = known.get(&place).copied().unwrap_or_default();
         if actual < expected {
             findings.push(Finding {
+                path: None,
                 category: "KNOWN HAND-IN SETTLED",
                 name: place.name,
                 detail: format!(
@@ -395,6 +409,7 @@ pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
         } else if actual > expected {
             for entry in entries {
                 findings.push(Finding {
+                    path: None,
                     category: "UNREAD HAND-IN",
                     name: entry.name,
                     detail: format!(
@@ -415,6 +430,7 @@ pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
     }
     for ((issue, reason), count) in summaries {
         findings.push(Finding {
+            path: None,
             category: "KNOWN HAND-IN",
             name: format!("#{issue}"),
             detail: format!("{count} — {reason}"),
@@ -436,7 +452,12 @@ pub fn price_differences(db: &Connection) -> Result<Vec<Finding>> {
         } else {
             continue;
         };
-        differences.push(Finding { category: "PRICE DIFFERS FROM TEXT", name: offer.owner, detail: mismatch });
+        differences.push(Finding {
+            path: None,
+            category: "PRICE DIFFERS FROM TEXT",
+            name: offer.owner,
+            detail: mismatch,
+        });
     }
     Ok(differences)
 }
@@ -449,57 +470,144 @@ pub(crate) fn priced_offers(db: &Connection) -> Result<BTreeMap<OfferKey, OfferP
         .collect())
 }
 
-pub(crate) struct RemovedPrices(Vec<(OfferKey, String)>);
-
-impl RemovedPrices {
-    pub(crate) fn report_entries(self, db: &Connection) -> Result<Vec<crate::import_ddobuilder::ImportReportEntry>> {
-        if self.0.is_empty() {
-            return Ok(Vec::new());
+impl OfferPrice {
+    fn confirmation_text(&self, current: &str) -> Option<String> {
+        if let Some(original) = &self.unconfirmed_price_from {
+            Some(original.clone())
+        } else if self.read.is_ok() || self.text != current {
+            Some(if self.text.is_empty() { "no drop text".into() } else { self.text.clone() })
+        } else {
+            None
         }
-        let paths = crate::tree::DataFilePaths::from_database(db)?;
-        self.0
-            .into_iter()
-            .map(|(key, detail)| {
-                Ok(crate::import_ddobuilder::ImportReportEntry {
-                    path: paths.path(&format!("{}s", key.owner_kind), key.owner_id)?,
-                    category: "HAND-IN PRICE REMOVED",
-                    detail,
-                })
-            })
-            .collect()
     }
 }
 
-pub(crate) fn remove_outdated_prices(before: BTreeMap<OfferKey, OfferPrice>, db: &Connection) -> Result<RemovedPrices> {
-    let mut removed = Vec::new();
-    for offer in offer_prices(db)? {
-        let Some(old) = before.get(&offer.key) else { continue };
-        let Err(reason) = offer.read else { continue };
-        if old.text == offer.text && old.read.is_err() {
-            continue;
+pub(crate) fn mark_unconfirmed_prices(mut before: BTreeMap<OfferKey, OfferPrice>, db: &Connection) -> Result<()> {
+    let mut merged = offer_prices(db)?;
+    let mut mark = db.prepare("UPDATE vendor_offers SET unconfirmed_price_from = ?1 WHERE id = ?2")?;
+    let mut owners_to_restore = BTreeSet::new();
+    for offer in &mut merged {
+        let Some(previous) = before.remove(&offer.key) else { continue };
+        let from = if offer.read.is_ok() {
+            None
+        } else {
+            let from = previous.confirmation_text(&offer.text);
+            if offer.stored.is_empty() {
+                offer.stored = previous.stored;
+                owners_to_restore.insert((offer.key.owner_kind.clone(), offer.key.owner_id));
+            }
+            from
+        };
+        if from.is_some() || offer.unconfirmed_price_from.is_some() {
+            mark.execute(rusqlite::params![from, offer.id])?;
+            offer.unconfirmed_price_from = from;
         }
-        let price = old
-            .stored
-            .iter()
-            .map(|line| Ok(format!("[[source.price]]\n{}", toml::to_string(line)?)))
-            .collect::<Result<Vec<_>>>()?
-            .join("\n");
-        db.execute("DELETE FROM vendor_offer_costs WHERE offer_id=?1", [offer.id])?;
-        let detail = format!(
-            "{} at {}. {:?} became {:?} ({reason}). Removed\n{price}",
-            offer.owner, offer.vendor, old.text, offer.text
-        );
-        removed.push((offer.key, detail));
     }
-    Ok(RemovedPrices(removed))
+    for offer in missing_augment_offers(before, db)? {
+        owners_to_restore.insert((offer.key.owner_kind.clone(), offer.key.owner_id));
+        merged.push(offer);
+    }
+    if !owners_to_restore.is_empty() {
+        let transaction = db.unchecked_transaction()?;
+        for (kind, id) in &owners_to_restore {
+            transaction.execute(
+                "DELETE FROM vendor_offers WHERE owner_kind=?1 AND owner_id=?2",
+                rusqlite::params![kind, id],
+            )?;
+        }
+        merged.retain(|offer| owners_to_restore.contains(&(offer.key.owner_kind.clone(), offer.key.owner_id)));
+        merged.sort_by(|a, b| a.vendor.cmp(&b.vendor));
+        for offer in merged {
+            let source = crate::loot_sources::LootSource {
+                kind: ddo_model::enums::SourceKind::Vendor,
+                target_id: offer.key.vendor_id,
+                owner_kind: &offer.key.owner_kind,
+                owner_id: offer.key.owner_id,
+                is_rare: offer.is_rare,
+                unconfirmed_price_from: offer.unconfirmed_price_from.as_deref(),
+                loot_type: None,
+                chest: None,
+                tier: None,
+                no_recipe_reason: None,
+                source_match: None,
+                drop_text_segment: None,
+            };
+            insert_prices(&transaction, source.insert(&transaction)?, &offer.stored)?;
+        }
+        transaction.commit()?;
+    }
+    Ok(())
+}
+
+fn missing_augment_offers(before: BTreeMap<OfferKey, OfferPrice>, db: &Connection) -> Result<Vec<OfferPrice>> {
+    let mut missing = Vec::new();
+    if !before.keys().any(|key| key.owner_kind == "augment") {
+        return Ok(missing);
+    }
+    let reader = Reader::new(db)?;
+    let mut select = db.prepare("SELECT id, COALESCE(description,''), min_level FROM augments")?;
+    let augments = select
+        .query_map([], |row| Ok((row.get::<_, i64>(0)?, (row.get::<_, String>(1)?, row.get(2)?))))?
+        .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
+    for mut previous in before.into_values().filter(|offer| offer.key.owner_kind == "augment") {
+        let key = &previous.key;
+        let Some((description, level)) = augments.get(&key.owner_id) else { continue };
+        let text = drop_text_in_description(description).unwrap_or_default();
+        let segment = reader.offer_segment(text, key.vendor_id, *level);
+        let reading = reader.reading(text, segment, *level);
+        if reading.price.is_err() {
+            previous.unconfirmed_price_from = previous.confirmation_text(&reading.text);
+            missing.push(previous);
+        }
+    }
+    Ok(missing)
+}
+
+pub fn unconfirmed_prices(db: &Connection) -> Result<Vec<Finding>> {
+    if !db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM vendor_offers WHERE unconfirmed_price_from IS NOT NULL)",
+        [],
+        |row| row.get::<_, bool>(0),
+    )? {
+        return Ok(Vec::new());
+    }
+    let offers = offer_prices(db)?;
+    let mut groups = BTreeMap::new();
+    for offer in &offers {
+        let Some(original) = &offer.unconfirmed_price_from else { continue };
+        let reason = offer.read.as_ref().err().map_or("the text now gives a complete price", String::as_str);
+        groups.entry((offer.key.vendor_id, original, &offer.text, reason)).or_insert_with(Vec::new).push(offer);
+    }
+    let paths = crate::tree::DataFilePaths::from_database(db)?;
+    let mut findings = Vec::new();
+    for ((vendor_id, original, current, reason), mut offers) in groups {
+        offers.sort_by_key(|offer| (&offer.owner, &offer.key));
+        let vendor = &offers[0].vendor;
+        let key = &offers[0].key;
+        let count = offers.len();
+        let (path, label) = if count == 1 {
+            (paths.path(&format!("{}s", key.owner_kind), key.owner_id)?, "offer")
+        } else {
+            (paths.path("vendors", vendor_id)?, "offers")
+        };
+        let names = offers.iter().map(|offer| offer.owner.as_str()).collect::<Vec<_>>().join(", ");
+        findings.push(Finding {
+            path: Some(path),
+            category: "UNCONFIRMED PRICE",
+            name: format!("{vendor} ({count} {label} for {names})"),
+            detail: format!("Kept the price from {original:?}. Current text {current:?} ({reason}). Check each price and delete unconfirmed_price_from to confirm."),
+        });
+    }
+    Ok(findings)
 }
 
 pub(crate) fn entries(db: &Connection) -> Result<Vec<crate::import_ddobuilder::ImportReportEntry>> {
     Ok(findings(db)?
         .into_iter()
         .chain(price_differences(db)?)
+        .chain(unconfirmed_prices(db)?)
         .map(|finding| crate::import_ddobuilder::ImportReportEntry {
-            path: "upstream/known-hand-ins.toml".into(),
+            path: finding.path.unwrap_or_else(|| "upstream/known-hand-ins.toml".into()),
             category: finding.category,
             detail: format!("{}: {}", finding.name, finding.detail),
         })

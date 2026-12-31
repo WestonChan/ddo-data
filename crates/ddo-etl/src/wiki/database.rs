@@ -247,12 +247,13 @@ fn sagas(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiSaga>> {
 fn vendors(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiVendor>> {
     let mut prices = crate::vendor_prices::prices_by_offer(db)?;
     let mut items = BTreeMap::<i64, Vec<VendorItem>>::new();
-    for (offer_id, vendor_id, item_id, name) in rows(db,
-        "SELECT offer.id,offer.vendor_id,item.id,item.name FROM vendor_offers offer JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id ORDER BY offer.vendor_id,offer.id",
-        |row| Ok((row.get::<_,i64>(0)?,row.get::<_,i64>(1)?,row.get::<_,i64>(2)?,row.get::<_,String>(3)?)),
+    for (offer_id, vendor_id, item_id, name, unconfirmed_price_from) in rows(db,
+        "SELECT offer.id,offer.vendor_id,item.id,item.name,offer.unconfirmed_price_from FROM vendor_offers offer JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id ORDER BY offer.vendor_id,offer.id",
+        |row| Ok((row.get::<_,i64>(0)?,row.get::<_,i64>(1)?,row.get::<_,i64>(2)?,row.get::<_,String>(3)?,row.get(4)?)),
     )? {
         items.entry(vendor_id).or_default().push(VendorItem {
             name,
+            unconfirmed_price_from,
             price: prices.remove(&offer_id).unwrap_or_default(),
             file_name: paths.path("items", item_id)?.display().to_string(),
         });

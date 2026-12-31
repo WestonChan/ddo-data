@@ -53,7 +53,7 @@ impl DdobuilderImportReport {
                         | "NEEDS RESEARCH"
                         | "NEEDS SLOT TYPE"
                         | "UNREAD HAND-IN"
-                        | "HAND-IN PRICE REMOVED"
+                        | "UNCONFIRMED PRICE"
                         | "KNOWN HAND-IN SETTLED"
                         | "PRICE DIFFERS FROM TEXT"
                         | "RECIPE LINK NOT PLACED"
@@ -384,7 +384,7 @@ mod tests {
             ("NEEDS RESEARCH", true),
             ("NEEDS SLOT TYPE", true),
             ("UNREAD HAND-IN", true),
-            ("HAND-IN PRICE REMOVED", true),
+            ("UNCONFIRMED PRICE", true),
             ("KNOWN HAND-IN SETTLED", true),
             ("PRICE DIFFERS FROM TEXT", true),
             ("KNOWN HAND-IN", false),

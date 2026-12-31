@@ -555,6 +555,11 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         OffenderQuery::Built(|db, _| hand_in_findings(db, ddo_etl::build::hand_ins::price_differences(db))),
     ).showing_every_offender(),
     IntegrityCheck::hard(
+        "vendor_prices_are_confirmed",
+        "check each unconfirmed vendor price and delete unconfirmed_price_from to confirm it",
+        OffenderQuery::Built(|db, _| hand_in_findings(db, ddo_etl::build::hand_ins::unconfirmed_prices(db))),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
         "crafted_outputs_keep_no_turn_in_pack_source",
         "a crafted item has no pack source whose chest text names a hand-in",
         OffenderQuery::Built(crafted_outputs_with_a_hand_in_pack_source),

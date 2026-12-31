@@ -3119,6 +3119,11 @@ fn hand_in_checks_reject_each_injected_violation() {
         violation(check,"UPDATE known_hand_ins SET count=count+1 WHERE name='Blue Water Inn';","Blue Water Inn"),
         violation(check,"UPDATE known_hand_ins SET count=count-1 WHERE name='Blue Water Inn';","Macabre Great Crossbow"),
         violation(
+            "vendor_prices_are_confirmed",
+            "UPDATE vendor_offers SET unconfirmed_price_from='Morten Edgewright, Turn in 1 Ethereal Ingot' WHERE owner_kind='item' AND owner_id=(SELECT id FROM items WHERE name='Ethereal Great Crossbow');",
+            "Ethereal Great Crossbow"
+        ),
+        violation(
             "vendor_prices_match_their_text",
             "INSERT INTO vendors (slug,name,location,provenance,wiki_url)
              SELECT 'book-trader','Book Trader',location,provenance,wiki_url FROM vendors WHERE name='Morten Edgewright';
