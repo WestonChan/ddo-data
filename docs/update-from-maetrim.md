@@ -122,7 +122,9 @@ Check the line on the identified owner against the game. Map the effect or add a
 
 When the game differs, give the correction the value it replaces as `upstream`. The import first checks whether the rebuilt data already grants his amount. While building his files, the writer records what each correction actually changed on the owner. The import follows those changes in order, starting at his stat or named effect slot, bonus type and number. For example, after a type correction from Exceptional to Artifact, address a value correction to Artifact. A corrected default cannot explain an explicit value.
 
-Each required correction must still be recorded. The rebuilt data must grant the result or contain the replacement effect on that owner. Removing a line settles only amounts the line carried. An unused second value still needs attention. If the writer cannot read the amount, map it before correcting it. For an effect type that should never produce a line, give the type a reason in the effect map.
+Each required correction must still be recorded. For changes to individual amounts, the rebuilt data must grant the result unless a correction removed the matching bonus. If the writer cannot read the amount, map it before correcting its value. For an effect type that should never produce a line, give the type a reason in the effect map.
+
+An `item_effect` correction that removes or replaces a whole line settles every number on that buff for that item, even when the line had no slot for the number. A replacement must still be on the item. For example, replacing Riposte on Ship Kickers also settles its unused `Value2`. Another buff granting the same stat still needs its own check. For an amount in the buff definition, the correction covers only that item's use.
 
 The report keeps the original spelling of a number that cannot be stored exactly. Nonfinite values, whole numbers beyond ±2^53 and decimals that fail to round-trip leave the line without that number and the corresponding modifier amount list empty.
 
