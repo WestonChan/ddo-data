@@ -125,7 +125,7 @@ pub enum OwnerOutcome {
 
 #[derive(Debug, Default)]
 pub struct OwnerPairs {
-    changes: BTreeMap<OwnerKey, Vec<crate::build::AmountChange>>,
+    changes: BTreeMap<OwnerKey, Vec<crate::build::CorrectionNote>>,
     owners: BTreeMap<XmlOwner, OwnerOutcome>,
     removed_sockets: BTreeMap<(PathBuf, usize, usize), OwnerOutcome>,
 }

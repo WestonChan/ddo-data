@@ -1,18 +1,17 @@
 use super::{AmountField, AmountOwner, ListedAmount};
-use crate::build::{
-    xml_vocabulary, AmountChange, AmountTarget, Change, CorrectionKey, LineAmount, XmlOwner, XmlVocabulary,
-};
-use crate::corrections::Corrections;
+use crate::build::{xml_vocabulary, AmountTarget, CorrectionKey, CorrectionNote, LineAmount, XmlOwner, XmlVocabulary};
+use crate::corrections::{CorrectionValue, Corrections};
 use crate::groupings::Groupings;
 use crate::import_ddobuilder::{OwnerKey, OwnerOutcome, OwnerPairs};
-use crate::map::buff::{AmountFrom, ResolvedBuff};
+use crate::map::buff::{AmountFrom, BuffResolver, ResolvedBuff};
 use crate::map::effect::{normalize_option_targets, LineTarget};
 use crate::map::effect_map::{ListedEffect, EFFECT_MAP};
+use crate::xml::items::Buff;
 use crate::AmountRefusal;
 use anyhow::{Context, Result};
 use ddo_model::enums::{BonusType, CorrectionKind, EffectOwner};
 use rusqlite::Connection;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,13 +52,13 @@ struct Witness {
     owners: BTreeMap<OwnerKey, Owner>,
     groups: Groupings,
     renames: BTreeMap<String, String>,
-    records: BTreeSet<CorrectionKey>,
+    records: BTreeMap<CorrectionKey, CorrectionValue>,
 }
 
 impl Witness {
     fn load(db: &Connection) -> Result<Self> {
         let groups = Groupings::from_database(db)?;
-        let mut records = BTreeSet::new();
+        let mut records = BTreeMap::new();
         let mut renames = BTreeMap::new();
         Corrections::read_recorded(db, |_, c| {
             if c.kind == CorrectionKind::Effect && c.field == "name" {
@@ -69,7 +68,7 @@ impl Witness {
                     }
                 }
             }
-            records.insert(CorrectionKey::from_correction(&c));
+            records.insert(CorrectionKey::from_correction(&c), c.from);
             Ok(())
         })?;
         let ids = OwnerKey::by_row(db)?;
@@ -143,6 +142,18 @@ fn together(results: impl IntoIterator<Item = Outcome>) -> Outcome {
     answer
 }
 
+fn buff_effect(buffs: &BuffResolver, buff: &Buff, resolved: &ResolvedBuff) -> Option<String> {
+    match resolved {
+        ResolvedBuff::EnhancementBonus(_) => None,
+        ResolvedBuff::NamedEffect { name } => Some(name.clone()),
+        ResolvedBuff::Bonuses { .. } if buffs.defined_type(buff) == "SkillBonusAbility" => {
+            Some(format!("{} Skills", buff.target.as_deref()?.trim()))
+        }
+        ResolvedBuff::Bonuses { stats, .. } => Some(buffs.family_name(buff, stats.first().map(|s| s.stat.name))),
+        ResolvedBuff::Effect { .. } => Some(buffs.family_name(buff, None)),
+    }
+}
+
 impl Comparison<'_> {
     fn outcome(&self, row: &ListedAmount) -> Result<Outcome> {
         if let AmountField::Effect { kind, .. } = &row.field {
@@ -169,12 +180,7 @@ impl Comparison<'_> {
         }
     }
 
-    fn on_owner(
-        &self,
-        position: &XmlOwner,
-        row: &ListedAmount,
-        usage: Option<&crate::xml::items::Buff>,
-    ) -> Result<Outcome> {
+    fn on_owner(&self, position: &XmlOwner, row: &ListedAmount, usage: Option<&Buff>) -> Result<Outcome> {
         use AmountRefusal::*;
         let (owner, changes) = match self.pairs.get(position) {
             None => {
@@ -190,7 +196,7 @@ impl Comparison<'_> {
                 }))
             }
             Some(OwnerOutcome::Removed(key)) => {
-                return Ok(if self.witness.records.contains(key) {
+                return Ok(if self.witness.records.contains_key(key) {
                     Outcome::Corrected
                 } else {
                     Outcome::Unmapped(MissingOwner)
@@ -201,9 +207,34 @@ impl Comparison<'_> {
                 (owner, self.pairs.changes.get(key).map_or(&[][..], Vec::as_slice))
             }
         };
+        let outcome = self.on_line(owner, changes, row, usage);
+        if !matches!(outcome, Outcome::Unmapped(_))
+            || changes.is_empty()
+            || matches!(row.owner, AmountOwner::Definition { active: false, .. })
+        {
+            return Ok(outcome);
+        }
+        let buff = match &row.field {
+            AmountField::Value { buff, .. } | AmountField::Effect { inline_buff: Some((_, buff)), .. } => {
+                Some(buff.as_ref())
+            }
+            AmountField::Effect { .. } => usage,
+        };
+        if let Some(buff) = buff {
+            let buffs = &self.vocabulary.buff_resolver;
+            let name = buffs.resolved(buff).ok().and_then(|resolved| buff_effect(buffs, buff, &resolved));
+            if name.is_some_and(|name| self.witness.whole_line_corrected(owner, changes, &name)) {
+                return Ok(Outcome::Corrected);
+            }
+        }
+        Ok(outcome)
+    }
+
+    fn on_line(&self, owner: &Owner, changes: &[CorrectionNote], row: &ListedAmount, usage: Option<&Buff>) -> Outcome {
+        use AmountRefusal::*;
         let amount = match single_amount(&row.amount) {
             Ok(number) => number,
-            Err(reason) => return Ok(Outcome::Unmapped(reason)),
+            Err(reason) => return Outcome::Unmapped(reason),
         };
         let mut buffs = &self.vocabulary.buff_resolver;
         let alternate;
@@ -224,13 +255,13 @@ impl Comparison<'_> {
                 let writable = !buff.values[value_index + 1..].iter().any(|(s, _)| s == slot);
                 let slot = slot.parse().unwrap_or(usize::MAX);
                 let (Ok(bonus), Ok(resolved)) = (buffs.link_bonus_type(buff), buffs.resolved(buff)) else {
-                    return Ok(Outcome::Unmapped(UnknownBonusType));
+                    return Outcome::Unmapped(UnknownBonusType);
                 };
-                let name = match resolved {
+                match &resolved {
                     ResolvedBuff::EnhancementBonus(_) if slot == 1 => {
-                        return Ok(check(AmountTarget::Enhancement, None, amount, writable))
+                        return check(AmountTarget::Enhancement, None, amount, writable)
                     }
-                    ResolvedBuff::EnhancementBonus(_) => return Ok(Outcome::Unmapped(BuffValue)),
+                    ResolvedBuff::EnhancementBonus(_) => return Outcome::Unmapped(BuffValue),
                     ResolvedBuff::Bonuses { stats, .. } => {
                         let mut checks = stats
                             .iter()
@@ -245,18 +276,13 @@ impl Comparison<'_> {
                             })
                             .peekable();
                         if checks.peek().is_some() {
-                            return Ok(together(checks));
-                        }
-                        if buffs.defined_type(buff) == "SkillBonusAbility" {
-                            format!("{} Skills", buff.target.as_deref().unwrap_or_default().trim())
-                        } else {
-                            buffs.family_name(buff, stats.first().map(|s| s.stat.name))
+                            return together(checks);
                         }
                     }
-                    ResolvedBuff::NamedEffect { name } => name,
-                    ResolvedBuff::Effect { .. } => buffs.family_name(buff, None),
-                };
-                Ok(check(AmountTarget::Text(name, slot), bonus, amount, writable))
+                    ResolvedBuff::NamedEffect { .. } | ResolvedBuff::Effect { .. } => {}
+                }
+                let Some(name) = buff_effect(buffs, buff, &resolved) else { return Outcome::Unmapped(BuffValue) };
+                check(AmountTarget::Text(name, slot), bonus, amount, writable)
             }
             AmountField::Effect { effect, kind, value_slot, amount_index, .. } => {
                 let mut effect = effect.as_ref().clone();
@@ -265,17 +291,17 @@ impl Comparison<'_> {
                 }
                 let effects = &self.vocabulary.effect_resolver;
                 let Ok(typed) = effects.parse_bonus_type(effect.bonus.as_deref().unwrap_or("")) else {
-                    return Ok(Outcome::Unmapped(UnknownBonusType));
+                    return Outcome::Unmapped(UnknownBonusType);
                 };
                 let writable = amount_index + 1 == effect.typed.amounts().len()
                     && effect.simple_integer_amount().is_ok()
                     && match row.owner {
                         AmountOwner::Definition { active, .. } => active && effect.is_plain(),
-                        AmountOwner::Entity { .. } => !matches!(position, XmlOwner::Item(..)),
+                        AmountOwner::Entity { ref position, .. } => !matches!(position, XmlOwner::Item(..)),
                     };
                 let (bonus, number) = if let Some(buff) = usage {
                     let Ok(bonus) = buffs.effect_type_on_buff(buff, typed) else {
-                        return Ok(Outcome::Unmapped(UnknownBonusType));
+                        return Outcome::Unmapped(UnknownBonusType);
                     };
                     (bonus, value_slot.and_then(|slot| buff.value(slot)).unwrap_or(amount))
                 } else {
@@ -286,7 +312,7 @@ impl Comparison<'_> {
                 match effects.line_target(&effect, kind) {
                     Some(LineTarget::Stats(stats)) if !stats.is_empty() => {
                         let checks = stats.iter().map(|stat| judge(AmountTarget::Stat(stat.name.to_owned())));
-                        Ok(match together(checks) {
+                        match together(checks) {
                             Outcome::Unmapped(NoLine) => Outcome::Unmapped(match effect.amount_type.as_deref() {
                                 None | Some("") => MissingType,
                                 Some("Simple") if usage.is_some() && !effect.is_plain() => NonPlain,
@@ -294,29 +320,27 @@ impl Comparison<'_> {
                                 Some(_) => UnsupportedType,
                             }),
                             answer => answer,
-                        })
+                        }
                     }
-                    Some(LineTarget::Potency) => Ok(named("Potency".into())),
-                    Some(LineTarget::Named { name, .. }) => Ok(named(name)),
+                    Some(LineTarget::Potency) => named("Potency".into()),
+                    Some(LineTarget::Named { name, .. }) => named(name),
                     _ => {
                         if let Some(buff) = usage.filter(|_| effect.types.len() == 1) {
-                            let name = match buffs.resolved(buff) {
-                                Ok(ResolvedBuff::NamedEffect { name }) => name,
-                                Ok(ResolvedBuff::Bonuses { stats, .. }) => {
-                                    buffs.family_name(buff, stats.first().map(|s| s.stat.name))
-                                }
-                                _ => buffs.family_name(buff, None),
-                            };
+                            let name = buffs
+                                .resolved(buff)
+                                .ok()
+                                .and_then(|resolved| buff_effect(buffs, buff, &resolved))
+                                .unwrap_or_else(|| buffs.family_name(buff, None));
                             let answer = named(name);
                             if answer != Outcome::Unmapped(BuffValue) {
-                                return Ok(answer);
+                                return answer;
                             }
                         }
-                        Ok(Outcome::Unmapped(if EFFECT_MAP.is_classified_effect_type(kind) {
+                        Outcome::Unmapped(if EFFECT_MAP.is_classified_effect_type(kind) {
                             UnmappedTarget
                         } else {
                             UnknownEffect
-                        }))
+                        })
                     }
                 }
             }
@@ -400,31 +424,38 @@ impl Witness {
         Err(reason)
     }
 
-    fn judge(&self, owner: &Owner, changes: &[AmountChange], mut line: LineAmount, writable: bool) -> Outcome {
+    fn whole_line_corrected(&self, owner: &Owner, changes: &[CorrectionNote], effect: &str) -> bool {
+        changes.iter().any(|note| {
+            let CorrectionNote::ItemEffect { before, after, record } = note else { return false };
+            if before != effect {
+                return false;
+            }
+            let Some(upstream) = self.records.get(record) else { return false };
+            match after {
+                None => true,
+                Some(name) => {
+                    upstream.as_text() == Some(effect)
+                        && owner.links.iter().any(|link| link.effect == self.current(name))
+                }
+            }
+        })
+    }
+
+    fn judge(&self, owner: &Owner, changes: &[CorrectionNote], mut line: LineAmount, writable: bool) -> Outcome {
         let Err(reason) = self.held(owner, &line) else { return Outcome::Shown };
         if writable {
             let mut followed = false;
             for note in changes {
-                if !line.matches(&note.before) {
+                let CorrectionNote::Amount { before, after, records } = note else { continue };
+                if !line.matches(before) {
                     continue;
                 }
-                if !note.records.iter().all(|record| self.records.contains(record)) {
+                if !records.iter().all(|record| self.records.contains_key(record)) {
                     return Outcome::Unmapped(reason);
                 }
-                match &note.after {
-                    Change::Removed => return Outcome::Corrected,
-                    Change::Replaced(name) => {
-                        return if owner.links.iter().any(|link| link.effect == self.current(name)) {
-                            Outcome::Corrected
-                        } else {
-                            Outcome::Unmapped(reason)
-                        }
-                    }
-                    Change::Changed(after) => {
-                        line = after.clone();
-                        followed = true;
-                    }
-                }
+                let Some(after) = after else { return Outcome::Corrected };
+                line = after.clone();
+                followed = true;
             }
             if followed && self.held(owner, &line).is_ok() {
                 return Outcome::Corrected;

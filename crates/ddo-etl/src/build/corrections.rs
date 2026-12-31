@@ -29,24 +29,16 @@ pub(crate) struct LineAmount {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Change {
-    Changed(LineAmount),
-    Removed,
-    Replaced(String),
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct AmountChange {
-    pub before: LineAmount,
-    pub after: Change,
-    pub records: Vec<CorrectionKey>,
+pub(crate) enum CorrectionNote {
+    Amount { before: LineAmount, after: Option<LineAmount>, records: Vec<CorrectionKey> },
+    ItemEffect { before: String, after: Option<String>, record: CorrectionKey },
 }
 
 type OwnerId = (&'static str, i64);
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CorrectionNotes {
-    pub(crate) changes: BTreeMap<OwnerId, Vec<AmountChange>>,
+    pub(crate) changes: BTreeMap<OwnerId, Vec<CorrectionNote>>,
     prerequisites: BTreeMap<OwnerId, Vec<Prerequisite>>,
 }
 
@@ -254,18 +246,19 @@ impl CorrectionNotes {
             } else {
                 after.lines.get(&(owner, order))
             };
+            if correction.kind == CorrectionKind::ItemEffect && next.is_none_or(|other| other.name != line.name) {
+                self.changes.entry(owner).or_default().push(CorrectionNote::ItemEffect {
+                    before: line.name,
+                    after: next.map(|other| other.name.clone()),
+                    record: CorrectionKey::from_correction(correction),
+                });
+                continue;
+            }
             for amount in line.amounts {
-                let change = match next {
-                    None => Change::Removed,
-                    Some(other) if correction.field == "effect" && line.name != other.name => {
-                        Change::Replaced(other.name.clone())
-                    }
-                    Some(other) if other.amounts.contains(&amount) => continue,
-                    Some(other) => match other.amounts.iter().find(|n| n.target == amount.target) {
-                        Some(new) => Change::Changed(new.clone()),
-                        None => Change::Removed,
-                    },
-                };
+                if next.is_some_and(|other| other.amounts.contains(&amount)) {
+                    continue;
+                }
+                let after = next.and_then(|other| other.amounts.iter().find(|n| n.target == amount.target)).cloned();
                 let mut records = vec![CorrectionKey::from_correction(correction)];
                 for required in self.prerequisites.get(&owner).into_iter().flatten() {
                     if required.target == amount.target
@@ -275,7 +268,7 @@ impl CorrectionNotes {
                         records.push(required.key.clone());
                     }
                 }
-                self.changes.entry(owner).or_default().push(AmountChange { before: amount, after: change, records });
+                self.changes.entry(owner).or_default().push(CorrectionNote::Amount { before: amount, after, records });
             }
         }
     }

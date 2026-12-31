@@ -6,7 +6,7 @@ mod characters;
 mod corrections;
 pub use corrections::CorrectionNotes;
 pub(crate) use corrections::{data_correction_value, line_bonuses_by_owner, SocketOptionTargets};
-pub(crate) use corrections::{AmountChange, AmountTarget, Change, LineAmount};
+pub(crate) use corrections::{AmountTarget, CorrectionNote, LineAmount};
 mod drop_text;
 pub(crate) mod effect_vocabulary;
 mod effects;

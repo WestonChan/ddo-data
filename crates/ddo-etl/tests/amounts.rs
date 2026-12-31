@@ -327,12 +327,14 @@ fn corrections_follow_the_specific_item_line_and_number_source() {
     let source = fixture::xml_source();
     let root = source.path();
     insert_before(root.join("ItemBuffs.xml"),"</Buffs>",
-        "<Buff><Type>OtherDex</Type><DisplayText>Other Dexterity %v1</DisplayText><Effect><Type>AbilityBonus</Type><Bonus>Quality</Bonus><Item>Dexterity</Item><AType>Simple</AType><Amount>0</Amount></Effect></Buff>");
+        "<Buff><Type>MatchingDex</Type><DisplayText>Matching Dexterity %v1</DisplayText><Effect><Type>AbilityBonus</Type><Bonus>Insight</Bonus><Item>Dexterity</Item><AType>Simple</AType><Amount>0</Amount></Effect></Buff>
+        <Buff><Type>OtherDex</Type><DisplayText>Other Dexterity %v1</DisplayText><Effect><Type>AbilityBonus</Type><Bonus>Quality</Bonus><Item>Dexterity</Item><AType>Simple</AType><Amount>0</Amount></Effect></Buff>");
     let path = root.join("Items/ShipKickers.item");
     insert_before(
         &path,
         "</Item>\n</Items>",
-        "<Buff><Type>OtherDex</Type><Value1>19</Value1><BonusType>Quality</BonusType></Buff>",
+        "<Buff><Type>MatchingDex</Type><Value1>2</Value1><BonusType>Insightful</BonusType></Buff>
+         <Buff><Type>OtherDex</Type><Value1>19</Value1><BonusType>Quality</BonusType></Buff>",
     );
     let db = fixture::database(|data| {
         let item = data.join("packs/unsourced/gear/ship-kickers.toml");
@@ -383,14 +385,101 @@ fn corrections_follow_the_specific_item_line_and_number_source() {
             Outcome::Corrected,
             Outcome::Corrected,
             Outcome::Unmapped(AmountRefusal::NoLine),
+            Outcome::Unmapped(AmountRefusal::NoLine),
             Outcome::Unmapped(AmountRefusal::OtherNumber)
         ]
     );
 }
 
-#[test]
-fn only_a_value_on_the_removed_or_replaced_line_is_corrected() {
+fn whole_line_recorded(db: &Connection, pairs: &OwnerPairs, position: &XmlOwner, effect: &str) -> bool {
+    let Some(OwnerOutcome::Written(owner)) = pairs.get(position) else { return false };
+    let (kind, id) = database_owner(db, owner);
+    assert_eq!(kind, EffectOwner::Item);
+    db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM corrections c JOIN items i ON i.name=c.name
+         WHERE i.id=?1 AND c.kind='item_effect' AND (
+           (c.field='remove' AND c.qualifier='effect '||json_quote(?2) AND c.from_value='0' AND c.to_value='1')
+           OR (c.field='effect' AND c.from_value=json_quote(?2) AND c.from_value!=c.to_value
+             AND EXISTS(SELECT 1 FROM item_effects l JOIN effects e ON e.id=l.effect_id
+               WHERE l.item_id=i.id AND e.name=c.qualifier AND json_quote(e.name)=c.to_value))))",
+        rusqlite::params![id, effect],
+        |r| r.get(0),
+    )
+    .unwrap()
+}
+
+fn check_whole_line(
+    root: &Path,
+    groups: &ddo_etl::groupings::Groupings,
+    item: &str,
+    effect: &str,
+    replacement: &str,
+    rows: &[amounts::ListedAmount],
+) {
     use fixture::new_qualified_correction as at;
+    let mut results = Vec::new();
+    for change in [
+        at("item_effect", item, &format!("effect='{effect}'"), "remove", "0", "1"),
+        at(
+            "item_effect",
+            item,
+            &format!("effect='{replacement}'"),
+            "effect",
+            &format!("'{effect}'"),
+            &format!("'{replacement}'"),
+        ),
+    ] {
+        let corrections = fixture::corrections_from(&[("item.toml", &change)]).unwrap();
+        let (db, pairs) = build_with(root, &corrections, groups, Connection::open_in_memory().unwrap());
+        let correction = &corrections.entries[0];
+        let AmountOwner::Entity { position, .. } = &rows[0].owner else { panic!("expected an item") };
+        assert!(whole_line_recorded(&db, &pairs, position, effect), "{item} {}", correction.field);
+        results.push(settle(root, rows, &pairs, &db).unwrap());
+        let named = || {
+            assert!(!whole_line_recorded(&db, &pairs, position, effect));
+            assert!(settle(root, rows, &pairs, &db).unwrap().iter().all(|o| matches!(o, Outcome::Unmapped(_))));
+        };
+        without_record(&db, correction, named);
+        if correction.field == "effect" {
+            db.execute_batch("SAVEPOINT adopted; UPDATE corrections SET from_value=to_value").unwrap();
+            named();
+            db.execute_batch("ROLLBACK TO adopted; RELEASE adopted").unwrap();
+            assert_eq!(
+                db.execute(
+                    "DELETE FROM item_effects WHERE item_id=(SELECT id FROM items WHERE name=?1)
+                AND effect_id=(SELECT id FROM effects WHERE name=?2)",
+                    [item, replacement]
+                )
+                .unwrap(),
+                1
+            );
+            named();
+        }
+    }
+    assert_eq!(results, vec![vec![Outcome::Corrected; rows.len()]; 2], "{effect} removal and replacement");
+}
+
+#[test]
+fn whole_line_corrections_cover_undead_guard_without_a_number_on_the_link() {
+    let source = correction_world();
+    let root = source.path();
+    insert_before(
+        root.join("ItemBuffs.xml"),
+        "</Buffs>",
+        "<Buff><Type>UndeadGuard</Type><DisplayText>Undead Guard: Chance to deal damage.</DisplayText></Buff>",
+    );
+    std::fs::write(root.join("Items/Armor.item"),"<Items><Item><Name>Mournlode Breastplate</Name><Description>Guard</Description><EquipmentSlot><Armor/></EquipmentSlot><MinLevel>12</MinLevel><Buff><Type>UndeadGuard</Type><Value1>3</Value1><Value3>8</Value3></Buff></Item></Items>").unwrap();
+    let db = fixture::database(|data| {
+        std::fs::copy("../../data/effects/undead-guard-3.toml", data.join("effects/undead-guard-3.toml")).unwrap();
+    });
+    let groups = ddo_etl::groupings::Groupings::from_database(&db).unwrap();
+    let rows = amounts::listed(root).unwrap();
+    assert_eq!(rows.len(), 2);
+    check_whole_line(root, &groups, "Mournlode Breastplate", "Undead Guard", "Undead Guard +3", &rows);
+}
+
+#[test]
+fn whole_line_corrections_cover_both_riposte_values() {
     let source = fixture::xml_source();
     let root = source.path();
     let rows = amounts::listed(root)
@@ -400,21 +489,8 @@ fn only_a_value_on_the_removed_or_replaced_line_is_corrected() {
             r.path.ends_with("ShipKickers.item") && matches!(&r.field,AmountField::Value{kind,..} if kind=="Riposte")
         })
         .collect::<Vec<_>>();
-    let mut results = Vec::new();
-    for change in [
-        at("item_effect", "Ship Kickers", "effect='Riposte'", "remove", "0", "1"),
-        at("item_effect", "Ship Kickers", "effect='Riposte IX'", "effect", "'Riposte'", "'Riposte IX'"),
-    ] {
-        let corrections = fixture::corrections_from(&[("boots.toml", &change)]).unwrap();
-        let (db, pairs) = build(root, &corrections);
-        let answers = settle(root, &rows, &pairs, &db).unwrap();
-        assert_eq!(answers[0], Outcome::Corrected);
-        results.push(answers[1]);
-        without_record(&db, &corrections.entries[0], || {
-            assert!(settle(root, &rows, &pairs, &db).unwrap().iter().all(|o| matches!(o, Outcome::Unmapped(_))));
-        });
-    }
-    assert!(results.iter().all(|o| matches!(o, Outcome::Unmapped(_))), "{results:?}");
+    assert_eq!(rows.iter().map(|r| r.amount.as_str()).collect::<Vec<_>>(), ["3", "2"]);
+    check_whole_line(root, fixture::groupings(), "Ship Kickers", "Riposte", "Riposte IX", &rows);
     let unchanged = fixture::database(|data| {
         record(&data.join("packs/unsourced/gear/ship-kickers.toml"), "item_effect", "effect", "Riposte", r#""Riposte""#)
     });
@@ -507,6 +583,31 @@ fn guard_users(size: usize) -> tempfile::TempDir {
     let items=(0..size).map(|i|format!("<Item><Name>Guard {i}</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description><Buff><Type>OtherGuard</Type></Buff></Item>")).collect::<String>();
     std::fs::write(root.join("Items/Guard.item"), format!("<Items>{items}</Items>")).unwrap();
     source
+}
+
+#[test]
+fn whole_line_corrections_cover_only_one_use_of_a_definition() {
+    let source = guard_users(2);
+    let root = source.path();
+    let path = root.join("ItemBuffs.xml");
+    let definition = std::fs::read_to_string(&path).unwrap().replace("Other Guard %v1", "Other Guard");
+    std::fs::write(path, definition).unwrap();
+    let rows = amounts::listed(root).unwrap();
+    assert_eq!(rows.len(), 1);
+    let mut changes = fixture::CorrectionSet::default();
+    let mut results = Vec::new();
+    for item in ["Guard 0", "Guard 1"] {
+        changes = changes
+            + &fixture::new_qualified_correction("item_effect", item, "effect='Other Guard'", "remove", "0", "1");
+        let corrections = fixture::corrections_from(&[("guard.toml", &changes)]).unwrap();
+        let (db, pairs) = build(root, &corrections);
+        let AmountOwner::Definition { uses, .. } = &rows[0].owner else { panic!("expected a definition") };
+        assert_eq!(uses.len(), 2);
+        let covered = uses.iter().all(|usage| whole_line_recorded(&db, &pairs, &usage.position, "Other Guard"));
+        let outcome = settle(root, &rows, &pairs, &db).unwrap()[0];
+        results.push((covered, outcome));
+    }
+    assert!(matches!(results.as_slice(), [(false, Outcome::Unmapped(_)), (true, Outcome::Corrected)]), "{results:?}");
 }
 
 #[test]
@@ -1084,6 +1185,13 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
             "value",
             "19",
             "7",
+        ) + &fixture::new_qualified_correction(
+            "item_effect",
+            "Vibrant Purple Ioun Stone",
+            "effect='3rd Degree Burns'",
+            "remove",
+            "0",
+            "1",
         );
         let corrections = fixture::corrections_from(&[("changed.toml", &change)]).unwrap();
         let rows = amounts::listed(root).unwrap();
@@ -1104,7 +1212,7 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
         let mut sql = Sql { db: &db, pairs: &pairs, rules: &rules, manual: BTreeSet::new() };
         let outcomes = settle(root, &rows, &pairs, &db).unwrap();
         assert_eq!(outcomes.len(), rows.len());
-        assert_eq!(db.query_row("SELECT count(*) FROM corrections", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
+        assert_eq!(db.query_row("SELECT count(*) FROM corrections", [], |r| r.get::<_, i64>(0)).unwrap(), 2);
         for (row, outcome) in rows.iter().zip(outcomes) {
             let key = Identity::from_list(row);
             let node = raw.rows.remove(&key).unwrap_or_else(|| panic!("not in XML {key:?}"));
@@ -1133,6 +1241,8 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
                 let Some(OwnerOutcome::Written(owner)) = pairs.get(position) else { panic!("missing augment") };
                 let (_, id) = database_owner(&db, owner);
                 key.2 == "PRR" && corrected_augment(&db, id, node.get("Name"), &key.3)
+            } else if let Address::Owner(position @ XmlOwner::Item(..)) = &key.0 {
+                key.2 == "ThirdDegreeBurns" && whole_line_recorded(&db, &pairs, position, "3rd Degree Burns")
             } else {
                 false
             };
