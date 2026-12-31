@@ -92,6 +92,12 @@
         "name": {
           "type": "string"
         },
+        "price": {
+          "items": {
+            "$ref": "#/$defs/VendorPrice"
+          },
+          "type": "array"
+        },
         "tier": {
           "type": [
             "string",
@@ -598,6 +604,53 @@
       "required": [
         "kind",
         "requirement"
+      ],
+      "type": "object"
+    },
+    "VendorPrice": {
+      "additionalProperties": false,
+      "properties": {
+        "ingredient": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "vendor_currencies|crafting_ingredients"
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "items"
+        },
+        "item_list": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "item_lists"
+        },
+        "item_rule": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-reference-kind": "item_rules"
+        },
+        "quantity": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "variant": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "quantity"
       ],
       "type": "object"
     },

@@ -3021,7 +3021,7 @@ fn vendor_prices_survive_both_xml_builds() {
         db.prepare(&format!(
             "SELECT vendor.slug AS vendor_slug,item.slug AS offered_item_slug,{},cost.quantity,cost.sort_order
             FROM vendor_offer_costs cost JOIN vendor_offers offer ON offer.id=cost.offer_id
-            JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON item.id=offer.item_id {}
+            JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id {}
             ORDER BY vendor.slug,item.slug,cost.sort_order",
             ddo_model::schema::COST_LINE_REFERENCE_COLUMNS.as_str(),
             ddo_model::schema::COST_LINE_REFERENCE_JOINS.as_str()
@@ -3079,7 +3079,7 @@ fn previous_prices_omit_later_items_and_new_prices_name_the_owning_file() {
     );
     world.edit("INSERT INTO items (slug,name,slot_id,item_category,minimum_level,wiki_url) SELECT 'later-member','Later Member',id,'Jewelry',1,'https://ddowiki.com/page/Item:Later_Member' FROM equipment_slots WHERE name='Trinket';
         INSERT INTO vendors (id,slug,name,location,provenance,wiki_url) VALUES (-1,'import-trader','Import Trader','Fixture hall','wiki','https://ddowiki.com/page/Import_Trader');
-        INSERT INTO vendor_offers (id,vendor_id,item_id) SELECT -1,-1,id FROM items WHERE name='First Member';
+        INSERT INTO vendor_offers (id,vendor_id,owner_kind,owner_id) SELECT -1,-1,'item',id FROM items WHERE name='First Member';
         INSERT INTO vendor_offer_costs (offer_id,item_id,quantity,sort_order) SELECT -1,id,2,0 FROM items WHERE name='Later Member';");
     let ours = world.database();
     let wiki = WikiOverrides::from_database(&ours).unwrap();
@@ -6686,7 +6686,7 @@ fn an_import_reports_two_missing_images_in_one_run() {
 fn write_wiki_vendor(world: &ImportWorld, name: &str, item: &str) {
     world.edit(&format!(
         "INSERT INTO vendors (name,slug,location,pack_id,provenance,wiki_url) SELECT '{name}','{}','Fixture location',MIN(id),'wiki','https://ddowiki.com/page/Vendor' FROM adventure_packs;
-         INSERT INTO vendor_offers (vendor_id,item_id) SELECT v.id,i.id FROM vendors v, items i WHERE v.name='{name}' AND i.name='{item}';",
+         INSERT INTO vendor_offers (vendor_id,owner_kind,owner_id) SELECT v.id,'item',i.id FROM vendors v, items i WHERE v.name='{name}' AND i.name='{item}';",
         name.to_lowercase().replace(' ', "-")
     ));
 }

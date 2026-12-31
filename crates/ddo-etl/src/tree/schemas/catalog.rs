@@ -426,7 +426,7 @@ mod tests {
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
         let mut db = rusqlite::Connection::open_in_memory().unwrap();
         crate::tree::build_from_data(&fixtures.join("data"), &mut db).unwrap();
-        let offer = db.query_row("SELECT offer.id FROM vendor_offers offer JOIN items item ON item.id = offer.item_id WHERE item.name = 'Ethereal Great Crossbow'", [], |row| row.get(0)).unwrap();
+        let offer = db.query_row("SELECT offer.id FROM vendor_offers offer JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id WHERE item.name = 'Ethereal Great Crossbow'", [], |row| row.get(0)).unwrap();
         crate::vendor_prices::insert_prices(
             &db,
             offer,

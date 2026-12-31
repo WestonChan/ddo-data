@@ -664,7 +664,7 @@ fn vendor_price_variants_select_an_ingredient_and_reject_unqualified_names() {
             );
         });
         let price = |connection: &rusqlite::Connection| {
-            connection.query_row("SELECT ingredient.variant,cost.quantity FROM vendor_offer_costs cost JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id JOIN vendor_offers offer ON offer.id=cost.offer_id JOIN items item ON item.id=offer.item_id WHERE item.name='Ethereal Great Crossbow'",[],|row|Ok((row.get::<_,String>(0)?,row.get::<_,i64>(1)?))).unwrap()
+            connection.query_row("SELECT ingredient.variant,cost.quantity FROM vendor_offer_costs cost JOIN crafting_ingredients ingredient ON ingredient.id=cost.ingredient_id JOIN vendor_offers offer ON offer.id=cost.offer_id JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id WHERE item.name='Ethereal Great Crossbow'",[],|row|Ok((row.get::<_,String>(0)?,row.get::<_,i64>(1)?))).unwrap()
         };
         let expected = (variant.to_string(), 2);
         assert_eq!(price(&db), expected);

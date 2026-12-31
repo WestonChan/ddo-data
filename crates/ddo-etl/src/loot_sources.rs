@@ -26,12 +26,7 @@ impl LootSource<'_> {
     pub(crate) fn matching_id(&self, db: &Connection, matching: SourceMatch) -> Result<Option<i64>> {
         let table = self.kind.table_name();
         let target = self.kind.identifying_column();
-        let owner = if self.kind == SourceKind::Vendor {
-            "item_id = ?3 AND ?2 = 'item'"
-        } else {
-            "owner_kind = ?2 AND owner_id = ?3"
-        };
-        let mut predicate = format!("{target} = ?1 AND {owner}");
+        let mut predicate = format!("{target} = ?1 AND owner_kind = ?2 AND owner_id = ?3");
         let mut parameters: Vec<&dyn rusqlite::ToSql> = vec![&self.target_id, &self.owner_kind, &self.owner_id];
         let tier = self.tier.unwrap_or("any");
         if !matches!(matching, SourceMatch::Owner) {
@@ -58,7 +53,7 @@ impl LootSource<'_> {
         let text = |value: Option<&str>| value.map_or(Value::Null, |text| Value::Text(text.to_string()));
         match column {
             "owner_kind" => Value::Text(self.owner_kind.to_string()),
-            "item_id" | "owner_id" => Value::Integer(self.owner_id),
+            "owner_id" => Value::Integer(self.owner_id),
             "drop_text_segment" => text(self.drop_text_segment),
             "source_match" => text(self.source_match),
             "no_recipe_reason" => text(self.no_recipe_reason),
@@ -82,9 +77,6 @@ impl LootSource<'_> {
             self.no_recipe_reason.is_none() || (self.kind == SourceKind::CraftingSystem && self.owner_kind == "item"),
             "only an item crafting source can carry no_recipe_reason"
         );
-        if self.kind == SourceKind::Vendor {
-            ensure!(self.owner_kind == "item", "a vendor offer must output an item");
-        }
         let columns = insert_columns(self.kind);
         let placeholders = (1..=columns.len()).map(|index| format!("?{index}")).collect::<Vec<_>>().join(", ");
         let values = columns.iter().map(|column| self.column_value(column)).collect::<Vec<_>>();
@@ -110,7 +102,6 @@ fn insert_columns(kind: SourceKind) -> Vec<&'static str> {
             "is_rare",
             "no_recipe_reason",
         ],
-        SourceKind::Vendor => vec![identifying, "item_id", "drop_text_segment", "source_match", "is_rare"],
         SourceKind::Saga => {
             vec![identifying, "owner_kind", "owner_id", "drop_text_segment", "source_match", "tier", "is_rare"]
         }

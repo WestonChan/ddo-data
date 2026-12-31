@@ -819,7 +819,7 @@ fn authored_item_rules_and_lists_accept_the_recorded_items() {
     for (name, level) in [("Heroic Shining Reliquary Weapons", 18), ("Legendary Shining Reliquary Weapons", 32)] {
         let members = db.prepare("SELECT member.item_id FROM item_list_members member JOIN item_lists list ON list.id=member.list_id WHERE list.name=?1 ORDER BY member.item_id").unwrap()
             .query_map([name], |row| row.get::<_, i64>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
-        let offered = db.prepare("SELECT offer.item_id FROM vendor_offers offer JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON item.id=offer.item_id WHERE vendor.name='Steps Obliss' AND item.minimum_level=?1 AND item.item_category='Weapon' ORDER BY offer.item_id").unwrap()
+        let offered = db.prepare("SELECT offer.owner_id FROM vendor_offers offer JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id WHERE vendor.name='Steps Obliss' AND item.minimum_level=?1 AND item.item_category='Weapon' ORDER BY offer.owner_id").unwrap()
             .query_map([level], |row| row.get::<_, i64>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
         assert_eq!(members.len(), 50);
         assert_eq!(members, offered, "{name}");
@@ -829,7 +829,7 @@ fn authored_item_rules_and_lists_accept_the_recorded_items() {
 #[test]
 fn authored_steps_obliss_prices_follow_the_weapon_tier() {
     let db = Connection::open(authored_db_built_once()).unwrap();
-    let offers = db.prepare("SELECT offer.id,item.name,item.minimum_level,item.item_category FROM vendor_offers offer JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON item.id=offer.item_id WHERE vendor.name='Steps Obliss' ORDER BY item.name").unwrap()
+    let offers = db.prepare("SELECT offer.id,item.name,item.minimum_level,item.item_category FROM vendor_offers offer JOIN vendors vendor ON vendor.id=offer.vendor_id JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id WHERE vendor.name='Steps Obliss' ORDER BY item.name").unwrap()
         .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?, row.get::<_, String>(3)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert_eq!(offers.len(), 101);
     for (offer, name, level, category) in offers {
@@ -2469,10 +2469,10 @@ fn items_with_a_source_but_no_pack_counts_items_by_kind_and_excludes_unrelated_i
         work_dir.path(),
         "UPDATE vendors SET pack_id = NULL;
          UPDATE crafting_systems SET pack_id = NULL;
-         INSERT INTO vendor_offers (vendor_id, item_id)
-         SELECT v.id, i.id FROM vendors v JOIN items i ON i.name = 'Thunder-Forged Orb';
-         INSERT INTO vendor_offers (vendor_id, item_id)
-         SELECT v.id, i.id FROM vendors v JOIN items i ON i.name = 'Ratkiller (legacy) (level 4)';",
+         INSERT INTO vendor_offers (vendor_id, owner_kind, owner_id)
+         SELECT v.id, 'item', i.id FROM vendors v JOIN items i ON i.name = 'Thunder-Forged Orb';
+         INSERT INTO vendor_offers (vendor_id, owner_kind, owner_id)
+         SELECT v.id, 'item', i.id FROM vendors v JOIN items i ON i.name = 'Ratkiller (legacy) (level 4)';",
     );
     let db = Connection::open(&db_path).unwrap();
     let report = integrity_report(&db, &fixture_options()).unwrap();

@@ -45,6 +45,8 @@ database_record! {
 pub(crate) struct AugmentSource {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) chest: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) price: Vec<crate::vendor_prices::VendorPrice>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub(crate) is_rare: bool,
     pub(crate) kind: String,
@@ -167,18 +169,16 @@ impl AugmentFile {
             let file = files.get_mut(&id).with_context(|| format!("sources have no augment {id}"))?;
             file.source = entries
                 .into_iter()
-                .map(|source| {
-                    ensure!(source.price.is_empty(), "augment {:?} has a vendor cost", file.name);
-                    Ok(AugmentSource {
-                        chest: source.chest,
-                        is_rare: source.is_rare,
-                        kind: source.kind,
-                        tier: source.tier,
-                        loot_type: source.loot_type,
-                        name: source.name,
-                    })
+                .map(|source| AugmentSource {
+                    price: source.price,
+                    chest: source.chest,
+                    is_rare: source.is_rare,
+                    kind: source.kind,
+                    tier: source.tier,
+                    loot_type: source.loot_type,
+                    name: source.name,
                 })
-                .collect::<Result<Vec<_>>>()?;
+                .collect();
         }
         for key in modifier_rows.keys().filter(|(kind, _)| kind == "augment").cloned().collect::<Vec<_>>() {
             let entries = modifier_rows.remove(&key).unwrap();
@@ -237,7 +237,7 @@ impl AugmentFile {
                 loot_type: source.loot_type.as_deref(),
                 chest: source.chest.as_deref(),
                 is_rare: source.is_rare,
-                price: &[],
+                price: &source.price,
             };
             super::super::sources::insert_source(db, "augments", id, &owner, &source, quest_epic_names, aliases)?;
         }

@@ -5,7 +5,7 @@ use crate::enums::{
 };
 use std::sync::LazyLock;
 
-pub const SCHEMA_VERSION: i64 = 55;
+pub const SCHEMA_VERSION: i64 = 56;
 
 pub const CRAFTING_INGREDIENT_USES: &str = "SELECT cost.ingredient_id,recipe.system_id FROM crafting_recipe_ingredients cost JOIN crafting_recipes recipe ON recipe.id=cost.recipe_id WHERE cost.ingredient_id IS NOT NULL
             UNION SELECT cost.ingredient_id,recipe_group.system_id FROM crafting_recipe_group_costs cost JOIN crafting_recipe_groups recipe_group ON recipe_group.id=cost.recipe_group_id WHERE cost.ingredient_id IS NOT NULL
@@ -116,11 +116,11 @@ static DDL: LazyLock<String> = LazyLock::new(|| {
     );
     let quest_series_quest_columns = "quest_id   INTEGER NOT NULL REFERENCES quests(id) ON DELETE CASCADE,
     sort_order INTEGER NOT NULL,";
-    let source_owner_indexes = crate::enums::SourceKind::ALL.iter().filter(|kind| **kind != crate::enums::SourceKind::Vendor)
+    let source_owner_indexes = crate::enums::SourceKind::ALL.iter()
         .flat_map(|kind| ["item", "augment"].map(|owner| format!("CREATE INDEX IF NOT EXISTS idx_{}_{owner} ON {}(CASE owner_kind WHEN '{owner}' THEN owner_id END);", kind.table_name(), kind.table_name())))
         .collect::<Vec<_>>().join("\n");
     let source_owner_deletions = [("items", "item"), ("augments", "augment")].map(|(owner_table, owner_kind)| {
-        let deletions = crate::enums::SourceKind::ALL.iter().filter(|kind| **kind != crate::enums::SourceKind::Vendor)
+        let deletions = crate::enums::SourceKind::ALL.iter()
             .map(|kind| format!("DELETE FROM {} WHERE owner_kind = '{owner_kind}' AND owner_id = OLD.id;", kind.table_name()))
             .collect::<Vec<_>>().join("\n");
         format!("CREATE TRIGGER IF NOT EXISTS {owner_table}_delete_sources AFTER DELETE ON {owner_table} BEGIN {deletions} END;")
@@ -877,14 +877,15 @@ CREATE INDEX IF NOT EXISTS idx_crafting_outputs_owner ON crafting_outputs(owner_
 CREATE TABLE IF NOT EXISTS vendor_offers (
     id INTEGER PRIMARY KEY,
     vendor_id INTEGER NOT NULL REFERENCES vendors(id) ON DELETE CASCADE,
-    item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+    owner_kind TEXT NOT NULL CHECK (owner_kind IN ('item', 'augment')),
+    owner_id INTEGER NOT NULL,
     is_rare INTEGER NOT NULL DEFAULT 0 CHECK (is_rare IN (0, 1)),
     drop_text_segment TEXT,
     source_match TEXT,
     CHECK ((drop_text_segment IS NULL) = (source_match IS NULL))
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_vendor_offers_source_owner ON vendor_offers(vendor_id, item_id);
-CREATE INDEX IF NOT EXISTS idx_vendor_offers_owner ON vendor_offers(item_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_vendor_offers_source_owner ON vendor_offers(vendor_id, owner_kind, owner_id);
+CREATE INDEX IF NOT EXISTS idx_vendor_offers_owner ON vendor_offers(owner_kind, owner_id);
 
 CREATE TABLE IF NOT EXISTS event_rewards (
     id INTEGER PRIMARY KEY,
@@ -1067,8 +1068,8 @@ SELECT owned.id * 9 + 6,
        owned.vendor_id,
        NULL,
        NULL,
-       owned.item_id,
-       NULL,
+       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END,
+       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END,
        NULL,
        NULL,
        owned.is_rare,

@@ -48,7 +48,7 @@ pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
          LEFT JOIN crafting_systems system ON system.id = source.crafting_system_id
          LEFT JOIN vendors vendor ON vendor.id = source.vendor_id
          LEFT JOIN events event ON event.id = source.event_id
-         LEFT JOIN vendor_offers offer ON source.kind = 'vendor' AND offer.vendor_id = source.vendor_id AND offer.item_id = source.item_id",
+         LEFT JOIN vendor_offers offer ON source.kind = 'vendor' AND offer.vendor_id = source.vendor_id AND offer.owner_kind = CASE WHEN source.item_id IS NULL THEN 'augment' ELSE 'item' END AND offer.owner_id = COALESCE(source.item_id,source.augment_id)",
     )?;
     for row in select.query_map([], |row| {
         Ok((

@@ -65,8 +65,14 @@ pub(crate) static OFFER_COST_COLUMNS: LazyLock<Vec<&str>> = LazyLock::new(|| {
 });
 
 pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPrice]) -> Result<()> {
-    let (vendor, item): (String, String) = db.query_row("SELECT vendor.name, item.name FROM vendor_offers offer
-        JOIN vendors vendor ON vendor.id = offer.vendor_id JOIN items item ON item.id = offer.item_id WHERE offer.id = ?1", [offer_id], |row| Ok((row.get(0)?, row.get(1)?)))?;
+    let (vendor, kind, owner): (String, String, String) = db.query_row(
+        "SELECT vendor.name,offer.owner_kind,COALESCE(item.name,augment.name) FROM vendor_offers offer
+         JOIN vendors vendor ON vendor.id = offer.vendor_id
+         LEFT JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id
+         LEFT JOIN augments augment ON offer.owner_kind='augment' AND augment.id=offer.owner_id WHERE offer.id=?1",
+        [offer_id],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+    )?;
     let placeholders = std::iter::repeat_n("?", OFFER_COST_COLUMNS.len()).collect::<Vec<_>>().join(",");
     let mut insert = db.prepare_cached(&format!(
         "INSERT INTO vendor_offer_costs ({}) VALUES ({placeholders})",
@@ -85,10 +91,10 @@ pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPric
             },
             true,
         )
-        .with_context(|| format!("vendor {vendor:?}, item {item:?}"));
+        .with_context(|| format!("vendor {vendor:?}, {kind} {owner:?}"));
         let Some(reference) = record_problem(&mut problems, reference) else { continue };
         if price.quantity <= 0 {
-            problems.push(format!("vendor {vendor:?}, item {item:?}: price quantity must be positive"));
+            problems.push(format!("vendor {vendor:?}, {kind} {owner:?}: price quantity must be positive"));
             continue;
         }
         let values = std::iter::once(rusqlite::types::Value::Integer(offer_id))
@@ -96,7 +102,7 @@ pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPric
             .chain([price.quantity.into(), (position as i64).into()]);
         insert
             .execute(rusqlite::params_from_iter(values))
-            .with_context(|| format!("vendor {vendor:?}, item {item:?}"))?;
+            .with_context(|| format!("vendor {vendor:?}, {kind} {owner:?}"))?;
     }
     reject_problems("prices that do not fit", &problems)
 }
@@ -111,7 +117,7 @@ mod tests {
         let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
         let mut db = Connection::open_in_memory().unwrap();
         crate::tree::build_from_data(&fixtures.join("data"), &mut db).unwrap();
-        let offer = db.query_row("SELECT offer.id FROM vendor_offers offer JOIN items item ON item.id = offer.item_id WHERE item.name = 'Ethereal Great Crossbow'", [], |row| row.get(0)).unwrap();
+        let offer = db.query_row("SELECT offer.id FROM vendor_offers offer JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id WHERE item.name = 'Ethereal Great Crossbow'", [], |row| row.get(0)).unwrap();
         (db, offer)
     }
 

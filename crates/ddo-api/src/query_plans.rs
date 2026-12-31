@@ -368,19 +368,17 @@ fn copy_every_item(db: &Connection, copies: i64) {
         .unwrap();
         for &source in SourceKind::ALL {
             let table = source.table_name();
-            let (owner, condition) =
-                if source == SourceKind::Vendor { ("item_id", "TRUE") } else { ("owner_id", "owner_kind='item'") };
             let columns: String = db
                 .query_row(
-                    "SELECT group_concat(name) FROM pragma_table_info(?1) WHERE name NOT IN ('id',?2)",
-                    [table, owner],
+                    "SELECT group_concat(name) FROM pragma_table_info(?1) WHERE name NOT IN ('id','owner_id')",
+                    [table],
                     |row| row.get(0),
                 )
                 .unwrap();
             db.execute(
                 &format!(
-                    "INSERT INTO {table}({owner},{columns})
-                          SELECT {owner}+?1,{columns} FROM {table} WHERE {condition} AND {owner}<=?2"
+                    "INSERT INTO {table}(owner_id,{columns})
+                          SELECT owner_id+?1,{columns} FROM {table} WHERE owner_kind='item' AND owner_id<=?2"
                 ),
                 [id_offset, highest_id],
             )

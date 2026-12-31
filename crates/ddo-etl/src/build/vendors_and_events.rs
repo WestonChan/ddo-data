@@ -67,7 +67,7 @@ pub(super) fn write_wiki_vendor_and_event_items(
             insert_listed_item(transaction, LootSource::Vendor(vendor_id), item_id)?;
             if !vendor_item.price.is_empty() {
                 let offer_id: i64 = transaction.query_row(
-                    "SELECT id FROM vendor_offers WHERE vendor_id = ?1 AND item_id = ?2",
+                    "SELECT id FROM vendor_offers WHERE vendor_id = ?1 AND owner_kind='item' AND owner_id = ?2",
                     params![vendor_id, item_id],
                     |row| row.get(0),
                 )?;

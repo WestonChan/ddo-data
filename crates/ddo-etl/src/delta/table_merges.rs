@@ -160,7 +160,7 @@ pub const TABLE_MERGES: &[(&str, TableMerge)] = &[
     ("triggers", TableMerge::Entity { owner_column: None, position_column: None }),
     ("vendor_currencies", TableMerge::Entity { owner_column: None, position_column: None }),
     ("vendor_offer_costs", TableMerge::Array { owner_column: "offer_id", array: "source" }),
-    ("vendor_offers", TableMerge::Array { owner_column: "item_id", array: "source" }),
+    ("vendor_offers", TableMerge::Array { owner_column: "owner_id", array: "source" }),
     ("vendors", TableMerge::Entity { owner_column: None, position_column: None }),
     ("weapon_proficiencies", TableMerge::Entity { owner_column: None, position_column: None }),
     ("weapon_types", TableMerge::Entity { owner_column: None, position_column: None }),

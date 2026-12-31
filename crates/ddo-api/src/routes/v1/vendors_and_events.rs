@@ -106,7 +106,7 @@ pub(crate) fn vendor_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<c
             id,
         )?;
         let item_ids: Vec<i64> = items.iter().filter_map(|item| item["id"].as_i64()).collect();
-        let mut prices = vendor_prices(db, &item_ids)?;
+        let mut prices = vendor_prices(db, "item", &item_ids)?;
         for item in &mut items {
             item["price"] = Value::Array(prices.remove(&(item["id"].as_i64().unwrap(), id)).unwrap_or_default());
         }
