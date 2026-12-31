@@ -1,4 +1,7 @@
+mod known;
 mod listed;
+pub(super) use known::entries;
+pub use known::{Finding, Findings, KnownAmounts};
 mod settlement;
 pub use settlement::{settle, Outcome};
 

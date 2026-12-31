@@ -23,6 +23,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 pub struct DdobuilderImportOptions {
+    pub known_amounts: PathBuf,
     pub source_dir: PathBuf,
     pub previous_dir: PathBuf,
     pub data_dir: PathBuf,
@@ -382,7 +383,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     ensure!(crate::icons::enhancement_icon_actions(&staging)?.is_empty(), "staged enhancement icon layout is invalid");
     icons.resolve_paths(&staging)?;
     let rebuilt = verify_staging(&ours, &staging, &scratch.path().join("check"))?;
-    let mut report = report::report(
+    let (mut report, paths) = report::report(
         (previous_version.upstream_sha, new_version.upstream_sha),
         outcome,
         events,
@@ -391,6 +392,13 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
         &new.db,
         &old_paths,
     )?;
+    report.entries.extend(amounts::entries(
+        &options.source_dir,
+        &new.owners,
+        &rebuilt,
+        &paths,
+        &options.known_amounts,
+    )?);
     report.entries.extend(mapping_audits);
     report.entries.extend(retired_sockets.report_entries(&rebuilt)?);
     for cell in blanked_upstream {
@@ -581,7 +589,7 @@ mod tests {
         assert_eq!(paths.path("excluded_items", 0).unwrap(), PathBuf::from("upstream/excluded-items.toml"));
         let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
         tree::rederive_data_build_tables(&ours).unwrap();
-        let report = report::report(
+        let (report, _) = report::report(
             ("previous".into(), "new".into()),
             outcome,
             Vec::new(),
@@ -621,7 +629,7 @@ mod tests {
         let paths = DataFilePaths::from_database(&ours).unwrap();
         let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
         tree::rederive_data_build_tables(&ours).unwrap();
-        let report = report::report(
+        let (report, _) = report::report(
             ("previous".into(), "new".into()),
             outcome,
             Vec::new(),
@@ -654,7 +662,7 @@ mod tests {
         let paths = DataFilePaths::from_database(&ours).unwrap();
         let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
         tree::rederive_data_build_tables(&ours).unwrap();
-        let report = report::report(
+        let (report, _) = report::report(
             ("previous".into(), "new".into()),
             outcome,
             Vec::new(),
