@@ -421,33 +421,109 @@ fn every_word_of_the_head_and_every_cost_must_be_accounted_for() {
 }
 
 #[test]
-fn no_readable_hand_in_discards_an_unknown_word() {
+fn every_inserted_word_is_read_or_prevents_a_price() {
     use ddo_etl::build::hand_ins::{offer_prices, Reader};
     let db = fixture::authored_database::read_only_authored_database();
     let reader = Reader::new(&db).unwrap();
-    let readable = offer_prices(&db)
+    let mut wordings = offer_prices(&db)
         .unwrap()
         .into_iter()
-        .filter(|offer| offer.read.is_ok())
-        .map(|offer| offer.text)
+        .filter(|o| o.read.is_ok())
+        .map(|o| o.text)
         .collect::<std::collections::BTreeSet<_>>();
-    assert!(!readable.is_empty());
-    for text in readable {
-        let head = ddo_etl::map::drop_location::segment_head(&text);
-        let mut depth = 0;
-        for (index, character) in text.char_indices().chain([(text.len(), ' ')]) {
-            match character {
-                '(' | '[' => depth += 1,
-                ')' | ']' => depth -= 1,
-                _ if index > head.len() && depth == 0 && (character.is_whitespace() || index == text.len()) => {
-                    let changed = format!("{} unrecognized {}", &text[..index], &text[index..]);
-                    let segment = changed.trim();
-                    assert!(reader.hand_ins(segment, None).iter().all(|trade| trade.price.is_err()), "{changed}");
+    let authored = wordings.len();
+    for text in [
+        "The Marketplace, Turn in 1 Ethereal Ingot to Morten Edgewright",
+        "Morten Edgewright, Turn in 1 Ethereal Ingot for a small chance to get it",
+        "Morten Edgewright, any chest or Turn in 1 Ethereal Ingot",
+        "Morten Edgewright, Turn in Cloak of Night (level 4)",
+        "Morten Edgewright, Turn in 1 Ethereal Ingot and 10 Planar Shards",
+    ] {
+        wordings.insert(text.into());
+    }
+    let ignored_positions: &[usize] = &[];
+    let mut insertions = 0;
+    let mut lost = Vec::new();
+    for text in &wordings {
+        let original = reader.hand_ins(text, None);
+        let [offer] = original.as_slice() else { panic!("{text}") };
+        assert!(offer.price.is_ok(), "{text}: {:?}", offer.price);
+        let independent_sources = [
+            ("Book Burning", "a quest"),
+            ("Book Burning, end chest (rare)", "a quest with a chest"),
+            ("The Marketplace, Turn in 6 Planar Shards to Champion Hunter", "a hand-in to another trader"),
+        ];
+        for (other, reason) in independent_sources {
+            for combined in [format!("{text}; {other}"), format!("{other}\n{text}")] {
+                let trades = reader.hand_ins(&combined, None);
+                let unchanged =
+                    trades.iter().find(|trade| trade.text == *text).unwrap_or_else(|| panic!("{reason}: {combined}"));
+                assert_eq!(unchanged.price, offer.price, "{reason}: {combined}");
+            }
+        }
+        for addition in ["3 Planar Shards", "(3 Planar Shards)", "three Planar Shards", "unrecognized"] {
+            let boundaries = text
+                .char_indices()
+                .filter_map(|(i, c)| {
+                    let left = text[..i].chars().next_back();
+                    (left.is_none_or(|prev| prev.is_alphanumeric() != c.is_alphanumeric())
+                        || c.is_ascii_punctuation()
+                        || left.is_some_and(|c| c.is_ascii_punctuation()))
+                    .then_some(i)
+                })
+                .chain([text.len()]);
+            let changes = boundaries
+                .filter(|i| !ignored_positions.contains(i))
+                .map(|i| format!("{} {addition} {}", &text[..i], &text[i..]))
+                .chain([format!("{addition}; {text}"), format!("{text}; {addition}")]);
+            for changed in changes {
+                insertions += 1;
+                if reader.hand_ins(&changed, None).iter().any(|trade| {
+                    trade.price.as_ref().is_ok_and(|lines| {
+                        !lines
+                            .iter()
+                            .any(|line| line.ingredient.as_deref() == Some("Planar Shard") && line.quantity == 3)
+                    })
+                }) {
+                    lost.push(changed);
                 }
-                _ => {}
             }
         }
     }
+    eprintln!("{authored} authored, {} wordings, {insertions} insertions, {} lost", wordings.len(), lost.len());
+    assert!(lost.is_empty(), "{lost:?}");
+}
+
+#[test]
+fn only_whole_places_and_independent_trades_leave_a_price_alone() {
+    use ddo_etl::build::hand_ins::Reader;
+    let db = fixture::authored_database::read_only_authored_database();
+    let reader = Reader::new(&db).unwrap();
+    let first = CROSSBOW_TEXT;
+    let second = "Vagan Taneer, Turn in 4 Planar Shards";
+    for before in [
+        format!("unknown; {first}"),
+        format!("{first}; Book Burning; and 4 Planar Shards"),
+        format!("{first}; and turn in 4 Planar Shards"),
+        format!("{first}; Book Burning, some chest"),
+    ] {
+        let trades = reader.hand_ins(&format!("{before}; {second}"), None);
+        let [incomplete, complete] = trades.as_slice() else { panic!("{before}") };
+        assert!(incomplete.price.is_err(), "{before}");
+        assert_eq!(complete.text, second);
+        assert_eq!(complete.price.as_ref().unwrap()[0].quantity, 4);
+    }
+    for head in ["Doom of the Witch-doctor: Zulkash, Herald of Woe", "Black and Blue", "Ruined Keep: The Sunset Ritual"]
+    {
+        for chest in ["any chest", "any end chest", "end chest", "optional chest"] {
+            let text = format!("{head}, {chest}, or Turn in 1 Ethereal Ingot at the Morten Edgewright .");
+            let trades = reader.hand_ins(&text, None);
+            let [trade] = trades.as_slice() else { panic!("{text}") };
+            assert_eq!(trade.price.as_ref().unwrap()[0].quantity, 1);
+        }
+    }
+    let trades = reader.hand_ins("MORTEN  Edgewright, Turn   in 1 Ethereal Ingot.", None);
+    assert_eq!(trades[0].price, reader.hand_ins(first, None)[0].price);
 }
 
 #[test]
