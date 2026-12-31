@@ -119,6 +119,11 @@ static DDL: LazyLock<String> = LazyLock::new(|| {
     let source_owner_indexes = crate::enums::SourceKind::ALL.iter()
         .flat_map(|kind| ["item", "augment"].map(|owner| format!("CREATE INDEX IF NOT EXISTS idx_{}_{owner} ON {}(CASE owner_kind WHEN '{owner}' THEN owner_id END);", kind.table_name(), kind.table_name())))
         .collect::<Vec<_>>().join("\n");
+    let quest_source_id = "owned.id * 9 + 0";
+    let vendor_source_id = "owned.id * 9 + 6";
+    let event_source_id = "owned.id * 9 + 7";
+    let source_item = "CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END";
+    let source_augment = "CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END";
     let source_owner_deletions = [("items", "item"), ("augments", "augment")].map(|(owner_table, owner_kind)| {
         let deletions = crate::enums::SourceKind::ALL.iter()
             .map(|kind| format!("DELETE FROM {} WHERE owner_kind = '{owner_kind}' AND owner_id = OLD.id;", kind.table_name()))
@@ -772,9 +777,14 @@ CREATE TABLE IF NOT EXISTS vendors (
     name       TEXT    NOT NULL UNIQUE,
     location   TEXT,                                   -- where the vendor stands, free text as the wiki writes it
     pack_id    INTEGER REFERENCES adventure_packs(id),
+    quest_id   INTEGER REFERENCES quests(id),
+    event_id   INTEGER REFERENCES events(id),
     provenance TEXT    NOT NULL CHECK (provenance {provenance}),
-    wiki_url   TEXT    NOT NULL
+    wiki_url   TEXT    NOT NULL,
+    CHECK (quest_id IS NULL OR (event_id IS NULL AND pack_id IS NULL))
 );
+CREATE INDEX IF NOT EXISTS idx_vendors_quest ON vendors(quest_id);
+CREATE INDEX IF NOT EXISTS idx_vendors_event ON vendors(event_id);
 
 -- A festival or limited-time event whose rewards are items, from the data files; his files have none.
 CREATE TABLE IF NOT EXISTS events (
@@ -932,7 +942,7 @@ CREATE TABLE IF NOT EXISTS vendor_offer_costs (
 -- The read-only source union exposes the one identifying column of its kind; other identifying columns are null.
 -- Exactly one of item_id and augment_id is set. Only quest and pack drops have loot_type and chest.
 CREATE VIEW IF NOT EXISTS sources AS
-SELECT owned.id * 9 + 0 AS id,
+SELECT {quest_source_id} AS id,
        'quest' AS kind,
        owned.quest_id AS quest_id,
        NULL AS chain_id,
@@ -942,8 +952,8 @@ SELECT owned.id * 9 + 0 AS id,
        NULL AS vendor_id,
        NULL AS event_id,
        NULL AS character_level,
-       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END AS item_id,
-       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END AS augment_id,
+       {source_item} AS item_id,
+       {source_augment} AS augment_id,
        owned.loot_type AS loot_type,
        owned.chest AS chest,
        owned.is_rare AS is_rare,
@@ -963,8 +973,8 @@ SELECT owned.id * 9 + 1,
        NULL,
        NULL,
        NULL,
-       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END,
-       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END,
+       {source_item},
+       {source_augment},
        NULL,
        NULL,
        owned.is_rare,
@@ -984,8 +994,8 @@ SELECT owned.id * 9 + 2,
        NULL,
        NULL,
        NULL,
-       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END,
-       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END,
+       {source_item},
+       {source_augment},
        NULL,
        NULL,
        owned.is_rare,
@@ -1005,8 +1015,8 @@ SELECT owned.id * 9 + 3,
        NULL,
        NULL,
        NULL,
-       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END,
-       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END,
+       {source_item},
+       {source_augment},
        owned.loot_type,
        owned.chest,
        owned.is_rare,
@@ -1026,8 +1036,8 @@ SELECT owned.id * 9 + 4,
        NULL,
        NULL,
        NULL,
-       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END,
-       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END,
+       {source_item},
+       {source_augment},
        NULL,
        NULL,
        owned.is_rare,
@@ -1047,8 +1057,8 @@ SELECT owned.id * 9 + 5,
        NULL,
        NULL,
        NULL,
-       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END,
-       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END,
+       {source_item},
+       {source_augment},
        NULL,
        NULL,
        owned.is_rare,
@@ -1058,7 +1068,7 @@ SELECT owned.id * 9 + 5,
        owned.no_recipe_reason
 FROM crafting_outputs owned
 UNION ALL
-SELECT owned.id * 9 + 6,
+SELECT {vendor_source_id},
        'vendor',
        NULL,
        NULL,
@@ -1068,8 +1078,8 @@ SELECT owned.id * 9 + 6,
        owned.vendor_id,
        NULL,
        NULL,
-       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END,
-       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END,
+       {source_item},
+       {source_augment},
        NULL,
        NULL,
        owned.is_rare,
@@ -1079,7 +1089,7 @@ SELECT owned.id * 9 + 6,
        NULL
 FROM vendor_offers owned
 UNION ALL
-SELECT owned.id * 9 + 7,
+SELECT {event_source_id},
        'event',
        NULL,
        NULL,
@@ -1089,8 +1099,8 @@ SELECT owned.id * 9 + 7,
        NULL,
        owned.event_id,
        NULL,
-       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END,
-       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END,
+       {source_item},
+       {source_augment},
        NULL,
        NULL,
        owned.is_rare,
@@ -1110,8 +1120,8 @@ SELECT owned.id * 9 + 8,
        NULL,
        NULL,
        owned.character_level,
-       CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END,
-       CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END,
+       {source_item},
+       {source_augment},
        NULL,
        NULL,
        owned.is_rare,
@@ -2118,14 +2128,25 @@ CREATE TABLE IF NOT EXISTS item_clickies (
     PRIMARY KEY (item_id, sort_order)
 );
 
+CREATE VIEW IF NOT EXISTS source_places (source_id, source_kind, item_id, augment_id, quest_id, event_id) AS
+SELECT {quest_source_id}, 'quest', {source_item}, {source_augment}, owned.quest_id, NULL
+FROM quest_drops owned
+UNION ALL
+SELECT {event_source_id}, 'event', {source_item}, {source_augment}, NULL, owned.event_id
+FROM event_rewards owned
+UNION ALL
+SELECT {vendor_source_id}, 'vendor', {source_item}, {source_augment}, vendor.quest_id, vendor.event_id
+FROM vendor_offers owned JOIN vendors vendor ON vendor.id = owned.vendor_id
+WHERE vendor.quest_id IS NOT NULL OR vendor.event_id IS NOT NULL;
+
 CREATE VIEW IF NOT EXISTS loot_adventure_packs (item_id, augment_id, pack_id, source_kind, source_id) AS
 SELECT DISTINCT loot.item_id, loot.augment_id, pack.id, loot.kind, loot.id
 FROM sources loot
 LEFT JOIN quest_chain_quests chain_quest ON chain_quest.chain_id = loot.chain_id
 LEFT JOIN saga_quests saga_quest ON saga_quest.saga_id = loot.saga_id
-LEFT JOIN quests quest ON quest.id = COALESCE(loot.quest_id, chain_quest.quest_id, saga_quest.quest_id)
-LEFT JOIN crafting_systems crafting_system ON crafting_system.id = loot.crafting_system_id
 LEFT JOIN vendors vendor ON vendor.id = loot.vendor_id
+LEFT JOIN quests quest ON quest.id = COALESCE(loot.quest_id, vendor.quest_id, chain_quest.quest_id, saga_quest.quest_id)
+LEFT JOIN crafting_systems crafting_system ON crafting_system.id = loot.crafting_system_id
 JOIN adventure_packs pack ON pack.id = COALESCE(loot.pack_id, quest.pack_id, crafting_system.pack_id, vendor.pack_id)
 WHERE NOT pack.is_free_to_play OR (
     (loot.chain_id IS NULL OR NOT EXISTS (

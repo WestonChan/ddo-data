@@ -238,8 +238,8 @@ fn file_build_order(file: &SourceFile) -> u8 {
         | SourceFile::OptionalBuffs(_)
         | SourceFile::QuestChain(_)
         | SourceFile::Saga(_)
-        | SourceFile::Vendor(_)
         | SourceFile::Event(_) => 4,
+        SourceFile::Vendor(_) => 5,
         SourceFile::FeatCategory(_) | SourceFile::EnhancementTree(_) | SourceFile::FiligreeSet(_) => 5,
     }
 }

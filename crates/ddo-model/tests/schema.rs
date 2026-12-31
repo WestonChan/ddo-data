@@ -1648,11 +1648,30 @@ fn sources_distinguish_chests_but_reject_an_exact_duplicate_even_with_nulls() {
 }
 
 #[test]
+fn vendor_places_follow_the_quest_pack_and_keep_the_vendor_identity() {
+    let db = db_with_one_source_of_each_kind();
+    db.execute_batch(
+        "PRAGMA foreign_keys=ON; UPDATE vendors SET quest_id=1;
+        INSERT INTO vendor_offers(vendor_id,owner_kind,owner_id) VALUES (1,'item',1),(1,'augment',1);",
+    )
+    .unwrap();
+    for invalid in ["event_id=1", "pack_id=1", "quest_id=2"] {
+        assert!(db.execute(&format!("UPDATE vendors SET {invalid}"), []).is_err());
+    }
+    let count = |sql| db.query_row(sql, [], |row| row.get::<_, i64>(0)).unwrap();
+    assert_eq!(count("SELECT COUNT(*) FROM loot_adventure_packs WHERE source_kind='vendor' AND pack_id=1"), 2);
+    assert_eq!(count("SELECT COUNT(*) FROM source_places place JOIN sources s ON s.id=place.source_id WHERE s.vendor_id=1 AND s.quest_id IS NULL AND s.event_id IS NULL AND s.kind=place.source_kind AND place.quest_id=1 AND place.event_id IS NULL AND s.item_id IS place.item_id AND s.augment_id IS place.augment_id"),2);
+    db.execute("UPDATE vendors SET quest_id=NULL,event_id=1", []).unwrap();
+    assert_eq!(count("SELECT COUNT(*) FROM source_places WHERE event_id=1 AND quest_id IS NULL"), 2);
+    assert_eq!(count("SELECT COUNT(*) FROM loot_adventure_packs"), 0);
+}
+
+#[test]
 fn vendors_and_events_carry_their_provenance_and_page() {
     let db = fresh_db();
     assert_eq!(
         column_shapes(&db, "vendors", &[]).iter().map(|(name, ..)| name.as_str()).collect::<Vec<_>>(),
-        ["id", "slug", "variant", "name", "location", "pack_id", "provenance", "wiki_url"]
+        ["id", "slug", "variant", "name", "location", "pack_id", "quest_id", "event_id", "provenance", "wiki_url"]
     );
     assert_eq!(
         column_shapes(&db, "events", &[]).iter().map(|(name, ..)| name.as_str()).collect::<Vec<_>>(),

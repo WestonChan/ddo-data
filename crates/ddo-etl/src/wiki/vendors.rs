@@ -5,6 +5,8 @@ pub struct WikiVendor {
     pub name: String,
     pub wiki_url: String,
     pub location: Option<String>,
+    pub quest: Option<String>,
+    pub event: Option<String>,
     pub pack: Option<String>,
     pub items: Vec<VendorItem>,
     pub file_name: String,

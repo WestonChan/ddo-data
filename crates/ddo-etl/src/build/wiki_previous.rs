@@ -48,6 +48,7 @@ pub(super) fn omit_unresolved_previous_facts(
     early: bool,
 ) -> Result<()> {
     let mut known = references.known_names(transaction)?;
+    known.extend(wiki.events.iter().map(|event| ("events".into(), event.name.clone())));
     known.extend(wiki.items.iter().map(|item| ("items".into(), item.name.clone())));
     known.extend(wiki.augments.iter().map(|augment| ("augments".into(), augment.name.clone())));
     known.extend(
@@ -119,11 +120,14 @@ pub(super) fn omit_unresolved_previous_facts(
     }
     for vendor in &mut wiki.vendors {
         references.retain_known_name("adventure_packs", &mut vendor.pack);
+        references.retain_known_name("quests", &mut vendor.quest);
+        references.retain_known_name("events", &mut vendor.event);
         vendor.items.retain(|item| references.contains("items", &item.name));
         for item in &mut vendor.items {
             item.price.retain(|price| price.item.as_deref().is_none_or(|name| references.contains("items", name)));
         }
     }
+    wiki.vendors.retain(|vendor| vendor.location.is_some() || vendor.quest.is_some() || vendor.event.is_some());
     for event in &mut wiki.events {
         event.items.retain(|name| references.contains("items", name));
     }

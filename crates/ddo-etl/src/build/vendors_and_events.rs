@@ -60,6 +60,17 @@ pub(super) fn write_wiki_vendor_and_event_items(
                 transaction.execute("UPDATE vendors SET pack_id = ?2 WHERE id = ?1", params![vendor_id, pack_id])?;
             }
         }
+        for (table, column, place) in [("quests", "quest_id", &vendor.quest), ("events", "event_id", &vendor.event)] {
+            if let Some(name) = place {
+                let linked = references
+                    .id(transaction, table, name)?
+                    .with_context(|| format!("{citation}: unknown {table} reference {name:?}"));
+                if let Some(id) = record_problem(&mut problems, linked) {
+                    transaction
+                        .execute(&format!("UPDATE vendors SET {column}=?2 WHERE id=?1"), params![vendor_id, id])?;
+                }
+            }
+        }
         for vendor_item in &vendor.items {
             let item_citation = format!("{}, vendor {:?}", vendor_item.file_name, vendor.name);
             let listed_item = listed_item_id(transaction, references, &citation, &vendor_item.name);

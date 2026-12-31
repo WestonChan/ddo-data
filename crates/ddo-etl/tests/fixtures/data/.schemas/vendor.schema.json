@@ -72,8 +72,18 @@
       },
       "type": "array"
     },
+    "event": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-reference-kind": "events"
+    },
     "location": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "name": {
       "type": "string"
@@ -85,6 +95,13 @@
       ],
       "x-reference-kind": "adventure_packs"
     },
+    "quest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-reference-kind": "quests"
+    },
     "wiki_url": {
       "type": [
         "string",
@@ -94,7 +111,6 @@
   },
   "required": [
     "name",
-    "location",
     "citation"
   ],
   "title": "VendorFile",
@@ -105,6 +121,8 @@
     "provenance",
     "name",
     "location",
+    "quest_id",
+    "event_id",
     "pack_id",
     "wiki_url"
   ],
