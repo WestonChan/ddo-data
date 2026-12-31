@@ -68,6 +68,35 @@ fn hand_ins_keep_the_whole_price_and_the_named_trader() {
 }
 
 #[test]
+fn every_price_line_keeps_its_own_place() {
+    for quantity in [10, 25, 50] {
+        let text = format!("The Marketplace, Turn in {quantity} Planar Shards from The Subterrane");
+        assert_eq!(HandIn::read(&text).unwrap().things, [(Some(quantity), "Planar Shards")]);
+    }
+    for separator in [" and ", ", ", " "] {
+        let text = format!("Morten Edgewright (centre), Turn in 1 Ethereal Ingot from The Subterrane{separator}3 Planar Shards to Chirugeon Laj'amal .");
+        let trade = HandIn::read(&text).unwrap();
+        assert_eq!(trade.things, [(Some(1), "Ethereal Ingot"), (Some(3), "Planar Shards")]);
+        assert_eq!(trade.giver, Some("Chirugeon Laj'amal"));
+    }
+    assert!(HandIn::read("Book Burning, any chest or Turn in 3 Planar Shards").is_ok());
+}
+
+#[test]
+fn a_price_cannot_discard_words() {
+    let partial = [
+        "Morten Edgewright, 3 Planar Shards, Turn in 1 Ethereal Ingot",
+        "Morten Edgewright, Turn in 1 Ethereal Ingot from The Vault",
+        "Morten Edgewright, Turn in 1 Ethereal Ingot from The Subterrane plus Dust",
+        "Morten Edgewright, Turn in 1 Ethereal Ingot for a small chance and 3 Planar Shards",
+        "Morten Edgewright, Turn in 1 Ethereal Ingot for a small chance to get it later",
+        "Hall, trade with Joe and Turn in 1 Ethereal Ingot to Morten Edgewright",
+    ];
+    let accepted = partial.into_iter().filter(|text| HandIn::read(text).is_ok()).collect::<Vec<_>>();
+    assert!(accepted.is_empty(), "{accepted:?}");
+}
+
+#[test]
 fn incomplete_hand_ins_never_give_partial_prices() {
     for clause in [
         "",
