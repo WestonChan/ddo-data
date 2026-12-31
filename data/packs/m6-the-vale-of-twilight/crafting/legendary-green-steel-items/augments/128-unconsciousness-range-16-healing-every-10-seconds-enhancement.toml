@@ -27,5 +27,9 @@ url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_1"
 read = "2026-11-04"
 qualifier = "Unconsciousness Range / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "UnconsciousRange"
+amount = "-128"
+
 [[slot]]
 slot = "crafting: equipment tier 1"

@@ -37,6 +37,10 @@ url = "https://ddowiki.com/page/Item:Epic_Mournlode_Fullplate"
 read = "2026-12-25"
 qualifier = 'option "+6 Enhancement Bonus, Undead Guard 5, Colorless Augment slot", Armor Class / Enhancement'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "ACBonus"
+amount = "6"
+
 [[citation]]
 url = "https://ddowiki.com/page/Item:Epic_Mournlode_Fullplate"
 read = "2026-12-25"

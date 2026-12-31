@@ -33,3 +33,8 @@ reason = "The wiki and the Maximize magnitude rule give a 2 SP reduction for tie
 url = "https://ddowiki.com/page/Item:Vizeran's_Band"
 read = "2026-10-05"
 qualifier = 'stat "Maximize Cost Reduction"'
+
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "EfficientMaximizeI" 1'
+effect = "MetamagicCostMaximize"
+amount = "-1"

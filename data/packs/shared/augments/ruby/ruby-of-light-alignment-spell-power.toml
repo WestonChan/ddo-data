@@ -61,6 +61,17 @@ url = "https://ddowiki.com/page/Item:Ruby_of_Radiance_139"
 read = "2026-10-23"
 qualifier = "Radiance / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellPower"
+amount = "138"
+stats = [
+    "Chaos Spell Power",
+    "Evil Spell Power",
+    "Good Spell Power",
+    "Law Spell Power",
+    "Light Spell Power",
+]
+
 [[slot]]
 slot = "red"
 

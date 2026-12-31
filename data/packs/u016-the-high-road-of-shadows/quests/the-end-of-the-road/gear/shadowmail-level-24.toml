@@ -40,6 +40,11 @@ url = "https://ddowiki.com/page/Item:Shadowmail_(level_24)"
 read = "2026-12-23"
 qualifier = "Spell Lore / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "4"
+buff = "SpellLore"
+
 [[socket]]
 slot = "crafting: variant"
 set = "Shadowmail (Level 24)"

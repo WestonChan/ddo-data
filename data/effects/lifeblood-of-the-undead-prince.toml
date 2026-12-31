@@ -40,6 +40,25 @@ url = "https://ddowiki.com/page/Item:The_Prince%27s_Gauntlet"
 read = "2026-10-23"
 qualifier = 'stat "Repair Amplification"'
 
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Lifeblood of the Undead Prince" 1'
+effect = "RepairAmplification"
+amount = "58"
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item the-heart-of-the-prince"
+effect = "Value1"
+amount = "53"
+buff = "Lifeblood of the Undead Prince"
+stats = ["Repair Amplification"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item the-princes-gauntlet"
+effect = "Value1"
+amount = "58"
+buff = "Lifeblood of the Undead Prince"
+stats = ["Repair Amplification"]
+
 [[ddobuilder_correction]]
 kind = "effect"
 field = "description_template"

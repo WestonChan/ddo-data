@@ -39,5 +39,9 @@ url = "https://ddowiki.com/page/Inherent_bonus"
 read = "2026-12-26"
 qualifier = "Electric Resistance / Inherent"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "EnergyResistance"
+amount = "10"
+
 [[slot]]
 slot = "crafting: accessory devastation"

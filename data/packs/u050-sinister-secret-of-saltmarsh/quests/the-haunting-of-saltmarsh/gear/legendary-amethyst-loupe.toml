@@ -53,6 +53,16 @@ url = "https://ddowiki.com/page/Item:Legendary_Amethyst_Loupe"
 read = "2026-10-23"
 qualifier = 'effect "Improved Deception"'
 
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Improved Deception" 1'
+effect = "SkillBonus"
+amount = "5"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "20"
+buff = "Improved Deception"
+
 [[socket]]
 slot = "green"
 

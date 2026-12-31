@@ -27,5 +27,9 @@ url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_3"
 read = "2026-11-04"
 qualifier = "Unconsciousness Range / Quality"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "UnconsciousRange"
+amount = "-32"
+
 [[slot]]
 slot = "crafting: equipment tier 3"

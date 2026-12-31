@@ -41,6 +41,10 @@ url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
 read = "2026-12-25"
 qualifier = 'option "+4 Enhancement Bonus and Cold Resistance 26", Cold Resistance / Enhancement'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "EnergyResistance"
+amount = "24"
+
 [[ddobuilder_correction]]
 kind = "socket_option"
 field = "description"

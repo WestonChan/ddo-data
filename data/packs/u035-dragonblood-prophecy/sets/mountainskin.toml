@@ -16,6 +16,10 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 2, Acid Spell Power / Exceptional"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellPower"
+amount = "30"
+
 [[ddobuilder_correction]]
 kind = "set_tier_bonus"
 field = "bonus_type"
@@ -24,6 +28,10 @@ reason = "The wiki types Acid Spell Lore as Artifact at 2 pieces."
 url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 2, Acid Spell Lore / Exceptional"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellLore"
+amount = "15"
 
 [[ddobuilder_correction]]
 kind = "set_tier_bonus"

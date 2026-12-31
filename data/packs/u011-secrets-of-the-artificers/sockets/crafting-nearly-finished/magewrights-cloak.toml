@@ -29,6 +29,10 @@ url = "https://ddowiki.com/page/Item:Magewright's_Cloak"
 read = "2026-12-25"
 qualifier = """option "Adds Magewrite's Expertise", Spell DCs / Equipment"""
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellDC"
+amount = "1"
+
 [[citation]]
 url = "https://ddowiki.com/page/Item:Magewright's_Cloak"
 read = "2026-12-25"

@@ -35,5 +35,9 @@ url = "https://ddowiki.com/page/Slave_Lords_Crafting"
 read = "2026-09-30"
 qualifier = "Spell DCs / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellDC"
+amount = "4"
+
 [[slot]]
 slot = "crafting: legendary slavelords extra"

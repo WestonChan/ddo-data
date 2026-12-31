@@ -43,5 +43,9 @@ url = "https://ddowiki.com/page/Legendary_Green_Steel_items/Tier_1"
 read = "2026-09-30"
 qualifier = "Electric Spell Power / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellPower"
+amount = "150"
+
 [[slot]]
 slot = "crafting: greensteel weapon tier 1"

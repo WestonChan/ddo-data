@@ -34,6 +34,18 @@ url = "https://ddowiki.com/page/Item:Eagle's_Eye"
 read = "2026-10-23"
 qualifier = "equipped_count 5, All Ability Scores / Quality"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "AbilityBonus"
+amount = "2"
+stats = [
+    "Charisma",
+    "Constitution",
+    "Dexterity",
+    "Intelligence",
+    "Strength",
+    "Wisdom",
+]
+
 [[tier]]
 equipped_count = 5
 

@@ -43,5 +43,9 @@ url = "https://ddowiki.com/page/Nearly_Complete"
 read = "2026-09-30"
 qualifier = "Healing Amplification / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "HealingAmplification"
+amount = "24"
+
 [[slot]]
 slot = "crafting: nearly complete: healing amplification (heroic)"

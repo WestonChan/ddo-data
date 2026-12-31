@@ -32,6 +32,16 @@ url = "https://ddowiki.com/page/Item:Rocard,_Champion%27s_Cuffs"
 read = "2026-12-25"
 qualifier = 'effect "Improved Deception"'
 
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Improved Deception" 1'
+effect = "SkillBonus"
+amount = "5"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "22"
+buff = "Improved Deception"
+
 [[socket]]
 slot = "crafting: sealed in gloom"
 

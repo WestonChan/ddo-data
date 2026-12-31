@@ -65,6 +65,10 @@ url = "https://ddowiki.com/page/Item:Spare_Hand_(Level_15)"
 read = "2026-10-26"
 qualifier = 'option "Riposte +4, Disable Device +17, Open Lock +17 and a Green Augment Slot", Armor Class / Insight'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "ACBonus"
+amount = "3"
+
 [[ddobuilder_correction]]
 kind = "socket_option_bonus"
 field = "value"
@@ -73,6 +77,10 @@ reason = "The tier-3 screenshot gives Riposte +4 as +4 Insight to Armor Class an
 url = "https://ddowiki.com/page/Item:Spare_Hand_(Level_15)"
 read = "2026-10-26"
 qualifier = 'option "Riposte +4, Disable Device +17, Open Lock +17 and a Green Augment Slot", Saving Throws / Insight'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "SaveBonus"
+amount = "3"
 
 [[ddobuilder_correction]]
 kind = "socket_option_bonus"

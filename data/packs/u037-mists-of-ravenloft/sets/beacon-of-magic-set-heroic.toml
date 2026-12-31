@@ -28,6 +28,10 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 3, Magical Resistance Rating / Artifact"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "MRR"
+amount = "5"
+
 [[tier]]
 equipped_count = 3
 

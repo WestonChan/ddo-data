@@ -36,6 +36,14 @@ url = "https://ddowiki.com/page/Item:Band_of_Mental_Magic"
 read = "2026-10-23"
 qualifier = "Necromancy Focus"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "4"
+buff = "SchoolFocusNumber"
+item = "Transmutation"
+bonus_type = "Equipment"
+description = "Transmutation"
+
 [[socket]]
 slot = "blue"
 

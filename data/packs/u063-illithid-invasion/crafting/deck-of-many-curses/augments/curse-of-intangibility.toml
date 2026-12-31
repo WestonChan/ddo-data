@@ -58,5 +58,9 @@ url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
 read = "2026-12-26"
 qualifier = "Magical Resistance Rating Cap / Fortune"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "MRRCap"
+amount = "2"
+
 [[slot]]
 slot = "crafting: deck curse"

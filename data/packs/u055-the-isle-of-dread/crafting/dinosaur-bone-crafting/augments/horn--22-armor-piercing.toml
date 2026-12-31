@@ -43,5 +43,9 @@ url = "https://ddowiki.com/page/Dinosaur_Bone_crafting"
 read = "2026-09-30"
 qualifier = "Fortification Bypass / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "FortificationBypass"
+amount = "21"
+
 [[slot]]
 slot = "isle of dread: horn (accessory)"

@@ -60,6 +60,11 @@ url = "https://ddowiki.com/page/Item:Rune_Arm_of_Nature%27s_Wrath"
 read = "2026-12-23"
 qualifier = "Rune Arm Charge Rate / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "20"
+buff = "Rune Arm Charge Rate"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "value"
@@ -69,6 +74,11 @@ url = "https://ddowiki.com/page/Item:Rune_Arm_of_Nature%27s_Wrath"
 read = "2026-12-23"
 qualifier = 'effect "Impulse"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "52"
+buff = "Impulse"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "value"
@@ -77,6 +87,11 @@ reason = "The in-game screenshot at https://images.ddowiki.com/Rune_Arm_of_Natur
 url = "https://ddowiki.com/page/Item:Rune_Arm_of_Nature%27s_Wrath"
 read = "2026-12-23"
 qualifier = 'effect "Kinetic Lore"'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "15"
+buff = "KineticLore"
 
 [[ddobuilder_correction]]
 kind = "item_effect"

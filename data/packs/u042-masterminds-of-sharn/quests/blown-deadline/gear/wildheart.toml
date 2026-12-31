@@ -45,6 +45,11 @@ url = "https://ddowiki.com/page/Item:Wildheart"
 read = "2026-10-31"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "30"
+buff = "RepairAmplification"
+
 [[socket]]
 slot = "blue"
 

@@ -52,6 +52,12 @@ url = "https://ddowiki.com/page/Item:Dark_Bargainer%27s_Armor"
 read = "2026-12-25"
 qualifier = "Physical Sheltering"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "15"
+buff = "Sheltering"
+stats = ["Magical Resistance Rating"]
+
 [[verification_request]]
 kind = "item_bonus"
 field = "lines"

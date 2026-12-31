@@ -18,6 +18,10 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 2, Sneak Attack Damage / Exceptional"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SneakAttackDamage"
+amount = "5"
+
 [[ddobuilder_correction]]
 kind = "set_tier_bonus"
 field = "value"
@@ -35,6 +39,10 @@ reason = "The wiki types Dodge as Enhancement at 2 pieces."
 url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 2, Dodge / Exceptional"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "DodgeBonus"
+amount = "3"
 
 [[ddobuilder_correction]]
 kind = "set_tier_bonus"

@@ -60,6 +60,11 @@ url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_the_Great_Decay"
 read = "2026-12-23"
 qualifier = "Rune Arm Charge Rate / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "30"
+buff = "Rune Arm Charge Rate"
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "value"
@@ -68,6 +73,11 @@ reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Ar
 url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_the_Great_Decay"
 read = "2026-12-23"
 qualifier = "Rune Arm Spell Focus / Equipment"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "6"
+buff = "SchoolFocusNumber"
 
 [[ddobuilder_correction]]
 kind = "item_effect"
@@ -78,6 +88,11 @@ url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_the_Great_Decay"
 read = "2026-12-23"
 qualifier = 'effect "Corrosion"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "76"
+buff = "Corrosion"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "value"
@@ -86,6 +101,11 @@ reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Rune_Ar
 url = "https://ddowiki.com/page/Item:Legendary_Rune_Arm_of_the_Great_Decay"
 read = "2026-12-23"
 qualifier = 'effect "Acid Lore"'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "22"
+buff = "AcidLore"
 
 [[ddobuilder_correction]]
 kind = "item_effect"

@@ -33,5 +33,9 @@ url = "https://ddowiki.com/page/Item:Woeful:_Strength_of_Purpose"
 read = "2026-12-24"
 qualifier = "Unconsciousness Range / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "UnconsciousRange"
+amount = "-128"
+
 [[slot]]
 slot = "lamordia: woeful (accessory)"

@@ -58,6 +58,11 @@ url = "https://ddowiki.com/page/Item:Epic_Duelist%27s_Leathers_(level_20)"
 read = "2026-10-31"
 qualifier = "Balance / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "15"
+buff = "SkillBonus"
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "value"
@@ -67,6 +72,11 @@ url = "https://ddowiki.com/page/Item:Epic_Duelist%27s_Leathers_(level_20)"
 read = "2026-10-31"
 qualifier = "Accuracy / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "2"
+buff = "AttackBonus"
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "value"
@@ -75,6 +85,11 @@ reason = 'R16b U39 screenshot: "Balance +17", "Accuracy +15", "Dodge +9%", "Blue
 url = "https://ddowiki.com/page/Item:Epic_Duelist%27s_Leathers_(level_20)"
 read = "2026-10-31"
 qualifier = "Dodge / Enhancement"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "6"
+buff = "Dodge"
 
 [[ddobuilder_correction]]
 kind = "item_bonus"
@@ -93,6 +108,11 @@ reason = 'R16b U39 screenshot: "Balance +17", "Accuracy +15", "Dodge +9%", "Blue
 url = "https://ddowiki.com/page/Item:Epic_Duelist%27s_Leathers_(level_20)"
 read = "2026-10-31"
 qualifier = 'effect "Superior Nimbleness"'
+
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Superior Nimbleness" 1'
+effect = "ArmorCheckPenalty"
+amount = "4"
 
 [[ddobuilder_correction]]
 kind = "item_socket"

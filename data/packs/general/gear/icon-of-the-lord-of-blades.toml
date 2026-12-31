@@ -29,6 +29,11 @@ url = "https://ddowiki.com/page/Item:Icon_of_the_Lord_of_Blades"
 read = "2026-10-31"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "20"
+buff = "RepairAmplification"
+
 [[source]]
 kind = "starter"
 name = "Advance to level 15"

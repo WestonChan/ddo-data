@@ -55,6 +55,11 @@ reason = "The current version's screenshot shows a +7 Enhancement Bonus; the ups
 url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
 read = "2026-12-23"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "6"
+buff = "ArmorEnchantment"
+
 [[ddobuilder_correction]]
 kind = "item"
 field = "material"
@@ -72,6 +77,11 @@ url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
 read = "2026-12-23"
 qualifier = "Balance / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "15"
+buff = "SkillBonus"
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "value"
@@ -81,6 +91,11 @@ url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
 read = "2026-12-23"
 qualifier = "Dodge / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "8"
+buff = "Dodge"
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "value"
@@ -89,6 +104,11 @@ reason = "The current version's screenshot shows Accuracy +17."
 url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
 read = "2026-12-23"
 qualifier = "Accuracy / Competence"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "3"
+buff = "AttackBonus"
 
 [[ddobuilder_correction]]
 kind = "item_bonus"
@@ -107,6 +127,11 @@ reason = "The current version's screenshot shows no Nimbleness line."
 url = "https://images.ddowiki.com/Duelist%27s_Leathers_Level24.png"
 read = "2026-12-23"
 qualifier = 'effect "Epic Nimbleness"'
+
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Epic Nimbleness" 1'
+effect = "ArmorCheckPenalty"
+amount = "4"
 
 [[ddobuilder_correction]]
 kind = "item_socket"

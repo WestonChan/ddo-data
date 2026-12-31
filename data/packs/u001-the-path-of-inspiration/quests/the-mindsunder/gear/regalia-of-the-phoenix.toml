@@ -75,6 +75,11 @@ url = "https://ddowiki.com/page/Item:Regalia_of_the_Phoenix"
 read = "2026-12-22"
 qualifier = 'effect "Fire Lore"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "3"
+buff = "FireLore"
+
 [[ddobuilder_correction]]
 kind = "item_socket"
 field = "add"

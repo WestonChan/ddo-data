@@ -19,6 +19,10 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 3, Sneak Attack Hit / Artifact"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SneakAttackAttack"
+amount = "4"
+
 [[ddobuilder_correction]]
 kind = "set_tier_bonus"
 field = "bonus_type"
@@ -27,6 +31,10 @@ reason = "The wiki types Sneak Attack Damage as Enhancement at 3 pieces."
 url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 3, Sneak Attack Damage / Artifact"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "SneakAttackDamage"
+amount = "6"
 
 [[tier]]
 equipped_count = 3

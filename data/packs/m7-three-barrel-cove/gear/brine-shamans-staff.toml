@@ -71,6 +71,11 @@ url = "https://ddowiki.com/page/Item:Brine_Shaman's_Staff"
 read = "2026-10-23"
 qualifier = 'effect "Glaciation"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "48"
+buff = "Glaciation"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "bonus_type"
@@ -79,6 +84,11 @@ reason = "R6-3 row 55: the screenshot gives both spell power lines Equipment 48,
 url = "https://ddowiki.com/page/Item:Brine_Shaman's_Staff"
 read = "2026-10-23"
 qualifier = 'effect "Magnetism"'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "48"
+buff = "Magnetism"
 
 [[source]]
 kind = "adventure_pack"

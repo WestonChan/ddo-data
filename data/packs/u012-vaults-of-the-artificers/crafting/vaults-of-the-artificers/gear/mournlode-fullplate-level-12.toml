@@ -51,6 +51,11 @@ url = "https://images.ddowiki.com/Mournlode_Fullplate_%28level_12%29.png"
 read = "2026-12-28"
 qualifier = "Undead Guard +3"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "3"
+buff = "UndeadGuard"
+
 [[ddobuilder_correction]]
 kind = "item_socket"
 field = "label"

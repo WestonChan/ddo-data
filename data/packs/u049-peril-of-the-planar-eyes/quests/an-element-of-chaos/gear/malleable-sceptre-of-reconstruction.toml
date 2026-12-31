@@ -52,6 +52,11 @@ url = "https://ddowiki.com/page/Item:Malleable_Sceptre_of_Reconstruction"
 read = "2026-12-23"
 qualifier = 'effect "Repair Lore"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "2122"
+buff = "RepairLore"
+
 [[socket]]
 slot = "red"
 

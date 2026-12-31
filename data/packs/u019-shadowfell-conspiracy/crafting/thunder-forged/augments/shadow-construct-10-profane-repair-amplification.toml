@@ -51,5 +51,9 @@ url = "https://ddowiki.com/page/Thunder-Forged"
 read = "2026-09-30"
 qualifier = "Repair Amplification / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "RepairAmplification"
+amount = "10"
+
 [[slot]]
 slot = "crafting: shadow docent variant"

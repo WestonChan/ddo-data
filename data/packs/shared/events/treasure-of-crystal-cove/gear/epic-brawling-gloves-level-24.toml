@@ -40,6 +40,11 @@ url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = "Strength / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "7"
+buff = "AbilityBonus"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "effect"
@@ -58,6 +63,11 @@ url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = 'effect "Deception"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "4"
+buff = "Sneak Attack"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "value2"
@@ -66,6 +76,11 @@ reason = "The current version's screenshot gives Deception +13 to damage."
 url = "https://images.ddowiki.com/Epic_Brawling_Gloves_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = 'effect "Deception"'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value2"
+amount = "6"
+buff = "Sneak Attack"
 
 [[ddobuilder_correction]]
 kind = "item_socket"

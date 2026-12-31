@@ -37,6 +37,11 @@ url = "https://ddowiki.com/page/Item:Zuggtmoy's_Reign"
 read = "2026-10-23"
 qualifier = "Acid Spell Lore / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "26"
+buff = "AcidLore"
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "value"
@@ -45,6 +50,11 @@ reason = "R6-8 row 76: the screenshot and typed list give Quality Corrosion +43.
 url = "https://ddowiki.com/page/Item:Zuggtmoy's_Reign"
 read = "2026-10-23"
 qualifier = "Acid Spell Power / Quality"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "44"
+buff = "Corrosion"
 
 [[socket]]
 slot = "green"

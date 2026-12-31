@@ -58,6 +58,10 @@ url = "https://ddowiki.com/page/Item:Epic_Cloak_of_Flames"
 read = "2026-12-25"
 qualifier = 'option "Combustion 122, Fire Lore 18%, Fire Absorption 30% and a Green augment slot", Fire Absorption / Equipment'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "EnergyAbsorbance"
+amount = "30"
+
 [[citation]]
 field = "option"
 url = "https://ddowiki.com/page/Vaults_of_the_Artificers_loot"

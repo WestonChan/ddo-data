@@ -63,6 +63,10 @@ url = "https://ddowiki.com/page/Item:Epic_Frozen_Tunic"
 read = "2026-12-25"
 qualifier = 'option "+8 Armor Bonus, Glaciation 116, Ice Lore 17% and Colorless Augment slot", Armor Class / Enhancement'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "ACBonus"
+amount = "8"
+
 [[citation]]
 url = "https://ddowiki.com/page/Item:Epic_Frozen_Tunic"
 read = "2026-12-25"

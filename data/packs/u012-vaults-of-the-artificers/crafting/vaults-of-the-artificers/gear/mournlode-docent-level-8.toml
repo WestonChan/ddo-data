@@ -47,6 +47,11 @@ url = "https://images.ddowiki.com/Mournlode_Docent_%28Level_8%29_%28Tier_1%29.pn
 read = "2026-12-28"
 qualifier = "Undead Guard +2"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "2"
+buff = "UndeadGuard"
+
 [[ddobuilder_correction]]
 kind = "item_socket"
 field = "label"

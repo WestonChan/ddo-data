@@ -81,6 +81,10 @@ url = "https://ddowiki.com/page/Thunder-Forged"
 read = "2026-12-24"
 qualifier = "Saving Throws / Orb"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SaveBonus"
+amount = "10"
+
 [[ddobuilder_correction]]
 kind = "augment_bonus"
 field = "remove"
@@ -89,6 +93,17 @@ reason = "The Tier 1 table lists the +10 Orb Bonus for every option, on orbs onl
 url = "https://ddowiki.com/page/Thunder-Forged"
 read = "2026-12-24"
 qualifier = "Elemental Resistance / Orb"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "EnergyResistance"
+amount = "10"
+stats = [
+    "Acid Resistance",
+    "Cold Resistance",
+    "Electric Resistance",
+    "Fire Resistance",
+    "Sonic Resistance",
+]
 
 [[slot]]
 slot = "crafting: thunderforged tier 1"

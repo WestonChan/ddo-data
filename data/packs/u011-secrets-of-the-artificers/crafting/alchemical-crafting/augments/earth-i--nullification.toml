@@ -64,6 +64,14 @@ url = "https://ddowiki.com/page/Alchemical_Crafting"
 read = "2026-12-24"
 qualifier = "Nullification / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellPower"
+amount = "152"
+stats = [
+    "Negative Spell Power",
+    "Poison Spell Power",
+]
+
 [[ddobuilder_correction]]
 kind = "augment_bonus"
 field = "value"
@@ -72,6 +80,14 @@ reason = "The wiki's Legendary Tier 1 table types Void Lore +22% (typed, no scre
 url = "https://ddowiki.com/page/Alchemical_Crafting"
 read = "2026-12-24"
 qualifier = "Void Lore / Equipment"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellLore"
+amount = "21"
+stats = [
+    "Negative Spell Lore",
+    "Poison Spell Lore",
+]
 
 [[slot]]
 slot = "crafting: legendary alchemical tier 1"

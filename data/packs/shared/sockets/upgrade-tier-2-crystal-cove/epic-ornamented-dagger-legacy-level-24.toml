@@ -29,6 +29,10 @@ url = "https://ddowiki.com/page/Item:Epic_Ornamented_Dagger_(legacy)_(level_24)"
 read = "2026-12-25"
 qualifier = 'option "Adds Spell Lore VIII", Universal Spell Lore / Equipment'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellLore"
+amount = "8"
+
 [[citation]]
 url = "https://ddowiki.com/page/Item:Epic_Ornamented_Dagger_(legacy)_(level_24)"
 read = "2026-12-25"

@@ -47,5 +47,17 @@ url = "https://ddowiki.com/page/Item:Brightbane_Emerald"
 read = "2026-10-05"
 qualifier = 'family "Emerald", Charisma Skills / Insight'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SkillBonusAbility"
+amount = "5"
+stats = [
+    "Bluff",
+    "Diplomacy",
+    "Haggle",
+    "Intimidate",
+    "Perform",
+    "Use Magic Device",
+]
+
 [[slot]]
 slot = "green"

@@ -48,6 +48,11 @@ url = "https://ddowiki.com/page/Item:Heartwood"
 read = "2026-10-31"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "33"
+buff = "RepairAmplification"
+
 [[verification_request]]
 kind = "item_bonus"
 field = "lines"

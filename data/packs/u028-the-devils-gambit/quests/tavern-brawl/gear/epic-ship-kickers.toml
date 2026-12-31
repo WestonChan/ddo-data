@@ -34,6 +34,11 @@ url = "https://ddowiki.com/page/Item:Epic_Ship_Kickers"
 read = "2026-10-26"
 qualifier = "Riposte X"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value2"
+amount = "5"
+buff = "Riposte"
+
 [[socket]]
 slot = "yellow"
 

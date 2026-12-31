@@ -39,6 +39,11 @@ url = "https://ddowiki.com/page/Item:Wizard%27s_Ward_(level_25)"
 read = "2026-12-23"
 qualifier = 'effect "Spell Focus II"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "50"
+buff = "SpellFocus"
+
 [[socket]]
 slot = "crafting: variant"
 set = "Wizard's Ward (Level 25)"

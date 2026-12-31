@@ -23,6 +23,10 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 3, Doubleshot / Artifact / 10"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Doubleshot"
+amount = "10"
+
 [[tier]]
 equipped_count = 3
 

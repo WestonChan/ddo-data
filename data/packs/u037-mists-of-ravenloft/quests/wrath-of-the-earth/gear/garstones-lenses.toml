@@ -35,6 +35,11 @@ url = "https://ddowiki.com/page/Item:Garstone%27s_Lenses"
 read = "2026-12-23"
 qualifier = "Rune Arm Spell Focus / Insight"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "52"
+buff = "Rune Arm Focus"
+
 [[socket]]
 slot = "blue"
 
