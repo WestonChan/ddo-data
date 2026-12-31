@@ -1661,6 +1661,12 @@ fn vendor_places_follow_the_quest_pack_and_keep_the_vendor_identity() {
     let count = |sql| db.query_row(sql, [], |row| row.get::<_, i64>(0)).unwrap();
     assert_eq!(count("SELECT COUNT(*) FROM loot_adventure_packs WHERE source_kind='vendor' AND pack_id=1"), 2);
     assert_eq!(count("SELECT COUNT(*) FROM source_places place JOIN sources s ON s.id=place.source_id WHERE s.vendor_id=1 AND s.quest_id IS NULL AND s.event_id IS NULL AND s.kind=place.source_kind AND place.quest_id=1 AND place.event_id IS NULL AND s.item_id IS place.item_id AND s.augment_id IS place.augment_id"),2);
+    assert_eq!(
+        count("SELECT COUNT(*) FROM source_places p JOIN sources s ON s.id=p.source_id
+               WHERE p.vendor_id IS NOT s.vendor_id OR p.is_rare IS NOT s.is_rare
+                  OR p.loot_type IS NOT s.loot_type OR p.chest IS NOT s.chest"),
+        0
+    );
     db.execute("UPDATE vendors SET quest_id=NULL,event_id=1", []).unwrap();
     assert_eq!(count("SELECT COUNT(*) FROM source_places WHERE event_id=1 AND quest_id IS NULL"), 2);
     assert_eq!(count("SELECT COUNT(*) FROM loot_adventure_packs"), 0);

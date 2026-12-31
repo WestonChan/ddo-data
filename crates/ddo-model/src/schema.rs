@@ -2148,14 +2148,19 @@ CREATE TABLE IF NOT EXISTS item_clickies (
     PRIMARY KEY (item_id, sort_order)
 );
 
-CREATE VIEW IF NOT EXISTS source_places (source_id, source_kind, item_id, augment_id, quest_id, event_id) AS
-SELECT {quest_source_id}, 'quest', {source_item}, {source_augment}, owned.quest_id, NULL
+CREATE VIEW IF NOT EXISTS source_places (
+    source_id, source_kind, item_id, augment_id, quest_id, event_id, vendor_id, is_rare, loot_type, chest
+) AS
+SELECT {quest_source_id}, 'quest', {source_item}, {source_augment}, owned.quest_id, NULL,
+       NULL, owned.is_rare, owned.loot_type, owned.chest
 FROM quest_drops owned
 UNION ALL
-SELECT {event_source_id}, 'event', {source_item}, {source_augment}, NULL, owned.event_id
+SELECT {event_source_id}, 'event', {source_item}, {source_augment}, NULL, owned.event_id,
+       NULL, owned.is_rare, NULL, NULL
 FROM event_rewards owned
 UNION ALL
-SELECT {vendor_source_id}, 'vendor', {source_item}, {source_augment}, vendor.quest_id, vendor.event_id
+SELECT {vendor_source_id}, 'vendor', {source_item}, {source_augment}, vendor.quest_id, vendor.event_id,
+       owned.vendor_id, owned.is_rare, NULL, NULL
 FROM vendor_offers owned JOIN vendors vendor ON vendor.id = owned.vendor_id
 WHERE vendor.quest_id IS NOT NULL OR vendor.event_id IS NOT NULL;
 
