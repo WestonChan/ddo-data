@@ -7,7 +7,7 @@ use ddo_etl::import_ddobuilder::OwnerKey;
 use ddo_etl::import_ddobuilder::{OwnerOutcome, OwnerPairs};
 use ddo_etl::AmountRefusal;
 use ddo_model::enums::EffectOwner;
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -2045,36 +2045,9 @@ fn check_authored_corrections() {
     let (_, pairs) = build_with(root, &corrections, &groups, Connection::open_in_memory().unwrap());
     let outcomes = settle(root, &rows, &pairs, &db).unwrap();
     assert_eq!(rows.len(), outcomes.len());
-    let declared = |rows: &[amounts::ListedAmount],
-                    name: &str,
-                    owner: Option<&str>,
-                    effect: &str,
-                    amount: &str,
-                    bonus: Option<&str>| {
-        db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM corrections c JOIN json_each(c.answered_amounts) a
-            WHERE c.name=?1 AND a.value->>'owner' IS ?2 AND a.value->>'effect'=?3 AND a.value->>'amount'=?4
-            AND (a.value->>'bonus' IS NULL AND ?6=1 OR a.value->>'bonus'=?5))",
-            rusqlite::params![
-                name,
-                owner,
-                effect,
-                amount,
-                bonus,
-                rows.iter()
-                    .filter(
-                        |r| matches!(&r.owner,AmountOwner::Entity{name:other,..} if name==other) && r.amount == amount
-                    )
-                    .count()
-                    == 1
-            ],
-            |r| r.get::<_, bool>(0),
-        )
-        .unwrap()
-    };
     let mut expected = Vec::new();
     for row in &rows {
-        let AmountOwner::Entity { position, name, .. } = &row.owner else { panic!("unexpected owner {row:?}") };
+        let AmountOwner::Entity { position, .. } = &row.owner else { panic!("unexpected owner {row:?}") };
         match (pairs.get(position), &row.field) {
             (Some(OwnerOutcome::Written(OwnerKey::Tier(slug, count))), AmountField::Effect { effect, kind, .. }) => {
                 let target = match slug.as_str() {
@@ -2082,9 +2055,17 @@ fn check_authored_corrections() {
                     "shamans-fury" => "Elemental Resonance",
                     _ => panic!("unexpected set {slug}"),
                 };
-                let translated = db
+                let unique = rows.iter().filter(|other| {
+                    matches!(&other.owner, AmountOwner::Entity { position: other_position, .. } if pairs.get(other_position) == pairs.get(position))
+                        && matches!(&other.field, AmountField::Effect { kind: other_kind, .. } if kind == other_kind)
+                        && other.amount == row.amount
+                }).count() == 1;
+                let declared = db
                     .query_row(
-                        "SELECT EXISTS(SELECT 1 FROM set_bonuses s JOIN corrections t ON t.name=s.name
+                        "SELECT EXISTS(SELECT 1 FROM corrections c JOIN json_each(c.answered_amounts) a
+               WHERE c.id IN (t.id,v.id) AND a.value->>'owner' IS NULL AND a.value->>'effect'=?6
+               AND a.value->>'amount'=?5 AND (a.value->>'bonus'=?4 OR (a.value->>'bonus' IS NULL AND ?7)))
+             FROM set_bonuses s JOIN corrections t ON t.name=s.name
              JOIN corrections v ON v.name=s.name AND v.kind=t.kind
              WHERE s.slug=?1 AND t.kind='set_tier_bonus' AND t.field='bonus_type' AND v.field='value'
              AND t.qualifier='equipped_count '||?2||', '||?3||' / '||?4
@@ -2097,19 +2078,17 @@ fn check_authored_corrections() {
                WHERE tier.set_id=s.id AND tier.equipped_count=?2 AND b.amount=json_extract(v.to_value,'$')
                AND bt.name=json_extract(t.to_value,'$') AND ((?3='Acid Spell Lore' AND stat.name=?3)
                OR (?3='Elemental Resonance' AND stat.name IN ('Acid Spell Power','Cold Spell Power','Electric Spell Power','Fire Spell Power'))))
-               =CASE WHEN ?3='Acid Spell Lore' THEN 1 ELSE 4 END)",
-                        rusqlite::params![slug, count, target, effect.bonus, row.amount],
+               =CASE WHEN ?3='Acid Spell Lore' THEN 1 ELSE 4 END",
+                        rusqlite::params![slug, count, target, effect.bonus, row.amount,kind,unique],
                         |r| r.get::<_, bool>(0),
-                    )
+                    ).optional()
                     .unwrap();
-                assert_eq!(translated, effect.bonus.as_deref() != Some("Quality"));
-                expected.push(
-                    if translated && declared(&rows, name, None, kind, &row.amount, effect.bonus.as_deref()) {
-                        Outcome::Corrected
-                    } else {
-                        Outcome::Unmapped(AmountRefusal::OtherNumber)
-                    },
-                );
+                assert_eq!(declared.is_some(), effect.bonus.as_deref() != Some("Quality"));
+                expected.push(if declared == Some(true) {
+                    Outcome::Corrected
+                } else {
+                    Outcome::Unmapped(AmountRefusal::OtherNumber)
+                });
             }
             (Some(OwnerOutcome::Written(OwnerKey::Item(slug))), AmountField::Value { kind, .. }) => {
                 let mut query = db.prepare(
@@ -2199,6 +2178,27 @@ fn check_authored_corrections() {
     });
     let (_, pairs) = build_with(root, &corrections, &groups, Connection::open_in_memory().unwrap());
     let rows = amounts::listed(root).unwrap();
+    let declared = |rows: &[amounts::ListedAmount], name: &str, effect: &str, amount: &str, bonus: Option<&str>| {
+        db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM corrections c JOIN json_each(c.answered_amounts) a
+            WHERE c.name=?1 AND a.value->>'owner' IS NULL AND a.value->>'effect'=?2 AND a.value->>'amount'=?3
+            AND (a.value->>'bonus' IS NULL AND ?5=1 OR a.value->>'bonus'=?4))",
+            rusqlite::params![
+                name,
+                effect,
+                amount,
+                bonus,
+                rows.iter()
+                    .filter(
+                        |r| matches!(&r.owner,AmountOwner::Entity{name:other,..} if name==other) && r.amount == amount
+                    )
+                    .count()
+                    == 1
+            ],
+            |r| r.get::<_, bool>(0),
+        )
+        .unwrap()
+    };
     assert_eq!(rows.len(), 7);
     for (row, result) in rows.iter().zip(settle(root, &rows, &pairs, &db).unwrap()) {
         let AmountOwner::Entity { name, .. } = &row.owner else { panic!("unexpected owner {row:?}") };
@@ -2208,7 +2208,7 @@ fn check_authored_corrections() {
         };
         if row.amount == "-6" {
             assert_eq!(result, Outcome::Shown);
-        } else if declared(&rows, name, None, &effect, &row.amount, bonus) {
+        } else if declared(&rows, name, &effect, &row.amount, bonus) {
             assert_eq!(result, Outcome::Corrected, "{row:?}");
         } else {
             assert!(matches!(result, Outcome::Unmapped(_)), "{row:?}: {result:?}");
