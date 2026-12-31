@@ -264,7 +264,7 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
     let mut events = grouped_rows(
         db,
         ids,
-        "SELECT ei.item_id AS owner_id, e.id, e.slug, e.name, ei.is_rare, e.wiki_url
+        "SELECT DISTINCT ei.item_id AS owner_id, e.id, e.slug, e.name, ei.is_rare, e.wiki_url
         FROM source_places ei
         JOIN events e ON e.id = ei.event_id WHERE ei.item_id IN ({ids})
         ORDER BY ei.item_id, e.name",

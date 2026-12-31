@@ -284,7 +284,7 @@ pub(super) fn quests_dropping_via_many(
         db,
         loot_ids,
         &format!(
-            "SELECT loot.{loot_id_column} AS owner_id, q.id, q.slug, q.name, q.level, q.epic_level, q.is_raid,
+            "SELECT DISTINCT loot.{loot_id_column} AS owner_id, q.id, q.slug, q.name, q.level, q.epic_level, q.is_raid,
                 q.difficulties, q.is_free_to_play, {pack}, {patron},
                 loot.loot_type, loot.is_rare, loot.chest
            FROM source_places loot JOIN quests q ON q.id = loot.quest_id

@@ -109,3 +109,62 @@ async fn vendor_places_list_both_kinds_of_loot_and_only_drops_name_chests() {
         );
     }
 }
+
+#[tokio::test]
+async fn product_places_are_distinct_while_each_way_of_getting_the_product_is_listed() {
+    for rare in [false, true] {
+        let database = fixture_db_path_with_data_edits(&format!("shared-places-{rare}"), |root| {
+            common::add_vendor_places(root);
+            let trader = root.join("packs/shared/vendors/book-trader");
+            std::fs::create_dir_all(&trader).unwrap();
+            let original = common::input_file(root, "packs/free-to-play/vendors/morten-edgewright/vendor.toml");
+            std::fs::write(
+                trader.join("vendor.toml"),
+                std::fs::read_to_string(original).unwrap().replace("Morten Edgewright", "Book Trader"),
+            )
+            .unwrap();
+            let rarity = if rare { "is_rare=true\n" } else { "" };
+            for file in [
+                "packs/free-to-play/vendors/morten-edgewright/gear/ethereal-great-crossbow.toml",
+                "packs/shared/augments/named/perfect-silence.toml",
+            ] {
+                let path = common::input_file(root, file);
+                let contents = std::fs::read_to_string(&path).unwrap().replace("is_rare=true\n", "");
+                let sources = format!(
+                    "{contents}\n[[source]]\nkind='quest'\nname='Book Burning'\nloot_type='chest'\nchest='end'\n\n\
+                     [[source]]\nkind='vendor'\nname='Book Trader'\n{rarity}\
+                     [[source.price]]\ningredient='Planar Shard'\nquantity=5\n"
+                );
+                std::fs::write(path, sources).unwrap();
+            }
+            let path = common::input_file(root, "packs/shared/events/treasure-of-crystal-cove/gear/bold-trinket.toml");
+            let contents = std::fs::read_to_string(&path).unwrap().replace("is_rare=true\n", rarity);
+            std::fs::write(path, contents).unwrap();
+        });
+        let router = app(AppState::open(&database).unwrap());
+        let quest = response(&router, "/v1/quests/book-burning").await;
+        for (list, slug) in [("items", "ethereal-great-crossbow"), ("augments", "perfect-silence")] {
+            let product = response(&router, &format!("/v1/{list}/{slug}")).await;
+            let places = product["quests"].as_array().unwrap();
+            assert_eq!(places.len(), 2 + usize::from(rare), "{slug}: {places:?}");
+            assert_eq!(places.iter().filter(|q| q["chest"] == "end").count(), 1);
+            assert_eq!(places.iter().filter(|q| q["is_rare"] == true).count(), usize::from(rare));
+            let rows = quest[list].as_array().unwrap().iter().filter(|row| row["slug"] == slug).collect::<Vec<_>>();
+            assert_eq!(rows.len(), 3);
+            assert_eq!(
+                rows.iter()
+                    .filter(|row| !row["vendor"].is_null() && !row["price"].as_array().unwrap().is_empty())
+                    .count(),
+                2
+            );
+        }
+        let trinket = response(&router, "/v1/items/bold-trinket").await;
+        let places = trinket["events"].as_array().unwrap();
+        assert_eq!(places.len(), 1 + usize::from(rare));
+        assert_eq!(places.iter().filter(|e| e["is_rare"] == true).count(), usize::from(rare));
+        let event = response(&router, "/v1/events/treasure-of-crystal-cove").await;
+        let items = event["items"].as_array().unwrap();
+        assert_eq!(items.iter().filter(|item| item["slug"] == "bold-trinket").count(), 2);
+        assert_eq!(event["item_count"], items.len() - 1);
+    }
+}
