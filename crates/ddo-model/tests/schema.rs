@@ -1363,6 +1363,7 @@ fn source_kinds_have_strict_tables_and_a_read_only_union() {
             let (name, required, primary) = column.unwrap();
             let nullable = ["chest", "drop_text_segment", "source_match"].contains(&name.as_str())
                 || (table == "crafting_outputs" && name == "no_recipe_reason")
+                || (table == "vendor_offers" && name == "unconfirmed_price_from")
                 || (table == "vendor_offer_costs"
                     && ddo_model::enums::CostLineKind::ALL.iter().any(|kind| kind.column() == name));
             assert_eq!(required || primary, !nullable, "{table}.{name}");
