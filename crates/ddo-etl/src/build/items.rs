@@ -166,7 +166,7 @@ impl<'a> TableWriter<'a> {
         for buff in &item.buffs {
             match self.buff_resolver.resolved(buff)? {
                 ResolvedBuff::EnhancementBonus(value) => {
-                    enhancement_bonus = Some(value);
+                    enhancement_bonus = value;
                     report.family_buff_count += 1;
                 }
                 resolved_buff => {
@@ -298,7 +298,7 @@ impl<'a> TableWriter<'a> {
                             alias: None,
                             effect_id: group_id,
                             bonus_type: first_type,
-                            value: buff.value,
+                            value: buff.value(1),
                             value2: None,
                             is_split_line: false,
                         });

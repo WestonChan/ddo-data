@@ -80,6 +80,95 @@ fn tag_excerpt(segment: &str) -> &str {
     &segment[..excerpt_end]
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConditionText(pub String);
+
+impl<'de> serde::Deserialize<'de> for ConditionText {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Contents;
+        impl<'de> serde::de::Visitor<'de> for Contents {
+            type Value = ConditionText;
+            fn expecting(&self, formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
+                formatter.write_str("an XML condition")
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(self, mut elements: A) -> Result<Self::Value, A::Error> {
+                let mut text = String::new();
+                while let Some(name) = elements.next_key::<String>()? {
+                    if name == "$text" {
+                        text.push_str(&quick_xml::escape::escape(elements.next_value::<String>()?));
+                    } else {
+                        let inner = if name.starts_with('@') {
+                            quick_xml::escape::escape(elements.next_value::<String>()?).into_owned()
+                        } else {
+                            elements.next_value::<ConditionText>()?.0
+                        };
+                        text.push_str(&format!("<{name}>{inner}</{name}>"));
+                    }
+                }
+                Ok(ConditionText(text))
+            }
+        }
+        deserializer.deserialize_map(Contents)
+    }
+}
+
+pub(crate) fn next_child<'de, A: serde::de::MapAccess<'de>>(elements: &mut A) -> Result<Option<String>, A::Error> {
+    while let Some(name) = elements.next_key::<String>()? {
+        if name != "$text" {
+            return Ok(Some(name));
+        }
+        let text = elements.next_value::<String>()?;
+        if !text.chars().all(|c| c.is_whitespace() || matches!(c, '\u{200b}' | '\u{feff}')) {
+            return Err(serde::de::Error::custom(format!("unexpected <$text> between elements: {text:?}")));
+        }
+    }
+    Ok(None)
+}
+
+macro_rules! read_children {
+    (
+        $ty:ident, $key:literal => $required:ident,
+        optional { $($tag:literal => $field:ident),* },
+        repeated { $($many:literal => $list:ident),* }
+    ) => {
+        impl<'de> serde::Deserialize<'de> for $ty {
+            fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+                struct Children;
+
+                impl<'de> serde::de::Visitor<'de> for Children {
+                    type Value = $ty;
+
+                    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                        f.write_str(stringify!($ty))
+                    }
+
+                    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut elements: A) -> Result<$ty, A::Error> {
+                        use serde::de::Error;
+                        let mut result = $ty::default();
+                        let mut required = None;
+                        while let Some(name) = $crate::xml::next_child(&mut elements)? {
+                            match name.as_str() {
+                                $key if required.is_none() => required = Some(elements.next_value()?),
+                                $key => return Err(A::Error::duplicate_field($key)),
+                                $(
+                                    $tag if result.$field.is_none() => result.$field = Some(elements.next_value()?),
+                                    $tag => return Err(A::Error::duplicate_field($tag)),
+                                )*
+                                $($many => result.$list.push(elements.next_value()?),)*
+                                _ => return Err(A::Error::unknown_field(&name, &[$key, $($tag,)* $($many,)*])),
+                            }
+                        }
+                        result.$required = required.ok_or_else(|| A::Error::missing_field($key))?;
+                        Ok(result)
+                    }
+                }
+                deserializer.deserialize_map(Children)
+            }
+        }
+    };
+}
+pub(crate) use read_children;
+
 #[derive(Debug, Default, Clone, serde::Deserialize)]
 pub struct NumberList {
     #[serde(rename = "$text", default)]

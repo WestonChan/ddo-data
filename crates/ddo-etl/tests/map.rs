@@ -26,8 +26,9 @@ fn buff(kind: &str, target: Option<&str>, value: Option<i64>, bonus_type: Option
         kind: kind.into(),
         target: target.map(str::to_string),
         second_target: None,
-        value,
-        second_value: None,
+        values: value.map(|amount| ("1".into(), amount.to_string())).into_iter().collect(),
+        effects: vec![],
+        requirements: vec![],
         bonus_type: bonus_type.map(str::to_string),
         description: None,
     }
@@ -74,6 +75,7 @@ fn family_titles_keep_meaningful_punctuation_and_reject_generic_leads() {
                 fixed_amount: None,
                 effects: Vec::new(),
                 has_activation_condition: false,
+                conditions: vec![],
             },
         )]);
         let resolver = BuffResolver::from_definitions(&definitions);
@@ -99,6 +101,7 @@ fn fallback_family_names_drop_number_markers() {
                 fixed_amount: None,
                 effects: Vec::new(),
                 has_activation_condition: false,
+                conditions: vec![],
             },
         )]);
         let resolver = BuffResolver::from_definitions(&definitions);
@@ -220,11 +223,11 @@ fn buffs_resolve_to_enhancement_bonus_stat_or_effect() {
 
     assert_eq!(
         map.resolved(&buff("WeaponEnchantment", None, Some(7), Some("Weapon Enchantment"))).unwrap(),
-        ResolvedBuff::EnhancementBonus(7)
+        ResolvedBuff::EnhancementBonus(Some(7))
     );
     assert_eq!(
         map.resolved(&buff("ArmorEnchantment", None, Some(4), Some("Armor Enhancement"))).unwrap(),
-        ResolvedBuff::EnhancementBonus(4)
+        ResolvedBuff::EnhancementBonus(Some(4))
     );
 
     match map.resolved(&buff("AbilityBonus", Some("Strength"), Some(8), Some("Enhancement"))).unwrap() {
@@ -473,7 +476,7 @@ fn speed_deception_and_command_grant_the_stats_their_definitions_describe() {
     ];
     for (kind, item_type, expected) in cases {
         let mut item_buff = buff(kind, None, Some(10), Some(item_type));
-        item_buff.second_value = Some(4);
+        item_buff.values.push(("2".into(), "4".into()));
         let ResolvedBuff::Bonuses { source: BuffResolutionSource::EffectFallback, stats } =
             resolver.resolved(&item_buff).unwrap()
         else {
@@ -1269,4 +1272,16 @@ fn spell_power_and_lore_groups_carry_the_description_of_the_effect_that_grants_t
             "{group_name}"
         );
     }
+}
+
+#[test]
+fn an_unfitting_enhancement_value_leaves_the_column_empty() {
+    let map = BuffResolver::from_definitions(&fixture_item_buff_definitions());
+    for amount in ["2.5", "9223372036854775808"] {
+        let buff =
+            quick_xml::de::from_str(&format!("<Buff><Type>WeaponEnchantment</Type><Value1>{amount}</Value1></Buff>"))
+                .unwrap();
+        assert_eq!(map.resolved(&buff).unwrap(), ResolvedBuff::EnhancementBonus(None));
+    }
+    assert!(map.resolved(&buff("WeaponEnchantment", None, None, None)).is_err());
 }

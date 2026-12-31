@@ -2,19 +2,20 @@ use super::requirements::{RawRequirementGroup, RequirementGroup, Requirements};
 use super::{EmptyElement, NumberList};
 use anyhow::Result;
 use ddo_model::enums::RequirementGroupKind;
-use serde::de::{Error as _, IgnoredAny};
+use serde::de::Error as _;
 use serde::{Deserialize, Deserializer};
 
 pub fn parse_effect(xml: &str) -> Result<Effect> {
     Ok(quick_xml::de::from_str(xml)?)
 }
 
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Effect {
     pub types: Vec<String>,
     pub bonus: Option<String>,
     pub amount_type: Option<String>,
     pub amounts: Vec<f64>,
+    pub typed: TypedEffect,
     pub targets: Vec<String>,
     pub value: Option<String>,
     pub dice: Option<EffectDice>,
@@ -30,6 +31,63 @@ pub struct Effect {
     pub updates_automatic_effects: bool,
     pub requirements: Option<Requirements>,
     pub has_single_requirement: bool,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct TypedEffect {
+    amounts: Vec<String>,
+    pub requirements: Vec<super::ConditionText>,
+}
+impl TypedEffect {
+    pub fn amounts(&self) -> &[String] {
+        &self.amounts
+    }
+}
+
+impl PartialEq for Effect {
+    fn eq(&self, other: &Self) -> bool {
+        let Self {
+            types,
+            bonus,
+            amount_type,
+            amounts,
+            targets,
+            value,
+            dice,
+            damage,
+            is_percent,
+            rank,
+            cap,
+            stack_source,
+            display_name,
+            applies_as_item_effect,
+            is_item_specific,
+            is_rare,
+            updates_automatic_effects,
+            requirements,
+            has_single_requirement,
+            typed: _,
+        } = self;
+        types == &other.types
+            && bonus == &other.bonus
+            && amount_type == &other.amount_type
+            && amounts == &other.amounts
+            && targets == &other.targets
+            && value == &other.value
+            && dice == &other.dice
+            && damage == &other.damage
+            && is_percent == &other.is_percent
+            && rank == &other.rank
+            && cap == &other.cap
+            && stack_source == &other.stack_source
+            && display_name == &other.display_name
+            && applies_as_item_effect == &other.applies_as_item_effect
+            && is_item_specific == &other.is_item_specific
+            && is_rare == &other.is_rare
+            && updates_automatic_effects == &other.updates_automatic_effects
+            && requirements == &other.requirements
+            && has_single_requirement == &other.has_single_requirement
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -80,7 +138,7 @@ enum EffectChild {
     Requirements(Requirements),
     RequiresOneOf(RawRequirementGroup),
     RequiresNoneOf(RawRequirementGroup),
-    Requirement(IgnoredAny),
+    Requirement(super::ConditionText),
 }
 
 fn numbers_or_empty(number_list: Option<NumberList>) -> Result<Vec<f64>, String> {
@@ -98,7 +156,17 @@ impl<'de> Deserialize<'de> for Effect {
                 EffectChild::Type(v) => effect.types.push(trimmed(v)),
                 EffectChild::Bonus(v) => effect.bonus = Some(trimmed(v)),
                 EffectChild::AType(v) => effect.amount_type = Some(trimmed(v)),
-                EffectChild::Amount(v) => effect.amounts = v.numbers().map_err(D::Error::custom)?,
+                EffectChild::Amount(v) => {
+                    effect.amounts = v.numbers().map_err(D::Error::custom)?;
+                    if v.text
+                        .split_whitespace()
+                        .zip(&effect.amounts)
+                        .any(|(text, number)| !crate::amount::representable(text, *number))
+                    {
+                        effect.amounts.clear();
+                    }
+                    effect.typed.amounts.push(v.text);
+                }
                 EffectChild::Item(v) => effect.targets.push(trimmed(v)),
                 EffectChild::Value(v) => effect.value = Some(trimmed(v)),
                 EffectChild::Dice(raw_dice) => {
@@ -126,7 +194,10 @@ impl<'de> Deserialize<'de> for Effect {
                 EffectChild::RequiresNoneOf(group) => {
                     requirement_groups.push(RequirementGroup::from_raw(RequirementGroupKind::NoneOf, group))
                 }
-                EffectChild::Requirement(_) => effect.has_single_requirement = true,
+                EffectChild::Requirement(condition) => {
+                    effect.has_single_requirement = true;
+                    effect.typed.requirements.push(condition);
+                }
             }
         }
         if !requirement_groups.is_empty() {

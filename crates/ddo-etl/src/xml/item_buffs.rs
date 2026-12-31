@@ -5,13 +5,25 @@ use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub struct ItemBuffDefinition {
     pub display_text: String,
     pub bonus_type_name: Option<String>,
     pub fixed_amount: Option<i64>,
     pub effects: Vec<Effect>,
     pub has_activation_condition: bool,
+    pub conditions: Vec<String>,
+}
+impl PartialEq for ItemBuffDefinition {
+    fn eq(&self, other: &Self) -> bool {
+        let Self { display_text, bonus_type_name, fixed_amount, effects, has_activation_condition, conditions: _ } =
+            self;
+        display_text == &other.display_text
+            && bonus_type_name == &other.bonus_type_name
+            && fixed_amount == &other.fixed_amount
+            && effects == &other.effects
+            && has_activation_condition == &other.has_activation_condition
+    }
 }
 
 #[derive(Deserialize)]
@@ -34,9 +46,9 @@ enum ItemBuffChild {
     Effect(Box<Effect>),
     Ignore(IgnoredAny),
     ApplyToWeaponOnly(IgnoredAny),
-    Requirements(IgnoredAny),
+    Requirements(super::ConditionText),
     NegativeValues(IgnoredAny),
-    Stance(IgnoredAny),
+    Stance(super::ConditionText),
 }
 
 pub fn parse(path: &Path) -> Result<HashMap<String, ItemBuffDefinition>> {
@@ -71,7 +83,7 @@ fn definitions_in_file_order(path: &Path) -> Result<Vec<(String, ItemBuffDefinit
         let mut buff_kind = None;
         let mut paragraphs = Vec::new();
         let mut effects = Vec::new();
-        let mut has_activation_condition = false;
+        let mut conditions = Vec::new();
         for child in raw_buff.children {
             match child {
                 ItemBuffChild::Type(kind) => buff_kind = Some(kind),
@@ -79,7 +91,10 @@ fn definitions_in_file_order(path: &Path) -> Result<Vec<(String, ItemBuffDefinit
                     paragraphs.push(paragraph.trim().to_string());
                 }
                 ItemBuffChild::Effect(effect) => effects.push(*effect),
-                ItemBuffChild::Requirements(_) | ItemBuffChild::Stance(_) => has_activation_condition = true,
+                ItemBuffChild::Requirements(body) => {
+                    conditions.push(format!("<Requirements>{}</Requirements>", body.0))
+                }
+                ItemBuffChild::Stance(body) => conditions.push(format!("<Stance>{}</Stance>", body.0)),
                 ItemBuffChild::DisplayText(_)
                 | ItemBuffChild::Ignore(_)
                 | ItemBuffChild::ApplyToWeaponOnly(_)
@@ -99,7 +114,8 @@ fn definitions_in_file_order(path: &Path) -> Result<Vec<(String, ItemBuffDefinit
                     bonus_type_name,
                     fixed_amount,
                     effects,
-                    has_activation_condition,
+                    has_activation_condition: !conditions.is_empty(),
+                    conditions,
                 },
             ));
         }

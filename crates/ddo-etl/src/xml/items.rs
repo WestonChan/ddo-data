@@ -231,31 +231,97 @@ impl std::fmt::Debug for BuffType {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Buff {
-    #[serde(rename = "Type")]
     pub kind: BuffType,
-    #[serde(rename = "Item")]
     pub target: Option<String>,
-    #[serde(rename = "Item2")]
     pub second_target: Option<String>,
-    #[serde(rename = "Value1")]
-    pub value: Option<i64>,
-    #[serde(rename = "Value2")]
-    pub second_value: Option<i64>,
-    #[serde(rename = "BonusType")]
+    pub values: Vec<(String, String)>,
     pub bonus_type: Option<String>,
-    #[serde(rename = "Description1")]
     pub description: Option<String>,
+    pub effects: Vec<Effect>,
+    pub requirements: Vec<super::ConditionText>,
 }
 
-#[derive(Debug, Deserialize)]
-pub struct ItemAugmentSlot {
-    #[serde(rename = "Type")]
-    pub kind: String,
-    #[serde(rename = "Augment", default)]
-    pub options: Vec<AugmentSlotOption>,
+impl Buff {
+    pub fn value(&self, slot: usize) -> Option<i64> {
+        let slot = slot.to_string();
+        let (_, text) = self.values.iter().rev().find(|(index, _)| *index == slot)?;
+        crate::amount::integer(text).ok()
+    }
 }
+
+impl<'de> Deserialize<'de> for Buff {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct BuffVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for BuffVisitor {
+            type Value = Buff;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
+                formatter.write_str("an item buff")
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(self, mut elements: A) -> Result<Buff, A::Error> {
+                let mut kind = None;
+                let mut target = None;
+                let mut second_target = None;
+                let mut values = Vec::new();
+                let mut bonus_type = None;
+                let mut description = None;
+                let mut effects = Vec::new();
+                let mut requirements = Vec::new();
+                while let Some(name) = super::next_child(&mut elements)? {
+                    match name.as_str() {
+                        "Type" => kind = Some(elements.next_value()?),
+                        "Item" => target = Some(elements.next_value()?),
+                        "Item2" => second_target = Some(elements.next_value()?),
+                        "BonusType" => bonus_type = Some(elements.next_value()?),
+                        "Description1" => description = Some(elements.next_value()?),
+                        "Effect" => effects.push(elements.next_value()?),
+                        "Requirements" => {
+                            requirements.push(elements.next_value()?);
+                        }
+                        _ => {
+                            if let Some(index) = name.strip_prefix("Value").filter(|suffix| {
+                                !suffix.is_empty() && suffix.bytes().all(|digit| digit.is_ascii_digit())
+                            }) {
+                                values.push((index.to_owned(), elements.next_value()?));
+                            } else {
+                                return Err(serde::de::Error::custom(format!("unknown buff child <{name}>")));
+                            }
+                        }
+                    }
+                }
+                Ok(Buff {
+                    kind: kind.ok_or_else(|| serde::de::Error::missing_field("Type"))?,
+                    target,
+                    second_target,
+                    values,
+                    bonus_type,
+                    description,
+                    effects,
+                    requirements,
+                })
+            }
+        }
+        deserializer.deserialize_map(BuffVisitor)
+    }
+}
+
+#[derive(Debug, Default)]
+pub struct ItemAugmentSlot {
+    pub kind: String,
+    pub options: Vec<AugmentSlotOption>,
+    _selected_augment: Option<IgnoredAny>,
+    _selected_level_index: Option<IgnoredAny>,
+}
+
+super::read_children!(
+    ItemAugmentSlot, "Type" => kind,
+    optional { "SelectedAugment" => _selected_augment, "SelectedLevelIndex" => _selected_level_index },
+    repeated { "Augment" => options }
+);
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct AugmentSlotOption {

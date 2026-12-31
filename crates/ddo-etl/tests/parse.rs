@@ -39,12 +39,12 @@ fn parses_a_named_weapon() {
     assert_eq!(item.buffs.len(), 6);
     let first = &item.buffs[0];
     assert_eq!(first.kind, "WeaponEnchantment");
-    assert_eq!(first.value, Some(7));
+    assert_eq!(first.value(1), Some(7));
     assert_eq!(first.bonus_type.as_deref(), Some("Weapon Enchantment"));
     let good = &item.buffs[1];
     assert_eq!(good.kind, "Supreme Good");
     assert_eq!(good.target.as_deref(), Some("All"));
-    assert_eq!(good.value, None);
+    assert_eq!(good.value(1), None);
 
     assert_eq!(item.augment_slots.len(), 4);
     assert_eq!(item.augment_slots[0].kind, "Attuned to Heroism 1");
@@ -79,7 +79,7 @@ fn parses_the_two_slot_ring_and_value2() {
     assert_eq!(item.equipment_slots.tags.len(), 2);
     let stalker = parsed_item("Epic Ring of the Stalker");
     let deception = stalker.buffs.iter().find(|b| b.kind == "Deception").unwrap();
-    assert_eq!((deception.value, deception.second_value), (Some(3), Some(5)));
+    assert_eq!((deception.value(1), deception.value(2)), (Some(3), Some(5)));
     assert_eq!(deception.bonus_type.as_deref(), Some("Insightful"));
     assert_eq!(stalker.set_bonus_names, Vec::<String>::new());
     let boots = parsed_item("Kundarak Delving Boots");
@@ -191,4 +191,69 @@ fn parses_every_effect_in_an_item_buff_definition() {
     assert_eq!(parrying.effects.len(), 2);
     assert_eq!(parrying.effects[0].simple_integer_amount(), Some(0));
     assert_eq!(parrying.effects[1].simple_integer_amount(), Some(0));
+}
+
+#[test]
+fn repeated_amounts_and_inline_buff_effects_survive_parsing() {
+    let buff: ddo_etl::xml::items::Buff = quick_xml::de::from_str(
+        "<Buff><Type>Greater Stability</Type><Value1>2.5</Value1><Value3>9007199254740993</Value3>
+         <Requirements/><Effect><Type>AC</Type><Amount>4</Amount><Amount>5 6</Amount></Effect>
+         <Value1>9</Value1><Effect><Type>Saves</Type><Amount>4</Amount></Effect></Buff>",
+    )
+    .unwrap();
+    assert_eq!(
+        buff.values,
+        [("1".into(), "2.5".into()), ("3".into(), "9007199254740993".into()), ("1".into(), "9".into())]
+    );
+    assert_eq!(buff.value(1), Some(9));
+    assert_eq!(buff.value(2), None);
+    assert_eq!(buff.requirements.len(), 1);
+    assert_eq!(buff.effects.len(), 2);
+    assert_eq!(buff.effects[0].typed.amounts(), ["4", "5 6"]);
+    assert_eq!(buff.effects[0].amounts, &[5.0, 6.0]);
+}
+
+#[test]
+fn unknown_set_and_socket_children_are_named() {
+    use ddo_etl::xml::{
+        items::ItemAugmentSlot,
+        set_bonuses::{Filigree, SetBonus, SetBonusTier},
+    };
+    fn rejects<T: serde::de::DeserializeOwned + std::fmt::Debug>(body: &str) {
+        let error = quick_xml::de::from_str::<T>(&format!("<Root>{body}<Unseen/></Root>")).unwrap_err();
+        assert!(error.to_string().contains("Unseen"), "{error}");
+    }
+    rejects::<SetBonus>("<Type>Test</Type>");
+    rejects::<SetBonusTier>("<EquippedCount>2</EquippedCount>");
+    rejects::<Filigree>("<Name>Test</Name>");
+    rejects::<ItemAugmentSlot>("<Type>Test</Type>");
+    quick_xml::de::from_str::<ItemAugmentSlot>("<ItemAugment><Type>Test</Type><SelectedAugment>Blue</SelectedAugment><SelectedLevelIndex>1</SelectedLevelIndex></ItemAugment>").unwrap();
+}
+
+#[test]
+fn unknown_buff_children_are_named() {
+    for child in ["Amount", "Value", "ValueX"] {
+        let xml = format!("<Buff><Type>Test</Type><{child}>42</{child}></Buff>");
+        let error = quick_xml::de::from_str::<ddo_etl::xml::items::Buff>(&xml).unwrap_err();
+        assert!(error.to_string().contains(child), "{error}");
+    }
+}
+
+#[test]
+fn only_invisible_text_is_allowed_between_children() {
+    use ddo_etl::xml::{
+        items::{Buff, ItemAugmentSlot},
+        set_bonuses::{Filigree, SetBonus, SetBonusTier},
+    };
+    fn check<T: serde::de::DeserializeOwned + std::fmt::Debug>(body: &str) {
+        let xml = format!("<Root>\u{200b}{body}\n\u{feff} \u{200b}</Root>");
+        quick_xml::de::from_str::<T>(&xml).unwrap();
+        let error = quick_xml::de::from_str::<T>(&xml.replace('\u{feff}', "42")).unwrap_err();
+        assert!(error.to_string().contains("$text") && error.to_string().contains("42"), "{error}");
+    }
+    check::<Buff>("<Type>Tiny Brain</Type>\u{200b}<Value1>3</Value1>");
+    check::<SetBonus>("<Type>Example</Type>");
+    check::<SetBonusTier>("<EquippedCount>2</EquippedCount>");
+    check::<Filigree>("<Name>Example</Name>");
+    check::<ItemAugmentSlot>("<Type>Blue</Type>");
 }

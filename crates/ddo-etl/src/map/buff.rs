@@ -16,8 +16,8 @@ pub enum AmountFrom {
 impl AmountFrom {
     pub fn amount(self, buff: &Buff) -> Option<i64> {
         match self {
-            Self::ItemValue1 => buff.value,
-            Self::ItemValue2 => buff.second_value,
+            Self::ItemValue1 => buff.value(1),
+            Self::ItemValue2 => buff.value(2),
             Self::Constant(amount) => Some(amount),
         }
     }
@@ -64,7 +64,7 @@ pub enum BuffResolutionSource {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolvedBuff {
-    EnhancementBonus(i64),
+    EnhancementBonus(Option<i64>),
     NamedEffect { name: String },
     Bonuses { source: BuffResolutionSource, stats: Vec<ResolvedStat> },
     Effect { name: String, value: Option<i64>, target: Option<String> },
@@ -219,8 +219,9 @@ impl BuffResolver {
         let buff_kind = self.defined_type(buff);
         let target = buff.target.as_deref().map(str::trim).filter(|target| !target.is_empty());
         match self.family_resolution(buff_kind)? {
-            FamilyResolution::Enhancement => match buff.value {
-                Some(value) => Ok(ResolvedBuff::EnhancementBonus(value)),
+            FamilyResolution::Enhancement => match buff.value(1) {
+                Some(value) => Ok(ResolvedBuff::EnhancementBonus(Some(value))),
+                None if buff.values.iter().any(|(index, _)| index == "1") => Ok(ResolvedBuff::EnhancementBonus(None)),
                 None => bail!("{buff_kind} without Value1"),
             },
             FamilyResolution::Mapped { fixed_stat_name, stat_template, amount_from, definition_amount } => {
@@ -290,7 +291,7 @@ impl BuffResolver {
             }
             FamilyResolution::Effect => Ok(ResolvedBuff::Effect {
                 name: buff_kind.to_string(),
-                value: buff.value,
+                value: buff.value(1),
                 target: target.map(str::to_string),
             }),
         }
@@ -367,8 +368,8 @@ impl BuffResolver {
     }
 
     pub fn link_amounts(&self, buff: &Buff, amount_count: i64) -> (Option<i64>, Option<i64>) {
-        let first = buff.value.or_else(|| self.vocabulary.fixed_buff_values.get(self.defined_type(buff)).copied());
-        ((amount_count >= 1).then_some(first).flatten(), (amount_count >= 2).then_some(buff.second_value).flatten())
+        let first = buff.value(1).or_else(|| self.vocabulary.fixed_buff_values.get(self.defined_type(buff)).copied());
+        ((amount_count >= 1).then_some(first).flatten(), (amount_count >= 2).then_some(buff.value(2)).flatten())
     }
 
     pub fn family_name(&self, buff: &Buff, stat_name: Option<&str>) -> String {
@@ -445,8 +446,9 @@ impl BuffResolver {
                 kind: effect_type.into(),
                 target: target.map(str::to_string),
                 second_target: None,
-                value: None,
-                second_value: None,
+                values: vec![],
+                effects: vec![],
+                requirements: vec![],
                 bonus_type: None,
                 description: None,
             },
@@ -500,8 +502,8 @@ impl BuffResolver {
             })
             .unwrap_or_default();
         template
-            .replace("%v1", &buff.value.map(|value| value.to_string()).unwrap_or_default())
-            .replace("%v2", &buff.second_value.map(|value| value.to_string()).unwrap_or_default())
+            .replace("%v1", &buff.value(1).map(|value| value.to_string()).unwrap_or_default())
+            .replace("%v2", &buff.value(2).map(|value| value.to_string()).unwrap_or_default())
             .replace("%i1", buff.target.as_deref().or(buff.description.as_deref()).unwrap_or(""))
             .replace("%i2", buff.second_target.as_deref().unwrap_or(""))
             .replace("%b1", &bonus_type_name)
@@ -596,13 +598,14 @@ mod tests {
             kind: "WindFrenzy122".into(),
             target: None,
             second_target: None,
-            value: None,
-            second_value: None,
+            values: vec![],
+            effects: vec![],
+            requirements: vec![],
             bonus_type: None,
             description: None,
         };
         assert_eq!(resolver.link_amounts(&buff, 1), (Some(122), None));
-        buff.value = Some(117);
+        buff.values.push(("1".into(), "117".into()));
         assert_eq!(resolver.link_amounts(&buff, 1), (Some(117), None));
         assert_eq!(resolver.link_amounts(&buff, 0), (None, None));
     }
