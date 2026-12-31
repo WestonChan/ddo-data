@@ -442,7 +442,7 @@ async fn request_steps(fixture: &ServedFixture, path: &str) -> i64 {
 }
 
 #[tokio::test]
-async fn first_item_pages_stay_within_twice_the_work_before_vendor_places() {
+async fn source_queries_stay_within_twice_the_work_before_vendor_places() {
     use crate::routes::v1::items::ITEMS_SORT_FIELDS;
     let fixture = ServedFixture::from_data(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"));
     let filters = [
@@ -472,8 +472,18 @@ async fn first_item_pages_stay_within_twice_the_work_before_vendor_places() {
         };
         ["", "-"].map(|direction| (item_list_path(&[("sort", &format!("{direction}{field}"))]), baseline))
     });
+    let place_requests = [
+        ("/v1/quests/a-relic-of-a-sovereign-past", 1_601),
+        ("/v1/quests/book-burning", 2_421),
+        ("/v1/items/nightforge-aegis", 636_677),
+        ("/v1/augments/perfect-silence", 134_099),
+        ("/v1/events", 29_590),
+        ("/v1/events/anniversary-party", 104_803),
+        ("/v1/events/treasure-of-crystal-cove", 108_516),
+        ("/v1/vendors/morten-edgewright", 133_808),
+    ];
     let mut excessive = Vec::new();
-    for (path, baseline) in queries.chain(sorts) {
+    for (path, baseline) in queries.chain(sorts).chain(place_requests.map(|(path, steps)| (path.to_owned(), steps))) {
         let steps = request_steps(&fixture, &path).await;
         assert!(steps > 0, "{path}");
         if steps > 2 * baseline {

@@ -287,9 +287,9 @@ pub(super) fn quests_dropping_via_many(
             "SELECT loot.{loot_id_column} AS owner_id, q.id, q.slug, q.name, q.level, q.epic_level, q.is_raid,
                 q.difficulties, q.is_free_to_play, {pack}, {patron},
                 loot.loot_type, loot.is_rare, loot.chest
-           FROM source_places place JOIN sources loot ON loot.id=place.source_id AND loot.{loot_id_column}=place.{loot_id_column} JOIN quests q ON q.id = place.quest_id
+           FROM source_places loot JOIN quests q ON q.id = loot.quest_id
            LEFT JOIN adventure_packs ap ON ap.id = q.pack_id LEFT JOIN patrons pt ON pt.id = q.patron_id
-          WHERE place.{loot_id_column} IN ({{ids}}) ORDER BY owner_id, q.name, loot.loot_type"
+          WHERE loot.{loot_id_column} IN ({{ids}}) ORDER BY owner_id, q.name, loot.loot_type"
         ),
     )?;
     for rows in quests.values_mut() {

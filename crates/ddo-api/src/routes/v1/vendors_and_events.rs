@@ -38,9 +38,11 @@ fn vendor_select() -> String {
 }
 
 const EVENT_SELECT: &str = "SELECT e.id,e.name,e.wiki_url,
-        (SELECT COUNT(DISTINCT item_id) FROM source_places WHERE event_id=e.id) AS item_count,
-        (SELECT COUNT(DISTINCT augment_id) FROM source_places WHERE event_id=e.id) AS augment_count
-        FROM events e";
+        COALESCE(rewards.item_count,0) AS item_count, COALESCE(rewards.augment_count,0) AS augment_count
+        FROM events e LEFT JOIN (
+            SELECT event_id, COUNT(DISTINCT item_id) AS item_count, COUNT(DISTINCT augment_id) AS augment_count
+            FROM source_places WHERE event_id IS NOT NULL GROUP BY event_id
+        ) rewards ON rewards.event_id=e.id";
 
 const VENDORS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
@@ -185,9 +187,9 @@ pub(super) fn attach_loot(db: &Connection, detail: &mut Value, place: EntityKind
         EntityKind::Vendor => ("", "sources loot", "loot.vendor_id", ""),
         EntityKind::Quest | EntityKind::Event => {
             let extra = if place == EntityKind::Quest { &quest_columns } else { &event_columns };
-            let filter = if place == EntityKind::Quest { "place.quest_id" } else { "place.event_id" };
+            let filter = if place == EntityKind::Quest { "loot.quest_id" } else { "loot.event_id" };
             let order = if place == EntityKind::Quest { ",loot.loot_type,v.name" } else { ",v.name" };
-            (extra.as_str(),"source_places place JOIN sources loot ON loot.id=place.source_id LEFT JOIN vendors v ON v.id=loot.vendor_id",filter,order)
+            (extra.as_str(), "source_places loot LEFT JOIN vendors v ON v.id=loot.vendor_id", filter, order)
         }
         _ => unreachable!(),
     };

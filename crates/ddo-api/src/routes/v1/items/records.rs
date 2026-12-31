@@ -265,8 +265,8 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
         db,
         ids,
         "SELECT ei.item_id AS owner_id, e.id, e.slug, e.name, ei.is_rare, e.wiki_url
-        FROM source_places place JOIN sources ei ON ei.id=place.source_id AND ei.item_id=place.item_id
-        JOIN events e ON e.id = place.event_id WHERE place.item_id IN ({ids})
+        FROM source_places ei
+        JOIN events e ON e.id = ei.event_id WHERE ei.item_id IN ({ids})
         ORDER BY ei.item_id, e.name",
     )?;
     convert_group_flags(&mut events, &["is_rare"]);
