@@ -170,13 +170,15 @@ ingredient = "Adamantine Ore"
 quantity = 15
 ```
 
-A complete hand-in names everything the trader takes. Each name must identify one current record. Give each quantity unless the trader takes one item. Split the price into lines before reading a place after `from`. Only `from The Subterrane` is recognized, and it applies to just that line. Write the price yourself if it includes a retired item.
+A complete hand-in names everything the trader takes. Each name must identify one current record and occur only once. Give each quantity unless the trader takes one item. A place after `from` applies to just that line. Only The Marketplace and The Subterrane are accepted there. Write the price yourself if it includes a retired item.
 
-The text may name a trader after `to` or `at`. An unknown name, unexplained words or a price continued across a semicolon or line break leave the price unread. A separate source such as `; Book Burning, end chest` does not change a hand-in.
+A semicolon or line break separates sources. A recognized place such as `Book Burning, end chest` stands on its own. Unexplained text belongs to the nearest preceding hand-in, or to the first hand-in if it comes before all of them. That hand-in needs a written price. For example, in `Morten Edgewright, Turn in 1 Ethereal Ingot; Book Burning; and 4 Planar Shards`, the shards belong to Morten. See the [hand-in grammar](../crates/ddo-etl/data/README.md#dataupstreamsource-aliasestoml) for the accepted wording.
+
+A trader named after `to` or `at` must be known. Repeating the same hand-in with different spacing or capitalization still gives one offer. Two different hand-ins to the same trader leave both prices unread. One checked price on that trader's offer settles both.
 
 If the import can no longer verify a price, it keeps every price line and adds `unconfirmed_price_from` to that vendor's `[[source]]`. The field shows the text the price was written for, or `no drop text` if there was none. Compare it with the current `drop_location` or the augment's description. Check the price, correct it if needed, then **delete the line to confirm**. Never add this field by hand. It blocks deployment while present. A later import clears it if the text gives a complete price again. See [the import report](../docs/update-from-maetrim.md#4-read-the-report) for confirming a group.
 
-For existing data, build a database, run `cargo xtask move-hand-ins --db PATH`, then export it. Review the moves. Reduce the exact counts in `upstream/known-hand-ins.toml` and remove settled rows. Each row groups outstanding hand-ins by owner type, source kind and name, with an issue number. Omit the kind and use the text's head when no source reads that segment. Rebuild and run `cargo xtask check-db PATH`. A price that disagrees with complete text needs a corrected price or a documented drop-text correction.
+For existing data, build a database, run `cargo xtask move-hand-ins --db PATH`, then export it. The move keeps chest sources when the hand-in also names a chest. Otherwise it removes a source only if its recorded segment matches the hand-in or, when no segment is recorded, its own name matches the hand-in's head. An uncertain source stops the move for that item or augment. Review the moves. Reduce the exact counts in `upstream/known-hand-ins.toml` and remove settled rows. Each row groups outstanding hand-ins by owner type, source kind and name, with an issue number. Omit the kind and use the text's head when no source reads that segment. Rebuild and run `cargo xtask check-db PATH`. A price that disagrees with complete text needs a corrected price or a documented drop-text correction.
 
 ## Crafting systems
 

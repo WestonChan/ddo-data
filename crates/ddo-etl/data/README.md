@@ -110,7 +110,27 @@ A `[[challenge]]` entry (`text`, `pack`, `reason`) does the same for a challenge
 
 For a hand-in, first use the trader named after `to` or `at`, then a vendor named in the head, then a vendor alias. An unknown explicit name or an ambiguous match needs review. Membership in a quest or event never selects a vendor. A resolved offer replaces the quest, pack, challenge or event link unless the preceding text also names a chest. Crafting links keep their existing rules.
 
-The reader accounts for the entire price. Between the head and the hand-in it accepts punctuation, bracketed asides and chest clauses. After `for a small chance` it accepts only `to get it` or nothing. Each thing needs one current match and a quantity, with one implied for an item. A retired item needs a written price. The declared places in `map/hand_in.rs` contain only The Subterrane. For example, `1 Ethereal Ingot from The Subterrane and 3 Planar Shards` gives two price lines. Later segments must name separate sources. A number, `and`, `plus` or `+` at the start signals a continuation.
+A complete automatic price must account for the whole hand-in. The grammar below uses brackets for optional words. Case and spacing may vary.
+
+```text
+text      = segments separated by a semicolon or line break
+segment   = hand-in | place | unexplained text
+place     = PLACE [", " CHEST] [" (rare)"]
+hand-in   = head [" (centre)"] [", " CHEST [","] " or"] [","] act
+head      = PLACE | VENDOR | VENDOR " in " PLACE
+act       = "turn in" price [(" to " | " at ") ["the "] VENDOR]
+            [" for a small chance" [" to get it"]] [" ."]
+          | ("trade with" | "sold by") VENDOR [" ."]
+          | another hand-in phrase followed by any text
+price     = things separated by a comma, "and" or the next quantity
+thing     = [quantity] NAME [" from " KNOWN_PLACE]
+CHEST     = "any chest" | "any end chest" | "end chest" | "optional chest"
+KNOWN_PLACE = "The Marketplace" | "The Subterrane"
+```
+
+`PLACE` is a whole quest name (including its epic name), pack, quest chain, saga, event, crafting system, the `text` of a source alias, or a `KNOWN_PLACE`. `VENDOR` is a whole vendor name. Only `turn in` gives an automatic price. Other hand-in phrases in `map/hand_in.rs` can identify an offer that needs a written price.
+
+Each `NAME` must resolve to one current item, ingredient or currency and occur only once in the price. Try the full name first, then the name without a final `s`. A missing quantity means one only for an item. A retired item needs a written price. A place after `from` applies to just one thing. For example, `1 Ethereal Ingot from The Subterrane and 3 Planar Shards` gives two price lines.
 
 A `[[vendor]]` entry (`text`, an optional `contains`, `vendor`, `reason`) links the item or augment as a `vendor` source of a wiki vendor (a vendor file in the data files) when the segment's head is its `text` and, if `contains` is given, the segment holds that text too, ignoring case. `contains` tells apart two vendors at one place: `Blue Water Inn, Turn in 40 Vistani Talismans` is Raam Lukresh's and `Blue Water Inn, Turn in 60 Vistani Totems` Osah Lukresh's, and `Necropolis, Turn in Dark Scarab Powder` is Squire Rale's while other Necropolis heads are not. Two entries may share a `text` only with different `contains`. A segment that names a wiki vendor itself (`Necropolis, Turn in Eerie Scarab Powder to Squire Rale`) needs no alias. The build report counts `drop_text_vendor_source_count`, a test checks that every `vendor` names a wiki vendor, and `unresolved_source_aliases` lists the texts of the ones the build lacks.
 
