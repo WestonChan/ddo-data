@@ -69,7 +69,7 @@ pub(super) fn compare(
             let outcome = comparison.on_owner(position, row, buff, &mut grant);
             if let Some(OwnerOutcome::Written(key)) = pairs.get(position) {
                 if comparison.witness.owners.get(key).is_some_and(|owner| !owner.corrections.is_empty()) {
-                    let identity = AmountIdentity::from_amount(root, row, pairs, outcome)?;
+                    let identity = AmountIdentity::from_amount(root, row, pairs, outcome)?.for_answer();
                     by_owner.entry(key).or_default().push(Visit {
                         index,
                         identity,
@@ -247,12 +247,8 @@ impl Visit {
                 if entry.matches(&visit.identity, false)? {
                     let supplied = entry.fields()?;
                     let other = visit.identity.fields()?;
-                    let fields = other
-                        .iter()
-                        .filter(|(key, value)| !supplied.contains_key(*key) && present(value))
-                        .map(|(key, _)| key.clone())
-                        .collect::<BTreeSet<_>>();
-                    anyhow::ensure!(!fields.is_empty(), "no field distinguishes the two amounts");
+                    let fields =
+                        other.keys().filter(|key| !supplied.contains_key(*key)).cloned().collect::<BTreeSet<_>>();
                     alternatives.push(fields);
                 }
             }
@@ -303,15 +299,28 @@ impl GrantCheck {
     }
 }
 
-fn present(value: &serde_json::Value) -> bool {
-    match value {
-        serde_json::Value::String(text) => !text.is_empty(),
-        serde_json::Value::Array(values) => !values.is_empty(),
-        _ => true,
-    }
-}
-
 impl AmountIdentity {
+    fn for_answer(mut self) -> Self {
+        for field in [
+            &mut self.amount_type,
+            &mut self.bonus,
+            &mut self.damage,
+            &mut self.value,
+            &mut self.cap,
+            &mut self.stack_source,
+            &mut self.display_name,
+            &mut self.buff,
+            &mut self.item,
+            &mut self.item2,
+            &mut self.bonus_type,
+            &mut self.description,
+            &mut self.display_text,
+        ] {
+            field.take_if(|text| text.is_empty());
+        }
+        self
+    }
+
     fn matches(&self, row: &Self, definition: bool) -> Result<bool> {
         if self.amount != row.amount
             || self.effect != row.effect
@@ -321,9 +330,11 @@ impl AmountIdentity {
             return Ok(false);
         }
         let actual = row.fields()?;
-        Ok(self.without.iter().flatten().all(|field| !actual.get(field).is_some_and(present))
+        Ok(self.without.iter().flatten().all(|field| !actual.contains_key(field))
             && self.fields()?.iter().all(|(field, value)| {
-                matches!(field.as_str(), "count" | "stats" | "without") || actual.get(field) == Some(value)
+                matches!(field.as_str(), "count" | "stats" | "without")
+                    || actual.get(field) == Some(value)
+                    || (value.as_str() == Some("") && !actual.contains_key(field))
             }))
     }
 }

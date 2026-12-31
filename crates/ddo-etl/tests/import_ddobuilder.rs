@@ -6841,6 +6841,49 @@ amount = "9"
 }
 
 #[test]
+fn empty_and_missing_bonus_types_count_as_copies_for_answers_only() {
+    let mut world = guard_world("", false);
+    replace_in_new_file(
+        &world,
+        "Items/Guards.item",
+        "<Buff><Type>Alpha</Type></Buff>",
+        "<Buff><Type>Alpha</Type><Value2>7</Value2></Buff>
+         <Buff><Type>Alpha</Type><BonusType/><Value2>7</Value2></Buff>",
+    );
+    let report = import_ddobuilder(&world.options).unwrap();
+    let unknown = report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+    assert_eq!(unknown.len(), 2, "{report}");
+    assert_eq!(
+        world.database().query_row("SELECT upstream_sha FROM dataset_version", [], |r| r.get::<_, String>(0)).unwrap(),
+        NEW_SHA
+    );
+    let mut blocks = std::collections::BTreeSet::new();
+    for entry in &unknown {
+        let (_, block) = entry.detail.split_once("\n[[ddobuilder_correction.answered_amount]]\n").unwrap();
+        assert!(block.contains("count = 2"), "{report}");
+        blocks.insert(block);
+    }
+    assert_eq!(blocks.len(), 1, "{report}");
+    world.options.previous_dir = world.options.source_dir.clone();
+    world.options.previous_sha = world.options.sha.clone();
+    let known = world.options.known_amounts.clone();
+    let original = std::fs::read_to_string(&known).unwrap();
+    let empty = r#"{ amount = "7", bonus_type = "", buff = "Alpha", effect = "Value2", owner = "item pair" }"#;
+    world.options.known_amounts = world.scratch.path().join("guards.toml");
+    std::fs::write(&world.options.known_amounts, original.replace("\n]", &format!("\n    {empty},\n]"))).unwrap();
+    let partial = guard_report(&world, 2);
+    let named = partial.lines().filter(|line| line.contains("UNMAPPED AMOUNT")).collect::<Vec<_>>();
+    assert_eq!(named.len(), 1, "{partial}");
+    assert!(!named[0].contains("bonus_type") && !partial.contains("KNOWN AMOUNT SETTLED"), "{partial}");
+    world.options.known_amounts = known;
+    let path = input_file(&world.options.data_dir, "effects/alpha.toml");
+    let block = blocks.first().unwrap();
+    fixture::append_to_file(path, format!("\n[[ddobuilder_correction.answered_amount]]\n{block}"));
+    let next = guard_report(&world, 0);
+    assert!(!next.contains("UNMAPPED AMOUNT") && !next.contains("ANSWERED AMOUNT NOT FOUND"), "{next}");
+}
+
+#[test]
 fn printed_absences_distinguish_unranked_and_untyped_amounts_through_merge() {
     for (field, value) in [("rank", "<Rank>2</Rank>"), ("bonus", "<Bonus>Insight</Bonus>")] {
         let mut world = ranked_guard_world(false);
