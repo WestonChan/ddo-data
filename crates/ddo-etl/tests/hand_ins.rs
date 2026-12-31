@@ -253,7 +253,7 @@ fn xml_reads_complete_prices_and_only_the_named_vendor() {
         assert!(sources(name).is_empty(), "{name}");
     }
     for name in ["Continuation", "Line break"] {
-        assert_eq!(sources(name), [unpriced.clone()]);
+        assert_eq!(sources(name), std::slice::from_ref(&unpriced));
     }
     assert_eq!(sources("Separate"), [quest.clone(), joe("Planar Shard", 2)]);
     assert_eq!(sources("Chest too"), [quest, unpriced]);
@@ -262,7 +262,7 @@ fn xml_reads_complete_prices_and_only_the_named_vendor() {
 #[test]
 fn authored_prices_agree_with_every_readable_line() {
     let db = fixture::authored_database::read_only_authored_database();
-    let mut counts = [0; 5];
+    let mut counts = [0; 6];
     for offer in ddo_etl::build::hand_ins::offer_prices(&db).unwrap() {
         if offer.stored.is_empty() {
             continue;
@@ -270,7 +270,11 @@ fn authored_prices_agree_with_every_readable_line() {
         let group = match offer.read {
             Ok(lines) => {
                 assert_eq!(lines, offer.stored, "{}", offer.text);
-                0
+                if matches!(offer.vendor.as_str(), "Galrias the Smith" | "Timeline Fragment Exchange") {
+                    5
+                } else {
+                    0
+                }
             }
             Err(_) if offer.text.contains("Tattered Tapestries") => 1,
             Err(reason) if reason.starts_with("no quantity") => 2,
@@ -280,7 +284,7 @@ fn authored_prices_agree_with_every_readable_line() {
         };
         counts[group] += 1;
     }
-    assert_eq!(counts, [427, 6, 11, 1, 100]);
+    assert_eq!(counts, [427, 6, 11, 1, 100, 121]);
 }
 
 #[test]
@@ -289,7 +293,7 @@ fn import_lists_every_unread_hand_in_and_repeats_cleanly() {
     for (file, text) in
         [("macabre-great-crossbow", "Turn in 60"), ("nightmothers-great-crossbow", "Turn in various ingredients")]
     {
-        let path = input_file(&options.data_dir, &format!("packs/unsourced/gear/{file}.toml"));
+        let path = input_file(&options.data_dir, format!("packs/unsourced/gear/{file}.toml"));
         let contents = std::fs::read_to_string(&path).unwrap();
         let line = contents.lines().find(|s| s.starts_with("drop_location =")).unwrap();
         std::fs::write(path, contents.replace(line, &format!("drop_location = \"Unknown, {text}\""))).unwrap();
@@ -319,14 +323,7 @@ fn a_changed_price_follows_the_text_unless_a_person_changed_it() {
             "packs/free-to-play/vendors/morten-edgewright/gear/ethereal-great-crossbow.toml",
         );
         let contents = std::fs::read_to_string(&file).unwrap();
-        std::fs::write(
-            &file,
-            contents.replace(
-                "[[weapon]]",
-                &format!("[[source.price]]\ningredient = \"Ethereal Ingot\"\nquantity = {ours}\n\n[[weapon]]"),
-            ),
-        )
-        .unwrap();
+        std::fs::write(&file, contents.replace("quantity = 1", &format!("quantity = {ours}"))).unwrap();
         let xml = input_file(&options.source_dir, "Items/Ethereal Great Crossbow.item");
         let text = std::fs::read_to_string(&xml).unwrap();
         std::fs::write(xml, text.replace("1 Ethereal Ingot", &format!("{new} Ethereal Ingot"))).unwrap();
@@ -360,4 +357,16 @@ fn a_move_replaces_only_the_hand_in_and_keeps_a_separate_quest_drop() {
         .unwrap();
     assert_eq!(offer.stored, offer.read.unwrap());
     assert_eq!(offer.stored[0].quantity, 3);
+}
+
+#[test]
+fn nightforge_and_timeline_are_priced_offers_with_their_original_places() {
+    let db = fixture::authored_database::read_only_authored_database();
+    let count = |sql: &str| db.query_row(sql, [], |row| row.get::<_, i64>(0)).unwrap();
+    assert_eq!(count("SELECT COUNT(*) FROM vendor_offers o JOIN vendors v ON v.id=o.vendor_id JOIN quests q ON q.id=v.quest_id JOIN items i ON o.owner_kind='item' AND i.id=o.owner_id JOIN vendor_offer_costs c ON c.offer_id=o.id JOIN crafting_ingredients g ON g.id=c.ingredient_id WHERE q.name='A Relic of a Sovereign Past' AND v.name='Galrias the Smith' AND i.name LIKE 'Nightforge%' AND g.name='Adamantine Ore' AND c.quantity BETWEEN 8 AND 15 AND NOT EXISTS(SELECT 1 FROM quest_drops d WHERE d.owner_kind='item' AND d.owner_id=i.id)"),13);
+    assert_eq!(count("SELECT COUNT(*) FROM vendor_offers o JOIN vendors v ON v.id=o.vendor_id JOIN events e ON e.id=v.event_id JOIN vendor_offer_costs c ON c.offer_id=o.id JOIN vendor_currencies g ON g.id=c.currency_id WHERE o.owner_kind='item' AND e.name='Anniversary Party' AND v.name='Timeline Fragment Exchange' AND g.name='Timeline Fragment' AND c.quantity=50"),108);
+    assert_eq!(count("SELECT COUNT(DISTINCT p.item_id) FROM source_places p JOIN events e ON e.id=p.event_id WHERE e.name='Anniversary Party'"),223);
+    assert_eq!(count("SELECT COUNT(*) FROM events WHERE name='Timeline Fragment Exchange'"), 0);
+    assert_eq!(count("SELECT COUNT(*) FROM quest_drops d JOIN items i ON d.owner_kind='item' AND d.owner_id=i.id JOIN quests q ON q.id=d.quest_id WHERE i.name='Tesyus' AND q.name='A Relic of a Sovereign Past' AND d.loot_type='chest'"),1);
+    assert_eq!(ddo_etl::build::hand_ins::outstanding(&db).unwrap().len(), 545);
 }

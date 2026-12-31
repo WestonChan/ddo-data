@@ -8785,6 +8785,10 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
     assert_eq!(status, StatusCode::NOT_FOUND);
 
     let (_, _, crossbow) = get(&format!("/v1/items/{}", id_of_item_named("Ethereal Great Crossbow").await)).await;
+    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
+    let ingot_id: i64 =
+        db.query_row("SELECT id FROM vendor_currencies WHERE slug='ethereal-ingot'", [], |row| row.get(0)).unwrap();
+    let ingot = serde_json::json!([{"kind":"vendor_currency","name":"Ethereal Ingot","id":ingot_id,"slug":"ethereal-ingot","quantity":1}]);
     assert_eq!(
         crossbow["vendors"],
         serde_json::json!([{
@@ -8794,7 +8798,7 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
             "location": "House Jorasco",
             "quest": null,
             "event": null,
-            "price": [],
+            "price": ingot,
             "is_rare": false,
             "wiki_url": "https://ddowiki.com/page/Morten_Edgewright"
         }])
@@ -8806,7 +8810,6 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
     let (_, _, alabaster) = get(&format!("/v1/items/{}", id_of_item_named("Alabaster of the Twelve").await)).await;
     let vendor_source = alabaster["sources"].as_array().unwrap().iter().find(|source| source["kind"] == "vendor");
     let vendor_source = vendor_source.unwrap();
-    let db = rusqlite::Connection::open(fixture_db_path()).unwrap();
     let currency_id: i64 =
         db.query_row("SELECT id FROM vendor_currencies WHERE slug='planar-shard'", [], |row| row.get(0)).unwrap();
     let list_id: i64 =
@@ -8830,7 +8833,7 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
     );
     assert_eq!(vendor_source["price"], items[0]["price"]);
     assert_eq!(vendor_source["price"], alabaster["vendors"][0]["price"]);
-    assert_eq!(items[1]["price"], serde_json::json!([]));
+    assert_eq!(items[1]["price"], ingot);
     for item in [&alabaster, &crossbow] {
         let offer = items.iter().find(|offer| offer["id"] == item["id"]).unwrap();
         let source = item["sources"]

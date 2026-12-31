@@ -27,6 +27,10 @@ slot = "red"
 kind = "vendor"
 name = "Morten Edgewright"
 
+[[source.price]]
+ingredient = "Ethereal Ingot"
+quantity = 1
+
 [[weapon]]
 attack_modifier = "Dexterity"
 base_dice_count = 2

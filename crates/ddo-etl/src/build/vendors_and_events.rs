@@ -82,7 +82,7 @@ pub(super) fn write_wiki_vendor_and_event_items(
                     params![vendor_id, item_id],
                     |row| row.get(0),
                 )?;
-                prices.insert(offer_id, vendor_item.price.as_slice());
+                prices.insert(offer_id, vendor_item);
             }
             report.vendor_item_count += 1;
         }

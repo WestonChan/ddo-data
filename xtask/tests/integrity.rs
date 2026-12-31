@@ -729,7 +729,7 @@ fn authored_cost_lines_replace_equipment_placeholders() {
         ("crafting_recipes", 3751),
         ("crafting_ingredients", 417),
         ("crafting_recipe_ingredients", 7223),
-        ("vendor_offer_costs", 647),
+        ("vendor_offer_costs", 768),
         ("item_lists", 4),
         ("item_list_members", 104),
         ("item_rules", 6),
@@ -2472,7 +2472,11 @@ fn items_with_a_source_but_no_pack_counts_items_by_kind_and_excludes_unrelated_i
          INSERT INTO vendor_offers (vendor_id, owner_kind, owner_id)
          SELECT v.id, 'item', i.id FROM vendors v JOIN items i ON i.name = 'Thunder-Forged Orb';
          INSERT INTO vendor_offers (vendor_id, owner_kind, owner_id)
-         SELECT v.id, 'item', i.id FROM vendors v JOIN items i ON i.name = 'Ratkiller (legacy) (level 4)';",
+         SELECT v.id, 'item', i.id FROM vendors v JOIN items i ON i.name = 'Ratkiller (legacy) (level 4)';
+         INSERT INTO vendor_offer_costs (offer_id, currency_id, quantity, sort_order)
+         SELECT o.id, c.id, 1, 0 FROM vendor_offers o JOIN items i ON o.owner_kind='item' AND i.id=o.owner_id
+         JOIN vendor_currencies c ON c.name='Planar Shard'
+         WHERE i.name IN ('Thunder-Forged Orb','Ratkiller (legacy) (level 4)');",
     );
     let db = Connection::open(&db_path).unwrap();
     let report = integrity_report(&db, &fixture_options()).unwrap();

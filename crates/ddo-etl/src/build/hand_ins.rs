@@ -4,7 +4,7 @@ use crate::map::hand_in::{names_hand_in, HandIn};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use crate::vendor_prices::{insert_prices, prices_by_offer, VendorPrice};
-use anyhow::Result;
+use anyhow::{Context, Result};
 use rusqlite::Connection;
 use std::collections::BTreeMap;
 
@@ -113,13 +113,15 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
     Ok(offers)
 }
 
-pub(super) fn write_prices(db: &Connection, mut authored: BTreeMap<i64, &[VendorPrice]>) -> Result<()> {
+pub(super) fn write_prices(db: &Connection, authored: BTreeMap<i64, &crate::wiki::VendorItem>) -> Result<()> {
     let mut problems = Vec::new();
     for offer in offer_prices(db)? {
-        let price = offer.read.as_deref().ok().or_else(|| authored.remove(&offer.id));
-        if let Some(lines) = price {
-            crate::problems::record_problem(&mut problems, insert_prices(db, offer.id, lines));
-        }
+        let result = match (offer.read, authored.get(&offer.id)) {
+            (Ok(lines), _) => insert_prices(db, offer.id, &lines),
+            (Err(_), Some(item)) => insert_prices(db, offer.id, &item.price).context(item.file_name.clone()),
+            (Err(_), None) => continue,
+        };
+        crate::problems::record_problem(&mut problems, result);
     }
     crate::problems::reject_problems(super::wiki::UNFIT_WIKI_FACTS, &problems)
 }
