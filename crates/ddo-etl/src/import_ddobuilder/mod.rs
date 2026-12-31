@@ -125,10 +125,10 @@ pub enum OwnerOutcome {
 
 type Records = BTreeMap<CorrectionKey, (CorrectionValue, CorrectionValue)>;
 
-fn recorded_changes(db: &Connection, mut visit: impl FnMut(&Correction)) -> Result<Records> {
+fn recorded_changes(db: &Connection, mut visit: impl FnMut(i64, &Correction)) -> Result<Records> {
     let mut records = BTreeMap::new();
-    Corrections::read_recorded(db, |_, c| {
-        visit(&c);
+    Corrections::read_recorded(db, |id, c| {
+        visit(id, &c);
         records.insert(CorrectionKey::from_correction(&c), (c.from.ordered(), c.to.ordered()));
         Ok(())
     })?;
@@ -145,7 +145,7 @@ pub struct OwnerPairs {
 impl OwnerPairs {
     pub fn from_build(db: &Connection, ids: BTreeMap<XmlOwner, i64>, removals: Removals) -> Result<Self> {
         let keys = OwnerKey::by_row(db)?;
-        let mut pairs = Self { records: recorded_changes(db, |_| {})?, ..Self::default() };
+        let mut pairs = Self { records: recorded_changes(db, |_, _| {})?, ..Self::default() };
         for (position, id) in ids {
             let address = (position.kind().as_str(), id);
             if let Some(correction) = removals.owners.get(&address) {

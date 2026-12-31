@@ -1,4 +1,5 @@
-use super::{listed, settle, AmountField, AmountOwner, ListedAmount, Outcome};
+use super::settlement::{compare, Answers};
+use super::{listed, AmountField, AmountOwner, ListedAmount, Outcome};
 use crate::amount::{AmountIdentity, Dice, Flag, Group, Requirement};
 use crate::build::XmlOwner;
 use crate::import_ddobuilder::{audit, ImportReportEntry, OwnerKey, OwnerOutcome, OwnerPairs};
@@ -217,6 +218,7 @@ pub struct Finding {
 }
 
 pub struct Findings {
+    answers: Answers,
     pub amounts: Vec<Finding>,
     stale: BTreeMap<AmountIdentity, (String, usize)>,
 }
@@ -224,7 +226,7 @@ pub struct Findings {
 impl KnownAmounts {
     pub fn findings(&self, root: &Path, pairs: &OwnerPairs, db: &Connection) -> Result<Findings> {
         let rows = listed(root)?;
-        let outcomes = settle(root, &rows, pairs, db)?;
+        let (outcomes, answers) = compare(root, &rows, pairs, db)?;
         let mut stale = self.rows.clone();
         let mut amounts = Vec::with_capacity(rows.len());
         for (row, outcome) in rows.into_iter().zip(outcomes) {
@@ -241,7 +243,27 @@ impl KnownAmounts {
             }
             amounts.push(Finding { row, outcome, issue });
         }
-        Ok(Findings { amounts, stale })
+        Ok(Findings { amounts, stale, answers })
+    }
+}
+
+impl Answers {
+    fn block(&self, paths: &DataFilePaths, index: usize, entry: &AmountIdentity) -> Result<String> {
+        let (id, correction) = &self.corrections[index];
+        let path = paths.path(crate::tree::AppliedCorrection::TABLE, *id)?;
+        let note = BTreeMap::from([("answered_amount", [entry])]);
+        let file = BTreeMap::from([("ddobuilder_correction", [note])]);
+        let text = if correction.kind.table_name() == "feats" {
+            crate::tree::typed_file_text(&BTreeMap::from([("row", [file])]))?
+        } else {
+            crate::tree::typed_file_text(&file)?
+        };
+        let block = text
+            .lines()
+            .position(|line| line.ends_with(".answered_amount]]"))
+            .context("missing answered amount header")?;
+        let block = text.lines().skip(block).collect::<Vec<_>>().join("\n");
+        Ok(format!("\n  {}: {}\n{block}", path.display(), correction.label()))
     }
 }
 
@@ -259,7 +281,17 @@ pub(crate) fn entries(
     let mut warnings = BTreeMap::new();
     let mut unknown = BTreeMap::new();
     let mut listed = BTreeMap::new();
-    for Finding { row, outcome, issue } in findings.amounts {
+    let answers = findings.answers;
+    for ((i, j), reason) in &answers.stale {
+        let (id, correction) = &answers.corrections[*i];
+        let entry = &correction.answered_amounts[*j];
+        entries.push(ImportReportEntry {
+            path: paths.path(crate::tree::AppliedCorrection::TABLE, *id)?,
+            category: "ANSWERED AMOUNT NOT FOUND",
+            detail: format!("{} {} — {reason}", correction.label(), entry.line()?),
+        });
+    }
+    for (index, Finding { row, outcome, issue }) in findings.amounts.into_iter().enumerate() {
         match outcome {
             Outcome::Shown | Outcome::Corrected => {}
             Outcome::Listed(effect) => *listed.entry(effect).or_insert(0usize) += 1,
@@ -268,7 +300,13 @@ pub(crate) fn entries(
                     *warnings.entry((task, cause)).or_insert(0usize) += 1;
                 } else {
                     let entry = AmountIdentity::from_amount(root, &row, pairs, outcome)?;
-                    *unknown.entry((entry, cause)).or_insert(0usize) += 1;
+                    let (count, blocks) = unknown
+                        .entry((entry, cause))
+                        .or_insert_with(|| (0usize, BTreeSet::<&(usize, AmountIdentity)>::new()));
+                    *count += 1;
+                    if let Some(suggestions) = answers.suggestions.get(&index) {
+                        blocks.extend(suggestions);
+                    }
                 }
             }
         }
@@ -279,13 +317,17 @@ pub(crate) fn entries(
             files.insert(key.label(), paths.path(key.table(), id)?);
         }
     }
-    for ((mut row, cause), unknown_count) in unknown {
+    for ((mut row, cause), (unknown_count, blocks)) in unknown {
         let count = unknown_count + known.rows.get(&row).map_or(0, |(_, count)| *count);
         row.count = (count > 1).then_some(count);
+        let mut detail = format!("{} — {}", row.line()?, cause.reason());
+        for (i, entry) in blocks {
+            detail.push_str(&answers.block(paths, *i, entry)?);
+        }
         entries.push(ImportReportEntry {
             path: files.get(&row.owner).cloned().unwrap_or_else(|| PathBuf::from(audit::MAPPING_PATH)),
             category: "UNMAPPED AMOUNT",
-            detail: format!("{} — {}", row.line()?, cause.reason()),
+            detail,
         });
     }
     for ((task, cause), count) in warnings {

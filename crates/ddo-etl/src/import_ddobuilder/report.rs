@@ -60,6 +60,7 @@ impl ImportReportEntry {
                 | "NEEDS SLOT TYPE"
                 | "RECIPE LINK NOT PLACED"
                 | "UNMAPPED AMOUNT"
+                | "ANSWERED AMOUNT NOT FOUND"
                 | "KNOWN AMOUNT SETTLED"
         )
     }
@@ -391,6 +392,7 @@ mod tests {
         report.conflict_count = 0;
         for (category, expected) in [
             ("UNMAPPED AMOUNT", true),
+            ("ANSWERED AMOUNT NOT FOUND", true),
             ("KNOWN AMOUNT SETTLED", true),
             ("KNOWN AMOUNT", false),
             (super::super::audit::LISTED_AMOUNT, false),

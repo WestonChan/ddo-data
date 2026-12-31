@@ -249,7 +249,7 @@ pub(super) fn write_data_file(path: &Path, text: &str) -> Result<()> {
     std::fs::write(path, text).with_context(|| format!("writing {}", path.display()))
 }
 
-pub(super) fn typed_file_text<T: serde::Serialize>(file: &T) -> Result<String> {
+pub(crate) fn typed_file_text<T: serde::Serialize>(file: &T) -> Result<String> {
     escape_trailing_space_multiline_literals(&toml::to_string_pretty(file)?)
 }
 

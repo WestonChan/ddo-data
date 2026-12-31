@@ -45,11 +45,11 @@ pub(crate) use crafting::{
     reject_repeated_group_costs, ItemSocketChoices, NamedOptionReason, RecipeUpgradeWriter, SocketOptionIds,
 };
 pub use ddo_model::identity::slug;
-pub(crate) use export::CorrectionNoteIndex;
 use export::*;
 pub use export::{
     annotated_entities, data_file_bytes, export_database, export_ddobuilder_tree, replace_data_files, DataFileChanges,
 };
+pub(crate) use export::{typed_file_text, CorrectionNoteIndex};
 pub(crate) use kinds::crafting_system::CraftingSystemRecipeUpgrade;
 pub(crate) use kinds::insert_xml_vendor_currencies;
 pub(crate) use kinds::item::ItemClickie;

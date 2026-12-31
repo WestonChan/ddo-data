@@ -37,6 +37,22 @@ struct LineAmount {
 }
 
 pub fn settle(root: &Path, rows: &[ListedAmount], pairs: &OwnerPairs, db: &Connection) -> Result<Vec<Outcome>> {
+    Ok(compare(root, rows, pairs, db)?.0)
+}
+
+#[derive(Default)]
+pub(super) struct Answers {
+    pub suggestions: BTreeMap<usize, BTreeSet<(usize, AmountIdentity)>>,
+    pub corrections: Vec<(i64, Correction)>,
+    pub stale: BTreeMap<(usize, usize), &'static str>,
+}
+
+pub(super) fn compare(
+    root: &Path,
+    rows: &[ListedAmount],
+    pairs: &OwnerPairs,
+    db: &Connection,
+) -> Result<(Vec<Outcome>, Answers)> {
     let witness = Witness::load(db)?;
     let comparison = Comparison { witness, pairs, vocabulary: xml_vocabulary(root)? };
     let mut outcomes = vec![Outcome::Shown; rows.len()];
@@ -86,60 +102,112 @@ pub fn settle(root: &Path, rows: &[ListedAmount], pairs: &OwnerPairs, db: &Conne
             }
         }
     }
+    let mut answers = Answers::default();
+    let mut matches = BTreeMap::<_, AnswerMatch>::new();
     for (key, mut visits) in by_owner {
         let owner = &comparison.witness.owners[key];
-        for &index in &owner.corrections {
-            let correction = &comparison.witness.corrections[index];
+        for &i in &owner.corrections {
+            let correction = &comparison.witness.corrections[i].1;
             let address = CorrectionKey::from_correction(correction);
             let recorded = comparison.record(&address, AmountRefusal::OtherRecord).is_ok();
-            for answer in &correction.answered_amounts {
-                let mut copies = BTreeMap::<_, BTreeSet<usize>>::new();
-                let mut identity = None;
-                let mut matches = Vec::new();
-                for (i, visit) in visits.iter().enumerate() {
-                    if !answer
-                        .matches(&visit.identity, matches!(rows[visit.index].owner, AmountOwner::Definition { .. }))?
+            for (j, answer) in correction.answered_amounts.iter().enumerate() {
+                let result = apply_answer(answer, &mut visits, rows, recorded)?;
+                let previous = matches.entry((i, j)).or_default();
+                *previous = (*previous).max(result);
+            }
+        }
+        for visit in &visits {
+            let outcome = visit.verdict();
+            outcomes[visit.index] = together([outcomes[visit.index], outcome]);
+            if matches!(outcome, Outcome::Unmapped(_)) {
+                let suggestion = visit.suggestion(&visits, rows)?;
+                for &i in &owner.corrections {
+                    let correction = &comparison.witness.corrections[i].1;
+                    let mut entry = suggestion.clone();
+                    if correction.kind.table_name() != "effects"
+                        && matches!(rows[visit.index].owner, AmountOwner::Entity { .. })
                     {
-                        continue;
+                        entry.owner.clear();
                     }
-                    if identity.is_some_and(|previous| previous != &visit.identity) {
-                        matches.clear();
-                        break;
+                    if let (Some(stats), Some(target)) = (&mut entry.stats, &correction.stat) {
+                        if stats.contains(target) {
+                            stats.retain(|stat| stat == target);
+                        }
                     }
-                    identity = Some(&visit.identity);
-                    let occurrence = match &rows[visit.index].owner {
-                        AmountOwner::Entity { position: pos @ XmlOwner::Option(..), .. } => Some(pos),
-                        _ => None,
-                    };
-                    let indices = copies.entry(occurrence).or_default();
-                    indices.insert(visit.index);
-                    if indices.len() <= answer.count.unwrap_or(1) {
-                        matches.push(i);
-                    }
-                }
-                for i in matches {
-                    let visit = &mut visits[i];
-                    if visit.outcome == Outcome::Shown || !visit.grant.accepts(answer) {
-                        continue;
-                    }
-                    if !recorded {
-                        visit.mismatch = true;
-                        continue;
-                    }
-                    if let Some(stats) = &answer.stats {
-                        visit.answered.extend(stats.iter().cloned());
-                    } else {
-                        visit.answered.extend(visit.grant.stats.iter().cloned());
-                        visit.outcome = Outcome::Corrected;
-                    }
+                    answers.suggestions.entry(visit.index).or_default().insert((i, entry));
                 }
             }
         }
-        for visit in visits {
-            outcomes[visit.index] = together([outcomes[visit.index], visit.verdict()]);
+    }
+    answers.corrections = comparison.witness.corrections;
+    for (i, (_, correction)) in answers.corrections.iter().enumerate() {
+        for j in 0..correction.answered_amounts.len() {
+            let reason = match matches.get(&(i, j)).copied().unwrap_or_default() {
+                AnswerMatch::Found => continue,
+                AnswerMatch::Absent => "no matching amount",
+                AnswerMatch::Invalid(reason) => reason,
+            };
+            answers.stale.insert((i, j), reason);
         }
     }
-    Ok(outcomes)
+    Ok((outcomes, answers))
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+enum AnswerMatch {
+    #[default]
+    Absent,
+    Found,
+    Invalid(&'static str),
+}
+
+fn apply_answer(
+    answer: &AmountIdentity,
+    visits: &mut [Visit],
+    rows: &[ListedAmount],
+    recorded: bool,
+) -> Result<AnswerMatch> {
+    let mut copies = BTreeMap::<_, BTreeSet<usize>>::new();
+    let mut identity = None;
+    let mut matched = Vec::new();
+    let count = answer.count.unwrap_or(1);
+    for (i, visit) in visits.iter().enumerate() {
+        if !answer.matches(&visit.identity, matches!(rows[visit.index].owner, AmountOwner::Definition { .. }))? {
+            continue;
+        }
+        if identity.is_some_and(|previous| previous != &visit.identity) {
+            return Ok(AnswerMatch::Invalid("matches different amounts, add a field"));
+        }
+        identity = Some(&visit.identity);
+        let indices = copies.entry(visit.choice(rows)).or_default();
+        indices.insert(visit.index);
+        if indices.len() <= count {
+            matched.push(i);
+        }
+    }
+    if matched.is_empty() {
+        return Ok(AnswerMatch::Absent);
+    }
+    let mut result = if copies.values().any(|indices| indices.len() < count) {
+        AnswerMatch::Invalid("fewer copies than count")
+    } else {
+        AnswerMatch::Found
+    };
+    for i in matched {
+        let visit = &mut visits[i];
+        if !visit.grant.accepts(answer) {
+            result = AnswerMatch::Invalid("stats must name the stats this amount reaches");
+        } else if visit.outcome != Outcome::Shown {
+            if !recorded {
+                visit.mismatch = true;
+            } else if let Some(stats) = &answer.stats {
+                visit.answered.extend(stats.iter().cloned());
+            } else {
+                visit.outcome = Outcome::Corrected;
+            }
+        }
+    }
+    Ok(result)
 }
 
 struct Visit {
@@ -152,6 +220,38 @@ struct Visit {
 }
 
 impl Visit {
+    fn choice<'a>(&self, rows: &'a [ListedAmount]) -> Option<&'a XmlOwner> {
+        match &rows[self.index].owner {
+            AmountOwner::Entity { position: pos @ XmlOwner::Option(..), .. } => Some(pos),
+            _ => None,
+        }
+    }
+
+    fn suggestion(&self, visits: &[Self], rows: &[ListedAmount]) -> Result<AmountIdentity> {
+        let mut entry = AmountIdentity {
+            owner: self.identity.owner.clone(),
+            effect: self.identity.effect.clone(),
+            amount: self.identity.amount.clone(),
+            buff: self.identity.buff.clone(),
+            ..AmountIdentity::default()
+        };
+        let mut copies = BTreeSet::new();
+        for visit in visits {
+            if visit.identity == self.identity {
+                if visit.choice(rows) == self.choice(rows) {
+                    copies.insert(visit.index);
+                }
+            } else if entry.matches(&visit.identity, false)? {
+                entry.clone_from(&self.identity);
+            }
+        }
+        entry.count = (copies.len() > 1).then_some(copies.len());
+        if self.grant.stats.len() > 1 {
+            entry.stats = Some(self.grant.missing.difference(&self.answered).cloned().collect());
+        }
+        Ok(entry)
+    }
+
     fn verdict(&self) -> Outcome {
         if !matches!(self.outcome, Outcome::Unmapped(_)) {
             return self.outcome;
@@ -221,7 +321,7 @@ struct Link {
 }
 
 struct Witness {
-    corrections: Vec<Correction>,
+    corrections: Vec<(i64, Correction)>,
     owners: BTreeMap<OwnerKey, Owner>,
     groups: Groupings,
     renames: BTreeMap<String, String>,
@@ -233,8 +333,7 @@ impl Witness {
         let groups = Groupings::from_database(db)?;
         let mut renames = BTreeMap::new();
         let mut corrections = Vec::new();
-        let records = recorded_changes(db, |c| {
-            corrections.push(c.clone());
+        let records = recorded_changes(db, |id, c| {
             if c.kind == CorrectionKind::Effect && c.field == "name" {
                 if let Some(name) = c.to.as_text() {
                     for old in c.upstream_names() {
@@ -242,6 +341,7 @@ impl Witness {
                     }
                 }
             }
+            corrections.push((id, c.clone()));
         })?;
         let ids = OwnerKey::by_row(db)?;
         let mut owners = ids.values().map(|key| (key.clone(), Owner::default())).collect::<BTreeMap<_, _>>();
@@ -284,7 +384,7 @@ impl Witness {
         let notes = crate::tree::CorrectionNoteIndex::from_database(db)?;
         let options = crate::build::SocketOptionTargets::from_database(db)?;
         let mut by_address = BTreeMap::<_, Vec<_>>::new();
-        for (index, correction) in corrections.iter().enumerate() {
+        for (index, (_, correction)) in corrections.iter().enumerate() {
             by_address.entry((correction.kind.to_string(), correction.name.clone())).or_default().push(index);
         }
         let mut names = db.prepare(
@@ -304,7 +404,7 @@ impl Witness {
             let owner = owners.get_mut(key).context("missing correction owner")?;
             for address in notes.owner_addresses(&table, &name) {
                 for &index in by_address.get(&address).into_iter().flatten() {
-                    let correction = &corrections[index];
+                    let correction = &corrections[index].1;
                     let applies = match key {
                         OwnerKey::Tier(_, count) => correction.equipped_count == Some(*count),
                         OwnerKey::Augment(_) => correction.family.is_none() || correction.family == family,
