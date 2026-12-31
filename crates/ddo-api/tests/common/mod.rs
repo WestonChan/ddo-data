@@ -37,6 +37,24 @@ pub(crate) fn fixture_db_path_with_data_edits(database_name: &str, edit: impl Fn
     path
 }
 
+pub(crate) fn add_vendor_places(root: &Path) {
+    let vendor = input_file(root, "packs/free-to-play/vendors/morten-edgewright/vendor.toml");
+    let contents = std::fs::read_to_string(&vendor).unwrap();
+    std::fs::write(vendor, contents.replace("pack = \"Free to Play\"", "quest = \"Book Burning\"")).unwrap();
+    let trader = root.join("packs/shared/vendors/cove-trader");
+    std::fs::create_dir_all(&trader).unwrap();
+    std::fs::write(trader.join("vendor.toml"),"name='Cove Trader'\nevent='Treasure of Crystal Cove'\n[[citation]]\nurl='https://ddowiki.com/page/Crystal_Cove'\nread='2026-10-02'\n").unwrap();
+    for (file, vendor) in [
+        ("packs/shared/augments/named/perfect-silence.toml", "Morten Edgewright"),
+        ("packs/shared/augments/named/perfect-silence.toml", "Cove Trader"),
+        ("packs/shared/events/treasure-of-crystal-cove/gear/bold-trinket.toml", "Cove Trader"),
+    ] {
+        let path = input_file(root, file);
+        let contents = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path,format!("{contents}\n[[source]]\nkind='vendor'\nname='{vendor}'\nis_rare=true\n[[source.price]]\ningredient='Planar Shard'\nquantity=4\n")).unwrap();
+    }
+}
+
 pub(crate) fn add_spell_clickie(root: &Path) {
     let path = input_file(root, "packs/unsourced/gear/epic-ring-of-master-artifice.toml");
     let input = std::fs::read_to_string(&path).unwrap();

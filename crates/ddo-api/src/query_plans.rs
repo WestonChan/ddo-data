@@ -407,6 +407,10 @@ async fn assert_ascending_ids_for_tied_items(fixture: &ServedFixture, router: &a
 
     let columns = item_list_columns("sources", None);
     for &(field, expression) in ITEMS_SORT_FIELDS {
+        let expression = match field {
+            "quest" => "(SELECT MIN(quest_id) FROM source_places WHERE item_id = i.id)",
+            _ => expression,
+        };
         for (prefix, direction) in [("", "ASC"), ("-", "DESC")] {
             let path = format!("/v1/items?include_legacy=true&limit=10000&sort={prefix}{field}");
             let page = crate::request_paths::json_response(router, &path).await.unwrap();

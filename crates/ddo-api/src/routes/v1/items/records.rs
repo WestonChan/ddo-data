@@ -242,32 +242,31 @@ fn attach_sources(db: &Connection, ids: &[i64], items: &mut BTreeMap<i64, Value>
     convert_group_flags(&mut crafting, &["is_rare"]);
     attach_rows(items, "crafting_systems", crafting);
 
-    let mut vendors = grouped_rows(
-        db,
-        ids,
-        "SELECT vi.item_id AS owner_id, v.id, v.slug, v.name, v.location,
-        vi.is_rare, v.wiki_url FROM sources vi JOIN vendors v ON v.id = vi.vendor_id
-        WHERE vi.kind = 'vendor' AND vi.item_id IN ({ids}) ORDER BY vi.item_id, v.name",
-    )?;
-    convert_group_flags(&mut vendors, &["is_rare"]);
-    for (item_id, offers) in &mut vendors {
-        for offer in offers {
-            offer["price"] = sources
-                .get(item_id)
-                .into_iter()
-                .flatten()
-                .find(|source| source["kind"] == "vendor" && source["id"] == offer["id"])
-                .map(|source| source["price"].clone())
-                .unwrap_or_else(|| Value::Array(Vec::new()));
-        }
-    }
+    let vendors = sources
+        .iter()
+        .map(|(&owner, rows)| {
+            let offers = rows
+                .iter()
+                .filter(|source| source["kind"] == "vendor")
+                .map(|source| {
+                    let mut vendor = crate::db::EntityReference::project(source);
+                    for field in ["is_rare", "location", "quest", "event", "price", "wiki_url"] {
+                        vendor[field] = source[field].clone();
+                    }
+                    vendor
+                })
+                .collect();
+            (owner, offers)
+        })
+        .collect();
     attach_rows(items, "vendors", vendors);
 
     let mut events = grouped_rows(
         db,
         ids,
         "SELECT ei.item_id AS owner_id, e.id, e.slug, e.name, ei.is_rare, e.wiki_url
-        FROM sources ei JOIN events e ON e.id = ei.event_id WHERE ei.kind = 'event' AND ei.item_id IN ({ids})
+        FROM source_places place JOIN sources ei ON ei.id=place.source_id AND ei.item_id=place.item_id
+        JOIN events e ON e.id = place.event_id WHERE place.item_id IN ({ids})
         ORDER BY ei.item_id, e.name",
     )?;
     convert_group_flags(&mut events, &["is_rare"]);

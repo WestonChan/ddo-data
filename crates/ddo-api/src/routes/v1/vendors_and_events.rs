@@ -26,16 +26,21 @@ pub(super) fn router() -> OpenApiRouter<AppState> {
 
 fn vendor_select() -> String {
     let pack = reference_columns(EntityKind::AdventurePack, "p", "pack");
+    let quest = reference_columns(EntityKind::Quest, "q", "quest");
+    let event = reference_columns(EntityKind::Event, "e", "event");
     format!(
-        "SELECT v.id, v.name, v.location, {pack}, v.wiki_url,
-        (SELECT COUNT(*) FROM sources vi WHERE vi.kind = 'vendor' AND vi.vendor_id = v.id) AS item_count
-   FROM vendors v LEFT JOIN adventure_packs p ON p.id = v.pack_id"
+        "SELECT v.id,v.name,v.location,{pack},{quest},{event},v.wiki_url,
+        (SELECT COUNT(*) FROM vendor_offers WHERE vendor_id=v.id AND owner_kind='item') AS item_count,
+        (SELECT COUNT(*) FROM vendor_offers WHERE vendor_id=v.id AND owner_kind='augment') AS augment_count
+        FROM vendors v LEFT JOIN quests q ON q.id=v.quest_id LEFT JOIN events e ON e.id=v.event_id
+        LEFT JOIN adventure_packs p ON p.id=COALESCE(v.pack_id,q.pack_id)"
     )
 }
 
-const EVENT_SELECT: &str = "SELECT e.id, e.name, e.wiki_url,
-        (SELECT COUNT(*) FROM sources ei WHERE ei.kind = 'event' AND ei.event_id = e.id) AS item_count
-   FROM events e";
+const EVENT_SELECT: &str = "SELECT e.id,e.name,e.wiki_url,
+        (SELECT COUNT(DISTINCT item_id) FROM source_places WHERE event_id=e.id) AS item_count,
+        (SELECT COUNT(DISTINCT augment_id) FROM source_places WHERE event_id=e.id) AS augment_count
+        FROM events e";
 
 const VENDORS_SORT_FIELDS: &[(&str, &str)] = &[
     ("name", "listed.name"),
@@ -43,7 +48,10 @@ const VENDORS_SORT_FIELDS: &[(&str, &str)] = &[
     ("id", "listed.id"),
     ("pack", "listed.\"pack.name\""),
     ("location", "listed.location"),
+    ("quest", r#"listed."quest.name""#),
+    ("event", r#"listed."event.name""#),
     ("item_count", "listed.item_count"),
+    ("augment_count", "listed.augment_count"),
     ("wiki_url", "wiki_url"),
 ];
 
@@ -54,7 +62,7 @@ declare_list_parameters!(VendorsParameters, VENDORS_SORT_FIELDS, "");
     path = "/v1/vendors",
     tag = "sources",
     summary = "List vendors",
-    description = "Lists vendors and the number of items each offers.",
+    description = "Lists vendors and the numbers of items and augments each offers.",
     params(
         VendorsParameters,
     ),
@@ -84,7 +92,7 @@ async fn vendors(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) ->
     path = "/v1/vendors/{slug}",
     tag = "sources",
     summary = "Get a vendor",
-    description = "Returns a vendor and its offered items with structured prices and the item lists and rules those prices use.",
+    description = "Returns a vendor and its offered items and augments with structured prices and the item lists and rules those prices use.",
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")),
     responses(
         (status = 200, description = "The vendor with the items it offers", body = crate::routes::v1::response_schemas::VendorsDetailResponse),
@@ -98,19 +106,7 @@ async fn vendor_detail(State(state): State<AppState>, EntityPath(id): EntityPath
 pub(crate) fn vendor_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
     crate::db::records_by_id(ids, |id| {
         let mut vendor = json_row(db, &format!("{} WHERE v.id = ?1", vendor_select()), [id])?;
-        let mut items = offered_items(
-            db,
-            "SELECT i.id, i.name, vi.is_rare, i.minimum_level, es.name AS slot
-                   FROM sources vi JOIN items i ON i.id = vi.item_id LEFT JOIN equipment_slots es ON es.id = i.slot_id
-                  WHERE vi.kind = 'vendor' AND vi.vendor_id = ?1 ORDER BY i.name, i.id",
-            id,
-        )?;
-        let item_ids: Vec<i64> = items.iter().filter_map(|item| item["id"].as_i64()).collect();
-        let mut prices = vendor_prices(db, "item", &item_ids)?;
-        for item in &mut items {
-            item["price"] = Value::Array(prices.remove(&(item["id"].as_i64().unwrap(), id)).unwrap_or_default());
-        }
-        vendor["items"] = Value::Array(items);
+        attach_loot(db, &mut vendor, EntityKind::Vendor, id)?;
         attach_cost_definitions(db, &mut vendor, CostDefinitionOwner::Vendor(id))?;
         Ok(vendor)
     })
@@ -121,6 +117,7 @@ const EVENTS_SORT_FIELDS: &[(&str, &str)] = &[
     ("slug", "listed.name"),
     ("id", "listed.id"),
     ("item_count", "listed.item_count"),
+    ("augment_count", "listed.augment_count"),
     ("wiki_url", "wiki_url"),
 ];
 
@@ -131,7 +128,7 @@ declare_list_parameters!(EventsParameters, EVENTS_SORT_FIELDS, "");
     path = "/v1/events",
     tag = "sources",
     summary = "List events",
-    description = "Lists events and the number of items each rewards.",
+    description = "Lists events and the numbers of items and augments each rewards.",
     params(
         EventsParameters,
     ),
@@ -161,7 +158,7 @@ async fn events(State(state): State<AppState>, ApiQuery(query, _): ApiQuery) -> 
     path = "/v1/events/{slug}",
     tag = "sources",
     summary = "Get an event",
-    description = "Returns an event with its page and rewarded items.",
+    description = "Returns an event with its rewards and vendor offers.",
     params(("slug" = String, Path, description = "Current entity slug or numeric id from the corresponding list.")),
     responses(
         (status = 200, description = "The event with the items it rewards", body = crate::routes::v1::response_schemas::EventsDetailResponse),
@@ -175,21 +172,60 @@ async fn event_detail(State(state): State<AppState>, EntityPath(id): EntityPath)
 pub(crate) fn event_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<crate::db::Records, ApiError> {
     crate::db::records_by_id(ids, |id| {
         let mut event = json_row(db, &format!("{EVENT_SELECT} WHERE e.id = ?1"), [id])?;
-        event["items"] = Value::Array(offered_items(
-            db,
-            "SELECT i.id, i.name, ei.is_rare, i.minimum_level, es.name AS slot
-                   FROM sources ei JOIN items i ON i.id = ei.item_id LEFT JOIN equipment_slots es ON es.id = i.slot_id
-                  WHERE ei.kind = 'event' AND ei.event_id = ?1 ORDER BY i.name, i.id",
-            id,
-        )?);
+        attach_loot(db, &mut event, EntityKind::Event, id)?;
         Ok(event)
     })
 }
 
-fn offered_items(db: &Connection, sql: &str, source_id: i64) -> Result<Vec<Value>, ApiError> {
-    let mut items = json_rows(db, sql, [source_id])?;
-    for item in &mut items {
-        convert_to_booleans(item, &["is_rare"]);
+pub(super) fn attach_loot(db: &Connection, detail: &mut Value, place: EntityKind, id: i64) -> Result<(), ApiError> {
+    let vendor = reference_columns(EntityKind::Vendor, "v", "vendor");
+    let quest_columns = format!(",loot.chest,loot.loot_type,{vendor}");
+    let event_columns = format!(",{vendor}");
+    let (extra, from, filter, order) = match place {
+        EntityKind::Vendor => ("", "sources loot", "loot.vendor_id", ""),
+        EntityKind::Quest | EntityKind::Event => {
+            let extra = if place == EntityKind::Quest { &quest_columns } else { &event_columns };
+            let filter = if place == EntityKind::Quest { "place.quest_id" } else { "place.event_id" };
+            let order = if place == EntityKind::Quest { ",loot.loot_type,v.name" } else { ",v.name" };
+            (extra.as_str(),"source_places place JOIN sources loot ON loot.id=place.source_id LEFT JOIN vendors v ON v.id=loot.vendor_id",filter,order)
+        }
+        _ => unreachable!(),
+    };
+    for (kind, list, columns, slot) in [
+        (
+            "item",
+            "items",
+            "product.minimum_level,es.name AS slot",
+            "LEFT JOIN equipment_slots es ON es.id=product.slot_id",
+        ),
+        ("augment", "augments", "product.family,product.min_level", ""),
+    ] {
+        let mut rows = json_rows(
+            db,
+            &format!(
+                "SELECT product.id, product.name, loot.is_rare, {columns}{extra}
+            FROM {from} JOIN {list} product ON product.id=loot.{kind}_id {slot}
+            WHERE {filter}=?1 ORDER BY product.name,product.id{order}"
+            ),
+            [id],
+        )?;
+        let ids = rows
+            .iter()
+            .filter(|row| place == EntityKind::Vendor || !row["vendor"].is_null())
+            .map(|row| row["id"].as_i64().unwrap())
+            .collect::<Vec<_>>();
+        let prices = vendor_prices(db, kind, &ids)?;
+        for row in &mut rows {
+            convert_to_booleans(row, &["is_rare"]);
+            let vendor_id = if place == EntityKind::Vendor { Some(id) } else { row["vendor"]["id"].as_i64() };
+            row["price"] = Value::Array(
+                vendor_id
+                    .and_then(|vendor_id| prices.get(&(row["id"].as_i64().unwrap(), vendor_id)))
+                    .cloned()
+                    .unwrap_or_default(),
+            );
+        }
+        detail[list] = Value::Array(rows);
     }
-    Ok(items)
+    Ok(())
 }

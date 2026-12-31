@@ -258,23 +258,9 @@ pub(crate) fn quest_records(db: &rusqlite::Connection, ids: &[i64]) -> Result<cr
     crate::db::records_by_id(ids, |id| {
         let mut quest = json_row(db, &format!("{} WHERE q.id = ?1", quest_select()), [id])?;
         convert_to_booleans(&mut quest, QUEST_FLAG_COLUMNS);
-        quest["items"] = Value::Array(loot_rows(
-            db,
-            "SELECT i.id, i.name, loot.loot_type, loot.is_rare, loot.chest, i.minimum_level, es.name AS slot
-                   FROM sources loot JOIN items i ON i.id = loot.item_id
-                   LEFT JOIN equipment_slots es ON es.id = i.slot_id
-                  WHERE loot.quest_id = ?1 ORDER BY i.name, i.id, loot.loot_type",
-            id,
-        )?);
+        super::vendors_and_events::attach_loot(db, &mut quest, EntityKind::Quest, id)?;
         quest["quest_chains"] = Value::Array(quest_chains_including(db, id)?);
         quest["sagas"] = Value::Array(sagas_including(db, id)?);
-        quest["augments"] = Value::Array(loot_rows(
-            db,
-            "SELECT a.id, a.name, loot.loot_type, loot.is_rare, loot.chest, a.family, a.min_level
-                   FROM sources loot JOIN augments a ON a.id = loot.augment_id
-                  WHERE loot.quest_id = ?1 ORDER BY a.name, a.id, loot.loot_type",
-            id,
-        )?);
         Ok(quest)
     })
 }
@@ -301,9 +287,9 @@ pub(super) fn quests_dropping_via_many(
             "SELECT loot.{loot_id_column} AS owner_id, q.id, q.slug, q.name, q.level, q.epic_level, q.is_raid,
                 q.difficulties, q.is_free_to_play, {pack}, {patron},
                 loot.loot_type, loot.is_rare, loot.chest
-           FROM sources loot JOIN quests q ON q.id = loot.quest_id
+           FROM source_places place JOIN sources loot ON loot.id=place.source_id AND loot.{loot_id_column}=place.{loot_id_column} JOIN quests q ON q.id = place.quest_id
            LEFT JOIN adventure_packs ap ON ap.id = q.pack_id LEFT JOIN patrons pt ON pt.id = q.patron_id
-          WHERE loot.kind = 'quest' AND loot.{loot_id_column} IN ({{ids}}) ORDER BY owner_id, q.name, loot.loot_type"
+          WHERE place.{loot_id_column} IN ({{ids}}) ORDER BY owner_id, q.name, loot.loot_type"
         ),
     )?;
     for rows in quests.values_mut() {
@@ -361,11 +347,13 @@ pub(super) fn sources_via_many(
     loot_id_column: &str,
     loot_ids: &[i64],
 ) -> Result<BTreeMap<i64, Vec<Value>>, ApiError> {
+    let vendor_quest = reference_columns(EntityKind::Quest, "vq", "quest");
+    let vendor_event = reference_columns(EntityKind::Event, "ve", "event");
     let mut sources = grouped_rows(
         db,
         loot_ids,
         &format!(
-            "SELECT loot.{loot_id_column} AS owner_id, loot.kind,
+            "SELECT loot.{loot_id_column} AS owner_id, loot.kind,v.location,{vendor_quest},{vendor_event},
                 COALESCE(q.id, c.id, s.id, p.id, cs.id, v.id, e.id) AS id,
                 COALESCE(q.slug, c.slug, s.slug, p.slug, cs.slug, v.slug, e.slug) AS slug,
                 COALESCE(q.name, c.name, s.name, p.name, cs.name, v.name, e.name,
@@ -378,6 +366,7 @@ pub(super) fn sources_via_many(
            LEFT JOIN adventure_packs p ON p.id = loot.pack_id
            LEFT JOIN crafting_systems cs ON cs.id = loot.crafting_system_id
            LEFT JOIN vendors v ON v.id = loot.vendor_id LEFT JOIN events e ON e.id = loot.event_id
+           LEFT JOIN quests vq ON vq.id=v.quest_id LEFT JOIN events ve ON ve.id=v.event_id
           WHERE loot.{loot_id_column} IN ({{ids}})
           ORDER BY owner_id,
                    CASE loot.kind WHEN 'quest' THEN 1 WHEN 'quest_chain' THEN 2 WHEN 'saga' THEN 3

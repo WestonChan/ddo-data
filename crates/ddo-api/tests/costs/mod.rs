@@ -465,30 +465,32 @@ async fn every_cost_consumer_preserves_every_stored_line_in_order() {
         for vendor in rows(&db, "SELECT id,slug FROM vendors") {
             let address = format!("/v1/vendors/{}", vendor["slug"].as_str().unwrap());
             let body = detail(&router, &address).await;
-            let actual = body["items"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|item| {
-                    assert_eq!(
-                        item["price"],
-                        stored.prices[&(false, id(item, "id"), id(&vendor, "id"))],
-                        "{address}: {} price",
-                        item["slug"]
-                    );
-                    id(item, "id")
-                })
-                .collect::<BTreeSet<_>>();
-            assert_eq!(
-                actual,
-                stored
-                    .prices
-                    .keys()
-                    .filter(|(augment, _, owner)| !*augment && *owner == id(&vendor, "id"))
-                    .map(|(_, item, _)| *item)
-                    .collect(),
-                "{address}: offers"
-            );
+            for (list, is_augment) in [("items", false), ("augments", true)] {
+                let actual = body[list]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|item| {
+                        assert_eq!(
+                            item["price"],
+                            stored.prices[&(is_augment, id(item, "id"), id(&vendor, "id"))],
+                            "{address}: {} price",
+                            item["slug"]
+                        );
+                        id(item, "id")
+                    })
+                    .collect::<BTreeSet<_>>();
+                assert_eq!(
+                    actual,
+                    stored
+                        .prices
+                        .keys()
+                        .filter(|(augment, _, owner)| *augment == is_augment && *owner == id(&vendor, "id"))
+                        .map(|(_, item, _)| *item)
+                        .collect(),
+                    "{address}: {list} offers"
+                );
+            }
         }
         let items = page_rows(&router, "/v1/items?view=full&include_legacy=true&sort=id", "items").await;
         assert_eq!(

@@ -101,7 +101,7 @@ declare_match_filters! {
         socket => AugmentSlotTypes, "Repeat case-insensitive names from /v1/augment-slot-types to match item sockets; omitted applies no filter."; menu = ItemSocketMenu,
         crafting_system => ItemCraftingSystems, "Repeat current or redirected slugs or numeric ids from /v1/crafting-systems?has_items=true to match items made or upgraded; omitted applies no filter.",
         pack => AdventurePacks, "Repeat pack names from /v1/adventure-packs to match any item source, including each quest's pack for a saga or chain, which counts as Free to Play only when all its quests are free.",
-        quest => Quests, "Repeat current or redirected slugs or numeric ids from /v1/quests to match their item drops; omitted applies no filter."; menu = RaidQuests,
+        quest => Quests, "Repeat current or redirected slugs or numeric ids from /v1/quests to match their item drops and vendor offers; omitted applies no filter."; menu = RaidQuests,
         quest_chain => QuestChains, "Repeat current or redirected slugs or numeric ids from /v1/quest-chains to match end rewards; omitted applies no filter.",
         saga => Sagas, "Repeat current or redirected slugs or numeric ids from /v1/sagas to match end rewards; omitted applies no filter.",
         view => RecordViews, "Use `summary` (default) for compact rows or `full` for detail records; full pages cap at 50 rows."; example = "full",
@@ -198,7 +198,7 @@ pub(crate) const ITEMS_SORT_FIELDS: &[(&str, &str)] = &[
     ("max_level", "i.minimum_level"),
     ("raid", "is_raid"),
     ("rare", "is_rare"),
-    ("quest", "(SELECT MIN(quest_id) FROM sources WHERE item_id = i.id AND kind = 'quest')"),
+    ("quest", "first_quest.quest_id"),
     ("quest_chain", "(SELECT MIN(chain_id) FROM sources WHERE item_id = i.id AND kind = 'quest_chain')"),
     ("saga", "(SELECT MIN(saga_id) FROM sources WHERE item_id = i.id AND kind = 'saga')"),
     (
@@ -302,8 +302,8 @@ async fn items(
                 where_clause.add_condition(&rare_source("sources"));
             }
             where_clause.add_repeated_filter(
-                "i.id IN (SELECT d.item_id FROM sources d WHERE d.kind = 'quest' AND d.quest_id IN (?))",
-                "i.id IN (SELECT d.item_id FROM sources d WHERE d.kind = 'quest' AND d.quest_id = ?)",
+                "i.id IN (SELECT d.item_id FROM source_places d WHERE d.quest_id IN (?))",
+                "i.id IN (SELECT d.item_id FROM source_places d WHERE d.quest_id = ?)",
                 filters.quest.ids(), filters.quest_match.as_deref(),
             );
             where_clause.add_repeated_filter(
@@ -321,10 +321,17 @@ async fn items(
             } else {
                 "i.id".to_owned()
             };
+            let mut from = format!("{ranks}items i JOIN equipment_slots es ON es.id = i.slot_id");
+            if query.sort.iter().any(|key| matches!(key.as_str(), "quest" | "-quest")) {
+                from.push_str(" LEFT JOIN (
+                    SELECT CAST(item_id AS INTEGER) AS item_id, MIN(quest_id) AS quest_id FROM source_places
+                    WHERE quest_id IS NOT NULL GROUP BY item_id
+                ) first_quest ON first_quest.item_id = i.id");
+            }
             let mut page = paged_query(
                 db,
                 &columns,
-                &format!("{ranks}items i JOIN equipment_slots es ON es.id = i.slot_id"),
+                &from,
                 &query,
                 &search_order.then("i.name"),
                 ITEMS_SORT_FIELDS,

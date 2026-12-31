@@ -2438,7 +2438,7 @@ async fn item_full_page_query_count_does_not_grow_with_rows() {
         assert_eq!(page["items"].as_array().unwrap().len(), limit);
         counts.push(QUERY_COUNT.load(Ordering::SeqCst));
     }
-    assert_eq!(counts, [43, 43], "42 listing and detail queries plus one view vocabulary check at each page size");
+    assert_eq!(counts, [42, 42], "41 listing and detail queries plus one view vocabulary check at each page size");
 }
 
 #[tokio::test]
@@ -3632,7 +3632,10 @@ async fn quest_detail_is_the_list_row_plus_the_items_and_augments_it_drops() {
     let buckler = items.iter().find(|item| item["name"] == "Buckler of the Golden Age").expect("{items:?}");
     let mut item_fields: Vec<&String> = buckler.as_object().unwrap().keys().collect();
     item_fields.sort();
-    assert_eq!(item_fields, ["chest", "id", "is_rare", "loot_type", "minimum_level", "name", "slot", "slug"]);
+    assert_eq!(
+        item_fields,
+        ["chest", "id", "is_rare", "loot_type", "minimum_level", "name", "price", "slot", "slug", "vendor"]
+    );
     assert_eq!(
         (&buckler["loot_type"], &buckler["is_rare"], &buckler["chest"]),
         (&serde_json::json!("chest"), &serde_json::json!(true), &serde_json::json!("end chest"))
@@ -3646,7 +3649,10 @@ async fn quest_detail_is_the_list_row_plus_the_items_and_augments_it_drops() {
         .expect("{augments:?}");
     let mut augment_fields: Vec<&String> = lunar_gem.as_object().unwrap().keys().collect();
     augment_fields.sort();
-    assert_eq!(augment_fields, ["chest", "family", "id", "is_rare", "loot_type", "min_level", "name", "slug"]);
+    assert_eq!(
+        augment_fields,
+        ["chest", "family", "id", "is_rare", "loot_type", "min_level", "name", "price", "slug", "vendor"]
+    );
     assert_eq!(lunar_gem["family"], "SunAndMoon");
     assert_eq!(lunar_gem["is_rare"], true);
 
@@ -8544,14 +8550,17 @@ async fn item_and_augment_detail_list_every_source_in_one_array() {
         [
             "character_level",
             "chest",
+            "event",
             "id",
             "is_rare",
             "kind",
+            "location",
             "loot_label",
             "loot_type",
             "name",
             "no_recipe_reason",
             "price",
+            "quest",
             "recipes",
             "slug",
             "tier",
@@ -8728,6 +8737,9 @@ async fn item_detail_lists_the_starter_level_that_earns_an_iconic_item() {
             "tier": null,
             "character_level": 15,
             "no_recipe_reason": null,
+            "location": null,
+            "quest": null,
+            "event": null,
             "recipes": [],
             "price": [],
             "wiki_url": null
@@ -8747,7 +8759,10 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
     let (status, _, vendors) = get_list_rows("/v1/vendors").await;
     assert_eq!(status, StatusCode::OK);
     let vendor = &vendors[0];
-    assert_eq!(keys_of(vendor), ["id", "item_count", "location", "name", "pack", "slug", "wiki_url"]);
+    assert_eq!(
+        keys_of(vendor),
+        ["augment_count", "event", "id", "item_count", "location", "name", "pack", "quest", "slug", "wiki_url"]
+    );
     assert_eq!(
         (&vendor["name"], &vendor["location"], &vendor["pack"]["name"], &vendor["item_count"]),
         (
@@ -8777,6 +8792,8 @@ async fn vendors_list_their_location_pack_page_and_item_count_and_detail_their_i
             "name": "Morten Edgewright",
             "slug": "morten-edgewright",
             "location": "House Jorasco",
+            "quest": null,
+            "event": null,
             "price": [],
             "is_rare": false,
             "wiki_url": "https://ddowiki.com/page/Morten_Edgewright"
@@ -8835,7 +8852,7 @@ async fn events_list_their_page_and_item_count_and_detail_their_items() {
     let (status, _, events) = get_list_rows("/v1/events").await;
     assert_eq!(status, StatusCode::OK);
     let event = &events[0];
-    assert_eq!(keys_of(event), ["id", "item_count", "name", "slug", "wiki_url"]);
+    assert_eq!(keys_of(event), ["augment_count", "id", "item_count", "name", "slug", "wiki_url"]);
     assert_eq!(
         (&event["name"], &event["item_count"]),
         (&serde_json::json!("Treasure of Crystal Cove"), &serde_json::json!(3))
@@ -8846,7 +8863,10 @@ async fn events_list_their_page_and_item_count_and_detail_their_items() {
     let item_names: Vec<&str> =
         detail["items"].as_array().unwrap().iter().map(|item| item["name"].as_str().unwrap()).collect();
     assert_eq!(item_names, ["Acrobat's Ring", "Bold Trinket", "Ratkiller (legacy) (level 4)"]);
-    assert_eq!(keys_of(&detail["items"][0]), ["id", "is_rare", "minimum_level", "name", "slot", "slug"]);
+    assert_eq!(
+        keys_of(&detail["items"][0]),
+        ["id", "is_rare", "minimum_level", "name", "price", "slot", "slug", "vendor"]
+    );
     let (status, _, _) = get("/v1/events/999999").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 
@@ -9025,7 +9045,7 @@ async fn item_pack_surfaces_follow_every_source_kind() {
         std::fs::write(crafting_path, format!("pack = \"Free to Play\"\n{crafting}")).unwrap();
         let vendor_folder = data_dir.join("packs/shared/vendors/test-vendor-without-a-pack");
         std::fs::create_dir_all(&vendor_folder).unwrap();
-        std::fs::write(vendor_folder.join("vendor.toml"), "name = \"Test Vendor Without a Pack\"\nlocation = \"\"\n[[citation]]\nurl = \"https://ddowiki.com/page/Test_Vendor\"\nread = \"2026-10-03\"\n").unwrap();
+        std::fs::write(vendor_folder.join("vendor.toml"), "name = \"Test Vendor Without a Pack\"\nlocation = \"The Marketplace\"\n[[citation]]\nurl = \"https://ddowiki.com/page/Test_Vendor\"\nread = \"2026-10-03\"\n").unwrap();
         let boots_path = input_file(data_dir, "packs/unsourced/gear/green-steel-weave-boots.toml");
         let boots = std::fs::read_to_string(&boots_path).unwrap();
         std::fs::write(
