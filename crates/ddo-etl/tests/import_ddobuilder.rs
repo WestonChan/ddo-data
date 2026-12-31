@@ -5603,8 +5603,9 @@ fn a_socket_relabel_import_keeps_the_missing_target_correction_and_his_replaceme
                 assert_eq!(
                     summaries,
                     [
-                        "#84: 3 — no vendor",
+                        "#84: 2 — no vendor",
                         r#"#84: 1 — no vendor, no quantity for "Dark Scarab Powder""#,
+                        r#"#84: 1 — no vendor, unknown place "Morten Edgewright""#,
                         r#"#84: 1 — no vendor, unknown thing "Tattered Tapestries""#,
                         "#84: 2 — no vendor, various ingredients",
                         r#"#84: 1 — unknown named vendor, unknown thing "Commendations: War Wizards Commendation: War Wizards : This is a valuable item that can be exchanged for goods if brought""#,
