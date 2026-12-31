@@ -30,7 +30,7 @@ mod wiki_previous;
 use crate::corrections::{Correction, Corrections};
 use crate::map::augment_slot::AugmentSlotType;
 use crate::map::buff::BuffResolver;
-use crate::map::drop_location::{names_saga, reward_giver_name, segment_head};
+use crate::map::drop_location::{names_saga, reward_giver_name};
 use crate::map::effect::EffectResolver;
 use crate::map::effect_map::EffectTargetQualifiers;
 use crate::map::legacy_drop_source::LegacyDropSources;
@@ -797,19 +797,6 @@ pub struct UnlinkedDropSegmentHead {
 pub fn unlinked_drop_segment_heads(db: &Connection) -> Result<Vec<UnlinkedDropSegmentHead>> {
     unlinked_segment_heads(db, |segment| Some(segment.split([',', '(']).next().unwrap_or(segment).trim().to_string()))
 }
-
-pub fn unlinked_trade_segment_heads(db: &Connection) -> Result<Vec<UnlinkedDropSegmentHead>> {
-    unlinked_segment_heads(db, |segment| {
-        let lowercase_segment = segment.to_lowercase();
-        if !TRADE_MARKERS.iter().any(|marker| lowercase_segment.contains(marker)) {
-            return None;
-        }
-        let head = segment_head(segment);
-        Some(head.split(" sells ").next().unwrap_or(head).trim().to_string())
-    })
-}
-
-const TRADE_MARKERS: [&str; 4] = ["turn in", "sells", "exchange", "trade"];
 
 fn unlinked_segment_heads(
     db: &Connection,

@@ -4,6 +4,7 @@ pub mod buff;
 pub mod drop_location;
 pub mod effect;
 pub mod effect_map;
+pub mod hand_in;
 pub mod item_version;
 pub mod legacy_drop_source;
 pub mod material;
