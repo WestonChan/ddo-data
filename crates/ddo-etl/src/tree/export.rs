@@ -47,13 +47,13 @@ pub(super) struct CorrectionNote {
     applied: serde_json::Value,
 }
 
-pub(super) struct CorrectionNoteIndex {
+pub(crate) struct CorrectionNoteIndex {
     rows: BTreeMap<(String, String), Vec<CorrectionNote>>,
     renames: BTreeMap<(String, String), Vec<String>>,
 }
 
 impl CorrectionNoteIndex {
-    pub(super) fn from_database(db: &Connection) -> Result<Self> {
+    pub(crate) fn from_database(db: &Connection) -> Result<Self> {
         let mut rows: BTreeMap<(String, String), Vec<CorrectionNote>> = BTreeMap::new();
         let set_slugs = db
             .prepare("SELECT slug FROM socket_option_sets")?
@@ -161,7 +161,7 @@ impl CorrectionNoteIndex {
             .collect()
     }
 
-    pub(super) fn corrections_for_owner(&self, table: &str, name: &str) -> Vec<&CorrectionNote> {
+    pub(crate) fn owner_addresses(&self, table: &str, name: &str) -> Vec<(String, String)> {
         let kinds = NOTE_KINDS_BY_TABLE
             .iter()
             .find(|(owner_table, _)| *owner_table == table)
@@ -171,13 +171,14 @@ impl CorrectionNoteIndex {
             source_names
                 .extend(self.renames.get(&(rename_kind.to_string(), name.to_string())).into_iter().flatten().cloned());
         }
-        let mut corrections = Vec::new();
-        for kind in kinds {
-            for source_name in &source_names {
-                corrections.extend(self.rows.get(&((*kind).to_string(), source_name.clone())).into_iter().flatten());
-            }
-        }
-        corrections
+        kinds
+            .iter()
+            .flat_map(|kind| source_names.iter().map(move |source| ((*kind).to_string(), source.clone())))
+            .collect()
+    }
+
+    pub(super) fn corrections_for_owner(&self, table: &str, name: &str) -> Vec<&CorrectionNote> {
+        self.owner_addresses(table, name).into_iter().filter_map(|address| self.rows.get(&address)).flatten().collect()
     }
 
     fn notes_for_owner(&self, table: &str, name: &str) -> Vec<DdobuilderCorrection> {

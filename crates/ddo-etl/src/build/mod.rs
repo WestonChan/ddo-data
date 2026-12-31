@@ -4,6 +4,8 @@ mod bonus_types;
 mod buffs;
 mod characters;
 mod corrections;
+pub(crate) use corrections::CorrectionNote;
+pub use corrections::CorrectionNotes;
 pub(crate) use corrections::{data_correction_value, line_bonuses_by_owner, SocketOptionTargets};
 mod drop_text;
 pub(crate) mod effect_vocabulary;
@@ -71,8 +73,42 @@ impl XmlOwner {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct CorrectionKey {
+    pub kind: String,
+    pub name: String,
+    pub qualifier: String,
+    pub field: String,
+}
+
+impl CorrectionKey {
+    pub fn from_correction(correction: &Correction) -> Self {
+        Self {
+            kind: correction.kind.as_str().into(),
+            name: correction.name.clone(),
+            qualifier: correction.qualifier(),
+            field: correction.field.clone(),
+        }
+    }
+
+    pub fn matches(&self, stale: &StaleCorrection) -> bool {
+        self.kind == stale.kind
+            && self.name == stale.name
+            && self.qualifier == stale.qualifier
+            && self.field == stale.field
+    }
+}
+
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Removals {
+    pub(crate) owners: BTreeMap<(&'static str, i64), CorrectionKey>,
+    pub(crate) sockets: BTreeMap<(i64, usize), CorrectionKey>,
+}
+
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct BuildReport {
+    pub removals: Removals,
+    pub correction_notes: CorrectionNotes,
     pub owner_ids: BTreeMap<XmlOwner, i64>,
     pub derived_effect_lines: Vec<DerivedEffectLines>,
     pub line_splits: Vec<DerivedEffectSplit>,
@@ -419,6 +455,7 @@ pub(crate) fn build_with_wiki_references(
         line_corrections: corrections.entries.iter().filter(|correction| correction.field == "lines").collect(),
         applied_link_corrections: Vec::new(),
         observed_bonus_corrections: Vec::new(),
+        correction_notes: CorrectionNotes::default(),
         bonus_additions: corrections
             .entries
             .iter()
@@ -615,6 +652,7 @@ pub(crate) fn build_with_wiki_references(
     )?;
     corrections_applied_while_writing
         .extend(writer.observed_bonus_corrections.iter().map(|(correction, _)| *correction));
+    report.correction_notes = std::mem::take(&mut writer.correction_notes);
     corrections::apply_non_quest_corrections(
         &transaction,
         &mut writer.effects,
@@ -998,6 +1036,7 @@ pub(crate) struct TableWriter<'a> {
     line_splits: Vec<DerivedEffectSplit>,
     line_corrections: Vec<&'a Correction>,
     applied_link_corrections: Vec<&'a Correction>,
+    correction_notes: CorrectionNotes,
     observed_bonus_corrections: Vec<(&'a Correction, crate::corrections::CorrectionValue)>,
     bonus_additions: Vec<&'a Correction>,
     bonus_link_corrections: Vec<&'a Correction>,

@@ -1,7 +1,7 @@
 use super::effects::{EffectCache, EffectOwner};
 use super::items::item_wiki_url;
 use super::wiki::folded_effect_name;
-use super::{BuildReport, StaleCorrection, StaleCorrectionCause, WikiBuildOptions};
+use super::{BuildReport, CorrectionKey, StaleCorrection, StaleCorrectionCause, WikiBuildOptions};
 use crate::corrections::{
     BonusAddition, CorrectableField, Correction, CorrectionValue, Corrections, DamageRow, FieldShape, TierAddition,
     NULL_SPELLING, UNFIT_CORRECTIONS,
@@ -12,7 +12,269 @@ use anyhow::{bail, ensure, Context, Result};
 use ddo_model::enums::{CorrectionKind, ModifierSource, Provenance};
 use rusqlite::types::Value as SqlValue;
 use rusqlite::{params, params_from_iter, OptionalExtension, Transaction};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum AmountTarget {
+    Stat(String),
+    Text(String, usize),
+    Enhancement,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct LineAmount {
+    pub target: AmountTarget,
+    pub bonus: Option<String>,
+    pub number: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum CorrectionNote {
+    Amount { line: usize, before: LineAmount, after: Option<LineAmount>, records: Vec<CorrectionKey> },
+    ItemEffect { before: String, after: Option<String>, record: CorrectionKey },
+}
+
+type OwnerId = (&'static str, i64);
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CorrectionNotes {
+    pub(crate) changes: BTreeMap<OwnerId, Vec<CorrectionNote>>,
+    prerequisites: BTreeMap<OwnerId, Vec<Prerequisite>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Prerequisite {
+    target: AmountTarget,
+    bonus: Option<String>,
+    number: Option<i64>,
+    key: CorrectionKey,
+}
+
+#[derive(Default)]
+pub(super) struct Snapshot {
+    lines: BTreeMap<(OwnerId, usize), Line>,
+}
+
+#[derive(Default)]
+struct Line {
+    name: String,
+    amounts: BTreeSet<LineAmount>,
+}
+
+impl Snapshot {
+    fn read(transaction: &Transaction, query: &str, selection: SqlValue) -> Result<Self> {
+        let mut statement = transaction.prepare_cached(query)?;
+        let mut rows = statement.query(params![None::<i64>, None::<i64>, None::<i64>, None::<i64>, selection])?;
+        let mut snapshot = Self::default();
+        while let Some(row) = rows.next()? {
+            let bonus = LineBonus::from_row(row)?;
+            let owner = EffectOwner::from_table(row.get_ref(5)?.as_str()?).context("unknown effect link table")?;
+            let line = snapshot.lines.entry(((owner.as_str(), row.get(6)?), bonus.order)).or_default();
+            line.name = bonus.effect_name;
+            if row.get::<_, bool>(7)? {
+                if let Some(number) = bonus.amount {
+                    line.amounts.insert(LineAmount {
+                        target: AmountTarget::Stat(bonus.stat_name),
+                        bonus: bonus.bonus_type.clone(),
+                        number,
+                    });
+                }
+            }
+            for slot in 1..=2 {
+                if let Some(number) = row.get(7 + slot)? {
+                    let source = row.get::<_, Option<u8>>(10)?.map(usize::from);
+                    let link_type: Option<String> = row.get(11)?;
+                    if link_type.is_none() && source.is_some_and(|index| index != slot) {
+                        continue;
+                    }
+                    line.amounts.insert(LineAmount {
+                        target: AmountTarget::Text(line.name.clone(), slot),
+                        bonus: link_type.or_else(|| bonus.bonus_type.clone()),
+                        number,
+                    });
+                }
+            }
+        }
+        Ok(snapshot)
+    }
+
+    fn select(table: BonusLinkTable) -> String {
+        let name = table.table_name;
+        table.bonus_rows_sql(&format!(
+            "{},'{name}',{name}.{},e.is_stat=1 OR es.effect_id IS NOT NULL,
+          COALESCE({name}.value,e.default_value),COALESCE({name}.value2,e.default_value2),es.amount_from,
+          (SELECT name FROM bonus_types WHERE id={name}.bonus_type_id)",
+            table.line_bonus_columns(),
+            table.owner_column
+        ))
+    }
+
+    pub(super) fn pending<'a>(
+        transaction: &Transaction,
+        kind: CorrectionKind,
+        owners: impl Iterator<Item = (i64, &'a [super::modifiers::DerivedEffectLink])>,
+    ) -> Result<Self> {
+        let table = BonusLinkTable::of(kind)?;
+        let links = owners
+            .flat_map(|(id, links)| {
+                links.iter().enumerate().map(move |(order, link)| {
+                    (
+                        id,
+                        order,
+                        link.effect_id,
+                        link.bonus_type.map(ddo_model::enums::BonusType::id),
+                        link.value,
+                        link.value2,
+                    )
+                })
+            })
+            .collect::<Vec<_>>();
+        let query = format!(
+            "WITH {} ({},sort_order,effect_id,bonus_type_id,value,value2) AS
+            (SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]'),
+             json_extract(value,'$[3]'),json_extract(value,'$[4]'),json_extract(value,'$[5]') FROM json_each(?5)) {}",
+            table.table_name,
+            table.owner_column,
+            Self::select(table)
+        );
+        Self::read(transaction, &query, SqlValue::Text(serde_json::to_string(&links)?))
+    }
+
+    fn stored(transaction: &Transaction, correction: &Correction, ids: &[i64]) -> Result<Self> {
+        let ids = SqlValue::Text(serde_json::to_string(ids)?);
+        let table = match correction.kind {
+            CorrectionKind::Item if correction.field == "enhancement_bonus" => {
+                let mut snapshot = Self::default();
+                let mut statement = transaction.prepare_cached(
+                    "SELECT id,enhancement_bonus FROM items
+                     WHERE id IN (SELECT value FROM json_each(?1)) AND enhancement_bonus IS NOT NULL",
+                )?;
+                let mut rows = statement.query([ids])?;
+                while let Some(row) = rows.next()? {
+                    snapshot.lines.entry((("item", row.get(0)?), 0)).or_default().amounts.insert(LineAmount {
+                        target: AmountTarget::Enhancement,
+                        bonus: None,
+                        number: row.get(1)?,
+                    });
+                }
+                return Ok(snapshot);
+            }
+            CorrectionKind::ItemEffect => BonusLinkTable::ITEM,
+            CorrectionKind::Effect if correction.field != "name" => {
+                let query = EffectOwner::ALL
+                    .into_iter()
+                    .filter(|o| *o != EffectOwner::CraftingRecipeGroup)
+                    .map(|owner| {
+                        let (table_name, owner_column) = owner.table();
+                        format!(
+                            "{} AND {table_name}.effect_id IN (SELECT value FROM json_each(?5))",
+                            Self::select(BonusLinkTable { table_name, owner_column })
+                        )
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" UNION ALL ");
+                return Self::read(transaction, &query, ids);
+            }
+            kind if kind.corrects_a_bonus() => BonusLinkTable::of(kind)?,
+            _ => return Ok(Self::default()),
+        };
+        let query = format!(
+            "{} AND {}.{} IN (SELECT value FROM json_each(?5))",
+            Self::select(table),
+            table.table_name,
+            table.owner_column
+        );
+        Self::read(transaction, &query, ids)
+    }
+}
+
+impl CorrectionNotes {
+    pub(super) fn require_typing(
+        &mut self,
+        transaction: &Transaction,
+        correction: &Correction,
+        sockets: Option<&SocketOptionTargets>,
+        groups: &crate::groupings::Groupings,
+    ) -> Result<()> {
+        let ids = maetrim_row_ids_named(transaction, correction, &correction.name, sockets)?;
+        let target = correction.stat.as_deref().context("typing correction has no stat")?;
+        let stats = if groups.effect_named(target).is_some() {
+            groups.expanded_stat_names(target)?
+        } else {
+            BTreeSet::from([target.to_owned()])
+        };
+        for id in ids {
+            for stat in &stats {
+                self.require(correction, id, stat, correction.to.as_text(), correction.bonus_value)?;
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn require(
+        &mut self,
+        correction: &Correction,
+        owner_id: i64,
+        stat: &str,
+        bonus: Option<&str>,
+        number: Option<i64>,
+    ) -> Result<()> {
+        let table = BonusLinkTable::of(correction.kind)?;
+        let owner = EffectOwner::from_table(table.table_name).context("bonus table without owner")?;
+        self.prerequisites.entry((owner.as_str(), owner_id)).or_default().push(Prerequisite {
+            target: AmountTarget::Stat(stat.to_owned()),
+            bonus: bonus.map(str::to_owned),
+            number,
+            key: CorrectionKey::from_correction(correction),
+        });
+        Ok(())
+    }
+
+    pub(super) fn record(&mut self, correction: &Correction, before: Snapshot, mut after: Snapshot) {
+        for ((owner, order), line) in before.lines {
+            let next = if correction.field == "remove" && correction.kind.corrects_a_bonus() {
+                let same = after
+                    .lines
+                    .range((owner, 0)..=(owner, usize::MAX))
+                    .find(|(_, other)| other.name == line.name && other.amounts == line.amounts)
+                    .map(|(key, _)| *key);
+                if let Some(key) = same {
+                    after.lines.remove(&key);
+                    continue;
+                }
+                None
+            } else {
+                after.lines.get(&(owner, order))
+            };
+            if correction.kind == CorrectionKind::ItemEffect && next.is_none_or(|other| other.name != line.name) {
+                self.changes.entry(owner).or_default().push(CorrectionNote::ItemEffect {
+                    before: line.name,
+                    after: next.map(|other| other.name.clone()),
+                    record: CorrectionKey::from_correction(correction),
+                });
+                continue;
+            }
+            let changes = self.changes.entry(owner).or_default();
+            let line_number = changes.len();
+            for amount in line.amounts {
+                if next.is_some_and(|other| other.amounts.contains(&amount)) {
+                    continue;
+                }
+                let after = next.and_then(|other| other.amounts.iter().find(|n| n.target == amount.target)).cloned();
+                let mut records = vec![CorrectionKey::from_correction(correction)];
+                for required in self.prerequisites.get(&owner).into_iter().flatten() {
+                    if required.target == amount.target
+                        && required.bonus == amount.bonus
+                        && required.number.is_none_or(|n| n == amount.number)
+                    {
+                        records.push(required.key.clone());
+                    }
+                }
+                changes.push(CorrectionNote::Amount { line: line_number, before: amount, after, records });
+            }
+        }
+    }
+}
 
 #[derive(Debug)]
 struct OwnerNotInHisFiles(String);
@@ -277,7 +539,21 @@ fn apply_correction(
         if let Some(context) = context {
             reject_answer_definition_correction(transaction, context.grouping_answers, correction, field, &row_ids)?;
         }
-        write_correction(transaction, effects, correction, field, &row_ids, context)?;
+        let before = Snapshot::stored(transaction, correction, &row_ids)?;
+        write_correction(transaction, effects, correction, field, &row_ids, context, &mut report.removals)?;
+        if !before.lines.is_empty() {
+            report.correction_notes.record(correction, before, Snapshot::stored(transaction, correction, &row_ids)?);
+        }
+        if field.shape == FieldShape::Removal {
+            if let Some(owner) = removed_owner_kind(correction.kind) {
+                for id in row_ids {
+                    report
+                        .removals
+                        .owners
+                        .insert((owner.as_str(), id), super::CorrectionKey::from_correction(correction));
+                }
+            }
+        }
     }
     record_correction_outcome(transaction, correction, &maetrim_values, report)
 }
@@ -332,6 +608,7 @@ fn write_correction(
     field: &CorrectableField,
     row_ids: &[i64],
     context: Option<&CorrectionContext<'_>>,
+    removals: &mut super::Removals,
 ) -> Result<()> {
     let buff_resolver = context.map(|context| context.buff_resolver);
     let table_name = correction.target_table_name();
@@ -441,7 +718,9 @@ fn write_correction(
         FieldShape::Removal if correction.kind == CorrectionKind::ItemSocket => {
             let label = correction.socket.as_deref().context("socket removal needs a label")?;
             for item_id in row_ids {
-                remove_item_socket(transaction, *item_id, label)?;
+                if let Some(order) = remove_item_socket(transaction, *item_id, label)? {
+                    removals.sockets.insert((*item_id, order), super::CorrectionKey::from_correction(correction));
+                }
             }
         }
         FieldShape::Removal if correction.kind == CorrectionKind::ItemEffect => {
@@ -2487,11 +2766,20 @@ fn item_socket_order(transaction: &Transaction, item_id: i64, label: &str) -> Re
     Ok(orders.first().copied())
 }
 
-fn remove_item_socket(transaction: &Transaction, item_id: i64, label: &str) -> Result<()> {
-    let Some(order) = item_socket_order(transaction, item_id, label)? else { return Ok(()) };
+fn remove_item_socket(transaction: &Transaction, item_id: i64, label: &str) -> Result<Option<usize>> {
+    let Some(order) = item_socket_order(transaction, item_id, label)? else { return Ok(None) };
     transaction
         .execute("DELETE FROM item_augment_slots WHERE item_id=?1 AND sort_order=?2", params![item_id, order])?;
-    Ok(())
+    Ok(Some(usize::try_from(order)?))
+}
+
+fn removed_owner_kind(kind: CorrectionKind) -> Option<ModifierSource> {
+    match kind {
+        CorrectionKind::Item => Some(ModifierSource::Item),
+        CorrectionKind::Augment => Some(ModifierSource::Augment),
+        CorrectionKind::SetTier => Some(ModifierSource::SetBonusTier),
+        _ => None,
+    }
 }
 
 fn remove_rows(
@@ -2500,12 +2788,7 @@ fn remove_rows(
     kind: CorrectionKind,
     row_ids: &[i64],
 ) -> Result<()> {
-    let modifier_source = match kind {
-        CorrectionKind::Item => ModifierSource::Item,
-        CorrectionKind::Augment => ModifierSource::Augment,
-        CorrectionKind::SetTier => ModifierSource::SetBonusTier,
-        _ => bail!("only an item, augment or set tier can be removed"),
-    };
+    let modifier_source = removed_owner_kind(kind).context("only an item, augment or set tier can be removed")?;
     let owner_values = vec!["(?)"; row_ids.len()].join(", ");
     let link_query = match kind {
         CorrectionKind::Item => "SELECT effect_id FROM item_effects WHERE item_id IN (SELECT id FROM removed_owner)",
@@ -2718,6 +3001,68 @@ fn id_named(transaction: &Transaction, table_name: &str, name: &str) -> Result<O
 mod tests {
     use super::*;
 
+    #[test]
+    fn correction_addresses_reach_the_same_owners_as_the_build_lookup() {
+        use std::collections::{BTreeMap, BTreeSet};
+        let mut fixture = rusqlite::Connection::open_in_memory().unwrap();
+        crate::tree::build_from_data(copied_fixture("data").path(), &mut fixture).unwrap();
+        for db in [fixture, crate::authored_database::read_only_authored_database()] {
+            let index = crate::tree::CorrectionNoteIndex::from_database(&db).unwrap();
+            let corrections = Corrections::from_database(&db).unwrap();
+            let sockets = SocketOptionTargets::from_database(&db).unwrap();
+            let tx = db.unchecked_transaction().unwrap();
+            let mut names = BTreeMap::<_, BTreeSet<String>>::new();
+            let mut tables = BTreeSet::new();
+            for c in &corrections.entries {
+                let table = match c.kind {
+                    CorrectionKind::SetTier | CorrectionKind::SetTierBonus => "set_bonuses",
+                    _ => c.kind.table_name(),
+                };
+                if !tables.insert(table) {
+                    continue;
+                }
+                let column = c.kind.name_column();
+                let mut query = tx.prepare(&format!("SELECT DISTINCT {column} FROM {table}")).unwrap();
+                for current in query.query_map([], |row| row.get::<_, String>(0)).unwrap() {
+                    let current = current.unwrap();
+                    for address in index.owner_addresses(table, &current) {
+                        names.entry(address).or_default().insert(current.clone());
+                    }
+                }
+            }
+            for c in &corrections.entries {
+                let address = (c.kind.to_string(), c.name.clone());
+                let mut expected_names = BTreeSet::from([c.name.clone()]);
+                for rename in &corrections.entries {
+                    if rename.field == "name"
+                        && rename.name == c.name
+                        && rename.selection.is_none()
+                        && rename.kind != CorrectionKind::SocketOption
+                        && (rename.kind.table_name() == c.kind.table_name()
+                            || (rename.kind == CorrectionKind::SetBonus
+                                && matches!(c.kind, CorrectionKind::SetTier | CorrectionKind::SetTierBonus)))
+                    {
+                        if let Some(current) = rename.to.as_text() {
+                            expected_names.insert(current.to_owned());
+                        }
+                    }
+                }
+                let ids = |names: &BTreeSet<String>| {
+                    names
+                        .iter()
+                        .flat_map(|name| maetrim_row_ids_named(&tx, c, name, Some(&sockets)).unwrap())
+                        .collect::<BTreeSet<_>>()
+                };
+                assert_eq!(
+                    ids(names.get(&address).unwrap_or(&BTreeSet::new())),
+                    ids(&expected_names),
+                    "{address:?} {}",
+                    c.qualifier()
+                );
+            }
+        }
+    }
+
     fn bonus_correction(kind: CorrectionKind, stat: &str, bonus_type: &str, field: &str) -> Correction {
         Correction {
             kind,
@@ -2773,6 +3118,35 @@ mod tests {
         )
         .unwrap();
         db
+    }
+
+    #[test]
+    fn amount_notes_distinguish_lines_and_group_their_members() {
+        let mut db = ambiguous_item_bonus_database();
+        let tx = db.transaction().unwrap();
+        let id = id_named(&tx, "items", "Acid Rune Arm").unwrap().unwrap();
+        let correction = bonus_correction(CorrectionKind::ItemBonus, "Deception", "Enhancement", "bonus_type");
+        let snapshot = || Snapshot::stored(&tx, &correction, &[id]).unwrap();
+        let before = snapshot();
+        tx.execute(
+            "UPDATE item_effects SET bonus_type_id=(SELECT id FROM bonus_types WHERE name='Quality')
+            WHERE item_id=?1 AND effect_id=(SELECT id FROM effects WHERE name='Deception')",
+            [id],
+        )
+        .unwrap();
+        let mut notes = CorrectionNotes::default();
+        notes.record(&correction, before, snapshot());
+        let mut members = BTreeMap::<_, BTreeSet<_>>::new();
+        for note in &notes.changes[&("item", id)] {
+            if let CorrectionNote::Amount {
+                before: LineAmount { target: AmountTarget::Stat(stat), .. }, line, ..
+            } = note
+            {
+                members.entry(line).or_default().insert(stat);
+            }
+        }
+        assert_eq!(members.len(), 2);
+        assert!(members.values().all(|stats| stats.len() == 2));
     }
 
     #[test]

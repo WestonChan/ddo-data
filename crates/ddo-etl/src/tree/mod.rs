@@ -45,6 +45,8 @@ pub(crate) use crafting::{
     reject_repeated_group_costs, ItemSocketChoices, NamedOptionReason, RecipeUpgradeWriter, SocketOptionIds,
 };
 pub use ddo_model::identity::slug;
+#[cfg(test)]
+pub(crate) use export::CorrectionNoteIndex;
 use export::*;
 pub use export::{
     annotated_entities, data_file_bytes, export_database, export_ddobuilder_tree, replace_data_files, DataFileChanges,

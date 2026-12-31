@@ -450,6 +450,7 @@ impl<'a> TableWriter<'a> {
         for (sort_order, augment_slot) in item.augment_slots.iter().enumerate() {
             let (label, spelling_correction) = self.effective_socket_label(&augment_slot.kind)?;
             if let Some(removal) = self.retired_socket_removal(item, &label) {
+                report.removals.sockets.insert((item_id, sort_order), super::CorrectionKey::from_correction(removal));
                 self.record_item_socket_correction(removal, spelling_correction);
                 continue;
             }
