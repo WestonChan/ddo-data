@@ -137,29 +137,15 @@ fn recorded_changes(db: &Connection, mut visit: impl FnMut(&Correction)) -> Resu
 
 #[derive(Debug, Default)]
 pub struct OwnerPairs {
-    buffs: BTreeMap<XmlOwner, Vec<crate::build::BuffInputs>>,
     records: Records,
-    changes: BTreeMap<OwnerKey, Vec<crate::build::CorrectionNote>>,
     owners: BTreeMap<XmlOwner, OwnerOutcome>,
     removed_sockets: BTreeMap<(PathBuf, usize, usize), OwnerOutcome>,
 }
 
 impl OwnerPairs {
-    pub fn from_build(
-        db: &Connection,
-        ids: BTreeMap<XmlOwner, i64>,
-        removals: Removals,
-        notes: crate::build::CorrectionNotes,
-    ) -> Result<Self> {
+    pub fn from_build(db: &Connection, ids: BTreeMap<XmlOwner, i64>, removals: Removals) -> Result<Self> {
         let keys = OwnerKey::by_row(db)?;
-        let mut pairs = Self { buffs: notes.buffs, records: recorded_changes(db, |_| {})?, ..Self::default() };
-        for (address, changes) in notes.changes {
-            if let Some(key) = keys.get(&address) {
-                if !removals.owners.contains_key(&address) {
-                    pairs.changes.insert(key.clone(), changes);
-                }
-            }
-        }
+        let mut pairs = Self { records: recorded_changes(db, |_| {})?, ..Self::default() };
         for (position, id) in ids {
             let address = (position.kind().as_str(), id);
             if let Some(correction) = removals.owners.get(&address) {
@@ -232,8 +218,7 @@ fn normalized_database_with_corrections(
     } else {
         corrections::build_database_matching_his_values(&groupings, source, &wiki, corrections, version)?
     };
-    let owners =
-        OwnerPairs::from_build(&upstream.db, upstream.owner_ids, upstream.removals, upstream.correction_notes)?;
+    let owners = OwnerPairs::from_build(&upstream.db, upstream.owner_ids, upstream.removals)?;
     let filled = blanks::fill_cells_from_ours(&upstream.db, ours)?;
     let db = build_normalized_database(&upstream.db, source, destination)?;
     Ok(NormalizedUpstreamDatabase {

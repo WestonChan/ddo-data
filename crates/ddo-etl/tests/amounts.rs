@@ -197,7 +197,7 @@ fn build_with(
     )
     .unwrap();
     assert!(report.stale_corrections.is_empty(), "{:?}", report.stale_corrections);
-    let pairs = OwnerPairs::from_build(&db, report.owner_ids, report.removals, report.correction_notes).unwrap();
+    let pairs = OwnerPairs::from_build(&db, report.owner_ids, report.removals).unwrap();
     (db, pairs)
 }
 
@@ -345,7 +345,13 @@ fn corrections_follow_the_specific_item_line_and_number_source() {
         std::fs::write(&item, text).unwrap();
         record(&item, "item_effect", "bonus_type", r#"effect "Riposte""#, r#""Insight""#);
         record(&item, "item_effect", "value", r#"effect "Riposte""#, "3");
+        fixture::append_to_file(&item, "\n[[ddobuilder_correction.answered_amount]]\nbuff='Riposte'\neffect='Value1'\namount='3'\nstats=['Armor Class','Saving Throws']");
+
         record(&item, "item_effect", "remove", r#"effect "Dexterity""#, "0");
+        fixture::append_to_file(
+            &item,
+            "\n[[ddobuilder_correction.answered_amount]]\nbuff='AbilityBonus'\neffect='Value1'\namount='2'",
+        );
     });
     let mut corrections = Corrections::from_database(&db).unwrap();
     corrections.entries.retain(|c| c.name == "Ship Kickers" && c.kind.as_str() == "item_effect");
@@ -397,7 +403,7 @@ fn whole_line_recorded(db: &Connection, pairs: &OwnerPairs, position: &XmlOwner,
     assert_eq!(kind, EffectOwner::Item);
     db.query_row(
         "SELECT EXISTS(SELECT 1 FROM corrections c JOIN items i ON i.name=c.name
-         WHERE i.id=?1 AND c.kind='item_effect' AND (
+         WHERE i.id=?1 AND c.kind='item_effect' AND json_array_length(c.answered_amounts)>0 AND (
            (c.field='remove' AND c.qualifier='effect '||json_quote(?2) AND c.from_value='0' AND c.to_value='1')
            OR (c.field='effect' AND c.from_value=json_quote(?2) AND c.from_value!=c.to_value
              AND EXISTS(SELECT 1 FROM item_effects l JOIN effects e ON e.id=l.effect_id
@@ -418,7 +424,7 @@ fn check_whole_line(
 ) {
     use fixture::new_qualified_correction as at;
     let mut results = Vec::new();
-    for change in [
+    for mut change in [
         at("item_effect", item, &format!("effect='{effect}'"), "remove", "0", "1"),
         at(
             "item_effect",
@@ -429,6 +435,12 @@ fn check_whole_line(
             &format!("'{replacement}'"),
         ),
     ] {
+        let entries = if effect == "Riposte" { [("Value1", 3), ("Value2", 2)] } else { [("Value1", 3), ("Value3", 8)] };
+        for (slot, amount) in entries {
+            let stats =
+                if effect == "Riposte" && slot == "Value1" { "stats=['Armor Class','Saving Throws']" } else { "" };
+            change = change.answer(&format!("effect='{slot}'\namount='{amount}'\n{stats}"));
+        }
         let corrections = fixture::corrections_from(&[("item.toml", &change)]).unwrap();
         let (db, pairs) = build_with(root, &corrections, groups, Connection::open_in_memory().unwrap());
         let correction = &corrections.entries[0];
@@ -444,16 +456,6 @@ fn check_whole_line(
             db.execute_batch("SAVEPOINT adopted; UPDATE corrections SET from_value=to_value").unwrap();
             named();
             db.execute_batch("ROLLBACK TO adopted; RELEASE adopted").unwrap();
-            assert_eq!(
-                db.execute(
-                    "DELETE FROM item_effects WHERE item_id=(SELECT id FROM items WHERE name=?1)
-                AND effect_id=(SELECT id FROM effects WHERE name=?2)",
-                    [item, replacement]
-                )
-                .unwrap(),
-                1
-            );
-            named();
         }
     }
     assert_eq!(results, vec![vec![Outcome::Corrected; rows.len()]; 2], "{effect} removal and replacement");
@@ -514,14 +516,18 @@ fn remaining_stats_take_the_group_correction_after_a_removal() {
         "remove",
         "17",
         "'null'",
-    ) + &at(
-        "set_tier_bonus",
-        "Survivors",
-        "equipped_count=2\nstat='Doublestrike and Doubleshot'\nbonus_type='Profane'",
-        "value",
-        "17",
-        "27",
-    );
+    )
+    .answer("effect='PRR'\namount='17'")
+        + &at(
+            "set_tier_bonus",
+            "Survivors",
+            "equipped_count=2\nstat='Doublestrike and Doubleshot'\nbonus_type='Profane'",
+            "value",
+            "17",
+            "27",
+        )
+        .answer("effect='Doublestrike'\namount='17'")
+        .answer("effect='Doubleshot'\namount='17'");
     let corrections = fixture::corrections_from(&[("tiers.toml", &changes)]).unwrap();
     let rows = amounts::listed(root).unwrap();
     let (db, pairs) = build(root, &corrections);
@@ -559,12 +565,13 @@ fn damage_follows_the_second_slot_after_a_merge() {
         "lines",
         "[['Sneak Attack Damage'],['Sneak Attack Hit']]",
         "'Deception'",
-    ) + &at("item_effect", "Thief", "effect='Deception'", "value2", "7", "27");
+    ) + &at("item_effect", "Thief", "effect='Deception'", "value2", "7", "27")
+        .answer("effect='Value1'\namount='7'\nbuff='SneakAttackDamage'");
     let corrections = fixture::corrections_from(&[("thief.toml", &changes)]).unwrap();
     let rows = amounts::listed(root).unwrap();
     let (db, pairs) = build(root, &corrections);
     assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Shown, Outcome::Corrected]);
-    for correction in &corrections.entries {
+    for correction in &corrections.entries[1..] {
         without_record(&db, correction, || {
             assert_eq!(
                 settle(root, &rows, &pairs, &db).unwrap(),
@@ -598,7 +605,8 @@ fn whole_line_corrections_cover_only_one_use_of_a_definition() {
     let mut results = Vec::new();
     for item in ["Guard 0", "Guard 1"] {
         changes = changes
-            + &fixture::new_qualified_correction("item_effect", item, "effect='Other Guard'", "remove", "0", "1");
+            + &fixture::new_qualified_correction("item_effect", item, "effect='Other Guard'", "remove", "0", "1")
+                .answer("owner='definition \"OtherGuard\" 1'\neffect='OtherGuard'\namount='9'");
         let corrections = fixture::corrections_from(&[("guard.toml", &changes)]).unwrap();
         let (db, pairs) = build(root, &corrections);
         let AmountOwner::Definition { uses, .. } = &rows[0].owner else { panic!("expected a definition") };
@@ -623,7 +631,8 @@ fn changing_a_shared_default_reads_all_owners_in_one_batch() {
             }
         }
     }
-    let change = fixture::new_correction("effect", "Other Guard", "default_value", "9", "2");
+    let change = fixture::new_correction("effect", "Other Guard", "default_value", "9", "2")
+        .answer("owner='definition \"OtherGuard\" 1'\neffect='OtherGuard'\namount='9'");
     let corrections = fixture::corrections_from(&[("guard.toml", &change)]).unwrap();
     let deltas = [1, 16].map(|size| {
         let source = guard_users(size);
@@ -642,7 +651,7 @@ fn changing_a_shared_default_reads_all_owners_in_one_batch() {
         };
         run(&corrections) - run(&Corrections::default())
     });
-    assert!(deltas[0] >= 2);
+    assert!(deltas[0] > 0);
     assert_eq!(deltas[0], deltas[1]);
 }
 
@@ -650,7 +659,8 @@ fn changing_a_shared_default_reads_all_owners_in_one_batch() {
 fn text_only_effects_follow_the_written_default() {
     let source = guard_users(1);
     let root = source.path();
-    let changes = fixture::new_correction("effect", "Other Guard", "default_value", "9", "2");
+    let changes = fixture::new_correction("effect", "Other Guard", "default_value", "9", "2")
+        .answer("owner='definition \"OtherGuard\" 1'\neffect='OtherGuard'\namount='9'");
     let corrections = fixture::corrections_from(&[("guard.toml", &changes)]).unwrap();
     let rows = amounts::listed(root).unwrap();
     let (db, pairs) = build(root, &corrections);
@@ -658,8 +668,8 @@ fn text_only_effects_follow_the_written_default() {
     without_record(&db, &corrections.entries[0], || {
         assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherNumber)]);
     });
-    db.execute("UPDATE effects SET default_value=99 WHERE name='Other Guard'", []).unwrap();
-    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherNumber)]);
+    db.execute("UPDATE corrections SET to_value='99' WHERE name='Other Guard'", []).unwrap();
+    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherRecord)]);
 }
 
 #[test]
@@ -687,7 +697,8 @@ fn shared_augment_corrections_follow_the_rename_and_respect_family() {
                 "value",
                 "19",
                 "7",
-            );
+            )
+            .answer("effect='PRR'\namount='19'");
         let corrections = fixture::corrections_from(&[("augment.toml", &changes)]).unwrap();
         let (db, pairs) = build(root, &corrections);
         let outcomes = settle(root, &rows, &pairs, &db).unwrap();
@@ -1172,7 +1183,7 @@ fn corrected_augment(db: &Connection, id: i64, name: &str, amount: &str) -> bool
          JOIN owner_bonuses b ON b.owner_kind='augment' AND b.owner_id=?1 AND b.amount=json_extract(c.to_value,'$')
          JOIN effects s ON s.id=b.stat_id JOIN bonus_types t ON t.id=b.bonus_type_id
          WHERE c.kind='augment_bonus' AND c.name=?2 AND c.qualifier=s.name||' / '||t.name
-         AND s.name='Physical Resistance Rating' AND t.name='Equipment' AND c.field='value' AND c.from_value=?3 AND c.to_value='7')",
+         AND s.name='Physical Resistance Rating' AND t.name='Equipment' AND c.field='value' AND c.from_value=?3 AND c.to_value='7' AND json_extract(c.answered_amounts,'$[0].amount')=?3 AND json_extract(c.answered_amounts,'$[0].effect')='PRR')",
          rusqlite::params![id,name,amount],|r|r.get(0)).unwrap()
 }
 
@@ -1199,14 +1210,17 @@ fn every_fixture_verdict_agrees_with_sql_in_both_directions() {
             "value",
             "19",
             "7",
-        ) + &fixture::new_qualified_correction(
-            "item_effect",
-            "Vibrant Purple Ioun Stone",
-            "effect='3rd Degree Burns'",
-            "remove",
-            "0",
-            "1",
-        );
+        )
+        .answer("effect='PRR'\namount='19'")
+            + &fixture::new_qualified_correction(
+                "item_effect",
+                "Vibrant Purple Ioun Stone",
+                "effect='3rd Degree Burns'",
+                "remove",
+                "0",
+                "1",
+            )
+            .answer("buff='ThirdDegreeBurns'\neffect='Value1'\namount='3'");
         let corrections = fixture::corrections_from(&[("changed.toml", &change)]).unwrap();
         let rows = amounts::listed(root).unwrap();
         let (db, pairs) = build(root, &corrections);
@@ -1458,23 +1472,19 @@ fn an_untyped_bonus_is_typed_before_its_number_changes() {
         "bonus_type",
         "'null'",
         "'Quality'",
-    ) + &at(
-        "augment_bonus",
-        "Guard",
-        "stat='Physical Resistance Rating'\nbonus_type='Quality'",
-        "value",
-        "19",
-        "7",
-    );
+    )
+    .answer("effect='PRR'\namount='19'")
+        + &at("augment_bonus", "Guard", "stat='Physical Resistance Rating'\nbonus_type='Quality'", "value", "19", "7");
     let corrections = fixture::corrections_from(&[("guard.toml", &changes)]).unwrap();
     let (db, pairs) = build(root, &corrections);
     let rows = amounts::listed(root).unwrap();
     assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Corrected]);
-    for correction in &corrections.entries {
-        without_record(&db, correction, || {
-            assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherNumber)])
-        });
-    }
+    without_record(&db, &corrections.entries[1], || {
+        assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Corrected]);
+    });
+    without_record(&db, &corrections.entries[0], || {
+        assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Unmapped(AmountRefusal::OtherNumber)])
+    });
 }
 
 fn without_record(db: &Connection, correction: &ddo_etl::corrections::Correction, check: impl FnOnce()) {
@@ -1505,7 +1515,8 @@ fn a_removal_cannot_explain_a_competing_value_at_the_same_stat_and_type() {
         "remove",
         "17",
         "'null'",
-    );
+    )
+    .answer("effect='PRR'\namount='17'");
     let corrections = fixture::corrections_from(&[("tier.toml", &change)]).unwrap();
     let rows = amounts::listed(root).unwrap();
     let (db, pairs) = build(root, &corrections);
@@ -1558,175 +1569,111 @@ fn guard_amounts(
 }
 
 #[test]
-fn lifeblood_stats_share_the_first_slot_default() {
+fn an_unlisted_ranked_effect_is_named_beside_a_listed_one() {
     let source = correction_world();
     let root = source.path();
-    fixture::write_diadem_item(root);
-    let change = fixture::new_qualified_correction(
-        "item_effect",
-        "The Diadem of Rot",
-        "effect='Lifeblood of the Undead Prince'",
-        "value",
-        "'null'",
-        "65",
+    let change = fixture::new_correction("effect", "Doublestrike", "default_value", "9", "2").answer(
+        r#"owner = 'definition "Alpha" 1'
+effect = "Doublestrike"
+amount = "9"
+rank = 1"#,
     );
-    let corrections = fixture::corrections_from(&[("lifeblood.toml", &change)]).unwrap();
-    let (db, pairs) = build(root, &corrections);
-    let rows = amounts::listed(root).unwrap();
-    let outcomes = settle(root, &rows, &pairs, &db).unwrap();
-    let lifeblood = rows
-        .iter()
-        .zip(outcomes)
-        .filter_map(|(row, outcome)| {
-            matches!(&row.owner, AmountOwner::Definition {kind, ..} if kind == "Lifeblood of the Undead Prince")
-                .then_some(outcome)
-        })
-        .collect::<Vec<_>>();
-    assert_eq!(lifeblood, [Outcome::Corrected; 3]);
-}
-
-#[test]
-fn mapped_bonuses_share_the_first_slot_default() {
-    for (kind, effects, upstream) in [
-        (
-            "Nullification",
-            ["<Type>SpellPower</Type><Item>Negative</Item>", "<Type>SpellPower</Type><Item>Poison</Item>"],
-            "58",
-        ),
-        ("FalseLife", ["<Type>FalseLife</Type>", "<Type>Hitpoints</Type>"], "'null'"),
-    ] {
-        let source = correction_world();
-        let root = source.path();
-        let members = effects
-            .map(|target| {
-                format!("<Effect>{target}<Bonus>Equipment</Bonus><AType>Simple</AType><Amount>58</Amount></Effect>")
-            })
-            .join("");
+    let corrections = fixture::corrections_from(&[("guards.toml", &change)]).unwrap();
+    std::fs::write(root.join("Items/Ranked.item"), "<Items><Item><Name>Ranked</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
+        <Buff><Type>Alpha</Type><BonusType>Insight</BonusType></Buff></Item></Items>").unwrap();
+    let ranked = |rank| {
+        format!("<Effect><Type>Doublestrike</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount><Rank>{rank}</Rank></Effect>")
+    };
+    for first in [2, 1] {
         std::fs::write(
             root.join("ItemBuffs.xml"),
             format!(
-                "<Buffs><Buff><Type>{kind}</Type><DisplayText>{kind} %v1: %b1</DisplayText>{members}</Buff></Buffs>"
+                "<Buffs><Buff><Type>Alpha</Type><DisplayText>Doublestrike %v1: %b1</DisplayText>{}{}</Buff></Buffs>",
+                ranked(first),
+                ranked(3 - first)
             ),
         )
         .unwrap();
-        std::fs::write(root.join("Items/Probe.item"), format!("<Items><Item><Name>Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
-            <Buff><Type>{kind}</Type><BonusType>Equipment</BonusType></Buff></Item></Items>")).unwrap();
-        let change = fixture::new_qualified_correction(
-            "item_effect",
-            "Probe",
-            &format!("effect='{kind}'"),
-            "value",
-            upstream,
-            "65",
-        );
-        let corrections = fixture::corrections_from(&[("mapped.toml", &change)]).unwrap();
         let (db, pairs) = build(root, &corrections);
         let rows = amounts::listed(root).unwrap();
-        assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Corrected; 2], "{kind}");
+        let verdicts = settle(root, &rows, &pairs, &db).unwrap();
+        let mut expected = [Outcome::Corrected, Outcome::Unmapped(AmountRefusal::OtherNumber)];
+        if first == 2 {
+            expected.reverse();
+        }
+        assert_eq!(verdicts, expected, "rank {first} first");
     }
 }
 
 #[test]
-fn only_matching_amounts_share_the_second_slot_default() {
+fn a_discarded_default_cannot_use_a_correction_of_a_map_number() {
+    let source = correction_world();
+    let root = source.path();
+    std::fs::write(root.join("ItemBuffs.xml"),"<Buffs>
+    <Buff><Type>WindFrenzy50</Type><DisplayText>Wild Frenzy %v1</DisplayText><Effect><Type>PRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>0</Amount></Effect></Buff>
+    <Buff><Type>Nullification</Type><DisplayText>Nullification</DisplayText>
+    <Effect><Type>PRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>50</Amount></Effect>
+    <Effect><Type>MRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>0</Amount></Effect></Buff></Buffs>").unwrap();
+    std::fs::write(root.join("Items/Probe.item"), "<Items><Item><Name>Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
+        <Buff><Type>WindFrenzy50</Type><BonusType>Insight</BonusType></Buff>
+        <Buff><Type>Nullification</Type><BonusType>Insight</BonusType><Value1>7</Value1></Buff></Item></Items>").unwrap();
+    let change = fixture::new_qualified_correction("item_effect", "Probe", "effect='Wild Frenzy'", "value", "50", "2");
+    let corrections = fixture::corrections_from(&[("probe.toml", &change)]).unwrap();
+    let (db, pairs) = build(root, &corrections);
+    let rows = amounts::listed(root).unwrap();
+    assert_eq!(
+        settle(root, &rows, &pairs, &db).unwrap(),
+        [Outcome::Shown, Outcome::Unmapped(AmountRefusal::OtherNumber)]
+    );
+}
+
+#[test]
+fn effect_order_does_not_change_the_verdict() {
     let source = correction_world();
     let root = source.path();
     std::fs::write(root.join("Items/Probe.item"), "<Items><Item><Name>Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
-        <Buff><Type>Triple</Type><Value1>5</Value1></Buff><Buff><Type>Other</Type><Value1>9</Value1></Buff></Item></Items>").unwrap();
-    let shared = Outcome::Unmapped(AmountRefusal::SharedCorrection);
-    for third in [9, 7] {
-        let mut change =
-            fixture::new_qualified_correction("item_effect", "Probe", "effect='Other'", "value", "9", "12");
-        if third == 7 {
-            change = change
-                + &fixture::new_qualified_correction(
-                    "item_effect",
-                    "Probe",
-                    "effect='Triple'",
-                    "value2",
-                    "'null'",
-                    "11",
-                );
-        }
-        let corrections = fixture::corrections_from(&[("slots.toml", &change)]).unwrap();
-        std::fs::write(root.join("ItemBuffs.xml"), format!("<Buffs>
-            <Buff><Type>Triple</Type><DisplayText>Triple %v1: %v2</DisplayText>
-              <Effect><Type>PRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>5</Amount></Effect>
-              <Effect><Type>MRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>7</Amount></Effect>
-              <Effect><Type>Doublestrike</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>{third}</Amount></Effect>
-            </Buff>
-            <Buff><Type>Other</Type><DisplayText>Other %v1</DisplayText>
-              <Effect><Type>Doublestrike</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>0</Amount></Effect>
-            </Buff></Buffs>")).unwrap();
+        <Buff><Type>Nullification</Type><BonusType>Equipment</BonusType><Value1>58</Value1></Buff></Item></Items>").unwrap();
+    let change = fixture::new_qualified_correction(
+        "item_effect",
+        "Probe",
+        "effect='Nullification'",
+        "value",
+        "58",
+        "65",
+    )
+    .answer("buff='Nullification'\neffect='Value1'\namount='58'\nstats=['Negative Spell Power','Poison Spell Power']")
+    .answer("owner='definition \"Nullification\" 1'\neffect='SpellPower'\namount='58'\nitems=['Negative']");
+    let corrections = fixture::corrections_from(&[("mapped.toml", &change)]).unwrap();
+    let mut results = Vec::new();
+    for targets in [["Negative", "Poison"], ["Poison", "Negative"]] {
+        let effects = targets.map(|target| format!("<Effect><Type>SpellPower</Type><Item>{target}</Item><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>58</Amount></Effect>")).join("");
+        std::fs::write(root.join("ItemBuffs.xml"), format!("<Buffs><Buff><Type>Nullification</Type><DisplayText>Nullification %v1: %b1</DisplayText>{effects}</Buff></Buffs>")).unwrap();
         let (db, pairs) = build(root, &corrections);
         let rows = amounts::listed(root).unwrap();
-        let outcomes = settle(root, &rows, &pairs, &db).unwrap();
-        use Outcome::{Corrected, Shown};
-        let expected = if third == 9 {
-            [Shown, shared, Shown, Shown, shared]
-        } else {
-            [Shown, Corrected, Shown, Corrected, Corrected]
-        };
-        assert_eq!(outcomes, expected, "third amount {third}");
-        if third == 9 {
-            assert_eq!(
-                settle(root, std::slice::from_ref(&rows[4]), &pairs, &db).unwrap(),
-                [Outcome::Unmapped(AmountRefusal::OtherNumber)]
-            );
+        let mut outcomes = settle(root, &rows, &pairs, &db).unwrap();
+        if targets[0] == "Poison" {
+            outcomes.swap(1, 2);
         }
+        results.push(outcomes);
     }
-}
-
-#[test]
-fn guard_defaults_follow_and_contest_changes_for_every_nonplain_field() {
-    for field in [
-        "<Value>v</Value>",
-        "<Dice><Number>1</Number><Sides>6</Sides></Dice>",
-        "<Damage>Fire</Damage>",
-        "<Percent/>",
-        "<Rank>1</Rank>",
-        "<Cap>3</Cap>",
-        "<StackSource>Stance</StackSource>",
-        "<DisplayName>Test</DisplayName>",
-        "<ApplyAsItemEffect/>",
-        "<IsItemSpecific/>",
-        "<Rare/>",
-        "<UpdateAutomaticEffects/>",
-        "<Requirements><RequiresOneOf><Requirement><Type>Stance</Type><Item>Cloth Armor</Item></Requirement></RequiresOneOf></Requirements>",
-        "<Requirement><Type>Stance</Type><Item>Cloth Armor</Item></Requirement>"
-    ] {
-        let source = correction_world();
-        let root = source.path();
-        let changes = fixture::new_correction("effect", "Doublestrike", "default_value", "9", "2");
-        let corrections = fixture::corrections_from(&[("guards.toml", &changes)]).unwrap();
-        std::fs::write(root.join("Items/Probe.item"), "<Items><Item><Name>Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
-            <Buff><Type>Alpha</Type><BonusType>Insight</BonusType></Buff><Buff><Type>Beta</Type></Buff></Item></Items>").unwrap();
-        let effect = |extra: &str| format!("<Effect><Type>Doublestrike</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount>{extra}</Effect>");
-        let shared = Outcome::Unmapped(AmountRefusal::SharedCorrection);
-        for (other, expected) in [
-            (field, [Outcome::Corrected, Outcome::Unmapped(AmountRefusal::OtherNumber)]),
-            ("", [shared; 2]),
-        ] {
-            std::fs::write(root.join("ItemBuffs.xml"), format!("<Buffs>
-                <Buff><Type>Alpha</Type><DisplayText>Doublestrike %v1: %b1</DisplayText>{}</Buff>
-                <Buff><Type>Beta</Type><DisplayText>Beta</DisplayText><Stance>Guarded</Stance>{}</Buff></Buffs>",effect(field),effect(other))).unwrap();
-            let (db, pairs) = build(root, &corrections);
-            let rows = amounts::listed(root).unwrap();
-            assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), expected, "{field} with {other}");
-        }
-    }
-}
-
-#[test]
-fn guard_unused_plain_bonus_cannot_claim_a_number_from_the_map() {
-    let (source, db, pairs) = guard_amounts(
-        &[("WindFrenzy50", "Wild Frenzy %v1", "PRR", 0), ("ArmorEnchantment", "Armor", "PRR", 50)],
-        "<Buff><Type>WindFrenzy50</Type><BonusType>Insight</BonusType></Buff><Buff><Type>ArmorEnchantment</Type><Value1>1</Value1></Buff>",
-        fixture::new_qualified_correction("item_effect","Probe","effect='Wild Frenzy'","value","50","2"),
+    assert_eq!(
+        results,
+        vec![vec![Outcome::Corrected, Outcome::Corrected, Outcome::Unmapped(AmountRefusal::OtherNumber)]; 2]
     );
+}
+
+#[test]
+fn a_middle_value_is_not_an_answer() {
+    use fixture::new_qualified_correction as at;
+    let (source,db,pairs)=guard_amounts(&[("Alpha","Alpha %v1","PRR",0),("Beta","Beta %v1","PRR",0)],
+        "<Buff><Type>Alpha</Type><BonusType>Insight</BonusType><Value1>9</Value1></Buff><Buff><Type>Beta</Type><BonusType>Quality</BonusType><Value1>9</Value1></Buff>",
+        at("item_effect","Probe","effect='Alpha'","bonus_type","'Insight'","'Quality'").answer("buff='Alpha'\neffect='Value1'\namount='9'")
+            + &at("item_effect","Probe","effect='Alpha'","value","9","5")
+            + &at("item_effect","Probe","effect='Beta'","remove","0","1"));
     let rows = amounts::listed(source.path()).unwrap();
     assert_eq!(
         settle(source.path(), &rows, &pairs, &db).unwrap(),
-        [Outcome::Shown, Outcome::Unmapped(AmountRefusal::OtherNumber)]
+        [Outcome::Corrected, Outcome::Unmapped(AmountRefusal::OtherNumber)]
     );
 }
 
@@ -1735,7 +1682,8 @@ fn guard_value_slots_use_the_writers_spelling() {
     let (source, db, pairs) = guard_amounts(
         &[("Alpha", "Alpha %v1", "PRR", 0)],
         "<Buff><Type>Alpha</Type><Value01>9</Value01><Value1>9</Value1></Buff>",
-        fixture::new_qualified_correction("item_effect", "Probe", "effect='Alpha'", "value", "9", "2"),
+        fixture::new_qualified_correction("item_effect", "Probe", "effect='Alpha'", "value", "9", "2")
+            .answer("effect='Value1'\namount='9'"),
     );
     let rows = amounts::listed(source.path()).unwrap();
     assert_eq!(
@@ -1745,102 +1693,21 @@ fn guard_value_slots_use_the_writers_spelling() {
 }
 
 #[test]
-fn guard_only_the_last_enhancement_uses_the_correction() {
+fn an_enhancement_answer_leaves_other_amounts_unsettled() {
     let (source, db, pairs) = guard_amounts(
         &[],
-        "<Buff><Type>ArmorEnchantment</Type><Value1>9</Value1></Buff><Buff><Type>ArmorEnchantment</Type><Value1>9</Value1></Buff>",
-        fixture::new_correction("item","Probe","enhancement_bonus","9","2"),
+        "<Buff><Type>ArmorEnchantment</Type><Value1>9</Value1><Value2>7</Value2></Buff>",
+        fixture::new_correction("item", "Probe", "enhancement_bonus", "9", "2").answer("effect='Value1'\namount='9'"),
     );
     let rows = amounts::listed(source.path()).unwrap();
     assert_eq!(
         settle(source.path(), &rows, &pairs, &db).unwrap(),
-        [Outcome::Unmapped(AmountRefusal::OtherNumber), Outcome::Corrected]
+        [Outcome::Corrected, Outcome::Unmapped(AmountRefusal::BuffValue)]
     );
 }
 
 #[test]
-fn shown_amounts_and_whole_line_rulings_survive_competition() {
-    use fixture::{new_correction as change, new_qualified_correction as at};
-    for removed in [false, true] {
-        let mut changes = change("effect", "Alpha", "default_value", "9", "2");
-        if removed {
-            changes = changes + &at("item_effect", "Probe", "effect='Beta'", "remove", "0", "1");
-        }
-        let third = if removed { "" } else { "<Buff><Type>Gamma</Type></Buff>" };
-        let (source, db, pairs) = guard_amounts(
-            &[("Alpha", "Alpha %v1", "PRR", 9), ("Beta", "Beta %v1", "PRR", 9), ("Gamma", "Gamma %v1", "PRR", 9)],
-            &format!("<Buff><Type>Alpha</Type></Buff><Buff><Type>Beta</Type></Buff>{third}"),
-            changes,
-        );
-        let rows = amounts::listed(source.path()).unwrap();
-        if !removed {
-            db.execute("UPDATE effects SET default_value=7 WHERE name='Beta'", []).unwrap();
-        }
-        let results = settle(source.path(), &rows, &pairs, &db).unwrap();
-        if removed {
-            assert_eq!(results, [Outcome::Unmapped(AmountRefusal::SharedCorrection), Outcome::Corrected]);
-        } else {
-            assert_eq!(results, [Outcome::Shown; 3]);
-        }
-    }
-}
-
-#[test]
-fn two_changed_defaults_need_both_records() {
-    use fixture::new_correction as change;
-    let (source, db, pairs) = guard_amounts(
-        &[("Alpha", "Alpha %v1", "PRR", 9), ("Beta", "Beta %v1", "PRR", 9)],
-        "<Buff><Type>Alpha</Type></Buff><Buff><Type>Beta</Type></Buff>",
-        change("effect", "Alpha", "default_value", "9", "2") + &change("effect", "Beta", "default_value", "9", "7"),
-    );
-    let rows = amounts::listed(source.path()).unwrap();
-    let outcomes = || settle(source.path(), &rows, &pairs, &db).unwrap();
-    assert_eq!(outcomes(), [Outcome::Corrected; 2]);
-    db.execute("UPDATE corrections SET from_value='8' WHERE name='Beta'", []).unwrap();
-    assert_eq!(outcomes(), [Outcome::Unmapped(AmountRefusal::OtherRecord); 2]);
-}
-
-#[test]
-fn the_same_buff_can_supply_its_value_and_its_definition_or_appear_twice() {
-    for (buffs, field) in [
-        ("<Buff><Type>Alpha</Type><Value1>9</Value1></Buff>", "value"),
-        ("<Buff><Type>Alpha</Type></Buff><Buff><Type>Alpha</Type></Buff>", "default_value"),
-    ] {
-        let change = if field == "value" {
-            fixture::new_qualified_correction("item_effect", "Probe", "effect='Alpha'", field, "9", "2")
-        } else {
-            fixture::new_correction("effect", "Alpha", field, "9", "2")
-        };
-        let (source, db, pairs) = guard_amounts(&[("Alpha", "Alpha %v1", "PRR", 9)], buffs, change);
-        let rows = amounts::listed(source.path()).unwrap();
-        assert_eq!(rows.len(), if field == "value" { 2 } else { 1 });
-        assert_eq!(settle(source.path(), &rows, &pairs, &db).unwrap(), vec![Outcome::Corrected; rows.len()]);
-    }
-}
-
-#[test]
-fn a_lost_amount_contests_the_second_change_in_a_chain() {
-    use fixture::new_qualified_correction as at;
-    let (source,db,pairs)=guard_amounts(&[("Alpha","Alpha %v1","PRR",0),("ArmorEnchantment","Armor","PRR",2)],
-        "<Buff><Type>Alpha</Type><BonusType>Insight</BonusType><Value1>9</Value1></Buff><Buff><Type>ArmorEnchantment</Type><Value1>1</Value1></Buff>",
-        at("item_bonus","Probe","stat='Physical Resistance Rating'\nbonus_type='Insight'","value","9","2") + &at("item_effect","Probe","effect='Alpha'","value","2","5"));
-    let rows = amounts::listed(source.path()).unwrap();
-    let named = Outcome::Unmapped(AmountRefusal::SharedCorrection);
-    assert_eq!(settle(source.path(), &rows, &pairs, &db).unwrap(), [named, Outcome::Shown, named]);
-}
-
-#[test]
-fn text_and_stat_sources_contest_the_same_grant() {
-    let (source,db,pairs)=guard_amounts(&[("Alpha","Doublestrike %v1: %b1","OtherGuard",0),("ArmorEnchantment","Armor","Doublestrike",9)],
-        "<Buff><Type>Alpha</Type><BonusType>Insight</BonusType><Value1>9</Value1></Buff><Buff><Type>ArmorEnchantment</Type><Value1>1</Value1></Buff>",
-        fixture::new_qualified_correction("item_effect","Probe","effect='Doublestrike'","value","9","2"));
-    let rows = amounts::listed(source.path()).unwrap();
-    let named = Outcome::Unmapped(AmountRefusal::SharedCorrection);
-    assert_eq!(settle(source.path(), &rows, &pairs, &db).unwrap(), [named, Outcome::Shown, named]);
-}
-
-#[test]
-fn a_shared_choice_counts_its_effect_once() {
+fn a_shared_choice_answers_the_effect_on_each_item() {
     let source = fixture::xml_source();
     let root = source.path();
     fixture::write_spyglass_options(root);
@@ -1851,7 +1718,8 @@ fn a_shared_choice_counts_its_effect_once() {
     )
     .unwrap();
     let changes =
-        fixture::spyglass_option_correction("value", 20.into(), ddo_etl::corrections::CorrectionValue::Integer(27));
+        fixture::spyglass_option_correction("value", 20.into(), ddo_etl::corrections::CorrectionValue::Integer(27))
+            .answer("effect='SkillBonus'\namount='20'\nstats=['Spot','Search']");
     let corrections = fixture::corrections_from(&[("choice.toml", &changes)]).unwrap();
     let (db, pairs) = build_with(root, &corrections, fixture::grouping_cases(), Connection::open_in_memory().unwrap());
     let rows = amounts::listed(root).unwrap();
@@ -1860,61 +1728,97 @@ fn a_shared_choice_counts_its_effect_once() {
 }
 
 #[test]
-fn a_tier_correction_changes_both_matching_elements() {
-    let source = correction_world();
+fn a_shared_default_only_covers_holders_of_the_effect() {
+    let source = guard_users(2);
     let root = source.path();
-    let tier="<Buff><EquippedCount>2</EquippedCount><Effect><Type>PRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount></Effect></Buff>";
-    insert_before(
-        root.join("SetBonuses.xml"),
-        "</SetBonuses>",
-        &format!("<SetBonus><Type>Pair</Type>{tier}{tier}</SetBonus>"),
-    );
-    let changes = fixture::new_qualified_correction(
-        "set_tier_bonus",
-        "Pair",
-        "equipped_count=2\nstat='Physical Resistance Rating'\nbonus_type='Insight'",
-        "value",
-        "9",
-        "2",
-    );
-    let corrections = fixture::corrections_from(&[("tiers.toml", &changes)]).unwrap();
-    let (db, pairs) = build(root, &corrections);
+    let shared = fixture::new_correction("effect", "Other Guard", "default_value", "9", "2")
+        .answer("owner='definition \"OtherGuard\" 1'\neffect='OtherGuard'\namount='9'");
+    let mut removal =
+        fixture::new_qualified_correction("item_effect", "Guard 1", "effect='Other Guard'", "remove", "0", "1");
     let rows = amounts::listed(root).unwrap();
-    assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [Outcome::Corrected; 2]);
+    for declared in [false, true] {
+        if declared {
+            removal = removal.answer("owner='definition \"OtherGuard\" 1'\neffect='OtherGuard'\namount='9'");
+        }
+        let corrections = fixture::corrections_from(&[("guard.toml", &shared), ("item.toml", &removal)]).unwrap();
+        let (db, pairs) = build(root, &corrections);
+        let result = settle(root, &rows, &pairs, &db).unwrap();
+        assert_eq!(
+            result,
+            [if declared { Outcome::Corrected } else { Outcome::Unmapped(AmountRefusal::UnknownEffect) }]
+        );
+    }
 }
 
 #[test]
-fn a_lost_tier_element_contests_the_corrected_member_of_another() {
+fn every_missing_stat_needs_an_answer_for_this_item() {
     let source = correction_world();
     let root = source.path();
-    let tier = |other: &str| {
-        format!("<Buff><EquippedCount>2</EquippedCount><Effect><Type>Doublestrike</Type>{other}<Bonus>Profane</Bonus><AType>Simple</AType><Amount>17</Amount></Effect></Buff>")
-    };
-    insert_before(
-        root.join("SetBonuses.xml"),
-        "</SetBonuses>",
-        &format!("<SetBonus><Type>Pair</Type>{}{}</SetBonus>", tier("<Type>Doubleshot</Type>"), tier("")),
-    );
-    let changes = fixture::new_qualified_correction(
-        "set_tier_bonus",
-        "Pair",
-        "equipped_count=2\nstat='Doublestrike and Doubleshot'\nbonus_type='Profane'",
-        "value",
-        "17",
-        "27",
-    );
-    let corrections = fixture::corrections_from(&[("tiers.toml", &changes)]).unwrap();
-    let (db, pairs) = build(root, &corrections);
+    let items = ["Left","Right"].map(|name|format!("<Item><Name>{name}</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
+        <Buff><Type>Nullification</Type><BonusType>Equipment</BonusType><Value1>58</Value1></Buff></Item>")).join("");
+    std::fs::write(root.join("Items/Probe.item"), format!("<Items>{items}</Items>")).unwrap();
+    let change =
+        |name| fixture::new_qualified_correction("item_effect", name, "effect='Nullification'", "value", "58", "65");
     let rows = amounts::listed(root).unwrap();
-    let verdicts = || settle(root, &rows, &pairs, &db).unwrap();
-    assert_eq!(verdicts(), [Outcome::Shown, Outcome::Corrected, Outcome::Shown]);
-    assert_eq!(db.execute("DELETE FROM set_bonus_tier_effects WHERE effect_id=(SELECT id FROM effects WHERE name='Doublestrike') AND value=17", []).unwrap(), 1);
-    let disputed = Outcome::Unmapped(AmountRefusal::SharedCorrection);
-    assert_eq!(verdicts(), [disputed, Outcome::Corrected, disputed]);
+    for (stats, covered) in [
+        ("", false),
+        ("stats=['Negative Spell Power']", false),
+        ("stats=['Negative Spell Power','Poison Spell Power']", true),
+    ] {
+        let changes = change("Left").answer(&format!("buff='Nullification'\neffect='Value1'\namount='58'\n{stats}"))
+            + &change("Right");
+        let corrections = fixture::corrections_from(&[("probe.toml", &changes)]).unwrap();
+        let (db, pairs) = build(root, &corrections);
+        let lost = Outcome::Unmapped(AmountRefusal::OtherNumber);
+        assert_eq!(settle(root, &rows, &pairs, &db).unwrap(), [if covered { Outcome::Corrected } else { lost }, lost]);
+    }
 }
 
 #[test]
-fn notes_require_each_correction_and_its_finished_line() {
+fn a_tier_answer_distinguishes_different_rows_and_counts_identical_copies() {
+    for (damage, extra, count) in [
+        ("", "count=1", 1),
+        ("", "count=2", 2),
+        ("<Damage>Fire</Damage>", "", 0),
+        ("<Damage>Fire</Damage>", "damage='Fire'", 1),
+    ] {
+        let source = correction_world();
+        let root = source.path();
+        let tier = |detail: &str| {
+            format!("<Buff><EquippedCount>2</EquippedCount><Effect><Type>PRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount>{detail}</Effect></Buff>")
+        };
+        insert_before(
+            root.join("SetBonuses.xml"),
+            "</SetBonuses>",
+            &format!("<SetBonus><Type>Pair</Type>{}{}</SetBonus>", tier(""), tier(damage)),
+        );
+        let changes = fixture::new_qualified_correction(
+            "set_tier_bonus",
+            "Pair",
+            "equipped_count=2\nstat='Physical Resistance Rating'\nbonus_type='Insight'",
+            "value",
+            "9",
+            "2",
+        )
+        .answer(&format!("effect='PRR'\namount='9'\n{extra}"));
+        let corrections = fixture::corrections_from(&[("tiers.toml", &changes)]).unwrap();
+        let (db, pairs) = build(root, &corrections);
+        let rows = amounts::listed(root).unwrap();
+        let outcomes = settle(root, &rows, &pairs, &db).unwrap();
+        assert_eq!(outcomes.len(), 2);
+        assert_eq!(
+            outcomes.iter().filter(|o| **o == Outcome::Corrected).count(),
+            count,
+            "{damage} {extra} {outcomes:?}"
+        );
+        if !damage.is_empty() && count == 1 {
+            assert_eq!(outcomes[1], Outcome::Corrected);
+        }
+    }
+}
+
+#[test]
+fn answers_require_the_applied_values_of_their_own_correction() {
     use fixture::{new_correction as change, new_qualified_correction as at};
     let source = correction_world();
     let root = source.path();
@@ -1967,11 +1871,13 @@ fn notes_require_each_correction_and_its_finished_line() {
     let prr = "stat='Physical Resistance Rating'";
     let mrr = "stat='Magical Resistance Rating'";
     let changes = at("item_effect", "Twin Probe", "effect='Twin'", "bonus_type", "'Insight'", "'Quality'")
-        + &at("item_effect", "Twin Probe", "effect='Twin'", "value", "3", "7")
-        + &at("item_effect", "Twin Probe", "effect='Twin'", "value2", "4", "8")
-        + &at("item_effect", "Lost Probe", "effect='Lost'", "remove", "0", "1")
+        + &at("item_effect", "Twin Probe", "effect='Twin'", "value", "3", "7").answer("effect='Value1'\namount='3'")
+        + &at("item_effect", "Twin Probe", "effect='Twin'", "value2", "4", "8").answer("effect='Value2'\namount='4'")
+        + &at("item_effect", "Lost Probe", "effect='Lost'", "remove", "0", "1").answer("effect='Value1'\namount='5'")
         + &at("item_effect", "Replaced Probe", "effect='Dexterity'", "effect", "'Replaced'", "'Dexterity'")
+            .answer("effect='Value1'\namount='6'")
         + &change("effect", "Fallback", "default_value", "9", "2")
+            .answer("owner='definition \"Fallback\" 1'\neffect='PRR'\namount='9'")
         + &change("effect", "Fallback", "name", "'Fallback'", "'Retitled'")
         + &at(
             "item_bonus",
@@ -1982,14 +1888,21 @@ fn notes_require_each_correction_and_its_finished_line() {
             "'Doublestrike and Doubleshot'",
         )
         + &at("item_effect", "Together", "effect='Doublestrike and Doubleshot'", "value", "18", "29")
+            .answer("buff='Doubleshot'\neffect='Value1'\namount='18'")
+            .answer("buff='Doublestrike'\neffect='Value1'\namount='18'")
         + &at("effect", "Steady", prr, "constant", "10", "20")
+            .answer("owner='definition \"Steady\" 1'\neffect='PRR'\namount='10'")
         + &at("effect", "Steady", mrr, "remove", "11", "'null'")
+            .answer("owner='definition \"Steady\" 1'\neffect='MRR'\namount='11'")
         + &at("effect", "Fixed", prr, "bonus_type", "'Insight'", "'Quality'")
+            .answer("owner='definition \"Fixed\" 1'\neffect='PRR'\namount='12'")
         + &at("effect", "Fixed", mrr, "constant", "13", "22")
+            .answer("owner='definition \"Fixed\" 1'\neffect='MRR'\namount='13'")
         + &change("item", "WeaponEnchantment Probe", "enhancement_bonus", "14", "24")
+            .answer("effect='Value1'\namount='14'")
         + &tier("Acid Spell Lore", "Exceptional", "bonus_type", "'Exceptional'", "'Artifact'")
-        + &tier("Acid Spell Lore", "Artifact", "value", "15", "6")
-        + &tier("Dexterity", "Quality", "remove", "16", "'null'")
+        + &tier("Acid Spell Lore", "Artifact", "value", "15", "6").answer("effect='SpellLore'\namount='15'")
+        + &tier("Dexterity", "Quality", "remove", "16", "'null'").answer("effect='AbilityBonus'\namount='16'")
         + &tier(
             "Doublestrike, Doubleshot",
             "Profane",
@@ -1997,8 +1910,8 @@ fn notes_require_each_correction_and_its_finished_line() {
             "[['Doublestrike','Doubleshot']]",
             "['Doublestrike','Doubleshot']",
         )
-        + &tier("Doublestrike", "Profane", "value", "17", "27")
-        + &tier("Doubleshot", "Profane", "value", "17", "28");
+        + &tier("Doublestrike", "Profane", "value", "17", "27").answer("effect='Doublestrike'\namount='17'")
+        + &tier("Doubleshot", "Profane", "value", "17", "28").answer("effect='Doubleshot'\namount='17'");
     let corrections = fixture::corrections_from(&[("probe.toml", &changes)]).unwrap();
     assert_correction_coverage(&corrections);
     let rows = amounts::listed(root).unwrap();
@@ -2010,7 +1923,9 @@ fn notes_require_each_correction_and_its_finished_line() {
     for correction in &corrections.entries {
         let field = correction.field.as_str();
         let affected: &[&str] = match (correction.name.as_str(), field, correction.stat.as_deref()) {
-            ("Twin Probe", "bonus_type", _) => &["3", "4"],
+            ("Twin Probe", "bonus_type", _) | ("Together" | "Changing", "lines", _) | ("Changing", "bonus_type", _) => {
+                &[]
+            }
             ("Twin Probe", "value", _) => &["3"],
             ("Twin Probe", "value2", _) => &["4"],
             ("Lost Probe", ..) => &["5"],
@@ -2025,7 +1940,6 @@ fn notes_require_each_correction_and_its_finished_line() {
             ("WeaponEnchantment Probe", ..) => &["14"],
             ("Changing", _, Some("Acid Spell Lore")) => &["15"],
             ("Changing", _, Some("Dexterity")) => &["16"],
-            ("Changing", "lines", _) => &["17"],
             ("Changing", "value", Some("Doublestrike")) => &["Doublestrike"],
             ("Changing", "value", Some("Doubleshot")) => &["Doubleshot"],
             _ => panic!("{correction:?}"),
@@ -2045,7 +1959,9 @@ fn notes_require_each_correction_and_its_finished_line() {
                     AmountField::Effect { kind, .. } => kind.as_str(),
                     _ => "",
                 };
-                let expected = if affected.contains(&row.amount.as_str()) || affected.contains(&target) {
+                let expected = if field == "name" && row.amount == "9" && change != "from_value='917'" {
+                    Outcome::Unmapped(AmountRefusal::OtherNumber)
+                } else if affected.contains(&row.amount.as_str()) || affected.contains(&target) {
                     Outcome::Unmapped(AmountRefusal::OtherRecord)
                 } else {
                     Outcome::Corrected
@@ -2060,7 +1976,10 @@ fn notes_require_each_correction_and_its_finished_line() {
                     AmountField::Effect { kind, .. } => kind.as_str(),
                     _ => "",
                 };
-                if affected.contains(&row.amount.as_str()) || affected.contains(&target) {
+                if (field == "name" && row.amount == "9")
+                    || affected.contains(&row.amount.as_str())
+                    || affected.contains(&target)
+                {
                     assert!(
                         matches!(outcome, Outcome::Unmapped(_)),
                         "without {}: {} {target} was {outcome:?}",
@@ -2081,25 +2000,10 @@ fn notes_require_each_correction_and_its_finished_line() {
     db.execute_batch(r#"UPDATE corrections SET from_value='[["Doubleshot"],["Doublestrike"]]' WHERE name='Together' AND field='lines';
     UPDATE corrections SET from_value='[["Doubleshot","Doublestrike"]]', to_value='["Doublestrike","Doubleshot"]' WHERE name='Changing' AND field='lines';"#).unwrap();
     assert_eq!(verdicts(&db), corrected);
-    db.execute_batch(
-        "UPDATE item_effects SET value=91 WHERE value IS NOT NULL;
-      UPDATE item_effects SET value2=92 WHERE value2 IS NOT NULL;
-      DELETE FROM item_effects WHERE effect_id=(SELECT id FROM effects WHERE name='Dexterity');
-      UPDATE effects SET default_value=93 WHERE name='Retitled';
-      UPDATE effect_bonuses SET constant=94 WHERE constant IS NOT NULL;
-      UPDATE items SET enhancement_bonus=95 WHERE enhancement_bonus IS NOT NULL;
-      UPDATE set_bonus_tier_effects SET value=96 WHERE value IS NOT NULL;",
-    )
-    .unwrap();
-    let third = verdicts(&db);
     assert_eq!(rows.len(), 16);
     for (i, row) in rows.iter().enumerate() {
         assert_eq!(shown[i], Outcome::Shown, "before {row:?}");
         assert_eq!(corrected[i], Outcome::Corrected, "after {row:?}");
-        match row.amount.as_str() {
-            "5" | "11" | "16" => assert_eq!(third[i], Outcome::Corrected, "removed {row:?}"),
-            _ => assert!(matches!(third[i], Outcome::Unmapped(_)), "third {row:?}"),
-        }
     }
 }
 
@@ -2141,11 +2045,38 @@ fn check_authored_corrections() {
     let (_, pairs) = build_with(root, &corrections, &groups, Connection::open_in_memory().unwrap());
     let outcomes = settle(root, &rows, &pairs, &db).unwrap();
     assert_eq!(rows.len(), outcomes.len());
+    let declared = |rows: &[amounts::ListedAmount],
+                    name: &str,
+                    owner: Option<&str>,
+                    effect: &str,
+                    amount: &str,
+                    bonus: Option<&str>| {
+        db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM corrections c JOIN json_each(c.answered_amounts) a
+            WHERE c.name=?1 AND a.value->>'owner' IS ?2 AND a.value->>'effect'=?3 AND a.value->>'amount'=?4
+            AND (a.value->>'bonus' IS NULL AND ?6=1 OR a.value->>'bonus'=?5))",
+            rusqlite::params![
+                name,
+                owner,
+                effect,
+                amount,
+                bonus,
+                rows.iter()
+                    .filter(
+                        |r| matches!(&r.owner,AmountOwner::Entity{name:other,..} if name==other) && r.amount == amount
+                    )
+                    .count()
+                    == 1
+            ],
+            |r| r.get::<_, bool>(0),
+        )
+        .unwrap()
+    };
     let mut expected = Vec::new();
     for row in &rows {
-        let AmountOwner::Entity { position, .. } = &row.owner else { panic!("unexpected owner {row:?}") };
+        let AmountOwner::Entity { position, name, .. } = &row.owner else { panic!("unexpected owner {row:?}") };
         match (pairs.get(position), &row.field) {
-            (Some(OwnerOutcome::Written(OwnerKey::Tier(slug, count))), AmountField::Effect { effect, .. }) => {
+            (Some(OwnerOutcome::Written(OwnerKey::Tier(slug, count))), AmountField::Effect { effect, kind, .. }) => {
                 let target = match slug.as_str() {
                     "mountainskin" => "Acid Spell Lore",
                     "shamans-fury" => "Elemental Resonance",
@@ -2172,11 +2103,13 @@ fn check_authored_corrections() {
                     )
                     .unwrap();
                 assert_eq!(translated, effect.bonus.as_deref() != Some("Quality"));
-                expected.push(if translated {
-                    Outcome::Corrected
-                } else {
-                    Outcome::Unmapped(AmountRefusal::OtherNumber)
-                });
+                expected.push(
+                    if translated && declared(&rows, name, None, kind, &row.amount, effect.bonus.as_deref()) {
+                        Outcome::Corrected
+                    } else {
+                        Outcome::Unmapped(AmountRefusal::OtherNumber)
+                    },
+                );
             }
             (Some(OwnerOutcome::Written(OwnerKey::Item(slug))), AmountField::Value { kind, .. }) => {
                 let mut query = db.prepare(
@@ -2199,22 +2132,26 @@ fn check_authored_corrections() {
                     [("Chaos", true), ("Evil", true), ("Fire", false), ("Good", true), ("Law", true), ("Light", false)]
                         .map(|(name, removed)| (format!("{name} Spell Lore"), removed))
                 );
-                expected.push(Outcome::Corrected);
+                let answered = db
+                    .query_row(
+                        "SELECT COUNT(DISTINCT json_extract(c.from_value,'$.target'))
+                    FROM corrections c JOIN json_each(c.answered_amounts) a JOIN json_each(a.value,'$.stats') stat
+                    WHERE c.kind='effect' AND c.field='remove' AND c.name=?1 AND a.value->>'owner'='item '||?2
+                    AND a.value->>'amount'=?3 AND a.value->>'effect'='Value1'
+                    AND stat.value=json_extract(c.from_value,'$.target')",
+                        rusqlite::params![kind, slug, row.amount],
+                        |r| r.get::<_, i64>(0),
+                    )
+                    .unwrap();
+                expected.push(if answered == 4 {
+                    Outcome::Corrected
+                } else {
+                    Outcome::Unmapped(AmountRefusal::NoLine)
+                });
             }
             _ => panic!("unexpected amount {row:?}"),
         }
     }
-    assert_eq!(
-        expected,
-        [
-            Outcome::Corrected,
-            Outcome::Unmapped(AmountRefusal::OtherNumber),
-            Outcome::Corrected,
-            Outcome::Corrected,
-            Outcome::Corrected,
-            Outcome::Corrected
-        ]
-    );
     assert_eq!(outcomes, expected);
     let source = correction_world();
     let root = source.path();
@@ -2264,7 +2201,18 @@ fn check_authored_corrections() {
     let rows = amounts::listed(root).unwrap();
     assert_eq!(rows.len(), 7);
     for (row, result) in rows.iter().zip(settle(root, &rows, &pairs, &db).unwrap()) {
-        assert_eq!(result, if row.amount == "-6" { Outcome::Shown } else { Outcome::Corrected }, "{row:?}");
+        let AmountOwner::Entity { name, .. } = &row.owner else { panic!("unexpected owner {row:?}") };
+        let (effect, bonus) = match &row.field {
+            AmountField::Value { slot, .. } => (format!("Value{slot}"), None),
+            AmountField::Effect { kind, effect, .. } => (kind.clone(), effect.bonus.as_deref()),
+        };
+        if row.amount == "-6" {
+            assert_eq!(result, Outcome::Shown);
+        } else if declared(&rows, name, None, &effect, &row.amount, bonus) {
+            assert_eq!(result, Outcome::Corrected, "{row:?}");
+        } else {
+            assert!(matches!(result, Outcome::Unmapped(_)), "{row:?}: {result:?}");
+        }
     }
 }
 

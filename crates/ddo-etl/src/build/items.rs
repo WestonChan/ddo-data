@@ -162,13 +162,12 @@ impl<'a> TableWriter<'a> {
             }
         };
         let placement = &placement;
-        let mut enhancement = None;
-        let mut inputs = vec![super::BuffInputs::default(); item.buffs.len()];
+        let mut enhancement_bonus = None;
         let mut resolved_buffs = Vec::with_capacity(item.buffs.len());
-        for (index, buff) in item.buffs.iter().enumerate() {
+        for buff in &item.buffs {
             match self.buff_resolver.resolved(buff)? {
                 ResolvedBuff::EnhancementBonus(value) => {
-                    enhancement = value.map(|number| (index, number));
+                    enhancement_bonus = value;
                     report.family_buff_count += 1;
                 }
                 resolved_buff => {
@@ -182,15 +181,11 @@ impl<'a> TableWriter<'a> {
                         ResolvedBuff::Effect { .. } | ResolvedBuff::NamedEffect { .. } => report.effect_buff_count += 1,
                         ResolvedBuff::EnhancementBonus(_) => unreachable!("matched above"),
                     }
-                    resolved_buffs.push((index, buff, resolved_buff));
+                    resolved_buffs.push((buff, resolved_buff));
                 }
             }
         }
 
-        let enhancement_bonus = enhancement.map(|(index, number)| {
-            inputs[index].values[0] = item.buffs[index].value_index(1);
-            number
-        });
         let material_id = match material::normalized_name(item.material.as_deref()) {
             Some(material_name) => Some(self.ensure_material(&material_name)?),
             None => None,
@@ -250,8 +245,7 @@ impl<'a> TableWriter<'a> {
 
         let mut links = Vec::new();
         let item_owner = BonusOwner { kind: BonusOwnerKind::Item, name: item_name, family: None, option: None };
-        for (index, buff, resolved_buff) in resolved_buffs {
-            let used = &mut inputs[index];
+        for (buff, resolved_buff) in resolved_buffs {
             let first_link = links.len();
             match resolved_buff {
                 ResolvedBuff::NamedEffect { name } => {
@@ -290,9 +284,6 @@ impl<'a> TableWriter<'a> {
                             },
                             resolved_stat.bonus_type,
                         )?;
-                        if resolved_stat.amount_from.amount(buff).is_some() {
-                            used.effects.extend(resolved_stat.definition_index);
-                        }
                         typed_stats.push((resolved_stat, bonus_type));
                     }
                     let first_type = typed_stats.first().map(|(_, bonus_type)| *bonus_type);
@@ -393,22 +384,10 @@ impl<'a> TableWriter<'a> {
                             .collect();
                         self.effects.ensure_bonus_rules(effect_id, &rules)?;
                         let family = self.effects.family(effect_id).expect("effect cached");
-                        let defaults = self.buff_resolver.defaults_for_line(
-                            self.buff_resolver.defined_type(buff),
-                            family.amount_count,
-                            &mut used.effects,
-                        );
+                        let defaults = self
+                            .buff_resolver
+                            .definition_defaults(self.buff_resolver.defined_type(buff), family.amount_count);
                         let (mut value, mut value2) = self.buff_resolver.link_amounts(buff, family.amount_count);
-                        for stat in &stats {
-                            let default = match stat.amount_from {
-                                crate::map::buff::AmountFrom::ItemValue1 if value.is_none() => defaults.0,
-                                crate::map::buff::AmountFrom::ItemValue2 if value2.is_none() => defaults.1,
-                                _ => None,
-                            };
-                            if let Some(n) = default {
-                                used.stat_defaults.push((stat.stat.name, n, stat.definition_index));
-                            }
-                        }
                         if family.is_group {
                             value = value.or(defaults.0);
                             value2 = value2.or(defaults.1);
@@ -439,11 +418,7 @@ impl<'a> TableWriter<'a> {
                         description_template.as_deref(),
                         count,
                     )?;
-                    let defaults = self.buff_resolver.defaults_for_line(
-                        self.buff_resolver.defined_type(buff),
-                        count,
-                        &mut used.effects,
-                    );
+                    let defaults = self.buff_resolver.definition_defaults(self.buff_resolver.defined_type(buff), count);
                     if defaults != (None, None)
                         && self.written.written_effect_defaults.insert((effect_id, defaults.0, defaults.1))
                     {
@@ -466,8 +441,6 @@ impl<'a> TableWriter<'a> {
             }
             let source_family = self.buff_resolver.source_family_name(buff);
             for link in &mut links[first_link..] {
-                used.values =
-                    [link.value.and_then(|_| buff.value_index(1)), link.value2.and_then(|_| buff.value_index(2))];
                 link.alias = self.effects.alias_named(link.effect_id, &source_family).map(str::to_string);
             }
         }
@@ -509,7 +482,6 @@ impl<'a> TableWriter<'a> {
         }
 
         let position = super::XmlOwner::Item(path.into(), item.file_index);
-        self.correction_notes.buffs.insert(position.clone(), inputs);
         report.owner_ids.insert(position, item_id);
         self.write_modifiers(ModifierSource::Item, item_id, &item.effects)?;
         for (clickie_order, effect) in item.effects.iter().filter(|e| e.types[0] == "ItemClickie").enumerate() {

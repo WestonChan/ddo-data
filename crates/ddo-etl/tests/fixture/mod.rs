@@ -808,6 +808,11 @@ pub(crate) fn renamed_socket_option_database(
 pub(crate) struct CorrectionSet(pub(crate) Vec<Correction>);
 
 impl CorrectionSet {
+    pub(crate) fn answer(mut self, entry: &str) -> Self {
+        self.0.last_mut().unwrap().answered_amounts.push(toml::from_str(entry).unwrap());
+        self
+    }
+
     pub(crate) fn sourced(mut self, source: &str) -> Self {
         for correction in &mut self.0 {
             correction.source = source.to_string().into();

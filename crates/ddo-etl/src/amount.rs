@@ -127,7 +127,6 @@ amount_refusals! {
     NoNumber => "our line shows no number",
     OtherNumber => "our line shows another number",
     OtherType => "our line shows another bonus type",
-    SharedCorrection => "one correction could cover this amount or another of his here",
     OtherRecord => "our correction does not record the change it made",
     Cosmetic => "left out as cosmetic",
     DuplicateSet => "a second set of a used name",

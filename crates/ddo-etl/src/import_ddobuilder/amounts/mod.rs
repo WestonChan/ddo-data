@@ -16,7 +16,6 @@ pub use listed::listed;
 
 #[derive(Debug, Clone)]
 pub struct BuffUse {
-    pub buff_index: usize,
     pub position: XmlOwner,
     pub buff: Arc<Buff>,
 }

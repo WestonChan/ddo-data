@@ -1,12 +1,13 @@
-use super::{AmountField, AmountOwner, BuffUse, ListedAmount};
-use crate::build::{xml_vocabulary, AmountTarget, CorrectionKey, CorrectionNote, LineAmount, XmlOwner, XmlVocabulary};
+use super::{AmountField, AmountOwner, ListedAmount};
+use crate::build::{xml_vocabulary, CorrectionKey, XmlOwner, XmlVocabulary};
+use crate::corrections::Correction;
 use crate::groupings::Groupings;
 use crate::import_ddobuilder::{recorded_changes, OwnerKey, OwnerOutcome, OwnerPairs, Records};
 use crate::map::buff::{AmountFrom, BuffResolver, ResolvedBuff};
 use crate::map::effect::{normalize_option_targets, LineTarget};
 use crate::map::effect_map::{ListedEffect, EFFECT_MAP};
 use crate::xml::items::Buff;
-use crate::AmountRefusal;
+use crate::{AmountIdentity, AmountRefusal};
 use anyhow::{Context, Result};
 use ddo_model::enums::{BonusType, CorrectionKind, EffectOwner};
 use rusqlite::Connection;
@@ -21,72 +22,187 @@ pub enum Outcome {
     Unmapped(AmountRefusal),
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum AmountTarget {
+    Stat(String),
+    Text(String, usize),
+    Enhancement,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+struct LineAmount {
+    target: AmountTarget,
+    bonus: Option<String>,
+    number: i64,
+}
+
 pub fn settle(root: &Path, rows: &[ListedAmount], pairs: &OwnerPairs, db: &Connection) -> Result<Vec<Outcome>> {
     let witness = Witness::load(db)?;
-    let vocabulary = xml_vocabulary(root)?;
-    let comparison = Comparison { witness, pairs, vocabulary };
-    let mut counts = Counts::default();
-    let mut results = Vec::with_capacity(rows.len());
-    for row in rows {
-        counts.row = results.len();
-        results.push(comparison.outcome(row, &mut counts)?);
-    }
-    let mut retry = BTreeSet::new();
-    counts.states.retain(|_, state| {
-        if state.sources.len() <= state.capacity {
-            return false;
+    let comparison = Comparison { witness, pairs, vocabulary: xml_vocabulary(root)? };
+    let mut outcomes = vec![Outcome::Shown; rows.len()];
+    let mut by_owner = BTreeMap::<&OwnerKey, Vec<Visit>>::new();
+    for (index, row) in rows.iter().enumerate() {
+        if let AmountField::Effect { kind, .. } = &row.field {
+            if let Some(listed) = EFFECT_MAP.listed_effect(kind) {
+                outcomes[index] = Outcome::Listed(listed);
+                continue;
+            }
         }
-        retry.append(&mut state.rows);
-        true
-    });
-    counts.rechecking = true;
-    for index in retry {
-        results[index] = comparison.outcome(&rows[index], &mut counts)?;
+        let mut visit = |position: &XmlOwner, buff: Option<&Buff>| -> Result<()> {
+            let mut grant = GrantCheck::default();
+            let outcome = comparison.on_owner(position, row, buff, &mut grant);
+            if let Some(OwnerOutcome::Written(key)) = pairs.get(position) {
+                if comparison.witness.owners.get(key).is_some_and(|owner| !owner.corrections.is_empty()) {
+                    let identity = AmountIdentity::from_amount(root, row, pairs, outcome)?;
+                    by_owner.entry(key).or_default().push(Visit {
+                        index,
+                        identity,
+                        grant,
+                        outcome,
+                        answered: BTreeSet::new(),
+                        mismatch: false,
+                    });
+                    return Ok(());
+                }
+            }
+            outcomes[index] = together([outcomes[index], outcome]);
+            Ok(())
+        };
+        match &row.owner {
+            AmountOwner::Entity { position, .. } => visit(position, None)?,
+            AmountOwner::Definition { uses, .. } => {
+                let mut remaining = false;
+                for usage in uses.iter() {
+                    if matches!(pairs.get(&usage.position),Some(OwnerOutcome::Written(key)) if comparison.witness.owners.contains_key(key))
+                    {
+                        visit(&usage.position, Some(&usage.buff))?;
+                        remaining = true;
+                    }
+                }
+                if !remaining {
+                    let first = uses.first().context("definition without users")?;
+                    visit(&first.position, Some(&first.buff))?;
+                }
+            }
+        }
     }
-    Ok(results)
+    for (key, mut visits) in by_owner {
+        let owner = &comparison.witness.owners[key];
+        for &index in &owner.corrections {
+            let correction = &comparison.witness.corrections[index];
+            let address = CorrectionKey::from_correction(correction);
+            let recorded = comparison.record(&address, AmountRefusal::OtherRecord).is_ok();
+            for answer in &correction.answered_amounts {
+                let mut copies = BTreeMap::<_, BTreeSet<usize>>::new();
+                let mut identity = None;
+                let mut matches = Vec::new();
+                for (i, visit) in visits.iter().enumerate() {
+                    if !answer
+                        .matches(&visit.identity, matches!(rows[visit.index].owner, AmountOwner::Definition { .. }))?
+                    {
+                        continue;
+                    }
+                    if identity.is_some_and(|previous| previous != &visit.identity) {
+                        matches.clear();
+                        break;
+                    }
+                    identity = Some(&visit.identity);
+                    let occurrence = match &rows[visit.index].owner {
+                        AmountOwner::Entity { position: pos @ XmlOwner::Option(..), .. } => Some(pos),
+                        _ => None,
+                    };
+                    let indices = copies.entry(occurrence).or_default();
+                    indices.insert(visit.index);
+                    if indices.len() <= answer.count.unwrap_or(1) {
+                        matches.push(i);
+                    }
+                }
+                for i in matches {
+                    let visit = &mut visits[i];
+                    if visit.outcome == Outcome::Shown || !visit.grant.accepts(answer) {
+                        continue;
+                    }
+                    if !recorded {
+                        visit.mismatch = true;
+                        continue;
+                    }
+                    if let Some(stats) = &answer.stats {
+                        visit.answered.extend(stats.iter().cloned());
+                    } else {
+                        visit.answered.extend(visit.grant.stats.iter().cloned());
+                        visit.outcome = Outcome::Corrected;
+                    }
+                }
+            }
+        }
+        for visit in visits {
+            outcomes[visit.index] = together([outcomes[visit.index], visit.verdict()]);
+        }
+    }
+    Ok(outcomes)
+}
+
+struct Visit {
+    index: usize,
+    identity: AmountIdentity,
+    grant: GrantCheck,
+    outcome: Outcome,
+    answered: BTreeSet<String>,
+    mismatch: bool,
+}
+
+impl Visit {
+    fn verdict(&self) -> Outcome {
+        if !matches!(self.outcome, Outcome::Unmapped(_)) {
+            return self.outcome;
+        }
+        if !self.grant.missing.is_empty() && self.grant.missing.is_subset(&self.answered) {
+            Outcome::Corrected
+        } else if self.mismatch {
+            Outcome::Unmapped(AmountRefusal::OtherRecord)
+        } else {
+            self.outcome
+        }
+    }
 }
 
 #[derive(Default)]
-struct Counts {
-    states: BTreeMap<(OwnerKey, LineAmount), Claims>,
-    row: usize,
-    rechecking: bool,
+struct GrantCheck {
+    stats: BTreeSet<String>,
+    missing: BTreeSet<String>,
 }
 
-#[derive(Default)]
-struct Claims {
-    capacity: usize,
-    sources: BTreeSet<(usize, usize)>,
-    rows: BTreeSet<usize>,
-}
-
-impl Counts {
-    fn contested(
-        &mut self,
-        key: &OwnerKey,
-        source: (usize, usize),
-        notes: &[CorrectionNote],
-        state: &LineAmount,
-    ) -> bool {
-        let address = (key.clone(), state.clone());
-        if self.rechecking {
-            return self.states.contains_key(&address);
+impl GrantCheck {
+    fn accepts(&self, answer: &AmountIdentity) -> bool {
+        match &answer.stats {
+            None => self.stats.len() <= 1,
+            Some(stats) => !stats.is_empty() && stats.iter().all(|stat| self.stats.contains(stat)),
         }
-        let claims = self.states.entry(address).or_insert_with(|| Claims {
-            capacity: notes
-                .iter()
-                .filter(|n| matches!(n, CorrectionNote::Amount { before, .. } if before == state))
-                .count(),
-            ..Claims::default()
-        });
-        claims.sources.insert(source);
-        claims.rows.insert(self.row);
-        false
+    }
+}
+
+impl AmountIdentity {
+    fn matches(&self, row: &Self, definition: bool) -> Result<bool> {
+        if self.amount != row.amount
+            || self.effect != row.effect
+            || (self.owner.is_empty() && definition)
+            || (!self.owner.is_empty() && self.owner != row.owner)
+        {
+            return Ok(false);
+        }
+        let pattern = serde_json::to_value(self)?;
+        let actual = serde_json::to_value(row)?;
+        Ok(pattern
+            .as_object()
+            .context("amount identity")?
+            .iter()
+            .all(|(field, value)| matches!(field.as_str(), "count" | "stats") || actual.get(field) == Some(value)))
     }
 }
 
 #[derive(Default)]
 struct Owner {
+    corrections: BTreeSet<usize>,
     enhancement: Option<i64>,
     bonuses: Vec<Grant>,
     links: Vec<Link>,
@@ -105,6 +221,7 @@ struct Link {
 }
 
 struct Witness {
+    corrections: Vec<Correction>,
     owners: BTreeMap<OwnerKey, Owner>,
     groups: Groupings,
     renames: BTreeMap<String, String>,
@@ -115,7 +232,9 @@ impl Witness {
     fn load(db: &Connection) -> Result<Self> {
         let groups = Groupings::from_database(db)?;
         let mut renames = BTreeMap::new();
+        let mut corrections = Vec::new();
         let records = recorded_changes(db, |c| {
+            corrections.push(c.clone());
             if c.kind == CorrectionKind::Effect && c.field == "name" {
                 if let Some(name) = c.to.as_text() {
                     for old in c.upstream_names() {
@@ -162,15 +281,51 @@ impl Witness {
                 });
             }
         }
-        Ok(Self { owners, groups, renames, records })
+        let notes = crate::tree::CorrectionNoteIndex::from_database(db)?;
+        let options = crate::build::SocketOptionTargets::from_database(db)?;
+        let mut by_address = BTreeMap::<_, Vec<_>>::new();
+        for (index, correction) in corrections.iter().enumerate() {
+            by_address.entry((correction.kind.to_string(), correction.name.clone())).or_default().push(index);
+        }
+        let mut names = db.prepare(
+            "SELECT 'items','item',id,name,NULL FROM items
+             UNION ALL SELECT 'feats','feat',id,name,NULL FROM feats
+             UNION ALL SELECT 'augments','augment',id,name,family FROM augments
+             UNION ALL SELECT 'set_bonuses','set_bonus_tier',t.id,s.name,NULL FROM set_bonus_tiers t JOIN set_bonuses s ON s.id=t.set_id
+             UNION ALL SELECT 'socket_option_sets','socket_option',o.id,s.slug,NULL FROM socket_options o JOIN socket_option_sets s ON s.id=o.set_id")?;
+        let mut rows = names.query([])?;
+        while let Some(row) = rows.next()? {
+            let table: String = row.get(0)?;
+            let kind: String = row.get(1)?;
+            let id = row.get(2)?;
+            let name: String = row.get(3)?;
+            let family: Option<String> = row.get(4)?;
+            let key = &ids[&(kind.as_str(), id)];
+            let owner = owners.get_mut(key).context("missing correction owner")?;
+            for address in notes.owner_addresses(&table, &name) {
+                for &index in by_address.get(&address).into_iter().flatten() {
+                    let correction = &corrections[index];
+                    let applies = match key {
+                        OwnerKey::Tier(_, count) => correction.equipped_count == Some(*count),
+                        OwnerKey::Augment(_) => correction.family.is_none() || correction.family == family,
+                        OwnerKey::Option(slug, ..) => options.option_id(correction, slug)? == Some(id),
+                        _ => true,
+                    };
+                    if applies {
+                        owner.corrections.insert(index);
+                    }
+                }
+            }
+            for link in &owner.links {
+                for address in notes.owner_addresses("effects", &link.effect) {
+                    if let Some(indices) = by_address.get(&address) {
+                        owner.corrections.extend(indices);
+                    }
+                }
+            }
+        }
+        Ok(Self { owners, groups, renames, records, corrections })
     }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Eligibility {
-    Settle,
-    ContestOnly,
-    Neither,
 }
 
 struct Comparison<'a> {
@@ -218,42 +373,17 @@ fn buff_effect(buffs: &BuffResolver, buff: &Buff, resolved: &ResolvedBuff) -> Op
 }
 
 impl Comparison<'_> {
-    fn outcome(&self, row: &ListedAmount, counts: &mut Counts) -> Result<Outcome> {
-        if let AmountField::Effect { kind, .. } = &row.field {
-            if let Some(listed) = EFFECT_MAP.listed_effect(kind) {
-                return Ok(Outcome::Listed(listed));
-            }
-        }
-        match &row.owner {
-            AmountOwner::Entity { position, .. } => self.on_owner(position, row, None, counts),
-            AmountOwner::Definition { uses, .. } => {
-                let mut results = Vec::new();
-                for usage in uses.iter() {
-                    if matches!(self.pairs.get(&usage.position),Some(OwnerOutcome::Written(key)) if self.witness.owners.contains_key(key))
-                    {
-                        results.push(self.on_owner(&usage.position, row, Some(usage), counts)?);
-                    }
-                }
-                if results.is_empty() {
-                    let first = uses.first().context("definition without users")?;
-                    return self.on_owner(&first.position, row, Some(first), counts);
-                }
-                Ok(together(results))
-            }
-        }
-    }
-
     fn on_owner(
         &self,
         position: &XmlOwner,
         row: &ListedAmount,
-        usage: Option<&BuffUse>,
-        counts: &mut Counts,
-    ) -> Result<Outcome> {
+        usage: Option<&Buff>,
+        grant: &mut GrantCheck,
+    ) -> Outcome {
         use AmountRefusal::*;
-        let (key, owner, changes) = match self.pairs.get(position) {
+        let owner = match self.pairs.get(position) {
             None => {
-                return Ok(Outcome::Unmapped(match position {
+                return Outcome::Unmapped(match position {
                     XmlOwner::Tier(..) => DuplicateSet,
                     XmlOwner::Item(..) => Cosmetic,
                     XmlOwner::Option(path, index, ..)
@@ -262,60 +392,16 @@ impl Comparison<'_> {
                         Cosmetic
                     }
                     _ => MissingOwner,
-                }))
+                })
             }
             Some(OwnerOutcome::Removed(key)) => {
-                return Ok(self.record(key, MissingOwner).map_or_else(Outcome::Unmapped, |_| Outcome::Corrected))
+                return self.record(key, MissingOwner).map_or_else(Outcome::Unmapped, |_| Outcome::Corrected)
             }
             Some(OwnerOutcome::Written(key)) => {
-                let Some(owner) = self.witness.owners.get(key) else { return Ok(Outcome::Unmapped(MissingOwner)) };
-                (key, owner, self.pairs.changes.get(key).map_or(&[][..], Vec::as_slice))
+                let Some(owner) = self.witness.owners.get(key) else { return Outcome::Unmapped(MissingOwner) };
+                owner
             }
         };
-        let source = match (&row.field, usage) {
-            (_, Some(user)) => (0, user.buff_index),
-            (AmountField::Value { buff_index, .. }, _) => (0, *buff_index),
-            (AmountField::Effect { effect_index, .. }, _) => {
-                let tier = if let XmlOwner::Tier(_, _, index) = position { *index } else { 0 };
-                (tier, *effect_index)
-            }
-        };
-        let usage = usage.map(|u| u.buff.as_ref());
-        let inputs = self.pairs.buffs.get(position).and_then(|buffs| buffs.get(source.1));
-        let outcome =
-            self.on_line(owner, changes, row, usage, inputs, |state| counts.contested(key, source, changes, state));
-        if !matches!(outcome, Outcome::Unmapped(_))
-            || changes.is_empty()
-            || matches!(row.owner, AmountOwner::Definition { active: false, .. })
-        {
-            return Ok(outcome);
-        }
-        let buff = match &row.field {
-            AmountField::Value { buff, .. } | AmountField::Effect { inline_buff: Some((_, buff)), .. } => {
-                Some(buff.as_ref())
-            }
-            AmountField::Effect { .. } => usage,
-        };
-        if let Some(buff) = buff {
-            let buffs = &self.vocabulary.buff_resolver;
-            let name = buffs.resolved(buff).ok().and_then(|resolved| buff_effect(buffs, buff, &resolved));
-            if let Some(name) = name {
-                return Ok(self.whole_line(owner, changes, &name, outcome));
-            }
-        }
-        Ok(outcome)
-    }
-
-    fn on_line(
-        &self,
-        owner: &Owner,
-        changes: &[CorrectionNote],
-        row: &ListedAmount,
-        usage: Option<&Buff>,
-        inputs: Option<&crate::build::BuffInputs>,
-        mut contested: impl FnMut(&LineAmount) -> bool,
-    ) -> Outcome {
-        use AmountRefusal::*;
         let amount = match single_amount(&row.amount) {
             Ok(number) => number,
             Err(reason) => return Outcome::Unmapped(reason),
@@ -326,28 +412,26 @@ impl Comparison<'_> {
             alternate = buffs.with_definition(kind, definition);
             buffs = &alternate;
         }
-        let mut check = |target: AmountTarget, bonus: Option<BonusType>, number: i64, eligibility: Eligibility| {
-            self.judge(
-                owner,
-                changes,
-                LineAmount { target, bonus: bonus.map(|b| b.name().to_owned()), number },
-                eligibility,
-                &mut contested,
-            )
+        let mut check = |target: AmountTarget, bonus: Option<BonusType>, number: i64| {
+            let line = LineAmount { target, bonus: bonus.map(|b| b.name().to_owned()), number };
+            let held = self.witness.held(owner, &line);
+            if let AmountTarget::Stat(stat) = line.target {
+                grant.stats.insert(stat.clone());
+                if held.is_err() {
+                    grant.missing.insert(stat);
+                }
+            }
+            held.map_or_else(Outcome::Unmapped, |_| Outcome::Shown)
         };
         match &row.field {
-            AmountField::Value { buff, slot, value_index, .. } => {
+            AmountField::Value { buff, slot, .. } => {
                 let Some(slot) = buff.slot_number(slot) else { return Outcome::Unmapped(BuffValue) };
-                let eligibility = match inputs {
-                    Some(used) if used.values.contains(&Some(*value_index)) => Eligibility::Settle,
-                    _ => Eligibility::Neither,
-                };
                 let (Ok(bonus), Ok(resolved)) = (buffs.link_bonus_type(buff), buffs.resolved(buff)) else {
                     return Outcome::Unmapped(UnknownBonusType);
                 };
                 match &resolved {
                     ResolvedBuff::EnhancementBonus(_) if slot == 1 => {
-                        return check(AmountTarget::Enhancement, None, amount, eligibility)
+                        return check(AmountTarget::Enhancement, None, amount)
                     }
                     ResolvedBuff::EnhancementBonus(_) => return Outcome::Unmapped(BuffValue),
                     ResolvedBuff::Bonuses { stats, .. } => {
@@ -359,14 +443,7 @@ impl Comparison<'_> {
                                     (1, AmountFrom::ItemValue1) | (2, AmountFrom::ItemValue2)
                                 )
                             })
-                            .map(|stat| {
-                                check(
-                                    AmountTarget::Stat(stat.stat.name.to_owned()),
-                                    stat.bonus_type,
-                                    amount,
-                                    eligibility,
-                                )
-                            })
+                            .map(|stat| check(AmountTarget::Stat(stat.stat.name.to_owned()), stat.bonus_type, amount))
                             .peekable();
                         if checks.peek().is_some() {
                             return together(checks);
@@ -375,9 +452,9 @@ impl Comparison<'_> {
                     ResolvedBuff::NamedEffect { .. } | ResolvedBuff::Effect { .. } => {}
                 }
                 let Some(name) = buff_effect(buffs, buff, &resolved) else { return Outcome::Unmapped(BuffValue) };
-                check(AmountTarget::Text(name, slot), bonus, amount, eligibility)
+                check(AmountTarget::Text(name, slot), bonus, amount)
             }
-            AmountField::Effect { effect, kind, value_slot, amount_index, effect_index, .. } => {
+            AmountField::Effect { effect, kind, value_slot, .. } => {
                 let mut effect = effect.as_ref().clone();
                 if let AmountOwner::Entity { position: XmlOwner::Option(..), name, .. } = &row.owner {
                     normalize_option_targets(name, std::slice::from_mut(&mut effect));
@@ -385,21 +462,6 @@ impl Comparison<'_> {
                 let effects = &self.vocabulary.effect_resolver;
                 let Ok(typed) = effects.parse_bonus_type(effect.bonus.as_deref().unwrap_or("")) else {
                     return Outcome::Unmapped(UnknownBonusType);
-                };
-                let current =
-                    amount_index + 1 == effect.typed.amounts().len() && effect.simple_integer_amount().is_ok();
-                let eligibility = match &row.owner {
-                    _ if !current => Eligibility::Neither,
-                    AmountOwner::Entity { position: XmlOwner::Item(..), .. } => Eligibility::Neither,
-                    AmountOwner::Entity { .. } => Eligibility::Settle,
-                    AmountOwner::Definition { active: false, .. } => Eligibility::Neither,
-                    AmountOwner::Definition { .. }
-                        if inputs.is_some_and(|used| used.effects.contains(effect_index)) =>
-                    {
-                        Eligibility::Settle
-                    }
-                    AmountOwner::Definition { .. } if effect.is_plain() => Eligibility::ContestOnly,
-                    AmountOwner::Definition { .. } => Eligibility::Neither,
                 };
                 let (bonus, number) = if let Some(buff) = usage {
                     let Ok(bonus) = buffs.effect_type_on_buff(buff, typed) else {
@@ -409,21 +471,12 @@ impl Comparison<'_> {
                 } else {
                     (typed, amount)
                 };
-                let mut judge = |target| check(target, bonus, number, eligibility);
+                let mut judge = |target| check(target, bonus, number);
                 let mut named = |name| judge(AmountTarget::Text(name, value_slot.unwrap_or(1)));
                 match effects.line_target(&effect, kind) {
                     Some(LineTarget::Stats(stats)) if !stats.is_empty() => {
-                        let defaults = inputs.map(|used| used.stat_defaults.as_slice()).unwrap_or_default();
-                        let checks = stats.iter().map(|stat| {
-                            let used = defaults.iter().any(|&(name, n, index)| {
-                                stat.name == name && amount == n && index.is_none_or(|i| i == *effect_index)
-                            });
-                            let eligible = match eligibility {
-                                Eligibility::ContestOnly if used => Eligibility::Settle,
-                                other => other,
-                            };
-                            check(AmountTarget::Stat(stat.name.to_owned()), bonus, number, eligible)
-                        });
+                        let checks =
+                            stats.iter().map(|stat| check(AmountTarget::Stat(stat.name.to_owned()), bonus, number));
                         match together(checks) {
                             Outcome::Unmapped(NoLine) => Outcome::Unmapped(match effect.amount_type.as_deref() {
                                 None | Some("") => MissingType,
@@ -463,13 +516,6 @@ impl Comparison<'_> {
 impl LineAmount {
     fn accepts(&self, bonus: Option<&str>) -> bool {
         self.bonus.is_none() || self.bonus.as_deref() == bonus
-    }
-
-    fn matches(&self, before: &Self) -> bool {
-        self.target == before.target
-            && self.number == before.number
-            && (self.accepts(before.bonus.as_deref())
-                || (matches!(self.target, AmountTarget::Text(..)) && before.bonus.is_none()))
     }
 }
 
@@ -544,91 +590,5 @@ impl Comparison<'_> {
             return Err(AmountRefusal::OtherRecord);
         }
         Ok(())
-    }
-
-    fn whole_line(&self, owner: &Owner, changes: &[CorrectionNote], effect: &str, fallback: Outcome) -> Outcome {
-        for note in changes {
-            let CorrectionNote::ItemEffect { before, after, record } = note else { continue };
-            if before != effect || !self.witness.records.contains_key(record) {
-                continue;
-            }
-            if let Err(reason) = self.record(record, AmountRefusal::NoLine) {
-                return Outcome::Unmapped(reason);
-            }
-            if after.as_ref().is_none_or(|name| {
-                self.witness.records[record].0.as_text() == Some(effect)
-                    && owner.links.iter().any(|link| link.effect == self.witness.current(name))
-            }) {
-                return Outcome::Corrected;
-            }
-        }
-        fallback
-    }
-
-    fn judge(
-        &self,
-        owner: &Owner,
-        changes: &[CorrectionNote],
-        line: LineAmount,
-        eligibility: Eligibility,
-        contested: &mut impl FnMut(&LineAmount) -> bool,
-    ) -> Outcome {
-        let Err(reason) = self.witness.held(owner, &line) else { return Outcome::Shown };
-        if eligibility == Eligibility::Neither
-            || changes.is_empty()
-            || (eligibility == Eligibility::ContestOnly && !matches!(line.target, AmountTarget::Stat(_)))
-        {
-            return Outcome::Unmapped(reason);
-        }
-        let mut reached = vec![(&line, false)];
-        let mut failure = None;
-        for note in changes {
-            let CorrectionNote::Amount { before, after, records, line } = note else { continue };
-            let mut follows = false;
-            for (state, advanced) in &mut reached {
-                if state.matches(before) {
-                    *advanced = true;
-                    follows = true;
-                }
-            }
-            if !follows {
-                continue;
-            }
-            if contested(before) {
-                return Outcome::Unmapped(AmountRefusal::SharedCorrection);
-            }
-            if eligibility == Eligibility::ContestOnly {
-                continue;
-            }
-            if matches!(before.target, AmountTarget::Text(..)) {
-                for sibling in &changes[*line..] {
-                    let CorrectionNote::Amount { before: stat, line: other, .. } = sibling else { break };
-                    if other != line {
-                        break;
-                    }
-                    if matches!(stat.target, AmountTarget::Stat(_)) && stat.number == before.number && contested(stat) {
-                        return Outcome::Unmapped(AmountRefusal::SharedCorrection);
-                    }
-                }
-            }
-            for record in records {
-                if let Err(cause) = self.record(record, reason) {
-                    failure.get_or_insert(cause);
-                }
-            }
-            if let Some(next) = after {
-                reached.push((next, false));
-            }
-        }
-        if let Some(cause) = failure {
-            return Outcome::Unmapped(cause);
-        }
-        if eligibility == Eligibility::Settle
-            && reached.iter().all(|(state, advanced)| *advanced || self.witness.held(owner, state).is_ok())
-        {
-            Outcome::Corrected
-        } else {
-            Outcome::Unmapped(reason)
-        }
     }
 }

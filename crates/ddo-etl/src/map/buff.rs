@@ -42,7 +42,6 @@ pub struct ResolvedStat {
     pub bonus_type: Option<BonusType>,
     pub amount_from: AmountFrom,
     pub definition_amount: Option<i64>,
-    pub(crate) definition_index: Option<usize>,
 }
 
 impl ResolvedStat {
@@ -203,7 +202,7 @@ impl BuffResolver {
             return Ok(FamilyResolution::Effect);
         }
         let mut stats = Vec::new();
-        for (index, effect) in definition.effects.iter().enumerate() {
+        for effect in &definition.effects {
             let mut effect_stats = Vec::new();
             let mut definition_amount = None;
             for effect_type in &effect.types {
@@ -232,7 +231,6 @@ impl BuffResolver {
                 bonus_type,
                 amount_from,
                 definition_amount: fallback_amount,
-                definition_index: Some(index),
             }));
         }
         if stats.is_empty() {
@@ -273,8 +271,7 @@ impl BuffResolver {
                 };
                 let item_bonus_type = self.vocabulary.family_bonus_type(buff.bonus_type.as_deref().unwrap_or(""))?;
                 let bonus_type = self.resolved_bonus_type(buff_kind, item_bonus_type, None)?;
-                let definition_index = definition_amount.map(|_| 0);
-                let resolved_stat = ResolvedStat { stat, bonus_type, amount_from, definition_amount, definition_index };
+                let resolved_stat = ResolvedStat { stat, bonus_type, amount_from, definition_amount };
                 Ok(ResolvedBuff::Bonuses { source: BuffResolutionSource::Family, stats: vec![resolved_stat] })
             }
             FamilyResolution::MappedGroup { group_name, amount_from, definition_amount } => {
@@ -290,7 +287,6 @@ impl BuffResolver {
                         bonus_type,
                         amount_from,
                         definition_amount,
-                        definition_index: definition_amount.map(|_| 0),
                     })
                     .collect();
                 Ok(ResolvedBuff::Bonuses { source: BuffResolutionSource::Family, stats })
@@ -317,7 +313,6 @@ impl BuffResolver {
                         bonus_type,
                         amount_from: AmountFrom::ItemValue1,
                         definition_amount: None,
-                        definition_index: None,
                     })
                     .collect();
                 Ok(ResolvedBuff::Bonuses { source: BuffResolutionSource::EffectFallback, stats })
@@ -374,19 +369,10 @@ impl BuffResolver {
     }
 
     pub fn definition_defaults(&self, buff_kind: &str, amount_count: i64) -> (Option<i64>, Option<i64>) {
-        self.defaults_for_line(buff_kind, amount_count, &mut Vec::new())
-    }
-
-    pub(crate) fn defaults_for_line(
-        &self,
-        buff_kind: &str,
-        amount_count: i64,
-        used: &mut Vec<usize>,
-    ) -> (Option<i64>, Option<i64>) {
         let Some(definition) = self.definitions_by_buff_kind.get(buff_kind) else {
             return (None, None);
         };
-        let mut amounts = definition.default_amounts().inspect(|(i, _)| used.push(*i)).map(|(_, n)| n);
+        let mut amounts = definition.default_amounts().map(|(_, n)| n);
         let first = (amount_count >= 1).then(|| amounts.next()).flatten();
         let second = (amount_count >= 2).then(|| amounts.next()).flatten();
         (first, second)

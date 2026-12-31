@@ -6487,9 +6487,12 @@ fn cli(world: &ImportWorld) -> std::process::Command {
 }
 
 fn guard_world(other: &str, wrong: bool) -> ImportWorld {
-    let mut changes = fixture::new_correction("effect", "Alpha", "default_value", "9", "2");
+    let mut changes = fixture::new_correction("effect", "Alpha", "default_value", "9", "2")
+        .answer("owner='definition \"Alpha\" 1'\neffect='PRR'\namount='9'");
     if wrong {
-        changes = changes + &fixture::new_correction("effect", "Gamma", "default_value", "9", "2");
+        changes = changes
+            + &fixture::new_correction("effect", "Gamma", "default_value", "9", "2")
+                .answer("owner='definition \"Gamma\" 1'\neffect='PRR'\namount='9'");
     }
     let corrections = fixture::corrections_from(&[("guards.toml", &changes)]).unwrap();
     let world = ImportWorld::with_sources(fixture::groupings(), corrections, WikiOverrides::default(), |root| {
@@ -6536,7 +6539,8 @@ fn guard_report(world: &ImportWorld, status: i32) -> String {
 }
 
 fn ranked_guard_world(beta: bool) -> ImportWorld {
-    let change = fixture::new_correction("effect", "Doublestrike", "default_value", "9", "2");
+    let change = fixture::new_correction("effect", "Doublestrike", "default_value", "9", "2")
+        .answer("owner='definition \"Alpha\" 1'\neffect='Doublestrike'\namount='9'");
     let corrections = fixture::corrections_from(&[("guards.toml", &change)]).unwrap();
     ImportWorld::with_sources(fixture::groupings(), corrections, WikiOverrides::default(), |root| {
         let path = input_file(root, "ItemBuffs.xml");
@@ -6557,9 +6561,9 @@ fn ranked_guard_default_uses_its_correction() {
 }
 
 #[test]
-fn ranked_guard_and_lost_plain_bonus_contest_the_correction() {
+fn ranked_guard_answer_leaves_the_unlisted_bonus_unmapped() {
     let report = guard_report(&ranked_guard_world(true), 2);
-    assert_shared_guards(&report);
+    assert_only_beta_unmapped(&report);
 }
 
 #[test]
@@ -6572,11 +6576,8 @@ fn ranked_guard_record_does_not_hide_a_new_plain_bonus() {
     let report = guard_report(&world, 2);
     let unknown = report.lines().filter(|l| l.contains("UNMAPPED AMOUNT")).collect::<Vec<_>>();
     assert_eq!(unknown.len(), 1, "{report}");
-    assert!(
-        unknown[0].contains("Beta") && unknown[0].ends_with(ddo_etl::AmountRefusal::SharedCorrection.reason()),
-        "{report}"
-    );
-    assert!(!report.contains("KNOWN AMOUNT SETTLED"));
+    assert!(unknown[0].contains("Beta"), "{report}");
+    assert!(report.contains("KNOWN AMOUNT SETTLED"));
 }
 
 #[test]
@@ -6590,18 +6591,13 @@ fn guard_correction_cannot_cover_a_different_grant() {
 }
 
 fn check_guard_pair(other: &str) {
-    assert_shared_guards(&guard_report(&guard_world(other, false), 2));
+    assert_only_beta_unmapped(&guard_report(&guard_world(other, false), 2));
 }
 
-fn assert_shared_guards(report: &str) {
-    for name in ["Alpha", "Beta"] {
-        assert!(
-            report.lines().any(|l| l.contains("UNMAPPED AMOUNT")
-                && l.contains(name)
-                && l.ends_with(ddo_etl::AmountRefusal::SharedCorrection.reason())),
-            "{report}"
-        );
-    }
+fn assert_only_beta_unmapped(report: &str) {
+    let unknown = report.lines().filter(|l| l.contains("UNMAPPED AMOUNT")).collect::<Vec<_>>();
+    assert_eq!(unknown.len(), 1, "{report}");
+    assert!(unknown[0].contains("Beta"), "{report}");
 }
 
 #[test]
@@ -6619,7 +6615,7 @@ fn guard_correction_must_record_the_applied_default() {
 }
 
 #[test]
-fn guard_correction_follows_a_changed_upstream_default() {
+fn guard_answer_does_not_follow_a_changed_upstream_default() {
     let world = guard_world("", false);
     replace_in_new_file(
         &world,
@@ -6627,7 +6623,7 @@ fn guard_correction_follows_a_changed_upstream_default() {
         "<Amount>9</Amount></Effect></Buff></Buffs>",
         "<Amount>8</Amount></Effect></Buff></Buffs>",
     );
-    assert!(!guard_report(&world, 2).contains("UNMAPPED AMOUNT"));
+    assert!(guard_report(&world, 2).contains("UNMAPPED AMOUNT"));
 }
 
 fn amount_world() -> ImportWorld {

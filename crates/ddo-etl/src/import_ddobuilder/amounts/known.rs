@@ -47,7 +47,7 @@ impl OwnerKey {
 }
 
 impl AmountIdentity {
-    fn from_amount(root: &Path, row: &ListedAmount, pairs: &OwnerPairs, outcome: Outcome) -> Result<Self> {
+    pub(super) fn from_amount(root: &Path, row: &ListedAmount, pairs: &OwnerPairs, outcome: Outcome) -> Result<Self> {
         let mut entry = Self { amount: row.amount.clone(), ..Self::default() };
         entry.owner = match &row.owner {
             AmountOwner::Definition { kind, occurrence, definition, .. } => {
