@@ -24,6 +24,8 @@ enum CliCommand {
         source: PathBuf,
         #[arg(long)]
         previous: PathBuf,
+        #[arg(long, default_value = "crates/ddo-etl/data/known_amounts.toml")]
+        known_amounts: PathBuf,
         #[arg(long = "data", default_value = "data")]
         data_dir: PathBuf,
         #[arg(long)]
@@ -100,11 +102,12 @@ fn main() -> Result<ExitCode> {
             let pruned = ddo_etl::tree::redirects::prune_redirects(&data_dir, today.as_deref())?;
             println!("pruned {pruned} expired redirects");
         }
-        CliCommand::ImportDdobuilder { source, previous, data_dir, sha, previous_sha } => {
+        CliCommand::ImportDdobuilder { source, previous, known_amounts, data_dir, sha, previous_sha } => {
             let report =
                 ddo_etl::import_ddobuilder::import_ddobuilder(&ddo_etl::import_ddobuilder::DdobuilderImportOptions {
                     source_dir: source,
                     previous_dir: previous,
+                    known_amounts,
                     data_dir,
                     sha,
                     previous_sha,

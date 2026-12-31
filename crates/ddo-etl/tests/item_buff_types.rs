@@ -100,6 +100,7 @@ fn import_after_adding(previous_definitions: &[&str], new_definitions: &[&str]) 
     .unwrap();
     tree::export_ddobuilder_tree(&db, &previous_dir, &data_dir).unwrap();
     import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/import.toml".into(),
         source_dir,
         previous_dir,
         data_dir,
