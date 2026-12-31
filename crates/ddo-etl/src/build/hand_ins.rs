@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Clone)]
 pub struct Reading {
     segment: String,
+    head: String,
     is_rare: bool,
     has_chest: bool,
     vendor: Option<(i64, String)>,
@@ -79,7 +80,7 @@ impl Reader {
                 }
                 continue;
             };
-            let key = words.to_lowercase();
+            let key = segment_key(&words);
             if let Some(&index) = by_segment.get(&key) {
                 previous = Some(index);
                 continue;
@@ -105,6 +106,7 @@ impl Reader {
             readings.push(Reading {
                 text: leading.join("; "),
                 segment: segment.into(),
+                head: trade.head.into(),
                 vendor: vendor.ok(),
                 price,
                 has_chest: trade.has_chest,
@@ -177,9 +179,14 @@ fn for_vendor(readings: &[Reading], vendor: i64, text: &str) -> Reading {
         text: if readings.is_empty() { text.trim().into() } else { String::new() },
         price: Err("no hand-in text".into()),
         segment: String::new(),
+        head: String::new(),
         has_chest: false,
         is_rare: false,
     }
+}
+
+fn segment_key(segment: &str) -> String {
+    segment.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
 fn segments(text: &str) -> impl Iterator<Item = &str> {
@@ -350,45 +357,47 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
                 if settled.contains(&reading.segment) {
                     continue;
                 }
+                let uncertain = links
+                    .iter()
+                    .any(|link| link.drop_text_segment.is_none() && !reading.head.eq_ignore_ascii_case(&link.name));
                 let matching = links
                     .iter()
                     .filter(|link| {
-                        link.vendor_id.is_none() && link.drop_text_segment.as_deref().unwrap_or(text).trim() == segment
+                        link.vendor_id.is_none()
+                            && match &link.drop_text_segment {
+                                Some(recorded) => segment_key(recorded) == segment_key(segment),
+                                None => text.trim() == segment || reading.head.eq_ignore_ascii_case(&link.name),
+                            }
                     })
                     .collect::<Vec<_>>();
                 if matching.iter().any(|s| s.kind == "crafting_system") {
                     continue;
                 }
-                let keeps_chest = reading.has_chest;
-                let reason = match (reading.vendor.clone(), reading.price.clone()) {
-                    (Some(_), Ok(_))
-                        if !keeps_chest
-                            && links.iter().any(|link| link.drop_text_segment.is_none())
-                            && (links.len() != 1 || text.trim() != segment) =>
-                    {
+                let reason = match (&reading.vendor, &reading.price) {
+                    (Some(_), Ok(_)) if !reading.has_chest && uncertain => {
                         "uncertain source without a recorded segment".into()
                     }
                     (Some((vendor, source_match)), Ok(price)) => {
                         let removes = matching
                             .iter()
-                            .filter(|_| !keeps_chest)
+                            .filter(|_| !reading.has_chest)
                             .map(|link| (link.kind.clone(), link.drop_text_segment.clone()))
                             .collect();
                         moves.push(Move {
                             owner,
                             id,
                             name: row.get(1)?,
-                            vendor,
-                            source_match,
+                            vendor: *vendor,
+                            source_match: source_match.clone(),
                             text: segment.into(),
-                            price,
+                            price: price.clone(),
                             is_rare: reading.is_rare,
                             removes,
                         });
                         "missing vendor offer".to_owned()
                     }
                     (None, Ok(_)) => "no vendor".into(),
-                    (_, Err(reason)) => reason,
+                    (_, Err(reason)) => reason.clone(),
                 };
                 if matching.is_empty() {
                     add(None, crate::map::drop_location::segment_head(segment), &reading.text, reason)?;
