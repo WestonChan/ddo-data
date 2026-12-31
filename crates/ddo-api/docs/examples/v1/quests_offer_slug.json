@@ -1,0 +1,109 @@
+{
+  "augments": [],
+  "bestowed_by": "Sir Kinze MacDunnam",
+  "difficulties": [
+    "normal",
+    "hard",
+    "elite"
+  ],
+  "epic_level": null,
+  "epic_name": null,
+  "favor": 7,
+  "flagging": null,
+  "id": 8989260295570324,
+  "is_challenge": false,
+  "is_free_to_play": true,
+  "is_raid": false,
+  "items": [
+    {
+      "chest": null,
+      "id": 4500569302868515,
+      "is_rare": false,
+      "loot_type": null,
+      "minimum_level": 8,
+      "name": "Nightforge Aegis",
+      "price": [
+        {
+          "id": 7088986700492201,
+          "kind": "ingredient",
+          "name": "Adamantine Ore",
+          "quantity": 15,
+          "slug": "adamantine-ore"
+        }
+      ],
+      "slot": "Off Hand",
+      "slug": "nightforge-aegis",
+      "vendor": {
+        "id": 4114116978014389,
+        "name": "Galrias the Smith",
+        "slug": "galrias-the-smith"
+      }
+    },
+    {
+      "chest": null,
+      "id": 983287587726259,
+      "is_rare": false,
+      "loot_type": null,
+      "minimum_level": 9,
+      "name": "Nightforge Armbands",
+      "price": [
+        {
+          "id": 7088986700492201,
+          "kind": "ingredient",
+          "name": "Adamantine Ore",
+          "quantity": 10,
+          "slug": "adamantine-ore"
+        }
+      ],
+      "slot": "Wrists",
+      "slug": "nightforge-armbands",
+      "vendor": {
+        "id": 4114116978014389,
+        "name": "Galrias the Smith",
+        "slug": "galrias-the-smith"
+      }
+    },
+    {
+      "chest": null,
+      "id": 444362253161381,
+      "is_rare": false,
+      "loot_type": null,
+      "minimum_level": 8,
+      "name": "Nightforge Avenger Blade",
+      "price": [
+        {
+          "id": 7088986700492201,
+          "kind": "ingredient",
+          "name": "Adamantine Ore",
+          "quantity": 10,
+          "slug": "adamantine-ore"
+        }
+      ],
+      "slot": "Main Hand",
+      "slug": "nightforge-avenger-blade",
+      "vendor": {
+        "id": 4114116978014389,
+        "name": "Galrias the Smith",
+        "slug": "galrias-the-smith"
+      }
+    }
+  ],
+  "legendary_level": null,
+  "level": 12,
+  "max_level": null,
+  "name": "A Relic of a Sovereign Past",
+  "pack": {
+    "id": 952029399312418,
+    "name": "Free to Play",
+    "slug": "free-to-play"
+  },
+  "patron": {
+    "id": 819901337432274,
+    "name": "House Deneith",
+    "slug": "house-deneith"
+  },
+  "quest_chains": [],
+  "sagas": [],
+  "slug": "a-relic-of-a-sovereign-past",
+  "zone": "Black Anvil Mines"
+}

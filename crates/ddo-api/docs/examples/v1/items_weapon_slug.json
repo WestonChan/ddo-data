@@ -119,14 +119,17 @@
     {
       "character_level": null,
       "chest": null,
+      "event": null,
       "id": 1381755449138499,
       "is_rare": false,
       "kind": "crafting_system",
+      "location": null,
       "loot_label": "Crafted at",
       "loot_type": null,
       "name": "Sealed Altar",
       "no_recipe_reason": null,
       "price": [],
+      "quest": null,
       "recipes": [
         {
           "consumed_outputs": null,

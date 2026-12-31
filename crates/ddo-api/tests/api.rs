@@ -4967,15 +4967,28 @@ async fn effect_and_stat_detail_schemas_type_every_backlink_and_rule() {
 #[tokio::test]
 async fn item_and_quest_examples_show_the_quest_chains_they_belong_to() {
     let (_, _, spec) = get("/v1/openapi.json").await;
-    for (path, name) in [("/v1/items/{slug}", Some("jewelry")), ("/v1/quests/{slug}", None)] {
+    for (path, name) in [("/v1/items/{slug}", "jewelry"), ("/v1/quests/{slug}", "chain")] {
         let content = &spec["paths"][path]["get"]["responses"]["200"]["content"]["application/json"];
-        let example = match name {
-            Some(name) => &content["examples"][name]["value"],
-            None => &content["example"],
-        };
+        let example = &content["examples"][name]["value"];
         let chain_count = example["quest_chains"].as_array().map_or(0, Vec::len);
         assert!(chain_count > 0, "GET {path}: example belongs to no quest chain");
     }
+}
+
+#[tokio::test]
+async fn quest_offer_example_shows_a_vendor_and_its_price() {
+    let (_, _, spec) = get("/v1/openapi.json").await;
+    let examples =
+        &spec["paths"]["/v1/quests/{slug}"]["get"]["responses"]["200"]["content"]["application/json"]["examples"];
+    let items = examples["offer"]["value"]["items"].as_array().expect("items in the quest offer example");
+    assert!(items.iter().any(|item| {
+        item["vendor"]["slug"] == "galrias-the-smith"
+            && item["price"].as_array().is_some_and(|lines| {
+                lines
+                    .iter()
+                    .any(|line| line["slug"] == "adamantine-ore" && line["quantity"].as_i64().is_some_and(|n| n > 0))
+            })
+    }));
 }
 
 #[tokio::test]

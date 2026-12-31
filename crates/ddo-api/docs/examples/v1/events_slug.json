@@ -1,4 +1,6 @@
 {
+  "augment_count": 0,
+  "augments": [],
   "id": 8961972439086940,
   "item_count": 158,
   "items": [
@@ -7,24 +9,30 @@
       "is_rare": false,
       "minimum_level": 1,
       "name": "Admiral's Tricorne",
+      "price": [],
       "slot": "Head",
-      "slug": "admirals-tricorne"
+      "slug": "admirals-tricorne",
+      "vendor": null
     },
     {
       "id": 408542816349026,
       "is_rare": false,
       "minimum_level": 12,
       "name": "Brawling Gloves (level 12)",
+      "price": [],
       "slot": "Hands",
-      "slug": "brawling-gloves-level-12"
+      "slug": "brawling-gloves-level-12",
+      "vendor": null
     },
     {
       "id": 404144769836182,
       "is_rare": false,
       "minimum_level": 16,
       "name": "Brawling Gloves (level 16)",
+      "price": [],
       "slot": "Hands",
-      "slug": "brawling-gloves-level-16"
+      "slug": "brawling-gloves-level-16",
+      "vendor": null
     }
   ],
   "name": "Treasure of Crystal Cove",
