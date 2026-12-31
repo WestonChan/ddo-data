@@ -63,11 +63,14 @@ An empty stat means nothing to import. A non-empty one names the files whose ent
 ## 3. Run the import
 
 ```bash
+set -o pipefail
 cargo run --release -p ddo-etl -- import-ddobuilder \
   --previous ~/.cache/ddo-data/upstream-${PREVIOUS:0:8}/Output/DataFiles --previous-sha "$PREVIOUS" \
   --source   ~/.cache/ddo-data/upstream-${NEW:0:8}/Output/DataFiles      --sha "$NEW" \
   --data data | tee import-report.txt
 ```
+
+The command reads [known_amounts.toml](../crates/ddo-etl/data/known_amounts.toml) from the repository root. Pass `--known-amounts PATH` to use a different record. Save the report even when the import exits 2.
 
 **An import never stops at the first problem.** It either finishes and lists every entry that needs a person (exit 2), or it stops with nothing written and lists every problem of the stage it stopped in (exit 1). It builds his previous files and his new files even when the first of the two fails, and reports both. When both fail with the same message, it is printed once, under `building the previous DataFiles and the new DataFiles`; when they differ in any line, each prints its own list. A line about our data names the entity and its data file, and a line about his names the entity, with his file where one entity has one: a line an effect grants and a row the merge cannot place name only the entity. Settle every line, then run it again. Work from the top, because a line can follow from an earlier one (a correction may address what the correction above it writes).
 
@@ -88,7 +91,7 @@ It stops only where it cannot go on. A stop never records the new commit, so the
 
 A later stage runs only once the one before it passes, so problems of two stages in one build can still take two runs: reading his files, writing his entries, our corrections, the wiki facts, the images, and the files built from it all are separate stages. Within a stage every entry is tried, but one entry can hold a second problem behind its first: two bad effects on one item of his take two runs.
 
-It finishes the import, writes `data/` and prints the whole report before choosing its exit code. Exit 0 means nothing needs settlement; exit 2 means at least one `BUFF TYPE DEFINED TWICE`, `CONFLICT`, `ICON CONFLICT`, `DECLINED REMOVAL`, `ICON DECLINED`, `NEEDS RESEARCH`, `NEEDS SLOT TYPE` or `RECIPE LINK NOT PLACED` entry. `data/upstream/commit.toml` records the new commit either way.
+It finishes the import, writes `data/` and prints the whole report before choosing its exit code. Exit 0 means nothing needs settlement; exit 2 means at least one `BUFF TYPE DEFINED TWICE`, `CONFLICT`, `ICON CONFLICT`, `DECLINED REMOVAL`, `ICON DECLINED`, `NEEDS RESEARCH`, `NEEDS SLOT TYPE`, `RECIPE LINK NOT PLACED`, `UNMAPPED AMOUNT` or `KNOWN AMOUNT SETTLED` entry. `data/upstream/commit.toml` records the new commit either way.
 
 ## 4. Read the report
 
@@ -105,9 +108,31 @@ The report is complete on its own: a header with both shas, a counts table (one 
 - `WIKI-ONLY ROW REPLACED`: his new files hold an item, augment, quest or adventure pack that only our data had, under the same name. His row takes over and keeps our citations and the values he leaves blank. Its effects and sockets become his, so compare them with what our file held; an effect only that row carried shows as `REMOVED`.
 - `CHANGED UPSTREAM, ABSENT IN OURS`: he changed an entity we deleted. Nothing was applied; the line is for the record.
 - `BLANKED UPSTREAM, OURS KEPT`: he emptied a value he used to have. His blank never erases ours, so ours stays. Check whether the value is still right.
+- `UNMAPPED AMOUNT` (exit 2) names a nonzero amount from his new files that our rebuilt data does not grant or correct. The line starts with the owner's data file where one exists, otherwise with `effect_map.toml`. The inline table identifies the row. The reason follows the dash. A conflict that keeps our number can also leave his number unmapped.
+  - “one correction could cover this amount or another of his here” means more buffs or effects need the change than the writer changed at that stat or slot, type and number. Check all the named rows together. Map the missing effect or give the correct line his number if the game grants it.
+  - “our correction does not record the change it made” means the recorded upstream or replacement value differs from the one the build used. Check his original value and the current game line, then update the correction’s `upstream` or the corrected line as appropriate.
+- `KNOWN AMOUNT` groups warnings by task and reason. Follow the link to the issue and look up its rows in the record. These warnings leave the exit code alone. Running an import never adds to the record.
+- `KNOWN AMOUNT SETTLED` (exit 2) means the recorded row now has a grant or correction, changed, disappeared or occurs fewer times. Check the source and remove the entry or reduce its count. A changed row can also appear as a new unmapped amount.
+- **Amounts left out for listed reasons** counts each effect type with a reason in `effect_map.toml`, including rows on skipped owners. This summary leaves the exit code alone.
 - The mapping audits (`UNCLASSIFIED BUFF TYPE`, `PARTIALLY MAPPED EFFECT`): his XML uses a buff family or effect target that `crates/ddo-etl/data/effect_map.toml` does not map. They never change the exit code. Map them there when the effect matters.
 - `UNMATCHED SET TIER PROSE BONUS`: an exact prose-vocabulary entry matched A but stopped matching B. Check the changed tier before accepting its replacement prose.
 - `NEW EFFECT HOME`: a named effect new to his files took its home bonus type from its carriers. Check it against the tooltip, and declare the home in its file if the carriers chose wrongly.
+
+### Settle an amount
+
+Check the line on the identified owner against the game. Map the effect or add a cited line granting the same stat, number and bonus type where specified. A text effect must show the number in its slot or as a constant, with the same type where the line has one. An enhancement bonus must match the item's enhancement bonus. A definition is checked on each surviving item using it, with that definition's own type and value slots.
+
+When the game differs, give the correction the value it replaces as `upstream`. The import first checks whether the rebuilt data already grants his amount. While building his files, the writer records what each correction actually changed on the owner. The import follows those changes in order, starting at his stat or named effect slot, bonus type and number. For example, after a type correction from Exceptional to Artifact, address a value correction to Artifact. A corrected default cannot explain an explicit value.
+
+Every matching sequence of changes must be accounted for. Each required correction must still record both values the build used. For changes to individual amounts, the rebuilt data must grant the result unless a correction removed the matching bonus. If the writer cannot read the amount, map it before correcting its value. For an effect type that should never produce a line, give the type a reason in the effect map.
+
+An `item_effect` correction that removes or replaces a whole line settles every number on that buff for that item, even when the line had no slot for the number. A replacement must still be on the item. For example, replacing Riposte on Ship Kickers also settles its unused `Value2`. Another buff granting the same stat still needs its own check. For an amount in the buff definition, the correction covers only that item's use.
+
+The report keeps the original spelling of a number that cannot be stored exactly. Nonfinite values, whole numbers beyond ±2^53 and decimals that fail to round-trip leave the line without that number and the corresponding modifier amount list empty.
+
+To defer a row to an open issue, copy the entire `{ … }` from the report into that task's `rows` array, add a comma and keep the lines sorted. Replace the old count when another identical copy appears. The [record format](../crates/ddo-etl/data/README.md#known_amountstoml) has an example. Recheck against the same input using a clean copy of the pre-import data. Clear the task's rows before closing the issue.
+
+### Resolve corrections
 
 A correction whose target he changed is a `CONFLICT` on the import that meets it and is unsettled until a person acts. When the target of a `lines`, `alias`, `effect`, socket `label`, socket `remove`, effect-stat `remove` or bonus `bonus_type` correction is gone, the import records `no such bonus` as the correction's `upstream`. Later imports pass it with no error and no report line; the HARD `corrections_have_a_target` check fails `check-db`, and with it CI and the deploy, for as long as one is recorded, until the correction is re-addressed or deleted. The stale value says why: `no such bonus` when the target is gone (including the option naming a socket relabel), both links when he added our replacement's destination beside its source, the hold (`held: …`) when a line split could not run, every match when the target became ambiguous. For a socket relabel, his socket and replacement option are kept; re-address the qualifier to his new option and restore `upstream` to his label, or delete the correction. Corrections on owners that share a name apply to all of them or to none: when his rows for those owners disagree, every owner stays at our value and the import reports one `CONFLICT`. Malformed data of ours (a qualifier that never addressed anything, a broken merge or split contract) stops the import, and so, until WestonChan/ddo-data#48 turns them into conflicts, do these upstream changes: deleting an owner we correct, giving same-named owners different values in a field that is not a bonus, creating a duplicate socket or option address, removing a bonus under a `value` or `remove` correction, removing an item effect under a `bonus_type` or `remove` correction, and re-adding a bonus or socket that an alias, bonus-type or socket-label correction recorded as missing. For a removed bonus or item effect, delete the correction and import again. For a restored target, delete the correction, import, then add it again if it is still wanted.
 
