@@ -23,7 +23,6 @@ value = 5
 
 [[effect]]
 name = "Good Luck"
-bonus_type = "Luck"
 value = 2
 
 [[socket]]

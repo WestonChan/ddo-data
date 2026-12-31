@@ -711,4 +711,17 @@
       <Amount size="1">0</Amount>
     </Effect>
   </Buff>
+  <Buff>
+    <Type>GoodLuck</Type>
+    <DisplayText>Good Luck %v1: This item gives a %v1 Luck bonus to all saves and skill checks.</DisplayText>
+    <Ignore>Enhancement</Ignore>
+    <Effect>
+      <Type>SaveBonus</Type>
+      <Type>SkillBonus</Type>
+      <Bonus>Luck</Bonus>
+      <AType>Simple</AType>
+      <Amount size="1">0</Amount>
+      <Item>All</Item>
+    </Effect>
+  </Buff>
 </Buffs>

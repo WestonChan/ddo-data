@@ -99,14 +99,7 @@ fn authored_item_buffs_grant_their_full_bonus_at_each_rank() {
 fn imported_skills() -> rusqlite::Connection {
     let source = fixture::xml_source();
     let buffs = fixture::input_file(source.path(), "ItemBuffs.xml");
-    let definitions = r#"
-    <Buff>
-      <Type>GoodLuck</Type>
-      <DisplayText>Good Luck %v1: This item gives a %v1 Luck bonus to all saves and skill checks.</DisplayText>
-      <Ignore>Enhancement</Ignore>
-      <Effect><Type>SaveBonus</Type><Type>SkillBonus</Type><Bonus>Luck</Bonus>
-        <AType>Simple</AType><Amount size="1">0</Amount><Item>All</Item></Effect>
-    </Buff>
+    let heroism = r#"
     <Buff>
       <Type>Heroism</Type>
       <DisplayText>Heroism: Passive: +2 Morale bonus to all your attack rolls, saving throws, and skill checks.</DisplayText>
@@ -114,7 +107,7 @@ fn imported_skills() -> rusqlite::Connection {
         <AType>Simple</AType><Amount size="1">2</Amount><Item>All</Item></Effect>
     </Buff>"#;
     let original = std::fs::read_to_string(&buffs).unwrap();
-    std::fs::write(buffs, original.replace("</Buffs>", &format!("{definitions}</Buffs>"))).unwrap();
+    std::fs::write(buffs, original.replace("</Buffs>", &format!("{heroism}</Buffs>"))).unwrap();
     let item = fixture::input_file(source.path(), "Items/Gravekeeper's Docent.item");
     let original = std::fs::read_to_string(&item).unwrap();
     std::fs::write(item, original.replace("</Item>", "<Buff><Type>Heroism</Type></Buff></Item>")).unwrap();
