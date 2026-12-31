@@ -139,7 +139,23 @@ pub struct Outstanding {
     pub reason: String,
 }
 
+struct Move {
+    owner: &'static str,
+    id: i64,
+    name: String,
+    vendor: i64,
+    source_match: String,
+    text: String,
+    price: Vec<VendorPrice>,
+    removes: std::collections::BTreeSet<String>,
+}
+
 pub fn outstanding(db: &Connection) -> Result<Vec<Outstanding>> {
+    Ok(scan(db)?.0)
+}
+
+fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
+    let mut moves = Vec::new();
     let reader = Reader::new(db)?;
     let sources = crate::tree::sources_by_owner(db)?;
     let mut result = Vec::new();
@@ -184,17 +200,27 @@ pub fn outstanding(db: &Connection) -> Result<Vec<Outstanding>> {
                 if matching.iter().any(|s| matches!(s.kind.as_str(), "vendor" | "crafting_system")) {
                     continue;
                 }
-                let mut reasons = Vec::new();
-                if let Err(reason) = reader.linker.hand_in_vendor(segment, level) {
-                    reasons.push(reason.to_owned());
-                }
-                if let Err(reason) = reader.price(text, segment, level) {
-                    reasons.push(reason);
-                }
-                if reasons.is_empty() {
-                    reasons.push("missing vendor offer".into());
-                }
-                let reason = reasons.join(", ");
+                let vendor = reader.linker.hand_in_vendor(segment, level);
+                let price = reader.price(text, segment, level);
+                let reason = match (vendor, price) {
+                    (Ok((vendor, source_match)), Ok(price)) => {
+                        let removes = matching.iter().map(|link| link.kind.clone()).collect();
+                        moves.push(Move {
+                            owner,
+                            id,
+                            name: row.get(1)?,
+                            vendor,
+                            source_match,
+                            text: segment.into(),
+                            price,
+                            removes,
+                        });
+                        "missing vendor offer".to_owned()
+                    }
+                    (Err(vendor), Err(price)) => format!("{vendor}, {price}"),
+                    (Err(vendor), _) => vendor.into(),
+                    (_, Err(price)) => price,
+                };
                 if matching.is_empty() {
                     add(None, crate::map::drop_location::segment_head(segment), segment, reason)?;
                 } else {
@@ -205,7 +231,41 @@ pub fn outstanding(db: &Connection) -> Result<Vec<Outstanding>> {
             }
         }
     }
-    Ok(result)
+    Ok((result, moves))
+}
+
+pub fn move_hand_ins(db: &mut Connection) -> Result<Vec<String>> {
+    use ddo_model::enums::SourceKind;
+    let transaction = db.transaction()?;
+    let mut moved = Vec::new();
+    for entry in scan(&transaction)?.1 {
+        let source = crate::loot_sources::LootSource {
+            kind: SourceKind::Vendor,
+            target_id: entry.vendor,
+            owner_kind: entry.owner,
+            owner_id: entry.id,
+            loot_type: None,
+            chest: None,
+            tier: None,
+            no_recipe_reason: None,
+            is_rare: crate::map::drop_location::marks_rare_loot(&entry.text)
+                || HandIn::read(&entry.text).is_ok_and(|trade| trade.is_small_chance),
+            source_match: Some(&entry.source_match),
+            drop_text_segment: Some(&entry.text),
+        };
+        let offer = source.insert(&transaction)?;
+        insert_prices(&transaction, offer, &entry.price)?;
+        if !super::drop_text::chest_before_hand_in(&entry.text) {
+            for kind in SourceKind::ALL {
+                if entry.removes.contains(kind.as_str()) {
+                    transaction.execute(&format!("DELETE FROM {} WHERE owner_kind=?1 AND owner_id=?2 AND (drop_text_segment IS NULL OR trim(drop_text_segment,char(9)||char(10)||char(13)||' ')=?3)",kind.table_name()),rusqlite::params![entry.owner,entry.id,entry.text])?;
+                }
+            }
+        }
+        moved.push(format!("{} {:?}: {}", entry.owner, entry.name, entry.text));
+    }
+    transaction.commit()?;
+    Ok(moved)
 }
 
 pub struct Finding {

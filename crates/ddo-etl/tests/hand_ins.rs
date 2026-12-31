@@ -338,3 +338,26 @@ fn a_changed_price_follows_the_text_unless_a_person_changed_it() {
         assert_eq!(db.query_row("SELECT c.quantity FROM vendor_offer_costs c JOIN vendor_offers o ON o.id=c.offer_id JOIN items i ON o.owner_kind='item' AND o.owner_id=i.id WHERE i.name='Ethereal Great Crossbow'",[],|row|row.get::<_,i64>(0)).unwrap(),expected);
     }
 }
+
+#[test]
+fn a_move_replaces_only_the_hand_in_and_keeps_a_separate_quest_drop() {
+    let mut db = fixture::database(|root| {
+        let path = input_file(root, "packs/unsourced/gear/macabre-great-crossbow.toml");
+        let contents = std::fs::read_to_string(&path).unwrap().replace(
+            "Blue Water Inn, Turn in 40 Vistani Talismans",
+            "Book Burning; Treasure of Crystal Cove, Turn in 3 Ethereal Ingots to Morten Edgewright for a small chance",
+        );
+        std::fs::write(path,format!("{contents}\n[[source]]\nkind='quest'\nname='Book Burning'\nloot_type='chest'\n\n[[source]]\nkind='event'\nname='Treasure of Crystal Cove'\n")).unwrap();
+    });
+    assert_eq!(ddo_etl::build::hand_ins::move_hand_ins(&mut db).unwrap().len(), 1);
+    assert!(ddo_etl::build::hand_ins::move_hand_ins(&mut db).unwrap().is_empty());
+    let links=db.prepare("SELECT s.kind,s.is_rare FROM items i JOIN sources s ON s.item_id=i.id WHERE i.name='Macabre Great Crossbow' ORDER BY s.kind").unwrap().query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,bool>(1)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(links, [("quest".into(), false), ("vendor".into(), true)]);
+    let offer = ddo_etl::build::hand_ins::offer_prices(&db)
+        .unwrap()
+        .into_iter()
+        .find(|o| o.owner == "Macabre Great Crossbow")
+        .unwrap();
+    assert_eq!(offer.stored, offer.read.unwrap());
+    assert_eq!(offer.stored[0].quantity, 3);
+}
