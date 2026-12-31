@@ -431,6 +431,58 @@ async fn assert_ascending_ids_for_tied_items(fixture: &ServedFixture, router: &a
     }
 }
 
+async fn request_steps(fixture: &ServedFixture, path: &str) -> i64 {
+    static STEPS: Mutex<i64> = Mutex::new(0);
+    steps_to_serve(fixture, path, &STEPS, |event| {
+        if let TraceEvent::Profile(statement, _) = event {
+            *STEPS.lock().unwrap() += i64::from(statement.get_status(StatementStatus::VmStep).cast_unsigned());
+        }
+    })
+    .await
+}
+
+#[tokio::test]
+async fn first_item_pages_stay_within_twice_the_work_before_vendor_places() {
+    use crate::routes::v1::items::ITEMS_SORT_FIELDS;
+    let fixture = ServedFixture::from_data(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"));
+    let filters = [
+        ("pack", "Magic of Myth Drannor", 1_974_197),
+        ("quest", "book-burning", 7_280),
+        ("raid", "true", 286_088),
+        ("rare", "true", 280_177),
+        ("raid", "false", 88_270),
+        ("rare", "false", 88_270),
+    ];
+    let queries = filters.into_iter().map(|(key, value, steps)| (item_list_path(&[(key, value)]), steps));
+    let sorts = ITEMS_SORT_FIELDS.iter().flat_map(|&(field, _)| {
+        let baseline = match field {
+            "pack" => 2_959_211,
+            "quest" => 1_046_140,
+            "bonus" => 865_109,
+            "crafting_system" => 797_340,
+            "socket" => 582_600,
+            "raid" | "is_raid" => 486_850,
+            "quest_chain" => 452_512,
+            "saga" => 435_310,
+            "set" => 424_549,
+            "rare" | "is_rare" => 411_355,
+            "material" => 342_160,
+            "attack_ability" | "damage_ability" => 321_058,
+            _ => 199_466,
+        };
+        ["", "-"].map(|direction| (item_list_path(&[("sort", &format!("{direction}{field}"))]), baseline))
+    });
+    let mut excessive = Vec::new();
+    for (path, baseline) in queries.chain(sorts) {
+        let steps = request_steps(&fixture, &path).await;
+        assert!(steps > 0, "{path}");
+        if steps > 2 * baseline {
+            excessive.push(format!("{path}: {steps} steps, baseline {baseline}"));
+        }
+    }
+    assert!(excessive.is_empty(), "{}", excessive.join("\n"));
+}
+
 async fn page_steps(fixture: &ServedFixture, path: &str) -> i64 {
     static STEPS: Mutex<Vec<i64>> = Mutex::new(Vec::new());
     let measured = steps_to_serve(fixture, path, &STEPS, |event| {

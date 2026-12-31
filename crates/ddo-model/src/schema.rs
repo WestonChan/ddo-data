@@ -116,14 +116,25 @@ static DDL: LazyLock<String> = LazyLock::new(|| {
     );
     let quest_series_quest_columns = "quest_id   INTEGER NOT NULL REFERENCES quests(id) ON DELETE CASCADE,
     sort_order INTEGER NOT NULL,";
-    let source_owner_indexes = crate::enums::SourceKind::ALL.iter()
-        .flat_map(|kind| ["item", "augment"].map(|owner| format!("CREATE INDEX IF NOT EXISTS idx_{}_{owner} ON {}(CASE owner_kind WHEN '{owner}' THEN owner_id END);", kind.table_name(), kind.table_name())))
-        .collect::<Vec<_>>().join("\n");
+    let source_owner = |prefix: &str, kind: &str| {
+        format!("CAST(CASE {prefix}owner_kind WHEN '{kind}' THEN {prefix}owner_id END AS INTEGER)")
+    };
+    let source_owner_indexes = crate::enums::SourceKind::ALL
+        .iter()
+        .flat_map(|kind| {
+            ["item", "augment"].map(|owner| {
+                let table = kind.table_name();
+                let expression = source_owner("", owner);
+                format!("CREATE INDEX IF NOT EXISTS idx_{table}_{owner} ON {table}({expression});")
+            })
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
     let quest_source_id = "owned.id * 9 + 0";
     let vendor_source_id = "owned.id * 9 + 6";
     let event_source_id = "owned.id * 9 + 7";
-    let source_item = "CASE owned.owner_kind WHEN 'item' THEN owned.owner_id END";
-    let source_augment = "CASE owned.owner_kind WHEN 'augment' THEN owned.owner_id END";
+    let source_item = source_owner("owned.", "item");
+    let source_augment = source_owner("owned.", "augment");
     let source_owner_deletions = [("items", "item"), ("augments", "augment")].map(|(owner_table, owner_kind)| {
         let deletions = crate::enums::SourceKind::ALL.iter()
             .map(|kind| format!("DELETE FROM {} WHERE owner_kind = '{owner_kind}' AND owner_id = OLD.id;", kind.table_name()))
