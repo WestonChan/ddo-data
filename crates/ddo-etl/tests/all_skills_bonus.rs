@@ -60,11 +60,12 @@ fn authored_item_buffs_grant_their_full_bonus_at_each_rank() {
     let db = read_only_authored_database();
     let mut grants = db
         .prepare(
-            "SELECT target.name, bt.name, b.amount_from, b.constant
-         FROM effect_bonuses b JOIN effects e ON e.id=b.effect_id
-         JOIN effects target ON target.id=b.target_effect_id
-         LEFT JOIN bonus_types bt ON bt.id=b.bonus_type_id
-         WHERE e.name=?1 ORDER BY target.name",
+            "SELECT target.name, bt.name, b.amount_from, b.constant, home.name
+             FROM effect_bonuses b JOIN effects e ON e.id=b.effect_id
+             JOIN effects target ON target.id=b.target_effect_id
+             LEFT JOIN bonus_types bt ON bt.id=b.bonus_type_id
+             LEFT JOIN bonus_types home ON home.id=e.home_bonus_type_id
+             WHERE e.name=?1 ORDER BY target.name",
         )
         .unwrap();
     for (name, amount) in [
@@ -75,11 +76,13 @@ fn authored_item_buffs_grant_their_full_bonus_at_each_rank() {
         ("Superior Heroism", Some(5)),
         ("Good Luck", None),
     ] {
+        let home = if amount.is_some() { "Morale" } else { "Luck" };
         let targets = grants
             .query_map([name], |row| {
                 assert_eq!(row.get::<_, Option<String>>(1)?.as_deref(), amount.map(|_| "Morale"), "{name}");
                 assert_eq!(row.get::<_, i64>(2)?, i64::from(amount.is_none()), "{name}");
                 assert_eq!(row.get::<_, Option<i64>>(3)?, amount, "{name}");
+                assert_eq!(row.get::<_, Option<String>>(4)?.as_deref(), Some(home), "{name}");
                 row.get::<_, String>(0)
             })
             .unwrap()
