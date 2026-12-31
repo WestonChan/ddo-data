@@ -1763,6 +1763,7 @@ fn every_missing_stat_needs_an_answer_for_this_item() {
     for (stats, covered) in [
         ("", false),
         ("stats=['Negative Spell Power']", false),
+        ("stats=['Negative Spell Power','Poison Spell Power','Bluff']", false),
         ("stats=['Negative Spell Power','Poison Spell Power']", true),
     ] {
         let changes = change("Left").answer(&format!("buff='Nullification'\neffect='Value1'\namount='58'\n{stats}"))
