@@ -6761,6 +6761,27 @@ fn guard_answer_does_not_follow_a_changed_upstream_default() {
 }
 
 #[test]
+fn a_level_correction_is_not_offered_an_answer() {
+    let world = guard_world("", false);
+    world.edit("DELETE FROM corrections WHERE name='Alpha'; UPDATE items SET minimum_level=2 WHERE name='Pair'");
+    fixture::append_to_file(
+        input_file(&world.options.data_dir, "packs/unsourced/gear/pair.toml"),
+        r#"
+[[ddobuilder_correction]]
+kind = "item"
+field = "minimum_level"
+upstream = 1
+reason = "Check the level."
+in_game = true
+read = "2026-11-11"
+"#,
+    );
+    let report = guard_report(&world, 2);
+    assert!(report.lines().any(|line| line.contains("UNMAPPED AMOUNT") && line.contains("Alpha")), "{report}");
+    assert!(!report.contains("[[ddobuilder_correction.answered_amount]]"), "{report}");
+}
+
+#[test]
 fn deleting_a_correction_removes_its_answer() {
     let world = guard_world("", false);
     world.edit("DELETE FROM corrections WHERE name='Alpha'");

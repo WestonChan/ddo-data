@@ -2,7 +2,7 @@ mod fields;
 mod missing_target;
 pub(crate) use fields::CorrectionFieldType;
 
-pub use fields::{correctable_fields, CorrectableField, FieldShape};
+pub use fields::{can_answer_amount, correctable_fields, CorrectableField, FieldShape};
 
 use crate::map::is_iso_date;
 use anyhow::{bail, ensure, Context, Result};

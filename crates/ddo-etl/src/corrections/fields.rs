@@ -101,6 +101,19 @@ const ITEM_SOCKET_OPERATIONS: &[CorrectableField] = &[
     field("remove", FieldShape::Removal, false),
 ];
 
+pub fn can_answer_amount(kind: CorrectionKind, field: &str) -> bool {
+    match kind {
+        CorrectionKind::Item => field == "enhancement_bonus",
+        CorrectionKind::ItemEffect => matches!(field, "value" | "value2" | "bonus_type" | "effect" | "remove"),
+        CorrectionKind::Effect => {
+            matches!(field, "constant" | "default_value" | "bonus_type" | "scale" | "rounding" | "remove")
+        }
+        CorrectionKind::ItemBonus | CorrectionKind::SetTierBonus if matches!(field, "scale" | "rounding") => true,
+        CorrectionKind::AugmentBonus if field == "dedupe" => true,
+        _ => kind.corrects_a_bonus() && matches!(field, "value" | "bonus_type" | "remove"),
+    }
+}
+
 pub fn correctable_fields(kind: CorrectionKind) -> &'static [CorrectableField] {
     static FIELDS: std::sync::LazyLock<std::collections::HashMap<CorrectionKind, Vec<CorrectableField>>> =
         std::sync::LazyLock::new(|| {

@@ -1,6 +1,6 @@
 use super::{AmountField, AmountOwner, ListedAmount};
 use crate::build::{xml_vocabulary, CorrectionKey, XmlOwner, XmlVocabulary};
-use crate::corrections::Correction;
+use crate::corrections::{can_answer_amount, Correction};
 use crate::groupings::Groupings;
 use crate::import_ddobuilder::{recorded_changes, OwnerKey, OwnerOutcome, OwnerPairs, Records};
 use crate::map::buff::{AmountFrom, BuffResolver, ResolvedBuff};
@@ -369,7 +369,9 @@ impl Witness {
                     }
                 }
             }
-            corrections.push((id, c.clone()));
+            if can_answer_amount(c.kind, &c.field) {
+                corrections.push((id, c.clone()));
+            }
         })?;
         let ids = OwnerKey::by_row(db)?;
         let mut owners = ids.values().map(|key| (key.clone(), Owner::default())).collect::<BTreeMap<_, _>>();

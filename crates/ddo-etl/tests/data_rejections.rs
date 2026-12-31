@@ -548,6 +548,29 @@ fn item_socket_label_notes_require_one_present_socket_with_a_changed_label() {
 }
 
 #[test]
+fn a_level_correction_cannot_answer_an_amount() {
+    let error = fixture::data_build_error(|root| {
+        fixture::append_to_file(
+            input_file(root, "packs/unsourced/gear/ship-kickers.toml"),
+            r#"
+[[ddobuilder_correction]]
+kind = "item"
+field = "minimum_level"
+upstream = 13
+reason = "Check the level."
+in_game = true
+read = "2026-11-11"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "13"
+"#,
+        );
+    });
+    assert!(error.contains(r#"item "Ship Kickers".minimum_level cannot answer amounts"#), "{error}");
+}
+
+#[test]
 fn answered_amounts_reject_unknown_fields_missing_effect_owners_and_zero_counts() {
     for (extra, expected) in [
         ("mystery = 1", "unknown field `mystery`"),
