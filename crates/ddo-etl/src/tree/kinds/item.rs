@@ -162,6 +162,8 @@ pub(crate) struct ItemSource {
     pub(crate) name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) tier: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) unconfirmed_price_from: Option<String>,
 }
 
 database_record! {
@@ -370,6 +372,7 @@ impl ItemFile {
                 .map(|source| ItemSource {
                     no_recipe_reason: source.no_recipe_reason,
                     chest: source.chest,
+                    unconfirmed_price_from: source.unconfirmed_price_from,
                     price: source.price,
                     is_rare: source.is_rare,
                     kind: source.kind,
@@ -502,6 +505,7 @@ impl ItemFile {
                 loot_type: source.loot_type.as_deref(),
                 chest: source.chest.as_deref(),
                 is_rare: source.is_rare,
+                unconfirmed_price_from: source.unconfirmed_price_from.as_deref(),
                 price: &source.price,
             };
             super::super::sources::insert_source(db, "items", id, &owner, &source, quest_epic_names, aliases)?;
