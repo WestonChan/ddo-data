@@ -903,6 +903,7 @@ pub(super) fn fixed_data_file(table: &str) -> Result<&'static Path> {
 
 #[derive(Debug)]
 pub struct DataFilePaths {
+    correction_paths: BTreeMap<i64, Vec<PathBuf>>,
     paths: BTreeMap<(String, i64), PathBuf>,
     dataset_files: BTreeMap<String, BTreeSet<PathBuf>>,
     pack_exception_rows: BTreeMap<String, i64>,
@@ -959,6 +960,7 @@ impl DataFilePaths {
                 break;
             }
         }
+        let mut correction_paths = BTreeMap::<i64, Vec<PathBuf>>::new();
         let correction_ids: BTreeMap<_, _> = rows
             .iter()
             .filter(|((table, _), _)| table == crate::tree::AppliedCorrection::TABLE)
@@ -989,7 +991,10 @@ impl DataFilePaths {
                     correction.ddobuilder_correction.field.clone(),
                 ];
                 if let Some(id) = correction_ids.get(&key) {
-                    paths.insert((crate::tree::AppliedCorrection::TABLE.into(), *id), path.clone());
+                    let files = correction_paths.entry(*id).or_default();
+                    if !files.contains(&path) {
+                        files.push(path.clone());
+                    }
                 }
             }
         }
@@ -1000,7 +1005,7 @@ impl DataFilePaths {
             let (table, owner, removal) = row?;
             let key = [removal.kind, removal.name, String::new(), "remove".to_string()];
             if let (Some(id), Some(path)) = (correction_ids.get(&key), paths.get(&(table, owner)).cloned()) {
-                paths.insert((crate::tree::AppliedCorrection::TABLE.into(), *id), path);
+                correction_paths.entry(*id).or_default().push(path);
             }
         }
         let mut dataset_files: BTreeMap<String, BTreeSet<PathBuf>> = FIXED_DATA_FILES
@@ -1022,7 +1027,7 @@ impl DataFilePaths {
             paths.insert(("pack_exceptions".into(), id), path);
             pack_exception_rows.entry(pack.to_string()).or_insert(id);
         }
-        Ok(Self { paths, dataset_files, pack_exception_rows })
+        Ok(Self { paths, correction_paths, dataset_files, pack_exception_rows })
     }
 
     pub(crate) fn dataset_paths(&self, table: &str) -> BTreeSet<PathBuf> {
@@ -1033,7 +1038,17 @@ impl DataFilePaths {
         self.pack_exception_rows.get(name).and_then(|id| self.paths.get(&("pack_exceptions".into(), *id)))
     }
 
+    pub(crate) fn correction_paths(&self, id: i64) -> Result<&[PathBuf]> {
+        self.correction_paths
+            .get(&id)
+            .map(Vec::as_slice)
+            .with_context(|| format!("corrections {id} has no data file path"))
+    }
+
     pub fn path(&self, table: &str, id: i64) -> Result<PathBuf> {
+        if table == crate::tree::AppliedCorrection::TABLE {
+            return self.correction_paths(id)?.last().cloned().context("correction without a file");
+        }
         self.paths
             .get(&(table.to_string(), id))
             .cloned()

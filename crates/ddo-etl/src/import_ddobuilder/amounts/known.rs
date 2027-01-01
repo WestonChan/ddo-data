@@ -26,7 +26,7 @@ struct Task {
 }
 
 impl OwnerKey {
-    fn label(&self) -> String {
+    pub(super) fn label(&self) -> String {
         match self {
             Self::Item(slug) => format!("item {slug}"),
             Self::Feat(slug) => format!("feat {slug}"),
@@ -255,7 +255,11 @@ impl KnownAmounts {
 impl Answers {
     fn block(&self, paths: &DataFilePaths, index: usize, entry: &AmountIdentity) -> Result<String> {
         let (id, correction) = &self.corrections[index];
-        let path = paths.path(crate::tree::AppliedCorrection::TABLE, *id)?;
+        let addresses = paths
+            .correction_paths(*id)?
+            .iter()
+            .map(|path| format!("\n  {}: {}", path.display(), correction.label()))
+            .collect::<String>();
         let note = BTreeMap::from([("answered_amount", [entry])]);
         let file = BTreeMap::from([("ddobuilder_correction", [note])]);
         let text = if correction.kind.table_name() == "feats" {
@@ -268,7 +272,7 @@ impl Answers {
             .position(|line| line.ends_with(".answered_amount]]"))
             .context("missing answered amount header")?;
         let block = text.lines().skip(block).collect::<Vec<_>>().join("\n");
-        Ok(format!("\n  {}: {}\n{block}", path.display(), correction.label()))
+        Ok(format!("{addresses}\n{block}"))
     }
 }
 
@@ -290,11 +294,13 @@ pub(crate) fn entries(
     for ((i, j), reason) in &answers.stale {
         let (id, correction) = &answers.corrections[*i];
         let entry = &correction.answered_amounts[*j];
-        entries.push(ImportReportEntry {
-            path: paths.path(crate::tree::AppliedCorrection::TABLE, *id)?,
-            category: "ANSWERED AMOUNT NOT FOUND",
-            detail: format!("{} {} — {reason}", correction.label(), entry.line()?),
-        });
+        for path in paths.correction_paths(*id)? {
+            entries.push(ImportReportEntry {
+                path: path.clone(),
+                category: "ANSWERED AMOUNT NOT FOUND",
+                detail: format!("{} {} — {reason}", correction.label(), entry.line()?),
+            });
+        }
     }
     for (index, Finding { row, outcome, issue }) in findings.amounts.into_iter().enumerate() {
         match outcome {

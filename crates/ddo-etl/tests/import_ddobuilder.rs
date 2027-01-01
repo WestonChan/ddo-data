@@ -725,6 +725,107 @@ fn will_save_value_import_world() -> ImportWorld {
     })
 }
 
+fn differing_will_saves() -> ImportWorld {
+    let world = will_save_value_import_world();
+    let path = input_file(&world.options.source_dir, "Augments/WillTwins.Augments.xml");
+    let xml = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(path, xml.replacen("<Item>Will</Item>", "<Item>Will</Item><Damage>Fire</Damage>", 1)).unwrap();
+    world
+}
+
+fn will_save_files() -> BTreeSet<std::path::PathBuf> {
+    ["positive", "water"]
+        .map(|element| {
+            std::path::PathBuf::from(format!(
+                "packs/shared/augments/willtwins/1-exceptional-will-save-{element}-opposition-ethereal.toml"
+            ))
+        })
+        .into_iter()
+        .collect()
+}
+
+#[test]
+fn an_answer_shared_by_two_augments_reports_the_owner_that_loses_its_amount() {
+    let mut world = will_save_value_import_world();
+    let files = will_save_files();
+    let report = import_ddobuilder(&world.options).unwrap();
+    let entries = report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+    assert_eq!(entries.len(), 2, "{report}");
+    let header = "[[ddobuilder_correction.answered_amount]]";
+    let blocks = entries.iter().map(|e| e.detail.split_once(header).unwrap().1).collect::<BTreeSet<_>>();
+    assert_eq!(blocks.len(), 1, "{report}");
+    let block = blocks.first().unwrap();
+    assert!(!block.contains("owner =") && !block.contains("count ="), "{block}");
+    for file in &files {
+        fixture::append_to_file(input_file(&world.options.data_dir, file), format!("\n{header}{block}"));
+    }
+    world.options.previous_sha = world.options.sha.clone();
+    guard_report(&world, 0);
+    let path = input_file(&world.options.source_dir, "Augments/WillTwins.Augments.xml");
+    let xml = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(path, xml.replacen(">1</Amount>", ">2</Amount>", 1)).unwrap();
+    let report = import_ddobuilder(&world.options).unwrap();
+    let stale = report.entries.iter().filter(|e| e.category == "ANSWERED AMOUNT NOT FOUND").collect::<Vec<_>>();
+    assert_eq!(stale.iter().map(|e| e.path.clone()).collect::<BTreeSet<_>>(), files, "{report}");
+    assert!(stale.iter().all(|e| e.detail.contains("water-opposition-ethereal")), "{report}");
+}
+
+#[test]
+fn an_ambiguous_answer_on_two_augments_settles_neither() {
+    let world = differing_will_saves();
+    let files = will_save_files();
+    for file in &files {
+        fixture::append_to_file(
+            input_file(&world.options.data_dir, file),
+            r#"
+[[ddobuilder_correction.answered_amount]]
+effect = "SaveBonus"
+amount = "1""#,
+        );
+    }
+    let report = import_ddobuilder(&world.options).unwrap();
+    let stale = report.entries.iter().filter(|e| e.category == "ANSWERED AMOUNT NOT FOUND").collect::<Vec<_>>();
+    assert_eq!(stale.iter().map(|e| e.path.clone()).collect::<BTreeSet<_>>(), files, "{report}");
+    assert!(stale.iter().all(|e| e.detail.contains("matches different amounts")), "{report}");
+    assert_eq!(report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").count(), 2, "{report}");
+}
+
+#[test]
+fn printed_answers_separate_different_amounts_on_two_augments() {
+    let mut world = differing_will_saves();
+    let files = will_save_files();
+    let report = import_ddobuilder(&world.options).unwrap();
+    let unknown = report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+    assert_eq!(unknown.len(), 2, "{report}");
+    let mut blocks = BTreeSet::new();
+    for entry in &unknown {
+        let (_, suggestion) = entry.detail.split_once('\n').unwrap();
+        let (addresses, block) = suggestion.split_once("[[ddobuilder_correction.answered_amount]]").unwrap();
+        for path in &files {
+            assert!(addresses.contains(path.to_str().unwrap()), "{report}");
+        }
+        assert!(blocks.insert(block), "{report}");
+    }
+    world.options.previous_dir = world.options.source_dir.clone();
+    world.options.previous_sha = world.options.sha.clone();
+    for (index, entry) in unknown.iter().enumerate() {
+        let (_, block) = entry.detail.split_once("[[ddobuilder_correction.answered_amount]]").unwrap();
+        for file in &files {
+            fixture::append_to_file(
+                input_file(&world.options.data_dir, file),
+                format!("\n[[ddobuilder_correction.answered_amount]]{block}"),
+            );
+        }
+        let next = import_ddobuilder(&world.options).unwrap();
+        assert!(!next.entries.iter().any(|e| e.category == "ANSWERED AMOUNT NOT FOUND"), "{next}");
+        let remaining = next.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+        assert_eq!(remaining.len(), 1 - index, "{next}");
+        if index == 0 {
+            assert_eq!(remaining[0].detail, unknown[1].detail, "{next}");
+        }
+    }
+}
+
 #[test]
 fn a_bonus_correction_conflicts_atomically_when_same_named_twins_diverge() {
     let world = will_save_value_import_world();
