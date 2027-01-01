@@ -769,6 +769,47 @@ fn an_open_price_keeps_its_first_text_even_when_that_wording_returns() {
 }
 
 #[test]
+fn editing_a_marked_price_makes_it_a_written_price() {
+    let (_scratch, options) = fixture_import();
+    import_crossbow_change(&options, CROSSBOW_TEXT, UNREADABLE);
+    replace_text(&options.data_dir, CROSSBOW_FILE, "quantity = 1", "quantity = 3");
+    let report =
+        import_crossbow_change(&options, UNREADABLE, "Morten Edgewright, Turn in 2 Ethereal Ingots for a small chance");
+    let db = imported_database(&options);
+    let offer = crossbow_offer(&db);
+    assert_eq!(offer.stored[0].quantity, 3);
+    assert_eq!(price_mark(&db, offer.id), None);
+    assert!(
+        report.entries.iter().any(|e| e.category == "PRICE DIFFERS FROM TEXT"
+            && e.detail.contains("Ethereal Great Crossbow")
+            && e.detail.contains("rarity")
+            && e.detail.contains("price")),
+        "{report}"
+    );
+}
+
+#[test]
+fn an_unreadable_price_still_reports_a_rarity_difference() {
+    let (_scratch, options) = fixture_import();
+    let text = format!("{UNREADABLE} for a small chance");
+    let report = import_crossbow_change(&options, CROSSBOW_TEXT, &text);
+    let db = imported_database(&options);
+    let offer = crossbow_offer(&db);
+    assert_eq!(offer.stored[0].quantity, 1);
+    assert_eq!(price_mark(&db, offer.id).as_deref(), Some(CROSSBOW_TEXT));
+    assert!(
+        report.entries.iter().any(|e| e.category == "PRICE DIFFERS FROM TEXT"
+            && e.detail.contains("Ethereal Great Crossbow")
+            && e.detail.contains("rarity")),
+        "{report}"
+    );
+    assert!(ddo_etl::build::hand_ins::price_differences(&db)
+        .unwrap()
+        .iter()
+        .any(|e| e.name == "Ethereal Great Crossbow" && e.detail.contains("rarity")));
+}
+
+#[test]
 fn a_readable_price_replaces_an_open_price_in_the_merge() {
     let (_scratch, options) = fixture_import();
     single_price_notice(&import_crossbow_change(&options, CROSSBOW_TEXT, UNREADABLE));

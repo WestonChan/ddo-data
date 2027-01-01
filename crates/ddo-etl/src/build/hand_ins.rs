@@ -157,6 +157,7 @@ impl OfferKey {
 pub struct OfferPrice {
     key: OfferKey,
     supported: bool,
+    from_text: bool,
     read_rare: Option<bool>,
     read_vendor: Option<i64>,
     is_rare: bool,
@@ -204,18 +205,31 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
         let trade = if lost || row.get::<_, bool>(12)? { None } else { reader.reading(text, level, count).ok() };
         let supported = trade.is_some();
         let reading = trade.flatten();
+        let unconfirmed_price_from: Option<String> = row.get(9)?;
+        let is_rare = row.get(10)?;
+        let stored = prices.remove(&id).unwrap_or_default();
+        let matches_offer = |trade: &Reading| {
+            trade.vendor.as_ref().is_none_or(|(id, _)| *id == key.vendor_id)
+                && trade.price.as_ref() == Ok(&stored)
+                && trade.is_rare == is_rare
+        };
+        let from_text = match &unconfirmed_price_from {
+            Some(original) => reader.reading(original, level, 1).ok().flatten().as_ref().is_some_and(matches_offer),
+            None => reading.as_ref().is_some_and(matches_offer),
+        };
         offers.push(OfferPrice {
             id,
             key,
             supported,
-            unconfirmed_price_from: row.get(9)?,
-            is_rare: row.get(10)?,
+            from_text,
+            unconfirmed_price_from,
+            is_rare,
             read_rare: reading.as_ref().map(|r| r.is_rare),
             read_vendor: reading.as_ref().and_then(|r| r.vendor.as_ref().map(|v| v.0)),
             owner: row.get(1)?,
             vendor: row.get(2)?,
             text: reading.as_ref().map_or_else(|| text.into(), |r| r.text.clone()),
-            stored: prices.remove(&id).unwrap_or_default(),
+            stored,
             read: reading.map_or_else(|| Err("no hand-in text".to_owned()), |r| r.price),
         });
     }
@@ -470,21 +484,26 @@ pub fn price_differences(db: &Connection) -> Result<Vec<Finding>> {
         if !offer.supported {
             continue;
         }
-        let mismatch = if offer.other_trader() {
-            format!("stored vendor {} differs from the trader in {}", offer.vendor, offer.text)
-        } else if let Ok(read) = offer.read {
-            if offer.stored.is_empty() || offer.stored == read {
-                continue;
+        let mut mismatches = Vec::new();
+        if offer.other_trader() {
+            mismatches.push(format!("stored vendor {} differs from the named trader", offer.vendor));
+        }
+        if let Ok(read) = &offer.read {
+            if !offer.stored.is_empty() && offer.stored != *read {
+                mismatches.push(format!("stored price {:?}, read {:?}", offer.stored, read));
             }
-            format!("{}: {}. Stored {:?}, read {:?}", offer.vendor, offer.text, offer.stored, read)
-        } else {
+        }
+        if offer.read_rare.is_some_and(|rare| rare != offer.is_rare) {
+            mismatches.push(format!("stored rarity is_rare = {}, text says {}", offer.is_rare, !offer.is_rare));
+        }
+        if mismatches.is_empty() {
             continue;
-        };
+        }
         differences.push(Finding {
             path: None,
             category: "PRICE DIFFERS FROM TEXT",
             name: offer.owner,
-            detail: mismatch,
+            detail: format!("{}: {}. {}", offer.vendor, offer.text, mismatches.join(". ")),
         });
     }
     Ok(differences)
@@ -590,28 +609,18 @@ pub(crate) fn decide_prices(before: BTreeMap<OfferKey, OfferPrice>, db: &Connect
         let old = before.get(&offer.key);
         let mut mark = None;
         let mut rare = offer.is_rare;
-        if let Some(previous) = old {
-            if !offer.other_trader() && previous.read_rare == Some(previous.is_rare) {
-                rare = offer.read_rare.unwrap_or(rare);
-            }
-        }
         if let (Ok(price), false) = (&offer.read, offer.other_trader()) {
-            let automatic = old.is_none_or(|p| {
-                p.stored.is_empty()
-                    || p.supported
-                        && (p.unconfirmed_price_from.is_some() || !p.other_trader() && p.read.as_ref() == Ok(&p.stored))
-            });
-            if automatic && *price != offer.stored {
-                db.execute("DELETE FROM vendor_offer_costs WHERE offer_id=?1", [offer.id])?;
-                insert_prices(db, offer.id, price)?;
+            if old.is_none_or(|previous| previous.stored.is_empty() || previous.from_text) {
+                rare = offer.read_rare.unwrap_or(rare);
+                if *price != offer.stored {
+                    db.execute("DELETE FROM vendor_offer_costs WHERE offer_id=?1", [offer.id])?;
+                    insert_prices(db, offer.id, price)?;
+                }
             }
         } else if let Some(previous) = old.filter(|p| !p.stored.is_empty()) {
             mark = previous.unconfirmed_price_from.as_deref();
             if mark.is_none()
-                && (offer.other_trader()
-                    || !previous.supported
-                    || previous.read.is_ok()
-                    || previous.hand_in_text() != offer.hand_in_text())
+                && (offer.other_trader() || previous.read.is_ok() || previous.hand_in_text() != offer.hand_in_text())
             {
                 let original = previous.hand_in_text();
                 mark = Some(if original.is_empty() { "no drop text" } else { original });
