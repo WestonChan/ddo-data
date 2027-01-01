@@ -1,6 +1,6 @@
 name = "Alabaster of the Twelve"
 description = "This fragment of a gemstone is infused with the power of The Twelve."
-drop_location = "The Marketplace, Turn in 10 Planar Shards"
+drop_location = "The Marketplace, Turn in various ingredients"
 icon = "Trinket_3"
 item_category = "Jewelry"
 material = "Gem"

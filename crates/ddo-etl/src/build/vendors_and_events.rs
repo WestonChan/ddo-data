@@ -72,7 +72,6 @@ pub(super) fn write_wiki_vendor_and_event_items(
             }
         }
         for vendor_item in &vendor.items {
-            let item_citation = format!("{}, vendor {:?}", vendor_item.file_name, vendor.name);
             let listed_item = listed_item_id(transaction, references, &citation, &vendor_item.name);
             let Some(item_id) = record_problem(&mut problems, listed_item) else { continue };
             insert_listed_item(transaction, LootSource::Vendor(vendor_id), item_id)?;
@@ -82,9 +81,9 @@ pub(super) fn write_wiki_vendor_and_event_items(
                     params![vendor_id, item_id],
                     |row| row.get(0),
                 )?;
-                let priced = crate::vendor_prices::insert_prices(transaction, offer_id, &vendor_item.price)
-                    .with_context(|| format!("{item_citation}, item {:?}", vendor_item.name));
-                record_problem(&mut problems, priced);
+                let result = crate::vendor_prices::insert_prices(transaction, offer_id, &vendor_item.price)
+                    .context(vendor_item.file_name.clone());
+                record_problem(&mut problems, result);
             }
             report.vendor_item_count += 1;
         }

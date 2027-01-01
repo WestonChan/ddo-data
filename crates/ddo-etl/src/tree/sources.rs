@@ -6,24 +6,25 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub(super) struct SourceRecord {
+pub(crate) struct SourceRecord {
+    pub(super) unconfirmed_price_from: Option<String>,
     pub(super) no_recipe_reason: Option<String>,
     pub(super) chest: Option<String>,
-    pub(super) price: Vec<crate::vendor_prices::VendorPrice>,
-    pub(super) drop_text_segment: Option<String>,
+    pub(crate) price: Vec<crate::vendor_prices::VendorPrice>,
+    pub(crate) drop_text_segment: Option<String>,
     pub(super) is_rare: bool,
-    pub(super) kind: String,
+    pub(crate) kind: String,
     pub(super) tier: Option<String>,
     pub(super) loot_type: Option<String>,
-    pub(super) name: String,
+    pub(crate) name: String,
 }
 
-pub(super) struct SourcesByOwner {
-    pub(super) items: BTreeMap<i64, Vec<SourceRecord>>,
-    pub(super) augments: BTreeMap<i64, Vec<SourceRecord>>,
+pub(crate) struct SourcesByOwner {
+    pub(crate) items: BTreeMap<i64, Vec<SourceRecord>>,
+    pub(crate) augments: BTreeMap<i64, Vec<SourceRecord>>,
 }
 
-pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
+pub(crate) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
     let mut prices = crate::vendor_prices::prices_by_offer(db)?;
     let mut sources = SourcesByOwner { items: BTreeMap::new(), augments: BTreeMap::new() };
     let mut select = db.prepare(
@@ -39,7 +40,7 @@ pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
                     WHEN 'event' THEN event.name
                     WHEN 'starter' THEN 'Advance to level ' || source.character_level
                 END,
-                source.loot_type, source.chest, source.is_rare, source.drop_text_segment, offer.id, source.tier, source.no_recipe_reason
+                source.loot_type, source.chest, source.is_rare, source.drop_text_segment, offer.id, source.tier, source.no_recipe_reason, offer.unconfirmed_price_from
          FROM sources source
          LEFT JOIN quests quest ON quest.id = source.quest_id
          LEFT JOIN adventure_packs pack ON pack.id = source.pack_id
@@ -55,6 +56,7 @@ pub(super) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
             row.get::<_, Option<i64>>(0)?,
             row.get::<_, Option<i64>>(1)?,
             SourceRecord {
+                unconfirmed_price_from: row.get(11)?,
                 no_recipe_reason: row.get(10)?,
                 kind: row.get(2)?,
                 tier: row.get(9)?,
@@ -107,6 +109,7 @@ pub(super) struct SourceOwner<'a> {
 }
 
 pub(super) struct SourceInput<'a> {
+    pub(super) unconfirmed_price_from: Option<&'a str>,
     pub(super) no_recipe_reason: Option<&'a str>,
     pub(super) kind: &'a str,
     pub(super) tier: Option<&'a str>,
@@ -115,14 +118,6 @@ pub(super) struct SourceInput<'a> {
     pub(super) chest: Option<&'a str>,
     pub(super) price: &'a [crate::vendor_prices::VendorPrice],
     pub(super) is_rare: bool,
-}
-
-pub(super) fn augment_drop_text(description: &str) -> Option<&str> {
-    let (offset, label) = ["Drop Location:", "Drops in:", "Drops in;", "Drops in U48 Quest:"]
-        .into_iter()
-        .filter_map(|label| description.rfind(label).map(|offset| (offset, label)))
-        .max_by_key(|(offset, _)| *offset)?;
-    Some(description[offset + label.len()..].trim_start())
 }
 
 fn source_name_span(segment: &str, source_name: &str) -> Option<std::ops::Range<usize>> {
@@ -318,6 +313,10 @@ pub(super) fn insert_source(
         "saga source {:?} must state its tier, including any",
         source.name
     );
+    anyhow::ensure!(
+        source.unconfirmed_price_from.is_none() || (kind == SourceKind::Vendor && !source.price.is_empty()),
+        "only a vendor source with a price can carry unconfirmed_price_from"
+    );
     let target_id = if let Some(table) = kind.entity_table() {
         super::id_for_name(db, table, source.name)?
     } else {
@@ -336,6 +335,7 @@ pub(super) fn insert_source(
         loot_type: source.loot_type,
         chest: source.chest,
         is_rare: source.is_rare,
+        unconfirmed_price_from: source.unconfirmed_price_from,
         no_recipe_reason: source.no_recipe_reason,
         tier: source.tier,
         drop_text_segment: provenance.drop_text_segment.as_deref(),
@@ -383,6 +383,7 @@ mod tests {
         for (drop_text, name, chest, expected_segment, expected_match) in cases {
             let owner = SourceOwner { drop_text: Some(drop_text), minimum_level: None };
             let source = SourceInput {
+                unconfirmed_price_from: None,
                 no_recipe_reason: None,
                 tier: None,
                 kind: "quest",
@@ -396,17 +397,5 @@ mod tests {
             assert_eq!(provenance.drop_text_segment.as_deref(), expected_segment);
             assert_eq!(provenance.source_match.as_deref(), expected_match);
         }
-    }
-
-    #[test]
-    fn augment_drop_location_accepts_each_source_label() {
-        assert_eq!(
-            augment_drop_text("Artifact bonus.\nDrops in; Dinosaur Crisis, optional chest"),
-            Some("Dinosaur Crisis, optional chest")
-        );
-        assert_eq!(
-            augment_drop_text("Drops in: Drop Location: ToEE: Lower\nTemple Complex"),
-            Some("ToEE: Lower\nTemple Complex")
-        );
     }
 }

@@ -3,6 +3,7 @@ use ddo_model::enums::SourceKind;
 use rusqlite::{params_from_iter, types::Value, Connection, OptionalExtension};
 
 pub(crate) struct LootSource<'a> {
+    pub unconfirmed_price_from: Option<&'a str>,
     pub no_recipe_reason: Option<&'a str>,
     pub kind: SourceKind,
     pub target_id: i64,
@@ -56,6 +57,7 @@ impl LootSource<'_> {
             "owner_id" => Value::Integer(self.owner_id),
             "drop_text_segment" => text(self.drop_text_segment),
             "source_match" => text(self.source_match),
+            "unconfirmed_price_from" => text(self.unconfirmed_price_from),
             "no_recipe_reason" => text(self.no_recipe_reason),
             "loot_type" => text(self.loot_type),
             "chest" => text(self.chest),
@@ -93,6 +95,15 @@ impl LootSource<'_> {
 fn insert_columns(kind: SourceKind) -> Vec<&'static str> {
     let identifying = kind.identifying_column();
     match kind {
+        SourceKind::Vendor => vec![
+            identifying,
+            "owner_kind",
+            "owner_id",
+            "drop_text_segment",
+            "source_match",
+            "is_rare",
+            "unconfirmed_price_from",
+        ],
         SourceKind::CraftingSystem => vec![
             identifying,
             "owner_kind",

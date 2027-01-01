@@ -55,6 +55,8 @@ pub(crate) struct AugmentSource {
     pub(crate) name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) tier: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) unconfirmed_price_from: Option<String>,
 }
 
 database_record! {
@@ -170,6 +172,7 @@ impl AugmentFile {
             file.source = entries
                 .into_iter()
                 .map(|source| AugmentSource {
+                    unconfirmed_price_from: source.unconfirmed_price_from,
                     price: source.price,
                     chest: source.chest,
                     is_rare: source.is_rare,
@@ -225,7 +228,7 @@ impl AugmentFile {
         aliases: &crate::map::source_alias::SourceAliases,
     ) -> Result<usize> {
         let owner = super::super::sources::SourceOwner {
-            drop_text: super::super::sources::augment_drop_text(&self.description),
+            drop_text: crate::map::drop_location::drop_text_in_description(&self.description),
             minimum_level: self.min_level,
         };
         for source in &self.source {
@@ -237,6 +240,7 @@ impl AugmentFile {
                 loot_type: source.loot_type.as_deref(),
                 chest: source.chest.as_deref(),
                 is_rare: source.is_rare,
+                unconfirmed_price_from: source.unconfirmed_price_from.as_deref(),
                 price: &source.price,
             };
             super::super::sources::insert_source(db, "augments", id, &owner, &source, quest_epic_names, aliases)?;
