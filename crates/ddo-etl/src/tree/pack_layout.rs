@@ -71,7 +71,7 @@ impl PackAssignments {
              UNION SELECT 'crafting_systems', crafting_system_id, owner_kind || 's', owner_id FROM crafting_outputs
              UNION SELECT 'crafting_systems', recipe.system_id, 'augments', output.augment_id
                  FROM crafting_recipe_augments output JOIN crafting_recipes recipe ON recipe.id = output.recipe_id
-             UNION SELECT 'vendors', vendor_id, 'items', item_id FROM vendor_offers
+             UNION SELECT 'vendors', vendor_id, owner_kind || 's', owner_id FROM vendor_offers
              UNION SELECT 'events', event_id, owner_kind || 's', owner_id FROM event_rewards",
         )?;
         for row in statement.query_map([], |row| Ok(((row.get(0)?, row.get(1)?), (row.get(2)?, row.get(3)?))))? {

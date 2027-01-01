@@ -48,7 +48,7 @@ fn entries_of_owner<V>(map: &BTreeMap<(i64, i64), V>, owner: i64) -> impl Iterat
 
 struct StoredCosts {
     recipes: BTreeMap<i64, Value>,
-    prices: BTreeMap<(i64, i64), Value>,
+    prices: BTreeMap<(bool, i64, i64), Value>,
     recipes_by_made_item: BTreeMap<i64, Vec<i64>>,
     recipes_by_made_augment: BTreeMap<i64, Vec<i64>>,
     augment_making_recipes: BTreeSet<i64>,
@@ -106,16 +106,16 @@ impl StoredCosts {
         }
         let mut prices = rows(db, "SELECT * FROM vendor_offers")
             .into_iter()
-            .map(|row| ((id(&row, "item_id"), id(&row, "vendor_id")), json!([])))
+            .map(|row| ((row["owner_kind"] == "augment", id(&row, "owner_id"), id(&row, "vendor_id")), json!([])))
             .collect::<BTreeMap<_, _>>();
         for cost in rows(
             db,
-            "SELECT cost.*,offer.item_id AS offered_item,offer.vendor_id
+            "SELECT cost.*,offer.owner_kind,offer.owner_id,offer.vendor_id
             FROM vendor_offer_costs cost JOIN vendor_offers offer ON offer.id=cost.offer_id
             ORDER BY cost.offer_id,cost.sort_order",
         ) {
             prices
-                .get_mut(&(id(&cost, "offered_item"), id(&cost, "vendor_id")))
+                .get_mut(&(cost["owner_kind"] == "augment", id(&cost, "owner_id"), id(&cost, "vendor_id")))
                 .unwrap()
                 .as_array_mut()
                 .unwrap()
@@ -200,7 +200,10 @@ impl StoredCosts {
 
     fn item_detail_representatives(&self, db: &Connection) -> BTreeSet<i64> {
         let mut consumers = BTreeMap::<i64, Vec<(&str, &Value)>>::new();
-        for ((item, _), price) in &self.prices {
+        for ((augment, item, _), price) in &self.prices {
+            if *augment {
+                continue;
+            }
             consumers.entry(*item).or_default().push(("source price", price));
             consumers.entry(*item).or_default().push(("vendor price", price));
         }
@@ -296,9 +299,9 @@ impl StoredCosts {
                     source["kind"] == "crafting_system" && self.recipes[recipe]["system_id"] == source["id"]
                 }));
             self.assert_recipes(&source["recipes"], &expected, address);
-            let price = if source["kind"] == "vendor" && !augment {
+            let price = if source["kind"] == "vendor" {
                 vendors.insert(id(source, "id"));
-                self.prices[&(owner, id(source, "id"))].clone()
+                self.prices[&(augment, owner, id(source, "id"))].clone()
             } else {
                 json!([])
             };
@@ -313,18 +316,22 @@ impl StoredCosts {
             .collect::<BTreeSet<_>>();
         let expected_systems = systems_by_product.get(&owner).into_iter().flatten().copied().collect::<BTreeSet<_>>();
         assert_eq!(source_systems, expected_systems, "{address}: crafting sources");
+        assert_eq!(
+            vendors,
+            self.prices
+                .keys()
+                .filter(|(is_augment, id, _)| (*is_augment, *id) == (augment, owner))
+                .map(|(_, _, vendor)| *vendor)
+                .collect(),
+            "{address}: vendor sources"
+        );
         if !augment {
-            assert_eq!(
-                vendors,
-                entries_of_owner(&self.prices, owner).map(|(vendor, _)| vendor).collect(),
-                "{address}: vendor sources"
-            );
             let mut actual = BTreeSet::new();
             for vendor in value["vendors"].as_array().unwrap() {
                 actual.insert(id(vendor, "id"));
                 assert_eq!(
                     vendor["price"],
-                    self.prices[&(owner, id(vendor, "id"))],
+                    self.prices[&(augment, owner, id(vendor, "id"))],
                     "{address}: vendor price {}",
                     vendor["slug"]
                 );
@@ -465,7 +472,7 @@ async fn every_cost_consumer_preserves_every_stored_line_in_order() {
                 .map(|item| {
                     assert_eq!(
                         item["price"],
-                        stored.prices[&(id(item, "id"), id(&vendor, "id"))],
+                        stored.prices[&(false, id(item, "id"), id(&vendor, "id"))],
                         "{address}: {} price",
                         item["slug"]
                     );
@@ -474,7 +481,12 @@ async fn every_cost_consumer_preserves_every_stored_line_in_order() {
                 .collect::<BTreeSet<_>>();
             assert_eq!(
                 actual,
-                stored.prices.keys().filter(|(_, owner)| *owner == id(&vendor, "id")).map(|(item, _)| *item).collect(),
+                stored
+                    .prices
+                    .keys()
+                    .filter(|(augment, _, owner)| !*augment && *owner == id(&vendor, "id"))
+                    .map(|(_, item, _)| *item)
+                    .collect(),
                 "{address}: offers"
             );
         }

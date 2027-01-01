@@ -248,7 +248,7 @@ fn vendors(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiVendor>> {
     let mut prices = crate::vendor_prices::prices_by_offer(db)?;
     let mut items = BTreeMap::<i64, Vec<VendorItem>>::new();
     for (offer_id, vendor_id, item_id, name) in rows(db,
-        "SELECT offer.id,offer.vendor_id,item.id,item.name FROM vendor_offers offer JOIN items item ON item.id=offer.item_id ORDER BY offer.vendor_id,offer.id",
+        "SELECT offer.id,offer.vendor_id,item.id,item.name FROM vendor_offers offer JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id ORDER BY offer.vendor_id,offer.id",
         |row| Ok((row.get::<_,i64>(0)?,row.get::<_,i64>(1)?,row.get::<_,i64>(2)?,row.get::<_,String>(3)?)),
     )? {
         items.entry(vendor_id).or_default().push(VendorItem {

@@ -347,7 +347,7 @@ fn vendor_prices(db: &Connection) -> Vec<(String, Option<String>, Option<i64>)> 
     let mut query = db
         .prepare(&format!(
             "SELECT item.name AS offered_item_name,{},cost.quantity
-         FROM vendor_offers offer JOIN items item ON item.id=offer.item_id
+         FROM vendor_offers offer JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id
          LEFT JOIN vendor_offer_costs cost ON cost.offer_id=offer.id {}
          ORDER BY item.name,cost.sort_order",
             ddo_model::schema::COST_LINE_REFERENCE_COLUMNS.as_str(),

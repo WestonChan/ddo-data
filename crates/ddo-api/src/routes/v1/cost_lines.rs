@@ -31,24 +31,28 @@ pub(super) fn crafting_costs(db: &Connection, ids: &[i64]) -> Result<BTreeMap<i6
     Ok(costs)
 }
 
-pub(super) fn vendor_prices(db: &Connection, item_ids: &[i64]) -> Result<BTreeMap<(i64, i64), Vec<Value>>, ApiError> {
+pub(super) fn vendor_prices(
+    db: &Connection,
+    owner_kind: &str,
+    owner_ids: &[i64],
+) -> Result<BTreeMap<(i64, i64), Vec<Value>>, ApiError> {
     let rows = grouped_rows(
         db,
-        item_ids,
+        owner_ids,
         &format!(
-            "SELECT offer.item_id AS owner_id,offer.vendor_id,{},cost.quantity
+            "SELECT offer.owner_id AS owner_id,offer.vendor_id,{},cost.quantity
          FROM vendor_offers offer JOIN vendor_offer_costs cost ON cost.offer_id=offer.id {}
-         WHERE offer.item_id IN ({{ids}})
-         ORDER BY offer.item_id,offer.vendor_id,cost.sort_order",
+         WHERE offer.owner_kind='{owner_kind}' AND offer.owner_id IN ({{ids}})
+         ORDER BY offer.owner_id,offer.vendor_id,cost.sort_order",
             ddo_model::schema::COST_LINE_REFERENCE_COLUMNS.as_str(),
             ddo_model::schema::COST_LINE_REFERENCE_JOINS.as_str()
         ),
     )?;
     let mut prices = BTreeMap::<(i64, i64), Vec<Value>>::new();
-    for (item_id, lines) in rows {
+    for (owner_id, lines) in rows {
         for mut line in lines {
             let vendor_id = line.as_object_mut().unwrap().remove("vendor_id").unwrap().as_i64().unwrap();
-            prices.entry((item_id, vendor_id)).or_default().push(line);
+            prices.entry((owner_id, vendor_id)).or_default().push(line);
         }
     }
     Ok(prices)

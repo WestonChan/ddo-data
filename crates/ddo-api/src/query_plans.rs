@@ -368,19 +368,17 @@ fn copy_every_item(db: &Connection, copies: i64) {
         .unwrap();
         for &source in SourceKind::ALL {
             let table = source.table_name();
-            let (owner, condition) =
-                if source == SourceKind::Vendor { ("item_id", "TRUE") } else { ("owner_id", "owner_kind='item'") };
             let columns: String = db
                 .query_row(
-                    "SELECT group_concat(name) FROM pragma_table_info(?1) WHERE name NOT IN ('id',?2)",
-                    [table, owner],
+                    "SELECT group_concat(name) FROM pragma_table_info(?1) WHERE name NOT IN ('id','owner_id')",
+                    [table],
                     |row| row.get(0),
                 )
                 .unwrap();
             db.execute(
                 &format!(
-                    "INSERT INTO {table}({owner},{columns})
-                          SELECT {owner}+?1,{columns} FROM {table} WHERE {condition} AND {owner}<=?2"
+                    "INSERT INTO {table}(owner_id,{columns})
+                          SELECT owner_id+?1,{columns} FROM {table} WHERE owner_kind='item' AND owner_id<=?2"
                 ),
                 [id_offset, highest_id],
             )
@@ -427,6 +425,68 @@ async fn assert_ascending_ids_for_tied_items(fixture: &ServedFixture, router: &a
             assert_eq!(actual, expected, "{path}");
         }
     }
+}
+
+async fn request_steps(fixture: &ServedFixture, path: &str) -> i64 {
+    static STEPS: Mutex<i64> = Mutex::new(0);
+    steps_to_serve(fixture, path, &STEPS, |event| {
+        if let TraceEvent::Profile(statement, _) = event {
+            *STEPS.lock().unwrap() += i64::from(statement.get_status(StatementStatus::VmStep).cast_unsigned());
+        }
+    })
+    .await
+}
+
+#[tokio::test]
+async fn source_queries_stay_within_ten_times_the_baseline_or_a_hundred_thousand_steps() {
+    use crate::routes::v1::items::ITEMS_SORT_FIELDS;
+    let fixture = ServedFixture::from_data(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"));
+    let filters = [
+        ("pack", "Magic of Myth Drannor", 1_974_197),
+        ("quest", "book-burning", 7_280),
+        ("raid", "true", 286_088),
+        ("rare", "true", 280_177),
+        ("raid", "false", 88_270),
+        ("rare", "false", 88_270),
+    ];
+    let queries = filters.into_iter().map(|(key, value, steps)| (item_list_path(&[(key, value)]), steps));
+    let sorts = ITEMS_SORT_FIELDS.iter().map(|&(field, _)| {
+        let baseline = match field {
+            "pack" => 2_959_211,
+            "quest" => 1_046_140,
+            "bonus" => 865_109,
+            "crafting_system" => 797_340,
+            "socket" => 582_600,
+            "raid" | "is_raid" => 486_850,
+            "quest_chain" => 452_512,
+            "saga" => 435_310,
+            "set" => 424_549,
+            "rare" | "is_rare" => 411_355,
+            "material" => 342_160,
+            "attack_ability" | "damage_ability" => 321_058,
+            _ => 199_466,
+        };
+        (item_list_path(&[("sort", field)]), baseline)
+    });
+    let place_requests = [
+        ("/v1/quests/a-relic-of-a-sovereign-past", 1_601),
+        ("/v1/quests/book-burning", 2_421),
+        ("/v1/items/nightforge-aegis", 636_677),
+        ("/v1/augments/perfect-silence", 134_099),
+        ("/v1/events", 29_590),
+        ("/v1/events/anniversary-party", 104_803),
+        ("/v1/events/treasure-of-crystal-cove", 108_516),
+        ("/v1/vendors/morten-edgewright", 133_808),
+    ];
+    let mut excessive = Vec::new();
+    for (path, baseline) in queries.chain(sorts).chain(place_requests.map(|(path, steps)| (path.to_owned(), steps))) {
+        let steps = request_steps(&fixture, &path).await;
+        assert!(steps > 0, "{path}");
+        if steps > 10 * baseline.max(10_000) {
+            excessive.push(format!("{path}: {steps} steps, baseline {baseline}"));
+        }
+    }
+    assert!(excessive.is_empty(), "{}", excessive.join("\n"));
 }
 
 async fn page_steps(fixture: &ServedFixture, path: &str) -> i64 {

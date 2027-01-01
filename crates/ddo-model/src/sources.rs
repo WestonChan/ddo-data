@@ -23,10 +23,12 @@ pub static REFERENCE_VIOLATIONS: LazyLock<String> = LazyLock::new(|| {
          LEFT JOIN augments augment ON augment.id = source.augment_id
          WHERE item.id IS NULL AND augment.id IS NULL
          UNION ALL
-         SELECT vendor.name || ': ' || item.name, cost.offer_id,
+         SELECT vendor.name || ': ' || COALESCE(item.name,augment.name), cost.offer_id,
                 CASE {missing_references} END AS missing_reference
          FROM vendor_offer_costs cost JOIN vendor_offers offer ON offer.id = cost.offer_id
-         JOIN vendors vendor ON vendor.id = offer.vendor_id JOIN items item ON item.id = offer.item_id
+         JOIN vendors vendor ON vendor.id = offer.vendor_id
+         LEFT JOIN items item ON offer.owner_kind='item' AND item.id=offer.owner_id
+         LEFT JOIN augments augment ON offer.owner_kind='augment' AND augment.id=offer.owner_id
          {} WHERE missing_reference IS NOT NULL",
         crate::schema::COST_LINE_REFERENCE_JOINS.as_str()
     )

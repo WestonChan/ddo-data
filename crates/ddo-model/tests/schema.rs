@@ -941,7 +941,7 @@ fn every_cost_table_takes_the_same_kinds() {
     let db = crafting_schema_db();
     db.execute_batch(
         "INSERT INTO vendors (id,slug,name,provenance,wiki_url) VALUES (1,'trader','Trader','wiki','https://ddowiki.com/page/Trader');
-        INSERT INTO vendor_offers (id,vendor_id,item_id) VALUES (1,1,1);
+        INSERT INTO vendor_offers (id,vendor_id,owner_kind,owner_id) VALUES (1,1,'item',1);
         INSERT INTO vendor_currencies (id,slug,name,sort_order) VALUES (1,'coin','Coin',0);
         INSERT INTO item_lists (id,slug,name) VALUES (1,'choices','Choices');
         INSERT INTO item_list_members (list_id,item_id,sort_order) VALUES (1,1,0);
@@ -1407,11 +1407,11 @@ fn source_kinds_identify_the_entities_read_by_the_sources_view() {
             .optional()
             .unwrap();
         assert_eq!(kind.entity_table(), foreign_table.as_deref(), "{kind:?}");
-        let ownership = if *kind == SourceKind::Vendor { "item_id = 1" } else { "owner_kind,owner_id = 'item',1" };
-        let (columns, values) = ownership.split_once(" = ").unwrap();
         let (extra_column, extra_value) = if kind.has_loot_type() { (",loot_type", ",'chest'") } else { ("", "") };
         db.execute(
-            &format!("INSERT INTO {table} ({target},{columns}{extra_column}) VALUES (1,{values}{extra_value})"),
+            &format!(
+                "INSERT INTO {table} ({target},owner_kind,owner_id{extra_column}) VALUES (1,'item',1{extra_value})"
+            ),
             [],
         )
         .unwrap();
@@ -1457,10 +1457,6 @@ fn deleting_loot_removes_only_its_own_source_rows() {
     for kind in SourceKind::ALL {
         let table = kind.table_name();
         let target = kind.identifying_column();
-        if *kind == SourceKind::Vendor {
-            db.execute("INSERT INTO vendor_offers (vendor_id, item_id) VALUES (1, 1)", []).unwrap();
-            continue;
-        }
         let (extra_columns, extra_values) = if kind.has_loot_type() { (", loot_type", ", 'chest'") } else { ("", "") };
         for owner in ["item", "augment"] {
             db.execute(&format!("INSERT INTO {table} ({target}, owner_kind, owner_id{extra_columns}) VALUES (1, ?1, 1{extra_values})"), [owner]).unwrap();
@@ -1474,7 +1470,7 @@ fn deleting_loot_removes_only_its_own_source_rows() {
     );
     assert_eq!(
         db.query_row("SELECT COUNT(*) FROM sources WHERE augment_id = 1", [], |row| row.get::<_, i64>(0)).unwrap(),
-        8
+        SourceKind::ALL.len() as i64
     );
     db.execute("DELETE FROM augments WHERE id = 1", []).unwrap();
     assert_eq!(db.query_row("SELECT COUNT(*) FROM sources", [], |row| row.get::<_, i64>(0)).unwrap(), 0);
@@ -1494,7 +1490,8 @@ fn sources_link_each_loot_to_exactly_one_source_of_its_kind() {
         ("pack_drops", "pack_id, owner_kind, owner_id, loot_type = 1, 'augment', 1, 'chest'"),
         ("challenge_rewards", "pack_id, owner_kind, owner_id = 1, 'item', 1"),
         ("crafting_outputs", "crafting_system_id, owner_kind, owner_id, is_rare = 1, 'item', 1, 1"),
-        ("vendor_offers", "vendor_id, item_id = 1, 1"),
+        ("vendor_offers", "vendor_id, owner_kind, owner_id = 1, 'item', 1"),
+        ("vendor_offers", "vendor_id, owner_kind, owner_id = 1, 'augment', 1"),
         ("event_rewards", "event_id, owner_kind, owner_id = 1, 'augment', 1"),
         ("starter_gear", "character_level, owner_kind, owner_id = 15, 'item', 1"),
     ] {
@@ -1506,19 +1503,16 @@ fn sources_link_each_loot_to_exactly_one_source_of_its_kind() {
         for rarity in [0, 1] {
             db.execute(&format!("UPDATE {table} SET is_rare = {rarity}"), []).unwrap();
         }
-        for column in
-            if table == "vendor_offers" { vec!["vendor_id", "item_id"] } else { vec!["owner_kind", "owner_id"] }
-        {
+        for column in ["owner_kind", "owner_id"] {
             assert!(
                 db.execute(&format!("UPDATE {table} SET {column} = NULL"), []).is_err(),
                 "{table}.{column} is required"
             );
         }
-        if table != "vendor_offers" {
-            assert!(db.execute(&format!("UPDATE {table} SET owner_kind = 'unknown'"), []).is_err());
-        }
+        assert!(db.execute(&format!("UPDATE {table} SET owner_kind = 'unknown'"), []).is_err());
     }
     for (table, invalid_source) in [
+        ("vendor_offers", "owner_kind, owner_id = 'item', 1"),
         ("quest_drops", "owner_kind, owner_id, loot_type = 'item', 1, 'chest'"),
         ("quest_drops", "quest_id, owner_kind, owner_id, loot_type, chest = 1, 'item', 1, 'reward', 'end chest'"),
         ("quest_drops", "quest_id, owner_kind, owner_id = 1, 'item', 1"),
@@ -1532,7 +1526,7 @@ fn sources_link_each_loot_to_exactly_one_source_of_its_kind() {
     }
     assert_eq!(
         db.query_row("SELECT COUNT(*) FROM sources", [], |r| r.get::<_, i64>(0)).unwrap(),
-        13,
+        14,
         "an item and an augment with one id are different loot"
     );
 }

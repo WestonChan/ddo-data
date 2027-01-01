@@ -120,3 +120,68 @@ fn incomplete_hand_ins_never_give_partial_prices() {
         assert!(HandIn::read(&format!("Hall, Turn in {clause}")).unwrap().things.is_err(), "{clause}");
     }
 }
+
+mod fixture;
+
+use ddo_etl::import_ddobuilder::{import_ddobuilder, DdobuilderImportOptions};
+use ddo_etl::tree::{build_from_data, export_database};
+use fixture::{copy_directory, input_file};
+use rusqlite::Connection;
+use std::path::Path;
+
+fn fixture_import() -> (tempfile::TempDir, DdobuilderImportOptions) {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let scratch = tempfile::tempdir().unwrap();
+    let root = scratch.path().join("data");
+    let previous = scratch.path().join("previous");
+    let source = scratch.path().join("source");
+    copy_directory(&fixtures.join("data"), &root);
+    copy_directory(&fixtures.join("DataFiles"), &previous);
+    let icons = scratch.path().join("icons");
+    ddo_etl::icons::copy_data_icons(&root, &icons).unwrap();
+    for (kind, folder) in ddo_etl::icons::ICON_KIND_SOURCE_FOLDERS {
+        if icons.join(kind).is_dir() {
+            copy_directory(&icons.join(kind), &previous.join(folder));
+        }
+    }
+    copy_directory(&previous, &source);
+    (
+        scratch,
+        DdobuilderImportOptions {
+            source_dir: source,
+            previous_dir: previous,
+            data_dir: root,
+            sha: Some("fixture".into()),
+            previous_sha: Some("fixture".into()),
+            known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
+        },
+    )
+}
+
+#[test]
+fn augment_prices_survive_export_and_import() {
+    let (_scratch, options) = fixture_import();
+    let path = input_file(&options.data_dir, "packs/shared/augments/named/perfect-silence.toml");
+    fixture::append_to_file(
+        &path,
+        r#"
+[[source]]
+kind = "vendor"
+name = "Morten Edgewright"
+
+[[source.price]]
+item = "Ethereal Great Crossbow"
+quantity = 1
+
+[[source.price]]
+ingredient = "Test Upgrade Token"
+quantity = 3"#,
+    );
+    let expected = std::fs::read(&path).unwrap();
+    let mut db = Connection::open_in_memory().unwrap();
+    build_from_data(&options.data_dir, &mut db).unwrap();
+    export_database(&db, &options.data_dir).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), expected);
+    import_ddobuilder(&options).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), expected);
+}

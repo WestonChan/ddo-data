@@ -390,7 +390,7 @@ pub(super) fn sources_via_many(
     )?;
     let recipes = super::crafting::source_recipes(db, loot_ids, loot_id_column)?;
     let mut prices =
-        if loot_id_column == "item_id" { super::cost_lines::vendor_prices(db, loot_ids)? } else { BTreeMap::new() };
+        super::cost_lines::vendor_prices(db, if loot_id_column == "item_id" { "item" } else { "augment" }, loot_ids)?;
     for (owner_id, rows) in &mut sources {
         for source in rows {
             source["loot_label"] = Value::from(loot_label(source));
