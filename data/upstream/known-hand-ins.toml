@@ -107,23 +107,9 @@ issue = 212
 [[row]]
 owner = "item"
 kind = "event"
-name = "Timeline Fragment Exchange"
-count = 108
-issue = 211
-
-[[row]]
-owner = "item"
-kind = "event"
 name = "Treasure of Crystal Cove"
 count = 158
 issue = 212
-
-[[row]]
-owner = "item"
-kind = "quest"
-name = "A Relic of a Sovereign Past"
-count = 13
-issue = 211
 
 [[row]]
 owner = "item"

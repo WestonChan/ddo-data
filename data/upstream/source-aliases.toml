@@ -80,3 +80,9 @@ reason = "Squire Rale in the Necropolis encampment is the vendor who takes Scarl
 text = "Tattered Tapestries"
 vendor = "Balkar Aislin"
 reason = "Balkar Aislin in the Upper Necropolis is the vendor who takes the Shreds of Tapestry his text calls Tattered Tapestries."
+
+[[vendor]]
+text = "A Relic of a Sovereign Past"
+contains = "Adamantine Ore"
+vendor = "Galrias the Smith"
+reason = "Galrias the Smith takes Adamantine Ore in the back halls of A Relic of a Sovereign Past."

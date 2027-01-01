@@ -83,6 +83,13 @@ url = "https://ddowiki.com/page/Morten_Edgewright"
 read = "2026-10-02"
 
 [[row]]
+name = "Timeline Fragment"
+
+[[row.citation]]
+url = "https://ddowiki.com/page/Timeline_Fragment_Exchange"
+read = "2026-12-31"
+
+[[row]]
 name = "Vistani Talisman"
 
 [[row.citation]]

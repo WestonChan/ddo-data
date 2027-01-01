@@ -1,9 +1,11 @@
 {
   "limit": 100,
   "offset": 0,
-  "total": 13,
+  "total": 15,
   "vendors": [
     {
+      "augment_count": 0,
+      "event": null,
       "id": 6282501597749984,
       "item_count": 6,
       "location": "Necropolis, Upper",
@@ -13,19 +15,25 @@
         "name": "The Necropolis, Part 4",
         "slug": "the-necropolis-part-4"
       },
+      "quest": null,
       "slug": "balkar-aislin",
       "wiki_url": "https://ddowiki.com/page/Balkar_Aislin"
     },
     {
+      "augment_count": 0,
+      "event": null,
       "id": 4883768010778096,
       "item_count": 0,
       "location": "Hall of Heroes, Eberron",
       "name": "Barston Gelminedes",
       "pack": null,
+      "quest": null,
       "slug": "barston-gelminedes",
       "wiki_url": "https://ddowiki.com/page/Barston_Gelminedes"
     },
     {
+      "augment_count": 0,
+      "event": null,
       "id": 6871069916304344,
       "item_count": 80,
       "location": "Saltmarsh, alongside the building and around the corner when you zone in to the wilderness",
@@ -35,6 +43,7 @@
         "name": "Sinister Secret of Saltmarsh",
         "slug": "sinister-secret-of-saltmarsh"
       },
+      "quest": null,
       "slug": "captain-xendros",
       "wiki_url": "https://ddowiki.com/page/Captain_Xendros"
     }

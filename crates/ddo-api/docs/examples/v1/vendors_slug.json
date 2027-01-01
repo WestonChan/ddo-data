@@ -1,4 +1,7 @@
 {
+  "augment_count": 0,
+  "augments": [],
+  "event": null,
   "id": 6234245124529164,
   "item_count": 181,
   "item_lists": [],
@@ -63,6 +66,7 @@
     "name": "Keep on the Borderlands",
     "slug": "keep-on-the-borderlands"
   },
+  "quest": null,
   "slug": "morten-edgewright",
   "wiki_url": "https://ddowiki.com/page/Morten_Edgewright"
 }

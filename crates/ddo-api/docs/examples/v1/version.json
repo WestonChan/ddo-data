@@ -16,8 +16,8 @@
     "effects": 2321,
     "enhancement_trees": 114,
     "enhancements": 3233,
-    "event_items": 572,
-    "events": 9,
+    "event_items": 464,
+    "events": 8,
     "feat_effects": 938,
     "feats": 1021,
     "filigrees": 445,
@@ -32,7 +32,7 @@
     "quest_augment_loot": 592,
     "quest_chain_rewards": 244,
     "quest_chains": 43,
-    "quest_loot": 4948,
+    "quest_loot": 4935,
     "quests": 607,
     "races": 30,
     "requirements": 9864,
@@ -46,15 +46,15 @@
     "sources": 9543,
     "spells": 710,
     "starter_items": 172,
-    "vendor_items": 585,
-    "vendors": 13,
+    "vendor_items": 706,
+    "vendors": 15,
     "wiki_augments": 4,
     "wiki_items": 137,
     "wiki_quests": 4
   },
   "dataset": {
-    "built_at": "2026-12-31T19:15:00Z",
+    "built_at": "2027-01-01T05:50:27Z",
     "upstream_sha": "61ae590068a4df2a311235ca1ec811751f99b3e6"
   },
-  "schema_version": 56
+  "schema_version": 57
 }

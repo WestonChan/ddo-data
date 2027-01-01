@@ -538,7 +538,7 @@ fn authored_prices_agree_with_every_readable_line() {
             .unwrap(),
         0
     );
-    let mut counts = [0; 5];
+    let mut counts = [0; 6];
     for offer in ddo_etl::build::hand_ins::offer_prices(&db).unwrap() {
         if offer.stored.is_empty() {
             continue;
@@ -546,7 +546,11 @@ fn authored_prices_agree_with_every_readable_line() {
         let group = match offer.read {
             Ok(lines) => {
                 assert_eq!(lines, offer.stored, "{}", offer.text);
-                0
+                if matches!(offer.vendor.as_str(), "Galrias the Smith" | "Timeline Fragment Exchange") {
+                    5
+                } else {
+                    0
+                }
             }
             Err(_) if offer.text.contains("Tattered Tapestries") => 1,
             Err(reason) if reason.starts_with("no quantity") => 2,
@@ -556,7 +560,7 @@ fn authored_prices_agree_with_every_readable_line() {
         };
         counts[group] += 1;
     }
-    assert_eq!(counts, [427, 6, 11, 1, 100]);
+    assert_eq!(counts, [427, 6, 11, 1, 100, 121]);
 }
 
 #[test]
@@ -1388,4 +1392,26 @@ fn a_move_replaces_only_the_hand_in_and_keeps_a_separate_quest_drop() {
         .unwrap();
     assert_eq!(offer.stored, offer.read.unwrap());
     assert_eq!(offer.stored[0].quantity, 3);
+}
+
+#[test]
+fn nightforge_and_timeline_are_priced_offers_with_their_original_places() {
+    let db = fixture::authored_database::read_only_authored_database();
+    let count = |sql: &str| db.query_row(sql, [], |row| row.get::<_, i64>(0)).unwrap();
+    assert_eq!(count("SELECT COUNT(*) FROM vendor_offers o JOIN vendors v ON v.id=o.vendor_id JOIN quests q ON q.id=v.quest_id JOIN items i ON o.owner_kind='item' AND i.id=o.owner_id JOIN vendor_offer_costs c ON c.offer_id=o.id JOIN crafting_ingredients g ON g.id=c.ingredient_id WHERE q.name='A Relic of a Sovereign Past' AND v.name='Galrias the Smith' AND i.name LIKE 'Nightforge%' AND g.name='Adamantine Ore' AND c.quantity BETWEEN 8 AND 15 AND NOT EXISTS(SELECT 1 FROM quest_drops d WHERE d.owner_kind='item' AND d.owner_id=i.id)"),13);
+    assert_eq!(count("SELECT COUNT(*) FROM vendor_offers o JOIN vendors v ON v.id=o.vendor_id JOIN events e ON e.id=v.event_id JOIN vendor_offer_costs c ON c.offer_id=o.id JOIN vendor_currencies g ON g.id=c.currency_id WHERE o.owner_kind='item' AND e.name='Anniversary Party' AND v.name='Timeline Fragment Exchange' AND g.name='Timeline Fragment' AND c.quantity=50"),108);
+    assert_eq!(count("SELECT COUNT(DISTINCT p.item_id) FROM source_places p JOIN events e ON e.id=p.event_id WHERE e.name='Anniversary Party'"),223);
+    assert_eq!(count("SELECT COUNT(*) FROM events WHERE name='Timeline Fragment Exchange'"), 0);
+    assert_eq!(count("SELECT COUNT(*) FROM quest_drops d JOIN items i ON d.owner_kind='item' AND d.owner_id=i.id JOIN quests q ON q.id=d.quest_id WHERE i.name='Tesyus' AND q.name='A Relic of a Sovereign Past' AND d.loot_type='chest'"),1);
+    assert_eq!(ddo_etl::build::hand_ins::outstanding(&db).unwrap().len(), 545);
+    assert_eq!(count("SELECT SUM(count) FROM known_hand_ins WHERE issue=84"), 83);
+    assert_eq!(count("SELECT SUM(count) FROM known_hand_ins WHERE issue=212"), 462);
+    let copy = tempfile::NamedTempFile::new().unwrap();
+    db.execute("VACUUM INTO ?1", [copy.path().to_str().unwrap()]).unwrap();
+    let mut moved = Connection::open(copy.path()).unwrap();
+    assert!(ddo_etl::build::hand_ins::findings(&moved)
+        .unwrap()
+        .iter()
+        .all(|finding| finding.category == "KNOWN HAND-IN"));
+    assert!(ddo_etl::build::hand_ins::move_hand_ins(&mut moved).unwrap().is_empty());
 }
