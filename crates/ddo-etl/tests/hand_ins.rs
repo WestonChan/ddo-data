@@ -974,6 +974,219 @@ fn a_retirement_invalidates_the_same_text() {
 const SECOND: &str = "Book Trader, Turn in 4 Planar Shards";
 const MARKET: &str = "The Marketplace, Turn in 1 Ethereal Ingot";
 
+mod sequences {
+    use super::*;
+    use std::collections::BTreeMap;
+    use std::fmt::Write;
+    use toml::Value;
+
+    const TWO: &str =
+        "Morten Edgewright, Turn in 1 Ethereal Ingot; Book Burning, Turn in 4 Planar Shards to Book Trader";
+    const CHANCE: &str = "Morten Edgewright, Turn in 1 Ethereal Ingot for a small chance";
+    const CHEST: &str = "Book Burning, end chest";
+    const TEXTS: [&str; 9] = [
+        CROSSBOW_TEXT,
+        "Morten Edgewright, Turn in 2 Ethereal Ingots",
+        CHANCE,
+        SECOND,
+        CHEST,
+        "Morten Edgewright, Turn in 1 Ethereal Ingot; Book Burning, end chest",
+        UNREADABLE,
+        "",
+        TWO,
+    ];
+
+    struct Case {
+        name: String,
+        texts: [&'static str; 3],
+        written: bool,
+    }
+
+    fn write_texts(root: &Path, cases: &[Case], augments: bool, step: usize) {
+        let mut xml = String::new();
+        for case in cases {
+            let name = &case.name;
+            let text = case.texts[step];
+            if augments {
+                write!(xml, "<Augment><Name>{name}</Name><Description>Trade test.\nDrops in: {text}</Description><MinLevel>1</MinLevel><Type>Blue</Type></Augment>").unwrap();
+            } else {
+                write!(xml, "<Item><Name>{name}</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Trade test.</Description><DropLocation>{text}</DropLocation></Item>").unwrap();
+            }
+        }
+        if augments {
+            std::fs::write(root.join("Augments/Trade.Augments.xml"), format!("<Augments>{xml}</Augments>")).unwrap();
+        } else {
+            std::fs::write(root.join("Items/Trade.item"), format!("<Items>{xml}</Items>")).unwrap();
+        }
+    }
+
+    fn sources(
+        options: &DdobuilderImportOptions,
+        cases: &[Case],
+        augments: bool,
+        write_prices: bool,
+    ) -> BTreeMap<String, Vec<Value>> {
+        let db = imported_database(options);
+        let paths = ddo_etl::tree::DataFilePaths::from_database(&db).unwrap();
+        let table = if augments { "augments" } else { "items" };
+        let mut ids = db.prepare(&format!("SELECT id FROM {table} WHERE name=?1")).unwrap();
+        let mut result = BTreeMap::new();
+        for case in cases {
+            let id = ids.query_row([&case.name], |r| r.get(0)).unwrap();
+            let path = input_file(&options.data_dir, paths.path(table, id).unwrap());
+            let mut file: toml::Table = toml::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            let mut rows = file.remove("source").map(|v| v.as_array().unwrap().clone()).unwrap_or_default();
+            if write_prices && case.written {
+                let vendor = rows
+                    .iter()
+                    .find(|r| r["kind"].as_str() == Some("vendor"))
+                    .map_or("Morten Edgewright", |r| r["name"].as_str().unwrap())
+                    .to_owned();
+                rows.retain(|r| r["kind"].as_str() != Some("vendor"));
+                let mut offer = toml::toml! { kind = "vendor"
+                    price = [{ingredient = "Ethereal Ingot", quantity = 3}]
+                };
+                offer.insert("name".into(), vendor.into());
+                if case.texts[0] != CHANCE {
+                    offer.insert("is_rare".into(), true.into());
+                }
+                rows.push(Value::Table(offer));
+                file.insert("source".into(), Value::Array(rows.clone()));
+                std::fs::write(path, toml::to_string(&file).unwrap()).unwrap();
+            }
+            result.insert(case.name.clone(), rows);
+        }
+        result
+    }
+
+    fn check_sequences(augments: bool) {
+        let mut cases = Vec::new();
+        for first in TEXTS {
+            for middle in TEXTS {
+                for last in TEXTS {
+                    for written in [false, true] {
+                        cases.push(Case {
+                            name: format!("Trade {:04}", cases.len()),
+                            texts: [first, middle, last],
+                            written,
+                        });
+                    }
+                }
+            }
+        }
+        let (scratch, mut options) = fixture_import();
+        add_book_trader(&options.data_dir);
+        write_texts(&options.source_dir, &cases, augments, 0);
+        let first = import_ddobuilder(&options).unwrap();
+        let initial = sources(&options, &cases, augments, true);
+        let direct_dir = scratch.path().join("direct");
+        copy_directory(&options.data_dir, &direct_dir);
+        let run = |before, after| {
+            write_texts(&options.previous_dir, &cases, augments, before);
+            write_texts(&options.source_dir, &cases, augments, after);
+            let report = import_ddobuilder(&options).unwrap();
+            (sources(&options, &cases, augments, false), report)
+        };
+        let (middle, second) = run(0, 1);
+        let (end, third) = run(1, 2);
+        options.data_dir = direct_dir;
+        write_texts(&options.previous_dir, &cases, augments, 0);
+        let direct_report = import_ddobuilder(&options).unwrap();
+        let direct = sources(&options, &cases, augments, false);
+        assert_eq!(cases.len(), 1458);
+        let mut failures = BTreeMap::new();
+        for case in &cases {
+            let name = &case.name;
+            let [a, b, c] = case.texts;
+            let mut require = |holds: bool, rule| {
+                if !holds {
+                    let (count, sample) = failures.entry(rule).or_insert((0, String::new()));
+                    *count += 1;
+                    if sample.is_empty() {
+                        *sample = format!("{name} {:?} written={}", case.texts, case.written);
+                    }
+                }
+            };
+            let reported =
+                |r: &DdobuilderImportReport| r.entries.iter().any(|e| e.needs_settlement() && e.detail.contains(name));
+            if a == TWO {
+                require(reported(&first), "several on addition");
+                if !case.written {
+                    require(initial[name].is_empty(), "no initial sources");
+                }
+            }
+            for (old, new, from, to, report) in [
+                (a, b, &initial, &middle, &second),
+                (b, c, &middle, &end, &third),
+                (a, c, &initial, &direct, &direct_report),
+            ] {
+                if new == TWO {
+                    require(to[name] == from[name] && reported(report), "several trades preserve everything");
+                } else if old == TWO {
+                    let places = |rows: &[Value]| {
+                        let mut sources = rows.to_vec();
+                        for row in &mut sources {
+                            if row["kind"].as_str() == Some("vendor") {
+                                for field in ["price", "is_rare", "unconfirmed_price_from"] {
+                                    row.as_table_mut().unwrap().remove(field);
+                                }
+                            }
+                        }
+                        sources
+                    };
+                    require(places(&from[name]) == places(&to[name]), "leaving several keeps sources");
+                    require(reported(report), "leaving several reports");
+                }
+                if case.written {
+                    let offer = to[name].iter().find(|r| r["kind"].as_str() == Some("vendor"));
+                    require(
+                        offer.is_some_and(|r| {
+                            r["price"].as_array().unwrap().len() == 1
+                                && r["price"][0]["quantity"].as_integer() == Some(3)
+                                && r["price"][0]["ingredient"].as_str() == Some("Ethereal Ingot")
+                        }),
+                        "written price",
+                    );
+                    require(
+                        offer.is_some_and(|r| {
+                            r.get("is_rare").and_then(Value::as_bool).unwrap_or(false) == (a != CHANCE)
+                        }),
+                        "written rarity",
+                    );
+                }
+            }
+            let same = end[name] == direct[name];
+            let one_trader =
+                case.texts.iter().all(|s| s.starts_with("Morten Edgewright") && *s != TWO) || case.texts == [SECOND; 3];
+            if !case.written && one_trader && c != UNREADABLE {
+                require(same, "one trader");
+            }
+            let staged_needs_settlement = reported(&third);
+            let direct_needs_settlement = reported(&direct_report);
+            let kept_blanked_text = c.is_empty() && {
+                let (table, field) = if augments { ("augments", "description") } else { ("items", "drop_location") };
+                let text_field = format!("{table} {}.{field}", ddo_etl::tree::slug(name));
+                third.entries.iter().any(|e| e.category == "BLANKED UPSTREAM, OURS KEPT" && e.detail == text_field)
+            };
+            require(
+                same || staged_needs_settlement || direct_needs_settlement || kept_blanked_text,
+                "silent divergence",
+            );
+        }
+        assert!(failures.is_empty(), "{failures:#?}");
+    }
+
+    #[test]
+    fn item_trade_sequences() {
+        check_sequences(false);
+    }
+
+    #[test]
+    fn augment_trade_sequences() {
+        check_sequences(true);
+    }
+}
+
 enum Step<'a> {
     Import(&'a str, Expected),
     Confirm,
