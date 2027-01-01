@@ -996,6 +996,8 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
             export_database(&db, &options.data_dir).unwrap();
             continue;
         };
+        let several = matches!(expected, Several(..));
+        let before = several.then(|| imported_database(&options));
         for file in [CROSSBOW_XML, augment_xml] {
             replace_text(&options.source_dir, file, previous, current);
         }
@@ -1003,12 +1005,42 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
         for file in [CROSSBOW_XML, augment_xml] {
             replace_text(&options.previous_dir, file, previous, current);
         }
+        let multiple = |text: &str| text.split(';').filter(|s| names_hand_in(s)).count() > 1;
+        let returning = multiple(previous) && !multiple(current);
         previous = current;
         let mut db = imported_database(&options);
+        if let Some(before) = &before {
+            assert_sources_unchanged(before, &db);
+        }
         let offers = offer_prices(&db).unwrap();
         let owners = ["Ethereal Great Crossbow", "Perfect Silence"];
         let marked = matches!(expected, Marked | OtherVendor);
         for name in owners {
+            if !several {
+                let mut query = db
+                    .prepare(
+                        "SELECT s.kind,q.name,s.loot_type,s.chest FROM sources s
+                    LEFT JOIN items i ON i.id=s.item_id LEFT JOIN augments a ON a.id=s.augment_id
+                    LEFT JOIN quests q ON q.id=s.quest_id WHERE COALESCE(i.name,a.name)=?1 AND s.kind!='vendor'",
+                    )
+                    .unwrap();
+                let others = query
+                    .query_map([name], |r| {
+                        Ok((
+                            r.get::<_, String>(0)?,
+                            r.get::<_, String>(1)?,
+                            r.get::<_, String>(2)?,
+                            r.get::<_, String>(3)?,
+                        ))
+                    })
+                    .unwrap()
+                    .collect::<rusqlite::Result<Vec<_>>>()
+                    .unwrap();
+                let quest = current
+                    .strip_suffix(", end chest")
+                    .map(|q| ("quest".to_owned(), q.to_owned(), "chest".to_owned(), "end chest".to_owned()));
+                assert_eq!(others, quest.into_iter().collect::<Vec<_>>(), "{name}: {report}");
+            }
             let prices = offers.iter().filter(|o| o.owner == name).collect::<Vec<_>>();
             assert_eq!(prices.len(), if matches!(expected, Several(_, 2)) { 2 } else { 1 }, "{name}: {report}");
             for offer in prices {
@@ -1020,7 +1052,9 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
                 assert_eq!(offer.stored.len(), 1, "{name}: {report}");
                 assert_eq!(offer.stored[0].ingredient.as_deref(), Some(ingredient), "{name}: {report}");
                 assert_eq!(offer.stored[0].quantity, quantity, "{name}: {report}");
-                assert_eq!(price_mark(&db, offer.id).as_deref(), marked.then_some(initial), "{name}: {report}");
+                if !several {
+                    assert_eq!(price_mark(&db, offer.id).as_deref(), marked.then_some(initial), "{name}: {report}");
+                }
                 let rare: bool =
                     db.query_row("SELECT is_rare FROM vendor_offers WHERE id=?1", [offer.id], |r| r.get(0)).unwrap();
                 assert_eq!(rare, matches!(expected, Rare), "{name}: {report}");
@@ -1034,7 +1068,6 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
             .chain(unconfirmed_prices(&db).unwrap())
             .collect::<Vec<_>>();
         let differences = matches!(expected, OtherVendor | DifferentPrice);
-        let several = matches!(expected, Several(..));
         assert_eq!(red.len(), 2 * usize::from(several || differences) + usize::from(marked), "{report}");
         for owner in owners {
             if let Several(count, offers) = expected {
@@ -1060,9 +1093,16 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
         assert!(move_hand_ins(&mut db).unwrap().is_empty());
         let repeated = import_ddobuilder(&options).unwrap();
         assert_eq!((repeated.files.written, repeated.files.removed), (0, 0), "{repeated}");
-        for result in [&report, &repeated] {
+        for (result, research) in [(&report, returning), (&repeated, false)] {
             assert!(!result.has_conflicts(), "{result}");
-            assert_eq!(result.needs_settlement(), !red.is_empty(), "{result}");
+            assert_eq!(result.needs_settlement(), research || !red.is_empty(), "{result}");
+            let notices = result.entries.iter().filter(|e| e.category == "NEEDS RESEARCH").collect::<Vec<_>>();
+            assert_eq!(notices.len(), if research { 2 } else { 0 }, "{result}");
+            if research {
+                for (name, file) in owners.into_iter().zip(["ethereal-great-crossbow.toml", "perfect-silence.toml"]) {
+                    assert!(notices.iter().any(|e| e.detail.contains(name) && e.path.ends_with(file)), "{result}");
+                }
+            }
             let notices = result
                 .entries
                 .iter()
@@ -1178,22 +1218,175 @@ fn both_owners_follow_a_small_chance() {
 }
 
 #[test]
-fn a_new_item_with_several_hand_ins_gets_no_offer() {
+fn a_lost_augment_trade_blocks_the_visible_one_but_prose_does_not() {
     let (_scratch, options) = fixture_import();
     add_book_trader(&options.data_dir);
+    let xml = "Augments/Named.Augments.xml";
+    let mut before = format!("(Old Baba's Hut)\nDrops in U49 Quest: {CROSSBOW_TEXT}");
+    for (root, file) in [(&options.data_dir, AUGMENT_FILE), (&options.previous_dir, xml), (&options.source_dir, xml)] {
+        replace_text(root, file, "(Old Baba's Hut)", &before);
+    }
+    fixture::append_to_file(input_file(&options.data_dir, AUGMENT_FILE), "\n[[source]]\nkind = \"vendor\"\nname = \"Morten Edgewright\"\n\n[[source.price]]\ningredient = \"Ethereal Ingot\"\nquantity = 1");
+    let original = imported_database(&options);
+    let price = "Morten Edgewright, Turn in 7 Ethereal Ingots";
+    for text in [price, "Book Burning, end chest"] {
+        let after = format!("(Old Baba's Hut)\nDrop Location: {SECOND}\nDrops in U49 Quest: {text}");
+        replace_text(&options.source_dir, xml, &before, &after);
+        let report = import_ddobuilder(&options).unwrap();
+        assert!(
+            report.entries.iter().any(|e| e.category == "UNREAD HAND-IN"
+                && e.detail.contains("Perfect Silence")
+                && e.detail.contains(SECOND)
+                && e.detail.contains(text)),
+            "{report}"
+        );
+        let mut db = imported_database(&options);
+        assert_sources_unchanged(&original, &db);
+        assert!(ddo_etl::build::hand_ins::move_hand_ins(&mut db).unwrap().is_empty());
+        replace_text(&options.previous_dir, xml, &before, &after);
+        before = after;
+    }
+    replace_text(&options.source_dir, xml, &before, &format!("A trader exchanged it.\nDrops in: {price}"));
+    let report = import_ddobuilder(&options).unwrap();
+    assert!(
+        report.entries.iter().any(|e| e.category == "NEEDS RESEARCH" && e.detail.contains("Perfect Silence")),
+        "{report}"
+    );
+    assert!(
+        !report.entries.iter().any(|e| e.category == "UNREAD HAND-IN" && e.detail.contains("Perfect Silence")),
+        "{report}"
+    );
+}
+
+#[test]
+fn several_trades_leave_an_authored_event_reward_alone() {
+    let (_scratch, options) = fixture_import();
+    let before = imported_database(&options);
+    let old: String =
+        before.query_row("SELECT drop_location FROM items WHERE name='Bold Trinket'", [], |r| r.get(0)).unwrap();
+    replace_text(
+        &options.source_dir,
+        "Items/Bold Trinket.item",
+        &old,
+        &format!("{CROSSBOW_TEXT}; Book Burning, Turn in 4 Planar Shards to Book Trader"),
+    );
+    let report = import_ddobuilder(&options).unwrap();
+    assert!(
+        report.entries.iter().any(|e| e.category == "UNREAD HAND-IN" && e.detail.contains("Bold Trinket")),
+        "{report}"
+    );
+    assert_sources_unchanged(&before, &imported_database(&options));
+}
+
+#[test]
+fn returning_to_one_trade_skips_absent_items_and_augments() {
+    let (_scratch, options) = fixture_import();
+    add_book_trader(&options.data_dir);
+    let pair = format!("{CROSSBOW_TEXT}; {SECOND}");
+    for (root, text) in [(&options.previous_dir, pair.as_str()), (&options.source_dir, CROSSBOW_TEXT)] {
+        std::fs::write(root.join("Items/Missing.item"), format!("<Items><Item><Name>Missing Item</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><DropLocation>{text}</DropLocation></Item></Items>")).unwrap();
+        std::fs::write(root.join("Augments/Missing.Augments.xml"), format!("<Augments><Augment><Name>Missing Augment</Name><Description>Drops in: {text}</Description><MinLevel>1</MinLevel><Type>Blue</Type></Augment></Augments>")).unwrap();
+    }
+    let report = import_ddobuilder(&options).unwrap();
+    for name in ["missing-item.toml", "missing-augment.toml"] {
+        assert!(
+            report.entries.iter().any(|e| e.category == "CHANGED UPSTREAM, ABSENT IN OURS" && e.path.ends_with(name)),
+            "{report}"
+        );
+        assert!(!report.entries.iter().any(|e| e.category == "NEEDS RESEARCH" && e.path.ends_with(name)), "{report}");
+    }
+}
+
+#[test]
+fn several_trades_only_in_our_files_keep_the_original_sources() {
+    let (_scratch, options) = fixture_import();
+    add_book_trader(&options.data_dir);
+    replace_text(&options.data_dir, CROSSBOW_FILE, CROSSBOW_TEXT, &format!("{CROSSBOW_TEXT}; {SECOND}"));
+    let before = imported_database(&options);
+    replace_text(
+        &options.source_dir,
+        CROSSBOW_XML,
+        CROSSBOW_TEXT,
+        &format!("{CROSSBOW_TEXT}; Book Burning, end chest"),
+    );
+    let report = import_ddobuilder(&options).unwrap();
+    assert!(
+        report.entries.iter().any(|e| e.category == "UNREAD HAND-IN" && e.detail.contains("Ethereal Great Crossbow")),
+        "{report}"
+    );
+    assert_sources_unchanged(&before, &imported_database(&options));
+}
+
+#[test]
+fn removing_an_owner_with_several_trades_still_removes_its_sources() {
+    let (_scratch, options) = fixture_import();
+    let old: String = imported_database(&options)
+        .query_row("SELECT drop_location FROM items WHERE name=?1", ["Alarphon's Staff"], |r| r.get(0))
+        .unwrap();
+    let pair = format!("{old}; {CROSSBOW_TEXT}");
+    replace_text(&options.data_dir, "packs/eveningstar-challenge-pack/gear/alarphons-staff.toml", &old, &pair);
+    let file = "Items/Alarphon's Staff.item";
+    replace_text(&options.previous_dir, file, &old, &pair);
+    std::fs::remove_file(input_file(&options.source_dir, file)).unwrap();
+    let report = import_ddobuilder(&options).unwrap();
+    let db = imported_database(&options);
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM items WHERE name=?1", ["Alarphon's Staff"], |r| r.get::<_, i64>(0)).unwrap(),
+        0,
+        "{report}"
+    );
+    assert!(
+        !report.entries.iter().any(|e| e.category == "NEEDS RESEARCH" && e.detail.contains("Alarphon's Staff")),
+        "{report}"
+    );
+}
+
+#[test]
+fn several_hand_ins_keep_both_owners_sources_with_and_without_a_mark() {
+    for place in ["Book Burning", "Treasure of Crystal Cove", "Eveningstar"] {
+        let pair = format!("{CROSSBOW_TEXT}; {place}, Turn in 4 Planar Shards to Book Trader");
+        check_trades(
+            CROSSBOW_TEXT,
+            false,
+            &[
+                Import(&pair, Several(2, 1)),
+                Import(CROSSBOW_TEXT, Price(1)),
+                Import("Book Burning, end chest", Marked),
+                Import(&pair, Several(2, 1)),
+            ],
+        );
+    }
+}
+
+#[test]
+fn several_hand_ins_keep_a_known_challenge_source() {
+    let (_scratch, options) = fixture_import();
+    let before = imported_database(&options);
+    let old: String =
+        before.query_row("SELECT drop_location FROM items WHERE name=?1", ["Alarphon's Staff"], |r| r.get(0)).unwrap();
+    replace_text(&options.source_dir, "Items/Alarphon's Staff.item", &old, &format!("{CROSSBOW_TEXT}; {SECOND}"));
+    let report = import_ddobuilder(&options).unwrap();
+    assert!(
+        report.entries.iter().any(|e| e.category == "UNREAD HAND-IN" && e.detail.contains("Alarphon's Staff")),
+        "{report}"
+    );
+    assert_sources_unchanged(&before, &imported_database(&options));
+}
+
+#[test]
+fn a_new_item_with_several_hand_ins_gets_no_sources() {
+    let (_scratch, options) = fixture_import();
+    add_book_trader(&options.data_dir);
+    let before = imported_database(&options);
     let item = std::fs::read_to_string(input_file(&options.source_dir, CROSSBOW_XML)).unwrap();
     std::fs::write(
         options.source_dir.join("Items/New Crossbow.item"),
         item.replace("Ethereal Great Crossbow", "New Crossbow")
-            .replace(CROSSBOW_TEXT, &format!("{CROSSBOW_TEXT}; {SECOND}")),
+            .replace(CROSSBOW_TEXT, &format!("{CROSSBOW_TEXT}; Book Burning, Turn in 4 Planar Shards to Book Trader")),
     )
     .unwrap();
     let report = import_ddobuilder(&options).unwrap();
-    let db = imported_database(&options);
-    assert!(
-        !ddo_etl::build::hand_ins::offer_prices(&db).unwrap().iter().any(|o| o.owner == "New Crossbow"),
-        "{report}"
-    );
+    assert_sources_unchanged(&before, &imported_database(&options));
     assert!(
         report.entries.iter().any(|e| e.category == "UNREAD HAND-IN"
             && e.detail.contains("New Crossbow")

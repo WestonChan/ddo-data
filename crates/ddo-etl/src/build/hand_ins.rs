@@ -1,6 +1,6 @@
 use super::drop_text::{single_hand_in, DropTextLinker};
-use crate::map::drop_location::{drop_text_in_description, marks_rare_loot, segment_ranges};
-use crate::map::hand_in::{place_name, HandIn};
+use crate::map::drop_location::{before_drop_text, drop_text_in_description, marks_rare_loot, segment_ranges};
+use crate::map::hand_in::{names_hand_in, place_name, HandIn};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use crate::vendor_prices::{insert_prices, prices_by_offer, VendorPrice};
@@ -169,6 +169,16 @@ pub struct OfferPrice {
     pub read: Result<Vec<VendorPrice>, String>,
 }
 
+fn owner_drop_text<'a>(kind: &str, raw: &'a str) -> (&'a str, bool) {
+    if kind == "item" {
+        (raw, false)
+    } else if names_hand_in(before_drop_text(raw)) {
+        (raw, true)
+    } else {
+        (drop_text_in_description(raw).unwrap_or_default(), false)
+    }
+}
+
 pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
     let reader = Reader::new(db)?;
     let mut prices = prices_by_offer(db)?;
@@ -186,14 +196,12 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
         let id = row.get(0)?;
         let description: Option<String> = row.get(4)?;
         let drop_location: Option<String> = row.get(3)?;
-        let text = drop_location
-            .as_deref()
-            .or_else(|| description.as_deref().and_then(drop_text_in_description))
-            .unwrap_or_default();
         let key = OfferKey { vendor_id: row.get(5)?, owner_kind: row.get(7)?, owner_id: row.get(8)? };
+        let raw = drop_location.or(description).unwrap_or_default();
+        let (text, lost) = owner_drop_text(&key.owner_kind, &raw);
         let level = row.get(6)?;
         let count = usize::try_from(row.get::<_, i64>(11)?)?;
-        let trade = if row.get::<_, bool>(12)? { None } else { reader.reading(text, level, count).ok() };
+        let trade = if lost || row.get::<_, bool>(12)? { None } else { reader.reading(text, level, count).ok() };
         let supported = trade.is_some();
         let reading = trade.flatten();
         offers.push(OfferPrice {
@@ -256,11 +264,16 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
         while let Some(row) = rows.next()? {
             let id = row.get(0)?;
             let raw = row.get::<_, Option<String>>(2)?.unwrap_or_default();
-            let text = if owner == "item" { &raw } else { drop_text_in_description(&raw).unwrap_or_default() };
+            let (text, lost) = owner_drop_text(owner, &raw);
             let level = row.get(3)?;
             let links = by_owner.get(&id).map(Vec::as_slice).unwrap_or_default();
             let offers = links.iter().filter(|link| link.vendor_id.is_some()).collect::<Vec<_>>();
-            let reading = match reader.reading(text, level, offers.len()) {
+            let trade = if lost {
+                Err("hand-in before a second drop label".to_owned())
+            } else {
+                reader.reading(text, level, offers.len())
+            };
+            let reading = match trade {
                 Err(reason) => {
                     result.push(Outstanding {
                         place: None,
@@ -477,24 +490,59 @@ pub fn price_differences(db: &Connection) -> Result<Vec<Finding>> {
     Ok(differences)
 }
 
+fn several_trades(db: &Connection) -> Result<BTreeMap<(String, i64), String>> {
+    let mut select = db.prepare(
+        "SELECT 'item',id,name,drop_location FROM items WHERE NOT is_legacy
+        UNION ALL SELECT 'augment',id,name,description FROM augments",
+    )?;
+    let mut rows = select.query([])?;
+    let mut several = BTreeMap::new();
+    while let Some(row) = rows.next()? {
+        let kind: String = row.get(0)?;
+        let raw = row.get::<_, Option<String>>(3)?.unwrap_or_default();
+        let (text, lost) = owner_drop_text(&kind, &raw);
+        if lost || single_hand_in(text, 0).is_err() {
+            several.insert((kind, row.get(1)?), row.get(2)?);
+        }
+    }
+    Ok(several)
+}
+
+fn present_entities(db: &Connection) -> Result<BTreeSet<(String, i64)>> {
+    let mut select = db.prepare(
+        "SELECT 'item',id FROM items UNION ALL SELECT 'augment',id FROM augments
+         UNION ALL SELECT 'vendor',id FROM vendors",
+    )?;
+    let rows = select.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
 pub(crate) fn copy_offers(
     ours: &Connection,
     previous: &Connection,
     new: &Connection,
 ) -> Result<BTreeMap<OfferKey, OfferPrice>> {
     let offers = offer_prices(ours)?;
-    for (db, omit_missing) in [(previous, true), (new, false)] {
+    let mut held = several_trades(previous)?;
+    held.extend(several_trades(new)?);
+    held.extend(several_trades(ours)?);
+    let current = present_entities(new)?;
+    held.retain(|owner, _| current.contains(owner));
+    for (db, omit_missing, present) in [(previous, true, present_entities(previous)?), (new, false, current)] {
         let tx = db.unchecked_transaction()?;
         let mut owners = BTreeSet::new();
-        let present = tx
-            .prepare("SELECT 'item',id FROM items UNION ALL SELECT 'augment',id FROM augments UNION ALL SELECT 'vendor',id FROM vendors")?
-            .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?
-            .collect::<rusqlite::Result<BTreeSet<_>>>()?;
+        for kind in ddo_model::enums::SourceKind::ALL {
+            let table = kind.table_name();
+            let mut delete = tx.prepare(&format!("DELETE FROM {table} WHERE owner_kind=?1 AND owner_id=?2"))?;
+            for (owner, id) in held.keys() {
+                delete.execute(rusqlite::params![owner, id])?;
+            }
+        }
         let mut problems = Vec::new();
         for offer in &offers {
             let key = &offer.key;
             let owner = (key.owner_kind.clone(), key.owner_id);
-            if !present.contains(&owner) {
+            if held.contains_key(&owner) || !present.contains(&owner) {
                 continue;
             }
             if owners.insert(owner) {
@@ -625,8 +673,29 @@ pub fn unconfirmed_prices(db: &Connection) -> Result<Vec<Finding>> {
     Ok(findings)
 }
 
-pub(crate) fn entries(db: &Connection) -> Result<Vec<crate::import_ddobuilder::ImportReportEntry>> {
-    Ok(findings(db)?
+pub(crate) fn entries(
+    db: &Connection,
+    previous: &Connection,
+    new: &Connection,
+) -> Result<Vec<crate::import_ddobuilder::ImportReportEntry>> {
+    let mut reports = findings(db)?;
+    let mut returning = several_trades(previous)?;
+    if !returning.is_empty() {
+        let present = present_entities(new)?;
+        let rebuilt = present_entities(db)?;
+        let still_several = several_trades(new)?;
+        let paths = crate::tree::DataFilePaths::from_database(db)?;
+        returning.retain(|key, _| present.contains(key) && rebuilt.contains(key) && !still_several.contains_key(key));
+        for ((kind, id), name) in returning {
+            reports.push(Finding {
+                path: Some(paths.path(&format!("{kind}s"), id)?),
+                category: "NEEDS RESEARCH",
+                name,
+                detail: "The text has one trade or none again. Compare the unchanged sources with the text.".into(),
+            });
+        }
+    }
+    Ok(reports
         .into_iter()
         .chain(price_differences(db)?)
         .chain(unconfirmed_prices(db)?)

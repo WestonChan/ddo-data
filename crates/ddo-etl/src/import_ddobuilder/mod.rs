@@ -388,7 +388,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     )?);
     report.entries.extend(mapping_audits);
     report.entries.extend(retired_sockets.report_entries(&rebuilt)?);
-    report.entries.extend(crate::build::hand_ins::entries(&rebuilt)?);
+    report.entries.extend(crate::build::hand_ins::entries(&rebuilt, &previous.db, &new.db)?);
     for cell in blanked_upstream {
         report.entries.push(ImportReportEntry {
             path: old_paths.path(&cell.table, cell.ours_id)?,

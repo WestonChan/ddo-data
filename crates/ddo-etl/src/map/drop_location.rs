@@ -332,6 +332,13 @@ fn text_without_parentheticals(text: &str) -> String {
 const DROP_TEXT_MARKER: &str = "Drops in";
 const DROP_LOCATION_MARKER: &str = "Drop Location:";
 
+pub(crate) fn before_drop_text(description: &str) -> &str {
+    description
+        .split_once(DROP_TEXT_MARKER)
+        .and_then(|(before, _)| before.split_once(DROP_LOCATION_MARKER))
+        .map_or("", |(_, text)| text)
+}
+
 pub fn drop_text_in_description(description: &str) -> Option<&str> {
     let Some((_, text_after_marker)) = description.split_once(DROP_TEXT_MARKER) else {
         let (_, text_after_drop_location_marker) = description.split_once(DROP_LOCATION_MARKER)?;
