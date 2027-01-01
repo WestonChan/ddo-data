@@ -234,7 +234,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
         &ours,
         &retired_sockets.retained_items,
     )?;
-    let priced_offers = crate::build::hand_ins::priced_offers(&ours)?;
+    let offers = crate::build::hand_ins::copy_offers(&ours, &previous.db, &new.db)?;
     let mut outcome = merge_delta_keeping_item_sockets(
         &mut ours,
         &previous.db,
@@ -243,7 +243,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
         &retired_sockets.retained_items,
     )?;
     retired_sockets.discard_unreferenced_additions(&mut ours, &mut outcome)?;
-    crate::build::hand_ins::mark_unconfirmed_prices(priced_offers, &ours)?;
+    crate::build::hand_ins::decide_prices(offers, &ours)?;
     ours.execute("UPDATE dataset_version SET upstream_sha = ?1", [&new_version.upstream_sha])?;
     tree::rederive_data_build_tables(&ours)?;
     let staging = scratch.path().join("staging");

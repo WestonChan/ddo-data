@@ -49,7 +49,6 @@ pub(super) fn write_wiki_vendor_and_event_items(
     report: &mut BuildReport,
 ) -> Result<()> {
     let mut problems = Vec::new();
-    let mut prices = std::collections::BTreeMap::new();
     for vendor in &wiki_overrides.vendors {
         let citation = format!("wiki {} vendor {:?} ({})", vendor.file_name, vendor.name, vendor.wiki_url);
         let vendor_id = references
@@ -82,7 +81,9 @@ pub(super) fn write_wiki_vendor_and_event_items(
                     params![vendor_id, item_id],
                     |row| row.get(0),
                 )?;
-                prices.insert(offer_id, vendor_item);
+                let result = crate::vendor_prices::insert_prices(transaction, offer_id, &vendor_item.price)
+                    .context(vendor_item.file_name.clone());
+                record_problem(&mut problems, result);
             }
             report.vendor_item_count += 1;
         }
@@ -98,8 +99,7 @@ pub(super) fn write_wiki_vendor_and_event_items(
             report.event_item_count += 1;
         }
     }
-    reject_problems(UNFIT_WIKI_FACTS, &problems)?;
-    super::hand_ins::write_prices(transaction, prices)
+    reject_problems(UNFIT_WIKI_FACTS, &problems)
 }
 
 fn listed_item_id(

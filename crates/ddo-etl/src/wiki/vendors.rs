@@ -16,6 +16,5 @@ pub struct WikiVendor {
 pub struct VendorItem {
     pub name: String,
     pub price: Vec<VendorPrice>,
-    pub unconfirmed_price_from: Option<String>,
     pub file_name: String,
 }

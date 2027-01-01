@@ -285,7 +285,7 @@ impl DropTextLinker {
             .filter(|segment| {
                 reward_giver_name(segment).is_some()
                     && self.reward_givers_in_segment(segment).is_empty()
-                    && self.named_sources_in(segment, loot_minimum_level).is_empty()
+                    && self.named_sources_in(drop_text, segment, loot_minimum_level).is_empty()
             })
             .collect()
     }
@@ -387,13 +387,13 @@ impl DropTextLinker {
     fn pack_links_in(&self, drop_text: &str, loot_minimum_level: Option<i64>) -> Vec<DropTextPackLink> {
         let mut pack_links: Vec<DropTextPackLink> = Vec::new();
         for segment in self.segments_naming_no_quest(drop_text) {
-            if self.offer_replaces_place(segment, loot_minimum_level)
+            if self.offer_replaces_place(drop_text, segment, loot_minimum_level)
                 || self.challenge_packs_by_text.iter().any(|alias| alias.is_named_by(segment, None))
             {
                 continue;
             }
             let crafting_name_spans: Vec<_> = self
-                .named_sources_in(segment, loot_minimum_level)
+                .named_sources_in(drop_text, segment, loot_minimum_level)
                 .into_iter()
                 .filter(|matched| matches!(matched.source, LootSource::CraftingSystem(_)))
                 .flat_map(|matched| quest_name_spans(segment, &matched.source_match))
@@ -454,7 +454,7 @@ impl DropTextLinker {
                 !segment.trim().is_empty()
                     && self.reward_givers_in_segment(segment).is_empty()
                     && self.pack_name_spans_in(segment).is_empty()
-                    && self.named_sources_in(segment, loot_minimum_level).is_empty()
+                    && self.named_sources_in(drop_text, segment, loot_minimum_level).is_empty()
             })
             .collect()
     }
@@ -492,7 +492,8 @@ impl DropTextLinker {
         let mut quest_links = Vec::new();
         let mut quest_name_spans_by_quest = Vec::new();
         for (quest, mut quest_name_spans) in self.quest_name_spans_in(drop_text) {
-            quest_name_spans.retain(|span| !self.offer_replaces_place(segment_spanning(drop_text, span), None));
+            quest_name_spans
+                .retain(|span| !self.offer_replaces_place(drop_text, segment_spanning(drop_text, span), None));
             let mut rarity_by_loot_type: Vec<(LootType, bool)> = Vec::new();
             for span in &quest_name_spans {
                 let segment = segment_spanning(drop_text, span);
@@ -594,23 +595,29 @@ impl DropTextLinker {
         }
     }
 
-    fn vendor_in_segment(&self, segment: &str, level: Option<i64>) -> Option<(i64, String)> {
+    fn vendor_in_segment(&self, drop_text: &str, segment: &str, level: Option<i64>) -> Option<(i64, String)> {
+        if single_hand_in(drop_text, 0).ok().flatten() != Some(segment.trim()) {
+            return None;
+        }
         let words = segment.split_whitespace().collect::<Vec<_>>().join(" ");
         self.hand_in_vendor(&HandIn::read(&words)?, level).ok()
     }
 
-    fn offer_replaces_place(&self, segment: &str, level: Option<i64>) -> bool {
+    fn offer_replaces_place(&self, drop_text: &str, segment: &str, level: Option<i64>) -> bool {
         names_hand_in(segment)
             && !chest_before_hand_in(segment)
-            && self.vendor_in_segment(segment, level).is_some()
+            && self.vendor_in_segment(drop_text, segment, level).is_some()
             && !self.raw_sources_in(segment, level).iter().any(|m| matches!(m.source, LootSource::CraftingSystem(_)))
     }
 
-    fn named_sources_in(&self, segment: &str, level: Option<i64>) -> Vec<MatchedLootSource> {
+    fn named_sources_in(&self, drop_text: &str, segment: &str, level: Option<i64>) -> Vec<MatchedLootSource> {
         let mut sources = self.raw_sources_in(segment, level);
-        if names_hand_in(segment) && !sources.iter().any(|m| matches!(m.source, LootSource::CraftingSystem(_))) {
+        if names_hand_in(drop_text) {
             sources.retain(|m| !matches!(m.source, LootSource::Vendor(_)));
-            if let Some((id, source_match)) = self.vendor_in_segment(segment, level) {
+            if sources.iter().any(|m| matches!(m.source, LootSource::CraftingSystem(_))) {
+                return sources;
+            }
+            if let Some((id, source_match)) = self.vendor_in_segment(drop_text, segment, level) {
                 if !chest_before_hand_in(segment) {
                     sources.retain(|m| !matches!(m.source, LootSource::Event(_) | LootSource::Challenge(_)));
                 }
@@ -690,7 +697,7 @@ impl DropTextLinker {
     ) -> Result<Vec<SourceKind>> {
         let mut linked_kinds = Vec::new();
         for segment in segment_ranges(drop_text).into_iter().map(|range| &drop_text[range]) {
-            for named_source in self.named_sources_in(segment, loot_minimum_level) {
+            for named_source in self.named_sources_in(drop_text, segment, loot_minimum_level) {
                 let changed_row_count = insert_source_link(
                     transaction,
                     &SourceLink {
@@ -713,6 +720,17 @@ impl DropTextLinker {
         }
         Ok(linked_kinds)
     }
+}
+
+pub(super) fn single_hand_in(text: &str, offers: usize) -> Result<Option<&str>, String> {
+    let mut segments =
+        segment_ranges(text).into_iter().map(|range| text[range].trim()).filter(|segment| names_hand_in(segment));
+    let first = segments.next();
+    let count = usize::from(first.is_some()) + segments.count();
+    if count > 1 || offers > 1 {
+        return Err(format!("several traders are not supported (hand-ins: {count}, offers: {offers})"));
+    }
+    Ok(first)
 }
 
 pub(super) fn chest_before_hand_in(segment: &str) -> bool {
