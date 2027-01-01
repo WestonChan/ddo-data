@@ -62,9 +62,10 @@ pub(super) fn write_wiki_vendor_and_event_items(
         }
         for (table, column, place) in [("quests", "quest_id", &vendor.quest), ("events", "event_id", &vendor.event)] {
             if let Some(name) = place {
-                let linked = references
-                    .id(transaction, table, name)?
-                    .with_context(|| format!("{citation}: unknown {table} reference {name:?}"));
+                let linked = references.id(transaction, table, name)?.with_context(|| {
+                    let owners = vendor.items.iter().map(|item| item.name.as_str()).collect::<Vec<_>>();
+                    format!("{citation}: unknown {table} reference {name:?} for items {owners:?}")
+                });
                 if let Some(id) = record_problem(&mut problems, linked) {
                     transaction
                         .execute(&format!("UPDATE vendors SET {column}=?2 WHERE id=?1"), params![vendor_id, id])?;

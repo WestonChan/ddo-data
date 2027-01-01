@@ -65,6 +65,10 @@ pub(crate) static OFFER_COST_COLUMNS: LazyLock<Vec<&str>> = LazyLock::new(|| {
 });
 
 pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPrice]) -> Result<()> {
+    copy_prices(db, offer_id, prices, false)
+}
+
+pub(crate) fn copy_prices(db: &Connection, offer_id: i64, prices: &[VendorPrice], omit_missing: bool) -> Result<()> {
     let (vendor, kind, owner): (String, String, String) = db.query_row(
         "SELECT vendor.name,offer.owner_kind,COALESCE(item.name,augment.name) FROM vendor_offers offer
          JOIN vendors vendor ON vendor.id = offer.vendor_id
@@ -79,7 +83,8 @@ pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPric
         OFFER_COST_COLUMNS.join(",")
     ))?;
     let mut problems = Vec::new();
-    for (position, price) in prices.iter().enumerate() {
+    let mut position = 0_i64;
+    for price in prices {
         let reference = crate::tree::cost_reference(
             db,
             crate::tree::CostLineNames {
@@ -92,6 +97,9 @@ pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPric
             true,
         )
         .with_context(|| format!("vendor {vendor:?}, {kind} {owner:?}"));
+        if omit_missing && reference.is_err() {
+            continue;
+        }
         let Some(reference) = record_problem(&mut problems, reference) else { continue };
         if price.quantity <= 0 {
             problems.push(format!("vendor {vendor:?}, {kind} {owner:?}: price quantity must be positive"));
@@ -99,7 +107,8 @@ pub(crate) fn insert_prices(db: &Connection, offer_id: i64, prices: &[VendorPric
         }
         let values = std::iter::once(rusqlite::types::Value::Integer(offer_id))
             .chain(CostLineKind::ALL.iter().map(|kind| reference.id_for(*kind).into()))
-            .chain([price.quantity.into(), (position as i64).into()]);
+            .chain([price.quantity.into(), position.into()]);
+        position += 1;
         insert
             .execute(rusqlite::params_from_iter(values))
             .with_context(|| format!("vendor {vendor:?}, {kind} {owner:?}"))?;

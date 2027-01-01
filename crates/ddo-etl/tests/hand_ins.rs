@@ -328,6 +328,40 @@ quantity = 3"#,
     assert_eq!(std::fs::read(&path).unwrap(), expected);
 }
 
+fn set_vendor_quest(options: &DdobuilderImportOptions, missing_from: &Path) {
+    replace_text(
+        &options.data_dir,
+        "packs/free-to-play/vendors/morten-edgewright/vendor.toml",
+        "location = \"House Jorasco\"\npack = \"Free to Play\"",
+        "quest = \"Book Burning\"",
+    );
+    replace_text(missing_from, "Quests.xml", "<Name>Book Burning</Name>", "<Name>New Library</Name>");
+}
+
+#[test]
+fn an_offer_survives_a_vendor_absent_from_the_previous_files() {
+    let (_scratch, options) = fixture_import();
+    set_vendor_quest(&options, &options.previous_dir);
+    let before = imported_database(&options);
+    import_ddobuilder(&options).unwrap();
+    let db = imported_database(&options);
+    assert_sources_unchanged(&before, &db);
+    let offers = ddo_etl::build::hand_ins::offer_prices(&db).unwrap();
+    let offer = offers.iter().find(|o| o.owner == "Ethereal Great Crossbow").unwrap();
+    assert_eq!(offer.vendor, "Morten Edgewright");
+    assert_eq!(offer.stored[0].quantity, 1);
+}
+
+#[test]
+fn a_vendor_missing_its_quest_in_the_new_files_names_the_owners() {
+    let (_scratch, options) = fixture_import();
+    set_vendor_quest(&options, &options.source_dir);
+    let error = format!("{:#}", import_ddobuilder(&options).unwrap_err());
+    for name in ["Morten Edgewright", "Ethereal Great Crossbow", "Alabaster of the Twelve"] {
+        assert!(error.contains(name), "{error}");
+    }
+}
+
 #[test]
 fn vendor_files_need_a_place_and_keep_it_in_the_xml_overlay() {
     let vendor = "packs/free-to-play/vendors/morten-edgewright/vendor.toml";
