@@ -6,7 +6,7 @@ Before this change, A Relic of a Sovereign Past listed Nightforge Aegis as a che
 
 Quest and event pages list both `items` and `augments`. Each offer has a `vendor` link with `id`, `slug` and `name`, plus an ordered `price` list. A direct reward has `vendor: null` and `price: []`. On a quest, an offer has no chest and its `loot_type` is null. An item can appear twice if it is both a drop and an offer. It counts once.
 
-Item and augment sources now show a vendor’s `location`, `quest`, `event` and `price`. A location can be null. A quest or event link also appears among the product’s places. The raid and rare drop filters still look only at drops.
+Item and augment sources now show a vendor’s `location`, `quest`, `event` and `price`. The `loot_label` of a vendor source is now `Vendor` instead of `Sold by`. A location can be null. A quest or event link also appears among the product’s places. The raid and rare drop filters still look only at drops.
 
 Vendor pages list their items and augments and link to the quest or event where you can trade. On both vendors and events, `item_count` counts distinct items and `augment_count` counts distinct augments. The Night Revels now shows 149 items and 3 augments in place of 152 combined. Snowpeaks Festival shows 5 items and 2 augments in place of 7 combined.
 

@@ -638,7 +638,7 @@ fn printed_loot(source: &Value) -> Option<&'static str> {
         ("adventure_pack", _) => Some("Anywhere in the pack"),
         ("crafting_system", _) => Some("Crafted at"),
         ("challenge", _) => Some("Challenge rewards"),
-        ("vendor", _) => Some("Sold by"),
+        ("vendor", _) => Some("Vendor"),
         ("event", _) => Some("Event reward"),
         ("quest", Some("chest")) | ("starter", _) => None,
         _ => panic!("unexpected source {source}"),

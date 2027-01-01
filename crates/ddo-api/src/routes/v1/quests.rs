@@ -337,7 +337,7 @@ fn loot_label(source: &Value) -> Option<&'static str> {
         SourceKind::AdventurePack => Some("Anywhere in the pack"),
         SourceKind::Challenge => Some("Challenge rewards"),
         SourceKind::CraftingSystem => Some("Crafted at"),
-        SourceKind::Vendor => Some("Sold by"),
+        SourceKind::Vendor => Some("Vendor"),
         SourceKind::Event => Some("Event reward"),
     }
 }
