@@ -110,7 +110,7 @@ A `[[challenge]]` entry (`text`, `pack`, `reason`) does the same for a challenge
 
 For a hand-in, first use the trader named after `to` or `at`, then a vendor named in the head, then a vendor alias. An unknown explicit name or an ambiguous match needs review. Membership in a quest or event never selects a vendor. A resolved offer replaces the quest, pack, challenge or event link unless the preceding text also names a chest. Crafting links keep their existing rules.
 
-A complete automatic price must account for the whole hand-in. The grammar below uses brackets for optional words. Case and spacing may vary.
+A text may have only one segment containing a hand-in phrase. Count repeated segments separately, even if they name the same trader. With several such segments, the linker adds no vendor. A complete automatic price must account for the whole hand-in and every segment outside it must be a recognized place. The grammar below uses brackets for optional words. Case and spacing may vary.
 
 ```text
 text      = segments separated by a semicolon or line break
