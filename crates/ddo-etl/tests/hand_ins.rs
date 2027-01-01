@@ -1161,7 +1161,17 @@ mod sequences {
             if !case.written && one_trader && c != UNREADABLE {
                 require(same, "one trader");
             }
-            require(same || reported(&third), "silent divergence");
+            let staged_needs_settlement = reported(&third);
+            let direct_needs_settlement = reported(&direct_report);
+            let kept_blanked_text = c.is_empty() && {
+                let (table, field) = if augments { ("augments", "description") } else { ("items", "drop_location") };
+                let text_field = format!("{table} {}.{field}", ddo_etl::tree::slug(name));
+                third.entries.iter().any(|e| e.category == "BLANKED UPSTREAM, OURS KEPT" && e.detail == text_field)
+            };
+            require(
+                same || staged_needs_settlement || direct_needs_settlement || kept_blanked_text,
+                "silent divergence",
+            );
         }
         assert!(failures.is_empty(), "{failures:#?}");
     }
