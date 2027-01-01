@@ -541,19 +541,14 @@ pub(crate) fn decide_prices(before: BTreeMap<OfferKey, OfferPrice>, db: &Connect
         }
         let old = before.get(&offer.key);
         let mut mark = None;
-        let mut rare = offer.is_rare;
-        if let Some(previous) = old {
-            if !offer.other_trader() && previous.read_rare == Some(previous.is_rare) {
-                rare = offer.read_rare.unwrap_or(rare);
-            }
-        }
+        let mut take_price = false;
         if let (Ok(price), false) = (&offer.read, offer.other_trader()) {
-            let automatic = old.is_none_or(|p| {
+            take_price = old.is_none_or(|p| {
                 p.stored.is_empty()
                     || p.supported
                         && (p.unconfirmed_price_from.is_some() || !p.other_trader() && p.read.as_ref() == Ok(&p.stored))
             });
-            if automatic && *price != offer.stored {
+            if take_price && *price != offer.stored {
                 db.execute("DELETE FROM vendor_offer_costs WHERE offer_id=?1", [offer.id])?;
                 insert_prices(db, offer.id, price)?;
             }
@@ -569,6 +564,12 @@ pub(crate) fn decide_prices(before: BTreeMap<OfferKey, OfferPrice>, db: &Connect
                 mark = Some(if original.is_empty() { "no drop text" } else { original });
             }
         }
+        let follows_rarity = old.and_then(|p| p.read_rare.map(|rare| rare == p.is_rare)).unwrap_or(take_price);
+        let rare = if follows_rarity && !offer.other_trader() {
+            offer.read_rare.unwrap_or(offer.is_rare)
+        } else {
+            offer.is_rare
+        };
         if rare != offer.is_rare || mark != offer.unconfirmed_price_from.as_deref() {
             db.execute(
                 "UPDATE vendor_offers SET unconfirmed_price_from=?1,is_rare=?2 WHERE id=?3",

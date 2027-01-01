@@ -973,6 +973,7 @@ enum Step<'a> {
     Import(&'a str, Expected),
     Confirm,
     RemoveBookTrader,
+    SetRare,
 }
 
 #[derive(Clone, Copy)]
@@ -982,7 +983,7 @@ enum Expected {
     OtherVendor,
     DifferentPrice,
     Price(i64),
-    Rare,
+    Rare(i64),
 }
 
 use Expected::*;
@@ -1025,6 +1026,11 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
                 }
                 RemoveBookTrader => {
                     "DELETE FROM vendor_offers WHERE vendor_id=(SELECT id FROM vendors WHERE name='Book Trader')"
+                }
+                SetRare => {
+                    "UPDATE vendor_offers SET is_rare=1
+                    WHERE (owner_kind='item' AND owner_id=(SELECT id FROM items WHERE name='Ethereal Great Crossbow'))
+                       OR (owner_kind='augment' AND owner_id=(SELECT id FROM augments WHERE name='Perfect Silence'))"
                 }
                 Import(..) => unreachable!(),
             };
@@ -1080,7 +1086,7 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
             for offer in prices {
                 let (ingredient, quantity) = match offer.vendor.as_str() {
                     "Book Trader" => ("Planar Shard", 4),
-                    "Morten Edgewright" => ("Ethereal Ingot", if let Price(n) = expected { n } else { 1 }),
+                    "Morten Edgewright" => ("Ethereal Ingot", if let Price(n) | Rare(n) = expected { n } else { 1 }),
                     other => panic!("{other}: {report}"),
                 };
                 assert_eq!(offer.stored.len(), 1, "{name}: {report}");
@@ -1091,7 +1097,7 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
                 }
                 let rare: bool =
                     db.query_row("SELECT is_rare FROM vendor_offers WHERE id=?1", [offer.id], |r| r.get(0)).unwrap();
-                assert_eq!(rare, matches!(expected, Rare), "{name}: {report}");
+                assert_eq!(rare, matches!(expected, Rare(_)), "{name}: {report}");
             }
         }
         let red = findings(&db)
@@ -1236,11 +1242,28 @@ fn both_owners_reject_two_offers_even_without_a_text_change() {
 }
 
 #[test]
+fn both_owners_take_rarity_with_a_returning_price() {
+    check_trades(
+        CROSSBOW_TEXT,
+        false,
+        &[
+            Import("Book Burning, end chest", Marked),
+            Import("Morten Edgewright, Turn in 7 Ethereal Ingots for a small chance", Rare(7)),
+        ],
+    );
+}
+
+#[test]
+fn both_owners_keep_a_written_rarity_when_the_price_changes() {
+    check_trades(CROSSBOW_TEXT, false, &[SetRare, Import("Morten Edgewright, Turn in 7 Ethereal Ingots", Rare(7))]);
+}
+
+#[test]
 fn both_owners_follow_a_small_chance() {
     check_trades(
         CROSSBOW_TEXT,
         false,
-        &[Import(&format!("{CROSSBOW_TEXT} for a small chance"), Rare), Import(CROSSBOW_TEXT, Price(1))],
+        &[Import(&format!("{CROSSBOW_TEXT} for a small chance"), Rare(1)), Import(CROSSBOW_TEXT, Price(1))],
     );
 }
 
