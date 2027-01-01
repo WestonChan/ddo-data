@@ -92,6 +92,7 @@ pub const TABLE_MERGES: &[(&str, TableMerge)] = &[
     ("event_rewards", TableMerge::Array { owner_column: "owner_id", array: "source" }),
     ("events", TableMerge::Entity { owner_column: None, position_column: None }),
     ("excluded_items", TableMerge::DatasetArray { array: "excluded_items" }),
+    ("known_hand_ins", TableMerge::DatasetArray { array: "known_hand_ins" }),
     ("feat_conditional_groups", TableMerge::Array { owner_column: "feat_id", array: "conditional_group" }),
     ("feat_effects", TableMerge::Array { owner_column: "feat_id", array: "effect" }),
     ("feat_groups", TableMerge::Array { owner_column: "feat_id", array: "group" }),

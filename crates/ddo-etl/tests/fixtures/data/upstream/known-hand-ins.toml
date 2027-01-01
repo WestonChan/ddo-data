@@ -1,0 +1,38 @@
+[[row]]
+owner = "item"
+name = "Blue Water Inn"
+count = 2
+issue = 84
+
+[[row]]
+owner = "item"
+name = "Necropolis"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+name = "Tattered Tapestries"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "adventure_pack"
+name = "Vaults of the Artificers"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "challenge"
+name = "Eveningstar Challenge Pack"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "event"
+name = "Treasure of Crystal Cove"
+count = 1
+issue = 212

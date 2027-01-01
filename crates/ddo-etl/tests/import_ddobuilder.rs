@@ -1984,6 +1984,13 @@ fn assert_only_standing_audits<'a>(
 }
 
 fn assert_missing_targets_repeat_cleanly(options: &mut DdobuilderImportOptions) {
+    assert_missing_targets_repeat_with_audits(options, |entries| assert_only_standing_audits(entries.iter()));
+}
+
+fn assert_missing_targets_repeat_with_audits(
+    options: &mut DdobuilderImportOptions,
+    assert_audits: impl Fn(&[ddo_etl::import_ddobuilder::ImportReportEntry]),
+) {
     let database = |root: &Path| {
         let mut db = Connection::open_in_memory().unwrap();
         tree::build_from_data(root, &mut db).unwrap();
@@ -2000,7 +2007,7 @@ fn assert_missing_targets_repeat_cleanly(options: &mut DdobuilderImportOptions) 
         let report = import_ddobuilder(options).unwrap();
         assert!(!report.has_conflicts() && !report.needs_settlement(), "{report}");
         assert_eq!((report.files.written, report.files.removed), (0, 0), "{report}");
-        assert_only_standing_audits(&report.entries);
+        assert_audits(&report.entries);
         let entries = report
             .entries
             .iter()
@@ -3167,24 +3174,24 @@ fn export_fixture_with_icons(db: &Connection, source: &Path, root: &Path) {
 
 fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
     let scratch = tempfile::tempdir().unwrap();
-    let copied_path = scratch.path().join("without-socket-links.db");
+    let copied_path = scratch.path().join("expected-overlay.db");
     ours.execute("VACUUM INTO ?1", [copied_path.to_str().unwrap()]).unwrap();
-    let ours_without_socket_links = Connection::open(copied_path).unwrap();
-    ours_without_socket_links.pragma_update(None, "foreign_keys", false).unwrap();
-    let mut removed_links = 0;
+    let expected_overlay = Connection::open(copied_path).unwrap();
+    expected_overlay.pragma_update(None, "foreign_keys", false).unwrap();
+    let mut removed_rows = 0;
     for (table, rule) in ddo_etl::delta::TABLE_MERGES {
-        if matches!(rule, ddo_etl::delta::TableMerge::SocketLink { .. }) {
+        if matches!(rule, ddo_etl::delta::TableMerge::SocketLink { .. }) || *table == "known_hand_ins" {
             assert!(
                 ddo_etl::database_tables::table_rows(normalized, table).unwrap().is_empty(),
                 "XML build wrote merge-owned table {table}"
             );
-            removed_links += ours_without_socket_links.execute(&format!("DELETE FROM {table}"), []).unwrap();
+            removed_rows += expected_overlay.execute(&format!("DELETE FROM {table}"), []).unwrap();
         }
     }
-    if removed_links > 0 {
-        tree::rederive_data_build_tables(&ours_without_socket_links).unwrap();
+    if removed_rows > 0 {
+        tree::rederive_data_build_tables(&expected_overlay).unwrap();
     }
-    let mut delta = ddo_etl::delta::database_delta(normalized, &ours_without_socket_links).unwrap();
+    let mut delta = ddo_etl::delta::database_delta(normalized, &expected_overlay).unwrap();
     delta.arrays.retain(|key, change| {
         if key.array != "citation" {
             return true;
@@ -3205,7 +3212,7 @@ fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
         }
         assert_eq!(
             fixture::stable_table_rows(normalized, &table),
-            fixture::stable_table_rows(&ours_without_socket_links, &table),
+            fixture::stable_table_rows(&expected_overlay, &table),
             "{table}"
         );
     }
@@ -5762,6 +5769,22 @@ fn a_relabelled_socket_with_a_renamed_option_has_no_import_delta() {
 #[test]
 fn a_socket_relabel_import_keeps_the_missing_target_correction_and_his_replacement() {
     let (scratch, mut options, _) = relabelled_socket_import(true);
+    let known_path = Path::new("upstream/known-hand-ins.toml");
+    let known = [
+        ("Blue Water Inn", 2, 84),
+        ("Catalyst Crafting", 1, 84),
+        ("Eveningstar", 1, 84),
+        ("Morten Edgewright", 1, 84),
+        ("Necropolis", 1, 84),
+        ("Tattered Tapestries", 1, 84),
+        ("The Marketplace", 1, 84),
+        ("Treasure of Crystal Cove", 1, 212),
+        ("Vaults of the Artificers", 1, 84),
+    ];
+    let rows = known.map(|(name, count, issue)| {
+        format!("[[row]]\nowner = \"item\"\nname = {name:?}\ncount = {count}\nissue = {issue}\n")
+    });
+    std::fs::write(options.data_dir.join(known_path), rows.join("\n")).unwrap();
     let changed = scratch.path().join("changed");
     copy_tree(&options.source_dir, &changed);
     let item = input_file(&changed, "Items/Sireth, Spear of the Sky.item");
@@ -5780,7 +5803,31 @@ fn a_socket_relabel_import_keeps_the_missing_target_correction_and_his_replaceme
     }
     for pass in 0..2 {
         if pass == 1 {
-            assert_missing_targets_repeat_cleanly(&mut options);
+            assert_missing_targets_repeat_with_audits(&mut options, |entries| {
+                let (hand_ins, others): (Vec<_>, Vec<_>) =
+                    entries.iter().partition(|entry| entry.category == "KNOWN HAND-IN");
+                let summaries = hand_ins
+                    .iter()
+                    .map(|entry| {
+                        assert_eq!(entry.path, known_path);
+                        entry.detail.as_str()
+                    })
+                    .collect::<Vec<_>>();
+                assert_eq!(
+                    summaries,
+                    [
+                        "#84: 2 — no vendor",
+                        r#"#84: 1 — no vendor, no quantity for "Dark Scarab Powder""#,
+                        r#"#84: 1 — no vendor, unknown place "Morten Edgewright""#,
+                        r#"#84: 1 — no vendor, unknown thing "Tattered Tapestries""#,
+                        "#84: 2 — no vendor, various ingredients",
+                        r#"#84: 1 — unknown named vendor, unknown thing "Commendations: War Wizards Commendation: War Wizards : This is a valuable item that can be exchanged for goods if brought""#,
+                        r#"#84: 1 — unknown named vendor, unknown thing "Visor of the Flesh Render Guards""#,
+                        r#"#212: 1 — unknown named vendor, unknown thing "Lesser Bold Trinket (and other ingredients)""#,
+                    ]
+                );
+                assert_only_standing_audits(others);
+            });
         }
         let mut rebuilt = Connection::open_in_memory().unwrap();
         tree::build_from_data(&options.data_dir, &mut rebuilt).unwrap();
@@ -6662,7 +6709,10 @@ fn a_shared_choice_reports_an_answer_missing_from_one_item() {
             let first = std::fs::read_to_string(&path)
                 .unwrap()
                 .replace("<Amount size=\"1\">20</Amount>", &format!("{extra}{extra}<Amount size=\"1\">20</Amount>"));
-            let second = first.replace("Epic Treasure Hunter's Spyglass (legacy) (level 20)", "Z Extra Spyglass");
+            let drop_location = first.lines().find(|line| line.contains("<DropLocation>")).unwrap();
+            let second = first
+                .replace(drop_location, "")
+                .replace("Epic Treasure Hunter's Spyglass (legacy) (level 20)", "Z Extra Spyglass");
             std::fs::write(path, first).unwrap();
             std::fs::write(root.join("Items/Z.item"), second).unwrap();
         });

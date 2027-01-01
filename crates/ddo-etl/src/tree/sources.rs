@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub(crate) struct SourceRecord {
+    pub(crate) vendor_id: Option<i64>,
     pub(super) unconfirmed_price_from: Option<String>,
     pub(super) no_recipe_reason: Option<String>,
     pub(super) chest: Option<String>,
@@ -40,7 +41,7 @@ pub(crate) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
                     WHEN 'event' THEN event.name
                     WHEN 'starter' THEN 'Advance to level ' || source.character_level
                 END,
-                source.loot_type, source.chest, source.is_rare, source.drop_text_segment, offer.id, source.tier, source.no_recipe_reason, offer.unconfirmed_price_from
+                source.loot_type, source.chest, source.is_rare, source.drop_text_segment, offer.id, source.tier, source.no_recipe_reason, source.vendor_id, offer.unconfirmed_price_from
          FROM sources source
          LEFT JOIN quests quest ON quest.id = source.quest_id
          LEFT JOIN adventure_packs pack ON pack.id = source.pack_id
@@ -56,7 +57,8 @@ pub(crate) fn sources_by_owner(db: &Connection) -> Result<SourcesByOwner> {
             row.get::<_, Option<i64>>(0)?,
             row.get::<_, Option<i64>>(1)?,
             SourceRecord {
-                unconfirmed_price_from: row.get(11)?,
+                vendor_id: row.get(11)?,
+                unconfirmed_price_from: row.get(12)?,
                 no_recipe_reason: row.get(10)?,
                 kind: row.get(2)?,
                 tier: row.get(9)?,

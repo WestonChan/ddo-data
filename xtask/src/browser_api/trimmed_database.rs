@@ -6,6 +6,7 @@ const TABLES_NOT_SERVED: &[&str] = &[
     "citations",
     "corrections",
     "excluded_items",
+    "known_hand_ins",
     "pack_exceptions",
     "removed_entities",
     "source_aliases",

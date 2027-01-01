@@ -1,0 +1,196 @@
+[[row]]
+owner = "augment"
+kind = "event"
+name = "Snowpeaks Festival"
+count = 2
+issue = 212
+
+[[row]]
+owner = "augment"
+kind = "event"
+name = "The Night Revels"
+count = 3
+issue = 212
+
+[[row]]
+owner = "item"
+name = "House Deneith"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+name = "The Marketplace"
+count = 6
+issue = 84
+
+[[row]]
+owner = "item"
+name = "upgraded from Emerald Claw Amulet"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+name = "upgraded from Emerald Claw Pendant"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+name = "upgraded from Silver Flame Amulet"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+name = "upgraded from the Silver Flame Pendant"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "adventure_pack"
+name = "Eveningstar Challenge Pack"
+count = 2
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "challenge"
+name = "Eveningstar Challenge Pack"
+count = 20
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "event"
+name = "Anniversary Card Collection"
+count = 5
+issue = 212
+
+[[row]]
+owner = "item"
+kind = "event"
+name = "Anniversary Party"
+count = 115
+issue = 212
+
+[[row]]
+owner = "item"
+kind = "event"
+name = "Invasion Tokens"
+count = 4
+issue = 212
+
+[[row]]
+owner = "item"
+kind = "event"
+name = "Mimic Hunt"
+count = 21
+issue = 212
+
+[[row]]
+owner = "item"
+kind = "event"
+name = "Snowpeaks Festival"
+count = 4
+issue = 212
+
+[[row]]
+owner = "item"
+kind = "event"
+name = "The Night Revels"
+count = 146
+issue = 212
+
+[[row]]
+owner = "item"
+kind = "event"
+name = "Timeline Fragment Exchange"
+count = 108
+issue = 211
+
+[[row]]
+owner = "item"
+kind = "event"
+name = "Treasure of Crystal Cove"
+count = 158
+issue = 212
+
+[[row]]
+owner = "item"
+kind = "quest"
+name = "A Relic of a Sovereign Past"
+count = 13
+issue = 211
+
+[[row]]
+owner = "item"
+kind = "quest"
+name = "Invaders!"
+count = 4
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "quest"
+name = "The Curse of Strahd"
+count = 2
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "quest"
+name = "The Mark of Death"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "quest"
+name = "The Snitch"
+count = 4
+issue = 212
+
+[[row]]
+owner = "item"
+kind = "quest"
+name = "The Spawn of Whisperdoom"
+count = 3
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "vendor"
+name = "Champion Hunter"
+count = 6
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "vendor"
+name = "Chirugeon Laj'amal"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "vendor"
+name = "Masei Mkembe"
+count = 31
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "vendor"
+name = "Squire Rale"
+count = 1
+issue = 84
+
+[[row]]
+owner = "item"
+kind = "vendor"
+name = "Steps Obliss"
+count = 1
+issue = 84
