@@ -275,7 +275,8 @@ pub(crate) fn plague_wolf_corrections() -> CorrectionSet {
         "remove",
         "-2",
         "\"null\"",
-    );
+    )
+    .answer("effect='AbilityBonus'\namount='-2'\nstats=['Intelligence']");
     let value = new_qualified_correction(
         "feat_bonus",
         "Wild Shape: Plague Wolf",
@@ -283,7 +284,8 @@ pub(crate) fn plague_wolf_corrections() -> CorrectionSet {
         "value",
         "-2",
         "-4",
-    );
+    )
+    .answer("effect='AbilityBonus'\namount='-2'\nstats=['Charisma']");
     removal + &value
 }
 
@@ -808,6 +810,11 @@ pub(crate) fn renamed_socket_option_database(
 pub(crate) struct CorrectionSet(pub(crate) Vec<Correction>);
 
 impl CorrectionSet {
+    pub(crate) fn answer(mut self, entry: &str) -> Self {
+        self.0.last_mut().unwrap().answered_amounts.push(toml::from_str(entry).unwrap());
+        self
+    }
+
     pub(crate) fn sourced(mut self, source: &str) -> Self {
         for correction in &mut self.0 {
             correction.source = source.to_string().into();
@@ -871,6 +878,7 @@ pub(crate) fn correction_between(
     to: CorrectionValue,
 ) -> CorrectionSet {
     CorrectionSet(vec![Correction {
+        answered_amounts: Vec::new(),
         kind: CorrectionKind::parse(kind).unwrap_or_else(|| panic!("unknown correction kind {kind:?}")),
         name: name.into(),
         field: field.into(),

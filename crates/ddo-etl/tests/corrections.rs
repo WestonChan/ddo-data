@@ -340,13 +340,13 @@ fn alias_correction_uses_the_link_alias_and_reports_a_missing_member() {
 fn correctable_fields_pin_each_kinds_names_columns_shapes_and_nullability() {
     use ddo_model::enums::CorrectionKind;
     let expected = [
-        (CorrectionKind::Item, "accepts_sentience:accepts_sentience:Flag:false, description:description:Text:true, drop_location:drop_location:Text:true, enhancement_bonus:enhancement_bonus:Integer:true, icon:icon:Text:true, is_legacy:is_legacy:Flag:false, is_minor_artifact:is_minor_artifact:Flag:false, item_category:item_category:Text:false, item_type:item_type:Text:true, material:material_id:NamedReference { referenced_table: \"item_materials\" }:true, minimum_level:minimum_level:Integer:false, name:name:RowName:false, race_required:race_required:Text:true, remove:remove:Removal:false, set_bonus:set_bonus:SetName:true, slot:slot_id:NamedReference { referenced_table: \"equipment_slots\" }:false"),
-        (CorrectionKind::Effect, "bonus_type:bonus_type_id:EffectBonusType:false, constant:constant:EffectBonusConstant:false, default_value:default_value:Integer:true, description_template:description_template:Text:true, name:name:RowName:false, remove:remove:EffectBonusRemoval:false, rounding:rounding:StatRounding:false, scale:scale:StatScale:false, verbose_name_template:verbose_name_template:Text:false"),
+        (CorrectionKind::Item, "accepts_sentience:accepts_sentience:Flag:false, description:description:Text:true, drop_location:drop_location:Text:true, enhancement_bonus:answers:enhancement_bonus:Integer:true, icon:icon:Text:true, is_legacy:is_legacy:Flag:false, is_minor_artifact:is_minor_artifact:Flag:false, item_category:item_category:Text:false, item_type:item_type:Text:true, material:material_id:NamedReference { referenced_table: \"item_materials\" }:true, minimum_level:minimum_level:Integer:false, name:name:RowName:false, race_required:race_required:Text:true, remove:remove:Removal:false, set_bonus:set_bonus:SetName:true, slot:slot_id:NamedReference { referenced_table: \"equipment_slots\" }:false"),
+        (CorrectionKind::Effect, "bonus_type:answers:bonus_type_id:EffectBonusType:false, constant:answers:constant:EffectBonusConstant:false, default_value:answers:default_value:Integer:true, description_template:description_template:Text:true, name:name:RowName:false, remove:answers:remove:EffectBonusRemoval:false, rounding:answers:rounding:StatRounding:false, scale:answers:scale:StatScale:false, verbose_name_template:verbose_name_template:Text:false"),
         (CorrectionKind::Augment, "description:description:Text:false, effect_description:effect_description:Text:true, family:family:Text:false, min_level:min_level:Integer:true, name:name:RowName:false, remove:remove:Removal:false"),
         (CorrectionKind::Quest, "epic_level:epic_level:Integer:true, favor:favor:Integer:true, is_raid:is_raid:Flag:false, level:level:Integer:true, name:name:RowName:false, pack:pack_id:NamedReference { referenced_table: \"adventure_packs\" }:false, patron:patron_id:NamedReference { referenced_table: \"patrons\" }:true, remove:remove:Removal:false"),
         (CorrectionKind::Feat, "description:description:Text:true, icon:icon:Text:true"),
-        (CorrectionKind::FeatBonus, "add:add:BonusAddition:false, alias:alias:BonusAlias:true, bonus_type:bonus_type:BonusTypeName:false, lines:lines:BonusLines:false, remove:remove:BonusRemoval:false, value:value:Integer:true"),
-        (CorrectionKind::SocketOptionBonus, "alias:alias:BonusAlias:true, bonus_type:bonus_type_id:BonusTypeName:true, lines:lines:BonusLines:false, remove:remove:BonusRemoval:false, value:value:Integer:true"),
+        (CorrectionKind::FeatBonus, "add:add:BonusAddition:false, alias:alias:BonusAlias:true, bonus_type:answers:bonus_type:BonusTypeName:false, lines:lines:BonusLines:false, remove:answers:remove:BonusRemoval:false, value:answers:value:Integer:true"),
+        (CorrectionKind::SocketOptionBonus, "alias:alias:BonusAlias:true, bonus_type:answers:bonus_type_id:BonusTypeName:true, lines:lines:BonusLines:false, remove:answers:remove:BonusRemoval:false, value:answers:value:Integer:true"),
         (CorrectionKind::SocketOption, "description:description:Text:true, name:name:RowName:false"),
         (CorrectionKind::Enhancement, "arrows:arrows:TextList:false, cooldown_seconds:cooldown_seconds:Integer:true, cost_per_rank:cost_per_rank:IntegerList:false, description:description:Text:false, duration_seconds:duration_seconds:Integer:true, icon:icon:Text:true, is_clickie:is_clickie:Flag:false, is_tier5:is_tier5:Flag:false, min_spent:min_spent:Integer:false, name:name:RowName:false, ranks:ranks:Integer:false, x:x:Integer:false, y:y:Integer:false"),
         (CorrectionKind::Spell, "description:description:Text:false, icon:icon:Text:true"),
@@ -360,11 +360,11 @@ fn correctable_fields_pin_each_kinds_names_columns_shapes_and_nullability() {
         (CorrectionKind::Patron, "name:name:RowName:false"),
         (CorrectionKind::SocketLabel, "name:label:RowName:false"),
         (CorrectionKind::SetBonus, "icon:icon:Text:true, name:name:RowName:false"),
-        (CorrectionKind::AugmentBonus, "add:add:BonusAddition:false, alias:alias:BonusAlias:true, bonus_type:bonus_type:BonusTypeName:false, dedupe:dedupe:BonusDedupe:false, lines:lines:BonusLines:false, remove:remove:BonusRemoval:false, value:value:Integer:true"),
-        (CorrectionKind::ItemBonus, "add:add:BonusAddition:false, alias:alias:BonusAlias:true, bonus_type:bonus_type:BonusTypeName:false, lines:lines:BonusLines:false, remove:remove:BonusRemoval:false, rounding:rounding:StatRounding:false, scale:scale:StatScale:false, value:value:Integer:true"),
+        (CorrectionKind::AugmentBonus, "add:add:BonusAddition:false, alias:alias:BonusAlias:true, bonus_type:answers:bonus_type:BonusTypeName:false, dedupe:answers:dedupe:BonusDedupe:false, lines:lines:BonusLines:false, remove:answers:remove:BonusRemoval:false, value:answers:value:Integer:true"),
+        (CorrectionKind::ItemBonus, "add:add:BonusAddition:false, alias:alias:BonusAlias:true, bonus_type:answers:bonus_type:BonusTypeName:false, lines:lines:BonusLines:false, remove:answers:remove:BonusRemoval:false, rounding:answers:rounding:StatRounding:false, scale:answers:scale:StatScale:false, value:answers:value:Integer:true"),
         (CorrectionKind::SetTier, "add:add:TierAddition:false, description:description:Text:true, remove:remove:Removal:false"),
-        (CorrectionKind::SetTierBonus, "add:add:BonusAddition:false, alias:alias:BonusAlias:true, bonus_type:bonus_type:BonusTypeName:false, lines:lines:BonusLines:false, remove:remove:BonusRemoval:false, rounding:rounding:StatRounding:false, scale:scale:StatScale:false, value:value:Integer:true"),
-        (CorrectionKind::ItemEffect, "add:add:EffectAddition:false, bonus_type:bonus_type:BonusTypeName:false, effect:effect:EffectReplacement:false, remove:remove:Removal:false, value2:value2:Integer:true, value:value:Integer:true"),
+        (CorrectionKind::SetTierBonus, "add:add:BonusAddition:false, alias:alias:BonusAlias:true, bonus_type:answers:bonus_type:BonusTypeName:false, lines:lines:BonusLines:false, remove:answers:remove:BonusRemoval:false, rounding:answers:rounding:StatRounding:false, scale:answers:scale:StatScale:false, value:answers:value:Integer:true"),
+        (CorrectionKind::ItemEffect, "add:add:EffectAddition:false, bonus_type:answers:bonus_type:BonusTypeName:false, effect:answers:effect:EffectReplacement:false, remove:answers:remove:Removal:false, value2:answers:value2:Integer:true, value:answers:value:Integer:true"),
         (CorrectionKind::EffectDamage, "add:add:DamageAddition:false, remove:remove:DamageRemoval:false"),
         (CorrectionKind::ItemSocket, "add:add:SocketAddition:false, label:label:SocketRelabel:false, remove:remove:Removal:false"),
     ];
@@ -372,7 +372,10 @@ fn correctable_fields_pin_each_kinds_names_columns_shapes_and_nullability() {
     for (kind, expected) in expected {
         let mut fields = ddo_etl::corrections::correctable_fields(kind)
             .iter()
-            .map(|field| format!("{}:{}:{:?}:{}", field.name, field.column, field.shape, field.is_nullable))
+            .map(|field| {
+                let answer = if ddo_etl::corrections::can_answer_amount(kind, field.name) { "answers:" } else { "" };
+                format!("{}:{answer}{}:{:?}:{}", field.name, field.column, field.shape, field.is_nullable)
+            })
             .collect::<Vec<_>>();
         fields.sort();
         assert_eq!(fields.join(", "), expected, "{kind:?}");

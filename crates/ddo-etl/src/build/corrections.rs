@@ -294,8 +294,8 @@ fn record_applied_correction(
         }
     }
     transaction.execute(
-        "INSERT INTO corrections (kind, name, qualifier, field, from_value, to_value, reason, source, read, in_game)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+        "INSERT INTO corrections (kind, name, qualifier, field, from_value, to_value, reason, source, read, in_game, answered_amounts)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
         params![
             correction.kind.as_str(),
             correction.name,
@@ -306,7 +306,8 @@ fn record_applied_correction(
             correction.reason,
             correction.source.page_url(),
             correction.read,
-            correction.source.is_in_game()
+            correction.source.is_in_game(),
+            serde_json::to_string(&correction.answered_amounts)?
         ],
     )?;
     report.correction_applied_count += 1;
@@ -2720,6 +2721,7 @@ mod tests {
 
     fn bonus_correction(kind: CorrectionKind, stat: &str, bonus_type: &str, field: &str) -> Correction {
         Correction {
+            answered_amounts: Vec::new(),
             kind,
             name: String::new(),
             field: field.into(),

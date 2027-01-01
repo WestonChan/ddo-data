@@ -548,6 +548,127 @@ fn item_socket_label_notes_require_one_present_socket_with_a_changed_label() {
 }
 
 #[test]
+fn a_level_correction_cannot_answer_an_amount() {
+    let error = fixture::data_build_error(|root| {
+        fixture::append_to_file(
+            input_file(root, "packs/unsourced/gear/ship-kickers.toml"),
+            r#"
+[[ddobuilder_correction]]
+kind = "item"
+field = "minimum_level"
+upstream = 13
+reason = "Check the level."
+in_game = true
+read = "2026-11-11"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "13"
+"#,
+        );
+    });
+    assert!(error.contains(r#"item "Ship Kickers".minimum_level cannot answer amounts"#), "{error}");
+}
+
+#[test]
+fn answered_amounts_reject_unknown_fields_missing_effect_owners_and_zero_counts() {
+    for (extra, expected) in [
+        ("mystery = 1", "unknown field `mystery`"),
+        ("", "requires an owner"),
+        ("count = 0\nowner = 'item ship-kickers'", "zero count"),
+    ] {
+        let error = fixture::data_build_error(|root| {
+            fixture::append_to_file(
+                input_file(root, "effects/riposte.toml"),
+                format!(
+                    r#"
+[[ddobuilder_correction]]
+kind = "effect"
+field = "default_value"
+upstream = 3
+reason = "Check the default."
+in_game = true
+read = "2026-11-11"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "3"
+{extra}
+"#
+                ),
+            );
+        });
+        assert!(error.contains(expected), "{error}");
+    }
+}
+
+#[test]
+fn answered_amounts_round_trip_on_every_effect_owner() {
+    let notes = [
+        ("packs/unsourced/gear/ship-kickers.toml", "item_effect", r#"effect "Riposte""#, "Value1", 4),
+        ("packs/shared/sets/eminence-of-winter.toml", "set_tier_bonus", "equipped_count 2, Physical Resistance Rating / Artifact", "PRR", 29),
+        ("packs/shared/sockets/crafting-nearly-finished/celestial-emerald-ring.toml", "socket_option_bonus", "option \"+8 Constitution\", Constitution / Enhancement", "AbilityBonus", 7),
+        ("characters/feats/standard.toml", "feat_bonus", "Armor Class / Armor", "ArmorClassBonus", 9),
+        ("effects/riposte.toml", "effect", "", "Value1", 3),
+        ("packs/chill-of-ravenloft/crafting/viktranium-experiment-crafting/augments/melancholic-converter-legendary.toml", "augment_bonus", "Healing Amplification / Competence", "HealingAmplification", 60),
+    ];
+    let db = fixture::database(|root| {
+        for (file, kind, qualifier, effect, amount) in notes {
+            let path = input_file(root, file);
+            let row = if kind == "feat_bonus" { "row." } else { "" };
+            let (field, owner) =
+                if kind == "effect" { ("default_value", "owner = 'item ship-kickers'\n") } else { ("value", "") };
+            let note = format!(
+                r#"
+[[{row}ddobuilder_correction]]
+kind = "{kind}"
+field = "{field}"
+qualifier = '{qualifier}'
+upstream = {amount}
+reason = "Check an amount."
+in_game = true
+read = "2026-11-11"
+
+[[{row}ddobuilder_correction.answered_amount]]
+{owner}effect = "{effect}"
+amount = "{amount}"
+count = 2
+stats = ["Armor Class"]
+"#
+            );
+            if row.is_empty() {
+                fixture::append_to_file(path, note);
+            } else {
+                let text = std::fs::read_to_string(&path).unwrap();
+                std::fs::write(path, text.replacen("\n[[row]]", &format!("{note}\n[[row]]"), 1)).unwrap();
+            }
+        }
+    });
+    let scratch = tempfile::tempdir().unwrap();
+    ddo_etl::tree::export_database(&db, scratch.path()).unwrap();
+    let answers = |db: &rusqlite::Connection| {
+        db.prepare("SELECT kind,answered_amounts FROM corrections WHERE reason='Check an amount.' ORDER BY kind")
+            .unwrap()
+            .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect::<Vec<_>>()
+    };
+    let original = answers(&db);
+    assert_eq!(original.len(), notes.len());
+    for (kind, json) in &original {
+        let (_, _, _, effect, amount) = notes.iter().find(|note| note.1 == kind).unwrap();
+        let stored: serde_json::Value = serde_json::from_str(json).unwrap();
+        assert_eq!(stored[0]["amount"], amount.to_string());
+        assert_eq!(stored[0]["effect"], *effect);
+        assert_eq!(stored[0]["count"], 2);
+        assert_eq!(stored[0]["stats"][0], "Armor Class");
+    }
+    let rebuilt = fixture::database(|root| fixture::copy_directory(scratch.path(), root));
+    assert_eq!(original, answers(&rebuilt));
+}
+
+#[test]
 fn a_correction_whose_qualifier_matches_no_line_is_rejected() {
     let qualifier = "Strength / Enhancement / 999";
     let error = fixture::data_build_error(|root| {

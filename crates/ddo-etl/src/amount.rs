@@ -1,3 +1,132 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Requirement {
+    pub(crate) kind: String,
+    pub(crate) items: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) value: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Group {
+    pub(crate) kind: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) description: Option<String>,
+    pub(crate) requirements: Vec<Requirement>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Dice {
+    pub(crate) counts: Vec<String>,
+    pub(crate) sides: Vec<String>,
+    pub(crate) bonuses: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) damage: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct AmountIdentity {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub(crate) owner: String,
+    pub(crate) effect: String,
+    #[serde(rename = "type")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) amount_type: Option<String>,
+    pub(crate) amount: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) items: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) bonus: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) damage: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) value: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) dice: Option<Dice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) rank: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) cap: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) stack_source: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) display_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) flags: Option<Vec<Flag>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) requirements: Option<Vec<Group>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) single_requirements: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) buff_requirements: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) activation_conditions: Option<Vec<String>>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) buff: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) item: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) item2: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) bonus_type: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) display_text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) count: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) stats: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) without: Option<Vec<String>>,
+}
+
+impl AmountIdentity {
+    pub(crate) fn fields(&self) -> anyhow::Result<serde_json::Map<String, serde_json::Value>> {
+        let serde_json::Value::Object(fields) = serde_json::to_value(self)? else {
+            anyhow::bail!("expected an amount table");
+        };
+        Ok(fields)
+    }
+
+    pub(crate) fn validate_fields(&self) -> anyhow::Result<()> {
+        use anyhow::ensure;
+        static SCHEMA: std::sync::LazyLock<schemars::Schema> =
+            std::sync::LazyLock::new(|| schemars::schema_for!(AmountIdentity));
+        let fields = self.fields()?;
+        for (name, value) in &fields {
+            ensure!(
+                !value.as_array().is_some_and(Vec::is_empty),
+                "empty list for {name} in answered amount, omit empty lists and use without for absent source fields"
+            );
+        }
+        for name in self.without.iter().flatten() {
+            ensure!(
+                !matches!(name.as_str(), "owner" | "effect" | "amount" | "count" | "stats" | "without")
+                    && SCHEMA.as_value()["properties"].get(name).is_some(),
+                "without cannot name {name:?}, expected an optional source field"
+            );
+            ensure!(!fields.contains_key(name), "answered amount gives {name} and also lists it in without");
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, schemars::JsonSchema)]
+pub(crate) enum Flag {
+    Percent,
+    AppliesAsItemEffect,
+    ItemSpecific,
+    Rare,
+    UpdatesAutomaticEffects,
+}
+
 macro_rules! amount_refusals {
     ($($cause:ident => $reason:literal),+ $(,)?) => {
         #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -31,7 +160,6 @@ amount_refusals! {
     NoNumber => "our line shows no number",
     OtherNumber => "our line shows another number",
     OtherType => "our line shows another bonus type",
-    SharedCorrection => "one correction could cover this amount or another of his here",
     OtherRecord => "our correction does not record the change it made",
     Cosmetic => "left out as cosmetic",
     DuplicateSet => "a second set of a used name",

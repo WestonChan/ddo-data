@@ -2,7 +2,7 @@ mod fields;
 mod missing_target;
 pub(crate) use fields::CorrectionFieldType;
 
-pub use fields::{correctable_fields, CorrectableField, FieldShape};
+pub use fields::{can_answer_amount, correctable_fields, CorrectableField, FieldShape};
 
 use crate::map::is_iso_date;
 use anyhow::{bail, ensure, Context, Result};
@@ -275,6 +275,7 @@ pub fn corrections_recording_missing_targets(db: &Connection) -> Result<Vec<Corr
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Correction {
+    pub answered_amounts: Vec<crate::AmountIdentity>,
     pub kind: CorrectionKind,
     pub name: String,
     pub field: String,
@@ -622,6 +623,17 @@ impl Correction {
         Ok(())
     }
 
+    pub(crate) fn validate_answer(&self, entry: &crate::AmountIdentity) -> Result<()> {
+        ensure!(can_answer_amount(self.kind, &self.field), "{} cannot answer amounts", self.label());
+        entry.validate_fields()?;
+        ensure!(!entry.effect.trim().is_empty() && !entry.amount.trim().is_empty(), "incomplete answered amount");
+        ensure!(entry.count != Some(0), "zero count for answered amount");
+        if self.kind == CorrectionKind::Effect {
+            ensure!(!entry.owner.trim().is_empty(), "an effect's answered amount requires an owner");
+        }
+        Ok(())
+    }
+
     pub(crate) fn validate_values(&self, field: &CorrectableField) -> Result<()> {
         match field.shape {
             FieldShape::EffectReplacement => {
@@ -902,9 +914,9 @@ impl Corrections {
         Self::from_database(&db)
     }
 
-    pub fn from_database(db: &Connection) -> Result<Self> {
+    pub(crate) fn read_recorded(db: &Connection, mut visit: impl FnMut(i64, Correction) -> Result<()>) -> Result<()> {
         let mut statement = db.prepare(
-            "SELECT kind, name, field, from_value, to_value, qualifier, reason, source, read, in_game, id
+            "SELECT kind, name, field, from_value, to_value, qualifier, reason, source, read, in_game, id, answered_amounts
              FROM corrections ORDER BY id",
         )?;
         let rows = statement.query_map([], |row| {
@@ -919,13 +931,13 @@ impl Corrections {
                 crate::AnnotationSource::from_columns(row.get(7)?, row.get(9)?)?,
                 row.get::<_, String>(8)?,
                 row.get::<_, i64>(10)?,
+                row.get::<_, String>(11)?,
             ))
         })?;
-        let mut entries = Vec::new();
-        let mut file_paths = None;
         for row in rows {
-            let (kind, name, field, from_value, to_value, qualifier, reason, source, read, id) = row?;
+            let (kind, name, field, from_value, to_value, qualifier, reason, source, read, id, answered_amounts) = row?;
             let mut correction = Correction {
+                answered_amounts: serde_json::from_str(&answered_amounts)?,
                 kind: CorrectionKind::parse(&kind).with_context(|| format!("unknown correction kind {kind:?}"))?,
                 name,
                 field,
@@ -948,6 +960,16 @@ impl Corrections {
                 file_name: String::new(),
             };
             set_correction_qualifiers(&mut correction, &qualifier)?;
+            ensure!(correction.qualifier() == qualifier, "{} has unparsed qualifier {qualifier:?}", correction.label());
+            visit(id, correction)?;
+        }
+        Ok(())
+    }
+
+    pub fn from_database(db: &Connection) -> Result<Self> {
+        let mut entries = Vec::new();
+        let mut file_paths = None;
+        Self::read_recorded(db, |id, mut correction| {
             if file_paths.is_none() {
                 file_paths = Some(crate::tree::DataFilePaths::from_database(db)?);
             }
@@ -957,10 +979,10 @@ impl Corrections {
                 .path(crate::tree::AppliedCorrection::TABLE, id)?
                 .display()
                 .to_string();
-            ensure!(correction.qualifier() == qualifier, "{} has unparsed qualifier {qualifier:?}", correction.label());
             correction.validate()?;
             entries.push(correction);
-        }
+            Ok(())
+        })?;
         let original_set_names = entries
             .iter()
             .filter(|entry| entry.kind == CorrectionKind::SetBonus && entry.field == "name")
@@ -1061,6 +1083,7 @@ mod tests {
 
     fn fixture_correction(kind: ddo_model::enums::CorrectionKind, field: &str) -> super::Correction {
         super::Correction {
+            answered_amounts: Vec::new(),
             kind,
             name: "Fixture owner".into(),
             field: field.into(),

@@ -914,8 +914,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         entity_locations.iter().map(|(path, kind, _, id)| ((*kind, *id), path.as_path())).collect::<BTreeMap<_, _>>();
     kinds::effect::EffectAlias::validate_type_omissions(&transaction, &effect_locations)?;
     kinds::effect::EffectAlias::validate_links(&transaction, &effect_locations)?;
-    let mut recorded_notes =
-        BTreeMap::<_, (&PathBuf, (String, String, String, crate::AnnotationSource, String))>::new();
+    let mut recorded_notes = BTreeMap::<_, (&PathBuf, _)>::new();
     let mut ordered_notes = notes_by_file
         .into_iter()
         .flat_map(|(path, notes)| notes.into_iter().map(move |(entity_name, note)| (path, entity_name, note)))
@@ -956,8 +955,15 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
                     .map(|((_, _, current), original)| (current.as_str(), original.as_str())),
             );
             let key = (note.kind, correction_name.clone(), recorded_qualifier.clone(), note.field.clone());
-            let evidence =
-                (from_value.clone(), to_value.clone(), note.reason.clone(), note.source.clone(), note.read.clone());
+            let answered_amounts = serde_json::to_string(&note.answered_amounts)?;
+            let evidence = (
+                from_value.clone(),
+                to_value.clone(),
+                note.reason.clone(),
+                note.source.clone(),
+                note.read.clone(),
+                answered_amounts.clone(),
+            );
             if let Some((previous_path, previous)) = recorded_notes.get(&key) {
                 ensure!(
                     previous == &evidence && (note.field != "lines" || *previous_path != path),
@@ -981,6 +987,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
                 reason: note.reason,
                 source: note.source,
                 read: note.read,
+                answered_amounts,
             }
             .insert(&transaction)?;
             Ok(())
@@ -1002,6 +1009,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
             reason: removed.reason,
             source: removed.url.into(),
             read: removed.read,
+            answered_amounts: "[]".into(),
         }
         .insert(&transaction)
         .with_context(|| format!("{}: removal note", path.display()))?;

@@ -46,6 +46,10 @@ url = "https://ddowiki.com/page/Item:Melancholic_Converter_(legendary)"
 read = "2026-10-23"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "RepairAmplification"
+amount = "61"
+
 [[ddobuilder_correction]]
 kind = "augment_bonus"
 field = "bonus_type"
@@ -54,6 +58,10 @@ reason = "The screenshot and separate enchantment lines give Negative Healing Am
 url = "https://ddowiki.com/page/Item:Melancholic_Converter_(legendary)"
 read = "2026-10-23"
 qualifier = "Negative Healing Amplification / Competence"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "NegativeHealingAmplification"
+amount = "61"
 
 [[slot]]
 slot = "lamordia: melancholic (armor)"
