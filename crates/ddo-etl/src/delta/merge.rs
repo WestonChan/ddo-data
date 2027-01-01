@@ -385,6 +385,27 @@ pub(crate) fn merge_delta_keeping_item_sockets(
         if edits.removals.contains_key(&key.owner) || (before == incoming && !added_owner && !retained_socket_array) {
             continue;
         }
+        if key.array == "source" {
+            let column = if table == "items" { "drop_location" } else { "description" };
+            let owner = match local_owner.as_ref() {
+                Some(row) if !edits.columns.get(row).is_some_and(|changes| changes.contains_key(column)) => {
+                    current.fields(row)
+                }
+                _ => new.fields(entity_row(&new, &table, &key.owner).unwrap()),
+            };
+            let text = match owner.get(column) {
+                Some(SqlValue::Text(description)) if table == "augments" => {
+                    crate::map::drop_location::drop_text_in_description(description).unwrap_or_default()
+                }
+                Some(SqlValue::Text(text)) => text.clone(),
+                _ => String::new(),
+            };
+            let offers =
+                current.array_rows.get(&key).into_iter().flatten().filter(|row| row.table == "vendor_offers").count();
+            if crate::map::hand_in::single_hand_in(&text, offers).is_err() {
+                continue;
+            }
+        }
         let inserted_owner =
             entity_row(&new, &table, &key.owner).is_some_and(|address| edits.inserted.contains(address));
         if key.owner != "dataset" && local_owner.is_none() && !inserted_owner {

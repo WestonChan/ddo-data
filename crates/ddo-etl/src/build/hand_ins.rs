@@ -1,6 +1,6 @@
-use super::drop_text::{single_hand_in, DropTextLinker};
+use super::drop_text::DropTextLinker;
 use crate::map::drop_location::{drop_text_in_description, marks_rare_loot, segment_ranges};
-use crate::map::hand_in::{place_name, HandIn};
+use crate::map::hand_in::{place_name, single_hand_in, HandIn};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use crate::vendor_prices::{insert_prices, prices_by_offer, VendorPrice};

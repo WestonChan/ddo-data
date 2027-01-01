@@ -5,7 +5,7 @@ use crate::map::drop_location::{
     prerequisite_spans, quest_name_spans, reward_giver_name, saga_tier_credited_to, segment_head, segment_ranges,
     segment_spanning, starts_with_saga_tier_aside,
 };
-use crate::map::hand_in::{hand_in_start, names_hand_in, HandIn, KNOWN_PLACES};
+use crate::map::hand_in::{hand_in_start, names_hand_in, single_hand_in, HandIn, KNOWN_PLACES};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use anyhow::Result;
@@ -720,17 +720,6 @@ impl DropTextLinker {
         }
         Ok(linked_kinds)
     }
-}
-
-pub(super) fn single_hand_in(text: &str, offers: usize) -> Result<Option<&str>, String> {
-    let mut segments =
-        segment_ranges(text).into_iter().map(|range| text[range].trim()).filter(|segment| names_hand_in(segment));
-    let first = segments.next();
-    let count = usize::from(first.is_some()) + segments.count();
-    if count > 1 || offers > 1 {
-        return Err(format!("several traders are not supported (hand-ins: {count}, offers: {offers})"));
-    }
-    Ok(first)
 }
 
 pub(super) fn chest_before_hand_in(segment: &str) -> bool {

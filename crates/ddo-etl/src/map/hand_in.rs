@@ -1,4 +1,4 @@
-use super::drop_location::{is_whole_words, SEGMENT_SEPARATORS};
+use super::drop_location::{is_whole_words, segment_ranges, SEGMENT_SEPARATORS};
 use std::ops::Range;
 
 pub(crate) const KNOWN_PLACES: &[&str] = &["The Marketplace", "The Subterrane"];
@@ -41,6 +41,17 @@ pub fn hand_in_start(text: &str) -> Option<usize> {
 
 pub fn names_hand_in(text: &str) -> bool {
     hand_in_start(text).is_some()
+}
+
+pub(crate) fn single_hand_in(text: &str, offers: usize) -> Result<Option<&str>, String> {
+    let mut segments =
+        segment_ranges(text).into_iter().map(|range| text[range].trim()).filter(|segment| names_hand_in(segment));
+    let first = segments.next();
+    let count = usize::from(first.is_some()) + segments.count();
+    if count > 1 || offers > 1 {
+        return Err(format!("several traders are not supported (hand-ins: {count}, offers: {offers})"));
+    }
+    Ok(first)
 }
 
 fn before_suffix<'a>(text: &'a str, suffix: &str) -> Option<&'a str> {
