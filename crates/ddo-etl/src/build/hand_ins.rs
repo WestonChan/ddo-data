@@ -223,7 +223,6 @@ struct Place {
 
 pub struct Outstanding {
     place: Option<Place>,
-    pub id: i64,
     pub name: String,
     pub text: String,
     pub reason: String,
@@ -265,7 +264,6 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
                 Err(reason) => {
                     result.push(Outstanding {
                         place: None,
-                        id,
                         name: row.get(1)?,
                         text: text.into(),
                         reason: format!("{owner}: {reason}"),
@@ -277,7 +275,6 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
             let mut add = |kind: Option<&str>, place: &str, segment: &str, reason: String| -> Result<()> {
                 result.push(Outstanding {
                     place: Some(Place { owner: owner.into(), kind: kind.map(str::to_owned), name: place.into() }),
-                    id,
                     name: row.get(1)?,
                     text: segment.into(),
                     reason,
@@ -390,7 +387,12 @@ pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
         if let Some(place) = entry.place.clone() {
             groups.entry(place).or_default().push(entry);
         } else {
-            findings.push(Finding { path: None, category: "UNREAD HAND-IN", name: entry.name, detail: entry.reason });
+            findings.push(Finding {
+                path: None,
+                category: "UNREAD HAND-IN",
+                name: entry.name,
+                detail: format!("{}: {}", entry.reason, entry.text),
+            });
         }
     }
     let mut known = BTreeMap::new();
