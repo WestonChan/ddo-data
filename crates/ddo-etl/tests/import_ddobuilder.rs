@@ -745,6 +745,60 @@ fn will_save_files() -> BTreeSet<std::path::PathBuf> {
 }
 
 #[test]
+fn a_shared_answer_only_requires_owners_present_in_the_xml() {
+    let change = fixture::new_qualified_correction(
+        "augment_bonus",
+        "Shared",
+        "stat='Physical Resistance Rating'\nbonus_type='Equipment'",
+        "value",
+        "19",
+        "7",
+    )
+    .answer("effect='PRR'\namount='19'");
+    let corrections = fixture::corrections_from(&[("shared.toml", &change)]).unwrap();
+    let wiki = WikiOverrides {
+        augments: vec![ddo_etl::wiki::WikiAugment {
+            name: "Shared".into(),
+            family: "Sapphire".into(),
+            min_level: 3,
+            slots: vec!["blue".into()],
+            description: "PRR bonus".into(),
+            effect_description: None,
+            set: None,
+            bonuses: vec![ddo_etl::wiki::WikiBonus {
+                stat: Some("Physical Resistance Rating".into()),
+                group: None,
+                effect: None,
+                bonus_type: "Equipment".into(),
+                value: 7,
+                value2: None,
+            }],
+            effects: Vec::new(),
+            file_name: "shared".into(),
+        }],
+        ..WikiOverrides::default()
+    };
+    let mut world = ImportWorld::with_sources(fixture::groupings(), corrections, wiki, |root| {
+        for (family, level) in [("Left", 1), ("Right", 2)] {
+            std::fs::write(
+                root.join(format!("Augments/{family}.Augments.xml")),
+                format!("<Augments><Augment><Name>Shared</Name><Description>PRR bonus</Description><MinLevel>{level}</MinLevel><Type>Blue</Type>
+                <Effect><Type>PRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>19</Amount></Effect>
+                </Augment></Augments>"),
+            )
+            .unwrap();
+        }
+    });
+    guard_report(&world, 0);
+    world.options.previous_sha = world.options.sha.clone();
+    replace_in_new_file(&world, "Augments/Left.Augments.xml", ">19</Amount>", ">18</Amount>");
+    let report = import_ddobuilder(&world.options).unwrap();
+    let stale = report.entries.iter().filter(|e| e.category == "ANSWERED AMOUNT NOT FOUND").collect::<Vec<_>>();
+    assert_eq!(stale.iter().map(|e| &e.path).collect::<BTreeSet<_>>().len(), 3, "{report}");
+    assert!(stale.iter().all(|e| e.detail.contains("shared-ml-1") && !e.detail.contains("shared-ml-3")), "{report}");
+}
+
+#[test]
 fn an_answer_shared_by_two_augments_reports_the_owner_that_loses_its_amount() {
     let mut world = will_save_value_import_world();
     let files = will_save_files();

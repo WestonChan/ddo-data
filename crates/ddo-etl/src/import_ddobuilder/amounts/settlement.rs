@@ -57,17 +57,15 @@ pub(super) fn compare(
     let comparison = Comparison { witness, pairs, vocabulary: xml_vocabulary(root)? };
     let mut outcomes = vec![Outcome::Shown; rows.len()];
     let mut visits = Vec::new();
-    let mut by_owner = comparison
-        .witness
-        .owners
-        .iter()
-        .filter(|(_, owner)| !owner.corrections.is_empty())
-        .map(|(key, _)| (key, OwnerVisits::default()))
-        .collect::<BTreeMap<_, _>>();
+    let mut by_owner = BTreeMap::<&OwnerKey, OwnerVisits>::new();
     for position in pairs.owners.keys() {
-        let XmlOwner::Option(path, item, ..) = position else { continue };
         let Some(OwnerOutcome::Written(key)) = pairs.get(position) else { continue };
-        let Some(group) = by_owner.get_mut(key) else { continue };
+        let Some(owner) = comparison.witness.owners.get(key) else { continue };
+        if owner.corrections.is_empty() {
+            continue;
+        }
+        let group = by_owner.entry(key).or_default();
+        let XmlOwner::Option(path, item, ..) = position else { continue };
         if let Some(OwnerOutcome::Written(carrier)) = pairs.get(&XmlOwner::Item(path.clone(), *item)) {
             group.carriers.insert(position, carrier);
         }
