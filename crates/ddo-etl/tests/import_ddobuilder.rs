@@ -333,6 +333,7 @@ fn an_alias_missing_target_repeats_when_another_item_keeps_the_effect() {
     remove_alias_bonus(&world);
     let report = import_ddobuilder(&world.options).unwrap();
     assert!(report.has_conflicts() && report.to_string().contains("no such bonus"), "{report}");
+    assert!(!report.entries.iter().any(|entry| entry.category == "UNMAPPED AMOUNT"), "{report}");
     assert!(world.options.data_dir.join("effects/stat-groups/charisma-skills.toml").exists());
     assert_missing_targets_repeat_cleanly(&mut world.options);
 }
@@ -362,6 +363,25 @@ fn assert_bonus_type_missing_target_repeats(keeps_other_bonus: bool) {
         "{report}"
     );
     assert_missing_targets_repeat_cleanly(&mut world.options);
+}
+
+#[test]
+fn a_rebased_bonus_type_reports_a_conflict_before_replay_validation() {
+    let world = charisma_bonus_type_import_world(false);
+    replace_in_new_file(
+        &world,
+        "Items/CharismaSkills.item",
+        "<BonusType>Exceptional</BonusType>",
+        "<BonusType>Quality</BonusType>",
+    );
+    let output = cli(&world).output().unwrap();
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{} {text}", String::from_utf8_lossy(&output.stderr));
+    assert!(text.lines().any(|line| line.contains("CONFLICT") && line.contains("bonus_type")), "{text}");
+    assert_eq!(
+        world.database().query_row("SELECT upstream_sha FROM dataset_version", [], |r| r.get::<_, String>(0)).unwrap(),
+        NEW_SHA
+    );
 }
 
 #[test]
@@ -705,6 +725,167 @@ fn will_save_value_import_world() -> ImportWorld {
     })
 }
 
+fn differing_will_saves() -> ImportWorld {
+    let world = will_save_value_import_world();
+    let path = input_file(&world.options.source_dir, "Augments/WillTwins.Augments.xml");
+    let xml = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(path, xml.replacen("<Item>Will</Item>", "<Item>Will</Item><Damage>Fire</Damage>", 1)).unwrap();
+    world
+}
+
+fn will_save_files() -> BTreeSet<std::path::PathBuf> {
+    ["positive", "water"]
+        .map(|element| {
+            std::path::PathBuf::from(format!(
+                "packs/shared/augments/willtwins/1-exceptional-will-save-{element}-opposition-ethereal.toml"
+            ))
+        })
+        .into_iter()
+        .collect()
+}
+
+#[test]
+fn a_shared_answer_only_requires_owners_present_in_the_xml() {
+    let change = fixture::new_qualified_correction(
+        "augment_bonus",
+        "Shared",
+        "stat='Physical Resistance Rating'\nbonus_type='Equipment'",
+        "value",
+        "19",
+        "7",
+    )
+    .answer("effect='PRR'\namount='19'");
+    let corrections = fixture::corrections_from(&[("shared.toml", &change)]).unwrap();
+    let wiki = WikiOverrides {
+        augments: vec![ddo_etl::wiki::WikiAugment {
+            name: "Shared".into(),
+            family: "Sapphire".into(),
+            min_level: 3,
+            slots: vec!["blue".into()],
+            description: "PRR bonus".into(),
+            effect_description: None,
+            set: None,
+            bonuses: vec![ddo_etl::wiki::WikiBonus {
+                stat: Some("Physical Resistance Rating".into()),
+                group: None,
+                effect: None,
+                bonus_type: "Equipment".into(),
+                value: 7,
+                value2: None,
+            }],
+            effects: Vec::new(),
+            file_name: "shared".into(),
+        }],
+        ..WikiOverrides::default()
+    };
+    let mut world = ImportWorld::with_sources(fixture::groupings(), corrections, wiki, |root| {
+        for (family, level) in [("Left", 1), ("Right", 2)] {
+            std::fs::write(
+                root.join(format!("Augments/{family}.Augments.xml")),
+                format!("<Augments><Augment><Name>Shared</Name><Description>PRR bonus</Description><MinLevel>{level}</MinLevel><Type>Blue</Type>
+                <Effect><Type>PRR</Type><Bonus>Equipment</Bonus><AType>Simple</AType><Amount>19</Amount></Effect>
+                </Augment></Augments>"),
+            )
+            .unwrap();
+        }
+    });
+    guard_report(&world, 0);
+    world.options.previous_sha = world.options.sha.clone();
+    for (amount, changed) in [(19, 18), (18, 0)] {
+        let amounts = [amount, changed].map(|number| format!(">{number}</Amount>"));
+        replace_in_new_file(&world, "Augments/Left.Augments.xml", &amounts[0], &amounts[1]);
+        let report = import_ddobuilder(&world.options).unwrap();
+        let stale = report.entries.iter().filter(|e| e.category == "ANSWERED AMOUNT NOT FOUND").collect::<Vec<_>>();
+        assert_eq!(stale.iter().map(|e| &e.path).collect::<BTreeSet<_>>().len(), 3, "{report}");
+        assert!(
+            stale.iter().all(|e| e.detail.contains("shared-ml-1") && !e.detail.contains("shared-ml-3")),
+            "{report}"
+        );
+    }
+}
+
+#[test]
+fn an_answer_shared_by_two_augments_reports_the_owner_that_loses_its_amount() {
+    let mut world = will_save_value_import_world();
+    let files = will_save_files();
+    let report = import_ddobuilder(&world.options).unwrap();
+    let entries = report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+    assert_eq!(entries.len(), 2, "{report}");
+    let header = "[[ddobuilder_correction.answered_amount]]";
+    let blocks = entries.iter().map(|e| e.detail.split_once(header).unwrap().1).collect::<BTreeSet<_>>();
+    assert_eq!(blocks.len(), 1, "{report}");
+    let block = blocks.first().unwrap();
+    assert!(!block.contains("owner =") && !block.contains("count ="), "{block}");
+    for file in &files {
+        fixture::append_to_file(input_file(&world.options.data_dir, file), format!("\n{header}{block}"));
+    }
+    world.options.previous_sha = world.options.sha.clone();
+    guard_report(&world, 0);
+    let path = input_file(&world.options.source_dir, "Augments/WillTwins.Augments.xml");
+    let xml = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(path, xml.replacen(">1</Amount>", ">2</Amount>", 1)).unwrap();
+    let report = import_ddobuilder(&world.options).unwrap();
+    let stale = report.entries.iter().filter(|e| e.category == "ANSWERED AMOUNT NOT FOUND").collect::<Vec<_>>();
+    assert_eq!(stale.iter().map(|e| e.path.clone()).collect::<BTreeSet<_>>(), files, "{report}");
+    assert!(stale.iter().all(|e| e.detail.contains("water-opposition-ethereal")), "{report}");
+}
+
+#[test]
+fn an_ambiguous_answer_on_two_augments_settles_neither() {
+    let world = differing_will_saves();
+    let files = will_save_files();
+    for file in &files {
+        fixture::append_to_file(
+            input_file(&world.options.data_dir, file),
+            r#"
+[[ddobuilder_correction.answered_amount]]
+effect = "SaveBonus"
+amount = "1""#,
+        );
+    }
+    let report = import_ddobuilder(&world.options).unwrap();
+    let stale = report.entries.iter().filter(|e| e.category == "ANSWERED AMOUNT NOT FOUND").collect::<Vec<_>>();
+    assert_eq!(stale.iter().map(|e| e.path.clone()).collect::<BTreeSet<_>>(), files, "{report}");
+    assert!(stale.iter().all(|e| e.detail.contains("matches different amounts")), "{report}");
+    assert_eq!(report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").count(), 2, "{report}");
+}
+
+#[test]
+fn printed_answers_separate_different_amounts_on_two_augments() {
+    let mut world = differing_will_saves();
+    let files = will_save_files();
+    let report = import_ddobuilder(&world.options).unwrap();
+    let unknown = report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+    assert_eq!(unknown.len(), 2, "{report}");
+    let mut blocks = BTreeSet::new();
+    for entry in &unknown {
+        let (_, suggestion) = entry.detail.split_once('\n').unwrap();
+        let (addresses, block) = suggestion.split_once("[[ddobuilder_correction.answered_amount]]").unwrap();
+        for path in &files {
+            assert!(addresses.contains(path.to_str().unwrap()), "{report}");
+        }
+        assert!(blocks.insert(block), "{report}");
+    }
+    world.options.previous_dir = world.options.source_dir.clone();
+    world.options.previous_sha = world.options.sha.clone();
+    for (index, entry) in unknown.iter().enumerate() {
+        let (_, block) = entry.detail.split_once("[[ddobuilder_correction.answered_amount]]").unwrap();
+        for file in &files {
+            fixture::append_to_file(
+                input_file(&world.options.data_dir, file),
+                format!("\n[[ddobuilder_correction.answered_amount]]{block}"),
+            );
+        }
+        let next = import_ddobuilder(&world.options).unwrap();
+        assert!(!next.entries.iter().any(|e| e.category == "ANSWERED AMOUNT NOT FOUND"), "{next}");
+        let remaining = next.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+        assert_eq!(remaining.len(), 1 - index, "{next}");
+        if index == 0 {
+            assert_eq!(remaining[0].detail, unknown[1].detail, "{next}");
+        }
+    }
+}
+
 #[test]
 fn a_bonus_correction_conflicts_atomically_when_same_named_twins_diverge() {
     let world = will_save_value_import_world();
@@ -1019,6 +1200,12 @@ fn an_added_merge_members_changed_value_conflicts_without_duplicating_it() {
     let text = report.to_string();
     assert!(
         report.has_conflicts() && text.contains("Physical Resistance Rating") && text.contains("no such bonus"),
+        "{text}"
+    );
+    assert!(
+        !report.entries.iter().any(|entry| entry.category == "UNMAPPED AMOUNT"
+            && entry.detail.contains("PRR")
+            && entry.detail.contains("amount = \"3\"")),
         "{text}"
     );
     let bonuses = fixture::reaper_bonuses(&world.database());
@@ -1779,10 +1966,20 @@ fn assert_only_standing_audits<'a>(
     entries: impl IntoIterator<Item = &'a ddo_etl::import_ddobuilder::ImportReportEntry>,
 ) {
     for entry in entries {
-        assert!(
-            matches!(entry.category, "PARTIALLY MAPPED EFFECT" | "UNCLASSIFIED BUFF TYPE" | "STAT HOME MAJORITY"),
-            "unexpected repeat report entry: {entry:?}"
-        );
+        match entry.category {
+            "KNOWN AMOUNT" => {
+                assert!(entry.detail.ends_with("https://github.com/WestonChan/ddo-data/issues/227"), "{entry:?}")
+            }
+            "ENGINE ONLY" => {
+                let kind = entry.detail.split_whitespace().next().unwrap();
+                assert!(
+                    entry.detail.ends_with(&ddo_etl::map::effect_map::EFFECT_MAP.effect.engine_only[kind]),
+                    "{entry:?}"
+                );
+            }
+            "PARTIALLY MAPPED EFFECT" | "UNCLASSIFIED BUFF TYPE" | "STAT HOME MAJORITY" => {}
+            _ => panic!("unexpected repeat report entry: {entry:?}"),
+        }
     }
 }
 
@@ -1860,6 +2057,7 @@ fn priced_socket_set_import() -> (tempfile::TempDir, DdobuilderImportOptions) {
     copy_data_icons_into_source(&root, &previous, scratch.path());
     copy_tree(&previous, &source);
     let options = DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: previous,
         source_dir: source,
         data_dir: root,
@@ -2187,6 +2385,7 @@ fn socket_link_import_keeps_every_table_and_a_second_run_writes_nothing() {
         5
     );
     let again = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: world.options.source_dir.clone(),
         previous_sha: world.options.sha.clone(),
         source_dir: world.options.source_dir.clone(),
@@ -2508,6 +2707,8 @@ fn the_import_binary_exits_two_after_reporting_a_declined_linked_item_removal() 
     std::fs::remove_file(input_file(&options.source_dir, "Items/Fabricator's Gauntlets.item")).unwrap();
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_ddo-etl"))
         .arg("import-ddobuilder")
+        .arg("--known-amounts")
+        .arg(&options.known_amounts)
         .arg("--previous")
         .arg(&options.previous_dir)
         .arg("--source")
@@ -2542,6 +2743,7 @@ fn a_linked_item_and_its_set_survive_upstream_removal() {
         let removed_from = if removed_from_new { &source } else { &previous };
         std::fs::remove_file(input_file(removed_from, "Items/Fabricator's Gauntlets.item")).unwrap();
         let report = import_ddobuilder(&DdobuilderImportOptions {
+            known_amounts: options.known_amounts.clone(),
             previous_dir: previous,
             source_dir: source.clone(),
             data_dir: root.clone(),
@@ -2550,6 +2752,8 @@ fn a_linked_item_and_its_set_survive_upstream_removal() {
         })
         .unwrap();
         let rendered = report.to_string();
+        let known_amounts = options.known_amounts;
+        assert!(!report.entries.iter().any(|e| e.category == "KNOWN AMOUNT SETTLED"), "{rendered}");
         if removed_from_new {
             let declined =
                 report.entries.iter().filter(|entry| entry.category == "DECLINED REMOVAL").collect::<Vec<_>>();
@@ -2582,6 +2786,7 @@ fn a_linked_item_and_its_set_survive_upstream_removal() {
             1
         );
         let again = import_ddobuilder(&DdobuilderImportOptions {
+            known_amounts,
             previous_dir: source.clone(),
             source_dir: source,
             data_dir: root.clone(),
@@ -2751,6 +2956,7 @@ fn canonical_wiki_rows_do_not_appear_in_an_unrelated_import_delta() {
     assert!(contents.contains("<MinLevel>4</MinLevel>"));
     std::fs::write(item, contents.replace("<MinLevel>4</MinLevel>", "<MinLevel>5</MinLevel>")).unwrap();
     let report = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: previous,
         source_dir: source,
         data_dir: root.clone(),
@@ -2840,6 +3046,7 @@ fn import_reports_a_valued_prose_entry_that_stopped_matching() {
     )
     .unwrap();
     let report = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: previous,
         source_dir: source,
         data_dir: root,
@@ -3184,6 +3391,7 @@ fn item_placeholder_marks_survive_both_xml_builds_and_a_no_op_import() {
         let world = ImportWorld {
             scratch,
             options: DdobuilderImportOptions {
+                known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
                 previous_dir: source.clone(),
                 source_dir: source,
                 data_dir: root,
@@ -3490,6 +3698,7 @@ fn a_removed_upstream_item_stays_split_into_wiki_items_in_both_xml_builds() {
     tree::export_database(&ours, &root).unwrap();
     let expected_files = tree::data_file_bytes(&root).unwrap();
     let report = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: source.clone(),
         source_dir: source,
         data_dir: root.clone(),
@@ -4123,6 +4332,7 @@ fn import_with_merged_socket_labels(adoption: HisAdoption) -> MergedSocketLabelI
         std::fs::write(item, contents).unwrap();
     }
     let report = import_ddobuilder(&DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/import.toml".into(),
         previous_dir: source,
         source_dir: new_source,
         data_dir: root.clone(),
@@ -4898,6 +5108,7 @@ impl ImportWorld {
         Self {
             scratch,
             options: DdobuilderImportOptions {
+                known_amounts: "tests/fixtures/known_amounts/import.toml".into(),
                 source_dir,
                 previous_dir,
                 data_dir,
@@ -5271,6 +5482,7 @@ fn relabelled_socket_import(keeps_upstream_label: bool) -> (tempfile::TempDir, D
     export_fixture_with_icons(&written, &source, &root);
     copy_data_icons_into_source(&root, &source, scratch.path());
     let options = DdobuilderImportOptions {
+        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
         previous_dir: source.clone(),
         source_dir: source,
         data_dir: root,
@@ -5530,6 +5742,7 @@ fn a_relabelled_socket_with_a_renamed_option_has_no_import_delta() {
     let world = ImportWorld {
         scratch,
         options: DdobuilderImportOptions {
+            known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
             previous_dir: source.clone(),
             source_dir: source,
             data_dir: root,
@@ -6419,6 +6632,8 @@ fn cli(world: &ImportWorld) -> std::process::Command {
     let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_ddo-etl"));
     command
         .arg("import-ddobuilder")
+        .arg("--known-amounts")
+        .arg(&world.options.known_amounts)
         .arg("--previous")
         .arg(&world.options.previous_dir)
         .arg("--source")
@@ -6432,6 +6647,844 @@ fn cli(world: &ImportWorld) -> std::process::Command {
     command
 }
 
+#[test]
+fn a_shared_choice_reports_an_answer_missing_from_one_item() {
+    let answer = fixture::spyglass_option_correction("value", 20.into(), CorrectionValue::Integer(27))
+        .answer("effect='SkillBonus'\namount='19'\ncount=2\nstats=['Spot','Search']")
+        .answer("effect='SkillBonus'\namount='20'\nstats=['Spot','Search']");
+    let corrections = fixture::corrections_from(&[("choice.toml", &answer)]).unwrap();
+    let extra = "<Amount>19</Amount>";
+    let mut world =
+        ImportWorld::with_sources(fixture::grouping_cases(), corrections, WikiOverrides::default(), |root| {
+            fixture::write_spyglass_options(root);
+            let path = input_file(root, "Items/SpyglassOptions.item");
+            let first = std::fs::read_to_string(&path)
+                .unwrap()
+                .replace("<Amount size=\"1\">20</Amount>", &format!("{extra}{extra}<Amount size=\"1\">20</Amount>"));
+            let second = first.replace("Epic Treasure Hunter's Spyglass (legacy) (level 20)", "Z Extra Spyglass");
+            std::fs::write(path, first).unwrap();
+            std::fs::write(root.join("Items/Z.item"), second).unwrap();
+        });
+    guard_report(&world, 0);
+    world.options.previous_sha = world.options.sha.clone();
+    replace_in_new_file(&world, "Items/Z.item", &format!("{extra}{extra}"), extra);
+    let short = guard_report(&world, 2);
+    assert!(short.contains("fewer copies than count on item z-extra-spyglass"), "{short}");
+    assert!(!short.contains("UNMAPPED AMOUNT"), "{short}");
+    replace_in_new_file(&world, "Items/Z.item", extra, "");
+    let report = guard_report(&world, 2);
+    assert_eq!(
+        world
+            .database()
+            .query_row(
+                "SELECT COUNT(*) FROM socket_options WHERE name='Spot +20, Search +20, Insightful Intelligence +2'",
+                [],
+                |r| r.get::<_, i64>(0)
+            )
+            .unwrap(),
+        1
+    );
+    assert!(
+        report.lines().any(|l| l.contains("ANSWERED AMOUNT NOT FOUND")
+            && l.contains("SkillBonus")
+            && l.contains("item z-extra-spyglass")),
+        "{report}"
+    );
+    assert!(!report.contains("UNMAPPED AMOUNT"), "{report}");
+}
+
+#[test]
+fn printed_answers_for_shared_stat_removals_name_the_item_and_each_removed_stat() {
+    let remove = |stat: &str| {
+        fixture::new_qualified_correction(
+            "effect",
+            "Purifying Flame Lore",
+            &format!("stat='{stat}'"),
+            "remove",
+            &format!("{{target='{stat}', amount_from=1, scale=1.0, rounding='down'}}"),
+            "'null'",
+        )
+    };
+    let changes = remove("Chaos Spell Lore") + &remove("Evil Spell Lore");
+    let corrections = fixture::corrections_from(&[("shared.toml", &changes)]).unwrap();
+    let world = ImportWorld::with_sources(fixture::groupings(), corrections, WikiOverrides::default(), |root| {
+        let path = input_file(root, "ItemBuffs.xml");
+        let text = std::fs::read_to_string(&path).unwrap();
+        let definition="<Buff><Type>Purifying Flame Lore</Type><DisplayText>%b1 Purifying Flame Lore %v1: Critical hits</DisplayText>
+        <Effect><Type>SpellLore</Type><Bonus>Not Set</Bonus><AType>Simple</AType><Amount>0</Amount>
+        <Item>Fire</Item><Item>Light/Alignment</Item><Item>Chaos</Item><Item>Evil</Item><Item>Good</Item><Item>Lawful</Item></Effect></Buff>";
+        std::fs::write(path, text.replace("</Buffs>", &format!("{definition}</Buffs>"))).unwrap();
+        std::fs::create_dir_all(root.join("Items")).unwrap();
+        std::fs::write(root.join("Items/Lore.item"),"<Items><Item><Name>Lore Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Lore</Description>
+        <Buff><Type>Purifying Flame Lore</Type><BonusType>Equipment</BonusType><Value1>21</Value1></Buff></Item></Items>").unwrap();
+    });
+    let report = guard_report(&world, 2);
+    let blocks = report.split("\n  effects/purifying-flame-lore.toml: ").skip(1).collect::<Vec<_>>();
+    assert_eq!(blocks.len(), 2, "{report}");
+    for stat in ["Chaos Spell Lore", "Evil Spell Lore"] {
+        let block = blocks.iter().find(|block| block.lines().next().unwrap().contains(stat)).unwrap();
+        assert!(
+            block.contains("owner = \"item lore-probe\"") && block.contains(&format!("stats = [\"{stat}\"]")),
+            "{block}"
+        );
+    }
+}
+
+fn answer_world() -> ImportWorld {
+    use fixture::{new_correction, new_qualified_correction as at};
+    let changes = at("item_effect", "Item Probe", "effect='Ward'", "value", "7", "8")
+        + &at(
+            "set_tier_bonus",
+            "Set Probe",
+            "equipped_count=2\nstat='Physical Resistance Rating'\nbonus_type='Insight'",
+            "value",
+            "10",
+            "11",
+        )
+        + &fixture::spyglass_option_correction("value", 20.into(), CorrectionValue::Integer(27))
+        + &new_correction("effect", "Shelter", "default_value", "9", "2")
+        + &at("feat_bonus", "Feat Probe", "stat='Physical Resistance Rating'\nbonus_type='Feat'", "value", "12", "13");
+    let changes = fixture::corrections_from(&[("probe.toml", &changes)]).unwrap();
+    ImportWorld::with_sources(fixture::grouping_cases(), changes, WikiOverrides::default(), |root| {
+        fixture::write_spyglass_options(root);
+        let append = |file: &str, end: &str, extra: &str| {
+            let path = input_file(root, file);
+            let xml = std::fs::read_to_string(&path).unwrap();
+            assert!(xml.contains(end));
+            std::fs::write(path, xml.replace(end, &format!("{extra}{end}"))).unwrap();
+        };
+        append("ItemBuffs.xml","</Buffs>","<Buff><Type>Ward</Type><DisplayText>Ward %v1</DisplayText><Effect><Type>PRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>0</Amount></Effect></Buff>
+        <Buff><Type>Shelter</Type><DisplayText>Shelter %v1</DisplayText><Effect><Type>MRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount></Effect></Buff>");
+        std::fs::write(root.join("Items/Probe.item"),"<Items><Item><Name>Item Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
+        <Buff><Type>Ward</Type><Value1>7</Value1></Buff></Item>
+        <Item><Name>Effect Probe</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
+        <Buff><Type>Shelter</Type></Buff></Item></Items>").unwrap();
+        append("SetBonuses.xml","</SetBonuses>","<SetBonus><Type>Set Probe</Type><Buff><EquippedCount>2</EquippedCount><Effect><Type>PRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>10</Amount></Effect></Buff></SetBonus>");
+        append("Feats.xml","</Feats>","<Feat><Name>Feat Probe</Name><Acquire>Train</Acquire><Group>Standard</Group><Icon>Attack</Icon><Description>Guard</Description><Effect><Type>PRR</Type><Bonus>Feat</Bonus><AType>Simple</AType><Amount>12</Amount></Effect></Feat>");
+    })
+}
+
+#[test]
+fn printed_answers_paste_into_each_correction_and_export_unchanged() {
+    let mut world = answer_world();
+    let report = import_ddobuilder(&world.options).unwrap();
+    let unknown = report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+    assert_eq!(unknown.len(), 5, "{report}");
+    for (amount, kind) in
+        [(7, "item_effect"), (9, "effect"), (10, "set_tier_bonus"), (12, "feat_bonus"), (20, "socket_option_bonus")]
+    {
+        let finding = unknown
+            .iter()
+            .find(|entry| entry.detail.starts_with(&format!("{{ amount = \"{amount}\",")))
+            .unwrap_or_else(|| panic!("{report}"));
+        let (_, suggestion) = finding.detail.split_once('\n').unwrap_or_else(|| panic!("{report}"));
+        let (address, block) = suggestion.split_once('\n').unwrap();
+        let (file, label) = address.split_once(": ").unwrap();
+        assert!(label.starts_with(&format!("{kind} ")), "{address}");
+        let prefix = if kind == "feat_bonus" { "row." } else { "" };
+        assert!(block.starts_with(&format!("[[{prefix}ddobuilder_correction.answered_amount]]\n")), "{block}");
+        assert!(block.contains(&format!("amount = \"{amount}\"")));
+        let path = input_file(&world.options.data_dir, file.trim());
+        let text = std::fs::read_to_string(&path).unwrap();
+        let start = text.find(&format!("[[{prefix}ddobuilder_correction]]\nkind = \"{kind}\"")).unwrap();
+        let end = text[start..].find("\n\n").map_or(text.trim_end().len(), |n| start + n);
+        std::fs::write(path, format!("{}\n\n{block}{}", &text[..end], &text[end..])).unwrap();
+    }
+    let pasted = world.bytes();
+    world.edit("");
+    assert_eq!(pasted, world.bytes());
+    world.options.previous_dir = world.options.source_dir.clone();
+    world.options.previous_sha = world.options.sha.clone();
+    let next = guard_report(&world, 0);
+    assert!(!next.contains("UNMAPPED AMOUNT") && !next.contains("ANSWERED AMOUNT NOT FOUND"), "{next}");
+    assert_eq!(pasted, world.bytes());
+}
+
+#[test]
+fn missing_answers_are_reported_even_beside_an_exact_answer() {
+    let world = guard_world("", false);
+    let path = input_file(&world.options.data_dir, "effects/alpha.toml");
+    for extra in [
+        "amount='8'",
+        "amount='9'\ncount=2",
+        "amount='9'\nstats=['Armor Class']",
+        "amount='9'\nrank=3",
+        "amount='9'\ncount=2\nstats=['Armor Class']",
+    ] {
+        fixture::append_to_file(
+            &path,
+            format!(
+                "\n[[ddobuilder_correction.answered_amount]]\nowner='definition \"Alpha\" 1'\neffect='PRR'\n{extra}"
+            ),
+        );
+    }
+    let report = guard_report(&world, 2);
+    let stale = report.lines().filter(|line| line.contains("ANSWERED AMOUNT NOT FOUND")).collect::<Vec<_>>();
+    assert_eq!(stale.len(), 5, "{report}");
+    for reason in [
+        "— fewer copies than count on item pair",
+        "— stats must name the stats this amount reaches, fewer copies than count on item pair",
+    ] {
+        assert!(stale.iter().any(|line| line.ends_with(reason)), "{report}");
+    }
+    for line in stale {
+        assert!(line.starts_with("effects/alpha.toml: ") && line.contains("default_value"), "{line}");
+    }
+    assert!(!report.contains("UNMAPPED AMOUNT"), "{report}");
+}
+
+fn guard_world(other: &str, wrong: bool) -> ImportWorld {
+    let mut changes = fixture::new_correction("effect", "Alpha", "default_value", "9", "2")
+        .answer("owner='definition \"Alpha\" 1'\neffect='PRR'\namount='9'");
+    if wrong {
+        changes = changes
+            + &fixture::new_correction("effect", "Gamma", "default_value", "9", "2")
+                .answer("owner='definition \"Gamma\" 1'\neffect='PRR'\namount='9'");
+    }
+    let corrections = fixture::corrections_from(&[("guards.toml", &changes)]).unwrap();
+    let world = ImportWorld::with_sources(fixture::groupings(), corrections, WikiOverrides::default(), |root| {
+        let mut definitions = String::new();
+        let mut items = String::new();
+        for kind in ["Alpha", "Beta", "Gamma"] {
+            if kind == "Gamma" && !wrong || kind == "Beta" && other.is_empty() {
+                continue;
+            }
+            let suffix = if kind == "Beta" && other == "missing" { "<Stance><Name>Guard</Name></Stance>" } else { "" };
+            let slot = if suffix.is_empty() { " %v1" } else { "" };
+            definitions.push_str(&format!("<Buff><Type>{kind}</Type><DisplayText>{kind}{slot}</DisplayText>{suffix}<Effect><Type>PRR</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount></Effect></Buff>"));
+        }
+        let beta = if other.is_empty() { "" } else { "<Buff><Type>Beta</Type></Buff>" };
+        for (name, buffs) in [
+            ("Pair", format!("<Buff><Type>Alpha</Type></Buff>{beta}")),
+            ("Single", String::from("<Buff><Type>Gamma</Type></Buff>")),
+        ] {
+            if name == "Single" && !wrong {
+                continue;
+            }
+            items.push_str(&format!("<Item><Name>{name}</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>{buffs}</Item>"));
+        }
+        let path = input_file(root, "ItemBuffs.xml");
+        let xml = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, xml.replace("</Buffs>", &format!("{definitions}</Buffs>"))).unwrap();
+        std::fs::create_dir_all(root.join("Items")).unwrap();
+        std::fs::write(root.join("Items/Guards.item"), format!("<Items>{items}</Items>")).unwrap();
+    });
+    if wrong {
+        world.edit("UPDATE corrections SET from_value='8' WHERE name='Gamma'");
+    }
+    if other == "changed" {
+        world.edit("UPDATE effects SET default_value=7 WHERE name='Beta'");
+    }
+    world
+}
+
+fn guard_report(world: &ImportWorld, status: i32) -> String {
+    let output = cli(world).output().unwrap();
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(status), "{}\n{report}", String::from_utf8_lossy(&output.stderr));
+    report
+}
+
+fn ranked_guard_world(beta: bool) -> ImportWorld {
+    let change = fixture::new_correction("effect", "Doublestrike", "default_value", "9", "2")
+        .answer("owner='definition \"Alpha\" 1'\neffect='Doublestrike'\namount='9'");
+    let corrections = fixture::corrections_from(&[("guards.toml", &change)]).unwrap();
+    ImportWorld::with_sources(fixture::groupings(), corrections, WikiOverrides::default(), |root| {
+        let path = input_file(root, "ItemBuffs.xml");
+        let xml = std::fs::read_to_string(&path).unwrap();
+        let defs = "<Buff><Type>Alpha</Type><DisplayText>Doublestrike %v1: %b1</DisplayText><Effect><Type>Doublestrike</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount><Rank>1</Rank></Effect></Buff>
+            <Buff><Type>Beta</Type><DisplayText>Beta</DisplayText><Stance>Guarded</Stance><Effect><Type>Doublestrike</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount></Effect></Buff>";
+        std::fs::write(path, xml.replace("</Buffs>", &format!("{defs}</Buffs>"))).unwrap();
+        std::fs::create_dir_all(root.join("Items")).unwrap();
+        let extra = if beta { "<Buff><Type>Beta</Type></Buff>" } else { "" };
+        std::fs::write(root.join("Items/Ranked.item"),format!("<Items><Item><Name>Ranked</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description>
+            <Buff><Type>Alpha</Type><BonusType>Insight</BonusType></Buff>{extra}</Item></Items>")).unwrap();
+    })
+}
+
+#[test]
+fn ranked_guard_default_uses_its_correction() {
+    assert!(!guard_report(&ranked_guard_world(false), 0).contains("UNMAPPED AMOUNT"));
+}
+
+#[test]
+fn ranked_guard_answer_leaves_the_unlisted_bonus_unmapped() {
+    let report = guard_report(&ranked_guard_world(true), 2);
+    assert_only_beta_unmapped(&report);
+}
+
+#[test]
+fn ranked_guard_record_does_not_hide_a_new_plain_bonus() {
+    let mut world = ranked_guard_world(true);
+    let old = std::fs::read_to_string(&world.options.known_amounts).unwrap();
+    let alpha = r#"{ amount = "9", bonus = "Insight", display_text = "Doublestrike %v1: %b1", effect = "Doublestrike", owner = 'definition "Alpha" 1', rank = 1, type = "Simple" }"#;
+    world.options.known_amounts = world.scratch.path().join("guards.toml");
+    std::fs::write(&world.options.known_amounts, old.replace("\n]", &format!("\n    {alpha},\n]"))).unwrap();
+    let report = guard_report(&world, 2);
+    let unknown = report.lines().filter(|l| l.contains("UNMAPPED AMOUNT")).collect::<Vec<_>>();
+    assert_eq!(unknown.len(), 1, "{report}");
+    assert!(unknown[0].contains("Beta"), "{report}");
+    assert!(report.contains("KNOWN AMOUNT SETTLED"));
+}
+
+#[test]
+fn guard_correction_cannot_cover_a_missing_grant() {
+    check_guard_pair("missing");
+}
+
+#[test]
+fn guard_correction_cannot_cover_a_different_grant() {
+    check_guard_pair("changed");
+}
+
+fn check_guard_pair(other: &str) {
+    assert_only_beta_unmapped(&guard_report(&guard_world(other, false), 2));
+}
+
+fn assert_only_beta_unmapped(report: &str) {
+    let unknown = report.lines().filter(|l| l.contains("UNMAPPED AMOUNT")).collect::<Vec<_>>();
+    assert_eq!(unknown.len(), 1, "{report}");
+    assert!(unknown[0].contains("Beta"), "{report}");
+}
+
+#[test]
+fn guard_correction_must_record_the_applied_default() {
+    let report = guard_report(&guard_world("", true), 2);
+    assert!(
+        report.lines().any(|l| l.contains("UNMAPPED AMOUNT")
+            && l.contains("Gamma")
+            && l.ends_with(ddo_etl::AmountRefusal::OtherRecord.reason())),
+        "{report}"
+    );
+    let world = guard_world("", true);
+    world.edit("UPDATE corrections SET from_value='9' WHERE name='Gamma'");
+    assert!(!guard_report(&world, 0).contains("UNMAPPED AMOUNT"));
+}
+
+#[test]
+fn guard_answer_does_not_follow_a_changed_upstream_default() {
+    let world = guard_world("", false);
+    replace_in_new_file(
+        &world,
+        "ItemBuffs.xml",
+        "<Amount>9</Amount></Effect></Buff></Buffs>",
+        "<Amount>8</Amount></Effect></Buff></Buffs>",
+    );
+    let report = guard_report(&world, 2);
+    assert!(report.contains("UNMAPPED AMOUNT"), "{report}");
+    assert!(report.contains("effects/alpha.toml: ANSWERED AMOUNT NOT FOUND"), "{report}");
+    assert!(
+        report.contains("[[ddobuilder_correction.answered_amount]]") && report.contains("amount = \"8\""),
+        "{report}"
+    );
+}
+
+#[test]
+fn a_level_correction_is_not_offered_an_answer() {
+    let world = guard_world("", false);
+    world.edit("DELETE FROM corrections WHERE name='Alpha'; UPDATE items SET minimum_level=2 WHERE name='Pair'");
+    fixture::append_to_file(
+        input_file(&world.options.data_dir, "packs/unsourced/gear/pair.toml"),
+        r#"
+[[ddobuilder_correction]]
+kind = "item"
+field = "minimum_level"
+upstream = 1
+reason = "Check the level."
+in_game = true
+read = "2026-11-11"
+"#,
+    );
+    let report = guard_report(&world, 2);
+    assert!(report.lines().any(|line| line.contains("UNMAPPED AMOUNT") && line.contains("Alpha")), "{report}");
+    assert!(!report.contains("[[ddobuilder_correction.answered_amount]]"), "{report}");
+}
+
+#[test]
+fn deleting_a_correction_removes_its_answer() {
+    let world = guard_world("", false);
+    world.edit("DELETE FROM corrections WHERE name='Alpha'");
+    let report = guard_report(&world, 2);
+    assert!(report.lines().any(|line| line.contains("UNMAPPED AMOUNT") && line.contains("Alpha")), "{report}");
+    assert!(
+        !report.contains("ANSWERED AMOUNT NOT FOUND") && !report.contains("[[ddobuilder_correction.answered_amount]]"),
+        "{report}"
+    );
+}
+
+#[test]
+fn empty_answer_lists_and_invalid_absences_are_rejected_by_the_import() {
+    let mut world = guard_world("", false);
+    world.options.sha = world.options.previous_sha.clone();
+    let path = input_file(&world.options.data_dir, "effects/alpha.toml");
+    let text = std::fs::read_to_string(&path).unwrap();
+    let mut failures = Vec::new();
+    let mut reject = |field: &str, extra: &str| {
+        let entry = format!(
+            r#"
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Alpha" 1'
+effect = "PRR"
+amount = "9"
+{extra}
+"#
+        );
+        std::fs::write(&path, format!("{text}{entry}")).unwrap();
+        let output = cli(&world).output().unwrap();
+        let message = String::from_utf8(output.stderr).unwrap();
+        if output.status.code() != Some(1) || !message.contains(field) || !message.contains("without") {
+            failures.push(format!("{extra}: {:?} {message}", output.status.code()));
+        }
+    };
+    for field in [
+        "items",
+        "flags",
+        "requirements",
+        "single_requirements",
+        "buff_requirements",
+        "activation_conditions",
+        "stats",
+        "without",
+    ] {
+        reject(field, &format!("{field} = []"));
+    }
+    for field in ["imaginary", "count", "stats", "without", "owner", "effect", "amount"] {
+        reject(field, &format!("without = ['{field}']"));
+    }
+    reject("rank", "rank=2\nwithout=['rank']");
+    reject("items", "items=['Poison']\nwithout=['items']");
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    let absent = "without = ['items', 'flags', 'single_requirements', 'buff_requirements', 'activation_conditions']";
+    std::fs::write(&path, format!("{text}\n{absent}\n")).unwrap();
+    guard_report(&world, 0);
+}
+
+#[test]
+fn an_empty_effect_type_is_named_without_a_block() {
+    let world = guard_world("", false);
+    replace_in_new_file(&world, "Items/Guards.item", "</Item>", "<Effect><Type/><Amount>12</Amount></Effect></Item>");
+    let report = guard_report(&world, 2);
+    assert!(
+        report.lines().any(|line| line.contains("UNMAPPED AMOUNT") && line.contains(r#"amount = "12""#)),
+        "{report}"
+    );
+    assert!(!report.contains("[[ddobuilder_correction.answered_amount]]"), "{report}");
+}
+
+#[test]
+fn empty_and_missing_bonus_types_count_as_copies_for_answers_only() {
+    let mut world = guard_world("", false);
+    replace_in_new_file(
+        &world,
+        "Items/Guards.item",
+        "<Buff><Type>Alpha</Type></Buff>",
+        "<Buff><Type>Alpha</Type><Value2>7</Value2></Buff>
+         <Buff><Type>Alpha</Type><BonusType/><Value2>7</Value2></Buff>",
+    );
+    let report = import_ddobuilder(&world.options).unwrap();
+    let unknown = report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+    assert_eq!(unknown.len(), 2, "{report}");
+    assert_eq!(
+        world.database().query_row("SELECT upstream_sha FROM dataset_version", [], |r| r.get::<_, String>(0)).unwrap(),
+        NEW_SHA
+    );
+    let mut blocks = std::collections::BTreeSet::new();
+    for entry in &unknown {
+        let (_, block) = entry.detail.split_once("\n[[ddobuilder_correction.answered_amount]]\n").unwrap();
+        assert!(block.contains("count = 2"), "{report}");
+        blocks.insert(block);
+    }
+    assert_eq!(blocks.len(), 1, "{report}");
+    world.options.previous_dir = world.options.source_dir.clone();
+    world.options.previous_sha = world.options.sha.clone();
+    let known = world.options.known_amounts.clone();
+    let original = std::fs::read_to_string(&known).unwrap();
+    let empty = r#"{ amount = "7", bonus_type = "", buff = "Alpha", effect = "Value2", owner = "item pair" }"#;
+    world.options.known_amounts = world.scratch.path().join("guards.toml");
+    std::fs::write(&world.options.known_amounts, original.replace("\n]", &format!("\n    {empty},\n]"))).unwrap();
+    let partial = guard_report(&world, 2);
+    let named = partial.lines().filter(|line| line.contains("UNMAPPED AMOUNT")).collect::<Vec<_>>();
+    assert_eq!(named.len(), 1, "{partial}");
+    assert!(!named[0].contains("bonus_type") && !partial.contains("KNOWN AMOUNT SETTLED"), "{partial}");
+    world.options.known_amounts = known;
+    let path = input_file(&world.options.data_dir, "effects/alpha.toml");
+    let block = blocks.first().unwrap();
+    fixture::append_to_file(path, format!("\n[[ddobuilder_correction.answered_amount]]\n{block}"));
+    let next = guard_report(&world, 0);
+    assert!(!next.contains("UNMAPPED AMOUNT") && !next.contains("ANSWERED AMOUNT NOT FOUND"), "{next}");
+}
+
+#[test]
+fn printed_absences_distinguish_unranked_and_untyped_amounts_through_merge() {
+    for (field, value) in [("rank", "<Rank>2</Rank>"), ("bonus", "<Bonus>Insight</Bonus>")] {
+        let mut world = ranked_guard_world(false);
+        let original = "<Effect><Type>Doublestrike</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount><Rank>1</Rank></Effect>";
+        let plain = original.replace("<Rank>1</Rank>", "").replace(value, "");
+        let other = plain.replace("</Effect>", &format!("{value}</Effect>"));
+        for root in [&world.options.previous_dir, &world.options.source_dir] {
+            let path = input_file(root, "ItemBuffs.xml");
+            let text = std::fs::read_to_string(&path).unwrap();
+            assert!(text.contains(original));
+            std::fs::write(path, text.replace(original, &format!("{plain}{other}"))).unwrap();
+        }
+        let report = import_ddobuilder(&world.options).unwrap();
+        let unknown = report.entries.iter().filter(|e| e.category == "UNMAPPED AMOUNT").collect::<Vec<_>>();
+        assert_eq!(unknown.len(), 2, "{report}");
+        let plain_entry =
+            unknown.iter().find(|e| !e.detail.lines().next().unwrap().contains(&format!("{field} ="))).unwrap();
+        let (_, block) = plain_entry.detail.split_once("\n[[ddobuilder_correction.answered_amount]]\n").unwrap();
+        assert!(block.contains(&format!("without = [\"{field}\"]")), "{report}");
+        assert_eq!(report.to_string().matches("without =").count(), 1, "{report}");
+        let address = plain_entry.detail.lines().nth(1).unwrap();
+        let file = address.trim().split_once(": ").unwrap().0;
+        let path = input_file(&world.options.data_dir, file);
+        let text = std::fs::read_to_string(&path).unwrap();
+        let (before, after) = text.split_once("[[ddobuilder_correction.answered_amount]]\n").unwrap();
+        let rest = after.split_once("\n\n").map_or("", |(_, rest)| rest);
+        let pasted =
+            format!("{before}[[ddobuilder_correction.answered_amount]]\n{block}\n\n{rest}").trim_end().to_owned()
+                + "\n";
+        std::fs::write(&path, &pasted).unwrap();
+        world.edit("");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), pasted);
+        world.options.previous_sha = world.options.sha.clone();
+        let report = guard_report(&world, 2);
+        let named = report.lines().filter(|line| line.contains("UNMAPPED AMOUNT")).collect::<Vec<_>>();
+        assert_eq!(named.len(), 1, "{report}");
+        assert!(named[0].contains(&format!("{field} =")) && !report.contains("ANSWERED AMOUNT NOT FOUND"), "{report}");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), pasted);
+        replace_in_new_file(&world, "ItemBuffs.xml", &plain, &other);
+        let report = guard_report(&world, 2);
+        assert!(report.contains(&format!("{file}: ANSWERED AMOUNT NOT FOUND")), "{report}");
+    }
+}
+
+#[test]
+fn an_ambiguous_answer_names_both_ranks_and_asks_for_a_field() {
+    let world = ranked_guard_world(false);
+    for root in [&world.options.previous_dir, &world.options.source_dir] {
+        let path = input_file(root, "ItemBuffs.xml");
+        let xml = std::fs::read_to_string(&path).unwrap();
+        let first = "<Effect><Type>Doublestrike</Type><Bonus>Insight</Bonus><AType>Simple</AType><Amount>9</Amount><Rank>1</Rank></Effect>";
+        assert!(xml.contains(first));
+        std::fs::write(path, xml.replace(first, &format!("{first}{}", first.replace("Rank>1", "Rank>2")))).unwrap();
+    }
+    let report = guard_report(&world, 2);
+    assert_eq!(report.matches("UNMAPPED AMOUNT").count(), 2, "{report}");
+    assert!(report.contains("add a field"), "{report}");
+    for rank in [1, 2] {
+        assert_eq!(report.lines().filter(|line| *line == format!("rank = {rank}")).count(), 1, "{report}");
+    }
+}
+
+fn amount_world() -> ImportWorld {
+    let mut world = guard_world("missing", true);
+    world.options.known_amounts = world.scratch.path().join("empty.toml");
+    std::fs::write(&world.options.known_amounts, "task = []").unwrap();
+    let source = &world.options.source_dir;
+    for root in [&world.options.previous_dir, source] {
+        std::fs::create_dir_all(root.join("Items")).unwrap();
+        std::fs::write(root.join("Items/Absent.item"), "<Items><Item><Name>Absent</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Absent</Description><Effect><Type>PRR</Type><AType>Simple</AType><Amount>13</Amount></Effect></Item></Items>").unwrap();
+    }
+    let append = |file: &str, close: &str, xml: &str| {
+        let path = source.join(file);
+        let original = std::fs::read_to_string(&path).unwrap();
+        assert!(original.contains(close));
+        std::fs::write(&path, original.replace(close, &format!("{xml}{close}"))).unwrap();
+    };
+    let mut feats = String::new();
+    for element in include_str!("fixtures/same-named-feats/Feats.xml").split("<Feat>").skip(1) {
+        let body = element.split_once("</Feat>").unwrap().0;
+        let description = body.split_once("<Description>").unwrap().1.split_once("</Description>").unwrap().0;
+        feats.push_str(&format!("<Feat><Name>Eschew Materials</Name><Description>{description}</Description><Acquire>Train</Acquire><Icon>Alertness</Icon>
+        <Effect><Type>PRR</Type><AType>Simple</AType><Amount>1 2</Amount></Effect></Feat>"));
+    }
+    append("Feats.xml", "</Feats>", &feats);
+    append("SetBonuses.xml","</SetBonuses>", "<SetBonus><Type>Eminence of Winter</Type><Buff><EquippedCount>2</EquippedCount><Effect><Type>PRR</Type><Amount>11</Amount></Effect></Buff></SetBonus>");
+    append(
+        "ItemBuffs.xml",
+        "</Buffs>",
+        "<Buff><Type>ThirdDegreeBurns</Type><DisplayText>3rd Degree Burns: Deal fire damage.</DisplayText></Buff>
+        <Buff><Type>ArmorEnchantment</Type><DisplayText>Armor</DisplayText>
+    <Effect><Type>MRR</Type><Amount>2</Amount></Effect>
+    <Effect><Type>MRR</Type><AType>Stacks</AType><Amount>3</Amount></Effect>
+    <Effect><Type>MRR</Type><AType>Simple</AType><Rank>2</Rank><Amount>4</Amount></Effect>
+    <Effect><Type>MRR</Type><AType>Simple</AType><Amount>5</Amount></Effect>
+    <Effect><Type>PRR</Type><Bonus>Quality</Bonus><AType>Simple</AType><Amount>14</Amount></Effect></Buff>",
+    );
+    std::fs::write(source.join("Items/Amounts.item"), "<Items>
+    <Item><Name>Specs</Name><EquipmentSlot><CosmeticHelm/></EquipmentSlot>
+    <Effect><Type>PRR</Type><Amount>27</Amount></Effect>
+    <Effect><Type>ItemClickie</Type><Amount>3</Amount></Effect></Item>
+    <Item><Name>Amounts</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Amounts</Description>
+    <Buff><Type>ThirdDegreeBurns</Type><Value1>3</Value1></Buff>
+    <Buff><Type>ArmorEnchantment</Type><Value1>9</Value1><Value3>8</Value3>
+    <Effect><Type>MRR</Type><Bonus>UnknownBonus</Bonus><Amount>22</Amount></Effect>
+    <Effect><Type>UnknownProbe</Type><Damage>Cold</Damage><Amount>7</Amount></Effect>
+    <Effect><Type>UnknownProbe</Type><Damage>Fire</Damage><Amount>7</Amount></Effect>
+    <Effect><Type>UnknownProbe</Type><Damage>Fire</Damage><Amount>7</Amount></Effect>
+    <Effect><Type>SkillBonus</Type><Item>Absent Skill</Item><Amount>8</Amount></Effect>
+    <Effect><Type>PRR</Type><Amount>2.5</Amount><Amount>9223372036854775808</Amount></Effect></Buff>
+    <Buff><Type>ArmorEnchantment</Type><Value1>10</Value1></Buff>
+    <Buff><Type>PhysicalSheltering</Type><BonusType>Equipment</BonusType><Value1>14</Value1></Buff>
+    </Item></Items>").unwrap();
+    world
+}
+
+#[test]
+fn changing_a_condition_reopens_only_its_own_amount() {
+    let create = |class: &str| {
+        let world = ImportWorld::new(Corrections::default());
+        let condition = format!("<Requirement><Type>Class</Type><Item>{class}</Item><Value>3</Value></Requirement>");
+        let requirements = format!("<Requirements>{condition}</Requirements>");
+        let effect = |number, inner: &str| {
+            format!("<Effect><Type>PRR</Type><Bonus>Feat</Bonus><AType>Stacks</AType><Amount>{number} 42</Amount>{inner}</Effect>")
+        };
+        replace_in_new_file(
+            &world,
+            "Feats.xml",
+            "<Name>Alertness</Name>",
+            &format!(
+                "<Name>Alertness</Name>{}",
+                effect(31, &format!("{condition}<DisplayName>Guard \"A\"\nGuard\\nB\tC\u{2028}D</DisplayName>"))
+            ),
+        );
+        let stance = format!("<Stance><Name>Blood Rage</Name><Description>THIRST FOR BLOOD\n\t\"{class} 3\"\n+8 Constitution</Description></Stance>");
+        let definitions = format!(
+            "<Buff><Type>GuardA</Type><DisplayText>Guard A</DisplayText>{requirements}{}</Buff>
+             <Buff><Type>GuardB</Type><DisplayText>Guard B</DisplayText>{stance}{}</Buff></Buffs>",
+            effect(32, ""),
+            effect(33, "")
+        );
+        replace_in_new_file(&world, "ItemBuffs.xml", "</Buffs>", &definitions);
+        let items = world.options.source_dir.join("Items");
+        std::fs::create_dir_all(&items).unwrap();
+        std::fs::write(items.join("Guard.item"),format!("<Items><Item><Name>Guard</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Guard</Description><Buff><Type>GuardA</Type>{requirements}<Value3>34</Value3></Buff><Buff><Type>GuardB</Type></Buff></Item></Items>")).unwrap();
+        world
+    };
+    let old = create("Wizard");
+    let output = cli(&old).output().unwrap();
+    assert_eq!(output.status.code(), Some(2), "{}", String::from_utf8_lossy(&output.stderr));
+    let report = String::from_utf8(output.stdout).unwrap();
+    let mut entries = report
+        .lines()
+        .filter_map(|line| line.split_once("UNMAPPED AMOUNT "))
+        .map(|(_, text)| {
+            assert!(text.contains("} — "), "incomplete amount row: {text}");
+            text.rsplit_once(" — ").unwrap().0
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(entries.len(), 4, "{report}");
+    let decoded = entries.iter().map(|entry| entry.parse::<toml::Value>().unwrap()).collect::<Vec<_>>();
+    let row = |amount: &str| decoded.iter().find(|row| row["amount"].as_str() == Some(amount)).unwrap();
+    assert_eq!(row("31 42")["display_name"].as_str(), Some("Guard \"A\"\nGuard\\nB\tC\u{2028}D"));
+    assert_eq!(
+        row("33 42")["activation_conditions"][0].as_str(),
+        Some("<Stance><Name>Blood Rage</Name><Description>THIRST FOR BLOOD\n\t&quot;Wizard 3&quot;\n+8 Constitution</Description></Stance>")
+    );
+    entries.push(
+        include_str!("fixtures/known_amounts/import.toml")
+            .lines()
+            .find(|line| line.trim().starts_with('{'))
+            .unwrap()
+            .trim()
+            .trim_end_matches(','),
+    );
+    entries.sort();
+    let mut changed = create("Fighter");
+    changed.options.known_amounts = old.scratch.path().join("conditions.toml");
+    std::fs::write(
+        &changed.options.known_amounts,
+        format!("[[task]]\nissue = \"WestonChan/ddo-data#227\"\nrows = [{}]\n", entries.join(",\n")),
+    )
+    .unwrap();
+    let mut same = create("Wizard");
+    same.options.known_amounts = changed.options.known_amounts.clone();
+    let output = cli(&same).output().unwrap();
+    let warning = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(0), "{}\n{warning}", String::from_utf8_lossy(&output.stderr));
+    assert!(warning.contains("KNOWN AMOUNT 3 amounts"), "{warning}");
+    assert!(!warning.contains("UNMAPPED AMOUNT") && !warning.contains("KNOWN AMOUNT SETTLED"));
+    let output = cli(&changed).output().unwrap();
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{}\n{report}", String::from_utf8_lossy(&output.stderr));
+    for number in ["31 42", "32 42", "33 42", "34"] {
+        for (category, class) in [("UNMAPPED AMOUNT", "Fighter"), ("KNOWN AMOUNT SETTLED", "Wizard")] {
+            assert_eq!(
+                report
+                    .lines()
+                    .filter(|l| l.contains(category)
+                        && l.contains(class)
+                        && l.contains(&format!("amount = \"{number}\"")))
+                    .count(),
+                1,
+                "{report}"
+            );
+        }
+    }
+}
+
+#[test]
+fn unrepresentable_numbers_are_reported_without_writing_rounded_grants() {
+    let world = ImportWorld::new(Corrections::default());
+    let input = "<Name>Alertness</Name>";
+    let mut replacement = input.to_owned();
+    for (kind, number) in [("PRR", "1e400"), ("MRR", "9007199254740993"), ("MeleePower", "9007199254740992")] {
+        replacement.push_str(&format!(
+            "<Effect><Type>{kind}</Type><Bonus>Feat</Bonus><AType>Simple</AType><Amount>{number}</Amount></Effect>"
+        ));
+    }
+    replace_in_new_file(&world, "Feats.xml", input, &replacement);
+    let items = world.options.source_dir.join("Items");
+    std::fs::create_dir_all(&items).unwrap();
+    std::fs::write(items.join("Overflow.item"),"<Items><Item><Name>Overflow</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><Description>Overflow</Description>
+        <Buff><Type>PhysicalSheltering</Type><BonusType>Equipment</BonusType><Value1>9007199254740993</Value1></Buff></Item></Items>").unwrap();
+    let output = cli(&world).output().unwrap();
+    let report = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(2), "{}\n{report}", String::from_utf8_lossy(&output.stderr));
+    for (amount, count) in [("1e400", 1), ("9007199254740993", 2), ("9007199254740992", 0)] {
+        assert_eq!(
+            report
+                .lines()
+                .filter(|l| l.contains("UNMAPPED AMOUNT")
+                    && l.contains(amount)
+                    && l.ends_with("outside the integer range"))
+                .count(),
+            count,
+            "{report}"
+        );
+    }
+    let db = world.database();
+    let modifiers=db.prepare("SELECT m.amounts FROM modifiers m JOIN feats f ON f.id=m.source_id WHERE m.source_kind='feat' AND f.name='Alertness' AND m.effect_type IN ('PRR','MRR','MeleePower') ORDER BY m.sort_order").unwrap()
+    .query_map([],|r|r.get::<_,Option<String>>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(modifiers, [None, None, Some("[9007199254740992]".into())]);
+    let grants=db.prepare("SELECT s.name,b.amount FROM owner_bonuses b JOIN effects s ON b.stat_id=s.id WHERE (b.owner_kind='feat' AND b.owner_id=(SELECT id FROM feats WHERE name='Alertness') AND s.name IN ('Physical Resistance Rating','Magical Resistance Rating','Melee Power')) OR (b.owner_kind='item' AND b.owner_id=(SELECT id FROM items WHERE name='Overflow'))").unwrap()
+    .query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(grants, [("Melee Power".into(), 9007199254740992)]);
+}
+
+#[test]
+fn unread_bonus_types_are_reported_after_writing_the_files() {
+    let world = amount_world();
+    replace_in_new_file(
+        &world,
+        "Items/Amounts.item",
+        "<Value3>8</Value3>",
+        "<Value3>8</Value3><Effect><Type>PRR</Type><Bonus>Unfamiliar</Bonus><Amount>22</Amount></Effect>",
+    );
+    replace_in_new_file(
+        &world,
+        "Items/Amounts.item",
+        "<Type>ThirdDegreeBurns</Type>",
+        "<Type>ThirdDegreeBurns</Type><BonusType>Unfamiliar</BonusType>",
+    );
+    let output = cli(&world).output().unwrap();
+    assert_eq!(output.status.code(), Some(2), "{}", String::from_utf8_lossy(&output.stderr));
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(
+        text.lines()
+            .filter(|line| line.contains("UNMAPPED AMOUNT")
+                && line.contains("Unfamiliar")
+                && line.ends_with("the bonus type is unknown"))
+            .count(),
+        2,
+        "{text}"
+    );
+    assert_eq!(
+        world.database().query_row("SELECT upstream_sha FROM dataset_version", [], |r| r.get::<_, String>(0)).unwrap(),
+        NEW_SHA
+    );
+}
+
+#[test]
+fn import_accounts_for_every_amount_before_exiting() {
+    let world = amount_world();
+    let run = |world: &ImportWorld, status| {
+        let output = cli(world).output().unwrap();
+        let report = String::from_utf8(output.stdout).unwrap();
+        assert_eq!(output.status.code(), Some(status), "{}\n{report}", String::from_utf8_lossy(&output.stderr));
+        assert_eq!(
+            world
+                .database()
+                .query_row("SELECT upstream_sha FROM dataset_version", [], |r| r.get::<_, String>(0))
+                .unwrap(),
+            NEW_SHA
+        );
+        report
+    };
+    let report = run(&world, 2);
+    let mut rows = report
+        .lines()
+        .filter_map(|line| line.split_once("UNMAPPED AMOUNT ").map(|(_, text)| text.rsplit_once(" — ").unwrap()))
+        .collect::<Vec<_>>();
+    assert_eq!(rows.iter().filter(|(row, _)| row.contains("UnknownProbe")).count(), 2);
+    assert!(
+        rows.iter().any(|(row, cause)| row.contains("ThirdDegreeBurns") && *cause == "our line shows no number"),
+        "{rows:?}"
+    );
+    for cause in ddo_etl::AmountRefusal::ALL {
+        assert!(rows.iter().any(|(_, reason)| *reason == cause.reason()), "{cause:?} missing");
+    }
+    for variant in ["standard", "other"] {
+        assert_eq!(rows.iter().filter(|(row, _)| row.contains(&format!("feat eschew-materials-{variant}"))).count(), 1);
+    }
+    assert!(report.contains("ItemClickie (1 amount)"));
+    rows.sort();
+    let mut known = amount_world();
+    known.options.known_amounts = known.scratch.path().join("known.toml");
+    let mut record = String::from("[[task]]\nissue = \"WestonChan/ddo-data#227\"\nrows = [\n");
+    for (row, _) in &rows {
+        record.push_str(&format!("    {row},\n"));
+    }
+    record.push_str("]\n");
+    std::fs::write(&known.options.known_amounts, &record).unwrap();
+    let warning = run(&known, 0);
+    assert_eq!(warning.lines().filter(|line| line.contains("KNOWN AMOUNT")).count(), ddo_etl::AmountRefusal::ALL.len());
+    assert!(warning.contains("KNOWN AMOUNT") && warning.contains("https://github.com/WestonChan/ddo-data/issues/227"));
+    assert!(!warning.contains("UNMAPPED AMOUNT"));
+    assert!(!warning.contains("ddobuilder_correction.answered_amount"));
+    let invalid = record.replacen("{ amount =", "{ stats = [], amount =", 1);
+    let error = ddo_etl::import_ddobuilder::amounts::KnownAmounts::parse(&invalid).err().unwrap();
+    assert!(error.to_string().contains("known amounts cannot specify stats"), "{error}");
+    let invalid = record.replacen("{ amount =", "{ without = ['rank'], amount =", 1);
+    let error = ddo_etl::import_ddobuilder::amounts::KnownAmounts::parse(&invalid).err().unwrap();
+    assert!(error.to_string().contains("known amounts cannot specify without"), "{error}");
+    assert_eq!(known.bytes(), world.bytes());
+    assert_eq!(std::fs::read_to_string(&known.options.known_amounts).unwrap(), record);
+    let mut shifted = amount_world();
+    shifted.options.known_amounts = known.options.known_amounts.clone();
+    for root in [&shifted.options.previous_dir, &shifted.options.source_dir] {
+        let path = root.join("SetBonuses.xml");
+        let xml = std::fs::read_to_string(&path)
+            .unwrap()
+            .replace("<SetBonuses>", "<SetBonuses><SetBonus><Type>Earlier</Type></SetBonus>");
+        std::fs::write(path, xml).unwrap();
+    }
+    replace_in_new_file(
+        &shifted,
+        "Items/Amounts.item",
+        "<Items>",
+        "<Items><Item><Name>Earlier</Name><EquipmentSlot><CosmeticHelm/></EquipmentSlot></Item>",
+    );
+    let shifted_report = run(&shifted, 0);
+    assert!(!shifted_report.contains("UNMAPPED AMOUNT") && !shifted_report.contains("KNOWN AMOUNT SETTLED"));
+    let mut changed = amount_world();
+    changed.options.known_amounts = known.options.known_amounts.clone();
+    let path = changed.options.source_dir.join("Items/Amounts.item");
+    let xml = std::fs::read_to_string(&path)
+        .unwrap()
+        .replace("<Value1>10</Value1>", "<Value1>9</Value1>")
+        .replace("<Damage>Cold</Damage>", "<Damage>Fire</Damage>");
+    std::fs::write(path, xml).unwrap();
+    let stale = run(&changed, 2);
+    assert!(
+        stale
+            .lines()
+            .any(|l| l.contains("KNOWN AMOUNT SETTLED") && l.contains("ArmorEnchantment") && l.contains("\"9\"")),
+        "{stale}"
+    );
+    assert!(stale.lines().any(|l| l.contains("UNMAPPED AMOUNT") && l.contains("Fire")), "{stale}");
+}
 #[test]
 fn import_cli_exits_two_on_a_conflict_and_records_the_new_commit() {
     let world = ImportWorld::new(Corrections::default());

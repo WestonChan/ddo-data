@@ -63,11 +63,14 @@ An empty stat means nothing to import. A non-empty one names the files whose ent
 ## 3. Run the import
 
 ```bash
+set -o pipefail
 cargo run --release -p ddo-etl -- import-ddobuilder \
   --previous ~/.cache/ddo-data/upstream-${PREVIOUS:0:8}/Output/DataFiles --previous-sha "$PREVIOUS" \
   --source   ~/.cache/ddo-data/upstream-${NEW:0:8}/Output/DataFiles      --sha "$NEW" \
   --data data | tee import-report.txt
 ```
+
+The command reads [known_amounts.toml](../crates/ddo-etl/data/known_amounts.toml) from the repository root. Pass `--known-amounts PATH` to use a different record. Save the report even when the import exits 2.
 
 **An import never stops at the first problem.** It either finishes and lists every entry that needs a person (exit 2), or it stops with nothing written and lists every problem of the stage it stopped in (exit 1). It builds his previous files and his new files even when the first of the two fails, and reports both. When both fail with the same message, it is printed once, under `building the previous DataFiles and the new DataFiles`; when they differ in any line, each prints its own list. A line about our data names the entity and its data file, and a line about his names the entity, with his file where one entity has one: a line an effect grants and a row the merge cannot place name only the entity. Settle every line, then run it again. Work from the top, because a line can follow from an earlier one (a correction may address what the correction above it writes).
 
@@ -88,7 +91,7 @@ It stops only where it cannot go on. A stop never records the new commit, so the
 
 A later stage runs only once the one before it passes, so problems of two stages in one build can still take two runs: reading his files, writing his entries, our corrections, the wiki facts, the images, and the files built from it all are separate stages. Within a stage every entry is tried, but one entry can hold a second problem behind its first: two bad effects on one item of his take two runs.
 
-It finishes the import, writes `data/` and prints the whole report before choosing its exit code. Exit 0 means nothing needs settlement; exit 2 means at least one `BUFF TYPE DEFINED TWICE`, `CONFLICT`, `ICON CONFLICT`, `DECLINED REMOVAL`, `ICON DECLINED`, `NEEDS RESEARCH`, `NEEDS SLOT TYPE` or `RECIPE LINK NOT PLACED` entry. `data/upstream/commit.toml` records the new commit either way.
+It finishes the import, writes `data/` and prints the whole report before choosing its exit code. Exit 0 means nothing needs settlement. Exit 2 means at least one `BUFF TYPE DEFINED TWICE`, `CONFLICT`, `ICON CONFLICT`, `DECLINED REMOVAL`, `ICON DECLINED`, `NEEDS RESEARCH`, `NEEDS SLOT TYPE`, `RECIPE LINK NOT PLACED`, `UNMAPPED AMOUNT`, `ANSWERED AMOUNT NOT FOUND` or `KNOWN AMOUNT SETTLED` entry. `data/upstream/commit.toml` records the new commit either way.
 
 ## 4. Read the report
 
@@ -105,9 +108,45 @@ The report is complete on its own: a header with both shas, a counts table (one 
 - `WIKI-ONLY ROW REPLACED`: his new files hold an item, augment, quest or adventure pack that only our data had, under the same name. His row takes over and keeps our citations and the values he leaves blank. Its effects and sockets become his, so compare them with what our file held; an effect only that row carried shows as `REMOVED`.
 - `CHANGED UPSTREAM, ABSENT IN OURS`: he changed an entity we deleted. Nothing was applied; the line is for the record.
 - `BLANKED UPSTREAM, OURS KEPT`: he emptied a value he used to have. His blank never erases ours, so ours stays. Check whether the value is still right.
+- `UNMAPPED AMOUNT` (exit 2) names a nonzero amount from his new files that our rebuilt data does not grant or correct. The line starts with the owner's data file where one exists, otherwise with `effect_map.toml`. The inline table identifies the row. The reason follows the dash. A conflict that keeps our number can also leave his number unmapped.
+  - The report offers a block to paste for each eligible correction on the owner or one of its effects. Each block names the correction and every file that carries it. Paste the same entry in each of those files. If no correction qualifies or the entry would fail validation, for example because his effect type is empty, the amount appears alone. Check which change accounts for the difference before using a block.
+  - “our correction does not record the change it made” means the recorded upstream or replacement value differs from the one the build used. Check his original value and the current game line, then update the correction’s `upstream` or the corrected line as appropriate.
+- `ANSWERED AMOUNT NOT FOUND` (exit 2) names the correction's file and an entry that no longer fits. Check for a changed or missing amount, a field listed in `without` that now has a value, fewer copies than `count`, a match to several different rows or a stat the amount does not reach. Update or remove the entry. A new number can also appear as `UNMAPPED AMOUNT` even when the correction's `upstream` followed his change.
+- `KNOWN AMOUNT` groups warnings by task and reason. Follow the link to the issue and look up its rows in the record. These warnings leave the exit code alone. Running an import never adds to the record.
+- `KNOWN AMOUNT SETTLED` (exit 2) means the recorded row now has a grant or correction, changed, disappeared or occurs fewer times. Check the source and remove the entry or reduce its count. A changed row can also appear as a new unmapped amount.
+- **Amounts left out for listed reasons** counts each effect type with a reason in `effect_map.toml`, including rows on skipped owners. This summary leaves the exit code alone.
 - The mapping audits (`UNCLASSIFIED BUFF TYPE`, `PARTIALLY MAPPED EFFECT`): his XML uses a buff family or effect target that `crates/ddo-etl/data/effect_map.toml` does not map. They never change the exit code. Map them there when the effect matters.
 - `UNMATCHED SET TIER PROSE BONUS`: an exact prose-vocabulary entry matched A but stopped matching B. Check the changed tier before accepting its replacement prose.
 - `NEW EFFECT HOME`: a named effect new to his files took its home bonus type from its carriers. Check it against the tooltip, and declare the home in its file if the carriers chose wrongly.
+
+### Settle an amount
+
+Check the line on the identified owner against the game. Map the effect or add a cited line granting the same stat, number and bonus type where specified. A text effect must show the number in its slot or as a constant, with the same type where the line has one. An enhancement bonus must match the item's enhancement bonus. A definition is checked on each surviving item using it, with that definition's own type and value slots.
+
+When the game differs, cite the correction and give it the value it replaces as `upstream`. Only corrections that change a granted number or bonus type, remove a grant line or replace one can list answers. These include changes to a default, constant, scale or rounding rule and the removal of a duplicate bonus. A rename, alias, level change, addition or regrouping of unchanged grants cannot answer an amount. List each amount the correction answers. Put the printed block inside the matching correction, after its fields and before the next correction. For example, a change of bonus type on an item can answer his first value like this.
+
+```toml
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "30"
+buff = "RepairAmplification"
+```
+
+For a feat the header is `[[row.ddobuilder_correction.answered_amount]]`. Repeat the block for each distinct amount. In a sequence of changes put the answer on the step that starts with his number. The import checks that the correction acted and that the rebuilt database records both values the build used.
+
+- Copy `effect` and the quoted `amount` from his row. Include `buff` for a buff value. Omitted fields are ignored. If the entry fits two different rows anywhere the correction applies, neither is settled. Add a distinguishing field such as `bonus`, `damage` or `rank` from the inline table.
+- To require an absent or empty field, use `without`. For example, `without = ["rank"]` distinguishes an unranked amount from the same amount at rank 2. If he later adds a rank, the entry stops matching. Use only optional source fields, such as `bonus` or `items`, and leave their values out of the entry. Omit unused optional lists. An empty optional list, including `without = []`, fails the build. Lists inside `dice` are part of its identity and may be empty.
+- Leave out `owner` to answer the same amount on every owner of the correction. If one owner loses it, the report names that owner. When the amounts differ between owners, keep the printed `owner` to answer just that owner's amount. A tier includes its equipped count and a shared choice is checked on each item. For a definition use its printed label, for example `owner = 'definition "Alpha" 1'`. On an effect's correction this covers every item still holding that effect. If he typed the numbers on the items, give the effect's correction one entry per item with its printed owner, for example `owner = "item ship-kickers"`.
+- Use `count = 2` for two identical copies on the same owner. The default is one. Review extra copies before increasing the count.
+- When one amount reaches several stats, list only the ones this change answers, for example `stats = ["Search", "Spot"]`. Each stat must have a grant or an answer. Check that the block lists the right stats before pasting it.
+
+If an effect type should never produce a line, give the type a reason in the effect map.
+
+The report keeps the original spelling of a number that cannot be stored exactly. Nonfinite values, whole numbers beyond ±2^53 and decimals that fail to round-trip leave the line without that number and the corresponding modifier amount list empty.
+
+To defer a row to an open issue, copy the entire `{ … }` from the report into that task's `rows` array, add a comma and keep the lines sorted. Replace the old count when another identical copy appears. The [record format](../crates/ddo-etl/data/README.md#known_amountstoml) has an example. Recheck against the same input using a clean copy of the pre-import data. Clear the task's rows before closing the issue.
+
+### Resolve corrections
 
 A correction whose target he changed is a `CONFLICT` on the import that meets it and is unsettled until a person acts. When the target of a `lines`, `alias`, `effect`, socket `label`, socket `remove`, effect-stat `remove` or bonus `bonus_type` correction is gone, the import records `no such bonus` as the correction's `upstream`. Later imports pass it with no error and no report line; the HARD `corrections_have_a_target` check fails `check-db`, and with it CI and the deploy, for as long as one is recorded, until the correction is re-addressed or deleted. The stale value says why: `no such bonus` when the target is gone (including the option naming a socket relabel), both links when he added our replacement's destination beside its source, the hold (`held: …`) when a line split could not run, every match when the target became ambiguous. For a socket relabel, his socket and replacement option are kept; re-address the qualifier to his new option and restore `upstream` to his label, or delete the correction. Corrections on owners that share a name apply to all of them or to none: when his rows for those owners disagree, every owner stays at our value and the import reports one `CONFLICT`. Malformed data of ours (a qualifier that never addressed anything, a broken merge or split contract) stops the import, and so, until WestonChan/ddo-data#48 turns them into conflicts, do these upstream changes: deleting an owner we correct, giving same-named owners different values in a field that is not a bonus, creating a duplicate socket or option address, removing a bonus under a `value` or `remove` correction, removing an item effect under a `bonus_type` or `remove` correction, and re-adding a bonus or socket that an alias, bonus-type or socket-label correction recorded as missing. For a removed bonus or item effect, delete the correction and import again. For a restored target, delete the correction, import, then add it again if it is still wanted.
 

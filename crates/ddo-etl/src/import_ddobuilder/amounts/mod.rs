@@ -1,4 +1,9 @@
+mod known;
 mod listed;
+pub(super) use known::entries;
+pub use known::{Finding, Findings, KnownAmounts};
+mod settlement;
+pub use settlement::{settle, Outcome};
 
 use crate::build::XmlOwner;
 use crate::xml::effect::Effect;
@@ -11,7 +16,6 @@ pub use listed::listed;
 
 #[derive(Debug, Clone)]
 pub struct BuffUse {
-    pub buff_index: usize,
     pub position: XmlOwner,
     pub buff: Arc<Buff>,
 }

@@ -179,11 +179,7 @@ impl AmountList {
                 requirements: _,
             } = buff.as_ref();
             let kind = resolver.defined_type(&buff).to_owned();
-            self.uses.entry(kind.clone()).or_default().push(BuffUse {
-                buff_index,
-                position: position.clone(),
-                buff: buff.clone(),
-            });
+            self.uses.entry(kind.clone()).or_default().push(BuffUse { position: position.clone(), buff: buff.clone() });
             for (value_index, (slot, amount)) in values.iter().enumerate() {
                 if nonzero(amount) {
                     self.rows.push(ListedAmount {
@@ -336,12 +332,13 @@ impl AmountList {
 }
 
 #[test]
-fn repeated_buff_uses_keep_their_positions_on_the_item() {
+fn definitions_retain_each_use_on_the_same_item() {
     let root = tempfile::tempdir().unwrap();
     std::fs::create_dir(root.path().join("Items")).unwrap();
     std::fs::write(root.path().join("ItemBuffs.xml"), "<Buffs><Buff><Type>Guard</Type><DisplayText>Guard %v1</DisplayText><Effect><Type>Guard</Type><AType>Simple</AType><Amount>9</Amount></Effect></Buff></Buffs>").unwrap();
     std::fs::write(root.path().join("Items/Guard.item"), "<Items><Item><Name>Guard</Name><Buff><Type>Guard</Type></Buff><Buff><Type>Other</Type></Buff><Buff><Type>Guard</Type></Buff></Item></Items>").unwrap();
     let rows = listed(root.path()).unwrap();
     let AmountOwner::Definition { uses, .. } = &rows[0].owner else { panic!() };
-    assert_eq!(uses.iter().map(|u| u.buff_index).collect::<Vec<_>>(), [0, 2]);
+    assert_eq!(uses.len(), 2);
+    assert_eq!(uses[0].position, uses[1].position);
 }

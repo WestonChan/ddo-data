@@ -110,6 +110,20 @@ impl CorrectionValue {
         })
     }
 
+    pub(crate) fn ordered(mut self) -> Self {
+        match &mut self {
+            Self::Texts(names) => names.sort(),
+            Self::StatSets(sets) => {
+                for stats in sets.iter_mut() {
+                    stats.sort();
+                }
+                sets.sort();
+            }
+            _ => {}
+        }
+        self
+    }
+
     pub fn to_json(&self) -> String {
         match self {
             Self::Integer(number) => number.to_string(),

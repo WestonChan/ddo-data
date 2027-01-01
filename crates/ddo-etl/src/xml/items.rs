@@ -254,10 +254,18 @@ pub struct Buff {
 }
 
 impl Buff {
-    pub fn value(&self, slot: usize) -> Option<i64> {
+    pub(crate) fn slot_number(&self, index: &str) -> Option<usize> {
+        let slot = index.parse().ok()?;
+        (self.values[self.value_index(slot)?].0 == index).then_some(slot)
+    }
+
+    pub(crate) fn value_index(&self, slot: usize) -> Option<usize> {
         let slot = slot.to_string();
-        let (_, text) = self.values.iter().rev().find(|(index, _)| *index == slot)?;
-        crate::amount::integer(text).ok()
+        self.values.iter().rposition(|(index, _)| *index == slot)
+    }
+
+    pub fn value(&self, slot: usize) -> Option<i64> {
+        crate::amount::integer(&self.values[self.value_index(slot)?].1).ok()
     }
 }
 

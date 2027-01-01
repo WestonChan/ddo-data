@@ -9,7 +9,8 @@ mod sockets;
 pub use blanks::{fill_cells_from_ours, FilledCell};
 pub use report::{DdobuilderImportReport, ImportReportEntry, ImportTableCounts};
 
-use crate::corrections::Corrections;
+use crate::build::{CorrectionKey, Removals, XmlOwner};
+use crate::corrections::{Correction, CorrectionValue, Corrections};
 #[cfg(test)]
 use crate::delta::merge_delta_into;
 use crate::delta::{database_delta, merge_delta_keeping_item_sockets};
@@ -22,6 +23,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 pub struct DdobuilderImportOptions {
+    pub known_amounts: PathBuf,
     pub source_dir: PathBuf,
     pub previous_dir: PathBuf,
     pub data_dir: PathBuf,
@@ -115,7 +117,70 @@ impl OwnerKey {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OwnerOutcome {
+    Written(OwnerKey),
+    Removed(CorrectionKey),
+}
+
+type Records = BTreeMap<CorrectionKey, (CorrectionValue, CorrectionValue)>;
+
+fn recorded_changes(db: &Connection, mut visit: impl FnMut(i64, &Correction)) -> Result<Records> {
+    let mut records = BTreeMap::new();
+    Corrections::read_recorded(db, |id, c| {
+        visit(id, &c);
+        records.insert(CorrectionKey::from_correction(&c), (c.from.ordered(), c.to.ordered()));
+        Ok(())
+    })?;
+    Ok(records)
+}
+
+#[derive(Debug, Default)]
+pub struct OwnerPairs {
+    records: Records,
+    owners: BTreeMap<XmlOwner, OwnerOutcome>,
+    removed_sockets: BTreeMap<(PathBuf, usize, usize), OwnerOutcome>,
+}
+
+impl OwnerPairs {
+    pub fn from_build(db: &Connection, ids: BTreeMap<XmlOwner, i64>, removals: Removals) -> Result<Self> {
+        let keys = OwnerKey::by_row(db)?;
+        let mut pairs = Self { records: recorded_changes(db, |_, _| {})?, ..Self::default() };
+        for (position, id) in ids {
+            let address = (position.kind().as_str(), id);
+            if let Some(correction) = removals.owners.get(&address) {
+                pairs.owners.insert(position, OwnerOutcome::Removed(correction.clone()));
+                continue;
+            }
+            if let XmlOwner::Item(path, index) = &position {
+                for (&(_, slot), correction) in removals.sockets.range((id, 0)..=(id, usize::MAX)) {
+                    pairs
+                        .removed_sockets
+                        .insert((path.clone(), *index, slot), OwnerOutcome::Removed(correction.clone()));
+                }
+            }
+            if let Some(key) = keys.get(&address) {
+                pairs.owners.insert(position, OwnerOutcome::Written(key.clone()));
+            }
+        }
+        Ok(pairs)
+    }
+
+    pub fn get(&self, position: &XmlOwner) -> Option<&OwnerOutcome> {
+        if let XmlOwner::Option(path, index, slot, _) = position {
+            if let Some(removed @ OwnerOutcome::Removed(_)) = self.owners.get(&XmlOwner::Item(path.clone(), *index)) {
+                return Some(removed);
+            }
+            if let Some(removed) = self.removed_sockets.get(&(path.clone(), *index, *slot)) {
+                return Some(removed);
+            }
+        }
+        self.owners.get(position)
+    }
+}
+
 pub struct NormalizedUpstreamDatabase {
+    pub owners: OwnerPairs,
     pub db: Connection,
     pub line_splits: Vec<crate::build::DerivedEffectSplit>,
     pub held_back_effects: Vec<crate::build::DerivedEffectSplit>,
@@ -153,10 +218,12 @@ fn normalized_database_with_corrections(
     } else {
         corrections::build_database_matching_his_values(&groupings, source, &wiki, corrections, version)?
     };
+    let owners = OwnerPairs::from_build(&upstream.db, upstream.owner_ids, upstream.removals)?;
     let filled = blanks::fill_cells_from_ours(&upstream.db, ours)?;
     let db = build_normalized_database(&upstream.db, source, destination)?;
     Ok(NormalizedUpstreamDatabase {
         db,
+        owners,
         line_splits: upstream.line_splits,
         held_back_effects: upstream.held_back_effects,
         matched_set_tier_prose: upstream.matched_set_tier_prose,
@@ -301,7 +368,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     ensure!(crate::icons::enhancement_icon_actions(&staging)?.is_empty(), "staged enhancement icon layout is invalid");
     icons.resolve_paths(&staging)?;
     let rebuilt = verify_staging(&ours, &staging, &scratch.path().join("check"))?;
-    let mut report = report::report(
+    let (mut report, paths) = report::report(
         (previous_version.upstream_sha, new_version.upstream_sha),
         outcome,
         events,
@@ -310,6 +377,13 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
         &new.db,
         &old_paths,
     )?;
+    report.entries.extend(amounts::entries(
+        &options.source_dir,
+        &new.owners,
+        &rebuilt,
+        &paths,
+        &options.known_amounts,
+    )?);
     report.entries.extend(mapping_audits);
     report.entries.extend(retired_sockets.report_entries(&rebuilt)?);
     for cell in blanked_upstream {
@@ -500,7 +574,7 @@ mod tests {
         assert_eq!(paths.path("excluded_items", 0).unwrap(), PathBuf::from("upstream/excluded-items.toml"));
         let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
         tree::rederive_data_build_tables(&ours).unwrap();
-        let report = report::report(
+        let (report, _) = report::report(
             ("previous".into(), "new".into()),
             outcome,
             Vec::new(),
@@ -540,7 +614,7 @@ mod tests {
         let paths = DataFilePaths::from_database(&ours).unwrap();
         let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
         tree::rederive_data_build_tables(&ours).unwrap();
-        let report = report::report(
+        let (report, _) = report::report(
             ("previous".into(), "new".into()),
             outcome,
             Vec::new(),
@@ -573,7 +647,7 @@ mod tests {
         let paths = DataFilePaths::from_database(&ours).unwrap();
         let outcome = merge_delta_into(&mut ours, &previous, &new, &BTreeSet::new()).unwrap();
         tree::rederive_data_build_tables(&ours).unwrap();
-        let report = report::report(
+        let (report, _) = report::report(
             ("previous".into(), "new".into()),
             outcome,
             Vec::new(),

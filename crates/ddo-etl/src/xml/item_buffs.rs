@@ -28,7 +28,7 @@ impl PartialEq for ItemBuffDefinition {
 
 impl ItemBuffDefinition {
     pub(crate) fn default_amounts(&self) -> impl Iterator<Item = i64> + '_ {
-        self.effects.iter().filter_map(|effect| effect.simple_integer_amount().ok().filter(|amount| *amount != 0))
+        self.effects.iter().filter_map(|effect| effect.simple_integer_amount().ok()).filter(|&amount| amount != 0)
     }
 }
 
@@ -130,4 +130,26 @@ pub(crate) fn definitions_in_file_order(path: &Path) -> Result<Vec<(String, Item
     }
     trim_types_told_apart_without_padding(&mut definitions);
     Ok(definitions)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn default_amounts_keep_only_nonzero_simple_integers_in_source_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("ItemBuffs.xml");
+        std::fs::write(
+            &path,
+            "<Buffs><Buff><Type>Guard</Type>
+            <Effect><Type>PRR</Type><AType>Simple</AType><Amount>5</Amount></Effect>
+            <Effect><Type>PRR</Type><AType>Simple</AType><Amount>0</Amount></Effect>
+            <Effect><Type>PRR</Type><AType>Stacks</AType><Amount>3</Amount></Effect>
+            <Effect><Type>MRR</Type><AType>Simple</AType><Amount>-4</Amount></Effect>
+        </Buff></Buffs>",
+        )
+        .unwrap();
+        let definitions = super::parse(&path).unwrap();
+        let amounts = definitions["Guard"].default_amounts().collect::<Vec<i64>>();
+        assert_eq!(amounts, [5, -4]);
+    }
 }

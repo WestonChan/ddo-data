@@ -71,8 +71,41 @@ impl XmlOwner {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct CorrectionKey {
+    pub kind: String,
+    pub name: String,
+    pub qualifier: String,
+    pub field: String,
+}
+
+impl CorrectionKey {
+    pub fn from_correction(correction: &Correction) -> Self {
+        Self {
+            kind: correction.kind.as_str().into(),
+            name: correction.name.clone(),
+            qualifier: correction.qualifier(),
+            field: correction.field.clone(),
+        }
+    }
+
+    pub fn matches(&self, stale: &StaleCorrection) -> bool {
+        self.kind == stale.kind
+            && self.name == stale.name
+            && self.qualifier == stale.qualifier
+            && self.field == stale.field
+    }
+}
+
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Removals {
+    pub(crate) owners: BTreeMap<(&'static str, i64), CorrectionKey>,
+    pub(crate) sockets: BTreeMap<(i64, usize), CorrectionKey>,
+}
+
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct BuildReport {
+    pub removals: Removals,
     pub owner_ids: BTreeMap<XmlOwner, i64>,
     pub derived_effect_lines: Vec<DerivedEffectLines>,
     pub line_splits: Vec<DerivedEffectSplit>,

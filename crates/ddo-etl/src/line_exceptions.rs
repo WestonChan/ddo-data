@@ -50,6 +50,17 @@ struct ExceptionOwner {
     links: Vec<(String, i64, Option<i64>)>,
 }
 
+pub(crate) fn issue_reference(issue: &str) -> Option<(&str, std::num::NonZeroU32)> {
+    let (repository, number) = issue.split_once('#')?;
+    let (owner, name) = repository.split_once('/')?;
+    if [owner, name].iter().any(|part| {
+        part.is_empty() || !part.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+    }) {
+        return None;
+    }
+    Some((repository, number.parse().ok()?))
+}
+
 pub fn deferred_split_violations(db: &Connection) -> Result<Vec<DeferredSplitViolation>> {
     violations_for(db, DEFERRED_AUGMENT_SPLITS)
 }
@@ -59,11 +70,7 @@ fn violations_for(db: &Connection, exceptions: &[DeferredAugmentSplit]) -> Resul
     Ok(exceptions
         .iter()
         .filter_map(|exception| {
-            let issue = exception.issue.split_once('#');
-            let detail = if !issue.is_some_and(|(repository, number)| {
-                repository.split_once('/').is_some_and(|(owner, name)| !owner.is_empty() && !name.is_empty())
-                    && number.parse::<std::num::NonZeroU32>().is_ok()
-            }) {
+            let detail = if issue_reference(exception.issue).is_none() {
                 Some("a deferred line split requires a repository issue reference".to_string())
             } else if let Some(owner) = owners.get(exception.owner_slug) {
                 let needed = match exception.reason {

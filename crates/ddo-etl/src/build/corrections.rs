@@ -277,7 +277,17 @@ fn apply_correction(
         if let Some(context) = context {
             reject_answer_definition_correction(transaction, context.grouping_answers, correction, field, &row_ids)?;
         }
-        write_correction(transaction, effects, correction, field, &row_ids, context)?;
+        write_correction(transaction, effects, correction, field, &row_ids, context, &mut report.removals)?;
+        if field.shape == FieldShape::Removal {
+            if let Some(owner) = removed_owner_kind(correction.kind) {
+                for id in row_ids {
+                    report
+                        .removals
+                        .owners
+                        .insert((owner.as_str(), id), super::CorrectionKey::from_correction(correction));
+                }
+            }
+        }
     }
     record_correction_outcome(transaction, correction, &maetrim_values, report)
 }
@@ -333,6 +343,7 @@ fn write_correction(
     field: &CorrectableField,
     row_ids: &[i64],
     context: Option<&CorrectionContext<'_>>,
+    removals: &mut super::Removals,
 ) -> Result<()> {
     let buff_resolver = context.map(|context| context.buff_resolver);
     let table_name = correction.target_table_name();
@@ -442,7 +453,9 @@ fn write_correction(
         FieldShape::Removal if correction.kind == CorrectionKind::ItemSocket => {
             let label = correction.socket.as_deref().context("socket removal needs a label")?;
             for item_id in row_ids {
-                remove_item_socket(transaction, *item_id, label)?;
+                if let Some(order) = remove_item_socket(transaction, *item_id, label)? {
+                    removals.sockets.insert((*item_id, order), super::CorrectionKey::from_correction(correction));
+                }
             }
         }
         FieldShape::Removal if correction.kind == CorrectionKind::ItemEffect => {
@@ -2488,11 +2501,20 @@ fn item_socket_order(transaction: &Transaction, item_id: i64, label: &str) -> Re
     Ok(orders.first().copied())
 }
 
-fn remove_item_socket(transaction: &Transaction, item_id: i64, label: &str) -> Result<()> {
-    let Some(order) = item_socket_order(transaction, item_id, label)? else { return Ok(()) };
+fn remove_item_socket(transaction: &Transaction, item_id: i64, label: &str) -> Result<Option<usize>> {
+    let Some(order) = item_socket_order(transaction, item_id, label)? else { return Ok(None) };
     transaction
         .execute("DELETE FROM item_augment_slots WHERE item_id=?1 AND sort_order=?2", params![item_id, order])?;
-    Ok(())
+    Ok(Some(usize::try_from(order)?))
+}
+
+fn removed_owner_kind(kind: CorrectionKind) -> Option<ModifierSource> {
+    match kind {
+        CorrectionKind::Item => Some(ModifierSource::Item),
+        CorrectionKind::Augment => Some(ModifierSource::Augment),
+        CorrectionKind::SetTier => Some(ModifierSource::SetBonusTier),
+        _ => None,
+    }
 }
 
 fn remove_rows(
@@ -2501,12 +2523,7 @@ fn remove_rows(
     kind: CorrectionKind,
     row_ids: &[i64],
 ) -> Result<()> {
-    let modifier_source = match kind {
-        CorrectionKind::Item => ModifierSource::Item,
-        CorrectionKind::Augment => ModifierSource::Augment,
-        CorrectionKind::SetTier => ModifierSource::SetBonusTier,
-        _ => bail!("only an item, augment or set tier can be removed"),
-    };
+    let modifier_source = removed_owner_kind(kind).context("only an item, augment or set tier can be removed")?;
     let owner_values = vec!["(?)"; row_ids.len()].join(", ");
     let link_query = match kind {
         CorrectionKind::Item => "SELECT effect_id FROM item_effects WHERE item_id IN (SELECT id FROM removed_owner)",
@@ -2718,6 +2735,68 @@ fn id_named(transaction: &Transaction, table_name: &str, name: &str) -> Result<O
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn correction_addresses_reach_the_same_owners_as_the_build_lookup() {
+        use std::collections::{BTreeMap, BTreeSet};
+        let mut fixture = rusqlite::Connection::open_in_memory().unwrap();
+        crate::tree::build_from_data(copied_fixture("data").path(), &mut fixture).unwrap();
+        for db in [fixture, crate::authored_database::read_only_authored_database()] {
+            let index = crate::tree::CorrectionNoteIndex::from_database(&db).unwrap();
+            let corrections = Corrections::from_database(&db).unwrap();
+            let sockets = SocketOptionTargets::from_database(&db).unwrap();
+            let tx = db.unchecked_transaction().unwrap();
+            let mut names = BTreeMap::<_, BTreeSet<String>>::new();
+            let mut tables = BTreeSet::new();
+            for c in &corrections.entries {
+                let table = match c.kind {
+                    CorrectionKind::SetTier | CorrectionKind::SetTierBonus => "set_bonuses",
+                    _ => c.kind.table_name(),
+                };
+                if !tables.insert(table) {
+                    continue;
+                }
+                let column = c.kind.name_column();
+                let mut query = tx.prepare(&format!("SELECT DISTINCT {column} FROM {table}")).unwrap();
+                for current in query.query_map([], |row| row.get::<_, String>(0)).unwrap() {
+                    let current = current.unwrap();
+                    for address in index.owner_addresses(table, &current) {
+                        names.entry(address).or_default().insert(current.clone());
+                    }
+                }
+            }
+            for c in &corrections.entries {
+                let address = (c.kind.to_string(), c.name.clone());
+                let mut expected_names = BTreeSet::from([c.name.clone()]);
+                for rename in &corrections.entries {
+                    if rename.field == "name"
+                        && rename.name == c.name
+                        && rename.selection.is_none()
+                        && rename.kind != CorrectionKind::SocketOption
+                        && (rename.kind.table_name() == c.kind.table_name()
+                            || (rename.kind == CorrectionKind::SetBonus
+                                && matches!(c.kind, CorrectionKind::SetTier | CorrectionKind::SetTierBonus)))
+                    {
+                        if let Some(current) = rename.to.as_text() {
+                            expected_names.insert(current.to_owned());
+                        }
+                    }
+                }
+                let ids = |names: &BTreeSet<String>| {
+                    names
+                        .iter()
+                        .flat_map(|name| maetrim_row_ids_named(&tx, c, name, Some(&sockets)).unwrap())
+                        .collect::<BTreeSet<_>>()
+                };
+                assert_eq!(
+                    ids(names.get(&address).unwrap_or(&BTreeSet::new())),
+                    ids(&expected_names),
+                    "{address:?} {}",
+                    c.qualifier()
+                );
+            }
+        }
+    }
 
     fn bonus_correction(kind: CorrectionKind, stat: &str, bonus_type: &str, field: &str) -> Correction {
         Correction {
