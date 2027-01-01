@@ -23,6 +23,7 @@ cargo fmt --all --check
 cargo xtask no-comments --fix       # strip every comment and doc comment
 cargo xtask refresh-examples        # rebuild crates/ddo-api/docs/examples/v1 from a build of data/ (or --db PATH)
 cargo run --release -p ddo-etl -- import-ddobuilder --previous DIR --source DIR --data data   # merge Maetrim's new DataFiles into the data files (docs/update-from-maetrim.md); the only command that reads his XML
+cargo xtask move-hand-ins --db ddo.db  # move complete hand-ins in a built database before exporting
 cargo xtask check-db ddo.db         # run the integrity checks on a built database; fails on any HARD check
 cargo xtask validate-api --db ddo.db --all-details  # validate every served response against its schema (the deploy runs it)
 cargo xtask wiki-tooltips --db ddo.db               # compare served lines with the wiki golden set in xtask/data/tooltip_golden.json; fails on an unrecorded mismatch (the deploy runs it and fails on a mismatch; an upstream text change arrives through import-ddobuilder, where it is reviewed first)
