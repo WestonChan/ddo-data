@@ -1320,6 +1320,25 @@ fn several_trades_leave_an_authored_event_reward_alone() {
 }
 
 #[test]
+fn returning_to_one_trade_skips_absent_items_and_augments() {
+    let (_scratch, options) = fixture_import();
+    add_book_trader(&options.data_dir);
+    let pair = format!("{CROSSBOW_TEXT}; {SECOND}");
+    for (root, text) in [(&options.previous_dir, pair.as_str()), (&options.source_dir, CROSSBOW_TEXT)] {
+        std::fs::write(root.join("Items/Missing.item"), format!("<Items><Item><Name>Missing Item</Name><MinLevel>1</MinLevel><EquipmentSlot><Trinket/></EquipmentSlot><DropLocation>{text}</DropLocation></Item></Items>")).unwrap();
+        std::fs::write(root.join("Augments/Missing.Augments.xml"), format!("<Augments><Augment><Name>Missing Augment</Name><Description>Drops in: {text}</Description><MinLevel>1</MinLevel><Type>Blue</Type></Augment></Augments>")).unwrap();
+    }
+    let report = import_ddobuilder(&options).unwrap();
+    for name in ["missing-item.toml", "missing-augment.toml"] {
+        assert!(
+            report.entries.iter().any(|e| e.category == "CHANGED UPSTREAM, ABSENT IN OURS" && e.path.ends_with(name)),
+            "{report}"
+        );
+        assert!(!report.entries.iter().any(|e| e.category == "NEEDS RESEARCH" && e.path.ends_with(name)), "{report}");
+    }
+}
+
+#[test]
 fn removing_an_owner_with_several_trades_still_removes_its_sources() {
     let (_scratch, options) = fixture_import();
     let old: String = imported_database(&options)

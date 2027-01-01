@@ -690,9 +690,10 @@ pub(crate) fn entries(
     let mut returning = several_trades(previous)?;
     if !returning.is_empty() {
         let present = present_entities(new)?;
+        let rebuilt = present_entities(db)?;
         let still_several = several_trades(new)?;
         let paths = crate::tree::DataFilePaths::from_database(db)?;
-        returning.retain(|key, _| present.contains(key) && !still_several.contains_key(key));
+        returning.retain(|key, _| present.contains(key) && rebuilt.contains(key) && !still_several.contains_key(key));
         for ((kind, id), name) in returning {
             reports.push(Finding {
                 path: Some(paths.path(&format!("{kind}s"), id)?),
