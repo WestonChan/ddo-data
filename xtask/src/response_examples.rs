@@ -45,6 +45,7 @@ pub const EXAMPLE_REQUESTS: &[ExampleRequest<'static>] = &[
     sample("patrons", "/v1/patrons"),
     sample("quests", "/v1/quests"),
     sample("quests_slug", "/v1/quests/venns-trail-venns-fate"),
+    sample("quests_offer_slug", "/v1/quests/a-relic-of-a-sovereign-past"),
     sample("quest-chains", "/v1/quest-chains"),
     sample("quest-chains_slug", "/v1/quest-chains/the-lost-seekers"),
     sample("sagas", "/v1/sagas"),

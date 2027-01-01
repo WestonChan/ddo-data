@@ -729,7 +729,7 @@ fn authored_cost_lines_replace_equipment_placeholders() {
         ("crafting_recipes", 3751),
         ("crafting_ingredients", 417),
         ("crafting_recipe_ingredients", 7223),
-        ("vendor_offer_costs", 647),
+        ("vendor_offer_costs", 768),
         ("item_lists", 4),
         ("item_list_members", 104),
         ("item_rules", 6),

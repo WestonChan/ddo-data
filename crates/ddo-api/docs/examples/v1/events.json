@@ -1,6 +1,7 @@
 {
   "events": [
     {
+      "augment_count": 0,
       "id": 1861359294942961,
       "item_count": 6,
       "name": "Anniversary Card Collection",
@@ -8,13 +9,15 @@
       "wiki_url": "https://ddowiki.com/page/Anniversary_Card_Collection"
     },
     {
+      "augment_count": 0,
       "id": 7930593421219634,
-      "item_count": 115,
+      "item_count": 223,
       "name": "Anniversary Party",
       "slug": "anniversary-party",
       "wiki_url": "https://ddowiki.com/page/Party_Favor_Turn_In"
     },
     {
+      "augment_count": 0,
       "id": 8482041676051323,
       "item_count": 4,
       "name": "Invasion Tokens",
@@ -24,5 +27,5 @@
   ],
   "limit": 100,
   "offset": 0,
-  "total": 9
+  "total": 8
 }

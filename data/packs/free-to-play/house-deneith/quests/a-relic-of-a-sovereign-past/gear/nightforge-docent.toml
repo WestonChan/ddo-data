@@ -29,6 +29,9 @@ slot = "blue"
 slot = "colorless"
 
 [[source]]
-kind = "quest"
-loot_type = "chest"
-name = "A Relic of a Sovereign Past"
+kind = "vendor"
+name = "Galrias the Smith"
+
+[[source.price]]
+ingredient = "Adamantine Ore"
+quantity = 12
