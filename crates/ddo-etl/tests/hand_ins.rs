@@ -161,6 +161,42 @@ fn fixture_import() -> (tempfile::TempDir, DdobuilderImportOptions) {
 }
 
 #[test]
+fn both_augment_labels_count_in_either_order_before_taking_a_price() {
+    let (_scratch, options) = fixture_import();
+    add_book_trader(&options.data_dir);
+    let xml = "Augments/Named.Augments.xml";
+    let mut before = format!("(Old Baba's Hut)\nDrops in U49 Quest: {CROSSBOW_TEXT}");
+    for (root, file) in [(&options.data_dir, AUGMENT_FILE), (&options.previous_dir, xml), (&options.source_dir, xml)] {
+        replace_text(root, file, "(Old Baba's Hut)", &before);
+    }
+    fixture::append_to_file(input_file(&options.data_dir, AUGMENT_FILE), "\n[[source]]\nkind = \"vendor\"\nname = \"Morten Edgewright\"\n\n[[source.price]]\ningredient = \"Ethereal Ingot\"\nquantity = 1");
+    let morten = "Morten Edgewright, Turn in 7 Ethereal Ingots";
+    for (a, b) in [
+        (format!("Drop Location: {SECOND}"), format!("Drops in U49 Quest: {morten}")),
+        (format!("Drops in U49 Quest: {morten}"), format!("Drop Location: {SECOND}")),
+    ] {
+        let after = format!("(Old Baba's Hut)\n{a}\n{b}");
+        replace_text(&options.source_dir, xml, &before, &after);
+        let report = import_ddobuilder(&options).unwrap();
+        let db = imported_database(&options);
+        let offers = ddo_etl::build::hand_ins::offer_prices(&db).unwrap();
+        let offer = offers.iter().find(|o| o.owner == "Perfect Silence").unwrap();
+        assert_eq!(offer.stored[0].quantity, 1, "{report}");
+        assert_eq!(price_mark(&db, offer.id), None);
+        assert!(
+            report.entries.iter().any(|e| e.category == "UNREAD HAND-IN"
+                && e.detail.contains("Perfect Silence")
+                && e.detail.contains("hand-ins: 2, offers: 1")
+                && e.detail.contains(morten)
+                && e.detail.contains(SECOND)),
+            "{report}"
+        );
+        replace_text(&options.previous_dir, xml, &before, &after);
+        before = after;
+    }
+}
+
+#[test]
 fn the_import_and_the_database_read_update_numbered_augment_text() {
     let (_scratch, options) = fixture_import();
     let path = input_file(&options.data_dir, "packs/shared/augments/named/perfect-silence.toml");

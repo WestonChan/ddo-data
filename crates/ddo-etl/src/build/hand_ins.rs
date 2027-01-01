@@ -186,14 +186,12 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
         let id = row.get(0)?;
         let description: Option<String> = row.get(4)?;
         let drop_location: Option<String> = row.get(3)?;
-        let text = drop_location
-            .as_deref()
-            .or_else(|| description.as_deref().and_then(drop_text_in_description))
-            .unwrap_or_default();
+        let text =
+            drop_location.or_else(|| description.as_deref().and_then(drop_text_in_description)).unwrap_or_default();
         let key = OfferKey { vendor_id: row.get(5)?, owner_kind: row.get(7)?, owner_id: row.get(8)? };
         let level = row.get(6)?;
         let count = usize::try_from(row.get::<_, i64>(11)?)?;
-        let trade = if row.get::<_, bool>(12)? { None } else { reader.reading(text, level, count).ok() };
+        let trade = if row.get::<_, bool>(12)? { None } else { reader.reading(&text, level, count).ok() };
         let supported = trade.is_some();
         let reading = trade.flatten();
         offers.push(OfferPrice {
@@ -206,7 +204,7 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
             read_vendor: reading.as_ref().and_then(|r| r.vendor.as_ref().map(|v| v.0)),
             owner: row.get(1)?,
             vendor: row.get(2)?,
-            text: reading.as_ref().map_or_else(|| text.into(), |r| r.text.clone()),
+            text: reading.as_ref().map_or(text, |r| r.text.clone()),
             stored: prices.remove(&id).unwrap_or_default(),
             read: reading.map_or_else(|| Err("no hand-in text".to_owned()), |r| r.price),
         });
@@ -256,7 +254,8 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
         while let Some(row) = rows.next()? {
             let id = row.get(0)?;
             let raw = row.get::<_, Option<String>>(2)?.unwrap_or_default();
-            let text = if owner == "item" { &raw } else { drop_text_in_description(&raw).unwrap_or_default() };
+            let text = if owner == "item" { raw } else { drop_text_in_description(&raw).unwrap_or_default() };
+            let text = text.as_str();
             let level = row.get(3)?;
             let links = by_owner.get(&id).map(Vec::as_slice).unwrap_or_default();
             let offers = links.iter().filter(|link| link.vendor_id.is_some()).collect::<Vec<_>>();

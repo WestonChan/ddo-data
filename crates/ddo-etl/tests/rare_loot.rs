@@ -317,9 +317,12 @@ fn reads_the_drop_text_after_drops_in_in_an_augment_description() {
             "Crushing Wave.\nDrop Location: Ghost of a Chance (epic), puzzle chest",
             Some("Ghost of a Chance (epic), puzzle chest"),
         ),
+        ("Drop Location: The Grotto\nDrops in U49 Quest: Book Burning", Some("The Grotto\nBook Burning")),
+        ("Drops in: Book Burning\nDrop Location: The Grotto", Some("Book Burning\nThe Grotto")),
+        ("Drop Location: The Grotto; Drops in: Book Burning", Some("The Grotto; Drops in: Book Burning")),
         ("+2 Artifact Bonus to Strength", None),
     ] {
-        assert_eq!(drop_text_in_description(description), expected_drop_text, "{description:?}");
+        assert_eq!(drop_text_in_description(description).as_deref(), expected_drop_text, "{description:?}");
     }
 }
 

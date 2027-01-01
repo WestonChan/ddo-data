@@ -227,10 +227,9 @@ impl AugmentFile {
         quest_epic_names: &BTreeMap<String, String>,
         aliases: &crate::map::source_alias::SourceAliases,
     ) -> Result<usize> {
-        let owner = super::super::sources::SourceOwner {
-            drop_text: crate::map::drop_location::drop_text_in_description(&self.description),
-            minimum_level: self.min_level,
-        };
+        let drop_text = crate::map::drop_location::drop_text_in_description(&self.description);
+        let owner =
+            super::super::sources::SourceOwner { drop_text: drop_text.as_deref(), minimum_level: self.min_level };
         for source in &self.source {
             let source = super::super::sources::SourceInput {
                 no_recipe_reason: None,
