@@ -6709,7 +6709,10 @@ fn a_shared_choice_reports_an_answer_missing_from_one_item() {
             let first = std::fs::read_to_string(&path)
                 .unwrap()
                 .replace("<Amount size=\"1\">20</Amount>", &format!("{extra}{extra}<Amount size=\"1\">20</Amount>"));
-            let second = first.replace("Epic Treasure Hunter's Spyglass (legacy) (level 20)", "Z Extra Spyglass");
+            let drop_location = first.lines().find(|line| line.contains("<DropLocation>")).unwrap();
+            let second = first
+                .replace(drop_location, "")
+                .replace("Epic Treasure Hunter's Spyglass (legacy) (level 20)", "Z Extra Spyglass");
             std::fs::write(path, first).unwrap();
             std::fs::write(root.join("Items/Z.item"), second).unwrap();
         });
