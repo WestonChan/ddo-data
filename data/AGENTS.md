@@ -55,7 +55,7 @@ Unexpected files or served differences are a bug in the change, not noise. Repor
 
 The rules his values follow:
 - **His files win for every value they carry.** A wiki fact only adds.
-- **A value of his that the wiki contradicts is a `[[ddobuilder_correction]]`.** It cites the page and carries his value as `upstream`. For a change to a grant, [list the amounts it answers](../docs/update-from-maetrim.md#settle-an-amount), including those on a removed or replaced line. Use `without = ["rank"]` when the absence of a rank distinguishes the amount. Omit unused fields and never give an empty list.
+- **A value of his that the wiki contradicts is a `[[ddobuilder_correction]]`.** It cites the page and carries his value as `upstream`. For a change to a grant, [list the amounts it answers](../docs/update-from-maetrim.md#settle-an-amount), including those on a removed or replaced line. Use `without = ["rank"]` when the absence of a rank distinguishes the amount. Omit unused fields. Optional entry lists must be nonempty. Lists inside `dice` may be empty.
 - **His blank never erases ours.**
 - **The five quest columns only the wiki supplies are always ours.** These are `OURS_ONLY_COLUMNS` in `delta/table_merges.rs`.
 
