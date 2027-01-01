@@ -196,6 +196,11 @@ enum Task {
         #[arg(long)]
         out: PathBuf,
     },
+    #[command(about = "Move complete hand-ins to vendor offers in a built database")]
+    MoveHandIns {
+        #[arg(long)]
+        db: PathBuf,
+    },
     #[command(about = "Check database integrity")]
     CheckDb {
         db: PathBuf,
@@ -319,6 +324,15 @@ fn main() -> Result<()> {
                 &serde_json::from_slice(&std::fs::read(issues)?)?,
             )?;
             std::fs::write(out, action.to_json().to_string())?;
+            Ok(())
+        }
+        Task::MoveHandIns { db } => {
+            let mut db = rusqlite::Connection::open_with_flags(db, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+            let moved = ddo_etl::build::hand_ins::move_hand_ins(&mut db)?;
+            for entry in &moved {
+                println!("{entry}");
+            }
+            println!("Moved {} hand-ins", moved.len());
             Ok(())
         }
         Task::CheckDb { db: db_path, allowed_empty_tables } => check_database_integrity(&db_path, allowed_empty_tables),

@@ -4,7 +4,7 @@ use crate::map::hand_in::{place_name, HandIn};
 use crate::map::legacy_drop_source::LegacyDropSources;
 use crate::map::source_alias::SourceAliases;
 use crate::vendor_prices::{insert_prices, prices_by_offer, VendorPrice};
-use anyhow::Result;
+use anyhow::{Context, Result};
 use rusqlite::Connection;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -229,7 +229,22 @@ pub struct Outstanding {
     pub reason: String,
 }
 
+struct Move {
+    key: OfferKey,
+    name: String,
+    source_match: String,
+    text: String,
+    price: Vec<VendorPrice>,
+    is_rare: bool,
+    removes: BTreeSet<(String, Option<String>)>,
+}
+
 pub fn outstanding(db: &Connection) -> Result<Vec<Outstanding>> {
+    Ok(scan(db)?.0)
+}
+
+fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
+    let mut moves = Vec::new();
     let reader = Reader::new(db)?;
     let sources = crate::tree::sources_by_owner(db)?;
     let mut result = Vec::new();
@@ -302,7 +317,23 @@ pub fn outstanding(db: &Connection) -> Result<Vec<Outstanding>> {
                 (Some(_), Ok(_)) if !reading.has_chest && uncertain => {
                     "uncertain source without a recorded segment".into()
                 }
-                (Some(_), Ok(_)) => "missing vendor offer".into(),
+                (Some((vendor, source_match)), Ok(price)) => {
+                    let removes = matching
+                        .iter()
+                        .filter(|_| !reading.has_chest)
+                        .map(|link| (link.kind.clone(), link.drop_text_segment.clone()))
+                        .collect();
+                    moves.push(Move {
+                        key: OfferKey { owner_kind: owner.into(), owner_id: id, vendor_id: *vendor },
+                        name: row.get(1)?,
+                        source_match: source_match.clone(),
+                        text: segment.into(),
+                        price: price.clone(),
+                        is_rare: reading.is_rare,
+                        removes,
+                    });
+                    "missing vendor offer".to_owned()
+                }
                 (None, Ok(_)) => "no vendor".into(),
                 (_, Err(reason)) => reason.clone(),
             };
@@ -315,7 +346,34 @@ pub fn outstanding(db: &Connection) -> Result<Vec<Outstanding>> {
             }
         }
     }
-    Ok(result)
+    Ok((result, moves))
+}
+
+pub fn move_hand_ins(db: &mut Connection) -> Result<Vec<String>> {
+    use ddo_model::enums::SourceKind;
+    let transaction = db.transaction()?;
+    let mut moved = Vec::new();
+    for entry in scan(&transaction)?.1 {
+        let mut source = entry.key.source(entry.is_rare);
+        source.source_match = Some(&entry.source_match);
+        source.drop_text_segment = Some(&entry.text);
+        let offer = source.insert(&transaction)?;
+        insert_prices(&transaction, offer, &entry.price)?;
+        for (kind, segment) in entry.removes {
+            let table = SourceKind::ALL
+                .iter()
+                .find(|source| source.as_str() == kind)
+                .context("unknown source kind in hand-in")?
+                .table_name();
+            transaction.execute(
+                &format!("DELETE FROM {table} WHERE owner_kind=?1 AND owner_id=?2 AND drop_text_segment IS ?3"),
+                rusqlite::params![entry.key.owner_kind, entry.key.owner_id, segment],
+            )?;
+        }
+        moved.push(format!("{} {:?}: {}", entry.key.owner_kind, entry.name, entry.text));
+    }
+    transaction.commit()?;
+    Ok(moved)
 }
 
 pub struct Finding {

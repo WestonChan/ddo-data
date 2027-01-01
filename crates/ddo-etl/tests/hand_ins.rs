@@ -632,7 +632,7 @@ fn import_crossbow_change(options: &DdobuilderImportOptions, before: &str, after
 }
 
 fn assert_price_needs_confirmation(before: &str, after: &str, reason: &str) {
-    use ddo_etl::build::hand_ins::findings;
+    use ddo_etl::build::hand_ins::{findings, move_hand_ins};
     let (_scratch, options) = fixture_import();
     replace_text(&options.data_dir, CROSSBOW_FILE, CROSSBOW_TEXT, before);
     for root in [&options.previous_dir, &options.source_dir] {
@@ -652,7 +652,7 @@ fn assert_price_needs_confirmation(before: &str, after: &str, reason: &str) {
     let repeated = import_ddobuilder(&options).unwrap();
     assert_eq!((repeated.files.written, repeated.files.removed), (0, 0), "{repeated}");
     assert_eq!(single_price_notice(&repeated).detail, notice.detail);
-    let db = imported_database(&options);
+    let mut db = imported_database(&options);
     let offer = crossbow_offer(&db);
     assert_eq!(original, offer.stored);
     assert_eq!(price_mark(&db, offer.id).as_deref(), Some(before));
@@ -661,6 +661,7 @@ fn assert_price_needs_confirmation(before: &str, after: &str, reason: &str) {
     let pending = ddo_etl::build::hand_ins::unconfirmed_prices(&db).unwrap();
     assert_eq!(pending.len(), 1);
     assert_eq!(notice.detail, format!("{}: {}", pending[0].name, pending[0].detail));
+    assert!(move_hand_ins(&mut db).unwrap().is_empty());
     let settled = marked.replace(&mark, "");
     std::fs::write(&path, &settled).unwrap();
     for _ in 0..2 {
@@ -914,7 +915,7 @@ use Expected::*;
 use Step::*;
 
 fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
-    use ddo_etl::build::hand_ins::{findings, offer_prices, price_differences, unconfirmed_prices};
+    use ddo_etl::build::hand_ins::{findings, move_hand_ins, offer_prices, price_differences, unconfirmed_prices};
     let (_scratch, options) = fixture_import();
     add_book_trader(&options.data_dir);
     add_vendor(&options.data_dir, "captain-xendros", "Captain Xendros");
@@ -958,7 +959,7 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
             replace_text(&options.previous_dir, file, previous, current);
         }
         previous = current;
-        let db = imported_database(&options);
+        let mut db = imported_database(&options);
         let offers = offer_prices(&db).unwrap();
         let owners = ["Ethereal Great Crossbow", "Perfect Silence"];
         let marked = matches!(expected, Marked | OtherVendor);
@@ -1010,6 +1011,7 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
                 );
             }
         }
+        assert!(move_hand_ins(&mut db).unwrap().is_empty());
         let repeated = import_ddobuilder(&options).unwrap();
         assert_eq!((repeated.files.written, repeated.files.removed), (0, 0), "{repeated}");
         for result in [&report, &repeated] {
@@ -1261,4 +1263,129 @@ fn a_changed_price_follows_the_text_unless_a_person_changed_it() {
         build_from_data(&options.data_dir, &mut db).unwrap();
         assert_eq!(db.query_row("SELECT c.quantity FROM vendor_offer_costs c JOIN vendor_offers o ON o.id=c.offer_id JOIN items i ON o.owner_kind='item' AND o.owner_id=i.id WHERE i.name='Ethereal Great Crossbow'",[],|row|row.get::<_,i64>(0)).unwrap(),expected);
     }
+}
+
+fn moving_crossbow(text: &str, chest: Option<&str>) -> Connection {
+    fixture::database(|root| {
+        let file = "packs/unsourced/gear/macabre-great-crossbow.toml";
+        replace_text(root, file, "Blue Water Inn, Turn in 40 Vistani Talismans", text);
+        if let Some(quest) = chest {
+            let known = "upstream/known-hand-ins.toml";
+            replace_text(root, known, "name = \"Blue Water Inn\"\ncount = 2", "name = \"Blue Water Inn\"\ncount = 1");
+            fixture::append_to_file(
+                input_file(root, known),
+                format!("\n[[row]]\nowner='item'\nkind='quest'\nname='{quest}'\ncount=1\nissue=84"),
+            );
+            fixture::append_to_file(
+                input_file(root, file),
+                format!("\n[[source]]\nkind='quest'\nname='{quest}'\nloot_type='chest'"),
+            );
+        }
+    })
+}
+
+fn crossbow_chests(db: &Connection) -> Vec<(String, bool)> {
+    db.prepare(
+        "SELECT q.name,d.drop_text_segment IS NOT NULL FROM quest_drops d
+        JOIN quests q ON d.quest_id=q.id JOIN items i ON i.id=d.owner_id
+        WHERE d.owner_kind='item' AND i.name='Macabre Great Crossbow'",
+    )
+    .unwrap()
+    .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+    .unwrap()
+    .collect::<rusqlite::Result<_>>()
+    .unwrap()
+}
+
+#[test]
+fn a_lone_unrecorded_chest_needs_its_own_name_in_the_head() {
+    use ddo_etl::build::hand_ins::{move_hand_ins, outstanding};
+    let mut db = moving_crossbow("Book Burning, Turn in 2 Ethereal Ingots to Morten Edgewright", Some("The Grotto"));
+    assert!(ddo_etl::build::hand_ins::findings(&db).unwrap().iter().all(|f| f.category == "KNOWN HAND-IN"));
+    assert_eq!(crossbow_chests(&db), [("The Grotto".into(), false)]);
+    assert!(move_hand_ins(&mut db).unwrap().is_empty());
+    assert_eq!(crossbow_chests(&db), [("The Grotto".into(), false)]);
+    assert!(outstanding(&db)
+        .unwrap()
+        .iter()
+        .any(|entry| entry.name == "Macabre Great Crossbow" && entry.reason.contains("uncertain")));
+}
+
+#[test]
+fn two_prices_for_one_vendor_do_not_stop_other_moves() {
+    use ddo_etl::build::hand_ins::{move_hand_ins, outstanding};
+    let mut db = fixture::database(|root| {
+        replace_text(
+            root,
+            "packs/unsourced/gear/macabre-great-crossbow.toml",
+            "Blue Water Inn, Turn in 40 Vistani Talismans",
+            &format!("{CROSSBOW_TEXT}; Morten Edgewright, Turn in 4 Planar Shards"),
+        );
+        replace_text(
+            root,
+            "packs/unsourced/gear/nightmothers-great-crossbow.toml",
+            "Blue Water Inn, Turn in 80 Vistani Totems",
+            CROSSBOW_TEXT,
+        );
+    });
+    let moved = move_hand_ins(&mut db).unwrap();
+    assert_eq!(moved.len(), 1);
+    assert!(moved[0].contains("Nightmother's Great Crossbow"));
+    assert!(move_hand_ins(&mut db).unwrap().is_empty());
+    assert_eq!(
+        outstanding(&db)
+            .unwrap()
+            .iter()
+            .filter(|e| e.name == "Macabre Great Crossbow" && e.reason.contains("several traders are not supported"))
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn a_move_reports_a_chest_of_uncertain_origin_without_changing_either_quest() {
+    let mut db = fixture::database(|root| {
+        let path = input_file(root, "packs/unsourced/gear/macabre-great-crossbow.toml");
+        let contents = std::fs::read_to_string(&path).unwrap().replace(
+            "Blue Water Inn, Turn in 40 Vistani Talismans",
+            "Book Burning, Turn in 2 Ethereal Ingots to Morten Edgewright",
+        );
+        std::fs::write(path,format!("{contents}\n[[source]]\nkind='quest'\nname='Book Burning'\nloot_type='chest'\n\n[[source]]\nkind='quest'\nname='The Grotto'\nloot_type='chest'\n")).unwrap();
+    });
+    let chests = |db: &Connection| {
+        db.prepare("SELECT q.name,d.drop_text_segment IS NOT NULL FROM quest_drops d JOIN items i ON d.owner_kind='item' AND d.owner_id=i.id JOIN quests q ON q.id=d.quest_id WHERE i.name='Macabre Great Crossbow' ORDER BY q.name")
+          .unwrap().query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,bool>(1)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    let before = chests(&db);
+    assert_eq!(before, [("Book Burning".into(), true), ("The Grotto".into(), false)]);
+    let moves = ddo_etl::build::hand_ins::move_hand_ins(&mut db).unwrap();
+    assert_eq!(chests(&db), before);
+    assert!(moves.is_empty());
+    assert!(ddo_etl::build::hand_ins::outstanding(&db)
+        .unwrap()
+        .iter()
+        .any(|entry| entry.name == "Macabre Great Crossbow" && entry.reason.contains("uncertain")));
+}
+
+#[test]
+fn a_move_replaces_only_the_hand_in_and_keeps_a_separate_quest_drop() {
+    let mut db = fixture::database(|root| {
+        let path = input_file(root, "packs/unsourced/gear/macabre-great-crossbow.toml");
+        let contents = std::fs::read_to_string(&path).unwrap().replace(
+            "Blue Water Inn, Turn in 40 Vistani Talismans",
+            "Book Burning; Treasure of Crystal Cove, Turn in 3 Ethereal Ingots to Morten Edgewright for a small chance",
+        );
+        std::fs::write(path,format!("{contents}\n[[source]]\nkind='quest'\nname='Book Burning'\nloot_type='chest'\n\n[[source]]\nkind='event'\nname='Treasure of Crystal Cove'\n")).unwrap();
+    });
+    assert_eq!(ddo_etl::build::hand_ins::move_hand_ins(&mut db).unwrap().len(), 1);
+    assert!(ddo_etl::build::hand_ins::move_hand_ins(&mut db).unwrap().is_empty());
+    let links=db.prepare("SELECT s.kind,s.is_rare FROM items i JOIN sources s ON s.item_id=i.id WHERE i.name='Macabre Great Crossbow' ORDER BY s.kind").unwrap().query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,bool>(1)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(links, [("quest".into(), false), ("vendor".into(), true)]);
+    let offer = ddo_etl::build::hand_ins::offer_prices(&db)
+        .unwrap()
+        .into_iter()
+        .find(|o| o.owner == "Macabre Great Crossbow")
+        .unwrap();
+    assert_eq!(offer.stored, offer.read.unwrap());
+    assert_eq!(offer.stored[0].quantity, 3);
 }
