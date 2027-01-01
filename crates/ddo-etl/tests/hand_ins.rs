@@ -524,6 +524,13 @@ fn only_whole_places_leave_a_price_alone() {
 #[test]
 fn authored_prices_agree_with_every_readable_line() {
     let db = fixture::authored_database::read_only_authored_database();
+    let unsupported = ddo_etl::build::hand_ins::outstanding(&db)
+        .unwrap()
+        .into_iter()
+        .filter(|e| e.reason.contains("several traders are not supported"))
+        .map(|e| e.name)
+        .collect::<Vec<_>>();
+    assert!(unsupported.is_empty(), "{unsupported:?}");
     assert_eq!(
         db.query_row("SELECT count(*) FROM vendor_offers WHERE unconfirmed_price_from IS NOT NULL", [], |row| row
             .get::<_, i64>(0))
