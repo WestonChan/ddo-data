@@ -58,6 +58,10 @@ impl ImportReportEntry {
                 | "ICON DECLINED"
                 | "NEEDS RESEARCH"
                 | "NEEDS SLOT TYPE"
+                | "UNREAD HAND-IN"
+                | "UNCONFIRMED PRICE"
+                | "KNOWN HAND-IN SETTLED"
+                | "PRICE DIFFERS FROM TEXT"
                 | "RECIPE LINK NOT PLACED"
                 | "UNMAPPED AMOUNT"
                 | "ANSWERED AMOUNT NOT FOUND"
@@ -401,6 +405,11 @@ mod tests {
             ("ICON DECLINED", true),
             ("NEEDS RESEARCH", true),
             ("NEEDS SLOT TYPE", true),
+            ("UNREAD HAND-IN", true),
+            ("UNCONFIRMED PRICE", true),
+            ("KNOWN HAND-IN SETTLED", true),
+            ("PRICE DIFFERS FROM TEXT", true),
+            ("KNOWN HAND-IN", false),
             ("RESOLVED CORRECTION", false),
             ("REMOVED", false),
             ("CHANGED UPSTREAM, ABSENT IN OURS", false),

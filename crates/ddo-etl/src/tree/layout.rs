@@ -882,6 +882,7 @@ pub(super) const FIXED_DATA_FILES: &[(&str, &str)] = &[
     ("dataset_version", "upstream/commit.toml"),
     ("equipment_slots", "effects/equipment-slots.toml"),
     ("excluded_items", "upstream/excluded-items.toml"),
+    ("known_hand_ins", "upstream/known-hand-ins.toml"),
     ("guild_buffs", "characters/guild-buffs.toml"),
     ("item_materials", "effects/item-materials.toml"),
     ("optional_buffs", "characters/optional-buffs.toml"),

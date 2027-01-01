@@ -9,7 +9,10 @@ use rusqlite::Connection;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub struct Reading {
+    segment: String,
+    head: String,
     is_rare: bool,
+    has_chest: bool,
     vendor: Option<(i64, String)>,
     pub text: String,
     pub price: Result<Vec<VendorPrice>, String>,
@@ -81,8 +84,11 @@ impl Reader {
         }
         Ok(Some(Reading {
             text: parts.join("; "),
+            segment: segment.into(),
+            head: trade.head.into(),
             vendor: vendor.ok(),
             price,
+            has_chest: trade.has_chest,
             is_rare: marks_rare_loot(segment) || trade.is_small_chance,
         }))
     }
@@ -116,6 +122,10 @@ impl Reader {
             })
             .collect()
     }
+}
+
+fn segment_key(segment: &str) -> String {
+    segment.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -202,6 +212,209 @@ pub fn offer_prices(db: &Connection) -> Result<Vec<OfferPrice>> {
         });
     }
     Ok(offers)
+}
+
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+struct Place {
+    owner: String,
+    kind: Option<String>,
+    name: String,
+}
+
+pub struct Outstanding {
+    place: Option<Place>,
+    pub id: i64,
+    pub name: String,
+    pub text: String,
+    pub reason: String,
+}
+
+pub fn outstanding(db: &Connection) -> Result<Vec<Outstanding>> {
+    let reader = Reader::new(db)?;
+    let sources = crate::tree::sources_by_owner(db)?;
+    let mut result = Vec::new();
+    for (owner, select, by_owner) in [
+        ("item", "SELECT id,name,drop_location,minimum_level FROM items WHERE NOT is_legacy", &sources.items),
+        ("augment", "SELECT id,name,description,min_level FROM augments", &sources.augments),
+    ] {
+        let mut statement = db.prepare(select)?;
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            let id = row.get(0)?;
+            let raw = row.get::<_, Option<String>>(2)?.unwrap_or_default();
+            let text = if owner == "item" { &raw } else { drop_text_in_description(&raw).unwrap_or_default() };
+            let level = row.get(3)?;
+            let links = by_owner.get(&id).map(Vec::as_slice).unwrap_or_default();
+            let offers = links.iter().filter(|link| link.vendor_id.is_some()).collect::<Vec<_>>();
+            let reading = match reader.reading(text, level, offers.len()) {
+                Err(reason) => {
+                    result.push(Outstanding {
+                        place: None,
+                        id,
+                        name: row.get(1)?,
+                        text: text.into(),
+                        reason: format!("{owner}: {reason}"),
+                    });
+                    continue;
+                }
+                Ok(reading) => reading,
+            };
+            let mut add = |kind: Option<&str>, place: &str, segment: &str, reason: String| -> Result<()> {
+                result.push(Outstanding {
+                    place: Some(Place { owner: owner.into(), kind: kind.map(str::to_owned), name: place.into() }),
+                    id,
+                    name: row.get(1)?,
+                    text: segment.into(),
+                    reason,
+                });
+                Ok(())
+            };
+            if let [offer] = offers.as_slice() {
+                if offer.price.is_empty() {
+                    match reading {
+                        Some(trade) => add(
+                            Some("vendor"),
+                            &offer.name,
+                            &trade.text,
+                            trade.price.err().unwrap_or_else(|| "price missing".into()),
+                        )?,
+                        None => add(Some("vendor"), &offer.name, text, "no hand-in text".into())?,
+                    }
+                }
+                continue;
+            }
+            let Some(reading) = reading else { continue };
+            let segment = reading.segment.as_str();
+            let uncertain = links
+                .iter()
+                .any(|link| link.drop_text_segment.is_none() && !reading.head.eq_ignore_ascii_case(&link.name));
+            let matching = links
+                .iter()
+                .filter(|link| match &link.drop_text_segment {
+                    Some(recorded) => segment_key(recorded) == segment_key(segment),
+                    None => text.trim() == segment || reading.head.eq_ignore_ascii_case(&link.name),
+                })
+                .collect::<Vec<_>>();
+            if matching.iter().any(|s| s.kind == "crafting_system") {
+                continue;
+            }
+            let reason = match (&reading.vendor, &reading.price) {
+                (Some(_), Ok(_)) if !reading.has_chest && uncertain => {
+                    "uncertain source without a recorded segment".into()
+                }
+                (Some(_), Ok(_)) => "missing vendor offer".into(),
+                (None, Ok(_)) => "no vendor".into(),
+                (_, Err(reason)) => reason.clone(),
+            };
+            if matching.is_empty() {
+                add(None, crate::map::drop_location::segment_head(segment), &reading.text, reason)?;
+            } else {
+                for source in matching {
+                    add(Some(&source.kind), &source.name, &reading.text, reason.clone())?;
+                }
+            }
+        }
+    }
+    Ok(result)
+}
+
+pub struct Finding {
+    path: Option<std::path::PathBuf>,
+    pub category: &'static str,
+    pub name: String,
+    pub detail: String,
+}
+
+pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
+    let mut groups = BTreeMap::<Place, Vec<Outstanding>>::new();
+    let mut findings = Vec::new();
+    for entry in outstanding(db)? {
+        if let Some(place) = entry.place.clone() {
+            groups.entry(place).or_default().push(entry);
+        } else {
+            findings.push(Finding { path: None, category: "UNREAD HAND-IN", name: entry.name, detail: entry.reason });
+        }
+    }
+    let mut known = BTreeMap::new();
+    let mut select = db.prepare("SELECT owner,kind,name,count,issue FROM known_hand_ins")?;
+    let mut rows = select.query([])?;
+    while let Some(row) = rows.next()? {
+        let place = Place { owner: row.get(0)?, kind: row.get(1)?, name: row.get(2)? };
+        groups.entry(place.clone()).or_default();
+        known.insert(place, (row.get::<_, i64>(3)?, row.get::<_, i64>(4)?));
+    }
+    let mut summaries = BTreeMap::new();
+    for (place, entries) in groups {
+        let actual = i64::try_from(entries.len())?;
+        let (expected, issue) = known.get(&place).copied().unwrap_or_default();
+        if actual < expected {
+            findings.push(Finding {
+                path: None,
+                category: "KNOWN HAND-IN SETTLED",
+                name: place.name,
+                detail: format!(
+                    "{} {}: expected {expected}, found {actual} (#{issue})",
+                    place.owner,
+                    place.kind.as_deref().unwrap_or("head")
+                ),
+            });
+        } else if actual > expected {
+            for entry in entries {
+                findings.push(Finding {
+                    path: None,
+                    category: "UNREAD HAND-IN",
+                    name: entry.name,
+                    detail: format!(
+                        "{} {} {:?}: expected {expected}, found {actual}. {} ({})",
+                        place.owner,
+                        place.kind.as_deref().unwrap_or("head"),
+                        place.name,
+                        entry.text,
+                        entry.reason
+                    ),
+                });
+            }
+        } else {
+            for entry in entries {
+                *summaries.entry((issue, entry.reason)).or_insert(0) += 1;
+            }
+        }
+    }
+    for ((issue, reason), count) in summaries {
+        findings.push(Finding {
+            path: None,
+            category: "KNOWN HAND-IN",
+            name: format!("#{issue}"),
+            detail: format!("{count} — {reason}"),
+        });
+    }
+    Ok(findings)
+}
+
+pub fn price_differences(db: &Connection) -> Result<Vec<Finding>> {
+    let mut differences = Vec::new();
+    for offer in offer_prices(db)? {
+        if !offer.supported {
+            continue;
+        }
+        let mismatch = if offer.other_trader() {
+            format!("stored vendor {} differs from the trader in {}", offer.vendor, offer.text)
+        } else if let Ok(read) = offer.read {
+            if offer.stored.is_empty() || offer.stored == read {
+                continue;
+            }
+            format!("{}: {}. Stored {:?}, read {:?}", offer.vendor, offer.text, offer.stored, read)
+        } else {
+            continue;
+        };
+        differences.push(Finding {
+            path: None,
+            category: "PRICE DIFFERS FROM TEXT",
+            name: offer.owner,
+            detail: mismatch,
+        });
+    }
+    Ok(differences)
 }
 
 pub(crate) fn copy_offers(
@@ -315,4 +528,62 @@ pub(crate) fn decide_prices(before: BTreeMap<OfferKey, OfferPrice>, db: &Connect
         }
     }
     Ok(())
+}
+
+pub fn unconfirmed_prices(db: &Connection) -> Result<Vec<Finding>> {
+    if !db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM vendor_offers WHERE unconfirmed_price_from IS NOT NULL)",
+        [],
+        |row| row.get::<_, bool>(0),
+    )? {
+        return Ok(Vec::new());
+    }
+    let offers = offer_prices(db)?;
+    let mut groups = BTreeMap::new();
+    for offer in &offers {
+        if !offer.supported {
+            continue;
+        }
+        let Some(original) = &offer.unconfirmed_price_from else { continue };
+        let reason = if offer.other_trader() {
+            "the text names a different trader"
+        } else {
+            offer.read.as_ref().err().map_or("the text now gives a complete price", String::as_str)
+        };
+        groups.entry((offer.key.vendor_id, original, &offer.text, reason)).or_insert_with(Vec::new).push(offer);
+    }
+    let paths = crate::tree::DataFilePaths::from_database(db)?;
+    let mut findings = Vec::new();
+    for ((vendor_id, original, current, reason), mut offers) in groups {
+        offers.sort_by_key(|offer| (&offer.owner, &offer.key));
+        let vendor = &offers[0].vendor;
+        let key = &offers[0].key;
+        let count = offers.len();
+        let (path, label) = if count == 1 {
+            (paths.path(&format!("{}s", key.owner_kind), key.owner_id)?, "offer")
+        } else {
+            (paths.path("vendors", vendor_id)?, "offers")
+        };
+        let names = offers.iter().map(|offer| offer.owner.as_str()).collect::<Vec<_>>().join(", ");
+        findings.push(Finding {
+            path: Some(path),
+            category: "UNCONFIRMED PRICE",
+            name: format!("{vendor} ({count} {label} for {names})"),
+            detail: format!("Kept the price from {original:?}. Current text {current:?} ({reason}). Check each price and delete unconfirmed_price_from to confirm."),
+        });
+    }
+    Ok(findings)
+}
+
+pub(crate) fn entries(db: &Connection) -> Result<Vec<crate::import_ddobuilder::ImportReportEntry>> {
+    Ok(findings(db)?
+        .into_iter()
+        .chain(price_differences(db)?)
+        .chain(unconfirmed_prices(db)?)
+        .map(|finding| crate::import_ddobuilder::ImportReportEntry {
+            path: finding.path.unwrap_or_else(|| "upstream/known-hand-ins.toml".into()),
+            category: finding.category,
+            detail: format!("{}: {}", finding.name, finding.detail),
+        })
+        .collect())
 }

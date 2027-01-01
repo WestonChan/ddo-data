@@ -87,6 +87,8 @@ pub use redirects::Redirect;
 pub(crate) use redirects::RedirectsFile;
 pub(super) mod excluded_items;
 pub(crate) use excluded_items::ExcludedItemsFile;
+pub(super) mod known_hand_ins;
+pub(crate) use known_hand_ins::KnownHandInsFile;
 pub(super) mod feat_category;
 pub(crate) use feat_category::FeatCategoryFile;
 pub(super) mod filigree_set;

@@ -1,0 +1,59 @@
+{
+  "$defs": {
+    "KnownHandIn": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "issue": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "owner",
+        "name",
+        "count",
+        "issue"
+      ],
+      "type": "object",
+      "x-columns": [
+        "owner",
+        "kind",
+        "name",
+        "count",
+        "issue"
+      ],
+      "x-table": "known_hand_ins"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "row": {
+      "items": {
+        "$ref": "#/$defs/KnownHandIn"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "row"
+  ],
+  "title": "KnownHandInsFile",
+  "type": "object"
+}

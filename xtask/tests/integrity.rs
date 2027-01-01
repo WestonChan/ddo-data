@@ -2472,7 +2472,11 @@ fn items_with_a_source_but_no_pack_counts_items_by_kind_and_excludes_unrelated_i
          INSERT INTO vendor_offers (vendor_id, owner_kind, owner_id)
          SELECT v.id, 'item', i.id FROM vendors v JOIN items i ON i.name = 'Thunder-Forged Orb';
          INSERT INTO vendor_offers (vendor_id, owner_kind, owner_id)
-         SELECT v.id, 'item', i.id FROM vendors v JOIN items i ON i.name = 'Ratkiller (legacy) (level 4)';",
+         SELECT v.id, 'item', i.id FROM vendors v JOIN items i ON i.name = 'Ratkiller (legacy) (level 4)';
+         INSERT INTO vendor_offer_costs (offer_id, currency_id, quantity, sort_order)
+         SELECT o.id, c.id, 1, 0 FROM vendor_offers o JOIN items i ON o.owner_kind='item' AND i.id=o.owner_id
+         JOIN vendor_currencies c ON c.name='Planar Shard'
+         WHERE i.name IN ('Thunder-Forged Orb','Ratkiller (legacy) (level 4)');",
     );
     let db = Connection::open(&db_path).unwrap();
     let report = integrity_report(&db, &fixture_options()).unwrap();
@@ -3104,6 +3108,47 @@ fn blinding_fear_group_cost_copy_sql() -> String {
 }
 
 #[test]
+fn hand_in_checks_reject_each_injected_violation() {
+    let check = "hand_ins_are_offers_with_a_price";
+    for fault in [
+        violation(check,"UPDATE items SET drop_location='Book Burning, Turn in 4 Shards' WHERE name='Acrobat''s Ring'; INSERT INTO quest_drops(owner_kind,owner_id,quest_id,loot_type) SELECT 'item',i.id,q.id,'chest' FROM items i,quests q WHERE i.name='Acrobat''s Ring' AND q.name='Book Burning';","Acrobat's Ring"),
+        violation(check,"UPDATE augments SET description='Drops in: Treasure of Crystal Cove, Trader' WHERE name='Perfect Silence'; INSERT INTO event_rewards(owner_kind,owner_id,event_id) SELECT 'augment',a.id,e.id FROM augments a,events e WHERE a.name='Perfect Silence' AND e.name='Treasure of Crystal Cove';","Perfect Silence"),
+        violation(check,"UPDATE items SET drop_location='Nowhere, Turn in 60' WHERE name='Macabre Great Crossbow';","Macabre Great Crossbow"),
+        violation(check,"INSERT INTO vendor_offers(owner_kind,owner_id,vendor_id) SELECT 'item',i.id,v.id FROM items i,vendors v WHERE i.name='Bold Trinket';","Bold Trinket"),
+        violation(
+            check,
+            "INSERT INTO vendors (slug,name,location,provenance,wiki_url)
+             SELECT 'book-trader','Book Trader',location,provenance,wiki_url FROM vendors WHERE name='Morten Edgewright';
+             INSERT INTO vendor_offers(owner_kind,owner_id,vendor_id)
+             SELECT 'item',i.id,v.id FROM items i,vendors v WHERE i.name='Ethereal Great Crossbow' AND v.name='Book Trader';
+             INSERT INTO vendor_offer_costs(offer_id,currency_id,quantity,sort_order)
+             SELECT o.id,c.id,4,0 FROM vendor_offers o JOIN vendors v ON o.vendor_id=v.id CROSS JOIN vendor_currencies c
+             WHERE v.name='Book Trader' AND c.name='Planar Shard';",
+            "Ethereal Great Crossbow"
+        ),
+        violation(check,"INSERT INTO known_hand_ins(owner,name,count,issue) VALUES('item','Gone',1,84);","Gone"),
+        violation(check,"UPDATE known_hand_ins SET count=count+1 WHERE name='Blue Water Inn';","Blue Water Inn"),
+        violation(check,"UPDATE known_hand_ins SET count=count-1 WHERE name='Blue Water Inn';","Macabre Great Crossbow"),
+        violation(
+            "vendor_prices_are_confirmed",
+            "UPDATE vendor_offers SET unconfirmed_price_from='Morten Edgewright, Turn in 1 Ethereal Ingot' WHERE owner_kind='item' AND owner_id=(SELECT id FROM items WHERE name='Ethereal Great Crossbow');",
+            "Ethereal Great Crossbow"
+        ),
+        violation(
+            "vendor_prices_match_their_text",
+            "INSERT INTO vendors (slug,name,location,provenance,wiki_url)
+             SELECT 'book-trader','Book Trader',location,provenance,wiki_url FROM vendors WHERE name='Morten Edgewright';
+             UPDATE items SET drop_location='Morten Edgewright, Turn in 1 Ethereal Ingot to Book Trader' WHERE name='Ethereal Great Crossbow';
+             UPDATE vendor_offers SET drop_text_segment=NULL,source_match=NULL WHERE owner_id=(SELECT id FROM items WHERE name='Ethereal Great Crossbow');",
+            "Ethereal Great Crossbow"
+        ),
+        violation("vendor_prices_match_their_text","UPDATE items SET drop_location='The Marketplace, Turn in 11 Planar Shards' WHERE name='Alabaster of the Twelve'; UPDATE vendor_offers SET drop_text_segment=NULL,source_match=NULL WHERE owner_id=(SELECT id FROM items WHERE name='Alabaster of the Twelve');","Alabaster of the Twelve"),
+    ]{
+        assert_violation_fails_or_warns_its_check(&fault);
+    }
+}
+
+#[test]
 fn crafting_integrity_checks_reject_each_injected_violation() {
     let violations = [
         violation("crafting_mirrors_have_matching_augments", "DELETE FROM crafting_recipe_augments WHERE augment_id=(SELECT id FROM augments WHERE name='Claw: +35 Magical Resistance Rating');", "Claw: Magical Resistance Rating"),
@@ -3459,7 +3504,9 @@ fn injected_violations() -> Vec<InjectedViolation> {
         ),
         violation(
             "source_references_exist",
-            "UPDATE vendor_offer_costs SET currency_id = -1 WHERE (offer_id,sort_order) = (SELECT offer_id,sort_order FROM vendor_offer_costs WHERE currency_id IS NOT NULL ORDER BY offer_id,sort_order LIMIT 1);",
+            "UPDATE vendor_offer_costs SET currency_id = -1 WHERE currency_id IS NOT NULL AND offer_id IN (
+                SELECT o.id FROM vendor_offers o JOIN items i ON o.owner_kind='item' AND i.id=o.owner_id
+                WHERE i.slug='alabaster-of-the-twelve');",
             "Morten Edgewright: Alabaster of the Twelve",
         ),
         violation(

@@ -545,6 +545,21 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         OffenderQuery::Sql("SELECT DISTINCT i.name,i.id,c.name FROM crafting_outputs output JOIN items i ON output.owner_kind='item' AND i.id=output.owner_id JOIN crafting_systems c ON c.id=output.crafting_system_id JOIN challenge_rewards reward ON reward.owner_kind='item' AND reward.owner_id=i.id AND reward.pack_id=c.pack_id ORDER BY i.name,c.name"),
     ),
     IntegrityCheck::hard(
+        "hand_ins_are_offers_with_a_price",
+        "hand-ins are priced offers or crafting outputs unless counted in the known list",
+        OffenderQuery::Built(|db, _| hand_in_findings(db, ddo_etl::build::hand_ins::findings(db))),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
+        "vendor_prices_match_their_text",
+        "written prices agree with every complete price in the drop text",
+        OffenderQuery::Built(|db, _| hand_in_findings(db, ddo_etl::build::hand_ins::price_differences(db))),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
+        "vendor_prices_are_confirmed",
+        "check each unconfirmed vendor price and delete unconfirmed_price_from to confirm it",
+        OffenderQuery::Built(|db, _| hand_in_findings(db, ddo_etl::build::hand_ins::unconfirmed_prices(db))),
+    ).showing_every_offender(),
+    IntegrityCheck::hard(
         "crafted_outputs_keep_no_turn_in_pack_source",
         "a crafted item has no pack source whose chest text names a hand-in",
         OffenderQuery::Built(crafted_outputs_with_a_hand_in_pack_source),
@@ -1614,6 +1629,24 @@ fn sources_from_prerequisite_clauses(db: &Connection, _options: &IntegrityOption
             offenders.push(Offender { name, id: Some(id), detail: format!("{source_match:?} inside {segment:?}") });
         }
     }
+    Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
+}
+
+fn hand_in_findings(db: &Connection, entries: Result<Vec<ddo_etl::build::hand_ins::Finding>>) -> Result<Findings> {
+    let offenders = match entries {
+        Ok(entries) => entries
+            .into_iter()
+            .filter(|entry| entry.category != "KNOWN HAND-IN")
+            .map(|entry| Offender { name: entry.name, id: None, detail: entry.detail })
+            .collect(),
+        Err(error) => {
+            let broken = offenders_from_sql(db, ddo_model::sources::REFERENCE_VIOLATIONS.as_str())?;
+            if broken.is_empty() {
+                return Err(error);
+            }
+            broken
+        }
+    };
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
 }
 
@@ -3481,7 +3514,7 @@ fn empty_tables(db: &Connection, options: &IntegrityOptions) -> Result<Findings>
             notes.push("allowed empty: effect_aliases: aliases are optional; zero aliases is valid".to_string());
             continue;
         }
-        if table_name == "redirects" {
+        if matches!(table_name.as_str(), "redirects" | "known_hand_ins") {
             continue;
         }
         let row_count: i64 = db.query_row(&format!("SELECT COUNT(*) FROM \"{table_name}\""), [], |row| row.get(0))?;
