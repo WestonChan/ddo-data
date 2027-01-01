@@ -997,7 +997,8 @@ fn check_trades(initial: &str, two_offers: bool, steps: &[Step<'_>]) {
         assert_eq!(red.len(), 2 * usize::from(several || differences) + usize::from(marked), "{report}");
         for owner in owners {
             if let Several(count, offers) = expected {
-                let reason = format!("several traders are not supported (hand-ins: {count}, offers: {offers})");
+                let reason =
+                    format!("several traders are not supported (hand-ins: {count}, offers: {offers}): {current}");
                 assert!(
                     red.iter().any(|f| f.category == "UNREAD HAND-IN" && f.name == owner && f.detail.contains(&reason)),
                     "{report}"
