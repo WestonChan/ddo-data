@@ -487,9 +487,10 @@ pub(crate) fn copy_offers(
         let tx = db.unchecked_transaction()?;
         let mut owners = BTreeSet::new();
         let present = tx
-            .prepare("SELECT 'item',id FROM items UNION ALL SELECT 'augment',id FROM augments")?
+            .prepare("SELECT 'item',id FROM items UNION ALL SELECT 'augment',id FROM augments UNION ALL SELECT 'vendor',id FROM vendors")?
             .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?
             .collect::<rusqlite::Result<BTreeSet<_>>>()?;
+        let mut problems = Vec::new();
         for offer in &offers {
             let key = &offer.key;
             let owner = (key.owner_kind.clone(), key.owner_id);
@@ -502,30 +503,19 @@ pub(crate) fn copy_offers(
                     rusqlite::params![key.owner_kind, key.owner_id],
                 )?;
             }
+            if !present.contains(&("vendor".into(), key.vendor_id)) {
+                if !omit_missing {
+                    problems.push(format!("{} {:?}: missing vendor {:?}", key.owner_kind, offer.owner, offer.vendor));
+                }
+                continue;
+            }
             let mut source = key.source(offer.is_rare);
             source.unconfirmed_price_from = offer.unconfirmed_price_from.as_deref();
             let id = source.insert(&tx)?;
-            if !omit_missing {
-                insert_prices(&tx, id, &offer.stored)?;
-                continue;
-            }
-            let mut price = offer.stored.clone();
-            price.retain(|line| {
-                crate::tree::cost_reference(
-                    &tx,
-                    crate::tree::CostLineNames {
-                        ingredient: line.ingredient.as_deref(),
-                        item: line.item.as_deref(),
-                        item_list: line.item_list.as_deref(),
-                        item_rule: line.item_rule.as_deref(),
-                        variant: line.variant.as_deref(),
-                    },
-                    true,
-                )
-                .is_ok()
-            });
-            insert_prices(&tx, id, &price)?;
+            let cost = crate::vendor_prices::copy_prices(&tx, id, &offer.stored, omit_missing);
+            crate::problems::record_problem(&mut problems, cost);
         }
+        crate::problems::reject_problems("vendor offers that do not fit", &problems)?;
         tx.commit()?;
     }
     Ok(offers.into_iter().map(|offer| (offer.key.clone(), offer)).collect())
