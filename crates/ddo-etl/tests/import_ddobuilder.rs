@@ -3257,6 +3257,7 @@ fn vendor_prices_survive_both_xml_builds() {
             ("ingredient", "test-upgrade-token", 3, 2),
             ("item", "ethereal-great-crossbow", 1, 3),
             ("item_rule", "fixture-attuned-weapons", 1, 4),
+            ("vendor_currency", "ethereal-ingot", 1, 0),
         ]
     );
     for previous in [true, false] {

@@ -206,6 +206,8 @@ const RECIPE: Fields = &[
     (&["tier"], Omit(AboutAnotherThing)),
 ];
 const SOURCE: Fields = &[
+    (&["quest", "event"], Children(SOUGHT_REFERENCE)),
+    (&["location"], Omit(AboutAnotherThing)),
     (&["id", "slug", "wiki_url"], Omit(Address)),
     (&["name", "loot_label"], Text(Sought)),
     (&["loot_type"], Omit(NotOnCard)),
@@ -336,6 +338,7 @@ const ITEM: Fields = &[
             (&["id", "slug", "wiki_url"], Omit(Address)),
             (&["name", "is_rare"], Omit(Repeats)),
             (&["location"], Omit(AboutAnotherThing)),
+            (&["quest", "event"], OmitChildren(Repeats, REFERENCE)),
             (&["price"], OmitChildren(Repeats, PRICE)),
         ]),
     ),
@@ -548,6 +551,15 @@ const PACK_CARD: Fields = &[
     (&["items"], Children(LOOT_ITEM)),
     (&["augments"], Children(LOOT_AUGMENT)),
 ];
+const fn place_loot(fields: &'static [&'static str]) -> [Entry; 5] {
+    [
+        (&["id", "slug"], Omit(Address)),
+        (&["name"], Text(Members)),
+        (fields, Omit(AboutAnotherThing)),
+        (&["vendor"], OmitChildren(AboutAnotherThing, REFERENCE)),
+        (&["price"], OmitChildren(TwoStepsAway, PRICE)),
+    ]
+}
 const QUEST_CARD: Fields = &[
     (&["id", "slug"], Omit(Address)),
     (&["name"], Name),
@@ -560,8 +572,8 @@ const QUEST_CARD: Fields = &[
     (&["bestowed_by", "difficulties", "flagging", "zone"], Text(Details)),
     (&["patron"], Children(REFERENCE)),
     (&["level", "max_level", "epic_level", "legendary_level", "favor"], Figure),
-    (&["items"], Children(LOOT_ITEM)),
-    (&["augments"], Children(LOOT_AUGMENT)),
+    (&["items"], Children(&place_loot(&["chest", "is_rare", "loot_type", "minimum_level", "slot"]))),
+    (&["augments"], Children(&place_loot(&["chest", "is_rare", "loot_type", "min_level", "family"]))),
 ];
 const REWARD: Fields = &[
     (&["id", "slug"], Omit(Address)),
@@ -589,8 +601,9 @@ static SAGA: ExtendedFields = std::sync::LazyLock::new(|| [SERIES, &[(&["rewards
 const EVENT: Fields = &[
     (&["id", "slug", "wiki_url"], Omit(Address)),
     (&["name"], Name),
-    (&["item_count"], Omit(CountOnly)),
-    (&["items"], Children(REWARD)),
+    (&["item_count", "augment_count"], Omit(CountOnly)),
+    (&["items"], Children(&place_loot(&["is_rare", "minimum_level", "slot"]))),
+    (&["augments"], Children(&place_loot(&["is_rare", "min_level", "family"]))),
 ];
 const ITEM_LIST: Fields =
     &[(&["id", "slug"], Omit(Address)), (&["name"], Text(Members)), (&["items"], OmitChildren(TwoStepsAway, MEMBER))];
@@ -607,14 +620,23 @@ const VENDOR: Fields = &[
     (&["id", "slug", "wiki_url"], Omit(Address)),
     (&["name"], Name),
     (&["location"], Text(Sought)),
-    (&["pack"], Children(SOUGHT_REFERENCE)),
-    (&["item_count"], Omit(CountOnly)),
+    (&["pack", "quest", "event"], Children(SOUGHT_REFERENCE)),
+    (&["item_count", "augment_count"], Omit(CountOnly)),
     (
         &["items"],
         Children(&[
             (&["id", "slug"], Omit(Address)),
             (&["name"], Text(Members)),
             (&["minimum_level", "is_rare", "slot"], Omit(AboutAnotherThing)),
+            (&["price"], OmitChildren(TwoStepsAway, PRICE)),
+        ]),
+    ),
+    (
+        &["augments"],
+        Children(&[
+            (&["id", "slug"], Omit(Address)),
+            (&["name"], Text(Members)),
+            (&["min_level", "is_rare", "family"], Omit(AboutAnotherThing)),
             (&["price"], OmitChildren(TwoStepsAway, PRICE)),
         ]),
     ),

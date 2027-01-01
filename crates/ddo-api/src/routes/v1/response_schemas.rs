@@ -103,6 +103,14 @@ fn optional_patron() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Patron])
 }
 
+fn optional_vendor() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Vendor])
+}
+
+fn optional_event() -> RefOr<Schema> {
+    optional_reference(&[EntityKind::Event])
+}
+
 fn optional_quest() -> RefOr<Schema> {
     optional_reference(&[EntityKind::Quest])
 }
@@ -302,6 +310,11 @@ fn schema_line_damage() -> RefOr<Schema> {
     description = "A source row has no identity of its own: id and slug identify the referenced source entity. Both are null for starter gear, which has no source entity. Challenge sources reference an adventure pack. loot_label is the searchable card label for how the item or augment is obtained. It is null where the card shows no label. Filters use loot_type."
 )]
 pub(crate) struct LootSource {
+    #[schema(schema_with = optional_quest)]
+    pub(crate) quest: Option<EntityReference>,
+    #[schema(schema_with = optional_event)]
+    pub(crate) event: Option<EntityReference>,
+    pub(crate) location: Option<String>,
     #[schema(schema_with = schema_source_recipes)]
     pub(crate) recipes: Vec<CraftingRecipe>,
     #[schema(schema_with = schema_no_recipe_reason)]
@@ -381,12 +394,28 @@ pub(crate) struct AdventurePacksDetailResponseItemsEntry {
 }
 
 #[derive(utoipa::ToSchema)]
+pub(crate) struct QuestsDetailResponseItemsEntry {
+    #[schema(schema_with = optional_vendor)]
+    pub(crate) vendor: Option<EntityReference>,
+    pub(crate) price: Vec<CostLine>,
+    pub(crate) chest: Option<String>,
+    pub(crate) id: i64,
+    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Item]))))]
+    pub(crate) slug: String,
+    pub(crate) is_rare: bool,
+    pub(crate) loot_type: Option<String>,
+    pub(crate) minimum_level: i64,
+    pub(crate) name: String,
+    pub(crate) slot: String,
+}
+
+#[derive(utoipa::ToSchema)]
 pub(crate) struct AdventurePacksDetailResponse {
     #[schema(schema_with = schema_pack_update)]
     pub(crate) update: Option<String>,
     #[schema(schema_with = schema_pack_release_date)]
     pub(crate) released: Option<String>,
-    pub(crate) augments: Vec<QuestsDetailResponseAugmentsEntry>,
+    pub(crate) augments: Vec<AdventurePacksDetailResponseAugmentsEntry>,
     pub(crate) id: i64,
     #[schema(extensions(("x-entity-kinds" = json!([EntityKind::AdventurePack]))))]
     pub(crate) slug: String,
@@ -843,7 +872,7 @@ pub(crate) struct AugmentsDetailResponseQuestsEntry {
     pub(crate) is_raid: bool,
     pub(crate) is_rare: bool,
     pub(crate) level: i64,
-    pub(crate) loot_type: String,
+    pub(crate) loot_type: Option<String>,
     pub(crate) name: String,
     #[schema(schema_with = optional_pack)]
     pub(crate) pack: Option<EntityReference>,
@@ -1606,6 +1635,7 @@ pub(crate) struct EquipmentSlotsPageResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct EventsPageResponseEventsEntry {
+    pub(crate) augment_count: i64,
     pub(crate) id: i64,
     #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Event]))))]
     pub(crate) slug: String,
@@ -1624,6 +1654,9 @@ pub(crate) struct EventsPageResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct EventsDetailResponseItemsEntry {
+    #[schema(schema_with = optional_vendor)]
+    pub(crate) vendor: Option<EntityReference>,
+    pub(crate) price: Vec<CostLine>,
     pub(crate) id: i64,
     #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Item]))))]
     pub(crate) slug: String,
@@ -1635,6 +1668,8 @@ pub(crate) struct EventsDetailResponseItemsEntry {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct EventsDetailResponse {
+    pub(crate) augment_count: i64,
+    pub(crate) augments: Vec<EventsDetailResponseAugmentsEntry>,
     pub(crate) id: i64,
     #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Event]))))]
     pub(crate) slug: String,
@@ -2469,7 +2504,7 @@ pub(crate) struct ItemsDetailResponseQuestsEntry {
     pub(crate) is_raid: bool,
     pub(crate) is_rare: bool,
     pub(crate) level: i64,
-    pub(crate) loot_type: String,
+    pub(crate) loot_type: Option<String>,
     pub(crate) name: String,
     #[schema(schema_with = optional_pack)]
     pub(crate) pack: Option<EntityReference>,
@@ -2504,12 +2539,16 @@ pub(crate) struct ItemsDetailResponseStarterRewardsEntry {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct ItemsDetailResponseVendorsEntry {
+    #[schema(schema_with = optional_quest)]
+    pub(crate) quest: Option<EntityReference>,
+    #[schema(schema_with = optional_event)]
+    pub(crate) event: Option<EntityReference>,
     pub(crate) price: Vec<CostLine>,
     pub(crate) id: i64,
     #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Vendor]))))]
     pub(crate) slug: String,
     pub(crate) is_rare: bool,
-    pub(crate) location: String,
+    pub(crate) location: Option<String>,
     pub(crate) name: String,
     pub(crate) wiki_url: String,
 }
@@ -2775,7 +2814,7 @@ pub(crate) struct QuestsDetailResponse {
     pub(crate) is_challenge: bool,
     pub(crate) is_free_to_play: bool,
     pub(crate) is_raid: bool,
-    pub(crate) items: Vec<AdventurePacksDetailResponseItemsEntry>,
+    pub(crate) items: Vec<QuestsDetailResponseItemsEntry>,
     pub(crate) legendary_level: Option<i64>,
     pub(crate) level: i64,
     pub(crate) max_level: Option<i64>,
@@ -3184,11 +3223,16 @@ pub(crate) struct StancesPageResponse {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct VendorsPageResponseVendorsEntry {
+    pub(crate) augment_count: i64,
+    #[schema(schema_with = optional_quest)]
+    pub(crate) quest: Option<EntityReference>,
+    #[schema(schema_with = optional_event)]
+    pub(crate) event: Option<EntityReference>,
     pub(crate) id: i64,
     #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Vendor]))))]
     pub(crate) slug: String,
     pub(crate) item_count: i64,
-    pub(crate) location: String,
+    pub(crate) location: Option<String>,
     pub(crate) name: String,
     #[schema(schema_with = optional_pack)]
     pub(crate) pack: Option<EntityReference>,
@@ -3217,6 +3261,12 @@ pub(crate) struct VendorsDetailResponseItemsEntry {
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct VendorsDetailResponse {
+    pub(crate) augment_count: i64,
+    pub(crate) augments: Vec<VendorsDetailResponseAugmentsEntry>,
+    #[schema(schema_with = optional_quest)]
+    pub(crate) quest: Option<EntityReference>,
+    #[schema(schema_with = optional_event)]
+    pub(crate) event: Option<EntityReference>,
     pub(crate) id: i64,
     #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Vendor]))))]
     pub(crate) slug: String,
@@ -3226,7 +3276,7 @@ pub(crate) struct VendorsDetailResponse {
     pub(crate) item_lists: Vec<ItemListDefinition>,
     #[schema(schema_with = schema_cost_item_rules)]
     pub(crate) item_rules: Vec<ItemRuleDefinition>,
-    pub(crate) location: String,
+    pub(crate) location: Option<String>,
     pub(crate) name: String,
     #[schema(schema_with = optional_pack)]
     pub(crate) pack: Option<EntityReference>,
@@ -3295,6 +3345,22 @@ pub(crate) struct EnhancementTreesDetailResponseEnhancementsEntrySelectionsEntry
 
 #[derive(utoipa::ToSchema)]
 pub(crate) struct QuestsDetailResponseAugmentsEntry {
+    #[schema(schema_with = optional_vendor)]
+    pub(crate) vendor: Option<EntityReference>,
+    pub(crate) price: Vec<CostLine>,
+    pub(crate) chest: Option<String>,
+    pub(crate) family: String,
+    pub(crate) id: i64,
+    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Augment]))))]
+    pub(crate) slug: String,
+    pub(crate) is_rare: bool,
+    pub(crate) loot_type: Option<String>,
+    pub(crate) min_level: i64,
+    pub(crate) name: String,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct AdventurePacksDetailResponseAugmentsEntry {
     pub(crate) chest: Option<String>,
     pub(crate) family: String,
     pub(crate) id: i64,
@@ -3302,6 +3368,32 @@ pub(crate) struct QuestsDetailResponseAugmentsEntry {
     pub(crate) slug: String,
     pub(crate) is_rare: bool,
     pub(crate) loot_type: String,
+    pub(crate) min_level: i64,
+    pub(crate) name: String,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct VendorsDetailResponseAugmentsEntry {
+    pub(crate) price: Vec<CostLine>,
+    pub(crate) family: String,
+    pub(crate) id: i64,
+    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Augment]))))]
+    pub(crate) slug: String,
+    pub(crate) is_rare: bool,
+    pub(crate) min_level: i64,
+    pub(crate) name: String,
+}
+
+#[derive(utoipa::ToSchema)]
+pub(crate) struct EventsDetailResponseAugmentsEntry {
+    #[schema(schema_with = optional_vendor)]
+    pub(crate) vendor: Option<EntityReference>,
+    pub(crate) price: Vec<CostLine>,
+    pub(crate) family: String,
+    pub(crate) id: i64,
+    #[schema(extensions(("x-entity-kinds" = json!([EntityKind::Augment]))))]
+    pub(crate) slug: String,
+    pub(crate) is_rare: bool,
     pub(crate) min_level: i64,
     pub(crate) name: String,
 }

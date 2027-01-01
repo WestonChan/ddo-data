@@ -1229,7 +1229,7 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
         OffenderQuery::Sql(
             "SELECT q.name, q.id, COALESCE(p.name, '(no pack)') FROM quests q \
              LEFT JOIN adventure_packs p ON p.id = q.pack_id WHERE q.is_challenge = 0 \
-             AND NOT EXISTS (SELECT 1 FROM sources d WHERE d.quest_id = q.id) ORDER BY q.name",
+             AND NOT EXISTS (SELECT 1 FROM source_places d WHERE d.quest_id = q.id) ORDER BY q.name",
         ),
     )
     .ranking_top_details(10),
@@ -3441,6 +3441,7 @@ fn items_with_a_source_but_no_pack(db: &Connection, _options: &IntegrityOptions)
          FROM items i JOIN sources s ON s.item_id = i.id
          WHERE i.is_legacy = 0
            AND s.kind IN ('quest', 'quest_chain', 'saga', 'adventure_pack', 'challenge', 'crafting_system', 'vendor')
+           AND NOT EXISTS (SELECT 1 FROM vendors v WHERE v.id=s.vendor_id AND v.event_id IS NOT NULL)
            AND NOT EXISTS (SELECT 1 FROM loot_adventure_packs packs WHERE packs.item_id = i.id)
          GROUP BY i.id ORDER BY i.name",
     )?;

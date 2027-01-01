@@ -651,6 +651,7 @@ mod tests {
         use ddo_model::enums::EntityKind;
         let path = crate::test_support::fixture_db_path_with_data_edits("reference-coverage", |root| {
             crate::test_support::add_spell_clickie(root);
+            crate::test_support::add_vendor_places(root);
             let class = "characters/classes/cleric.toml";
             let cleric = std::fs::read_to_string(
                 std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data").join(class),
