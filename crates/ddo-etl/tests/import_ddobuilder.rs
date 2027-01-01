@@ -6841,6 +6841,18 @@ amount = "9"
 }
 
 #[test]
+fn an_empty_effect_type_is_named_without_a_block() {
+    let world = guard_world("", false);
+    replace_in_new_file(&world, "Items/Guards.item", "</Item>", "<Effect><Type/><Amount>12</Amount></Effect></Item>");
+    let report = guard_report(&world, 2);
+    assert!(
+        report.lines().any(|line| line.contains("UNMAPPED AMOUNT") && line.contains(r#"amount = "12""#)),
+        "{report}"
+    );
+    assert!(!report.contains("[[ddobuilder_correction.answered_amount]]"), "{report}");
+}
+
+#[test]
 fn empty_and_missing_bonus_types_count_as_copies_for_answers_only() {
     let mut world = guard_world("", false);
     replace_in_new_file(

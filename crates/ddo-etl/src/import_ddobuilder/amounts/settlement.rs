@@ -134,7 +134,9 @@ pub(super) fn compare(
                             stats.retain(|stat| stat == target);
                         }
                     }
-                    answers.suggestions.entry(visit.index).or_default().insert((i, entry));
+                    if correction.validate_answer(&entry).is_ok() {
+                        answers.suggestions.entry(visit.index).or_default().insert((i, entry));
+                    }
                 }
             }
         }

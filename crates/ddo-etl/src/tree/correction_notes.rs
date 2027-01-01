@@ -1,6 +1,6 @@
 use super::DdobuilderCorrection;
 use crate::build::data_correction_value;
-use crate::corrections::{can_answer_amount, Correction, CorrectionValue, FieldShape};
+use crate::corrections::{Correction, CorrectionValue, FieldShape};
 use anyhow::{bail, ensure, Context, Result};
 use ddo_model::enums::{CorrectionKind, EffectOwner};
 use rusqlite::{params, Transaction};
@@ -68,18 +68,8 @@ pub fn correction_for_note(note: &DdobuilderCorrection, current_name: &str) -> R
         file_name: String::new(),
     };
     crate::corrections::set_correction_qualifiers(&mut correction, &note.qualifier)?;
-    ensure!(
-        note.answered_amounts.is_empty() || can_answer_amount(kind, &note.field),
-        "{} cannot answer amounts",
-        correction.label()
-    );
-    for entry in &note.answered_amounts {
-        entry.validate_answer()?;
-        ensure!(!entry.effect.trim().is_empty() && !entry.amount.trim().is_empty(), "incomplete answered amount");
-        ensure!(entry.count != Some(0), "zero count for answered amount");
-        if kind == CorrectionKind::Effect {
-            ensure!(!entry.owner.trim().is_empty(), "an effect's answered amount requires an owner");
-        }
+    for entry in &correction.answered_amounts {
+        correction.validate_answer(entry)?;
     }
     Ok(correction)
 }

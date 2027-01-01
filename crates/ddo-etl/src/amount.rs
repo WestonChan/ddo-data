@@ -95,7 +95,7 @@ impl AmountIdentity {
         Ok(fields)
     }
 
-    pub(crate) fn validate_answer(&self) -> anyhow::Result<()> {
+    pub(crate) fn validate_fields(&self) -> anyhow::Result<()> {
         use anyhow::ensure;
         static SCHEMA: std::sync::LazyLock<schemars::Schema> =
             std::sync::LazyLock::new(|| schemars::schema_for!(AmountIdentity));

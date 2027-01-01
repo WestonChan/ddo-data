@@ -637,6 +637,17 @@ impl Correction {
         Ok(())
     }
 
+    pub(crate) fn validate_answer(&self, entry: &crate::AmountIdentity) -> Result<()> {
+        ensure!(can_answer_amount(self.kind, &self.field), "{} cannot answer amounts", self.label());
+        entry.validate_fields()?;
+        ensure!(!entry.effect.trim().is_empty() && !entry.amount.trim().is_empty(), "incomplete answered amount");
+        ensure!(entry.count != Some(0), "zero count for answered amount");
+        if self.kind == CorrectionKind::Effect {
+            ensure!(!entry.owner.trim().is_empty(), "an effect's answered amount requires an owner");
+        }
+        Ok(())
+    }
+
     pub(crate) fn validate_values(&self, field: &CorrectableField) -> Result<()> {
         match field.shape {
             FieldShape::EffectReplacement => {
