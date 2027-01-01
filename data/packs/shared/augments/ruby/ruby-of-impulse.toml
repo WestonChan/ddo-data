@@ -77,6 +77,10 @@ url = "https://ddowiki.com/page/Item:Ruby_of_Impulse_139"
 read = "2026-12-02"
 qualifier = "Force Spell Power / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellPower"
+amount = "138"
+
 [[slot]]
 slot = "red"
 

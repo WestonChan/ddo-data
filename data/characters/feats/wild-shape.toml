@@ -179,6 +179,14 @@ url = "https://ddowiki.com/page/Wild_Shape"
 read = "2026-10-23"
 qualifier = "Melee and Ranged Attack Speed / Combat Style"
 
+[[row.ddobuilder_correction.answered_amount]]
+effect = "Weapon_Alacrity"
+amount = "20"
+stats = [
+    "Melee Attack Speed",
+    "Ranged Attack Speed",
+]
+
 [[row.verification_request]]
 kind = "feat_bonus"
 field = "value"
@@ -441,6 +449,11 @@ url = "https://ddowiki.com/page/Wild_Shape"
 read = "2026-10-23"
 qualifier = "Intelligence / Penalty"
 
+[[row.ddobuilder_correction.answered_amount]]
+effect = "AbilityBonus"
+amount = "-2"
+stats = ["Intelligence"]
+
 [[row.ddobuilder_correction]]
 kind = "feat_bonus"
 field = "remove"
@@ -449,6 +462,11 @@ reason = "R5-4 and the maintainer: Elemental forms have no Intelligence or Chari
 url = "https://ddowiki.com/page/Wild_Shape"
 read = "2026-10-23"
 qualifier = "Charisma / Penalty"
+
+[[row.ddobuilder_correction.answered_amount]]
+effect = "AbilityBonus"
+amount = "-2"
+stats = ["Charisma"]
 
 [[row.modifier]]
 amount_type = "Simple"
@@ -755,6 +773,11 @@ in_game = true
 read = "2026-10-23"
 qualifier = "Intelligence / Penalty"
 
+[[row.ddobuilder_correction.answered_amount]]
+effect = "AbilityBonus"
+amount = "-2"
+stats = ["Intelligence"]
+
 [[row.ddobuilder_correction]]
 kind = "feat_bonus"
 field = "value"
@@ -763,6 +786,11 @@ reason = "The maintainer observed -4 Charisma and no Intelligence penalty in gam
 in_game = true
 read = "2026-10-23"
 qualifier = "Charisma / Penalty"
+
+[[row.ddobuilder_correction.answered_amount]]
+effect = "AbilityBonus"
+amount = "-2"
+stats = ["Charisma"]
 
 [[row.game_bug_correction]]
 kind = "feat_bonus"
@@ -1080,6 +1108,11 @@ url = "https://ddowiki.com/page/Wild_Shape"
 read = "2026-10-23"
 qualifier = "Intelligence / Penalty"
 
+[[row.ddobuilder_correction.answered_amount]]
+effect = "AbilityBonus"
+amount = "-2"
+stats = ["Intelligence"]
+
 [[row.ddobuilder_correction]]
 kind = "feat_bonus"
 field = "remove"
@@ -1088,6 +1121,11 @@ reason = "R5-4 and the maintainer: Elemental forms have no Intelligence or Chari
 url = "https://ddowiki.com/page/Wild_Shape"
 read = "2026-10-23"
 qualifier = "Charisma / Penalty"
+
+[[row.ddobuilder_correction.answered_amount]]
+effect = "AbilityBonus"
+amount = "-2"
+stats = ["Charisma"]
 
 [[row.modifier]]
 amount_type = "Simple"

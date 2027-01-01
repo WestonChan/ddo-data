@@ -67,5 +67,9 @@ url = "https://ddowiki.com/page/Essence_Crafting_enchantments"
 read = "2026-12-25"
 qualifier = "Armor Class / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "ACBonus"
+amount = "15"
+
 [[slot]]
 slot = "crafting: cannith shield enhancement"

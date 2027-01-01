@@ -52,6 +52,10 @@ url = "https://ddowiki.com/page/Item:Essence_of_Dark_Diversion"
 read = "2026-10-23"
 qualifier = "Melee Threat Generation / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "ThreatBonusMelee"
+amount = "-20"
+
 [[ddobuilder_correction]]
 kind = "augment_bonus"
 field = "bonus_type"
@@ -61,6 +65,10 @@ url = "https://ddowiki.com/page/Item:Essence_of_Dark_Diversion"
 read = "2026-10-23"
 qualifier = "Spell Threat Generation / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "ThreatBonusSpell"
+amount = "-20"
+
 [[ddobuilder_correction]]
 kind = "augment_bonus"
 field = "bonus_type"
@@ -69,6 +77,10 @@ reason = "R6-8 row 77: the typed Occultation tooltip gives Enhancement on all th
 url = "https://ddowiki.com/page/Item:Essence_of_Dark_Diversion"
 read = "2026-10-23"
 qualifier = "Ranged Threat Generation / Equipment"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "ThreatBonusRanged"
+amount = "-20"
 
 [[slot]]
 slot = "yellow"

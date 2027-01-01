@@ -67,6 +67,11 @@ reason = "The current version's screenshot shows a +7 Enhancement Bonus; the ups
 url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_24%29.png"
 read = "2026-12-23"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "6"
+buff = "WeaponEnchantment"
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "value"
@@ -75,6 +80,11 @@ reason = "The current version's screenshot shows Concentration +18."
 url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = "Concentration / Competence"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "17"
+buff = "SkillBonus"
 
 [[ddobuilder_correction]]
 kind = "item_effect"
@@ -85,6 +95,11 @@ url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = 'effect "Spellcasting Implement"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "18"
+buff = "SpellcastingImplement"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "value"
@@ -94,6 +109,28 @@ url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = 'effect "Potency"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "72"
+buff = "Potency"
+stats = [
+    "Acid Spell Power",
+    "Chaos Spell Power",
+    "Cold Spell Power",
+    "Electric Spell Power",
+    "Evil Spell Power",
+    "Fire Spell Power",
+    "Force Spell Power",
+    "Good Spell Power",
+    "Law Spell Power",
+    "Light Spell Power",
+    "Negative Spell Power",
+    "Poison Spell Power",
+    "Positive Spell Power",
+    "Repair Spell Power",
+    "Sonic Spell Power",
+]
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "remove"
@@ -102,6 +139,11 @@ reason = "The current version's screenshot shows no Efficient Metamagic line."
 url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = 'effect "Efficient Metamagic - Maximize II"'
+
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "EfficientMaximizeII" 1'
+effect = "MetamagicCostMaximize"
+amount = "-2"
 
 [[ddobuilder_correction]]
 kind = "item_effect"
@@ -120,6 +162,11 @@ reason = "The current version's screenshot shows Spell Lore +10%, an Equipment b
 url = "https://images.ddowiki.com/Epic_Ornamented_Dagger_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = 'effect "Spell Lore"'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "7"
+buff = "SpellLoreNumeral"
 
 [[ddobuilder_correction]]
 kind = "item_socket"

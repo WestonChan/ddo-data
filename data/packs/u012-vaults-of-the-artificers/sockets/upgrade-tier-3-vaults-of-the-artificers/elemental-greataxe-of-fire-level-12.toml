@@ -33,6 +33,10 @@ url = "https://ddowiki.com/page/Item:Elemental_Greataxe_of_Fire_(level_12)"
 read = "2026-12-25"
 qualifier = 'option "Adds a Purple augment slot and Cold Resistance 29", Cold Resistance / Enhancement'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "EnergyResistance"
+amount = "22"
+
 [[ddobuilder_correction]]
 kind = "socket_option"
 field = "description"

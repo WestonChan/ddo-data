@@ -69,6 +69,10 @@ url = "https://ddowiki.com/page/Talk:Essence_Crafting"
 read = "2026-10-28"
 qualifier = 'family "CannithAndRandomItem", Diplomacy / Insight'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SkillBonus"
+amount = "22"
+
 [[slot]]
 slot = "crafting: cannith ring extra"
 

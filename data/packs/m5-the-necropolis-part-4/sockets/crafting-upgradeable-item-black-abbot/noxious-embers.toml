@@ -32,6 +32,10 @@ url = "https://ddowiki.com/page/Item:Noxious_Embers"
 read = "2026-12-25"
 qualifier = 'option "Lesser maximize get 5 charges and Spell Lore VI", Universal Spell Lore / Equipment'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellLore"
+amount = "6"
+
 [[citation]]
 url = "https://ddowiki.com/page/Item:Noxious_Embers"
 read = "2026-12-25"

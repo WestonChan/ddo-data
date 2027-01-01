@@ -85,6 +85,11 @@ url = "https://ddowiki.com/page/Item:Epic_Docent_of_Shadow_%28level_24%29"
 read = "2026-09-29"
 qualifier = "Necromancy Focus / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "1"
+buff = "SchoolFocusNumber"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 original_name = "Docent of Shadow (level 24)"

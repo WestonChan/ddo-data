@@ -39,6 +39,11 @@ url = "https://ddowiki.com/page/Item:Boots_of_the_Rose"
 read = "2026-10-23"
 qualifier = 'effect "Deception"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value2"
+amount = "5"
+buff = "Deception"
+
 [[socket]]
 slot = "blue"
 

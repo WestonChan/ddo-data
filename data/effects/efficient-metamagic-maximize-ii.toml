@@ -33,3 +33,8 @@ reason = "The wiki says the Maximize II cost reduction is 4 SP."
 url = "https://ddowiki.com/page/Item:Legendary_Staff_of_Arcane_Power"
 read = "2026-10-05"
 qualifier = 'stat "Maximize Cost Reduction"'
+
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "EfficientMaximizeII" 1'
+effect = "MetamagicCostMaximize"
+amount = "-2"

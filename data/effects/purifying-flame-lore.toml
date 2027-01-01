@@ -28,6 +28,48 @@ rounding = "down"
 scale = 1.0
 target = "Chaos Spell Lore"
 
+[[ddobuilder_correction.answered_amount]]
+owner = "item epic-luminous-truth"
+effect = "Value1"
+amount = "16"
+buff = "Purifying Flame Lore"
+stats = ["Chaos Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item legendary-luminous-truth"
+effect = "Value1"
+amount = "21"
+buff = "Purifying Flame Lore"
+stats = ["Chaos Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item luminous-truth"
+effect = "Value1"
+amount = "14"
+buff = "Purifying Flame Lore"
+stats = ["Chaos Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item page-regalia-divinitys-hand"
+effect = "Value1"
+amount = "23"
+buff = "Purifying Flame Lore"
+stats = ["Chaos Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item staff-of-irian"
+effect = "Value1"
+amount = "21"
+buff = "Purifying Flame Lore"
+stats = ["Chaos Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item staff-of-the-summer-solstice"
+effect = "Value1"
+amount = "22"
+buff = "Purifying Flame Lore"
+stats = ["Chaos Spell Lore"]
+
 [[ddobuilder_correction]]
 kind = "effect"
 field = "remove"
@@ -41,6 +83,48 @@ amount_from = 1
 rounding = "down"
 scale = 1.0
 target = "Evil Spell Lore"
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item epic-luminous-truth"
+effect = "Value1"
+amount = "16"
+buff = "Purifying Flame Lore"
+stats = ["Evil Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item legendary-luminous-truth"
+effect = "Value1"
+amount = "21"
+buff = "Purifying Flame Lore"
+stats = ["Evil Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item luminous-truth"
+effect = "Value1"
+amount = "14"
+buff = "Purifying Flame Lore"
+stats = ["Evil Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item page-regalia-divinitys-hand"
+effect = "Value1"
+amount = "23"
+buff = "Purifying Flame Lore"
+stats = ["Evil Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item staff-of-irian"
+effect = "Value1"
+amount = "21"
+buff = "Purifying Flame Lore"
+stats = ["Evil Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item staff-of-the-summer-solstice"
+effect = "Value1"
+amount = "22"
+buff = "Purifying Flame Lore"
+stats = ["Evil Spell Lore"]
 
 [[ddobuilder_correction]]
 kind = "effect"
@@ -56,6 +140,48 @@ rounding = "down"
 scale = 1.0
 target = "Good Spell Lore"
 
+[[ddobuilder_correction.answered_amount]]
+owner = "item epic-luminous-truth"
+effect = "Value1"
+amount = "16"
+buff = "Purifying Flame Lore"
+stats = ["Good Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item legendary-luminous-truth"
+effect = "Value1"
+amount = "21"
+buff = "Purifying Flame Lore"
+stats = ["Good Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item luminous-truth"
+effect = "Value1"
+amount = "14"
+buff = "Purifying Flame Lore"
+stats = ["Good Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item page-regalia-divinitys-hand"
+effect = "Value1"
+amount = "23"
+buff = "Purifying Flame Lore"
+stats = ["Good Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item staff-of-irian"
+effect = "Value1"
+amount = "21"
+buff = "Purifying Flame Lore"
+stats = ["Good Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item staff-of-the-summer-solstice"
+effect = "Value1"
+amount = "22"
+buff = "Purifying Flame Lore"
+stats = ["Good Spell Lore"]
+
 [[ddobuilder_correction]]
 kind = "effect"
 field = "remove"
@@ -69,6 +195,48 @@ amount_from = 1
 rounding = "down"
 scale = 1.0
 target = "Law Spell Lore"
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item epic-luminous-truth"
+effect = "Value1"
+amount = "16"
+buff = "Purifying Flame Lore"
+stats = ["Law Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item legendary-luminous-truth"
+effect = "Value1"
+amount = "21"
+buff = "Purifying Flame Lore"
+stats = ["Law Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item luminous-truth"
+effect = "Value1"
+amount = "14"
+buff = "Purifying Flame Lore"
+stats = ["Law Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item page-regalia-divinitys-hand"
+effect = "Value1"
+amount = "23"
+buff = "Purifying Flame Lore"
+stats = ["Law Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item staff-of-irian"
+effect = "Value1"
+amount = "21"
+buff = "Purifying Flame Lore"
+stats = ["Law Spell Lore"]
+
+[[ddobuilder_correction.answered_amount]]
+owner = "item staff-of-the-summer-solstice"
+effect = "Value1"
+amount = "22"
+buff = "Purifying Flame Lore"
+stats = ["Law Spell Lore"]
 
 [[ddobuilder_correction]]
 kind = "effect"

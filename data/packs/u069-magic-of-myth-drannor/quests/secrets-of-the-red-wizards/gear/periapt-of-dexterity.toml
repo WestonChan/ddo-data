@@ -38,6 +38,18 @@ url = "https://ddowiki.com/page/Item:Periapt_of_Dexterity"
 read = "2026-10-23"
 qualifier = "Dexterity Skills / Exceptional"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "2"
+buff = "Dexterity Skills - Exceptional Bonus"
+stats = [
+    "Balance",
+    "Hide",
+    "Move Silently",
+    "Open Lock",
+    "Tumble",
+]
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "add"

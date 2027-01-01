@@ -14,6 +14,10 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 3, Universal Spell Power / Artifact"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellPower"
+amount = "5"
+
 [[tier]]
 equipped_count = 3
 

@@ -25,6 +25,10 @@ url = "https://ddowiki.com/page/Sentient_Weapon/Filigrees"
 read = "2026-10-02"
 qualifier = "equipped_count 3, Movement Speed / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "MovementSpeed"
+amount = "32"
+
 [[tier]]
 equipped_count = 2
 

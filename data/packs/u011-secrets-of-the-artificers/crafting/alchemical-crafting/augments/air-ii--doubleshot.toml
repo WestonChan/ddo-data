@@ -35,5 +35,9 @@ url = "https://ddowiki.com/page/Alchemical_Crafting"
 read = "2026-12-24"
 qualifier = "Doubleshot / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Doubleshot"
+amount = "13"
+
 [[slot]]
 slot = "crafting: legendary alchemical tier 2"

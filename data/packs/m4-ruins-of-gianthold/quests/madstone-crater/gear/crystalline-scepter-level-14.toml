@@ -50,6 +50,11 @@ url = "https://ddowiki.com/page/Item:Crystalline_Scepter_(level_14)"
 read = "2026-12-23"
 qualifier = 'effect "Fire Lore"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "13"
+buff = "FireLore"
+
 [[source]]
 chest = "end chest"
 kind = "quest"

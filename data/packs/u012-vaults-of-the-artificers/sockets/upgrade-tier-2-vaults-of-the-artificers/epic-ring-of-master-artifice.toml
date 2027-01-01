@@ -62,6 +62,10 @@ url = "https://ddowiki.com/page/Item:Epic_Ring_of_Master_Artifice"
 read = "2026-12-25"
 qualifier = 'option "Wizardry 206, Reconstruction 116, Repair Lore 17% and a Colorless augment slot", Spell Points / Equipment'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellPoints"
+amount = "206"
+
 [[citation]]
 url = "https://ddowiki.com/page/Item:Epic_Ring_of_Master_Artifice"
 read = "2026-12-25"

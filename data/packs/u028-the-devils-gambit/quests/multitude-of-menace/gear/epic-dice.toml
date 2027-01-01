@@ -42,6 +42,11 @@ url = "https://ddowiki.com/page/Item:Epic_Dice"
 read = "2026-12-25"
 qualifier = 'effect "Sneak Attack Bonus"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value2"
+amount = "6"
+buff = "Sneak Attack"
+
 [[socket]]
 slot = "purple"
 

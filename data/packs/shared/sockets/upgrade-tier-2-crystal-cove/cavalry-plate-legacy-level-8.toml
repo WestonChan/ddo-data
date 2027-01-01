@@ -27,3 +27,7 @@ reason = "The game prints +3 Enhancement Bonus, with one sentence for armor and 
 url = "https://ddowiki.com/page/Item:Cavalry_Plate_(legacy)_(level_8)"
 read = "2026-12-25"
 qualifier = 'option "+3 Enhancement Bonus", Armor Class / Enhancement'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "ACBonus"
+amount = "3"

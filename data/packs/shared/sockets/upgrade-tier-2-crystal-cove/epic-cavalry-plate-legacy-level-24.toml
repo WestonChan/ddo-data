@@ -52,6 +52,10 @@ url = "https://ddowiki.com/page/Item:Epic_Cavalry_Plate_(legacy)_(level_24)"
 read = "2026-12-25"
 qualifier = 'option "+7 Enhancement bonus, Superior False Life and DR 14/Chaotic", Armor Class / Enhancement'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "ACBonus"
+amount = "7"
+
 [[citation]]
 url = "https://ddowiki.com/page/Item:Epic_Cavalry_Plate_(legacy)_(level_24)"
 read = "2026-12-25"

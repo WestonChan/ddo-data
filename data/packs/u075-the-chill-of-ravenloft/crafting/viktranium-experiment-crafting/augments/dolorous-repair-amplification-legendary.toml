@@ -33,5 +33,9 @@ url = "https://ddowiki.com/page/Item:Dolorous_Repair_Amplification_(legendary)"
 read = "2026-10-31"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "RepairAmplification"
+amount = "61"
+
 [[slot]]
 slot = "lamordia: dolorous (accessory)"

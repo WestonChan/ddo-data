@@ -57,6 +57,10 @@ url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Stalker"
 read = "2026-12-25"
 qualifier = 'option "Seeker 11, Deception 8 and a Green augment slot", Sneak Attack Hit / Enhancement'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SneakAttackAttack"
+amount = "12"
+
 [[ddobuilder_correction]]
 kind = "socket_option_bonus"
 field = "value"
@@ -65,6 +69,10 @@ reason = "The upgraded screenshot https://images.ddowiki.com/Epic_Ring_of_the_St
 url = "https://ddowiki.com/page/Item:Epic_Ring_of_the_Stalker"
 read = "2026-12-25"
 qualifier = 'option "Seeker 11, Deception 8 and a Green augment slot", Sneak Attack Damage / Enhancement'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "SneakAttackDamage"
+amount = "12"
 
 [[ddobuilder_correction]]
 kind = "socket_option"

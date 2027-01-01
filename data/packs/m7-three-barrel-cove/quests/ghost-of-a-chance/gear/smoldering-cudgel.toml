@@ -41,6 +41,19 @@ url = "https://ddowiki.com/page/Item:Smoldering_Cudgel"
 read = "2026-10-23"
 qualifier = 'effect "Command"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "2"
+buff = "Command"
+stats = [
+    "Bluff",
+    "Diplomacy",
+    "Haggle",
+    "Intimidate",
+    "Perform",
+    "Use Magic Device",
+]
+
 [[source]]
 chest = "found in fire pit"
 kind = "quest"

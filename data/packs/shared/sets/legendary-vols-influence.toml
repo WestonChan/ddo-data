@@ -14,6 +14,10 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 3, Universal Spell Critical Damage / Artifact"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellCriticalDamage"
+amount = "15"
+
 [[tier]]
 equipped_count = 3
 

@@ -41,6 +41,10 @@ url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_24)"
 read = "2026-12-25"
 qualifier = 'option "+7 Enhancement Bonus and Incite 30", Melee Threat Generation / Enhancement'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "ThreatBonusMelee"
+amount = "20"
+
 [[citation]]
 url = "https://ddowiki.com/page/Item:Epic_Brigand's_Cutlass_(legacy)_(level_24)"
 read = "2026-12-25"

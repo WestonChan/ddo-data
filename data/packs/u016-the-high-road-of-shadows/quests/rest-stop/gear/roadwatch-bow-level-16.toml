@@ -46,6 +46,11 @@ reason = "The May 2024 screenshot (Update 67) shows +4 Enhancement Bonus and “
 url = "https://images.ddowiki.com/Roadwatch_Bow_%28Level_16%29.png"
 read = "2026-12-30"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "5"
+buff = "WeaponEnchantment"
+
 [[source]]
 chest = "umbral gargoyle lord chest"
 kind = "quest"

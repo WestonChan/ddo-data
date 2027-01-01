@@ -38,6 +38,11 @@ url = "https://ddowiki.com/page/Item:Construct_Champion%27s_Bands"
 read = "2026-10-31"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "29"
+buff = "RepairAmplification"
+
 [[socket]]
 slot = "green"
 

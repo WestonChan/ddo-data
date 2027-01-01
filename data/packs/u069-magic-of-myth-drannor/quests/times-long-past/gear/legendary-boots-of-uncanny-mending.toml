@@ -38,6 +38,11 @@ url = "https://ddowiki.com/page/Item:Legendary_Boots_of_Uncanny_Mending"
 read = "2026-10-28"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "59"
+buff = "RepairAmplification"
+
 [[socket]]
 slot = "green"
 

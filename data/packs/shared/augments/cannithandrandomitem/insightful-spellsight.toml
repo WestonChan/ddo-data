@@ -70,6 +70,10 @@ url = "https://ddowiki.com/page/Talk:Essence_Crafting"
 read = "2026-10-28"
 qualifier = 'family "CannithAndRandomItem", Spellcraft / Insight'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SkillBonus"
+amount = "22"
+
 [[ddobuilder_correction]]
 kind = "augment_bonus"
 field = "alias"

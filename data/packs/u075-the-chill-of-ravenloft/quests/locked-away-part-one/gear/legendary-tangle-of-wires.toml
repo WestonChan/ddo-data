@@ -28,6 +28,11 @@ url = "https://ddowiki.com/page/Item:Legendary_Tangle_of_Wires"
 read = "2026-10-28"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "61"
+buff = "RepairAmplification"
+
 [[socket]]
 slot = "lamordia: melancholic (accessory)"
 

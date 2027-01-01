@@ -31,6 +31,10 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 2, Fortification Bypass / Artifact"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "FortificationBypass"
+amount = "10"
+
 [[tier]]
 equipped_count = 2
 

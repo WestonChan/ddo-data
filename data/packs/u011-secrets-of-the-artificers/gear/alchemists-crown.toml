@@ -40,6 +40,11 @@ url = "https://ddowiki.com/page/Item:Alchemist's_Crown"
 read = "2026-10-23"
 qualifier = 'effect "Devotion"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "72"
+buff = "Devotion"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "bonus_type"
@@ -48,6 +53,18 @@ reason = "R6-5 row 43: the nearly-finished item screenshot gives both separate s
 url = "https://ddowiki.com/page/Item:Alchemist's_Crown"
 read = "2026-10-23"
 qualifier = 'effect "Radiance"'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "72"
+buff = "Radiance"
+stats = [
+    "Chaos Spell Power",
+    "Evil Spell Power",
+    "Good Spell Power",
+    "Law Spell Power",
+    "Light Spell Power",
+]
 
 [[socket]]
 slot = "crafting: nearly finished"

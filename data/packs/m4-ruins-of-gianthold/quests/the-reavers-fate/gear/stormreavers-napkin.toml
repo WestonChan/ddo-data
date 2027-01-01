@@ -30,6 +30,11 @@ url = "https://ddowiki.com/page/Item:Stormreaver%27s_Napkin"
 read = "2026-12-22"
 qualifier = 'effect "Spell Focus I"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "25"
+buff = "SpellFocus"
+
 [[ddobuilder_correction]]
 kind = "item_socket"
 field = "add"

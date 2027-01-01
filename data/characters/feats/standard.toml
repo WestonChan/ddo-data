@@ -11431,6 +11431,46 @@ url = "https://ddowiki.com/page/Shield_Deflection"
 read = "2026-10-23"
 qualifier = "Fire, Cold, Electric and Acid Absorption / Enhancement"
 
+[[row.ddobuilder_correction.answered_amount]]
+effect = "EnergyAbsorbance"
+amount = "20"
+stats = [
+    "Acid Absorption",
+    "Cold Absorption",
+    "Electric Absorption",
+    "Fire Absorption",
+]
+
+[[row.ddobuilder_correction.answered_amount]]
+effect = "EnergyAbsorbance"
+amount = "25"
+stats = [
+    "Acid Absorption",
+    "Cold Absorption",
+    "Electric Absorption",
+    "Fire Absorption",
+]
+
+[[row.ddobuilder_correction.answered_amount]]
+effect = "EnergyAbsorbance"
+amount = "30"
+stats = [
+    "Acid Absorption",
+    "Cold Absorption",
+    "Electric Absorption",
+    "Fire Absorption",
+]
+
+[[row.ddobuilder_correction.answered_amount]]
+effect = "EnergyAbsorbance"
+amount = "40"
+stats = [
+    "Acid Absorption",
+    "Cold Absorption",
+    "Electric Absorption",
+    "Fire Absorption",
+]
+
 [[row.modifier]]
 amount_type = "Simple"
 amounts = [20]

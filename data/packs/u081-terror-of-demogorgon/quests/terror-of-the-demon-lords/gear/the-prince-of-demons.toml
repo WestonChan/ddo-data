@@ -44,6 +44,11 @@ url = "https://ddowiki.com/page/Item:The_Prince_of_Demons"
 read = "2026-12-25"
 qualifier = 'effect "Legendary Conditioning"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "5"
+buff = "Legendary Conditioning"
+
 [[ddobuilder_correction]]
 kind = "item_socket"
 field = "remove"

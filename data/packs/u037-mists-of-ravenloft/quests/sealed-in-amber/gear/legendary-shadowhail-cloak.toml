@@ -37,6 +37,11 @@ url = "https://ddowiki.com/page/Item:Legendary_Shadowhail_Cloak"
 read = "2026-10-23"
 qualifier = 'effect "Deception"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value2"
+amount = "15"
+buff = "Deception"
+
 [[socket]]
 slot = "green"
 

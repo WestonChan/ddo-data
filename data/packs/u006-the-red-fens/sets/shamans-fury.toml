@@ -16,6 +16,16 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 2, Elemental Resonance / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellPower"
+amount = "55"
+stats = [
+    "Acid Spell Power",
+    "Cold Spell Power",
+    "Electric Spell Power",
+    "Fire Spell Power",
+]
+
 [[ddobuilder_correction]]
 kind = "set_tier_bonus"
 field = "value"

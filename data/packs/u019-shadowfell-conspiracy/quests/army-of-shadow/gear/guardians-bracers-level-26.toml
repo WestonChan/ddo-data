@@ -27,6 +27,17 @@ url = "https://ddowiki.com/page/Item:Guardian%27s_Bracers_(Level_26)"
 read = "2026-10-26"
 qualifier = "Riposte IX"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "5"
+buff = "Riposte"
+stats = ["Saving Throws"]
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value2"
+amount = "4"
+buff = "Riposte"
+
 [[source]]
 kind = "quest"
 loot_type = "reward"

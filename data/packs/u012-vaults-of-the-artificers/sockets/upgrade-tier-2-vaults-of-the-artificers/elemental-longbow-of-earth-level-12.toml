@@ -41,6 +41,10 @@ url = "https://ddowiki.com/page/Item:Elemental_Longbow_of_Earth_(level_12)"
 read = "2026-12-26"
 qualifier = 'option "+4 Enhancement Bonus and Acid Resistance 26", Acid Resistance / Enhancement'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "EnergyResistance"
+amount = "24"
+
 [[ddobuilder_correction]]
 kind = "socket_option"
 field = "description"

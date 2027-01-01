@@ -81,6 +81,11 @@ url = "https://ddowiki.com/page/Item:Legendary_Glaciated_Nullified_Quarterstaff"
 read = "2026-10-23"
 qualifier = "Necromancy Focus / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "5"
+buff = "SchoolFocusNumber"
+
 [[socket]]
 slot = "red"
 

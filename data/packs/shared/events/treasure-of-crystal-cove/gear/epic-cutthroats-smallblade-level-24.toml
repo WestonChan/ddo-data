@@ -50,6 +50,11 @@ reason = "The current version's screenshot shows a +7 Enhancement Bonus; the ups
 url = "https://images.ddowiki.com/Epic_Cutthroat%27s_Smallblade_%28level_24%29.png"
 read = "2026-12-23"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "6"
+buff = "WeaponEnchantment"
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "value"
@@ -58,6 +63,11 @@ reason = "The current version's screenshot shows Doublestrike +12%."
 url = "https://images.ddowiki.com/Epic_Cutthroat%27s_Smallblade_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = "Doublestrike / Enhancement"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "6"
+buff = "Doublestrike"
 
 [[ddobuilder_correction]]
 kind = "item_bonus"
@@ -68,6 +78,14 @@ url = "https://images.ddowiki.com/Epic_Cutthroat%27s_Smallblade_%28level_24%29.p
 read = "2026-12-23"
 qualifier = "Hide / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "17"
+buff = "SkillBonus"
+item = "Hide"
+bonus_type = "Competence"
+description = "Hide"
+
 [[ddobuilder_correction]]
 kind = "item_bonus"
 field = "value"
@@ -76,6 +94,14 @@ reason = "The current version's screenshot shows Move Silently +18."
 url = "https://images.ddowiki.com/Epic_Cutthroat%27s_Smallblade_%28level_24%29.png"
 read = "2026-12-23"
 qualifier = "Move Silently / Competence"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "17"
+buff = "SkillBonus"
+item = "Move Silently"
+bonus_type = "Competence"
+description = "Move Silently"
 
 [[ddobuilder_correction]]
 kind = "item_effect"

@@ -30,6 +30,10 @@ url = "https://ddowiki.com/page/Item:Elocator's_Habiliment"
 read = "2026-12-25"
 qualifier = 'option "Adds Greater Nimbleness", Armor Check Penalty / Stacking'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "ArmorCheckPenalty"
+amount = "-4"
+
 [[citation]]
 url = "https://ddowiki.com/page/Item:Elocator's_Habiliment"
 read = "2026-12-25"

@@ -441,6 +441,10 @@ url = "https://ddowiki.com/page/Item:Fell_Shiv_(level_25)"
 read = "2026-10-26"
 qualifier = 'option "Riposte VI", Saving Throws / Insight'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SaveBonus"
+amount = "2"
+
 [[ddobuilder_correction]]
 kind = "socket_option"
 field = "description"

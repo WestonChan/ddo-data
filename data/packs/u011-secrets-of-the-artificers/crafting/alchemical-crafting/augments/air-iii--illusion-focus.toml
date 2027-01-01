@@ -36,5 +36,9 @@ url = "https://ddowiki.com/page/Alchemical_Crafting"
 read = "2026-12-24"
 qualifier = "Illusion Focus / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "SpellDC"
+amount = "5"
+
 [[slot]]
 slot = "crafting: legendary alchemical t3"

@@ -51,6 +51,10 @@ url = "https://ddowiki.com/page/Alchemical_Crafting"
 read = "2026-12-24"
 qualifier = "Physical Resistance Rating / Enhancement"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "PRR"
+amount = "33"
+
 [[ddobuilder_correction]]
 kind = "augment_bonus"
 field = "value"
@@ -59,6 +63,10 @@ reason = "The wiki's Legendary Tier 1 table types Fortification +148% (typed, no
 url = "https://ddowiki.com/page/Alchemical_Crafting"
 read = "2026-12-24"
 qualifier = "Fortification / Enhancement"
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Fortification"
+amount = "152"
 
 [[slot]]
 slot = "crafting: legendary alchemical tier 1"

@@ -62,6 +62,11 @@ url = "https://ddowiki.com/page/Item:Epic_Flamekeep_Docent"
 read = "2026-10-04"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "43"
+buff = "RepairAmplification"
+
 [[socket]]
 slot = "blue"
 

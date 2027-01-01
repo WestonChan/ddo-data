@@ -32,6 +32,16 @@ url = "https://ddowiki.com/page/Item:The_Diadem_of_Rot"
 read = "2026-10-23"
 qualifier = 'effect "Lifeblood of the Undead Prince"'
 
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Lifeblood of the Undead Prince" 1'
+effect = "HealingAmplification"
+amount = "58"
+
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Lifeblood of the Undead Prince" 1'
+effect = "NegativeHealingAmplification"
+amount = "58"
+
 [[socket]]
 slot = "crafting: nearly complete: ability score (legendary)"
 

@@ -60,6 +60,11 @@ url = "https://ddowiki.com/page/Item:Rune_Arm_of_the_Great_Decay"
 read = "2026-12-23"
 qualifier = "Rune Arm Charge Rate / Equipment"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "20"
+buff = "Rune Arm Charge Rate"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "value"
@@ -69,6 +74,11 @@ url = "https://ddowiki.com/page/Item:Rune_Arm_of_the_Great_Decay"
 read = "2026-12-23"
 qualifier = 'effect "Corrosion"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "52"
+buff = "Corrosion"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "value"
@@ -77,6 +87,11 @@ reason = "The in-game screenshot at https://images.ddowiki.com/Rune_Arm_of_the_G
 url = "https://ddowiki.com/page/Item:Rune_Arm_of_the_Great_Decay"
 read = "2026-12-23"
 qualifier = 'effect "Acid Lore"'
+
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "15"
+buff = "AcidLore"
 
 [[ddobuilder_correction]]
 kind = "item_effect"

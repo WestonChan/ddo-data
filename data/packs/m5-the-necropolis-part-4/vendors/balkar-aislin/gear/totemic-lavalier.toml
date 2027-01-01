@@ -32,6 +32,11 @@ url = "https://ddowiki.com/page/Item:Totemic_Lavalier"
 read = "2026-10-23"
 qualifier = 'effect "Magi"'
 
+[[ddobuilder_correction.answered_amount]]
+owner = 'definition "Magi" 1'
+effect = "SpellPoints"
+amount = "100"
+
 [[source]]
 kind = "vendor"
 name = "Balkar Aislin"

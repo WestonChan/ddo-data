@@ -75,6 +75,10 @@ url = "https://ddowiki.com/page/Repair_Amplification"
 read = "2026-10-31"
 qualifier = "Repair Amplification / Competence"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "RepairAmplification"
+amount = "61"
+
 [[slot]]
 slot = "crafting: cannith armor suffix"
 

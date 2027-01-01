@@ -58,6 +58,11 @@ url = "https://ddowiki.com/page/Item:Barnacled_Buckler"
 read = "2026-10-26"
 qualifier = "Riposte VIII"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value2"
+amount = "4"
+buff = "Riposte"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "effect"

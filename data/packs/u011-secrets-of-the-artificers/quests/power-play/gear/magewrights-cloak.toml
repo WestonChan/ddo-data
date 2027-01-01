@@ -37,6 +37,11 @@ url = "https://ddowiki.com/page/Item:Magewright%27s_Cloak"
 read = "2026-12-23"
 qualifier = 'effect "Spell Focus I"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "25"
+buff = "SpellFocus"
+
 [[socket]]
 slot = "crafting: nearly finished"
 set = "Magewright's Cloak"

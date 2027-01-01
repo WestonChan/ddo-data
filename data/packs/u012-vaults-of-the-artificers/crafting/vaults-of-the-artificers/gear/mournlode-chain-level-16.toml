@@ -59,6 +59,11 @@ url = "https://images.ddowiki.com/Mournlode_Chain_%28level_16%29.png"
 read = "2026-12-28"
 qualifier = "Undead Guard +4"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "4"
+buff = "UndeadGuard"
+
 [[ddobuilder_correction]]
 kind = "item_effect"
 field = "add"

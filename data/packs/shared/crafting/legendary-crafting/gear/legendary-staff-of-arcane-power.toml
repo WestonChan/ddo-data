@@ -84,6 +84,11 @@ url = "https://ddowiki.com/page/Item:Legendary_Staff_of_Arcane_Power"
 read = "2026-10-05"
 qualifier = 'effect "Spell Focus Mastery"'
 
+[[ddobuilder_correction.answered_amount]]
+effect = "Value1"
+amount = "5"
+buff = "SpellFocusMastery"
+
 [[socket]]
 slot = "purple"
 

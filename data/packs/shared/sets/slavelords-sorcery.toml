@@ -14,6 +14,15 @@ url = "https://ddowiki.com/page/Named_item_sets"
 read = "2026-10-02"
 qualifier = "equipped_count 5, Intelligence, Wisdom and Charisma / Artifact"
 
+[[ddobuilder_correction.answered_amount]]
+effect = "AbilityBonus"
+amount = "2"
+stats = [
+    "Charisma",
+    "Intelligence",
+    "Wisdom",
+]
+
 [[tier]]
 equipped_count = 3
 
