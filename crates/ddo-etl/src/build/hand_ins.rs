@@ -135,6 +135,25 @@ pub(crate) struct OfferKey {
     vendor_id: i64,
 }
 
+impl OfferKey {
+    fn source(&self, is_rare: bool) -> crate::loot_sources::LootSource<'_> {
+        crate::loot_sources::LootSource {
+            kind: ddo_model::enums::SourceKind::Vendor,
+            target_id: self.vendor_id,
+            owner_kind: &self.owner_kind,
+            owner_id: self.owner_id,
+            is_rare,
+            unconfirmed_price_from: None,
+            loot_type: None,
+            chest: None,
+            tier: None,
+            no_recipe_reason: None,
+            source_match: None,
+            drop_text_segment: None,
+        }
+    }
+}
+
 pub struct OfferPrice {
     key: OfferKey,
     supported: bool,
@@ -211,10 +230,8 @@ pub struct Outstanding {
 }
 
 struct Move {
-    owner: &'static str,
-    id: i64,
+    key: OfferKey,
     name: String,
-    vendor: i64,
     source_match: String,
     text: String,
     price: Vec<VendorPrice>,
@@ -281,53 +298,50 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
                 }
                 continue;
             }
-            if let Some(reading) = reading {
-                let segment = reading.segment.as_str();
-                let uncertain = links
-                    .iter()
-                    .any(|link| link.drop_text_segment.is_none() && !reading.head.eq_ignore_ascii_case(&link.name));
-                let matching = links
-                    .iter()
-                    .filter(|link| match &link.drop_text_segment {
-                        Some(recorded) => segment_key(recorded) == segment_key(segment),
-                        None => text.trim() == segment || reading.head.eq_ignore_ascii_case(&link.name),
-                    })
-                    .collect::<Vec<_>>();
-                if matching.iter().any(|s| s.kind == "crafting_system") {
-                    continue;
+            let Some(reading) = reading else { continue };
+            let segment = reading.segment.as_str();
+            let uncertain = links
+                .iter()
+                .any(|link| link.drop_text_segment.is_none() && !reading.head.eq_ignore_ascii_case(&link.name));
+            let matching = links
+                .iter()
+                .filter(|link| match &link.drop_text_segment {
+                    Some(recorded) => segment_key(recorded) == segment_key(segment),
+                    None => text.trim() == segment || reading.head.eq_ignore_ascii_case(&link.name),
+                })
+                .collect::<Vec<_>>();
+            if matching.iter().any(|s| s.kind == "crafting_system") {
+                continue;
+            }
+            let reason = match (&reading.vendor, &reading.price) {
+                (Some(_), Ok(_)) if !reading.has_chest && uncertain => {
+                    "uncertain source without a recorded segment".into()
                 }
-                let reason = match (&reading.vendor, &reading.price) {
-                    (Some(_), Ok(_)) if !reading.has_chest && uncertain => {
-                        "uncertain source without a recorded segment".into()
-                    }
-                    (Some((vendor, source_match)), Ok(price)) => {
-                        let removes = matching
-                            .iter()
-                            .filter(|_| !reading.has_chest)
-                            .map(|link| (link.kind.clone(), link.drop_text_segment.clone()))
-                            .collect();
-                        moves.push(Move {
-                            owner,
-                            id,
-                            name: row.get(1)?,
-                            vendor: *vendor,
-                            source_match: source_match.clone(),
-                            text: segment.into(),
-                            price: price.clone(),
-                            is_rare: reading.is_rare,
-                            removes,
-                        });
-                        "missing vendor offer".to_owned()
-                    }
-                    (None, Ok(_)) => "no vendor".into(),
-                    (_, Err(reason)) => reason.clone(),
-                };
-                if matching.is_empty() {
-                    add(None, crate::map::drop_location::segment_head(segment), &reading.text, reason)?;
-                } else {
-                    for source in matching {
-                        add(Some(&source.kind), &source.name, &reading.text, reason.clone())?;
-                    }
+                (Some((vendor, source_match)), Ok(price)) => {
+                    let removes = matching
+                        .iter()
+                        .filter(|_| !reading.has_chest)
+                        .map(|link| (link.kind.clone(), link.drop_text_segment.clone()))
+                        .collect();
+                    moves.push(Move {
+                        key: OfferKey { owner_kind: owner.into(), owner_id: id, vendor_id: *vendor },
+                        name: row.get(1)?,
+                        source_match: source_match.clone(),
+                        text: segment.into(),
+                        price: price.clone(),
+                        is_rare: reading.is_rare,
+                        removes,
+                    });
+                    "missing vendor offer".to_owned()
+                }
+                (None, Ok(_)) => "no vendor".into(),
+                (_, Err(reason)) => reason.clone(),
+            };
+            if matching.is_empty() {
+                add(None, crate::map::drop_location::segment_head(segment), &reading.text, reason)?;
+            } else {
+                for source in matching {
+                    add(Some(&source.kind), &source.name, &reading.text, reason.clone())?;
                 }
             }
         }
@@ -340,20 +354,9 @@ pub fn move_hand_ins(db: &mut Connection) -> Result<Vec<String>> {
     let transaction = db.transaction()?;
     let mut moved = Vec::new();
     for entry in scan(&transaction)?.1 {
-        let source = crate::loot_sources::LootSource {
-            kind: SourceKind::Vendor,
-            target_id: entry.vendor,
-            owner_kind: entry.owner,
-            owner_id: entry.id,
-            loot_type: None,
-            chest: None,
-            tier: None,
-            unconfirmed_price_from: None,
-            no_recipe_reason: None,
-            is_rare: entry.is_rare,
-            source_match: Some(&entry.source_match),
-            drop_text_segment: Some(&entry.text),
-        };
+        let mut source = entry.key.source(entry.is_rare);
+        source.source_match = Some(&entry.source_match);
+        source.drop_text_segment = Some(&entry.text);
         let offer = source.insert(&transaction)?;
         insert_prices(&transaction, offer, &entry.price)?;
         for (kind, segment) in entry.removes {
@@ -364,10 +367,10 @@ pub fn move_hand_ins(db: &mut Connection) -> Result<Vec<String>> {
                 .table_name();
             transaction.execute(
                 &format!("DELETE FROM {table} WHERE owner_kind=?1 AND owner_id=?2 AND drop_text_segment IS ?3"),
-                rusqlite::params![entry.owner, entry.id, segment],
+                rusqlite::params![entry.key.owner_kind, entry.key.owner_id, segment],
             )?;
         }
-        moved.push(format!("{} {:?}: {}", entry.owner, entry.name, entry.text));
+        moved.push(format!("{} {:?}: {}", entry.key.owner_kind, entry.name, entry.text));
     }
     transaction.commit()?;
     Ok(moved)
@@ -497,27 +500,14 @@ pub(crate) fn copy_offers(
                     rusqlite::params![key.owner_kind, key.owner_id],
                 )?;
             }
-            let source = crate::loot_sources::LootSource {
-                kind: ddo_model::enums::SourceKind::Vendor,
-                target_id: key.vendor_id,
-                owner_kind: &key.owner_kind,
-                owner_id: key.owner_id,
-                is_rare: offer.is_rare,
-                unconfirmed_price_from: offer.unconfirmed_price_from.as_deref(),
-                loot_type: None,
-                chest: None,
-                tier: None,
-                no_recipe_reason: None,
-                source_match: None,
-                drop_text_segment: None,
-            };
+            let mut source = key.source(offer.is_rare);
+            source.unconfirmed_price_from = offer.unconfirmed_price_from.as_deref();
             let id = source.insert(&tx)?;
             if !omit_missing {
                 insert_prices(&tx, id, &offer.stored)?;
                 continue;
             }
             let mut price = offer.stored.clone();
-
             price.retain(|line| {
                 crate::tree::cost_reference(
                     &tx,
