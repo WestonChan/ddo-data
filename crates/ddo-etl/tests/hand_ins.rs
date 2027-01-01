@@ -1339,6 +1339,26 @@ fn returning_to_one_trade_skips_absent_items_and_augments() {
 }
 
 #[test]
+fn several_trades_only_in_our_files_keep_the_original_sources() {
+    let (_scratch, options) = fixture_import();
+    add_book_trader(&options.data_dir);
+    replace_text(&options.data_dir, CROSSBOW_FILE, CROSSBOW_TEXT, &format!("{CROSSBOW_TEXT}; {SECOND}"));
+    let before = imported_database(&options);
+    replace_text(
+        &options.source_dir,
+        CROSSBOW_XML,
+        CROSSBOW_TEXT,
+        &format!("{CROSSBOW_TEXT}; Book Burning, end chest"),
+    );
+    let report = import_ddobuilder(&options).unwrap();
+    assert!(
+        report.entries.iter().any(|e| e.category == "UNREAD HAND-IN" && e.detail.contains("Ethereal Great Crossbow")),
+        "{report}"
+    );
+    assert_sources_unchanged(&before, &imported_database(&options));
+}
+
+#[test]
 fn removing_an_owner_with_several_trades_still_removes_its_sources() {
     let (_scratch, options) = fixture_import();
     let old: String = imported_database(&options)

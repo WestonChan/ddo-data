@@ -544,6 +544,7 @@ pub(crate) fn copy_offers(
     let offers = offer_prices(ours)?;
     let mut held = several_trades(previous)?;
     held.extend(several_trades(new)?);
+    held.extend(several_trades(ours)?);
     let current = present_entities(new)?;
     held.retain(|owner, _| current.contains(owner));
     for (db, omit_missing, present) in [(previous, true, present_entities(previous)?), (new, false, current)] {
