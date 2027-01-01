@@ -6588,6 +6588,48 @@ fn cli(world: &ImportWorld) -> std::process::Command {
 }
 
 #[test]
+fn a_shared_choice_reports_an_answer_missing_from_one_item() {
+    let answer = fixture::spyglass_option_correction("value", 20.into(), CorrectionValue::Integer(27))
+        .answer("effect='SkillBonus'\namount='19'\nstats=['Spot','Search']")
+        .answer("effect='SkillBonus'\namount='20'\nstats=['Spot','Search']");
+    let corrections = fixture::corrections_from(&[("choice.toml", &answer)]).unwrap();
+    let extra = "<Amount>19</Amount>";
+    let mut world =
+        ImportWorld::with_sources(fixture::grouping_cases(), corrections, WikiOverrides::default(), |root| {
+            fixture::write_spyglass_options(root);
+            let path = input_file(root, "Items/SpyglassOptions.item");
+            let first = std::fs::read_to_string(&path)
+                .unwrap()
+                .replace("<Amount size=\"1\">20</Amount>", &format!("{extra}<Amount size=\"1\">20</Amount>"));
+            let second = first.replace("Epic Treasure Hunter's Spyglass (legacy) (level 20)", "Z Extra Spyglass");
+            std::fs::write(path, first).unwrap();
+            std::fs::write(root.join("Items/Z.item"), second).unwrap();
+        });
+    guard_report(&world, 0);
+    world.options.previous_sha = world.options.sha.clone();
+    replace_in_new_file(&world, "Items/Z.item", extra, "");
+    let report = guard_report(&world, 2);
+    assert_eq!(
+        world
+            .database()
+            .query_row(
+                "SELECT COUNT(*) FROM socket_options WHERE name='Spot +20, Search +20, Insightful Intelligence +2'",
+                [],
+                |r| r.get::<_, i64>(0)
+            )
+            .unwrap(),
+        1
+    );
+    assert!(
+        report.lines().any(|l| l.contains("ANSWERED AMOUNT NOT FOUND")
+            && l.contains("SkillBonus")
+            && l.contains("item z-extra-spyglass")),
+        "{report}"
+    );
+    assert!(!report.contains("UNMAPPED AMOUNT"), "{report}");
+}
+
+#[test]
 fn printed_answers_for_shared_stat_removals_name_the_item_and_each_removed_stat() {
     let remove = |stat: &str| {
         fixture::new_qualified_correction(

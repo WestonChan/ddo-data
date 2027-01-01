@@ -57,7 +57,21 @@ pub(super) fn compare(
     let comparison = Comparison { witness, pairs, vocabulary: xml_vocabulary(root)? };
     let mut outcomes = vec![Outcome::Shown; rows.len()];
     let mut visits = Vec::new();
-    let mut by_owner = BTreeMap::<&OwnerKey, Vec<usize>>::new();
+    let mut by_owner = comparison
+        .witness
+        .owners
+        .iter()
+        .filter(|(_, owner)| !owner.corrections.is_empty())
+        .map(|(key, _)| (key, OwnerVisits::default()))
+        .collect::<BTreeMap<_, _>>();
+    for position in pairs.owners.keys() {
+        let XmlOwner::Option(path, item, ..) = position else { continue };
+        let Some(OwnerOutcome::Written(key)) = pairs.get(position) else { continue };
+        let Some(group) = by_owner.get_mut(key) else { continue };
+        if let Some(OwnerOutcome::Written(carrier)) = pairs.get(&XmlOwner::Item(path.clone(), *item)) {
+            group.carriers.insert(position, carrier);
+        }
+    }
     for (index, row) in rows.iter().enumerate() {
         if let AmountField::Effect { kind, .. } = &row.field {
             if let Some(listed) = EFFECT_MAP.listed_effect(kind) {
@@ -69,9 +83,9 @@ pub(super) fn compare(
             let mut grant = GrantCheck::default();
             let outcome = comparison.on_owner(position, row, buff, &mut grant);
             if let Some(OwnerOutcome::Written(key)) = pairs.get(position) {
-                if comparison.witness.owners.get(key).is_some_and(|owner| !owner.corrections.is_empty()) {
+                if let Some(group) = by_owner.get_mut(key) {
                     let identity = AmountIdentity::from_amount(root, row, pairs, outcome)?.for_answer();
-                    by_owner.entry(key).or_default().push(visits.len());
+                    group.indices.push(visits.len());
                     visits.push(Visit { index, identity, grant, outcome, answered: BTreeSet::new(), mismatch: false });
                     return Ok(());
                 }
@@ -99,9 +113,9 @@ pub(super) fn compare(
     }
     let mut answers = Answers::default();
     let mut scopes = vec![BTreeMap::new(); comparison.witness.corrections.len()];
-    for (key, owner) in &comparison.witness.owners {
-        for &i in &owner.corrections {
-            scopes[i].insert(key, by_owner.get(key).map_or(&[][..], Vec::as_slice));
+    for (&key, group) in &by_owner {
+        for &i in &comparison.witness.owners[key].corrections {
+            scopes[i].insert(key, group);
         }
     }
     for (i, (_, correction)) in comparison.witness.corrections.iter().enumerate() {
@@ -127,16 +141,16 @@ pub(super) fn compare(
             }
         }
     }
-    for (&key, indices) in &by_owner {
+    for (&key, group) in &by_owner {
         let owner = &comparison.witness.owners[key];
-        for &index in indices {
+        for &index in &group.indices {
             let visit = &visits[index];
             let outcome = visit.verdict();
             outcomes[visit.index] = together([outcomes[visit.index], outcome]);
             if !matches!(outcome, Outcome::Unmapped(_)) {
                 continue;
             }
-            let suggestion = visit.suggestion(indices.iter().map(|&n| &visits[n]), rows)?;
+            let suggestion = visit.suggestion(group.indices.iter().map(|&n| &visits[n]), rows)?;
             for &i in &owner.corrections {
                 let correction = &comparison.witness.corrections[i].1;
                 let mut entry = suggestion.clone();
@@ -149,7 +163,9 @@ pub(super) fn compare(
                     && matches!(rows[visit.index].owner, AmountOwner::Entity { .. })
                 {
                     let owner = std::mem::take(&mut entry.owner);
-                    if scopes[i].len() > 1 && match_answer(&entry, &scopes[i], &visits, rows)?.problem.is_some() {
+                    if (scopes[i].len() > 1 || group.carriers.len() > 1)
+                        && match_answer(&entry, &scopes[i], &visits, rows)?.problem.is_some()
+                    {
                         entry.owner = owner;
                     }
                 }
@@ -164,6 +180,12 @@ pub(super) fn compare(
 }
 
 #[derive(Default)]
+struct OwnerVisits<'a> {
+    indices: Vec<usize>,
+    carriers: BTreeMap<&'a XmlOwner, &'a OwnerKey>,
+}
+
+#[derive(Default)]
 struct AnswerMatches {
     indices: Vec<usize>,
     problem: Option<String>,
@@ -171,7 +193,7 @@ struct AnswerMatches {
 
 fn match_answer(
     answer: &AmountIdentity,
-    owners: &BTreeMap<&OwnerKey, &[usize]>,
+    owners: &BTreeMap<&OwnerKey, &OwnerVisits>,
     visits: &[Visit],
     rows: &[ListedAmount],
 ) -> Result<AnswerMatches> {
@@ -179,9 +201,9 @@ fn match_answer(
     let mut identity = None;
     let count = answer.count.unwrap_or(1);
     let mut missing = Vec::new();
-    for (&owner, &indices) in owners {
+    for (&owner, group) in owners {
         let mut copies = BTreeMap::<_, BTreeSet<usize>>::new();
-        for &index in indices {
+        for &index in &group.indices {
             let visit = &visits[index];
             if !answer.matches(&visit.identity, matches!(rows[visit.index].owner, AmountOwner::Definition { .. }))? {
                 continue;
@@ -207,8 +229,16 @@ fn match_answer(
                 }
             }
         }
-        if copies.is_empty() && answer.owner.is_empty() {
-            missing.push(owner.label());
+        if answer.owner.is_empty() {
+            if copies.is_empty() {
+                missing.push(owner.label());
+            } else {
+                for (&position, item) in &group.carriers {
+                    if !copies.contains_key(&Some(position)) {
+                        missing.push(format!("{} on {}", owner.label(), item.label()));
+                    }
+                }
+            }
         }
         if copies.values().any(|indices| indices.len() < count) {
             result.problem = Some("fewer copies than count".into());
