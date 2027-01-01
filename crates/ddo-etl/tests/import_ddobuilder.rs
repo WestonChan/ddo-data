@@ -6644,7 +6644,7 @@ fn cli(world: &ImportWorld) -> std::process::Command {
 #[test]
 fn a_shared_choice_reports_an_answer_missing_from_one_item() {
     let answer = fixture::spyglass_option_correction("value", 20.into(), CorrectionValue::Integer(27))
-        .answer("effect='SkillBonus'\namount='19'\nstats=['Spot','Search']")
+        .answer("effect='SkillBonus'\namount='19'\ncount=2\nstats=['Spot','Search']")
         .answer("effect='SkillBonus'\namount='20'\nstats=['Spot','Search']");
     let corrections = fixture::corrections_from(&[("choice.toml", &answer)]).unwrap();
     let extra = "<Amount>19</Amount>";
@@ -6654,13 +6654,17 @@ fn a_shared_choice_reports_an_answer_missing_from_one_item() {
             let path = input_file(root, "Items/SpyglassOptions.item");
             let first = std::fs::read_to_string(&path)
                 .unwrap()
-                .replace("<Amount size=\"1\">20</Amount>", &format!("{extra}<Amount size=\"1\">20</Amount>"));
+                .replace("<Amount size=\"1\">20</Amount>", &format!("{extra}{extra}<Amount size=\"1\">20</Amount>"));
             let second = first.replace("Epic Treasure Hunter's Spyglass (legacy) (level 20)", "Z Extra Spyglass");
             std::fs::write(path, first).unwrap();
             std::fs::write(root.join("Items/Z.item"), second).unwrap();
         });
     guard_report(&world, 0);
     world.options.previous_sha = world.options.sha.clone();
+    replace_in_new_file(&world, "Items/Z.item", &format!("{extra}{extra}"), extra);
+    let short = guard_report(&world, 2);
+    assert!(short.contains("fewer copies than count on item z-extra-spyglass"), "{short}");
+    assert!(!short.contains("UNMAPPED AMOUNT"), "{short}");
     replace_in_new_file(&world, "Items/Z.item", extra, "");
     let report = guard_report(&world, 2);
     assert_eq!(
@@ -6805,6 +6809,7 @@ fn missing_answers_are_reported_even_beside_an_exact_answer() {
     let report = guard_report(&world, 2);
     let stale = report.lines().filter(|line| line.contains("ANSWERED AMOUNT NOT FOUND")).collect::<Vec<_>>();
     assert_eq!(stale.len(), 4, "{report}");
+    assert!(stale.iter().any(|line| line.contains("fewer copies than count on item pair")), "{report}");
     for line in stale {
         assert!(line.starts_with("effects/alpha.toml: ") && line.contains("default_value"), "{line}");
     }

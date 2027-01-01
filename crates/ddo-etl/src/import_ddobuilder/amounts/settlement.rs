@@ -199,6 +199,7 @@ fn match_answer(
     let mut identity = None;
     let count = answer.count.unwrap_or(1);
     let mut missing = Vec::new();
+    let mut short = BTreeSet::new();
     for (&owner, group) in owners {
         let mut copies = BTreeMap::<_, BTreeSet<usize>>::new();
         for &index in &group.indices {
@@ -238,14 +239,24 @@ fn match_answer(
                 }
             }
         }
-        if copies.values().any(|indices| indices.len() < count) {
-            result.problem = Some("fewer copies than count".into());
+        for (position, indices) in copies {
+            if indices.len() < count {
+                let carrier = position.and_then(|p| group.carriers.get(p).copied());
+                short.insert(carrier.unwrap_or(owner).label());
+            }
         }
     }
+    let mut problems = result.problem.take().into_iter().collect::<Vec<_>>();
     if identity.is_none() {
-        result.problem = Some("no matching amount".into());
+        problems.push("no matching amount".into());
     } else if !missing.is_empty() {
-        result.problem = Some(format!("no matching amount on {}", missing.join(", ")));
+        problems.push(format!("no matching amount on {}", missing.join(", ")));
+    }
+    if !short.is_empty() {
+        problems.push(format!("fewer copies than count on {}", short.into_iter().collect::<Vec<_>>().join(", ")));
+    }
+    if !problems.is_empty() {
+        result.problem = Some(problems.join(", "));
     }
     Ok(result)
 }
