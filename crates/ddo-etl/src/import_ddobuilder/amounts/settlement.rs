@@ -493,6 +493,9 @@ fn together(results: impl IntoIterator<Item = Outcome>) -> Outcome {
     for outcome in results {
         match outcome {
             Outcome::Shown => {}
+            Outcome::Unmapped(reason) if matches!(answer, Outcome::Unmapped(previous) if reason < previous) => {
+                answer = outcome
+            }
             Outcome::Corrected if answer == Outcome::Shown => answer = outcome,
             Outcome::Listed(_) | Outcome::Unmapped(_) if matches!(answer, Outcome::Shown | Outcome::Corrected) => {
                 answer = outcome
@@ -501,6 +504,18 @@ fn together(results: impl IntoIterator<Item = Outcome>) -> Outcome {
         }
     }
     answer
+}
+
+#[test]
+fn shared_definition_reasons_are_independent_of_the_order_of_owners() {
+    for (index, &reason) in AmountRefusal::ALL.iter().enumerate() {
+        let expected = Outcome::Unmapped(reason);
+        for &other in &AmountRefusal::ALL[index..] {
+            let second = Outcome::Unmapped(other);
+            assert_eq!(together([Outcome::Shown, expected, Outcome::Corrected, second]), expected);
+            assert_eq!(together([second, Outcome::Corrected, expected, Outcome::Shown]), expected);
+        }
+    }
 }
 
 fn buff_effect(buffs: &BuffResolver, buff: &Buff, resolved: &ResolvedBuff) -> Option<String> {
