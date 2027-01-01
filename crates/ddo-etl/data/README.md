@@ -128,6 +128,30 @@ Every crafting series his drop text names is a crafting system in the data files
 
 A `[[challenge]]` entry (`text`, `pack`, `reason`) does the same for a challenge pack, an adventure pack of Maetrim's `Challenges.xml`: a segment whose head is its `text` links the item or augment as a `challenge` source of that pack, the reward its challenges' ingredients or commendations buy. His text names no challenge, only the place: `Eveningstar, Turn in 5 Commendations: ...` (Eveningstar Challenge Pack). `Vaults of the Artificers, Turn in various challenge ingredients` has no entry, because it names a crafting system and links to that system; a test rejects an alias whose `text` is a crafting system's name. An entry only links loot and never creates its pack; an optional `url` and `read` cite where the name was checked. The build report counts `drop_text_challenge_source_count`, and lists in `unresolved_source_aliases` the texts of every alias whose system or pack the build lacks.
 
+For a hand-in, first use the trader named after `to` or `at`, then a vendor named in the head, then a vendor alias. An unknown explicit name or an ambiguous match needs review. Membership in a quest or event never selects a vendor. A resolved offer replaces the quest, pack, challenge or event link unless the preceding text also names a chest. Crafting links keep their existing rules.
+
+A text may have only one segment containing a hand-in phrase. Count repeated segments separately, even if they name the same trader. With several such segments, the linker adds no vendor. A complete automatic price must account for the whole hand-in and every segment outside it must be a recognized place. The grammar below uses brackets for optional words. Case and spacing may vary.
+
+```text
+text      = segments separated by a semicolon or line break
+segment   = hand-in | place | unexplained text
+place     = PLACE [", " CHEST] [" (rare)"]
+hand-in   = head [" (centre)"] [", " CHEST [","] " or"] [","] act
+head      = PLACE | VENDOR | VENDOR " in " PLACE
+act       = "turn in" price [(" to " | " at ") ["the "] VENDOR]
+            [" for a small chance" [" to get it"]] [" ."]
+          | ("trade with" | "sold by") VENDOR [" ."]
+          | another hand-in phrase followed by any text
+price     = things separated by a comma, "and" or the next quantity
+thing     = [quantity] NAME [" from " KNOWN_PLACE]
+CHEST     = "any chest" | "any end chest" | "end chest" | "optional chest"
+KNOWN_PLACE = "The Marketplace" | "The Subterrane"
+```
+
+`PLACE` is a whole quest name (including its epic name), pack, quest chain, saga, event, crafting system, the `text` of a source alias, or a `KNOWN_PLACE`. `VENDOR` is a whole vendor name. Only `turn in` gives an automatic price. Other hand-in phrases in `map/hand_in.rs` can identify an offer that needs a written price.
+
+Each `NAME` must resolve to one current item, ingredient or currency and occur only once in the price. Try the full name first, then the name without a final `s`. A missing quantity means one only for an item. A retired item needs a written price. A place after `from` applies to just one thing. For example, `1 Ethereal Ingot from The Subterrane and 3 Planar Shards` gives two price lines.
+
 A `[[vendor]]` entry (`text`, an optional `contains`, `vendor`, `reason`) links the item or augment as a `vendor` source of a wiki vendor (a vendor file in the data files) when the segment's head is its `text` and, if `contains` is given, the segment holds that text too, ignoring case. `contains` tells apart two vendors at one place: `Blue Water Inn, Turn in 40 Vistani Talismans` is Raam Lukresh's and `Blue Water Inn, Turn in 60 Vistani Totems` Osah Lukresh's, and `Necropolis, Turn in Dark Scarab Powder` is Squire Rale's while other Necropolis heads are not. Two entries may share a `text` only with different `contains`. A segment that names a wiki vendor itself (`Necropolis, Turn in Eerie Scarab Powder to Squire Rale`) needs no alias. The build report counts `drop_text_vendor_source_count`, a test checks that every `vendor` names a wiki vendor, and `unresolved_source_aliases` lists the texts of the ones the build lacks.
 
 No alias is needed for an iconic hero's starter gear: a segment whose head is `Advance to level N` links the item as a `starter` source with `character_level` N (his text gives only `Advance to level 15, End reward`), counted as `drop_text_starter_source_count`. The level is the only fact his text gives, so the kind needs no table of its own.

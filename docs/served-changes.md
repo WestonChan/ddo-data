@@ -1,5 +1,19 @@
 # V9 data files served changes
 
+## Vendor offers in quests and events (2026-12-31)
+
+Before this change, A Relic of a Sovereign Past listed Nightforge Aegis as a chest drop. Now the same quest lists the shield with Galrias the Smith and a price of 15 Adamantine Ore. The shield still appears when you search by quest or by its Free to Play pack. Its vendor source tells you to look in the back halls.
+
+Quest and event pages list both `items` and `augments`. Each offer has a `vendor` link with `id`, `slug` and `name`, plus an ordered `price` list. A direct reward has `vendor: null` and `price: []`. On a quest, an offer has no chest and its `loot_type` is null. An item can appear twice if it is both a drop and an offer. It counts once.
+
+Item and augment sources now show a vendor’s `location`, `quest`, `event` and `price`. A location can be null. A quest or event link also appears among the product’s places. The raid and rare drop filters still look only at drops.
+
+Vendor pages list their items and augments and link to the quest or event where you can trade. On both vendors and events, `item_count` counts distinct items and `augment_count` counts distinct augments. The Night Revels now shows 149 items and 3 augments in place of 152 combined. Snowpeaks Festival shows 5 items and 2 augments in place of 7 combined.
+
+The 108 offers at the Timeline Fragment Exchange each cost 50 Timeline Fragments. Find them at `/v1/vendors/timeline-fragment-exchange` or among the 223 items at `/v1/events/anniversary-party`. The old event address `/v1/events/timeline-fragment-exchange` returns 404.
+
+In schema 57 of `/v1/dump.sqlite`, `vendors` gains `quest_id` and `event_id`, and `vendor_offers` replaces `item_id` with `owner_kind` and `owner_id` and adds `unconfirmed_price_from`. The `source_places` view links rewards to quests and events, and `known_hand_ins` records how many hand-ins still need work at each place.
+
 ## List the amounts each correction answers (2026-12-31)
 
 In schema 56 of `/v1/dump.sqlite`, the new `corrections.answered_amounts` column holds a JSON array of the original amounts the correction answers. Its default is an empty array. The API routes are unchanged.
