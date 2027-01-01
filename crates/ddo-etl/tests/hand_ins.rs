@@ -185,3 +185,46 @@ quantity = 3"#,
     import_ddobuilder(&options).unwrap();
     assert_eq!(std::fs::read(&path).unwrap(), expected);
 }
+
+#[test]
+fn vendor_files_need_a_place_and_keep_it_in_the_xml_overlay() {
+    let vendor = "packs/free-to-play/vendors/morten-edgewright/vendor.toml";
+    for place in ["", "location = '  '"] {
+        let mut db = Connection::open_in_memory().unwrap();
+        let (_scratch, options) = fixture_import();
+        let path = input_file(&options.data_dir, vendor);
+        let contents = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(path, contents.replace("location = \"House Jorasco\"", place)).unwrap();
+        assert!(format!("{:#}", build_from_data(&options.data_dir, &mut db).unwrap_err()).contains("needs a location"));
+    }
+    for (kind, name) in [("quest", "Book Burning"), ("event", "Treasure of Crystal Cove")] {
+        let db = fixture::database(|root| {
+            let path = input_file(root, vendor);
+            let contents = std::fs::read_to_string(&path).unwrap();
+            std::fs::write(
+                path,
+                contents
+                    .replace("location = \"House Jorasco\"\npack = \"Free to Play\"", &format!("{kind} = {name:?}")),
+            )
+            .unwrap();
+        });
+        let wiki = ddo_etl::wiki::WikiOverrides::from_database(&db).unwrap();
+        let xml = fixture::xml_source();
+        let mut rebuilt = Connection::open_in_memory().unwrap();
+        let version =
+            ddo_model::DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-12-31T00:00:00Z".into() };
+        ddo_etl::build::build_database(
+            fixture::groupings(),
+            xml.path(),
+            &wiki,
+            &Default::default(),
+            &mut rebuilt,
+            &version,
+        )
+        .unwrap();
+        for db in [&db, &rebuilt] {
+            let linked:String=db.query_row(&format!("SELECT place.name FROM vendors v JOIN {kind}s place ON place.id=v.{kind}_id WHERE v.name='Morten Edgewright' AND v.pack_id IS NULL AND v.location IS NULL"),[],|row|row.get(0)).unwrap();
+            assert_eq!(linked, name);
+        }
+    }
+}

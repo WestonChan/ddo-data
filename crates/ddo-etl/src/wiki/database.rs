@@ -257,7 +257,27 @@ fn vendors(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiVendor>> {
             file_name: paths.path("items", item_id)?.display().to_string(),
         });
     }
-    rows(db,"SELECT v.id,v.name,v.wiki_url,v.location,p.name FROM vendors v LEFT JOIN adventure_packs p ON p.id=v.pack_id ORDER BY v.id",|r|Ok((r.get::<_,i64>(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)))?.into_iter().map(|(id,name,wiki_url,location,pack)| Ok(WikiVendor {name,wiki_url,location,pack,items:items.remove(&id).unwrap_or_default(),file_name:paths.path("vendors",id)?.display().to_string()})).collect()
+    rows(
+        db,
+        "SELECT v.id,v.name,v.wiki_url,v.location,p.name,q.name,e.name
+        FROM vendors v LEFT JOIN adventure_packs p ON p.id=v.pack_id
+        LEFT JOIN quests q ON q.id=v.quest_id LEFT JOIN events e ON e.id=v.event_id ORDER BY v.id",
+        |r| Ok((r.get::<_, i64>(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?)),
+    )?
+    .into_iter()
+    .map(|(id, name, wiki_url, location, pack, quest, event)| {
+        Ok(WikiVendor {
+            name,
+            wiki_url,
+            location,
+            pack,
+            quest,
+            event,
+            items: items.remove(&id).unwrap_or_default(),
+            file_name: paths.path("vendors", id)?.display().to_string(),
+        })
+    })
+    .collect()
 }
 
 fn events(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiEvent>> {

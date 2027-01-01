@@ -788,9 +788,14 @@ CREATE TABLE IF NOT EXISTS vendors (
     name       TEXT    NOT NULL UNIQUE,
     location   TEXT,                                   -- where the vendor stands, free text as the wiki writes it
     pack_id    INTEGER REFERENCES adventure_packs(id),
+    quest_id   INTEGER REFERENCES quests(id),
+    event_id   INTEGER REFERENCES events(id),
     provenance TEXT    NOT NULL CHECK (provenance {provenance}),
-    wiki_url   TEXT    NOT NULL
+    wiki_url   TEXT    NOT NULL,
+    CHECK (quest_id IS NULL OR (event_id IS NULL AND pack_id IS NULL))
 );
+CREATE INDEX IF NOT EXISTS idx_vendors_quest ON vendors(quest_id);
+CREATE INDEX IF NOT EXISTS idx_vendors_event ON vendors(event_id);
 
 -- A festival or limited-time event whose rewards are items, from the data files; his files have none.
 CREATE TABLE IF NOT EXISTS events (
@@ -2135,14 +2140,30 @@ CREATE TABLE IF NOT EXISTS item_clickies (
     PRIMARY KEY (item_id, sort_order)
 );
 
+CREATE VIEW IF NOT EXISTS source_places (
+    source_id, source_kind, item_id, augment_id, quest_id, event_id, vendor_id, is_rare, loot_type, chest
+) AS
+SELECT {quest_source_id}, 'quest', {source_item}, {source_augment}, owned.quest_id, NULL,
+       NULL, owned.is_rare, owned.loot_type, owned.chest
+FROM quest_drops owned
+UNION ALL
+SELECT {event_source_id}, 'event', {source_item}, {source_augment}, NULL, owned.event_id,
+       NULL, owned.is_rare, NULL, NULL
+FROM event_rewards owned
+UNION ALL
+SELECT {vendor_source_id}, 'vendor', {source_item}, {source_augment}, vendor.quest_id, vendor.event_id,
+       owned.vendor_id, owned.is_rare, NULL, NULL
+FROM vendors vendor CROSS JOIN vendor_offers owned ON vendor.id = owned.vendor_id
+WHERE vendor.quest_id IS NOT NULL OR vendor.event_id IS NOT NULL;
+
 CREATE VIEW IF NOT EXISTS loot_adventure_packs (item_id, augment_id, pack_id, source_kind, source_id) AS
 SELECT DISTINCT loot.item_id, loot.augment_id, pack.id, loot.kind, loot.id
 FROM sources loot
 LEFT JOIN quest_chain_quests chain_quest ON chain_quest.chain_id = loot.chain_id
 LEFT JOIN saga_quests saga_quest ON saga_quest.saga_id = loot.saga_id
-LEFT JOIN quests quest ON quest.id = COALESCE(loot.quest_id, chain_quest.quest_id, saga_quest.quest_id)
-LEFT JOIN crafting_systems crafting_system ON crafting_system.id = loot.crafting_system_id
 LEFT JOIN vendors vendor ON vendor.id = loot.vendor_id
+LEFT JOIN quests quest ON quest.id = COALESCE(loot.quest_id, vendor.quest_id, chain_quest.quest_id, saga_quest.quest_id)
+LEFT JOIN crafting_systems crafting_system ON crafting_system.id = loot.crafting_system_id
 JOIN adventure_packs pack ON pack.id = COALESCE(loot.pack_id, quest.pack_id, crafting_system.pack_id, vendor.pack_id)
 WHERE NOT pack.is_free_to_play OR (
     (loot.chain_id IS NULL OR NOT EXISTS (

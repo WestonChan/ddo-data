@@ -11,7 +11,12 @@ database_record! {
     pub(crate) struct VendorFile in "vendors" {
         keys { id: i64, slug: &str, provenance: &str }
         fields { name: String => name,
-            location: String => location,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            location: Option<String> => location,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            quest: Option<String> => quest_id [optional_reference "quests"],
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            event: Option<String> => event_id [optional_reference "events"],
             #[serde(default, skip_serializing_if = "Option::is_none")]
             pack: Option<String> => pack_id [optional_reference "adventure_packs"],
             #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -36,6 +41,14 @@ impl VendorFile {
     }
 
     pub(in crate::tree) fn write_vendor(&self, db: &Connection, path: &Path, id: i64, identity: &str) -> Result<()> {
+        anyhow::ensure!(
+            self.location.as_deref().is_some_and(|place| !place.trim().is_empty())
+                || self.quest.is_some()
+                || self.event.is_some(),
+            "{}: vendor {:?} needs a location, quest or event",
+            path.display(),
+            self.name
+        );
         self.insert(db, id, identity, "wiki")
             .with_context(|| format!("{}: inserting vendor {:?}", path.display(), self.name))?;
         Ok(())
