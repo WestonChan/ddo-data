@@ -546,8 +546,8 @@ pub const INTEGRITY_CHECKS: &[IntegrityCheck] = &[
     ),
     IntegrityCheck::hard(
         "crafted_outputs_keep_no_turn_in_pack_source",
-        "a crafted item has no pack source whose chest text begins with turn in",
-        OffenderQuery::Sql("SELECT i.name,i.id,p.name || ': ' || source.chest FROM pack_drops source JOIN items i ON source.owner_kind='item' AND i.id=source.owner_id JOIN adventure_packs p ON p.id=source.pack_id WHERE lower(source.chest) LIKE 'turn in%' AND EXISTS (SELECT 1 FROM crafting_outputs output WHERE output.owner_kind='item' AND output.owner_id=i.id) ORDER BY i.name,p.name"),
+        "a crafted item has no pack source whose chest text names a hand-in",
+        OffenderQuery::Built(crafted_outputs_with_a_hand_in_pack_source),
     ),
     IntegrityCheck::hard(
         "socket_labels_are_owned_or_declared_not_crafting",
@@ -1612,6 +1612,29 @@ fn sources_from_prerequisite_clauses(db: &Connection, _options: &IntegrityOption
         let (id, name, segment, source_match) = row?;
         if source_match_is_only_in_prerequisite(&segment, &source_match) {
             offenders.push(Offender { name, id: Some(id), detail: format!("{source_match:?} inside {segment:?}") });
+        }
+    }
+    Ok(Findings { offenders: Some(offenders), notes: Vec::new() })
+}
+
+fn crafted_outputs_with_a_hand_in_pack_source(db: &Connection, _options: &IntegrityOptions) -> Result<Findings> {
+    let mut query = db.prepare(
+        "SELECT i.name,i.id,p.name,source.chest FROM pack_drops source
+         JOIN items i ON source.owner_kind='item' AND i.id=source.owner_id
+         JOIN adventure_packs p ON p.id=source.pack_id
+         WHERE source.chest IS NOT NULL AND EXISTS (SELECT 1 FROM crafting_outputs output
+           WHERE output.owner_kind='item' AND output.owner_id=i.id) ORDER BY i.name,p.name",
+    )?;
+    let mut offenders = Vec::new();
+    let mut rows = query.query([])?;
+    while let Some(row) = rows.next()? {
+        let chest: String = row.get(3)?;
+        if ddo_etl::map::hand_in::names_hand_in(&chest) {
+            offenders.push(Offender {
+                name: row.get(0)?,
+                id: row.get(1)?,
+                detail: format!("{}: {chest}", row.get::<_, String>(2)?),
+            });
         }
     }
     Ok(Findings { offenders: Some(offenders), notes: Vec::new() })

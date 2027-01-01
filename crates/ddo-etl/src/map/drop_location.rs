@@ -1,7 +1,7 @@
 use ddo_model::enums::SagaTier;
 use std::ops::Range;
 
-const SEGMENT_SEPARATORS: [char; 2] = [';', '\n'];
+pub(super) const SEGMENT_SEPARATORS: [char; 2] = [';', '\n'];
 const RARE_LOOT_MARKERS: [&str; 3] = ["(rare)", "(rare )", "rare drop"];
 const RARE_MONSTER_MARKER: &str = "rare encounter";
 
@@ -167,7 +167,7 @@ fn characters_match_ignoring_case(text_character: char, name_character: char) ->
     text_character == name_character || text_character.to_lowercase().eq(name_character.to_lowercase())
 }
 
-fn is_whole_words(text: &str, span: Range<usize>) -> bool {
+pub(super) fn is_whole_words(text: &str, span: Range<usize>) -> bool {
     let is_word_character = |character: char| character.is_alphanumeric();
     !text[..span.start].chars().next_back().is_some_and(is_word_character)
         && !text[span.end..].chars().next().is_some_and(is_word_character)
@@ -244,7 +244,9 @@ fn chest_label_or_else(text_after_quest_name: &str, next: impl FnOnce() -> Optio
         let (remaining_length, _) = next_clause_separator(&label[word_end..], CHEST_CLAUSE_SEPARATORS);
         return Some(label[..word_end + remaining_length].to_string());
     }
-    if NON_PLACE_PREFIXES.iter().any(|prefix| label.starts_with(prefix) && is_whole_words(label, 0..prefix.len())) {
+    if super::hand_in::hand_in_start(label) == Some(0)
+        || NON_PLACE_PREFIXES.iter().any(|prefix| label.starts_with(prefix) && is_whole_words(label, 0..prefix.len()))
+    {
         return None;
     }
     Some(label.to_string())
@@ -286,7 +288,7 @@ fn names_reward(clause: &str) -> bool {
 
 const CHEST_CLAUSE_SEPARATORS: &[&str] = &[", ", " or ", ". "];
 const REWARD_CLAUSE_SEPARATORS: &[&str] = &[",", " and ", " or ", ". "];
-const NON_PLACE_PREFIXES: [&str; 3] = ["turn in", "upgraded form of", "special quest only"];
+const NON_PLACE_PREFIXES: [&str; 1] = ["special quest only"];
 const CHEST_WORDS: [&str; 2] = [CHEST_MARKER, "chests"];
 const REWARD_WORDS: [&str; 2] = ["reward", "rewards"];
 

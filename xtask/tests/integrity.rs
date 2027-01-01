@@ -3155,7 +3155,10 @@ fn crafted_items_keep_pack_chests_but_only_the_place_belongs_in_the_label() {
     for (chest, failed_checks) in [
         (None, vec![]),
         (Some("any chest"), vec![]),
-        (Some("any chest, or turn in 20 Chunks of Ferrocrystal"), vec!["drop_chests_name_only_places"]),
+        (
+            Some("any chest, or turn in 20 Chunks of Ferrocrystal"),
+            vec!["crafted_outputs_keep_no_turn_in_pack_source", "drop_chests_name_only_places"],
+        ),
     ] {
         let scratch = tempfile::tempdir().unwrap();
         let db = Connection::open(fixture_db_copy_in(scratch.path())).unwrap();
