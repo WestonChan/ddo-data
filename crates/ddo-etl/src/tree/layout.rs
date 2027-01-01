@@ -579,12 +579,12 @@ impl ExportLayout {
         }
         let mut item_sources = BTreeMap::<i64, Vec<ItemSourceFolder>>::new();
         let mut select = db.prepare(
-            "SELECT source.item_id, source.kind, source.quest_id, pack.name,
+            "SELECT source.item_id, source.kind, COALESCE(source.quest_id,vendor.quest_id), pack.name,
             COALESCE(source.crafting_system_id, source.vendor_id, source.event_id, source.chain_id, source.saga_id)
-            FROM sources source LEFT JOIN quests quest ON quest.id = source.quest_id
+            FROM sources source LEFT JOIN vendors vendor ON vendor.id = source.vendor_id
+            LEFT JOIN quests quest ON quest.id = COALESCE(source.quest_id,vendor.quest_id)
             LEFT JOIN quest_chains chain ON chain.id = source.chain_id LEFT JOIN sagas saga ON saga.id = source.saga_id
             LEFT JOIN crafting_systems system ON system.id = source.crafting_system_id
-            LEFT JOIN vendors vendor ON vendor.id = source.vendor_id
             LEFT JOIN adventure_packs pack ON pack.id = COALESCE(quest.pack_id, chain.pack_id, saga.pack_id,
                 source.pack_id, system.pack_id, vendor.pack_id)
             WHERE source.item_id IS NOT NULL ORDER BY source.id",
@@ -770,7 +770,8 @@ pub(super) fn reviewed_pack_names_for_item(db: &Connection, item_name: &str) -> 
     let mut statement = db.prepare(
         "SELECT DISTINCT p.name FROM items i
          JOIN sources s ON s.item_id = i.id
-         LEFT JOIN quests q ON q.id = s.quest_id
+         LEFT JOIN source_places place ON place.source_id=s.id
+         LEFT JOIN quests q ON q.id = place.quest_id
          LEFT JOIN quest_chains c ON c.id = s.chain_id
          LEFT JOIN sagas g ON g.id = s.saga_id
          JOIN adventure_packs p ON p.id = COALESCE(s.pack_id, q.pack_id, c.pack_id, g.pack_id)
@@ -1225,6 +1226,17 @@ mod tests {
                 .unwrap();
             file.insert_quests(&db, id, "quest_chain_quests", "chain_id").unwrap();
         }
+        let file: kinds::EventFile = toml::from_str("name = 'Trade Event'\ncitation = []\n").unwrap();
+        file.write_event(&db, Path::new("event.toml"), ids::stable_hash(&["events", "trade-event"]), "trade-event")
+            .unwrap();
+        for (name, place) in [("Quest Vendor", "quest = 'Free Quest'"), ("Event Vendor", "event = 'Trade Event'")] {
+            let vendor: kinds::VendorFile =
+                toml::from_str(&format!("name = {name:?}\n{place}\ncitation = []")).unwrap();
+            let identity = slug(name);
+            vendor
+                .write_vendor(&db, Path::new("vendor.toml"), ids::stable_hash(&["vendors", &identity]), &identity)
+                .unwrap();
+        }
         for (name, pack) in
             [("Pack Vendor", Some("First Pack")), ("Shared Vendor", None), ("Other Shared Vendor", None)]
         {
@@ -1276,6 +1288,8 @@ mod tests {
             ("Mixed Packs Drop", vec![("quest", "First Quest"), ("adventure_pack", "Second Pack")]),
             ("Several Quests Drop", vec![("quest", "First Quest"), ("quest", "Other Quest")]),
             ("Cross Packs Drop", vec![("quest", "First Quest"), ("quest", "Cross Pack Quest")]),
+            ("Quest Offer", vec![("vendor", "Quest Vendor")]),
+            ("Event Offer", vec![("vendor", "Event Vendor")]),
             ("Vendor Drop", vec![("vendor", "Pack Vendor")]),
             ("Shared Vendor Drop", vec![("vendor", "Shared Vendor")]),
             ("Several Vendors Drop", vec![("vendor", "Pack Vendor"), ("vendor", "Shared Vendor")]),
@@ -1315,6 +1329,9 @@ mod tests {
         insert_entity_identities(&db).unwrap();
         let layout = ExportLayout::from_database(&db).unwrap();
         for (kind, name, expected) in [
+            ("vendors", "Quest Vendor", "packs/free-to-play/first-patron/vendors/quest-vendor/vendor.toml"),
+            ("items", "Quest Offer", "packs/free-to-play/first-patron/quests/free-quest/gear/quest-offer.toml"),
+            ("items", "Event Offer", "packs/shared/vendors/event-vendor/gear/event-offer.toml"),
             ("vendors", "Pack Vendor", "packs/first-pack/vendors/pack-vendor/vendor.toml"),
             ("vendors", "Shared Vendor", "packs/shared/vendors/shared-vendor/vendor.toml"),
             ("crafting_systems", "Pack System", "packs/first-pack/crafting/pack-system/crafting.toml"),

@@ -646,6 +646,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         }
     }
     let socket_choices = super::ItemSocketChoices::from_database(&transaction)?;
+    let mut folder_quests = BTreeMap::new();
     for (path, file, id) in inserted_files {
         let mut correction_notes_to_insert = Vec::<(String, DdobuilderCorrection)>::new();
         let mut removed_entries_to_insert = Vec::<RemovedEntry>::new();
@@ -659,9 +660,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
                     file.insert_clickies(&transaction, path, id)?;
                     file.insert_modifiers(&transaction, path, id)?;
                     if let Some(quest) = folder_quest_name(root, path)? {
-                        if !file.source.iter().any(|source| source.kind == "quest" && source.name == quest) {
-                            report.missing_folder_quest_sources.push(path.clone());
-                        }
+                        folder_quests.insert((id, quest), path);
                     }
                     file.insert_sources(&transaction, id, &quest_epic_names, &source_aliases)?;
                     for note in file.ddobuilder_correction.iter().cloned() {
@@ -861,6 +860,15 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         removals_by_file.push((path, removed_entries_to_insert));
     }
     ensure!(validation_errors.is_empty(), "data validation failed:\n{}", validation_errors.join("\n"));
+    {
+        let mut statement=transaction.prepare("SELECT place.item_id,q.name FROM source_places place JOIN quests q ON q.id=place.quest_id WHERE place.item_id IS NOT NULL")?;
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            folder_quests.remove(&(row.get(0)?, row.get(1)?));
+        }
+        report.missing_folder_quest_sources = folder_quests.into_values().cloned().collect();
+        report.missing_folder_quest_sources.sort();
+    }
     let selection_renames = notes_by_file
         .iter()
         .flat_map(|(_, notes)| notes)

@@ -37,6 +37,17 @@ impl PackAssignments {
                 authored_packs.insert((table.to_string(), id), pack);
             }
         }
+        let mut vendor_quests = db.prepare("SELECT id,quest_id FROM vendors WHERE quest_id IS NOT NULL")?;
+        let vendor_quests = vendor_quests
+            .query_map([], |row| {
+                Ok((("vendors".to_owned(), row.get::<_, i64>(0)?), ("quests".to_owned(), row.get::<_, i64>(1)?)))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        for (vendor, quest) in &vendor_quests {
+            if let Some(pack) = authored_packs.get(quest) {
+                authored_packs.insert(vendor.clone(), pack.clone());
+            }
+        }
         let mut sources_by_owner = BTreeMap::<EntityKey, Vec<SourcePack>>::new();
         let mut statement = db.prepare(
             "SELECT CASE WHEN source.item_id IS NOT NULL THEN 'items' ELSE 'augments' END,
@@ -47,11 +58,11 @@ impl PackAssignments {
                     COALESCE(source.quest_id, source.chain_id, source.saga_id, source.crafting_system_id,
                         source.vendor_id, source.event_id, source.pack_id, 0), pack.name
              FROM sources source
-             LEFT JOIN quests quest ON quest.id = source.quest_id
+             LEFT JOIN vendors vendor ON vendor.id = source.vendor_id
+             LEFT JOIN quests quest ON quest.id = COALESCE(source.quest_id,vendor.quest_id)
              LEFT JOIN quest_chains chain ON chain.id = source.chain_id
              LEFT JOIN sagas saga ON saga.id = source.saga_id
              LEFT JOIN crafting_systems system ON system.id = source.crafting_system_id
-             LEFT JOIN vendors vendor ON vendor.id = source.vendor_id
              LEFT JOIN adventure_packs pack ON pack.id = COALESCE(source.pack_id, quest.pack_id,
                  chain.pack_id, saga.pack_id, system.pack_id, vendor.pack_id)",
         )?;
@@ -146,9 +157,15 @@ impl PackAssignments {
                 }
             }
         }
+        for (vendor, quest) in vendor_quests {
+            if let Some(patron) = patrons.get(&quest) {
+                patrons.insert(vendor, patron.clone());
+            }
+        }
         let authored_patrons = patrons.clone();
         for (owner, members) in &members_by_owner {
-            if !matches!(owner.0.as_str(), "quest_chains" | "sagas" | "patrons")
+            if !authored_patrons.contains_key(owner)
+                && !matches!(owner.0.as_str(), "quest_chains" | "sagas" | "patrons")
                 && packs.get(owner).is_some_and(|pack| pack == "Free to Play")
             {
                 let member_patrons = members
