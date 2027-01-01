@@ -3115,6 +3115,17 @@ fn hand_in_checks_reject_each_injected_violation() {
         violation(check,"UPDATE augments SET description='Drops in: Treasure of Crystal Cove, Trader' WHERE name='Perfect Silence'; INSERT INTO event_rewards(owner_kind,owner_id,event_id) SELECT 'augment',a.id,e.id FROM augments a,events e WHERE a.name='Perfect Silence' AND e.name='Treasure of Crystal Cove';","Perfect Silence"),
         violation(check,"UPDATE items SET drop_location='Nowhere, Turn in 60' WHERE name='Macabre Great Crossbow';","Macabre Great Crossbow"),
         violation(check,"INSERT INTO vendor_offers(owner_kind,owner_id,vendor_id) SELECT 'item',i.id,v.id FROM items i,vendors v WHERE i.name='Bold Trinket';","Bold Trinket"),
+        violation(
+            check,
+            "INSERT INTO vendors (slug,name,location,provenance,wiki_url)
+             SELECT 'book-trader','Book Trader',location,provenance,wiki_url FROM vendors WHERE name='Morten Edgewright';
+             INSERT INTO vendor_offers(owner_kind,owner_id,vendor_id)
+             SELECT 'item',i.id,v.id FROM items i,vendors v WHERE i.name='Ethereal Great Crossbow' AND v.name='Book Trader';
+             INSERT INTO vendor_offer_costs(offer_id,currency_id,quantity,sort_order)
+             SELECT o.id,c.id,4,0 FROM vendor_offers o JOIN vendors v ON o.vendor_id=v.id CROSS JOIN vendor_currencies c
+             WHERE v.name='Book Trader' AND c.name='Planar Shard';",
+            "Ethereal Great Crossbow"
+        ),
         violation(check,"INSERT INTO known_hand_ins(owner,name,count,issue) VALUES('item','Gone',1,84);","Gone"),
         violation(check,"UPDATE known_hand_ins SET count=count+1 WHERE name='Blue Water Inn';","Blue Water Inn"),
         violation(check,"UPDATE known_hand_ins SET count=count-1 WHERE name='Blue Water Inn';","Macabre Great Crossbow"),

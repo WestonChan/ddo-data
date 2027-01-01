@@ -545,7 +545,7 @@ impl OfferPrice {
     }
 
     fn hand_in_text(&self) -> &str {
-        if self.read_rare.is_some() {
+        if !self.supported || self.read_rare.is_some() {
             &self.text
         } else {
             ""
@@ -613,7 +613,11 @@ pub fn unconfirmed_prices(db: &Connection) -> Result<Vec<Finding>> {
             continue;
         }
         let Some(original) = &offer.unconfirmed_price_from else { continue };
-        let reason = offer.read.as_ref().err().map_or("the text now gives a complete price", String::as_str);
+        let reason = if offer.other_trader() {
+            "the text names a different trader"
+        } else {
+            offer.read.as_ref().err().map_or("the text now gives a complete price", String::as_str)
+        };
         groups.entry((offer.key.vendor_id, original, &offer.text, reason)).or_insert_with(Vec::new).push(offer);
     }
     let paths = crate::tree::DataFilePaths::from_database(db)?;
