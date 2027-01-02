@@ -50,7 +50,7 @@ test('only the job running no repository code can write Pages', () => {
   for (const [name, expected] of [
     [build, { build: read }],
     [publish, { compare: download, build: download, publish: ['pages: write', 'id-token: write'], check: read }],
-    [deploy, { 'build-and-deploy': download, 'clear-shared-cache': [] }],
+    [deploy, { 'build-and-deploy': download }],
   ]) {
     const text = workflow(name)
     assert.match(text, /^permissions: \{\}$/m)

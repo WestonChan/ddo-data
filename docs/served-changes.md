@@ -1,5 +1,9 @@
 # V9 data files served changes
 
+## Browser revalidation for server answers (2027-01-02)
+
+The server no longer sends `Vercel-CDN-Cache-Control` or `Vercel-Cache-Tag`. Deploy no longer clears stored answers at Vercel. Browser cache rules, ETags and response shapes are unchanged.
+
 ## The penalty for evil wielders appears once (2027-01-01)
 
 18 weapons, such as **Templar's Justice** and **Legendary Selune's Favor**, no longer have a separate **Evil Characters** line. The penalty is part of the effect that causes it, as the in-game tooltip prints it. The effect `Evil Characters` is gone from `/v1/effects`.
