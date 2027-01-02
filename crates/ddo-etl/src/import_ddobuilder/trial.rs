@@ -31,15 +31,14 @@ fn validate(only: &[String]) -> Result<()> {
 
 #[derive(Default)]
 pub(super) struct Images {
-    files: BTreeMap<String, PathBuf>,
-    problems: BTreeMap<PathBuf, IconCompletionReport>,
+    problems: BTreeMap<String, IconCompletionReport>,
 }
 
 impl Images {
     fn check(&self, names: &[String]) -> Result<()> {
         let mut report = IconCompletionReport::default();
         for name in names {
-            if let Some(problem) = self.files.get(name).and_then(|file| self.problems.get(file)) {
+            if let Some(problem) = self.problems.get(name) {
                 report.extend(problem);
             }
         }
@@ -51,8 +50,21 @@ pub(super) fn normalize(db: &Connection, source: &Path) -> Result<(Connection, I
     let texts = tree::rendered_export(db)?.contents_by_path;
     let mut normalized = Connection::open_in_memory()?;
     let built = tree::build_from_files(Path::new(""), &texts, None, tree::DerivedTables::Import, &mut normalized)?;
-    let problems = crate::icons::unresolved_images(source, &built.image_uses)?;
-    Ok((normalized, Images { files: built.record_files, problems }))
+    let mut images = Images::default();
+    let mut records = BTreeMap::new();
+    for (reference, problem) in crate::icons::unresolved_images(source, &built.image_uses)? {
+        let path = &reference.data_file;
+        if let std::collections::btree_map::Entry::Vacant(entry) = records.entry(path) {
+            entry.insert(tree::image_records(path, &texts[path])?);
+        }
+        let key = (reference.kind.clone(), reference.icon.clone());
+        if let Some(names) = records[path].get(&key) {
+            for name in names {
+                images.problems.entry(name.clone()).or_default().extend(&problem);
+            }
+        }
+    }
+    Ok((normalized, images))
 }
 
 #[derive(Default)]

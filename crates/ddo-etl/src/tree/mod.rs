@@ -67,6 +67,13 @@ pub(crate) use schemas::file_kind;
 pub(crate) fn record_text(path: &Path, contents: &str, choice: &str) -> Result<String> {
     schemas::Catalog::record(path, contents, choice)
 }
+
+pub(crate) type ImageRecords = BTreeMap<(String, String), BTreeSet<String>>;
+
+pub(crate) fn image_records(path: &Path, contents: &str) -> Result<ImageRecords> {
+    schemas::Catalog::image_records(path, contents)
+}
+
 pub(crate) fn nearest_choices<'a>(query: &str, names: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
     schemas::nearest_names(query, names)
 }

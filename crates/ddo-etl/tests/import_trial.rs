@@ -81,6 +81,35 @@ fn upstream_entries_absent_before_and_after_are_reported_as_absent() {
 }
 
 #[test]
+fn missing_images_in_a_shared_file_stop_only_the_feat_that_names_them() {
+    let world = socket_link_import();
+    change(&world.options.source_dir, "Feats.xml", "<Icon>AgentsOfArgonnessen</Icon>", "<Icon>AbsentFavor</Icon>");
+    let expected = format!("{:#}", import_ddobuilder(&world.options).unwrap_err());
+    assert!(expected.contains("AbsentFavor"), "{expected}");
+    let text = run(&world, &["feats/agents-of-argonnessen-favor-rewards"], 1);
+    assert!(text.contains(&expected), "{text}\n{expected}");
+    run(&world, &["feats/attack"], 0);
+}
+
+#[test]
+fn missing_images_in_an_enhancement_stop_its_tree_but_not_a_sibling() {
+    let world = socket_link_import();
+    change(
+        &world.options.source_dir,
+        "EnhancementTrees/Fighter_Kensei.tree.xml",
+        "<Icon>KenseiActionBoost</Icon>",
+        "<Icon>AbsentBoost</Icon>",
+    );
+    let expected = format!("{:#}", import_ddobuilder(&world.options).unwrap_err());
+    assert!(expected.contains("AbsentBoost"), "{expected}");
+    for name in ["enhancement_trees/kensei", "enhancements/kenseiactionboosti"] {
+        let text = run(&world, &[name], 1);
+        assert!(text.contains(&expected), "{text}\n{expected}");
+    }
+    run(&world, &["enhancements/kenseicore4"], 0);
+}
+
+#[test]
 fn missing_images_stop_only_their_entries_with_the_whole_import_error() {
     let world = socket_link_import();
     for dir in [&world.options.previous_dir, &world.options.source_dir] {

@@ -287,10 +287,10 @@ pub fn complete_referenced_icons(data_dir: &Path) -> Result<IconCompletionReport
     Ok(report)
 }
 
-pub(crate) fn unresolved_images(
+pub(crate) fn unresolved_images<'a>(
     source: &Path,
-    uses: &[crate::tree::DataIconReference],
-) -> Result<BTreeMap<PathBuf, IconCompletionReport>> {
+    uses: &'a [crate::tree::DataIconReference],
+) -> Result<Vec<(&'a crate::tree::DataIconReference, IconCompletionReport)>> {
     let mut index = IconIndex::default();
     for &(kind, folder) in ICON_KIND_SOURCE_FOLDERS {
         let dir = source.join(folder);
@@ -304,12 +304,12 @@ pub(crate) fn unresolved_images(
             }
         }
     }
-    let mut missing = BTreeMap::new();
+    let mut missing = Vec::new();
     for reference in uses {
         let mut result = IconCompletionReport::default();
         result.lookup(&mut index, reference, None)?;
         if !result.missing_icon_uses.is_empty() || !result.unresolved_case_aliases.is_empty() {
-            missing.entry(reference.data_file.clone()).or_insert_with(IconCompletionReport::default).extend(&result);
+            missing.push((reference, result));
         }
     }
     Ok(missing)

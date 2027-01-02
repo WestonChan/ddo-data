@@ -35,6 +35,7 @@ pub(in crate::tree) struct ReferringSocket<Text> {
 
 struct DocumentContext<'a> {
     path: &'a Path,
+    image_kind: Option<&'static str>,
     schema: &'a serde_json::Value,
     fallback: Option<&'a str>,
     cost_owner: Option<(&'a str, &'a str)>,
@@ -59,6 +60,8 @@ impl DocumentContext<'_> {
 
 #[derive(Default)]
 pub(in crate::tree) struct Catalog {
+    image_records: Option<crate::tree::ImageRecords>,
+    record_stack: Vec<String>,
     requested: Option<String>,
     record: Option<Option<toml::Value>>,
     entities: Vec<NamedEntity>,
@@ -112,6 +115,12 @@ fn definition<'a>(schema: &'a serde_json::Value, node: &'a serde_json::Value) ->
 }
 
 impl Catalog {
+    pub(crate) fn image_records(path: &Path, contents: &str) -> Result<crate::tree::ImageRecords> {
+        let mut catalog = Self { image_records: Some(BTreeMap::new()), ..Self::default() };
+        catalog.add_contents(path, schemas::file_kind(Path::new(""), path)?, contents)?;
+        Ok(catalog.image_records.unwrap())
+    }
+
     pub(crate) fn record(path: &Path, contents: &str, choice: &str) -> Result<String> {
         let mut catalog = Self { requested: Some(choice.to_owned()), ..Self::default() };
         catalog.add_contents(path, schemas::file_kind(Path::new(""), path)?, contents)?;
@@ -136,8 +145,10 @@ impl Catalog {
         let schema = schemas::file_schema(kind);
         let fallback =
             PARAMETERIZED_ENTITY_KINDS.iter().find_map(|(file_kind, table)| (*file_kind == kind).then_some(*table));
+        let image_kind =
+            self.image_records.as_ref().and_then(|_| crate::icons::icon_kind_for_data_path(path).map(|(_, kind)| kind));
         self.visit(
-            &DocumentContext { path, schema, fallback, cost_owner: None, socket: None },
+            &DocumentContext { path, schema, fallback, cost_owner: None, socket: None, image_kind },
             schema,
             &document,
             "",
@@ -199,7 +210,7 @@ impl Catalog {
             } else {
                 context.socket
             };
-            let child_context = DocumentContext { cost_owner, socket, ..*context };
+            let depth = self.record_stack.len();
             let mut child_owner = owner_slug.to_string();
             if let Some(table) = table.filter(|table| {
                 crate::tree::NAMED_ENTITY_TABLES.contains(table)
@@ -230,6 +241,9 @@ impl Catalog {
                             self.record = Some((!location.is_empty()).then(|| value.clone()));
                         }
                     }
+                    if self.image_records.is_some() {
+                        self.record_stack.push(format!("{table}/{identity}"));
+                    }
                     child_owner.clone_from(&identity);
                     self.entities.push(NamedEntity {
                         table: table.into(),
@@ -253,9 +267,25 @@ impl Catalog {
                     } else {
                         location.to_string()
                     };
+                    let image_kind = match (field.as_str(), context.image_kind) {
+                        ("stance", _) => Some("stances"),
+                        ("option", Some("items")) => Some("augments"),
+                        _ => context.image_kind,
+                    };
+                    if let Some(images) = &mut self.image_records {
+                        if let (Some(kind), Some(icon)) = (property["x-image-kind"].as_str(), child.as_str()) {
+                            let kind = if kind.is_empty() { image_kind.unwrap_or_default() } else { kind };
+                            images
+                                .entry((kind.into(), icon.into()))
+                                .or_default()
+                                .extend(self.record_stack.iter().cloned());
+                        }
+                    }
+                    let child_context = DocumentContext { cost_owner, socket, image_kind, ..*context };
                     self.visit(&child_context, property, child, &child_location, &child_owner);
                 }
             }
+            self.record_stack.truncate(depth);
         } else if let Some(rows) = value.as_array() {
             for (index, row) in rows.iter().enumerate() {
                 if row.is_table() {
