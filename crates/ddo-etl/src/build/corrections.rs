@@ -425,29 +425,23 @@ fn write_correction(
                 }
             }
         }
-        FieldShape::Integer if correction.kind == CorrectionKind::ItemEffect => {
-            let effect_name = correction.effect.as_deref().context("item_effect value names an effect")?;
-            let effect_id = id_named(transaction, "effects", effect_name)?
-                .with_context(|| format!("unknown effect {effect_name:?}"))?;
+        FieldShape::Integer | FieldShape::BonusTypeName if correction.kind == CorrectionKind::ItemEffect => {
+            let effect_name = correction.effect.as_deref().context("item_effect correction names an effect")?;
+            let (column, corrected_value) = if field.shape == FieldShape::BonusTypeName {
+                let name = correction.to.as_text().context("item_effect bonus_type needs a type")?;
+                ("bonus_type_id", SqlValue::Integer(bonus_type_id_named(transaction, name)?))
+            } else {
+                (field.column, correction.to.to_sql())
+            };
             for item_id in row_ids {
                 let changed = transaction.execute(
-                    &format!("UPDATE item_effects SET {} = ?3 WHERE item_id = ?1 AND effect_id = ?2", field.column),
-                    params![item_id, effect_id, correction.to.to_sql()],
+                    &format!(
+                        "UPDATE item_effects SET {column} = ?3 WHERE item_id = ?1
+                         AND effect_id = (SELECT id FROM effects WHERE name = ?2)"
+                    ),
+                    params![item_id, effect_name, corrected_value],
                 )?;
-                ensure!(changed == 1, "item {item_id} has no unique effect {effect_name:?}");
-            }
-        }
-        FieldShape::BonusTypeName if correction.kind == CorrectionKind::ItemEffect => {
-            let effect_name = correction.effect.as_deref().context("item_effect bonus_type names an effect")?;
-            let bonus_type_name = correction.to.as_text().context("item_effect bonus_type needs a type")?;
-            let bonus_type_id = bonus_type_id_named(transaction, bonus_type_name)?;
-            for item_id in row_ids {
-                let changed = transaction.execute(
-                    "UPDATE item_effects SET bonus_type_id = ?3 WHERE item_id = ?1
-                     AND effect_id = (SELECT id FROM effects WHERE name = ?2)",
-                    params![item_id, effect_name, bonus_type_id],
-                )?;
-                ensure!(changed == 1, "item {item_id} has no unique effect {effect_name:?}");
+                ensure!(changed > 0, "item {item_id} has no effect {effect_name:?}");
             }
         }
         FieldShape::Removal if correction.kind == CorrectionKind::ItemSocket => {
@@ -1211,38 +1205,32 @@ fn current_value(
             orders.dedup();
             return Ok(CorrectionValue::Integer(orders.len() as i64));
         }
-        FieldShape::Integer if correction.kind == CorrectionKind::ItemEffect => {
-            let effect_name = correction.effect.as_deref().context("item_effect value names an effect")?;
+        FieldShape::Integer | FieldShape::BonusTypeName | FieldShape::Removal
+            if correction.kind == CorrectionKind::ItemEffect =>
+        {
+            let effect_name = correction.effect.as_deref().context("item_effect correction names an effect")?;
             let mut statement = transaction.prepare(
-                &format!("SELECT ie.{} FROM item_effects ie JOIN effects e ON e.id = ie.effect_id
-                  WHERE ie.item_id = ?1 AND e.name = ?2", field.column),
+                "SELECT DISTINCT ie.bonus_type_id, ie.value, ie.value2, b.name AS bonus_type
+                 FROM item_effects ie JOIN effects e ON e.id = ie.effect_id
+                 LEFT JOIN bonus_types b ON b.id = ie.bonus_type_id
+                 WHERE ie.item_id = ?1 AND e.name = ?2",
             )?;
-            let values: Vec<Option<i64>> = statement
-                .query_map(params![row_id, effect_name], |row| row.get(0))?
-                .collect::<rusqlite::Result<_>>()?;
-            if values.len() != 1 {
-                return Ok(CorrectionValue::Texts(vec![format!(
+            let values = statement.query_map(params![row_id, effect_name], |row| {
+                if field.shape == FieldShape::Removal {
+                    Ok(CorrectionValue::Integer(0))
+                } else {
+                    row.get(field.name).map(CorrectionValue::from_sql)
+                }
+            })?.collect::<rusqlite::Result<Vec<_>>>()?;
+            return match values.as_slice() {
+                [value] => Ok(value.clone()),
+                _ if field.shape == FieldShape::Integer => Ok(CorrectionValue::Texts(vec![format!(
                     "ambiguous effect amount: {effect_name} has {} links with values {values:?}", values.len()
-                )]));
-            }
-            return Ok(values[0].map_or(CorrectionValue::Null, CorrectionValue::Integer));
-        }
-        FieldShape::BonusTypeName if correction.kind == CorrectionKind::ItemEffect => {
-            let effect_name = correction.effect.as_deref().context("item_effect bonus_type names an effect")?;
-            let bonus_type_name: Option<Option<String>> = transaction
-                .query_row(
-                    "SELECT b.name FROM item_effects ie JOIN effects e ON e.id = ie.effect_id
-                     LEFT JOIN bonus_types b ON b.id = ie.bonus_type_id
-                     WHERE ie.item_id = ?1 AND e.name = ?2",
-                    params![row_id, effect_name],
-                    |row| row.get(0),
-                )
-                .optional()?;
-            return Ok(match bonus_type_name {
-                Some(Some(name)) => CorrectionValue::Text(name),
-                Some(None) => CorrectionValue::Null,
-                None => CorrectionValue::missing_target(),
-            });
+                )])),
+                [] if field.shape == FieldShape::BonusTypeName => Ok(CorrectionValue::missing_target()),
+                [] => bail!("item {row_id} has no effect {effect_name:?}"),
+                _ => bail!("item {row_id} has differing links for effect {effect_name:?}"),
+            };
         }
         FieldShape::Removal if correction.kind == CorrectionKind::ItemSocket => {
             let label = correction.socket.as_deref().context("socket removal needs a label")?;
@@ -1251,21 +1239,6 @@ fn current_value(
             } else {
                 CorrectionValue::missing_target()
             });
-        }
-        FieldShape::Removal if correction.kind == CorrectionKind::ItemEffect => {
-            let effect_name = correction.effect.as_deref().context("item_effect remove names an effect")?;
-            let distinct_link_count: i64 = transaction.query_row(
-                "SELECT COUNT(*) FROM (
-                     SELECT DISTINCT ie.bonus_type_id, ie.value, ie.value2
-                     FROM item_effects ie JOIN effects e ON e.id = ie.effect_id
-                     WHERE ie.item_id = ?1 AND e.name = ?2
-                 )",
-                params![row_id, effect_name],
-                |row| row.get(0),
-            )?;
-            ensure!(distinct_link_count > 0, "item {row_id} has no effect {effect_name:?}");
-            ensure!(distinct_link_count == 1, "item {row_id} has differing links for effect {effect_name:?}");
-            return Ok(CorrectionValue::Integer(0));
         }
         FieldShape::Removal => return Ok(CorrectionValue::Integer(0)),
         FieldShape::Integer | FieldShape::BonusRemoval if correction.kind.corrects_a_bonus() => {
@@ -2940,16 +2913,34 @@ mod tests {
         db
     }
 
-    fn item_effect_removal(effect_name: &str) -> Correction {
-        let mut correction = bonus_correction(CorrectionKind::ItemEffect, effect_name, "", "remove");
-        correction.name = "First Boots".into();
-        correction.stat = None;
-        correction.bonus_type = None;
-        correction.effect = Some(effect_name.into());
-        correction.from = CorrectionValue::Integer(0);
-        correction.to = CorrectionValue::Integer(1);
+    fn item_effect_correction(
+        item: &str,
+        effect: &str,
+        field: &str,
+        from: CorrectionValue,
+        to: CorrectionValue,
+    ) -> Correction {
+        let correction = Correction {
+            name: item.into(),
+            effect: Some(effect.into()),
+            stat: None,
+            bonus_type: None,
+            from,
+            to,
+            ..bonus_correction(CorrectionKind::ItemEffect, effect, "", field)
+        };
         correction.validate().unwrap();
         correction
+    }
+
+    fn item_effect_removal(effect_name: &str) -> Correction {
+        item_effect_correction(
+            "First Boots",
+            effect_name,
+            "remove",
+            CorrectionValue::Integer(0),
+            CorrectionValue::Integer(1),
+        )
     }
 
     #[test]
@@ -3010,6 +3001,69 @@ mod tests {
     }
 
     #[test]
+    fn item_effect_edits_apply_to_every_identical_link_before_the_merge() {
+        use CorrectionValue::{Integer, Text};
+
+        let scratch = copied_fixture("DataFiles");
+        let path = crate::input_paths::input_file(scratch.path(), "Items/Epic Ring of the Stalker.item");
+        let original = std::fs::read_to_string(&path).unwrap();
+        let start = original.find("<Buff>\n      <Type>Deception</Type>").unwrap();
+        let end = start + original[start..].find("</Buff>").unwrap() + "</Buff>".len();
+        let mut duplicated = original.clone();
+        duplicated.insert_str(end, &original[start..end]);
+        std::fs::write(path, duplicated).unwrap();
+
+        let mut corrections = Corrections::default();
+        for (field, from, to) in [
+            ("value", Integer(3), Integer(6)),
+            ("value2", Integer(5), Integer(4)),
+            ("bonus_type", Text("Insight".into()), Text("Quality".into())),
+        ] {
+            corrections.entries.push(item_effect_correction("Epic Ring of the Stalker", "Deception", field, from, to));
+        }
+        let mut db = rusqlite::Connection::open_in_memory().unwrap();
+        let report = crate::build::build_database(
+            crate::groupings::fixture_groupings(),
+            scratch.path(),
+            &crate::wiki::WikiOverrides::default(),
+            &corrections,
+            &mut db,
+            &ddo_model::DatasetVersion { upstream_sha: "test".into(), built_at: "2026-11-01T00:00:00Z".into() },
+        )
+        .unwrap();
+        assert!(report.stale_corrections.is_empty(), "{:?}", report.stale_corrections);
+        assert_eq!(report.correction_applied_count, 3);
+        let links = db
+            .prepare(
+                "SELECT l.value, l.value2, b.name FROM item_effects l
+                 JOIN items i ON i.id = l.item_id JOIN effects e ON e.id = l.effect_id
+                 LEFT JOIN bonus_types b ON b.id = l.bonus_type_id
+                 WHERE i.name = 'Epic Ring of the Stalker' AND e.name = 'Deception'",
+            )
+            .unwrap()
+            .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?, row.get::<_, String>(2)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(links, [(6, 4, "Quality".into())]);
+    }
+
+    #[test]
+    fn item_effect_bonus_type_rejects_links_with_different_amounts() {
+        let mut db = ambiguous_item_bonus_database();
+        let transaction = db.transaction().unwrap();
+        let correction = item_effect_correction(
+            "Acid Rune Arm",
+            "Strength",
+            "bonus_type",
+            CorrectionValue::Text("Quality".into()),
+            CorrectionValue::Text("Insight".into()),
+        );
+        let error = apply_correction(&transaction, None, &correction, None, &mut BuildReport::default()).unwrap_err();
+        assert!(error.to_string().contains("has differing links for effect \"Strength\""), "{error:#}");
+    }
+
+    #[test]
     fn repeated_replacement_sources_are_stale_without_losing_links() {
         let mut db = ambiguous_item_bonus_database();
         let transaction = db.transaction().unwrap();
@@ -3030,13 +3084,13 @@ mod tests {
     fn ambiguous_item_effect_amounts_are_stale() {
         let mut db = ambiguous_item_bonus_database();
         let transaction = db.transaction().unwrap();
-        let mut correction = bonus_correction(CorrectionKind::ItemEffect, "Deception", "Enhancement", "value2");
-        correction.name = "Acid Rune Arm".into();
-        correction.stat = None;
-        correction.bonus_type = None;
-        correction.effect = Some("Deception".into());
-        correction.from = CorrectionValue::Integer(5);
-        correction.to = CorrectionValue::Integer(6);
+        let correction = item_effect_correction(
+            "Acid Rune Arm",
+            "Deception",
+            "value2",
+            CorrectionValue::Integer(5),
+            CorrectionValue::Integer(6),
+        );
         let mut report = BuildReport::default();
         apply_correction(&transaction, None, &correction, None, &mut report).unwrap();
         assert_eq!((report.correction_applied_count, report.correction_stale_count), (0, 1));
