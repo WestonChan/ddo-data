@@ -304,15 +304,17 @@ fn record_file_problems(problems: &mut Vec<String>, file_name: &str, mut in_file
     record_owner_problems(problems, file_name, in_file);
 }
 
-fn parsed_files<Parsed>(
+fn parsed_files<Parsed: Send>(
     data_files_dir: &Path,
     paths: impl IntoIterator<Item = PathBuf>,
-    parse: impl Fn(&Path) -> Result<Parsed>,
+    parse: impl Fn(&Path) -> Result<Parsed> + Sync,
 ) -> Result<Vec<(PathBuf, Parsed)>> {
     let mut problems = Vec::new();
     let mut parsed_files = Vec::new();
-    for path in paths {
-        let parsed = parse(&path).with_context(|| upstream_file_name(data_files_dir, &path));
+    let paths: Vec<_> = paths.into_iter().collect();
+    let parsed =
+        crate::in_parallel::map(&paths, |path| parse(path).with_context(|| upstream_file_name(data_files_dir, path)));
+    for (path, parsed) in paths.into_iter().zip(parsed) {
         if let Some(parsed) = record_problem(&mut problems, parsed) {
             parsed_files.push((path, parsed));
         }

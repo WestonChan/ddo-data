@@ -33,8 +33,9 @@ pub use annotations::{
     AppliedCorrection, Citation, EntityIdentity, GameBugCorrection, VerificationRequest, VerificationRequestSource,
 };
 pub(crate) use annotations::{EntityAnnotations, OWNER_ANNOTATION_TABLES};
-pub(crate) use build::referenced_data_icons;
+pub(crate) use build::DataIconReference;
 pub use build::{build_from_data, rederive_data_build_tables};
+pub(crate) use build::{build_from_files, file_texts, referenced_data_icons, DerivedTables, FileTexts};
 pub use crafting::RECIPE_COSTS_REPEATING_GROUP_COSTS;
 pub(crate) use crafting::{
     cost_reference, ingredient_id, qualified_reference_id, recipe_focus_path, socket_option_set_slug, CostLineNames,
@@ -49,7 +50,7 @@ use export::*;
 pub use export::{
     annotated_entities, data_file_bytes, export_database, export_ddobuilder_tree, replace_data_files, DataFileChanges,
 };
-pub(crate) use export::{typed_file_text, CorrectionNoteIndex};
+pub(crate) use export::{rendered_export, typed_file_text, CorrectionNoteIndex};
 pub(crate) use kinds::crafting_system::CraftingSystemRecipeUpgrade;
 pub(crate) use kinds::insert_xml_vendor_currencies;
 pub(crate) use kinds::item::ItemClickie;
@@ -63,6 +64,20 @@ pub(crate) use layout::qualified_slug;
 use layout::*;
 pub use layout::{pack_exceptions, DataFilePaths};
 pub(crate) use schemas::file_kind;
+pub(crate) fn record_text(path: &Path, contents: &str, choice: &str) -> Result<String> {
+    schemas::Catalog::record(path, contents, choice)
+}
+
+pub(crate) type ImageRecords = BTreeMap<(String, String), BTreeSet<String>>;
+
+pub(crate) fn image_records(path: &Path, contents: &str) -> Result<ImageRecords> {
+    schemas::Catalog::image_records(path, contents)
+}
+
+pub(crate) fn nearest_choices<'a>(query: &str, names: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
+    schemas::nearest_names(query, names)
+}
+
 pub use schemas::find;
 use tables::*;
 pub(crate) use tables::{modifier_rows_by_owner, Modifier};
@@ -119,6 +134,8 @@ pub struct RemovedEntry in "removed_entities" as "removed" {
 
 #[derive(Debug, Default)]
 pub struct DatasetFileReport {
+    pub(crate) record_files: BTreeMap<String, PathBuf>,
+    pub(crate) image_uses: Vec<DataIconReference>,
     pub file_count_by_folder: BTreeMap<String, usize>,
     pub row_count: usize,
     pub source_note_count: usize,
@@ -214,7 +231,10 @@ mod tests {
         std::fs::create_dir_all(&quest_folder).unwrap();
         std::fs::write(quest_folder.join("quest.toml"), "name = \"Test Quest\"\n").unwrap();
         let item_path = quest_folder.join("test-item.toml");
-        assert_eq!(super::folder_quest_name(&root, &item_path).unwrap().as_deref(), Some("Test Quest"));
+        assert_eq!(
+            super::folder_quest_name(&root, &item_path, &super::file_texts(&root).unwrap()).unwrap().as_deref(),
+            Some("Test Quest")
+        );
         std::fs::remove_dir_all(root).unwrap();
     }
 
@@ -280,6 +300,40 @@ mod tests {
                 let serialized = toml::to_string(&file.as_value().unwrap()).unwrap();
                 super::schemas::read_file(&root, path, &serialized).unwrap();
             }
+        }
+    }
+
+    #[test]
+    fn import_build_preserves_every_authored_table() {
+        use crate::database_tables::{table_columns, table_rows};
+        use crate::delta::{TableMerge, TABLE_MERGES};
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data");
+        let mut full = Connection::open_in_memory().unwrap();
+        let mut import = Connection::open_in_memory().unwrap();
+        build_from_data(&root, &mut full).unwrap();
+        let texts = super::file_texts(&root).unwrap();
+        super::build_from_files(Path::new("memory"), &texts, None, super::DerivedTables::Import, &mut import).unwrap();
+        assert_eq!(import.query_row("SELECT COUNT(*) FROM search_texts", [], |row| row.get::<_, i64>(0)).unwrap(), 0);
+        for &(table, rule) in TABLE_MERGES {
+            if matches!(rule, TableMerge::Rederived) {
+                continue;
+            }
+            let columns = table_columns(&full, table).unwrap();
+            let rows = |db| {
+                let mut rows = table_rows(db, table).unwrap();
+                for (index, column) in columns.iter().enumerate() {
+                    if matches!(
+                        (table, column.as_str()),
+                        ("dataset_version", "built_at") | ("schema_version", "applied_at")
+                    ) {
+                        for row in &mut rows {
+                            row[index] = rusqlite::types::Value::Null;
+                        }
+                    }
+                }
+                rows
+            };
+            assert!(rows(&full) == rows(&import), "{table} differs");
         }
     }
 

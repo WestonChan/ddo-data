@@ -281,8 +281,67 @@ pub fn complete_referenced_icons(data_dir: &Path) -> Result<IconCompletionReport
     let mut icon_index = IconIndex::from_global_icons(&icons_dir)?.with_tree_icons(data_dir)?;
     let mut report = IconCompletionReport::default();
     for reference in crate::tree::referenced_data_icons(data_dir)? {
+        report.lookup(&mut icon_index, &reference, Some(data_dir))?;
+    }
+    report.sort();
+    Ok(report)
+}
+
+pub(crate) fn unresolved_images<'a>(
+    source: &Path,
+    uses: &'a [crate::tree::DataIconReference],
+) -> Result<Vec<(&'a crate::tree::DataIconReference, IconCompletionReport)>> {
+    let mut index = IconIndex::default();
+    for &(kind, folder) in ICON_KIND_SOURCE_FOLDERS {
+        let dir = source.join(folder);
+        if dir.is_dir() {
+            for path in png_files_under(&dir)? {
+                if path.file_name().and_then(OsStr::to_str).is_some_and(|name| index.global_exact(kind, name).is_some())
+                {
+                    continue;
+                }
+                index.insert_global(kind, path)?;
+            }
+        }
+    }
+    let mut missing = Vec::new();
+    for reference in uses {
+        let mut result = IconCompletionReport::default();
+        result.lookup(&mut index, reference, None)?;
+        if !result.missing_icon_uses.is_empty() || !result.unresolved_case_aliases.is_empty() {
+            missing.push((reference, result));
+        }
+    }
+    Ok(missing)
+}
+
+impl IconCompletionReport {
+    pub(crate) fn extend(&mut self, other: &Self) {
+        self.missing_icon_uses.extend(other.missing_icon_uses.iter().cloned());
+        self.unresolved_case_aliases.extend_from_slice(&other.unresolved_case_aliases);
+    }
+    pub(crate) fn check(mut self) -> Result<()> {
+        self.sort();
+        let mut image_problems = Vec::new();
+        if !self.missing_icon_uses.is_empty() {
+            image_problems.push(format!("missing image files: {:?}", self.missing_icon_uses));
+        }
+        if !self.unresolved_case_aliases.is_empty() {
+            image_problems.push(format!(
+                "icon references differ from upstream filenames; correct the references with notes: {:?}",
+                self.unresolved_case_aliases
+            ));
+        }
+        crate::problems::reject_problems("kinds of image problem", &image_problems)
+    }
+    fn lookup(
+        &mut self,
+        icon_index: &mut IconIndex,
+        reference: &crate::tree::DataIconReference,
+        data_dir: Option<&Path>,
+    ) -> Result<()> {
         if icon_index.validate_reference(&reference.kind, reference.tree.as_deref(), &reference.icon).is_ok() {
-            continue;
+            return Ok(());
         }
         let (kind, tree, name) = image_reference_parts(&reference.kind, &reference.icon)
             .with_context(|| format!("{} {:?}", reference.field, reference.icon))?;
@@ -296,14 +355,14 @@ pub fn complete_referenced_icons(data_dir: &Path) -> Result<IconCompletionReport
             (kind == "enhancements").then(|| icon_index.enhancement_paths.get(&file_name.to_lowercase())).flatten();
         if let Some((_, path)) = local_icon {
             if path.file_name() != Some(OsStr::new(&file_name)) {
-                report.unresolved_case_aliases.push(label);
-                continue;
+                self.unresolved_case_aliases.push(label);
+                return Ok(());
             }
             icon_index.validate_reference(&reference.kind, reference.tree.as_deref(), &reference.icon)?;
         }
         if icon_index.global(kind, &file_name).is_some() && icon_index.global_exact(kind, &file_name).is_none() {
-            report.unresolved_case_aliases.push(label);
-            continue;
+            self.unresolved_case_aliases.push(label);
+            return Ok(());
         }
         let source = ICON_KIND_SOURCE_FOLDERS
             .iter()
@@ -313,13 +372,15 @@ pub fn complete_referenced_icons(data_dir: &Path) -> Result<IconCompletionReport
                 .iter()
                 .any(|(source_kind, _)| icon_index.global(source_kind, &file_name).is_some())
             {
-                report.unresolved_case_aliases.push(label);
+                self.unresolved_case_aliases.push(label);
             } else {
-                report.missing_icon_uses.insert(format!("{label} in {}", reference.data_file.display()));
-                report.missing_icons.push(label);
+                self.missing_icon_uses.insert(format!("{label} in {}", reference.data_file.display()));
+                self.missing_icons.push(label);
             }
-            continue;
+            return Ok(());
         };
+        let Some(data_dir) = data_dir else { return Ok(()) };
+        let icons_dir = data_dir.join("icons");
         let destination = match tree {
             Some(tree) => data_dir.join("characters/enhancements").join(tree).join("icons").join(&file_name),
             None => icons_dir.join(kind).join(&file_name),
@@ -332,13 +393,15 @@ pub fn complete_referenced_icons(data_dir: &Path) -> Result<IconCompletionReport
         } else {
             icon_index.insert_global(kind, destination)?;
         }
-        report.copied_from_other_kind += 1;
+        self.copied_from_other_kind += 1;
+        Ok(())
     }
-    report.missing_icons.sort();
-    report.missing_icons.dedup();
-    report.unresolved_case_aliases.sort();
-    report.unresolved_case_aliases.dedup();
-    Ok(report)
+    fn sort(&mut self) {
+        self.missing_icons.sort();
+        self.missing_icons.dedup();
+        self.unresolved_case_aliases.sort();
+        self.unresolved_case_aliases.dedup();
+    }
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]

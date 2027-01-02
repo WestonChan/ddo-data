@@ -128,15 +128,8 @@ impl CorrectionNoteIndex {
             .collect()
     }
 
-    pub(super) fn for_named_child(
-        &self,
-        table: &str,
-        owner_name: &str,
-        keys: &[(&str, &str)],
-    ) -> Vec<DdobuilderCorrection> {
-        let qualifier = super::correction_notes::named_row_qualifier(keys);
-        let renamed_qualifiers = self
-            .corrections_for_owner(table, owner_name)
+    pub(super) fn selection_renames(&self, table: &str, owner_name: &str) -> BTreeMap<String, String> {
+        self.corrections_for_owner(table, owner_name)
             .into_iter()
             .filter_map(|row| {
                 let note = &row.ddobuilder_correction;
@@ -147,7 +140,17 @@ impl CorrectionNoteIndex {
                     (note.qualifier.clone(), super::correction_notes::named_row_qualifier(&[("selection", name)]))
                 })
             })
-            .collect::<BTreeMap<_, _>>();
+            .collect::<BTreeMap<_, _>>()
+    }
+
+    pub(super) fn for_named_child(
+        &self,
+        table: &str,
+        owner_name: &str,
+        keys: &[(&str, &str)],
+    ) -> Vec<DdobuilderCorrection> {
+        let qualifier = super::correction_notes::named_row_qualifier(keys);
+        let renamed_qualifiers = self.selection_renames(table, owner_name);
         self.notes_for_owner(table, owner_name)
             .into_iter()
             .filter(|note| {
@@ -307,17 +310,7 @@ pub fn export_ddobuilder_tree(db: &Connection, data_files_dir: &Path, root: &Pat
     let report = export_database(db, root)?;
     crate::icons::export_icons(data_files_dir, &root.join("icons"))?;
     let icon_report = crate::icons::complete_referenced_icons(root)?;
-    let mut image_problems = Vec::new();
-    if !icon_report.missing_icon_uses.is_empty() {
-        image_problems.push(format!("missing image files: {:?}", icon_report.missing_icon_uses));
-    }
-    if !icon_report.unresolved_case_aliases.is_empty() {
-        image_problems.push(format!(
-            "icon references differ from upstream filenames; correct the references with notes: {:?}",
-            icon_report.unresolved_case_aliases
-        ));
-    }
-    crate::problems::reject_problems("kinds of image problem", &image_problems)?;
+    icon_report.check()?;
     crate::icons::place_enhancement_icons_beside_trees(root)?;
     ensure!(report.icon_actions.is_empty(), "export has HARD image layout failures");
     Ok(report)
@@ -327,8 +320,8 @@ pub fn export_database(db: &Connection, root: &Path) -> Result<DatasetFileReport
     rendered_export(db)?.write_to(root)
 }
 
-struct RenderedExport {
-    contents_by_path: BTreeMap<PathBuf, String>,
+pub(crate) struct RenderedExport {
+    pub(crate) contents_by_path: FileTexts,
     report: DatasetFileReport,
 }
 
@@ -348,7 +341,7 @@ impl RenderedExport {
     }
 }
 
-fn rendered_export(db: &Connection) -> Result<RenderedExport> {
+pub(crate) fn rendered_export(db: &Connection) -> Result<RenderedExport> {
     let upstream =
         UpstreamCommitFile::from_rows(db).context("export requires a dataset version from a completed build")?;
     let mut report = DatasetFileReport::default();

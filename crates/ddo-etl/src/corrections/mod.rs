@@ -981,18 +981,13 @@ impl Corrections {
     }
 
     pub fn from_database(db: &Connection) -> Result<Self> {
+        Self::with_paths(db, &crate::tree::DataFilePaths::from_database(db)?)
+    }
+
+    pub(crate) fn with_paths(db: &Connection, paths: &crate::tree::DataFilePaths) -> Result<Self> {
         let mut entries = Vec::new();
-        let mut file_paths = None;
         Self::read_recorded(db, |id, mut correction| {
-            if file_paths.is_none() {
-                file_paths = Some(crate::tree::DataFilePaths::from_database(db)?);
-            }
-            correction.file_name = file_paths
-                .as_ref()
-                .expect("correction file paths loaded")
-                .path(crate::tree::AppliedCorrection::TABLE, id)?
-                .display()
-                .to_string();
+            correction.file_name = paths.path(crate::tree::AppliedCorrection::TABLE, id)?.display().to_string();
             correction.validate()?;
             entries.push(correction);
             Ok(())

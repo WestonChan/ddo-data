@@ -14,6 +14,10 @@ The command builds the authored TOML tree and icons, validates that the API can 
 
 The watcher checks file metadata once a second and waits for an unchanged snapshot before rebuilding. A successful rebuild uses a new database file, then replaces the running server. An invalid edit prints its build error while the previous API remains available; another save retries the build. Each generation has a distinct development API commit, and development responses use `Cache-Control: no-store`, so cached responses do not conceal an edit. These settings apply only to the local development command. Ctrl-C during a rebuild is retained and stops the watcher after that build finishes. Rust source edits require restarting the command.
 
+## Try a change to an ETL command
+
+`cargo run --profile incremental-release -p ddo-etl -- COMMAND` compiles only what changed in `ddo-etl` and keeps SQLite and the other dependencies fully optimized. Use it while working on a command that reads all of `data/` or Maetrim's files; `release` compiles the whole crate again for every changed line. For the import, add `--only` ([Try a change to the import](update-from-maetrim.md#try-a-change-to-the-import)).
+
 ## Check a change before it is pushed
 
 ```sh

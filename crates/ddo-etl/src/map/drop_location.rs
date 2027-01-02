@@ -164,7 +164,11 @@ fn quest_name_end(drop_text: &str, start: usize, quest_name: &str) -> Option<usi
 }
 
 fn characters_match_ignoring_case(text_character: char, name_character: char) -> bool {
-    text_character == name_character || text_character.to_lowercase().eq(name_character.to_lowercase())
+    if text_character.is_ascii() && name_character.is_ascii() {
+        text_character.eq_ignore_ascii_case(&name_character)
+    } else {
+        text_character == name_character || text_character.to_lowercase().eq(name_character.to_lowercase())
+    }
 }
 
 pub(super) fn is_whole_words(text: &str, span: Range<usize>) -> bool {

@@ -36,8 +36,11 @@ pub(super) struct RetiredItemSockets {
 }
 
 impl RetiredItemSockets {
-    pub(super) fn from_databases(ours: &Connection, incoming: &Connection) -> Result<Self> {
-        let retired_labels = crate::wiki::WikiOverrides::from_database(ours)?.retired_socket_labels;
+    pub(super) fn from_databases(
+        ours: &Connection,
+        incoming: &Connection,
+        retired_labels: BTreeSet<String>,
+    ) -> Result<Self> {
         let existing_items = ours
             .prepare("SELECT name FROM items")?
             .query_map([], |row| row.get::<_, String>(0))?
@@ -66,11 +69,23 @@ impl RetiredItemSockets {
             .prepare("SELECT name,id FROM items")?
             .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)))?
             .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
-        self.added_sockets.iter().map(|(name, label)| Ok(ImportReportEntry {
-            path: paths.path("items", items[name])?,
-            category: "NEEDS SLOT TYPE",
-            detail: format!("{name} socket {label:?}: this socket uses a retired label; add an item_socket label correction, choosing the system from its recipe or source; settle before the next import"),
-        })).collect()
+        self.added_sockets
+            .iter()
+            .map(|(name, label)| {
+                let id = items[name];
+                let detail = format!(
+                    "{name} socket {label:?}: this socket uses a retired label; \
+                     add an item_socket label correction, choosing the system from its recipe or source; \
+                     settle before the next import"
+                );
+                Ok(ImportReportEntry::new(
+                    paths.path("items", id)?,
+                    "NEEDS SLOT TYPE",
+                    detail,
+                    paths.identities("items", id),
+                ))
+            })
+            .collect()
     }
 
     pub(super) fn discard_unreferenced_additions(&self, db: &mut Connection, outcome: &mut MergeOutcome) -> Result<()> {

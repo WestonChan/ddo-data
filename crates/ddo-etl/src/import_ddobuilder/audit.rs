@@ -17,16 +17,16 @@ pub(super) fn is_stat_home(entry: &ImportReportEntry) -> bool {
 }
 
 pub(super) fn effect_homes(
-    ours: &rusqlite::Connection,
+    known_effects: &crate::groupings::Groupings,
     upstream: &rusqlite::Connection,
+    paths: &crate::tree::DataFilePaths,
 ) -> Result<Vec<ImportReportEntry>> {
-    let known_effects = crate::groupings::Groupings::from_database(ours)?;
     let majority_types = crate::build::effect_vocabulary::item_home_bonus_types(upstream)?;
     let bonus_types = upstream
         .prepare("SELECT id, name FROM bonus_types")?
         .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))?
         .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
-    let paths = crate::tree::DataFilePaths::from_database(upstream)?;
+
     let mut statement = upstream.prepare(
         "SELECT id, name, home_bonus_type_id, is_stat FROM effects WHERE is_stat OR NOT is_group ORDER BY name",
     )?;
@@ -52,7 +52,12 @@ pub(super) fn effect_homes(
         } else {
             continue;
         };
-        entries.push(ImportReportEntry { path: paths.path("effects", id)?, category, detail });
+        entries.push(ImportReportEntry::new(
+            paths.path("effects", id)?,
+            category,
+            detail,
+            paths.identities("effects", id),
+        ));
     }
     Ok(entries)
 }
@@ -74,13 +79,12 @@ pub(super) fn unmapped_damage_targets(db: &rusqlite::Connection) -> Result<Vec<I
         if EFFECT_MAP.damage_as_target.contains(&effect_type)
             && EFFECT_MAP.damage_target_stats(&effect_type, &damage, &qualifiers).is_none()
         {
-            entries.push(ImportReportEntry {
-                path: MAPPING_PATH.into(),
-                category: "UNMAPPED DAMAGE TARGET",
-                detail: format!(
-                    "{effect_type}: Damage {damage:?} maps to no stat on {count} modifiers; original targets kept"
-                ),
-            });
+            entries.push(ImportReportEntry::new(
+                MAPPING_PATH.into(),
+                "UNMAPPED DAMAGE TARGET",
+                format!("{effect_type}: Damage {damage:?} maps to no stat on {count} modifiers; original targets kept"),
+                vec![],
+            ));
         }
     }
     Ok(entries)
@@ -92,13 +96,16 @@ pub(super) fn unmatched_set_tier_prose(
 ) -> Vec<ImportReportEntry> {
     previous
         .difference(current)
-        .map(|matched| ImportReportEntry {
-            path: MAPPING_PATH.into(),
-            category: "UNMATCHED SET TIER PROSE BONUS",
-            detail: format!(
-                "{:?} at {} pieces no longer matches {:?}",
-                matched.set_name, matched.equipped_count, matched.description
-            ),
+        .map(|matched| {
+            ImportReportEntry::new(
+                MAPPING_PATH.into(),
+                "UNMATCHED SET TIER PROSE BONUS",
+                format!(
+                    "{:?} at {} pieces no longer matches {:?}",
+                    matched.set_name, matched.equipped_count, matched.description
+                ),
+                vec![],
+            )
         })
         .collect()
 }
@@ -124,15 +131,16 @@ pub(super) fn conflicting_buff_definitions(previous: &Path, new: &Path) -> Resul
             } else {
                 ""
             };
-            ImportReportEntry {
-                path: BUFF_DEFINITIONS_FILE.into(),
-                category: "BUFF TYPE DEFINED TWICE",
-                detail: format!(
+            ImportReportEntry::new(
+                BUFF_DEFINITIONS_FILE.into(),
+                "BUFF TYPE DEFINED TWICE",
+                format!(
                     "{buff_type:?} has {} definitions that differ, and the last is used: {}{unshown_difference}",
                     definitions.len(),
                     summaries.join("; ")
                 ),
-            }
+                vec![],
+            )
         })
         .collect())
 }
@@ -168,11 +176,12 @@ fn partially_mapped_targets(definitions: &HashMap<String, ItemBuffDefinition>) -
         let resolution = match resolver.family_resolution(buff_kind) {
             Ok(resolution) => resolution,
             Err(error) => {
-                entries.push(ImportReportEntry {
-                    path: MAPPING_PATH.into(),
-                    category: "MAPPING AUDIT ERROR",
-                    detail: format!("{buff_kind}: {error:#}"),
-                });
+                entries.push(ImportReportEntry::new(
+                    MAPPING_PATH.into(),
+                    "MAPPING AUDIT ERROR",
+                    format!("{buff_kind}: {error:#}"),
+                    vec![],
+                ));
                 continue;
             }
         };
@@ -185,11 +194,12 @@ fn partially_mapped_targets(definitions: &HashMap<String, ItemBuffDefinition>) -
             _ => 0,
         };
         if mapped_count < target_count {
-            entries.push(ImportReportEntry {
-                path: MAPPING_PATH.into(),
-                category: "PARTIALLY MAPPED EFFECT",
-                detail: format!("{buff_kind}: {target_count} source targets, {mapped_count} mapped stats"),
-            });
+            entries.push(ImportReportEntry::new(
+                MAPPING_PATH.into(),
+                "PARTIALLY MAPPED EFFECT",
+                format!("{buff_kind}: {target_count} source targets, {mapped_count} mapped stats"),
+                vec![],
+            ));
         }
     }
     entries
@@ -233,15 +243,16 @@ fn unclassified_buff_types(
             let item_count = items_by_type.get(&effect_type).map_or(0, BTreeSet::len);
             let family_word = if families.len() == 1 { "family" } else { "families" };
             let item_word = if item_count == 1 { "item" } else { "items" };
-            ImportReportEntry {
-                path: MAPPING_PATH.into(),
-                category: "UNCLASSIFIED BUFF TYPE",
-                detail: format!(
+            ImportReportEntry::new(
+                MAPPING_PATH.into(),
+                "UNCLASSIFIED BUFF TYPE",
+                format!(
                     "{effect_type}: {} {family_word}; {item_count} {item_word}; {}",
                     families.len(),
                     families.into_iter().collect::<Vec<_>>().join(", ")
                 ),
-            }
+                vec![],
+            )
         })
         .collect())
 }

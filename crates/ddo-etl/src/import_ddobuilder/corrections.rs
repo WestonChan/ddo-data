@@ -9,8 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 pub(super) struct HisDatabase {
-    pub(super) removals: crate::build::Removals,
-    pub(super) owner_ids: BTreeMap<crate::build::XmlOwner, i64>,
+    pub(super) owners: super::OwnerPairs,
     pub(super) db: Connection,
     pub(super) first_stale: Vec<StaleCorrection>,
     pub(super) line_splits: Vec<crate::build::DerivedEffectSplit>,
@@ -161,9 +160,8 @@ fn build_matching_values(
         reject_problems(UNFIT_CORRECTIONS, &problems)?;
     }
     Ok(HisDatabase {
+        owners: super::OwnerPairs::from_build(&db, owner_ids, removals)?,
         db,
-        owner_ids,
-        removals,
         first_stale,
         line_splits,
         held_back_effects,

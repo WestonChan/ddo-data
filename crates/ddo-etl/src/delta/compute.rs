@@ -144,16 +144,25 @@ impl DatabaseSnapshot {
         table.columns.iter().cloned().zip(table.rows[address.row_index].1.iter().cloned()).collect()
     }
 
+    fn cell(&self, address: &RowAddress, column: &str) -> Option<&SqlValue> {
+        let table = &self.tables[&address.table];
+        let index = table.columns.iter().position(|name| name == column)?;
+        table.rows[address.row_index].1.get(index)
+    }
+
     pub(super) fn id(&self, address: &RowAddress) -> Result<i64> {
-        match self.fields(address).get("id") {
+        match self.cell(address, "id") {
             Some(SqlValue::Integer(id)) => Ok(*id),
             _ => anyhow::bail!("{} row {} has no integer id", address.table, address.row_index),
         }
     }
 
     pub(super) fn reference(&self, address: &RowAddress, column: &str) -> Result<Option<RowAddress>> {
-        let fields = self.fields(address);
-        let Some(SqlValue::Integer(id)) = fields.get(column) else { return Ok(None) };
+        let Some(SqlValue::Integer(id)) = self.cell(address, column) else { return Ok(None) };
+        let fields = match column {
+            "entity_id" | "owner_id" | "source_id" => self.fields(address),
+            _ => RowFields::new(),
+        };
         let Some(table) = self.index.reference_target(&address.table, column, &fields) else { return Ok(None) };
         Ok(Some(
             self.rows_by_id
