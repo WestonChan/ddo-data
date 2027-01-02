@@ -1,5 +1,5 @@
 use super::*;
-use crate::delta::{TableMerge, TABLE_MERGES};
+use crate::delta::{ArrayChange, TableMerge, TABLE_MERGES};
 use crate::icons::IconCompletionReport;
 use std::fmt::{self, Display};
 
@@ -92,10 +92,18 @@ fn differing_rows(delta: &crate::delta::DatabaseDelta) -> usize {
         let changed = table.changed.iter().map(|column| &column.identity).collect::<BTreeSet<_>>();
         table.added.len() + table.removed.len() + changed.len()
     });
-    let arrays = delta.arrays.values().map(|array| {
-        (0..array.previous.len().max(array.new.len())).filter(|&i| array.previous.get(i) != array.new.get(i)).count()
-    });
-    entities.chain(arrays).sum()
+    entities.chain(delta.arrays.values().map(differing_array_rows)).sum()
+}
+
+fn differing_array_rows(array: &ArrayChange) -> usize {
+    let mut balance_by_row = BTreeMap::new();
+    for row in &array.previous {
+        *balance_by_row.entry(row).or_insert(0isize) += 1;
+    }
+    for row in &array.new {
+        *balance_by_row.entry(row).or_insert(0isize) -= 1;
+    }
+    balance_by_row.into_values().map(isize::unsigned_abs).sum()
 }
 
 #[derive(Default)]
@@ -431,6 +439,33 @@ mod tests {
         let notice =
             format!("Export check failed elsewhere (rows: {rows}, files: {files}). The whole import would stop.");
         assert!(other.to_string().contains(&notice), "{other}");
+    }
+
+    #[test]
+    fn trial_export_check_counts_only_the_lost_first_row() {
+        let (trial, whole) = trial_with_export_fault(|merged, staging| {
+            merged
+                .execute_batch(
+                    "DELETE FROM known_hand_ins;
+                 INSERT INTO known_hand_ins(owner,name,count,issue) VALUES
+                 ('item','A',1,84),('item','B',1,84),('item','C',1,84),('item','D',1,84);",
+                )
+                .unwrap();
+            tree::export_database(merged, staging).unwrap();
+            let file = crate::input_paths::input_file(staging, "upstream/known-hand-ins.toml");
+            let contents = std::fs::read_to_string(&file).unwrap();
+            let (_, remaining) = contents.split_once("\n\n").unwrap();
+            std::fs::write(file, remaining).unwrap();
+        });
+        assert!(whole.starts_with("V2 export") && whole.contains("known_hand_ins"), "{whole}");
+        assert_hidden_failures(&trial, 1, 0);
+    }
+
+    #[test]
+    fn trial_export_check_counts_repeated_rows_by_multiplicity() {
+        let previous = ["a", "a", "b", "c"].map(String::from).to_vec();
+        let new = ["c", "b", "b", "a"].map(String::from).to_vec();
+        assert_eq!(differing_array_rows(&ArrayChange { previous, new }), 2);
     }
 
     #[test]
