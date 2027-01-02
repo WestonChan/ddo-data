@@ -2,10 +2,7 @@ use std::collections::BTreeSet;
 use std::process::Command;
 
 const HOST_ENDING: &str = concat!("fly", ".dev");
-const ALLOWED: [(&str, &str); 2] = [
-    (".github/workflows/deploy.yml", "the follower, deleted at switch-off"),
-    ("docs/update-from-maetrim.md", "held until the import instructions move to the published database"),
-];
+const ALLOWED: [(&str, &str); 1] = [(".github/workflows/deploy.yml", "the follower, deleted at switch-off")];
 
 fn address_problems(files: impl Iterator<Item = (String, Vec<u8>)>, allowed: &[(&str, &str)]) -> Vec<String> {
     let mut unused: BTreeSet<_> = allowed.iter().map(|(path, _)| *path).collect();

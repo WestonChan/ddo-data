@@ -195,7 +195,7 @@ cargo xtask check-db ddo.db
 cargo xtask validate-api --db ddo.db --all-details
 cargo xtask wiki-tooltips --db ddo.db
 cargo xtask upstream-parity --source ~/.cache/ddo-data/upstream-<new sha prefix>/Output/DataFiles --data data
-curl -sf https://ddo-data.fly.dev/v1/dump.sqlite -o deployed.sqlite
+node crates/ddo-browser/js/published.mjs database --site https://westonchan.github.io/ddo-data/browser-api --out deployed.sqlite
 cargo xtask check-redirects --db ddo.db --deployed deployed.sqlite
 cargo test --workspace && cargo lint && cargo fmt --all --check
 ```
