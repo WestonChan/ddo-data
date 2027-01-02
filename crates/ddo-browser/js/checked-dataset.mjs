@@ -16,10 +16,21 @@ async function githubAnswer(path) {
 
 async function* pages(github, path, field) {
   for (let page = 1; ; page++) {
-    const answer = await github(`${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`)
+    const answer = await github(`${path}${path.includes('?') ? '&' : '?'}per_page=100&page=${page}`)
     yield answer[field]
     if (page * 100 >= answer.total_count || answer[field].length === 0) return
   }
+}
+
+function datasetBuildTime(name, runId) {
+  const match = /^dataset-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(name)
+  if (match) {
+    const [, year, month, day, hour, minute, second] = match
+    const time = `${year}-${month}-${day}T${hour}:${minute}:${second}Z`
+    const timestamp = Date.parse(time)
+    if (Number.isFinite(timestamp) && new Date(timestamp).toISOString() === time.replace('Z', '.000Z')) return time
+  }
+  throw new Error(`${BUILD_WORKFLOW} run ${runId} holds an invalid dataset name: ${name}`)
 }
 
 async function datasetInRun(run, builtAt, github) {
@@ -27,11 +38,8 @@ async function datasetInRun(run, builtAt, github) {
   let selected
   for await (const artifacts of pages(github, path, 'artifacts')) {
     for (const artifact of artifacts) {
-      if (artifact.expired) continue
-      const match = /^dataset-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/.exec(artifact.name)
-      if (!match) continue
-      const [, year, month, day, hour, minute, second] = match
-      const time = `${year}-${month}-${day}T${hour}:${minute}:${second}Z`
+      if (artifact.expired || !artifact.name.startsWith('dataset-')) continue
+      const time = datasetBuildTime(artifact.name, run.id)
       if (builtAt && time !== builtAt) continue
       if (!selected || time > selected.builtAt) {
         selected = { commit: run.head_sha, builtAt: time, artifactId: artifact.id }
@@ -55,10 +63,10 @@ export async function checkedDataset({ commit, builtAt }, github = githubAnswer)
     if (run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'main') continue
     if (!run.repository.id || run.head_repository?.id !== run.repository.id) continue
     if (commit && run.head_sha !== commit) continue
-    const dataset = await datasetInRun(run, builtAt, github)
-    if (!dataset) continue
     const { status } = await github(`compare/${run.head_sha}...main`)
-    if (status === 'ahead' || status === 'identical') return dataset
+    if (status !== 'ahead' && status !== 'identical') continue
+    const dataset = await datasetInRun(run, builtAt, github)
+    if (dataset) return dataset
   }
   throw new Error(`No successful main run of ${BUILD_WORKFLOW} holds the requested dataset. Run it with force.`)
 }

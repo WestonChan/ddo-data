@@ -28,6 +28,16 @@ function githubWith(runs, artifacts = [artifact], comparison = answers.compare.l
 }
 
 for (const lookup of [{}, exact]) {
+  test(`malformed dataset names stop ${lookup.commit ? 'the follower' : 'publishing'} before fallback`, async () => {
+    for (const name of ['dataset-broken', 'dataset-20270230T003159Z', 'dataset-20270101T250000Z']) {
+      const files = [{ ...artifact, name }, artifact]
+      await assert.rejects(checkedDataset(lookup, githubWith([run], files)), error =>
+        error.message.includes(name) && error.message.includes(String(run.id)))
+      const otherBranch = githubWith([run], files, answers.compare.earlier)
+      await assert.rejects(checkedDataset(lookup, otherBranch), /No successful main run/)
+    }
+  })
+
   test(`only successful main builds count for ${lookup.commit ? 'the follower' : 'publishing'}`, async () => {
     const fork = { ...run.head_repository, id: 123, fork: true }
     for (const changes of [
