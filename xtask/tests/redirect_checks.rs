@@ -136,6 +136,12 @@ fn deployed_addresses_follow_unique_kept_names() {
         }
         let current = build(&root);
         let violations = redirect_check_violations(&current, Some(&deployed), Some("2026-10-31")).unwrap();
+        let full = folder.path().join("full.db");
+        let trimmed = folder.path().join("trimmed.db");
+        deployed.execute("VACUUM INTO ?1", [full.to_str().unwrap()]).unwrap();
+        xtask::browser_api::write_trimmed_database(&full, &trimmed).unwrap();
+        let published = Connection::open(trimmed).unwrap();
+        assert_eq!(redirect_check_violations(&current, Some(&published), Some("2026-10-31")).unwrap(), violations);
         assert_eq!(
             violations.len(),
             expected,
