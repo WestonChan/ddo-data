@@ -854,15 +854,15 @@ pub(super) fn obsolete_export_paths(
     Ok(obsolete)
 }
 
-pub(super) fn folder_quest_name(root: &Path, item_path: &Path) -> Result<Option<String>> {
+pub(super) fn folder_quest_name(root: &Path, item_path: &Path, texts: &build::FileTexts) -> Result<Option<String>> {
     for folder in item_path.ancestors().skip(1) {
         if folder == root {
             break;
         }
         let quest_path = folder.join("quest.toml");
-        if quest_path.is_file() {
-            let quest: toml::Value = toml::from_str(&std::fs::read_to_string(&quest_path)?)
-                .with_context(|| format!("reading {}", quest_path.display()))?;
+        if let Some(text) = texts.get(quest_path.strip_prefix(root)?) {
+            let quest: toml::Value =
+                toml::from_str(text).with_context(|| format!("reading {}", quest_path.display()))?;
             let name = quest
                 .get("name")
                 .and_then(toml::Value::as_str)

@@ -53,8 +53,14 @@ pub fn validate_previous_commit(
 fn build_normalized_database(db: &Connection, source: &Path, destination: &Path) -> Result<Connection> {
     tree::export_ddobuilder_tree(db, source, destination)?;
     let mut normalized = Connection::open_in_memory()?;
-    tree::build_from_data(destination, &mut normalized)
-        .map_err(|error| anyhow!(format!("{error:#}").replace(&format!("{}/", destination.display()), "")))?;
+    tree::build_from_files(
+        destination,
+        &tree::file_texts(destination)?,
+        Some(crate::icons::IconIndex::from_data(destination)),
+        tree::DerivedTables::Import,
+        &mut normalized,
+    )
+    .map_err(|error| anyhow!(format!("{error:#}").replace(&format!("{}/", destination.display()), "")))?;
     Ok(normalized)
 }
 
@@ -290,7 +296,13 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     let new_version = crate::upstream::dataset_version(&options.source_dir, options.sha.clone());
     let scratch = tempfile::tempdir()?;
     let mut ours = Connection::open_in_memory()?;
-    tree::build_from_data(&options.data_dir, &mut ours)?;
+    tree::build_from_files(
+        &options.data_dir,
+        &tree::file_texts(&options.data_dir)?,
+        Some(crate::icons::IconIndex::from_data(&options.data_dir)),
+        tree::DerivedTables::Import,
+        &mut ours,
+    )?;
     let corrections = Corrections::from_database(&ours)?;
     let old_paths = DataFilePaths::from_database(&ours)?;
     let annotated = tree::annotated_entities(&ours)?;
@@ -333,6 +345,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     let mut mapping_audits = audit::entries(&options.source_dir)?;
     mapping_audits.extend(audit::conflicting_buff_definitions(&options.previous_dir, &options.source_dir)?);
     mapping_audits.extend(audit::unmapped_damage_targets(&new.db)?);
+    crate::build::effect_vocabulary::insert_data_effect_vocabulary(&new.db)?;
     mapping_audits.extend(audit::effect_homes(&ours, &new.db)?);
     mapping_audits
         .extend(audit::unmatched_set_tier_prose(&previous.matched_set_tier_prose, &new.matched_set_tier_prose));
@@ -355,7 +368,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     retired_sockets.discard_unreferenced_additions(&mut ours, &mut outcome)?;
     crate::build::hand_ins::decide_prices(offers, &ours)?;
     ours.execute("UPDATE dataset_version SET upstream_sha = ?1", [&new_version.upstream_sha])?;
-    tree::rederive_data_build_tables(&ours)?;
+    tree::DerivedTables::Import.rederive(&ours)?;
     let staging = scratch.path().join("staging");
     tree::export_database(&ours, &staging)?;
     let referenced = tree::referenced_data_icons(&staging)?

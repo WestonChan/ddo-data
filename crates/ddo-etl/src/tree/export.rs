@@ -327,8 +327,8 @@ pub fn export_database(db: &Connection, root: &Path) -> Result<DatasetFileReport
     rendered_export(db)?.write_to(root)
 }
 
-struct RenderedExport {
-    contents_by_path: BTreeMap<PathBuf, String>,
+pub(crate) struct RenderedExport {
+    pub(crate) contents_by_path: build::FileTexts,
     report: DatasetFileReport,
 }
 
@@ -348,7 +348,7 @@ impl RenderedExport {
     }
 }
 
-fn rendered_export(db: &Connection) -> Result<RenderedExport> {
+pub(crate) fn rendered_export(db: &Connection) -> Result<RenderedExport> {
     let upstream =
         UpstreamCommitFile::from_rows(db).context("export requires a dataset version from a completed build")?;
     let mut report = DatasetFileReport::default();

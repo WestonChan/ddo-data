@@ -88,13 +88,18 @@ pub(super) fn validate_file_icons(
     Ok(())
 }
 
-pub(super) fn validate_pack_exceptions(db: &Connection, entries: &[(&Path, &kinds::ExceptionsFile)]) -> Result<()> {
+pub(super) fn validate_pack_exceptions(
+    db: &Connection,
+    entries: &[(&Path, &kinds::ExceptionsFile)],
+    root: &Path,
+    texts: &FileTexts,
+) -> Result<()> {
     for (path, exceptions) in entries {
         let pack_path = path.parent().context("exceptions file has no pack folder")?.join("pack.toml");
         let contents =
-            std::fs::read_to_string(&pack_path).with_context(|| format!("reading {}", pack_path.display()))?;
+            texts.get(pack_path.strip_prefix(root)?).with_context(|| format!("reading {}", pack_path.display()))?;
         let pack: kinds::PackFile =
-            toml::from_str(&contents).with_context(|| format!("reading {}", pack_path.display()))?;
+            toml::from_str(contents).with_context(|| format!("reading {}", pack_path.display()))?;
         let pack_name = &pack.name;
         for item in &exceptions.item {
             ensure!(
@@ -466,26 +471,73 @@ fn write_data_file(
 }
 
 pub fn rederive_data_build_tables(db: &Connection) -> Result<()> {
-    crate::delta::clear_rederived_tables(db)?;
-    crate::build::insert_augment_socket_grants(db)?;
-    crate::build::effect_vocabulary::insert_data_effect_vocabulary(db)?;
-    crate::build::effect_vocabulary::write_stat_home_types(db)?;
-    insert_entity_identities(db)?;
-    correction_notes::rederive_note_lines(db)?;
-    ddo_api::write_search_texts(db)?;
-    let violations = super::redirects::redirect_violations(db)?;
-    ensure!(violations.is_empty(), "redirects.toml: {}", violations.join("\n"));
-    Ok(())
+    DerivedTables::All.rederive(db)
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum DerivedTables {
+    All,
+    Import,
+}
+
+impl DerivedTables {
+    pub(crate) fn rederive(self, db: &Connection) -> Result<()> {
+        crate::delta::clear_rederived_tables(db)?;
+        crate::build::insert_augment_socket_grants(db)?;
+        if self == Self::All {
+            crate::build::effect_vocabulary::insert_data_effect_vocabulary(db)?;
+        }
+        crate::build::effect_vocabulary::write_stat_home_types(db)?;
+        insert_entity_identities(db)?;
+        correction_notes::rederive_note_lines(db)?;
+        if self == Self::All {
+            ddo_api::write_search_texts(db)?;
+        }
+        let violations = super::redirects::redirect_violations(db)?;
+        ensure!(violations.is_empty(), "redirects.toml: {}", violations.join("\n"));
+        Ok(())
+    }
+}
+
+pub(crate) type FileTexts = BTreeMap<PathBuf, String>;
+
+pub(crate) fn file_texts(root: &Path) -> Result<FileTexts> {
+    ensure!(root.is_dir(), "data directory {} does not exist", root.display());
+    let mut paths = Vec::new();
+    for entry in WalkDir::new(root).sort_by_file_name() {
+        let entry = entry?;
+        let path = entry.path();
+        if !entry.file_type().is_file()
+            || path.extension().is_none_or(|extension| extension != "toml")
+            || schemas::in_generated_folder(path)
+        {
+            continue;
+        }
+        paths.push(entry.into_path());
+    }
+    let contents = crate::in_parallel::map(&paths, |path| {
+        std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))
+    });
+    paths.into_iter().zip(contents).map(|(path, text)| Ok((path.strip_prefix(root)?.to_owned(), text?))).collect()
 }
 
 pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileReport> {
-    ensure!(root.is_dir(), "data directory {} does not exist", root.display());
-    let icon_index = crate::icons::IconIndex::from_data(root);
-    let aliases_path = root.join("upstream/source-aliases.toml");
+    build_from_files(root, &file_texts(root)?, Some(crate::icons::IconIndex::from_data(root)), DerivedTables::All, db)
+}
+
+pub(crate) fn build_from_files(
+    root: &Path,
+    texts: &FileTexts,
+    icons: Option<Result<crate::icons::IconIndex>>,
+    derived: DerivedTables,
+    db: &mut Connection,
+) -> Result<DatasetFileReport> {
+    let icon_index = icons.transpose();
+    let aliases_path = Path::new("upstream/source-aliases.toml");
     let aliases_contents =
-        std::fs::read_to_string(&aliases_path).with_context(|| format!("reading {}", aliases_path.display()))?;
-    let source_aliases =
-        SourceAliases::from_toml_str(&aliases_contents).with_context(|| format!("reading {}", aliases_path.display()));
+        texts.get(aliases_path).with_context(|| format!("reading {}", root.join(aliases_path).display()))?;
+    let source_aliases = SourceAliases::from_toml_str(aliases_contents)
+        .with_context(|| format!("reading {}", root.join(aliases_path).display()));
     db.execute_batch(ddo_model::ddl())?;
     db.execute_batch("PRAGMA foreign_keys = OFF")?;
     let mut stable_ids = ids::StableIds::default();
@@ -500,29 +552,21 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         validation_errors.push(format!("{error:#}"));
     }
     let mut catalog = schemas::Catalog::default();
-    let mut paths = Vec::new();
-    for entry in WalkDir::new(root).sort_by_file_name() {
-        let entry = entry?;
-        let path = entry.path();
-        if !entry.file_type().is_file()
-            || path.extension().is_none_or(|extension| extension != "toml")
-            || schemas::in_generated_folder(path)
-        {
-            continue;
-        }
-        paths.push(entry.into_path());
-    }
-    let parsed = crate::in_parallel::map(&paths, |path| -> Result<_> {
-        let contents = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    let paths = texts
+        .iter()
+        .filter(|(path, _)| !schemas::in_generated_folder(path))
+        .map(|(path, text)| (root.join(path), text))
+        .collect::<Vec<_>>();
+    let parsed = crate::in_parallel::map(&paths, |(path, contents)| -> Result<_> {
         let kind = match schemas::file_kind(root, path) {
             Ok(kind) => kind,
             Err(error) => return Ok(Err(error)),
         };
         let mut catalog = schemas::Catalog::default();
-        catalog.add_contents(path.strip_prefix(root)?, kind, &contents)?;
-        Ok(Ok((catalog, schemas::read_file(root, path, &contents))))
+        catalog.add_contents(path.strip_prefix(root)?, kind, contents)?;
+        Ok(Ok((catalog, schemas::read_file(root, path, contents))))
     });
-    for (path, parsed) in paths.iter().zip(parsed) {
+    for ((path, _), parsed) in paths.iter().zip(parsed) {
         let (document, file) = match parsed? {
             Ok(pair) => pair,
             Err(error) => {
@@ -533,7 +577,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         catalog.extend(document);
         match file {
             Ok(file) => {
-                if let Ok(icon_index) = &icon_index {
+                if let Ok(Some(icon_index)) = &icon_index {
                     if let Err(error) = validate_file_icons(root, path, &file, icon_index, &mut referenced_icons) {
                         validation_errors.push(format!("{error:#}"));
                     }
@@ -676,7 +720,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
                     file.insert_effect_links(&transaction, path, id)?;
                     file.insert_clickies(&transaction, path, id)?;
                     file.insert_modifiers(&transaction, path, id)?;
-                    if let Some(quest) = folder_quest_name(root, path)? {
+                    if let Some(quest) = folder_quest_name(root, path, texts)? {
                         folder_quests.insert((id, quest), path);
                     }
                     file.insert_sources(&transaction, id, &quest_epic_names, &source_aliases)?;
@@ -1050,7 +1094,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         .write_dataset_version(&transaction, root)
         .with_context(|| format!("{}: dataset", root.join("upstream/commit.toml").display()))?;
     derive_item_set_names(&transaction, &primary_set_by_item)?;
-    rederive_data_build_tables(&transaction)?;
+    derived.rederive(&transaction)?;
     annotations.store(&transaction)?;
     let pack_exceptions = files
         .iter()
@@ -1064,7 +1108,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
             },
         )
         .collect::<Vec<_>>();
-    validate_pack_exceptions(&transaction, &pack_exceptions)?;
+    validate_pack_exceptions(&transaction, &pack_exceptions, root, texts)?;
     let valued_prose = groupings.valued_prose_duplicates();
     ensure!(
         valued_prose.is_empty(),
@@ -1082,7 +1126,9 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
     if let Some((table, row_id, parent, key)) = invalid_reference {
         bail!("data files have broken foreign key in {table} row {row_id}, parent {parent}, key {key}");
     }
-    validate_data_icons(&transaction, &icon_index)?;
+    if let Some(index) = &icon_index {
+        validate_data_icons(&transaction, index)?;
+    }
     let layout = ExportLayout::from_database(&transaction)?;
     correction_notes::validate_game_bug_corrections(&transaction, &groupings, &socket_options, &layout)?;
     correction_notes::validate_verification_requests(&transaction, &groupings, &socket_options, &layout)?;
@@ -1099,7 +1145,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         }
     }
     report.layout_warnings.extend(layout.warnings);
-    for (kind, count) in icon_index.unreferenced_global_counts(&referenced_icons) {
+    for (kind, count) in icon_index.into_iter().flat_map(|index| index.unreferenced_global_counts(&referenced_icons)) {
         eprintln!("WARN icons_unreferenced {kind}: {count}");
     }
     for table in table_names(&transaction)? {
