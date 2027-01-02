@@ -457,10 +457,11 @@ fn write_correction(
             let effect_id = id_named(transaction, "effects", effect_name)?
                 .with_context(|| format!("unknown effect {effect_name:?}"))?;
             for item_id in row_ids {
-                transaction.execute(
+                let removed = transaction.execute(
                     "DELETE FROM item_effects WHERE item_id = ?1 AND effect_id = ?2",
                     params![item_id, effect_id],
                 )?;
+                ensure!(removed > 0, "item {item_id} has no effect {effect_name:?}");
             }
             effects.context("item effect removal needs the family cache")?.delete_unowned(effect_id)?;
         }
@@ -1227,8 +1228,7 @@ fn current_value(
                 _ if field.shape == FieldShape::Integer => Ok(CorrectionValue::Texts(vec![format!(
                     "ambiguous effect amount: {effect_name} has {} links with values {values:?}", values.len()
                 )])),
-                [] if field.shape == FieldShape::BonusTypeName => Ok(CorrectionValue::missing_target()),
-                [] => bail!("item {row_id} has no effect {effect_name:?}"),
+                [] => Ok(CorrectionValue::missing_target()),
                 _ => bail!("item {row_id} has differing links for effect {effect_name:?}"),
             };
         }
@@ -2970,8 +2970,18 @@ mod tests {
         use ddo_model::enums::BonusType::{Insight, Quality};
 
         let mut db = item_effect_database();
-        let corrections =
-            Corrections { entries: vec![item_effect_removal("Strength"), item_effect_removal("Dual Bonus")] };
+        let mut missing = item_effect_removal("Strength");
+        {
+            let transaction = db.transaction().unwrap();
+            let mut report = BuildReport::default();
+            apply_correction(&transaction, None, &missing, None, &mut report).unwrap();
+            let StaleCorrectionCause::ValueChanged { maetrim_value, .. } = &report.stale_corrections[0].cause else {
+                panic!("expected a stale removal");
+            };
+            missing.from = CorrectionValue::from_json(maetrim_value).unwrap();
+            assert_eq!(missing.from, CorrectionValue::missing_target());
+        }
+        let corrections = Corrections { entries: vec![missing, item_effect_removal("Dual Bonus")] };
         for difference in [(Quality, 3, Some(5)), (Insight, 4, Some(5)), (Insight, 3, None)] {
             let transaction = db.transaction().unwrap();
             let mut effects = EffectCache::new(&transaction, crate::groupings::fixture_groupings());
