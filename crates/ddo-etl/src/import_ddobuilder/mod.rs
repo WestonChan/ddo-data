@@ -469,7 +469,7 @@ fn prepare(
     ours.execute("UPDATE dataset_version SET upstream_sha = ?1", [&new_version.upstream_sha])?;
     tree::DerivedTables::Import.rederive(&ours)?;
     let (rebuilt, icons) = if let Some(state) = trial.as_deref_mut() {
-        (state.rebuild(&ours)?, icons::IconMerge::default())
+        (state.rebuild(tree::rendered_export(&ours)?.contents_by_path)?, icons::IconMerge::default())
     } else {
         let staging = scratch.join("staging");
         tree::export_database(&ours, &staging)?;
@@ -539,7 +539,7 @@ mod tests {
     use crate::authored_database::read_only_authored_database;
     use crate::build::build_database;
 
-    fn fixture_database(scratch: &Path) -> Connection {
+    pub(super) fn fixture_database(scratch: &Path) -> Connection {
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/import_ddobuilder/ba7e18e/DataFiles");
         let mut original = Connection::open_in_memory().unwrap();
         build_database(

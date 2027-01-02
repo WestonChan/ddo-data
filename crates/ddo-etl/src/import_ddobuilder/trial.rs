@@ -128,8 +128,7 @@ impl Preparation {
         Ok(identities)
     }
 
-    pub(super) fn rebuild(&mut self, merged: &Connection) -> Result<Connection> {
-        let texts = tree::rendered_export(merged)?.contents_by_path;
+    pub(super) fn rebuild(&mut self, texts: tree::FileTexts) -> Result<Connection> {
         let mut rebuilt = Connection::open_in_memory()?;
         let built = tree::build_from_files(Path::new(""), &texts, None, tree::DerivedTables::Import, &mut rebuilt)?;
         let exported = tree::rendered_export(&rebuilt)?.contents_by_path;
@@ -329,4 +328,79 @@ fn diff(out: &mut fmt::Formatter<'_>, before: &str, after: &str) -> fmt::Result 
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn trial_with_export_fault(fault: impl FnOnce(&Connection, &Path)) -> (PreparedTrial, String) {
+        let scratch = tempfile::tempdir().unwrap();
+        let staging = scratch.path().join("staging");
+        let merged = super::super::tests::fixture_database(&staging);
+        let original = DataFilePaths::from_database(&merged).unwrap();
+        fault(&merged, &staging);
+        let whole = verify_staging(&merged, &staging, &scratch.path().join("check")).unwrap_err().to_string();
+        let mut state = Preparation::default();
+        let rebuilt = state.rebuild(tree::file_texts(&staging).unwrap()).unwrap();
+        state
+            .start(
+                tree::rendered_export(&merged).unwrap().contents_by_path,
+                state.after.files.clone(),
+                [&original; 3],
+                Default::default(),
+            )
+            .unwrap();
+        let (report, paths) = report::report(
+            ("fixture".into(), "fixture".into()),
+            Default::default(),
+            vec![],
+            Default::default(),
+            &rebuilt,
+            (&merged, &original),
+            &original,
+        )
+        .unwrap();
+        state
+            .verify(
+                &merged,
+                &rebuilt,
+                &report::ReportSources { rebuilt: &paths, original: &original, incoming: &original },
+            )
+            .unwrap();
+        (PreparedTrial { state, report }, whole)
+    }
+
+    fn assert_selected_stop(trial: &PreparedTrial, whole: &str) {
+        trial.choose(&["enhancement_trees/ravager-barbarian".into()]).unwrap();
+        for name in ["enhancements/sddefenseboost", "enhancement_trees/stalwart-defender"] {
+            let error = trial.choose(&[name.into()]).err().unwrap_or_else(|| panic!("{name} missed {whole}"));
+            assert_eq!(error.to_string(), whole);
+        }
+    }
+
+    #[test]
+    fn trial_export_check_stops_on_an_unstable_selected_file() {
+        let (trial, whole) = trial_with_export_fault(|_, staging| {
+            let file = crate::input_paths::input_file(staging, "characters/enhancements/stalwart-defender/tree.toml");
+            let contents = std::fs::read_to_string(&file).unwrap();
+            std::fs::write(file, format!("\n{contents}")).unwrap();
+        });
+        assert!(whole.starts_with("V1 export is not byte-stable:"), "{whole}");
+        assert_selected_stop(&trial, &whole);
+    }
+
+    #[test]
+    fn trial_export_check_stops_on_a_lost_selected_row() {
+        let (trial, whole) = trial_with_export_fault(|merged, _| {
+            merged
+                .execute(
+                    "UPDATE enhancements SET description='Lost',min_spent=13 WHERE internal_name='SDDefenseBoost'",
+                    [],
+                )
+                .unwrap();
+        });
+        assert!(whole.starts_with("V2 export does not preserve merged authored rows:"), "{whole}");
+        assert_selected_stop(&trial, &whole);
+    }
 }
