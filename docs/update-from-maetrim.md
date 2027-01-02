@@ -70,6 +70,8 @@ cargo run --release -p ddo-etl -- import-ddobuilder \
   --data data | tee import-report.txt
 ```
 
+This page describes the whole import. With `--only` the same command tries a few entries and writes nothing, for work on the import's own code; see [Try a change to the import](#try-a-change-to-the-import).
+
 The command reads [known_amounts.toml](../crates/ddo-etl/data/known_amounts.toml) from the repository root. Pass `--known-amounts PATH` to use a different record. Save the report even when the import exits 2.
 
 **An import never stops at the first problem.** It either finishes and lists every entry that needs a person (exit 2), or it stops with nothing written and lists every problem of the stage it stopped in (exit 1). It builds his previous files and his new files even when the first of the two fails, and reports both. When both fail with the same message, it is printed once, under `building the previous DataFiles and the new DataFiles`; when they differ in any line, each prints its own list. A line about our data names the entity and its data file, and a line about his names the entity, with his file where one entity has one: a line an effect grants and a row the merge cannot place name only the entity. Settle every line, then run it again. Work from the top, because a line can follow from an earlier one (a correction may address what the correction above it writes).
@@ -215,6 +217,26 @@ A crafting system's file holds no ingredients: each ingredient is its own file, 
 ## 7. Commit and land
 
 Two commits: the import (`Import DDOBuilder <short sha> into the data files`, body: the report's counts and every line that needed a decision, with what was decided) and the wiki review (what was read, what was recorded). Then from the main checkout: `git merge --ff-only import-<sha>`, push, and the deploy workflow builds the API from `data/`. Remove the worktree and the branch.
+
+## Try a change to the import
+
+Whoever changes the import's code can try it on a few entries between whole runs:
+
+```bash
+cargo run --profile incremental-release -p ddo-etl -- import-ddobuilder \
+  --previous "$PREVIOUS_FILES" --previous-sha "$PREVIOUS" \
+  --source   "$NEW_FILES"      --sha "$NEW" \
+  --data data --only items/ship-kickers --only set_bonuses/legacy-of-lorikk
+```
+
+`PREVIOUS_FILES` and `NEW_FILES` are `Output/DataFiles` folders as in step 3. When he has published nothing since the recorded commit, copy his recorded files, edit the copy and pass it as `--source`.
+
+- **Naming an entry:** `<kind>/<slug>` as the report prints it, for every kind the import merges. The kind is the table's name. A wrong kind is refused at once with the list of kinds, a wrong slug after his files are built, with the nearest ones. `effect_tier_groups`, `item_materials`, `triggers` and `weapon_proficiencies` have no slug, so use the slug their name would have.
+- **What it prints:** the lines the whole import prints for those entries, and the change to each entry's record in the data files. It runs the whole import up to the merged data and its export check, and the choice only filters what is shown, so it gives the import's own answer. An enhancement's line is also its tree's, and a correction's line is for every entry that carries it.
+- **What it leaves out:** it does not merge images, and it stops on a missing image only when a chosen entry names it. The closing lines count the report lines it did not show, say how many of them would need settling, and name the categories it did not look for.
+- **Exit codes:** 0 when nothing shown needs settling, 2 when a shown line does, 1 on a stop. A problem that stops the whole import before the merged data is ready stops a trial too, whichever entry causes it.
+
+It never writes to `data/` and never records a commit. A clean trial says nothing about the other entries: **run the whole import on his real files once before a change to the import lands.**
 
 ## When his build fails
 
