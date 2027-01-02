@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 use xtask::changed_checks::Workspace;
-use xtask::repository_checks::{LEFT_TO_CI, LEFT_TO_THE_DEPLOY, TEST_PROFILE};
+use xtask::repository_checks::{LEFT_TO_CI, LEFT_TO_THE_DATASET_BUILD, TEST_PROFILE};
 use xtask::workspace_root;
 
 const GATE_JOB: &str = "ci-passed";
@@ -288,7 +288,7 @@ fn every_program_the_dataset_build_starts_is_checked_here_or_left_to_it() {
     let every_check = Workspace::of_this_repository().unwrap().every_check();
     let checked_here = every_check.iter().filter_map(|check| subcommand(&check.command.join(" ")));
     let known = checked_here
-        .chain(LEFT_TO_THE_DEPLOY.iter().map(|(name, _)| name.split(' ').next().unwrap().to_owned()))
+        .chain(LEFT_TO_THE_DATASET_BUILD.iter().map(|(name, _)| name.split(' ').next().unwrap().to_owned()))
         .collect::<BTreeSet<_>>();
     let started = dataset_build.lines().filter_map(subcommand).collect::<BTreeSet<_>>();
     assert!(started.contains("icons") && started.contains("check-redirects"), "{started:?}");

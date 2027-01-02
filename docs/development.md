@@ -22,7 +22,7 @@ cargo xtask verify --changed          # Choose the checks and run them
 cargo xtask verify --changed --list   # Only print the choice
 ```
 
-The command compares the branch with `origin/main` (`--base` names another one). It prints what changed, each check it runs and why, each check it skips, and what only CI or the deploy can run. `choice.txt` beside the report holds the same with every changed path. It exits nonzero when a check fails, and before running anything when:
+The command compares the branch with `origin/main` (`--base` names another one). It prints what changed, each check it runs and why, each check it skips, and what only CI or the dataset build can run. `choice.txt` beside the report holds the same with every changed path. It exits nonzero when a check fails, and before running anything when:
 
 - a file is not committed, or a crate's folder or `data/` holds an ignored one, since a push would leave it out of what was checked;
 - the base has commits the branch lacks, since what lands is the rebased branch;
@@ -30,7 +30,7 @@ The command compares the branch with `origin/main` (`--base` names another one).
 
 It also fails at the end when a commit or an edit was made during the checks. `--list` prints the choice in the first two cases as well, and counts files not yet committed.
 
-| What changed | What runs besides `repository-rules`, the tests of the agent instructions and of the choice itself, which read the whole repository and always run |
+| What changed | What runs besides `repository-rules`, the tests of the agent instructions, of the choice itself and of who names the live API's address, which read the whole repository and always run |
 |---|---|
 | Documentation: a Markdown file at the root or in `docs/`, a crate's `AGENTS.md`, `LICENSE` | Nothing |
 | `data/` | Format, lint, the checks of the built data, and the tests of every crate that reads `data/` or depends on one that does: all but `ddo-model` |
@@ -45,7 +45,7 @@ A file one crate reads from another also runs the reader's tests, and those of t
 - The source says which files a crate reads outside its own folder (`paths_named_outside` in `xtask/src/changed_checks.rs`): every path written in it that leads out of the crate, and every path written in a file that starts from the repository's root. A read whose path no source file writes out would be missed.
 - Whole crates are chosen, not single tests. Tests that read `data/` take 94% of the test time and share their programs with the other tests, so a finer choice would save little and could miss one.
 
-**What keeps it and CI together.** The checks are one list, `xtask/src/repository_checks.rs`. `xtask/tests/ci_runs_the_same_checks.rs` reads `.github/workflows/ci.yml` and fails when CI runs a check the list lacks, or the reverse, and on any line it does not know. It also fails when the deploy starts a program that the list and `LEFT_TO_THE_DEPLOY` lack, or when a workflow is added. One difference stays: CI compiles `ddo-api` and `ddo-etl` alone, and the command compiles the chosen crates together, so code that builds only because another crate turns a feature on passes here and fails in CI.
+**What keeps it and CI together.** The checks are one list, `xtask/src/repository_checks.rs`. `xtask/tests/ci_runs_the_same_checks.rs` reads `.github/workflows/ci.yml` and fails when CI runs a check the list lacks, or the reverse, and on any line it does not know. It also fails when the dataset build starts a program that the list and `LEFT_TO_THE_DATASET_BUILD` lack, or when a workflow is added. One difference stays: CI compiles `ddo-api` and `ddo-etl` alone, and the command compiles the chosen crates together, so code that builds only because another crate turns a feature on passes here and fails in CI.
 
 **What makes it quicker than its parts:**
 
