@@ -33,3 +33,11 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = "debuginfo"
+
+[profile.incremental-release]
+inherits = "release"
+incremental = true
+codegen-units = 256
+
+[profile.incremental-release.package.ddo-etl]
+opt-level = 1
