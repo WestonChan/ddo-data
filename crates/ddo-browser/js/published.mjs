@@ -1,3 +1,4 @@
+import { isNewer } from './checked-dataset.mjs'
 import { readFile, writeFile } from 'node:fs/promises'
 import http from 'node:http'
 import https from 'node:https'
@@ -20,10 +21,13 @@ const UNWRAP_BY_CONTENT_ENCODING = {
 
 const EARLIER_SHAPE_LIMIT = 5
 
-export async function keepReplacedFiles({ siteUrl, outputDirectory, now, firstPublish }) {
+export async function keepReplacedFiles({ siteUrl, outputDirectory, now, firstPublish, github }) {
   const descriptionPath = join(outputDirectory, DESCRIPTION_FILE)
   const next = JSON.parse(await readFile(descriptionPath, 'utf8'))
   const live = await liveDescription(siteUrl, firstPublish)
+  const result = { replaced: pairIdentity(live), built: pairIdentity(next) }
+  const candidate = { commit: next.api_commit, builtAt: next.dataset.built_at }
+  if (!await isNewer(live, candidate, github)) return { ...result, is_newer: false }
   const { earlierPairs, keptFiles } = live ? filesToKeep(live, next, now) : { earlierPairs: [], keptFiles: [] }
   const downloads = new Set([...earlierPairs.flatMap(pairParts), ...keptFiles].map(({ file }) => file))
   for (const { file } of pairParts(next)) downloads.delete(file)
@@ -32,7 +36,7 @@ export async function keepReplacedFiles({ siteUrl, outputDirectory, now, firstPu
   }))
   const description = { ...next, earlier_pairs: earlierPairs, kept_files: keptFiles }
   await writeFile(descriptionPath, `${JSON.stringify(description, null, 2)}\n`)
-  return { replaced: pairIdentity(live), built: pairIdentity(next) }
+  return { ...result, is_newer: true }
 }
 
 function pairIdentity(pair) {

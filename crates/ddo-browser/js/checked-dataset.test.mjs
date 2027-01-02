@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import http from 'node:http'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { test } from 'node:test'
+import answers from './fixtures/github-answers.json' with { type: 'json' }
+import { checkedDataset, isNewer } from './checked-dataset.mjs'
+
+const run = { ...answers.runs.workflow_runs[0], path: '.github/workflows/build-dataset.yml' }
+const artifact = { ...answers.artifacts.artifacts[0], name: 'dataset-20270102T003159Z' }
+const exact = { commit: run.head_sha, builtAt: '2027-01-02T00:31:59Z' }
+
+function githubWith(runs, artifacts = [artifact], comparison = answers.compare.later) {
+  return async path => {
+    if (path.startsWith('actions/workflows/build-dataset.yml/runs?')) {
+      const event = new URLSearchParams(path.split('?')[1]).get('event')
+      assert.ok(['push', 'workflow_dispatch'].includes(event))
+      return { ...answers.runs, workflow_runs: runs.filter(item => item.event === event || item.event === 'pull_request') }
+    }
+    if (path.startsWith('compare/')) {
+      assert.equal(path, `compare/${run.head_sha}...main`)
+      return comparison
+    }
+    assert.match(path, /^actions\/runs\/\d+\/artifacts/)
+    return { ...answers.artifacts, artifacts: artifacts.map(item => ({ ...item, id: Number(path.split('/')[2]) })) }
+  }
+}
+
+for (const lookup of [{}, exact]) {
+  test(`only successful main builds count for ${lookup.commit ? 'the follower' : 'publishing'}`, async () => {
+    const fork = { ...run.head_repository, id: 123, fork: true }
+    for (const changes of [
+      { event: 'pull_request', head_repository: fork }, { head_repository: fork }, { head_repository: null },
+      { head_branch: 'feature' }, { conclusion: 'failure' }, { conclusion: 'cancelled' },
+    ]) {
+      await assert.rejects(checkedDataset(lookup, githubWith([{ ...run, ...changes }])), /build-dataset.yml/)
+    }
+    await assert.rejects(checkedDataset(lookup, githubWith([run], [artifact], answers.compare.earlier)), /build-dataset.yml/)
+    for (const files of [[], [{ ...artifact, expired: true }], answers.artifacts.artifacts]) {
+      await assert.rejects(checkedDataset(lookup, githubWith([run], files)), /build-dataset.yml/)
+    }
+    const selected = await checkedDataset(lookup, githubWith([
+      { ...run, run_attempt: 3 }, { ...run, run_number: 176, id: 2, event: 'workflow_dispatch' },
+    ], [artifact], answers.compare.same))
+    assert.deepEqual(selected, { ...exact, artifactId: 2 })
+  })
+}
+
+test('the follower requires both commit and time', async () => {
+  for (const changes of [{ commit: 'other' }, { builtAt: '2027-01-02T00:31:58Z' }]) {
+    await assert.rejects(checkedDataset({ ...exact, ...changes }, githubWith([run])), /build-dataset.yml/)
+  }
+})
+
+test('only a later commit or a later build of the same commit advances the pair', async () => {
+  const live = { api_commit: 'live', dataset: { built_at: exact.builtAt } }
+  const later = { ...exact, builtAt: '2027-01-03T00:00:00Z' }
+  for (const [status, candidate, expected] of [
+    ['ahead', exact, true], ['behind', later, false], ['identical', exact, false], ['identical', later, true],
+  ]) {
+    assert.equal(await isNewer(live, candidate, async path => {
+      assert.equal(path, `compare/live...${candidate.commit}`)
+      return Object.values(answers.compare).find(answer => answer.status === status)
+    }), expected)
+  }
+  for (const status of ['diverged', 'unknown']) {
+    await assert.rejects(isNewer(live, exact, async () => ({ status })), /compare/)
+  }
+  assert.equal(await isNewer(null, exact), true)
+})
+
+test('the comparison command writes the newest checked artifact and its publication state', async t => {
+  const server = http.createServer((request, response) => {
+    const path = request.url
+    const answer = path === '/latest.json' ? { api_commit: run.head_sha, dataset: { built_at: exact.builtAt } }
+      : path.includes('/compare/') ? answers.compare.same
+      : path.includes('/artifacts') ? { ...answers.artifacts, artifacts: [artifact] }
+      : answers.runs
+    response.end(JSON.stringify(answer))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const site = `http://127.0.0.1:${server.address().port}`
+  const command = fileURLToPath(new URL('./checked-dataset.mjs', import.meta.url))
+  const env = { GITHUB_API_URL: site, GITHUB_REPOSITORY: run.repository.full_name, GH_TOKEN: 'stand-in' }
+  const { stdout } = await promisify(execFile)(process.execPath, [command, '--site', site], { env })
+  assert.equal(stdout, `api_commit=${run.head_sha}\nartifact_id=${artifact.id}\nis_published=true\n`)
+})

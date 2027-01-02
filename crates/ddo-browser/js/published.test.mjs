@@ -11,6 +11,7 @@ import { brotliCompressSync, gzipSync } from 'node:zlib'
 import { DESCRIPTION_FILE, FIRST_VISIT_BYTE_LIMIT, pairFileName, sha256Hex } from './pair-files.mjs'
 import { checkPublishedPair, keepReplacedFiles } from './published.mjs'
 
+const githubAhead = async () => ({ status: 'ahead' })
 const NOW = new Date('2026-12-24T12:00:00.000Z')
 const minutesAgo = (minutes) => new Date(NOW.getTime() - minutes * 60_000)
 
@@ -62,7 +63,7 @@ async function publishedInOrder(t, publishes) {
   let outputDirectory
   for (const { pair, at } of publishes) {
     outputDirectory = await outputHolding(t, pair)
-    await keepReplacedFiles({ siteUrl, outputDirectory, now: at, firstPublish: true })
+    await keepReplacedFiles({ github: githubAhead, siteUrl, outputDirectory, now: at, firstPublish: true })
     live = answersFromDirectory(outputDirectory)
     await live.load()
   }
@@ -85,7 +86,7 @@ test('the first publish finds no description and keeps nothing', async (t) => {
 test('any answer but a missing description stops the publish', async (t) => {
   const siteUrl = await siteServing(t, () => ({ status: 503 }))
   const outputDirectory = await outputHolding(t, pairOf('api 1', 'database 1'))
-  await assert.rejects(keepReplacedFiles({ siteUrl, outputDirectory, now: NOW }), /answered 503/)
+  await assert.rejects(keepReplacedFiles({ github: githubAhead, siteUrl, outputDirectory, now: NOW }), /answered 503/)
 })
 
 test('the replaced pair is kept however long ago it was replaced', async (t) => {
@@ -145,7 +146,7 @@ test('a kept file whose bytes do not match its name stops the publish', async (t
     file === DESCRIPTION_FILE ? { contents: JSON.stringify(live.description) } : { contents: 'other bytes' },
   )
   const outputDirectory = await outputHolding(t, pairOf('api 2', 'database 2'))
-  await assert.rejects(keepReplacedFiles({ siteUrl, outputDirectory, now: NOW }), /bytes its name promises/)
+  await assert.rejects(keepReplacedFiles({ github: githubAhead, siteUrl, outputDirectory, now: NOW }), /bytes its name promises/)
 })
 
 test('a live description cannot name a file outside the output directory', async (t) => {
@@ -155,7 +156,7 @@ test('a live description cannot name a file outside the output directory', async
     contents: file === DESCRIPTION_FILE ? JSON.stringify(live.description) : 'api 1',
   }))
   const outputDirectory = await outputHolding(t, pairOf('api 2', 'database 2'))
-  await assert.rejects(keepReplacedFiles({ siteUrl, outputDirectory, now: NOW }), /is not the name of/)
+  await assert.rejects(keepReplacedFiles({ github: githubAhead, siteUrl, outputDirectory, now: NOW }), /is not the name of/)
 })
 
 function siteHolding(t, { description, files }, changedAnswer = () => undefined) {
@@ -226,7 +227,7 @@ test('a replaced file the host wraps in gzip is kept as it was published', async
   const live = pairOf('api 1', 'database 1')
   const siteUrl = await siteHolding(t, live, (file, contents) => inGzip(contents))
   const outputDirectory = await outputHolding(t, pairOf('api 2', 'database 2'))
-  await keepReplacedFiles({ siteUrl, outputDirectory, now: NOW })
+  await keepReplacedFiles({ github: githubAhead, siteUrl, outputDirectory, now: NOW })
   for (const { file, contents } of live.files) {
     assert.deepEqual(await readFile(join(outputDirectory, file)), contents)
   }
@@ -285,7 +286,7 @@ const sequence = (...pairs) => pairs.map((pair, index) => ({ pair, at: minutesAg
 test('keep requires explicit permission to start without a description', async (t) => {
   const siteUrl = await siteServing(t, () => undefined)
   const outputDirectory = await outputHolding(t, release('A'))
-  await assert.rejects(keepReplacedFiles({ siteUrl, outputDirectory, now: NOW }), /answered 404/)
+  await assert.rejects(keepReplacedFiles({ github: githubAhead, siteUrl, outputDirectory, now: NOW }), /answered 404/)
 })
 
 test('a description without earlier pairs becomes a complete earlier entry', async (t) => {
@@ -293,7 +294,7 @@ test('a description without earlier pairs becomes a complete earlier entry', asy
   const second = release('B')
   const siteUrl = await siteHolding(t, first)
   const outputDirectory = await outputHolding(t, second)
-  await keepReplacedFiles({ siteUrl, outputDirectory, now: NOW })
+  await keepReplacedFiles({ github: githubAhead, siteUrl, outputDirectory, now: NOW })
   const { kept_files, ...previous } = first.description
   assert.deepEqual(JSON.parse(await readFile(join(outputDirectory, DESCRIPTION_FILE))), {
     ...second.description, earlier_pairs: [{ ...previous, replaced_at: NOW.toISOString() }],
@@ -343,4 +344,15 @@ test('the check asks only for headers of earlier files and requires status and c
   })
   await assert.rejects(checkPublishedPair({ siteUrl, apiCommit: 'B' }), /api-.* answered 404\ndatabase-.* cannot be read/)
   assert.deepEqual(requests, ['HEAD', 'HEAD'])
+})
+
+test('stale build outputs cannot carry files over a newer live pair', async (t) => {
+  const siteUrl = await siteHolding(t, release('B'))
+  const old = release('A')
+  const outputDirectory = await outputHolding(t, old)
+  const github = async () => ({ status: 'behind' })
+  const result = await keepReplacedFiles({ siteUrl, outputDirectory, now: NOW, github })
+  assert.equal(result.is_newer, false)
+  assert.deepEqual(JSON.parse(await readFile(join(outputDirectory, DESCRIPTION_FILE))), old.description)
+  assert.deepEqual((await readdir(outputDirectory)).sort(), fileNames(old))
 })

@@ -1,0 +1,10 @@
+{"runs":{"total_count":1,"workflow_runs":[{"id":53223104645,"run_number":175,"run_attempt":1,
+"event":"push","status":"completed","conclusion":"success","head_branch":"main",
+"head_sha":"da799d0564c593719d8b046a02985c8b6cf737b2","path":".github/workflows/deploy.yml",
+"head_repository":{"id":1378955930,"full_name":"WestonChan/ddo-data","fork":false},
+"repository":{"id":1378955930,"full_name":"WestonChan/ddo-data"}}]},
+"artifacts":{"total_count":1,"artifacts":[{"id":18435177982,
+"name":"ddo-61ae590068a4df2a311235ca1ec811751f99b3e6","size_in_bytes":15849795,"expired":false}]},
+"compare":{"later":{"status":"ahead","ahead_by":6,"behind_by":0},
+"earlier":{"status":"behind","ahead_by":0,"behind_by":6},
+"same":{"status":"identical","ahead_by":0,"behind_by":0}}}
