@@ -356,3 +356,22 @@ test('stale build outputs cannot carry files over a newer live pair', async (t) 
   assert.deepEqual(JSON.parse(await readFile(join(outputDirectory, DESCRIPTION_FILE))), old.description)
   assert.deepEqual((await readdir(outputDirectory)).sort(), fileNames(old))
 })
+
+test('even a first publish refuses a null description returned with success', async t => {
+  const siteUrl = await siteServing(t, () => ({ contents: 'null' }))
+  const outputDirectory = await outputHolding(t, release('A'))
+  await assert.rejects(keepReplacedFiles({ siteUrl, outputDirectory, now: NOW, firstPublish: true }), /invalid description/)
+})
+
+test('the check waits for the published build time even when the commit has not changed', async t => {
+  const pair = release('A')
+  let requests = 0
+  const siteUrl = await siteHolding(t, pair, file => {
+    if (file === DESCRIPTION_FILE && ++requests === 1) {
+      const dataset = { ...pair.description.dataset, built_at: minutesAgo(5).toISOString() }
+      return { contents: JSON.stringify({ ...pair.description, dataset }) }
+    }
+  })
+  await checkPublishedPair({ siteUrl, apiCommit: 'A', builtAt: NOW.toISOString(), pauseMs: 0 })
+  assert.equal(requests, 3)
+})

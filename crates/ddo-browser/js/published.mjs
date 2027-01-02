@@ -80,8 +80,8 @@ async function replacedFile(siteUrl, file) {
   return contents
 }
 
-export async function checkPublishedPair({ siteUrl, apiCommit, pauseMs = PAUSE_BETWEEN_TRIES_MS }) {
-  const description = await descriptionOfCommit(siteUrl, apiCommit, pauseMs)
+export async function checkPublishedPair({ siteUrl, apiCommit, builtAt, pauseMs = PAUSE_BETWEEN_TRIES_MS }) {
+  const description = await descriptionOfBuild(siteUrl, apiCommit, builtAt, pauseMs)
   const files = [{ file: DESCRIPTION_FILE }, ...pairParts(description)]
   const responses = await Promise.all(files.map(({ file }) => publishedFile(siteUrl, file)))
   const problems = files.flatMap((expected, index) => publishingProblems(expected, responses[index]))
@@ -110,14 +110,16 @@ function publishingProblems({ file, sha256 }, { status, headers, contents }) {
   return problems
 }
 
-async function descriptionOfCommit(siteUrl, apiCommit, pauseMs) {
+async function descriptionOfBuild(siteUrl, apiCommit, builtAt, pauseMs) {
   let lastAnswer
   for (let attempt = 1; attempt <= DESCRIPTION_TRIES; attempt += 1) {
     if (attempt > 1) await pause(pauseMs)
     try {
       const description = await liveDescription(siteUrl)
-      if (description?.api_commit === apiCommit) return description
-      lastAnswer = description ? `it names ${description.api_commit}` : 'there is none'
+      if (description.api_commit === apiCommit && (!builtAt || description.dataset.built_at === builtAt)) {
+        return description
+      }
+      lastAnswer = `it names ${builtAt ? pairIdentity(description) : description.api_commit}`
     } catch (error) {
       lastAnswer = error.message
     }
@@ -136,7 +138,11 @@ export async function liveDescription(siteUrl, firstPublish = false) {
   })
   if (firstPublish && response.status === 404) return null
   if (response.status !== 200) throw new Error(`the published description answered ${response.status}`)
-  return response.json()
+  const description = await response.json()
+  if (!description?.api_commit || !Number.isFinite(Date.parse(description.dataset?.built_at))) {
+    throw new Error('the site returned an invalid description')
+  }
+  return description
 }
 
 async function publishedFile(siteUrl, file) {
@@ -171,7 +177,13 @@ function responseAsSent(url) {
 if (isRunAsCommand(import.meta.url)) {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { 'first-publish': { type: 'boolean' }, site: { type: 'string' }, out: { type: 'string' }, commit: { type: 'string' } },
+    options: {
+      'first-publish': { type: 'boolean' },
+      site: { type: 'string' },
+      out: { type: 'string' },
+      commit: { type: 'string' },
+      'built-at': { type: 'string' },
+    },
   })
   const [task] = positionals
   if (task === 'database' && values.site && values.out) {
@@ -189,10 +201,12 @@ if (isRunAsCommand(import.meta.url)) {
     })
     for (const [name, value] of Object.entries(result)) console.log(`${name}=${value}`)
   } else if (task === 'check' && values.site && values.commit) {
-    const sentByteCount = await checkPublishedPair({ siteUrl: values.site, apiCommit: values.commit })
+    const sentByteCount = await checkPublishedPair({
+      siteUrl: values.site, apiCommit: values.commit, builtAt: values['built-at'],
+    })
     console.log(`the published pair answers; a first visit downloads ${sentByteCount} bytes`)
   } else {
-    console.error('usage: published.mjs database --site URL --out FILE [--first-publish] | published.mjs keep --site URL --out DIR | published.mjs check --site URL --commit SHA')
+    console.error('usage: published.mjs database --site URL --out FILE [--first-publish] | published.mjs keep --site URL --out DIR [--first-publish] | published.mjs check --site URL --commit SHA [--built-at TIME]')
     process.exitCode = 2
   }
 }
