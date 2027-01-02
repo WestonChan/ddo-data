@@ -19,6 +19,15 @@ use ddo_model::seeds::WEAPON_TYPES;
 use std::collections::HashMap;
 use std::path::Path;
 
+#[test]
+fn quest_names_match_ascii_and_unicode_case_pairs() {
+    use ddo_etl::map::drop_location::quest_name_spans;
+    for (text, name) in [("Ab", "AB"), ("AÉ", "Aé"), ("AK", "Ak"), ("Ak", "AK")] {
+        assert_eq!(quest_name_spans(text, name), std::iter::once(0..text.len()).collect::<Vec<_>>());
+    }
+    assert!(quest_name_spans("Ab", "Ac").is_empty());
+}
+
 fn equipment_slots(tags: &[EquipmentSlotTag]) -> EquipmentSlots {
     EquipmentSlots { tags: tags.to_vec() }
 }

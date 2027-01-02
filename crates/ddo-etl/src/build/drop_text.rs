@@ -11,6 +11,8 @@ use crate::map::source_alias::SourceAliases;
 use anyhow::Result;
 use ddo_model::enums::{LootType, Provenance, SagaTier, SourceKind};
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::ops::{Range, RangeInclusive};
 
 const MATCHED_TEXT_MASK: &str = "\0";
@@ -62,7 +64,10 @@ struct AliasTarget<'alias> {
     target_name: &'alias str,
 }
 
+type QuestSpans = Vec<(usize, Vec<Range<usize>>)>;
+
 pub(crate) struct DropTextLinker {
+    quest_spans_by_text: RefCell<HashMap<String, QuestSpans>>,
     quests_longest_name_first: Vec<DropTextQuest>,
     quest_chains_longest_name_first: Vec<NamedDropSource>,
     sagas_longest_name_first: Vec<NamedDropSource>,
@@ -176,6 +181,7 @@ impl DropTextLinker {
         packs_longest_name_first
             .sort_by(|left, right| right.name.len().cmp(&left.name.len()).then_with(|| left.name.cmp(&right.name)));
         Ok(Self {
+            quest_spans_by_text: RefCell::default(),
             quests_longest_name_first: longest_name_first,
             quest_chains_longest_name_first: named_sources_longest_name_first(db, "SELECT name, id FROM quest_chains")?,
             sagas_longest_name_first: named_sources_longest_name_first(db, "SELECT name, id FROM sagas")?,
@@ -291,12 +297,20 @@ impl DropTextLinker {
     }
 
     fn quest_name_spans_in(&self, drop_text: &str) -> Vec<(&DropTextQuest, Vec<Range<usize>>)> {
+        let mut cache = self.quest_spans_by_text.borrow_mut();
+        if !cache.contains_key(drop_text) {
+            cache.insert(drop_text.to_owned(), self.quest_spans(drop_text));
+        }
+        cache[drop_text].iter().map(|(index, spans)| (&self.quests_longest_name_first[*index], spans.clone())).collect()
+    }
+
+    fn quest_spans(&self, drop_text: &str) -> QuestSpans {
         let mut unmatched_text = drop_text.to_string();
         mask_matched_spans(&mut unmatched_text, &prerequisite_spans(drop_text));
         let lowercase_drop_text = drop_text.to_lowercase();
-        let mut quest_name_spans_by_quest: Vec<(&DropTextQuest, Vec<Range<usize>>)> = Vec::new();
+        let mut quest_name_spans_by_quest: QuestSpans = Vec::new();
         let mut packs_to_mask = self.packs_longest_name_first.iter().peekable();
-        for quest in &self.quests_longest_name_first {
+        for (index, quest) in self.quests_longest_name_first.iter().enumerate() {
             while let Some(longer_pack) = packs_to_mask.next_if(|pack| pack.name.len() > quest.name_in_drop_text.len())
             {
                 let pack_name_spans = quest_name_spans(&unmatched_text, &longer_pack.name);
@@ -310,12 +324,15 @@ impl DropTextLinker {
                 continue;
             }
             mask_matched_spans(&mut unmatched_text, &quest_name_spans);
-            match quest_name_spans_by_quest.iter_mut().find(|(known_quest, _)| known_quest.id == quest.id) {
+            match quest_name_spans_by_quest
+                .iter_mut()
+                .find(|(known_quest, _)| self.quests_longest_name_first[*known_quest].id == quest.id)
+            {
                 Some((_, known_spans)) => {
                     known_spans.extend(quest_name_spans);
                     known_spans.sort_by_key(|span| span.start);
                 }
-                None => quest_name_spans_by_quest.push((quest, quest_name_spans)),
+                None => quest_name_spans_by_quest.push((index, quest_name_spans)),
             }
         }
         quest_name_spans_by_quest
