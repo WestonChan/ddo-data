@@ -39,7 +39,18 @@ fn data_check(name: &str, needs: Option<&'static str>, package: &str, arguments:
 }
 
 pub fn repository_checks<'a>(packages: impl Iterator<Item = &'a str>) -> Vec<RepositoryCheck> {
-    let rules = ["cargo", "test", "-p", "xtask", "--test", "agent_instructions", "--test", "changed_checks"];
+    let rules = [
+        "cargo",
+        "test",
+        "-p",
+        "xtask",
+        "--test",
+        "agent_instructions",
+        "--test",
+        "changed_checks",
+        "--test",
+        "live_api_mentions",
+    ];
     let mut checks = vec![
         check("repository-rules", RunsFor::AnyChange, None, &rules),
         check("format", RunsFor::CodeOrData, None, &["cargo", "fmt", "--all", "--check"]),

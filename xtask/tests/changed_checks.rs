@@ -300,7 +300,7 @@ fn the_chosen_crates_are_tested_in_one_command_before_lint_reads_what_passed() {
 
 #[test]
 fn the_repositorys_rules_have_a_command_of_their_own_only_when_xtask_is_not_tested() {
-    let own_command = "cargo test -p xtask --test agent_instructions --test changed_checks";
+    let own_command = "cargo test -p xtask --test agent_instructions --test changed_checks --test live_api_mentions";
     for (path, expected) in [
         ("docs/development.md", vec![own_command]),
         ("crates/ddo-browser/src/lib.rs", vec!["cargo xtask test -p ddo-browser", own_command]),
