@@ -463,11 +463,10 @@ fn write_correction(
             let effect_id = id_named(transaction, "effects", effect_name)?
                 .with_context(|| format!("unknown effect {effect_name:?}"))?;
             for item_id in row_ids {
-                let changed = transaction.execute(
+                transaction.execute(
                     "DELETE FROM item_effects WHERE item_id = ?1 AND effect_id = ?2",
                     params![item_id, effect_id],
                 )?;
-                ensure!(changed == 1, "item {item_id} has no unique effect {effect_name:?}");
             }
             effects.context("item effect removal needs the family cache")?.delete_unowned(effect_id)?;
         }
@@ -1255,13 +1254,18 @@ fn current_value(
         }
         FieldShape::Removal if correction.kind == CorrectionKind::ItemEffect => {
             let effect_name = correction.effect.as_deref().context("item_effect remove names an effect")?;
-            let present: bool = transaction.query_row(
-                "SELECT EXISTS (SELECT 1 FROM item_effects ie JOIN effects e ON e.id = ie.effect_id
-                 WHERE ie.item_id = ?1 AND e.name = ?2)",
+            let distinct_link_count: i64 = transaction.query_row(
+                "SELECT COUNT(*) FROM (
+                     SELECT DISTINCT ie.bonus_type_id, ie.value, ie.value2
+                     FROM item_effects ie JOIN effects e ON e.id = ie.effect_id
+                     WHERE ie.item_id = ?1 AND e.name = ?2
+                 )",
                 params![row_id, effect_name],
                 |row| row.get(0),
             )?;
-            return Ok(if present { CorrectionValue::Integer(0) } else { CorrectionValue::missing_target() });
+            ensure!(distinct_link_count > 0, "item {row_id} has no effect {effect_name:?}");
+            ensure!(distinct_link_count == 1, "item {row_id} has differing links for effect {effect_name:?}");
+            return Ok(CorrectionValue::Integer(0));
         }
         FieldShape::Removal => return Ok(CorrectionValue::Integer(0)),
         FieldShape::Integer | FieldShape::BonusRemoval if correction.kind.corrects_a_bonus() => {
@@ -2918,6 +2922,90 @@ mod tests {
             let amounts =
                 CorrectedBonus::of(&transaction, &correction).unwrap().values_on(&transaction, owner).unwrap();
             assert_eq!(amounts, [CorrectionValue::Integer(3), CorrectionValue::Integer(2)]);
+        }
+    }
+
+    fn item_effect_database() -> rusqlite::Connection {
+        let db = rusqlite::Connection::open_in_memory().unwrap();
+        db.execute_batch(ddo_model::ddl()).unwrap();
+        ddo_model::seeds::insert_all(&db).unwrap();
+        for (name, slug) in [("First Boots", "first-boots"), ("Other Boots", "other-boots")] {
+            db.execute(
+                "INSERT INTO items (name, slug, wiki_url, slot_id, item_category)
+                 VALUES (?1, ?2, ?3, (SELECT id FROM equipment_slots WHERE name = 'Feet'), 'Clothing')",
+                params![name, slug, item_wiki_url(name)],
+            )
+            .unwrap();
+        }
+        db
+    }
+
+    fn item_effect_removal(effect_name: &str) -> Correction {
+        let mut correction = bonus_correction(CorrectionKind::ItemEffect, effect_name, "", "remove");
+        correction.name = "First Boots".into();
+        correction.stat = None;
+        correction.bonus_type = None;
+        correction.effect = Some(effect_name.into());
+        correction.from = CorrectionValue::Integer(0);
+        correction.to = CorrectionValue::Integer(1);
+        correction.validate().unwrap();
+        correction
+    }
+
+    #[test]
+    fn item_effect_removal_deletes_all_identical_links_only_on_the_named_item() {
+        let mut db = item_effect_database();
+        let transaction = db.transaction().unwrap();
+        let mut effects = EffectCache::new(&transaction, crate::groupings::fixture_groupings());
+        let item_id = id_named(&transaction, "items", "First Boots").unwrap().unwrap();
+        let other_id = id_named(&transaction, "items", "Other Boots").unwrap().unwrap();
+        let evil = effects.ensure_text("Evil Characters", "Evil Characters").unwrap();
+        let good = effects.ensure_text("Good Characters", "Good Characters").unwrap();
+        for (position, effect_id) in [evil, good, evil, evil].into_iter().enumerate() {
+            effects.insert_link((EffectOwner::Item, item_id), effect_id, None, None, (None, None), position).unwrap();
+        }
+        effects.insert_link((EffectOwner::Item, other_id), evil, None, None, (None, None), 0).unwrap();
+
+        let correction = item_effect_removal("Evil Characters");
+        let mut report = BuildReport::default();
+        apply_correction(&transaction, Some(&mut effects), &correction, None, &mut report).unwrap();
+        assert_eq!(report.correction_applied_count, 1);
+        assert_eq!(item_effect_names(&transaction, item_id).unwrap(), ["Good Characters"]);
+        assert_eq!(item_effect_names(&transaction, other_id).unwrap(), ["Evil Characters"]);
+    }
+
+    #[test]
+    fn item_effect_removal_reports_missing_and_differing_links_before_deleting_any() {
+        use ddo_model::enums::BonusType::{Insight, Quality};
+
+        let mut db = item_effect_database();
+        let corrections =
+            Corrections { entries: vec![item_effect_removal("Strength"), item_effect_removal("Dual Bonus")] };
+        for difference in [(Quality, 3, Some(5)), (Insight, 4, Some(5)), (Insight, 3, None)] {
+            let transaction = db.transaction().unwrap();
+            let mut effects = EffectCache::new(&transaction, crate::groupings::fixture_groupings());
+            let item_id = id_named(&transaction, "items", "First Boots").unwrap().unwrap();
+            let effect_id = effects.ensure_family("Dual Bonus", "%b1 Dual Bonus {1} {2}", None, 2).unwrap();
+            let links = [(Insight, 3, Some(5)), (Insight, 3, Some(5)), difference];
+            let owner = (EffectOwner::Item, item_id);
+            for (position, (bonus_type, first, second)) in links.into_iter().enumerate() {
+                effects.insert_link(owner, effect_id, None, Some(bonus_type), (Some(first), second), position).unwrap();
+            }
+
+            let error = apply_corrections_where(
+                &transaction,
+                Some(&mut effects),
+                &corrections,
+                None,
+                WikiBuildOptions::default(),
+                &mut BuildReport::default(),
+                |_| true,
+            )
+            .unwrap_err()
+            .to_string();
+            assert!(error.contains("has no effect \"Strength\""), "{error}");
+            assert!(error.contains("has differing links for effect \"Dual Bonus\""), "{error}");
+            assert_eq!(item_effect_names(&transaction, item_id).unwrap(), ["Dual Bonus"; 3]);
         }
     }
 
