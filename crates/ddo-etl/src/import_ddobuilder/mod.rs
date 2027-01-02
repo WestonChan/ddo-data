@@ -220,40 +220,61 @@ pub fn normalized_upstream_database(
     let paths = DataFilePaths::from_database(ours)?;
     let corrections = Corrections::with_paths(ours, &paths)?;
     let facts = ImportFacts::from_database(ours, &paths, &corrections)?;
-    let upstream =
-        normalized_database_with_corrections(source, ours, version, is_previous, destination, &corrections, &facts)?;
+    let build = UpstreamBuild { source, version, is_previous, destination };
+    let upstream = build.normalize(filled_database(ours, build.xml(&facts, &corrections)))?;
     crate::build::filter_imported_rune_arm_sockets(&upstream.db, &Default::default())?;
     Ok(upstream)
 }
 
-fn normalized_database_with_corrections(
-    source: &Path,
-    ours: &Connection,
-    version: &ddo_model::DatasetVersion,
+struct UpstreamBuild<'a> {
+    source: &'a Path,
+    version: &'a ddo_model::DatasetVersion,
     is_previous: bool,
-    destination: &Path,
-    corrections: &Corrections,
-    facts: &ImportFacts,
-) -> Result<NormalizedUpstreamDatabase> {
-    let ImportFacts { wiki, groupings } = facts;
-    let upstream = if is_previous {
-        corrections::build_previous_matching_his_values(groupings, source, wiki, corrections, version)?
-    } else {
-        corrections::build_database_matching_his_values(groupings, source, wiki, corrections, version)?
-    };
-    let owners = OwnerPairs::from_build(&upstream.db, upstream.owner_ids, upstream.removals)?;
-    let filled = blanks::fill_cells_from_ours(&upstream.db, ours)?;
-    let db = build_normalized_database(&upstream.db, source, destination)?;
-    Ok(NormalizedUpstreamDatabase {
-        db,
-        owners,
-        line_splits: upstream.line_splits,
-        held_back_effects: upstream.held_back_effects,
-        matched_set_tier_prose: upstream.matched_set_tier_prose,
-        filled,
-        first_stale: upstream.first_stale,
-        replaced_wiki_rows: upstream.replaced_wiki_rows,
+    destination: &'a Path,
+}
+impl UpstreamBuild<'_> {
+    fn xml(&self, facts: &ImportFacts, corrections: &Corrections) -> Result<corrections::HisDatabase> {
+        let ImportFacts { wiki, groupings } = facts;
+        if self.is_previous {
+            corrections::build_previous_matching_his_values(groupings, self.source, wiki, corrections, self.version)
+        } else {
+            corrections::build_database_matching_his_values(groupings, self.source, wiki, corrections, self.version)
+        }
+    }
+    fn normalize(
+        &self,
+        built: Result<(corrections::HisDatabase, Vec<FilledCell>)>,
+    ) -> Result<NormalizedUpstreamDatabase> {
+        let (upstream, filled) = built?;
+        let db = build_normalized_database(&upstream.db, self.source, self.destination)?;
+        Ok(NormalizedUpstreamDatabase {
+            db,
+            owners: upstream.owners,
+            line_splits: upstream.line_splits,
+            held_back_effects: upstream.held_back_effects,
+            matched_set_tier_prose: upstream.matched_set_tier_prose,
+            filled,
+            first_stale: upstream.first_stale,
+            replaced_wiki_rows: upstream.replaced_wiki_rows,
+        })
+    }
+}
+
+fn both_builds<T: Send>(previous: impl FnOnce() -> T + Send, new: impl FnOnce() -> T) -> (T, T) {
+    std::thread::scope(|scope| {
+        let previous = scope.spawn(previous);
+        let new = new();
+        (previous.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic)), new)
     })
+}
+
+fn filled_database(
+    ours: &Connection,
+    upstream: Result<corrections::HisDatabase>,
+) -> Result<(corrections::HisDatabase, Vec<FilledCell>)> {
+    let upstream = upstream?;
+    let filled = blanks::fill_cells_from_ours(&upstream.db, ours)?;
+    Ok((upstream, filled))
 }
 
 fn verification_differences(delta: &crate::delta::DatabaseDelta) -> Vec<String> {
@@ -326,24 +347,22 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     let annotated = tree::annotated_entities(&ours)?;
     let previous_tree = scratch.path().join("previous");
     let new_tree = scratch.path().join("new");
-    let previous = normalized_database_with_corrections(
-        &options.previous_dir,
-        &ours,
-        &previous_version,
-        true,
-        &previous_tree,
-        &corrections,
-        &facts,
-    );
-    let new = normalized_database_with_corrections(
-        &options.source_dir,
-        &ours,
-        &new_version,
-        false,
-        &new_tree,
-        &corrections,
-        &facts,
-    );
+    let earlier = UpstreamBuild {
+        source: &options.previous_dir,
+        version: &previous_version,
+        is_previous: true,
+        destination: &previous_tree,
+    };
+    let incoming = UpstreamBuild {
+        source: &options.source_dir,
+        version: &new_version,
+        is_previous: false,
+        destination: &new_tree,
+    };
+    let (previous, new) = both_builds(|| earlier.xml(&facts, &corrections), || incoming.xml(&facts, &corrections));
+    let previous = filled_database(&ours, previous);
+    let new = filled_database(&ours, new);
+    let (previous, new) = both_builds(|| earlier.normalize(previous), || incoming.normalize(new));
     reject_failed_builds(previous.as_ref().err(), new.as_ref().err())?;
     let (mut previous, new) = (previous?, new?);
     let mut applicable = corrections.clone();
@@ -355,16 +374,9 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     });
     if applicable.entries.len() != corrections.entries.len() {
         let original_stale = previous.first_stale;
-        previous = normalized_database_with_corrections(
-            &options.previous_dir,
-            &ours,
-            &previous_version,
-            true,
-            &scratch.path().join("previous-without-unresolved-corrections"),
-            &applicable,
-            &facts,
-        )
-        .context(PREVIOUS_BUILD)?;
+        let retry =
+            UpstreamBuild { destination: &scratch.path().join("previous-without-unresolved-corrections"), ..earlier };
+        previous = retry.normalize(filled_database(&ours, retry.xml(&facts, &applicable))).context(PREVIOUS_BUILD)?;
         previous.first_stale = original_stale;
     }
     sockets::filter_rune_arm_sockets_for_merge(&ours, &previous.db, &new.db)?;
