@@ -5,6 +5,8 @@ mod corrections;
 mod icons;
 mod report;
 mod sockets;
+mod trial;
+pub use trial::{prepare_trial, try_import, PreparedTrial, Trial, TRIAL_NOTICE};
 
 pub use blanks::{fill_cells_from_ours, FilledCell};
 pub use report::{DdobuilderImportReport, ImportReportEntry, ImportTableCounts};
@@ -191,6 +193,7 @@ impl OwnerPairs {
 }
 
 pub struct NormalizedUpstreamDatabase {
+    images: trial::Images,
     pub owners: OwnerPairs,
     pub db: Connection,
     pub line_splits: Vec<crate::build::DerivedEffectSplit>,
@@ -225,7 +228,13 @@ pub fn normalized_upstream_database(
     let paths = DataFilePaths::from_database(ours)?;
     let corrections = Corrections::with_paths(ours, &paths)?;
     let facts = ImportFacts::from_database(ours, &paths, &corrections)?;
-    let build = UpstreamBuild { source, version, is_previous, destination, derived: tree::DerivedTables::All };
+    let build = UpstreamBuild {
+        source,
+        version,
+        is_previous,
+        destination: Some(destination),
+        derived: tree::DerivedTables::All,
+    };
     let upstream = build.normalize(filled_database(ours, build.xml(&facts, &corrections)))?;
     crate::build::filter_imported_rune_arm_sockets(&upstream.db, &Default::default())?;
     Ok(upstream)
@@ -235,7 +244,7 @@ struct UpstreamBuild<'a> {
     source: &'a Path,
     version: &'a ddo_model::DatasetVersion,
     is_previous: bool,
-    destination: &'a Path,
+    destination: Option<&'a Path>,
     derived: tree::DerivedTables,
 }
 
@@ -254,8 +263,13 @@ impl UpstreamBuild<'_> {
         built: Result<(corrections::HisDatabase, Vec<FilledCell>)>,
     ) -> Result<NormalizedUpstreamDatabase> {
         let (upstream, filled) = built?;
-        let db = build_normalized_database(&upstream.db, self.source, self.destination, self.derived)?;
+        let (db, images) = if let Some(destination) = self.destination {
+            (build_normalized_database(&upstream.db, self.source, destination, self.derived)?, trial::Images::default())
+        } else {
+            trial::normalize(&upstream.db, self.source)?
+        };
         Ok(NormalizedUpstreamDatabase {
+            images,
             db,
             owners: upstream.owners,
             line_splits: upstream.line_splits,
@@ -285,24 +299,31 @@ fn filled_database(
     Ok((upstream, filled))
 }
 
-fn verification_differences(delta: &crate::delta::DatabaseDelta) -> Vec<String> {
+fn verification_differences(delta: &crate::delta::DatabaseDelta) -> Vec<(String, String)> {
     let mut differences = Vec::new();
     for (table, changes) in delta
         .entities
         .iter()
         .chain(std::iter::once((&crate::tree::AppliedCorrection::TABLE.to_string(), &delta.correction_notes)))
     {
-        differences.extend(changes.added.iter().map(|identity| format!("{table}: added {identity}")));
-        differences.extend(changes.removed.iter().map(|identity| format!("{table}: removed {identity}")));
+        differences
+            .extend(changes.added.iter().map(|identity| (identity.clone(), format!("{table}: added {identity}"))));
+        differences
+            .extend(changes.removed.iter().map(|identity| (identity.clone(), format!("{table}: removed {identity}"))));
         differences.extend(changes.changed.iter().map(|change| {
-            format!("{}.{}: merged={:?} rebuilt={:?}", change.identity, change.column, change.previous, change.new)
+            (
+                change.identity.clone(),
+                format!("{}.{}: merged={:?} rebuilt={:?}", change.identity, change.column, change.previous, change.new),
+            )
         }));
     }
     for (key, change) in &delta.arrays {
-        differences
-            .push(format!("{} [{}]: merged={:?} rebuilt={:?}", key.owner, key.array, change.previous, change.new));
+        differences.push((
+            key.owner.clone(),
+            format!("{} [{}]: merged={:?} rebuilt={:?}", key.owner, key.array, change.previous, change.new),
+        ));
     }
-    differences.truncate(50);
+
     differences
 }
 
@@ -329,7 +350,12 @@ fn verify_staging(merged: &Connection, staging: &Path, check: &Path) -> Result<C
     if !delta.is_empty() {
         problems.push(format!(
             "V2 export does not preserve merged authored rows:\n{}",
-            verification_differences(&delta).join("\n")
+            verification_differences(&delta)
+                .into_iter()
+                .take(50)
+                .map(|(_, detail)| detail)
+                .collect::<Vec<_>>()
+                .join("\n")
         ));
     }
     reject_problems("failed export checks", &problems)?;
@@ -337,14 +363,26 @@ fn verify_staging(merged: &Connection, staging: &Path, check: &Path) -> Result<C
 }
 
 pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<DdobuilderImportReport> {
+    let scratch = tempfile::tempdir()?;
+    let mut report = prepare(options, scratch.path(), None)?;
+    report.files = tree::replace_data_files(&scratch.path().join("staging"), &options.data_dir)?;
+    Ok(report)
+}
+
+fn prepare(
+    options: &DdobuilderImportOptions,
+    scratch: &Path,
+    mut trial: Option<&mut trial::Preparation>,
+) -> Result<DdobuilderImportReport> {
     let previous_version =
         validate_previous_commit(&options.data_dir, &options.previous_dir, options.previous_sha.clone())?;
     let new_version = crate::upstream::dataset_version(&options.source_dir, options.sha.clone());
-    let scratch = tempfile::tempdir()?;
+
     let mut ours = Connection::open_in_memory()?;
-    tree::build_from_files(
+    let texts = tree::file_texts(&options.data_dir)?;
+    let original = tree::build_from_files(
         &options.data_dir,
-        &tree::file_texts(&options.data_dir)?,
+        &texts,
         Some(crate::icons::IconIndex::from_data(&options.data_dir)),
         tree::DerivedTables::Import,
         &mut ours,
@@ -353,20 +391,20 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     let corrections = Corrections::with_paths(&ours, &old_paths)?;
     let facts = ImportFacts::from_database(&ours, &old_paths, &corrections)?;
     let annotated = tree::annotated_entities(&ours)?;
-    let previous_tree = scratch.path().join("previous");
-    let new_tree = scratch.path().join("new");
+    let previous_tree = scratch.join("previous");
+    let new_tree = scratch.join("new");
     let earlier = UpstreamBuild {
         source: &options.previous_dir,
         version: &previous_version,
         is_previous: true,
-        destination: &previous_tree,
+        destination: trial.is_none().then_some(&previous_tree),
         derived: tree::DerivedTables::Import,
     };
     let incoming = UpstreamBuild {
         source: &options.source_dir,
         version: &new_version,
         is_previous: false,
-        destination: &new_tree,
+        destination: trial.is_none().then_some(&new_tree),
         derived: tree::DerivedTables::Import,
     };
     let (previous, new) = both_builds(|| earlier.xml(&facts, &corrections), || incoming.xml(&facts, &corrections));
@@ -384,18 +422,29 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     });
     if applicable.entries.len() != corrections.entries.len() {
         let original_stale = previous.first_stale;
-        let retry =
-            UpstreamBuild { destination: &scratch.path().join("previous-without-unresolved-corrections"), ..earlier };
+        let retry_tree = scratch.join("previous-without-unresolved-corrections");
+        let retry = UpstreamBuild { destination: trial.is_none().then_some(&retry_tree), ..earlier };
         previous = retry.normalize(filled_database(&ours, retry.xml(&facts, &applicable))).context(PREVIOUS_BUILD)?;
         previous.first_stale = original_stale;
     }
+    let incoming_paths = DataFilePaths::from_database(&new.db)?;
+    if let Some(state) = trial.as_deref_mut() {
+        state.start(
+            texts,
+            original.record_files,
+            [&old_paths, &DataFilePaths::from_database(&previous.db)?, &incoming_paths],
+            [previous.images, new.images],
+        )?;
+    }
     sockets::filter_rune_arm_sockets_for_merge(&ours, &previous.db, &new.db)?;
     let blanked_upstream = blanks::blanked_upstream(&previous.db, &previous.filled, &new.filled)?;
-    let mut mapping_audits = audit::entries(&options.source_dir)?;
+    let mut mapping_audits = if trial.is_none() { audit::entries(&options.source_dir)? } else { Vec::new() };
     mapping_audits.extend(audit::conflicting_buff_definitions(&options.previous_dir, &options.source_dir)?);
     mapping_audits.extend(audit::unmapped_damage_targets(&new.db)?);
-    crate::build::effect_vocabulary::insert_data_effect_vocabulary(&new.db)?;
-    mapping_audits.extend(audit::effect_homes(&facts.groupings, &new.db)?);
+    if trial.as_ref().is_none_or(|state| state.effects) {
+        crate::build::effect_vocabulary::insert_data_effect_vocabulary(&new.db)?;
+        mapping_audits.extend(audit::effect_homes(&facts.groupings, &new.db, &incoming_paths)?);
+    }
     mapping_audits
         .extend(audit::unmatched_set_tier_prose(&previous.matched_set_tier_prose, &new.matched_set_tier_prose));
     let retired_sockets =
@@ -419,29 +468,41 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     crate::build::hand_ins::decide_prices(offers, &ours)?;
     ours.execute("UPDATE dataset_version SET upstream_sha = ?1", [&new_version.upstream_sha])?;
     tree::DerivedTables::Import.rederive(&ours)?;
-    let staging = scratch.path().join("staging");
-    tree::export_database(&ours, &staging)?;
-    let referenced = tree::referenced_data_icons(&staging)?
-        .into_iter()
-        .map(|reference| {
-            let (kind, _, name) = crate::icons::image_reference_parts(&reference.kind, &reference.icon)?;
-            Ok((kind.to_string(), format!("{name}.png")))
-        })
-        .collect::<Result<BTreeSet<_>>>()?;
-    let mut icons = icons::merge_icon_files(&previous_tree, &new_tree, &options.data_dir, &staging, &referenced)?;
-    crate::icons::place_enhancement_icons_beside_trees(&staging)?;
-    ensure!(crate::icons::enhancement_icon_actions(&staging)?.is_empty(), "staged enhancement icon layout is invalid");
-    icons.resolve_paths(&staging)?;
-    let rebuilt = verify_staging(&ours, &staging, &scratch.path().join("check"))?;
+    let (rebuilt, icons) = if let Some(state) = trial.as_deref_mut() {
+        (state.rebuild(&ours)?, icons::IconMerge::default())
+    } else {
+        let staging = scratch.join("staging");
+        tree::export_database(&ours, &staging)?;
+        let referenced = tree::referenced_data_icons(&staging)?
+            .into_iter()
+            .map(|reference| {
+                let (kind, _, name) = crate::icons::image_reference_parts(&reference.kind, &reference.icon)?;
+                Ok((kind.to_string(), format!("{name}.png")))
+            })
+            .collect::<Result<BTreeSet<_>>>()?;
+        let mut icons = icons::merge_icon_files(&previous_tree, &new_tree, &options.data_dir, &staging, &referenced)?;
+        crate::icons::place_enhancement_icons_beside_trees(&staging)?;
+        ensure!(
+            crate::icons::enhancement_icon_actions(&staging)?.is_empty(),
+            "staged enhancement icon layout is invalid"
+        );
+        icons.resolve_paths(&staging)?;
+        let rebuilt = verify_staging(&ours, &staging, &scratch.join("check"))?;
+        (rebuilt, icons)
+    };
     let (mut report, paths) = report::report(
         (previous_version.upstream_sha, new_version.upstream_sha),
         outcome,
         events,
         icons,
         &rebuilt,
-        &new.db,
+        (&new.db, &incoming_paths),
         &old_paths,
     )?;
+    let sources = report::ReportSources(&paths, &old_paths, &incoming_paths);
+    if let Some(state) = trial {
+        state.verify(&ours, &rebuilt, &sources)?;
+    }
     report.entries.extend(amounts::entries(
         &options.source_dir,
         &new.owners,
@@ -457,7 +518,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
             old_paths.path(&cell.table, cell.ours_id)?,
             "BLANKED UPSTREAM, OURS KEPT",
             format!("{} {}.{}", cell.table, cell.slug, cell.column),
-            old_paths.identities(&cell.table, cell.ours_id),
+            sources.original(&cell.table, cell.ours_id),
         ));
     }
     for row in new.replaced_wiki_rows.difference(&previous.replaced_wiki_rows) {
@@ -468,7 +529,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
             old_paths.entities_in_file(Path::new(&row.file_name)),
         ));
     }
-    report.files = tree::replace_data_files(&staging, &options.data_dir)?;
+
     Ok(report)
 }
 
@@ -648,7 +709,7 @@ mod tests {
             Vec::new(),
             icons::IconMerge::default(),
             &ours,
-            &new,
+            (&new, &DataFilePaths::from_database(&new).unwrap()),
             &paths,
         )
         .unwrap();
@@ -689,7 +750,7 @@ mod tests {
             Vec::new(),
             icons::IconMerge::default(),
             &ours,
-            &new,
+            (&new, &DataFilePaths::from_database(&new).unwrap()),
             &paths,
         )
         .unwrap();
@@ -722,7 +783,7 @@ mod tests {
             Vec::new(),
             icons::IconMerge::default(),
             &ours,
-            &new,
+            (&new, &DataFilePaths::from_database(&new).unwrap()),
             &paths,
         )
         .unwrap();

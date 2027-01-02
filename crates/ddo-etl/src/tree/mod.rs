@@ -33,6 +33,7 @@ pub use annotations::{
     AppliedCorrection, Citation, EntityIdentity, GameBugCorrection, VerificationRequest, VerificationRequestSource,
 };
 pub(crate) use annotations::{EntityAnnotations, OWNER_ANNOTATION_TABLES};
+pub(crate) use build::DataIconReference;
 pub use build::{build_from_data, rederive_data_build_tables};
 pub(crate) use build::{build_from_files, file_texts, referenced_data_icons, DerivedTables, FileTexts};
 pub use crafting::RECIPE_COSTS_REPEATING_GROUP_COSTS;
@@ -49,7 +50,7 @@ use export::*;
 pub use export::{
     annotated_entities, data_file_bytes, export_database, export_ddobuilder_tree, replace_data_files, DataFileChanges,
 };
-pub(crate) use export::{typed_file_text, CorrectionNoteIndex};
+pub(crate) use export::{rendered_export, typed_file_text, CorrectionNoteIndex};
 pub(crate) use kinds::crafting_system::CraftingSystemRecipeUpgrade;
 pub(crate) use kinds::insert_xml_vendor_currencies;
 pub(crate) use kinds::item::ItemClickie;
@@ -63,6 +64,13 @@ pub(crate) use layout::qualified_slug;
 use layout::*;
 pub use layout::{pack_exceptions, DataFilePaths};
 pub(crate) use schemas::file_kind;
+pub(crate) fn record_text(path: &Path, contents: &str, choice: &str) -> Result<String> {
+    schemas::Catalog::record(path, contents, choice)
+}
+pub(crate) fn nearest_choices<'a>(query: &str, names: impl IntoIterator<Item = &'a str>) -> Vec<&'a str> {
+    schemas::nearest_names(query, names)
+}
+
 pub use schemas::find;
 use tables::*;
 pub(crate) use tables::{modifier_rows_by_owner, Modifier};
@@ -119,6 +127,8 @@ pub struct RemovedEntry in "removed_entities" as "removed" {
 
 #[derive(Debug, Default)]
 pub struct DatasetFileReport {
+    pub(crate) record_files: BTreeMap<String, PathBuf>,
+    pub(crate) image_uses: Vec<DataIconReference>,
     pub file_count_by_folder: BTreeMap<String, usize>,
     pub row_count: usize,
     pub source_note_count: usize,

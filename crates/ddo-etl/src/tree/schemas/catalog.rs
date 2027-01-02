@@ -59,6 +59,8 @@ impl DocumentContext<'_> {
 
 #[derive(Default)]
 pub(in crate::tree) struct Catalog {
+    requested: Option<String>,
+    record: Option<Option<toml::Value>>,
     entities: Vec<NamedEntity>,
     references: Vec<Reference>,
     errors: Vec<String>,
@@ -110,6 +112,18 @@ fn definition<'a>(schema: &'a serde_json::Value, node: &'a serde_json::Value) ->
 }
 
 impl Catalog {
+    pub(crate) fn record(path: &Path, contents: &str, choice: &str) -> Result<String> {
+        let mut catalog = Self { requested: Some(choice.to_owned()), ..Self::default() };
+        catalog.add_contents(path, schemas::file_kind(Path::new(""), path)?, contents)?;
+        match catalog.record.with_context(|| format!("no record for {choice} in {}", path.display()))? {
+            Some(table) => Ok(toml::to_string_pretty(&table)?),
+            None => Ok(contents.to_owned()),
+        }
+    }
+
+    pub(in crate::tree) fn files(self) -> BTreeMap<String, PathBuf> {
+        self.entities.into_iter().map(|entity| (format!("{}/{}", entity.table, entity.slug), entity.path)).collect()
+    }
     pub(in crate::tree) fn extend(&mut self, other: Self) {
         self.entities.extend(other.entities);
         self.references.extend(other.references);
@@ -211,6 +225,11 @@ impl Catalog {
                         }
                         _ => crate::tree::qualified_slug(name, variant),
                     };
+                    if let Some(requested) = &self.requested {
+                        if requested == &format!("{table}/{identity}") {
+                            self.record = Some((!location.is_empty()).then(|| value.clone()));
+                        }
+                    }
                     child_owner.clone_from(&identity);
                     self.entities.push(NamedEntity {
                         table: table.into(),

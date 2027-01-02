@@ -905,6 +905,7 @@ pub(super) fn fixed_data_file(table: &str) -> Result<&'static Path> {
 
 #[derive(Debug)]
 pub struct DataFilePaths {
+    pub(crate) choices: BTreeMap<String, String>,
     identity_by_row: BTreeMap<(String, i64), String>,
     holders_by_identity: BTreeMap<String, Vec<String>>,
     correction_paths: BTreeMap<i64, Vec<PathBuf>>,
@@ -944,6 +945,7 @@ impl DataFilePaths {
         let mut identity_by_row = BTreeMap::new();
         let mut holders_by_identity = BTreeMap::new();
         let mut parents = BTreeMap::new();
+        let mut choices = BTreeMap::new();
         let mut rows = BTreeMap::new();
         for table in table_names(db)? {
             let columns = table_columns(db, &table)?;
@@ -954,8 +956,21 @@ impl DataFilePaths {
                         table_merge(&table)
                     {
                         let identity = index.identity(&table, *id)?;
-                        let holders =
-                            if matches!(rule, TableMerge::Entity { .. }) { vec![identity.clone()] } else { vec![] };
+                        let holders = if matches!(rule, TableMerge::Entity { .. }) {
+                            let choice = if fields.contains_key("slug") {
+                                identity.clone()
+                            } else {
+                                let name = fields
+                                    .get("name")
+                                    .and_then(crate::delta::sql_text)
+                                    .context("entity without slug or name")?;
+                                format!("{table}/{}", slug(name))
+                            };
+                            choices.insert(choice, identity.clone());
+                            vec![identity.clone()]
+                        } else {
+                            vec![]
+                        };
                         holders_by_identity.insert(identity.clone(), holders);
                         identity_by_row.insert((table.clone(), *id), identity);
                     }
@@ -1126,7 +1141,15 @@ impl DataFilePaths {
             }
             holders_by_identity.insert(identity_by_row[&(AppliedCorrection::TABLE.to_owned(), id)].clone(), holders);
         }
-        Ok(Self { paths, correction_paths, dataset_files, pack_exception_rows, identity_by_row, holders_by_identity })
+        Ok(Self {
+            choices,
+            paths,
+            correction_paths,
+            dataset_files,
+            pack_exception_rows,
+            identity_by_row,
+            holders_by_identity,
+        })
     }
 
     pub(crate) fn dataset_paths(&self, table: &str) -> BTreeSet<PathBuf> {

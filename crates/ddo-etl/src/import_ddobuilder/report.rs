@@ -18,7 +18,7 @@ pub struct ImportTableCounts {
     pub resolved_corrections: usize,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ImportReportEntry {
     pub path: PathBuf,
     pub category: &'static str,
@@ -98,7 +98,7 @@ impl ReportSources<'_> {
     pub(super) fn holders(&self, identity: &str) -> Vec<String> {
         [self.0, self.1, self.2].iter().find_map(|paths| paths.holders(identity)).unwrap_or_default().to_vec()
     }
-    fn original(&self, table: &str, id: i64) -> Vec<String> {
+    pub(super) fn original(&self, table: &str, id: i64) -> Vec<String> {
         self.1.identity(table, id).map(|identity| self.holders(identity)).unwrap_or_default()
     }
 }
@@ -109,12 +109,12 @@ pub(super) fn report(
     events: Vec<CorrectionEvent>,
     icons: IconMerge,
     rebuilt: &Connection,
-    incoming: &Connection,
+    (incoming, incoming_paths): (&Connection, &DataFilePaths),
     old_paths: &DataFilePaths,
 ) -> Result<(DdobuilderImportReport, DataFilePaths)> {
     let paths = DataFilePaths::from_database(rebuilt)?;
-    let incoming_paths = DataFilePaths::from_database(incoming)?;
-    let sources = ReportSources(&paths, old_paths, &incoming_paths);
+
+    let sources = ReportSources(&paths, old_paths, incoming_paths);
     let mut tables: BTreeMap<String, ImportTableCounts> =
         TABLE_MERGES.iter().map(|(table, _)| ((*table).to_string(), ImportTableCounts::default())).collect();
     for (table, applied) in outcome.applied {
@@ -492,8 +492,16 @@ mod tests {
         }
         let outcome = crate::delta::merge_delta_into(&mut ours, &previous, &new, &Default::default()).unwrap();
         crate::tree::DerivedTables::Import.rederive(&ours).unwrap();
-        let (printed, _) =
-            report(("a".into(), "b".into()), outcome, vec![], IconMerge::default(), &ours, &new, &paths).unwrap();
+        let (printed, _) = report(
+            ("a".into(), "b".into()),
+            outcome,
+            vec![],
+            IconMerge::default(),
+            &ours,
+            (&new, &DataFilePaths::from_database(&new).unwrap()),
+            &paths,
+        )
+        .unwrap();
         assert_eq!(printed.entries[0].entities(), ["enhancements/assvenomedblades", "enhancement_trees/assassin"]);
     }
 

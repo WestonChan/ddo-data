@@ -32,6 +32,8 @@ enum CliCommand {
         sha: Option<String>,
         #[arg(long)]
         previous_sha: Option<String>,
+        #[arg(long, value_name = "KIND/SLUG")]
+        only: Vec<String>,
     },
     Build {
         #[arg(long = "data", default_value = "data")]
@@ -102,16 +104,28 @@ fn main() -> Result<ExitCode> {
             let pruned = ddo_etl::tree::redirects::prune_redirects(&data_dir, today.as_deref())?;
             println!("pruned {pruned} expired redirects");
         }
-        CliCommand::ImportDdobuilder { source, previous, known_amounts, data_dir, sha, previous_sha } => {
-            let report =
-                ddo_etl::import_ddobuilder::import_ddobuilder(&ddo_etl::import_ddobuilder::DdobuilderImportOptions {
-                    source_dir: source,
-                    previous_dir: previous,
-                    known_amounts,
-                    data_dir,
-                    sha,
-                    previous_sha,
-                })?;
+        CliCommand::ImportDdobuilder { source, previous, known_amounts, data_dir, sha, previous_sha, only } => {
+            use ddo_etl::import_ddobuilder::{import_ddobuilder, try_import, DdobuilderImportOptions, TRIAL_NOTICE};
+            let options = DdobuilderImportOptions {
+                source_dir: source,
+                previous_dir: previous,
+                known_amounts,
+                data_dir,
+                sha,
+                previous_sha,
+            };
+            if !only.is_empty() {
+                let trial = match try_import(&options, &only) {
+                    Ok(trial) => trial,
+                    Err(error) => {
+                        eprintln!("Error: {error:#}\n{TRIAL_NOTICE}");
+                        return Ok(ExitCode::FAILURE);
+                    }
+                };
+                println!("{trial}");
+                return Ok(if trial.needs_settlement() { ExitCode::from(2) } else { ExitCode::SUCCESS });
+            }
+            let report = import_ddobuilder(&options)?;
             println!("{report}");
             return Ok(if report.needs_settlement() { ExitCode::from(2) } else { ExitCode::SUCCESS });
         }

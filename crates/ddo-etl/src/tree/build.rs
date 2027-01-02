@@ -22,6 +22,7 @@ pub(super) fn validate_data_icons(db: &Connection, icon_index: &crate::icons::Ic
     Ok(())
 }
 
+#[derive(Debug)]
 pub(crate) struct DataIconReference {
     pub(crate) kind: String,
     pub(crate) tree: Option<String>,
@@ -582,6 +583,9 @@ pub(crate) fn build_from_files(
                         validation_errors.push(format!("{error:#}"));
                     }
                 }
+                if matches!(icon_index, Ok(None)) {
+                    report.image_uses.extend(data_file_icon_references(root, path, &file));
+                }
                 files.push((path.to_path_buf(), file));
             }
             Err(error) => {
@@ -595,6 +599,9 @@ pub(crate) fn build_from_files(
     validation_errors.extend(catalog.reference_errors()?);
     validation_errors.extend(super::link_placement::misplaced_link_errors(root, &files, &catalog)?);
     ensure!(validation_errors.is_empty(), "data validation failed:\n{}", validation_errors.join("\n"));
+    if derived == DerivedTables::Import {
+        report.record_files = catalog.files();
+    }
     let icon_index = icon_index?;
     let source_aliases = source_aliases?;
     files.sort_by_key(|(_, file)| file_build_order(file));

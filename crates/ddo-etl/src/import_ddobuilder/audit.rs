@@ -19,13 +19,14 @@ pub(super) fn is_stat_home(entry: &ImportReportEntry) -> bool {
 pub(super) fn effect_homes(
     known_effects: &crate::groupings::Groupings,
     upstream: &rusqlite::Connection,
+    paths: &crate::tree::DataFilePaths,
 ) -> Result<Vec<ImportReportEntry>> {
     let majority_types = crate::build::effect_vocabulary::item_home_bonus_types(upstream)?;
     let bonus_types = upstream
         .prepare("SELECT id, name FROM bonus_types")?
         .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))?
         .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
-    let paths = crate::tree::DataFilePaths::from_database(upstream)?;
+
     let mut statement = upstream.prepare(
         "SELECT id, name, home_bonus_type_id, is_stat FROM effects WHERE is_stat OR NOT is_group ORDER BY name",
     )?;

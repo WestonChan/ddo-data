@@ -1,0 +1,332 @@
+use super::*;
+use crate::delta::{TableMerge, TABLE_MERGES};
+use crate::icons::IconCompletionReport;
+use std::fmt::{self, Display};
+
+pub const TRIAL_NOTICE:&str="Only the chosen entries were tried. Images were not merged. Nothing was written. Please run the whole import before landing.";
+const SKIPPED: &[&str] =
+    &["ICON CONFLICT", "ICON DECLINED", "UNCLASSIFIED BUFF TYPE", "PARTIALLY MAPPED EFFECT", "MAPPING AUDIT ERROR"];
+const HOMES: &[&str] = &["NEW STAT HOME", "STAT HOME MAJORITY", "NEW EFFECT HOME"];
+
+fn kinds() -> impl Iterator<Item = &'static str> {
+    TABLE_MERGES.iter().filter_map(|(table, rule)| matches!(rule, TableMerge::Entity { .. }).then_some(*table))
+}
+
+fn validate(only: &[String]) -> Result<()> {
+    ensure!(!only.is_empty(), "choose at least one kind/slug");
+    let mut problems = Vec::new();
+    for name in only {
+        if !name
+            .split_once('/')
+            .is_some_and(|(kind, slug)| kinds().any(|table| table == kind) && !slug.is_empty() && !slug.contains('/'))
+        {
+            problems.push(format!(
+                "invalid --only {name:?}, expected kind/slug with kind one of {}",
+                kinds().collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
+    reject_problems("invalid choices", &problems)
+}
+
+#[derive(Default)]
+pub(super) struct Images {
+    files: BTreeMap<String, PathBuf>,
+    problems: BTreeMap<PathBuf, IconCompletionReport>,
+}
+
+impl Images {
+    fn check(&self, names: &[String]) -> Result<()> {
+        let mut report = IconCompletionReport::default();
+        for name in names {
+            if let Some(problem) = self.files.get(name).and_then(|file| self.problems.get(file)) {
+                report.extend(problem);
+            }
+        }
+        report.check()
+    }
+}
+
+pub(super) fn normalize(db: &Connection, source: &Path) -> Result<(Connection, Images)> {
+    let texts = tree::rendered_export(db)?.contents_by_path;
+    let mut normalized = Connection::open_in_memory()?;
+    let built = tree::build_from_files(Path::new(""), &texts, None, tree::DerivedTables::Import, &mut normalized)?;
+    let problems = crate::icons::unresolved_images(source, &built.image_uses)?;
+    Ok((normalized, Images { files: built.record_files, problems }))
+}
+
+#[derive(Default)]
+struct Records {
+    texts: tree::FileTexts,
+    files: BTreeMap<String, PathBuf>,
+}
+
+impl Records {
+    fn get(&self, name: &str) -> Result<Option<(PathBuf, String)>> {
+        let Some(path) = self.files.get(name) else { return Ok(None) };
+        Ok(Some((path.clone(), tree::record_text(path, &self.texts[path], name)?)))
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Preparation {
+    only: Vec<String>,
+    pub(super) effects: bool,
+    identities: BTreeMap<String, BTreeSet<String>>,
+    images: [Images; 2],
+    before: Records,
+    after: Records,
+    unstable: BTreeSet<PathBuf>,
+    differences: Vec<(Vec<String>, String)>,
+}
+
+impl Preparation {
+    pub(super) fn start(
+        &mut self,
+        texts: tree::FileTexts,
+        files: BTreeMap<String, PathBuf>,
+        paths: [&DataFilePaths; 3],
+        images: [Images; 2],
+    ) -> Result<()> {
+        self.images = images;
+        self.before = Records { texts, files };
+        for side in paths {
+            for (name, identity) in &side.choices {
+                self.identities.entry(name.clone()).or_default().insert(identity.clone());
+            }
+        }
+        self.resolve(&self.only)?;
+        Ok(())
+    }
+
+    fn resolve(&self, names: &[String]) -> Result<BTreeSet<String>> {
+        let mut errors = Vec::new();
+        let mut identities = BTreeSet::new();
+        for name in names {
+            if let Some(found) = self.identities.get(name) {
+                identities.extend(found.iter().cloned());
+            } else {
+                let prefix = name.split_once('/').unwrap().0;
+                let nearest = tree::nearest_choices(
+                    name,
+                    self.identities
+                        .keys()
+                        .map(String::as_str)
+                        .filter(|candidate| candidate.starts_with(&format!("{prefix}/"))),
+                );
+                let advice = if nearest.is_empty() {
+                    format!("no {prefix} entries on any side")
+                } else {
+                    format!("nearest choices: {}", nearest.join(", "))
+                };
+                errors.push(format!("unknown --only {name} ({advice})"));
+            }
+        }
+        reject_problems("unknown entries", &errors)?;
+        let [previous, new] = self.images.each_ref().map(|side| side.check(names).err());
+        reject_failed_builds(previous.as_ref(), new.as_ref())?;
+        Ok(identities)
+    }
+
+    pub(super) fn rebuild(&mut self, merged: &Connection) -> Result<Connection> {
+        let texts = tree::rendered_export(merged)?.contents_by_path;
+        let mut rebuilt = Connection::open_in_memory()?;
+        let built = tree::build_from_files(Path::new(""), &texts, None, tree::DerivedTables::Import, &mut rebuilt)?;
+        let exported = tree::rendered_export(&rebuilt)?.contents_by_path;
+        self.unstable = texts
+            .keys()
+            .chain(exported.keys())
+            .filter(|path| texts.get(*path) != exported.get(*path))
+            .cloned()
+            .collect();
+        self.after = Records { texts, files: built.record_files };
+        Ok(rebuilt)
+    }
+
+    pub(super) fn verify(
+        &mut self,
+        merged: &Connection,
+        rebuilt: &Connection,
+        sources: &report::ReportSources<'_>,
+    ) -> Result<()> {
+        self.differences = verification_differences(&database_delta(merged, rebuilt)?)
+            .into_iter()
+            .map(|(identity, message)| (sources.holders(&identity), message))
+            .collect();
+        Ok(())
+    }
+
+    fn check(&self, only: &[String], identities: &BTreeSet<String>) -> Result<()> {
+        let mut problems = Vec::new();
+        let files = only
+            .iter()
+            .filter_map(|name| self.after.files.get(name).or_else(|| self.before.files.get(name)))
+            .collect::<BTreeSet<_>>();
+        let unstable = self
+            .unstable
+            .iter()
+            .filter(|path| files.contains(*path))
+            .take(50)
+            .map(|path| path.display().to_string())
+            .collect::<Vec<_>>();
+        if !unstable.is_empty() {
+            problems.push(format!("V1 export is not byte-stable:\n{}", unstable.join("\n")));
+        }
+        let differences = self
+            .differences
+            .iter()
+            .filter(|(holders, _)| holders.iter().any(|id| identities.contains(id)))
+            .take(50)
+            .map(|(_, message)| message.as_str())
+            .collect::<Vec<_>>();
+        if !differences.is_empty() {
+            problems.push(format!("V2 export does not preserve merged authored rows:\n{}", differences.join("\n")));
+        }
+        reject_problems("failed export checks", &problems)
+    }
+}
+
+pub struct PreparedTrial {
+    state: Preparation,
+    report: DdobuilderImportReport,
+}
+
+pub fn prepare_trial(options: &DdobuilderImportOptions) -> Result<PreparedTrial> {
+    PreparedTrial::build(options, &[])
+}
+
+pub fn try_import(options: &DdobuilderImportOptions, only: &[String]) -> Result<Trial> {
+    validate(only)?;
+    PreparedTrial::build(options, only)?.choose(only)
+}
+
+impl PreparedTrial {
+    fn build(options: &DdobuilderImportOptions, only: &[String]) -> Result<Self> {
+        let mut state = Preparation {
+            only: only.to_vec(),
+            effects: only.is_empty() || only.iter().any(|name| name.starts_with("effects/")),
+            ..Default::default()
+        };
+        let report = prepare(options, Path::new(""), Some(&mut state))?;
+        Ok(Self { state, report })
+    }
+
+    pub fn choose(&self, only: &[String]) -> Result<Trial> {
+        validate(only)?;
+        let state = &self.state;
+        let identities = state.resolve(only)?;
+        state.check(only, &identities)?;
+        let mut trial =
+            Trial { entries: Vec::new(), records: BTreeMap::new(), hidden: BTreeMap::new(), skipped: SKIPPED.to_vec() };
+        if !state.effects {
+            trial.skipped.extend_from_slice(HOMES);
+        }
+        for entry in &self.report.entries {
+            if entry.entities().iter().any(|id| identities.contains(id)) {
+                trial.entries.push(entry.clone());
+            } else {
+                let (count, settling) = trial.hidden.entry(entry.category).or_default();
+                *count += 1;
+                *settling += usize::from(entry.needs_settlement());
+            }
+        }
+        trial.entries.sort_by_key(|entry| {
+            if audit::is_stat_home(entry) {
+                1
+            } else if entry.category == "NEW EFFECT HOME" {
+                2
+            } else {
+                0
+            }
+        });
+        for name in only.iter().collect::<BTreeSet<_>>() {
+            trial
+                .records
+                .insert(name.clone(), RecordChange { before: state.before.get(name)?, after: state.after.get(name)? });
+        }
+        Ok(trial)
+    }
+}
+
+pub struct RecordChange {
+    pub before: Option<(PathBuf, String)>,
+    pub after: Option<(PathBuf, String)>,
+}
+
+pub struct Trial {
+    pub entries: Vec<ImportReportEntry>,
+    pub records: BTreeMap<String, RecordChange>,
+    hidden: BTreeMap<&'static str, (usize, usize)>,
+    skipped: Vec<&'static str>,
+}
+
+impl Trial {
+    pub fn needs_settlement(&self) -> bool {
+        self.entries.iter().any(ImportReportEntry::needs_settlement)
+    }
+}
+
+impl Display for Trial {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for entry in &self.entries {
+            writeln!(out, "{}: {} {}", entry.path.display(), entry.category, entry.detail)?;
+        }
+        for (name, record) in &self.records {
+            write!(out, "{name}: ")?;
+            if record.before == record.after {
+                writeln!(out, "unchanged")?;
+                continue;
+            }
+            let (old, before) = record
+                .before
+                .as_ref()
+                .map_or(("/dev/null".into(), ""), |(path, text)| (path.display().to_string(), text.as_str()));
+            let (new, after) = record
+                .after
+                .as_ref()
+                .map_or(("/dev/null".into(), ""), |(path, text)| (path.display().to_string(), text.as_str()));
+            writeln!(out, "\n--- {old}\n+++ {new}")?;
+            diff(out, before, after)?;
+        }
+        let counts = self
+            .hidden
+            .iter()
+            .map(|(category, (count, settling))| {
+                let mut line = format!("{count} {category}");
+                if *settling > 0 {
+                    line.push_str(&format!(" ({settling} would need settling)"));
+                }
+                line
+            })
+            .collect::<Vec<_>>();
+        writeln!(out, "not shown, about other entries or no single entry: {}", counts.join(", "))?;
+        writeln!(out, "not looked for: {}", self.skipped.join(", "))?;
+        write!(out, "{TRIAL_NOTICE}")
+    }
+}
+
+fn diff(out: &mut fmt::Formatter<'_>, before: &str, after: &str) -> fmt::Result {
+    let old = before.split_inclusive('\n').collect::<Vec<_>>();
+    let new = after.split_inclusive('\n').collect::<Vec<_>>();
+    let mut lengths = vec![vec![0; new.len() + 1]; old.len() + 1];
+    for i in (0..old.len()).rev() {
+        for j in (0..new.len()).rev() {
+            lengths[i][j] =
+                if old[i] == new[j] { 1 + lengths[i + 1][j + 1] } else { lengths[i + 1][j].max(lengths[i][j + 1]) };
+        }
+    }
+    let (mut i, mut j) = (0, 0);
+    while i < old.len() || j < new.len() {
+        if old.get(i) == new.get(j) {
+            i += 1;
+            j += 1;
+        } else if j == new.len() || (i < old.len() && lengths[i + 1][j] >= lengths[i][j + 1]) {
+            writeln!(out, "-{}", old[i].trim_end_matches('\n'))?;
+            i += 1;
+        } else {
+            writeln!(out, "+{}", new[j].trim_end_matches('\n'))?;
+            j += 1;
+        }
+    }
+    Ok(())
+}
