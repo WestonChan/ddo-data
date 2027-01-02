@@ -4,6 +4,10 @@
 
 The server no longer sends `Vercel-CDN-Cache-Control` or `Vercel-Cache-Tag`. Deploy no longer clears stored answers at Vercel. Browser cache rules, ETags and response shapes are unchanged.
 
+## Curse of the Winding Dirge saves against Fear (2027-01-01)
+
+**Curse of the Winding Dirge** now lists the +1 Fortune **Fear Save** that its description promises, after its three song lines. It can be found among the Fear Save effect’s augments.
+
 ## The penalty for evil wielders appears once (2027-01-01)
 
 18 weapons, such as **Templar's Justice** and **Legendary Selune's Favor**, no longer have a separate **Evil Characters** line. The penalty is part of the effect that causes it, as the in-game tooltip prints it. The effect `Evil Characters` is gone from `/v1/effects`.
