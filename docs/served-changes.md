@@ -1,5 +1,9 @@
 # V9 data files served changes
 
+## Curse of the Winding Dirge saves against Fear (2027-01-01)
+
+**Curse of the Winding Dirge** now lists the +1 Fortune **Fear Save** that its description promises, after its three song lines. It can be found among the Fear Save effect’s augments.
+
 ## Vendor offers in quests and events (2026-12-31)
 
 Before this change, A Relic of a Sovereign Past listed Nightforge Aegis as a chest drop. Now the same quest lists the shield with Galrias the Smith and a price of 15 Adamantine Ore. The shield still appears when you search by quest or by its Free to Play pack. Its vendor source tells you to look in the back halls.
