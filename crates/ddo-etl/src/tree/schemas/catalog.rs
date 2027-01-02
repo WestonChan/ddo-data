@@ -110,6 +110,13 @@ fn definition<'a>(schema: &'a serde_json::Value, node: &'a serde_json::Value) ->
 }
 
 impl Catalog {
+    pub(in crate::tree) fn extend(&mut self, other: Self) {
+        self.entities.extend(other.entities);
+        self.references.extend(other.references);
+        self.errors.extend(other.errors);
+        self.unread_files.extend(other.unread_files);
+    }
+
     pub(in crate::tree) fn add_contents(&mut self, path: &Path, kind: &str, contents: &str) -> Result<()> {
         let document = toml::from_str(contents).with_context(|| format!("parsing {}", path.display()))?;
         let schema = schemas::file_schema(kind);

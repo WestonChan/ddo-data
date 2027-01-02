@@ -8,6 +8,17 @@ const CHAIN_ITEM: &str = "packs/free-to-play/gear/acrobats-ring.toml";
 const CRAFTING: &str = "packs/shared/crafting/heroic-green-steel/crafting.toml";
 const VENDOR_ITEM: &str = "packs/free-to-play/vendors/morten-edgewright/gear/ethereal-great-crossbow.toml";
 
+#[test]
+fn file_problems_follow_directory_order() {
+    let error = fixture::data_build_error(|root| {
+        for path in [SAGA_ITEM, CHAIN_ITEM, CHAIN] {
+            fixture::append_to_file(input_file(root, path), "\nunknown_field = true\n");
+        }
+    });
+    let positions = [CHAIN, CHAIN_ITEM, SAGA_ITEM].map(|path| error.find(path).unwrap_or_else(|| panic!("{error}")));
+    assert!(positions.is_sorted(), "{error}");
+}
+
 fn crafting_row_error(rows: &str) -> String {
     fixture::data_build_error(|root| {
         let path = input_file(root, "packs/shared/crafting/catalyst-crafting/crafting.toml");

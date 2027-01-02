@@ -500,6 +500,7 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         validation_errors.push(format!("{error:#}"));
     }
     let mut catalog = schemas::Catalog::default();
+    let mut paths = Vec::new();
     for entry in WalkDir::new(root).sort_by_file_name() {
         let entry = entry?;
         let path = entry.path();
@@ -509,16 +510,28 @@ pub fn build_from_data(root: &Path, db: &mut Connection) -> Result<DatasetFileRe
         {
             continue;
         }
+        paths.push(entry.into_path());
+    }
+    let parsed = crate::in_parallel::map(&paths, |path| -> Result<_> {
         let contents = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
         let kind = match schemas::file_kind(root, path) {
             Ok(kind) => kind,
+            Err(error) => return Ok(Err(error)),
+        };
+        let mut catalog = schemas::Catalog::default();
+        catalog.add_contents(path.strip_prefix(root)?, kind, &contents)?;
+        Ok(Ok((catalog, schemas::read_file(root, path, &contents))))
+    });
+    for (path, parsed) in paths.iter().zip(parsed) {
+        let (document, file) = match parsed? {
+            Ok(pair) => pair,
             Err(error) => {
                 validation_errors.push(format!("{error:#}"));
                 continue;
             }
         };
-        catalog.add_contents(path.strip_prefix(root)?, kind, &contents)?;
-        match schemas::read_file(root, path, &contents) {
+        catalog.extend(document);
+        match file {
             Ok(file) => {
                 if let Ok(icon_index) = &icon_index {
                     if let Err(error) = validate_file_icons(root, path, &file, icon_index, &mut referenced_icons) {
