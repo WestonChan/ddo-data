@@ -451,20 +451,22 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     )?);
     report.entries.extend(mapping_audits);
     report.entries.extend(retired_sockets.report_entries(&rebuilt)?);
-    report.entries.extend(crate::build::hand_ins::entries(&rebuilt, &previous.db, &new.db)?);
+    report.entries.extend(crate::build::hand_ins::entries(&rebuilt, &previous.db, &new.db, &paths)?);
     for cell in blanked_upstream {
-        report.entries.push(ImportReportEntry {
-            path: old_paths.path(&cell.table, cell.ours_id)?,
-            category: "BLANKED UPSTREAM, OURS KEPT",
-            detail: format!("{} {}.{}", cell.table, cell.slug, cell.column),
-        });
+        report.entries.push(ImportReportEntry::new(
+            old_paths.path(&cell.table, cell.ours_id)?,
+            "BLANKED UPSTREAM, OURS KEPT",
+            format!("{} {}.{}", cell.table, cell.slug, cell.column),
+            old_paths.identities(&cell.table, cell.ours_id),
+        ));
     }
     for row in new.replaced_wiki_rows.difference(&previous.replaced_wiki_rows) {
-        report.entries.push(ImportReportEntry {
-            path: PathBuf::from(&row.file_name),
-            category: "WIKI-ONLY ROW REPLACED",
-            detail: format!("{} {:?}", row.row_kind, row.name),
-        });
+        report.entries.push(ImportReportEntry::new(
+            PathBuf::from(&row.file_name),
+            "WIKI-ONLY ROW REPLACED",
+            format!("{} {:?}", row.row_kind, row.name),
+            old_paths.entities_in_file(Path::new(&row.file_name)),
+        ));
     }
     report.files = tree::replace_data_files(&staging, &options.data_dir)?;
     Ok(report)
@@ -652,6 +654,7 @@ mod tests {
         .unwrap();
         assert_eq!(report.conflict_count(), 1);
         assert_eq!(report.entries.len(), 1);
+        assert!(report.entries[0].entities().is_empty());
         assert_eq!(report.entries[0].path, PathBuf::from("upstream/source-aliases.toml"));
         assert!(report.entries[0].detail.contains("His revised alias research"));
         assert!(report.entries[0].detail.contains("Our revised alias research"));

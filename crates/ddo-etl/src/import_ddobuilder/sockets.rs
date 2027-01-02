@@ -69,11 +69,7 @@ impl RetiredItemSockets {
             .prepare("SELECT name,id FROM items")?
             .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)))?
             .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
-        self.added_sockets.iter().map(|(name, label)| Ok(ImportReportEntry {
-            path: paths.path("items", items[name])?,
-            category: "NEEDS SLOT TYPE",
-            detail: format!("{name} socket {label:?}: this socket uses a retired label; add an item_socket label correction, choosing the system from its recipe or source; settle before the next import"),
-        })).collect()
+        self.added_sockets.iter().map(|(name, label)| Ok(ImportReportEntry::new(paths.path("items", items[name])?,"NEEDS SLOT TYPE",format!("{name} socket {label:?}: this socket uses a retired label; add an item_socket label correction, choosing the system from its recipe or source; settle before the next import"),paths.identities("items",items[name])))).collect()
     }
 
     pub(super) fn discard_unreferenced_additions(&self, db: &mut Connection, outcome: &mut MergeOutcome) -> Result<()> {

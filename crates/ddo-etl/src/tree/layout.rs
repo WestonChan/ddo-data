@@ -905,6 +905,8 @@ pub(super) fn fixed_data_file(table: &str) -> Result<&'static Path> {
 
 #[derive(Debug)]
 pub struct DataFilePaths {
+    identity_by_row: BTreeMap<(String, i64), String>,
+    holders_by_identity: BTreeMap<String, Vec<String>>,
     correction_paths: BTreeMap<i64, Vec<PathBuf>>,
     paths: BTreeMap<(String, i64), PathBuf>,
     dataset_files: BTreeMap<String, BTreeSet<PathBuf>>,
@@ -912,19 +914,51 @@ pub struct DataFilePaths {
 }
 
 impl DataFilePaths {
+    pub(crate) fn identity(&self, table: &str, id: i64) -> Option<&str> {
+        self.identity_by_row.get(&(table.into(), id)).map(String::as_str)
+    }
+    pub(crate) fn identities(&self, table: &str, id: i64) -> Vec<String> {
+        self.identity(table, id).and_then(|identity| self.holders(identity)).unwrap_or_default().to_vec()
+    }
+    pub(crate) fn holders(&self, identity: &str) -> Option<&[String]> {
+        self.holders_by_identity.get(identity).map(Vec::as_slice)
+    }
+    pub(crate) fn entities_in_file(&self, path: &Path) -> Vec<String> {
+        self.paths
+            .iter()
+            .filter(|(_, file)| file.as_path() == path)
+            .filter_map(|(key, _)| self.identity_by_row.get(key))
+            .cloned()
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect()
+    }
+
     pub fn from_database(db: &Connection) -> Result<Self> {
         use crate::database_tables::{table_columns, table_rows};
         use crate::delta::{table_merge, IdentityIndex, TableMerge};
         use rusqlite::types::Value;
         let layout = ExportLayout::from_database(db)?;
         let mut paths = layout.paths;
-        let index = IdentityIndex::from_db(db)?;
+        let mut index = IdentityIndex::from_db(db)?;
+        let mut identity_by_row = BTreeMap::new();
+        let mut holders_by_identity = BTreeMap::new();
+        let mut parents = BTreeMap::new();
         let mut rows = BTreeMap::new();
         for table in table_names(db)? {
             let columns = table_columns(db, &table)?;
             for row in table_rows(db, &table)? {
                 let fields: crate::delta::RowFields = columns.iter().cloned().zip(row).collect();
                 if let Some(Value::Integer(id)) = fields.get("id") {
+                    if let Some(rule @ (TableMerge::Entity { .. } | TableMerge::Corrections { .. })) =
+                        table_merge(&table)
+                    {
+                        let identity = index.identity(&table, *id)?;
+                        let holders =
+                            if matches!(rule, TableMerge::Entity { .. }) { vec![identity.clone()] } else { vec![] };
+                        holders_by_identity.insert(identity.clone(), holders);
+                        identity_by_row.insert((table.clone(), *id), identity);
+                    }
                     rows.insert((table.clone(), *id), fields);
                 }
             }
@@ -937,7 +971,9 @@ impl DataFilePaths {
                 }
                 let owner_column = match table_merge(table) {
                     Some(TableMerge::Entity { owner_column, .. }) => *owner_column,
-                    Some(TableMerge::Array { owner_column, .. }) => Some(*owner_column),
+                    Some(TableMerge::Array { owner_column, .. } | TableMerge::SocketLink { owner_column, .. }) => {
+                        Some(*owner_column)
+                    }
                     Some(TableMerge::ArrayOwnedByOneOf { owner_columns, .. }) => owner_columns
                         .iter()
                         .copied()
@@ -948,8 +984,19 @@ impl DataFilePaths {
                     if let (Some(target), Some(Value::Integer(owner))) =
                         (index.reference_target(table, column, fields), fields.get(column))
                     {
-                        if let Some(path) = paths.get(&(target, *owner)).cloned() {
-                            paths.insert((table.clone(), *id), path);
+                        let parent = (target, *owner);
+                        if let Some(path) = paths.get(&parent).cloned() {
+                            let key = (table.clone(), *id);
+                            if let Some(owner_identity) = identity_by_row.get(&parent).cloned() {
+                                if let Some(identity) = identity_by_row.get(&key) {
+                                    let owners = holders_by_identity[&owner_identity].clone();
+                                    holders_by_identity.get_mut(identity).unwrap().extend(owners);
+                                    parents.insert(key.clone(), parent);
+                                } else {
+                                    identity_by_row.insert(key.clone(), owner_identity);
+                                }
+                            }
+                            paths.insert(key, path);
                         }
                         continue;
                     }
@@ -960,6 +1007,24 @@ impl DataFilePaths {
             }
             if before == paths.len() {
                 break;
+            }
+        }
+        let mut named_children = BTreeMap::new();
+        for child in parents.keys() {
+            let mut keys = Vec::new();
+            let mut row = child;
+            while let Some(parent) = parents.get(row) {
+                let kind = match row.0.as_str() {
+                    "stances" => "stance",
+                    "enhancement_selections" => "selection",
+                    _ => break,
+                };
+                if let Some(name) = rows[row].get("name").and_then(crate::delta::sql_text) {
+                    keys.insert(0, (kind, name));
+                    named_children
+                        .insert((parent.clone(), correction_notes::named_row_qualifier(&keys)), child.clone());
+                }
+                row = parent;
             }
         }
         let mut correction_paths = BTreeMap::<i64, Vec<PathBuf>>::new();
@@ -973,7 +1038,8 @@ impl DataFilePaths {
             })
             .collect();
         let notes = super::export::CorrectionNoteIndex::from_database(db)?;
-        for ((table, id), fields) in &rows {
+        let mut carriers = BTreeMap::<i64, Vec<_>>::new();
+        for (address @ (table, id), fields) in &rows {
             let name_column = match table.as_str() {
                 "augment_slot_types" => "label",
                 "socket_option_sets" => "slug",
@@ -993,6 +1059,24 @@ impl DataFilePaths {
                     correction.ddobuilder_correction.field.clone(),
                 ];
                 if let Some(id) = correction_ids.get(&key) {
+                    let renames = notes.selection_renames(table, name);
+                    let qualifier = correction_notes::renamed_qualifier(
+                        &key[2],
+                        renames.iter().map(|(before, after)| (before.as_str(), after.as_str())),
+                    );
+                    let mut carrier = address;
+                    for ((parent, child_key), child) in named_children.range((address.clone(), String::new())..) {
+                        if parent != address {
+                            break;
+                        }
+                        if qualifier
+                            .strip_prefix(child_key)
+                            .is_some_and(|suffix| suffix.is_empty() || suffix.starts_with(", "))
+                        {
+                            carrier = child;
+                        }
+                    }
+                    carriers.entry(*id).or_default().push(carrier.clone());
                     let files = correction_paths.entry(*id).or_default();
                     if !files.contains(&path) {
                         files.push(path.clone());
@@ -1006,7 +1090,8 @@ impl DataFilePaths {
         })? {
             let (table, owner, removal) = row?;
             let key = [removal.kind, removal.name, String::new(), "remove".to_string()];
-            if let (Some(id), Some(path)) = (correction_ids.get(&key), paths.get(&(table, owner)).cloned()) {
+            if let (Some(id), Some(path)) = (correction_ids.get(&key), paths.get(&(table.clone(), owner)).cloned()) {
+                carriers.entry(*id).or_default().push((table, owner));
                 correction_paths.entry(*id).or_default().push(path);
             }
         }
@@ -1029,7 +1114,19 @@ impl DataFilePaths {
             paths.insert(("pack_exceptions".into(), id), path);
             pack_exception_rows.entry(pack.to_string()).or_insert(id);
         }
-        Ok(Self { paths, correction_paths, dataset_files, pack_exception_rows })
+        for (id, addresses) in carriers {
+            let mut holders = Vec::new();
+            for address in addresses {
+                let identity = identity_by_row.get(&address).context("correction carrier lacks an identity")?;
+                for entity in &holders_by_identity[identity] {
+                    if !holders.contains(entity) {
+                        holders.push(entity.clone());
+                    }
+                }
+            }
+            holders_by_identity.insert(identity_by_row[&(AppliedCorrection::TABLE.to_owned(), id)].clone(), holders);
+        }
+        Ok(Self { paths, correction_paths, dataset_files, pack_exception_rows, identity_by_row, holders_by_identity })
     }
 
     pub(crate) fn dataset_paths(&self, table: &str) -> BTreeSet<PathBuf> {

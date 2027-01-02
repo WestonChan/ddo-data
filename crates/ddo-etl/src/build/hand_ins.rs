@@ -244,6 +244,7 @@ struct Place {
 }
 
 pub struct Outstanding {
+    owner: (String, i64),
     place: Option<Place>,
     pub name: String,
     pub text: String,
@@ -290,6 +291,7 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
             let reading = match trade {
                 Err(reason) => {
                     result.push(Outstanding {
+                        owner: (format!("{owner}s"), id),
                         place: None,
                         name: row.get(1)?,
                         text: text.into(),
@@ -301,6 +303,7 @@ fn scan(db: &Connection) -> Result<(Vec<Outstanding>, Vec<Move>)> {
             };
             let mut add = |kind: Option<&str>, place: &str, segment: &str, reason: String| -> Result<()> {
                 result.push(Outstanding {
+                    owner: (format!("{owner}s"), id),
                     place: Some(Place { owner: owner.into(), kind: kind.map(str::to_owned), name: place.into() }),
                     name: row.get(1)?,
                     text: segment.into(),
@@ -401,6 +404,7 @@ pub fn move_hand_ins(db: &mut Connection) -> Result<Vec<String>> {
 }
 
 pub struct Finding {
+    owners: Vec<(String, i64)>,
     path: Option<std::path::PathBuf>,
     pub category: &'static str,
     pub name: String,
@@ -415,6 +419,7 @@ pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
             groups.entry(place).or_default().push(entry);
         } else {
             findings.push(Finding {
+                owners: vec![entry.owner],
                 path: None,
                 category: "UNREAD HAND-IN",
                 name: entry.name,
@@ -436,6 +441,7 @@ pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
         let (expected, issue) = known.get(&place).copied().unwrap_or_default();
         if actual < expected {
             findings.push(Finding {
+                owners: vec![],
                 path: None,
                 category: "KNOWN HAND-IN SETTLED",
                 name: place.name,
@@ -448,6 +454,7 @@ pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
         } else if actual > expected {
             for entry in entries {
                 findings.push(Finding {
+                    owners: vec![entry.owner],
                     path: None,
                     category: "UNREAD HAND-IN",
                     name: entry.name,
@@ -469,6 +476,7 @@ pub fn findings(db: &Connection) -> Result<Vec<Finding>> {
     }
     for ((issue, reason), count) in summaries {
         findings.push(Finding {
+            owners: vec![],
             path: None,
             category: "KNOWN HAND-IN",
             name: format!("#{issue}"),
@@ -500,6 +508,7 @@ pub fn price_differences(db: &Connection) -> Result<Vec<Finding>> {
             continue;
         }
         differences.push(Finding {
+            owners: vec![(format!("{}s", offer.key.owner_kind), offer.key.owner_id)],
             path: None,
             category: "PRICE DIFFERS FROM TEXT",
             name: offer.owner,
@@ -673,6 +682,7 @@ pub fn unconfirmed_prices(db: &Connection) -> Result<Vec<Finding>> {
         };
         let names = offers.iter().map(|offer| offer.owner.as_str()).collect::<Vec<_>>().join(", ");
         findings.push(Finding {
+ owners:offers.iter().map(|offer|(format!("{}s",offer.key.owner_kind),offer.key.owner_id)).collect(),
             path: Some(path),
             category: "UNCONFIRMED PRICE",
             name: format!("{vendor} ({count} {label} for {names})"),
@@ -686,6 +696,7 @@ pub(crate) fn entries(
     db: &Connection,
     previous: &Connection,
     new: &Connection,
+    paths: &crate::tree::DataFilePaths,
 ) -> Result<Vec<crate::import_ddobuilder::ImportReportEntry>> {
     let mut reports = findings(db)?;
     let mut returning = several_trades(previous)?;
@@ -693,10 +704,10 @@ pub(crate) fn entries(
         let present = present_entities(new)?;
         let rebuilt = present_entities(db)?;
         let still_several = several_trades(new)?;
-        let paths = crate::tree::DataFilePaths::from_database(db)?;
         returning.retain(|key, _| present.contains(key) && rebuilt.contains(key) && !still_several.contains_key(key));
         for ((kind, id), name) in returning {
             reports.push(Finding {
+                owners: vec![(format!("{kind}s"), id)],
                 path: Some(paths.path(&format!("{kind}s"), id)?),
                 category: "NEEDS RESEARCH",
                 name,
@@ -708,10 +719,13 @@ pub(crate) fn entries(
         .into_iter()
         .chain(price_differences(db)?)
         .chain(unconfirmed_prices(db)?)
-        .map(|finding| crate::import_ddobuilder::ImportReportEntry {
-            path: finding.path.unwrap_or_else(|| "upstream/known-hand-ins.toml".into()),
-            category: finding.category,
-            detail: format!("{}: {}", finding.name, finding.detail),
+        .map(|finding| {
+            crate::import_ddobuilder::ImportReportEntry::new(
+                finding.path.unwrap_or_else(|| "upstream/known-hand-ins.toml".into()),
+                finding.category,
+                format!("{}: {}", finding.name, finding.detail),
+                finding.owners.iter().flat_map(|(table, id)| paths.identities(table, *id)).collect(),
+            )
         })
         .collect())
 }

@@ -128,15 +128,8 @@ impl CorrectionNoteIndex {
             .collect()
     }
 
-    pub(super) fn for_named_child(
-        &self,
-        table: &str,
-        owner_name: &str,
-        keys: &[(&str, &str)],
-    ) -> Vec<DdobuilderCorrection> {
-        let qualifier = super::correction_notes::named_row_qualifier(keys);
-        let renamed_qualifiers = self
-            .corrections_for_owner(table, owner_name)
+    pub(super) fn selection_renames(&self, table: &str, owner_name: &str) -> BTreeMap<String, String> {
+        self.corrections_for_owner(table, owner_name)
             .into_iter()
             .filter_map(|row| {
                 let note = &row.ddobuilder_correction;
@@ -147,7 +140,17 @@ impl CorrectionNoteIndex {
                     (note.qualifier.clone(), super::correction_notes::named_row_qualifier(&[("selection", name)]))
                 })
             })
-            .collect::<BTreeMap<_, _>>();
+            .collect::<BTreeMap<_, _>>()
+    }
+
+    pub(super) fn for_named_child(
+        &self,
+        table: &str,
+        owner_name: &str,
+        keys: &[(&str, &str)],
+    ) -> Vec<DdobuilderCorrection> {
+        let qualifier = super::correction_notes::named_row_qualifier(keys);
+        let renamed_qualifiers = self.selection_renames(table, owner_name);
         self.notes_for_owner(table, owner_name)
             .into_iter()
             .filter(|note| {
@@ -328,7 +331,7 @@ pub fn export_database(db: &Connection, root: &Path) -> Result<DatasetFileReport
 }
 
 pub(crate) struct RenderedExport {
-    pub(crate) contents_by_path: build::FileTexts,
+    pub(crate) contents_by_path: FileTexts,
     report: DatasetFileReport,
 }
 

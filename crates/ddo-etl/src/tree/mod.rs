@@ -34,7 +34,7 @@ pub use annotations::{
 };
 pub(crate) use annotations::{EntityAnnotations, OWNER_ANNOTATION_TABLES};
 pub use build::{build_from_data, rederive_data_build_tables};
-pub(crate) use build::{build_from_files, file_texts, referenced_data_icons, DerivedTables};
+pub(crate) use build::{build_from_files, file_texts, referenced_data_icons, DerivedTables, FileTexts};
 pub use crafting::RECIPE_COSTS_REPEATING_GROUP_COSTS;
 pub(crate) use crafting::{
     cost_reference, ingredient_id, qualified_reference_id, recipe_focus_path, socket_option_set_slug, CostLineNames,

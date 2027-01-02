@@ -26,7 +26,20 @@ struct Task {
 }
 
 impl OwnerKey {
-    pub(super) fn label(&self) -> String {
+    pub(crate) fn owner_identity(label: &str) -> Option<String> {
+        let mut parts = label.split_whitespace();
+        let table = match parts.next()? {
+            "item" => "items",
+            "feat" => "feats",
+            "augment" => "augments",
+            "tier" => "set_bonuses",
+            "choice" => "socket_option_sets",
+            _ => return None,
+        };
+        Some(format!("{table}/{}", parts.next()?))
+    }
+
+    pub(crate) fn label(&self) -> String {
         match self {
             Self::Item(slug) => format!("item {slug}"),
             Self::Feat(slug) => format!("feat {slug}"),
@@ -36,7 +49,7 @@ impl OwnerKey {
         }
     }
 
-    fn table(&self) -> &'static str {
+    pub(crate) fn table(&self) -> &'static str {
         match self {
             Self::Item(_) => "items",
             Self::Feat(_) => "feats",
@@ -295,11 +308,12 @@ pub(crate) fn entries(
         let (id, correction) = &answers.corrections[*i];
         let entry = &correction.answered_amounts[*j];
         for path in paths.correction_paths(*id)? {
-            entries.push(ImportReportEntry {
-                path: path.clone(),
-                category: "ANSWERED AMOUNT NOT FOUND",
-                detail: format!("{} {} — {reason}", correction.label(), entry.line()?),
-            });
+            entries.push(ImportReportEntry::new(
+                path.clone(),
+                "ANSWERED AMOUNT NOT FOUND",
+                format!("{} {} — {reason}", correction.label(), entry.line()?),
+                paths.identities(crate::tree::AppliedCorrection::TABLE, *id),
+            ));
         }
     }
     for (index, Finding { row, outcome, issue }) in findings.amounts.into_iter().enumerate() {
@@ -335,35 +349,39 @@ pub(crate) fn entries(
         for (i, entry) in blocks {
             detail.push_str(&answers.block(paths, *i, entry)?);
         }
-        entries.push(ImportReportEntry {
-            path: files.get(&row.owner).cloned().unwrap_or_else(|| PathBuf::from(audit::MAPPING_PATH)),
-            category: "UNMAPPED AMOUNT",
+        entries.push(ImportReportEntry::new(
+            files.get(&row.owner).cloned().unwrap_or_else(|| PathBuf::from(audit::MAPPING_PATH)),
+            "UNMAPPED AMOUNT",
             detail,
-        });
+            OwnerKey::owner_identity(&row.owner).into_iter().collect(),
+        ));
     }
     for ((task, cause), count) in warnings {
         let (repo, number) = issue_reference(&task).context("invalid task")?;
-        entries.push(ImportReportEntry {
-            path: file.into(),
-            category: "KNOWN AMOUNT",
-            detail: format!("{} — {} — https://github.com/{repo}/issues/{number}", amount_count(count), cause.reason()),
-        });
+        entries.push(ImportReportEntry::new(
+            file.into(),
+            "KNOWN AMOUNT",
+            format!("{} — {} — https://github.com/{repo}/issues/{number}", amount_count(count), cause.reason()),
+            vec![],
+        ));
     }
     for (mut row, (task, _)) in findings.stale {
         let count = known.rows[&row].1;
         row.count = (count > 1).then_some(count);
-        entries.push(ImportReportEntry {
-            path: file.into(),
-            category: "KNOWN AMOUNT SETTLED",
-            detail: format!("{} — {task}", row.line()?),
-        });
+        entries.push(ImportReportEntry::new(
+            file.into(),
+            "KNOWN AMOUNT SETTLED",
+            format!("{} — {task}", row.line()?),
+            OwnerKey::owner_identity(&row.owner).into_iter().collect(),
+        ));
     }
     for (effect, count) in listed {
-        entries.push(ImportReportEntry {
-            path: audit::MAPPING_PATH.into(),
-            category: audit::LISTED_AMOUNT,
-            detail: format!("{} ({}) — {}", effect.kind, amount_count(count), effect.reason),
-        });
+        entries.push(ImportReportEntry::new(
+            audit::MAPPING_PATH.into(),
+            audit::LISTED_AMOUNT,
+            format!("{} ({}) — {}", effect.kind, amount_count(count), effect.reason),
+            vec![],
+        ));
     }
     Ok(entries)
 }
