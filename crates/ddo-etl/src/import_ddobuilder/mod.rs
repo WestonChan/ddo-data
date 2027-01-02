@@ -499,7 +499,7 @@ fn prepare(
         (&new.db, &incoming_paths),
         &old_paths,
     )?;
-    let sources = report::ReportSources(&paths, &old_paths, &incoming_paths);
+    let sources = report::ReportSources { rebuilt: &paths, original: &old_paths, incoming: &incoming_paths };
     if let Some(state) = trial {
         state.verify(&ours, &rebuilt, &sources)?;
     }
@@ -518,7 +518,7 @@ fn prepare(
             old_paths.path(&cell.table, cell.ours_id)?,
             "BLANKED UPSTREAM, OURS KEPT",
             format!("{} {}.{}", cell.table, cell.slug, cell.column),
-            sources.original(&cell.table, cell.ours_id),
+            sources.original_holders(&cell.table, cell.ours_id),
         ));
     }
     for row in new.replaced_wiki_rows.difference(&previous.replaced_wiki_rows) {

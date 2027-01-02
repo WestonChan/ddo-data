@@ -93,13 +93,22 @@ fn subject_name(subject: &ConflictSubject) -> &str {
     }
 }
 
-pub(super) struct ReportSources<'a>(pub &'a DataFilePaths, pub &'a DataFilePaths, pub &'a DataFilePaths);
+pub(super) struct ReportSources<'a> {
+    pub(super) rebuilt: &'a DataFilePaths,
+    pub(super) original: &'a DataFilePaths,
+    pub(super) incoming: &'a DataFilePaths,
+}
+
 impl ReportSources<'_> {
     pub(super) fn holders(&self, identity: &str) -> Vec<String> {
-        [self.0, self.1, self.2].iter().find_map(|paths| paths.holders(identity)).unwrap_or_default().to_vec()
+        [self.rebuilt, self.original, self.incoming]
+            .iter()
+            .find_map(|paths| paths.holders(identity))
+            .unwrap_or_default()
+            .to_vec()
     }
-    pub(super) fn original(&self, table: &str, id: i64) -> Vec<String> {
-        self.1.identity(table, id).map(|identity| self.holders(identity)).unwrap_or_default()
+    pub(super) fn original_holders(&self, table: &str, id: i64) -> Vec<String> {
+        self.original.identity(table, id).map(|identity| self.holders(identity)).unwrap_or_default()
     }
 }
 
@@ -114,7 +123,7 @@ pub(super) fn report(
 ) -> Result<(DdobuilderImportReport, DataFilePaths)> {
     let paths = DataFilePaths::from_database(rebuilt)?;
 
-    let sources = ReportSources(&paths, old_paths, incoming_paths);
+    let sources = ReportSources { rebuilt: &paths, original: old_paths, incoming: incoming_paths };
     let mut tables: BTreeMap<String, ImportTableCounts> =
         TABLE_MERGES.iter().map(|(table, _)| ((*table).to_string(), ImportTableCounts::default())).collect();
     for (table, applied) in outcome.applied {
@@ -177,7 +186,7 @@ pub(super) fn report(
                 if conflict.identity == "dataset" {
                     vec![]
                 } else {
-                    sources.original(&conflict.table, conflict.ours_id)
+                    sources.original_holders(&conflict.table, conflict.ours_id)
                 },
             ));
         }
@@ -199,7 +208,7 @@ pub(super) fn report(
                 reason,
                 if removal.position_renumbered { "; position was renumbered" } else { "" }
             ),
-            sources.original(&removal.table, removal.ours_id),
+            sources.original_holders(&removal.table, removal.ours_id),
         ));
     }
     for link in outcome.unplaced_socket_links {
@@ -207,7 +216,7 @@ pub(super) fn report(
             paths.path(link.owner_table, link.owner_id).or_else(|_| old_paths.path(link.owner_table, link.owner_id))?,
             "RECIPE LINK NOT PLACED",
             link.detail,
-            sources.original(link.owner_table, link.owner_id),
+            sources.original_holders(link.owner_table, link.owner_id),
         ));
     }
     let mut correction_statement = rebuilt.prepare("SELECT id, kind, name, qualifier, field FROM corrections")?;
