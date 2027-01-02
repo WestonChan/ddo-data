@@ -253,11 +253,11 @@ fn output_of_the_clear(live_api_address: &str, cache_api_address: &str, token: &
     let environment = yaml_block(&deploy_workflow().0, "env:") + &yaml_block(&job, "env:");
     let environment = environment.lines().filter(|line| !line.is_empty()).map(|line| {
         let (name, declared_value) = line.split_once(": ").unwrap();
-        match declared_value {
-            "https://ddo-data.fly.dev" => (name, live_api_address),
-            "https://api.vercel.com" => (name, cache_api_address),
-            "${{ secrets.VERCEL_CACHE_TOKEN }}" => (name, token),
-            "always" => (name, declared_value),
+        match name {
+            "LIVE_API" => (name, live_api_address),
+            "VERCEL_API" => (name, cache_api_address),
+            "VERCEL_CACHE_TOKEN" => (name, token),
+            "CARGO_TERM_COLOR" => (name, declared_value),
             _ => panic!("no stand-in value for {line}"),
         }
     });

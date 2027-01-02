@@ -131,6 +131,7 @@ function pairParts({ api, database }) {
 
 export async function liveDescription(siteUrl, firstPublish = false) {
   const response = await fetch(`${siteUrl}/${DESCRIPTION_FILE}`, {
+    headers: { 'cache-control': 'no-cache' },
     signal: AbortSignal.timeout(LONGEST_DOWNLOAD_MS),
   })
   if (firstPublish && response.status === 404) return null
