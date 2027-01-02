@@ -112,6 +112,7 @@ pub(super) struct Preparation {
     pub(super) effects: bool,
     identities: BTreeMap<String, BTreeSet<String>>,
     images: [Images; 2],
+    missing_image_count: usize,
     before: Records,
     after: Records,
     unstable: BTreeSet<PathBuf>,
@@ -127,6 +128,12 @@ impl Preparation {
         paths: [&DataFilePaths; 3],
         images: [Images; 2],
     ) -> Result<()> {
+        self.missing_image_count = images
+            .iter()
+            .flat_map(|side| side.problems.values())
+            .flat_map(|problem| &problem.missing_icon_uses)
+            .collect::<BTreeSet<_>>()
+            .len();
         self.images = images;
         self.before = Records { texts, files };
         for side in paths {
@@ -258,6 +265,7 @@ impl PreparedTrial {
         state.check(only, &identities)?;
         let mut trial = Trial {
             export_failures: state.export_failures,
+            missing_image_count: state.missing_image_count,
             entries: Vec::new(),
             records: BTreeMap::new(),
             hidden: BTreeMap::new(),
@@ -303,6 +311,7 @@ pub struct Trial {
     pub records: BTreeMap<String, RecordChange>,
     hidden: BTreeMap<&'static str, (usize, usize)>,
     export_failures: ExportFailures,
+    missing_image_count: usize,
     skipped: Vec<&'static str>,
 }
 
@@ -351,6 +360,13 @@ impl Display for Trial {
             .collect::<Vec<_>>();
         writeln!(out, "not shown, about other entries or no single entry: {}", counts.join(", "))?;
         writeln!(out, "not looked for: {}", self.skipped.join(", "))?;
+        if self.missing_image_count > 0 {
+            writeln!(
+                out,
+                "Missing images named by unchosen entries: {}. The whole import would stop.",
+                self.missing_image_count
+            )?;
+        }
         let ExportFailures { rows, files } = self.export_failures;
         if rows != 0 || files != 0 {
             writeln!(

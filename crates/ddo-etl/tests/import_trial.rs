@@ -58,6 +58,7 @@ fn only_shown_conflicts_need_settling() {
     assert!(clean.contains("1 CONFLICT (1 would need settling)") && clean.contains("unchanged"), "{clean}");
     assert!(!clean.contains("items/bold-trinket"));
     assert!(!clean.contains("Export check failed"), "{clean}");
+    assert!(!clean.contains("Missing images"), "{clean}");
     let both = run(&world, &["items/bold-trinket", "items/acid-rune-arm", "items/bold-trinket"], 2);
     assert_eq!(both.matches("CONFLICT items/bold-trinket minimum_level previous=4 new=5 ours=6").count(), 1, "{both}");
     assert!(both.contains("items/acid-rune-arm") && both.contains("unchanged"));
@@ -80,6 +81,22 @@ fn upstream_entries_absent_before_and_after_are_reported_as_absent() {
     }
 }
 
+fn assert_missing_images(text: &str, count: usize) {
+    let notice = format!("Missing images named by unchosen entries: {count}. The whole import would stop.");
+    assert!(text.contains(&notice), "{text}");
+}
+
+#[test]
+fn missing_images_count_once_per_file_across_both_sides_without_hiding_a_conflict() {
+    let world = conflict();
+    for dir in [&world.options.previous_dir, &world.options.source_dir] {
+        change(dir, "Feats.xml", "<Icon>Attack</Icon>", "<Icon>AbsentAttack</Icon>");
+    }
+    change(&world.options.source_dir, "Feats.xml", "<Icon>AgentsOfArgonnessen</Icon>", "<Icon>AbsentFavor</Icon>");
+    let text = run(&world, &["items/bold-trinket"], 2);
+    assert_missing_images(&text, 2);
+}
+
 #[test]
 fn missing_images_in_a_shared_file_stop_only_the_feat_that_names_them() {
     let world = socket_link_import();
@@ -88,7 +105,7 @@ fn missing_images_in_a_shared_file_stop_only_the_feat_that_names_them() {
     assert!(expected.contains("AbsentFavor"), "{expected}");
     let text = run(&world, &["feats/agents-of-argonnessen-favor-rewards"], 1);
     assert!(text.contains(&expected), "{text}\n{expected}");
-    run(&world, &["feats/attack"], 0);
+    assert_missing_images(&run(&world, &["feats/attack"], 0), 1);
 }
 
 #[test]
@@ -106,7 +123,7 @@ fn missing_images_in_an_enhancement_stop_its_tree_but_not_a_sibling() {
         let text = run(&world, &[name], 1);
         assert!(text.contains(&expected), "{text}\n{expected}");
     }
-    run(&world, &["enhancements/kenseicore4"], 0);
+    assert_missing_images(&run(&world, &["enhancements/kenseicore4"], 0), 1);
 }
 
 #[test]
@@ -121,7 +138,7 @@ fn missing_images_stop_only_their_entries_with_the_whole_import_error() {
     assert!(expected.contains("MissingTrinket"), "{expected}");
     let text = run(&world, &["items/bold-trinket"], 1);
     assert!(text.contains(&expected), "{text}\n{expected}");
-    run(&world, &["items/acid-rune-arm"], 0);
+    assert_missing_images(&run(&world, &["items/acid-rune-arm"], 0), 1);
 }
 
 #[test]
