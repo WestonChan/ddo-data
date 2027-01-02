@@ -80,20 +80,36 @@ test('only a later commit or a later build of the same commit advances the pair'
   assert.equal(await isNewer(null, exact), true)
 })
 
-test('the comparison command writes the newest checked artifact and its publication state', async t => {
+async function datasetCommand(t, answer) {
   const server = http.createServer((request, response) => {
-    const path = request.url
-    const answer = path === '/latest.json' ? { api_commit: run.head_sha, dataset: { built_at: exact.builtAt } }
-      : path.includes('/compare/') ? answers.compare.same
-      : path.includes('/artifacts') ? { ...answers.artifacts, artifacts: [artifact] }
-      : answers.runs
-    response.end(JSON.stringify(answer))
+    response.end(JSON.stringify(answer(request.url)))
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => server.close())
   const site = `http://127.0.0.1:${server.address().port}`
   const command = fileURLToPath(new URL('./checked-dataset.mjs', import.meta.url))
   const env = { GITHUB_API_URL: site, GITHUB_REPOSITORY: run.repository.full_name, GH_TOKEN: 'stand-in' }
-  const { stdout } = await promisify(execFile)(process.execPath, [command, '--site', site], { env })
+  return (...args) => promisify(execFile)(process.execPath, [command, '--site', site, ...args], { env })
+}
+
+test('the comparison command writes the newest checked artifact and its publication state', async t => {
+  const command = await datasetCommand(t, path => {
+    return path === '/latest.json' ? { api_commit: run.head_sha, dataset: { built_at: exact.builtAt } }
+      : path.includes('/compare/') ? answers.compare.same
+      : path.includes('/artifacts') ? { ...answers.artifacts, artifacts: [artifact] }
+      : answers.runs
+  })
+  const { stdout } = await command()
   assert.equal(stdout, `api_commit=${run.head_sha}\nartifact_id=${artifact.id}\nis_published=true\n`)
+})
+
+test('a changed description justifies skipping publication only if it has overtaken the build', async t => {
+  let comparison = answers.compare.later
+  const command = await datasetCommand(t, path => path === '/latest.json'
+    ? { api_commit: 'live', dataset: { built_at: exact.builtAt } }
+    : comparison)
+  const check = () => command('--commit', exact.commit, '--built-at', exact.builtAt)
+  await assert.rejects(check(), /still newer than the published pair/)
+  comparison = answers.compare.earlier
+  await check()
 })

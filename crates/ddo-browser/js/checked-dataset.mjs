@@ -89,8 +89,16 @@ if (isRunAsCommand(import.meta.url)) {
     },
   })
   if (values.commit && values['built-at']) {
-    const dataset = await checkedDataset({ commit: values.commit, builtAt: values['built-at'] })
-    console.log(`artifact_id=${dataset.artifactId}`)
+    const candidate = { commit: values.commit, builtAt: values['built-at'] }
+    if (values.site) {
+      const live = await liveDescription(values.site)
+      if (await isNewer(live, candidate)) {
+        throw new Error(`${candidate.commit} at ${candidate.builtAt} is still newer than the published pair. Run Publish again.`)
+      }
+    } else {
+      const dataset = await checkedDataset(candidate)
+      console.log(`artifact_id=${dataset.artifactId}`)
+    }
   } else if (values.site) {
     const live = await liveDescription(values.site, values['first-publish'])
     const dataset = await checkedDataset({})
