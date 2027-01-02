@@ -70,7 +70,7 @@ To move to another Emscripten, change the version and commit in `crates/ddo-brow
 
 The initial comparison saves a build. The decision that counts happens in `published.mjs keep`, against the description being merged. GitHub must say the candidate is ahead, or identical with a later `built_at`. A commit behind is skipped. Divergence or an unknown comparison fails. Just before writing, the publish job compares the published commit and build time again with the pair that was merged. The queue keeps another publication from starting between that check and the write.
 
-CI and the local repository rules check tracked text for the server host suffix. The only allowances are the follower and, temporarily, the import guide. This checks spelling. The workflow tests exercise the comparison and publish guard against a local site with the server unavailable.
+CI and the local repository rules check tracked text for the server host suffix. The only allowances are the follower and, temporarily, the import guide. This checks spelling. The workflow tests run two publications against local stand-ins, from naming the dataset through the final check and follower lookup. The live server can be unreachable throughout.
 
 For #175, `filesToKeep` in `published.mjs` owns carry-over. The current pair, `earlier_pairs` and `kept_files` account for every published binary by hashed name. Several versions of one shape are not guaranteed. For A → B → A the latest B stays named and any unreferenced files of the first A start their hour when A returns.
 
@@ -84,7 +84,7 @@ For #175, `filesToKeep` in `published.mjs` owns carry-over. The current pair, `e
 | A manual build names the published commit | It skips the build. With `force` a later build time advances the description. The server skips an unchanged commit and dataset SHA. |
 | Publish is cancelled | The next publish picks up the checked dataset, or start Publish by hand. |
 | The pair build fails | Re-run failed jobs. The merge reads Pages again and skips publication and checking if the candidate is no newer. |
-| Writing Pages fails | Re-run failed jobs. The guard publishes only over the merged pair, goes straight to checking if this build is current, and skips both otherwise. After one day start Publish afresh because the Pages artifact expires. |
+| Writing Pages fails | Re-run failed jobs. The guard publishes only over the merged pair. A 404 fails unless the merge started with an empty site. If this build is already current, the check reads it back. If another pair is current, the check confirms that the skipped build is no newer. If it is still newer, start a fresh Publish run to merge again. After one day start Publish afresh because the Pages artifact expires. |
 | Only the final check fails | The pair may already be up. Re-run failed jobs to repeat just the check. |
 | Deploy fails or is cancelled | Pages stays published. Re-run failed jobs or start Deploy by hand. |
 
@@ -94,15 +94,34 @@ If no checked dataset remains, run **Build the dataset** with `force`. A missing
 
 Push a revert to `main` and allow about 15 minutes for publication. A Fly rollback alone changes nothing on Pages. If the redirect check refuses the revert, add a row from the withdrawn slug to the restored one. Reverting a shape change also needs a site revert. Until then a release that reads the withdrawn shape can still select its last pair.
 
+**A manual Fly rollback lasts only while Deploy is disabled.** Even a failed dataset check can start Publish, whose completion starts Deploy. The follower puts back whatever Pages names, including a withdrawn version.
+
+1. Before rolling back, run `gh workflow disable deploy.yml` in this repository. In GitHub Actions, open Deploy and wait for active runs to finish or cancel them, including queued runs.
+2. Roll back on Fly. Leave Deploy disabled until the intended version is published and checked. Verify its `api_commit` in `latest.json`.
+3. Run `gh workflow enable deploy.yml`, then `gh workflow run deploy.yml --ref main` to catch up. Wait for Deploy to pass.
+
 ## Before switching off the server
 
 **The real-phone trial has not happened.** First try the site on a real phone with the backup unavailable. Check a first download, opening stored data, looking up game data, backgrounding and returning, and recovery after losing the connection. Keep the server until the trial succeeds.
 
-Once the site no longer depends on the server and the trial has passed, remove `.github/workflows/deploy.yml`, `fly.toml`, `Dockerfile` and `.dockerignore`. Remove the exact commit and time lookup from `checked-dataset.mjs` and its tests, the follower's entry in `live_api_mentions.rs`, its `WORKFLOWS` entry in `ci_runs_the_same_checks.rs` and the follower assertions in `publishing-workflow.test.mjs`. Confirm building and publishing still pass. Stop the server and delete the `FLY_API_TOKEN` secret.
+Once the site no longer depends on the server and the trial has passed, make these changes together.
+
+- Delete `.github/workflows/deploy.yml`, `fly.toml`, `Dockerfile` and `.dockerignore`. The follower invokes Fly, whose configuration selects the Dockerfile. The image build uses the ignore file.
+- In `crates/ddo-api/tests/query_time_limit.rs`, keep the local server tests. Give them the local `/health` path and an explicit test log filter that preserves their log assertions. Remove the Fly configuration reader and the deployment-only memory pool assertion. Run `cargo test -p ddo-api --test query_time_limit` with the files gone.
+- Remove the follower's exact commit and time lookup from `checked-dataset.mjs` and its tests. Keep the comparison of a skipped build with the published pair. Remove the follower's allowance in `live_api_mentions.rs`, its `WORKFLOWS` entry in `ci_runs_the_same_checks.rs`, and its steps and assertions in `publishing-workflow.test.mjs`. Keep the two-publication test through the Pages check.
+- `ci_job_time_limits.rs` discovers the remaining workflows automatically. The paths in `xtask/tests/changed_checks.rs` and the recorded run in `fixtures/github-answers.json` are examples. Neither opens the deleted files.
+
+Confirm building and publishing still pass. Stop the server and delete the `FLY_API_TOKEN` secret.
 
 ## Bringing the backup back while the server still runs
 
+A manual Fly rollback lasts only while Deploy is disabled. Follow [Going back](#going-back) to disable it with `gh workflow disable deploy.yml` before a rollback and drain existing runs. Even a failed push can trigger redeployment. If Deploy is disabled, keep it disabled until the intended version is on Pages.
+
 1. If deleted, recreate the Vercel token for the site project and store it as `VERCEL_CACHE_TOKEN`.
-2. Revert `99114993` (Stop storing server answers at Vercel and clearing them on deploy) here and push. The address check stays green because only the already allowed follower needs the address.
-3. Wait for the new Deploy run to pass. The server must send both shared-cache headers again and the clearing job must work.
+2. Find **Stop storing server answers at Vercel and clearing them on deploy** on the current `main` with
+   ```sh
+   git log main --format='%H %s' --grep='^Stop storing server answers at Vercel and clearing them on deploy$'
+   ```
+   Revert the matching commit with `git revert <commit>`. Give the restoration its own entry in `docs/served-changes.md` and push both changes. The address check stays green because only the already allowed follower needs the address.
+3. If Deploy was disabled, wait for the restored version to reach Pages, then run `gh workflow enable deploy.yml` and `gh workflow run deploy.yml --ref main`. Wait for the new Deploy run to pass. The server must send both shared-cache headers again and the clearing job must work.
 4. Only then revert the site's half as described in `ddo-tools/docs/browser-copy.md`. Reversing the order would restore server traffic before shared caching was ready.
