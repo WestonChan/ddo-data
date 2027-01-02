@@ -30,7 +30,7 @@ function datasetBuildTime(name, runId) {
     const timestamp = Date.parse(time)
     if (Number.isFinite(timestamp) && new Date(timestamp).toISOString() === time.replace('Z', '.000Z')) return time
   }
-  throw new Error(`${BUILD_WORKFLOW} run ${runId} holds an invalid dataset name: ${name}`)
+  throw new Error(`${BUILD_WORKFLOW} run ${runId} holds an invalid dataset name: ${name}. Run it with force.`)
 }
 
 async function datasetInRun(run, builtAt, github) {
@@ -49,7 +49,7 @@ async function datasetInRun(run, builtAt, github) {
   return selected
 }
 
-export async function checkedDataset({ commit, builtAt }, github = githubAnswer) {
+export async function checkedDataset({ commit, builtAt, live }, github = githubAnswer) {
   const runs = []
   for (const event of BUILD_EVENTS) {
     const query = new URLSearchParams({ event, branch: 'main', status: 'success' })
@@ -59,6 +59,7 @@ export async function checkedDataset({ commit, builtAt }, github = githubAnswer)
       runs.push(...page.filter(run => run.event === event))
     }
   }
+  let foundPublishedBuild = false
   for (const run of runs.sort((a, b) => b.run_number - a.run_number)) {
     if (run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'main') continue
     if (!run.repository.id || run.head_repository?.id !== run.repository.id) continue
@@ -67,7 +68,13 @@ export async function checkedDataset({ commit, builtAt }, github = githubAnswer)
     if (status !== 'ahead' && status !== 'identical') continue
     const dataset = await datasetInRun(run, builtAt, github)
     if (dataset) return dataset
+    if (commit || foundPublishedBuild) continue
+    if (await isNewer(live, { commit: run.head_sha }, github)) {
+      throw new Error(`${BUILD_WORKFLOW} run ${run.id} of ${run.head_sha} has no usable dataset. Run it with force.`)
+    }
+    foundPublishedBuild = true
   }
+  if (foundPublishedBuild) return null
   throw new Error(`No successful main run of ${BUILD_WORKFLOW} holds the requested dataset. Run it with force.`)
 }
 
@@ -77,7 +84,7 @@ export async function isNewer(live, { commit, builtAt }, github = githubAnswer) 
   const { status } = await github(path)
   if (status === 'ahead') return true
   if (status === 'behind') return false
-  if (status === 'identical') return Date.parse(builtAt) > Date.parse(live.dataset.built_at)
+  if (status === 'identical') return builtAt !== undefined && Date.parse(builtAt) > Date.parse(live.dataset.built_at)
   throw new Error(`${path} returned ${status}`)
 }
 
@@ -101,10 +108,12 @@ if (isRunAsCommand(import.meta.url)) {
     }
   } else if (values.site) {
     const live = await liveDescription(values.site, values['first-publish'])
-    const dataset = await checkedDataset({})
-    console.log(`api_commit=${dataset.commit}`)
-    console.log(`artifact_id=${dataset.artifactId}`)
-    console.log(`is_published=${!await isNewer(live, dataset)}`)
+    const dataset = await checkedDataset({ live })
+    if (dataset) {
+      console.log(`api_commit=${dataset.commit}`)
+      console.log(`artifact_id=${dataset.artifactId}`)
+    }
+    console.log(`is_published=${!dataset || !await isNewer(live, dataset)}`)
   } else {
     throw new Error('Specify --site URL [--first-publish] or --commit SHA --built-at TIME')
   }

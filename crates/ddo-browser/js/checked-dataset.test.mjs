@@ -113,3 +113,61 @@ test('a changed description justifies skipping publication only if it has overta
   comparison = answers.compare.earlier
   await check()
 })
+
+test('an empty successful build is safe only once its commit is published', async t => {
+  const published = { ...run, id: run.id - 1, run_number: run.run_number - 1, head_sha: 'published' }
+  const repaired = { ...run, id: run.id + 1, run_number: run.run_number + 1, event: 'workflow_dispatch' }
+  const previous = { ...artifact, id: artifact.id - 1 }
+  const fresh = { ...artifact, id: artifact.id + 1, name: 'dataset-20270103T003159Z' }
+  const cases = [
+    ['no artifact', []],
+    ['expired', [{ ...artifact, expired: true }]],
+    ['old name', answers.artifacts.artifacts],
+    ['plural prefix', [{ ...artifact, name: 'datasets-20270102T003159Z' }]],
+    ['underscore', [{ ...artifact, name: 'dataset_20270102T003159Z' }]],
+    ['usable', [artifact]],
+  ]
+  let live
+  let builds
+  const command = await datasetCommand(t, path => {
+    if (path === '/latest.json') return { api_commit: live, dataset: { built_at: exact.builtAt } }
+    const url = new URL(path, 'http://localhost')
+    if (url.pathname.endsWith('/runs')) {
+      const workflow_runs = builds.map(([build]) => build).filter(build => build.event === url.searchParams.get('event'))
+      return { total_count: workflow_runs.length, workflow_runs }
+    }
+    if (url.pathname.endsWith('/artifacts')) {
+      const [, artifacts] = builds.find(([build]) => url.pathname.endsWith(`/runs/${build.id}/artifacts`))
+      return { total_count: artifacts.length, artifacts }
+    }
+    const [base, head] = url.pathname.split('/compare/')[1].split('...')
+    const history = [published.head_sha, run.head_sha, 'next', 'main']
+    const order = history.indexOf(head) - history.indexOf(base)
+    return order === 0 ? answers.compare.same : order > 0 ? answers.compare.later : answers.compare.earlier
+  })
+  for (const [name, artifacts] of cases) {
+    for (const [state, current] of [['ahead', published.head_sha], ['same', run.head_sha], ['behind', 'next']]) {
+      await t.test(`${state}, ${name}`, async () => {
+        live = current
+        builds = [[run, artifacts], [published, [previous]]]
+        if (state === 'ahead' && name !== 'usable') {
+          await assert.rejects(command(), error => error.stderr.includes(String(run.id)) && error.stderr.includes('force'))
+        } else {
+          assert.match((await command()).stdout, new RegExp(`is_published=${state !== 'ahead'}\\n`))
+        }
+      })
+    }
+  }
+  live = published.head_sha
+  for (const head_sha of [run.head_sha, 'next']) {
+    await t.test(`a new good build of ${head_sha} unblocks publication`, async () => {
+      builds = [[{ ...repaired, head_sha }, [fresh]], [run, []], [published, [previous]]]
+      assert.equal((await command()).stdout, `api_commit=${head_sha}\nartifact_id=${fresh.id}\nis_published=false\n`)
+    })
+  }
+  await t.test('a skipped build stays green after all artifacts expire', async () => {
+    live = run.head_sha
+    builds = [[run, []], [published, [{ ...previous, expired: true }]]]
+    assert.match((await command()).stdout, /is_published=true/)
+  })
+})
