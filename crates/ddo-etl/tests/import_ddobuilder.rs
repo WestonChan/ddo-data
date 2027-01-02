@@ -706,24 +706,6 @@ fn assert_replacement_conflicts_persist(additional_buff: &str) {
     }
 }
 
-fn will_save_value_import_world() -> ImportWorld {
-    let correction = fixture::new_qualified_correction(
-        "augment_bonus",
-        "+1 Exceptional Will Save",
-        "stat = 'Will Save'\nbonus_type = 'Exceptional'",
-        "value",
-        "1",
-        "3",
-    );
-    let corrections = fixture::corrections_from(&[("will-twins.toml", &correction)]).unwrap();
-    ImportWorld::with_sources(fixture::groupings(), corrections, WikiOverrides::default(), |source| {
-        std::fs::create_dir_all(source.join("Augments")).unwrap();
-        let twins = include_str!("fixtures/effect-groups/GreensteelWillTwins.Augments.xml")
-            .replace("      <Icon>ShardOfGreatPower</Icon>\n", "");
-        std::fs::write(source.join("Augments/WillTwins.Augments.xml"), twins).unwrap();
-    })
-}
-
 fn differing_will_saves() -> ImportWorld {
     let world = will_save_value_import_world();
     let path = input_file(&world.options.source_dir, "Augments/WillTwins.Augments.xml");
@@ -3108,18 +3090,6 @@ fn fieldless_citation_does_not_make_an_upstream_item_wiki_only() {
     assert_eq!(provenance, "maetrim");
 }
 
-fn export_fixture_with_icons(db: &Connection, source: &Path, root: &Path) {
-    tree::export_database(db, root).unwrap();
-    ddo_etl::icons::export_icons(source, &root.join("icons")).unwrap();
-    let icons = ddo_etl::icons::complete_referenced_icons(root).unwrap();
-    for missing in icons.missing_icons {
-        let path = root.join("icons").join(missing);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::copy(input_file(source, "FeatImages/PowerAttack.png"), path).unwrap();
-    }
-    ddo_etl::icons::place_enhancement_icons_beside_trees(root).unwrap();
-}
-
 fn assert_overlay_tables_match(normalized: &Connection, ours: &Connection) {
     let scratch = tempfile::tempdir().unwrap();
     let copied_path = scratch.path().join("expected-overlay.db");
@@ -5249,55 +5219,6 @@ fn import_refuses_a_previous_that_is_not_the_recorded_commit() {
     assert_eq!(before, world.bytes());
 }
 
-fn relabelled_socket_import(keeps_upstream_label: bool) -> (tempfile::TempDir, DdobuilderImportOptions, Connection) {
-    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
-    let scratch = tempfile::tempdir().unwrap();
-    let source = scratch.path().join("DataFiles");
-    copy_tree(&fixtures.join("DataFiles"), &source);
-    if keeps_upstream_label {
-        let xml = std::fs::read_to_string(input_file(&source, "Items/Sireth, Spear of the Sky.item")).unwrap();
-        std::fs::write(
-            source.join("Items/UncorrectedCarrier.item"),
-            xml.replace("Sireth, Spear of the Sky", "Uncorrected Carrier"),
-        )
-        .unwrap();
-    }
-    let mut corrections = fixture::fixture_icon_corrections();
-    corrections.entries.extend(
-        fixture::new_qualified_correction(
-            "item_socket",
-            "Sireth, Spear of the Sky",
-            "option='Planar Conflux'",
-            "label",
-            "\"crafting: attuned to heroism 1\"",
-            "\"crafting: attuned to heroism 2\"",
-        )
-        .0,
-    );
-    let mut written = Connection::open_in_memory().unwrap();
-    build::build_database(
-        fixture::groupings(),
-        &source,
-        &WikiOverrides::default(),
-        &corrections,
-        &mut written,
-        &DatasetVersion { upstream_sha: PREVIOUS_SHA.into(), built_at: "2026-11-11T00:00:00Z".into() },
-    )
-    .unwrap();
-    let root = scratch.path().join("data");
-    export_fixture_with_icons(&written, &source, &root);
-    copy_data_icons_into_source(&root, &source, scratch.path());
-    let options = DdobuilderImportOptions {
-        known_amounts: "tests/fixtures/known_amounts/data.toml".into(),
-        previous_dir: source.clone(),
-        source_dir: source,
-        data_dir: root,
-        previous_sha: Some(PREVIOUS_SHA.into()),
-        sha: Some(PREVIOUS_SHA.into()),
-    };
-    (scratch, options, written)
-}
-
 #[test]
 fn per_item_slot_types_exclude_uncorrected_upstream_carriers_but_allow_wiki_carriers() {
     let world = per_item_socket_import();
@@ -5335,43 +5256,6 @@ fn a_per_item_slot_type_has_no_import_delta() {
         [], |row| row.get(0),
     ).unwrap();
     assert_eq!(label, "crafting: attuned by heroism: tier 1 (mikrom sum)");
-}
-
-fn per_item_socket_import() -> ImportWorld {
-    let (scratch, mut options, written) = relabelled_socket_import(false);
-    written.execute_batch(
-        "BEGIN;
-         PRAGMA defer_foreign_keys=ON;
-         INSERT INTO augment_slot_types(label,family,variant,slug)
-         VALUES ('crafting: attuned by heroism: tier 1 (mikrom sum)','crafting','attuned by heroism: tier 1 (mikrom sum)','crafting-attuned-by-heroism-tier-1-mikrom-sum');
-         UPDATE socket_option_sets SET slot_id=(SELECT id FROM augment_slot_types WHERE slug='crafting-attuned-by-heroism-tier-1-mikrom-sum')
-         WHERE id=(SELECT s.option_set_id FROM item_augment_slots s JOIN items i ON i.id=s.item_id WHERE i.name='Sireth, Spear of the Sky' AND s.sort_order=0);
-         UPDATE item_augment_slots SET slot_id=(SELECT id FROM augment_slot_types WHERE slug='crafting-attuned-by-heroism-tier-1-mikrom-sum')
-         WHERE item_id=(SELECT id FROM items WHERE name='Sireth, Spear of the Sky') AND sort_order=0;
-         DELETE FROM augment_slot_types WHERE label='crafting: attuned to heroism 1' AND NOT EXISTS (SELECT 1 FROM item_augment_slots WHERE slot_id=augment_slot_types.id);
-         COMMIT;",
-    ).unwrap();
-    written
-        .execute(
-            "UPDATE corrections SET to_value=?1 WHERE kind='item_socket' AND field='label'",
-            [serde_json::to_string("crafting: attuned by heroism: tier 1 (mikrom sum)").unwrap()],
-        )
-        .unwrap();
-    tree::export_database(&written, &options.data_dir).unwrap();
-    let new_source = scratch.path().join("new");
-    copy_tree(&options.source_dir, &new_source);
-    options.source_dir = new_source;
-    ImportWorld { scratch, options }
-}
-
-fn add_uncorrected_socket_carrier(world: &ImportWorld, name: &str) {
-    let source = input_file(&world.options.source_dir, "Items/Sireth, Spear of the Sky.item");
-    let xml = std::fs::read_to_string(source).unwrap();
-    std::fs::write(
-        world.options.source_dir.join(format!("Items/{name}.item")),
-        xml.replace("Sireth, Spear of the Sky", name),
-    )
-    .unwrap();
 }
 
 #[test]
