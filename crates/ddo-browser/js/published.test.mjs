@@ -23,7 +23,7 @@ function pairFile(kind, text) {
 function pairOf(apiText, databaseText, apiCommit = 'new-commit') {
   const files = [pairFile('api', apiText), pairFile('database', databaseText)]
   const [api, database] = files.map(({ contents, ...described }) => described)
-  return { description: { format: 1, api, database, api_commit: apiCommit, kept_files: [] }, files }
+  return { description: { format: 1, answer_shapes: sha256Hex('A'), schema_version: 57, dataset: { built_at: NOW.toISOString(), upstream_sha: 'abc' }, api, database, api_commit: apiCommit, kept_files: [] }, files }
 }
 
 async function outputHolding(t, { description, files }) {
@@ -37,7 +37,7 @@ async function outputHolding(t, { description, files }) {
 async function siteServing(t, answer) {
   const server = http.createServer((request, response) => {
     const file = request.url.slice(1)
-    const { status = 200, headers = {}, contents = '' } = answer(file) ?? { status: 404 }
+    const { status = 200, headers = {}, contents = '' } = answer(file, request.method) ?? { status: 404 }
     response.writeHead(status, { 'access-control-allow-origin': '*', ...headers }).end(contents)
   })
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -62,7 +62,7 @@ async function publishedInOrder(t, publishes) {
   let outputDirectory
   for (const { pair, at } of publishes) {
     outputDirectory = await outputHolding(t, pair)
-    await keepReplacedFiles({ siteUrl, outputDirectory, now: at })
+    await keepReplacedFiles({ siteUrl, outputDirectory, now: at, firstPublish: true })
     live = answersFromDirectory(outputDirectory)
     await live.load()
   }
@@ -272,4 +272,75 @@ test('database writes only verified, unpacked bytes and allows a missing first p
   await assert.rejects(readFile(output), { code: 'ENOENT' })
   await database(await siteHolding(t, pair))
   assert.deepEqual(await readFile(output), bytes)
+})
+
+function release(shape, commit = shape) {
+  const pair = pairOf('api ' + commit, 'database ' + commit, commit)
+  pair.description.answer_shapes = sha256Hex(shape)
+  return pair
+}
+
+const sequence = (...pairs) => pairs.map((pair, index) => ({ pair, at: minutesAgo((pairs.length - index - 1) * 100) }))
+
+test('keep requires explicit permission to start without a description', async (t) => {
+  const siteUrl = await siteServing(t, () => undefined)
+  const outputDirectory = await outputHolding(t, release('A'))
+  await assert.rejects(keepReplacedFiles({ siteUrl, outputDirectory, now: NOW }), /answered 404/)
+})
+
+test('a description without earlier pairs becomes a complete earlier entry', async (t) => {
+  const first = release('A')
+  const second = release('B')
+  const siteUrl = await siteHolding(t, first)
+  const outputDirectory = await outputHolding(t, second)
+  await keepReplacedFiles({ siteUrl, outputDirectory, now: NOW })
+  const { kept_files, ...previous } = first.description
+  assert.deepEqual(JSON.parse(await readFile(join(outputDirectory, DESCRIPTION_FILE))), {
+    ...second.description, earlier_pairs: [{ ...previous, replaced_at: NOW.toISOString() }],
+  })
+})
+
+test('returning to a shape retires its old files even when another pair shares one', async (t) => {
+  const first = release('A')
+  const second = release('B')
+  second.files[0] = first.files[0]
+  second.description.api = first.description.api
+  const third = release('A', 'new')
+  const { description, files } = await publishedInOrder(t, sequence(first, second, third))
+  assert.deepEqual(description.earlier_pairs.map(pair => pair.api_commit), ['B'])
+  assert.deepEqual(description.kept_files, [{ file: first.description.database.file, replaced_at: NOW.toISOString() }])
+  assert.deepEqual(files, fileNames(first, second, third))
+})
+
+test('format distinguishes two pairs with identical answer shapes', async (t) => {
+  const second = release('A', 'next')
+  second.description.format = 2
+  const { description } = await publishedInOrder(t, sequence(release('A'), second))
+  assert.deepEqual(description.earlier_pairs.map(pair => pair.format), [1])
+})
+
+test('the last five other shapes stay newest first, then files get an hour from removal', async (t) => {
+  const pairs = Array.from('ABCDEFGHI', shape => release(shape))
+  for (const count of [3, 7, 8, 9]) {
+    const publishes = sequence(...pairs.slice(0, count))
+    if (count === 8) publishes[6].at = minutesAgo(59)
+    const { description, files } = await publishedInOrder(t, publishes)
+    const earlier = pairs.slice(Math.max(0, count - 6), count - 1).reverse()
+    assert.deepEqual(description.earlier_pairs.map(pair => pair.api_commit), earlier.map(pair => pair.description.api_commit))
+    assert.deepEqual(files, fileNames(...pairs.slice(count === 9 ? 2 : 0, count)))
+  }
+})
+
+test('the check asks only for headers of earlier files and requires status and cross-site access', async (t) => {
+  const { description } = await publishedInOrder(t, sequence(release('A'), release('B')))
+  const requests = []
+  const siteUrl = await siteServing(t, (file, method) => {
+    if (file === DESCRIPTION_FILE) return { contents: JSON.stringify(description) }
+    const current = release('B').files.find(part => part.file === file)
+    if (current) return current
+    requests.push(method)
+    return file.startsWith('api') ? { status: 404 } : { headers: { 'access-control-allow-origin': 'private' } }
+  })
+  await assert.rejects(checkPublishedPair({ siteUrl, apiCommit: 'B' }), /api-.* answered 404\ndatabase-.* cannot be read/)
+  assert.deepEqual(requests, ['HEAD', 'HEAD'])
 })

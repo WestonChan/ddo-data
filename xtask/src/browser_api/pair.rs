@@ -117,6 +117,7 @@ fn pair_description(packed: Value, full_database: &Path, api_commit: &str) -> Re
         "schema_version": state.schema_version(),
         "dataset": state.dataset_version(),
         "answer_shapes": packed["answer_shapes"],
+        "earlier_pairs": [],
         "kept_files": [],
     }))
 }

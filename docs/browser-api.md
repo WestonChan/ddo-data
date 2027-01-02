@@ -12,14 +12,15 @@ Under `https://westonchan.github.io/ddo-data/browser-api/`:
 | `api-<hash>.bin` | The compiled API and its JavaScript as one module, in gzip |
 | `database-<hash>.bin` | The trimmed database, in Brotli |
 
-The hash in a name is the start of the file's SHA-256, so a changed file has a new address and a name never means two things. GitHub Pages replaces the whole site at every publish, so `published.mjs keep` carries over the pair just replaced and any file replaced within the last hour. Pages clears its own cache at every publish, and both `keep` and `check` rely on that to read the current `latest.json`. Pages lets a browser reuse `latest.json` for ten minutes. **A reader that gets a 404 for a file must fetch `latest.json` again.** Pages also wraps every file in gzip on its way (`Content-Encoding: gzip`), packed ones included. `fetch` removes that wrapper, so a reader gets the described bytes, but `Content-Length` counts the wrapped ones: measure a download against `bytes` in the description.
+The hash in a name is the start of the file's SHA-256, so a changed file has a new address and a name never means two things. GitHub Pages replaces the whole site at each publish. `published.mjs keep` carries forward the files named below.
 
 `latest.json` holds, for `api` and `database`, the `file`, `sha256`, `bytes` and `unpacked_bytes`, and beside them:
 
 - `format`: changes when the kinds of file or `openGameDataApi` change.
 - `api_commit`, `schema_version` and `dataset` (`upstream_sha`, `built_at`): what `/v1/version` answers. The commit and the build time are kept out of the two files, so a deploy that changes neither data nor API code changes neither file.
 - `answer_shapes`: a SHA-256 over the documented parameters and response schemas, without prose and examples. A site that recorded the value of the API it was written for can refuse other pairs before downloading them. It does not notice a removed `sort` field, which is named only in a description.
-- `kept_files`: earlier files still served, with the time each was replaced.
+- `earlier_pairs` lists the last pair of each of the five most recent other combinations of `format` and `answer_shapes`, newest first. Each entry is its old description without either list, plus `replaced_at`. A missing list means none. Readers can take the first compatible pair starting at the top level, even across a format change. Older readers ignore the added field.
+- `kept_files` lists files no named pair uses, with `replaced_at` set when the last reference went away. Keep them for an hour for downloads in progress and always keep the last files replaced.
 
 ## Loading it
 
