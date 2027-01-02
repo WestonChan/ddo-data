@@ -68,6 +68,23 @@ impl Records {
     }
 }
 
+#[derive(Clone, Copy, Default)]
+struct ExportFailures {
+    rows: usize,
+    files: usize,
+}
+
+fn differing_rows(delta: &crate::delta::DatabaseDelta) -> usize {
+    let entities = delta.entities.values().chain([&delta.correction_notes]).map(|table| {
+        let changed = table.changed.iter().map(|column| &column.identity).collect::<BTreeSet<_>>();
+        table.added.len() + table.removed.len() + changed.len()
+    });
+    let arrays = delta.arrays.values().map(|array| {
+        (0..array.previous.len().max(array.new.len())).filter(|&i| array.previous.get(i) != array.new.get(i)).count()
+    });
+    entities.chain(arrays).sum()
+}
+
 #[derive(Default)]
 pub(super) struct Preparation {
     only: Vec<String>,
@@ -78,6 +95,7 @@ pub(super) struct Preparation {
     after: Records,
     unstable: BTreeSet<PathBuf>,
     differences: Vec<(Vec<String>, String)>,
+    export_failures: ExportFailures,
 }
 
 impl Preparation {
@@ -148,7 +166,9 @@ impl Preparation {
         rebuilt: &Connection,
         sources: &report::ReportSources<'_>,
     ) -> Result<()> {
-        self.differences = verification_differences(&database_delta(merged, rebuilt)?)
+        let delta = database_delta(merged, rebuilt)?;
+        self.export_failures = ExportFailures { rows: differing_rows(&delta), files: self.unstable.len() };
+        self.differences = verification_differences(&delta)
             .into_iter()
             .map(|(identity, message)| (sources.holders(&identity), message))
             .collect();
@@ -215,8 +235,13 @@ impl PreparedTrial {
         let state = &self.state;
         let identities = state.resolve(only)?;
         state.check(only, &identities)?;
-        let mut trial =
-            Trial { entries: Vec::new(), records: BTreeMap::new(), hidden: BTreeMap::new(), skipped: SKIPPED.to_vec() };
+        let mut trial = Trial {
+            export_failures: state.export_failures,
+            entries: Vec::new(),
+            records: BTreeMap::new(),
+            hidden: BTreeMap::new(),
+            skipped: SKIPPED.to_vec(),
+        };
         if !state.effects {
             trial.skipped.extend_from_slice(HOMES);
         }
@@ -256,6 +281,7 @@ pub struct Trial {
     pub entries: Vec<ImportReportEntry>,
     pub records: BTreeMap<String, RecordChange>,
     hidden: BTreeMap<&'static str, (usize, usize)>,
+    export_failures: ExportFailures,
     skipped: Vec<&'static str>,
 }
 
@@ -300,6 +326,13 @@ impl Display for Trial {
             .collect::<Vec<_>>();
         writeln!(out, "not shown, about other entries or no single entry: {}", counts.join(", "))?;
         writeln!(out, "not looked for: {}", self.skipped.join(", "))?;
+        let ExportFailures { rows, files } = self.export_failures;
+        if rows != 0 || files != 0 {
+            writeln!(
+                out,
+                "Export check failed elsewhere (rows: {rows}, files: {files}). The whole import would stop."
+            )?;
+        }
         write!(out, "{TRIAL_NOTICE}")
     }
 }
@@ -342,7 +375,11 @@ mod tests {
         fault(&merged, &staging);
         let whole = verify_staging(&merged, &staging, &scratch.path().join("check")).unwrap_err().to_string();
         let mut state = Preparation::default();
-        let rebuilt = state.rebuild(tree::file_texts(&staging).unwrap()).unwrap();
+        let mut texts = tree::rendered_export(&merged).unwrap().contents_by_path;
+        for (path, text) in &mut texts {
+            *text = std::fs::read_to_string(staging.join(path)).unwrap();
+        }
+        let rebuilt = state.rebuild(texts).unwrap();
         state
             .start(
                 tree::rendered_export(&merged).unwrap().contents_by_path,
@@ -371,8 +408,30 @@ mod tests {
         (PreparedTrial { state, report }, whole)
     }
 
+    fn assert_hidden_failures(trial: &PreparedTrial, rows: usize, files: usize) {
+        let other = trial.choose(&["enhancement_trees/ravager-barbarian".into()]).unwrap();
+        assert!(!other.needs_settlement());
+        let notice =
+            format!("Export check failed elsewhere (rows: {rows}, files: {files}). The whole import would stop.");
+        assert!(other.to_string().contains(&notice), "{other}");
+    }
+
+    #[test]
+    fn trial_export_check_counts_failures_without_a_holder() {
+        let (trial, whole) = trial_with_export_fault(|merged, staging| {
+            let file = crate::input_paths::input_file(staging, "upstream/commit.toml");
+            let contents = std::fs::read_to_string(&file).unwrap();
+            std::fs::write(file, format!("\n{contents}")).unwrap();
+            merged.execute(
+                "INSERT INTO known_hand_ins(owner,name,count,issue) VALUES ('item','ZZZ1',1,84),('item','ZZZ2',1,84)",
+                [],
+            ).unwrap();
+        });
+        assert!(whole.contains("upstream/commit.toml") && whole.contains("known_hand_ins"), "{whole}");
+        assert_hidden_failures(&trial, 2, 1);
+    }
+
     fn assert_selected_stop(trial: &PreparedTrial, whole: &str) {
-        trial.choose(&["enhancement_trees/ravager-barbarian".into()]).unwrap();
         for name in ["enhancements/sddefenseboost", "enhancement_trees/stalwart-defender"] {
             let error = trial.choose(&[name.into()]).err().unwrap_or_else(|| panic!("{name} missed {whole}"));
             assert_eq!(error.to_string(), whole);
@@ -388,6 +447,7 @@ mod tests {
         });
         assert!(whole.starts_with("V1 export is not byte-stable:"), "{whole}");
         assert_selected_stop(&trial, &whole);
+        assert_hidden_failures(&trial, 0, 1);
     }
 
     #[test]
@@ -402,5 +462,6 @@ mod tests {
         });
         assert!(whole.starts_with("V2 export does not preserve merged authored rows:"), "{whole}");
         assert_selected_stop(&trial, &whole);
+        assert_hidden_failures(&trial, 1, 0);
     }
 }

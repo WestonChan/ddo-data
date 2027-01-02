@@ -57,6 +57,7 @@ fn only_shown_conflicts_need_settling() {
     let clean = run(&world, &["items/acid-rune-arm"], 0);
     assert!(clean.contains("1 CONFLICT (1 would need settling)") && clean.contains("unchanged"), "{clean}");
     assert!(!clean.contains("items/bold-trinket"));
+    assert!(!clean.contains("Export check failed"), "{clean}");
     let both = run(&world, &["items/bold-trinket", "items/acid-rune-arm", "items/bold-trinket"], 2);
     assert_eq!(both.matches("CONFLICT items/bold-trinket minimum_level previous=4 new=5 ours=6").count(), 1, "{both}");
     assert!(both.contains("items/acid-rune-arm") && both.contains("unchanged"));
