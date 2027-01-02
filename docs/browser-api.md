@@ -1,6 +1,6 @@
 # The browser's copy of the API
 
-The same routes build the server and the browser API. The site can answer from the database downloaded with the browser API. Building, checking and publishing this pair need no connection to the live server.
+The same routes build the server and the browser API. The site answers from the database downloaded with the browser API. Building, checking and publishing this pair need no connection to the live server.
 
 ## What is published
 
@@ -70,7 +70,7 @@ To move to another Emscripten, change the version and commit in `crates/ddo-brow
 
 The initial comparison saves a build. The decision that counts happens in `published.mjs keep`, against the description being merged. GitHub must say the candidate is ahead, or identical with a later `built_at`. A commit behind is skipped. Divergence or an unknown comparison fails. Just before writing, the publish job compares the published commit and build time again with the pair that was merged. The queue keeps another publication from starting between that check and the write.
 
-CI and the local repository rules check tracked text for the server host suffix. The only allowances are the follower and, temporarily, the import guide. This checks spelling. The workflow tests run two publications against local stand-ins, from naming the dataset through the final check and follower lookup. The live server can be unreachable throughout.
+CI and the local repository rules check tracked text for the server host suffix. The only allowance is the follower. This checks spelling. The workflow tests run two publications against local stand-ins, from naming the dataset through the final check and follower lookup. The live server can be unreachable throughout.
 
 For #175, `filesToKeep` in `published.mjs` owns carry-over. The current pair, `earlier_pairs` and `kept_files` account for every published binary by hashed name. Several versions of one shape are not guaranteed. For A → B → A the latest B stays named and any unreferenced files of the first A start their hour when A returns.
 
@@ -102,7 +102,14 @@ Push a revert to `main` and allow about 15 minutes for publication. A Fly rollba
 
 ## Before switching off the server
 
-**The real-phone trial has not happened.** First try the site on a real phone with the backup unavailable. Check a first download, opening stored data, looking up game data, backgrounding and returning, and recovery after losing the connection. Keep the server until the trial succeeds.
+**The real-phone trial has not happened.** Until the server is gone, undoing the site's half brings the backup back. Afterwards nothing does, so the trial comes first. On one real iPhone and on one real Android phone:
+
+1. Open the item list on a first visit and let the download finish.
+2. Search, and open a few items.
+3. Use another app for ten minutes, then return to the page.
+4. Open the site again the next day.
+
+Each time **Report a bug** has to say that the game data came from the copy in this browser. Keep the server until both phones pass, or until the maintainer decides to go without the trial.
 
 Once the site no longer depends on the server and the trial has passed, make these changes together.
 
