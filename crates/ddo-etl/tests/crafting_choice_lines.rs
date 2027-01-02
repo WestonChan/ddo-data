@@ -165,6 +165,7 @@ fn inspire_courage_grants_separate_song_attack_and_damage_bonuses() {
             ("Song Attack", Some("Fortune"), Some(1)),
             ("Song Damage", Some("Fortune"), Some(1)),
             ("Song Universal Spell Power", Some("Fortune"), Some(3)),
+            ("Fear Save", Some("Fortune"), Some(1)),
         ]
     );
     let db = read_only_authored_database();
