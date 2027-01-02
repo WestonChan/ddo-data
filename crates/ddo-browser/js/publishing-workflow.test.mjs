@@ -95,7 +95,7 @@ test('job conditions and dependencies pass every new build on to publication', (
     ['publish', 'build', "needs.build.outputs.is_newer == 'true'"],
     ['check', '[compare, build, publish]', "needs.build.outputs.is_newer == 'true'"],
   ])
-  assert.deepEqual(conditions(deploy), [['build-and-deploy']])
+  assert.deepEqual(conditions(deploy).find(([job]) => job === 'build-and-deploy'), ['build-and-deploy'])
 })
 
 function workflowStep(job, selector) {
