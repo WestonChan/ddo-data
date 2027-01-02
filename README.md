@@ -25,7 +25,7 @@ This is a Cargo workspace with four crates.
 
 Every bonus carries a bonus type, from the buff or effect, its ItemBuffs.xml definition, or a
 correction: the ETL refuses to write an untyped one and the schema declares `bonuses.bonus_type_id`
-NOT NULL, so a new untyped buff upstream stops the deploy until a correction or a mapping types it.
+NOT NULL, so a new untyped buff upstream stops the build until a correction or a mapping types it.
 
 The ETL and the API share the schema and ship together in one Docker image, which is why they live
 in one repository. Planning and phase status live in the [DDO Tools project](https://github.com/users/WestonChan/projects/2);
@@ -39,7 +39,7 @@ Requires a stable Rust toolchain (`rustup`). `rust-toolchain.toml` pins the chan
 cargo test
 ```
 
-The dataset is checked in under [`data/`](data/README.md), one TOML file per entity or existing rules group, and the deploy builds from it. Maetrim's DDOBuilderV2 files enter only through `ddo-etl import-ddobuilder` ([`docs/update-from-maetrim.md`](docs/update-from-maetrim.md)), which merges his changes into the data files; nothing else reads his XML. Build the data files:
+The dataset is checked in under [`data/`](data/README.md), one TOML file per entity or existing rules group, and the published database is built from it. Maetrim's DDOBuilderV2 files enter only through `ddo-etl import-ddobuilder` ([`docs/update-from-maetrim.md`](docs/update-from-maetrim.md)), which merges his changes into the data files; nothing else reads his XML. Build the data files:
 
 ```bash
 cargo run -p ddo-etl -- build --data data --out ddo.db
@@ -69,12 +69,13 @@ The [development guide](docs/development.md) covers a local API that rebuilds da
 
 ## API
 
+The site does not ask a server. It answers from [the browser's copy](docs/browser-api.md) of this API.
+
 `ddo-api` serves the database read-only. Every successful data response carries a strong `ETag`,
 `Cache-Control: public, max-age=0, must-revalidate`, and an `X-Dataset-Version` header naming the
 DDOBuilderV2 commit, so a browser checks its copy with `If-None-Match` on every use and gets a 304
-until a deploy changes the API or the data. Vercel's shared cache may keep the response for a day,
-then show it for up to seven more while it refreshes, and every deploy clears it. Errors and
-`/v1/version` are never stored there. Responses are gzip/brotli compressed, CORS allows any origin
+until a deploy changes the API or the data. Errors are never stored, and `/v1/version` is checked on
+every use. Responses are gzip/brotli compressed, CORS allows any origin
 for `GET`, and requests are limited to a burst of 100 followed by five per second per IP. For bulk access
 download the whole database once from `/v1/dump.sqlite` rather than paging the list endpoints.
 On every list route, a filter value outside its vocabulary is a 400 that lists the accepted
@@ -101,23 +102,24 @@ values, never an empty page.
 | `/icons/{kind}/{Name}.png` | Icons; `kind` is the image category, such as `items`, `augments`, `feats`, `enhancements`, `stances`, or `sets`, and `Name` is the row's `icon` column |
 | `/v1/docs`, `/v1/openapi.json` | Interactive documentation and the OpenAPI 3.1 spec for that version; `/docs` and `/openapi.json` redirect to the latest |
 
-## Deployment
+## Publishing and deployment
 
-`.github/workflows/deploy.yml` runs on every push to `main` and on demand. It reads the dataset commit from
-`data/upstream/commit.toml`, skips the run when the live API already serves both that data commit and this code commit, builds the ETL and the API, builds the database
-and the icon tree, checks row-count floors, keeps the database as a workflow artifact, and runs
-`flyctl deploy --remote-only` with the `Dockerfile` (a prebuilt binary, the database and the icons
-copied into a slim Debian image; nothing compiles on Fly). The database is baked into the image, so
-every deploy is an immutable dataset and Fly's release history doubles as the dataset history.
-`fly.toml` suspends the machine between requests and resumes it on the next one. A second job then
-runs whether the first one deployed, had nothing to deploy or failed, unless the run was cancelled.
-When the live API answers, it deletes the answers Vercel's shared cache holds. When the API does not
-answer, it keeps them, since they still serve the site. The run fails when the answers were kept or
-Vercel did not accept the deletion.
+Three workflows run one after the other. [docs/browser-api.md](docs/browser-api.md) says what each promises,
+what to do when one fails, and how to go back to an earlier version.
 
-Setup, once: create the Fly app named in `fly.toml`, then `fly tokens create deploy -x 999999h`
-and store the result as the `FLY_API_TOKEN` repository secret. Create a Vercel access token limited
-to the `ddo-tools` project and store it as the `VERCEL_CACHE_TOKEN` repository secret.
+1. `.github/workflows/build-dataset.yml` runs on every push to `main` that changes more than Markdown or
+   `LICENSE`, and on demand. It builds the database and the icons, runs the checks of the data and keeps the
+   database as a workflow artifact.
+2. `.github/workflows/publish-browser-api.yml` builds the browser's copy of the API from the newest checked
+   database and publishes both to GitHub Pages, where the site downloads them. It asks no server.
+3. `.github/workflows/deploy.yml` gives the server what was published: it runs `flyctl deploy --remote-only` with
+   the `Dockerfile` (a prebuilt binary, the database and the icons copied into a slim Debian image; nothing
+   compiles on Fly). `fly.toml` suspends the machine between requests and resumes it on the next one. Nothing
+   waits for this workflow.
+
+Setup, once: choose **GitHub Actions** as the source under the repository's Pages settings. For the server, create
+the Fly app named in `fly.toml`, then `fly tokens create deploy -x 999999h` and store the result as the
+`FLY_API_TOKEN` repository secret.
 
 ## Credits
 

@@ -1,4 +1,4 @@
-use crate::repository_checks::{repository_checks, RepositoryCheck, RunsFor, LEFT_TO_CI, LEFT_TO_THE_DEPLOY};
+use crate::repository_checks::{repository_checks, RepositoryCheck, RunsFor, LEFT_TO_CI, LEFT_TO_THE_DATASET_BUILD};
 use anyhow::{ensure, Context, Result};
 use ra_ap_rustc_lexer::{tokenize, FrontmatterAllowed, LiteralKind, TokenKind};
 use serde_json::Value;
@@ -372,7 +372,7 @@ impl fmt::Display for CheckChoice {
             let skipped = self.skipped.iter().map(|check| check.name.as_str()).collect::<Vec<_>>();
             writeln!(formatter, "Skips, because nothing they depend on or read changed: {}", skipped.join(", "))?;
         }
-        for (place, checks) in [("CI", LEFT_TO_CI), ("the deploy", LEFT_TO_THE_DEPLOY)] {
+        for (place, checks) in [("CI", LEFT_TO_CI), ("the dataset build", LEFT_TO_THE_DATASET_BUILD)] {
             for (check, reason) in checks {
                 writeln!(formatter, "Left to {place}: {check} ({reason})")?;
             }

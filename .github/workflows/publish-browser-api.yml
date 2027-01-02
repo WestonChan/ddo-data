@@ -1,16 +1,16 @@
-# Publish the browser's copy of the API to GitHub Pages (docs/browser-api.md).
-#
-# Runs whenever a Deploy run ends, however it ended, and by hand. It never asks which run started
-# it: it publishes a copy of what the live API serves now, from the dataset of the deploy that put
-# it there, and stops when that copy is already published. Deploy never waits for it.
 name: Publish the browser API
 
 on:
   workflow_run:
-    workflows: [Deploy]
+    workflows: [Build the dataset]
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      first_publish:
+        description: Allow a missing published description on the first publish
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -24,38 +24,35 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  LIVE_API: https://ddo-data.fly.dev
+  FIRST_PUBLISH: ${{ inputs.first_publish }}
   BROWSER_API: https://westonchan.github.io/ddo-data/browser-api
 
 jobs:
   compare:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      api_commit: ${{ steps.live.outputs.api_commit }}
-      built_at: ${{ steps.live.outputs.built_at }}
-      data_sha: ${{ steps.live.outputs.data_sha }}
-      is_published: ${{ steps.live.outputs.is_published }}
+      api_commit: ${{ steps.dataset.outputs.api_commit }}
+      artifact_id: ${{ steps.dataset.outputs.artifact_id }}
+      is_published: ${{ steps.dataset.outputs.is_published }}
     steps:
-      - name: Compare the live API with the published copy
-        id: live
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Choose the newest checked dataset
+        id: dataset
         run: |
-          live=$(curl -sSf --max-time 30 --retry 5 --retry-all-errors "$LIVE_API/v1/version" \
-            | jq -r '[.api_commit, .dataset.built_at, .dataset.upstream_sha] | join(" ")')
-          published=$(curl -sf --max-time 30 "$BROWSER_API/latest.json" \
-            | jq -r '[.api_commit, .dataset.built_at, .dataset.upstream_sha] | join(" ")' || true)
-          echo "live: $live; published: ${published:-none}"
-          read -r api_commit built_at data_sha <<< "$live"
-          if [ -z "$data_sha" ]; then
-            echo "The live API does not say what it serves, so the published copy was left as it is." >&2
-            exit 1
-          fi
-          {
-            echo "api_commit=$api_commit"
-            echo "built_at=$built_at"
-            echo "data_sha=$data_sha"
-            if [ "$live" = "$published" ]; then echo "is_published=true"; else echo "is_published=false"; fi
-          } >> "$GITHUB_OUTPUT"
+          flags=()
+          if [ "$FIRST_PUBLISH" = true ]; then flags+=(--first-publish); fi
+          node crates/ddo-browser/js/checked-dataset.mjs --site "$BROWSER_API" "${flags[@]}" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   build:
     needs: compare
@@ -66,35 +63,22 @@ jobs:
       contents: read
       actions: read
     outputs:
+      is_newer: ${{ steps.keep.outputs.is_newer }}
+      replaced: ${{ steps.keep.outputs.replaced }}
+      built: ${{ steps.keep.outputs.built }}
       pages_artifact: ${{ steps.name.outputs.pages_artifact }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.compare.outputs.api_commit }}
 
-      - name: Fetch the live API's dataset from the run that deployed it
+      - name: Download the checked dataset
         run: |
-          deploys="repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?head_sha=$API_COMMIT&per_page=100"
-          runs=$(gh api "$deploys" --jq '.workflow_runs[].id')
-          for run in $runs; do
-            datasets="repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=ddo-$DATA_SHA&per_page=100"
-            unexpired_datasets=$(gh api "$datasets" --jq '.artifacts[] | select(.expired | not) | .id')
-            for dataset in $unexpired_datasets; do
-              gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$dataset/zip" > dataset.zip
-              unzip -qo dataset.zip ddo.db
-              if [ "$(sqlite3 ddo.db 'SELECT built_at FROM dataset_version')" = "$BUILT_AT" ]; then
-                echo "dataset $dataset of run $run is the live one"
-                exit 0
-              fi
-            done
-          done
-          echo "No Deploy run of $API_COMMIT holds the dataset built at $BUILT_AT. Run Deploy with force." >&2
-          exit 1
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > dataset.zip
+          unzip -qo dataset.zip ddo.db
         env:
           GH_TOKEN: ${{ github.token }}
-          API_COMMIT: ${{ needs.compare.outputs.api_commit }}
-          BUILT_AT: ${{ needs.compare.outputs.built_at }}
-          DATA_SHA: ${{ needs.compare.outputs.data_sha }}
+          ARTIFACT_ID: ${{ needs.compare.outputs.artifact_id }}
 
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -110,19 +94,31 @@ jobs:
         env:
           API_COMMIT: ${{ needs.compare.outputs.api_commit }}
 
-      - name: Keep the files that were replaced recently
-        run: node crates/ddo-browser/js/published.mjs keep --site "$BROWSER_API" --out target/site/browser-api
+      - name: Merge with the published pairs
+        id: keep
+        run: |
+          flags=()
+          if [ "$FIRST_PUBLISH" = true ]; then flags+=(--first-publish); fi
+          node crates/ddo-browser/js/published.mjs keep --site "$BROWSER_API" --out target/site/browser-api "${flags[@]}" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Report a superseded build
+        if: steps.keep.outputs.is_newer == 'false'
+        run: echo "::notice::This build is no newer than the published copy."
 
       - name: Name this attempt's files
         id: name
         run: echo "pages_artifact=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v5
+      - if: steps.keep.outputs.is_newer == 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ steps.name.outputs.pages_artifact }}
           path: target/site
 
   publish:
-    needs: [compare, build]
+    needs: build
+    if: needs.build.outputs.is_newer == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -132,31 +128,46 @@ jobs:
       name: github-pages
       url: ${{ env.BROWSER_API }}/latest.json
     outputs:
-      is_current: ${{ steps.live.outputs.is_current }}
+      is_current: ${{ steps.guard.outputs.is_current }}
     steps:
-      - name: See whether the live API is still the one that was built
-        id: live
-        run: |
-          live=$(curl -sSf --max-time 30 --retry 5 --retry-all-errors "$LIVE_API/v1/version" \
-            | jq -r '[.api_commit, .dataset.built_at] | join(" ")')
-          if [ "$live" = "$BUILT_COPY" ]; then
-            echo "is_current=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "is_current=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::The live API is now $live, so the copy of $BUILT_COPY was not published."
-          fi
+      - name: Confirm the pair merged into this build is still current
+        id: guard
         env:
-          BUILT_COPY: ${{ needs.compare.outputs.api_commit }} ${{ needs.compare.outputs.built_at }}
+          REPLACED: ${{ needs.build.outputs.replaced }}
+          BUILT: ${{ needs.build.outputs.built }}
+        run: |
+          status=$(curl -sS -H 'Cache-Control: no-cache' --max-time 30 --retry 3 -o latest.json -w '%{http_code}' "$BROWSER_API/latest.json")
+          case "$status" in
+            200) current=$(jq -er '.api_commit + " " + .dataset.built_at' latest.json) ;;
+            404)
+              if [ "$REPLACED" != none ]; then
+                echo "latest.json answered 404 after the build merged a published pair." >&2
+                exit 1
+              fi
+              current=none
+              ;;
+            *) echo "latest.json answered $status" >&2; exit 1 ;;
+          esac
+          deploy=false
+          is_current=true
+          if [ "$current" = "$REPLACED" ]; then
+            deploy=true
+          elif [ "$current" != "$BUILT" ]; then
+            is_current=false
+            echo "::notice::The published pair changed since this build. Checking whether it supersedes this build."
+          fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          echo "is_current=$is_current" >> "$GITHUB_OUTPUT"
 
       - name: Publish to GitHub Pages
-        if: ${{ steps.live.outputs.is_current == 'true' }}
+        if: steps.guard.outputs.deploy == 'true'
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.build.outputs.pages_artifact }}
 
   check:
-    needs: [compare, publish]
-    if: ${{ needs.publish.outputs.is_current == 'true' }}
+    needs: [compare, build, publish]
+    if: needs.build.outputs.is_newer == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -168,7 +179,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - name: Check the published copy
-        run: node crates/ddo-browser/js/published.mjs check --site "$BROWSER_API" --commit "$API_COMMIT"
+      - name: Confirm the skipped build is no newer than the published pair
+        if: needs.publish.outputs.is_current == 'false'
+        run: |
+          read -r commit built_at <<< "$BUILT"
+          node crates/ddo-browser/js/checked-dataset.mjs --site "$BROWSER_API" --commit "$commit" --built-at "$built_at"
         env:
-          API_COMMIT: ${{ needs.compare.outputs.api_commit }}
+          GH_TOKEN: ${{ github.token }}
+          BUILT: ${{ needs.build.outputs.built }}
+      - name: Check the published copy
+        if: needs.publish.outputs.is_current == 'true'
+        run: |
+          read -r commit built_at <<< "$BUILT"
+          node crates/ddo-browser/js/published.mjs check --site "$BROWSER_API" --commit "$commit" --built-at "$built_at"
+        env:
+          BUILT: ${{ needs.build.outputs.built }}

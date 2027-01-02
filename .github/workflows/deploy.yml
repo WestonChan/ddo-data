@@ -1,27 +1,13 @@
-# Build the dataset from the data files and deploy the API image to Fly.io.
-#
-# Runs on every push to main and on demand. Skips the deploy when the live API already
-# serves both this commit and the data files' recorded dataset. A second job runs
-# however the first one ended, unless the run was cancelled. It clears Vercel's shared cache when
-# the live API answers, and keeps the stored answers and fails when it does not. Needs two
-# repository secrets: FLY_API_TOKEN, a deploy token scoped to the app
-# (`fly tokens create deploy -x 999999h`), and VERCEL_CACHE_TOKEN, a Vercel access token scoped
-# to the ddo-tools project. The browser's copy of the API is published by a workflow of its own,
-# publish-browser-api.yml, which starts when a run of this one ends.
 name: Deploy
 
 on:
-  push:
+  workflow_run:
+    workflows: [Publish the browser API]
+    types: [completed]
     branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "LICENSE"
   workflow_dispatch:
-    inputs:
-      force:
-        description: Deploy even if nothing has changed
-        type: boolean
-        default: false
+
+permissions: {}
 
 concurrency:
   group: deploy
@@ -35,25 +21,56 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Read the data files' recorded commit
-        run: |
-          echo "DATA_SHA=$(sed -n 's/^sha = "\(.*\)"/\1/p' data/upstream/commit.toml)" >> "$GITHUB_ENV"
-
-      - name: Compare with the live API
+      - name: Compare the published pair with the live API
         id: compare
+        env:
+          BROWSER_API: https://westonchan.github.io/ddo-data/browser-api
         run: |
-          live=$(curl -sf -H 'Cache-Control: no-cache' "$LIVE_API/v1/version" || echo '{}')
-          live_data=$(echo "$live" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("dataset",{}).get("upstream_sha","none"))')
-          live_code=$(echo "$live" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("api_commit") or "none")')
-          echo "live data=$live_data recorded=$DATA_SHA; live code=$live_code this=$GITHUB_SHA"
-          if [ "$live_data" = "$DATA_SHA" ] && [ "$live_code" = "$GITHUB_SHA" ] && [ "${{ inputs.force }}" != "true" ]; then
+          curl -fsS -H 'Cache-Control: no-cache' --retry 3 "$BROWSER_API/latest.json" -o latest.json
+          commit=$(jq -er '.api_commit' latest.json)
+          data_sha=$(jq -er '.dataset.upstream_sha' latest.json)
+          built_at=$(jq -er '.dataset.built_at' latest.json)
+          live=$(curl -fsS --max-time 30 -H 'Cache-Control: no-cache' "$LIVE_API/v1/version" || echo '{}')
+          if jq -e --arg commit "$commit" --arg sha "$data_sha" '.api_commit == $commit and .dataset.upstream_sha == $sha' <<< "$live"; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "commit=$commit" >> "$GITHUB_OUTPUT"
+            echo "DATA_SHA=$data_sha" >> "$GITHUB_ENV"
+            echo "BUILT_AT=$built_at" >> "$GITHUB_ENV"
+            echo "API_COMMIT=$commit" >> "$GITHUB_ENV"
           fi
+
+      - uses: actions/checkout@v7
+        if: steps.compare.outputs.changed == 'true'
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        if: steps.compare.outputs.changed == 'true'
+        with:
+          node-version: 24
+      - name: Find the published dataset
+        if: steps.compare.outputs.changed == 'true'
+        id: dataset
+        run: node crates/ddo-browser/js/checked-dataset.mjs --commit "$API_COMMIT" --built-at "$BUILT_AT" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v7
+        if: steps.compare.outputs.changed == 'true'
+        with:
+          ref: ${{ steps.compare.outputs.commit }}
+      - name: Download the published dataset
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > dataset.zip
+          unzip -qo dataset.zip ddo.db
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.dataset.outputs.artifact_id }}
 
       - uses: dtolnay/rust-toolchain@stable
         if: steps.compare.outputs.changed == 'true'
@@ -64,76 +81,12 @@ jobs:
         if: steps.compare.outputs.changed == 'true'
         run: cargo build --release -p ddo-etl -p ddo-api
         env:
-          DDO_API_COMMIT: ${{ github.sha }}
+          DDO_API_COMMIT: ${{ steps.compare.outputs.commit }}
 
-      - name: Build the dataset
+      - name: Build the icons
         if: steps.compare.outputs.changed == 'true'
         run: |
-          ./target/release/ddo-etl build --data data --out ddo.db
           ./target/release/ddo-etl icons --data data --out icons
-
-      - name: Validate the dataset
-        if: steps.compare.outputs.changed == 'true'
-        run: |
-          set -e
-          check() { n=$(sqlite3 ddo.db "SELECT COUNT(*) FROM $1"); echo "$1: $n (floor $2)"; [ "$n" -ge "$2" ]; }
-          check items 8000
-          check "items WHERE NOT is_legacy" 7800
-          check feats 900
-          check enhancement_trees 100
-          check enhancements 3000
-          check spells 600
-          check augments 2000
-          check classes 25
-          check races 25
-          check modifiers 12000
-          check "stances WHERE owner_kind = 'standalone'" 20
-          check guild_buffs 30
-          check optional_buffs 100
-          check sentient_gems 10
-          check "quests WHERE is_challenge" 30
-          check "quests WHERE legendary_level IS NOT NULL" 200
-          test "$(find icons -name '*.png' | wc -l)" -ge 8000
-          check "sources WHERE kind = 'quest' AND item_id IS NOT NULL AND is_rare" 130
-          check "sources WHERE kind = 'quest' AND augment_id IS NOT NULL" 500
-          check sources 5800
-          check "sources WHERE kind = 'adventure_pack'" 380
-          check crafting_systems 45
-          check crafting_recipes 3000
-          check crafting_ingredients 350
-          check crafting_recipe_augments 1100
-          echo "wiki_items: $(sqlite3 ddo.db "SELECT COUNT(*) FROM items WHERE provenance = 'wiki'")"
-          echo "wiki_quests: $(sqlite3 ddo.db "SELECT COUNT(*) FROM quests WHERE provenance = 'wiki'")"
-          echo "wiki_augments: $(sqlite3 ddo.db "SELECT COUNT(*) FROM augments WHERE provenance = 'wiki'")"
-
-      - name: Check the dataset's integrity
-        if: steps.compare.outputs.changed == 'true'
-        run: |
-          cargo run --release -q -p xtask -- check-db ddo.db \
-            --allow-empty-table vendors \
-            --allow-empty-table events
-
-      - name: Validate every API response against its schema
-        if: steps.compare.outputs.changed == 'true'
-        run: cargo run --release -q -p xtask -- validate-api --db ddo.db --all-details
-
-      - name: Compare served lines with the wiki's tooltips
-        if: steps.compare.outputs.changed == 'true'
-        run: cargo run --release -q -p xtask -- wiki-tooltips --db ddo.db
-
-      - name: Check redirect expiry and previously served slugs
-        if: steps.compare.outputs.changed == 'true'
-        run: |
-          curl -sf --retry 3 "$LIVE_API/v1/dump.sqlite" -o deployed.sqlite
-          cargo run --release -q -p xtask -- check-redirects --db ddo.db --deployed deployed.sqlite
-
-      - name: Keep the dataset as a workflow artifact
-        if: steps.compare.outputs.changed == 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: ddo-${{ env.DATA_SHA }}
-          path: ddo.db
-          retention-days: 90
 
       - uses: superfly/flyctl-actions/setup-flyctl@master
         if: steps.compare.outputs.changed == 'true'
@@ -151,49 +104,7 @@ jobs:
             live=$(curl -sf -H 'Cache-Control: no-cache' "$LIVE_API/v1/version" || echo '{}')
             live_data=$(echo "$live" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("dataset",{}).get("upstream_sha","none"))')
             live_code=$(echo "$live" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("api_commit") or "none")')
-            [ "$live_data" = "$DATA_SHA" ] && [ "$live_code" = "$GITHUB_SHA" ] && echo "live API serves data $live_data at code $live_code" && exit 0
+            [ "$live_data" = "$DATA_SHA" ] && [ "$live_code" = "$API_COMMIT" ] && echo "live API serves data $live_data at code $live_code" && exit 0
             sleep 10
           done
           echo "live API still serves data $live_data at code $live_code" && exit 1
-
-  clear-shared-cache:
-    needs: build-and-deploy
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Delete every stored answer at Vercel
-        run: |
-          if [ -z "$VERCEL_CACHE_TOKEN" ]; then
-            echo "The VERCEL_CACHE_TOKEN secret is not set, so ddo-tools.com can keep showing the old data." >&2
-            exit 1
-          fi
-          final_answer() {
-            curl --silent --show-error --max-time 30 --retry 3 \
-              --write-out '\nstatus %{http_code}, curl exit code %{exitcode}' "$@" || true
-          }
-          is_successful() {
-            [ "${1##*$'\n'}" = "status 200, curl exit code 0" ]
-          }
-
-          live_answer=$(final_answer --retry-all-errors "$LIVE_API/v1/version")
-          echo "$live_answer"
-          if ! is_successful "$live_answer"; then
-            echo "The live API is not answering, so the answers stored at Vercel were kept and still serve ddo-tools.com." >&2
-            echo "Get the API answering first, with a rollback on Fly if a commit broke it. Then push the fix if a commit was the cause; otherwise re-run the failed jobs or run the Deploy workflow on main." >&2
-            exit 1
-          fi
-
-          clear_answer=$(final_answer \
-            --header "Authorization: Bearer $VERCEL_CACHE_TOKEN" \
-            --header "Content-Type: application/json" \
-            --data '{"tags":["game-data"]}' \
-            "$VERCEL_API/v1/edge-cache/dangerously-delete-by-tags?projectIdOrName=ddo-tools")
-          echo "$clear_answer"
-          if ! is_successful "$clear_answer"; then
-            echo "Vercel did not accept the deletion, so ddo-tools.com can keep showing the old data." >&2
-            exit 1
-          fi
-        env:
-          VERCEL_API: https://api.vercel.com
-          VERCEL_CACHE_TOKEN: ${{ secrets.VERCEL_CACHE_TOKEN }}

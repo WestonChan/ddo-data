@@ -1,5 +1,9 @@
 # V9 data files served changes
 
+## Browser revalidation for server answers (2027-01-02)
+
+The server no longer sends `Vercel-CDN-Cache-Control` or `Vercel-Cache-Tag`. Deploy no longer clears stored answers at Vercel. Browser cache rules, ETags and response shapes are unchanged.
+
 ## Curse of the Winding Dirge saves against Fear (2027-01-01)
 
 **Curse of the Winding Dirge** now lists the +1 Fortune **Fear Save** that its description promises, after its three song lines. It can be found among the Fear Save effect’s augments.

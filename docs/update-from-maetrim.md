@@ -195,7 +195,7 @@ cargo xtask check-db ddo.db
 cargo xtask validate-api --db ddo.db --all-details
 cargo xtask wiki-tooltips --db ddo.db
 cargo xtask upstream-parity --source ~/.cache/ddo-data/upstream-<new sha prefix>/Output/DataFiles --data data
-curl -sf https://ddo-data.fly.dev/v1/dump.sqlite -o deployed.sqlite
+node crates/ddo-browser/js/published.mjs database --site https://westonchan.github.io/ddo-data/browser-api --out deployed.sqlite
 cargo xtask check-redirects --db ddo.db --deployed deployed.sqlite
 cargo test --workspace && cargo lint && cargo fmt --all --check
 ```
@@ -204,7 +204,7 @@ cargo test --workspace && cargo lint && cargo fmt --all --check
 
 `upstream-parity` uses the import's normalized upstream build and compares definitions, owner links, `effect_aliases` and `modifiers` with C. Review every new difference against the saved baseline. `effects_sharing_a_stat_set` is HARD and also enforced by the data build. `deferred_line_splits_are_live` checks the two issue-backed Melancholic Converter exceptions; their mixed-type split mechanism belongs to WestonChan/ddo-data#72. A missing owner or a resolved exception fails the check instead of silently retaining an allowance.
 
-`check-redirects` names an entity that kept its name but is now served under a new slug with no redirect, and the deploy stops on it. It does not catch his renames or deletions: an entity whose name changed or vanished passes, and so does a name that is not unique within its kind. So act on the renames the import report lists: each is a `[[redirect]]` row in `data/redirects.toml` (`kind`, `from` the old slug, `to` the new one, `since` today), written before landing, and it lasts one year. A deletion (the report's `REMOVED`) needs no row; its slug answers 404, and a `[[retired]]` row fails the build. A renamed enhancement tree covers its selections. If the build instead fails because a redirect's `to` no longer exists (he deleted the target), retarget the row or delete it.
+`check-redirects` names an entity that kept its name but is now served under a new slug with no redirect, and the dataset build stops on it. It does not catch his renames or deletions: an entity whose name changed or vanished passes, and so does a name that is not unique within its kind. So act on the renames the import report lists: each is a `[[redirect]]` row in `data/redirects.toml` (`kind`, `from` the old slug, `to` the new one, `since` today), written before landing, and it lasts one year. A deletion (the report's `REMOVED`) needs no row; its slug answers 404, and a `[[retired]]` row fails the build. A renamed enhancement tree covers its selections. If the build instead fails because a redirect's `to` no longer exists (he deleted the target), retarget the row or delete it.
 
 A crafting system's file holds no ingredients: each ingredient is its own file, shared by the systems that use it. A correction to a socket option lives on the socket option set's file, not on the item.
 
@@ -214,7 +214,7 @@ A crafting system's file holds no ingredients: each ingredient is its own file, 
 
 ## 7. Commit and land
 
-Two commits: the import (`Import DDOBuilder <short sha> into the data files`, body: the report's counts and every line that needed a decision, with what was decided) and the wiki review (what was read, what was recorded). Then from the main checkout: `git merge --ff-only import-<sha>`, push, and the deploy workflow builds the API from `data/`. Remove the worktree and the branch.
+Two commits: the import (`Import DDOBuilder <short sha> into the data files`, body: the report's counts and every line that needed a decision, with what was decided) and the wiki review (what was read, what was recorded). Then from the main checkout: `git merge --ff-only import-<sha>`, push. The dataset build, the publishing for browsers and the server's deploy then run one after the other (`docs/browser-api.md`). Remove the worktree and the branch.
 
 ## When his build fails
 

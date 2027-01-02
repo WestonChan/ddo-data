@@ -1,0 +1,148 @@
+name: Build the dataset
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if nothing has changed
+        type: boolean
+        default: false
+      first_publish:
+        description: Allow a missing published description on the first publish
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: build-dataset
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  BROWSER_API: https://westonchan.github.io/ddo-data/browser-api
+  FIRST_PUBLISH: ${{ inputs.first_publish }}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Compare with the published copy
+        id: compare
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          status=$(curl -sS -H 'Cache-Control: no-cache' --max-time 30 --retry 3 -o latest.json -w '%{http_code}' "$BROWSER_API/latest.json")
+          changed=true
+          if [ "$status" = 200 ]; then
+            commit=$(jq -er '.api_commit' latest.json)
+            if [ "$commit" = "$GITHUB_SHA" ] && [ "$FORCE" != true ]; then changed=false; fi
+          elif [ "$status" != 404 ] || [ "$FIRST_PUBLISH" != true ]; then
+            echo "latest.json answered $status" >&2
+            exit 1
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.compare.outputs.changed == 'true'
+      - uses: Swatinem/rust-cache@v2
+        if: steps.compare.outputs.changed == 'true'
+
+      - name: Build the ETL
+        if: steps.compare.outputs.changed == 'true'
+        run: cargo build --release -p ddo-etl
+
+      - name: Build the dataset
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          ./target/release/ddo-etl build --data data --out ddo.db
+          ./target/release/ddo-etl icons --data data --out icons
+
+      - name: Validate the dataset
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          set -e
+          check() { n=$(sqlite3 ddo.db "SELECT COUNT(*) FROM $1"); echo "$1: $n (floor $2)"; [ "$n" -ge "$2" ]; }
+          check items 8000
+          check "items WHERE NOT is_legacy" 7800
+          check feats 900
+          check enhancement_trees 100
+          check enhancements 3000
+          check spells 600
+          check augments 2000
+          check classes 25
+          check races 25
+          check modifiers 12000
+          check "stances WHERE owner_kind = 'standalone'" 20
+          check guild_buffs 30
+          check optional_buffs 100
+          check sentient_gems 10
+          check "quests WHERE is_challenge" 30
+          check "quests WHERE legendary_level IS NOT NULL" 200
+          test "$(find icons -name '*.png' | wc -l)" -ge 8000
+          check "sources WHERE kind = 'quest' AND item_id IS NOT NULL AND is_rare" 130
+          check "sources WHERE kind = 'quest' AND augment_id IS NOT NULL" 500
+          check sources 5800
+          check "sources WHERE kind = 'adventure_pack'" 380
+          check crafting_systems 45
+          check crafting_recipes 3000
+          check crafting_ingredients 350
+          check crafting_recipe_augments 1100
+          echo "wiki_items: $(sqlite3 ddo.db "SELECT COUNT(*) FROM items WHERE provenance = 'wiki'")"
+          echo "wiki_quests: $(sqlite3 ddo.db "SELECT COUNT(*) FROM quests WHERE provenance = 'wiki'")"
+          echo "wiki_augments: $(sqlite3 ddo.db "SELECT COUNT(*) FROM augments WHERE provenance = 'wiki'")"
+
+      - name: Check the dataset's integrity
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          cargo run --release -q -p xtask -- check-db ddo.db \
+            --allow-empty-table vendors \
+            --allow-empty-table events
+
+      - name: Validate every API response against its schema
+        if: steps.compare.outputs.changed == 'true'
+        run: cargo run --release -q -p xtask -- validate-api --db ddo.db --all-details
+
+      - name: Compare served lines with the wiki's tooltips
+        if: steps.compare.outputs.changed == 'true'
+        run: cargo run --release -q -p xtask -- wiki-tooltips --db ddo.db
+
+      - name: Check redirect expiry and previously served slugs
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          flags=()
+          if [ "$FIRST_PUBLISH" = true ]; then flags+=(--first-publish); fi
+          node crates/ddo-browser/js/published.mjs database --site "$BROWSER_API" --out deployed.sqlite "${flags[@]}"
+          baseline=()
+          if [ -f deployed.sqlite ]; then baseline+=(--deployed deployed.sqlite); fi
+          cargo run --release -q -p xtask -- check-redirects --db ddo.db "${baseline[@]}"
+
+      - name: Name the checked dataset
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          built_at=$(sqlite3 ddo.db 'SELECT built_at FROM dataset_version')
+          echo "DATASET=dataset-${built_at//[-:]/}" >> "$GITHUB_ENV"
+
+      - name: Keep the dataset as a workflow artifact
+        if: steps.compare.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.DATASET }}
+          path: ddo.db
+          if-no-files-found: error
+          retention-days: 90

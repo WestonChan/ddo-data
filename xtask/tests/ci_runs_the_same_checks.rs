@@ -1,10 +1,11 @@
 use std::collections::BTreeSet;
 use xtask::changed_checks::Workspace;
-use xtask::repository_checks::{LEFT_TO_CI, LEFT_TO_THE_DEPLOY, TEST_PROFILE};
+use xtask::repository_checks::{LEFT_TO_CI, LEFT_TO_THE_DATASET_BUILD, TEST_PROFILE};
 use xtask::workspace_root;
 
 const GATE_JOB: &str = "ci-passed";
-const WORKFLOWS: [&str; 4] = ["ci.yml", "deploy.yml", "maetrim-notice.yml", "publish-browser-api.yml"];
+const WORKFLOWS: [&str; 5] =
+    ["build-dataset.yml", "ci.yml", "deploy.yml", "maetrim-notice.yml", "publish-browser-api.yml"];
 const LINES_THAT_CHECK_NOTHING: [&str; 19] = [
     "runs-on: ubuntu-latest",
     "timeout-minutes: *",
@@ -276,8 +277,8 @@ fn ci_and_verify_compile_the_tests_the_same_way() {
 }
 
 #[test]
-fn every_program_the_deploy_starts_is_checked_here_or_left_to_it() {
-    let deploy = std::fs::read_to_string(workspace_root().join(".github/workflows/deploy.yml")).unwrap();
+fn every_program_the_dataset_build_starts_is_checked_here_or_left_to_it() {
+    let dataset_build = std::fs::read_to_string(workspace_root().join(".github/workflows/build-dataset.yml")).unwrap();
     let subcommand = |command: &str| {
         let after_program = ["-p xtask -- ", "/ddo-etl ", "-p ddo-etl -- "]
             .iter()
@@ -287,11 +288,11 @@ fn every_program_the_deploy_starts_is_checked_here_or_left_to_it() {
     let every_check = Workspace::of_this_repository().unwrap().every_check();
     let checked_here = every_check.iter().filter_map(|check| subcommand(&check.command.join(" ")));
     let known = checked_here
-        .chain(LEFT_TO_THE_DEPLOY.iter().map(|(name, _)| name.split(' ').next().unwrap().to_owned()))
+        .chain(LEFT_TO_THE_DATASET_BUILD.iter().map(|(name, _)| name.split(' ').next().unwrap().to_owned()))
         .collect::<BTreeSet<_>>();
-    let started = deploy.lines().filter_map(subcommand).collect::<BTreeSet<_>>();
+    let started = dataset_build.lines().filter_map(subcommand).collect::<BTreeSet<_>>();
     assert!(started.contains("icons") && started.contains("check-redirects"), "{started:?}");
-    assert!(started.is_subset(&known), "the deploy starts {started:?}, and only {known:?} are known");
+    assert!(started.is_subset(&known), "the dataset build starts {started:?}, and only {known:?} are known");
 }
 
 #[test]

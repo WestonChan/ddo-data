@@ -6,9 +6,9 @@ pub const TEST_PROFILE: [(&str, &str); 2] = [("CARGO_PROFILE_DEV_OPT_LEVEL", "2"
 
 pub const LEFT_TO_CI: &[(&str, &str)] = &[("browser-api", "it needs Emscripten, a download of 1.7 GB unpacked")];
 
-pub const LEFT_TO_THE_DEPLOY: &[(&str, &str)] = &[
-    ("the least number of rows and icons", "deploy.yml counts them"),
-    ("check-redirects --deployed", "it compares with the live database"),
+pub const LEFT_TO_THE_DATASET_BUILD: &[(&str, &str)] = &[
+    ("the least number of rows and icons", "build-dataset.yml counts them"),
+    ("check-redirects --deployed", "it compares with the published database"),
 ];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -39,7 +39,18 @@ fn data_check(name: &str, needs: Option<&'static str>, package: &str, arguments:
 }
 
 pub fn repository_checks<'a>(packages: impl Iterator<Item = &'a str>) -> Vec<RepositoryCheck> {
-    let rules = ["cargo", "test", "-p", "xtask", "--test", "agent_instructions", "--test", "changed_checks"];
+    let rules = [
+        "cargo",
+        "test",
+        "-p",
+        "xtask",
+        "--test",
+        "agent_instructions",
+        "--test",
+        "changed_checks",
+        "--test",
+        "live_api_mentions",
+    ];
     let mut checks = vec![
         check("repository-rules", RunsFor::AnyChange, None, &rules),
         check("format", RunsFor::CodeOrData, None, &["cargo", "fmt", "--all", "--check"]),
