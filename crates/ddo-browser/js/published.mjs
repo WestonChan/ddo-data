@@ -21,7 +21,7 @@ const UNWRAP_BY_CONTENT_ENCODING = {
 export async function keepReplacedFiles({ siteUrl, outputDirectory, now }) {
   const descriptionPath = join(outputDirectory, DESCRIPTION_FILE)
   const next = JSON.parse(await readFile(descriptionPath, 'utf8'))
-  const live = await liveDescription(siteUrl)
+  const live = await liveDescription(siteUrl, true)
   const keptFiles = live ? filesToKeep(live, next, now) : []
   await Promise.all(
     keptFiles.map(async ({ file }) => writeFile(join(outputDirectory, file), await replacedFile(siteUrl, file))),
@@ -97,11 +97,11 @@ function pairParts({ api, database }) {
   return [api, database]
 }
 
-async function liveDescription(siteUrl) {
+export async function liveDescription(siteUrl, firstPublish = false) {
   const response = await fetch(`${siteUrl}/${DESCRIPTION_FILE}`, {
     signal: AbortSignal.timeout(LONGEST_DOWNLOAD_MS),
   })
-  if (response.status === 404) return null
+  if (firstPublish && response.status === 404) return null
   if (response.status !== 200) throw new Error(`the published description answered ${response.status}`)
   return response.json()
 }
@@ -138,17 +138,26 @@ function responseAsSent(url) {
 if (isRunAsCommand(import.meta.url)) {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { site: { type: 'string' }, out: { type: 'string' }, commit: { type: 'string' } },
+    options: { 'first-publish': { type: 'boolean' }, site: { type: 'string' }, out: { type: 'string' }, commit: { type: 'string' } },
   })
   const [task] = positionals
-  if (task === 'keep' && values.site && values.out) {
+  if (task === 'database' && values.site && values.out) {
+    const live = await liveDescription(values.site, values['first-publish'])
+    if (live) {
+      const { file, sha256 } = live.database
+      const { status, contents } = await publishedFile(values.site, file)
+      if (status !== 200) throw new Error(`${file} answered ${status}`)
+      if (sha256Hex(contents) !== sha256) throw new Error(`${file} does not hold the bytes its description promises`)
+      await writeFile(values.out, brotliDecompressSync(contents))
+    }
+  } else if (task === 'keep' && values.site && values.out) {
     const keptFiles = await keepReplacedFiles({ siteUrl: values.site, outputDirectory: values.out, now: new Date() })
     console.log(`kept ${keptFiles.length} replaced files: ${keptFiles.map(({ file }) => file).join(', ') || 'none'}`)
   } else if (task === 'check' && values.site && values.commit) {
     const sentByteCount = await checkPublishedPair({ siteUrl: values.site, apiCommit: values.commit })
     console.log(`the published pair answers; a first visit downloads ${sentByteCount} bytes`)
   } else {
-    console.error('usage: published.mjs keep --site URL --out DIR | published.mjs check --site URL --commit SHA')
+    console.error('usage: published.mjs database --site URL --out FILE [--first-publish] | published.mjs keep --site URL --out DIR | published.mjs check --site URL --commit SHA')
     process.exitCode = 2
   }
 }

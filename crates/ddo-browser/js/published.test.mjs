@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { fileURLToPath } from 'node:url'
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import http from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { gzipSync } from 'node:zlib'
+import { brotliCompressSync, gzipSync } from 'node:zlib'
 import { DESCRIPTION_FILE, FIRST_VISIT_BYTE_LIMIT, pairFileName, sha256Hex } from './pair-files.mjs'
 import { checkPublishedPair, keepReplacedFiles } from './published.mjs'
 
@@ -249,4 +252,24 @@ test('a pair at the limit passes only while its description fits too', async (t)
   const siteUrl = await siteHolding(t, pair)
   const check = checkPublishedPair({ siteUrl, apiCommit: 'new-commit', pauseMs: 0 })
   await assert.rejects(check, /over the limit of 10000000/)
+})
+
+test('database writes only verified, unpacked bytes and allows a missing first publish', async (t) => {
+  const bytes = Buffer.from('SQLite format 3\0')
+  const pair = pairOf('api', brotliCompressSync(bytes))
+  const directory = await outputHolding(t, pair)
+  const output = join(directory, 'deployed.sqlite')
+  const database = (site, ...flags) => promisify(execFile)(process.execPath, [
+    fileURLToPath(new URL('./published.mjs', import.meta.url)), 'database', '--site', site, '--out', output, ...flags,
+  ])
+  const missing = await siteServing(t, () => undefined)
+  await assert.rejects(database(missing), /answered 404/)
+  await database(missing, '--first-publish')
+  const wrong = await siteHolding(t, pair, (file) =>
+    file === pair.description.database.file ? { contents: brotliCompressSync('other') } : undefined,
+  )
+  await assert.rejects(database(wrong), /bytes its description promises/)
+  await assert.rejects(readFile(output), { code: 'ENOENT' })
+  await database(await siteHolding(t, pair))
+  assert.deepEqual(await readFile(output), bytes)
 })
