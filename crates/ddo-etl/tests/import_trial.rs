@@ -510,11 +510,13 @@ fn one_entry_at_a_time_agrees_for_every_merged_kind() {
         sql.push_str(&format!("UPDATE {table} SET description='Our '||description WHERE description IS NOT NULL;"));
     }
     sql.push_str(
-        "UPDATE sentient_gems SET description=substr(description,5) WHERE slug='sentient-jewel-of-the-hopeful'; UPDATE items SET minimum_level=17 WHERE slug='acid-rune-arm';
-    UPDATE augments SET min_level=28 WHERE slug IN ('perfect-silence','storms-bulwark');
-    UPDATE enhancement_trees SET version=9;
-    UPDATE quests SET favor=17 WHERE slug IN ('redemption','combatting-corruption');
-    UPDATE set_bonuses SET icon='Kundarak' WHERE slug IN ('inevitable-balance','eminence-of-winter','the-inevitable-grave');",
+        "UPDATE sentient_gems SET description=substr(description,5) WHERE slug='sentient-jewel-of-the-hopeful';
+         UPDATE items SET minimum_level=17 WHERE slug='acid-rune-arm';
+         UPDATE augments SET min_level=28 WHERE slug IN ('perfect-silence','storms-bulwark');
+         UPDATE enhancement_trees SET version=9;
+         UPDATE quests SET favor=17 WHERE slug IN ('redemption','combatting-corruption');
+         UPDATE set_bonuses SET icon='Kundarak'
+         WHERE slug IN ('inevitable-balance','eminence-of-winter','the-inevitable-grave');",
     );
     world.edit(&sql);
     for file in [
@@ -536,22 +538,32 @@ fn one_entry_at_a_time_agrees_for_every_merged_kind() {
     for file in ["EnhancementTrees/Aasimar.tree.xml", "EnhancementTrees/Fighter_Kensei.tree.xml"] {
         change(source, file, "<Version>1", "<Version>7");
     }
-    for (file,old,new) in [
-        ("Items/Acid Rune Arm.item","<MinLevel>5","<MinLevel>8"),
-        ("Items/Sightless.item","<Description>","<Description>Changed "),
-        ("Augments/Named.Augments.xml","<MinLevel>30","<MinLevel>27"),
-        ("Augments/Named.Augments.xml","<MinLevel>1<","<MinLevel>27<"),
-        ("Quests.xml","<Favor>3<","<Favor>8<"),
-        ("Quests.xml","<Favor>2<","<Favor>8<"),
-        ("FiligreeSets/TheInevitableGrave.Filigree.xml","<Type>The Inevitable Grave</Type>\n      <Icon>TheInevitableGrave<","<Type>The Inevitable Grave</Type>\n      <Icon>ColorlessRaidItemEssence<"),
-        ("SetBonuses.xml","<Icon>InevitableBalance","<Icon>ColorlessRaidItemEssence"),
-        ("SetBonuses.xml","<Icon>EminenceOfWinter","<Icon>ColorlessRaidItemEssence"),
-        ("Feats.xml","This is the standard attack","New standard attack"),
-    ("Feats.xml","Rank 1 (75): Choice of item.","New item choice."),
-    ("Feats.xml","Activate to view","New activation to view"),
-    ("Feats.xml","An action boost is active","New boost is active"),
-    ("Feats.xml","<Feats>","<Feats><Feat><Name>A Trial Feat</Name><Description>Trial</Description><Acquire>Automatic</Acquire><MaxTimesAcquire>1</MaxTimesAcquire><Icon>Attack</Icon><Stance><Name>Trial</Name><Icon>ReaperTree</Icon><Description>Trial</Description></Stance></Feat>"),
-    ]{change(source,file,old,new);}
+    let trial_feat = "<Feats><Feat><Name>A Trial Feat</Name><Description>Trial</Description>\
+                      <Acquire>Automatic</Acquire><MaxTimesAcquire>1</MaxTimesAcquire><Icon>Attack</Icon>\
+                      <Stance><Name>Trial</Name><Icon>ReaperTree</Icon>\
+                      <Description>Trial</Description></Stance></Feat>";
+    for (file, old, new) in [
+        ("Items/Acid Rune Arm.item", "<MinLevel>5", "<MinLevel>8"),
+        ("Items/Sightless.item", "<Description>", "<Description>Changed "),
+        ("Augments/Named.Augments.xml", "<MinLevel>30", "<MinLevel>27"),
+        ("Augments/Named.Augments.xml", "<MinLevel>1<", "<MinLevel>27<"),
+        ("Quests.xml", "<Favor>3<", "<Favor>8<"),
+        ("Quests.xml", "<Favor>2<", "<Favor>8<"),
+        (
+            "FiligreeSets/TheInevitableGrave.Filigree.xml",
+            "<Type>The Inevitable Grave</Type>\n      <Icon>TheInevitableGrave<",
+            "<Type>The Inevitable Grave</Type>\n      <Icon>ColorlessRaidItemEssence<",
+        ),
+        ("SetBonuses.xml", "<Icon>InevitableBalance", "<Icon>ColorlessRaidItemEssence"),
+        ("SetBonuses.xml", "<Icon>EminenceOfWinter", "<Icon>ColorlessRaidItemEssence"),
+        ("Feats.xml", "This is the standard attack", "New standard attack"),
+        ("Feats.xml", "Rank 1 (75): Choice of item.", "New item choice."),
+        ("Feats.xml", "Activate to view", "New activation to view"),
+        ("Feats.xml", "An action boost is active", "New boost is active"),
+        ("Feats.xml", "<Feats>", trial_feat),
+    ] {
+        change(source, file, old, new);
+    }
     let class = source.join("Classes/Paladin.class.xml");
     let xml = std::fs::read_to_string(&class).unwrap();
     std::fs::write(class, xml.replacen("<Description>", "<Description>New ", 1)).unwrap();
@@ -565,7 +577,9 @@ fn one_entry_at_a_time_agrees_for_every_merged_kind() {
     let starts = text.match_indices("[[row]]").map(|(i, _)| i).collect::<Vec<_>>();
     std::fs::write(path, format!("{}{}{}", &text[starts[1]..starts[2]], &text[..starts[1]], &text[starts[2]..]))
         .unwrap();
-    compare(&world, &[("KNOWN AMOUNT SETTLED","{ amount = \"2\", bonus_type = \"Insightful\", buff = \"Riposte\", effect = \"Value2\", owner = \"item ship-kickers\" }",&["items/ship-kickers"])], true);
+    let amount = "{ amount = \"2\", bonus_type = \"Insightful\", buff = \"Riposte\", \
+                  effect = \"Value2\", owner = \"item ship-kickers\" }";
+    compare(&world, &[("KNOWN AMOUNT SETTLED", amount, &["items/ship-kickers"])], true);
 }
 
 #[test]

@@ -474,7 +474,17 @@ mod tests {
     fn report_identity_includes_each_shared_correction_carrier() {
         let mut texts = fixture_texts();
         for text in texts.values_mut().filter(|text| text.starts_with("name = \"+5 Fortitude Save\"")) {
-            text.push_str("\n[[ddobuilder_correction]]\nkind='augment'\nfield='min_level'\nupstream=10\nreason='Reviewed'\nurl='https://ddowiki.com/page/Green_Steel_items'\nread='2026-10-08'\n");
+            text.push_str(
+                "
+[[ddobuilder_correction]]
+kind='augment'
+field='min_level'
+upstream=10
+reason='Reviewed'
+url='https://ddowiki.com/page/Green_Steel_items'
+read='2026-10-08'
+",
+            );
         }
         let (db, paths) = built(&texts);
         let id =

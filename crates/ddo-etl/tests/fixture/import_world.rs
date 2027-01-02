@@ -151,18 +151,26 @@ pub(super) fn relabelled_socket_import(
 
 pub(super) fn per_item_socket_import() -> ImportWorld {
     let (scratch, mut options, written) = relabelled_socket_import(false);
-    written.execute_batch(
-        "BEGIN;
-         PRAGMA defer_foreign_keys=ON;
-         INSERT INTO augment_slot_types(label,family,variant,slug)
-         VALUES ('crafting: attuned by heroism: tier 1 (mikrom sum)','crafting','attuned by heroism: tier 1 (mikrom sum)','crafting-attuned-by-heroism-tier-1-mikrom-sum');
-         UPDATE socket_option_sets SET slot_id=(SELECT id FROM augment_slot_types WHERE slug='crafting-attuned-by-heroism-tier-1-mikrom-sum')
-         WHERE id=(SELECT s.option_set_id FROM item_augment_slots s JOIN items i ON i.id=s.item_id WHERE i.name='Sireth, Spear of the Sky' AND s.sort_order=0);
-         UPDATE item_augment_slots SET slot_id=(SELECT id FROM augment_slot_types WHERE slug='crafting-attuned-by-heroism-tier-1-mikrom-sum')
-         WHERE item_id=(SELECT id FROM items WHERE name='Sireth, Spear of the Sky') AND sort_order=0;
-         DELETE FROM augment_slot_types WHERE label='crafting: attuned to heroism 1' AND NOT EXISTS (SELECT 1 FROM item_augment_slots WHERE slot_id=augment_slot_types.id);
-         COMMIT;",
-    ).unwrap();
+    written
+        .execute_batch(
+            "BEGIN;
+             PRAGMA defer_foreign_keys=ON;
+             INSERT INTO augment_slot_types(label,family,variant,slug)
+             VALUES ('crafting: attuned by heroism: tier 1 (mikrom sum)', 'crafting',
+                     'attuned by heroism: tier 1 (mikrom sum)',
+                     'crafting-attuned-by-heroism-tier-1-mikrom-sum');
+             UPDATE socket_option_sets SET slot_id=(
+                 SELECT id FROM augment_slot_types WHERE slug='crafting-attuned-by-heroism-tier-1-mikrom-sum')
+             WHERE id=(SELECT s.option_set_id FROM item_augment_slots s JOIN items i ON i.id=s.item_id
+                       WHERE i.name='Sireth, Spear of the Sky' AND s.sort_order=0);
+             UPDATE item_augment_slots SET slot_id=(
+                 SELECT id FROM augment_slot_types WHERE slug='crafting-attuned-by-heroism-tier-1-mikrom-sum')
+             WHERE item_id=(SELECT id FROM items WHERE name='Sireth, Spear of the Sky') AND sort_order=0;
+             DELETE FROM augment_slot_types WHERE label='crafting: attuned to heroism 1'
+             AND NOT EXISTS (SELECT 1 FROM item_augment_slots WHERE slot_id=augment_slot_types.id);
+             COMMIT;",
+        )
+        .unwrap();
     written
         .execute(
             "UPDATE corrections SET to_value=?1 WHERE kind='item_socket' AND field='label'",
@@ -196,7 +204,24 @@ pub(super) fn write_placeholder_augment(xml_root: &Path, minimum_level: u32, dro
     std::fs::write(
         path,
         format!(
-            "<?xml version='1.0' encoding='utf-8'?>\n<Augments>\n  <Augment>\n    <Name>{PLACEHOLDER_AUGMENT}</Name>\n    <Description>{}</Description>\n    <MinLevel>{minimum_level}</MinLevel>\n    <Type>Moon</Type>\n    <Icon>HistoryBookWhite</Icon>\n    <Effect>\n      <Type>SpellDC</Type>\n      <Bonus>Profane</Bonus>\n      <AType>Simple</AType>\n      <Amount size=\"1\">2</Amount>\n      <Item>Evocation</Item>\n    </Effect>\n  </Augment>\n</Augments>\n",
+            "<?xml version='1.0' encoding='utf-8'?>
+<Augments>
+  <Augment>
+    <Name>{PLACEHOLDER_AUGMENT}</Name>
+    <Description>{}</Description>
+    <MinLevel>{minimum_level}</MinLevel>
+    <Type>Moon</Type>
+    <Icon>HistoryBookWhite</Icon>
+    <Effect>
+      <Type>SpellDC</Type>
+      <Bonus>Profane</Bonus>
+      <AType>Simple</AType>
+      <Amount size=\"1\">2</Amount>
+      <Item>Evocation</Item>
+    </Effect>
+  </Augment>
+</Augments>
+",
             placeholder_augment_description(drops)
         ),
     )

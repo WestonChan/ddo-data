@@ -682,11 +682,14 @@ pub fn unconfirmed_prices(db: &Connection) -> Result<Vec<Finding>> {
         };
         let names = offers.iter().map(|offer| offer.owner.as_str()).collect::<Vec<_>>().join(", ");
         findings.push(Finding {
- owners:offers.iter().map(|offer|(format!("{}s",offer.key.owner_kind),offer.key.owner_id)).collect(),
+            owners: offers.iter().map(|offer| (format!("{}s", offer.key.owner_kind), offer.key.owner_id)).collect(),
             path: Some(path),
             category: "UNCONFIRMED PRICE",
             name: format!("{vendor} ({count} {label} for {names})"),
-            detail: format!("Kept the price from {original:?}. Current text {current:?} ({reason}). Check each price and delete unconfirmed_price_from to confirm."),
+            detail: format!(
+                "Kept the price from {original:?}. Current text {current:?} ({reason}). \
+                 Check each price and delete unconfirmed_price_from to confirm."
+            ),
         });
     }
     Ok(findings)

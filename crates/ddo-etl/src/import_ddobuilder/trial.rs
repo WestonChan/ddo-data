@@ -3,7 +3,8 @@ use crate::delta::{TableMerge, TABLE_MERGES};
 use crate::icons::IconCompletionReport;
 use std::fmt::{self, Display};
 
-pub const TRIAL_NOTICE:&str="Only the chosen entries were tried. Images were not merged. Nothing was written. Please run the whole import before landing.";
+pub const TRIAL_NOTICE: &str = "Only the chosen entries were tried. Images were not merged. \
+                                Nothing was written. Please run the whole import before landing.";
 const SKIPPED: &[&str] =
     &["ICON CONFLICT", "ICON DECLINED", "UNCLASSIFIED BUFF TYPE", "PARTIALLY MAPPED EFFECT", "MAPPING AUDIT ERROR"];
 const HOMES: &[&str] = &["NEW STAT HOME", "STAT HOME MAJORITY", "NEW EFFECT HOME"];
