@@ -6061,7 +6061,6 @@
             "value": null,
             "value2": null
           },
-          "note": "the Evil-wielder negative level is part of this tooltip; ours has a separate 'Evil Characters' line",
           "standard_evidence": "not seen on another sampled item; no extra page read",
           "page": "https://ddowiki.com/page/Item:Legendary_Selune%27s_Favor",
           "read": "2026-10-05",
@@ -6087,7 +6086,7 @@
           "wiki_link": "/page/Favored_weapon",
           "ours": "Favored Weapon",
           "ours_line": {
-            "index": 5,
+            "index": 4,
             "template": "Favored Weapon",
             "type": null,
             "value": null,
@@ -6120,25 +6119,6 @@
           "ours": null,
           "ours_line": null,
           "standard_evidence": "same tooltip (numbers aside) on Legendary Staff of Arcane Power",
-          "page": "https://ddowiki.com/page/Item:Legendary_Selune%27s_Favor",
-          "read": "2026-10-05"
-        },
-        {
-          "kind": "ours_only",
-          "depth": null,
-          "wiki_text": null,
-          "wiki_tooltip": null,
-          "tooltip_is_standard": null,
-          "wiki_link": null,
-          "ours": "Evil Characters",
-          "ours_line": {
-            "index": 4,
-            "template": "Evil characters wielding this weapon will suffer one negative level.",
-            "type": null,
-            "value": null,
-            "value2": null
-          },
-          "note": "no wiki line: folded into the 'Holy Burst 7' tooltip (our template is the full sentence about Evil characters suffering a negative level)",
           "page": "https://ddowiki.com/page/Item:Legendary_Selune%27s_Favor",
           "read": "2026-10-05"
         }

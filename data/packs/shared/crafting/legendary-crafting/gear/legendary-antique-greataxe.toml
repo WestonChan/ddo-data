@@ -56,10 +56,16 @@ name = "Righteous"
 name = "Holy Burst 6"
 
 [[effect]]
-name = "Evil Characters"
-
-[[effect]]
 name = "Adamantine"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Antique_Greataxe.png prints the Evil-wielder negative level inside Holy Burst 6 and has no separate Evil Characters line."
+url = "https://ddowiki.com/page/Item:Legendary_Antique_Greataxe"
+read = "2027-01-01"
+qualifier = 'effect "Evil Characters"'
 
 [[socket]]
 slot = "red"

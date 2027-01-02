@@ -1,5 +1,11 @@
 # V9 data files served changes
 
+## The penalty for evil wielders appears once (2027-01-01)
+
+18 weapons, such as **Templar's Justice** and **Legendary Selune's Favor**, no longer have a separate **Evil Characters** line. The penalty is part of the effect that causes it, as the in-game tooltip prints it. The effect `Evil Characters` is gone from `/v1/effects`.
+
+**Good Blast 3, 4 and 6** now say that evil characters wielding the weapon suffer one negative level. This also changes the **Immortal Sun Flask**, which carries Good Blast 6.
+
 ## Vendor offers in quests and events (2026-12-31)
 
 Before this change, A Relic of a Sovereign Past listed Nightforge Aegis as a chest drop. Now the same quest lists the shield with Galrias the Smith and a price of 15 Adamantine Ore. The shield still appears when you search by quest or by its Free to Play pack. Its vendor source tells you to look in the back halls.

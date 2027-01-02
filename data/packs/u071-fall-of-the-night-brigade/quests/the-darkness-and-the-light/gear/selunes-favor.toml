@@ -32,10 +32,16 @@ name = "Impactful 2"
 name = "Holy Burst 2"
 
 [[effect]]
-name = "Evil Characters"
-
-[[effect]]
 name = "Favored Weapon"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The in-game screenshot at https://images.ddowiki.com/Selune%27s_Favor.png prints the Evil-wielder negative level inside Holy Burst 2 and has no separate Evil Characters line."
+url = "https://ddowiki.com/page/Item:Selune%27s_Favor"
+read = "2026-12-30"
+qualifier = 'effect "Evil Characters"'
 
 [[socket]]
 slot = "red"
