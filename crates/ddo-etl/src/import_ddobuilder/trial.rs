@@ -36,6 +36,31 @@ pub(super) struct Images {
 }
 
 impl Images {
+    fn from_references(source: &Path, texts: &tree::FileTexts, references: &[tree::DataIconReference]) -> Result<Self> {
+        let mut images = Images::default();
+        let mut records = BTreeMap::new();
+        let mut unclaimed = Vec::new();
+        for (reference, problem) in crate::icons::unresolved_images(source, references)? {
+            let path = &reference.data_file;
+            if let std::collections::btree_map::Entry::Vacant(entry) = records.entry(path) {
+                entry.insert(tree::image_records(path, &texts[path])?);
+            }
+            let key = (reference.kind.clone(), reference.icon.clone());
+            let owners = records[path].get(&key).filter(|names| !names.is_empty()).with_context(|| {
+                format!("no record claims unresolved image {}/{} in {}", reference.kind, reference.icon, path.display())
+            });
+            if let Some(names) = crate::problems::record_problem(&mut unclaimed, owners) {
+                for name in names {
+                    images.problems.entry(name.clone()).or_default().extend(&problem);
+                }
+            }
+        }
+        unclaimed.sort();
+        unclaimed.dedup();
+        reject_problems("unclaimed images", &unclaimed)?;
+        Ok(images)
+    }
+
     fn check(&self, names: &[String]) -> Result<()> {
         let mut report = IconCompletionReport::default();
         for name in names {
@@ -51,20 +76,7 @@ pub(super) fn normalize(db: &Connection, source: &Path) -> Result<(Connection, I
     let texts = tree::rendered_export(db)?.contents_by_path;
     let mut normalized = Connection::open_in_memory()?;
     let built = tree::build_from_files(Path::new(""), &texts, None, tree::DerivedTables::Import, &mut normalized)?;
-    let mut images = Images::default();
-    let mut records = BTreeMap::new();
-    for (reference, problem) in crate::icons::unresolved_images(source, &built.image_uses)? {
-        let path = &reference.data_file;
-        if let std::collections::btree_map::Entry::Vacant(entry) = records.entry(path) {
-            entry.insert(tree::image_records(path, &texts[path])?);
-        }
-        let key = (reference.kind.clone(), reference.icon.clone());
-        if let Some(names) = records[path].get(&key) {
-            for name in names {
-                images.problems.entry(name.clone()).or_default().extend(&problem);
-            }
-        }
-    }
+    let images = Images::from_references(source, &texts, &built.image_uses)?;
     Ok((normalized, images))
 }
 
@@ -407,6 +419,34 @@ fn diff(out: &mut fmt::Formatter<'_>, before: &str, after: &str) -> fmt::Result 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unresolved_images_without_records_name_every_disagreement() {
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/data");
+        let scratch = tempfile::tempdir().unwrap();
+        let path = Path::new("characters/feats/other.toml");
+        let file = scratch.path().join(path);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::copy(crate::input_paths::input_file(&fixture, path), file).unwrap();
+
+        let mut references = tree::referenced_data_icons(scratch.path()).unwrap();
+        for reference in &mut references {
+            if reference.icon == "AgentsOfArgonnessen" {
+                reference.kind = "items".into();
+            }
+        }
+        let mut texts = tree::file_texts(scratch.path()).unwrap();
+        let feats = texts.get_mut(path).unwrap();
+        *feats = feats.replace("name = \"Attack\"\n", "");
+        let error = Images::from_references(scratch.path(), &texts, &references)
+            .err()
+            .expect("unclaimed images went unnoticed")
+            .to_string();
+        for image in ["items/AgentsOfArgonnessen", "feats/Attack"] {
+            let message = format!("no record claims unresolved image {image} in {}", path.display());
+            assert_eq!(error.matches(&message).count(), 1, "{error}");
+        }
+    }
 
     fn trial_with_export_fault(fault: impl FnOnce(&Connection, &Path)) -> (PreparedTrial, String) {
         let scratch = tempfile::tempdir().unwrap();
