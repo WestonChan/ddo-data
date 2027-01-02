@@ -298,6 +298,10 @@ impl Display for Trial {
         }
         for (name, record) in &self.records {
             write!(out, "{name}: ")?;
+            if record.before.is_none() && record.after.is_none() {
+                writeln!(out, "absent from our data before and after the import")?;
+                continue;
+            }
             if record.before == record.after {
                 writeln!(out, "unchanged")?;
                 continue;

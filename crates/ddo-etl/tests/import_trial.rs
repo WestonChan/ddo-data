@@ -64,6 +64,23 @@ fn only_shown_conflicts_need_settling() {
 }
 
 #[test]
+fn upstream_entries_absent_before_and_after_are_reported_as_absent() {
+    let world = socket_link_import();
+    for slug in ["sightless", "righteous-bracers"] {
+        let path = format!("packs/unsourced/gear/{slug}.toml");
+        std::fs::remove_file(fixture::input_file(&world.options.data_dir, &path)).unwrap();
+    }
+    change(&world.options.source_dir, "Items/Sightless.item", "bringer of justice", "bringer of change");
+    std::fs::remove_file(world.options.source_dir.join("Items/Righteous Bracers.item")).unwrap();
+    let names = ["items/sightless", "items/righteous-bracers"];
+    let text = run(&world, &names, 0);
+    assert!(text.contains("CHANGED UPSTREAM, ABSENT IN OURS"), "{text}");
+    for name in names {
+        assert!(text.contains(&format!("{name}: absent from our data before and after the import")), "{text}");
+    }
+}
+
+#[test]
 fn missing_images_stop_only_their_entries_with_the_whole_import_error() {
     let world = socket_link_import();
     for dir in [&world.options.previous_dir, &world.options.source_dir] {
