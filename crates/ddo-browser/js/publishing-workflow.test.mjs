@@ -172,16 +172,16 @@ function githubPage(url, field, entries) {
   return { total_count: entries.length, [field]: entries.slice(start, start + count) }
 }
 
-function githubResponse(url, builds) {
+function githubResponse(url, builds, published) {
   const path = url.pathname
-  const newest = builds.at(-1)
+  const current = builds.find(build => build.outputDirectory === published)
   if (path.endsWith('/build-dataset.yml/runs')) {
     const event = url.searchParams.get('event')
     const commit = url.searchParams.get('head_sha')
     const runs = builds.map(build => build.run).reverse()
-    const skipped = Array.from({ length: 100 }, (_, i) => ({
-      ...newest.run, id: newest.run.id + 100 - i, run_number: newest.run.run_number + 100 - i,
-    }))
+    const skipped = current ? Array.from({ length: 100 }, (_, i) => ({
+      ...current.run, id: current.run.id + 100 - i, run_number: current.run.run_number + 100 - i,
+    })) : []
     return githubPage(url, 'workflow_runs', [...skipped, ...runs].filter(run =>
       run.event === event && (!commit || commit === run.head_sha)))
   }
@@ -221,7 +221,7 @@ test('two checked datasets advance Pages and the follower selects each published
     const url = new URL(request.url, 'http://localhost')
     if (url.pathname.startsWith('/repos/')) {
       if (request.headers.authorization !== 'Bearer stand-in') return response.writeHead(401).end()
-      const answer = githubResponse(url, builds)
+      const answer = githubResponse(url, builds, published)
       if (answer) return response.end(JSON.stringify(answer))
     }
     response.setHeader('access-control-allow-origin', '*')
@@ -248,15 +248,16 @@ test('two checked datasets advance Pages and the follower selects each published
     db.close()
     const named = await execute(builder, 'Name the checked dataset')
     const upload = workflowStep(builder, 'uses: actions/upload-artifact')
+    assert.match(upload, /^        if: steps\.compare\.outputs\.changed == 'true'$/m)
     const name = named[upload.match(/name: \$\{\{ env\.(\w+) \}\}/)[1]]
     const artifact = { ...answers.artifacts.artifacts[0], id: answers.artifacts.artifacts[0].id + offset, name }
-    builds.push({ run, artifact, directory, built_at })
+    const outputDirectory = join(directory, 'target/site/browser-api')
+    builds.push({ run, artifact, directory, outputDirectory, built_at })
 
     const compare = jobs.get('compare')
     const selected = stepOutputs(compare, 'dataset', await execute(compare, 'id: dataset'))
     assert.deepEqual(selected, { api_commit: commit, artifact_id: String(artifact.id), is_published: 'false' })
     const chosen = builds.find(build => String(build.artifact.id) === selected.artifact_id)
-    const outputDirectory = join(directory, 'target/site/browser-api')
     const database = await readFile(join(chosen.directory, 'ddo.db'))
     const packed = await packPair({ apiModule: Buffer.from('module'), database, outputDirectory })
     const description = {
@@ -281,6 +282,8 @@ test('two checked datasets advance Pages and the follower selects each published
     const current = await (await fetch(site + '/latest.json')).json()
     assert.equal(current.api_commit, commit)
     assert.equal(current.dataset.built_at, built_at)
+    const afterSkips = stepOutputs(compare, 'dataset', await execute(compare, 'id: dataset'))
+    assert.deepEqual(afterSkips, { ...selected, is_published: 'true' })
     const serving = await localSite(t, (request, response) => {
       if (request.url !== '/v1/version') return response.writeHead(404).end()
       response.end(JSON.stringify({ api_commit: current.api_commit, dataset: current.dataset }))
