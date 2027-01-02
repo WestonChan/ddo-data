@@ -232,11 +232,11 @@ cargo run --profile incremental-release -p ddo-etl -- import-ddobuilder \
 `PREVIOUS_FILES` and `NEW_FILES` are `Output/DataFiles` folders as in step 3. When he has published nothing since the recorded commit, copy his recorded files, edit the copy and pass it as `--source`.
 
 - **Naming an entry:** `<kind>/<slug>` as the report prints it, for every kind the import merges. The kind is the table's name. A wrong kind is refused at once with the list of kinds, a wrong slug after his files are built, with the nearest ones. `effect_tier_groups`, `item_materials`, `triggers` and `weapon_proficiencies` have no slug, so use the slug their name would have.
-- **What it prints:** the lines the whole import prints for those entries, and the change to each entry's record in the data files. It runs the whole import up to the merged data and its export check, and the choice only filters what is shown, so it gives the import's own answer. An enhancement's line is also its tree's, and a correction's line is for every entry that carries it.
-- **What it leaves out:** it does not merge images, and it stops on a missing image only when a chosen entry names it. The closing lines count the report lines it did not show, say how many of them would need settling, and name the categories it did not look for.
+- **What it prints:** the lines the whole import prints for those entries, and the change to each entry's record in the data files. It runs the whole import up to the merged data and its export check, and the choice only filters what is shown, so it gives the import's own answer. An enhancement's line is also its tree's, and a correction's line is for every entry that carries it. A `RECIPE LINK NOT PLACED` line is for the crafting system whose file holds the recipe, not for the item it names.
+- **What it leaves out:** it does not merge images, and it stops on a missing image only when a chosen entry's record names it. The closing lines count the report lines it did not show, say how many of them would need settling, and name the categories it did not look for. They also say when the export check failed for something you did not choose, because the whole import would stop there.
 - **Exit codes:** 0 when nothing shown needs settling, 2 when a shown line does, 1 on a stop. A problem that stops the whole import before the merged data is ready stops a trial too, whichever entry causes it.
 
-It never writes to `data/` and never records a commit. A clean trial says nothing about the other entries: **run the whole import on his real files once before a change to the import lands.**
+It never writes to `data/` and never records a commit. A clean trial does not stand for a clean import: **run the whole import on his real files once before a change to the import lands.**
 
 ## When his build fails
 
