@@ -1100,6 +1100,10 @@ fn corrected_lines_value(
     Ok(resolved.to)
 }
 
+const DISTINCT_ITEM_EFFECT_LINKS: &str = "
+    SELECT DISTINCT effect_id, bonus_type_id, value, value2
+    FROM item_effects WHERE item_id = ?1";
+
 fn current_value(
     transaction: &Transaction,
     correction: &Correction,
@@ -1113,7 +1117,15 @@ fn current_value(
         FieldShape::EffectReplacement => {
             let source = correction.from.as_text().context("effect replacement names his effect")?;
             let destination = correction.effect.as_deref().context("effect replacement names its destination")?;
-            let (source_count, destination_count): (i64, i64) = transaction.query_row("SELECT COUNT(CASE WHEN e.name=?2 THEN 1 END),COUNT(CASE WHEN e.name=?3 THEN 1 END) FROM item_effects l JOIN effects e ON e.id=l.effect_id WHERE l.item_id=?1 AND e.name IN (?2,?3)", params![row_id,source,destination], |row| Ok((row.get(0)?,row.get(1)?)))?;
+            let (source_count, destination_count): (i64, i64) = transaction.query_row(
+                &format!(
+                    "SELECT COUNT(*) FILTER (WHERE e.name = ?2), COUNT(*) FILTER (WHERE e.name = ?3)
+                     FROM ({DISTINCT_ITEM_EFFECT_LINKS}) l JOIN effects e ON e.id = l.effect_id
+                     WHERE e.name IN (?2, ?3)"
+                ),
+                params![row_id, source, destination],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?;
             if source != destination && source_count > 0 && destination_count > 0 {
                 return Ok(CorrectionValue::Texts(vec![source.into(), destination.into()]));
             }
@@ -1210,12 +1222,12 @@ fn current_value(
             if correction.kind == CorrectionKind::ItemEffect =>
         {
             let effect_name = correction.effect.as_deref().context("item_effect correction names an effect")?;
-            let mut statement = transaction.prepare(
-                "SELECT DISTINCT ie.bonus_type_id, ie.value, ie.value2, b.name AS bonus_type
-                 FROM item_effects ie JOIN effects e ON e.id = ie.effect_id
-                 LEFT JOIN bonus_types b ON b.id = ie.bonus_type_id
-                 WHERE ie.item_id = ?1 AND e.name = ?2",
-            )?;
+            let mut statement = transaction.prepare(&format!(
+                "SELECT l.value, l.value2, b.name AS bonus_type
+                 FROM ({DISTINCT_ITEM_EFFECT_LINKS}) l JOIN effects e ON e.id = l.effect_id
+                 LEFT JOIN bonus_types b ON b.id = l.bonus_type_id
+                 WHERE e.name = ?2"
+            ))?;
             let values = statement.query_map(params![row_id, effect_name], |row| {
                 if field.shape == FieldShape::Removal {
                     Ok(CorrectionValue::Integer(0))
@@ -3010,18 +3022,39 @@ mod tests {
         }
     }
 
-    #[test]
-    fn item_effect_edits_apply_to_every_identical_link_before_the_merge() {
-        use CorrectionValue::{Integer, Text};
-
+    fn build_with_duplicate_item_buff(
+        groupings: &crate::groupings::Groupings,
+        item_path: &str,
+        buff_type: &str,
+        corrections: &Corrections,
+    ) -> rusqlite::Connection {
         let scratch = copied_fixture("DataFiles");
-        let path = crate::input_paths::input_file(scratch.path(), "Items/Epic Ring of the Stalker.item");
+        let path = crate::input_paths::input_file(scratch.path(), item_path);
         let original = std::fs::read_to_string(&path).unwrap();
-        let start = original.find("<Buff>\n      <Type>Deception</Type>").unwrap();
+        let start = original.find(&format!("<Buff>\n      <Type>{buff_type}</Type>")).unwrap();
         let end = start + original[start..].find("</Buff>").unwrap() + "</Buff>".len();
         let mut duplicated = original.clone();
         duplicated.insert_str(end, &original[start..end]);
         std::fs::write(path, duplicated).unwrap();
+
+        let mut db = rusqlite::Connection::open_in_memory().unwrap();
+        let report = crate::build::build_database(
+            groupings,
+            scratch.path(),
+            &crate::wiki::WikiOverrides::default(),
+            corrections,
+            &mut db,
+            &ddo_model::DatasetVersion { upstream_sha: "test".into(), built_at: "2026-11-01T00:00:00Z".into() },
+        )
+        .unwrap();
+        assert!(report.stale_corrections.is_empty(), "{:?}", report.stale_corrections);
+        assert_eq!(report.correction_applied_count, corrections.entries.len());
+        db
+    }
+
+    #[test]
+    fn item_effect_edits_apply_to_every_identical_link_before_the_merge() {
+        use CorrectionValue::{Integer, Text};
 
         let mut corrections = Corrections::default();
         for (field, from, to) in [
@@ -3031,18 +3064,12 @@ mod tests {
         ] {
             corrections.entries.push(item_effect_correction("Epic Ring of the Stalker", "Deception", field, from, to));
         }
-        let mut db = rusqlite::Connection::open_in_memory().unwrap();
-        let report = crate::build::build_database(
+        let db = build_with_duplicate_item_buff(
             crate::groupings::fixture_groupings(),
-            scratch.path(),
-            &crate::wiki::WikiOverrides::default(),
+            "Items/Epic Ring of the Stalker.item",
+            "Deception",
             &corrections,
-            &mut db,
-            &ddo_model::DatasetVersion { upstream_sha: "test".into(), built_at: "2026-11-01T00:00:00Z".into() },
-        )
-        .unwrap();
-        assert!(report.stale_corrections.is_empty(), "{:?}", report.stale_corrections);
-        assert_eq!(report.correction_applied_count, 3);
+        );
         let links = db
             .prepare(
                 "SELECT l.value, l.value2, b.name FROM item_effects l
@@ -3071,6 +3098,44 @@ mod tests {
         );
         let error = apply_correction(&transaction, None, &correction, None, &mut BuildReport::default()).unwrap_err();
         assert!(error.to_string().contains("has differing links for effect \"Strength\""), "{error:#}");
+    }
+
+    #[test]
+    fn identical_replacement_sources_merge_into_one_corrected_link() {
+        let canonical = copied_fixture("data");
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+        std::fs::copy(
+            crate::input_paths::input_file(&fixtures, "effect-groups/data/effects/riposte-v.toml"),
+            canonical.path().join("effects/riposte-v.toml"),
+        )
+        .unwrap();
+        let mut definitions = rusqlite::Connection::open_in_memory().unwrap();
+        crate::tree::build_from_data(canonical.path(), &mut definitions).unwrap();
+        let groupings = crate::groupings::Groupings::from_database(&definitions).unwrap();
+        let replacement = item_effect_correction(
+            "Ship Kickers",
+            "Riposte V",
+            "effect",
+            CorrectionValue::Text("Riposte".into()),
+            CorrectionValue::Text("Riposte V".into()),
+        );
+        let db = build_with_duplicate_item_buff(
+            &groupings,
+            "Items/ShipKickers.item",
+            "Riposte",
+            &Corrections { entries: vec![replacement] },
+        );
+        let names = db
+            .prepare(
+                "SELECT e.name FROM item_effects l JOIN effects e ON e.id = l.effect_id
+                 JOIN items i ON i.id = l.item_id WHERE i.name = 'Ship Kickers' ORDER BY l.sort_order",
+            )
+            .unwrap()
+            .query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(names, ["Dexterity", "Riposte V", "Balance"]);
     }
 
     #[test]
