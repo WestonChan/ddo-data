@@ -17,10 +17,9 @@ pub(super) fn is_stat_home(entry: &ImportReportEntry) -> bool {
 }
 
 pub(super) fn effect_homes(
-    ours: &rusqlite::Connection,
+    known_effects: &crate::groupings::Groupings,
     upstream: &rusqlite::Connection,
 ) -> Result<Vec<ImportReportEntry>> {
-    let known_effects = crate::groupings::Groupings::from_database(ours)?;
     let majority_types = crate::build::effect_vocabulary::item_home_bonus_types(upstream)?;
     let bonus_types = upstream
         .prepare("SELECT id, name FROM bonus_types")?

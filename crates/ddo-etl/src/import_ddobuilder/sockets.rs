@@ -36,8 +36,11 @@ pub(super) struct RetiredItemSockets {
 }
 
 impl RetiredItemSockets {
-    pub(super) fn from_databases(ours: &Connection, incoming: &Connection) -> Result<Self> {
-        let retired_labels = crate::wiki::WikiOverrides::from_database(ours)?.retired_socket_labels;
+    pub(super) fn from_databases(
+        ours: &Connection,
+        incoming: &Connection,
+        retired_labels: BTreeSet<String>,
+    ) -> Result<Self> {
         let existing_items = ours
             .prepare("SELECT name FROM items")?
             .query_map([], |row| row.get::<_, String>(0))?

@@ -23,16 +23,25 @@ fn groups<T>(
 impl WikiOverrides {
     pub fn from_database(db: &Connection) -> Result<Self> {
         let paths = DataFilePaths::from_database(db)?;
-        let (per_item_slot_types, retired_socket_labels) = socket_label_assignments(db)?;
+        let corrections = crate::corrections::Corrections::with_paths(db, &paths)?;
+        Self::with_corrections(db, &paths, &corrections)
+    }
+
+    pub(crate) fn with_corrections(
+        db: &Connection,
+        paths: &DataFilePaths,
+        corrections: &crate::corrections::Corrections,
+    ) -> Result<Self> {
+        let (per_item_slot_types, retired_socket_labels) = socket_label_assignments(db, corrections)?;
         Ok(Self {
             socket_option_sets: crate::build::ExistingSocketOptionSets::from_database(db)?,
             per_item_slot_types,
             retired_socket_labels,
-            adventure_packs: adventure_packs(db, &paths)?,
-            quests: quests(db, &paths)?,
-            quest_loot: quest_loot(db, &paths)?,
-            crafting_systems: crafting_systems(db, &paths)?,
-            crafting_source_reasons: crafting_source_reasons(db, &paths)?,
+            adventure_packs: adventure_packs(db, paths)?,
+            quests: quests(db, paths)?,
+            quest_loot: quest_loot(db, paths)?,
+            crafting_systems: crafting_systems(db, paths)?,
+            crafting_source_reasons: crafting_source_reasons(db, paths)?,
             crafting_stations: crafting_stations(db)?,
             crafting_ingredients: rows(
                 db,
@@ -48,14 +57,14 @@ impl WikiOverrides {
                     })
                 },
             )?,
-            quest_chains: quest_chains(db, &paths)?,
-            sagas: sagas(db, &paths)?,
-            vendors: vendors(db, &paths)?,
-            events: events(db, &paths)?,
-            items: items(db, &paths)?,
-            item_lists: item_lists(db, &paths)?,
-            item_rules: item_rules(db, &paths)?,
-            augments: augments(db, &paths)?,
+            quest_chains: quest_chains(db, paths)?,
+            sagas: sagas(db, paths)?,
+            vendors: vendors(db, paths)?,
+            events: events(db, paths)?,
+            items: items(db, paths)?,
+            item_lists: item_lists(db, paths)?,
+            item_rules: item_rules(db, paths)?,
+            augments: augments(db, paths)?,
         })
     }
 }
@@ -93,8 +102,10 @@ fn item_rules(db: &Connection, paths: &DataFilePaths) -> Result<Vec<WikiItemRule
     .collect()
 }
 
-fn socket_label_assignments(db: &Connection) -> Result<(Vec<PerItemSlotType>, std::collections::BTreeSet<String>)> {
-    let corrections = crate::corrections::Corrections::from_database(db)?;
+fn socket_label_assignments(
+    db: &Connection,
+    corrections: &crate::corrections::Corrections,
+) -> Result<(Vec<PerItemSlotType>, std::collections::BTreeSet<String>)> {
     let relabels = corrections
         .entries
         .iter()

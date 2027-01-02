@@ -196,6 +196,20 @@ pub struct NormalizedUpstreamDatabase {
     replaced_wiki_rows: BTreeSet<corrections::ReplacedWikiRow>,
 }
 
+struct ImportFacts {
+    wiki: WikiOverrides,
+    groupings: crate::groupings::Groupings,
+}
+
+impl ImportFacts {
+    fn from_database(db: &Connection, paths: &DataFilePaths, corrections: &Corrections) -> Result<Self> {
+        Ok(Self {
+            wiki: WikiOverrides::with_corrections(db, paths, corrections)?,
+            groupings: crate::groupings::Groupings::from_database(db)?,
+        })
+    }
+}
+
 pub fn normalized_upstream_database(
     source: &Path,
     ours: &Connection,
@@ -203,8 +217,11 @@ pub fn normalized_upstream_database(
     is_previous: bool,
     destination: &Path,
 ) -> Result<NormalizedUpstreamDatabase> {
-    let corrections = Corrections::from_database(ours)?;
-    let upstream = normalized_database_with_corrections(source, ours, version, is_previous, destination, &corrections)?;
+    let paths = DataFilePaths::from_database(ours)?;
+    let corrections = Corrections::with_paths(ours, &paths)?;
+    let facts = ImportFacts::from_database(ours, &paths, &corrections)?;
+    let upstream =
+        normalized_database_with_corrections(source, ours, version, is_previous, destination, &corrections, &facts)?;
     crate::build::filter_imported_rune_arm_sockets(&upstream.db, &Default::default())?;
     Ok(upstream)
 }
@@ -216,13 +233,13 @@ fn normalized_database_with_corrections(
     is_previous: bool,
     destination: &Path,
     corrections: &Corrections,
+    facts: &ImportFacts,
 ) -> Result<NormalizedUpstreamDatabase> {
-    let wiki = WikiOverrides::from_database(ours)?;
-    let groupings = crate::groupings::Groupings::from_database(ours)?;
+    let ImportFacts { wiki, groupings } = facts;
     let upstream = if is_previous {
-        corrections::build_previous_matching_his_values(&groupings, source, &wiki, corrections, version)?
+        corrections::build_previous_matching_his_values(groupings, source, wiki, corrections, version)?
     } else {
-        corrections::build_database_matching_his_values(&groupings, source, &wiki, corrections, version)?
+        corrections::build_database_matching_his_values(groupings, source, wiki, corrections, version)?
     };
     let owners = OwnerPairs::from_build(&upstream.db, upstream.owner_ids, upstream.removals)?;
     let filled = blanks::fill_cells_from_ours(&upstream.db, ours)?;
@@ -303,8 +320,9 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
         tree::DerivedTables::Import,
         &mut ours,
     )?;
-    let corrections = Corrections::from_database(&ours)?;
     let old_paths = DataFilePaths::from_database(&ours)?;
+    let corrections = Corrections::with_paths(&ours, &old_paths)?;
+    let facts = ImportFacts::from_database(&ours, &old_paths, &corrections)?;
     let annotated = tree::annotated_entities(&ours)?;
     let previous_tree = scratch.path().join("previous");
     let new_tree = scratch.path().join("new");
@@ -315,9 +333,17 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
         true,
         &previous_tree,
         &corrections,
+        &facts,
     );
-    let new =
-        normalized_database_with_corrections(&options.source_dir, &ours, &new_version, false, &new_tree, &corrections);
+    let new = normalized_database_with_corrections(
+        &options.source_dir,
+        &ours,
+        &new_version,
+        false,
+        &new_tree,
+        &corrections,
+        &facts,
+    );
     reject_failed_builds(previous.as_ref().err(), new.as_ref().err())?;
     let (mut previous, new) = (previous?, new?);
     let mut applicable = corrections.clone();
@@ -336,6 +362,7 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
             true,
             &scratch.path().join("previous-without-unresolved-corrections"),
             &applicable,
+            &facts,
         )
         .context(PREVIOUS_BUILD)?;
         previous.first_stale = original_stale;
@@ -346,10 +373,11 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
     mapping_audits.extend(audit::conflicting_buff_definitions(&options.previous_dir, &options.source_dir)?);
     mapping_audits.extend(audit::unmapped_damage_targets(&new.db)?);
     crate::build::effect_vocabulary::insert_data_effect_vocabulary(&new.db)?;
-    mapping_audits.extend(audit::effect_homes(&ours, &new.db)?);
+    mapping_audits.extend(audit::effect_homes(&facts.groupings, &new.db)?);
     mapping_audits
         .extend(audit::unmatched_set_tier_prose(&previous.matched_set_tier_prose, &new.matched_set_tier_prose));
-    let retired_sockets = sockets::RetiredItemSockets::from_databases(&ours, &new.db)?;
+    let retired_sockets =
+        sockets::RetiredItemSockets::from_databases(&ours, &new.db, facts.wiki.retired_socket_labels)?;
     let events = corrections::correction_events(
         &previous.first_stale,
         &new.first_stale,
