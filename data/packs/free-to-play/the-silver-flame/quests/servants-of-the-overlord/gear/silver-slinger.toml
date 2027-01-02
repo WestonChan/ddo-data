@@ -31,9 +31,6 @@ bypass = "Silver"
 name = "Holy Burst 4"
 
 [[effect]]
-name = "Evil Characters"
-
-[[effect]]
 name = "Undead Bane 4"
 
 [[effect]]
@@ -44,6 +41,15 @@ name = "Blunted Ammunition"
 
 [[effect]]
 name = "Silver, Alchemical"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The in-game screenshot at https://images.ddowiki.com/Silver_Slinger.png prints the Evil-wielder negative level inside Holy Burst 4 and has no separate Evil Characters line."
+url = "https://ddowiki.com/page/Item:Silver_Slinger"
+read = "2027-01-01"
+qualifier = 'effect "Evil Characters"'
 
 [[source]]
 chest = "drow ritual chest"

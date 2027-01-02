@@ -35,9 +35,6 @@ bypass = "Slash"
 name = "Holy Burst 4"
 
 [[effect]]
-name = "Evil Characters"
-
-[[effect]]
 name = "Good Blast 4"
 
 [[effect]]
@@ -48,6 +45,15 @@ name = "Godly Wrath"
 
 [[effect]]
 name = "Cold Iron"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The in-game screenshot at https://images.ddowiki.com/Epic_Templar%27s_Justice.png prints the Evil-wielder negative level inside Holy Burst 4 and Good Blast 4 and has no separate Evil Characters line."
+url = "https://ddowiki.com/page/Item:Epic_Templar%27s_Justice"
+read = "2027-01-01"
+qualifier = 'effect "Evil Characters"'
 
 [[socket]]
 slot = "red"

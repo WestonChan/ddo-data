@@ -31,9 +31,6 @@ name = "Cold Iron"
 name = "Holy Burst 4"
 
 [[effect]]
-name = "Evil Characters"
-
-[[effect]]
 name = "Good Blast 4"
 
 [[effect]]
@@ -41,6 +38,15 @@ name = "Coruscating 4"
 
 [[effect]]
 name = "Godly Wrath"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The in-game screenshot at https://images.ddowiki.com/Templar%27s_Justice.png prints the Evil-wielder negative level inside Holy Burst 4 and Good Blast 4 and has no separate Evil Characters line."
+url = "https://ddowiki.com/page/Item:Templar%27s_Justice"
+read = "2026-12-30"
+qualifier = 'effect "Evil Characters"'
 
 [[source]]
 chest = "end chest"

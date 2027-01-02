@@ -28,9 +28,6 @@ name = "Axiomatic Blast 3"
 name = "Good Blast 3"
 
 [[effect]]
-name = "Evil Characters"
-
-[[effect]]
 name = "Doublestrike"
 bonus_type = "Enhancement"
 value = 6
@@ -40,6 +37,15 @@ name = "Favored Weapon"
 
 [[effect]]
 name = "Adamantine"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The in-game screenshot at https://images.ddowiki.com/Dynastic_Falcata.png prints the Evil-wielder negative level inside Good Blast 3 and has no separate Evil Characters line."
+url = "https://ddowiki.com/page/Item:Dynastic_Falcata"
+read = "2027-01-01"
+qualifier = 'effect "Evil Characters"'
 
 [[socket]]
 slot = "purple"

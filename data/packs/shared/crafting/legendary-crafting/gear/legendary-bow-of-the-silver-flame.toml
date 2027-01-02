@@ -35,9 +35,6 @@ bypass = "Silver"
 name = "Holy Burst 6"
 
 [[effect]]
-name = "Evil Characters"
-
-[[effect]]
 name = "Undead Bane 6"
 
 [[effect]]
@@ -48,6 +45,15 @@ name = "Blunted Ammunition"
 
 [[effect]]
 name = "Silver, Alchemical"
+
+[[ddobuilder_correction]]
+kind = "item_effect"
+field = "remove"
+upstream = 0
+reason = "The in-game screenshot at https://images.ddowiki.com/Legendary_Bow_of_the_Silver_Flame.png prints the Evil-wielder negative level inside Holy Burst 6 and has no separate Evil Characters line."
+url = "https://ddowiki.com/page/Item:Legendary_Bow_of_the_Silver_Flame"
+read = "2027-01-01"
+qualifier = 'effect "Evil Characters"'
 
 [[socket]]
 slot = "red"
