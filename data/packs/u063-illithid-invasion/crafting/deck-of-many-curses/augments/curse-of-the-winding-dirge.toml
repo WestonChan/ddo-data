@@ -22,6 +22,11 @@ name = "Song Universal Spell Power"
 bonus_type = "Fortune"
 value = 3
 
+[[effect]]
+name = "Fear Save"
+bonus_type = "Fortune"
+value = 1
+
 [[modifier]]
 amount_type = "Simple"
 amounts = [1]
@@ -47,6 +52,14 @@ reason = "Keep the attack and damage bonuses from Inspire Courage on separate li
 url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
 read = "2026-12-26"
 qualifier = "Song Attack, Song Damage / Fortune"
+
+[[ddobuilder_correction]]
+kind = "augment_bonus"
+field = "add"
+reason = "The deck lists the +1 Fortune bonus to Saves versus Fear with the attack and damage bonuses. Maetrim includes it only in the description."
+url = "https://ddowiki.com/page/Item:Deck_of_Many_Curses"
+read = "2027-01-01"
+qualifier = "Fear Save / Fortune"
 
 [[slot]]
 slot = "crafting: deck curse"
