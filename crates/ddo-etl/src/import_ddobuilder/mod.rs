@@ -50,14 +50,19 @@ pub fn validate_previous_commit(
     Ok(previous)
 }
 
-fn build_normalized_database(db: &Connection, source: &Path, destination: &Path) -> Result<Connection> {
+fn build_normalized_database(
+    db: &Connection,
+    source: &Path,
+    destination: &Path,
+    derived: tree::DerivedTables,
+) -> Result<Connection> {
     tree::export_ddobuilder_tree(db, source, destination)?;
     let mut normalized = Connection::open_in_memory()?;
     tree::build_from_files(
         destination,
         &tree::file_texts(destination)?,
         Some(crate::icons::IconIndex::from_data(destination)),
-        tree::DerivedTables::Import,
+        derived,
         &mut normalized,
     )
     .map_err(|error| anyhow!(format!("{error:#}").replace(&format!("{}/", destination.display()), "")))?;
@@ -220,7 +225,7 @@ pub fn normalized_upstream_database(
     let paths = DataFilePaths::from_database(ours)?;
     let corrections = Corrections::with_paths(ours, &paths)?;
     let facts = ImportFacts::from_database(ours, &paths, &corrections)?;
-    let build = UpstreamBuild { source, version, is_previous, destination };
+    let build = UpstreamBuild { source, version, is_previous, destination, derived: tree::DerivedTables::All };
     let upstream = build.normalize(filled_database(ours, build.xml(&facts, &corrections)))?;
     crate::build::filter_imported_rune_arm_sockets(&upstream.db, &Default::default())?;
     Ok(upstream)
@@ -231,7 +236,9 @@ struct UpstreamBuild<'a> {
     version: &'a ddo_model::DatasetVersion,
     is_previous: bool,
     destination: &'a Path,
+    derived: tree::DerivedTables,
 }
+
 impl UpstreamBuild<'_> {
     fn xml(&self, facts: &ImportFacts, corrections: &Corrections) -> Result<corrections::HisDatabase> {
         let ImportFacts { wiki, groupings } = facts;
@@ -241,12 +248,13 @@ impl UpstreamBuild<'_> {
             corrections::build_database_matching_his_values(groupings, self.source, wiki, corrections, self.version)
         }
     }
+
     fn normalize(
         &self,
         built: Result<(corrections::HisDatabase, Vec<FilledCell>)>,
     ) -> Result<NormalizedUpstreamDatabase> {
         let (upstream, filled) = built?;
-        let db = build_normalized_database(&upstream.db, self.source, self.destination)?;
+        let db = build_normalized_database(&upstream.db, self.source, self.destination, self.derived)?;
         Ok(NormalizedUpstreamDatabase {
             db,
             owners: upstream.owners,
@@ -352,12 +360,14 @@ pub fn import_ddobuilder(options: &DdobuilderImportOptions) -> Result<Ddobuilder
         version: &previous_version,
         is_previous: true,
         destination: &previous_tree,
+        derived: tree::DerivedTables::Import,
     };
     let incoming = UpstreamBuild {
         source: &options.source_dir,
         version: &new_version,
         is_previous: false,
         destination: &new_tree,
+        derived: tree::DerivedTables::Import,
     };
     let (previous, new) = both_builds(|| earlier.xml(&facts, &corrections), || incoming.xml(&facts, &corrections));
     let previous = filled_database(&ours, previous);
@@ -478,7 +488,7 @@ mod tests {
             &ddo_model::DatasetVersion { upstream_sha: "fixture".into(), built_at: "2026-10-17T00:00:00Z".into() },
         )
         .unwrap();
-        build_normalized_database(&original, &source, scratch).unwrap()
+        build_normalized_database(&original, &source, scratch, tree::DerivedTables::All).unwrap()
     }
 
     #[test]
