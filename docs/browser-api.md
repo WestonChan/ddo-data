@@ -17,7 +17,7 @@ The hash in a name is the start of the file's SHA-256, so a changed file has a n
 `latest.json` holds, for `api` and `database`, the `file`, `sha256`, `bytes` and `unpacked_bytes`, and beside them:
 
 - `format`: changes when the kinds of file or `openGameDataApi` change.
-- `api_commit`, `schema_version` and `dataset` (`upstream_sha`, `built_at`): what `/v1/version` answers. The commit and the build time are kept out of the two files, so a deploy that changes neither data nor API code changes neither file.
+- `api_commit`, `schema_version` and `dataset` (`upstream_sha`, `built_at`): what `/v1/version` answers. The commit and the build time are kept out of the two files, so a publish that changes neither data nor API code changes neither file.
 - `answer_shapes`: a SHA-256 over the documented parameters and response schemas, without prose and examples. A site that recorded the value of the API it was written for can refuse other pairs before downloading them. It does not notice a removed `sort` field, which is named only in a description.
 - `earlier_pairs` lists the last pair of each of the five most recent other combinations of `format` and `answer_shapes`, newest first. Each entry is its old description without either list, plus `replaced_at`. A missing list means none. Readers can take the first compatible pair starting at the top level, even across a format change. Older readers ignore the added field.
 - `kept_files` lists files no named pair uses, with `replaced_at` set when the last reference went away. Keep them for an hour for downloads in progress and always keep the last files replaced.
@@ -65,7 +65,7 @@ To move to another Emscripten, change the version and commit in `crates/ddo-brow
    node crates/ddo-browser/js/published.mjs database --site https://westonchan.github.io/ddo-data/browser-api --out deployed.sqlite
    cargo xtask check-redirects --db ddo.db --deployed deployed.sqlite
    ```
-2. **Publish the browser API** (`publish-browser-api.yml`) selects the highest run number that still holds a checked dataset. `checked-dataset.mjs` queries successful pushes and manual runs separately. The head repository ID must match this repository, the branch must be `main` and the commit must be on its history. A rerun keeps its number. The build checks out that commit, compares the browser pair with the local server build and merges the files to keep. Only the publish job can write to Pages. It runs no repository code. The final check reads the current pair and description back, verifies their hashes where supplied, checks the first-visit byte count and checks status and cross-site access for earlier files with HEAD.
+2. **Publish the browser API** (`publish-browser-api.yml`) examines successful builds in descending run number order. If the newest eligible build has no usable dataset and its commit is ahead of the published one, publication fails and names the run. Run **Build the dataset** with `force` to recover. For a commit already published or overtaken, an empty run is a legitimate skip. The search continues for a usable dataset, including a later build of the same commit. `checked-dataset.mjs` queries successful pushes and manual runs separately. The head repository ID must match this repository, the branch must be `main` and the commit must be on its history. A rerun keeps its number. The build checks out that commit, compares the browser pair with the local server build and merges the files to keep. Only the publish job can write to Pages. It runs no repository code. The final check reads the current pair and description back, verifies their hashes where supplied, checks the first-visit byte count and checks status and cross-site access for earlier files with HEAD.
 3. **Deploy** (`deploy.yml`) reads the published commit and dataset. When the server differs in commit or upstream SHA, it finds the exact checked build by commit and time, builds the server and icons, deploys and verifies them. Nothing waits for Deploy.
 
 The initial comparison saves a build. The decision that counts happens in `published.mjs keep`, against the description being merged. GitHub must say the candidate is ahead, or identical with a later `built_at`. A commit behind is skipped. Divergence or an unknown comparison fails. Just before writing, the publish job compares the published commit and build time again with the pair that was merged. The queue keeps another publication from starting between that check and the write.
@@ -88,7 +88,7 @@ For #175, `filesToKeep` in `published.mjs` owns carry-over. The current pair, `e
 | Only the final check fails | The pair may already be up. Re-run failed jobs to repeat just the check. |
 | Deploy fails or is cancelled | Pages stays published. Re-run failed jobs or start Deploy by hand. |
 
-If no checked dataset remains, run **Build the dataset** with `force`. A missing description stops normal builds and publication. Only for a genuinely empty site, run **Build the dataset** manually with `first_publish`, then run **Publish the browser API** manually with its own `first_publish`. The automatic follow-up does not inherit the input. A false 404 must never erase the baseline or the earlier pairs.
+If a needed dataset has expired, run **Build the dataset** with `force`. A missing description stops normal builds and publication. Only for a genuinely empty site, run **Build the dataset** manually with `first_publish`, then run **Publish the browser API** manually with its own `first_publish`. The automatic follow-up does not inherit the input. A false 404 must never erase the baseline or the earlier pairs.
 
 ### Going back
 
@@ -120,7 +120,8 @@ A manual Fly rollback lasts only while Deploy is disabled. Follow [Going back](#
 1. If deleted, recreate the Vercel token for the site project and store it as `VERCEL_CACHE_TOKEN`.
 2. Find **Stop storing server answers at Vercel and clearing them on deploy** on the current `main` with
    ```sh
-   git log main --format='%H %s' --grep='^Stop storing server answers at Vercel and clearing them on deploy$'
+   git fetch origin
+   git log origin/main --format='%H %s' --grep='^Stop storing server answers at Vercel and clearing them on deploy$'
    ```
    Revert the matching commit with `git revert <commit>`. Give the restoration its own entry in `docs/served-changes.md` and push both changes. The address check stays green because only the already allowed follower needs the address.
 3. If Deploy was disabled, wait for the restored version to reach Pages, then run `gh workflow enable deploy.yml` and `gh workflow run deploy.yml --ref main`. Wait for the new Deploy run to pass. The server must send both shared-cache headers again and the clearing job must work.
