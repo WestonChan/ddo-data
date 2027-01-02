@@ -1,6 +1,5 @@
 import { parseArgs } from 'node:util'
-import { isRunAsCommand } from './pair-files.mjs'
-import { liveDescription } from './published.mjs'
+import { isRunAsCommand, liveDescription } from './pair-files.mjs'
 
 const BUILD_WORKFLOW = 'build-dataset.yml'
 const BUILD_EVENTS = ['push', 'workflow_dispatch']

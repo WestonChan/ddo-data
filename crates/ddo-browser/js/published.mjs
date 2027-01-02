@@ -1,4 +1,3 @@
-import { isNewer } from './checked-dataset.mjs'
 import { readFile, writeFile } from 'node:fs/promises'
 import http from 'node:http'
 import https from 'node:https'
@@ -6,12 +5,15 @@ import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 import { brotliDecompressSync, gunzipSync, inflateSync, zstdDecompressSync } from 'node:zlib'
-import { DESCRIPTION_FILE, FIRST_VISIT_BYTE_LIMIT, hashInFileName, isRunAsCommand, sha256Hex } from './pair-files.mjs'
+import { isNewer } from './checked-dataset.mjs'
+import {
+  DESCRIPTION_FILE, FIRST_VISIT_BYTE_LIMIT, LONGEST_DOWNLOAD_MS,
+  hashInFileName, isRunAsCommand, liveDescription, sha256Hex,
+} from './pair-files.mjs'
 
 const REPLACED_FILE_LIFETIME_MS = 60 * 60 * 1000
 const DESCRIPTION_TRIES = 12
 const PAUSE_BETWEEN_TRIES_MS = 10_000
-const LONGEST_DOWNLOAD_MS = 60_000
 const UNWRAP_BY_CONTENT_ENCODING = {
   gzip: gunzipSync,
   deflate: inflateSync,
@@ -129,20 +131,6 @@ async function descriptionOfBuild(siteUrl, apiCommit, builtAt, pauseMs) {
 
 function pairParts({ api, database }) {
   return [api, database]
-}
-
-export async function liveDescription(siteUrl, firstPublish = false) {
-  const response = await fetch(`${siteUrl}/${DESCRIPTION_FILE}`, {
-    headers: { 'cache-control': 'no-cache' },
-    signal: AbortSignal.timeout(LONGEST_DOWNLOAD_MS),
-  })
-  if (firstPublish && response.status === 404) return null
-  if (response.status !== 200) throw new Error(`the published description answered ${response.status}`)
-  const description = await response.json()
-  if (!description?.api_commit || !Number.isFinite(Date.parse(description.dataset?.built_at))) {
-    throw new Error('the site returned an invalid description')
-  }
-  return description
 }
 
 async function publishedFile(siteUrl, file) {
