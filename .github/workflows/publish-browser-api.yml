@@ -139,7 +139,13 @@ jobs:
           status=$(curl -sS -H 'Cache-Control: no-cache' --max-time 30 --retry 3 -o latest.json -w '%{http_code}' "$BROWSER_API/latest.json")
           case "$status" in
             200) current=$(jq -er '.api_commit + " " + .dataset.built_at' latest.json) ;;
-            404) current=none ;;
+            404)
+              if [ "$REPLACED" != none ]; then
+                echo "latest.json answered 404 after the build merged a published pair." >&2
+                exit 1
+              fi
+              current=none
+              ;;
             *) echo "latest.json answered $status" >&2; exit 1 ;;
           esac
           deploy=false
@@ -148,7 +154,7 @@ jobs:
             deploy=true
           elif [ "$current" != "$BUILT" ]; then
             is_current=false
-            echo "::notice::The published pair changed since this build. Skipping publication."
+            echo "::notice::The published pair changed since this build. Checking whether it supersedes this build."
           fi
           echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
           echo "is_current=$is_current" >> "$GITHUB_OUTPUT"
@@ -161,7 +167,7 @@ jobs:
 
   check:
     needs: [compare, build, publish]
-    if: needs.build.outputs.is_newer == 'true' && needs.publish.outputs.is_current == 'true'
+    if: needs.build.outputs.is_newer == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -173,7 +179,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Confirm the skipped build is no newer than the published pair
+        if: needs.publish.outputs.is_current == 'false'
+        run: |
+          read -r commit built_at <<< "$BUILT"
+          node crates/ddo-browser/js/checked-dataset.mjs --site "$BROWSER_API" --commit "$commit" --built-at "$built_at"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILT: ${{ needs.build.outputs.built }}
       - name: Check the published copy
+        if: needs.publish.outputs.is_current == 'true'
         run: |
           read -r commit built_at <<< "$BUILT"
           node crates/ddo-browser/js/published.mjs check --site "$BROWSER_API" --commit "$commit" --built-at "$built_at"

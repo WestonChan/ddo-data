@@ -68,13 +68,15 @@ test('only the job running no repository code can write Pages', () => {
   }
 })
 
-test('a stale build cannot upload or publish and a skipped publish cannot start check', () => {
+test('a stale build cannot upload or publish and only the current pair is checked', () => {
   const jobs = jobsByName(workflow(publish))
   assert.match(jobs.get('build'), /is_newer: \$\{\{ steps.keep.outputs.is_newer \}\}/)
   assert.match(jobs.get('build'), /if: steps.keep.outputs.is_newer == 'true'\n +uses: actions\/upload-pages-artifact/)
   assert.match(jobs.get('publish'), /if: needs.build.outputs.is_newer == 'true'/)
   assert.match(jobs.get('publish'), /if: steps.guard.outputs.deploy == 'true'\n +uses: actions\/deploy-pages/)
-  assert.match(jobs.get('check'), /if: needs.build.outputs.is_newer == 'true' && needs.publish.outputs.is_current == 'true'/)
+  assert.match(jobs.get('check'), /^    if: needs.build.outputs.is_newer == 'true'$/m)
+  assert.match(jobs.get('check'), /if: needs.publish.outputs.is_current == 'true'\n +run: \|[\s\S]*published.mjs check/)
+  assert.match(jobs.get('check'), /if: needs.publish.outputs.is_current == 'false'\n +run: \|[\s\S]*checked-dataset.mjs/)
   const dataset = workflow(build)
   assert.ok(dataset.indexOf('check-redirects') > dataset.indexOf('wiki-tooltips'))
   assert.ok(dataset.indexOf('actions/upload-artifact') > dataset.indexOf('check-redirects'))
@@ -117,6 +119,6 @@ test('publish accepts only the merged pair or the already published build', asyn
   assert.deepEqual(await guard(first), { deploy: 'true', is_current: 'true' })
   assert.deepEqual(await guard(second), { deploy: 'false', is_current: 'true' })
   assert.deepEqual(await guard('second 2027-01-04T00:31:59Z'), { deploy: 'false', is_current: 'false' })
-  assert.deepEqual(await guard(null), { deploy: 'false', is_current: 'false' })
+  await assert.rejects(guard(null), /latest.json answered 404/)
   assert.deepEqual(await guard(null, 'none'), { deploy: 'true', is_current: 'true' })
 })
